@@ -25,7 +25,11 @@ Play's listing images go up through the API, when Hassan says so:
 thirteen listings holds (read-only), `… upload` replaces the phone, 7-inch
 and 10-inch screenshots and the feature graphic from `store-panels` and
 commits the edit — about half an hour for all languages. The key is where
-`docs/DISTRIBUTION.md` §3 says. App Store screenshots cannot be changed
+`docs/DISTRIBUTION.md` §3 says. The App Store's header and search-results pictures go up by
+`branding/tools/panels/asc_creatives.ts` (`list`, `replace`): they live in
+the asset library, not in screenshot sets. Keep their content in the middle
+~70% of the width, as the sets do: the store crops the sides on some
+devices. App Store screenshots cannot be changed
 while a version is waiting for review; the Microsoft Store and the
 Chromebook set are uploaded by hand from `branding/store-upload/`.
 
