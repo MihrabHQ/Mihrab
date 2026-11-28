@@ -7,7 +7,7 @@
 
   **A Muslim's daily companion — for every prayer, and everything between.**
 
-  Prayer times that match the published timetables of Diyanet, Islamiska Förbundet, Morocco, Algeria and Kemenag to the printed minute — and around them the Madinah muṣḥaf with recitation and tajweed, a hifz tracker, duas, dhikr and a prayer journal. No ads, no account, no tracking, and every line of it open source.
+  Prayer times that match the published timetables of Diyanet, Islamiska Förbundet, Morocco, Algeria and Kemenag to the printed minute — and around them the Madinah muṣḥaf with recitation and tajweed, a hifz tracker, sound hadith with their explanations, a library of whole books, duas, dhikr and a prayer journal. No ads, no account, no tracking, and every line of it open source.
 
   **[Website](https://mihrab.elghamri.se/)** · **[Open Mihrab Web](https://mihrabhq.github.io/)** <sub>— the app in your browser, nothing to install</sub>
 
@@ -149,7 +149,7 @@ Settings → Appearance → Minimal (or the first-run walkthrough) takes the chr
 </details>
 <details><summary><b>Adhan & reminders</b></summary>
 
-17 built-in adhan recordings (or import your own), a pre-prayer reminder window, and exact-alarm scheduling so the adhan lands on time even under aggressive battery managers. Each prayer decides how it speaks — adhan, a plain alert, or silent — and can be changed for just the next one from Today. On Android the adhan can play as an alarm, so it is heard with the phone on silent or vibrate.
+17 built-in adhan recordings (or import your own), a pre-prayer reminder window, and exact-alarm scheduling so the adhan lands on time even under aggressive battery managers. Each prayer decides how it speaks — adhan, a plain alert, or silent — and can be changed for just the next one from Today. On Android the adhan can play as an alarm, so it is heard with the phone on silent or vibrate, and one of the phone's own alarm sounds can stand in for it. Alerts keep coming on a phone where the app is never opened: each one writes the days after it.
 
 </details>
 <details><summary><b>Snooze that knows when the prayer ends</b></summary>
@@ -164,7 +164,7 @@ Like an alarm clock, over the lock screen: the prayer, the next one under it, St
 </details>
 <details><summary><b>Times that match your authority's timetable</b></summary>
 
-**Sweden** (Islamiska Förbundet), **Diyanet** (Türkiye and its places worldwide), **Morocco** (the Ministry of Habous and Islamic Affairs), **Algeria** (the Ministry of Religious Affairs and Wakfs) and **Indonesia** (Kemenag) are calculated on the phone with the authority's own method from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), on the printed minute for every time they were checked against (the table at the top). **Singapore** (MUIS), **Malaysia** (JAKIM) and **Türkiye Takvimi** (namazvakti.com) are their published tables, taken minute for minute from this repo for your nearest listed city, with the authority's own service as a backup. Everywhere else: AlAdhan, or calculation on the device (Adhan JS). "Automatic" picks the right one for where you are, and a source pinned for one country quietly gives way to AlAdhan outside it ([where each comes from](docs/prayer-times-sources.md)).
+**Sweden** (Islamiska Förbundet), **Diyanet** (Türkiye and its places worldwide), **Morocco** (the Ministry of Habous and Islamic Affairs), **Algeria** (the Ministry of Religious Affairs and Wakfs) and **Indonesia** (Kemenag) are calculated on the phone with the authority's own method from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), on the printed minute for every time they were checked against — and so is every other authority in the table at the top, from Egypt, Kuwait, Qatar, Jordan and the Emirates to Pakistan, Iran, Tunisia, Kazakhstan, Albania, Bulgaria and the United Kingdom's Wifaqul Ulama. **Singapore** (MUIS), **Malaysia** (JAKIM) and **Türkiye Takvimi** (namazvakti.com) are their published tables, taken minute for minute from this repo for your nearest listed city, with the authority's own service as a backup. Everywhere else: AlAdhan, or calculation on the device (Adhan JS). "Automatic" picks the right one for where you are, and a source pinned for one country quietly gives way to AlAdhan outside it ([where each comes from](docs/prayer-times-sources.md)).
 
 </details>
 <details><summary><b>Says when it is standing in</b></summary>
@@ -194,7 +194,7 @@ Hanafi, Maliki, Shafiʿi or Hanbali: the Asr shadow and the prayer names follow 
 </details>
 <details><summary><b>Maliki second times</b></summary>
 
-Off by default: turn them on and each prayer gains a line saying when its preferred time (*ikhtiyārī*) closes and its late time (*ḍarūrī*) begins, computed on your device from your coordinates whichever source the times come from. From *Al-Murshid al-Muʿīn* (Ibn ʿĀshir). Fajr's and Asr's boundaries are marked approximate, and where the sun never reaches the angle nothing is shown rather than a guess.
+Off by default: turn them on and each prayer gains a line saying when its preferred time (*ikhtiyārī*) closes and its late time (*ḍarūrī*) begins, computed on your device from your coordinates whichever source the times come from. From *Al-Murshid al-Muʿīn* (Ibn ʿĀshir). Fajr's and Asr's boundaries are marked approximate, and where the sun never reaches the angle nothing is shown rather than a guess. Their notifications can be silent ones that stay until the time has passed, a second time that only repeats the next prayer's time can be hidden, and the Minimal layout shows them too.
 
 </details>
 <details><summary><b>Quiet for the prayer itself (Android)</b></summary>
@@ -214,7 +214,7 @@ A live dial with signal strength, a hold-still prompt when the sensors need it, 
 </details>
 <details><summary><b>Saved locations</b></summary>
 
-Keep the places you check on and switch between them freely; automatic location and saved places are not alternatives, and the month sheet names the city rather than printing coordinates.
+Keep the places you check on and switch between them freely; automatic location and saved places are not alternatives, and the month sheet names the city rather than printing coordinates. If you ask (Settings → Location → *Update my location in the background*), a real move is noticed while the app is closed, and the place, the alerts and the widgets follow: on Android, and as a preview on iPhone, iPad, the Mac, Windows and Linux. It is off until you turn it on.
 
 </details>
 <details><summary><b>A month you can hand over</b></summary>
@@ -229,7 +229,7 @@ A pinned countdown to the next prayer: Android 16+ status-bar chip and always-on
 </details>
 <details><summary><b>Home-screen widgets</b></summary>
 
-Prayer times in three sizes, plus Log Today (with the practice graph — a row for each prayer, a column a day — and a countdown), Hijri date, streak, tasbih and reading widgets, on iOS, Android **and** the Mac. For a while after each adhan, if you ask, the prayer-times widgets count up from it — "12:34 since Dhuhr" — before going back to the next prayer. Per-prayer accents, dynamic colour, adjustable background opacity, a text colour of your own, and on Android the prayer-times widget shows or hides the city, the countdown and the day's times at the size you set — from Settings → Widgets or from the widget itself.
+Prayer times in three sizes, plus Log Today (with the practice graph — a row for each prayer, a column a day — and a countdown), Hijri date, streak, tasbih and reading widgets, on iOS, Android **and** the Mac. For a while after each adhan, if you ask, the prayer-times widgets count up from it — "12:34 since Dhuhr" — before going back to the next prayer. Per-prayer accents, dynamic colour, adjustable background opacity, a text colour of your own, and on Android the prayer-times widget shows or hides the city, the countdown and the day's times at the size you set — from Settings → Widgets or from the widget itself, and each widget keeps its own answer. An Android widget's background follows the app, follows the phone's dark mode, or stays dark, light or a colour of your own.
 
 </details>
 <details><summary><b>A countdown you can point</b></summary>
@@ -282,7 +282,12 @@ A second way to read Ḥafṣ: the 15-line IndoPak print, 610 pages line for lin
 </details>
 <details><summary><b>Everything in one panel</b></summary>
 
-A tap on a word opens its ayah: translation, real **tafsir** (Ibn Kathir, Maarif-ul-Quran, al-Muyassar and more) and the Arabic meanings of the harder words — both downloadable for offline reading — the tajweed rules in it, coloured bookmarks, star, share as text or a rendered image card, the khatmah position, and the full recitation controls. A tafsir and a dua can be shared as text too.
+A tap on a word opens its ayah: translation, real **tafsir** (Ibn Kathir, aṭ-Ṭabarī, Ibn ʿAṭiyya, Maarif-ul-Quran, al-Muyassar and more) and the Arabic meanings of the harder words — both downloadable for offline reading — the tajweed rules in it, coloured bookmarks, star, share as text or a rendered image card, the khatmah position, and the full recitation controls. A tafsir and a dua can be shared as text too, and *Several ayahs* shares or copies a run of a surah at once — Arabic, translation or both, with the reference for the whole run.
+
+</details>
+<details><summary><b>The ayah in Latin letters</b></summary>
+
+A switch, off until you turn it on: each ayah written in Latin letters under the Arabic, in the verse-by-verse reader and the ayah's sheet, in the spelling you were taught — Indonesian, Turkish, plain English or the scholarly one. It is a reading aid and says so: Latin letters cannot show tajwīd, and it is shown with the Ḥafṣ and IndoPak muṣḥafs only. Every ayah was checked against the Arabic letter for letter, and what was found wrong is put right in the app ([the list](docs/data-sources.md)).
 
 </details>
 <details><summary><b>59 reciters</b></summary>
@@ -297,7 +302,7 @@ The reader plays the passage in front of you and stops where that surah does. Ti
 </details>
 <details><summary><b>Hifz — what you know by heart, and when to recite it again</b></summary>
 
-Mark whole surahs on a grid of all 114 (Juz' 30 and Juz' 29 are one tap each), or any stretch from the reader with *Memorised up to here*. Each portion then carries its own revision schedule: **1 → 3 → 7 → 14 → 30 days**, capped at a week, a fortnight or a month — whichever you choose — because a flashcard can earn an interval of years and no hafiz leaves a surah a year. After reciting you say how it went: *Needed help* sends it back to daily, *Fine* moves it on, *Fluent* skips a step. A day's revision is a list as long as you asked for, with the rest waiting for tomorrow, a daily reminder carrying the count, a **Recite from memory** mode that checks off ayah by ayah, and **thirty cells for the thirty juz'** showing how much of each is by heart, counted in ayahs on the muṣḥaf's own boundaries. It rides the backup and the folder sync with everything else.
+Mark whole surahs on a grid of all 114 (Juz' 30 and Juz' 29 are one tap each), or any stretch from the reader with *Memorised up to here*. Each portion then carries its own revision schedule: **1 → 3 → 7 → 14 → 30 days**, capped at a week, a fortnight or a month — whichever you choose — because a flashcard can earn an interval of years and no hafiz leaves a surah a year. After reciting you say how it went: *Needed help* sends it back to daily, *Fine* moves it on, *Fluent* skips a step. A day's revision is a list as long as you asked for, with the rest waiting for tomorrow, a daily reminder carrying the count, a **Recite from memory** mode that checks off ayah by ayah, and **thirty cells for the thirty juz'** showing how much of each is by heart, counted in ayahs on the muṣḥaf's own boundaries. Revision is in your own riwāyah — a Warsh or Qālūn reader sees their wording — with *Missed it* or *Knew it* on each ayah, and the Arabic alone if you want it. It rides the backup and the folder sync with everything else.
 
 </details>
 <details><summary><b>Memorization drills</b></summary>
@@ -322,7 +327,50 @@ On the Quran page, and optionally as a daily notification at a time you choose, 
 </details>
 <details><summary><b>Manage downloads</b></summary>
 
-Exactly what is on disk — muṣḥaf pages, riwāyāt, tafsir, recitation audio — with sizes, and a way to remove any of it.
+Exactly what is on disk — muṣḥaf pages, riwāyāt, tafsir, recitation audio, hadith and books — with sizes, and a way to remove any of it. Hadith and Library downloads go through one queue: one at a time, shown in the notification on Android, and offered again if the app was closed before they finished.
+
+</details>
+
+### Hadith and the Library
+
+<details><summary><b>A Hadith tab</b></summary>
+
+Today · Quran · **Hadith** · Dhikr · Log. *Learn* asks once where you are starting from and suggests a few sets — an-Nawawi's Forty, the foundations of faith, everyday worship, character, the heart — and keeps your place in each. *Look up* has twelve topics named for what people ask about (prayer and purification, fasting, zakah, family, character, supplications…), the whole topic tree, and the books. Nothing is bundled: a set, a topic or a book is downloaded when you ask for it, from Mihrab's copy or from the original source.
+
+</details>
+<details><summary><b>Only sound hadith</b></summary>
+
+A hadith is served only when a named grader calls it ṣaḥīḥ or ḥasan and no grader the app cites calls it weak; weak, disputed and ungraded hadith are left out. The app grades nothing itself: each hadith shows its grade as the source words it. The rule is one page, [docs/hadith-policy.md](docs/hadith-policy.md), and a test holds the code to it.
+
+</details>
+<details><summary><b>In your language, with the explanation</b></summary>
+
+HadeethEnc's hadith, each with its translation, its meaning and the lessons drawn from it, and *Agreed upon*: what al-Bukhārī and Muslim both report. Settings → Hadith → *Hadith language* reads them in a language other than the app's.
+
+</details>
+<details><summary><b>The books</b></summary>
+
+Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim whole, by their compilers' own books. Sunan Abī Dāwūd, Jāmiʿ at-Tirmidhī, Sunan an-Nasāʾī, Sunan Ibn Mājah and the Muwaṭṭaʾ with only the hadith that pass the rule, each showing every grader's verdict. And books to read in their authors' order: Riyāḍ aṣ-Ṣāliḥīn, Bulūgh al-Marām, ʿUmdat al-Aḥkām, an-Nawawi's Forty with Ibn Rajab's additions and commentary, Hadith Qudsi, al-Adhkār, al-Kalim aṭ-Ṭayyib, al-Wābil aṣ-Ṣayyib and Kitāb at-Tawḥīd. A book that holds fewer hadith here than in print says why. These five Sunan books, the books to read and *Agreed upon* are in the apps, not in Mihrab Web.
+
+</details>
+<details><summary><b>Search</b></summary>
+
+By its words, nearest match first, or by its number — "Bukhari 8", "Muslim 1599", "Nawawi 14", "البخاري ٨" — narrowed to a collection, a topic or a grade.
+
+</details>
+<details><summary><b>Hadith of the day</b></summary>
+
+One a day, the same for everyone, from what al-Bukhārī and Muslim both report: at the top of *Learn*, as a notification at a time you choose, and as a card on Today where there is room (a tablet, a desktop window, a folded phone's second page).
+
+</details>
+<details><summary><b>Memorising, folders and reading plans</b></summary>
+
+*Memorise this hadith* hides it behind its opening words until you have recited it. Bookmarks go in folders of your own. A reading plan spreads a set or a book over thirty, sixty or ninety days — Riyāḍ aṣ-Ṣāliḥīn in ninety — with a reminder on the days today's share is unread. All of it is encrypted on the device and rides the backup and the sync. A hadith can be shared as text with its reference, or as a picture.
+
+</details>
+<details><summary><b>The Library — whole books, offline</b></summary>
+
+A shelf by subject: a first book of fiqh for each school (al-Qudūrī's *Mukhtaṣar*, Ibn Abī Zayd's *Risāla*, *Matn Abī Shujāʿ*, Ibn Qudāma's *ʿUmdat al-Fiqh*), an-Nawawi's *at-Tibyān*, *Fatḥ al-Muʿīn*, Ibn al-Qayyim, *Kalīla wa Dimna* and more in Arabic; books in Indonesian; and *Ḥiṣn al-Muslim* in most of the app's languages. Some are text set by the app, some the publisher's own PDF, read in the system's PDF view. A book opens where you left it, with bookmarks, your own notes, search inside the book and a list of its sections; bookmarks and notes are backed up and synced. A Library book is its author's text, whole: the hadith it quotes are not graded by Mihrab, and each book's page names its source and licence.
 
 </details>
 

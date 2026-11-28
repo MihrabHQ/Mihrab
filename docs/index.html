@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mihrab: The Muslim Companion — prayer times, Quran and dua, no ads</title>
-<meta name="description" content="Prayer times that match the published timetables of Diyanet, Islamiska Förbundet, Morocco, Algeria and Kemenag to the printed minute, with the adhan, the Madinah mushaf with recitation and tajweed, duas and a prayer journal. Open source, no ads, no account — on Android, iPhone, iPad, Mac, Windows and Linux.">
+<title>Mihrab: The Muslim Companion — prayer times, Quran, hadith and dua, no ads</title>
+<meta name="description" content="Prayer times that match the published timetables of Diyanet, Islamiska Förbundet, Morocco, Algeria and Kemenag to the printed minute, with the adhan, the Madinah mushaf with recitation and tajweed, sound hadith with their explanations, duas and a prayer journal. Open source, no ads, no account — on Android, iPhone, iPad, Mac, Windows and Linux.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070F33" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F162F" media="(prefers-color-scheme: dark)">
@@ -280,8 +280,8 @@
     <h1>For every prayer, and everything between.</h1>
     <p class="sub">Prayer times that match the published timetables of Diyanet, Islamiska Förbundet,
       Morocco, Algeria and Kemenag to the printed minute. Around them, a calm companion for a
-      Muslim’s day: the Madinah muṣḥaf with recitation and tajweed, a hifz tracker, duas and
-      dhikr.</p>
+      Muslim’s day: the Madinah muṣḥaf with recitation and tajweed, a hifz tracker, sound hadith with their
+      explanations, a library of whole books, duas and dhikr.</p>
 <!-- cta:start -->
     <div class="cta">
       <ul class="badges">
@@ -760,7 +760,9 @@ sudo pacman -Syu mihrab</code></pre>
             a pre-prayer reminder window, and exact-alarm scheduling so the call lands on time even
             under aggressive battery managers. Each prayer decides how it speaks — adhan, a plain
             alert or silent — and can be changed for just the next one from Today. On Android the
-            adhan can play as an alarm, so it is heard with the phone on silent.</span></details></li>
+            adhan can play as an alarm, so it is heard with the phone on silent, and one of the
+            phone’s own alarm sounds can stand in for it. Alerts keep coming on a phone where the app
+            is never opened.</span></details></li>
           <li><details><summary><b>Snooze that knows when the prayer ends</b></summary>
             <span>— 10 minutes at a tap, or 5, 15, 30
             or 60, from the notification or the full-screen alert. Only lengths that leave at least
@@ -773,8 +775,10 @@ sudo pacman -Syu mihrab</code></pre>
             silent mode and Focus. Offered in the first-run walkthrough, off until you say so.</span></details></li>
           <li><details><summary><b>Times that match your authority’s timetable</b></summary>
             <span>— Diyanet, Islamiska Förbundet,
-            Morocco, Algeria and Kemenag to the printed minute; MUIS, JAKIM and Türkiye Takvimi as
-            printed; AlAdhan everywhere else. <a href="#accuracy">How it is checked</a>.</span></details></li>
+            Morocco, Algeria and Kemenag to the printed minute, and so is every other authority in
+            <a href="#accuracy">the table above</a> — Egypt, Kuwait, Qatar, Jordan, the Emirates,
+            Pakistan, Iran, Tunisia, Kazakhstan and more; MUIS and JAKIM as printed; AlAdhan
+            everywhere else. <a href="#accuracy">How it is checked</a>.</span></details></li>
           <li><details><summary><b>24 calculation methods, or your own angles</b></summary>
             <span>— the AlAdhan methods plus Dubai,
             JAKIM, Kemenag, Tunisia, Portugal, Jordan and Sweden (the Istanbul congress method behind Islamiska Förbundet’s tables, <a href="https://github.com/MihrabHQ/mihrab-methods">published on its own</a>),
@@ -788,7 +792,7 @@ sudo pacman -Syu mihrab</code></pre>
             <span>— Hanafi, Maliki, Shafiʿi or Hanbali: the Asr shadow and the
             prayer names follow it, and the first-run walkthrough shows each answer in your own
             times. The Mālikī second times — when each prayer’s preferred time closes — are a
-            switch of their own.</span></details></li>
+            switch of their own, with silent notifications if you want them.</span></details></li>
           <li><details><summary><b>Quiet for the prayer itself</b></summary>
             <span>— on Android, the phone goes into Do Not
             Disturb around the prayers you pick, from the adhan or a few minutes before, and comes back
@@ -805,6 +809,11 @@ sudo pacman -Syu mihrab</code></pre>
           <li><details><summary><b>Saved places</b></summary>
             <span>— keep the cities you check on and switch between them without
             giving up automatic location.</span></details></li>
+          <li><details><summary><b>A place that follows you, if you ask</b></summary>
+            <span>— with <i>Update my location in the background</i>
+            on, a real move is noticed while the app is closed, and the place, the alerts and the
+            widgets follow. On Android, and as a preview on iPhone, iPad, the Mac, Windows and Linux.
+            Off until you turn it on.</span></details></li>
           <li><details><summary><b>A month you can hand over</b></summary>
             <span>— the whole month as a sheet, Hijri and Gregorian
             side by side, exported as an image or a PDF in any of the app’s languages.</span></details></li>
@@ -816,7 +825,9 @@ sudo pacman -Syu mihrab</code></pre>
             <span>— prayer times in three sizes, plus today’s log, the
             Hijri date, streak, tasbih and reading — on iPhone, Android and the Mac. Per-prayer accents,
             dynamic colour, adjustable background, a text colour of your own; on Android the
-            prayer-times widget shows or hides the city, the countdown and the day’s times. For a while
+            prayer-times widget shows or hides the city, the countdown and the day’s times, each widget
+            keeping its own answer, and the background follows the app, follows the phone’s dark mode,
+            or stays dark, light or a colour of your own. For a while
             after each adhan, if you ask, they count up from it — “12:34 since Dhuhr”.</span></details></li>
           <li><details><summary><b>Opens where you left it</b></summary>
             <span>— the last Today screen is the first frame of a
@@ -863,9 +874,14 @@ sudo pacman -Syu mihrab</code></pre>
             turns, with the keyboard and a surah sidebar.</span></details></li>
           <li><details><summary><b>A tap on a word opens its ayah</b></summary>
             <span>— 14 translations plus Ibn Kathir,
-            Maarif-ul-Quran, al-Muyassar and others, and the Arabic meanings of the harder words, all
+            aṭ-Ṭabarī, Ibn ʿAṭiyya, Maarif-ul-Quran, al-Muyassar and others, and the Arabic meanings of the harder words, all
             downloadable for offline reading; the tajweed rules in the ayah, coloured bookmarks, a
-            share card, and the recitation controls.</span></details></li>
+            share card — or several ayahs shared or copied at once — and the recitation controls.</span></details></li>
+          <li><details><summary><b>The ayah in Latin letters</b></summary>
+            <span>— a switch, off until you turn it on: each ayah
+            written in Latin letters under the Arabic, in the spelling you were taught — Indonesian,
+            Turkish, plain English or the scholarly one. A reading aid, and it says so: Latin letters
+            cannot show tajwīd. Every ayah was checked against the Arabic, letter for letter.</span></details></li>
           <li><details><summary><b>59 reciters</b></summary>
             <span>— 44 streamed per ayah or downloaded per surah, and 15
             whole-surah recitations played from a full download, among them Warsh, Qālūn and Shuʿbah
@@ -914,7 +930,8 @@ sudo pacman -Syu mihrab</code></pre>
           <li><details><summary><b>A day’s revision, the size you asked for</b></summary>
             <span>— today’s portions in a list, as
             many as you set, the rest waiting for tomorrow, and a daily reminder that says how many
-            are due. Recite from memory and check each ayah off as it comes.</span></details></li>
+            are due. Recite from memory and check each ayah off as it comes — in your own riwāyah,
+            with <i>Missed it</i> or <i>Knew it</i> on each, and the Arabic alone if you want it.</span></details></li>
           <li><details><summary><b>Thirty juz’, thirty cells</b></summary>
             <span>— how much of each juz’ is by heart, counted in
             ayahs, on the muṣḥaf’s own juz’ boundaries.</span></details></li>
@@ -925,6 +942,55 @@ sudo pacman -Syu mihrab</code></pre>
           <li><details><summary><b>It goes where your reading goes</b></summary>
             <span>— inside the backup and the folder sync
             with the khatmah and the bookmarks, so a new phone knows what you know.</span></details></li>
+        </ul>
+      </article>
+      <article class="group">
+        <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2z"/><path d="M12 6.5v13"/></svg>Hadith and books</h3>
+        <ul class="fold">
+          <li><details><summary><b>A Hadith tab</b></summary>
+            <span>— Today, Quran, Hadith, Dhikr, Log. <i>Learn</i> asks once where you are starting from and
+            suggests a few sets — an-Nawawi’s Forty, the foundations of faith, everyday worship — and
+            keeps your place in each. <i>Look up</i> has twelve topics named for what people ask about,
+            the whole topic tree, and the books. Nothing is bundled: a set, a topic or a book is
+            downloaded when you ask for it.</span></details></li>
+          <li><details><summary><b>Only sound hadith</b></summary>
+            <span>— a hadith is in the app only when a named grader calls it ṣaḥīḥ or
+            ḥasan and no grader the app cites calls it weak. Weak, disputed and ungraded hadith are
+            left out, the app grades nothing itself, and each hadith shows its grade as its source
+            words it. <a href="https://github.com/MihrabHQ/Mihrab/blob/main/docs/hadith-policy.md">The rule, on one page</a>.</span></details></li>
+          <li><details><summary><b>In your language, with the explanation</b></summary>
+            <span>— HadeethEnc’s hadith, each with its
+            translation, its meaning and the lessons drawn from it, and <i>Agreed upon</i>: what
+            al-Bukhārī and Muslim both report. The hadith can be read in a language other than the
+            app’s.</span></details></li>
+          <li><details><summary><b>The books</b></summary>
+            <span>— Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim whole, by their compilers’ own books;
+            the four Sunan and the Muwaṭṭaʾ with only the hadith that pass the rule, each showing every
+            grader’s verdict; and books to read in their authors’ order — Riyāḍ aṣ-Ṣāliḥīn, Bulūgh
+            al-Marām, ʿUmdat al-Aḥkām, an-Nawawi’s Forty with Ibn Rajab’s commentary, Hadith Qudsi
+            and more.</span></details></li>
+          <li><details><summary><b>Search by words or by number</b></summary>
+            <span>— “Bukhari 8”, “Muslim 1599”, “Nawawi 14” — or the
+            words you remember, nearest match first, narrowed to a collection, a topic or a
+            grade.</span></details></li>
+          <li><details><summary><b>Hadith of the day</b></summary>
+            <span>— one a day, the same for everyone, from what al-Bukhārī and
+            Muslim both report: at the top of <i>Learn</i>, as a notification at the time you choose,
+            and on Today where the screen has room for it.</span></details></li>
+          <li><details><summary><b>Memorising, folders and reading plans</b></summary>
+            <span>— a hadith you are memorising hides behind
+            its opening words until you have recited it; bookmarks go in folders of your own; and a
+            reading plan spreads a set or a book over thirty, sixty or ninety days, with a reminder
+            on the days today’s share is unread. A hadith can be shared as text or as a
+            picture.</span></details></li>
+          <li><details><summary><b>The Library — whole books, offline</b></summary>
+            <span>— a shelf by subject: a first book of fiqh for
+            each school, an-Nawawi’s <i>at-Tibyān</i>, <i>Fatḥ al-Muʿīn</i>, Ibn al-Qayyim and more in
+            Arabic, books in Indonesian, and <i>Ḥiṣn al-Muslim</i> in most of the app’s languages —
+            some as text, some as the publisher’s own PDF. A book opens where you left it, with
+            bookmarks, your own notes, search inside the book and its sections. A Library book is its
+            author’s text, whole: the hadith it quotes are not graded by Mihrab, and each book names
+            its source and licence.</span></details></li>
         </ul>
       </article>
       <article class="group">
@@ -967,7 +1033,8 @@ sudo pacman -Syu mihrab</code></pre>
           <li><details><summary><b>Backup and restore</b></summary>
             <span>— export everything as a file you keep, and import it back
             on any platform. Settings, journal, bookmarks and khatmah also ride Android Auto Backup and
-            device-to-device transfer, and a Manage-downloads screen shows what is on disk.</span></details></li>
+            device-to-device transfer, and a Manage-downloads screen shows what is on disk — muṣḥaf pages, recitations, tafsir,
+            hadith and books.</span></details></li>
           <li><details><summary><b>13 languages</b></summary>
             <span>— English, Arabic, Swedish, Bengali, Urdu, Hindi, French,
             Spanish, German, Turkish, Indonesian, Russian and Chinese — the widgets and notifications
