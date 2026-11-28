@@ -112,7 +112,7 @@ function badgeList(names, imgBase, indent = '      ', flags = {}) {
  * bytes moved under an unchanged URL, and the widget shots have now been
  * retaken twice on 2026-09-06.
  */
-const SHOT_V = '?v=2026-11-28p';
+const SHOT_V = '?v=2026-11-28w';
 /**
  * The stylesheet's address carries a stamp of its contents. Pages are cached
  * for ten minutes and so is the stylesheet, separately: a phone that had
