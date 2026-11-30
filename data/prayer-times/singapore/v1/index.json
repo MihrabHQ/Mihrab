@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "builtAt": "2026-11-23T10:54:57.444Z",
+  "builtAt": "2026-11-30T11:52:33.268Z",
   "timezone": "Asia/Singapore",
   "source": "https://data.gov.sg/datasets/d_a6a206cba471fe04b62dd886ef5eaf22/view",
   "serverStatus": "warning",
-  "firstDate": "2026-11-16",
+  "firstDate": "2026-11-23",
   "lastDate": "2026-12-31",
-  "minCoverageDays": 38,
+  "minCoverageDays": 31,
   "deadCities": [],
   "cities": [
     {
