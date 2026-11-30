@@ -19,7 +19,10 @@ import {
   coerceHijriAdjust,
   coerceHijriCalendarId,
   setHijriCalendar,
+  setHijriUserMonthStarts,
 } from '../hijri/calendar';
+import { tabularGregorianToHijri } from '../hijri/convert';
+import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
@@ -288,6 +291,8 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       // Every Hijri date read after this — in the app, a notification
       // task, the widget's headless refresh — is in the user's calendar.
       setHijriCalendar(s.hijriCalendar, s.hijriAdjustDays);
+      // …moved to the Ramadan and Shawwal the user confirmed.
+      setHijriUserMonthStarts(s.hijriUserMonthStarts);
       // …with the last announced corrections this phone downloaded.
       void loadCachedHijriOverrides();
       // …and the newest correction lists it downloaded for the methods it computes.
@@ -601,6 +606,12 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.androidWidgetTextAccent = parsed.androidWidgetTextAccent === true;
   merged.hijriCalendar = coerceHijriCalendarId(parsed.hijriCalendar);
   merged.hijriAdjustDays = coerceHijriAdjust(parsed.hijriAdjustDays);
+  // The arithmetic year is close enough to say which rows are five years
+  // old; it only decides what is pruned, never a date.
+  merged.hijriUserMonthStarts = coerceUserMonthStarts(
+    parsed.hijriUserMonthStarts,
+    tabularGregorianToHijri(new Date()).year,
+  );
   merged.androidWidgetTextColor = coerceHexColor(
     parsed.androidWidgetTextColor,
     DEFAULT_SETTINGS.androidWidgetTextColor,

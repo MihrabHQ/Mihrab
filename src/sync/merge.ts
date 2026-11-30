@@ -71,6 +71,7 @@ import {
   KHATMAH_TOTAL_AYAHS as TOTAL_AYAHS,
 } from '../quran/khatmahProgress';
 import { DEFAULT_RIWAYAH } from '../quran/riwayat';
+import { mergeUserMonthStarts } from '../hijri/userMonthStarts';
 import type { Snapshot, SnapshotData, SyncSelection } from './snapshot';
 
 /** Epoch ms from an ISO string, or 0 when it is missing or nonsense. */
@@ -913,6 +914,15 @@ export function mergeSettings(
     incoming,
     options,
   );
+  // The user's Ramadan and Shawwal are dated answers, not preferences: a
+  // phone that last synced before Ramadan must not replace the start
+  // confirmed on the other one. Month by month, the newer answer.
+  if ('hijriUserMonthStarts' in local || 'hijriUserMonthStarts' in incoming) {
+    out.hijriUserMonthStarts = mergeUserMonthStarts(
+      local.hijriUserMonthStarts,
+      incoming.hijriUserMonthStarts,
+    );
+  }
   if (options.withLocation) return out;
   for (const f of ACTIVE_PLACE_FIELDS) {
     if (f in local) out[f] = local[f];

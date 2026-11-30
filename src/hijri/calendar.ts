@@ -30,6 +30,7 @@
 import data from './data/monthStarts.json';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
+import type { UserMonthStart } from './userMonthStarts';
 
 export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt';
 
@@ -62,6 +63,10 @@ export function setHijriCalendar(id: unknown, adjustDays: unknown): void {
   if (nextId === active && nextAdjust === adjust) return;
   active = nextId;
   adjust = nextAdjust;
+  // The user's month starts are placed in a table by the adjustment
+  // (`hijriUserStartEntries`), so every table built under the old one is
+  // stale.
+  for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
   version += 1;
   listeners.forEach(l => l());
 }
@@ -216,9 +221,114 @@ export function monthTable(id: HijriCalendarId): MonthTable | null {
   if (!tables[id]) {
     const table = expand((data as unknown as Record<string, RawTable | undefined>)[id]);
     if (!table) return null;
-    tables[id] = applyOverrides(table, overrides[id] ?? []);
+    // The server's announcements first, then the user's own answers over
+    // them: what the user was told where they live is the last word.
+    tables[id] = settleUserStarts(
+      applyOverrides(table, overrides[id] ?? []),
+      hijriUserStartEntries(),
+    );
   }
   return tables[id] ?? null;
+}
+
+// ── The user's own month starts ──────────────────────────────────────────
+
+/**
+ * Ramadan and Shawwal as the user confirmed them (`userMonthStarts.ts`),
+ * set from settings like the calendar itself. Empty for everyone who has
+ * never answered, and then every conversion takes exactly the path it took
+ * before this existed.
+ */
+let userStarts: readonly UserMonthStart[] = [];
+
+/** Make these the user's month starts. Expects a coerced list. */
+export function setHijriUserMonthStarts(list: readonly UserMonthStart[]): void {
+  const next = Array.isArray(list) ? list : [];
+  // Settings are saved whole, so this is called with an equal list on every
+  // unrelated change; only a real change rebuilds the tables and wakes the
+  // listeners. `confirmed` counts as a change: the Ramadan core reads it.
+  if (JSON.stringify(next) === JSON.stringify(userStarts)) return;
+  userStarts = next;
+  for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
+  version += 1;
+  listeners.forEach(l => l());
+}
+
+export function hijriUserMonthStarts(): readonly UserMonthStart[] {
+  return userStarts;
+}
+
+/** A user's month start as a table position: the JDN the lookup will ask for. */
+export type UserStartEntry = { year: number; month: number; jd: number };
+
+/**
+ * The user's rows as table positions. `gregorianToHijri` looks a civil day
+ * up at `jd + adjustDays`, so a confirmed civil date is placed there too:
+ * it reads as day 1 whatever the adjustment is, and moving the adjustment
+ * later does not move a month the user confirmed.
+ */
+export function hijriUserStartEntries(): UserStartEntry[] {
+  const out: UserStartEntry[] = [];
+  for (const r of userStarts) {
+    const jd = ymdToJd(r.start);
+    if (jd != null) out.push({ year: r.year, month: r.month, jd: jd + adjust });
+  }
+  return out;
+}
+
+/**
+ * Put the user's month starts into a table, keeping every month 29 or 30
+ * days.
+ *
+ * NOT `applyOverrides`, which only moves the months after an announcement.
+ * The server's corrections can live with that; the user's answer cannot. In
+ * the arithmetic calendar Sha'ban is always 29 days, so "Ramadan began
+ * today", a day before the calendar's date, would make Sha'ban 28 days and
+ * `applyOverrides` would drop the answer the user just gave. A Ramadan a
+ * day early means Sha'ban began a day early too, where they live — so here
+ * the months on both sides move, each as little as it can, until every
+ * month is 29 or 30 days again.
+ *
+ * What is refused, as with the server's file:
+ *   • a start more than `MAX_OVERRIDE_SHIFT_DAYS` from the table's own;
+ *   • a start that could only stand by moving one the user already gave
+ *     (a Shawwal that would make the confirmed Ramadan 28 or 31 days), or
+ *     the table's first or last edge, which hold it to the calendar beyond.
+ */
+export function settleUserStarts(
+  table: MonthTable,
+  entries: readonly UserStartEntry[],
+): MonthTable {
+  if (entries.length === 0) return table;
+  let starts = table.starts.slice();
+  const pinned = new Set<number>();
+  const ordered = [...entries].sort((a, b) => a.year - b.year || a.month - b.month);
+  for (const e of ordered) {
+    const i = (e.year - table.year) * 12 + (e.month - table.month);
+    if (i <= 0 || i >= starts.length - 1) continue;
+    if (Math.abs(e.jd - table.starts[i]) > MAX_OVERRIDE_SHIFT_DAYS) continue;
+    const trial = starts.slice();
+    trial[i] = e.jd;
+    let ok = true;
+    // Backwards: the month before must still be 29 or 30 days.
+    for (let k = i - 1; k >= 0 && ok; k--) {
+      const len = trial[k + 1] - trial[k];
+      if (len >= 29 && len <= 30) break;
+      if (k === 0 || pinned.has(k)) ok = false;
+      else trial[k] = trial[k + 1] - (len < 29 ? 29 : 30);
+    }
+    // Forwards: and so must this one, and the ones after it.
+    for (let k = i + 1; k < trial.length && ok; k++) {
+      const len = trial[k] - trial[k - 1];
+      if (len >= 29 && len <= 30) break;
+      if (k === trial.length - 1 || pinned.has(k)) ok = false;
+      else trial[k] = trial[k - 1] + (len < 29 ? 29 : 30);
+    }
+    if (!ok) continue;
+    starts = trial;
+    pinned.add(i);
+  }
+  return { ...table, starts };
 }
 
 /**

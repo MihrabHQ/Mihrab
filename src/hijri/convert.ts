@@ -14,7 +14,16 @@
  */
 
 import type { HijriDate } from './events';
-import { activeHijriCalendar, fromTable, julianDay, monthTable, type MonthTable } from './calendar';
+import {
+  activeHijriCalendar,
+  fromTable,
+  hijriCalendarVersion,
+  hijriUserStartEntries,
+  julianDay,
+  monthTable,
+  settleUserStarts,
+  type MonthTable,
+} from './calendar';
 
 const HIJRI_EPOCH_JD = 1948440; // Julian Day for 1 Muharram 1 AH (16 July 622 CE, Friday)
 
@@ -27,7 +36,62 @@ export function gregorianToHijri(d: Date): HijriDate {
   const jd = julianDay(d.getFullYear(), d.getMonth() + 1, d.getDate()) + adjustDays;
   const table = monthTable(id);
   if (table) return fromTableOrBeyond(table, jd);
+  // The arithmetic calendar has no table — unless the user has confirmed a
+  // Ramadan or a Shawwal, and then a short one around those months, read
+  // only inside its span.
+  const user = tabularUserTable();
+  if (user) {
+    const inside = fromTable(user, jd);
+    if (inside) return inside;
+  }
   return tabularFromJd(jd);
+}
+
+/** The JDN of the first day of a month in the arithmetic calendar. */
+export function tabularMonthStartJd(year: number, month: number): number {
+  // The mean year from the epoch lands within a day or two of the real
+  // start; walk to it, so this cannot disagree with `tabularFromJd`.
+  let jd = HIJRI_EPOCH_JD + Math.floor(((year - 1) * 10631) / 30);
+  for (let guard = 0; guard < 40; guard++) {
+    const h = tabularFromJd(jd);
+    const cmp = h.year - year || h.month - 1 || h.day - 1;
+    if (cmp === 0) break;
+    jd += cmp > 0 ? -1 : 1;
+  }
+  for (let m = 1; m < month; m++) jd += hijriMonthLength(year, m);
+  return jd;
+}
+
+let tabularUser: { version: number; table: MonthTable | null } | null = null;
+
+/**
+ * The arithmetic calendar as a table, from Muharram of the year before the
+ * user's first confirmed month to Muharram two years after their last, with
+ * their months settled into it (`settleUserStarts`). Null when there is
+ * nothing to settle. Its first and last months start where the arithmetic
+ * calendar starts them (settling cannot move a table's edges), so leaving
+ * the span neither skips nor repeats a day.
+ */
+function tabularUserTable(): MonthTable | null {
+  const v = hijriCalendarVersion();
+  if (tabularUser && tabularUser.version === v) return tabularUser.table;
+  const entries = hijriUserStartEntries();
+  let table: MonthTable | null = null;
+  if (entries.length > 0) {
+    const first = Math.min(...entries.map(e => e.year)) - 1;
+    const last = Math.max(...entries.map(e => e.year)) + 2;
+    // Each month from where `tabularFromJd` starts it, not by adding
+    // `hijriMonthLength`: that function's leap years are not the ones
+    // `tabularFromJd` counts, so a sum drifts a day at some year ends.
+    const starts: number[] = [];
+    for (let y = first; y < last; y++) {
+      for (let m = 1; m <= 12; m++) starts.push(tabularMonthStartJd(y, m));
+    }
+    starts.push(tabularMonthStartJd(last, 1));
+    table = settleUserStarts({ starts, year: first, month: 1 }, entries);
+  }
+  tabularUser = { version: v, table };
+  return table;
 }
 
 /**

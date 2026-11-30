@@ -1,6 +1,7 @@
 // tokens-ok: default accent hexes for stored settings
 import type { SkyVariant } from '../theme/skyMoods';
 import type { HijriCalendarId } from '../hijri/calendar';
+import type { UserMonthStart } from '../hijri/userMonthStarts';
 import type { Madhab } from '../prayer/madhab';
 import type { HighLatitudeRuleId } from '../prayer/calculationPreferences';
 import type { PrePrayerReminderMinutes } from './prePrayerReminder';
@@ -343,6 +344,12 @@ export type PrayerAppSettings = {
   hijriCalendar: HijriCalendarId;
   /** Days to move that calendar by, −2…+2: +1 shows tomorrow's date. */
   hijriAdjustDays: number;
+  /**
+   * Ramadan and Shawwal as the user confirmed them where they live
+   * (`hijri/userMonthStarts.ts`), applied inside the Hijri conversion.
+   * Empty until the app has asked and been answered.
+   */
+  hijriUserMonthStarts: UserMonthStart[];
   /** Android prayer-times widget: the text colour, #RRGGBB. Secondary text
    *  is the same colour, faded. */
   androidWidgetTextColor: string;
@@ -913,6 +920,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   widgetHighlightCustomHex: '#6BC98A',
   hijriCalendar: 'tabular',
   hijriAdjustDays: 0,
+  hijriUserMonthStarts: [],
   androidWidgetTextColor: '#E8EAED',
   androidWidgetShowLocation: true,
   androidWidgetShowCountdown: true,
