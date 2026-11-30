@@ -80,7 +80,8 @@ test('a change that changes nothing writes nothing', async () => {
 });
 
 test('the fasting key is written by this writer and the sync store only', () => {
-  // The Fasting screen keeps its own copy until T7 rewrites it as a view.
+  // The Fasting screen kept its own copy of the key and its own write
+  // until Ramadan plan T7 made it a view.
   const SRC = path.join(__dirname, '..', 'src');
   const writers: string[] = [];
   const walk = (dir: string) => {
@@ -94,6 +95,22 @@ test('the fasting key is written by this writer and the sync store only', () => 
   };
   walk(SRC);
   expect(writers.sort()).toEqual(
-    ['fasting/fastWrites.ts', 'screens/FastingScreen.tsx', 'sync/snapshotStore.ts'].sort(),
+    ['fasting/fastWrites.ts', 'sync/snapshotStore.ts'].sort(),
   );
+});
+
+test('the fasting key is declared once', () => {
+  const SRC = path.join(__dirname, '..', 'src');
+  const declared: string[] = [];
+  const walk = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.tsx?$/.test(e.name) && /const\s+\w+\s*=\s*['"]prayerapp\.fasting\.v1['"]/.test(fs.readFileSync(p, 'utf8'))) {
+        declared.push(path.relative(SRC, p));
+      }
+    }
+  };
+  walk(SRC);
+  expect(declared).toEqual(['practice/practiceStore.ts']);
 });

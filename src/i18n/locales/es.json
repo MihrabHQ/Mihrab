@@ -2047,7 +2047,19 @@
     "typeRamadan": "Ramadán",
     "typeVoluntary": "Voluntario / Sunna",
     "reminderChannelName": "Recordatorios de ayuno",
-    "reminderTitle": "Recordatorio de ayuno"
+    "reminderTitle": "Recordatorio de ayuno",
+    "balanceTitle": "Ayunos por recuperar",
+    "balanceLine": "Por recuperar: {{remaining}} · recuperados: {{madeUp}}",
+    "makeUpLine": "Ayunos por recuperar: {{count}}",
+    "ramadanYear": "Ramadán {{year}}",
+    "earlierYear": "Año anterior",
+    "laterYear": "Año siguiente",
+    "typeQadha": "Recuperación",
+    "kindTitle": "¿Qué ayuno fue?",
+    "kindBody": "Tienes días de Ramadán por recuperar.",
+    "kindQadha": "Un ayuno de recuperación",
+    "kindVoluntary": "Un ayuno voluntario",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Chiísmo — Ithna Ashari",

@@ -2117,7 +2117,19 @@
     "typeRamadan": "Рамадан",
     "typeVoluntary": "Добровольный / сунна",
     "reminderChannelName": "Напоминания о посте",
-    "reminderTitle": "Напоминание о посте"
+    "reminderTitle": "Напоминание о посте",
+    "balanceTitle": "Посты к возмещению",
+    "balanceLine": "Осталось: {{remaining}} · возмещено: {{madeUp}}",
+    "makeUpLine": "Посты к возмещению: {{count}}",
+    "ramadanYear": "Рамадан {{year}}",
+    "earlierYear": "Предыдущий год",
+    "laterYear": "Следующий год",
+    "typeQadha": "Каза",
+    "kindTitle": "Какой это был пост?",
+    "kindBody": "У вас есть дни Рамадана к возмещению.",
+    "kindQadha": "Пост-возмещение",
+    "kindVoluntary": "Добровольный пост",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Шииты — Исна Ашария",

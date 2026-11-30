@@ -2046,7 +2046,19 @@
     "typeRamadan": "Ramadan",
     "typeVoluntary": "Voluntary / Sunnah",
     "reminderChannelName": "Fasting reminders",
-    "reminderTitle": "Fasting reminder"
+    "reminderTitle": "Fasting reminder",
+    "balanceTitle": "Fasts to make up",
+    "balanceLine": "To make up: {{remaining}} · made up: {{madeUp}}",
+    "makeUpLine": "Fasts to make up: {{count}}",
+    "ramadanYear": "Ramadan {{year}}",
+    "earlierYear": "Earlier year",
+    "laterYear": "Later year",
+    "typeQadha": "Make-up",
+    "kindTitle": "Which fast was it?",
+    "kindBody": "You have Ramadan days to make up.",
+    "kindQadha": "A make-up fast",
+    "kindVoluntary": "A voluntary fast",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Shia — Ithna Ashari",

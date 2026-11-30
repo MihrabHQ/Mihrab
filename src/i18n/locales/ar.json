@@ -2050,7 +2050,19 @@
     "typeRamadan": "رمضان",
     "typeVoluntary": "تطوعي / سنة",
     "reminderChannelName": "تذكيرات الصيام",
-    "reminderTitle": "تذكير بالصيام"
+    "reminderTitle": "تذكير بالصيام",
+    "balanceTitle": "أيام القضاء",
+    "balanceLine": "المتبقي: {{remaining}} · المقضيّ: {{madeUp}}",
+    "makeUpLine": "أيام القضاء: {{count}}",
+    "ramadanYear": "رمضان {{year}}",
+    "earlierYear": "سنة سابقة",
+    "laterYear": "سنة لاحقة",
+    "typeQadha": "قضاء",
+    "kindTitle": "أيّ صيام كان؟",
+    "kindBody": "لديك أيام من رمضان لم تُقضَ بعد.",
+    "kindQadha": "صيام قضاء",
+    "kindVoluntary": "صيام تطوّع",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "الشيعة — الاثنا عشرية",

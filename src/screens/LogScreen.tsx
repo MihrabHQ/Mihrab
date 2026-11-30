@@ -121,7 +121,10 @@ import {
   fastStateOf,
   type FastEntry,
 } from '../fasting/fasting';
-import { writeFasted, writeFastCleared } from '../fasting/fastWrites';
+import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
+import { fastBalance } from '../fasting/balance';
+import { ODD_NIGHT_DAYS } from '../ramadan/ramadanYear';
+import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import { tabularNumeralStyle } from '../theme/textScale';
 import { useClockFormatter } from '../hooks/useClockFormatter';
@@ -630,22 +633,48 @@ export function LogScreen() {
     [draftNotes, entries, selected, persistJournal],
   );
 
-  // A day marked not fasted is not a fast: the row says "kept" only for one.
-  const dayFast = fastStateOf(findFastEntry(fasts, selected)) === 'fasted';
+  // Fasted, not fasted, or nothing said (`fasting/fasting.ts`).
+  const dayFastState = fastStateOf(findFastEntry(fasts, selected));
+  const dayFast = dayFastState === 'fasted';
+  // Ramadan is a property of the DAY being logged, not of the day the
+  // logging happens on — back-filling a fast in Ramadan from the week
+  // after must still record it as a Ramadan fast.
+  const selectedRamadanDay = ramadanDayNumber(dateFromKey(selected));
+  /** Ramadan fasts still to make up, every year together (`fasting/balance.ts`). */
+  const makeUp = useMemo(
+    () =>
+      fastBalance(
+        fasts,
+        { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts },
+        today,
+      ),
+    [fasts, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, today],
+  );
+  /** "Make-up or voluntary?" — asked when a fast outside Ramadan could pay a day owed. */
+  const [askFastKind, setAskFastKind] = useState(false);
   const toggleFast = useCallback(() => {
     // The screen's own lock (above): nothing is written before its read.
     // The writer reads the store again itself (`fasting/fastWrites`).
     if (!hydratedRef.current) return;
-    if (dayFast) {
+    if (dayFastState !== 'blank') {
       void writeFastCleared(selected);
       return;
     }
-    // Ramadan is a property of the DAY being logged, not of the day the
-    // logging happens on — back-filling a fast in Ramadan from the week
-    // after must still record it as a Ramadan fast.
-    const ramadanDay = ramadanDayNumber(dateFromKey(selected));
-    void writeFasted(selected, ramadanDay != null ? 'ramadan' : 'voluntary');
-  }, [selected, dayFast]);
+    if (selectedRamadanDay != null) {
+      void writeFasted(selected, 'ramadan');
+      return;
+    }
+    if (makeUp.remaining > 0) {
+      setAskFastKind(true);
+      return;
+    }
+    void writeFasted(selected, 'voluntary');
+  }, [selected, dayFastState, selectedRamadanDay, makeUp.remaining]);
+  /** A Ramadan day not fasted: owed (`fasting/balance.ts`). */
+  const markNotFasted = useCallback(() => {
+    if (!hydratedRef.current) return;
+    void writeNotFasted(selected);
+  }, [selected]);
 
   // ── The graph ────────────────────────────────────────────────────────
   /**
@@ -1526,12 +1555,22 @@ export function LogScreen() {
               <Text style={[styles.fastState, { color: palette.text }]} numberOfLines={2}>
                 {dayFast
                   ? t('fasting.statusKept')
+                  : dayFastState === 'not-fasted'
+                  ? t('ramadan.fastNotFasted', 'Not fasted')
                   : ramadanDay != null
                   ? t('fasting.ramadanDayLabel', { day: ramadanDay })
                   : isSunnahDay
                   ? t('fasting.statusRecommended')
                   : t('log.noFastLogged')}
               </Text>
+              {/* The night that ends this day's dawn is one of the odd
+                  nights of the last ten — a plain label, nothing more
+                  (docs/ramadan-excused-plan.md §4.9). */}
+              {ramadanDay != null && ODD_NIGHT_DAYS.includes(ramadanDay) ? (
+                <Text style={[styles.fastMeta, { color: palette.muted }]} numberOfLines={1}>
+                  {t('ramadan.oddNight', 'An odd night of the last ten nights')}
+                </Text>
+              ) : null}
               <Text style={[styles.fastMeta, { color: palette.accent }]} numberOfLines={1}>
                 {maghrib
                   ? `${t('log.iftarAt', {
@@ -1541,18 +1580,31 @@ export function LogScreen() {
                   : `${t('log.allUpcoming', 'All upcoming')} →`}
               </Text>
             </Pressable>
+            {/* A Ramadan day with nothing said has two answers, not one:
+                a day not fasted is a fast owed. */}
+            {dayFastState === 'blank' && ramadanDay != null ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('ramadan.fastNotFasted', 'Not fasted')}
+                onPress={markNotFasted}
+                style={[styles.fastCta, { backgroundColor: palette.controlBg }]}>
+                <Text style={[styles.fastCtaLabel, { color: palette.text }]}>
+                  {t('ramadan.fastNotFasted', 'Not fasted')}
+                </Text>
+              </Pressable>
+            ) : null}
             {/* Neutral wording in both states: "Mark TODAY as fasted" was
                 a lie on every day but one, now that older days open here. */}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
-                dayFast ? t('log.unmarkFasted') : t('log.markFasted')
+                dayFastState !== 'blank' ? t('log.unmarkFasted') : t('log.markFasted')
               }
               onPress={toggleFast}
               style={[
                 styles.fastCta,
                 {
-                  backgroundColor: dayFast
+                  backgroundColor: dayFastState !== 'blank'
                     ? palette.controlBg
                     : palette.accentSolid,
                 },
@@ -1561,13 +1613,46 @@ export function LogScreen() {
               <Text
                 style={[
                   styles.fastCtaLabel,
-                  { color: dayFast ? palette.text : palette.onAccent },
+                  { color: dayFastState !== 'blank' ? palette.text : palette.onAccent },
                 ]}
               >
-                {dayFast ? t('log.unmarkFasted') : t('log.markFasted')}
+                {dayFastState !== 'blank' ? t('log.unmarkFasted') : t('log.markFasted')}
               </Text>
             </Pressable>
           </View>
+          {/* Ramadan days still owed, every year together — one quiet line
+              while there are any, and it opens the fasting page that says
+              which. */}
+          {makeUp.remaining > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('fasting.makeUpLine', { count: makeUp.remaining })}
+              onPress={() => navigation.navigate('Fasting' as never)}
+              style={[styles.panelSection, styles.fastSection]}>
+              <Text style={[styles.fastMeta, { color: palette.accent }]}>
+                {`${t('fasting.makeUpLine', { count: makeUp.remaining })} →`}
+              </Text>
+            </Pressable>
+          ) : null}
+          <RamadanChoiceSheet
+            question={
+              askFastKind
+                ? {
+                    title: t('fasting.kindTitle', 'Which fast was it?'),
+                    body: t('fasting.kindBody'),
+                    answers: [
+                      { id: 'qadha' as const, label: t('fasting.kindQadha', 'A make-up fast') },
+                      { id: 'voluntary' as const, label: t('fasting.kindVoluntary', 'A voluntary fast') },
+                    ],
+                  }
+                : null
+            }
+            onAnswer={kind => {
+              setAskFastKind(false);
+              if (hydratedRef.current) void writeFasted(selected, kind);
+            }}
+            onCancel={() => setAskFastKind(false)}
+          />
         </Animated.View>
 
         {!hydrated ? (

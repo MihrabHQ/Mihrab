@@ -2047,7 +2047,19 @@
     "typeRamadan": "Ramadan",
     "typeVoluntary": "Volontaire / Sunna",
     "reminderChannelName": "Rappels de jeûne",
-    "reminderTitle": "Rappel de jeûne"
+    "reminderTitle": "Rappel de jeûne",
+    "balanceTitle": "Jeûnes à rattraper",
+    "balanceLine": "À rattraper : {{remaining}} · rattrapés : {{madeUp}}",
+    "makeUpLine": "Jeûnes à rattraper : {{count}}",
+    "ramadanYear": "Ramadan {{year}}",
+    "earlierYear": "Année précédente",
+    "laterYear": "Année suivante",
+    "typeQadha": "Rattrapage",
+    "kindTitle": "De quel jeûne s’agit-il ?",
+    "kindBody": "Vous avez des jours de Ramadan à rattraper.",
+    "kindQadha": "Un jeûne de rattrapage",
+    "kindVoluntary": "Un jeûne surérogatoire",
+    "cellA11y": "{{date}} : {{state}}"
   },
   "methods": {
     "0": "Chiisme — Ithna Ashari",

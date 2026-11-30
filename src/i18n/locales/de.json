@@ -2046,7 +2046,19 @@
     "typeRamadan": "Ramadan",
     "typeVoluntary": "Freiwillig / Sunnah",
     "reminderChannelName": "Fasten-Erinnerungen",
-    "reminderTitle": "Fasten-Erinnerung"
+    "reminderTitle": "Fasten-Erinnerung",
+    "balanceTitle": "Nachzuholende Fastentage",
+    "balanceLine": "Noch nachzuholen: {{remaining}} · nachgeholt: {{madeUp}}",
+    "makeUpLine": "Nachzuholende Fastentage: {{count}}",
+    "ramadanYear": "Ramadan {{year}}",
+    "earlierYear": "Früheres Jahr",
+    "laterYear": "Späteres Jahr",
+    "typeQadha": "Nachholfasten",
+    "kindTitle": "Welches Fasten war es?",
+    "kindBody": "Du hast Ramadan-Tage nachzuholen.",
+    "kindQadha": "Ein Nachholfasten",
+    "kindVoluntary": "Ein freiwilliges Fasten",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Schia — Ithna Ashari",

@@ -1,89 +1,77 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { rescheduleFastingReminders } from '../notifications/fastingReminders';
-import {
-  durableEncryptedGet,
-  durableEncryptedSet,
-} from '../storage/durableWrite';
 import { useAppPalette } from '../hooks/useAppPalette';
+import { useRenderClock } from '../hooks/useRenderClock';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import { cardEdgeStyle } from '../theme/chrome';
 import { Group, Row, Tile } from '../components/ui';
-import { CrescentIcon } from '../theme/icons';
 import { gregorianToHijri } from '../hijri/convert';
-import { isRamadan } from '../hijri/events';
+import { getNextRamadanStart, getUpcomingFastingEvents } from '../hijri/upcomingEvents';
+import { dayKey as civilDayKey, usePracticeHistory } from '../practice/practiceStore';
 import {
-  getNextRamadanStart,
-  getUpcomingFastingEvents,
-} from '../hijri/upcomingEvents';
-import {
-  notifyPracticeChanged,
-  primePractice,
-} from '../practice/practiceStore';
-import {
-  coerceFastEntries,
   computeFastStats,
-  isRecommendedVoluntaryFastDay,
-  ramadanDayNumber,
+  fastStateOf,
+  findFastEntry,
   liveFasts,
-  upsertFastEntry,
-  type FastEntry,
+  type FastState,
 } from '../fasting/fasting';
-
-/**
- * Encrypted-storage key for the fasting log — task #62.
- *
- * Fasting history reveals religious practice (which days are kept, when
- * the user is fasting voluntarily, qadha records). It must never sit in
- * plaintext on disk. EncryptedStorage uses platform native APIs:
- *   • iOS — Keychain Services with kSecClassGenericPassword.
- *   • Android — EncryptedSharedPreferences (Android Keystore-backed).
- *
- * Mirrors the pattern from LogScreen so both PII collections share
- * the same trust boundary.
- */
-const FASTING_KEY = 'prayerapp.fasting.v1';
+import { fastBalance } from '../fasting/balance';
+import { writeFastCleared, writeFasted, writeNotFasted } from '../fasting/fastWrites';
+import {
+  addDaysKey,
+  civilFirstDayOf,
+  daysBetween,
+  ramadanYearFor,
+} from '../ramadan/ramadanYear';
+import { formatCivilDay } from '../ramadan/formatDay';
+import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE, typeStyle } from '../theme/typography';
-import {
-  TABULAR_MAX_FONT_SCALE,
-  tabularNumeralStyle,
-} from '../theme/textScale';
+import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../theme/textScale';
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 
+/** How many Ramadans back the grid steps (docs/ramadan-excused-plan.md D12). */
+const YEARS_BACK = 5;
+
+type CellAnswer = 'fasted' | 'not-fasted' | 'clear';
+
 /**
- * FastingScreen — task #29 UI shell.
+ * The fasting page — a VIEW of the one fasting record
+ * (docs/ramadan-excused-plan.md T7).
  *
- * Surfaces today's fast status + completed-day grid + streak. The data
- * layer is pure (`src/fasting/fasting.ts`); this screen is the visual
- * face. Storage of `entries` is held in component state for the shell;
- * the next pass wires it through to encrypted storage (the `secureStorage`
- * SECURE_FIELD_NAMES list already reserves a `fasting` slot).
+ * It used to keep its own copy of the storage key, read it on its own and
+ * write it on its own, beside the Log doing the same: two writers, each
+ * with its own idea of what the store held. Now it reads what every
+ * surface reads (`practiceStore`) and writes through the one writer
+ * (`fasting/fastWrites`).
  *
- * The 30-day Ramadan grid only renders when today is in Ramadan
- * (Hijri-derived). Outside Ramadan, the screen shows the Sunnah
- * voluntary-fast tracker (Mondays/Thursdays, white days, Arafah, Ashura).
+ * What it shows:
+ *   • the days to Ramadan, under 90 days out;
+ *   • the Ramadan fasts still to make up, per year (`fasting/balance.ts`);
+ *   • a Ramadan as a grid of its own days — 29 or 30, by the month the
+ *     user confirmed — for this year and the five before, each day
+ *     tappable. (The grid it replaces looked days up under keys no fast
+ *     was ever stored by, and so never showed one.);
+ *   • the totals, the day-before reminder, the recommended fasts coming
+ *     up, and every fast recorded.
  */
 export function FastingScreen() {
-  // Pads its own end; the stack reserves nothing here (pageBottom.ts).
   const bottom = useScrollBottomInset();
-  // Subscribe to width changes so future master-detail layouts pick up
-  // the new breakpoint without a forced remount. iPad/Mac (#33) baseline.
   useBreakpoint();
   const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { palette } = useAppPalette();
   const { settings, updateSettings } = usePrayerSettings();
+  const store = usePracticeHistory();
+  const hijriVersion = useHijriCalendarVersion();
+  const renderClock = useRenderClock();
 
-  const [entries, setEntries] = useState<FastEntry[]>([]);
-  const [hydrated, setHydrated] = useState(false);
-
-  // Re-schedule fasting reminders whenever the toggle or hour changes.
-  // Also fires on first mount so a fresh install picks them up.
   useEffect(() => {
     void rescheduleFastingReminders({
       enabled: settings.fastingRemindersEnabled,
@@ -91,490 +79,324 @@ export function FastingScreen() {
     });
   }, [settings.fastingRemindersEnabled, settings.fastingReminderHour]);
 
-  const onToggleReminders = useCallback(
-    (next: boolean) => {
-      updateSettings({ fastingRemindersEnabled: next });
-    },
-    [updateSettings],
+  const now = useMemo(() => new Date(renderClock), [renderClock]);
+  const today = civilDayKey(now);
+  const opts = useMemo(
+    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts }),
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
   );
+  const fasts = store.fasts;
+  const live = useMemo(() => liveFasts(fasts), [fasts]);
+  const stats = useMemo(() => computeFastStats(fasts, now), [fasts, now]);
+  const balance = useMemo(() => fastBalance(fasts, opts, today), [fasts, opts, today]);
 
-  // Hydrate from encrypted storage on mount. coerceFastEntries silently
-  // drops malformed entries so a corrupted blob doesn't crash the screen.
-  useEffect(() => {
-    let cancelled = false;
-    durableEncryptedGet(FASTING_KEY)
-      .then(raw => {
-        if (cancelled) return;
-        if (raw) {
-          try {
-            setEntries(coerceFastEntries(JSON.parse(raw)));
-          } catch (e) {
-            console.warn('FastingScreen: malformed stored entries', e);
-          }
-        }
-      })
-      .catch(e => {
-        // Read failure is rare but surface-loud — silent failure here
-        // would lead to overwriting on next save and DESTROYING the
-        // user's fasting log. The standing rule (#82) is that user
-        // data must never go missing; we'd rather keep the screen empty
-        // until the next mount than risk that.
-        console.warn('FastingScreen: load failed', e);
-      })
-      .finally(() => {
-        if (!cancelled) setHydrated(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Persist on every change. Skip the initial hydration tick so we don't
-  // immediately overwrite stored data with the empty default.
-  const persistedAtLeastOnce = useRef(false);
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!persistedAtLeastOnce.current) {
-      persistedAtLeastOnce.current = true;
-      // First post-hydrate render — entries reflects what's already on disk,
-      // no write needed. Subsequent changes will write through the next time
-      // this effect fires.
-      return;
-    }
-    // Published BEFORE the write, the way the Log screen publishes its own.
-    //
-    // Notifying only on success meant every other surface — Home's Today
-    // summary, the practice graph, the widget — sat on the old value for as
-    // long as the encrypted write took, and on failure sat on it forever
-    // while this screen showed the new one. Priming hands over the value we
-    // already have, so they agree on the same frame as the tap.
-    primePractice({ fasts: entries });
-    durableEncryptedSet(FASTING_KEY, JSON.stringify(entries)).catch(e => {
-      // Retry-exhausted failure. The screen's optimistic state stands and
-      // the next change triggers another round, but the shared store must
-      // not keep quoting a value that never reached disk: drop the cache so
-      // everyone re-reads the truth.
-      console.warn('FastingScreen: persist failed after retries', e);
-      notifyPracticeChanged();
+  // The latest Ramadan that has begun: this Hijri year's, or last year's
+  // before this year's has come.
+  const latestYear = useMemo(() => {
+    const y = gregorianToHijri(now).year;
+    const R = civilFirstDayOf(y, 9);
+    return R && today >= R ? y : y - 1;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [now, today, hijriVersion]);
+  const [shownYear, setShownYear] = useState<number | null>(null);
+  const year = shownYear ?? latestYear;
+  const ramadan = useMemo(
+    () => ramadanYearFor(year, today, opts),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [year, today, opts, hijriVersion],
+  );
+  const cells = useMemo(() => {
+    if (!ramadan) return [];
+    const length = ramadan.end ? daysBetween(ramadan.start, ramadan.end) : 30;
+    return Array.from({ length }, (_, i) => {
+      const date = addDaysKey(ramadan.start, i);
+      return { day: i + 1, date, state: fastStateOf(findFastEntry(fasts, date)) };
     });
-  }, [entries, hydrated]);
+  }, [ramadan, fasts]);
 
-  const now = useMemo(() => new Date(), []);
-  const todayKey = useMemo(() => formatLocalDate(now), [now]);
-  const hijriVersion = useHijriCalendarVersion();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const hijri = useMemo(() => gregorianToHijri(now), [now, hijriVersion]);
-  const inRamadan = isRamadan(hijri);
-  const ramadanDay = ramadanDayNumber(now);
-  /**
-   * What the screen shows is the LIVE rows: a deleted day is kept in the
-   * blob as a dated tombstone so the deletion can reach the other devices
-   * (`FastEntry.cleared`), and it is not a fast that happened.
-   */
-  const live = useMemo(() => liveFasts(entries), [entries]);
-  const todayEntry = live.find(e => e.date === todayKey);
-  const stats = useMemo(() => computeFastStats(entries, now), [entries, now]);
-  const isRecommended = useMemo(
-    () => isRecommendedVoluntaryFastDay(now),
-    [now],
-  );
-  // Mon/Thu encouragement copy applies to those weekdays specifically.
-  const dow = now.getDay(); // 0=Sun … 6=Sat
-  const isMondayOrThursday = dow === 1 || dow === 4;
-
-  // Upcoming high-reward fasting days (Ashura, Arafah, Ramadan, 6 of
-  // Shawwal, monthly White Days). Recompute when the date changes.
-  const upcomingEvents = useMemo(() => getUpcomingFastingEvents(now), [now]);
-
-  // Days until next Ramadan — when <90 days, surface a countdown card
-  // at the very top of the screen.
   const nextRamadan = useMemo(() => getNextRamadanStart(now), [now]);
-  const daysToRamadan = useMemo(() => {
-    if (!nextRamadan) return null;
-    const aMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const bMid = new Date(
-      nextRamadan.getFullYear(),
-      nextRamadan.getMonth(),
-      nextRamadan.getDate(),
-    );
-    return Math.max(0, Math.round((bMid.getTime() - aMid.getTime()) / 86_400_000));
-  }, [now, nextRamadan]);
-  const showRamadanCountdown =
-    !inRamadan && daysToRamadan != null && daysToRamadan <= 90;
+  const daysToRamadan = nextRamadan
+    ? Math.max(0, daysBetween(today, civilDayKey(nextRamadan)))
+    : null;
+  const inRamadan = ramadan != null && ramadan.start <= today && cells.length > 0 &&
+    today <= cells[cells.length - 1].date;
+  const showRamadanCountdown = !inRamadan && daysToRamadan != null && daysToRamadan <= 90;
+  const upcomingEvents = useMemo(() => getUpcomingFastingEvents(now), [now]);
+  const allLoggedDates = useMemo(
+    () => Array.from(new Set(live.map(e => e.date))).sort().reverse(),
+    [live],
+  );
 
-  // Month view: every logged fasting date sorted newest first. The
-  // user gets a complete history surface mirroring the journal layout.
-  const allLoggedDates = useMemo(() => {
-    const seen = new Set<string>();
-    for (const e of live) seen.add(e.date);
-    return Array.from(seen).sort().reverse();
-  }, [live]);
+  // A grid day tapped: fasted, not fasted, or cleared.
+  const [asking, setAsking] = useState<{ date: string; state: FastState } | null>(null);
+  const answerCell = useCallback(
+    (id: CellAnswer) => {
+      if (!asking || !store.hydrated) return;
+      if (id === 'fasted') void writeFasted(asking.date, 'ramadan');
+      else if (id === 'not-fasted') void writeNotFasted(asking.date);
+      else void writeFastCleared(asking.date);
+      setAsking(null);
+    },
+    [asking, store.hydrated],
+  );
 
-  const onToggleToday = useCallback(() => {
-    const type = inRamadan ? 'ramadan' : 'voluntary';
-    setEntries(prev =>
-      upsertFastEntry(prev, todayKey, {
-        type,
-        completed: !(todayEntry?.completed ?? false),
-      }),
-    );
-  }, [inRamadan, todayEntry?.completed, todayKey]);
+  const stateWord = (state: FastState) =>
+    state === 'fasted'
+      ? t('ramadan.fastCheckFasted', 'Fasted')
+      : state === 'not-fasted'
+        ? t('ramadan.fastNotFasted', 'Not fasted')
+        : '–';
 
   return (
     <ScrollView
       style={[styles.scroll, { backgroundColor: palette.bg }]}
       contentContainerStyle={[styles.content, { paddingBottom: SPACING.lg + bottom }]}
       contentInsetAdjustmentBehavior="automatic">
-      {/* The gap belongs to the stack, not to `contentContainerStyle`.
-          That gap separates the ScrollView's DIRECT children, and since
-          the centred column went in there has been exactly one of those,
-          so it separated nothing and the cards sat flush against each
-          other. Both props: CenteredColumn is a pass-through on a phone
-          and only grows its inner column on a tablet or a Mac. See
-          duaCardSpacing, which pins this for every screen that does it. */}
+      {/* The gap belongs to the stack (see duaCardSpacing). */}
       <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
-      {/* Ramadan countdown — only when <= 90 days away. Sits at the top
-          to reflect the user's spec: build anticipation as Ramadan
-          approaches, fade away once we're in the month. */}
-      {showRamadanCountdown ? (
-        <View
-          style={[
-            styles.ramadanCountdown,
-            {
-              backgroundColor: palette.accentBg,
-              borderRadius: RADIUS.md,
-              ...cardEdgeStyle(palette),
-            },
-          ]}>
-          <Text style={[typeStyle('label'), { color: palette.muted }]}>
-            {t('fasting.ramadanCountdownLabel', 'Ramadan begins in')}
-          </Text>
-          <Text
-            style={[typeStyle('title1'), tabularNumeralStyle, { color: palette.accent }]}
-            maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-            {t('fasting.daysCount', { count: daysToRamadan ?? 0, defaultValue: '{{count}} days' })}
-          </Text>
-        </View>
-      ) : null}
-
-      <View
-        style={[
-          styles.heroCard,
-          {
-            backgroundColor: palette.accentBg,
-            borderRadius: RADIUS.lg,
-            ...cardEdgeStyle(palette),
-          },
-        ]}>
-        <View style={styles.heroRow}>
-          <CrescentIcon color={palette.accentSolid} size={28} />
-          <Text style={[typeStyle('label'), { color: palette.muted }]}>
-            {inRamadan
-              ? t('fasting.ramadanDayLabel', { day: ramadanDay ?? 0 })
-              : t('fasting.todayLabel')}
-          </Text>
-        </View>
-        {/* Mon/Thu Sunnah encouragement — the Prophet ﷺ used to fast on
-            Mondays and Thursdays. Surface this gently, only on those
-            weekdays and only outside Ramadan. */}
-        {!inRamadan && isMondayOrThursday ? (
-          <Text style={[typeStyle('footnote'), { color: palette.muted, fontStyle: 'italic' }]}>
-            {dow === 1
-              ? t(
-                  'fasting.mondayEncouragement',
-                  'Monday is a Sunnah fast — deeds are presented to Allah on Mondays and Thursdays.',
-                )
-              : t(
-                  'fasting.thursdayEncouragement',
-                  'Thursday is a Sunnah fast — deeds are presented to Allah on Mondays and Thursdays.',
-                )}
-          </Text>
+        {showRamadanCountdown ? (
+          <View
+            style={[
+              styles.ramadanCountdown,
+              { backgroundColor: palette.accentBg, borderRadius: RADIUS.md, ...cardEdgeStyle(palette) },
+            ]}>
+            <Text style={[typeStyle('label'), { color: palette.muted }]}>
+              {t('fasting.ramadanCountdownLabel', 'Ramadan begins in')}
+            </Text>
+            <Text
+              style={[typeStyle('title1'), tabularNumeralStyle, { color: palette.accent }]}
+              maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
+              {t('fasting.daysCount', { count: daysToRamadan ?? 0, defaultValue: '{{count}} days' })}
+            </Text>
+          </View>
         ) : null}
-        <Text style={[typeStyle('title2'), { color: palette.text }]}>
-          {todayEntry?.completed
-            ? t('fasting.statusKept')
-            : isRecommended
-              ? t('fasting.statusRecommended')
-              : t('fasting.statusOptional')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            todayEntry?.completed
-              ? t('fasting.unmarkCta')
-              : t('fasting.markCta')
-          }
-          onPress={onToggleToday}
-          style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-            styles.primary,
-            { backgroundColor: palette.accent, borderRadius: RADIUS.sm },
-            pressed && { opacity: 0.85 }, hovered && { opacity: 0.92 },
-          ]}>
-          <Text style={[typeStyle('headline'), { color: palette.bg }]}>
-            {todayEntry?.completed
-              ? t('fasting.unmarkCta')
-              : t('fasting.markCta')}
-          </Text>
-        </Pressable>
-        {/* Encouragement copy — task #95, adapting to the user's progress.
-            Inside the hero, as its last line, rather than floating loose
-            between the hero and the numbers with no container and no role
-            (redesign-plan B.9.2). */}
-        <Text style={[typeStyle('footnote'), styles.encouragement, { color: palette.muted }]}>
-          {stats.currentStreak >= 3
-            ? t('fasting.encourageStreak', 'Mashallah, {{count}}-day streak. Keep it up.', { count: stats.currentStreak })
-            : (stats.ramadanDaysKept + stats.voluntaryDaysKept) >= 1
-            ? t('fasting.encourageActive', 'Every fast counts. May Allah accept it.')
-            : t('fasting.encourageEmpty', 'Log your first fast to start tracking.')}
-        </Text>
-      </View>
 
-      {/* Numbers on the page, not three cards (redesign-plan P3). */}
-      <View style={styles.statsRow}>
-        <Tile label={t('fasting.statRamadan')} value={String(stats.ramadanDaysKept)} />
-        <Tile label={t('fasting.statVoluntary')} value={String(stats.voluntaryDaysKept)} />
-        <Tile label={t('fasting.statStreak')} value={String(stats.currentStreak)} />
-      </View>
+        {/* What is owed, per year — counted, never ruled on. */}
+        {balance.years.length > 0 ? (
+          <>
+            <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
+              {t('fasting.balanceTitle', 'Fasts to make up')}
+            </Text>
+            <Group>
+              {balance.years.map(y => (
+                <Row
+                  key={y.hijriYear}
+                  title={t('fasting.ramadanYear', { year: y.hijriYear })}
+                  subtitle={t('fasting.balanceLine', { remaining: y.remaining, madeUp: y.madeUp })}
+                />
+              ))}
+            </Group>
+          </>
+        ) : null}
 
-      {inRamadan ? (
+        {/* A Ramadan, day by day. */}
         <View
           style={[
             styles.gridCard,
-            {
-              backgroundColor: palette.card,
-              borderRadius: RADIUS.md,
-              ...cardEdgeStyle(palette),
-            },
+            { backgroundColor: palette.card, borderRadius: RADIUS.md, ...cardEdgeStyle(palette) },
           ]}>
-          <Text style={[typeStyle('label'), { color: palette.muted }]}>
-            {t('fasting.gridLabel')}
-          </Text>
+          <View style={styles.yearRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('fasting.earlierYear', 'Earlier year')}
+              accessibilityState={{ disabled: year <= latestYear - YEARS_BACK }}
+              disabled={year <= latestYear - YEARS_BACK}
+              onPress={() => setShownYear(year - 1)}
+              hitSlop={12}
+              style={[styles.yearStep, year <= latestYear - YEARS_BACK && styles.dim]}>
+              <Text style={[typeStyle('headline'), { color: palette.accent }]}>‹</Text>
+            </Pressable>
+            <Text style={[typeStyle('label'), styles.yearLabel, { color: palette.muted }]}>
+              {t('fasting.ramadanYear', { year })}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('fasting.laterYear', 'Later year')}
+              accessibilityState={{ disabled: year >= latestYear }}
+              disabled={year >= latestYear}
+              onPress={() => setShownYear(year + 1)}
+              hitSlop={12}
+              style={[styles.yearStep, year >= latestYear && styles.dim]}>
+              <Text style={[typeStyle('headline'), { color: palette.accent }]}>›</Text>
+            </Pressable>
+          </View>
           <View style={styles.grid}>
-            {Array.from({ length: 30 }, (_, i) => {
-              const day = i + 1;
-              const dateKey = ramadanDateKeyForDay(day, hijri.year);
-              const entry = live.find(e => e.date === dateKey);
-              const isToday = day === ramadanDay;
+            {cells.map(cell => {
+              const future = cell.date > today;
+              const isToday = cell.date === today;
               return (
-                <View
-                  key={day}
-                  accessibilityLabel={t('fasting.gridDayA11y', {
-                    day,
-                    state: entry?.completed ? '✓' : '–',
+                <Pressable
+                  key={cell.date}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('fasting.cellA11y', {
+                    date: formatCivilDay(cell.date, lang),
+                    state: future ? '' : stateWord(cell.state),
                   })}
+                  accessibilityState={{ disabled: future || !store.hydrated }}
+                  disabled={future || !store.hydrated}
+                  onPress={() => setAsking({ date: cell.date, state: cell.state })}
                   style={[
                     styles.gridCell,
                     {
-                      backgroundColor: entry?.completed
-                        ? palette.accent
-                        : palette.bg,
+                      backgroundColor:
+                        cell.state === 'fasted'
+                          ? palette.accent
+                          : cell.state === 'not-fasted'
+                            ? palette.controlBg
+                            : palette.bg,
                       borderColor: isToday ? palette.accent : palette.border,
                       borderRadius: RADIUS.xs,
                     },
+                    future && styles.dim,
                   ]}>
                   <Text
                     style={[
                       typeStyle('footnote'),
                       tabularNumeralStyle,
                       {
-                        color: entry?.completed ? palette.bg : palette.text,
+                        color: cell.state === 'fasted' ? palette.bg : palette.text,
                         fontWeight: isToday ? '500' : '400',
+                        textDecorationLine: cell.state === 'not-fasted' ? 'line-through' : 'none',
                       },
                     ]}
                     maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-                    {day}
+                    {cell.day}
                   </Text>
-                </View>
+                </Pressable>
               );
             })}
           </View>
         </View>
-      ) : null}
 
-      {/* Reminder toggle (#98) — schedules a notification the evening
-          before each Mon/Thu and special fasting day. */}
-      <View
-        style={[
-          styles.reminderCard,
-          { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
-        ]}>
-        <View style={styles.reminderTextCol}>
-          <Text style={[styles.reminderTitle, { color: palette.text }]}>
-            {t('fasting.reminderToggleTitle', 'Day-before reminder')}
-          </Text>
-          <Text style={[styles.reminderBody, { color: palette.muted }]}>
-            {settings.fastingRemindersEnabled
-              ? t(
-                  'fasting.reminderToggleOn',
-                  'You\'ll get a gentle notification at {{hour}}:00 the evening before each Sunnah fast.',
-                  { hour: settings.fastingReminderHour },
-                )
-              : t(
-                  'fasting.reminderToggleOff',
-                  'Get notified the evening before each Mon/Thu and special fasting day.',
-                )}
-          </Text>
+        <View style={styles.statsRow}>
+          <Tile label={t('fasting.statRamadan')} value={String(stats.ramadanDaysKept)} />
+          <Tile label={t('fasting.statVoluntary')} value={String(stats.voluntaryDaysKept)} />
+          <Tile label={t('fasting.statStreak')} value={String(stats.currentStreak)} />
         </View>
-        <Switch
-          accessibilityLabel={t('fasting.reminderToggleA11y', 'Enable day-before fasting reminders')}
-          value={settings.fastingRemindersEnabled}
-          onValueChange={onToggleReminders}
-          trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-          // Thumb stays light in BOTH states so it remains visible
-          // against the accent-coloured track when on. Previously the
-          // thumb was set to the same accent colour, which made the
-          // whole switch look like a solid pill rather than a toggle
-          // (reported on iOS in v2.0.17).
-          thumbColor={'#ffffff'} // tokens-ok-line: a fixed light thumb, see above
-        />
-      </View>
 
-      {/* Upcoming high-reward fasting days, each with a "X days away"
-          countdown. Surfaces White Days (every Hijri month), Ashura,
-          Arafah, 6 of Shawwal, and Ramadan. */}
-      <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
-        {t('fasting.upcomingLabel', 'Upcoming fasting Sunnahs')}
-      </Text>
-      {/* One group of rows, not five cards (redesign-plan P3). Only the
-          nearest date takes the accent: five equally bold green countdowns
-          were five things asking for attention at once (B.9.3). */}
-      <Group>
-        {upcomingEvents.slice(0, 6).map(({ event, daysAway, gregorianDate }, i) => (
-          <Row
-            key={`${event.id}-${gregorianDate.toISOString().slice(0, 10)}`}
-            title={t(`events.${event.id}`, event.englishLabel)}
-            subtitle={
-              gregorianDate.toLocaleDateString(i18n.language, {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-              }) +
-              (event.spanDays && event.spanDays > 1
-                ? ` · ${t('fasting.daysSpan', { count: event.spanDays, defaultValue: '{{count}} days' })}`
-                : '')
-            }
-            trailing={
-              <Text
-                style={[
-                  styles.upcomingDays,
-                  tabularNumeralStyle,
-                  { color: i === 0 ? palette.accent : palette.muted },
-                ]}
-                maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-                {daysAway === 0
-                  ? t('common.today', 'Today')
-                  : t('fasting.daysAway', { count: daysAway, defaultValue: 'in {{count}}d' })}
-              </Text>
-            }
+        {/* Reminder toggle (#98) — the evening before each Mon/Thu and special fasting day. */}
+        <View style={[styles.reminderCard, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
+          <View style={styles.reminderTextCol}>
+            <Text style={[styles.reminderTitle, { color: palette.text }]}>
+              {t('fasting.reminderToggleTitle', 'Day-before reminder')}
+            </Text>
+            <Text style={[styles.reminderBody, { color: palette.muted }]}>
+              {settings.fastingRemindersEnabled
+                ? t('fasting.reminderToggleOn', { hour: settings.fastingReminderHour })
+                : t('fasting.reminderToggleOff')}
+            </Text>
+          </View>
+          <Switch
+            accessibilityLabel={t('fasting.reminderToggleA11y', 'Enable day-before fasting reminders')}
+            value={settings.fastingRemindersEnabled}
+            onValueChange={next => updateSettings({ fastingRemindersEnabled: next })}
+            trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
+            thumbColor={'#ffffff'} // tokens-ok-line: a fixed light thumb, visible on both tracks
           />
-        ))}
-      </Group>
+        </View>
 
-      {/* Month-view-style log: every fasting day the user has recorded,
-          newest first. Mirrors the Journal's history list (#82). */}
-      <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
-        {t('fasting.monthViewLabel', 'All logged fasts')}
-      </Text>
-      {allLoggedDates.length === 0 ? (
-        <Text style={[styles.emptyHint, { color: palette.muted }]}>
-          {t('fasting.noLogsYet', 'Days you keep will appear here.')}
+        <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
+          {t('fasting.upcomingLabel', 'Upcoming fasting Sunnahs')}
         </Text>
-      ) : (
         <Group>
-          {allLoggedDates.map(date => {
-            const entry = live.find(e => e.date === date);
-            if (!entry) return null;
-            return (
-              <Row
-                key={date}
-                title={date}
-                subtitle={
-                  entry.type === 'ramadan'
-                    ? t('fasting.typeRamadan', 'Ramadan')
-                    : t('fasting.typeVoluntary', 'Voluntary / Sunnah')
-                }
-                trailing={
-                  <Text
-                    style={[
-                      styles.upcomingDays,
-                      { color: entry.completed ? palette.accent : palette.muted },
-                    ]}>
-                    {entry.completed ? '✓' : '–'}
-                  </Text>
-                }
-              />
-            );
-          })}
+          {upcomingEvents.slice(0, 6).map(({ event, daysAway, gregorianDate }, i) => (
+            <Row
+              key={`${event.id}-${civilDayKey(gregorianDate)}`}
+              title={t(`events.${event.id}`, event.englishLabel)}
+              subtitle={
+                formatCivilDay(civilDayKey(gregorianDate), lang) +
+                (event.spanDays && event.spanDays > 1
+                  ? ` · ${t('fasting.daysSpan', { count: event.spanDays, defaultValue: '{{count}} days' })}`
+                  : '')
+              }
+              trailing={
+                <Text
+                  style={[styles.upcomingDays, tabularNumeralStyle, { color: i === 0 ? palette.accent : palette.muted }]}
+                  maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
+                  {daysAway === 0
+                    ? t('common.today', 'Today')
+                    : t('fasting.daysAway', { count: daysAway, defaultValue: 'in {{count}}d' })}
+                </Text>
+              }
+            />
+          ))}
         </Group>
-      )}
 
-      <Text style={[typeStyle('footnote'), { color: palette.muted, textAlign: 'center' }]}>
-        {t('fasting.privacyNote')}
-      </Text>
+        <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
+          {t('fasting.monthViewLabel', 'All logged fasts')}
+        </Text>
+        {allLoggedDates.length === 0 ? (
+          <Text style={[styles.emptyHint, { color: palette.muted }]}>
+            {t('fasting.noLogsYet', 'Days you keep will appear here.')}
+          </Text>
+        ) : (
+          <Group>
+            {allLoggedDates.map(date => {
+              const entry = findFastEntry(fasts, date);
+              if (!entry) return null;
+              const state = fastStateOf(entry);
+              return (
+                <Row
+                  key={date}
+                  title={formatCivilDay(date, lang)}
+                  subtitle={
+                    entry.type === 'ramadan'
+                      ? t('fasting.typeRamadan', 'Ramadan')
+                      : entry.type === 'qadha'
+                        ? t('fasting.typeQadha', 'Make-up')
+                        : t('fasting.typeVoluntary', 'Voluntary / Sunnah')
+                  }
+                  trailing={
+                    <Text
+                      style={[styles.upcomingDays, { color: state === 'fasted' ? palette.accent : palette.muted }]}>
+                      {state === 'fasted' ? '✓' : state === 'not-fasted' ? stateWord(state) : '–'}
+                    </Text>
+                  }
+                />
+              );
+            })}
+          </Group>
+        )}
+
+        <Text style={[typeStyle('footnote'), { color: palette.muted, textAlign: 'center' }]}>
+          {t('fasting.privacyNote')}
+        </Text>
       </CenteredColumn>
+      <RamadanChoiceSheet
+        question={
+          asking
+            ? {
+                title: t('ramadan.fastAskDayTitle', { date: formatCivilDay(asking.date, lang) }),
+                body: t('ramadan.fastAskDayBody'),
+                answers: [
+                  { id: 'fasted' as CellAnswer, label: t('ramadan.fastCheckFasted', 'Fasted') },
+                  { id: 'not-fasted' as CellAnswer, label: t('ramadan.fastNotFasted', 'Not fasted') },
+                  ...(asking.state !== 'blank'
+                    ? [{ id: 'clear' as CellAnswer, label: t('log.unmarkFasted') }]
+                    : []),
+                ],
+              }
+            : null
+        }
+        onAnswer={answerCell}
+        onCancel={() => setAsking(null)}
+      />
     </ScrollView>
   );
 }
 
-function formatLocalDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${dd}`;
-}
-
-/** Synthesize a synthetic date-key for Ramadan day N of year Y. The grid uses
- *  it as a stable cell identifier; actual entry date keys come from real
- *  Gregorian dates the user logs. The format intentionally differs from
- *  YYYY-MM-DD so the two namespaces never collide. */
-function ramadanDateKeyForDay(day: number, hijriYear: number): string {
-  return `H${hijriYear}-09-${String(day).padStart(2, '0')}`;
-}
-
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
-  content: {
-    padding: SPACING.lg,
-  },
+  content: { padding: SPACING.lg },
   stack: { gap: SPACING.md },
-  heroCard: {
-    padding: SPACING.lg,
-    gap: SPACING.sm,
-  },
-  heroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.xs,
-  },
-  primary: {
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    alignItems: 'center',
-    marginTop: SPACING.sm,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.xs,
-  },
-  gridCard: {
-    padding: SPACING.md,
-    gap: SPACING.sm,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-  },
-  gridCell: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  encouragement: { marginTop: 2 },
+  statsRow: { flexDirection: 'row', gap: SPACING.md, paddingHorizontal: SPACING.xs },
+  gridCard: { padding: SPACING.md, gap: SPACING.sm },
+  yearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  yearStep: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  yearLabel: { flex: 1, textAlign: 'center' },
+  dim: { opacity: 0.35 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
+  gridCell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   reminderCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -591,9 +413,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     gap: SPACING.xs,
   },
-  sectionTitle: {
-    marginTop: SPACING.sm,
-  },
+  sectionTitle: { marginTop: SPACING.sm },
   upcomingDays: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
-  emptyHint: { fontSize: TYPE.footnote.fontSize, textAlign: 'center', marginTop: SPACING.xs, marginBottom: SPACING.sm },
+  emptyHint: {
+    fontSize: TYPE.footnote.fontSize,
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+    marginBottom: SPACING.sm,
+  },
 });

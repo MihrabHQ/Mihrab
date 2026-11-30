@@ -2046,7 +2046,19 @@
     "typeRamadan": "Ramazan",
     "typeVoluntary": "Nafile / Sünnet",
     "reminderChannelName": "Oruç hatırlatmaları",
-    "reminderTitle": "Oruç hatırlatması"
+    "reminderTitle": "Oruç hatırlatması",
+    "balanceTitle": "Kaza edilecek oruçlar",
+    "balanceLine": "Kalan: {{remaining}} · kaza edilen: {{madeUp}}",
+    "makeUpLine": "Kaza edilecek oruçlar: {{count}}",
+    "ramadanYear": "Ramazan {{year}}",
+    "earlierYear": "Önceki yıl",
+    "laterYear": "Sonraki yıl",
+    "typeQadha": "Kaza",
+    "kindTitle": "Hangi oruçtu?",
+    "kindBody": "Kaza edilecek Ramazan günleriniz var.",
+    "kindQadha": "Kaza orucu",
+    "kindVoluntary": "Nafile oruç",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Şii — İsnâaşeriyye",

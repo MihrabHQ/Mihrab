@@ -2046,7 +2046,19 @@
     "typeRamadan": "رمضان",
     "typeVoluntary": "نفلی / سنت",
     "reminderChannelName": "روزے کی یاد دہانیاں",
-    "reminderTitle": "روزے کی یاد دہانی"
+    "reminderTitle": "روزے کی یاد دہانی",
+    "balanceTitle": "قضا روزے",
+    "balanceLine": "باقی: {{remaining}} · قضا کیے: {{madeUp}}",
+    "makeUpLine": "قضا روزے: {{count}}",
+    "ramadanYear": "رمضان {{year}}",
+    "earlierYear": "پچھلا سال",
+    "laterYear": "اگلا سال",
+    "typeQadha": "قضا",
+    "kindTitle": "یہ کون سا روزہ تھا؟",
+    "kindBody": "آپ کے رمضان کے کچھ روزے قضا باقی ہیں۔",
+    "kindQadha": "قضا روزہ",
+    "kindVoluntary": "نفل روزہ",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "شیعہ — اثنا عشری",

@@ -2046,7 +2046,19 @@
     "typeRamadan": "रमज़ान",
     "typeVoluntary": "नफ़्ल / सुन्नत",
     "reminderChannelName": "रोज़े की याद दिलाना",
-    "reminderTitle": "रोज़े की याद"
+    "reminderTitle": "रोज़े की याद",
+    "balanceTitle": "क़ज़ा रोज़े",
+    "balanceLine": "बाक़ी: {{remaining}} · क़ज़ा किए: {{madeUp}}",
+    "makeUpLine": "क़ज़ा रोज़े: {{count}}",
+    "ramadanYear": "रमज़ान {{year}}",
+    "earlierYear": "पिछला साल",
+    "laterYear": "अगला साल",
+    "typeQadha": "क़ज़ा",
+    "kindTitle": "यह कौन सा रोज़ा था?",
+    "kindBody": "आपके रमज़ान के कुछ रोज़े क़ज़ा बाक़ी हैं।",
+    "kindQadha": "क़ज़ा रोज़ा",
+    "kindVoluntary": "नफ़्ल रोज़ा",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "शिया — इस्ना अशरी",

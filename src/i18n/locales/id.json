@@ -2046,7 +2046,19 @@
     "typeRamadan": "Ramadan",
     "typeVoluntary": "Sukarela / Sunnah",
     "reminderChannelName": "Pengingat puasa",
-    "reminderTitle": "Pengingat puasa"
+    "reminderTitle": "Pengingat puasa",
+    "balanceTitle": "Puasa yang harus diganti",
+    "balanceLine": "Sisa: {{remaining}} · sudah diganti: {{madeUp}}",
+    "makeUpLine": "Puasa yang harus diganti: {{count}}",
+    "ramadanYear": "Ramadan {{year}}",
+    "earlierYear": "Tahun sebelumnya",
+    "laterYear": "Tahun berikutnya",
+    "typeQadha": "Qadha",
+    "kindTitle": "Puasa apa ini?",
+    "kindBody": "Anda masih punya utang puasa Ramadan.",
+    "kindQadha": "Puasa qadha",
+    "kindVoluntary": "Puasa sunah",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "Syiah — Itsna Asyariyah",

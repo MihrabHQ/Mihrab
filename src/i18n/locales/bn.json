@@ -2046,7 +2046,19 @@
     "typeRamadan": "রমজান",
     "typeVoluntary": "নফল / সুন্নাহ",
     "reminderChannelName": "রোজার অনুস্মারক",
-    "reminderTitle": "রোজার অনুস্মারক"
+    "reminderTitle": "রোজার অনুস্মারক",
+    "balanceTitle": "কাজা রোজা",
+    "balanceLine": "বাকি: {{remaining}} · কাজা করা: {{madeUp}}",
+    "makeUpLine": "কাজা রোজা: {{count}}",
+    "ramadanYear": "রমজান {{year}}",
+    "earlierYear": "আগের বছর",
+    "laterYear": "পরের বছর",
+    "typeQadha": "কাজা",
+    "kindTitle": "কোন রোজা ছিল?",
+    "kindBody": "আপনার রমজানের কিছু রোজা কাজা বাকি।",
+    "kindQadha": "কাজা রোজা",
+    "kindVoluntary": "নফল রোজা",
+    "cellA11y": "{{date}}: {{state}}"
   },
   "methods": {
     "0": "শিয়া — ইসনা আশারিয়া",

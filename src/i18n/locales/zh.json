@@ -2046,7 +2046,19 @@
     "typeRamadan": "斋月",
     "typeVoluntary": "自愿 / 圣行",
     "reminderChannelName": "斋戒提醒",
-    "reminderTitle": "斋戒提醒"
+    "reminderTitle": "斋戒提醒",
+    "balanceTitle": "需补的斋戒",
+    "balanceLine": "待补：{{remaining}} · 已补：{{madeUp}}",
+    "makeUpLine": "需补的斋戒：{{count}}",
+    "ramadanYear": "{{year}}年斋月",
+    "earlierYear": "上一年",
+    "laterYear": "下一年",
+    "typeQadha": "补斋",
+    "kindTitle": "这是哪种斋戒？",
+    "kindBody": "您还有斋月的斋戒需要补。",
+    "kindQadha": "补斋",
+    "kindVoluntary": "副功斋",
+    "cellA11y": "{{date}}：{{state}}"
   },
   "methods": {
     "0": "什叶派 — 十二伊玛目",

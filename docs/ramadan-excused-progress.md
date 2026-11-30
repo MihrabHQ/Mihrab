@@ -588,3 +588,75 @@ Screenshots in `~/Downloads/mihrab-ramadan-review/T6/`.
 `ramadan.oddNight` keys in the twelve languages other than English. In
 Arabic "Fasted" is first person (صُمتُ), as the pill is the reader's own
 record.
+
+## T7 — The Log and the Fasting page
+
+**What changed for the user.**
+- Log, a Ramadan day: the fast row is the day's own Ramadan fast. A
+  blank Ramadan day offers "Not fasted" beside "Mark as fasted", so a
+  missed day can be recorded rather than left empty. On the eves of the
+  odd nights of the last ten the day says so.
+- Log, outside Ramadan, with days owed: "Mark as fasted" asks once which
+  fast it was, a make-up fast or a voluntary one. With nothing owed it
+  does not ask. Under the fast row: "Fasts to make up: N →", to the
+  Fasting page.
+- Fasting page, rebuilt as a view over the one fast record: a grid per
+  Ramadan (this one and five back, arrows between years), each day
+  fasted, not fasted or blank, a tap gives the three choices. Above it,
+  per year: to make up · made up. Stats, the day-before reminder, the
+  upcoming list and the logged list (make-up fasts named as such) stay.
+- Removed from the Fasting page: the hero, its own "mark today" button
+  (the Log does that), and the Monday/Thursday encouragement text, which
+  quoted a hadith with no source in the app (§1.5 — see below).
+- The old grid never showed a fast: it keyed cells by a made-up date
+  that no write ever used. The new one reads the same entries the Log
+  writes.
+
+**Files.** `src/screens/LogScreen.tsx`, `src/screens/FastingScreen.tsx`
+(rewritten; no reads or writes of its own — all through
+`fasting/fastWrites.ts`), `src/storage/durableWrite.ts` (a comment),
+`__tests__/fastWrites.test.ts`, 13 locales: 12 `fasting.*` keys.
+
+**Tests added.** `fastWrites.test.ts`: the only writers of the fast
+record are `fastWrites.ts` and the snapshot store (FastingScreen and
+LogScreen no longer are); the storage key is declared once.
+`quickLogHydration.test.ts` now checks that `toggleFast` waits for the
+record and that LogScreen never writes the key itself.
+
+**Commands run and their result.** `npm run preflight`: green — 767
+suites, 11,131 tests.
+
+**Checked on a device.** `Mihrab_Shots_37`, Europe/Stockholm, clock at
+15 April 2027 (8 Dhul-Qaʿdah 1448), debug app with T5's Ramadan (8
+February – 9 March) and T6's fasted day 20: on the Fasting page days 5, 6
+and 7 marked not fasted → "To make up: 3 · made up: 0"; the Log shows
+"Fasts to make up: 3"; "Mark as fasted" today asks which fast → make-up;
+yesterday the same → Log "Fasts to make up: 1", Fasting page "To make up:
+1 · made up: 2". Clock put back (`auto_time 1`, date checked).
+Screenshots in `~/Downloads/mihrab-ramadan-review/T7/`.
+
+**Not verified.**
+- No render test for the grid or the kind sheet; device only.
+- Arabic / RTL, Minimal layout, dark theme, large type, tablet widths.
+- A year with more than one Ramadan owed (paying the oldest first is
+  covered by `fastBalance.test.ts`, not seen on screen).
+- The iPhone Duo.
+
+**Differences from the plan and why.**
+- The Fasting page lost its hero and "mark today": two places to log one
+  fast is how the old page drifted from the Log. One writer, one place to
+  tap.
+
+**For the maintainer to decide.**
+- The Monday/Thursday encouragement text is gone because it quoted a
+  hadith without a source. If you want it back, give the wording and the
+  reference and it goes in as a sourced line.
+- A not-fasted day is shown by a line through the number on a grey cell.
+  On round digits (6, 8, 9) the line is hard to see at phone size; a dot
+  or an outline would read better. Left as is for now.
+- The Log header's "Nothing owed ✓" counts prayers, and sits above a
+  fast balance of 3. Someone may read it as covering fasts too.
+
+**Strings needing native review.** The 12 `fasting.*` keys in the twelve
+languages other than English, above all `kindBody` ("You have Ramadan
+days to make up.") and `typeQadha`.
