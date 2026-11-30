@@ -57,6 +57,7 @@ import {
 } from '../settings/effectiveProvider';
 import { findPreset } from '../settings/locationPresets';
 import { applyOffsets } from '../settings/prayerOffsets';
+import { applyImsakRule } from '../providers/imsak';
 import { loadSettings } from '../settings/storage';
 import type { PrayerAppSettings } from '../settings/types';
 import type { TimingsMap } from '../types/prayer';
@@ -286,7 +287,9 @@ export async function republishWidgetPayload(
     // the PREVIOUS day's Maghrib, so this has to run over the whole window at
     // once, in this order, before anything is sliced off it.
     const window = injectNightTimes(
-      raw.map(day => applyOffsets(day, settings.prayerOffsets)),
+      raw.map(day =>
+        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+      ),
       now,
     );
     const optional = {
@@ -303,7 +306,7 @@ export async function republishWidgetPayload(
       ? filterOptionalTimes(
           injectNightTimes(
             [rawYesterday, raw[0]].map(day =>
-              applyOffsets(day, settings.prayerOffsets),
+              applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
             ),
             addDays(now, -1),
           )[0],

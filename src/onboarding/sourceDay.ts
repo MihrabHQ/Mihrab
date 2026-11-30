@@ -23,6 +23,7 @@ import {
   resolveCoordsFromSettings,
 } from '../settings/effectiveProvider';
 import { applyOffsets } from '../settings/prayerOffsets';
+import { applyImsakRule } from '../providers/imsak';
 import type { PrayerAppSettings } from '../settings/types';
 import type { TimingsMap } from '../types/prayer';
 
@@ -38,7 +39,8 @@ type SourceDaySettings = Pick<
   | 'calculationMethod'
   | 'school'
   | 'prayerOffsets'
->;
+> &
+  Partial<Pick<PrayerAppSettings, 'imsakRule'>>;
 
 /** The source Today will ask for these settings, or null without a place. */
 export function effectiveProviderFor(settings: SourceDaySettings) {
@@ -89,7 +91,14 @@ export function useSourceDay(
     })
       .then(d => {
         if (!live) return;
-        setDay({ key, timings: applyOffsets(d.timings, settings.prayerOffsets ?? {}) });
+        setDay({
+          key,
+          timings: applyImsakRule(
+            applyOffsets(d.timings, settings.prayerOffsets ?? {}),
+            settings.imsakRule,
+            settings.prayerOffsets,
+          ),
+        });
       })
       // No answer leaves the preview on screen, which is what it was for.
       .catch(() => undefined);

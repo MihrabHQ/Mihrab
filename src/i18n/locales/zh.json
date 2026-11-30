@@ -618,7 +618,12 @@
     "hadithOfDay": "每日圣训通知",
     "hadithOfDayHelp": "今日圣训——布哈里和穆斯林共同传述的一段——在您选择的时间推送。需要先下载圣训。",
     "hadithPlanReminder": "阅读计划提醒",
-    "hadithPlanReminderHelp": "在您的圣训阅读计划当天份额尚未读完的日子提醒。"
+    "hadithPlanReminderHelp": "在您的圣训阅读计划当天份额尚未读完的日子提醒。",
+    "imsakRule": "戒食时间",
+    "imsakRuleHelp": "每天早晨封斋开始的时间。许多人以晨礼时间为准。",
+    "imsakRule_source": "按数据来源",
+    "imsakRule_atFajr": "晨礼时",
+    "imsakRule_before": "晨礼前 {{count}} 分钟"
   },
   "locationSetup": {
     "headline": "设置您的位置",

@@ -39,6 +39,7 @@ import {
   DEFAULT_CUSTOM_ISHA_ANGLE,
 } from '../../prayer/calculationPreferences';
 import { HighLatitudeModal } from './HighLatitudeModal';
+import { ImsakRuleModal, imsakRuleLabel } from './ImsakRuleModal';
 
 type CalculationCardProps = {
   onOpenMethodPicker: () => void;
@@ -63,6 +64,9 @@ function CalculationCardImpl({
   const [highLatModal, setHighLatModal] = useState(false);
   const openHighLat = useCallback(() => setHighLatModal(true), []);
   const closeHighLat = useCallback(() => setHighLatModal(false), []);
+  const [imsakModal, setImsakModal] = useState(false);
+  const openImsak = useCallback(() => setImsakModal(true), []);
+  const closeImsak = useCallback(() => setImsakModal(false), []);
   // The angle fields hold what is typed; the setting takes it once it is a
   // number in range, so a half-typed "1" does not become 10°.
   const [fajrDraft, setFajrDraft] = useState<string | null>(null);
@@ -395,6 +399,26 @@ function CalculationCardImpl({
         }
         onPress={onOpenOffsetsModal}
       />
+      {/* When the fast begins: the source's own Imsak (the default), or
+          minutes before the Fajr shown — `providers/imsak.ts`. Asked once
+          more the evening before Ramadan. */}
+      <SettingsLinkRow
+        title={t('settings.imsakRule', 'Imsak')}
+        help={t('settings.imsakRuleHelp')}
+        value={imsakRuleLabel(settings.imsakRule, t)}
+        onPress={openImsak}
+      />
+      {/* Mounted only while open: a sheet that is not showing has no
+          business asking for the safe area. */}
+      {imsakModal ? (
+        <ImsakRuleModal
+          visible
+          current={settings.imsakRule}
+          palette={palette}
+          onSelect={rule => updateSettings({ imsakRule: rule })}
+          onClose={closeImsak}
+        />
+      ) : null}
     </SettingsGroup>
   );
 }

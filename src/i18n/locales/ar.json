@@ -622,7 +622,12 @@
     "hadithOfDay": "إشعار حديث اليوم",
     "hadithOfDayHelp": "حديث اليوم — مما اتفق عليه البخاري ومسلم — في الوقت الذي تختاره. ويتطلب تنزيل الأحاديث.",
     "hadithPlanReminder": "تذكير خطة القراءة",
-    "hadithPlanReminderHelp": "في الأيام التي لم يُقرأ فيها نصيب اليوم من خطة قراءة الحديث."
+    "hadithPlanReminderHelp": "في الأيام التي لم يُقرأ فيها نصيب اليوم من خطة قراءة الحديث.",
+    "imsakRule": "الإمساك",
+    "imsakRuleHelp": "وقت بدء الصيام كل صباح. كثيرون يجعلونه عند الفجر.",
+    "imsakRule_source": "كما يحدده المصدر",
+    "imsakRule_atFajr": "عند الفجر",
+    "imsakRule_before": "قبل الفجر بـ{{count}} د"
   },
   "locationSetup": {
     "headline": "حدّد موقعك",

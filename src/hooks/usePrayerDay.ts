@@ -222,6 +222,7 @@ export type PrayerDayState =
 // native modules.
 import { coordsChangedSignificantly } from '../utils/coords';
 import { applyOffsets, type PrayerOffsetMinutes } from '../settings/prayerOffsets';
+import { applyImsakRule, type ImsakRule } from '../providers/imsak';
 import { injectNightTimes } from '../utils/nightTimes';
 import { afterRun } from '../boot/launchWarp';
 
@@ -237,9 +238,15 @@ import { afterRun } from '../boot/launchWarp';
 function applyOffsetsToWeek(
   week: TimingsMap[],
   offsets: PrayerOffsetMinutes | undefined,
+  imsakRule: ImsakRule | undefined,
 ): TimingsMap[] {
-  if (!offsets || Object.keys(offsets).length === 0) return week;
-  return week.map(t => applyOffsets(t, offsets));
+  const noOffsets = !offsets || Object.keys(offsets).length === 0;
+  // The user's Imsak (`providers/imsak.ts`) after the offsets, so it counts
+  // back from the Fajr shown. 'source' leaves every day as it is.
+  if (noOffsets && (imsakRule == null || imsakRule === 'source')) return week;
+  return week.map(t =>
+    applyImsakRule(noOffsets ? t : applyOffsets(t, offsets), imsakRule, offsets),
+  );
 }
 
 /**
@@ -289,6 +296,7 @@ export function buildProvisionalWeek(params: {
   calculationMethod: PrayerAppSettings['calculationMethod'];
   school: PrayerAppSettings['school'];
   prayerOffsets: PrayerOffsetMinutes | undefined;
+  imsakRule?: ImsakRule;
   now: Date;
   /**
    * The source the week will come from. Türkiye Takvimi's calendar is not
@@ -325,7 +333,7 @@ export function buildProvisionalWeek(params: {
   }
   if (week.length === 0) return null;
   return injectNightTimes(
-    applyOffsetsToWeek(week, params.prayerOffsets),
+    applyOffsetsToWeek(week, params.prayerOffsets, params.imsakRule),
     params.now,
   );
 }
@@ -480,6 +488,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           calculationMethod: settings.calculationMethod,
           school: settings.school,
           prayerOffsets: settings.prayerOffsets,
+          imsakRule: settings.imsakRule,
           now: provisionalNow,
           provider,
         });
@@ -584,7 +593,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         // Apply offsets first, then derive the night times (Islamic Midnight +
         // Last Third) from the adjusted Maghrib/Fajr so they track any nudge.
         const offsettedWeek = injectNightTimes(
-          applyOffsetsToWeek(weekTimings, settings.prayerOffsets),
+          applyOffsetsToWeek(weekTimings, settings.prayerOffsets, settings.imsakRule),
           now,
           clock,
         );
@@ -662,6 +671,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
                   applyOffsetsToWeek(
                     weekTimings.concat(widgetExtra),
                     settings.prayerOffsets,
+                    settings.imsakRule,
                   ),
                   now,
                   clock,
@@ -701,6 +711,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
                 applyOffsetsToWeek(
                   pastRaw.slice().reverse().concat(weekTimings[0]),
                   settings.prayerOffsets,
+                  settings.imsakRule,
                 ),
                 addDays(now, -pastRaw.length),
                 clock,
@@ -837,6 +848,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
             applyOffsetsToWeek(
               localPast.concat(localWeek),
               settings.prayerOffsets,
+              settings.imsakRule,
             ),
             addDays(now, -localPast.length),
           );
@@ -885,6 +897,8 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       // school are here. Stable between settings writes, so listing it
       // costs nothing on a normal render.
       settings.prayerOffsets,
+      // The user's Imsak is applied to every row with the offsets.
+      settings.imsakRule,
       // These change the answer as much as the method does — a different
       // AlAdhan query, a different on-device calculation, a different cache
       // key — so a change to one of them is a new load, not a stale screen

@@ -618,7 +618,12 @@
     "hadithOfDay": "Daglig hadithavisering",
     "hadithOfDayHelp": "Dagens hadith – en som både al-Bukhari och Muslim återger – vid den tid du väljer. Haditherna måste vara nedladdade.",
     "hadithPlanReminder": "Påminnelse om läsplanen",
-    "hadithPlanReminderHelp": "De dagar då dagens del av din läsplan för hadither ännu inte är läst."
+    "hadithPlanReminderHelp": "De dagar då dagens del av din läsplan för hadither ännu inte är läst.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "När fastan börjar varje morgon. Många håller den vid Fajr.",
+    "imsakRule_source": "Som källan anger",
+    "imsakRule_atFajr": "Vid Fajr",
+    "imsakRule_before": "{{count}} min före Fajr"
   },
   "locationSetup": {
     "headline": "Ange din plats",

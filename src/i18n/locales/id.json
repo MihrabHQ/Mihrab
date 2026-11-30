@@ -618,7 +618,12 @@
     "hadithOfDay": "Notifikasi hadis harian",
     "hadithOfDayHelp": "Hadis hari ini — yang diriwayatkan oleh al-Bukhari dan Muslim — pada waktu yang Anda pilih. Hadis harus sudah diunduh.",
     "hadithPlanReminder": "Pengingat rencana membaca",
-    "hadithPlanReminderHelp": "Pada hari-hari ketika bagian hari ini dari rencana membaca hadis Anda belum dibaca."
+    "hadithPlanReminderHelp": "Pada hari-hari ketika bagian hari ini dari rencana membaca hadis Anda belum dibaca.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "Kapan puasa dimulai setiap pagi. Banyak yang menetapkannya saat Subuh.",
+    "imsakRule_source": "Sesuai sumber",
+    "imsakRule_atFajr": "Saat Subuh",
+    "imsakRule_before": "{{count}} menit sebelum Subuh"
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

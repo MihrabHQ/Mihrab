@@ -77,6 +77,7 @@ import { computePracticeStats, owedDays } from '../practice/practiceStats';
 import { getCachedPrayerTimes } from '../prayer/prayerStorage';
 import { getEffectiveDataProvider } from '../settings/effectiveProvider';
 import { applyOffsets } from '../settings/prayerOffsets';
+import { applyImsakRule } from '../providers/imsak';
 import { injectNightTimes } from '../utils/nightTimes';
 import type { TimingsMap } from '../types/prayer';
 import {
@@ -788,7 +789,9 @@ export function LogScreen() {
         if (cancelled) return;
         setPastTimes(
           raw
-            ? injectNightTimes([applyOffsets(raw, settings.prayerOffsets)])[0]
+            ? injectNightTimes([
+                applyImsakRule(applyOffsets(raw, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+              ])[0]
             : null,
         );
       })
@@ -808,6 +811,7 @@ export function LogScreen() {
     settings.calculationMethod,
     settings.school,
     settings.prayerOffsets,
+    settings.imsakRule,
   ]);
 
   const dayTimes = isToday

@@ -618,7 +618,12 @@
     "hadithOfDay": "Daily hadith notification",
     "hadithOfDayHelp": "The hadith of the day — one that al-Bukhari and Muslim both report — at the time you choose. It needs the hadith downloaded.",
     "hadithPlanReminder": "Reading plan reminder",
-    "hadithPlanReminderHelp": "On the days today's share of your hadith reading plan is not yet read."
+    "hadithPlanReminderHelp": "On the days today's share of your hadith reading plan is not yet read.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "When the fast begins each morning. Many keep it at Fajr.",
+    "imsakRule_source": "As the source gives it",
+    "imsakRule_atFajr": "At Fajr",
+    "imsakRule_before": "{{count}} min before Fajr"
   },
   "locationSetup": {
     "headline": "Set your location",

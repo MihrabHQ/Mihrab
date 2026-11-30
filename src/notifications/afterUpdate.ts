@@ -25,6 +25,7 @@ import {
   resolveCoordsFromSettings,
 } from '../settings/effectiveProvider';
 import { applyOffsets } from '../settings/prayerOffsets';
+import { applyImsakRule } from '../providers/imsak';
 import { loadSettings } from '../settings/storage';
 import { resolveAppPalette } from '../theme/appPalette';
 import { activeClock } from '../utils/activeClock';
@@ -102,7 +103,9 @@ export async function resyncPrayerAlertsFromStorage(
   if (raw.length === 0) return false;
   // Unfiltered: Fajr ends at sunrise whether or not its row is shown.
   const windowWeek = injectNightTimes(
-    raw.map(day => applyOffsets(day, settings.prayerOffsets)),
+    raw.map(day =>
+      applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+    ),
     now,
   );
   const week = windowWeek.map(day =>
@@ -128,7 +131,7 @@ export async function resyncPrayerAlertsFromStorage(
   if (rawYesterday) {
     const [y] = injectNightTimes(
       [rawYesterday, raw[0]].map(day =>
-        applyOffsets(day, settings.prayerOffsets),
+        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
       ),
       addDays(now, -1),
     );

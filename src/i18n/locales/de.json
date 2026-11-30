@@ -618,7 +618,12 @@
     "hadithOfDay": "Tägliche Hadith-Benachrichtigung",
     "hadithOfDayHelp": "Der Hadith des Tages – einer, den al-Bukhari und Muslim beide überliefern – zur gewählten Zeit. Die Hadithe müssen heruntergeladen sein.",
     "hadithPlanReminder": "Erinnerung an den Leseplan",
-    "hadithPlanReminderHelp": "An den Tagen, an denen der heutige Teil deines Hadith-Leseplans noch nicht gelesen ist."
+    "hadithPlanReminderHelp": "An den Tagen, an denen der heutige Teil deines Hadith-Leseplans noch nicht gelesen ist.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "Wann das Fasten jeden Morgen beginnt. Viele legen es auf Fajr.",
+    "imsakRule_source": "Wie die Quelle es angibt",
+    "imsakRule_atFajr": "Bei Fajr",
+    "imsakRule_before": "{{count}} Min. vor Fajr"
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

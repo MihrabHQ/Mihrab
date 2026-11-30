@@ -24,6 +24,7 @@ import {
 import { tabularGregorianToHijri } from '../hijri/convert';
 import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
+import { coerceImsakRule } from '../providers/imsak';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
@@ -615,6 +616,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     tabularGregorianToHijri(new Date()).year,
   );
   merged.ramadanConfirmEdges = parsed.ramadanConfirmEdges !== false;
+  merged.imsakRule = coerceImsakRule(parsed.imsakRule);
   merged.androidWidgetTextColor = coerceHexColor(
     parsed.androidWidgetTextColor,
     DEFAULT_SETTINGS.androidWidgetTextColor,

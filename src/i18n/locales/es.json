@@ -619,7 +619,12 @@
     "hadithOfDay": "Notificación diaria de hadiz",
     "hadithOfDayHelp": "El hadiz del día —uno que transmiten tanto al-Bujari como Muslim— a la hora que elijas. Requiere tener los hadices descargados.",
     "hadithPlanReminder": "Recordatorio del plan de lectura",
-    "hadithPlanReminderHelp": "Los días en que la parte de hoy de tu plan de lectura de hadices aún no se ha leído."
+    "hadithPlanReminderHelp": "Los días en que la parte de hoy de tu plan de lectura de hadices aún no se ha leído.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "Cuándo empieza el ayuno cada mañana. Muchos lo fijan en el Fajr.",
+    "imsakRule_source": "Según la fuente",
+    "imsakRule_atFajr": "Con el Fajr",
+    "imsakRule_before": "{{count}} min antes del Fajr"
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

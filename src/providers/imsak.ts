@@ -14,6 +14,8 @@
  * users override it; until then this constant is the single source of truth.
  */
 
+import type { TimingsMap } from '../types/prayer';
+
 export const DEFAULT_IMSAK_OFFSET_MINUTES = 10;
 
 /**
@@ -73,4 +75,49 @@ export function computeImsakAt(
   }
   const offset = Math.max(0, Math.min(offsetMinutes, 24 * 60 - 1));
   return format(new Date(fajr.getTime() - offset * 60_000));
+}
+
+// ── The user's Imsak (docs/ramadan-excused-plan.md §4.4) ────────────────
+
+/**
+ * When Imsak is, as the user chose it.
+ *
+ *   'source'  the source's own Imsak where it publishes one, else Fajr − 10
+ *             — exactly what the app has always shown, and the default, so
+ *             no one's Imsak moves without a choice;
+ *   a number  that many minutes before the Fajr shown; 0 is at Fajr, which
+ *             is how many communities keep it.
+ */
+export type ImsakRule = 'source' | 0 | 5 | 10 | 15 | 20;
+
+export const IMSAK_RULES: readonly ImsakRule[] = ['source', 0, 5, 10, 15, 20];
+
+export function coerceImsakRule(value: unknown): ImsakRule {
+  return IMSAK_RULES.includes(value as ImsakRule) ? (value as ImsakRule) : 'source';
+}
+
+/**
+ * The day with Imsak set by `rule`. Called on a day the per-prayer offsets
+ * have ALREADY been applied to (`applyOffsets`), so a number counts back
+ * from the Fajr the user sees; the user's own Imsak offset, if any, is then
+ * laid on top as it always was. `'source'` returns the very same object.
+ * Nothing but `Imsak` is touched, and a day with no Fajr is left alone.
+ */
+export function applyImsakRule(
+  timings: TimingsMap,
+  rule: ImsakRule | undefined,
+  offsets?: { Imsak?: number } | null,
+): TimingsMap {
+  if (rule == null || rule === 'source' || !IMSAK_RULES.includes(rule)) return timings;
+  const fajr = timings.Fajr;
+  if (!fajr || !/^\d{2}:\d{2}$/.test(fajr)) return timings;
+  const extra = offsets?.Imsak ?? 0;
+  const before = rule - extra;
+  const imsak =
+    before >= 0
+      ? timeMinusMinutes(fajr, before)
+      // An Imsak offset later than the rule would put Imsak after Fajr,
+      // which no source does and `validateTimings` refuses: at Fajr, then.
+      : fajr;
+  return { ...timings, Imsak: imsak };
 }

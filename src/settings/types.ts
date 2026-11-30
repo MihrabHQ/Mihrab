@@ -2,6 +2,7 @@
 import type { SkyVariant } from '../theme/skyMoods';
 import type { HijriCalendarId } from '../hijri/calendar';
 import type { UserMonthStart } from '../hijri/userMonthStarts';
+import type { ImsakRule } from '../providers/imsak';
 import type { Madhab } from '../prayer/madhab';
 import type { HighLatitudeRuleId } from '../prayer/calculationPreferences';
 import type { PrePrayerReminderMinutes } from './prePrayerReminder';
@@ -356,6 +357,11 @@ export type PrayerAppSettings = {
    * calendar's dates are taken as they are.
    */
   ramadanConfirmEdges: boolean;
+  /**
+   * When Imsak is (`providers/imsak.ts`): the source's own (the default,
+   * and what the app always showed), or minutes before the Fajr shown.
+   */
+  imsakRule: ImsakRule;
   /** Android prayer-times widget: the text colour, #RRGGBB. Secondary text
    *  is the same colour, faded. */
   androidWidgetTextColor: string;
@@ -928,6 +934,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriAdjustDays: 0,
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
+  imsakRule: 'source',
   androidWidgetTextColor: '#E8EAED',
   androidWidgetShowLocation: true,
   androidWidgetShowCountdown: true,

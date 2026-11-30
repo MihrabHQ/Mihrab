@@ -619,7 +619,12 @@
     "hadithOfDay": "Notification quotidienne de hadith",
     "hadithOfDayHelp": "Le hadith du jour — rapporté à la fois par al-Boukhari et Muslim — à l'heure de votre choix. Les hadiths doivent être téléchargés.",
     "hadithPlanReminder": "Rappel du plan de lecture",
-    "hadithPlanReminderHelp": "Les jours où la part du jour de votre plan de lecture de hadiths n'est pas encore lue."
+    "hadithPlanReminderHelp": "Les jours où la part du jour de votre plan de lecture de hadiths n'est pas encore lue.",
+    "imsakRule": "Imsak",
+    "imsakRuleHelp": "L’heure à laquelle le jeûne commence chaque matin. Beaucoup la fixent au Fajr.",
+    "imsakRule_source": "Selon la source",
+    "imsakRule_atFajr": "Au Fajr",
+    "imsakRule_before": "{{count}} min avant le Fajr"
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

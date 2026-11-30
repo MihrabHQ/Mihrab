@@ -291,3 +291,73 @@ as the one exception and must be updated then).
   record of fasts; I left it for you.
 
 **Strings needing native review.** None.
+
+---
+
+## T4 — Imsak
+
+**What changed for the user.** Settings › Prayer times has an "Imsak" row
+with six choices: as the source gives it (the default — what the app has
+always shown), at Fajr, or 5, 10, 15 or 20 minutes before Fajr. With the
+default nothing moves for anyone.
+
+**Files.**
+- `src/providers/imsak.ts`: `ImsakRule`, `IMSAK_RULES`, `coerceImsakRule`,
+  `applyImsakRule`.
+- Applied at all seven places the per-prayer offsets are:
+  `src/hooks/usePrayerDay.ts` (`applyOffsetsToWeek` and
+  `buildProvisionalWeek`, five call sites, and the load's dependency
+  list), `src/widget/republishWidgetPayload.ts` (2),
+  `src/notifications/afterUpdate.ts` (2), `src/screens/LogScreen.tsx` (1,
+  and its effect's dependencies), `src/onboarding/sourceDay.ts` (1).
+- `src/settings/types.ts`, `storage.ts`: `imsakRule` (default `'source'`).
+- `src/screens/settings/ImsakRuleModal.tsx` (new, with `imsakRuleLabel`),
+  `CalculationCard.tsx`: the row; the sheet is mounted only while open.
+- 13 locales: `settings.imsakRule`, `imsakRuleHelp`, `imsakRule_source`,
+  `imsakRule_atFajr`, `imsakRule_before`.
+
+**Tests added.** `__tests__/imsakRule.test.ts` (32 with `imsak.test.ts`):
+`'source'` returns the very same object, with and without the source's own
+Imsak; each of 0/5/10/15/20 pins Imsak and changes nothing else, and
+`validateTimings` accepts it; the rule counts back from the Fajr shown with
+the user's Imsak offset on top (and never past Fajr); a Fajr just after
+midnight puts Imsak the evening before; a day with no Fajr is left alone;
+coercion; Today's week (`buildProvisionalWeek`, real adhan.js) has
+Imsak = Fajr for every day with "at Fajr" and the other times unchanged;
+a source scan that every file applying `applyOffsets(` also applies
+`applyImsakRule(`.
+
+**Commands run and their result.** `npm run preflight`: green — 763
+suites, 11,101 tests. Two failures fixed on the way: a missing effect
+dependency in the Log (lint), and the new sheet calling the safe-area hook
+while hidden, which broke `daruriAlertChips.test.tsx`'s render of the card
+(now mounted only while open, like the screen's other sheets).
+
+**Checked on a device.** `Mihrab_Shots_37`, the branch's debug build with
+Metro from the worktree, English: the row reads "Imsak · As the source
+gives it" with its help line; the sheet lists the six choices; "At Fajr"
+is saved and shown; set back to the default afterwards. Screenshots in
+`~/Downloads/mihrab-ramadan-review/T4/`. Arabic not looked at for this row.
+
+**Not verified.**
+- Imsak itself is shown nowhere outside Ramadan (only the Suhoor
+  countdown reads it), so the resulting time on a screen is checked in T6.
+- The widget payload does not carry Imsak, and no notification uses it
+  until T8; the scan test is what holds those paths to the rule.
+- Web and Electron builds.
+
+**Differences from the plan and why.**
+1. The rule is applied **after** the per-prayer offsets, not before:
+   applied first, "at Fajr" would be at the unadjusted Fajr, minutes off
+   the Fajr the user sees whenever they have a Fajr offset. The user's own
+   Imsak offset is still laid on top.
+2. The row's help line describes the setting rather than printing today's
+   resulting time: the settings page has no timetable in hand, and loading
+   one there for a help line is out of proportion.
+
+**For the maintainer to decide.** Nothing new.
+
+**Strings needing native review.** `settings.imsakRule*` in all twelve
+languages other than English. The Turkish wording avoids "imsak" for
+Fajr's start (Diyanet calls the start of Fajr "imsak"), using "sabah
+vakti" instead; Indonesian uses "Subuh" for Fajr.

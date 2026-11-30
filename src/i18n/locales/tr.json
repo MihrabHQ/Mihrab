@@ -618,7 +618,12 @@
     "hadithOfDay": "Günlük hadis bildirimi",
     "hadithOfDayHelp": "Günün hadisi — Buhârî ve Müslim'in birlikte rivayet ettiği bir hadis — seçtiğiniz saatte. Hadislerin indirilmiş olması gerekir.",
     "hadithPlanReminder": "Okuma planı hatırlatıcısı",
-    "hadithPlanReminderHelp": "Hadis okuma planınızın bugünkü payının henüz okunmadığı günlerde."
+    "hadithPlanReminderHelp": "Hadis okuma planınızın bugünkü payının henüz okunmadığı günlerde.",
+    "imsakRule": "İmsak",
+    "imsakRuleHelp": "Orucun her sabah başladığı an. Birçokları bunu sabah vaktinin girişi olarak alır.",
+    "imsakRule_source": "Kaynağın verdiği gibi",
+    "imsakRule_atFajr": "Sabah vaktinin girişinde",
+    "imsakRule_before": "Sabah vaktinden {{count}} dk önce"
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
