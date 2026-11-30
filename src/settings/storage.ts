@@ -863,6 +863,14 @@ export async function resetAppData(): Promise<void> {
     console.warn('AsyncStorage reset failed:', e);
   }
 
+  // A crash report still on the phone is in a store of its own
+  // (crash/crashRecorder.ts), and on Android in two files beside it.
+  try {
+    await (require('../crash/crashReport') as typeof import('../crash/crashReport')).clearCrash();
+  } catch (quietError) {
+    console.warn('crash report reset failed:', quietError);
+  }
+
   // Encrypted: wipe the three known keys. Use dynamic require so test
   // environments without the native module don't blow up.
   try {

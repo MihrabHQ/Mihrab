@@ -667,6 +667,14 @@ After Xcode Cloud finishes the **Release** workflow:
 
 ---
 
+## Crash reports (what the release keeps, and how to read one)
+
+The app sends nothing by itself. When it crashes it writes a report on the device, and the next launch offers to email it to `mihrab@elghamri.se` from the person's own mail app (`ARCHITECTURE.md` §6, "Crash reports"). A report from a release build has a stack made of positions in the Hermes bundle, and native frames outside `com.prayer_times` carry names R8 shortened.
+
+- **At release:** `scripts/release.sh` runs `scripts/keep-release-maps.sh` after the Android builds. It copies each flavor's bundle source map and R8 `mapping.txt`, gzipped, to `release-maps/<versionName>-<versionCode>/` (about 30 MB a release, not in git). They are overwritten in `android/app/build` by the next build, so a release whose maps were not kept cannot have its reports read: keep the folder, and back it up with the keystore.
+- **Reading one:** save the email's text and run `node scripts/symbolicate-crash.js report.txt` (or `pbpaste | node scripts/symbolicate-crash.js -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
+- **iOS:** the bundle is built by Xcode Cloud and its map is not kept here; a report still names the functions, the screen and what led up to the crash. Native iOS crashes arrive through Xcode's Organizer, not through this.
+
 ## 5. GitHub releases (sideload + binary archive)
 
 Every tag gets a GitHub release with the `github`-flavor APK attached as `Mihrab-vX.Y.Z.apk` (the F-Droid APK up to 2.25.0), so:

@@ -3217,5 +3217,17 @@
     "commentary": {
       "jami": "Ibn Rajabs kommentar (arabiska)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab stängdes oväntat",
+    "launchTitle": "Mihrab stängdes när appen öppnades",
+    "offerBody": "En rapport om vad som gick fel har sparats på den här enheten. Den innehåller felet, appversionen, enhetsmodellen och systemversionen samt några appinställningar – aldrig din plats. Inget skickas om du inte skickar det: rapporten öppnas i din e-postapp, där du kan läsa den först.",
+    "send": "Skicka rapporten med e-post",
+    "notNow": "Inte nu",
+    "delete": "Radera rapporten",
+    "prompt": "Vad gjorde du när appen stängdes? (valfritt)",
+    "continue": "Öppna Mihrab",
+    "aboutRow": "Skicka kraschrapporten",
+    "aboutRowHelp": "Mihrab stängdes oväntat den {{date}}. Skicka rapporten med e-post eller radera den."
   }
 }

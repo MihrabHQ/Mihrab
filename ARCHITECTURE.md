@@ -310,6 +310,16 @@ A cold start used to be a splash, a skeleton and then the page. Now it is the la
 - **Who else wears it.** The full-screen alarm (`fullScreenAlarm.ts` → `PrayerAlarmActivity.kt`, `PRAYER_MOOD` per prayer), the Android widgets, the muṣḥaf's chrome (which takes the theme rendered for the PAGE's mode — `railChrome.accent` — not the app's), the onboarding strip (`SkyMoodStrip`) and the one-time home-screen offer (`src/home/SkyThemeOffer.tsx`). The look key of the launch picture deliberately leaves the mood out, so a picture from an hour ago still fits.
 - **Design notes**: `docs/design/sky-palette.md`, `docs/themes-plan.md`.
 
+### Crash reports (the app's own; nothing is sent)
+
+Play shows a JavaScript crash without its message, so the app keeps its own note and the person emails it if they choose. Three writers, one reader:
+
+- **`src/crash/crashRecorder.ts`** — installed early in `index.js` (`crash/install.ts`, the third import). Replaces `ExceptionsManager.handleException` and wraps the `ErrorUtils` handler; on a fatal error it writes the message, stack, component stack, screen, a whitelisted settings summary (`settingsSummary.ts`) and a 40-line trail (navigation, app state, the last warnings) **synchronously** to an MMKV store of its own (`mihrab.crash`), then lets the crash proceed. Numbers that look like coordinates are removed from every free-form line (`scrub`). Off in development builds.
+- **`CrashRecorder.kt`** (Android) — early in `Application.onCreate`: the default uncaught-exception handler writes any thread's exception to `files/crash/last.json` and hands on to the previous handler; at the next start it appends what `ApplicationExitInfo` says of native crashes and ANRs (Android 11+) to `files/crash/exits.json`. Plain files, read from JavaScript with blob-util: no native module, no contract.
+- **`src/crash/crashReport.ts`** — reads all three, lays them out as an email to `MIHRAB_CONTACT` (`mailto:`, or the share sheet), most useful first. `CrashReportOffer.tsx` asks once, three seconds into the next launch; `CrashAtLaunchScreen.tsx` asks *before* the app is drawn when the last run died within 15 s of starting (`takeLaunchCrash`), so a crash at every launch can still be reported; Settings › About keeps a row while a report exists (14 days).
+
+iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.js report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
+
 ## 7. Tests
 
 ```sh

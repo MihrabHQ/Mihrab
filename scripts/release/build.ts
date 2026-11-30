@@ -165,6 +165,12 @@ export async function android(ctx: Ctx): Promise<void> {
     if ((await gradle(args)).code !== 0) ctx.report.stop('B3', failed);
     ctx.report.ok('B3', done);
   }
+  if (ctx.shadow) return;
+  // The maps that turn a crash report's stack back into files and lines are
+  // overwritten by the next build: kept now, beside the repo and out of git.
+  const kept = await ctx.io.exec.run('sh', [`${ctx.root}/scripts/keep-release-maps.sh`], { cwd: ctx.root });
+  if (kept.code === 0) ctx.report.ok('B3', 'maps kept for crash reports');
+  else ctx.report.warn('B3', 'the maps for crash reports were not kept (scripts/keep-release-maps.sh)');
 }
 
 // ── B4 ────────────────────────────────────────────────────────────────

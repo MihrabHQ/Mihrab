@@ -93,6 +93,10 @@ const STAYS: Record<string, string> = {
     'which half of the Hadith tab (Learn or Browse) was on show — a view on this screen, not a record of reading (screens/HadithScreen.tsx)',
   '@mihrab/resume/v1':
     'device-local, and half an hour old at most — where THIS phone was left, for a start after the system closed the app (navigation/resumeWhereLeft.ts)',
+  '@mihrab/crash/js.v1':
+    'the note of this phone’s last crash, for the person to email or not — about one device, kept a fortnight, and never to travel anywhere by itself (crash/crashRecorder.ts)',
+  '@mihrab/crash/offered.v1':
+    'which crash this phone has already asked about — meaningless on any other (crash/crashRecorder.ts)',
   coveredUntil:
     "not a store — a key in a prayer alert's own data, saying where its schedule ends (notifications/alertCoverage.ts)",
   'mihrab.voiceHint.dismissed':

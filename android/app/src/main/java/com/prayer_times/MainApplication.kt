@@ -68,6 +68,9 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     val appStart = SystemClock.uptimeMillis()
     // First: the kept screen decodes while everything below runs.
     LaunchSnapshot.preload(this)
+    // Then, before anything else of ours: an uncaught exception from here on
+    // is written down on the phone (CrashRecorder.kt). Nothing is sent.
+    CrashRecorder.install(this)
     // Before any receiver of this process can post a notification's event.
     AlertEventGate.install(this)
     // The widgets follow the phone into and out of dark mode (WidgetNightWatch).

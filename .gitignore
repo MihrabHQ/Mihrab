@@ -172,3 +172,6 @@ fastlane/screenshots/*/
 # Hadith pack builder cache (scripts/hadith/build-packs.js)
 scripts/hadith/.cache/
 scripts/library/.cache/
+
+# The maps that read a crash report's stack (scripts/keep-release-maps.sh).
+release-maps/

@@ -3218,5 +3218,17 @@
     "commentary": {
       "jami": "Commentaire d'Ibn Rajab (arabe)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab s’est fermé de façon inattendue",
+    "launchTitle": "Mihrab s’est fermé à l’ouverture",
+    "offerBody": "Un rapport sur ce qui s’est passé a été enregistré sur cet appareil. Il contient l’erreur, la version de l’application, le modèle de votre appareil et la version du système, ainsi que quelques réglages de l’application — jamais votre position. Rien n’est envoyé sans vous : le rapport s’ouvre dans votre application de messagerie, où vous pouvez le lire d’abord.",
+    "send": "Envoyer le rapport par e-mail",
+    "notNow": "Pas maintenant",
+    "delete": "Supprimer le rapport",
+    "prompt": "Que faisiez-vous quand l’application s’est fermée ? (facultatif)",
+    "continue": "Ouvrir Mihrab",
+    "aboutRow": "Envoyer le rapport de plantage",
+    "aboutRowHelp": "Mihrab s’est fermé de façon inattendue le {{date}}. Envoyez le rapport par e-mail ou supprimez-le."
   }
 }

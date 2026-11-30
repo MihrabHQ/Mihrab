@@ -3217,5 +3217,17 @@
     "commentary": {
       "jami": "Syarah Ibnu Rajab (Arab)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab tertutup secara tidak terduga",
+    "launchTitle": "Mihrab tertutup saat dibuka",
+    "offerBody": "Laporan tentang apa yang salah telah disimpan di perangkat ini. Isinya galat, versi aplikasi, model perangkat dan versi sistem Anda, serta beberapa setelan aplikasi — tidak pernah lokasi Anda. Tidak ada yang dikirim kecuali Anda mengirimnya: laporan dibuka di aplikasi email Anda, tempat Anda bisa membacanya lebih dulu.",
+    "send": "Kirim laporan lewat email",
+    "notNow": "Nanti saja",
+    "delete": "Hapus laporan",
+    "prompt": "Apa yang sedang Anda lakukan saat aplikasi tertutup? (opsional)",
+    "continue": "Buka Mihrab",
+    "aboutRow": "Kirim laporan kerusakan",
+    "aboutRowHelp": "Mihrab tertutup secara tidak terduga pada {{date}}. Kirim laporan lewat email, atau hapus."
   }
 }

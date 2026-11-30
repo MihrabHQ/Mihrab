@@ -729,6 +729,13 @@ ok "github APK"
 ( cd "$ROOT/android" && JAVA_HOME="$JDK" ./gradlew -q assembleFdroidRelease ) \
   || die "fdroid build failed"
 ok "fdroid APK"
+# The maps that turn a crash report's stack back into files and lines are
+# overwritten by the next build: kept now, beside the repo and out of git.
+if sh "$ROOT/scripts/keep-release-maps.sh" >/dev/null 2>&1; then
+  ok "maps kept for crash reports"
+else
+  warn "the maps for crash reports were not kept (scripts/keep-release-maps.sh)"
+fi
 
 # Ask the artifact what it thinks it is, rather than trusting the stamp.
 APK="$ROOT/android/app/build/outputs/apk/github/release/app-github-release.apk"

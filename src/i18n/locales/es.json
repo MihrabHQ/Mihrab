@@ -3218,5 +3218,17 @@
     "commentary": {
       "jami": "Comentario de Ibn Rayab (árabe)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab se cerró inesperadamente",
+    "launchTitle": "Mihrab se cerró al abrirse",
+    "offerBody": "Se guardó en este dispositivo un informe de lo que falló. Contiene el error, la versión de la app, el modelo de tu dispositivo y la versión del sistema, y algunos ajustes de la app; nunca tu ubicación. No se envía nada si no lo envías tú: se abre en tu app de correo, donde puedes leerlo antes.",
+    "send": "Enviar el informe por correo",
+    "notNow": "Ahora no",
+    "delete": "Eliminar el informe",
+    "prompt": "¿Qué estabas haciendo cuando se cerró la app? (opcional)",
+    "continue": "Abrir Mihrab",
+    "aboutRow": "Enviar el informe de fallo",
+    "aboutRowHelp": "Mihrab se cerró inesperadamente el {{date}}. Envía el informe por correo o elimínalo."
   }
 }

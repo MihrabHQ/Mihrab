@@ -3217,5 +3217,17 @@
     "commentary": {
       "jami": "Ibn Rajabs Kommentar (Arabisch)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab wurde unerwartet beendet",
+    "launchTitle": "Mihrab wurde beim Öffnen beendet",
+    "offerBody": "Ein Bericht darüber, was schiefging, wurde auf diesem Gerät gespeichert. Er enthält den Fehler, die App-Version, Gerätemodell und Systemversion sowie einige App-Einstellungen – niemals deinen Standort. Nichts wird gesendet, wenn du es nicht sendest: Der Bericht öffnet sich in deiner Mail-App, wo du ihn vorher lesen kannst.",
+    "send": "Bericht per E-Mail senden",
+    "notNow": "Nicht jetzt",
+    "delete": "Bericht löschen",
+    "prompt": "Was hast du gerade gemacht, als die App beendet wurde? (optional)",
+    "continue": "Mihrab öffnen",
+    "aboutRow": "Absturzbericht senden",
+    "aboutRowHelp": "Mihrab wurde am {{date}} unerwartet beendet. Sende den Bericht per E-Mail oder lösche ihn."
   }
 }

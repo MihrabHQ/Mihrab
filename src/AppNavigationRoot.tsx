@@ -17,6 +17,7 @@ import {
   noteNavigationState,
   readResumeState,
 } from './navigation/resumeWhereLeft';
+import { noteCrashRoute } from './crash/crashRecorder';
 import { RootNavigator } from './navigation/RootNavigator';
 import { SystemNavigationScrim } from './navigation/SystemNavigationScrim';
 import { useSystemBarSurface } from './navigation/systemBarSurface';
@@ -136,7 +137,13 @@ function onNavigationReady(): void {
     hideLaunchSnapshot();
     followLaunchLink();
   }
-  if (navigationRef.isReady()) noteNavigationState(navigationRef.getRootState());
+  if (navigationRef.isReady()) onNavigationState(navigationRef.getRootState());
+}
+
+/** Where the person is: kept for the next launch, and for a crash report's "Screen". */
+function onNavigationState(state: unknown): void {
+  noteNavigationState(state);
+  noteCrashRoute(state);
 }
 
 export function AppNavigationRoot() {
@@ -721,7 +728,7 @@ export function AppNavigationRoot() {
         linking={CONTAINER_LINKING}
         initialState={RESUME_STATE}
         onReady={onNavigationReady}
-        onStateChange={noteNavigationState}
+        onStateChange={onNavigationState}
       >
         <RootNavigator />
       </NavigationContainer>

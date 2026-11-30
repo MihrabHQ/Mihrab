@@ -3217,5 +3217,17 @@
     "commentary": {
       "jami": "İbn Receb'in şerhi (Arapça)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab beklenmedik şekilde kapandı",
+    "launchTitle": "Mihrab açılırken kapandı",
+    "offerBody": "Neyin ters gittiğine dair bir rapor bu cihaza kaydedildi. Raporda hata, uygulama sürümü, cihaz modeliniz ve sistem sürümü ile birkaç uygulama ayarı bulunur; konumunuz asla bulunmaz. Siz göndermedikçe hiçbir şey gönderilmez: rapor e-posta uygulamanızda açılır, önce okuyabilirsiniz.",
+    "send": "Raporu e-postayla gönder",
+    "notNow": "Şimdi değil",
+    "delete": "Raporu sil",
+    "prompt": "Uygulama kapandığında ne yapıyordunuz? (isteğe bağlı)",
+    "continue": "Mihrab’ı aç",
+    "aboutRow": "Çökme raporunu gönder",
+    "aboutRowHelp": "Mihrab {{date}} tarihinde beklenmedik şekilde kapandı. Raporu e-postayla gönderin veya silin."
   }
 }

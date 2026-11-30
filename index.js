@@ -8,6 +8,9 @@ import { bootMark } from './src/boot/bootTimeline';
 // is given the app's own Roboto, so a phone's theme font cannot reach the
 // UI (issue #16). A no-op elsewhere.
 import './src/theme/androidUiFont';
+// Next, before anything else that can throw while it is being evaluated:
+// a fatal error is written down on the phone (src/crash/crashRecorder.ts).
+import './src/crash/install';
 // The device's zone from the native constant, before anything asks Intl
 // for it (src/utils/zoneClock.ts): the first resolvedOptions() is a
 // formatter built on the JS thread at the first times.

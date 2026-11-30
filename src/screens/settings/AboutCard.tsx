@@ -3,7 +3,7 @@
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { IS_WEB_APP } from '../../config/webApp';
 import { hasFolderPicker } from '../../sync/folderAccess';
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -24,6 +24,8 @@ import {
 import { MIHRAB_WEBSITE, MIHRAB_WEBSITE_LABEL } from '../../config/links';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { clearCrash, loadPendingCrash, type PendingCrash } from '../../crash/crashReport';
+import { offerCrashReport } from '../../crash/CrashReportOffer';
 
 /**
  * About card: the installed-version label and the GitHub link.
@@ -34,8 +36,22 @@ import { TYPE } from '../../theme/typography';
  * dependency carried by every Play build for one optional button.
  */
 function AboutCardImpl() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
+  // A crash report still on the phone (crash/crashReport.ts): the row is
+  // there only while there is one.
+  const [crash, setCrash] = useState<PendingCrash | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadPendingCrash()
+      .then(found => {
+        if (live) setCrash(found);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
   const versionLabel = useMemo(() => getInstalledAppVersionLabel(), []);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -171,6 +187,26 @@ function AboutCardImpl() {
           )}
           onPress={() => setChangelogOpen(true)}
         />
+        {crash ? (
+          <SettingsLinkRow
+            title={t('crash.aboutRow', 'Send the crash report')}
+            help={t('crash.aboutRowHelp', {
+              defaultValue: 'Mihrab closed unexpectedly on {{date}}. Email the report, or delete it.',
+              date: new Date(crash.at).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' }),
+            })}
+            onPress={() =>
+              offerCrashReport(
+                crash,
+                (key, fallback) => t(key, fallback),
+                i18n.language,
+                () => {
+                  setCrash(null);
+                  void clearCrash();
+                },
+              )
+            }
+          />
+        ) : null}
         <SettingsLinkRow
           title={t('settings.replayOnboarding')}
           help={t('settings.replayOnboardingHelp')}

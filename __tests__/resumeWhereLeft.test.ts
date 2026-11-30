@@ -247,7 +247,9 @@ describe('the wiring', () => {
   it('the container starts on the kept place, keeps the place as it changes, and is told when the app is left', () => {
     expect(rootFile).toContain('const RESUME_STATE = readResumeState();');
     expect(rootFile).toContain('initialState={RESUME_STATE}');
-    expect(rootFile).toContain('onStateChange={noteNavigationState}');
+    // Through one function that also names the screen for a crash report.
+    expect(rootFile).toContain('onStateChange={onNavigationState}');
+    expect(rootFile).toMatch(/function onNavigationState\(state: unknown\): void \{\s*noteNavigationState\(state\);/);
     expect(rootFile).toMatch(/if \(state !== 'active'\) noteLeft\(\);/);
   });
 

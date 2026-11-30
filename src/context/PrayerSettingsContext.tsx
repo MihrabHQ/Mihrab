@@ -10,6 +10,8 @@ import React, {
 import { applyMadhabNaming } from '../prayer/madhab';
 import i18n from '../i18n';
 import { setActiveClockFormat } from '../utils/activeClock';
+import { setCrashContext } from '../crash/crashRecorder';
+import { crashSettingsSummary } from '../crash/settingsSummary';
 import { setHadithLanguage } from '../hadith/hadithLang';
 import { setWidgetSinceAdhanMinutes } from '../widget/sinceAdhanSetting';
 import { setFullScreenAlarmSkyTheme } from '../notifications/fullScreenAlarm';
@@ -267,6 +269,12 @@ export function PrayerSettingsProvider({
   useEffect(() => {
     setActiveClockFormat(settings.clockFormat);
   }, [settings.clockFormat]);
+
+  // And the few settings a crash report names (`crash/settingsSummary.ts`),
+  // kept where the exception handler can reach them without React.
+  useEffect(() => {
+    setCrashContext('settings', crashSettingsSummary(settings));
+  }, [settings]);
 
   // The same for the language hadith are read in (`hadith/hadithLang.ts`).
   useEffect(() => {

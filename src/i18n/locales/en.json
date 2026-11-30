@@ -3217,5 +3217,17 @@
     "commentary": {
       "jami": "Ibn Rajab's commentary (Arabic)"
     }
+  },
+  "crash": {
+    "offerTitle": "Mihrab closed unexpectedly",
+    "launchTitle": "Mihrab closed while opening",
+    "offerBody": "A report of what went wrong was saved on this device. It holds the error, the app version, your device model and system version, and a few app settings — never your location. Nothing is sent unless you send it: it opens in your mail app, where you can read it first.",
+    "send": "Email the report",
+    "notNow": "Not now",
+    "delete": "Delete the report",
+    "prompt": "What were you doing when the app closed? (optional)",
+    "continue": "Open Mihrab",
+    "aboutRow": "Send the crash report",
+    "aboutRowHelp": "Mihrab closed unexpectedly on {{date}}. Email the report, or delete it."
   }
 }
