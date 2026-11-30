@@ -45,7 +45,23 @@ export type FastEntry = {
    * still argue about.
    */
   cleared?: true;
+  /**
+   * A Ramadan day NOT fasted — a fast now owed (`balance.ts`). Always with
+   * `completed: false`. A `completed: false` row WITHOUT this is not a
+   * claim of anything: unticking a fast used to leave exactly that, so it
+   * reads as blank, never as owed.
+   */
+  missed?: true;
+  /**
+   * Written by the excused-days link (docs/ramadan-excused-plan.md §4.7)
+   * rather than by hand. Any hand edit drops it, and from then on the link
+   * leaves the row alone.
+   */
+  via?: 'excused';
 };
+
+/** What a day says about its fast. */
+export type FastState = 'fasted' | 'not-fasted' | 'blank';
 
 /** How long a deleted entry travels before it is dropped for good. */
 export const FAST_TOMBSTONE_TTL_DAYS = 90;
@@ -78,6 +94,9 @@ export function coerceFastEntries(input: unknown): FastEntry[] {
       niyyahAt: typeof r.niyyahAt === 'string' ? r.niyyahAt : undefined,
       notes: typeof r.notes === 'string' ? r.notes.slice(0, 500) : undefined,
       ...(r.cleared === true ? { cleared: true as const } : {}),
+      // Only beside `completed: false`: a row claiming both is a fast.
+      ...(r.missed === true && r.completed === false ? { missed: true as const } : {}),
+      ...(r.via === 'excused' ? { via: 'excused' as const } : {}),
     });
   }
   return out;
@@ -111,6 +130,8 @@ export function upsertFastEntry(
         loggedAt: now,
         niyyahAt: patch.niyyahAt,
         notes: patch.notes?.slice(0, 500),
+        ...(patch.missed === true && patch.completed === false ? { missed: true as const } : {}),
+        ...(patch.via === 'excused' ? { via: 'excused' as const } : {}),
       },
     ];
   }
@@ -120,8 +141,44 @@ export function upsertFastEntry(
   // reader skips — "Mark as fasted" on a day once unmarked did nothing.
   const kept: FastEntry = { ...next[idx] };
   delete kept.cleared;
-  next[idx] = { ...kept, ...patch, loggedAt: now };
+  // A fast kept is not a fast owed, and a change the patch does not say
+  // came from the excused link is a hand edit (`via`).
+  if (patch.completed === true) delete kept.missed;
+  if (!('via' in patch)) delete kept.via;
+  const merged: FastEntry = { ...kept, ...patch, loggedAt: now };
+  if (merged.missed !== true) delete merged.missed;
+  if (merged.via !== 'excused') delete merged.via;
+  next[idx] = merged;
   return next;
+}
+
+/** fasted, not fasted, or blank — the three things a day can say. */
+export function fastStateOf(entry: FastEntry | undefined): FastState {
+  if (!entry || entry.cleared === true) return 'blank';
+  if (entry.completed) return 'fasted';
+  return entry.missed === true ? 'not-fasted' : 'blank';
+}
+
+/** Record `date` as fasted, as a fast of `type`. */
+export function markFasted(entries: FastEntry[], date: string, type: FastType): FastEntry[] {
+  return upsertFastEntry(entries, date, { type, completed: true });
+}
+
+/**
+ * Record a Ramadan `date` as not fasted — owed. `via` marks a row the
+ * excused link wrote; leave it out for a hand edit.
+ */
+export function markNotFasted(
+  entries: FastEntry[],
+  date: string,
+  via?: 'excused',
+): FastEntry[] {
+  return upsertFastEntry(entries, date, {
+    type: 'ramadan',
+    completed: false,
+    missed: true,
+    ...(via ? { via } : {}),
+  });
 }
 
 export function deleteFastEntry(entries: FastEntry[], date: string): FastEntry[] {

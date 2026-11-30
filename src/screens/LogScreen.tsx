@@ -117,10 +117,10 @@ import {
   liveFasts,
   isRecommendedVoluntaryFastDay,
   ramadanDayNumber,
-  upsertFastEntry,
-  deleteFastEntry,
+  fastStateOf,
   type FastEntry,
 } from '../fasting/fasting';
+import { writeFasted, writeFastCleared } from '../fasting/fastWrites';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import { tabularNumeralStyle } from '../theme/textScale';
 import { useClockFormatter } from '../hooks/useClockFormatter';
@@ -531,22 +531,6 @@ export function LogScreen() {
     [entries, t],
   );
 
-  const persistFasts = useCallback(
-    async (next: FastEntry[]) => {
-      if (!hydratedRef.current) return;
-      const prev = fasts;
-      setFasts(next);
-      primePractice({ fasts: next });
-      try {
-        await durableEncryptedSet(FASTING_KEY, JSON.stringify(next));
-      } catch (e) {
-        console.warn('LogScreen fasting persist failed', e);
-        setFasts(prev);
-        primePractice({ fasts: prev });
-      }
-    },
-    [fasts],
-  );
 
   const persistSunnah = useCallback(
     async (next: SunnahLog) => {
@@ -645,23 +629,22 @@ export function LogScreen() {
     [draftNotes, entries, selected, persistJournal],
   );
 
-  const dayFast = findFastEntry(fasts, selected);
+  // A day marked not fasted is not a fast: the row says "kept" only for one.
+  const dayFast = fastStateOf(findFastEntry(fasts, selected)) === 'fasted';
   const toggleFast = useCallback(() => {
+    // The screen's own lock (above): nothing is written before its read.
+    // The writer reads the store again itself (`fasting/fastWrites`).
+    if (!hydratedRef.current) return;
     if (dayFast) {
-      void persistFasts(deleteFastEntry(fasts, selected));
+      void writeFastCleared(selected);
       return;
     }
     // Ramadan is a property of the DAY being logged, not of the day the
     // logging happens on — back-filling a fast in Ramadan from the week
     // after must still record it as a Ramadan fast.
     const ramadanDay = ramadanDayNumber(dateFromKey(selected));
-    void persistFasts(
-      upsertFastEntry(fasts, selected, {
-        type: ramadanDay != null ? 'ramadan' : 'voluntary',
-        completed: true,
-      }),
-    );
-  }, [fasts, selected, dayFast, persistFasts]);
+    void writeFasted(selected, ramadanDay != null ? 'ramadan' : 'voluntary');
+  }, [selected, dayFast]);
 
   // ── The graph ────────────────────────────────────────────────────────
   /**

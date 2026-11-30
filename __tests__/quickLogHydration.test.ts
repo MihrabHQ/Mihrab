@@ -63,13 +63,27 @@ describe('the Log screen', () => {
   });
 
   it('locks every persist behind hydration', () => {
-    for (const fn of ['persistJournal', 'persistFasts', 'persistSunnah']) {
+    for (const fn of ['persistJournal', 'persistSunnah']) {
       const body = src.slice(src.indexOf(`const ${fn} = useCallback(`));
       const guard = body.indexOf('if (!hydratedRef.current) return;');
       const write = body.indexOf('durableEncryptedSet(');
       expect(guard).toBeGreaterThan(-1);
       expect(guard).toBeLessThan(write);
     }
+  });
+
+  it('writes fasts only through the fasting writer, and only once hydrated', () => {
+    // The Log's own `persistFasts` went in Ramadan plan T3: fasts are
+    // written by `fasting/fastWrites`, which reads the store strictly
+    // before every write (`__tests__/fastWrites.test.ts`). The screen's
+    // own lock still comes first.
+    expect(src).not.toMatch(/durableEncryptedSet\(\s*FASTING_KEY/);
+    const body = src.slice(src.indexOf('const toggleFast = useCallback('));
+    const guard = body.indexOf('if (!hydratedRef.current) return;');
+    const write = body.search(/writeFast(ed|Cleared)\(/);
+    expect(guard).toBeGreaterThan(-1);
+    expect(write).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(write);
   });
 
   it('does not call itself hydrated after a read that failed', () => {

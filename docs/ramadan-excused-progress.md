@@ -224,3 +224,70 @@ was looked at.
   the calendar's own month instead.
 
 **Strings needing native review.** None.
+
+---
+
+## T3 — Fasting: three states, one writer, the balance
+
+**What changed for the user.** Nothing visible. Marking and unmarking a
+fast on the Log works as before, through the new writer. A day can now be
+stored as "not fasted" and counted as owed; nothing offers that yet (T6,
+T7).
+
+**Files.**
+- `src/fasting/fasting.ts`: optional `missed` and `via` on `FastEntry`
+  (coerced; `missed` only beside `completed: false`); `upsertFastEntry`
+  drops `missed` when a patch completes the fast and drops `via` on any
+  edit that does not set it; `fastStateOf`, `markFasted`, `markNotFasted`.
+- `src/fasting/balance.ts` (new): `fastBalance` — owed per Hijri year,
+  each completed `qadha` fast paying one day of the oldest year still owed
+  whose Ramadan had ended.
+- `src/fasting/fastWrites.ts` (new): `changeFasts` (strict read, change,
+  prime, write, put back on failure; serialised), `writeFasted`,
+  `writeNotFasted`, `writeFastCleared`.
+- `src/screens/LogScreen.tsx`: `persistFasts` removed; `toggleFast` keeps
+  the screen's hydration lock and writes through `fastWrites`; the row
+  says "kept" only for a fasted day, not for one marked not fasted.
+
+**Tests added.** `fastStates.test.ts` (the states and transitions, an old
+`completed: false` row is blank, `via` dropped by a hand edit, coercion, a
+`missed` row never counted by fast stats, practice stats or the widget
+block, `mergeFasting` with and without the new fields in both orders);
+`fastBalance.test.ts` (two years with make-up fasts during, between and
+after; a stray or cleared or later-fasted day not owed; an old
+`completed: false` not owed); `fastWrites.test.ts` (reads before writing,
+refuses an unreadable store, a failed write puts the cache back, two
+changes in quick succession, a no-op writes nothing, and a source scan of
+who writes `FASTING_KEY`).
+
+Changed: `quickLogHydration.test.ts` checked `persistFasts` for its
+hydration lock. The guarantee is kept and pointed at the new code: the
+Log never writes `FASTING_KEY` itself, and `toggleFast` checks the lock
+before calling the writer.
+
+**Commands run and their result.** `npm run preflight`: green — 762
+suites, 11,089 tests passed.
+
+**Checked on a device.** Not in this task: no screen changed in what it
+shows. The Log's fast toggle on a device is part of T7's check.
+
+**Not verified.** The Fasting screen still has its own key and its own
+write (T7 removes them; the source scan in `fastWrites.test.ts` lists it
+as the one exception and must be updated then).
+
+**Differences from the plan and why.**
+- The writer reads the store strictly before every change, including the
+  Log's taps, rather than writing the screen's in-memory copy. One code
+  path for the screens and for the background handlers of T8, at the cost
+  of one small decrypt per tap.
+
+**For the maintainer to decide.**
+- Existing, not changed: `mergeFasting` keys rows by `(date, type)`, but a
+  device keeps one row per date. Changing a day from voluntary to make-up
+  on one phone can leave both rows on the other after a sync, and which
+  one the Log shows is whichever comes first. With make-up fasts now
+  counted, that could pay a day twice or not at all. A fix is a change to
+  the merge rule (key by date, newest wins), which touches every synced
+  record of fasts; I left it for you.
+
+**Strings needing native review.** None.
