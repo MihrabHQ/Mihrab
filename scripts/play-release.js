@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // A release on Google Play through the Android Publisher API (docs/DISTRIBUTION.md §3).
 //
-//   node scripts/play-release.mjs status
+//   node scripts/play-release.js status
 //       what each track holds now (read-only: the edit is deleted)
-//   node scripts/play-release.mjs publish [--track production] [--fraction 0.2] [--dry-run]
+//   node scripts/play-release.js publish [--track production] [--fraction 0.2] [--dry-run]
 //       upload android/app/build/outputs/bundle/playRelease/app-play-release.aab,
 //       put it on the track with the release notes of its versionCode
 //       (fastlane/metadata/android/<locale>/changelogs/<code>.txt), validate, commit.
@@ -14,13 +14,13 @@
 // every failure before the last line leaves Play as it was.
 //
 // The key is ~/.config/mihrab/play-service-account.json, never in the repo.
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 
 const PKG = 'com.prayer_times';
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(__dirname, '..');
 const AAB = path.join(ROOT, 'android/app/build/outputs/bundle/playRelease/app-play-release.aab');
 const NOTES = path.join(ROOT, 'fastlane/metadata/android');
 const key = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config/mihrab/play-service-account.json'), 'utf8'));
@@ -40,7 +40,7 @@ async function token() {
   if (!j.access_token) throw new Error('no token: ' + JSON.stringify(j).slice(0, 200));
   return j.access_token;
 }
-const T = await token();
+let T = '';
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}`;
 const UP = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}`;
 async function call(method, url, body, type) {
@@ -85,54 +85,62 @@ const describe = release =>
   `${release.name ?? '?'} [${(release.versionCodes ?? []).join(', ')}] ${release.status}` +
   (release.userFraction != null ? ` ${Math.round(release.userFraction * 100)}%` : '');
 
-const edit = (await call('POST', `${API}/edits`, {})).id;
-try {
-  const tracks = (await call('GET', `${API}/edits/${edit}/tracks`)).tracks ?? [];
-  for (const t of tracks) console.log(`${t.track}: ${(t.releases ?? []).map(describe).join(' | ') || '(empty)'}`);
-  if (mode !== 'publish') {
-    await call('DELETE', `${API}/edits/${edit}`);
-    console.log('read only; edit deleted');
-    process.exit(0);
+async function main() {
+  T = await token();
+  const edit = (await call('POST', `${API}/edits`, {})).id;
+  try {
+    const tracks = (await call('GET', `${API}/edits/${edit}/tracks`)).tracks ?? [];
+    for (const t of tracks) console.log(`${t.track}: ${(t.releases ?? []).map(describe).join(' | ') || '(empty)'}`);
+    if (mode !== 'publish') {
+      await call('DELETE', `${API}/edits/${edit}`);
+      console.log('read only; edit deleted');
+      process.exit(0);
+    }
+
+    const track = opt('--track') ?? 'production';
+    const fraction = opt('--fraction') ? Number(opt('--fraction')) : null;
+    if (fraction != null && !(fraction > 0 && fraction < 1)) throw new Error('--fraction is between 0 and 1');
+    const want = gradleVersion();
+    const notes = releaseNotes(want.code);
+    if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
+    const held = tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.versionCodes ?? [])).map(Number);
+    if (held.includes(want.code)) throw new Error(`Play already holds versionCode ${want.code}`);
+
+    console.log(`uploading ${path.relative(ROOT, AAB)} (${Math.round(fs.statSync(AAB).size / 1e6)} MB)…`);
+    const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
+    if (Number(bundle.versionCode) !== want.code) {
+      throw new Error(`the bundle is versionCode ${bundle.versionCode}; build.gradle says ${want.code} — build it again`);
+    }
+    console.log(`  Play read it as versionCode ${bundle.versionCode}`);
+
+    const release = {
+      // As the Console names them: "2.40.0 (303)".
+      name: `${want.name} (${want.code})`,
+      versionCodes: [String(want.code)],
+      status: fraction == null ? 'completed' : 'inProgress',
+      ...(fraction == null ? {} : { userFraction: fraction }),
+      releaseNotes: notes,
+    };
+    await call('PUT', `${API}/edits/${edit}/tracks/${track}`, { track, releases: [release] });
+    console.log(`${track}: ${describe(release)}, notes in ${notes.map(n => n.language).join(' ')}`);
+
+    await call('POST', `${API}/edits/${edit}:validate`);
+    console.log('validated');
+    if (dry) {
+      await call('DELETE', `${API}/edits/${edit}`);
+      console.log('dry run; edit deleted, nothing changed on Play');
+      process.exit(0);
+    }
+    const done = await call('POST', `${API}/edits/${edit}:commit`);
+    console.log(`committed (edit ${done.id}): ${want.name} (${want.code}) is with Google for review on ${track}`);
+  } catch (e) {
+    console.error(String(e));
+    await call('DELETE', `${API}/edits/${edit}`).catch(() => undefined);
+    process.exit(1);
   }
-
-  const track = opt('--track') ?? 'production';
-  const fraction = opt('--fraction') ? Number(opt('--fraction')) : null;
-  if (fraction != null && !(fraction > 0 && fraction < 1)) throw new Error('--fraction is between 0 and 1');
-  const want = gradleVersion();
-  const notes = releaseNotes(want.code);
-  if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
-  const held = tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.versionCodes ?? [])).map(Number);
-  if (held.includes(want.code)) throw new Error(`Play already holds versionCode ${want.code}`);
-
-  console.log(`uploading ${path.relative(ROOT, AAB)} (${Math.round(fs.statSync(AAB).size / 1e6)} MB)…`);
-  const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
-  if (Number(bundle.versionCode) !== want.code) {
-    throw new Error(`the bundle is versionCode ${bundle.versionCode}; build.gradle says ${want.code} — build it again`);
-  }
-  console.log(`  Play read it as versionCode ${bundle.versionCode}`);
-
-  const release = {
-    // As the Console names them: "2.40.0 (303)".
-    name: `${want.name} (${want.code})`,
-    versionCodes: [String(want.code)],
-    status: fraction == null ? 'completed' : 'inProgress',
-    ...(fraction == null ? {} : { userFraction: fraction }),
-    releaseNotes: notes,
-  };
-  await call('PUT', `${API}/edits/${edit}/tracks/${track}`, { track, releases: [release] });
-  console.log(`${track}: ${describe(release)}, notes in ${notes.map(n => n.language).join(' ')}`);
-
-  await call('POST', `${API}/edits/${edit}:validate`);
-  console.log('validated');
-  if (dry) {
-    await call('DELETE', `${API}/edits/${edit}`);
-    console.log('dry run; edit deleted, nothing changed on Play');
-    process.exit(0);
-  }
-  const done = await call('POST', `${API}/edits/${edit}:commit`);
-  console.log(`committed (edit ${done.id}): ${want.name} (${want.code}) is with Google for review on ${track}`);
-} catch (e) {
-  console.error(String(e));
-  await call('DELETE', `${API}/edits/${edit}`).catch(() => undefined);
-  process.exit(1);
 }
+
+main().catch(e => {
+  console.error(String(e));
+  process.exit(1);
+});
