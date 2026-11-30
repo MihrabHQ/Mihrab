@@ -93,6 +93,21 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
         .build()
     }
     DynamicColors.applyToActivitiesIfAvailable(this)
+    // LEFT IS LEFT, ON EVERY PHONE. On a phone that is itself right-to-left
+    // (the system, or this app's language in Android's settings, set to
+    // Arabic or Urdu) React Native by default turns every `left`/`right` in
+    // a style into `start`/`end`. This app does not want that done for it:
+    // it mirrors itself, by a Yoga `direction` on its root that follows the
+    // language chosen IN the app, writes `start`/`end` where a side should
+    // follow the reader, and `left`/`right` only where a side is physical —
+    // a knob under a finger, a sun that rises in the east. With the swap on,
+    // those were mirrored a second time on exactly the phones of the people
+    // the Arabic and Urdu layouts are for, and on no phone the app is
+    // developed on (Today's sky and the muṣḥaf's rail, 2026-11-30). Off,
+    // every phone lays the app out the way an English phone with the app in
+    // Arabic always has. Before React Native starts, so it holds from this
+    // launch on; the same line is in AppDelegate.swift.
+    com.facebook.react.modules.i18nmanager.I18nUtil.instance.swapLeftAndRightInRTL(this, false)
     registerBundledFonts()
     loadReactNative(this)
     // The JavaScript runtime and the bundle, started here rather than when

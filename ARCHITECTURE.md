@@ -310,6 +310,18 @@ A cold start used to be a splash, a skeleton and then the page. Now it is the la
 - **Who else wears it.** The full-screen alarm (`fullScreenAlarm.ts` → `PrayerAlarmActivity.kt`, `PRAYER_MOOD` per prayer), the Android widgets, the muṣḥaf's chrome (which takes the theme rendered for the PAGE's mode — `railChrome.accent` — not the app's), the onboarding strip (`SkyMoodStrip`) and the one-time home-screen offer (`src/home/SkyThemeOffer.tsx`). The look key of the launch picture deliberately leaves the mood out, so a picture from an hour ago still fits.
 - **Design notes**: `docs/design/sky-palette.md`, `docs/themes-plan.md`.
 
+### Right-to-left: the app mirrors itself, and `left` is left
+
+The app does not use `I18nManager.forceRTL`. It puts a Yoga `direction` on its root that follows the language chosen **in the app** (`i18n/useLayoutRtl.ts`), so the language can change without a restart. Styles say `start`/`end` where a side follows the reader and `left`/`right` only where it is physical (a knob under a finger, the sun's side of the sky).
+
+`I18nManager.isRTL` is the **phone's** direction (the system language, or the app's language in Android's own settings) and differs from the app's on any phone where the two languages differ. Three things follow it, and only these:
+
+- **React Native's left/right swap — switched off.** By default every `left`/`right` becomes `start`/`end` on a right-to-left phone, which mirrored the app's physical sides a second time there and nowhere the app is developed. `MainApplication.kt` and `AppDelegate.swift` turn it off before React Native starts (`__tests__/leftIsLeft.test.ts`).
+- **Horizontal lists.** `VirtualizedList` reads its scroll offset by `isRTL`; a list pinned `direction: 'ltr'` says so with `LIST_LAID_OUT_LTR` (`utils/listLayout.ts`, a patch).
+- **The native header**, which follows the phone on purpose (`navigation/TabBackButton.tsx`).
+
+To test as such a phone on an emulator: `adb shell cmd locale set-app-locales <package> --locales ar-EG`. Setting the system locale by property does not make the app right-to-left there.
+
 ### Crash reports (the app's own; nothing is sent)
 
 Play shows a JavaScript crash without its message, so the app keeps its own note and the person emails it if they choose. Three writers, one reader:

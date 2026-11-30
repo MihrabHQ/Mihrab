@@ -35,6 +35,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()
+    // Left is left, on every phone: React Native must not turn `left`/`right`
+    // into `start`/`end` on a right-to-left device. The app mirrors itself by
+    // the language chosen in it (MainApplication.kt has the whole reason).
+    // Before React Native starts, so it holds from this launch on.
+    RCTI18nUtil.sharedInstance().swapLeftAndRight(inRTL: false)
 
     reactNativeDelegate = delegate
     reactNativeFactory = factory
