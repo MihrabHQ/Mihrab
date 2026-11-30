@@ -1476,4 +1476,4 @@ Changed the release cycle itself:
   - `scripts/release/appstoreMetadata.ts`
   - `scripts/release/build.ts`
 
-**Lesson:** _(unfilled)_
+**Lesson:** main went red twice before the cut, and neither time from the app. First a data job: the day's national tables left JAKIM's rolling window holding December alone, and a test that asked 94% of it — true of a wider window — failed on every push from then on (it asks 92% now, the leanest month's figure, and says why). Then the new Play script, which the local run had not linted: jest was run alone where `npm run preflight` would have caught it. So before a cut, pull the bots' commits and run the whole preflight on that exact commit, not jest by itself; and a threshold on a window that rolls is set for its worst month, not the month it was written in. New this release: Play goes up through the API (`node scripts/play-release.js publish`, after the script has built the bundle), and each release keeps the maps that read a crash report (`release-maps/`).
