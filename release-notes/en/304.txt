@@ -1,0 +1,4 @@
+• If Mihrab closes unexpectedly, it now keeps a report on your device and, the next time you open it, asks whether to email it to the developer. Nothing is sent unless you send it, you can read it first, and it never holds your location. It can also be sent or deleted under Settings → About.
+• Phones set to Arabic or Urdu: the muṣḥaf's pages are no longer blank, Today's sky reaches the edges of the screen, and the muṣḥaf's page rail keeps its knob under your finger.
+• Android: the app no longer closes by itself in the background after a recitation, or now and then when it is opened from a widget or a notification.
+• Android 17: the Live Activity's countdown no longer shows “In” with nothing under it on the always-on display.

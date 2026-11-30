@@ -1,0 +1,4 @@
+• Om Mihrab stängs oväntat sparas nu en rapport på din enhet, och nästa gång du öppnar appen får du frågan om du vill skicka den med e-post till utvecklaren. Inget skickas om du inte skickar det, du kan läsa rapporten först, och den innehåller aldrig din plats. Den kan också skickas eller raderas under Inställningar → Om.
+• Telefoner inställda på arabiska eller urdu: mushafens sidor är inte längre tomma, himlen på Idag når skärmens kanter, och mushafens sidreglage håller knoppen under fingret.
+• Android: appen stängs inte längre av sig själv i bakgrunden efter en recitation, eller då och då när den öppnas från en widget eller en avisering.
+• Android 17: nedräkningen i Live-aktiviteten visar inte längre ”Om” utan något under på alltid på-skärmen.

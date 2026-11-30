@@ -337,10 +337,11 @@ export async function clearJsCrash(): Promise<void> {
     const fast = store();
     if (fast) {
       fast.delete(JS_CRASH_KEY);
-      // MMKV appends: a deleted value stays in the file until it is
+      // MMKV appends: a deleted value stays in the file until the file is
       // rewritten. With the note gone nothing else in this store matters
       // (the "offered" mark is about a note that no longer exists), so the
-      // file is emptied and the words are really off the phone.
+      // store is asked to empty itself as well. (Its bytes may outlast
+      // that until MMKV next rewrites the file; nothing reads them.)
       fast.clearAll?.();
     } else {
       await AsyncStorage.removeItem(JS_CRASH_KEY);

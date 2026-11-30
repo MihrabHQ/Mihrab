@@ -379,7 +379,7 @@ For known build pitfalls — Kotlin 2.2 SAM regressions, RemoteViews allowed-vie
 
 ## 3. Google Play
 
-Manual upload to the Play Console after a local AAB build. The release tool has no Play step yet.
+After `release.sh` has built the bundle, `node scripts/play-release.mjs publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
 
 **API access is set up (2026-11-28).** Google Play Developer API (Android
 Publisher v3), with a service account's JSON key in `~/.config/mihrab/`
