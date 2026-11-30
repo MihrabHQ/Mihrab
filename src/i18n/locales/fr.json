@@ -2081,7 +2081,15 @@
     "kindBody": "Vous avez des jours de Ramadan à rattraper.",
     "kindQadha": "Un jeûne de rattrapage",
     "kindVoluntary": "Un jeûne surérogatoire",
-    "cellA11y": "{{date}} : {{state}}"
+    "cellA11y": "{{date}} : {{state}}",
+    "reminder": {
+      "monday": "Demain, c’est lundi — un jeûne sunna.",
+      "thursday": "Demain, c’est jeudi — un jeûne sunna.",
+      "whiteDays": "Demain est l’un des Jours blancs.",
+      "ashura": "Demain, c’est le jour de l’Achoura.",
+      "arafah": "Demain, c’est le jour d’Arafat.",
+      "sixOfShawwal": "Demain est l’un des six jours de Chawwal."
+    }
   },
   "methods": {
     "0": "Chiisme — Ithna Ashari",

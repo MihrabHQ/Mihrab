@@ -2080,7 +2080,15 @@
     "kindBody": "Anda masih punya utang puasa Ramadan.",
     "kindQadha": "Puasa qadha",
     "kindVoluntary": "Puasa sunah",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "Besok hari Senin — puasa Sunnah.",
+      "thursday": "Besok hari Kamis — puasa Sunnah.",
+      "whiteDays": "Besok salah satu Ayyamul Bidh.",
+      "ashura": "Besok Hari Asyura.",
+      "arafah": "Besok Hari Arafah.",
+      "sixOfShawwal": "Besok salah satu dari enam hari Syawal."
+    }
   },
   "methods": {
     "0": "Syiah — Itsna Asyariyah",

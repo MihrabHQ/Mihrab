@@ -2081,7 +2081,15 @@
     "kindBody": "Tienes días de Ramadán por recuperar.",
     "kindQadha": "Un ayuno de recuperación",
     "kindVoluntary": "Un ayuno voluntario",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "Mañana es lunes: ayuno sunna.",
+      "thursday": "Mañana es jueves: ayuno sunna.",
+      "whiteDays": "Mañana es uno de los Días blancos.",
+      "ashura": "Mañana es el Día de Ashura.",
+      "arafah": "Mañana es el Día de Arafa.",
+      "sixOfShawwal": "Mañana es uno de los seis días de Shawwal."
+    }
   },
   "methods": {
     "0": "Chiísmo — Ithna Ashari",

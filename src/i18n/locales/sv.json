@@ -2080,7 +2080,15 @@
     "kindBody": "Du har ramadandagar att ta igen.",
     "kindQadha": "En igentagning",
     "kindVoluntary": "En frivillig fasta",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "I morgon är det måndag — en Sunnah-fasta.",
+      "thursday": "I morgon är det torsdag — en Sunnah-fasta.",
+      "whiteDays": "I morgon är en av de vita dagarna.",
+      "ashura": "I morgon är det Ashura-dagen.",
+      "arafah": "I morgon är det Arafa-dagen.",
+      "sixOfShawwal": "I morgon är en av de sex dagarna i Shawwal."
+    }
   },
   "methods": {
     "0": "Shia — Ithna Ashari",

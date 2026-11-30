@@ -2080,7 +2080,15 @@
     "kindBody": "您还有斋月的斋戒需要补。",
     "kindQadha": "补斋",
     "kindVoluntary": "副功斋",
-    "cellA11y": "{{date}}：{{state}}"
+    "cellA11y": "{{date}}：{{state}}",
+    "reminder": {
+      "monday": "明天是周一——圣行斋戒。",
+      "thursday": "明天是周四——圣行斋戒。",
+      "whiteDays": "明天是白日之一。",
+      "ashura": "明天是阿舒拉日。",
+      "arafah": "明天是阿拉法日。",
+      "sixOfShawwal": "明天是闪瓦勒月六日斋之一。"
+    }
   },
   "methods": {
     "0": "什叶派 — 十二伊玛目",

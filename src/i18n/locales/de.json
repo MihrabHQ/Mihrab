@@ -2080,7 +2080,15 @@
     "kindBody": "Du hast Ramadan-Tage nachzuholen.",
     "kindQadha": "Ein Nachholfasten",
     "kindVoluntary": "Ein freiwilliges Fasten",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "Morgen ist Montag — ein Sunnah-Fasten.",
+      "thursday": "Morgen ist Donnerstag — ein Sunnah-Fasten.",
+      "whiteDays": "Morgen ist einer der Weißen Tage.",
+      "ashura": "Morgen ist der Aschura-Tag.",
+      "arafah": "Morgen ist der Tag von Arafat.",
+      "sixOfShawwal": "Morgen ist einer der sechs Tage in Shawwal."
+    }
   },
   "methods": {
     "0": "Schia — Ithna Ashari",

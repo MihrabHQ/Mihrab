@@ -847,3 +847,34 @@ window (30 days) are constants in `ramadan/eid.ts`.
 "Bayramınız mübarek olsun", Indonesian "Selamat Idulfitri", Chinese
 开斋节吉庆), `ramadan.eidDaysFasted`, `ramadan.summaryLine` in the twelve
 languages other than English.
+
+## After T9 — the maintainer's answers (2026-11-30)
+
+**The Monday/Thursday line: restored, with its source.** The text removed in
+T7 ("deeds are presented to Allah on Mondays and Thursdays") is Jāmiʿ
+at-Tirmidhī 747 (Abū Hurayrah: "Deeds are presented on Monday and Thursday,
+and I love that my deeds be presented while I am fasting"; al-Tirmidhī:
+ḥasan gharīb; Aḥmad Shākir and al-Albānī: ṣaḥīḥ; Bashshār ʿAwwād: ḥasan;
+Zubayr ʿAlī Zaʾī: isnād ḥasan). The presentation of deeds on those two days
+is also Ṣaḥīḥ Muslim 2565. Back on the Fasting page on Mondays and Thursdays
+outside Ramadan, with "Jami' at-Tirmidhi 747 →" under it opening the hadith
+in the app's own library. The old line's 13 translations were still in the
+locale files; the book name is the library's own key — no new strings.
+- The library's edition (Open-Hadith-Data) numbers it **678**; its id is
+  `b:tirmidhi:677` (the row's place in that file). Checked by running the
+  pack build's `gradeBook` over the cached sources: the row is kept, with
+  the four gradings above. On the emulator: without the book, the reader
+  offers the 3.7 MB download; after it, the hadith with its four grades,
+  titled "Jami' at-Tirmidhi · 678".
+
+**The day-before fasting reminders: translated.** `fasting.reminder.monday`,
+`thursday`, `whiteDays`, `ashura`, `arafah`, `sixOfShawwal` in all 13
+languages, using the names the app already gives those days
+(`events.*`). The English is exactly the code's fallback. A test now fails
+if any reminder is missing from a language or the English drifts from the
+fallback.
+
+**Commands run.** `npm run preflight`: green — 771 suites, 11,169 tests.
+
+**Strings needing native review.** The six `fasting.reminder.*` keys in
+the twelve languages other than English.

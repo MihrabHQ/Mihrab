@@ -78,3 +78,20 @@ test('the make-up count joins Monday and Thursday only, and only when switched o
   await rescheduleFastingReminders({ enabled: true, hour: 20, makeUp: false, now });
   expect(bodies().some(([, body]) => /make up/.test(body))).toBe(false);
 });
+
+test('every reminder is in all 13 languages, and the English is the code’s fallback', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../src/notifications/fastingReminders.ts'), 'utf8');
+  const pairs = [...src.matchAll(/reasonKey: '(\w+)',\s*reasonEn: '([^']*)'/g)].map(m => [m[1], m[2]]);
+  expect(pairs.map(p => p[0]).sort()).toEqual(['arafah', 'ashura', 'monday', 'sixOfShawwal', 'thursday', 'whiteDays']);
+  const dir = path.join(__dirname, '../src/i18n/locales');
+  const langs = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+  expect(langs).toHaveLength(13);
+  for (const f of langs) {
+    const fasting = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).fasting;
+    for (const [key, en] of pairs) {
+      expect([f, typeof fasting.reminder?.[key]]).toEqual([f, 'string']);
+      if (f === 'en.json') expect(fasting.reminder[key]).toBe(en);
+    }
+    expect([f, typeof fasting.reminderTitle]).toEqual([f, 'string']);
+  }
+});

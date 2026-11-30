@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/types';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { rescheduleFastingReminders } from '../notifications/fastingReminders';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -61,7 +64,18 @@ type CellAnswer = 'fasted' | 'not-fasted' | 'clear';
  *   • the totals, the day-before reminder, the recommended fasts coming
  *     up, and every fast recorded.
  */
+/**
+ * The hadith behind the Monday/Thursday line, in the app's own library:
+ * Jāmiʿ at-Tirmidhī 747 as it is usually cited (sunnah.com, Darussalam),
+ * which the library's edition (Open-Hadith-Data) numbers 678. Its id is
+ * the row's place in that file, 677 — checked against the pack build
+ * (`scripts/hadith/book-grades.js` keeps it: Shakir Sahih, al-Albani Sahih,
+ * Bashar ʿAwwad Hasan, Zubair ʿAli Zai Isnaad Hasan).
+ */
+const TIRMIDHI_747 = 'b:tirmidhi:677';
+
 export function FastingScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const bottom = useScrollBottomInset();
   useBreakpoint();
   const { t, i18n } = useTranslation();
@@ -298,6 +312,27 @@ export function FastingScreen() {
           />
         </View>
 
+        {/* Monday and Thursday, outside Ramadan: why these two days, with
+            its source one tap away (Jāmiʿ at-Tirmidhī 747; the presentation
+            of deeds on these days is also in Ṣaḥīḥ Muslim 2565). */}
+        {!inRamadan && (now.getDay() === 1 || now.getDay() === 4) ? (
+          <View style={styles.sunnahNote}>
+            <Text style={[typeStyle('footnote'), { color: palette.text }]}>
+              {now.getDay() === 1
+                ? t('fasting.mondayEncouragement')
+                : t('fasting.thursdayEncouragement')}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => navigation.navigate('HadithReader', { id: TIRMIDHI_747 })}>
+              <Text style={[typeStyle('footnote'), { color: palette.accent }]}>
+                {`${t('hadith.book.tirmidhi', "Jami' at-Tirmidhi")} 747 →`}
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+
         <Text style={[typeStyle('label'), styles.sectionTitle, { color: palette.muted }]}>
           {t('fasting.upcomingLabel', 'Upcoming fasting Sunnahs')}
         </Text>
@@ -392,6 +427,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { padding: SPACING.lg },
   stack: { gap: SPACING.md },
+  sunnahNote: { gap: SPACING.xs, paddingHorizontal: SPACING.xs },
   statsRow: { flexDirection: 'row', gap: SPACING.md, paddingHorizontal: SPACING.xs },
   gridCard: { padding: SPACING.md, gap: SPACING.sm },
   yearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

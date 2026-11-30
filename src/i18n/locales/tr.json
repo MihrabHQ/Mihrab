@@ -2080,7 +2080,15 @@
     "kindBody": "Kaza edilecek Ramazan günleriniz var.",
     "kindQadha": "Kaza orucu",
     "kindVoluntary": "Nafile oruç",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "Yarın pazartesi — Sünnet orucu.",
+      "thursday": "Yarın perşembe — Sünnet orucu.",
+      "whiteDays": "Yarın Eyyâm-ı bîd günlerinden biri.",
+      "ashura": "Yarın Aşure Günü.",
+      "arafah": "Yarın Arefe Günü.",
+      "sixOfShawwal": "Yarın Şevval ayının altı orucundan biri."
+    }
   },
   "methods": {
     "0": "Şii — İsnâaşeriyye",

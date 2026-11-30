@@ -2080,7 +2080,15 @@
     "kindBody": "You have Ramadan days to make up.",
     "kindQadha": "A make-up fast",
     "kindVoluntary": "A voluntary fast",
-    "cellA11y": "{{date}}: {{state}}"
+    "cellA11y": "{{date}}: {{state}}",
+    "reminder": {
+      "monday": "Tomorrow is Monday — a Sunnah fast.",
+      "thursday": "Tomorrow is Thursday — a Sunnah fast.",
+      "whiteDays": "Tomorrow is one of the White Days.",
+      "ashura": "Tomorrow is the Day of Ashura.",
+      "arafah": "Tomorrow is the Day of Arafah.",
+      "sixOfShawwal": "Tomorrow is one of the six days of Shawwal."
+    }
   },
   "methods": {
     "0": "Shia — Ithna Ashari",
