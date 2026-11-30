@@ -140,6 +140,8 @@ export function expand(raw: RawTable | undefined): MonthTable | null {
 }
 
 const tables: Partial<Record<HijriCalendarId, MonthTable>> = {};
+/** The same tables before the user's own month starts are settled into them. */
+const baseTables: Partial<Record<HijriCalendarId, MonthTable>> = {};
 
 // ── Announced corrections ────────────────────────────────────────────────
 
@@ -174,6 +176,7 @@ export function setHijriOverrides(
   overrides = next;
   overridesUpdated = updated;
   for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
+  for (const k of Object.keys(baseTables) as HijriCalendarId[]) delete baseTables[k];
   version += 1;
   listeners.forEach(l => l());
 }
@@ -219,16 +222,28 @@ export function applyOverrides(table: MonthTable, list: readonly MonthStartOverr
 export function monthTable(id: HijriCalendarId): MonthTable | null {
   if (id === 'tabular') return null;
   if (!tables[id]) {
-    const table = expand((data as unknown as Record<string, RawTable | undefined>)[id]);
-    if (!table) return null;
+    const base = baseMonthTable(id);
+    if (!base) return null;
     // The server's announcements first, then the user's own answers over
     // them: what the user was told where they live is the last word.
-    tables[id] = settleUserStarts(
-      applyOverrides(table, overrides[id] ?? []),
-      hijriUserStartEntries(),
-    );
+    tables[id] = settleUserStarts(base, hijriUserStartEntries());
   }
   return tables[id] ?? null;
+}
+
+/**
+ * The calendar's own table, with the server's announcements and WITHOUT
+ * the user's answers — for the one reader that must not follow them
+ * (`calendarGregorianToHijri`).
+ */
+export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
+  if (id === 'tabular') return null;
+  if (!baseTables[id]) {
+    const table = expand((data as unknown as Record<string, RawTable | undefined>)[id]);
+    if (!table) return null;
+    baseTables[id] = applyOverrides(table, overrides[id] ?? []);
+  }
+  return baseTables[id] ?? null;
 }
 
 // ── The user's own month starts ──────────────────────────────────────────

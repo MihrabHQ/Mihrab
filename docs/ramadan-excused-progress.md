@@ -361,3 +361,53 @@ is saved and shown; set back to the default afterwards. Screenshots in
 languages other than English. The Turkish wording avoids "imsak" for
 Fajr's start (Diyanet calls the start of Fajr "imsak"), using "sabah
 vakti" instead; Indonesian uses "Subuh" for Fajr.
+
+---
+
+## Between T4 and T5 — the three bugs found so far, fixed
+
+Asked for by the maintainer after T4 ("fix the three found bugs").
+
+**1. The standard Hijri calendar skipped a day each Dhul-Hijjah** (T1's
+finding; in the released app). Fixed on `main` (`d3722cc8`), merged here.
+`isHijriLeap` is now derived from the year starts `tabularFromJd` uses —
+years 3, 6, 8, 11, 14, 17, 19, 22, 25, 27, 30 of the cycle — instead of
+the textbook list one year off from them. The starts were kept, not the
+list: measured against ICU's `islamic-umalqura` for 1429–1470, the app's
+calendar places 1 Ramadan, 1 Shawwal and 10 Dhul-Hijjah on Umm al-Qura's
+day 89 times in 126, the textbook (`islamic-civil`) 70. Switching to the
+textbook would have moved about a third of all dates and made those worse.
+`__tests__/hijriTabularContinuity.test.ts`: every civil day 1900–2100
+moves the date by one; nothing before the 19th of Dhul-Hijjah moved; the
+three dates people keep did not move 1440–1460. Two assertions in
+`featureModules.test.ts` that pinned the textbook list now pin the
+derived one. T1's continuity tests on this branch now cover 1,300 days
+across two year ends.
+
+**2. Sync could leave two fasts on one day** (T3's finding; in the
+released app). Fixed on `main` (`12847a05`), merged here. `mergeFasting`
+keys by date alone; `pickFastEntry` decides (newest `loggedAt`; in the
+same instant a clear, then a completed fast, then one marked not fasted,
+then text order); `coerceFastEntries` collapses a pair an earlier sync left
+behind. `__tests__/fastOnePerDay.test.ts`; one test in
+`quranStateCharacterization.test.ts` asserted the old two-rows-per-day
+shape and now asserts one. `docs/sync-conflict-rules.md` updated.
+
+**3. A Ramadan answer moved the offline Umm al-Qura Isha** (T2's
+finding; only on this branch). `calendarGregorianToHijri` (`convert.ts`)
+reads the chosen calendar with its adjustment and the server's
+announcements but not the user's answers (`baseMonthTable` in
+`calendar.ts`); `localAdhan.ts` reads that for the 120-minute Isha. Test in
+`calculationMethods.test.ts`, checked to fail with the old read.
+
+**Commands run.** Preflight green on `main` (759 suites, 10,995 tests)
+and on this branch after the merge (765 suites, 11,110 tests).
+
+**Not verified.** On a device: none of the three shows on a screen today
+(late Dhul-Hijjah, a re-typed fast synced between two devices, Umm
+al-Qura offline in Ramadan). Web and Electron builds not run.
+
+**For the maintainer.** The two `main` commits and the changelog commit
+(`bb645f99`) are local and not pushed. The plan said a stored-format or
+rule change goes to you first; the merge rule change was asked for here.
+The plan's §4.5 line "`mergeFasting` is unchanged" is out of date.

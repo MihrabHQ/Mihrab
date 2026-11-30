@@ -94,7 +94,7 @@ export function pickFastEntry(a: FastEntry, b: FastEntry): FastEntry {
   const tb = loggedMs(b);
   if (ta !== tb) return ta > tb ? a : b;
   const rank = (e: FastEntry) =>
-    e.cleared === true ? 3 : e.completed ? 2 : (e as { missed?: true }).missed === true ? 1 : 0;
+    e.cleared === true ? 3 : e.completed ? 2 : e.missed === true ? 1 : 0;
   if (rank(a) !== rank(b)) return rank(a) > rank(b) ? a : b;
   if (a.type !== b.type) return a.type > b.type ? a : b;
   return JSON.stringify(a) >= JSON.stringify(b) ? a : b;

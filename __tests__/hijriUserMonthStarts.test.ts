@@ -57,18 +57,13 @@ function firstDay(year: number, month: number, from = '2026-06-01', span = 1200)
   return null;
 }
 /**
- * The months an answer can move: Jumada al-Akhira to Dhul-Qa'da 1448.
- *
- * Continuity is checked here and not across whole years because the
- * arithmetic calendar, with no answers at all, already skips a day and
- * repeats one in every Dhul-Hijjah (`tabularFromJd` counts leap years one
- * year off from `hijriMonthLength`) — a fault of its own, reported in
- * docs/ramadan-excused-progress.md, which this file must not paper over or
- * be failed by. Outside the window, the far-before and far-after checks
- * hold the dates to what they were.
+ * Every day of the user's table's span and beyond it: three and a half
+ * years, from before 1447 to after 1449, across two year ends — the
+ * arithmetic calendar runs a day at a time now
+ * (`hijriTabularContinuity.test.ts`), so an answer must not break that.
  */
-const WINDOW_FROM = '2026-11-15';
-const WINDOW_DAYS = 160;
+const WINDOW_FROM = '2025-06-01';
+const WINDOW_DAYS = 1300;
 
 /** Every civil day from `from` for `days` days moves the Hijri date by one. */
 function expectContinuous(from: string, days: number): void {

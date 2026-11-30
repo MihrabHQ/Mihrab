@@ -278,6 +278,23 @@ describe('Umm al-Qura holds Isha two hours after Maghrib in Ramadan', () => {
   it('the rest of the year: 90', () => {
     expect(read(new Date(2026, 2, 25))).toBe('18:33 20:03');
   });
+  it("follows the calendar's Ramadan, never the one the user confirmed", () => {
+    // An answer to "has Ramadan been announced?" moves the Hijri labels
+    // and the Ramadan features, and must not move a prayer time. The
+    // calendar's 1 Ramadan 1447 is 18 February 2026; a user who answered
+    // "it began a day later" changes nothing here.
+    const { setHijriUserMonthStarts } = require('../src/hijri/calendar');
+    const before = read(new Date(2026, 1, 18));
+    expect(before).toMatch(/ /);
+    setHijriUserMonthStarts([
+      { year: 1447, month: 9, start: '2026-02-19', confirmed: true, at: '2026-02-17T18:00:00Z' },
+    ]);
+    try {
+      expect(read(new Date(2026, 1, 18))).toBe(before);
+    } finally {
+      setHijriUserMonthStarts([]);
+    }
+  });
 });
 
 describe('Malaysia is checked against JAKIM, not against AlAdhan', () => {

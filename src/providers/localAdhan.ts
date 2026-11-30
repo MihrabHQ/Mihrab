@@ -10,7 +10,7 @@ import type { PrayerTimesResult } from './types';
 import { clockFor, placeCivilDay, type PlaceClock } from './locationClock';
 import { DEVICE_CLOCK } from '../utils/prayerTimes';
 import { autoMethodForCoords } from './autoMethod';
-import { gregorianToHijri } from '../hijri/convert';
+import { calendarGregorianToHijri } from '../hijri/convert';
 import {
   adhanHighLatitudeRule,
   CUSTOM_METHOD_ID,
@@ -481,10 +481,13 @@ export function computeLocalAdhanInstants(
   // than 90 — the convention the university publishes and AlAdhan serves
   // (1 March 2026, Makkah: Maghrib 18:25, Isha 20:25). adhan.js's preset
   // is the 90 all year, which was thirty minutes early offline each
-  // Ramadan. The month is read from the app's own Hijri calendar.
+  // Ramadan. The month is read from the app's own Hijri calendar — the
+  // calendar's, never the Ramadan the user confirmed: an answer to "has
+  // Ramadan been announced?" must not move a prayer time
+  // (`calendarGregorianToHijri`).
   if (
     methodId === UMM_AL_QURA_METHOD_ID &&
-    isRamadan(gregorianToHijri(dayDate))
+    isRamadan(calendarGregorianToHijri(dayDate))
   ) {
     calc.ishaInterval = UMM_AL_QURA_RAMADAN_ISHA_MINUTES;
   }

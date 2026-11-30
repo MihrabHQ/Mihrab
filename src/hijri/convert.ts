@@ -16,6 +16,7 @@
 import type { HijriDate } from './events';
 import {
   activeHijriCalendar,
+  baseMonthTable,
   fromTable,
   hijriCalendarVersion,
   hijriUserStartEntries,
@@ -44,6 +45,23 @@ export function gregorianToHijri(d: Date): HijriDate {
     const inside = fromTable(user, jd);
     if (inside) return inside;
   }
+  return tabularFromJd(jd);
+}
+
+/**
+ * The Hijri date in the calendar the user chose, with its adjustment, but
+ * WITHOUT the Ramadan and Shawwal they confirmed (`hijriUserMonthStarts`).
+ *
+ * For prayer-time code only. An answer to "has Ramadan been announced?"
+ * must never move a prayer time (AGENTS.md §1): the offline Umm al-Qura
+ * Isha, 120 minutes after Maghrib in Ramadan, reads this, as it read the
+ * calendar before the answers existed.
+ */
+export function calendarGregorianToHijri(d: Date): HijriDate {
+  const { id, adjustDays } = activeHijriCalendar();
+  const jd = julianDay(d.getFullYear(), d.getMonth() + 1, d.getDate()) + adjustDays;
+  const table = baseMonthTable(id);
+  if (table) return fromTableOrBeyond(table, jd);
   return tabularFromJd(jd);
 }
 
