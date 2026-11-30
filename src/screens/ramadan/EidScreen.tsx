@@ -175,8 +175,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xl,
     gap: SPACING.xl,
   },
-  body: { alignItems: 'center', gap: SPACING.md },
-  center: { textAlign: 'center' },
+  // Full width, it and its lines: Android measures centred Arabic in a
+  // shrink-to-fit box too narrow, and «عيد مبارك» broke onto two lines.
+  body: { alignSelf: 'stretch', alignItems: 'center', gap: SPACING.md },
+  center: { textAlign: 'center', alignSelf: 'stretch' },
   count: { marginTop: SPACING.sm },
   button: {
     alignItems: 'center',

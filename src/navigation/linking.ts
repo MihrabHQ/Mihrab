@@ -140,6 +140,28 @@ export function withDhikrAliases(path: string): string {
   return path.replace(/^(\/?)(tasbih|duas)(?=$|[/?#])/, '$1dhikr/$2');
 }
 
+/**
+ * The navigation's link listener while it is subscribed — for a press the
+ * background handler receives.
+ *
+ * A notification tapped while the app is in the background (alive, not
+ * closed) is reported to `onBackgroundEvent`, not to the foreground
+ * listener below, so its destination was never read: the app came to the
+ * front where it was. That handler runs in the same runtime as the app
+ * then, and hands the press here (`routePressedInBackground`). With the app
+ * closed nothing is subscribed and this does nothing; the launch reads the
+ * press itself (`getInitialURL`).
+ */
+let pressListener: ((url: string) => void) | null = null;
+
+export async function routePressedInBackground(
+  notification: Parameters<typeof notificationRoute>[0],
+): Promise<void> {
+  if (!pressListener) return;
+  const url = await notificationRoute(notification);
+  if (url && pressListener) pressListener(url);
+}
+
 /** Set while the launch link has not yet been turned into a state. */
 let launchLinkPending = false;
 
@@ -182,6 +204,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   },
   subscribe(listener) {
     const link = Linking.addEventListener('url', ({ url }) => listener(url));
+    pressListener = listener;
     const press = notifee.onForegroundEvent(({ type, detail }) => {
       if (type !== EventType.PRESS) return;
       void notificationRoute(detail.notification).then(url => {
@@ -191,6 +214,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
     return () => {
       link.remove();
       press();
+      if (pressListener === listener) pressListener = null;
     };
   },
   config: {

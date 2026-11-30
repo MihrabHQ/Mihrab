@@ -949,3 +949,111 @@ like the Ramadan notices), T14 (the two seams, and both schedulers).
   looks older than this work; not chased here.
 - Still open from before: the grid's not-fasted mark, the Log's "Nothing
   owed", the 747/678 numbering on the hadith link.
+
+## T10 — Ramadan checkpoint (stop for review)
+
+**1. Audits.**
+- `/locale-audit`: key parity unchanged against `main` (157 mismatches on
+  both, none ours). The 83 new keys are in all 13 files. Its "suspected
+  fallbacks" from this branch are words the language shares with English
+  ("Ramadan", "Imsak", "Eid Mubarak" in Swedish and German, a bare
+  `{{date}}: {{state}}`), not untranslated strings.
+- `/tokens-audit`, `/icon-audit`: nothing from this branch.
+- `/a11y-scan`: two of ours, fixed — the hadith link had no label; the fast
+  pill's symmetric hit area is marked rtl-safe. `LogScreen.tsx:1250` is
+  older than this branch and left.
+
+**2. The web builds.** `npx webpack --mode production --env web` and
+`npm run build` both compile, with the four warnings `main` has (the
+Geolocation shim, the PDF view). The desktop dependencies were linked
+from the main checkout for the run and the link removed. Driven with
+`desktop/scripts/drive.js` and a steps file kept outside the repo
+(`desktop/` is not committed), the **page's clock set by Playwright's
+`page.clock`** to 26 Feb 2027 18:00, a fresh profile, Stockholm: Today
+shows "20 Ramadan 1448", the fast check beside Maghrib (one tap →
+"Fasted"), the Ramadan card's odd-night label; the Log says the fast is
+kept and the odd night; the Fasting page draws the grid and the fast. At
+19:30 (after Isha) Today has turned to tomorrow's card, which correctly
+has no fast check — see the open questions.
+
+**3. Docs.** `ARCHITECTURE.md`: "Ramadan" and "Fasting" sections.
+`CHANGELOG.md`: nine lines under Unreleased › Added. `docs/data-sources.md`
+says nothing about Imsak, so nothing there was wrong.
+
+**4. A whole month on the emulator** — Ramadan 1449, never answered
+before, debug app, zone America/Los_Angeles (the location's), clock moved
+by hand. Screenshots in `~/Downloads/mihrab-ramadan-review/T10/`.
+- *The eve* (27 Jan 2028): the start question written for Maghrib + 30,
+  arrived; the sheet with three answers and the Imsak choice; "Not
+  announced yet" → day 1 moved to the 29th, the question and the Ramadan
+  card gone, the 28th the 30th of Sha'ban.
+- *Second evening*: the question arrived again on its own; **tapped with
+  the app in the background, Today opened with the sheet up** (after the
+  fix below). "Not announced yet" again.
+- *Third evening*: only "Yes, it begins tomorrow" and "It began today"
+  (the review's ±2-day fix). "Begins tomorrow" → 1 Ramadan = 30 Jan;
+  Suhoor 05:20 and the fast notice 17:46 written for it.
+- *Day 1*: "1 Ramadan 1449", the fast check, the card.
+- *Day 20, after Maghrib*: "20 Ramadan 1449", "An odd night of the last
+  ten nights".
+- *The 29th*: the end question at 19:03 and again at 21:03, both arrived.
+  The day after had no Suhoor and no fast notice written.
+- *The pending day*, unanswered: "Eid, or the 30th day?" on Today, no fast
+  check, no Ramadan card, no Eid screen. Answered "Today is the 30th" →
+  "30 Ramadan 1449", the check and the card back.
+- *Eid, a day late* (29 Feb 2028), Arabic, dark: the Eid screen with
+  "١ شوال ١٤٤٩". **«عيد مبارك» broke onto two lines** — fixed (below), and
+  seen fixed in 1451. With the questions turned off, the calendar's
+  1 Shawwal brought the screen (1450, 1451); at a tablet width
+  (`wm size 2000x2600`, density 300) it is calm and centred (1452).
+- *The day after Eid*: "2 Shawwal 1452", no screen.
+- Put back: English, theme on System, the questions on, the screen size,
+  the clock and zone (Europe/Stockholm, `auto_time 1`, date checked).
+
+**Fixed during the pass.**
+1. **A tapped notification opened the app where it was, if the app was in
+   the background.** The press goes to `onBackgroundEvent`, and only the
+   foreground listener read its destination (`notificationRoute`). Not
+   only the Ramadan question: the khatmah, ayah of the day, hadith, dhikr
+   and download notices too — #27's fix held only for a closed app or one
+   on screen. The background handler now hands the press to the
+   navigation's listener when one is subscribed (`linking.ts`,
+   `routePressedInBackground`); with the app closed it does nothing and
+   the launch reads the press as before. Seen on the emulator; tests in
+   `notificationPressInBackground.test.ts`.
+2. **The Eid greeting wrapped in Arabic** — the column and its lines now
+   take the screen's width.
+
+**Commands run.** `npm run preflight`: green — 772 suites, 11,182 tests.
+
+**Not verified.**
+- The Eid screen in the Minimal layout: my tap on "Minimal" missed, so the
+  screens above are the full layout. It is mounted on Today outside the
+  layouts since the review.
+- The make-up notice and the Monday/Thursday count on a device.
+- iOS and the Mac, anywhere.
+- "Never answered" as an ending on a device (by test only).
+
+**Seen, and for the maintainer to decide.**
+- After Isha, Today shows tomorrow's card, so today's fast can only be
+  ticked by stepping back a day, from the Log, or from the fast
+  notification. In a Stockholm winter that leaves the check on screen for
+  about 90 minutes after Maghrib. Options: keep today's check on the turned
+  card until Fajr, or leave it (the notification covers it).
+- On the pending day the date line says "1 Shawwal 1449" — the calendar's
+  guess — while the app is asking (known since T5).
+- After a "Not announced yet", the next evening's sheet still says "The
+  calendar puts the first day of Ramadan tomorrow…" — it is our placeholder
+  by then, not the calendar. A different sentence for that evening would
+  be one new string.
+- The two end questions (19:03, 21:03) are both left in the shade if
+  neither is answered.
+- When the clock is moved by hand past a notice's time, the resync that
+  the prayer alerts trigger can cancel that notice just as it fires. In
+  real time a notice fires long before anything resyncs; noted because it
+  will bite anyone testing this way.
+
+**Strings needing native review.** Every string listed under T4–T9 and
+"After T9", none new here.
+
+**Stop.** T11 waits for the maintainer.

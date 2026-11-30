@@ -229,6 +229,15 @@ export function registerAdhanSafetyControls() {
     // awaited, and the label was read before it got there.
     await applyReaderLanguage().catch(() => undefined);
     if (await handleJournalActions(event)) return;
+    // A tap on the notification itself, with the app alive in the
+    // background: its destination (`notificationRoute`), which only the
+    // foreground listener used to read. Asked for here, not at the top:
+    // a closed app's headless task has no navigation to load.
+    if (event.type === EventType.PRESS) {
+      const { routePressedInBackground } =
+        require('../navigation/linking') as typeof import('../navigation/linking');
+      await routePressedInBackground(event.detail.notification).catch(() => undefined);
+    }
     await handleAdhanAction(event, false);
     // Last, and awaited — the task ends when this returns: an alert shown
     // with little of its schedule left has the next days written
