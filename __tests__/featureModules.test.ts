@@ -70,7 +70,10 @@ describe('tasbih', () => {
 // ─────────────────────────────────────────────────────────────────────────
 describe('hijri events + conversion', () => {
   test('isHijriLeap pattern: 11 leap years per 30-year cycle', () => {
-    const leap = [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29];
+    // The years the calendar's own year starts make 355 days long — see
+    // `isHijriLeap` and `hijriTabularContinuity.test.ts`. The textbook list
+    // (2, 5, 7, …) disagreed with them and skipped a day every year.
+    const leap = [3, 6, 8, 11, 14, 17, 19, 22, 25, 27, 30];
     let count = 0;
     for (let y = 1; y <= 30; y++) if (isHijriLeap(y)) count += 1;
     expect(count).toBe(11);
@@ -81,7 +84,7 @@ describe('hijri events + conversion', () => {
     expect(hijriMonthLength(1, 1)).toBe(30); // Muharram
     expect(hijriMonthLength(1, 2)).toBe(29); // Safar
     expect(hijriMonthLength(1, 12)).toBe(29); // year 1 not leap
-    expect(hijriMonthLength(2, 12)).toBe(30); // year 2 IS leap (per cycle)
+    expect(hijriMonthLength(3, 12)).toBe(30); // year 3 IS leap (per cycle)
   });
 
   test('gregorianToHijri returns sane Hijri date for 2026-04-09', () => {

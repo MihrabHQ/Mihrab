@@ -176,11 +176,30 @@ function tabularFromJd(jd: number): HijriDate {
   return { year, month, day };
 }
 
-/** True if the given Hijri year is a leap year in the 30-year cycle. */
+/**
+ * True if the given Hijri year is 355 days long — the year whose
+ * Dhul-Hijjah has 30 days.
+ *
+ * DERIVED FROM THE YEAR STARTS, NOT A SEPARATE LIST. `tabularFromJd` places
+ * year k of a cycle at 354·(k−1) + ⌊(11·(k−1) + 3) / 30⌋ days, so a year is
+ * a day longer exactly when that floor steps up across it:
+ * (11·k + 3) mod 30 < 11 — years 3, 6, 8, 11, 14, 17, 19, 22, 25, 27 and 30.
+ *
+ * This used to be the textbook list (2, 5, 7, 10, …, 29), one year off from
+ * the starts. The month walk then gave each year the other's length, so
+ * every year the calendar skipped a day late in Dhul-Hijjah and repeated
+ * one in the next (13 June 2026: 26 → 28 Dhul-Hijjah 1447; 2 June 2027:
+ * 26 Dhul-Hijjah 1448 twice). The year starts are the ones kept, because
+ * they are the dates the app has always shown — and on the days people
+ * keep (1 Ramadan, 1 Shawwal, 10 Dhul-Hijjah, 1429–1470) they agree with
+ * Umm al-Qura 89 times in 126, against 70 for the textbook calendar
+ * (measured 2026-11-30 against ICU's islamic-umalqura and islamic-civil).
+ * Only the broken days at the end of Dhul-Hijjah change
+ * (`__tests__/hijriTabularContinuity.test.ts`).
+ */
 export function isHijriLeap(year: number): boolean {
-  // Leap years in each 30-year cycle: 2,5,7,10,13,16,18,21,24,26,29
   const inCycle = ((year - 1) % 30) + 1;
-  return [2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29].includes(inCycle);
+  return (11 * inCycle + 3) % 30 < 11;
 }
 
 /** Days in a given Hijri month: odd months = 30, even = 29; 12th month +1 in leap year. */

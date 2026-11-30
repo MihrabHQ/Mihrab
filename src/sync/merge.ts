@@ -43,7 +43,7 @@
  * still commutative.
  */
 import type { JournalEntry } from '../journal/journal';
-import type { FastEntry } from '../fasting/fasting';
+import { onePerDate, type FastEntry } from '../fasting/fasting';
 import type { SunnahDay, SunnahLog } from '../journal/sunnah';
 import { mergeHadith } from '../hadith/hadithRecord';
 import type { DhikrLog } from '../practice/practiceStore';
@@ -106,44 +106,19 @@ export function mergeJournal(
 }
 
 /**
- * Fasting: one entry per (date, type). Newest `loggedAt` wins where the
- * entry carries one; otherwise "completed beats not completed", because the
- * only way a fast entry exists at all is that someone recorded something.
+ * Fasting: one entry per DATE, the newest `loggedAt` winning, and in the
+ * same instant a deletion, then a completed fast (`pickFastEntry`).
+ *
+ * It was one entry per (date, type), while the store holds one per date:
+ * a day changed from voluntary to make-up on one phone arrived on the
+ * other as a second row for the same day. Merging by date also collapses
+ * any such pair a previous round left behind.
  */
 export function mergeFasting(
   local: FastEntry[],
   incoming: FastEntry[],
 ): FastEntry[] {
-  const byKey = new Map<string, FastEntry>();
-  const key = (e: FastEntry) => `${e.date}|${e.type}`;
-  for (const e of local) byKey.set(key(e), e);
-  for (const e of incoming) {
-    const mine = byKey.get(key(e));
-    if (!mine) {
-      byKey.set(key(e), e);
-      continue;
-    }
-    const ta = at((e as { loggedAt?: string }).loggedAt);
-    const tb = at((mine as { loggedAt?: string }).loggedAt);
-    if (ta > tb) byKey.set(key(e), e);
-    // Same breath: a deletion is the stronger claim — it is the one the
-    // absence could never express (`FastEntry.cleared`) — and between two
-    // live rows the completed one still wins, as it always has.
-    else if (ta === tb && e.cleared === true && mine.cleared !== true) {
-      byKey.set(key(e), e);
-    } else if (
-      ta === tb &&
-      e.cleared !== true &&
-      mine.cleared !== true &&
-      e.completed &&
-      !mine.completed
-    ) {
-      byKey.set(key(e), e);
-    }
-  }
-  return [...byKey.values()].sort(
-    (a, b) => a.date.localeCompare(b.date) || a.type.localeCompare(b.type),
-  );
+  return onePerDate([...local, ...incoming]);
 }
 
 /**
