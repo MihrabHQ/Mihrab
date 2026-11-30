@@ -95,6 +95,8 @@ const STAYS: Record<string, string> = {
     'device-local, and half an hour old at most — where THIS phone was left, for a start after the system closed the app (navigation/resumeWhereLeft.ts)',
   '@mihrab/crash/js.v1':
     'the note of this phone’s last crash, for the person to email or not — about one device, kept a fortnight, and never to travel anywhere by itself (crash/crashRecorder.ts)',
+  '@mihrab/ramadan/asked.v1':
+    'which Ramadan questions and screens THIS phone has already shown (the Imsak choice, the Eid screen) — about this screen having asked, not the record; the answers themselves travel in settings (ramadan/ramadanAsked.ts)',
   '@mihrab/crash/offered.v1':
     'which crash this phone has already asked about — meaningless on any other (crash/crashRecorder.ts)',
   coveredUntil:

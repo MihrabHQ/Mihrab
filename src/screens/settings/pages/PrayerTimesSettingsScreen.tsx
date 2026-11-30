@@ -25,6 +25,7 @@ import { MethodModal } from '../MethodModal';
 import { asrSchoolFor, selectedMadhab } from '../../../prayer/madhab';
 import { MonthTimesCard } from '../MonthTimesCard';
 import { HijriCalendarCard } from '../HijriCalendarCard';
+import { RamadanDatesCard } from '../RamadanDatesCard';
 import { PrayerOffsetsModal } from '../PrayerOffsetsModal';
 import { NestedPageRows } from '../NestedPageRows';
 import { SettingsPage } from '../SettingsPage';
@@ -64,6 +65,7 @@ export function PrayerTimesSettingsScreen() {
         <NestedPageRows parent="SettingsPrayerTimes" />
         <MonthTimesCard />
         <HijriCalendarCard />
+        <RamadanDatesCard />
         {/* The data statistics — where the times come from, how much is
             stored, when they were refreshed — sit with the source they
             describe. They were a card at the foot of Home, which is a page

@@ -29,6 +29,7 @@
  * the calendar they chose, and never an Eid screen on a guess.
  */
 import { gregorianToHijri, tabularMonthStartJd } from '../hijri/convert';
+import type { HijriDate } from '../hijri/events';
 import { activeHijriCalendar } from '../hijri/calendar';
 import { civilDayKey } from '../hijri/islamicDay';
 import type { RamadanOptions } from './ramadanSettings';
@@ -120,12 +121,17 @@ function jdToKey(jd: number): string {
  * user's answers included. Found by asking the conversion itself, so it can
  * never disagree with a Hijri label printed for the same day.
  */
-export function civilFirstDayOf(year: number, month: number): string | null {
+export function civilFirstDayOf(
+  year: number,
+  month: number,
+  /** `calendarGregorianToHijri` for the calendar's own date, without the user's answers. */
+  convert: (d: Date) => HijriDate = gregorianToHijri,
+): string | null {
   const { adjustDays } = activeHijriCalendar();
   const guess = jdToKey(tabularMonthStartJd(year, month) - adjustDays);
   for (const o of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6]) {
     const key = addDaysKey(guess, o);
-    const h = gregorianToHijri(noonOf(key));
+    const h = convert(noonOf(key));
     if (h.year === year && h.month === month && h.day === 1) return key;
   }
   return null;

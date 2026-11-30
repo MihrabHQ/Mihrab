@@ -411,3 +411,111 @@ al-Qura offline in Ramadan). Web and Electron builds not run.
 (`bb645f99`) are local and not pushed. The plan said a stored-format or
 rule change goes to you first; the merge rule change was asked for here.
 The plan's §4.5 line "`mergeFasting` is unchanged" is out of date.
+
+---
+
+## T5 — The two questions
+
+**What changed for the user.**
+- From Maghrib on the evening before the calendar's 1 Ramadan, a row on
+  Today asks "Has Ramadan been announced?". Answers: "Yes, it begins
+  tomorrow", "It began today", "Not announced yet" (which moves the start
+  a day, shows that day as the 30th of Sha'ban and asks again the next
+  evening). Unanswered on the first day itself: "Yes, it began today" or
+  "No, it begins tomorrow". The first time each year the sheet also offers
+  the Imsak choice.
+- From Maghrib on the 29th: "Eid, or the 30th day?" — "Eid is tomorrow",
+  "Tomorrow is the 30th", "Not announced yet". Unanswered, the next day
+  asks "Today is Eid" / "Today is the 30th".
+- Settings › Prayer times › Ramadan: the switch "Ask when Ramadan begins
+  and ends" (on by default), and from three days before the month until a
+  month after Eid, the two dates in force ("· confirmed" or "· by the
+  calendar"), each correctable: the calendar's first day or a day either
+  side; Eid after 29 or 30 days; or back to the calendar's.
+
+**Files.**
+- `src/ramadan/edgeQuestions.ts` (new, pure): `dueQuestion`,
+  `rowForAnswer`, `settingsRamadanYear`, `startChoices`, `endChoices`.
+- `src/ramadan/ramadanAsked.ts` (new): device-local asked-state
+  (`@mihrab/ramadan/asked.v1`; the Imsak choice per year now, the Eid
+  screen and summary in T9), in the STAYS list of
+  `syncCompleteness.test.ts`.
+- `src/ramadan/formatDay.ts` (new): a civil date in the app's language,
+  Latin digits.
+- `src/ramadan/ramadanYear.ts`: `civilFirstDayOf` can read the calendar
+  without the user's answers.
+- `src/screens/ramadan/RamadanChoiceSheet.tsx` (new): one sheet for the
+  questions and the settings choices, drawn as `LogPassedPrayerSheet`.
+- `src/screens/ramadan/useRamadanQuestion.tsx` (new): the due question
+  (a one-minute tick), its words, what an answer writes, the Imsak row.
+- `src/screens/home/RamadanQuestionRow.tsx` (new), mounted with the
+  Ramadan card in `HomeScreen.tsx`.
+- `src/screens/settings/RamadanDatesCard.tsx` (new), mounted in
+  `PrayerTimesSettingsScreen.tsx`.
+- 13 locales: 17 `ramadan.*` and 11 `settings.ramadan*` keys.
+
+**Tests added.** `__tests__/ramadanEdgeQuestions.test.ts` (12): which
+question and answers at every moment and nothing on other days; every
+answer in both tables, written and then read back through the core
+(including two "not yet"s in a row, "began today" on the eve, Eid a day
+late on the pending day, and the 30th then Eid with no second question);
+the settings window, the choices, and that Settings reads the calendar's
+own first day whatever was answered.
+
+**Commands run and their result.** `npm run preflight`: green — 766
+suites, 11,122 tests. Fixed on the way: a test helper named `use()` taken
+by lint for a hook; the settings card reading `new Date()` while
+rendering (`reactCompilerScope.test.ts`) — it uses `useRenderClock`.
+
+**Checked on a device.** `Mihrab_Shots_37`, debug build, Metro from the
+worktree. Emulator time zone set to America/Los_Angeles (the app's place
+is Mendocino County) and the clock moved; both put back afterwards
+(Europe/Stockholm, `auto_time 1`, read back). In
+`~/Downloads/mihrab-ramadan-review/T5/`:
+- 2027-02-06 18:30 (Maghrib 17:39): the row; the sheet naming "Sunday,
+  February 7" with the Imsak row; Imsak "At Fajr" moved Suhoor from 05:48
+  to 05:58 (T4's on-screen check); "Not announced yet" → row gone.
+- 2027-02-07 18:30: the label reads 30 Sha'ban 1448; the row is back, the
+  sheet names "Monday, February 8", no Imsak row (asked once this year);
+  "Yes" → row gone, Suhoor card stays.
+- 2027-03-08 19:00: "29 Ramadan 1448"; "Eid, or the 30th day?"; "Not
+  announced yet".
+- 2027-03-09 12:00: the pending question; "Today is the 30th" → the label
+  reads 30 Ramadan 1448 and the row is gone.
+- Settings: "Monday, February 8 · confirmed", "Wednesday, March 10 ·
+  confirmed"; the Eid sheet ("after 29 days" / "after 30 days" / the
+  calendar's). The same card and the start sheet in Arabic.
+
+**Not verified.**
+- The Today row and its sheet in Arabic (only the settings sheet was seen
+  in Arabic).
+- The Minimal layout: it does not show the Ramadan card, so it does not
+  show the question either. Its users get the question from the T8
+  notification and Settings only.
+- No render test for the two sheets (the logic is tested pure).
+- Phone sizes other than the emulator's; light theme only; web and
+  Electron.
+
+**Seen, not caused here.**
+- At a cold start with the clock moved, React reports "Cannot update a
+  component (`TodayCardImpl`) while rendering a different component
+  (`HeroToday`)". Neither is touched by this branch; not investigated.
+- After "Not announced yet" on the eve, the Suhoor card stayed up to 30 s
+  (its own timer) before going. T6 rewires that card on the core and will
+  check it reacts at once.
+
+**Differences from the plan and why.**
+1. The questions' first-day answers are "began today" / "begins
+   tomorrow" (the plan had one confirming answer and a dismiss): with only
+   a dismiss, someone whose authority started a day late had no way to say
+   so on the day.
+2. On the pending day the Hijri date line shows the calendar's guess
+   ("1 Shawwal") until answered. T6 decides whether the line should say
+   something else while the question is open.
+3. Dates are printed with Latin digits, also in Arabic, while the existing
+   Hijri line on the same card uses Arabic-Indic digits. Say which you want.
+
+**For the maintainer to decide.** Points 2 and 3 above.
+
+**Strings needing native review.** All 28 new keys in the twelve
+languages other than English (`/tmp/ramtools/t5.json` had the source).

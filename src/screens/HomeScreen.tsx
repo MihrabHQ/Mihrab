@@ -100,6 +100,7 @@ import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
 import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
+import { RamadanQuestionRow } from './home/RamadanQuestionRow';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
 import { HOME_SCREEN_PADDING } from './home/tokens';
 import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
@@ -2106,11 +2107,16 @@ export function HomeScreen() {
           />
         );
         const ramadanCard = (
-          // Its countdown and its time are read on the phone's clock.
-          <RamadanCountdownCard
-            today={phoneView?.today ?? state.today}
-            tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
-          />
+          // Its countdown and its time are read on the phone's clock. The
+          // question row above it ("Has Ramadan been announced?") draws
+          // nothing outside its two evenings and the day after the 29th.
+          <>
+            <RamadanQuestionRow today={phoneView?.today ?? state.today} />
+            <RamadanCountdownCard
+              today={phoneView?.today ?? state.today}
+              tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
+            />
+          </>
         );
         const quranShortcut = (
           <QuranCard
