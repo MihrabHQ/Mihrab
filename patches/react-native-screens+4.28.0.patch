@@ -144,3 +144,38 @@ index 0fcccb3..9459b74 100644
          var i = 0
          val size = childCount
          while (i < size) {
+diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+index f9648bc..205f4e2 100644
+--- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
++++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
+@@ -391,7 +391,29 @@ class ScreenStackHeaderConfig(
+                 else -> {}
+             }
+             view.layoutParams = params
+-            toolbar.addView(view)
++            // Mihrab: a header item that still has a parent is taken out of
++            // it first. `addView` throws on one that has ("The specified
++            // child already has a parent"), and that took the whole app
++            // down: about one cold start in twelve when the launch is by a
++            // link (a widget, a notification), where the navigation state
++            // is reset while the first screens are still being mounted. The
++            // loop above only empties THIS toolbar, and a view Android is
++            // still animating out keeps its parent until told otherwise
++            // (`endViewTransition`). An item that cannot be freed is left
++            // out for this pass — the next update adds it — rather than
++            // crash.
++            (view.parent as? android.view.ViewGroup)?.let { stale ->
++                android.util.Log.w(
++                    "RNScreens",
++                    "header item still had a parent (" + stale.javaClass.simpleName +
++                        ", this toolbar: " + (stale === toolbar) + "); detached before adding",
++                )
++                stale.endViewTransition(view)
++                stale.removeView(view)
++            }
++            if (view.parent == null) {
++                toolbar.addView(view)
++            }
+             i++
+         }
+ 
