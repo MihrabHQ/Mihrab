@@ -1462,3 +1462,18 @@ Changed the release cycle itself:
   - `scripts/release/preflight.ts`
 
 **Lesson:** the versionCode raised by hand (302, for Play's second 2.39.0 build) has to go through `node scripts/sync-version.js`, and the full jest run after it: the F-Droid recipe mirror follows `build.gradle`, and the run stopped at its test because the mirror had been put back to 301 by hand. The second stop was the daily namazvakti data job pushing to `main` while the release was building — the run refused to push, said how to undo, and went through after a rebase; nothing was lost, but a release started near that job's hour can expect it. Xcode Cloud's Default workflow was paused, so the App Store build came from this Mac by the local route (build 301 in App Store Connect, Apple's own count); resume it with `./scripts/xcode-cloud.py resume` if Cloud should build the next one. The cycle changes listed above were made between releases (the F-Droid build check and the native-builds gate), not during this run.
+
+## 2.41.0 (304) — 2026-11-30
+
+Took 1 aborted attempt(s) before it ran clean:
+
+  - 1 CI on main last concluded 'failure' on "Right-to-left phones: `left` is left, everywhere" — fix it before releasing on top of it: https://github.com/MihrabHQ/Mihrab/actions/runs/46416673059
+
+Changed the release cycle itself:
+
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release.sh`
+  - `scripts/release/appstoreMetadata.ts`
+  - `scripts/release/build.ts`
+
+**Lesson:** _(unfilled)_

@@ -20,6 +20,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    code: 304,
+    version: '2.41.0',
+    date: '2026-11-30',
+    notes: {
+      en: '• If Mihrab closes unexpectedly, it now keeps a report on your device and, the next time you open it, asks whether to email it to the developer. Nothing is sent unless you send it, you can read it first, and it never holds your location. It can also be sent or deleted under Settings → About.\n• Phones set to Arabic or Urdu: the muṣḥaf\'s pages are no longer blank, Today\'s sky reaches the edges of the screen, and the muṣḥaf\'s page rail keeps its knob under your finger.\n• Android: the app no longer closes by itself in the background after a recitation, or now and then when it is opened from a widget or a notification.\n• Android 17: the Live Activity\'s countdown no longer shows “In” with nothing under it on the always-on display.',
+      ar: '• إذا أُغلق محراب على نحو غير متوقع، يحفظ الآن تقريرًا على جهازك، ويسألك عند فتحه في المرة التالية هل تريد إرساله بالبريد إلى المطوّر. لا يُرسَل شيء إلا إذا أرسلته أنت، ويمكنك قراءته أولًا، ولا يتضمن موقعك أبدًا. ويمكن إرساله أو حذفه من الإعدادات ← حول.\n• الهواتف المضبوطة على العربية أو الأردية: لم تعد صفحات المصحف فارغة، وسماء صفحة اليوم تبلغ حافتي الشاشة، ومؤشر شريط صفحات المصحف يبقى تحت إصبعك.\n• أندرويد: لم يعد التطبيق يُغلق من تلقاء نفسه في الخلفية بعد التلاوة، ولا أحيانًا عند فتحه من ودجة أو إشعار.\n• أندرويد 17: العدّ التنازلي في النشاط المباشر لم يعد يُظهر «خلال» دون شيء تحته على الشاشة الدائمة.',
+      sv: '• Om Mihrab stängs oväntat sparas nu en rapport på din enhet, och nästa gång du öppnar appen får du frågan om du vill skicka den med e-post till utvecklaren. Inget skickas om du inte skickar det, du kan läsa rapporten först, och den innehåller aldrig din plats. Den kan också skickas eller raderas under Inställningar → Om.\n• Telefoner inställda på arabiska eller urdu: mushafens sidor är inte längre tomma, himlen på Idag når skärmens kanter, och mushafens sidreglage håller knoppen under fingret.\n• Android: appen stängs inte längre av sig själv i bakgrunden efter en recitation, eller då och då när den öppnas från en widget eller en avisering.\n• Android 17: nedräkningen i Live-aktiviteten visar inte längre ”Om” utan något under på alltid på-skärmen.',
+    },
+  },
+  {
     code: 303,
     version: '2.40.0',
     date: '2026-11-28',
