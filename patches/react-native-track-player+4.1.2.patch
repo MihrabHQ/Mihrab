@@ -436,7 +436,7 @@ index b2409a0..6fc8a8c 100644
      }
  }
 diff --git a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
-index afa6b0f..89529f6 100644
+index afa6b0f..d2cbde2 100644
 --- a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 +++ b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 @@ -47,6 +47,137 @@ class MusicService : HeadlessJsTaskService() {
@@ -577,7 +577,56 @@ index afa6b0f..89529f6 100644
      /**
       * Use [appKilledPlaybackBehavior] instead.
       */
-@@ -368,11 +499,13 @@ class MusicService : HeadlessJsTaskService() {
+@@ -95,7 +226,17 @@ class MusicService : HeadlessJsTaskService() {
+ 
+     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+         startTask(getTaskConfig(intent))
+-        startAndStopEmptyNotificationToAvoidANR()
++        // Mihrab: Android 12+ refuses startForeground() to a service started
++        // while the app is in the background, and START_STICKY has the system
++        // start this one again, in the background, after it killed the
++        // process. The refusal was thrown out of onStartCommand and took the
++        // app down with nobody using it (Play: the most reported crash,
++        // 2.33-2.39). A refused start with no player has nothing to play:
++        // it stops, and is not started again until the app asks.
++        if (!startAndStopEmptyNotificationToAvoidANR() && !::player.isInitialized) {
++            stopSelf(startId)
++            return START_NOT_STICKY
++        }
+         return START_STICKY
+     }
+ 
+@@ -104,7 +245,7 @@ class MusicService : HeadlessJsTaskService() {
+      * within 5s" ANR and crash by creating an empty notification and stopping it right after. For more
+      * information see https://github.com/doublesymmetry/react-native-track-player/issues/1666
+      */
+-    private fun startAndStopEmptyNotificationToAvoidANR() {
++    private fun startAndStopEmptyNotificationToAvoidANR(): Boolean {
+         val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+             notificationManager.createNotificationChannel(
+@@ -120,9 +261,17 @@ class MusicService : HeadlessJsTaskService() {
+             notificationBuilder.foregroundServiceBehavior = NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
+         }
+         val notification = notificationBuilder.build()
+-        startForeground(EMPTY_NOTIFICATION_ID, notification)
+-        @Suppress("DEPRECATION")
+-        stopForeground(true)
++        return try {
++            startForeground(EMPTY_NOTIFICATION_ID, notification)
++            @Suppress("DEPRECATION")
++            stopForeground(true)
++            true
++        } catch (error: Exception) {
++            // ForegroundServiceStartNotAllowedException (API 31+), or a
++            // vendor's own refusal: either way, not a reason to crash.
++            Timber.e(error, "startForeground was refused; the service carries on without it")
++            false
++        }
+     }
+ 
+     @MainThread
+@@ -368,11 +517,13 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun seekTo(seconds: Float) {
          player.seek((seconds * 1000).toLong(), TimeUnit.MILLISECONDS)
@@ -591,7 +640,7 @@ index afa6b0f..89529f6 100644
      }
  
      @MainThread
-@@ -389,6 +522,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -389,6 +540,7 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun setRate(value: Float) {
          player.playbackSpeed = value
@@ -599,7 +648,7 @@ index afa6b0f..89529f6 100644
      }
  
      @MainThread
-@@ -605,6 +739,10 @@ class MusicService : HeadlessJsTaskService() {
+@@ -605,6 +757,10 @@ class MusicService : HeadlessJsTaskService() {
          scope.launch {
              event.stateChange.collect {
                  emit(MusicEvents.PLAYBACK_STATE, getPlayerStateBundle(it))
@@ -610,7 +659,7 @@ index afa6b0f..89529f6 100644
  
                  if (it == AudioPlayerState.ENDED && player.nextItem == null) {
                      emitQueueEndedEvent()
-@@ -621,6 +759,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -621,6 +777,7 @@ class MusicService : HeadlessJsTaskService() {
                          (it?.oldPosition ?: 0).toSeconds()
                      )
                  }
@@ -618,7 +667,7 @@ index afa6b0f..89529f6 100644
              }
          }
  
-@@ -739,9 +878,28 @@ class MusicService : HeadlessJsTaskService() {
+@@ -739,9 +896,28 @@ class MusicService : HeadlessJsTaskService() {
          return bundle
      }
  
@@ -648,7 +697,7 @@ index afa6b0f..89529f6 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, data?.let { Arguments.fromBundle(it) })
      }
-@@ -751,7 +909,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -751,7 +927,7 @@ class MusicService : HeadlessJsTaskService() {
          val payload = Arguments.createArray()
          data.forEach { payload.pushMap(Arguments.fromBundle(it)) }
  
@@ -657,7 +706,7 @@ index afa6b0f..89529f6 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, payload)
      }
-@@ -804,6 +962,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -804,6 +980,7 @@ class MusicService : HeadlessJsTaskService() {
          }
  
          progressUpdateJob?.cancel()
