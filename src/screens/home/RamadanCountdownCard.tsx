@@ -13,9 +13,15 @@ import {
   getNextRamadanEvent,
   type RamadanCountdownEvent,
 } from '../../ramadan/countdown';
-import { computeSeasonalTreatment } from '../../seasonal/treatments';
+import { ramadanToday } from '../../ramadan/ramadanYear';
+import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import type { TimingsMap } from '../../types/prayer';
-import { formatCountdown } from '../../utils/prayerTimes';
+import {
+  combineLocalDateAndTime,
+  eventAt,
+  formatCountdown,
+  startOfLocalDay,
+} from '../../utils/prayerTimes';
 import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
 import { useIsActive } from '../../hooks/useIsActive';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -64,22 +70,34 @@ function RamadanCountdownCardImpl({
     return () => clearInterval(id);
   }, [active]);
 
-  // Gate: only render during Ramadan. We compute the seasonal treatment off the
-  // same `now` value so a midnight rollover off Ramadan removes the card.
+  // Gate: the Ramadan core (`ramadan/ramadanYear.ts`), by the month the
+  // user confirmed — read from the settings themselves, so an answer to
+  // "has Ramadan been announced?" moves the card on the same render
+  // rather than at the next tick. From Maghrib on the eve to Maghrib on
+  // the last day; never on the day after the 29th while it is undecided
+  // whether that day is the 30th or Eid.
   const hijriVersion = useHijriCalendarVersion();
-  const treatment = useMemo(
-    () => computeSeasonalTreatment(today, tomorrow, now),
+  const { settings } = usePrayerSettings();
+  const r = useMemo(() => {
+    const dayStart = startOfLocalDay(now);
+    return ramadanToday(
+      now,
+      {
+        maghrib: today.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
+        fajr: today.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
+      },
+      { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts },
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [today, tomorrow, now, hijriVersion],
-  );
+  }, [today, now, hijriVersion, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts]);
+  const shown = r.ramadanIslamicDay && r.phase !== 'pending-end';
 
   const event: RamadanCountdownEvent | null = useMemo(
-    () => (treatment.ramadan ? getNextRamadanEvent(today, tomorrow, now) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [treatment.ramadan, today, tomorrow, now, hijriVersion],
+    () => (shown ? getNextRamadanEvent(today, tomorrow, now) : null),
+    [shown, today, tomorrow, now],
   );
 
-  if (!treatment.ramadan || !event) return null;
+  if (!shown || !event) return null;
 
   const remainingSeconds = Math.max(
     0,
@@ -108,6 +126,14 @@ function RamadanCountdownCardImpl({
         <Text style={[styles.label, { color: palette.muted }]}>
           {t('ramadan.title')}
         </Text>
+        {/* From Maghrib before each odd night of the last ten until its
+            Fajr. A plain label: which night is the one is not the app's to
+            say (docs/ramadan-excused-plan.md §4.9). */}
+        {r.oddNight ? (
+          <Text style={[styles.label, { color: palette.muted }]} numberOfLines={1}>
+            {`· ${t('ramadan.oddNight', 'An odd night of the last ten nights')}`}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.row}>
         <Text

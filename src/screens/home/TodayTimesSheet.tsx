@@ -27,6 +27,8 @@ import { SPACING } from '../../theme/tokens';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { LogCheck, LOG_CHECK_SIZE } from './LogCheck';
+import { FastCheck } from './FastCheck';
+import type { FastState } from '../../fasting/fasting';
 import { AlertModeButton } from './AlertModeButton';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { MapPinIcon } from '../../theme/icons';
@@ -71,6 +73,8 @@ export type TimesSheetRow = {
     ready: boolean;
     onToggle: () => void;
   };
+  /** The day's fast, on Maghrib's row in Ramadan (`ramadan/fastCheck.ts`). */
+  fast?: { state: FastState; ready: boolean; onPress: () => void };
 };
 
 /** One day of the sheet's pager: its offset from today, and its rows. */
@@ -418,6 +422,14 @@ function DayRows({ rows }: { rows: TimesSheetRow[] }) {
                 numberOfLines={1}>
                 {row.name}
               </Text>
+              {row.fast ? (
+                <FastCheck
+                  state={row.fast.state}
+                  ready={row.fast.ready}
+                  palette={palette}
+                  onPress={row.fast.onPress}
+                />
+              ) : null}
               {row.tag ? (
                 <Text
                   style={[styles.tag, tabularNumeralStyle, { color: palette.muted }]}

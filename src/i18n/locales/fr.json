@@ -1919,7 +1919,17 @@
     "answerEidToday": "Aujourd’hui, c’est l’Aïd",
     "answerThirtiethToday": "Aujourd’hui est le 30e jour",
     "rowAnswer": "Répondre",
-    "useCalendar": "Utiliser la date du calendrier"
+    "useCalendar": "Utiliser la date du calendrier",
+    "fastCheck": "Jeûne",
+    "fastCheckFasted": "Jeûné",
+    "fastCheckNot": "Pas de jeûne",
+    "fastNotToday": "Je ne jeûne pas aujourd’hui",
+    "fastNotFasted": "Pas jeûné",
+    "fastAskTodayTitle": "Le jeûne d’aujourd’hui",
+    "fastAskTodayBody": "Le jeûne se termine au Maghrib ; il pourra alors être marqué comme accompli.",
+    "fastAskDayTitle": "Le jeûne du {{date}}",
+    "fastAskDayBody": "Ce jour a-t-il été jeûné ?",
+    "oddNight": "Une nuit impaire des dix dernières nuits"
   },
   "onboarding": {
     "skip": "Passer",

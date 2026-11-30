@@ -1985,7 +1985,17 @@
     "answerEidToday": "Сегодня Ид",
     "answerThirtiethToday": "Сегодня 30-й день",
     "rowAnswer": "Ответить",
-    "useCalendar": "Использовать дату календаря"
+    "useCalendar": "Использовать дату календаря",
+    "fastCheck": "Пост",
+    "fastCheckFasted": "Постился",
+    "fastCheckNot": "Без поста",
+    "fastNotToday": "Сегодня не пощусь",
+    "fastNotFasted": "Не постился",
+    "fastAskTodayTitle": "Сегодняшний пост",
+    "fastAskTodayBody": "Пост заканчивается в Магриб, тогда его можно отметить.",
+    "fastAskDayTitle": "Пост: {{date}}",
+    "fastAskDayBody": "Был ли этот день постом?",
+    "oddNight": "Нечётная ночь из последних десяти"
   },
   "onboarding": {
     "skip": "Пропустить",

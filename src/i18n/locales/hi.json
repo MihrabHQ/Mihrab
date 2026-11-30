@@ -1918,7 +1918,17 @@
     "answerEidToday": "आज ईद है",
     "answerThirtiethToday": "आज तीसवाँ रोज़ा है",
     "rowAnswer": "जवाब दें",
-    "useCalendar": "कैलेंडर की तारीख़ लें"
+    "useCalendar": "कैलेंडर की तारीख़ लें",
+    "fastCheck": "रोज़ा",
+    "fastCheckFasted": "रोज़ा रखा",
+    "fastCheckNot": "रोज़ा नहीं",
+    "fastNotToday": "आज रोज़ा नहीं",
+    "fastNotFasted": "रोज़ा नहीं रखा",
+    "fastAskTodayTitle": "आज का रोज़ा",
+    "fastAskTodayBody": "रोज़ा मग़रिब पर ख़त्म होता है, तब इसे दर्ज किया जा सकता है।",
+    "fastAskDayTitle": "{{date}} का रोज़ा",
+    "fastAskDayBody": "क्या इस दिन रोज़ा रखा गया?",
+    "oddNight": "आख़िरी दस रातों की एक ताक़ रात"
   },
   "onboarding": {
     "skip": "छोड़ें",

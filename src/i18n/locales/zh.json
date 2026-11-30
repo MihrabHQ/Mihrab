@@ -1918,7 +1918,17 @@
     "answerEidToday": "今天是开斋节",
     "answerThirtiethToday": "今天是第30天",
     "rowAnswer": "回答",
-    "useCalendar": "使用历法日期"
+    "useCalendar": "使用历法日期",
+    "fastCheck": "斋戒",
+    "fastCheckFasted": "已斋戒",
+    "fastCheckNot": "未斋戒",
+    "fastNotToday": "今天未斋戒",
+    "fastNotFasted": "未斋戒",
+    "fastAskTodayTitle": "今天的斋戒",
+    "fastAskTodayBody": "斋戒在昏礼时结束，届时可以标记。",
+    "fastAskDayTitle": "{{date}}的斋戒",
+    "fastAskDayBody": "这一天斋戒了吗？",
+    "oddNight": "最后十夜中的单数夜"
   },
   "onboarding": {
     "skip": "跳过",

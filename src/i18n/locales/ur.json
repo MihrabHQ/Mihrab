@@ -1918,7 +1918,17 @@
     "answerEidToday": "آج عید ہے",
     "answerThirtiethToday": "آج تیسواں روزہ ہے",
     "rowAnswer": "جواب دیں",
-    "useCalendar": "کیلنڈر کی تاریخ لیں"
+    "useCalendar": "کیلنڈر کی تاریخ لیں",
+    "fastCheck": "روزہ",
+    "fastCheckFasted": "روزہ رکھا",
+    "fastCheckNot": "روزہ نہیں",
+    "fastNotToday": "آج روزہ نہیں",
+    "fastNotFasted": "روزہ نہیں رکھا",
+    "fastAskTodayTitle": "آج کا روزہ",
+    "fastAskTodayBody": "روزہ مغرب پر ختم ہوتا ہے، تب اسے درج کیا جا سکتا ہے۔",
+    "fastAskDayTitle": "{{date}} کا روزہ",
+    "fastAskDayBody": "کیا اس دن روزہ رکھا گیا؟",
+    "oddNight": "آخری دس راتوں کی ایک طاق رات"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",

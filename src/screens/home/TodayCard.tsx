@@ -87,6 +87,7 @@ import {
 import type { JournalPrayer } from '../../journal/journal';
 import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
+import { useFastCheck } from './useFastCheck';
 import {
   PanGestureHandler,
   State,
@@ -1010,6 +1011,8 @@ function TodayCardImpl({
     return onClock({ Fajr: tomorrow.Fajr }, base, dayClock, undefined).Fajr;
   }, [tomorrow?.Fajr, dayClock]);
   const logNow = new Date(renderClock);
+  // The day's fast beside Maghrib, in Ramadan (`ramadan/fastCheck.ts`).
+  const fastCheck = useFastCheck(logNow, dayClock);
   /**
    * The question a tap on a passed prayer opens — see quickLog.ts. Holds
    * the prayer and the day it is about; the sheet reads the labels off it
@@ -1435,6 +1438,7 @@ function TodayCardImpl({
             ? () => void toggleLog(key, dayTimings, offset)
             : undefined
         }
+        fast={fastCheck.fastFor(key, offset, dayTimings)}
         hasCheckColumn={loggable}
         tier={fullBleed ? tier : 'comfortable'}
       />
@@ -1555,6 +1559,7 @@ function TodayCardImpl({
               onToggle: () => void toggleLog(key, dayTimings, offset),
             }
           : undefined,
+      fast: fastCheck.fastFor(key, offset, dayTimings),
     }));
   };
 
@@ -2014,6 +2019,8 @@ function TodayCardImpl({
         onAnswer={answerPassed}
         onCancel={dismissQuestion}
       />
+      {/* The question a tap on the fast check can ask (Ramadan). */}
+      {fastCheck.sheet}
       {minimal ? (
         <TodayTimesSheet
           visible={timesOpen}

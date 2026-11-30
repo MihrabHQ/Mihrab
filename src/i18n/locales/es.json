@@ -1919,7 +1919,17 @@
     "answerEidToday": "Hoy es Eid",
     "answerThirtiethToday": "Hoy es el día 30",
     "rowAnswer": "Responder",
-    "useCalendar": "Usar la fecha del calendario"
+    "useCalendar": "Usar la fecha del calendario",
+    "fastCheck": "Ayuno",
+    "fastCheckFasted": "Ayuné",
+    "fastCheckNot": "Sin ayuno",
+    "fastNotToday": "Hoy no ayuno",
+    "fastNotFasted": "No ayuné",
+    "fastAskTodayTitle": "El ayuno de hoy",
+    "fastAskTodayBody": "El ayuno termina en el Maghrib y entonces se puede marcar como cumplido.",
+    "fastAskDayTitle": "El ayuno del {{date}}",
+    "fastAskDayBody": "¿Se ayunó este día?",
+    "oddNight": "Una noche impar de las diez últimas"
   },
   "onboarding": {
     "skip": "Omitir",

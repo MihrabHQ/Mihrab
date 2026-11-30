@@ -1918,7 +1918,17 @@
     "answerEidToday": "আজ ঈদ",
     "answerThirtiethToday": "আজ ৩০তম রোজা",
     "rowAnswer": "উত্তর দিন",
-    "useCalendar": "ক্যালেন্ডারের তারিখ ব্যবহার করুন"
+    "useCalendar": "ক্যালেন্ডারের তারিখ ব্যবহার করুন",
+    "fastCheck": "রোজা",
+    "fastCheckFasted": "রোজা রেখেছি",
+    "fastCheckNot": "রোজা নেই",
+    "fastNotToday": "আজ রোজা রাখছি না",
+    "fastNotFasted": "রোজা রাখিনি",
+    "fastAskTodayTitle": "আজকের রোজা",
+    "fastAskTodayBody": "মাগরিবে রোজা শেষ হয়, তখন এটি চিহ্নিত করা যাবে।",
+    "fastAskDayTitle": "{{date}}-এর রোজা",
+    "fastAskDayBody": "এই দিন কি রোজা রাখা হয়েছিল?",
+    "oddNight": "শেষ দশ রাতের একটি বেজোড় রাত"
   },
   "onboarding": {
     "skip": "এড়িয়ে যান",

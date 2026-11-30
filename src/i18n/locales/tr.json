@@ -1918,7 +1918,17 @@
     "answerEidToday": "Bugün bayram",
     "answerThirtiethToday": "Bugün 30. gün",
     "rowAnswer": "Yanıtla",
-    "useCalendar": "Takvimin tarihini kullan"
+    "useCalendar": "Takvimin tarihini kullan",
+    "fastCheck": "Oruç",
+    "fastCheckFasted": "Oruç tutuldu",
+    "fastCheckNot": "Oruçsuz",
+    "fastNotToday": "Bugün oruçlu değilim",
+    "fastNotFasted": "Oruç tutulmadı",
+    "fastAskTodayTitle": "Bugünün orucu",
+    "fastAskTodayBody": "Oruç akşam vaktinde biter; o zaman işaretlenebilir.",
+    "fastAskDayTitle": "{{date}} orucu",
+    "fastAskDayBody": "Bu gün oruç tutuldu mu?",
+    "oddNight": "Son on gecenin tek gecelerinden biri"
   },
   "onboarding": {
     "skip": "Atla",

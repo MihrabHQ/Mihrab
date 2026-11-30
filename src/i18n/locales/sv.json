@@ -1918,7 +1918,17 @@
     "answerEidToday": "I dag är det eid",
     "answerThirtiethToday": "I dag är den 30:e",
     "rowAnswer": "Svara",
-    "useCalendar": "Använd kalenderns datum"
+    "useCalendar": "Använd kalenderns datum",
+    "fastCheck": "Fasta",
+    "fastCheckFasted": "Fastat",
+    "fastCheckNot": "Fastar inte",
+    "fastNotToday": "Fastar inte i dag",
+    "fastNotFasted": "Inte fastat",
+    "fastAskTodayTitle": "Dagens fasta",
+    "fastAskTodayBody": "Fastan slutar vid maghrib och kan markeras som hållen då.",
+    "fastAskDayTitle": "Fastan {{date}}",
+    "fastAskDayBody": "Fastades den här dagen?",
+    "oddNight": "En udda natt bland de tio sista nätterna"
   },
   "onboarding": {
     "skip": "Hoppa över",

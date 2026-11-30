@@ -1918,7 +1918,17 @@
     "answerEidToday": "Hari ini Idul Fitri",
     "answerThirtiethToday": "Hari ini hari ke-30",
     "rowAnswer": "Jawab",
-    "useCalendar": "Pakai tanggal kalender"
+    "useCalendar": "Pakai tanggal kalender",
+    "fastCheck": "Puasa",
+    "fastCheckFasted": "Berpuasa",
+    "fastCheckNot": "Tidak puasa",
+    "fastNotToday": "Hari ini tidak puasa",
+    "fastNotFasted": "Tidak berpuasa",
+    "fastAskTodayTitle": "Puasa hari ini",
+    "fastAskTodayBody": "Puasa berakhir saat Magrib, dan bisa ditandai saat itu.",
+    "fastAskDayTitle": "Puasa {{date}}",
+    "fastAskDayBody": "Apakah hari ini dipuasakan?",
+    "oddNight": "Malam ganjil sepuluh malam terakhir"
   },
   "onboarding": {
     "skip": "Lewati",

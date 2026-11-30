@@ -519,3 +519,72 @@ is Mendocino County) and the clock moved; both put back afterwards
 
 **Strings needing native review.** All 28 new keys in the twelve
 languages other than English (`/tmp/ramtools/t5.json` had the source).
+
+---
+
+## T6 — Today in Ramadan
+
+**What changed for the user.**
+- **The fast, beside Maghrib.** On a Ramadan day (today's card or an
+  earlier day's), Maghrib's line carries a small labelled pill — "Fast" —
+  on both the full card and the Minimal times sheet. Before Maghrib a tap
+  offers "Not fasting today"; from Maghrib one tap marks the day "Fasted";
+  on an earlier day it asks fasted or not; tapping a marked pill un-marks
+  it. Not on a day to come, not on the day after the 29th while it is
+  undecided, and not outside Ramadan.
+- **The Suhoor/Iftar card** now asks the core with the settings in hand,
+  so an answer to the Ramadan question moves it on the same render (the
+  30-second lag seen in T5 is gone), and it is hidden on the pending day.
+- **The odd nights.** From Maghrib before the nights of the 21st, 23rd,
+  25th, 27th and 29th until their Fajr, the card's label reads "Ramadan ·
+  An odd night of the last ten nights".
+
+**Files.**
+- `src/ramadan/fastCheck.ts` (new, pure): `fastCheckMode`, `fastCheckTap`.
+- `src/screens/home/FastCheck.tsx` (new): the pill.
+- `src/screens/home/useFastCheck.tsx` (new): which row, the tap, the
+  question sheet; writes through `fasting/fastWrites`.
+- `src/screens/home/PrayerRow.tsx`, `TodayTimesSheet.tsx`: optional
+  `fast` on a row; `TodayCard.tsx`: `useFastCheck`, the prop on both row
+  lists, the sheet after `LogPassedPrayerSheet`.
+- `src/screens/home/RamadanCountdownCard.tsx`: gated on `ramadanToday`
+  with the settings' rows, hidden on `pending-end`, the odd-night label.
+- 13 locales: 10 `ramadan.*` keys.
+
+**Tests added.** `__tests__/fastCheck.test.tsx` (8): the three moments;
+not outside Ramadan, not on a day to come, not while excused; not on the
+pending day, back when it is answered as the 30th, gone when it is Eid;
+follows a month confirmed a day late; every tap in every state; the pill's
+three states for a screen reader and no press before the record is read.
+
+**Commands run and their result.** `npm run preflight`: green — 767
+suites, 11,130 tests. Fixed on the way: `minimalUi.test.ts` reads
+`TodayCard`'s source and wants the passed-prayer sheet right after the
+layout branch, so the fast sheet goes after it.
+
+**Checked on a device.** `Mihrab_Shots_37`, time zone America/Los_Angeles,
+with the debug app holding T5's answers (Ramadan from 8 February): 27
+February (20 Ramadan) at noon — the pill on Maghrib's line, "Today's
+fast" sheet, "Not fasting" shown and un-marked; at 18:30 — "Ramadan · An
+odd night of the last ten nights", one tap → "Fasted". The same card in
+Arabic. Clock, zone (Europe/Stockholm) and language put back.
+Screenshots in `~/Downloads/mihrab-ramadan-review/T6/`.
+
+**Not verified.**
+- The Minimal times sheet with the pill (built, not looked at), and
+  Minimal has no Ramadan card, so no odd-night line there.
+- Tablet widths, the compact row tier, large type, dark theme.
+- The iPhone Duo (AGENTS.md §8): not looked at.
+- A past day's question sheet ("The fast of …"), only by test.
+
+**Differences from the plan and why.**
+- The odd-night line is on the Ramadan card, not a line of its own on
+  Today: the card is where Ramadan already lives, and a separate line
+  would be a second Ramadan element on a calm page. The Log's line is T7.
+
+**For the maintainer to decide.** Nothing new.
+
+**Strings needing native review.** The 10 `ramadan.fast*` and
+`ramadan.oddNight` keys in the twelve languages other than English. In
+Arabic "Fasted" is first person (صُمتُ), as the pill is the reader's own
+record.

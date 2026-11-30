@@ -1918,7 +1918,17 @@
     "answerEidToday": "Today is Eid",
     "answerThirtiethToday": "Today is the 30th",
     "rowAnswer": "Answer",
-    "useCalendar": "Use the calendar’s date"
+    "useCalendar": "Use the calendar’s date",
+    "fastCheck": "Fast",
+    "fastCheckFasted": "Fasted",
+    "fastCheckNot": "Not fasting",
+    "fastNotToday": "Not fasting today",
+    "fastNotFasted": "Not fasted",
+    "fastAskTodayTitle": "Today’s fast",
+    "fastAskTodayBody": "The fast ends at Maghrib, and can be marked as kept then.",
+    "fastAskDayTitle": "The fast of {{date}}",
+    "fastAskDayBody": "Was this day fasted?",
+    "oddNight": "An odd night of the last ten nights"
   },
   "onboarding": {
     "skip": "Skip",

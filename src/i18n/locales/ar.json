@@ -1922,7 +1922,17 @@
     "answerEidToday": "اليوم العيد",
     "answerThirtiethToday": "اليوم هو الثلاثون",
     "rowAnswer": "أجب",
-    "useCalendar": "استخدم تاريخ التقويم"
+    "useCalendar": "استخدم تاريخ التقويم",
+    "fastCheck": "الصيام",
+    "fastCheckFasted": "صُمتُ",
+    "fastCheckNot": "مُفطِر",
+    "fastNotToday": "لستُ صائمًا اليوم",
+    "fastNotFasted": "لم أصُم",
+    "fastAskTodayTitle": "صيام اليوم",
+    "fastAskTodayBody": "ينتهي الصيام عند المغرب، ويمكن تسجيله حينها.",
+    "fastAskDayTitle": "صيام {{date}}",
+    "fastAskDayBody": "هل صُمتَ هذا اليوم؟",
+    "oddNight": "ليلة وترية من العشر الأواخر"
   },
   "onboarding": {
     "skip": "تخطي",

@@ -16,6 +16,8 @@ import type { QuickLogPhase } from '../../journal/quickLog';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, labelLineHeight } from '../../theme/typography';
+import { FastCheck } from './FastCheck';
+import type { FastState } from '../../fasting/fasting';
 
 /**
  * Single prayer row inside a day card.
@@ -166,6 +168,11 @@ type PrayerRowProps = {
   };
   onToggleLog?: () => void;
   /**
+   * The day's fast, on Maghrib's line in Ramadan (`ramadan/fastCheck.ts`).
+   * Absent on every other row and every other day.
+   */
+  fast?: { state: FastState; ready: boolean; onPress: () => void };
+  /**
    * Whether this card has a check column at all. Today's does, so its
    * secondary rows hold the slot and every name starts on one line; the
    * other days have no checks and no slot — their names sit where they
@@ -205,6 +212,7 @@ function PrayerRowImpl({
   daruriInStrip = false,
   log,
   onToggleLog,
+  fast,
   hasCheckColumn = false,
   tier = 'comfortable',
 }: PrayerRowProps) {
@@ -293,6 +301,9 @@ function PrayerRowImpl({
             maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
             {isSecondary ? `\u2009${t(`prayer.${prayerKey}`)}\u2009` : t(`prayer.${prayerKey}`)}
           </Text>
+          {fast ? (
+            <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
+          ) : null}
           {daruriAt && !daruriBelow ? (
             <Text
               style={[styles.daruri, { color: palette.muted }]}
