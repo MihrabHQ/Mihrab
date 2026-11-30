@@ -1,20 +1,20 @@
 {
   "sweden": {
     "certified": true,
-    "checkedAt": "2026-11-23",
+    "checkedAt": "2026-11-30",
     "places": 108,
     "checks": [
       {
         "tables": "Sweden — Islamiska Förbundet’s tables",
         "places": 108,
-        "times": 465996,
+        "times": 467916,
         "off": 0,
-        "offWithoutCorrections": 83,
+        "offWithoutCorrections": 84,
         "from": "2026-01-01",
-        "to": "2027-12-28",
+        "to": "2027-12-31",
         "setAside": {
           "misplaced": [],
-          "sourceFaults": 850,
+          "sourceFaults": 854,
           "copiedRows": 0
         }
       },
