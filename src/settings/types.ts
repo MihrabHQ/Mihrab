@@ -350,6 +350,12 @@ export type PrayerAppSettings = {
    * Empty until the app has asked and been answered.
    */
   hijriUserMonthStarts: UserMonthStart[];
+  /**
+   * Ask, the evening before Ramadan and on the evening of its 29th, whether
+   * the month has been announced (`ramadan/ramadanYear.ts`). Off: the
+   * calendar's dates are taken as they are.
+   */
+  ramadanConfirmEdges: boolean;
   /** Android prayer-times widget: the text colour, #RRGGBB. Secondary text
    *  is the same colour, faded. */
   androidWidgetTextColor: string;
@@ -921,6 +927,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriCalendar: 'tabular',
   hijriAdjustDays: 0,
   hijriUserMonthStarts: [],
+  ramadanConfirmEdges: true,
   androidWidgetTextColor: '#E8EAED',
   androidWidgetShowLocation: true,
   androidWidgetShowCountdown: true,

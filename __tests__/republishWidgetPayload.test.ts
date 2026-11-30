@@ -170,3 +170,32 @@ describe('republishWidgetPayload', () => {
     warn.mockRestore();
   });
 });
+
+describe('Ramadan, headless (docs/ramadan-excused-plan.md T2)', () => {
+  // 1 Ramadan 1448 is 2027-02-07 in the arithmetic calendar. Nothing here
+  // sets the calendar but the republish itself: `loadSettings` is mocked.
+  const FIRST_DAY_MORNING = new Date(2027, 1, 7, 10, 0, 0);
+
+  afterEach(() => {
+    const cal = require('../src/hijri/calendar');
+    cal.setHijriUserMonthStarts([]);
+    cal.setHijriCalendar('tabular', 0);
+  });
+
+  test("the widget's Ramadan is the calendar's when nobody has answered", async () => {
+    await expect(republishWidgetPayload('launch', FIRST_DAY_MORNING)).resolves.toBe(true);
+    expect((pushed().seasonal as { ramadan: boolean }).ramadan).toBe(true);
+  });
+
+  test("and the user's month when they answered — a day late here", async () => {
+    (loadSettings as jest.Mock).mockResolvedValue(
+      settingsWith({
+        hijriUserMonthStarts: [
+          { year: 1448, month: 9, start: '2027-02-08', confirmed: true, at: '2027-02-06T18:00:00Z' },
+        ],
+      }),
+    );
+    await expect(republishWidgetPayload('launch', FIRST_DAY_MORNING)).resolves.toBe(true);
+    expect((pushed().seasonal as { ramadan: boolean }).ramadan).toBe(false);
+  });
+});

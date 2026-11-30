@@ -12,12 +12,10 @@
  */
 
 import { gregorianToHijri } from '../hijri/convert';
-import {
-  isLaylatAlQadrCandidate,
-  isRamadan,
-  type HijriDate,
-} from '../hijri/events';
-const _: typeof isLaylatAlQadrCandidate = isLaylatAlQadrCandidate; // re-exported for callers via this module surface
+import type { HijriDate } from '../hijri/events';
+import { civilDayKey } from '../hijri/islamicDay';
+import { ramadanDayOfDate } from '../ramadan/ramadanYear';
+import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 
 export type FastType = 'ramadan' | 'voluntary' | 'qadha';
 
@@ -165,10 +163,12 @@ export function isRecommendedVoluntaryFastDay(date: Date): boolean {
   return false;
 }
 
-/** Returns the Ramadan day number (1–30) for a Gregorian date, or null. */
-export function ramadanDayNumber(date: Date): number | null {
-  const h = gregorianToHijri(date);
-  return isRamadan(h) ? h.day : null;
+/**
+ * The Ramadan day (1–30) a civil date's fast belongs to, or null — by the
+ * month the user confirmed (`ramadan/ramadanYear.ts`).
+ */
+export function ramadanDayNumber(date: Date, now: Date = new Date()): number | null {
+  return ramadanDayOfDate(civilDayKey(date), currentRamadanOptions(), civilDayKey(now));
 }
 
 export type FastStats = {

@@ -23,6 +23,7 @@ import {
 } from '../hijri/calendar';
 import { tabularGregorianToHijri } from '../hijri/convert';
 import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
+import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
@@ -293,6 +294,7 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       setHijriCalendar(s.hijriCalendar, s.hijriAdjustDays);
       // …moved to the Ramadan and Shawwal the user confirmed.
       setHijriUserMonthStarts(s.hijriUserMonthStarts);
+      setRamadanConfirmEdges(s.ramadanConfirmEdges);
       // …with the last announced corrections this phone downloaded.
       void loadCachedHijriOverrides();
       // …and the newest correction lists it downloaded for the methods it computes.
@@ -612,6 +614,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     parsed.hijriUserMonthStarts,
     tabularGregorianToHijri(new Date()).year,
   );
+  merged.ramadanConfirmEdges = parsed.ramadanConfirmEdges !== false;
   merged.androidWidgetTextColor = coerceHexColor(
     parsed.androidWidgetTextColor,
     DEFAULT_SETTINGS.androidWidgetTextColor,

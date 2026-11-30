@@ -135,3 +135,92 @@ setting yet.
   so they neither hide it nor fail on it.
 
 **Strings needing native review.** None.
+
+---
+
+## T2 — The Ramadan core
+
+**What changed for the user.**
+- The Ramadan accent (the crescent, the widget's Ramadan flag, the
+  Suhoor/Iftar card's gate) follows the Islamic day: it comes on at Maghrib
+  on the eve of 1 Ramadan and goes off at Maghrib on the last day, by the
+  month the user confirmed. It used to follow the civil date.
+- The "odd night of the last ten" flag is on from Maghrib before the
+  nights of the 21st, 23rd, 25th, 27th and 29th until their Fajr. It was on
+  for the daytime of those days and off on the night itself.
+- The "Laylat al-Qadr (observed)" event on the 27th is gone from the
+  events list (the home banner no longer names a single night).
+- The Eid al-Fitr flag is set only for a confirmed 1 Shawwal, or for the
+  calendar's when the questions are switched off. Nothing showed it before
+  and nothing shows it yet (the Eid screen is T9).
+- New setting `ramadanConfirmEdges` (default on), with no UI yet (T5).
+
+**Files.**
+- `src/ramadan/ramadanYear.ts` (new): `ramadanYearFor`, `ramadanToday`
+  (phase, day, question, `oddNight`, `ramadanIslamicDay`),
+  `ramadanDayOfDate`, `civilFirstDayOf`, day arithmetic.
+- `src/ramadan/ramadanSettings.ts` (new): `setRamadanConfirmEdges`,
+  `currentRamadanOptions()` — module state, set beside the calendar.
+- `src/seasonal/treatments.ts`, `src/hijri/useTodaysIslamicEvent.ts`,
+  `src/fasting/fasting.ts` (`ramadanDayNumber`): ask the core.
+- `src/hijri/events.ts`: the 27th row removed (the locale key stays).
+- `src/widget/republishWidgetPayload.ts`: sets the calendar, the user's
+  month starts and `ramadanConfirmEdges` from the settings it was handed
+  before computing the seasonal flags.
+- `src/settings/types.ts`, `storage.ts`, `PrayerSettingsContext.tsx`:
+  `ramadanConfirmEdges`.
+
+**Tests added.** `__tests__/ramadanYear.test.ts` (40 tests, ten cases in
+each of Europe/Stockholm, Asia/Jakarta, America/Los_Angeles,
+Pacific/Chatham): the year undecided until asked, and the calendar
+standing from R + 30; nobody answering (eve, day 1, day 29 morning and
+evening, the pending day, the calendar's 1 Shawwal with no Eid); a
+confirmed 29- and 30-day month; the five odd nights from Maghrib to Fajr,
+and the 19th and an even night not; a month begun a day late moving the
+nights; "not yet" asking again; the questions switched off; no times
+(18:00 and 05:00, and a Maghrib from another day ignored);
+`ramadanDayOfDate`. Two cases added to `republishWidgetPayload.test.ts`:
+the headless republish stamps `seasonal.ramadan` by the user's month.
+
+**Commands run and their result.** The new suites and the existing
+`featureModules*`, `islamicDay`, `republishWidgetPayload`: all pass.
+`npm run preflight`: green — 759 suites, 11,070 tests passed.
+
+**Checked on a device.** The branch's debug build (`assembleFdroidDebug`,
+arm64) installs on `Mihrab_Shots_37`. T2 changes no screen, so nothing
+was looked at.
+
+**What still decides on Ramadan by itself** (`grep -rn "isRamadan\|month
+=== 9\|month !== 9" src`, outside `src/ramadan/` and `src/hijri/`):
+- `src/screens/FastingScreen.tsx` — rewritten in T7.
+- `src/notifications/fastingReminders.ts` — T8.
+- `src/providers/localAdhan.ts` — the offline Umm al-Qura Isha (120 min
+  after Maghrib in Ramadan). It reads the Hijri layer, so since T1 it
+  already follows a month the user confirmed. Left alone: it is a prayer
+  time (plan §1.5). See below.
+- `src/widget/lockScreenPayload.ts` takes the flag as an argument and has
+  no callers.
+
+**Not verified.** Web and Electron builds (no platform code touched).
+
+**Differences from the plan and why.**
+1. `ask-start` covers day 1 itself and still carries `day: 1`: the plan's
+   T6 shows the fast check only in `in`/`ask-end`, which would hide it on
+   the first day whenever the start was not confirmed. T6 will show it
+   whenever `day` is set.
+2. The odd nights and the Ramadan accent turn at Maghrib whatever the
+   "Islamic day from Maghrib" setting says. That setting decides which day
+   the khatmah and the labels count; a night beginning at Maghrib is not a
+   display preference.
+3. The day rule writes nothing (as revised in the plan before work began):
+   from R + 30 the calendar's 1 Shawwal stands, unconfirmed.
+
+**For the maintainer to decide.**
+- The offline Umm al-Qura Isha: with a Ramadan the user confirmed a day
+  off the calendar, the 120-minute Isha moves with it (since T1). That is
+  arguably right — it is that person's Ramadan — but it is a prayer time
+  changing with an answer to a Ramadan question. Only Umm al-Qura, only
+  offline, only for someone who answered. Say if it should keep reading
+  the calendar's own month instead.
+
+**Strings needing native review.** None.

@@ -67,6 +67,8 @@ import {
   type ClockedTimings,
 } from '../utils/prayerTimes';
 import { setTodaysMaghrib } from '../hijri/islamicDay';
+import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
 import { collectWidgetExtras } from './collectWidgetExtras';
 import { syncPrayerWidget } from './syncPrayerWidget';
@@ -340,6 +342,13 @@ export async function republishWidgetPayload(
       setTodaysMaghrib(null);
     }
 
+    // The calendar and the Ramadan answers from the settings in hand, as
+    // `loadSettings` would set them: this runs headless, from a widget tap
+    // or a background task, and the Ramadan flag below must be the user's
+    // month and not the calendar's guess. Each setter ignores an equal value.
+    setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
+    setHijriUserMonthStarts(settings.hijriUserMonthStarts ?? []);
+    setRamadanConfirmEdges(settings.ramadanConfirmEdges);
     const seasonal = computeSeasonalTreatment(window[0], window[1], now);
     const extras = await collectWidgetExtras({
       timings: week[0],

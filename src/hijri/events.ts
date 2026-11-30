@@ -26,6 +26,10 @@ export type IslamicEvent = {
 /**
  * The events the app surfaces on the HomeScreen banner and in the
  * eventual month overlay (task #41 visual treatment).
+ *
+ * No Laylat al-Qadr: it is sought on the odd nights of the last ten, not
+ * fixed to the 27th, and those nights move with the month the user
+ * confirmed — `ramadan/ramadanYear.ts` (`oddNight`) marks them.
  */
 export const ISLAMIC_EVENTS: ReadonlyArray<IslamicEvent> = [
   { id: 'islamicNewYear', hijriMonth: 1, hijriDay: 1, englishLabel: 'Islamic New Year' },
@@ -34,7 +38,6 @@ export const ISLAMIC_EVENTS: ReadonlyArray<IslamicEvent> = [
   { id: 'isra', hijriMonth: 7, hijriDay: 27, englishLabel: 'Isra and Mi’raj' },
   { id: 'midShaban', hijriMonth: 8, hijriDay: 15, englishLabel: 'Mid-Sha’ban' },
   { id: 'ramadanBegins', hijriMonth: 9, hijriDay: 1, englishLabel: 'Ramadan begins', major: true },
-  { id: 'laylatAlQadr', hijriMonth: 9, hijriDay: 27, englishLabel: 'Laylat al-Qadr (observed)', major: true },
   { id: 'eidAlFitr', hijriMonth: 10, hijriDay: 1, englishLabel: 'Eid al-Fitr', major: true },
   { id: 'arafah', hijriMonth: 12, hijriDay: 9, englishLabel: 'Day of Arafah', major: true },
   { id: 'eidAlAdha', hijriMonth: 12, hijriDay: 10, englishLabel: 'Eid al-Adha', major: true },

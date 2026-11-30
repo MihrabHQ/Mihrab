@@ -14,12 +14,9 @@
  */
 
 import { gregorianToHijri } from '../hijri/convert';
-import {
-  findEventOnHijri,
-  isLaylatAlQadrCandidate,
-  isRamadan,
-  type IslamicEvent,
-} from '../hijri/events';
+import { findEventOnHijri, type IslamicEvent } from '../hijri/events';
+import { ramadanToday } from '../ramadan/ramadanYear';
+import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 import type { TimingsMap } from '../types/prayer';
 import { isFridayBeforeMaghrib } from '../widget/lockScreenPayload';
 import {
@@ -31,14 +28,15 @@ import {
 export type SeasonalTreatment = {
   /** True on Fridays until Maghrib — gentle accent on the Dhuhr row. */
   jumuah: boolean;
-  /** True throughout Ramadan — crescent glyph in HomeScreen header,
-   *  surface tone shifts ~1-2 % warmer. */
+  /** True through Ramadan's Islamic days — from Maghrib on its eve to
+   *  Maghrib on its last day, by the month the user confirmed — crescent
+   *  glyph in HomeScreen header, surface tone shifts ~1-2 % warmer. */
   ramadan: boolean;
-  /** True on the odd nights of the last 10 of Ramadan — dark theme deepens
-   *  slightly, optional Quran 97:3 caption near the bottom. */
+  /** From Maghrib before each odd night of the last ten until its Fajr
+   *  (`ramadanToday().oddNight`). */
   laylatAlQadrCandidate: boolean;
-  /** Eid al-Fitr or Eid al-Adha — full-screen greeting on first launch
-   *  of the day. */
+  /** Eid al-Fitr once the user has confirmed it (never the calendar's
+   *  guess while the app is asking), or Eid al-Adha. */
   eid: 'fitr' | 'adha' | null;
   /** True between Isha + 1/3 of remaining-night and Fajr — Tahajjud window.
    *  UI may dim screen brightness slightly when opened in this range. */
@@ -56,13 +54,22 @@ export function computeSeasonalTreatment(
 ): SeasonalTreatment {
   const hijri = gregorianToHijri(now);
   const event = findEventOnHijri(hijri);
+  const dayStart = startOfLocalDay(now);
+  const r = ramadanToday(
+    now,
+    {
+      maghrib: today.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
+      fajr: today.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
+    },
+    currentRamadanOptions(),
+  );
   let eid: 'fitr' | 'adha' | null = null;
-  if (event?.id === 'eidAlFitr') eid = 'fitr';
+  if (r.phase === 'eid') eid = 'fitr';
   else if (event?.id === 'eidAlAdha') eid = 'adha';
   return {
     jumuah: isFridayBeforeMaghrib(today, now),
-    ramadan: isRamadan(hijri),
-    laylatAlQadrCandidate: isLaylatAlQadrCandidate(hijri),
+    ramadan: r.ramadanIslamicDay,
+    laylatAlQadrCandidate: r.oddNight,
     eid,
     tahajjudWindow: isInTahajjudWindow(today, tomorrow, now),
     event,

@@ -27,6 +27,7 @@ import { enteringMinimal, minimalLook } from '../settings/minimalLook';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { bootMark } from '../boot/bootTimeline';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import {
   DEFAULT_SETTINGS,
   type PrayerAppSettings,
@@ -600,7 +601,13 @@ export function PrayerSettingsProvider({
   useEffect(() => {
     setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts);
-  }, [settings.hijriCalendar, settings.hijriAdjustDays, settings.hijriUserMonthStarts]);
+    setRamadanConfirmEdges(settings.ramadanConfirmEdges);
+  }, [
+    settings.hijriCalendar,
+    settings.hijriAdjustDays,
+    settings.hijriUserMonthStarts,
+    settings.ramadanConfirmEdges,
+  ]);
 
   const fullValue = useMemo<Ctx>(
     () => ({ settings, hydrated, updateSettings }),
