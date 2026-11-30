@@ -32,6 +32,7 @@ import type { PrayerAlertMode } from '../../settings/alertModes';
 import { MapPinIcon } from '../../theme/icons';
 import { CompassIcon } from '../../components/HeaderToolbarIcons';
 import { pagerPosition } from './pagerPosition';
+import { LIST_LAID_OUT_LTR } from '../../utils/listLayout';
 
 /** The doors' glyphs: a step under the type's cap, as the Qibla chip's small one. */
 const DOOR_ICON = 15;
@@ -559,6 +560,7 @@ function DayPager({
           // On the list itself too, as the full page's is: see `pager` below.
           style={styles.pageLtr}
           horizontal
+          {...LIST_LAID_OUT_LTR}
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           bounces={false}

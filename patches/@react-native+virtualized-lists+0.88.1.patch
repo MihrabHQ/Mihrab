@@ -1,0 +1,27 @@
+diff --git a/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js b/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
+index 413d14d..d56e2de 100644
+--- a/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
++++ b/node_modules/@react-native/virtualized-lists/Lists/VirtualizedList.js
+@@ -1554,7 +1554,21 @@ class VirtualizedList extends StateSafePureComponent<
+   _orientation(): ListOrientation {
+     return {
+       horizontal: horizontalOrDefault(this.props.horizontal),
+-      rtl: I18nManager.isRTL,
++      // MIHRAB PATCH — a list can say which way it is laid out.
++      //
++      // `I18nManager.isRTL` is the DEVICE's direction. The scroll view under
++      // the list goes by its Yoga `direction`, which an app can set on any
++      // subtree — and Mihrab does: the muṣḥaf's pager is pinned
++      // `direction: 'ltr'` whatever the language. On a phone set to Arabic
++      // the two disagreed: the scroll view sat at page 1's offset counted
++      // from the left, this class read the same number as counted from the
++      // right, and drew the cells around page 604 — a blank page where
++      // page 1 should be. `layoutRtl` is the list's own answer; without it
++      // nothing changes.
++      rtl:
++        typeof this.props.layoutRtl === 'boolean'
++          ? this.props.layoutRtl
++          : I18nManager.isRTL,
+     };
+   }
+ 

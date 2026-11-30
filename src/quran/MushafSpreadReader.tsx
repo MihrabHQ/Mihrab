@@ -81,6 +81,7 @@ import {
   useSettledSpreadGeometry,
 } from './spreadPageGeometry';
 import { RADIUS } from '../theme/tokens';
+import { LIST_LAID_OUT_LTR } from '../utils/listLayout';
 
 /**
  * Pages either side of the one being read whose fonts are registered
@@ -688,6 +689,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           data={data}
           inverted
           horizontal
+          {...LIST_LAID_OUT_LTR}
           // No scroll snapping under a finger in a browser — see the same
           // line in MushafPhoneReader: Safari re-snapped to the spread
           // being left mid-turn, and the turn never arrived.

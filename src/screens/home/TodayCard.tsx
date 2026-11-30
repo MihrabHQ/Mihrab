@@ -120,6 +120,7 @@ import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { LIST_LAID_OUT_LTR } from '../../utils/listLayout';
 
 // The launch run's steps, for the onboarding preview and the tests.
 export { SKY_RUN_KEYFRAMES_MAX, SKY_RUN_STEPS } from './HeroToday';
@@ -1933,6 +1934,7 @@ function TodayCardImpl({
             <FlatList
               ref={pagerRef}
               horizontal
+              {...LIST_LAID_OUT_LTR}
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               bounces={false}

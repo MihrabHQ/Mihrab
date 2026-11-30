@@ -126,6 +126,7 @@ import {
   useDisplayCutout,
 } from '../native/DisplayCutout';
 import { useVerticalBar } from '../native/VerticalBar';
+import { LIST_LAID_OUT_LTR } from '../utils/listLayout';
 
 /** Index per page: the FlatList index IS the page, less one. */
 const pageIndex = (page: number) => page - 1;
@@ -1064,6 +1065,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           data={data}
           inverted
           horizontal
+          {...LIST_LAID_OUT_LTR}
           // Not under a finger in a browser: the list never scrolls by
           // touch there, so CSS scroll snapping has nothing to snap — and
           // Safari re-snapped to the page being left while the turn's
