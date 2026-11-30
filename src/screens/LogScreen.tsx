@@ -110,6 +110,7 @@ import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
 import { installedOnDay } from '../journal/installDate';
 import { syncEndOfDayReminderForDay } from '../notifications/endOfDayLog';
+import { RamadanSummaryCard } from './ramadan/RamadanSummaryCard';
 import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
 import { loggedPrayersOn } from '../journal/loggedPrayers';
 import {
@@ -1186,6 +1187,8 @@ export function LogScreen() {
           next. The stack is the thing whose children need spacing, so the
           spacing belongs on the stack. */}
       <CenteredColumn innerStyle={styles.stack} style={styles.stack}>
+        {/* After Eid, once (T9): the month's record, to the Fasting page. */}
+        <RamadanSummaryCard />
         {/* ── The graph ─────────────────────────────────────────────── */}
         {/* On the page, not in a card: four numbers and a graph need no box
             to say what they are, and the box was the outer of three nested

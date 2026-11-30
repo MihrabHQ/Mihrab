@@ -2014,7 +2014,10 @@
     "notifAskBody": "Нажмите, чтобы ответить.",
     "notifSuhoorTitle": "Сухур",
     "notifSuhoorBody": "Имсак через {{minutes}} мин.",
-    "notifMakeUpTitle": "До Рамадана 30 дней"
+    "notifMakeUpTitle": "До Рамадана 30 дней",
+    "eidTitle": "Ид мубарак",
+    "eidDaysFasted": "Дней поста в этот Рамадан: {{count}}",
+    "summaryLine": "Постился: {{fasted}} · К возмещению: {{owed}}"
   },
   "onboarding": {
     "skip": "Пропустить",

@@ -1947,7 +1947,10 @@
     "notifAskBody": "Ketuk untuk menjawab.",
     "notifSuhoorTitle": "Sahur",
     "notifSuhoorBody": "Imsak dalam {{minutes}} menit.",
-    "notifMakeUpTitle": "30 hari lagi menuju Ramadan"
+    "notifMakeUpTitle": "30 hari lagi menuju Ramadan",
+    "eidTitle": "Selamat Idulfitri",
+    "eidDaysFasted": "Hari berpuasa Ramadan ini: {{count}}",
+    "summaryLine": "Berpuasa: {{fasted}} · Harus diganti: {{owed}}"
   },
   "onboarding": {
     "skip": "Lewati",

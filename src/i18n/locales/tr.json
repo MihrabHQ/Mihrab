@@ -1947,7 +1947,10 @@
     "notifAskBody": "Yanıtlamak için dokunun.",
     "notifSuhoorTitle": "Sahur",
     "notifSuhoorBody": "İmsak {{minutes}} dk sonra.",
-    "notifMakeUpTitle": "Ramazan'a 30 gün kaldı"
+    "notifMakeUpTitle": "Ramazan'a 30 gün kaldı",
+    "eidTitle": "Bayramınız mübarek olsun",
+    "eidDaysFasted": "Bu Ramazan tutulan oruç: {{count}}",
+    "summaryLine": "Tutulan: {{fasted}} · Kaza: {{owed}}"
   },
   "onboarding": {
     "skip": "Atla",

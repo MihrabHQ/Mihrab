@@ -101,6 +101,7 @@ import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
 import { RamadanQuestionRow } from './home/RamadanQuestionRow';
+import { EidScreenHost } from './ramadan/EidScreen';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
 import { HOME_SCREEN_PADDING } from './home/tokens';
 import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
@@ -2153,6 +2154,8 @@ export function HomeScreen() {
           // nothing outside its two evenings and the day after the 29th.
           <>
             <RamadanQuestionRow today={phoneView?.today ?? state.today} />
+            {/* Draws nothing but on the days of Eid, once (T9). */}
+            <EidScreenHost />
             <RamadanCountdownCard
               today={phoneView?.today ?? state.today}
               tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}

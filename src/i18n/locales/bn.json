@@ -1947,7 +1947,10 @@
     "notifAskBody": "উত্তর দিতে চাপুন।",
     "notifSuhoorTitle": "সাহরি",
     "notifSuhoorBody": "{{minutes}} মিনিট পর ইমসাক।",
-    "notifMakeUpTitle": "রমজান আসতে ৩০ দিন বাকি"
+    "notifMakeUpTitle": "রমজান আসতে ৩০ দিন বাকি",
+    "eidTitle": "ঈদ মোবারক",
+    "eidDaysFasted": "এই রমজানে রোজা রাখা দিন: {{count}}",
+    "summaryLine": "রোজা রাখা: {{fasted}} · কাজা বাকি: {{owed}}"
   },
   "onboarding": {
     "skip": "এড়িয়ে যান",

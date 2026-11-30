@@ -1947,7 +1947,10 @@
     "notifAskBody": "点按以回答。",
     "notifSuhoorTitle": "封斋饭",
     "notifSuhoorBody": "{{minutes}} 分钟后止斋时（Imsak）。",
-    "notifMakeUpTitle": "距斋月还有 30 天"
+    "notifMakeUpTitle": "距斋月还有 30 天",
+    "eidTitle": "开斋节吉庆",
+    "eidDaysFasted": "本斋月已封斋天数：{{count}}",
+    "summaryLine": "已封斋：{{fasted}} · 待补：{{owed}}"
   },
   "onboarding": {
     "skip": "跳过",

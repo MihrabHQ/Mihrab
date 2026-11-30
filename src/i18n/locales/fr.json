@@ -1948,7 +1948,10 @@
     "notifAskBody": "Touchez pour répondre.",
     "notifSuhoorTitle": "Suhur",
     "notifSuhoorBody": "Imsak dans {{minutes}} min.",
-    "notifMakeUpTitle": "Ramadan dans 30 jours"
+    "notifMakeUpTitle": "Ramadan dans 30 jours",
+    "eidTitle": "Aïd Moubarak",
+    "eidDaysFasted": "Jours jeûnés ce Ramadan : {{count}}",
+    "summaryLine": "Jeûnés : {{fasted}} · À rattraper : {{owed}}"
   },
   "onboarding": {
     "skip": "Passer",

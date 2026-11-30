@@ -1947,7 +1947,10 @@
     "notifAskBody": "Tap to answer.",
     "notifSuhoorTitle": "Suhoor",
     "notifSuhoorBody": "Imsak in {{minutes}} min.",
-    "notifMakeUpTitle": "Ramadan is 30 days away"
+    "notifMakeUpTitle": "Ramadan is 30 days away",
+    "eidTitle": "Eid Mubarak",
+    "eidDaysFasted": "Days fasted this Ramadan: {{count}}",
+    "summaryLine": "Fasted: {{fasted}} · To make up: {{owed}}"
   },
   "onboarding": {
     "skip": "Skip",

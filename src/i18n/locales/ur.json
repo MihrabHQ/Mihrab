@@ -1947,7 +1947,10 @@
     "notifAskBody": "جواب دینے کے لیے ٹیپ کریں۔",
     "notifSuhoorTitle": "سحری",
     "notifSuhoorBody": "{{minutes}} منٹ میں امساک۔",
-    "notifMakeUpTitle": "رمضان میں ۳۰ دن باقی"
+    "notifMakeUpTitle": "رمضان میں ۳۰ دن باقی",
+    "eidTitle": "عید مبارک",
+    "eidDaysFasted": "اس رمضان میں رکھے گئے روزے: {{count}}",
+    "summaryLine": "رکھے: {{fasted}} · قضا باقی: {{owed}}"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",

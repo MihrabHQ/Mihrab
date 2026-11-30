@@ -773,3 +773,77 @@ than English: `ramadan.channelName`, `notifTitle`, `notifAskBody`,
 `settings.ramadan*` / `fastMakeUpReminder*` rows. In Arabic the Suhoor
 lead reads «قبل الإمساك بـ {{minutes}} دقيقة»; Chinese glosses Imsak as
 止斋时（Imsak）.
+
+## T9 — The end of the month
+
+**What changed for the user.**
+- **Eid screen**: "Eid Mubarak", the Hijri date, "Days fasted this
+  Ramadan: N" (left out at 0), one Close button. Shown once a year on this
+  device, on the first look at Today on 1–3 Shawwal, and only for a
+  **confirmed** 1 Shawwal (the user's answer, or the calendar's date when
+  the app does not ask). Never answered → never shown. Answered late, on
+  the day after the 29th, as the 30th → shown the next day. A fade, or
+  none under reduce-motion.
+- **Summary card on the Log**, at the top: "Ramadan 1448 · Fasted: 2 · To
+  make up: 2", tap → Fasting page, × dismisses for good. From 1 Shawwal for
+  30 days or until dismissed, confirmed end or not.
+- The pending day (question row, no fast check, no countdown) was already
+  in place from T5/T6.
+
+**Files.** New: `src/ramadan/eid.ts` (pure: `eidScreenDue`, `summaryDue`,
+`ramadanCounts`), `src/screens/ramadan/EidScreen.tsx` (`EidScreenHost`,
+mounted on Today beside the question row),
+`src/screens/ramadan/RamadanSummaryCard.tsx` (top of the Log). The
+asked-state's `eidShownAt` / `summaryShownAt` (made in T5) now written.
+13 locales: 3 keys.
+
+**Tests added.** `eidScreen.test.ts` (9): shown for a confirmed S and
+never an assumed one; once only; a day late when answered on the pending
+day; on the days of Eid only; with the question off, on the calendar's
+date; the summary after the end (confirmed or not), until dismissed, for
+30 days; its numbers (Ramadan fasts of that month only, tombstones and
+other months left out, owed from that year).
+
+**Commands run and their result.** `npm run preflight`: green — 771
+suites, 11,168 tests. Fixed on the way: `verticalBarIsDuoOnly` wants every
+Modal clear of the Duo's bar, and keeps `useVerticalBarInsets` to files
+checked on the Duo, so the Eid screen uses `useSheetPadding` like the
+sheets.
+
+**Checked on a device.** `Mihrab_Shots_37`, zone America/Los_Angeles,
+debug app with 1 Shawwal 1448 confirmed as 10 March 2027: at noon that day
+Today opened under the Eid screen ("1 Shawwal 1448 · Days fasted this
+Ramadan: 2"); Close; relaunched — not shown again; the Log's summary card
+read "Fasted: 2 · To make up: 2" (four days owed, two made up in T7).
+Clock and zone put back. Screenshots in
+`~/Downloads/mihrab-ramadan-review/T9/`.
+
+**Not verified.**
+- Arabic, dark, tablet and the two other endings (30 days confirmed, never
+  answered) on the device: the screen is once a year and this device has
+  now shown 1448's. T10's whole-month pass uses Ramadan 1449 and will look
+  at them there.
+- Onboarding and the crash screen by reasoning only: onboarding is pushed
+  over Today (Today not focused, and `onboardingComplete` is required); the
+  crash screen replaces the whole tree.
+- The designer contract by reading, not the subagent: tokens only (two
+  magic numbers replaced), reduce-motion, Start/End only, pressed states,
+  labels, light/dark through the palette.
+
+**Differences from the plan and why.**
+- One number on the Eid screen, not up to three: days fasted is the only
+  one the app holds that belongs there (the balance is kept off by the
+  plan), and principle 4 says the app does not gamify.
+- "The first time Today is in front on or after S" is bounded to the three
+  days of Eid, so a first look in Dhul-Qa'dah does not say Eid Mubarak.
+  The summary card is bounded to 30 days for the same reason.
+- The screen is marked shown when it appears, not when it is closed: once
+  means once, even if the app is closed with it up.
+
+**For the maintainer to decide.** The Eid window (3 days) and the summary
+window (30 days) are constants in `ramadan/eid.ts`.
+
+**Strings needing native review.** `ramadan.eidTitle` (Turkish
+"Bayramınız mübarek olsun", Indonesian "Selamat Idulfitri", Chinese
+开斋节吉庆), `ramadan.eidDaysFasted`, `ramadan.summaryLine` in the twelve
+languages other than English.

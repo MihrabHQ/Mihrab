@@ -1951,7 +1951,10 @@
     "notifAskBody": "اضغط للإجابة.",
     "notifSuhoorTitle": "السحور",
     "notifSuhoorBody": "الإمساك بعد {{minutes}} دقيقة.",
-    "notifMakeUpTitle": "بقي على رمضان ٣٠ يومًا"
+    "notifMakeUpTitle": "بقي على رمضان ٣٠ يومًا",
+    "eidTitle": "عيد مبارك",
+    "eidDaysFasted": "أيام الصيام في رمضان هذا: {{count}}",
+    "summaryLine": "صِيمَ: {{fasted}} · للقضاء: {{owed}}"
   },
   "onboarding": {
     "skip": "تخطي",

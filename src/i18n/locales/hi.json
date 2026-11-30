@@ -1947,7 +1947,10 @@
     "notifAskBody": "जवाब देने के लिए टैप करें।",
     "notifSuhoorTitle": "सहरी",
     "notifSuhoorBody": "{{minutes}} मिनट में इमसाक।",
-    "notifMakeUpTitle": "रमज़ान में 30 दिन बाक़ी"
+    "notifMakeUpTitle": "रमज़ान में 30 दिन बाक़ी",
+    "eidTitle": "ईद मुबारक",
+    "eidDaysFasted": "इस रमज़ान में रखे रोज़े: {{count}}",
+    "summaryLine": "रखे: {{fasted}} · क़ज़ा बाक़ी: {{owed}}"
   },
   "onboarding": {
     "skip": "छोड़ें",

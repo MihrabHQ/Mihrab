@@ -1948,7 +1948,10 @@
     "notifAskBody": "Toca para responder.",
     "notifSuhoorTitle": "Suhur",
     "notifSuhoorBody": "Imsak en {{minutes}} min.",
-    "notifMakeUpTitle": "Faltan 30 días para Ramadán"
+    "notifMakeUpTitle": "Faltan 30 días para Ramadán",
+    "eidTitle": "Eid Mubarak",
+    "eidDaysFasted": "Días ayunados este Ramadán: {{count}}",
+    "summaryLine": "Ayunados: {{fasted}} · Por recuperar: {{owed}}"
   },
   "onboarding": {
     "skip": "Omitir",

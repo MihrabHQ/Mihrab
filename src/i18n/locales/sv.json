@@ -1947,7 +1947,10 @@
     "notifAskBody": "Tryck för att svara.",
     "notifSuhoorTitle": "Suhur",
     "notifSuhoorBody": "Imsak om {{minutes}} min.",
-    "notifMakeUpTitle": "Ramadan börjar om 30 dagar"
+    "notifMakeUpTitle": "Ramadan börjar om 30 dagar",
+    "eidTitle": "Eid Mubarak",
+    "eidDaysFasted": "Fastade dagar denna ramadan: {{count}}",
+    "summaryLine": "Fastade: {{fasted}} · Att ta igen: {{owed}}"
   },
   "onboarding": {
     "skip": "Hoppa över",
