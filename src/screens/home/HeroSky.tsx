@@ -314,7 +314,8 @@ function HeroSkyImpl({
       pointerEvents="none"
       onLayout={onLayout}
       style={[
-        styles.fill,
+        // Bleeding, the box is placed by `start`/`end` alone — see `fillBleed`.
+        bleed ? styles.fillBleed : styles.fill,
         bleed && {
           top: -bleed.top,
           bottom: -bleed.bottom,
@@ -1077,6 +1078,24 @@ const styles = StyleSheet.create({
     // nothing flips. So in Arabic the moon crossed the night right to left
     // and the sun crossed the day left to right. The sun rises where it
     // rises; this subtree reads left to right whatever the app does.
+    direction: 'ltr',
+  },
+  /**
+   * The sky where it bleeds past its box: absolute, and NOTHING on the
+   * left or the right. The bleed is given as `start` and `end`, and those
+   * must not meet a `left: 0` / `right: 0` in the same style. On a phone
+   * that is itself right-to-left (`I18nManager.isRTL` — the system or the
+   * app's own language set to Arabic or Urdu in Android's settings) React
+   * Native turns `left` and `right` into `start` and `end` before Yoga
+   * sees them, the two then name the same edge, and the zero won: the sky
+   * stopped at the page's margins with a strip of page down each side
+   * (reported 2026-11-30, from 2.40.0, which is when the bleed became
+   * `start`/`end`). An English phone with the app in Arabic never showed
+   * it, because there nothing is swapped and `start` outranks `left`.
+   */
+  fillBleed: {
+    position: 'absolute',
+    // As `fill`: the sky does not mirror.
     direction: 'ltr',
   },
   moon: {

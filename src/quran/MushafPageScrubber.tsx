@@ -483,6 +483,24 @@ export const MushafPageScrubber = memo(MushafPageScrubberImpl);
 
 const styles = StyleSheet.create({
   wrap: {
+    // THE RAIL IS THE BOOK'S, NOT THE PHONE'S. Page 1 is at the right end
+    // because the muṣḥaf opens from the right — on every phone and in
+    // every app language, like the pager above it, which is pinned the
+    // same way.
+    //
+    // And without the pin it was wrong where it mattered most. On a phone
+    // that is itself right-to-left (`I18nManager.isRTL`: the system, or
+    // the app's own language in Android's settings, set to Arabic or
+    // Urdu) React Native turns `left` into `start`, so the knob, the juz
+    // ticks and the readout were laid out from the RIGHT edge — while a
+    // finger's `locationX` is still counted from the left. Touch one end
+    // and the page went there, and the knob went to the other
+    // (2026-11-30; seen on an emulator with the app set to Arabic: a tap
+    // at the right end chose page 62 and drew the knob at the left). An
+    // English phone with the app in Arabic never showed it. Pinned, `left`
+    // is left for everything in here, and the jump button and the page
+    // count keep their sides too.
+    direction: 'ltr',
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
