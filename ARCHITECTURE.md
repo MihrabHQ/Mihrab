@@ -332,6 +332,22 @@ Play shows a JavaScript crash without its message, so the app keeps its own note
 
 iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.js report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
 
+### Ramadan (docs/ramadan-excused-plan.md)
+
+One answer to "is it Ramadan, which day, is the month over", asked everywhere.
+
+- **The user's month starts** — `src/hijri/userMonthStarts.ts`: one row per (Hijri year, Ramadan or Shawwal), `confirmed` or a placeholder, merged between devices month by month (newer `at` wins; `sync/merge.ts`). They are applied **inside the Hijri conversion** (`calendar.ts`, `settleUserStarts`): the months on both sides move as little as they can so every month stays 29 or 30 days, a start more than two days from the calendar's own is refused, and on the arithmetic calendar a short table is built around the user's months (`convert.ts`, `tabularUserTable`). So every Hijri date in the app — widget, alerts, labels — follows the user's month without knowing it did. `calendarGregorianToHijri` is the one reader that does **not** follow them: the offline Umm al-Qura Isha (120 min in Ramadan) reads it, so an answer never moves a prayer time.
+- **The core** — `src/ramadan/ramadanYear.ts`: `ramadanToday(now, {maghrib, fajr}, opts)` gives the phase (`out`, `ask-start`, `in`, `ask-end`, `pending-end`, `eid`), the day, the question due, the odd night (from Maghrib before nights 21…29 until Fajr) and whether the Islamic day is a Ramadan day. With `ramadanConfirmEdges` on, the month's length stays undecided until the user says; the day after the 29th is **pending** (no fast check, no countdown, no Eid); from R + 30 the calendar's 1 Shawwal stands, unconfirmed. Module state for code with no React (`ramadanSettings.ts`, set where the calendar is set). `eidIsUndecided` keeps the banner and widget from naming Eid on a guess.
+- **The questions** — `edgeQuestions.ts` (pure: which answers fit, what row each writes; answers the calendar would refuse are not offered), `useRamadanQuestion.tsx` + `RamadanQuestionRow.tsx` on Today, `RamadanDatesCard.tsx` in Settings. The Imsak choice rides on the first start question of a year.
+- **The asked-state** — `ramadanAsked.ts`, plain storage, this device only (`syncCompleteness` STAYS): which years carried the Imsak choice, when the Eid screen was shown, when the Log's summary was dismissed.
+- **Imsak** — `providers/imsak.ts`, `applyImsakRule` after `applyOffsets` at every place offsets are applied. `'source'` (default) returns the same object: nobody's Imsak moves without a choice.
+- **Notices** — `ramadan/ramadanAlertPlan.ts` (pure: each notice decided by asking the core at the notice's own instant) and `notifications/ramadanAlerts.ts` (prefix `ram-`, channel `prayer_app_ramadan`, AlarmManager via `scheduling.ts`, three days, eight pending). Written by Today's effect **and** by `resyncPrayerAlertsFromStorage`. The two questions are on by default but only where permission is already held; the fast notice's buttons write to the date in its payload, only to a blank day.
+- **The end** — `ramadan/eid.ts` (pure), `screens/ramadan/EidScreen.tsx` (once a year, 1–3 Shawwal, confirmed only, mounted on Today in every layout, shown only while Today is focused) and `RamadanSummaryCard.tsx` on the Log.
+
+### Fasting
+
+`src/fasting/fasting.ts`: a day's fast is **fasted**, **not fasted** (`completed: false, missed: true` — a Ramadan day owed) or **blank**; a `completed: false` row without `missed` is blank, as old unticks left them. One row per date (`onePerDate`, `pickFastEntry`), deletions travel as tombstones. **One writer**: `fasting/fastWrites.ts` reads the store strictly, applies the change, primes the shared cache and writes, serialised; a store it cannot read is never replaced (`__tests__/fastWrites.test.ts` holds that nothing else writes the key). `balance.ts` counts, never rules: days owed per Hijri year, each completed `qadha` fast paying one day of the oldest year whose Ramadan had ended before it. The Fasting page is a view over the record (a grid per Ramadan, five years back).
+
 ## 7. Tests
 
 ```sh

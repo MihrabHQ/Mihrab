@@ -41,7 +41,7 @@ function FastCheckImpl({
       accessibilityLabel={`${t('ramadan.fastCheck', 'Fast')}: ${label}`}
       disabled={!ready}
       onPress={onPress}
-      hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
+      hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }} // rtl-safe: the same on both sides
       style={({ pressed }) => [
         styles.pill,
         state === 'fasted'

@@ -324,6 +324,7 @@ export function FastingScreen() {
             </Text>
             <Pressable
               accessibilityRole="link"
+              accessibilityLabel={`${t('hadith.book.tirmidhi', "Jami' at-Tirmidhi")} 747`}
               hitSlop={8}
               onPress={() => navigation.navigate('HadithReader', { id: TIRMIDHI_747 })}>
               <Text style={[typeStyle('footnote'), { color: palette.accent }]}>
