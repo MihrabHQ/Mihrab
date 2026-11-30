@@ -123,7 +123,7 @@ import {
   type FastEntry,
 } from '../fasting/fasting';
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
-import { fastBalance } from '../fasting/balance';
+import { fastBalance, makeUpCountsOn } from '../fasting/balance';
 import { ODD_NIGHT_DAYS } from '../ramadan/ramadanYear';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
@@ -665,12 +665,14 @@ export function LogScreen() {
       void writeFasted(selected, 'ramadan');
       return;
     }
-    if (makeUp.remaining > 0) {
+    // Asked only where a make-up fast would pay a day: not on a date
+    // before the Ramadan it is owed from had ended.
+    if (makeUpCountsOn(makeUp, selected)) {
       setAskFastKind(true);
       return;
     }
     void writeFasted(selected, 'voluntary');
-  }, [selected, dayFastState, selectedRamadanDay, makeUp.remaining]);
+  }, [selected, dayFastState, selectedRamadanDay, makeUp]);
   /** A Ramadan day not fasted: owed (`fasting/balance.ts`). */
   const markNotFasted = useCallback(() => {
     if (!hydratedRef.current) return;

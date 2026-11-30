@@ -96,3 +96,26 @@ describe('the summary on the Log', () => {
     expect(ramadanCounts(fasts, year, ask(), '2027-03-08')).toEqual({ fasted: 2, owed: 1 });
   });
 });
+
+describe('no surface names Eid on the calendar’s guess', () => {
+  // A calendar whose Ramadan 1448 is 29 days: move Shawwal a day early, unconfirmed
+  // rows do not exist for Shawwal, so use the adjustment-free tabular year 1447
+  // instead if it is 29 days; otherwise assert on the helper directly.
+  const { eidIsUndecided } = require('../src/ramadan/ramadanYear') as typeof import('../src/ramadan/ramadanYear');
+  const S = { year: 1448, month: 10, day: 1 };
+
+  test('undecided while asking, on the 29th’s evening and the day after', () => {
+    expect(eidIsUndecided(S, '2027-03-07', ask())).toBe(true);
+    expect(eidIsUndecided(S, '2027-03-08', ask())).toBe(true);
+  });
+  test('decided once answered, once the question is over, or when the app does not ask', () => {
+    expect(eidIsUndecided(S, '2027-03-09', ask())).toBe(false);
+    expect(eidIsUndecided(S, '2027-03-08', noAsk())).toBe(false);
+    setRows([shawwal('2027-03-08')]);
+    expect(eidIsUndecided(S, '2027-03-08', ask())).toBe(false);
+  });
+  test('only ever about 1 Shawwal', () => {
+    expect(eidIsUndecided({ year: 1448, month: 10, day: 2 }, '2027-03-08', ask())).toBe(false);
+    expect(eidIsUndecided({ year: 1448, month: 12, day: 10 }, '2027-03-08', ask())).toBe(false);
+  });
+});

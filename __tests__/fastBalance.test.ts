@@ -50,8 +50,8 @@ test('two years, make-up fasts before, between and after', () => {
   ];
   const b = fastBalance(entries, OPTS, TODAY);
   expect(b.years).toEqual([
-    { hijriYear: 1447, owed: 3, madeUp: 3, remaining: 0 },
-    { hijriYear: 1448, owed: 2, madeUp: 1, remaining: 1 },
+    { hijriYear: 1447, owed: 3, madeUp: 3, remaining: 0, payableFrom: S47() },
+    { hijriYear: 1448, owed: 2, madeUp: 1, remaining: 1, payableFrom: civilFirstDayOf(1448, 10) },
   ]);
   expect(b.remaining).toBe(1);
 });
@@ -73,4 +73,16 @@ test('an old `completed: false` row is not owed', () => {
     { date: addDaysKey(R48(), 4), type: 'ramadan', completed: false, loggedAt: '2027-02-11T10:00:00Z' },
   ];
   expect(fastBalance(old, OPTS, TODAY).remaining).toBe(0);
+});
+
+test('a make-up fast is asked about only on a date where it would pay a day', () => {
+  const { makeUpCountsOn } = require('../src/fasting/balance') as typeof import('../src/fasting/balance');
+  const owed = notFasted(R48(), [2, 3]);
+  const b = fastBalance(owed, OPTS, TODAY);
+  // Before that Ramadan had ended — a date in January, or inside the month — it pays nothing.
+  expect(makeUpCountsOn(b, '2027-01-15')).toBe(false);
+  expect(makeUpCountsOn(b, addDaysKey(R48(), 10))).toBe(false);
+  expect(makeUpCountsOn(b, '2027-04-01')).toBe(true);
+  // Nothing owed: never.
+  expect(makeUpCountsOn(fastBalance([], OPTS, TODAY), '2027-04-01')).toBe(false);
 });

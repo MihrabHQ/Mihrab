@@ -24,7 +24,14 @@ import { useRamadanQuestion } from '../ramadan/useRamadanQuestion';
 import { onRamadanAskRequest, ramadanAskRequested, takeRamadanAskRequest } from '../../ramadan/askRequest';
 import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
 
-function RamadanQuestionRowImpl({ today }: { today: TimingsMap | undefined }) {
+function RamadanQuestionRowImpl({
+  today,
+  sheetOnly = false,
+}: {
+  today: TimingsMap | undefined;
+  /** No row: only the sheet, opened by a tapped question notice (Minimal). */
+  sheetOnly?: boolean;
+}) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { question, open, sheet } = useRamadanQuestion(today);
@@ -38,6 +45,7 @@ function RamadanQuestionRowImpl({ today }: { today: TimingsMap | undefined }) {
     return onRamadanAskRequest(take);
   }, [question, open]);
   if (!question) return null;
+  if (sheetOnly) return <RamadanChoiceSheet {...sheet} />;
   const title =
     question.kind === 'start'
       ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')

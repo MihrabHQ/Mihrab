@@ -209,6 +209,18 @@ export function ramadanDayOfDate(
   return d >= 0 && d < limit ? d + 1 : null;
 }
 
+/**
+ * 1 Shawwal only by the calendar's guess: the app is asking and Ramadan's
+ * length is still undecided. No surface names Eid on such a day — not the
+ * event banner, not the widget — until the user says, or the question is
+ * over (R + 30) and the calendar's date stands.
+ */
+export function eidIsUndecided(hijri: HijriDate, today: string, opts: RamadanOptions): boolean {
+  if (hijri.month !== 10 || hijri.day !== 1) return false;
+  const y = ramadanYearFor(hijri.year, today, opts);
+  return y != null && y.end === null;
+}
+
 // ── Today ───────────────────────────────────────────────────────────────
 
 const OUT = (year: RamadanYear | null): RamadanToday => ({

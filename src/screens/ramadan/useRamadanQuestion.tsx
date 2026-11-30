@@ -19,6 +19,9 @@ import { withUserMonthStart } from '../../hijri/userMonthStarts';
 import { dueQuestion, rowForAnswer, type EdgeAnswerId, type EdgeQuestion } from '../../ramadan/edgeQuestions';
 import { ramadanToday } from '../../ramadan/ramadanYear';
 import { readRamadanAsked, updateRamadanAsked } from '../../ramadan/ramadanAsked';
+import { addDaysKey } from '../../ramadan/ramadanYear';
+import { retireAskAlerts } from '../../notifications/ramadanAlertIds';
+import { civilDayKey } from '../../hijri/islamicDay';
 import { formatCivilDay } from '../../ramadan/formatDay';
 import type { TimingsMap } from '../../types/prayer';
 import { combineLocalDateAndTime, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
@@ -126,6 +129,9 @@ export function useRamadanQuestion(today: TimingsMap | undefined) {
           setImsakAsked(a.imsakAsked),
         );
       }
+      // The same question in the shade, from this evening or the last.
+      const todayKey = civilDayKey(new Date());
+      void retireAskAlerts([todayKey, addDaysKey(todayKey, -1)]);
       setOpen(false);
     },
     [question, askImsak, settings.hijriUserMonthStarts, updateSettings],

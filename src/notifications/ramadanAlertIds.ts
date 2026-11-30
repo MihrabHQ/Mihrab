@@ -5,11 +5,30 @@
  */
 import notifee from '../native/Alerts';
 
+/** `data.route` of a question notice: Today, with the question's sheet open (`ramadan/askRequest.ts`). */
+export const ROUTE_RAMADAN_ASK = 'ramadanAsk';
+/** Today — the fast, Suhoor and odd-night notices. */
+export const ROUTE_TODAY = 'today';
+/** The Fasting page — the make-up notice. */
+export const ROUTE_FASTING = 'fasting';
+
 /** Every Ramadan notice's id starts with this, and nothing else's does. */
 export const RAMADAN_ALERT_PREFIX = 'ram-';
 
 export function ramadanAlertId(kind: string, date: string): string {
   return `${RAMADAN_ALERT_PREFIX}${kind}-${date}`;
+}
+
+/**
+ * A Ramadan question was answered in the app: the question notices of this
+ * evening and the last, if they are in the shade, no longer ask anything.
+ */
+export async function retireAskAlerts(dates: readonly string[]): Promise<void> {
+  for (const date of dates) {
+    for (const kind of ['ask-start', 'ask-end', 'ask-end-again']) {
+      await notifee.cancelNotification(ramadanAlertId(kind, date)).catch(() => {});
+    }
+  }
 }
 
 /** The fast of `date` was recorded: its notice is no longer a question. */

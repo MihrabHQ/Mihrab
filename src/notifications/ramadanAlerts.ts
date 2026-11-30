@@ -51,8 +51,13 @@ import { formatCivilDay } from '../ramadan/formatDay';
 import { quiet } from '../utils/quiet';
 import { SYSTEM_TONE } from './systemTone';
 import { buildTimestampTrigger, canUseExactAlarms } from './scheduling';
-import { RAMADAN_ALERT_PREFIX, ramadanAlertId } from './ramadanAlertIds';
-import { ROUTE_FASTING, ROUTE_RAMADAN_ASK, ROUTE_TODAY } from './notificationRoute';
+import {
+  RAMADAN_ALERT_PREFIX,
+  ROUTE_FASTING,
+  ROUTE_RAMADAN_ASK,
+  ROUTE_TODAY,
+  ramadanAlertId,
+} from './ramadanAlertIds';
 
 export const RAMADAN_FASTED_ACTION_ID = 'ramadan-fasted';
 export const RAMADAN_NOT_FASTED_ACTION_ID = 'ramadan-not-fasted';
@@ -215,7 +220,10 @@ export async function rescheduleRamadanAlerts(params: {
   if (switches.ask && !(await permissionHeld())) switches.ask = false;
 
   const opts: RamadanOptions = { confirmEdges: s.ramadanConfirmEdges, rows: s.hijriUserMonthStarts };
-  const fasts = params.fasts ?? (await storedFasts());
+  // The fast record is encrypted: read only for the two notices that need
+  // it, so the default (the questions alone) costs no decrypt on a resync.
+  const fasts =
+    params.fasts ?? (switches.fastLog || switches.makeUp ? await storedFasts() : []);
   const owed = switches.makeUp ? fastBalance(fasts, opts, civilDayKey(now)).remaining : 0;
   const plan = planRamadanAlerts({
     now,

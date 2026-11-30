@@ -26,6 +26,7 @@ import {
 } from '../settings/effectiveProvider';
 import { applyOffsets } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
+import { rescheduleRamadanAlerts } from './ramadanAlerts';
 import { loadSettings } from '../settings/storage';
 import { resolveAppPalette } from '../theme/appPalette';
 import { activeClock } from '../utils/activeClock';
@@ -194,6 +195,15 @@ export async function resyncPrayerAlertsFromStorage(
     accentColor,
     tinted: settings.tintedSurfaces,
   });
+  // The Ramadan notices from the same days (`ramadanAlerts.ts`): they are
+  // written three days ahead, and a phone answered from the shade for a
+  // week must still be asked on the evening of the 29th.
+  await rescheduleRamadanAlerts({
+    settings,
+    week: windowWeek,
+    baseDate: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+    now,
+  }).catch(quietError => quiet('notifications/afterUpdate', quietError));
   return true;
 }
 

@@ -11,7 +11,8 @@
  */
 import type { UserMonthStart } from '../hijri/userMonthStarts';
 import { calendarGregorianToHijri } from '../hijri/convert';
-import { addDaysKey, civilFirstDayOf, type RamadanToday, type RamadanYear } from './ramadanYear';
+import { MAX_OVERRIDE_SHIFT_DAYS } from '../hijri/calendar';
+import { addDaysKey, civilFirstDayOf, daysBetween, type RamadanToday, type RamadanYear } from './ramadanYear';
 
 export type EdgeAnswerId =
   // The evening before the calendar's first day.
@@ -44,12 +45,35 @@ const START_DAY: readonly EdgeAnswerId[] = ['start-began-today', 'start-begins-t
 const END_EVE: readonly EdgeAnswerId[] = ['end-eid-tomorrow', 'end-thirtieth-tomorrow', 'end-not-yet'];
 const END_PENDING: readonly EdgeAnswerId[] = ['end-eid-today', 'end-thirtieth-today'];
 
+/**
+ * The start answers the calendar can hold. A first day more than
+ * `MAX_OVERRIDE_SHIFT_DAYS` from the calendar's own is refused by
+ * `settleUserStarts` — and a refused row is no row, so the month would
+ * fall back to the calendar's date, days in the past. So after two "not
+ * announced yet" a third is not offered: by then it begins tomorrow, or it
+ * began.
+ */
+function reachable(year: RamadanYear, answers: readonly EdgeAnswerId[]): readonly EdgeAnswerId[] {
+  const calendar = civilFirstDayOf(year.hijriYear, 9, calendarGregorianToHijri);
+  if (!calendar) return answers;
+  const kept = answers.filter(id => {
+    const row = rowForAnswer(id, year, '');
+    return !row || Math.abs(daysBetween(calendar, row.start)) <= MAX_OVERRIDE_SHIFT_DAYS;
+  });
+  return kept.length === answers.length ? answers : kept;
+}
+
 /** The question due now, with the answers that fit this moment, or null. */
 export function dueQuestion(today: RamadanToday): EdgeQuestion | null {
   if (!today.question || !today.year) return null;
   if (today.question === 'start') {
     const moment: EdgeMoment = today.day == null ? 'eve' : 'day';
-    return { kind: 'start', moment, year: today.year, answers: moment === 'eve' ? START_EVE : START_DAY };
+    return {
+      kind: 'start',
+      moment,
+      year: today.year,
+      answers: reachable(today.year, moment === 'eve' ? START_EVE : START_DAY),
+    };
   }
   const moment: EdgeMoment = today.phase === 'pending-end' ? 'pending' : 'eve';
   return { kind: 'end', moment, year: today.year, answers: moment === 'eve' ? END_EVE : END_PENDING };
@@ -115,7 +139,8 @@ export type DateChoice = { start: string; month: 9 | 10 };
  * can be undone from the same place.
  */
 export function settingsRamadanYear(today: string): { hijriYear: number; calendarStart: string } | null {
-  const h = calendarGregorianToHijri(new Date(`${today}T12:00:00`));
+  const [ty, tm, td] = today.split('-').map(Number);
+  const h = calendarGregorianToHijri(new Date(ty, tm - 1, td, 12));
   for (const y of [h.year, h.year + 1]) {
     const R = civilFirstDayOf(y, 9, calendarGregorianToHijri);
     const S = civilFirstDayOf(y, 10, calendarGregorianToHijri);

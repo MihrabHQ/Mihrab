@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { gregorianToHijri } from './convert';
 import { civilDayKey, islamicCivilDate } from './islamicDay';
 import { findEventOnHijri, type IslamicEvent } from './events';
-import { ODD_NIGHT_DAYS, ramadanDayOfDate } from '../ramadan/ramadanYear';
+import { ODD_NIGHT_DAYS, eidIsUndecided, ramadanDayOfDate } from '../ramadan/ramadanYear';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 import { useHijriCalendarVersion } from './useHijriCalendarVersion';
 
@@ -29,8 +29,13 @@ export function useTodaysIslamicEvent(now: Date = new Date()): {
     // Ramadan and its nights by the month the user confirmed, not by the
     // calendar's month number (`ramadan/ramadanYear.ts`).
     const day = ramadanDayOfDate(civilDayKey(islamic), currentRamadanOptions(), civilDayKey(now));
+    const found = findEventOnHijri(hijri);
     return {
-      event: findEventOnHijri(hijri),
+      // Never Eid on the calendar's guess while the app is still asking.
+      event:
+        found?.id === 'eidAlFitr' && eidIsUndecided(hijri, civilDayKey(now), currentRamadanOptions())
+          ? null
+          : found,
       hijri,
       isRamadan: day != null,
       isLaylatAlQadrCandidate: day != null && ODD_NIGHT_DAYS.includes(day),

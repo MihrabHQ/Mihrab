@@ -878,3 +878,74 @@ fallback.
 
 **Strings needing native review.** The six `fasting.reminder.*` keys in
 the twelve languages other than English.
+
+## Review of T0–T9 (2026-11-30)
+
+Read again, file by file, against the plan: the Hijri layer, the core, the
+questions, Imsak, the fast record and its writer, Today, the Log, the
+Fasting page, the notices, the end of the month. Found and fixed:
+
+1. **A third "not announced yet" threw the month back to the calendar's
+   date.** Each "not yet" moves the first day on by one; the calendar
+   refuses a start more than two days from its own
+   (`MAX_OVERRIDE_SHIFT_DAYS`), and a refused row is no row — so the third
+   put Ramadan back on the calendar's day, by then three days in the past
+   (the app would have said "day 3"). The same after two "not yet" and
+   then "No, it begins tomorrow" on the day. Answers the calendar cannot
+   hold are no longer offered (`edgeQuestions.ts`, `reachable`).
+2. **Eid named on a guess.** With a calendar whose Ramadan is 29 days,
+   the event banner and the widget's seasonal data said "Eid al-Fitr" on
+   the evening of the 29th and the day after it, while the app was still
+   asking. `eidIsUndecided` now keeps every surface quiet until the user
+   says or the question is over.
+3. **The notices stopped after three days unopened.** They were written
+   only by Today. `resyncPrayerAlertsFromStorage` (the headless top-up and
+   the after-update writer) now writes them too, so a phone answered from
+   the shade is still asked on the evening of the 29th.
+4. **Minimal layout**: no Eid screen (it was mounted inside the Ramadan
+   card) and a tapped question notice opened nothing. The Eid screen is
+   mounted once, on Today, in every layout; Minimal mounts the question's
+   sheet without its row (`sheetOnly`).
+5. **The Log's summary card** showed "Fasted: 0 · To make up: 0" to people
+   who never log fasts. Hidden when both are zero.
+6. **"Which fast was it?"** was asked on dates where a make-up fast pays
+   nothing (before the Ramadan it is owed from had ended). Asked only
+   where it would count (`makeUpCountsOn`).
+7. **A question answered in the app** stayed in the notification shade.
+   Cleared on answer.
+8. **The default (questions only) decrypted the fast record on every
+   resync.** Read only for the two notices that need it.
+9. Smaller: the Ramadan routes moved beside the ids, so the scheduler does
+   not load the Qur'an and hadith readers of `notificationRoute`; a
+   `new Date('…T12:00:00')` string parse replaced by numbers.
+
+**Tests added.** `ramadanEdgeQuestions` (3: two "not yet" then no third,
+the day after two, the lists unchanged otherwise); `eidScreen` (3:
+`eidIsUndecided`); `fastBalance` (`makeUpCountsOn`, `payableFrom`);
+`ramadanAlerts` (3: the headless resync, the shade cleared, no decrypt for
+the questions alone).
+
+**Commands run.** `npm run preflight`: green — 771 suites, 11,179 tests.
+The debug app launched on the emulator: Today, the Log and the Fasting
+page draw; no new error in the log.
+
+**The plan adjusted** (`docs/ramadan-excused-plan.md`): T8 (no shared
+budget; AlarmManager; both writers), T10 step 4 (use Ramadan 1449 and a
+list of what is still unseen on a device), T13 (the check-in scheduled
+like the Ramadan notices), T14 (the two seams, and both schedulers).
+
+**Left as they are, for the maintainer.**
+- A fast logged from the Log on the day after the 29th is typed "Ramadan";
+  if that day is then answered as Eid the row stays, as a Ramadan fast on
+  1 Shawwal. Rare; a rule for it would be a ruling.
+- Turning "ask about Ramadan's dates" off keeps answers already given for
+  that year (including an unconfirmed "not yet"). They can be taken back
+  from the same card ("use the calendar's date").
+- Settings offers the calendar's date ±1 for the first day; the questions
+  can reach +2.
+- React logs "Cannot update a component (TodayCardImpl) while rendering
+  HeroToday" at launch. `HeroToday.tsx` is untouched on this branch and
+  the branch's addition to TodayCard sets no state synchronously, so it
+  looks older than this work; not chased here.
+- Still open from before: the grid's not-fasted mark, the Log's "Nothing
+  owed", the 747/678 numbering on the hadith link.

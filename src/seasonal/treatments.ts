@@ -15,7 +15,8 @@
 
 import { gregorianToHijri } from '../hijri/convert';
 import { findEventOnHijri, type IslamicEvent } from '../hijri/events';
-import { ramadanToday } from '../ramadan/ramadanYear';
+import { eidIsUndecided, ramadanToday } from '../ramadan/ramadanYear';
+import { civilDayKey } from '../hijri/islamicDay';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 import type { TimingsMap } from '../types/prayer';
 import { isFridayBeforeMaghrib } from '../widget/lockScreenPayload';
@@ -53,7 +54,12 @@ export function computeSeasonalTreatment(
   now: Date,
 ): SeasonalTreatment {
   const hijri = gregorianToHijri(now);
-  const event = findEventOnHijri(hijri);
+  const found = findEventOnHijri(hijri);
+  // Never Eid on the calendar's guess while the app is still asking.
+  const event =
+    found?.id === 'eidAlFitr' && eidIsUndecided(hijri, civilDayKey(now), currentRamadanOptions())
+      ? null
+      : found;
   const dayStart = startOfLocalDay(now);
   const r = ramadanToday(
     now,

@@ -48,6 +48,8 @@ function RamadanSummaryCardImpl() {
 
   if (!year || !store.hydrated) return null;
   const { fasted, owed } = ramadanCounts(store.fasts, year, opts, today);
+  // Someone who does not log fasts has no record to be shown.
+  if (fasted === 0 && owed === 0) return null;
   const title = t('fasting.ramadanYear', { year: year.hijriYear, defaultValue: 'Ramadan {{year}}' });
   const line = t('ramadan.summaryLine', { fasted, owed, defaultValue: 'Fasted: {{fasted}} · To make up: {{owed}}' });
   const dismiss = () => {

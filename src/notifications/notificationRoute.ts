@@ -71,12 +71,10 @@ export const ROUTE_DUA_CATEGORY = 'duaCategory';
  * is where the tap goes.
  */
 export const ROUTE_QURAN_DOWNLOADS = 'quranDownloads';
-/** A Ramadan question notice: Today, with the question's sheet open (`ramadan/askRequest.ts`). */
-export const ROUTE_RAMADAN_ASK = 'ramadanAsk';
-/** Today — the Ramadan fast, Suhoor and odd-night notices. */
-export const ROUTE_TODAY = 'today';
-/** The Fasting page — the make-up notice. */
-export const ROUTE_FASTING = 'fasting';
+// The Ramadan notices' routes live with their ids, so the scheduler does
+// not load this module's readers to name them.
+import { ROUTE_FASTING, ROUTE_RAMADAN_ASK, ROUTE_TODAY } from './ramadanAlertIds';
+export { ROUTE_FASTING, ROUTE_RAMADAN_ASK, ROUTE_TODAY };
 
 function positiveInt(value: unknown): number | null {
   const n = Number(value);

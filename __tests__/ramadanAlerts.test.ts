@@ -281,3 +281,26 @@ describe('the buttons', () => {
     expect(notifee.cancelTriggerNotification).toHaveBeenCalledWith('ram-fast-log-2027-02-10');
   });
 });
+
+test('the headless resync writes the Ramadan notices too, from the unfiltered days', () => {
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  const src = fs.readFileSync(path.join(__dirname, '../src/notifications/afterUpdate.ts'), 'utf8');
+  expect(src).toMatch(/await rescheduleRamadanAlerts\(\{\s*settings,\s*week: windowWeek,/);
+});
+
+test('answering in the app clears the question from the shade', async () => {
+  const { retireAskAlerts } = require('../src/notifications/ramadanAlertIds') as typeof import('../src/notifications/ramadanAlertIds');
+  await retireAskAlerts(['2027-02-06']);
+  const ids = (notifee.cancelNotification as jest.Mock).mock.calls.map(c => c[0]);
+  expect(ids).toEqual(['ram-ask-start-2027-02-06', 'ram-ask-end-2027-02-06', 'ram-ask-end-again-2027-02-06']);
+});
+
+test('the questions alone never read the encrypted fast record', async () => {
+  const { durableEncryptedGet } = require('../src/storage/durableWrite') as { durableEncryptedGet: jest.Mock };
+  durableEncryptedGet.mockClear();
+  const onlyAsk = { ...SETTINGS, ramadanFastLogAlert: false, ramadanSuhoorAlert: false, ramadanOddNightAlert: false };
+  const p = await rescheduleRamadanAlerts({ settings: onlyAsk, week: week(), baseDate: at('2027-02-06', 0), now: at('2027-02-06', 9) });
+  expect(p.map(a => a.kind)).toEqual(['ask-start']);
+  expect(durableEncryptedGet).not.toHaveBeenCalled();
+});

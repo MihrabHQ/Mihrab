@@ -743,8 +743,17 @@ and never touching them:
 | Make-up | appended to the existing Monday/Thursday reminder when days are owed; one notice 30 days before R | `fastMakeUpReminder` | "N days to make up", nothing more |
 
 - Schedule at most the next three days of these, at most eight pending
-  at once; they must never take a slot a prayer alert needs
-  (`alertCoverage.ts` — read how the budget is counted, and count these).
+  at once; they must never take a slot a prayer alert needs.
+  *(Corrected after T8: there is no shared budget in `alertCoverage.ts`;
+  each reminder module caps itself, as `dhikrReminders.ts` does, and this
+  one does the same.)*
+- *(Added after T8 and the review.)* They ride AlarmManager through
+  `scheduling.ts` (`buildTimestampTrigger`), exact only where exact alarms
+  are already allowed — a plain trigger goes to WorkManager and was seen
+  not to fire. And they are rewritten in **both** places the prayer alerts
+  are: Today's effect and the headless `resyncPrayerAlertsFromStorage`
+  (`afterUpdate.ts`), or a phone answered from the shade for three days
+  is never asked on the evening of the 29th.
 - D14: the two questions never request permission; the others request it
   when their switch is turned on, like `LogRemindersGroup` does.
 - In `fastingReminders.ts`: remove the calendar-only "Ramadan begins
@@ -814,7 +823,21 @@ never answered), English and Arabic, phone and tablet, light and dark.
    if the Imsak description there is now wrong.
 4. A full pass on the emulator through one whole simulated month: the
    evening before, day 1, an odd night, day 29's evening, the pending
-   day, Eid, the day after. Record it.
+   day, Eid, the day after. Record it. **Use Ramadan 1449** (the debug
+   app's 1448 is confirmed at both ends and its Eid screen has been
+   shown) and cover what T8, T9 and the review left unseen on a device:
+   - both question notices firing, and a tap opening the sheet — in the
+     full layout and in Minimal (`sheetOnly`);
+   - "not announced yet" twice, then the third evening offering only
+     "begins tomorrow" / "began today" (the ±2-day limit);
+   - the three endings (Eid after 29, the 30th confirmed, never
+     answered): the Eid screen on the first two and never on the third;
+     no Eid banner or widget accent on the pending day
+     (`eidIsUndecided`);
+   - the Eid screen in Arabic, in dark, and on a tablet width;
+   - the make-up notice and the Monday/Thursday count;
+   - with the app unopened for four simulated days in Ramadan, the
+     notices still arriving (the headless resync).
 5. Write the checkpoint entry and **stop**. Do not start T11 until the
    maintainer says the review is done.
 
@@ -895,7 +918,10 @@ what it returned before (assert it against the existing fixtures).
 3. **Past periods**: a list in the options sheet — each with its two
    ends, editable, removable; "Add a past period".
 4. **The check-in**: one notification `checkInDays` after the start, at
-   midday, with the neutral text of §4.9, opening the Log. Cancelled when
+   midday, with the neutral text of §4.9, opening the Log. Schedule it the
+   way `ramadanAlerts.ts` does (own id prefix, `buildTimestampTrigger`,
+   its route in `notificationRoute`, the prefix recorded in
+   `syncCompleteness`). Cancelled when
    the period ends; rescheduled when its start is edited. Never ends the
    period.
 5. **This device only**: the switch of D10, in the same sheet.
@@ -915,7 +941,11 @@ each step. English and Arabic.
 ### T14 — The link
 
 **Do** §4.7. The fast check on Today and the fast-log alert of T8 stand
-down while a period is on. The sheet at switch-off; the re-run on edit
+down while a period is on. The two seams are already there: the
+`excused` argument of `fastCheckMode` (`useFastCheck.tsx`, "joins here")
+and `planRamadanAlerts`' `fastState` — give the plan an `excused(date)`
+predicate beside it rather than faking a state. Both callers of
+`rescheduleRamadanAlerts` (Today and `afterUpdate.ts`) must pass it. The sheet at switch-off; the re-run on edit
 and delete.
 
 **Tests** `__tests__/excusedTouchesRamadan.test.ts`: the touch rule at

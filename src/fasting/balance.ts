@@ -28,6 +28,8 @@ export type FastBalanceYear = {
   owed: number;
   madeUp: number;
   remaining: number;
+  /** The first civil date a make-up fast can pay this year: the day its Ramadan ended. */
+  payableFrom: string;
 };
 
 export type FastBalance = {
@@ -57,17 +59,21 @@ export function fastBalance(
   }
   const years: FastBalanceYear[] = [...owed.keys()]
     .sort((a, b) => a - b)
-    .map(y => ({ hijriYear: y, owed: owed.get(y) ?? 0, madeUp: 0, remaining: owed.get(y) ?? 0 }));
+    .map(y => ({
+      hijriYear: y,
+      owed: owed.get(y) ?? 0,
+      madeUp: 0,
+      remaining: owed.get(y) ?? 0,
+      payableFrom: '9999-12-31',
+    }));
   if (years.length === 0) return { years: [], remaining: 0 };
 
   // The first day after each Ramadan: a make-up fast must be on or after it.
   const after = new Map<number, string>();
   for (const y of years) {
     const ry = ramadanYearFor(y.hijriYear, today, opts);
-    after.set(
-      y.hijriYear,
-      ry ? (ry.end ?? addDaysKey(ry.start, 30)) : '9999-12-31',
-    );
+    y.payableFrom = ry ? (ry.end ?? addDaysKey(ry.start, 30)) : '9999-12-31';
+    after.set(y.hijriYear, y.payableFrom);
   }
 
   const madeUp = live
@@ -83,4 +89,9 @@ export function fastBalance(
     target.remaining -= 1;
   }
   return { years, remaining: years.reduce((n, y) => n + y.remaining, 0) };
+}
+
+/** Would a make-up fast logged on `date` pay a day still owed? */
+export function makeUpCountsOn(balance: FastBalance, date: string): boolean {
+  return balance.years.some(y => y.remaining > 0 && date >= y.payableFrom);
 }

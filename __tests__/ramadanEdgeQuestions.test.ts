@@ -158,3 +158,37 @@ describe('from Settings, in season and out of it', () => {
     expect(settingsRamadanYear('2027-02-10')?.calendarStart).toBe('2027-02-07');
   });
 });
+
+describe('an answer the calendar would refuse is not offered', () => {
+  beforeEach(() => setRows([]));
+  afterAll(() => setRows([]));
+
+  test('"not announced yet" twice, then not a third time — and the month never falls back', () => {
+    // Eve of the calendar's first day, and the two evenings after it.
+    answer('2027-02-06', 18, 'start-not-yet');
+    answer('2027-02-07', 18, 'start-not-yet');
+    const third = dueQuestion(today('2027-02-08', 18));
+    expect(third?.kind).toBe('start');
+    expect(third?.answers).toEqual(['start-tomorrow', 'start-today-early']);
+    // Still the eve: the 9th is the first day, not the calendar's 7th.
+    expect(today('2027-02-08', 12).phase).toBe('out');
+    expect(today('2027-02-08', 12).day).toBeNull();
+  });
+
+  test('on the first day after two "not yet": only "it began today"', () => {
+    answer('2027-02-06', 18, 'start-not-yet');
+    answer('2027-02-07', 18, 'start-not-yet');
+    const q = dueQuestion(today('2027-02-09', 10));
+    expect(q?.moment).toBe('day');
+    expect(q?.answers).toEqual(['start-began-today']);
+  });
+
+  test('with nothing answered every answer is offered, the same lists as before', () => {
+    expect(dueQuestion(today('2027-02-06', 18))?.answers).toEqual([
+      'start-tomorrow',
+      'start-today-early',
+      'start-not-yet',
+    ]);
+    expect(dueQuestion(today('2027-02-07', 10))?.answers).toEqual(['start-began-today', 'start-begins-tomorrow']);
+  });
+});

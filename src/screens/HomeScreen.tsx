@@ -2154,8 +2154,6 @@ export function HomeScreen() {
           // nothing outside its two evenings and the day after the 29th.
           <>
             <RamadanQuestionRow today={phoneView?.today ?? state.today} />
-            {/* Draws nothing but on the days of Eid, once (T9). */}
-            <EidScreenHost />
             <RamadanCountdownCard
               today={phoneView?.today ?? state.today}
               tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
@@ -2282,7 +2280,13 @@ export function HomeScreen() {
               {/* Minimal: the page is the hero; the Quran door is on its
                   own tab, and Ramadan's countdown waits for the full page. */}
               {minimal ? null : quranShortcut}
-              {minimal ? null : ramadanCard}
+              {/* Minimal has no Ramadan card, but a tapped question notice
+                  must still open its sheet (`sheetOnly`). */}
+              {minimal ? (
+                <RamadanQuestionRow sheetOnly today={phoneView?.today ?? state.today} />
+              ) : (
+                ramadanCard
+              )}
             </View>
           </>
         );
@@ -2369,6 +2373,8 @@ export function HomeScreen() {
         />
       </View>
     ) : null}
+    {/* Draws nothing but on the days of Eid, once (T9) — in every layout. */}
+    <EidScreenHost />
     </View>
   );
 }
