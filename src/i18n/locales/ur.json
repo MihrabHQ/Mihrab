@@ -634,7 +634,20 @@
     "ramadanPickStart": "آپ کے ہاں رمضان کب شروع ہوا؟",
     "ramadanPickEid": "آپ کے ہاں {{eid}} کب ہے؟",
     "ramadanEidAfter": "{{date}} · {{count}} دن بعد",
-    "ramadanUseCalendar": "کیلنڈر کی تاریخیں لیں"
+    "ramadanUseCalendar": "کیلنڈر کی تاریخیں لیں",
+    "ramadanAlerts": "رمضان",
+    "ramadanAskNotify": "رمضان کے سوالات",
+    "ramadanAskNotifyHelp": "رمضان سے پہلے کی شام اور ۲۹ تاریخ کی شام۔ صرف اسی صورت میں بھیجے جاتے ہیں جب اطلاعات کی اجازت پہلے سے ہو۔",
+    "ramadanFastLogAlert": "دن کا روزہ درج کریں",
+    "ramadanFastLogAlertHelp": "رمضان کے جس دن روزہ درج نہ ہو، مغرب کے بعد — رکھا / نہیں رکھا بٹنوں کے ساتھ۔",
+    "ramadanSuhoorAlert": "سحری",
+    "ramadanSuhoorAlertHelp": "رمضان کے ہر دن امساک سے پہلے۔",
+    "ramadanSuhoorLead": "امساک سے پہلے",
+    "ramadanSuhoorLeadValue": "امساک سے {{minutes}} منٹ پہلے",
+    "ramadanOddNightAlert": "طاق راتیں",
+    "ramadanOddNightAlertHelp": "آخری دس راتوں کی ہر طاق رات سے پہلے مغرب کے وقت۔",
+    "fastMakeUpReminder": "قضا روزے",
+    "fastMakeUpReminderHelp": "پیر اور جمعرات کی یاد دہانی میں تعداد شامل کرتا ہے، اور رمضان سے ۳۰ دن پہلے ایک اطلاع۔"
   },
   "locationSetup": {
     "headline": "اپنا مقام متعین کریں۔",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "روزہ مغرب پر ختم ہوتا ہے، تب اسے درج کیا جا سکتا ہے۔",
     "fastAskDayTitle": "{{date}} کا روزہ",
     "fastAskDayBody": "کیا اس دن روزہ رکھا گیا؟",
-    "oddNight": "آخری دس راتوں کی ایک طاق رات"
+    "oddNight": "آخری دس راتوں کی ایک طاق رات",
+    "channelName": "رمضان",
+    "notifTitle": "رمضان",
+    "notifAskBody": "جواب دینے کے لیے ٹیپ کریں۔",
+    "notifSuhoorTitle": "سحری",
+    "notifSuhoorBody": "{{minutes}} منٹ میں امساک۔",
+    "notifMakeUpTitle": "رمضان میں ۳۰ دن باقی"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",

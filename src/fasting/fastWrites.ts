@@ -20,6 +20,7 @@
 import { durableEncryptedGet, durableEncryptedSet } from '../storage/durableWrite';
 import { FASTING_KEY, primePractice } from '../practice/practiceStore';
 import { quiet } from '../utils/quiet';
+import { retireFastLogAlert } from '../notifications/ramadanAlertIds';
 import {
   coerceFastEntries,
   deleteFastEntry,
@@ -68,12 +69,18 @@ export function changeFasts(
 
 /** Record `date` as fasted. */
 export function writeFasted(date: string, type: FastType): Promise<FastEntry[] | null> {
-  return changeFasts(cur => markFasted(cur, date, type));
+  return changeFasts(cur => markFasted(cur, date, type)).then(r => retired(date, r));
+}
+
+/** A day recorded either way: its "log the fast" notice is answered. */
+function retired(date: string, written: FastEntry[] | null): FastEntry[] | null {
+  if (written) void retireFastLogAlert(date);
+  return written;
 }
 
 /** Record a Ramadan `date` as not fasted (owed). */
 export function writeNotFasted(date: string, via?: 'excused'): Promise<FastEntry[] | null> {
-  return changeFasts(cur => markNotFasted(cur, date, via));
+  return changeFasts(cur => markNotFasted(cur, date, via)).then(r => retired(date, r));
 }
 
 /** Clear whatever `date` says about its fast. */

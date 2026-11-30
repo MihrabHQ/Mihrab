@@ -259,6 +259,7 @@ export function AppNavigationRoot() {
         settings.hadithLanguage,
         String(settings.fastingRemindersEnabled),
         settings.fastingReminderHour,
+        String(settings.fastMakeUpReminder),
         String(settings.kahfReminderEnabled),
         settings.kahfReminderHour,
         settings.kahfReminderMinute,
@@ -304,6 +305,7 @@ export function AppNavigationRoot() {
       void rescheduleFastingReminders({
         enabled: settings.fastingRemindersEnabled,
         hour: settings.fastingReminderHour,
+        makeUp: settings.fastMakeUpReminder,
       });
       // The hadith of the day and the hadith reading plan's reminder: the
       // same rolling windows, rolled forward by this same resync.
@@ -436,6 +438,7 @@ export function AppNavigationRoot() {
     settings.hadithLanguage,
     settings.fastingRemindersEnabled,
     settings.fastingReminderHour,
+    settings.fastMakeUpReminder,
     settings.kahfReminderEnabled,
     settings.kahfReminderHour,
     settings.kahfReminderMinute,

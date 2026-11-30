@@ -634,7 +634,20 @@
     "ramadanPickStart": "Wann hat der Ramadan bei dir begonnen?",
     "ramadanPickEid": "Wann ist {{eid}} bei dir?",
     "ramadanEidAfter": "{{date}} · nach {{count}} Tagen",
-    "ramadanUseCalendar": "Daten des Kalenders verwenden"
+    "ramadanUseCalendar": "Daten des Kalenders verwenden",
+    "ramadanAlerts": "Ramadan",
+    "ramadanAskNotify": "Ramadan-Fragen",
+    "ramadanAskNotifyHelp": "Am Abend vor Ramadan und am Abend des 29. Nur, wenn Mitteilungen bereits erlaubt sind.",
+    "ramadanFastLogAlert": "Fasten des Tages eintragen",
+    "ramadanFastLogAlertHelp": "Nach Maghrib an einem Ramadan-Tag ohne Eintrag, mit den Knöpfen Gefastet und Nicht gefastet.",
+    "ramadanSuhoorAlert": "Suhur",
+    "ramadanSuhoorAlertHelp": "Vor Imsak an jedem Ramadan-Tag.",
+    "ramadanSuhoorLead": "Vor Imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} Min. vor Imsak",
+    "ramadanOddNightAlert": "Ungerade Nächte",
+    "ramadanOddNightAlertHelp": "Zu Maghrib vor jeder ungeraden der letzten zehn Nächte.",
+    "fastMakeUpReminder": "Nachzuholende Fastentage",
+    "fastMakeUpReminderHelp": "Ergänzt die Anzahl in der Erinnerung für Montag und Donnerstag und meldet sich 30 Tage vor Ramadan."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "Das Fasten endet zu Maghrib und kann dann als gehalten markiert werden.",
     "fastAskDayTitle": "Das Fasten am {{date}}",
     "fastAskDayBody": "Wurde an diesem Tag gefastet?",
-    "oddNight": "Eine ungerade Nacht der letzten zehn Nächte"
+    "oddNight": "Eine ungerade Nacht der letzten zehn Nächte",
+    "channelName": "Ramadan",
+    "notifTitle": "Ramadan",
+    "notifAskBody": "Zum Antworten tippen.",
+    "notifSuhoorTitle": "Suhur",
+    "notifSuhoorBody": "Imsak in {{minutes}} Min.",
+    "notifMakeUpTitle": "Noch 30 Tage bis Ramadan"
   },
   "onboarding": {
     "skip": "Überspringen",

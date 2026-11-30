@@ -634,7 +634,20 @@
     "ramadanPickStart": "When did Ramadan begin where you live?",
     "ramadanPickEid": "When is {{eid}} where you live?",
     "ramadanEidAfter": "{{date}} · after {{count}} days",
-    "ramadanUseCalendar": "Use the calendar’s dates"
+    "ramadanUseCalendar": "Use the calendar’s dates",
+    "ramadanAlerts": "Ramadan",
+    "ramadanAskNotify": "Ramadan questions",
+    "ramadanAskNotifyHelp": "The evening before Ramadan and on the evening of the 29th. Sent only if notifications are already allowed.",
+    "ramadanFastLogAlert": "Log the day’s fast",
+    "ramadanFastLogAlertHelp": "After Maghrib on a Ramadan day with no fast recorded, with Fasted and Not fasted buttons.",
+    "ramadanSuhoorAlert": "Suhoor",
+    "ramadanSuhoorAlertHelp": "Before Imsak on each day of Ramadan.",
+    "ramadanSuhoorLead": "Before Imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} min before Imsak",
+    "ramadanOddNightAlert": "Odd nights",
+    "ramadanOddNightAlertHelp": "At Maghrib before each odd night of the last ten nights.",
+    "fastMakeUpReminder": "Fasts to make up",
+    "fastMakeUpReminderHelp": "Adds the count to the Monday and Thursday reminder, and a notice 30 days before Ramadan."
   },
   "locationSetup": {
     "headline": "Set your location",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "The fast ends at Maghrib, and can be marked as kept then.",
     "fastAskDayTitle": "The fast of {{date}}",
     "fastAskDayBody": "Was this day fasted?",
-    "oddNight": "An odd night of the last ten nights"
+    "oddNight": "An odd night of the last ten nights",
+    "channelName": "Ramadan",
+    "notifTitle": "Ramadan",
+    "notifAskBody": "Tap to answer.",
+    "notifSuhoorTitle": "Suhoor",
+    "notifSuhoorBody": "Imsak in {{minutes}} min.",
+    "notifMakeUpTitle": "Ramadan is 30 days away"
   },
   "onboarding": {
     "skip": "Skip",

@@ -119,6 +119,7 @@ import {
 import { firstWindowEnd } from '../journal/quickLog';
 import { syncPrayerSilence } from '../notifications/prayerSilence';
 import { rescheduleDuaReminders } from '../notifications/duaReminders';
+import { rescheduleRamadanAlerts } from '../notifications/ramadanAlerts';
 import { HomeFeaturesOffer } from '../home/HomeFeaturesOffer';
 import { WebBookmarkOffer } from '../home/WebBookmarkOffer';
 import { SkyThemeOffer } from '../home/SkyThemeOffer';
@@ -167,6 +168,7 @@ const FLIP_AFTER_MS = 300;
 /** Gate keys — see src/utils/resyncGate.ts. */
 const EOD_RESYNC_KEY = 'home.endOfDayReminders';
 const DUA_RESYNC_KEY = 'home.duaReminders';
+const RAMADAN_RESYNC_KEY = 'home.ramadanAlerts';
 const SILENCE_RESYNC_KEY = 'home.prayerSilence';
 
 /** Today reads whether full-screen alerts are refused; it never changes the switch. */
@@ -1128,6 +1130,36 @@ export function HomeScreen() {
         .catch(e => console.warn('rescheduleDuaReminders:', e));
     }
 
+    // The Ramadan notices (T8), from the same week and anchor: they are
+    // Maghrib, Imsak and the evening of the 29th. An answer to a question
+    // changes the month, and so the print.
+    const ramadanAlertSettings = {
+      ramadanConfirmEdges: settings.ramadanConfirmEdges,
+      hijriUserMonthStarts: settings.hijriUserMonthStarts,
+      ramadanAskNotify: settings.ramadanAskNotify,
+      ramadanFastLogAlert: settings.ramadanFastLogAlert,
+      ramadanSuhoorAlert: settings.ramadanSuhoorAlert,
+      ramadanSuhoorLeadMinutes: settings.ramadanSuhoorLeadMinutes,
+      ramadanOddNightAlert: settings.ramadanOddNightAlert,
+      fastMakeUpReminder: settings.fastMakeUpReminder,
+      fastingReminderHour: settings.fastingReminderHour,
+    };
+    const ramadanPrint = dayTzFingerprint(
+      new Date(),
+      JSON.stringify(ramadanAlertSettings),
+      state.baseDate.getTime(),
+      weekTimesKey(phoneView.table.week),
+    );
+    if (shouldResync(RAMADAN_RESYNC_KEY, ramadanPrint)) {
+      rescheduleRamadanAlerts({
+        settings: ramadanAlertSettings,
+        week: phoneView.table.week,
+        baseDate: state.baseDate,
+      })
+        .then(() => markResynced(RAMADAN_RESYNC_KEY, ramadanPrint))
+        .catch(e => console.warn('rescheduleRamadanAlerts:', e));
+    }
+
     // The quiet windows (issue #60), from the same week and anchor: the
     // native side keeps the next few days of them and works the clock
     // itself, so this is the one place they are ever computed. The alert
@@ -1176,6 +1208,15 @@ export function HomeScreen() {
     settings.endOfDayLogReminderEnabled,
     settings.morningDuaReminderEnabled,
     settings.eveningDuaReminderEnabled,
+    settings.ramadanConfirmEdges,
+    settings.hijriUserMonthStarts,
+    settings.ramadanAskNotify,
+    settings.ramadanFastLogAlert,
+    settings.ramadanSuhoorAlert,
+    settings.ramadanSuhoorLeadMinutes,
+    settings.ramadanOddNightAlert,
+    settings.fastMakeUpReminder,
+    settings.fastingReminderHour,
     settings.prayerSilence,
     state,
     view,

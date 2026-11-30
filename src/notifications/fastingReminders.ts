@@ -3,7 +3,14 @@
  *
  * Schedules a one-shot notifee notification the evening before each
  * Monday, Thursday, and curated special fasting day (Ashura, Arafah,
- * White Days 13–15, 6 of Shawwal, 1 Ramadan).
+ * White Days 13–15, 6 of Shawwal).
+ *
+ * "Ramadan begins tomorrow" is no longer one of them: it was the
+ * calendar's guess, and the start question (`ramadanAlerts.ts`) asks what
+ * was actually announced. The English fallbacks name the day and nothing
+ * more — no statement of reward without the maintainer's source
+ * (docs/ramadan-excused-plan.md §4.9). With `makeUp` on and Ramadan days
+ * owed, the Monday and Thursday notices add the count.
  *
  * Strategy:
  *   • Look ahead 60 days from now.
@@ -21,6 +28,24 @@ import notifee, { AndroidImportance, TriggerType } from '../native/Alerts';
 import i18n from '../i18n';
 import { gregorianToHijri } from '../hijri/convert';
 import { quiet } from '../utils/quiet';
+import { durableEncryptedGet } from '../storage/durableWrite';
+import { FASTING_KEY } from '../practice/practiceStore';
+import { coerceFastEntries } from '../fasting/fasting';
+import { fastBalance } from '../fasting/balance';
+import { currentRamadanOptions } from '../ramadan/ramadanSettings';
+import { civilDayKey } from '../hijri/islamicDay';
+
+/** Ramadan days still to make up, or 0 when the record cannot be read. */
+async function owedFasts(now: Date): Promise<number> {
+  try {
+    const raw = await durableEncryptedGet(FASTING_KEY);
+    if (!raw) return 0;
+    return fastBalance(coerceFastEntries(JSON.parse(raw)), currentRamadanOptions(), civilDayKey(now)).remaining;
+  } catch (quietError) {
+    quiet('notifications/fastingReminders', quietError);
+    return 0;
+  }
+}
 import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
 /** Stable prefix so we can cancel only fasting reminders without
@@ -42,8 +67,7 @@ type CandidateDay = {
     | 'whiteDays'
     | 'ashura'
     | 'arafah'
-    | 'sixOfShawwal'
-    | 'ramadanBegins';
+    | 'sixOfShawwal';
   /** English fallback. */
   reasonEn: string;
 };
@@ -89,14 +113,14 @@ function collectCandidates(from: Date, lookAheadDays: number): CandidateDay[] {
         date: new Date(cur),
         idSuffix: `ashura-${ymd(cur)}`,
         reasonKey: 'ashura',
-        reasonEn: "Tomorrow is the Day of Ashura — fasting it expiates the past year.",
+        reasonEn: 'Tomorrow is the Day of Ashura.',
       });
     } else if (h.month === 12 && h.day === 9) {
       out.push({
         date: new Date(cur),
         idSuffix: `arafah-${ymd(cur)}`,
         reasonKey: 'arafah',
-        reasonEn: "Tomorrow is the Day of Arafah — fasting it expiates two years.",
+        reasonEn: 'Tomorrow is the Day of Arafah.',
       });
     } else if (h.day === 13 || h.day === 14 || h.day === 15) {
       // White Days — every Hijri month (skipping during Ramadan since
@@ -106,7 +130,7 @@ function collectCandidates(from: Date, lookAheadDays: number): CandidateDay[] {
           date: new Date(cur),
           idSuffix: `white-${ymd(cur)}`,
           reasonKey: 'whiteDays',
-          reasonEn: 'Tomorrow is one of the White Days — a Sunnah fast every Hijri month.',
+          reasonEn: 'Tomorrow is one of the White Days.',
         });
       }
     } else if (h.month === 10 && h.day >= 2 && h.day <= 7) {
@@ -114,14 +138,7 @@ function collectCandidates(from: Date, lookAheadDays: number): CandidateDay[] {
         date: new Date(cur),
         idSuffix: `shawwal-${ymd(cur)}`,
         reasonKey: 'sixOfShawwal',
-        reasonEn: 'Tomorrow is one of the Six of Shawwal — fast six days after Eid for Ramadan-equivalent reward.',
-      });
-    } else if (h.month === 9 && h.day === 1) {
-      out.push({
-        date: new Date(cur),
-        idSuffix: `ramadan-${ymd(cur)}`,
-        reasonKey: 'ramadanBegins',
-        reasonEn: 'Ramadan begins tomorrow — may Allah grant you strength to fast it.',
+        reasonEn: 'Tomorrow is one of the six days of Shawwal.',
       });
     }
     cur.setDate(cur.getDate() + 1);
@@ -153,6 +170,8 @@ export async function cancelAllFastingReminders(): Promise<void> {
 export async function rescheduleFastingReminders(opts: {
   enabled: boolean;
   hour: number;
+  /** `fastMakeUpReminder`: add the days owed to the Monday/Thursday notice. */
+  makeUp?: boolean;
   now?: Date;
 }): Promise<void> {
   await cancelAllFastingReminders();
@@ -174,6 +193,7 @@ export async function rescheduleFastingReminders(opts: {
     // Non-fatal.
   }
 
+  const owed = opts.makeUp ? await owedFasts(now) : 0;
   const candidates = collectCandidates(now, 60);
   let scheduled = 0;
   for (const c of candidates) {
@@ -185,7 +205,11 @@ export async function rescheduleFastingReminders(opts: {
     if (trigger.getTime() <= now.getTime()) continue;
 
     const id = `${FASTING_REMINDER_ID_PREFIX}${c.idSuffix}`;
-    const body = i18n.t(`fasting.reminder.${c.reasonKey}`, c.reasonEn);
+    const reason = i18n.t(`fasting.reminder.${c.reasonKey}`, c.reasonEn);
+    const body =
+      owed > 0 && (c.reasonKey === 'monday' || c.reasonKey === 'thursday')
+        ? `${reason} ${i18n.t('fasting.makeUpLine', { count: owed, defaultValue: 'Fasts to make up: {{count}}' })}`
+        : reason;
     try {
       await notifee.createTriggerNotification(
         {

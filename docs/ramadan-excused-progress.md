@@ -660,3 +660,116 @@ Screenshots in `~/Downloads/mihrab-ramadan-review/T7/`.
 **Strings needing native review.** The 12 `fasting.*` keys in the twelve
 languages other than English, above all `kindBody` ("You have Ramadan
 days to make up.") and `typeQadha`.
+
+## T8 — Ramadan notifications
+
+**What changed for the user.** A "Ramadan" group in Settings ›
+Notifications:
+- **Ramadan questions** (on by default, D14): 30 min after Maghrib the
+  evening before the first day, and 60 min after Maghrib on the 29th with
+  one more two hours later while it is still unanswered. Sent only where
+  notifications are already allowed; never asks for permission. A tap
+  opens Today with the question's sheet open.
+- **Log the day's fast** (off): 15 min after Maghrib on a Ramadan day with
+  nothing recorded, "The fast of Monday, March 1 · Was this day fasted?"
+  with **Fasted** / **Not fasted**. The answer goes to that date, through
+  the one writer, and only to a day still blank. Recording the fast in the
+  app takes the notice away.
+- **Suhoor** (off) with **Before Imsak** (15/30/45/60/90, default 45):
+  "Imsak in 45 min.", gone at Imsak.
+- **Odd nights** (off): at Maghrib before nights 21, 23, 25, 27, 29, the
+  plain label.
+- **Fasts to make up** (off): "Fasts to make up: N" added to the Monday and
+  Thursday reminder, and a notice 30 days before the first day.
+- The day-before fasting reminders: "Ramadan begins tomorrow" removed (the
+  start question replaces it); the English text names the day and claims
+  no reward.
+
+Nothing is sent on the pending day (after the 29th, unanswered), and a
+question answered in the app moves the month and so takes its notice away.
+
+**Files.** New: `src/ramadan/ramadanAlertPlan.ts` (pure: which notices,
+when — every one decided by asking `ramadanToday` / `dueQuestion` at the
+notice's own instant), `src/notifications/ramadanAlerts.ts` (writes them,
+prefix `ram-`, channel `prayer_app_ramadan`, the button handler),
+`src/notifications/ramadanAlertIds.ts`, `src/ramadan/askRequest.ts`,
+`src/screens/settings/RamadanAlertsGroup.tsx`. Changed: settings
+(`types.ts`, `storage.ts`, the notifications slice), `HomeScreen.tsx`
+(scheduled beside the end-of-day prompt, from the same week),
+`adhanSafetyControls.ts` (the handler joins the journal actions),
+`notificationRoute.ts` (three routes), `fastWrites.ts` (retires the day's
+notice), `RamadanQuestionRow.tsx` (takes the request),
+`fastingReminders.ts`, `AppNavigationRoot.tsx` and `FastingScreen.tsx`
+(the make-up switch), `NotificationSettingsScreen.tsx`. 13 locales: 19
+keys.
+
+**Tests added.** `ramadanAlerts.test.ts` (20): each kind of day (the eve,
+the "not yet" placeholder moving the question, the 29th, answered as Eid,
+answered as the 30th, odd nights, make-up only while owed, nothing
+outside Ramadan); every switch off; no fast notice for a recorded day;
+the cap, the window, nothing in the past, sorted; cancels only `ram-`
+ids; no questions without permission; the notice's date and buttons; the
+Suhoor timeout; "Fasted" pressed the next morning writes the notice's
+date; "Not fasted" records the day owed; never overwrites; another
+feature's button is not taken; an in-app write retires the notice.
+`fastingReminders.test.ts` (3): no "Ramadan begins", no reward wording,
+the make-up count on Monday/Thursday only. `ramadanAskRequest.test.ts`
+(3). `syncCompleteness`: `ram-` and `home.ramadanAlerts` recorded as not
+stores.
+
+**Commands run and their result.** `npm run preflight`: green — 770
+suites, 11,159 tests. Fixed on the way: the compiler-purity test read a
+curried toggle handler as a call during render (rewritten as a plain
+handler).
+
+**Checked on a device.** `Mihrab_Shots_37`, zone America/Los_Angeles
+(the location's), debug app with Ramadan 8 Feb – 9 Mar confirmed. Settings
+group screenshot. At 12:00 on 27 Feb (day 20) the alarms were written;
+clock moved: 18:04 → "Ramadan · An odd night of the last ten nights";
+04:49 on the 28th → "Suhoor · Imsak in 45 min."; 18:20 → the fast notice.
+With the app's screens closed, at 07:00 the next morning "Fasted" →
+28 Feb (day 21) fasted on the Fasting page; on 1 March at 21:00 "Not
+fasted" → day 22 owed, "To make up: 2". Clock, zone (Europe/Stockholm)
+put back. Screenshots in `~/Downloads/mihrab-ramadan-review/T8/`.
+
+**Not verified.**
+- The two question notices on the device (the debug app's month is
+  confirmed at both ends; undoing that was not worth it here) and a tap
+  opening the sheet — planning and routing by test only. Minimal layout
+  has no question row (as noted at T5), so there a tap opens Today without
+  the sheet.
+- The make-up notice and the Monday/Thursday count on the device.
+- iOS (categories and buttons), web and desktop. The web shim schedules,
+  so the switches are shown there; the buttons are Android/iOS only.
+- `am kill` did not end the process (a headless task kept it), so "app
+  closed" here means no screen open, not a cold process.
+
+**Differences from the plan and why.**
+- There is no shared budget in `alertCoverage.ts`; each reminder module
+  caps itself (dhikr: 3 days, 24 pending). This one does the same with the
+  plan's 3 days and 8 pending.
+- The notices ride AlarmManager (`buildTimestampTrigger`, exact only where
+  exact alarms are already allowed) instead of a plain trigger. A plain one
+  goes to WorkManager, which battery managers defer — found on the device,
+  where nothing fired. No new permission is asked for.
+- The fast notice is dated ("The fast of …"), not "Today's fast": it is
+  often read the next morning. The Suhoor notice times out at Imsak.
+- The make-up notice comes at the fasting reminders' hour.
+
+**For the maintainer to decide.**
+- The `fasting.reminder.*` keys are in **none** of the 13 locale files, so
+  the day-before fasting reminders have always been English in every
+  language. The English is now reward-free (Ashura, Arafah, the Six of
+  Shawwal and the White Days had reward claims; "Ramadan begins tomorrow"
+  had a du'a). No locale value carried such wording, because none exists.
+  Translating them is new work; say if you want it.
+- The make-up count in the Monday/Thursday text is the count when the
+  reminders were last written (app opened, or the Fasting page), not when
+  they fire.
+
+**Strings needing native review.** 19 keys in the twelve languages other
+than English: `ramadan.channelName`, `notifTitle`, `notifAskBody`,
+`notifSuhoorTitle`, `notifSuhoorBody`, `notifMakeUpTitle`, and the
+`settings.ramadan*` / `fastMakeUpReminder*` rows. In Arabic the Suhoor
+lead reads «قبل الإمساك بـ {{minutes}} دقيقة»; Chinese glosses Imsak as
+止斋时（Imsak）.

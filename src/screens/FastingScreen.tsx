@@ -72,13 +72,6 @@ export function FastingScreen() {
   const hijriVersion = useHijriCalendarVersion();
   const renderClock = useRenderClock();
 
-  useEffect(() => {
-    void rescheduleFastingReminders({
-      enabled: settings.fastingRemindersEnabled,
-      hour: settings.fastingReminderHour,
-    });
-  }, [settings.fastingRemindersEnabled, settings.fastingReminderHour]);
-
   const now = useMemo(() => new Date(renderClock), [renderClock]);
   const today = civilDayKey(now);
   const opts = useMemo(
@@ -89,6 +82,16 @@ export function FastingScreen() {
   const live = useMemo(() => liveFasts(fasts), [fasts]);
   const stats = useMemo(() => computeFastStats(fasts, now), [fasts, now]);
   const balance = useMemo(() => fastBalance(fasts, opts, today), [fasts, opts, today]);
+
+  // The Monday/Thursday notice carries the count owed, so a change to it
+  // rewrites them.
+  useEffect(() => {
+    void rescheduleFastingReminders({
+      enabled: settings.fastingRemindersEnabled,
+      hour: settings.fastingReminderHour,
+      makeUp: settings.fastMakeUpReminder,
+    });
+  }, [settings.fastingRemindersEnabled, settings.fastingReminderHour, settings.fastMakeUpReminder, balance.remaining]);
 
   // The latest Ramadan that has begun: this Hijri year's, or last year's
   // before this year's has come.

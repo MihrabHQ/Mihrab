@@ -45,6 +45,7 @@ import { hydrateTasbihState, setActiveTasbih } from '../tasbih/tasbihStore';
 import { getQuranState, hydrateQuranState } from '../quran/quranState';
 import { activeKhatmah } from '../quran/khatmahProgress';
 import { quiet } from '../utils/quiet';
+import { requestRamadanAsk } from '../ramadan/askRequest';
 
 /** The value of `data.route` on a notification that has a destination. */
 export const ROUTE_KHATMAH = 'khatmah';
@@ -70,6 +71,12 @@ export const ROUTE_DUA_CATEGORY = 'duaCategory';
  * is where the tap goes.
  */
 export const ROUTE_QURAN_DOWNLOADS = 'quranDownloads';
+/** A Ramadan question notice: Today, with the question's sheet open (`ramadan/askRequest.ts`). */
+export const ROUTE_RAMADAN_ASK = 'ramadanAsk';
+/** Today — the Ramadan fast, Suhoor and odd-night notices. */
+export const ROUTE_TODAY = 'today';
+/** The Fasting page — the make-up notice. */
+export const ROUTE_FASTING = 'fasting';
 
 function positiveInt(value: unknown): number | null {
   const n = Number(value);
@@ -99,6 +106,15 @@ export async function notificationRoute(
     if (!surah || !ayah) return null;
     return readUrl(surah, `scrollToAyah=${ayah}`);
   }
+
+  // The Ramadan notices (T8). The question's sheet is opened by the row
+  // on Today, which takes this request when it has the question to ask.
+  if (data.route === ROUTE_RAMADAN_ASK) {
+    requestRamadanAsk();
+    return `${MIHRAB_SCHEME}today`;
+  }
+  if (data.route === ROUTE_TODAY) return `${MIHRAB_SCHEME}today`;
+  if (data.route === ROUTE_FASTING) return `${MIHRAB_SCHEME}fasting`;
 
   // The hadith of the day opens that hadith; an id that is not one opens the tab.
   if (data.route === ROUTE_HADITH) {

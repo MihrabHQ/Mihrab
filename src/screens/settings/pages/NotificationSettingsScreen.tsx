@@ -22,6 +22,7 @@ import { LiveActivityCard } from '../LiveActivityCard';
 import { LIVE_ACTIVITY_SHOW_BEFORE_OPTIONS } from '../../../settings/prePrayerReminder';
 import { MalikiAlertsCard } from '../MalikiAlertsCard';
 import { LogRemindersGroup } from '../LogRemindersGroup';
+import { RamadanAlertsGroup } from '../RamadanAlertsGroup';
 import { NestedPageRows } from '../NestedPageRows';
 import { NotificationsCard } from '../NotificationsCard';
 import { PreReminderModal } from '../PreReminderModal';
@@ -185,6 +186,7 @@ export function NotificationSettingsScreen() {
             back-deferral is unaffected. */}
         <LiveActivityCard onOpenShowFromPicker={openShowFrom} />
         <LogRemindersGroup />
+        <RamadanAlertsGroup />
       </SettingsPage>
 
       <SoundPickerModal

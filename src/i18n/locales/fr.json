@@ -635,7 +635,20 @@
     "ramadanPickStart": "Quand le Ramadan a-t-il commencé là où vous vivez ?",
     "ramadanPickEid": "Quand est l’{{eid}} là où vous vivez ?",
     "ramadanEidAfter": "{{date}} · après {{count}} jours",
-    "ramadanUseCalendar": "Utiliser les dates du calendrier"
+    "ramadanUseCalendar": "Utiliser les dates du calendrier",
+    "ramadanAlerts": "Ramadan",
+    "ramadanAskNotify": "Questions du Ramadan",
+    "ramadanAskNotifyHelp": "La veille du Ramadan et le soir du 29. Envoyées seulement si les notifications sont déjà autorisées.",
+    "ramadanFastLogAlert": "Noter le jeûne du jour",
+    "ramadanFastLogAlertHelp": "Après le maghrib d’un jour de Ramadan sans jeûne noté, avec les boutons Jeûné et Non jeûné.",
+    "ramadanSuhoorAlert": "Suhur",
+    "ramadanSuhoorAlertHelp": "Avant l’imsak, chaque jour du Ramadan.",
+    "ramadanSuhoorLead": "Avant l’imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} min avant l’imsak",
+    "ramadanOddNightAlert": "Nuits impaires",
+    "ramadanOddNightAlertHelp": "Au maghrib, avant chaque nuit impaire des dix dernières.",
+    "fastMakeUpReminder": "Jeûnes à rattraper",
+    "fastMakeUpReminderHelp": "Ajoute le nombre au rappel du lundi et du jeudi, et un avis 30 jours avant le Ramadan."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",
@@ -1929,7 +1942,13 @@
     "fastAskTodayBody": "Le jeûne se termine au Maghrib ; il pourra alors être marqué comme accompli.",
     "fastAskDayTitle": "Le jeûne du {{date}}",
     "fastAskDayBody": "Ce jour a-t-il été jeûné ?",
-    "oddNight": "Une nuit impaire des dix dernières nuits"
+    "oddNight": "Une nuit impaire des dix dernières nuits",
+    "channelName": "Ramadan",
+    "notifTitle": "Ramadan",
+    "notifAskBody": "Touchez pour répondre.",
+    "notifSuhoorTitle": "Suhur",
+    "notifSuhoorBody": "Imsak dans {{minutes}} min.",
+    "notifMakeUpTitle": "Ramadan dans 30 jours"
   },
   "onboarding": {
     "skip": "Passer",

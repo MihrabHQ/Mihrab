@@ -635,7 +635,20 @@
     "ramadanPickStart": "¿Cuándo empezó Ramadán donde vives?",
     "ramadanPickEid": "¿Cuándo es {{eid}} donde vives?",
     "ramadanEidAfter": "{{date}} · tras {{count}} días",
-    "ramadanUseCalendar": "Usar las fechas del calendario"
+    "ramadanUseCalendar": "Usar las fechas del calendario",
+    "ramadanAlerts": "Ramadán",
+    "ramadanAskNotify": "Preguntas de Ramadán",
+    "ramadanAskNotifyHelp": "La noche antes de Ramadán y la noche del día 29. Solo si las notificaciones ya están permitidas.",
+    "ramadanFastLogAlert": "Registrar el ayuno del día",
+    "ramadanFastLogAlertHelp": "Tras el magrib de un día de Ramadán sin ayuno registrado, con los botones Ayunado y No ayunado.",
+    "ramadanSuhoorAlert": "Suhur",
+    "ramadanSuhoorAlertHelp": "Antes del imsak cada día de Ramadán.",
+    "ramadanSuhoorLead": "Antes del imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} min antes del imsak",
+    "ramadanOddNightAlert": "Noches impares",
+    "ramadanOddNightAlertHelp": "Al magrib antes de cada noche impar de las diez últimas.",
+    "fastMakeUpReminder": "Ayunos por recuperar",
+    "fastMakeUpReminderHelp": "Añade la cifra al recordatorio de lunes y jueves, y un aviso 30 días antes de Ramadán."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",
@@ -1929,7 +1942,13 @@
     "fastAskTodayBody": "El ayuno termina en el Maghrib y entonces se puede marcar como cumplido.",
     "fastAskDayTitle": "El ayuno del {{date}}",
     "fastAskDayBody": "¿Se ayunó este día?",
-    "oddNight": "Una noche impar de las diez últimas"
+    "oddNight": "Una noche impar de las diez últimas",
+    "channelName": "Ramadán",
+    "notifTitle": "Ramadán",
+    "notifAskBody": "Toca para responder.",
+    "notifSuhoorTitle": "Suhur",
+    "notifSuhoorBody": "Imsak en {{minutes}} min.",
+    "notifMakeUpTitle": "Faltan 30 días para Ramadán"
   },
   "onboarding": {
     "skip": "Omitir",

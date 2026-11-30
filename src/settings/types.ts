@@ -362,6 +362,22 @@ export type PrayerAppSettings = {
    * and what the app always showed), or minutes before the Fajr shown.
    */
   imsakRule: ImsakRule;
+  /**
+   * The two Ramadan questions as notifications (`notifications/ramadanAlerts.ts`).
+   * On by default, but only sent while the app already holds notification
+   * permission: these two never ask for it (plan D14).
+   */
+  ramadanAskNotify: boolean;
+  /** After Maghrib on a Ramadan day with no fast recorded: "Fasted" / "Not fasted". */
+  ramadanFastLogAlert: boolean;
+  /** A notice before Imsak on each Ramadan day. */
+  ramadanSuhoorAlert: boolean;
+  /** How long before Imsak the Suhoor notice comes, in minutes. */
+  ramadanSuhoorLeadMinutes: number;
+  /** At Maghrib before each odd night of the last ten. */
+  ramadanOddNightAlert: boolean;
+  /** "N days to make up", on the Monday/Thursday reminder and 30 days before Ramadan. */
+  fastMakeUpReminder: boolean;
   /** Android prayer-times widget: the text colour, #RRGGBB. Secondary text
    *  is the same colour, faded. */
   androidWidgetTextColor: string;
@@ -935,6 +951,12 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
   imsakRule: 'source',
+  ramadanAskNotify: true,
+  ramadanFastLogAlert: false,
+  ramadanSuhoorAlert: false,
+  ramadanSuhoorLeadMinutes: 45,
+  ramadanOddNightAlert: false,
+  fastMakeUpReminder: false,
   androidWidgetTextColor: '#E8EAED',
   androidWidgetShowLocation: true,
   androidWidgetShowCountdown: true,

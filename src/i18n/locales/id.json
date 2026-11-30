@@ -634,7 +634,20 @@
     "ramadanPickStart": "Kapan Ramadan dimulai di tempat Anda?",
     "ramadanPickEid": "Kapan {{eid}} di tempat Anda?",
     "ramadanEidAfter": "{{date}} · setelah {{count}} hari",
-    "ramadanUseCalendar": "Pakai tanggal kalender"
+    "ramadanUseCalendar": "Pakai tanggal kalender",
+    "ramadanAlerts": "Ramadan",
+    "ramadanAskNotify": "Pertanyaan Ramadan",
+    "ramadanAskNotifyHelp": "Malam sebelum Ramadan dan malam tanggal 29. Hanya dikirim jika notifikasi sudah diizinkan.",
+    "ramadanFastLogAlert": "Catat puasa hari ini",
+    "ramadanFastLogAlertHelp": "Setelah magrib pada hari Ramadan yang belum dicatat, dengan tombol Berpuasa dan Tidak berpuasa.",
+    "ramadanSuhoorAlert": "Sahur",
+    "ramadanSuhoorAlertHelp": "Sebelum imsak setiap hari Ramadan.",
+    "ramadanSuhoorLead": "Sebelum imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} menit sebelum imsak",
+    "ramadanOddNightAlert": "Malam ganjil",
+    "ramadanOddNightAlertHelp": "Saat magrib sebelum setiap malam ganjil dari sepuluh malam terakhir.",
+    "fastMakeUpReminder": "Puasa yang harus diganti",
+    "fastMakeUpReminderHelp": "Menambahkan jumlahnya ke pengingat Senin dan Kamis, dan pemberitahuan 30 hari sebelum Ramadan."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "Puasa berakhir saat Magrib, dan bisa ditandai saat itu.",
     "fastAskDayTitle": "Puasa {{date}}",
     "fastAskDayBody": "Apakah hari ini dipuasakan?",
-    "oddNight": "Malam ganjil sepuluh malam terakhir"
+    "oddNight": "Malam ganjil sepuluh malam terakhir",
+    "channelName": "Ramadan",
+    "notifTitle": "Ramadan",
+    "notifAskBody": "Ketuk untuk menjawab.",
+    "notifSuhoorTitle": "Sahur",
+    "notifSuhoorBody": "Imsak dalam {{minutes}} menit.",
+    "notifMakeUpTitle": "30 hari lagi menuju Ramadan"
   },
   "onboarding": {
     "skip": "Lewati",

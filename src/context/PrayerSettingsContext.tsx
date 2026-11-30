@@ -129,6 +129,12 @@ export type NotificationsSlice = Pick<
   | 'firstThirdEnabled'
   | 'malikiSecondTimesEnabled'
   | 'endOfDayLogReminderEnabled'
+  | 'ramadanAskNotify'
+  | 'ramadanFastLogAlert'
+  | 'ramadanSuhoorAlert'
+  | 'ramadanSuhoorLeadMinutes'
+  | 'ramadanOddNightAlert'
+  | 'fastMakeUpReminder'
   | 'logLateByClock'
   | 'morningDuaReminderEnabled'
   | 'eveningDuaReminderEnabled'
@@ -428,6 +434,12 @@ export function PrayerSettingsProvider({
       firstThirdEnabled: settings.firstThirdEnabled,
       malikiSecondTimesEnabled: settings.malikiSecondTimesEnabled,
       endOfDayLogReminderEnabled: settings.endOfDayLogReminderEnabled,
+      ramadanAskNotify: settings.ramadanAskNotify,
+      ramadanFastLogAlert: settings.ramadanFastLogAlert,
+      ramadanSuhoorAlert: settings.ramadanSuhoorAlert,
+      ramadanSuhoorLeadMinutes: settings.ramadanSuhoorLeadMinutes,
+      ramadanOddNightAlert: settings.ramadanOddNightAlert,
+      fastMakeUpReminder: settings.fastMakeUpReminder,
       logLateByClock: settings.logLateByClock,
       morningDuaReminderEnabled: settings.morningDuaReminderEnabled,
       eveningDuaReminderEnabled: settings.eveningDuaReminderEnabled,
@@ -466,6 +478,12 @@ export function PrayerSettingsProvider({
       settings.firstThirdEnabled,
       settings.malikiSecondTimesEnabled,
       settings.endOfDayLogReminderEnabled,
+      settings.ramadanAskNotify,
+      settings.ramadanFastLogAlert,
+      settings.ramadanSuhoorAlert,
+      settings.ramadanSuhoorLeadMinutes,
+      settings.ramadanOddNightAlert,
+      settings.fastMakeUpReminder,
       settings.logLateByClock,
       settings.morningDuaReminderEnabled,
       settings.eveningDuaReminderEnabled,

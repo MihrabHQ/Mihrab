@@ -634,7 +634,20 @@
     "ramadanPickStart": "您所在地的斋月何时开始？",
     "ramadanPickEid": "您所在地的{{eid}}是哪天？",
     "ramadanEidAfter": "{{date}} · {{count}}天后",
-    "ramadanUseCalendar": "使用历法日期"
+    "ramadanUseCalendar": "使用历法日期",
+    "ramadanAlerts": "斋月",
+    "ramadanAskNotify": "斋月提问",
+    "ramadanAskNotifyHelp": "斋月前一天傍晚，以及第 29 天傍晚。仅在已允许通知时发送。",
+    "ramadanFastLogAlert": "记录当天斋戒",
+    "ramadanFastLogAlertHelp": "斋月中未记录斋戒的日子，昏礼后提醒，带“已封斋”和“未封斋”按钮。",
+    "ramadanSuhoorAlert": "封斋饭",
+    "ramadanSuhoorAlertHelp": "斋月每天止斋时（Imsak）之前。",
+    "ramadanSuhoorLead": "止斋时之前",
+    "ramadanSuhoorLeadValue": "止斋时前 {{minutes}} 分钟",
+    "ramadanOddNightAlert": "单数夜",
+    "ramadanOddNightAlertHelp": "最后十夜中每个单数夜之前，于昏礼时提醒。",
+    "fastMakeUpReminder": "需补的斋戒",
+    "fastMakeUpReminderHelp": "在周一和周四的提醒中加上数目，并在斋月前 30 天发出一则通知。"
   },
   "locationSetup": {
     "headline": "设置您的位置",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "斋戒在昏礼时结束，届时可以标记。",
     "fastAskDayTitle": "{{date}}的斋戒",
     "fastAskDayBody": "这一天斋戒了吗？",
-    "oddNight": "最后十夜中的单数夜"
+    "oddNight": "最后十夜中的单数夜",
+    "channelName": "斋月",
+    "notifTitle": "斋月",
+    "notifAskBody": "点按以回答。",
+    "notifSuhoorTitle": "封斋饭",
+    "notifSuhoorBody": "{{minutes}} 分钟后止斋时（Imsak）。",
+    "notifMakeUpTitle": "距斋月还有 30 天"
   },
   "onboarding": {
     "skip": "跳过",

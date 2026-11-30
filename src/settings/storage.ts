@@ -25,6 +25,7 @@ import { tabularGregorianToHijri } from '../hijri/convert';
 import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { coerceImsakRule } from '../providers/imsak';
+import { coerceSuhoorLead } from '../ramadan/ramadanAlertPlan';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
@@ -617,6 +618,12 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   );
   merged.ramadanConfirmEdges = parsed.ramadanConfirmEdges !== false;
   merged.imsakRule = coerceImsakRule(parsed.imsakRule);
+  merged.ramadanAskNotify = parsed.ramadanAskNotify !== false;
+  merged.ramadanFastLogAlert = parsed.ramadanFastLogAlert === true;
+  merged.ramadanSuhoorAlert = parsed.ramadanSuhoorAlert === true;
+  merged.ramadanSuhoorLeadMinutes = coerceSuhoorLead(parsed.ramadanSuhoorLeadMinutes);
+  merged.ramadanOddNightAlert = parsed.ramadanOddNightAlert === true;
+  merged.fastMakeUpReminder = parsed.fastMakeUpReminder === true;
   merged.androidWidgetTextColor = coerceHexColor(
     parsed.androidWidgetTextColor,
     DEFAULT_SETTINGS.androidWidgetTextColor,

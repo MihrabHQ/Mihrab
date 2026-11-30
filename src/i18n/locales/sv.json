@@ -634,7 +634,20 @@
     "ramadanPickStart": "När började ramadan där du bor?",
     "ramadanPickEid": "När är {{eid}} där du bor?",
     "ramadanEidAfter": "{{date}} · efter {{count}} dagar",
-    "ramadanUseCalendar": "Använd kalenderns datum"
+    "ramadanUseCalendar": "Använd kalenderns datum",
+    "ramadanAlerts": "Ramadan",
+    "ramadanAskNotify": "Ramadanfrågor",
+    "ramadanAskNotifyHelp": "Kvällen före ramadan och på kvällen den 29:e. Skickas bara om aviseringar redan är tillåtna.",
+    "ramadanFastLogAlert": "Logga dagens fasta",
+    "ramadanFastLogAlertHelp": "Efter maghrib en ramadandag utan registrerad fasta, med knapparna Fastade och Fastade inte.",
+    "ramadanSuhoorAlert": "Suhur",
+    "ramadanSuhoorAlertHelp": "Före imsak varje dag i ramadan.",
+    "ramadanSuhoorLead": "Före imsak",
+    "ramadanSuhoorLeadValue": "{{minutes}} min före imsak",
+    "ramadanOddNightAlert": "Udda nätter",
+    "ramadanOddNightAlertHelp": "Vid maghrib före varje udda natt av de tio sista nätterna.",
+    "fastMakeUpReminder": "Fastor att ta igen",
+    "fastMakeUpReminderHelp": "Lägger till antalet i påminnelsen för måndag och torsdag, och en avisering 30 dagar före ramadan."
   },
   "locationSetup": {
     "headline": "Ange din plats",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "Fastan slutar vid maghrib och kan markeras som hållen då.",
     "fastAskDayTitle": "Fastan {{date}}",
     "fastAskDayBody": "Fastades den här dagen?",
-    "oddNight": "En udda natt bland de tio sista nätterna"
+    "oddNight": "En udda natt bland de tio sista nätterna",
+    "channelName": "Ramadan",
+    "notifTitle": "Ramadan",
+    "notifAskBody": "Tryck för att svara.",
+    "notifSuhoorTitle": "Suhur",
+    "notifSuhoorBody": "Imsak om {{minutes}} min.",
+    "notifMakeUpTitle": "Ramadan börjar om 30 dagar"
   },
   "onboarding": {
     "skip": "Hoppa över",

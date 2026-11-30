@@ -634,7 +634,20 @@
     "ramadanPickStart": "আপনার এলাকায় রমজান কবে শুরু হয়েছে?",
     "ramadanPickEid": "আপনার এলাকায় {{eid}} কবে?",
     "ramadanEidAfter": "{{date}} · {{count}} দিন পর",
-    "ramadanUseCalendar": "ক্যালেন্ডারের তারিখ ব্যবহার করুন"
+    "ramadanUseCalendar": "ক্যালেন্ডারের তারিখ ব্যবহার করুন",
+    "ramadanAlerts": "রমজান",
+    "ramadanAskNotify": "রমজানের প্রশ্ন",
+    "ramadanAskNotifyHelp": "রমজানের আগের সন্ধ্যায় এবং ২৯ তারিখের সন্ধ্যায়। বিজ্ঞপ্তি আগে থেকেই অনুমোদিত থাকলে তবেই পাঠানো হয়।",
+    "ramadanFastLogAlert": "দিনের রোজা লগ করুন",
+    "ramadanFastLogAlertHelp": "রমজানের যে দিনে রোজা লগ করা হয়নি, মাগরিবের পরে — রোজা রেখেছি / রাখা হয়নি বোতাম সহ।",
+    "ramadanSuhoorAlert": "সাহরি",
+    "ramadanSuhoorAlertHelp": "রমজানের প্রতিদিন ইমসাকের আগে।",
+    "ramadanSuhoorLead": "ইমসাকের আগে",
+    "ramadanSuhoorLeadValue": "ইমসাকের {{minutes}} মিনিট আগে",
+    "ramadanOddNightAlert": "বেজোড় রাত",
+    "ramadanOddNightAlertHelp": "শেষ দশ রাতের প্রতিটি বেজোড় রাতের আগে মাগরিবে।",
+    "fastMakeUpReminder": "কাজা রোজা",
+    "fastMakeUpReminderHelp": "সোমবার ও বৃহস্পতিবারের রিমাইন্ডারে সংখ্যাটি যোগ করে, এবং রমজানের ৩০ দিন আগে একটি বিজ্ঞপ্তি।"
   },
   "locationSetup": {
     "headline": "আপনার অবস্থান সেট করুন",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "মাগরিবে রোজা শেষ হয়, তখন এটি চিহ্নিত করা যাবে।",
     "fastAskDayTitle": "{{date}}-এর রোজা",
     "fastAskDayBody": "এই দিন কি রোজা রাখা হয়েছিল?",
-    "oddNight": "শেষ দশ রাতের একটি বেজোড় রাত"
+    "oddNight": "শেষ দশ রাতের একটি বেজোড় রাত",
+    "channelName": "রমজান",
+    "notifTitle": "রমজান",
+    "notifAskBody": "উত্তর দিতে চাপুন।",
+    "notifSuhoorTitle": "সাহরি",
+    "notifSuhoorBody": "{{minutes}} মিনিট পর ইমসাক।",
+    "notifMakeUpTitle": "রমজান আসতে ৩০ দিন বাকি"
   },
   "onboarding": {
     "skip": "এড়িয়ে যান",

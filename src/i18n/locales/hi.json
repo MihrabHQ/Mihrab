@@ -634,7 +634,20 @@
     "ramadanPickStart": "आपके यहाँ रमज़ान कब शुरू हुआ?",
     "ramadanPickEid": "आपके यहाँ {{eid}} कब है?",
     "ramadanEidAfter": "{{date}} · {{count}} दिन बाद",
-    "ramadanUseCalendar": "कैलेंडर की तारीख़ें लें"
+    "ramadanUseCalendar": "कैलेंडर की तारीख़ें लें",
+    "ramadanAlerts": "रमज़ान",
+    "ramadanAskNotify": "रमज़ान के सवाल",
+    "ramadanAskNotifyHelp": "रमज़ान से पहले की शाम और 29 तारीख़ की शाम। सिर्फ़ तब भेजे जाते हैं जब सूचनाएँ पहले से अनुमत हों।",
+    "ramadanFastLogAlert": "दिन का रोज़ा दर्ज करें",
+    "ramadanFastLogAlertHelp": "रमज़ान के जिस दिन रोज़ा दर्ज न हो, मग़रिब के बाद — रखा / नहीं रखा बटनों के साथ।",
+    "ramadanSuhoorAlert": "सहरी",
+    "ramadanSuhoorAlertHelp": "रमज़ान के हर दिन इमसाक से पहले।",
+    "ramadanSuhoorLead": "इमसाक से पहले",
+    "ramadanSuhoorLeadValue": "इमसाक से {{minutes}} मिनट पहले",
+    "ramadanOddNightAlert": "ताक़ रातें",
+    "ramadanOddNightAlertHelp": "आख़िरी दस रातों की हर ताक़ रात से पहले मग़रिब पर।",
+    "fastMakeUpReminder": "क़ज़ा रोज़े",
+    "fastMakeUpReminderHelp": "सोमवार और गुरुवार की याद में गिनती जोड़ता है, और रमज़ान से 30 दिन पहले एक सूचना।"
   },
   "locationSetup": {
     "headline": "अपना स्थान निर्धारित करें",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "रोज़ा मग़रिब पर ख़त्म होता है, तब इसे दर्ज किया जा सकता है।",
     "fastAskDayTitle": "{{date}} का रोज़ा",
     "fastAskDayBody": "क्या इस दिन रोज़ा रखा गया?",
-    "oddNight": "आख़िरी दस रातों की एक ताक़ रात"
+    "oddNight": "आख़िरी दस रातों की एक ताक़ रात",
+    "channelName": "रमज़ान",
+    "notifTitle": "रमज़ान",
+    "notifAskBody": "जवाब देने के लिए टैप करें।",
+    "notifSuhoorTitle": "सहरी",
+    "notifSuhoorBody": "{{minutes}} मिनट में इमसाक।",
+    "notifMakeUpTitle": "रमज़ान में 30 दिन बाक़ी"
   },
   "onboarding": {
     "skip": "छोड़ें",

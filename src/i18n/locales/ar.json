@@ -638,7 +638,20 @@
     "ramadanPickStart": "متى بدأ رمضان حيث تقيم؟",
     "ramadanPickEid": "متى {{eid}} حيث تقيم؟",
     "ramadanEidAfter": "{{date}} · بعد {{count}} يومًا",
-    "ramadanUseCalendar": "استخدم تواريخ التقويم"
+    "ramadanUseCalendar": "استخدم تواريخ التقويم",
+    "ramadanAlerts": "رمضان",
+    "ramadanAskNotify": "أسئلة رمضان",
+    "ramadanAskNotifyHelp": "مساء اليوم السابق لرمضان ومساء اليوم التاسع والعشرين. لا تُرسل إلا إذا كانت الإشعارات مسموحة من قبل.",
+    "ramadanFastLogAlert": "تسجيل صيام اليوم",
+    "ramadanFastLogAlertHelp": "بعد المغرب في يوم من رمضان لم يُسجَّل صيامه، مع زرَّي «صُمتُ» و«لم يُصَم».",
+    "ramadanSuhoorAlert": "السحور",
+    "ramadanSuhoorAlertHelp": "قبل الإمساك في كل يوم من رمضان.",
+    "ramadanSuhoorLead": "قبل الإمساك",
+    "ramadanSuhoorLeadValue": "قبل الإمساك بـ {{minutes}} دقيقة",
+    "ramadanOddNightAlert": "الليالي الوتر",
+    "ramadanOddNightAlertHelp": "عند المغرب قبل كل ليلة وتر من الليالي العشر الأواخر.",
+    "fastMakeUpReminder": "أيام القضاء",
+    "fastMakeUpReminderHelp": "يضيف العدد إلى تذكير الاثنين والخميس، وإشعارًا قبل رمضان بثلاثين يومًا."
   },
   "locationSetup": {
     "headline": "حدّد موقعك",
@@ -1932,7 +1945,13 @@
     "fastAskTodayBody": "ينتهي الصيام عند المغرب، ويمكن تسجيله حينها.",
     "fastAskDayTitle": "صيام {{date}}",
     "fastAskDayBody": "هل صُمتَ هذا اليوم؟",
-    "oddNight": "ليلة وترية من العشر الأواخر"
+    "oddNight": "ليلة وترية من العشر الأواخر",
+    "channelName": "رمضان",
+    "notifTitle": "رمضان",
+    "notifAskBody": "اضغط للإجابة.",
+    "notifSuhoorTitle": "السحور",
+    "notifSuhoorBody": "الإمساك بعد {{minutes}} دقيقة.",
+    "notifMakeUpTitle": "بقي على رمضان ٣٠ يومًا"
   },
   "onboarding": {
     "skip": "تخطي",

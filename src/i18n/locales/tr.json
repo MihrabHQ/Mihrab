@@ -634,7 +634,20 @@
     "ramadanPickStart": "Yaşadığınız yerde Ramazan ne zaman başladı?",
     "ramadanPickEid": "Yaşadığınız yerde {{eid}} ne zaman?",
     "ramadanEidAfter": "{{date}} · {{count}} gün sonra",
-    "ramadanUseCalendar": "Takvimin tarihlerini kullan"
+    "ramadanUseCalendar": "Takvimin tarihlerini kullan",
+    "ramadanAlerts": "Ramazan",
+    "ramadanAskNotify": "Ramazan soruları",
+    "ramadanAskNotifyHelp": "Ramazan'dan önceki akşam ve 29'unun akşamı. Yalnızca bildirimlere zaten izin verildiyse gönderilir.",
+    "ramadanFastLogAlert": "Günün orucunu kaydet",
+    "ramadanFastLogAlertHelp": "Orucu kaydedilmemiş bir Ramazan gününde akşamdan sonra, Tutuldu ve Tutulmadı düğmeleriyle.",
+    "ramadanSuhoorAlert": "Sahur",
+    "ramadanSuhoorAlertHelp": "Ramazan'ın her günü imsaktan önce.",
+    "ramadanSuhoorLead": "İmsaktan önce",
+    "ramadanSuhoorLeadValue": "İmsaktan {{minutes}} dk önce",
+    "ramadanOddNightAlert": "Tek geceler",
+    "ramadanOddNightAlertHelp": "Son on gecenin her tek gecesinden önce akşam vaktinde.",
+    "fastMakeUpReminder": "Kaza edilecek oruçlar",
+    "fastMakeUpReminderHelp": "Sayıyı pazartesi ve perşembe hatırlatıcısına ekler ve Ramazan'dan 30 gün önce bir bildirim gönderir."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
@@ -1928,7 +1941,13 @@
     "fastAskTodayBody": "Oruç akşam vaktinde biter; o zaman işaretlenebilir.",
     "fastAskDayTitle": "{{date}} orucu",
     "fastAskDayBody": "Bu gün oruç tutuldu mu?",
-    "oddNight": "Son on gecenin tek gecelerinden biri"
+    "oddNight": "Son on gecenin tek gecelerinden biri",
+    "channelName": "Ramazan",
+    "notifTitle": "Ramazan",
+    "notifAskBody": "Yanıtlamak için dokunun.",
+    "notifSuhoorTitle": "Sahur",
+    "notifSuhoorBody": "İmsak {{minutes}} dk sonra.",
+    "notifMakeUpTitle": "Ramazan'a 30 gün kaldı"
   },
   "onboarding": {
     "skip": "Atla",

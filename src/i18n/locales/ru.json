@@ -646,7 +646,20 @@
     "ramadanPickStart": "Когда начался Рамадан там, где вы живёте?",
     "ramadanPickEid": "Когда {{eid}} там, где вы живёте?",
     "ramadanEidAfter": "{{date}} · через {{count}} дней",
-    "ramadanUseCalendar": "Использовать даты календаря"
+    "ramadanUseCalendar": "Использовать даты календаря",
+    "ramadanAlerts": "Рамадан",
+    "ramadanAskNotify": "Вопросы о Рамадане",
+    "ramadanAskNotifyHelp": "Вечером накануне Рамадана и вечером 29-го. Только если уведомления уже разрешены.",
+    "ramadanFastLogAlert": "Отметить пост дня",
+    "ramadanFastLogAlertHelp": "После магриба в день Рамадана без отметки, с кнопками «Постился» и «Не постился».",
+    "ramadanSuhoorAlert": "Сухур",
+    "ramadanSuhoorAlertHelp": "Перед имсаком каждый день Рамадана.",
+    "ramadanSuhoorLead": "До имсака",
+    "ramadanSuhoorLeadValue": "За {{minutes}} мин до имсака",
+    "ramadanOddNightAlert": "Нечётные ночи",
+    "ramadanOddNightAlertHelp": "В магриб перед каждой нечётной из последних десяти ночей.",
+    "fastMakeUpReminder": "Посты к возмещению",
+    "fastMakeUpReminderHelp": "Добавляет число к напоминанию в понедельник и четверг и присылает уведомление за 30 дней до Рамадана."
   },
   "locationSetup": {
     "headline": "Укажите своё местоположение",
@@ -1995,7 +2008,13 @@
     "fastAskTodayBody": "Пост заканчивается в Магриб, тогда его можно отметить.",
     "fastAskDayTitle": "Пост: {{date}}",
     "fastAskDayBody": "Был ли этот день постом?",
-    "oddNight": "Нечётная ночь из последних десяти"
+    "oddNight": "Нечётная ночь из последних десяти",
+    "channelName": "Рамадан",
+    "notifTitle": "Рамадан",
+    "notifAskBody": "Нажмите, чтобы ответить.",
+    "notifSuhoorTitle": "Сухур",
+    "notifSuhoorBody": "Имсак через {{minutes}} мин.",
+    "notifMakeUpTitle": "До Рамадана 30 дней"
   },
   "onboarding": {
     "skip": "Пропустить",

@@ -10,7 +10,7 @@
  * and on the first day "Yes, it began today" is the one-tap way to take
  * the calendar's date.
  */
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -21,12 +21,22 @@ import { typeStyle } from '../../theme/typography';
 import type { TimingsMap } from '../../types/prayer';
 import { RamadanChoiceSheet } from '../ramadan/RamadanChoiceSheet';
 import { useRamadanQuestion } from '../ramadan/useRamadanQuestion';
+import { onRamadanAskRequest, ramadanAskRequested, takeRamadanAskRequest } from '../../ramadan/askRequest';
 import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
 
 function RamadanQuestionRowImpl({ today }: { today: TimingsMap | undefined }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { question, open, sheet } = useRamadanQuestion(today);
+  // A tapped question notice (T8) opens the sheet once there is a question.
+  useEffect(() => {
+    if (!question) return undefined;
+    const take = () => {
+      if (ramadanAskRequested() && takeRamadanAskRequest()) open();
+    };
+    take();
+    return onRamadanAskRequest(take);
+  }, [question, open]);
   if (!question) return null;
   const title =
     question.kind === 'start'
