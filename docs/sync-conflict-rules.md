@@ -98,7 +98,7 @@ see the pacing row below.
 | Kind | Rule | Can a removal travel? |
 |---|---|---|
 | prayers (journal) | LWW per `(date, prayer)` on `loggedAt` | yes — `status: 'cleared'` |
-| fasting | LWW per `(date, type)` on `loggedAt`; a clear wins a tie | yes — `cleared`, 90-day TTL |
+| fasting | LWW per **date** on `loggedAt` (one fast a day, whatever its type); a tie goes to a clear, then a completed fast (`pickFastEntry`) | yes — `cleared`, 90-day TTL |
 | dhikr (tasbih) | `Math.max` per day | **no** — see below |
 | sunnah | whole-day LWW on `at`; per-field max for undated days | yes — dated empty day, 90-day TTL |
 | quran · bookmarks | LWW by id on `updatedAt ?? createdAt` | yes — `bookmarksRemoved`, 90-day TTL |

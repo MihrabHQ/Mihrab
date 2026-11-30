@@ -37,7 +37,7 @@ export type FastEntry = {
    * A DELETED ENTRY, kept as a dated fact rather than dropped.
    *
    * Deleting used to filter the row out of the array, and the sync merge
-   * — which keeps the newest entry per `(date, type)` — cannot tell a row
+   * — which keeps the newest entry per date — cannot tell a row
    * deleted here from a row logged there: the other device still had it,
    * so the delete undid itself on the next round. The journal has always
    * answered this with `status: 'cleared'` (a clear is a WRITE), and this
@@ -54,7 +54,53 @@ export const FAST_TOMBSTONE_TTL_DAYS = 90;
 
 const VALID_TYPES: ReadonlyArray<FastType> = ['ramadan', 'voluntary', 'qadha'];
 
+/** Epoch ms of `loggedAt`, or 0 when it is missing or nonsense. */
+function loggedMs(e: FastEntry): number {
+  const t = Date.parse(e.loggedAt);
+  return Number.isFinite(t) ? t : 0;
+}
+
+/**
+ * Which of two entries for the SAME DATE stands.
+ *
+ * ONE FAST A DAY. The store keeps one row per date (`upsertFastEntry`
+ * finds by date), but the merge used to key rows by date AND type — so a
+ * day changed from voluntary to make-up on one phone arrived on the other
+ * as a second row beside the first, and which one the Log showed was
+ * whichever came first in the array. With make-up fasts paying off days
+ * owed, that could pay a day twice or not at all.
+ *
+ * The newest `loggedAt` wins. In the same instant: a deletion (the claim
+ * an absence cannot make), then a completed fast, then a day marked not
+ * fasted, then the type and the whole row in text order — arbitrary, but
+ * the same on every device, so the merge stays commutative.
+ */
+export function pickFastEntry(a: FastEntry, b: FastEntry): FastEntry {
+  const ta = loggedMs(a);
+  const tb = loggedMs(b);
+  if (ta !== tb) return ta > tb ? a : b;
+  const rank = (e: FastEntry) =>
+    e.cleared === true ? 3 : e.completed ? 2 : (e as { missed?: true }).missed === true ? 1 : 0;
+  if (rank(a) !== rank(b)) return rank(a) > rank(b) ? a : b;
+  if (a.type !== b.type) return a.type > b.type ? a : b;
+  return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
+}
+
+/** One entry per date (`pickFastEntry`), sorted by date. */
+export function onePerDate(entries: readonly FastEntry[]): FastEntry[] {
+  const byDate = new Map<string, FastEntry>();
+  for (const e of entries) {
+    const had = byDate.get(e.date);
+    byDate.set(e.date, had ? pickFastEntry(had, e) : e);
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function coerceFastEntries(input: unknown): FastEntry[] {
+  return onePerDate(coerceFastRows(input));
+}
+
+function coerceFastRows(input: unknown): FastEntry[] {
   if (!Array.isArray(input)) return [];
   const out: FastEntry[] = [];
   for (const item of input) {
@@ -133,7 +179,7 @@ export function deleteFastEntry(entries: FastEntry[], date: string): FastEntry[]
     if (e.date !== date) return e;
     found = true;
     // A WRITE, not a removal — see `cleared`. `loggedAt` moves with it,
-    // because the merge keeps the newest word on a `(date, type)` and
+    // because the merge keeps the newest word on a date and
     // this is the newest word.
     return { ...e, cleared: true as const, loggedAt: now };
   });

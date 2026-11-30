@@ -261,22 +261,18 @@ describe('a fast logged on two devices in the same instant', () => {
     }
   });
 
-  it('entries for different days come back in date order, then by type', () => {
+  it('one fast a day, in date order: two types on one day are one entry', () => {
+    // It was one entry per (date, type), and the Log showed whichever of
+    // the pair came first. The same instant on both: the same winner on
+    // both devices.
     const a = [
       fast({ date: '2026-09-12' }),
       fast({ date: '2026-09-10', type: 'voluntary' }),
     ];
     const b = [fast({ date: '2026-09-10' })];
-    for (const merged of [
-      mergeFasting(a as never, b as never),
-      mergeFasting(b as never, a as never),
-    ]) {
-      expect(merged.map(f => `${f.date} ${f.type}`)).toEqual([
-        '2026-09-10 ramadan',
-        '2026-09-10 voluntary',
-        '2026-09-12 ramadan',
-      ]);
-    }
+    const one = mergeFasting(a as never, b as never);
+    expect(one.map(f => f.date)).toEqual(['2026-09-10', '2026-09-12']);
+    expect(mergeFasting(b as never, a as never)).toEqual(one);
   });
 });
 
