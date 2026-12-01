@@ -477,6 +477,7 @@
     "sectionQuran": "《古兰经》",
     "sectionQuranBlurb": "阅读、译文、经注",
     "sectionHadithBlurb": "起始水平、下载",
+    "sectionHadithBlurbWeb": "起始水平",
     "sectionDownloads": "下载",
     "sectionDownloadsBlurb": "经卷、诵读、经注、圣训、存储",
     "sectionAbout": "关于",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "这台电脑没有向 Mihrab 提供位置，因此此项已关闭。在 Windows 上，请在“设置”中通过 隐私和安全性 → 位置 → 允许桌面应用访问你的位置 来允许。许多 Linux 电脑没有定位服务；在那里请直接在 Mihrab 中选择您的地点。",
     "hadithOfDay": "每日圣训通知",
     "hadithOfDayHelp": "今日圣训——布哈里和穆斯林共同传述的一段——在您选择的时间推送。需要先下载圣训。",
+    "hadithOfDayHelpWeb": "今日圣训——布哈里和穆斯林共同传述的一段——在您选择的时间推送。",
     "hadithPlanReminder": "阅读计划提醒",
     "hadithPlanReminderHelp": "在您的圣训阅读计划当天份额尚未读完的日子提醒。"
   },
@@ -2919,6 +2921,7 @@
     "entries": "{{count}} 段圣训",
     "books": "典籍",
     "booksNote": "阿拉伯文，来自 Open-Hadith-Data。《布哈里圣训实录》和《穆斯林圣训实录》为全本；其余五部仅收录学者评为健全（萨希赫）或良好（哈桑）的圣训。每部需单独下载。",
+    "booksNoteWeb": "阿拉伯文，来自 Open-Hadith-Data。《布哈里圣训实录》和《穆斯林圣训实录》为全本；其余五部仅收录学者评为健全（萨希赫）或良好（哈桑）的圣训。",
     "onDevice": "已下载",
     "attribution": "原文、译文和讲解：HadeethEnc.com。阿拉伯文《奈瓦维四十段圣训》：fawazahmed0/hadith-api。典籍：Open-Hadith-Data (ODbL)。其等级：fawazahmed0/hadith-api。",
     "needsDownload": "此列表尚未保存在你的设备上。",
@@ -3131,7 +3134,8 @@
       "title": "圣训语言",
       "blurb": "用应用语言以外的语言阅读圣训",
       "auto": "与应用相同",
-      "note": "译文和注释来自 HadeethEnc.com，涵盖其发布的所有语言。语言旁的数字是目前已译成该语言的圣训数量；其余的以英语显示。首次用某种语言打开列表时，会下载该语言。"
+      "note": "译文和注释来自 HadeethEnc.com，涵盖其发布的所有语言。语言旁的数字是目前已译成该语言的圣训数量；其余的以英语显示。首次用某种语言打开列表时，会下载该语言。",
+      "noteWeb": "译文和注释来自 HadeethEnc.com，涵盖其发布的所有语言。语言旁的数字是目前已译成该语言的圣训数量；其余的以英语显示。"
     },
     "library": {
       "tab": "书库",

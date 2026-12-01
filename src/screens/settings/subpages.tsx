@@ -181,7 +181,8 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
      */
     route: 'SettingsHadith',
     titleKey: 'nav.hadith',
-    blurbKey: 'settings.sectionHadithBlurb',
+    // Mihrab Web carries the hadith and has no Downloads page: "downloads" is not what this holds there.
+    blurbKey: IS_WEB_APP ? 'settings.sectionHadithBlurbWeb' : 'settings.sectionHadithBlurb',
     Icon: HadithIcon,
     getComponent: () => (require('./pages/HadithSettingsScreen') as typeof import('./pages/HadithSettingsScreen')).HadithSettingsScreen,
     children: [

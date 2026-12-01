@@ -8,10 +8,15 @@
  * (`origin.ts`) — and kept under <Documents>/hadith/v1/<key>.json.
  * Settings → Downloads lists them and deletes them (`HadithDownloadsSection`).
  *
- * In a browser there is no file store: a pack is fetched for the session
- * and held in memory, which is what the Qur'an downloads do there too. A
- * browser cannot read a release asset either (no CORS header), so there
- * the original sources answer and the manifest's sizes are unknown.
+ * IN MIHRAB WEB NOTHING IS DOWNLOADED. The site carries the packs, laid
+ * out under its `files/` as this folder is (`desktop/scripts/build-web.js`),
+ * and the web app's file layer answers from them as a disk would
+ * (`desktop/web/webapp/bridge.js`) — so the browser takes the same path as
+ * a phone: the packs are found where they are kept, and every one the site
+ * carries is `ready` from the start. It is how the muṣḥaf is preloaded
+ * there too. A browser still cannot read a release asset (no CORS
+ * header): a pack the site does not carry comes from the original sources,
+ * and the manifest's sizes are unknown.
  *
  * ── A DOWNLOAD ─────────────────────────────────────────────────────────
  *
@@ -70,7 +75,6 @@ export type PackStatus =
 
 const ROOT = () => `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/hadith/v1`;
 const filePath = (key: PackKey) => `${ROOT()}/${key}.json`;
-const noDisk = IS_WEB_APP;
 
 let statuses: Record<string, PackStatus> = {};
 /** The ready packs' keys, sorted and joined: changes only when one arrives, goes or is replaced. */
@@ -79,13 +83,11 @@ let readyKey = '';
 let revision = 0;
 let scanned: Promise<void> | null = null;
 /** The disk has been looked at: "nothing is here" can be told from "not looked yet". */
-let scanFinished = noDisk;
+let scanFinished = false;
 const listeners = new Set<() => void>();
 /** Parsed packs, the most recent few: a book is megabytes of text. */
 const memory = new Map<string, PackFile>();
 const MEMORY = 6;
-/** Session-only packs, where there is no disk. */
-const webHeld = new Map<string, PackFile>();
 type Job = { promise: Promise<boolean>; signal: { cancelled: boolean }; abort?: () => void };
 const running = new Map<string, Job>();
 /** Asked to stop: the one in flight, and the ones waiting their turn in `ensurePacks`. */
@@ -145,7 +147,6 @@ export function scanPacks(): Promise<void> {
 const notOffered = (key: string) => key.startsWith('books/') && !ALL_BOOKS.includes(key.slice('books/'.length));
 
 export async function refreshPacks(): Promise<void> {
-  if (noDisk) return;
   const found: Record<string, PackStatus> = {};
   const walk = async (dir: string, prefix: string) => {
     let entries: Awaited<ReturnType<typeof ReactNativeBlobUtil.fs.lstat>> = [];
@@ -248,12 +249,11 @@ export function usePacksReadyKey(): string {
 
 /** A pack's contents, or null when it is not here. */
 export async function loadPack<T extends PackFile>(key: PackKey): Promise<T | null> {
-  const hit = memory.get(key) ?? webHeld.get(key);
+  const hit = memory.get(key);
   if (hit) {
     remember(key, hit);
     return hit as T;
   }
-  if (noDisk) return null;
   try {
     const path = filePath(key);
     if (!(await ReactNativeBlobUtil.fs.exists(path))) return null;
@@ -291,7 +291,7 @@ async function sha256Of(path: string): Promise<string | null> {
 
 /** The SHA-256 of the pack on this device, or null when it is not here. */
 export function packSha256(key: PackKey): Promise<string | null> {
-  return noDisk ? Promise.resolve(null) : sha256Of(filePath(key));
+  return sha256Of(filePath(key));
 }
 
 /**
@@ -395,17 +395,16 @@ async function replacementByRequest(key: PackKey, job: Job, replacing: string): 
 }
 
 async function fromMirror(key: PackKey, job: Job): Promise<Fetched | null> {
+  // A browser cannot read a release asset (the header).
   if (IS_WEB_APP) return null;
-  if (!noDisk) {
-    try {
-      return await mirrorToDisk(key, job);
-    } catch (e) {
-      // An emulator's NAT cuts long streamed transfers ("Download
-      // interrupted."), and a plain request gets through where it does.
-      quiet('hadith/packs', e);
-    }
-    if (job.signal.cancelled) return null;
+  try {
+    return await mirrorToDisk(key, job);
+  } catch (e) {
+    // An emulator's NAT cuts long streamed transfers ("Download
+    // interrupted."), and a plain request gets through where it does.
+    quiet('hadith/packs', e);
   }
+  if (job.signal.cancelled) return null;
   try {
     return await mirrorByRequest(key, job);
   } catch (e) {
@@ -416,10 +415,6 @@ async function fromMirror(key: PackKey, job: Job): Promise<Fetched | null> {
 
 async function keep(key: PackKey, file: PackFile): Promise<number> {
   const json = JSON.stringify(file);
-  if (noDisk) {
-    webHeld.set(key, file);
-    return utf8Length(json);
-  }
   const path = filePath(key);
   await mkdirDeep(path.slice(0, path.lastIndexOf('/')));
   // Written aside and moved into place, so a pack is whole or absent.
@@ -492,7 +487,7 @@ export type Replaced =
  * in place — and readable — until the new one is whole beside it.
  */
 export function replacePack(key: PackKey, sha256: string): Promise<Replaced> {
-  if (noDisk || !isPackReady(key) || running.has(key)) return Promise.resolve('refused');
+  if (IS_WEB_APP || !isPackReady(key) || running.has(key)) return Promise.resolve('refused');
   const signal = { cancelled: false };
   const job: Job = { promise: Promise.resolve(false), signal };
   const outcome = (async (): Promise<Replaced> => {
@@ -558,17 +553,14 @@ export async function deletePack(key: PackKey): Promise<void> {
     await job.promise.catch(() => false);
   }
   memory.delete(key);
-  webHeld.delete(key);
-  if (!noDisk) {
-    try {
-      const path = filePath(key);
-      if (await ReactNativeBlobUtil.fs.exists(path)) await ReactNativeBlobUtil.fs.unlink(path);
-      // A Library book that is a file (`libraryPdf.ts`) goes with its pack, from wherever the pack is removed:
-      // a few megabytes left behind by "Remove download" would be nobody's to find.
-      if (key.startsWith('library/')) await ReactNativeBlobUtil.fs.unlink(`${ROOT()}/${key}.pdf`).catch(() => undefined);
-    } catch (e) {
-      quiet('hadith/packs', e);
-    }
+  try {
+    const path = filePath(key);
+    if (await ReactNativeBlobUtil.fs.exists(path)) await ReactNativeBlobUtil.fs.unlink(path);
+    // A Library book that is a file (`libraryPdf.ts`) goes with its pack, from wherever the pack is removed:
+    // a few megabytes left behind by "Remove download" would be nobody's to find.
+    if (key.startsWith('library/')) await ReactNativeBlobUtil.fs.unlink(`${ROOT()}/${key}.pdf`).catch(() => undefined);
+  } catch (e) {
+    quiet('hadith/packs', e);
   }
   setStatus(key, { state: 'absent' });
 }
@@ -628,7 +620,6 @@ export function _resetPacksForTests(): void {
   stopped.clear();
   scanned = null;
   memory.clear();
-  webHeld.clear();
   running.clear();
   manifest = null;
 }

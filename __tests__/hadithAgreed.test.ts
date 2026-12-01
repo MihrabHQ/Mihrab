@@ -116,9 +116,9 @@ describe('in the app', () => {
     expect(rows[0].title).toBe(`Title ${first}`);
   });
 
-  it('is not offered in a browser, and is above the books everywhere else', () => {
+  it('is offered everywhere (Mihrab Web carries its packs), above the books', () => {
     const catalog = fs.readFileSync(path.join(REPO, 'src/hadith/catalog.ts'), 'utf8');
-    expect(catalog).toContain('export const AGREED_OFFERED = !IS_WEB_APP;');
+    expect(catalog).toContain('export const AGREED_OFFERED = true;');
     expect(catalog).toContain("if (list === AGREED_LIST) return AGREED_OFFERED ? { kind: 'agreed' } : null;");
     const screen = fs.readFileSync(path.join(REPO, 'src/screens/HadithScreen.tsx'), 'utf8');
     expect(screen.indexOf('testID="hadith-agreed"')).toBeGreaterThan(0);

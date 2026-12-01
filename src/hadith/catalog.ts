@@ -25,10 +25,12 @@
  * and five of the seven hold only the hadith their graders call sound
  * (`bookGrades.ts`).
  *
- * A browser keeps nothing between visits and can only rebuild a pack from
- * HadeethEnc one entry a request (`origin.ts`), so there the packs stay
- * small and are fetched as they are opened: `set-<id>` for a set,
- * `cat-<id>` for a topic. `piecewise` is that switch.
+ * Mihrab Web downloads none of it: the site carries the whole packs, in
+ * the thirteen app languages, with the books (`packs.ts`'s header), so a
+ * browser reads exactly what a phone does. `piecewise` — packs cut by set
+ * (`set-<id>`) and topic (`cat-<id>`), rebuilt from HadeethEnc one entry a
+ * request (`origin.ts`) — is what a browser had before the site carried
+ * them; it stays for a pack read straight from the source.
  *
  * ── WHICH LANGUAGE ─────────────────────────────────────────────────────
  *
@@ -95,12 +97,8 @@ export const HADITH_HUBS: readonly HadithHub[] = SETS.hubs as HadithHub[];
 export const ROOT_TOPICS: readonly string[] = SETS.roots;
 /** HadeethEnc's root for jurisprudence: every list under it carries the note. */
 export const FIQH_ROOT = '4';
-/**
- * The books, in the order Browse shows them. A browser is offered the two
- * it can fetch from their source; the graded five are our copy only, which
- * it cannot read (`bookGrades.ts`).
- */
-export const BOOKS: readonly string[] = IS_WEB_APP ? ALL_BOOKS.filter(b => SAHIH_BOOKS.includes(b)) : ALL_BOOKS;
+/** The books, in the order Browse shows them — in Mihrab Web too, which carries all seven. */
+export const BOOKS: readonly string[] = ALL_BOOKS;
 /** an-Nawawi's number → HadeethEnc id, where it has one. */
 export const NAWAWI_CROSSWALK: ReadonlyArray<{ n: number; henc: string | null }> = NAWAWI;
 
@@ -113,8 +111,8 @@ export const HADITH_LANGS = ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id
  * thirteen and fifty-nine more, read by choosing one in Settings → Hadith
  * (`hadithLang.ts`). `rtl` is read off the pack's own text — Uyghur,
  * Persian, Dari, Pashto and both Kurdish packs are in the Arabic script.
- * A browser is offered the thirteen: its packs are cut by set and topic,
- * and only those are cut.
+ * A browser is offered the thirteen: they are the ones Mihrab Web carries
+ * (`desktop/scripts/build-web.js`).
  */
 export type HadithLanguage = { code: string; native: string; rtl?: boolean };
 export const HADITH_LANGUAGES: readonly HadithLanguage[] = IS_WEB_APP
@@ -144,12 +142,11 @@ export function packLangs(appLang: string): string[] {
  * the list). The nearest thing here to the two Ṣaḥīḥs in translation:
  * the books themselves are Arabic only.
  *
- * Not in a browser. It is over a thousand entries, and a browser can only
- * fetch HadeethEnc one entry a request (`piecewise`, above).
+ * Offered everywhere: Mihrab Web carries the whole packs it is read from.
  */
 export const AGREED_IDS: readonly string[] = AGREED.ids;
 export const AGREED_LIST = 'agreed';
-export const AGREED_OFFERED = !IS_WEB_APP;
+export const AGREED_OFFERED = true;
 
 /**
  * A compilation: a book whose compiler says which collection each hadith
@@ -218,7 +215,7 @@ const ALL_COMPILATIONS: readonly Compilation[] = [
   compilation(RAJAB as RawCompilation),
   compilation(TAWHID as RawCompilation),
 ];
-export const COMPILATIONS: readonly Compilation[] = IS_WEB_APP ? [] : ALL_COMPILATIONS;
+export const COMPILATIONS: readonly Compilation[] = ALL_COMPILATIONS;
 export function findCompilation(id: string): Compilation | undefined {
   return COMPILATIONS.find(c => c.id === id);
 }
@@ -292,7 +289,7 @@ function hencKeys(pieces: readonly string[], appLang: string, piecewise: boolean
 }
 
 /** Everything a set needs on the device to be read in this language. */
-export function packsForSet(set: HadithSet, appLang: string, piecewise = IS_WEB_APP): PackKey[] {
+export function packsForSet(set: HadithSet, appLang: string, piecewise = false): PackKey[] {
   if (set.book) return [bookKey(set.book)];
   const keys = hencKeys([`set-${set.id}`], appLang, piecewise);
   if (set.nawawi) keys.push(NAWAWI_KEY);
@@ -300,15 +297,15 @@ export function packsForSet(set: HadithSet, appLang: string, piecewise = IS_WEB_
 }
 
 /** What a list of HadeethEnc topics needs: a topic's page, one of Look up's tiles. */
-export function packsForTopics(topics: readonly string[], appLang: string, piecewise = IS_WEB_APP): PackKey[] {
+export function packsForTopics(topics: readonly string[], appLang: string, piecewise = false): PackKey[] {
   return hencKeys(topics.map(t => `cat-${t}`), appLang, piecewise);
 }
 
 /**
  * What the first download brings: all of HadeethEnc in this language and
- * the Arabic of an-Nawawi's Forty. In a browser, the first level's sets.
+ * the Arabic of an-Nawawi's Forty. `piecewise`: the first level's sets.
  */
-export function libraryPacks(appLang: string, piecewise = IS_WEB_APP): PackKey[] {
+export function libraryPacks(appLang: string, piecewise = false): PackKey[] {
   if (!piecewise) return [...hencKeys([], appLang, false), NAWAWI_KEY];
   const keys = HADITH_SETS.filter(s => s.level === LEVELS[0]).flatMap(s => packsForSet(s, appLang, true));
   return [...new Set(keys)];

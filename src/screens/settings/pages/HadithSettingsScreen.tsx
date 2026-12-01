@@ -34,6 +34,7 @@ import { TYPE } from '../../../theme/typography';
 import { NestedPageRows } from '../NestedPageRows';
 import { SettingsGroup, SettingsLinkRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import { IS_WEB_APP } from '../../../config/webApp';
 
 export function HadithSettingsScreen() {
   const { t } = useTranslation();
@@ -76,14 +77,17 @@ export function HadithSettingsScreen() {
         </View>
       </SettingsGroup>
 
-      <SettingsGroup>
-        <SettingsLinkRow
-          title={t('settings.sectionDownloads')}
-          value={bytes > 0 ? formatBytes(bytes) : t('hadith.settingsNoDownloads')}
-          onPress={() => navigation.navigate('SettingsDownloads')}
-          testID="settings-hadith-downloads"
-        />
-      </SettingsGroup>
+      {/* Mihrab Web carries the hadith, and has no Downloads page to open (subpages.tsx). */}
+      {IS_WEB_APP ? null : (
+        <SettingsGroup>
+          <SettingsLinkRow
+            title={t('settings.sectionDownloads')}
+            value={bytes > 0 ? formatBytes(bytes) : t('hadith.settingsNoDownloads')}
+            onPress={() => navigation.navigate('SettingsDownloads')}
+            testID="settings-hadith-downloads"
+          />
+        </SettingsGroup>
+      )}
 
       {/* The hadith language, and what the grades mean (subpages.tsx). */}
       <NestedPageRows parent="SettingsHadith" />

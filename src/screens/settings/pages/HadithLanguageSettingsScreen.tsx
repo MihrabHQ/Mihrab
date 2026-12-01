@@ -32,6 +32,7 @@ import { SPACING } from '../../../theme/tokens';
 import { TYPE } from '../../../theme/typography';
 import { SettingsGroup } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import { IS_WEB_APP } from '../../../config/webApp';
 
 /** The languages to offer: named by our copy's manifest, already here, or the app's own. */
 export function offeredHadithLanguages(
@@ -77,7 +78,7 @@ export function HadithLanguageSettingsScreen() {
 
   return (
     <SettingsPage>
-      <SettingsGroup footer={t('hadith.language.note')}>
+      <SettingsGroup footer={t(IS_WEB_APP ? 'hadith.language.noteWeb' : 'hadith.language.note')}>
         <View accessibilityRole="radiogroup" accessibilityLabel={t('hadith.language.title')}>
           {rows.map((row, i) => {
             const on = row.code === chosen;

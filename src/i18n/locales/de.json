@@ -477,6 +477,7 @@
     "sectionQuran": "Koran",
     "sectionQuranBlurb": "Lesen, Übersetzung, Tafsir",
     "sectionHadithBlurb": "Einstiegsniveau, Downloads",
+    "sectionHadithBlurbWeb": "Einstiegsniveau",
     "sectionDownloads": "Downloads",
     "sectionDownloadsBlurb": "Muṣḥaf, Rezitationen, Tafsir, Hadith, Speicher",
     "sectionAbout": "Über",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "Dieser Computer hat Mihrab seinen Standort nicht gegeben, daher ist dies aus. Unter Windows erlauben Sie es in den Einstellungen unter Datenschutz und Sicherheit → Standort → Desktop-Apps den Zugriff auf Ihren Standort erlauben. Viele Linux-Computer haben keinen Ortungsdienst; wählen Sie dort Ihren Ort stattdessen in Mihrab.",
     "hadithOfDay": "Tägliche Hadith-Benachrichtigung",
     "hadithOfDayHelp": "Der Hadith des Tages – einer, den al-Bukhari und Muslim beide überliefern – zur gewählten Zeit. Die Hadithe müssen heruntergeladen sein.",
+    "hadithOfDayHelpWeb": "Der Hadith des Tages – einer, den al-Bukhari und Muslim beide überliefern – zur gewählten Zeit.",
     "hadithPlanReminder": "Erinnerung an den Leseplan",
     "hadithPlanReminderHelp": "An den Tagen, an denen der heutige Teil deines Hadith-Leseplans noch nicht gelesen ist."
   },
@@ -2919,6 +2921,7 @@
     "entries": "Hadithe: {{count}}",
     "books": "Die Bücher",
     "booksNote": "Auf Arabisch, von Open-Hadith-Data. Sahih al-Bukhari und Sahih Muslim sind vollständig; die übrigen fünf enthalten nur die Hadithe, die ihre Gelehrten als sahih oder hasan einstufen. Jedes Buch wird einzeln heruntergeladen.",
+    "booksNoteWeb": "Auf Arabisch, von Open-Hadith-Data. Sahih al-Bukhari und Sahih Muslim sind vollständig; die übrigen fünf enthalten nur die Hadithe, die ihre Gelehrten als sahih oder hasan einstufen.",
     "onDevice": "Heruntergeladen",
     "attribution": "Texte, Übersetzungen und Erläuterungen: HadeethEnc.com. an-Nawawis Vierzig auf Arabisch: fawazahmed0/hadith-api. Die Bücher: Open-Hadith-Data (ODbL). Ihre Einstufungen: fawazahmed0/hadith-api.",
     "needsDownload": "Diese Liste ist noch nicht auf deinem Gerät.",
@@ -3131,7 +3134,8 @@
       "title": "Hadith-Sprache",
       "blurb": "Hadithe in einer anderen Sprache als der der App lesen",
       "auto": "Wie die App",
-      "note": "Übersetzungen und Erläuterungen stammen von HadeethEnc.com, in allen Sprachen, die dort erscheinen. Die Zahl neben einer Sprache gibt an, wie viele Hadithe bisher übersetzt sind; für die übrigen wird Englisch gezeigt. Eine Sprache wird geladen, wenn du zum ersten Mal eine Liste in ihr öffnest."
+      "note": "Übersetzungen und Erläuterungen stammen von HadeethEnc.com, in allen Sprachen, die dort erscheinen. Die Zahl neben einer Sprache gibt an, wie viele Hadithe bisher übersetzt sind; für die übrigen wird Englisch gezeigt. Eine Sprache wird geladen, wenn du zum ersten Mal eine Liste in ihr öffnest.",
+      "noteWeb": "Übersetzungen und Erläuterungen stammen von HadeethEnc.com, in allen Sprachen, die dort erscheinen. Die Zahl neben einer Sprache gibt an, wie viele Hadithe bisher übersetzt sind; für die übrigen wird Englisch gezeigt."
     },
     "library": {
       "tab": "Bibliothek",

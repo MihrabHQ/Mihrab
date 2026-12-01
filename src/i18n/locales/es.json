@@ -478,6 +478,7 @@
     "sectionQuran": "Corán",
     "sectionQuranBlurb": "Lectura, traducción, tafsir",
     "sectionHadithBlurb": "Nivel inicial, descargas",
+    "sectionHadithBlurbWeb": "Nivel inicial",
     "sectionDownloads": "Descargas",
     "sectionDownloadsBlurb": "Muṣḥaf, recitaciones, tafsir, hadiz, almacenamiento",
     "sectionAbout": "Acerca de",
@@ -618,6 +619,7 @@
     "backgroundLocationDeniedDesktop": "Este ordenador no ha dado su ubicación a Mihrab, así que esto está desactivado. En Windows, permítelo en Configuración, en Privacidad y seguridad → Ubicación → Permitir que las aplicaciones de escritorio accedan a tu ubicación. Muchos ordenadores con Linux no tienen servicio de ubicación; ahí, elige tu lugar en Mihrab.",
     "hadithOfDay": "Notificación diaria de hadiz",
     "hadithOfDayHelp": "El hadiz del día —uno que transmiten tanto al-Bujari como Muslim— a la hora que elijas. Requiere tener los hadices descargados.",
+    "hadithOfDayHelpWeb": "El hadiz del día —uno que transmiten tanto al-Bujari como Muslim— a la hora que elijas.",
     "hadithPlanReminder": "Recordatorio del plan de lectura",
     "hadithPlanReminderHelp": "Los días en que la parte de hoy de tu plan de lectura de hadices aún no se ha leído."
   },
@@ -2920,6 +2922,7 @@
     "entries": "Hadices: {{count}}",
     "books": "Los libros",
     "booksNote": "En árabe, de Open-Hadith-Data. Sahih al-Bujari y Sahih Muslim están completos; los otros cinco contienen solo los hadices que sus sabios clasifican como sahih o hasan. Cada uno se descarga por separado.",
+    "booksNoteWeb": "En árabe, de Open-Hadith-Data. Sahih al-Bujari y Sahih Muslim están completos; los otros cinco contienen solo los hadices que sus sabios clasifican como sahih o hasan.",
     "onDevice": "Descargado",
     "attribution": "Textos, traducciones y explicaciones: HadeethEnc.com. Los Cuarenta de an-Nawawi en árabe: fawazahmed0/hadith-api. Los libros: Open-Hadith-Data (ODbL). Sus clasificaciones: fawazahmed0/hadith-api.",
     "needsDownload": "Esta lista aún no está en tu dispositivo.",
@@ -3132,7 +3135,8 @@
       "title": "Idioma de los hadices",
       "blurb": "Leer los hadices en un idioma distinto al de la aplicación",
       "auto": "El mismo que la aplicación",
-      "note": "Las traducciones y explicaciones son de HadeethEnc.com, en todos los idiomas que publica. El número junto a un idioma indica cuántos hadices se han traducido hasta ahora; para los demás se muestra el inglés. Un idioma se descarga la primera vez que abres una lista en él."
+      "note": "Las traducciones y explicaciones son de HadeethEnc.com, en todos los idiomas que publica. El número junto a un idioma indica cuántos hadices se han traducido hasta ahora; para los demás se muestra el inglés. Un idioma se descarga la primera vez que abres una lista en él.",
+      "noteWeb": "Las traducciones y explicaciones son de HadeethEnc.com, en todos los idiomas que publica. El número junto a un idioma indica cuántos hadices se han traducido hasta ahora; para los demás se muestra el inglés."
     },
     "library": {
       "tab": "Biblioteca",

@@ -553,21 +553,21 @@ describe('the reader', () => {
 describe('the first open', () => {
   const screen = read('src/screens/HadithScreen.tsx');
 
-  it('is the download card alone, until anything is on the device', () => {
-    const first = screen.slice(screen.indexOf('if (firstOpen) {'), screen.indexOf('return (\n    <View style={[styles.root, { backgroundColor: palette.bg }]}>\n      <Column outer'));
-    expect(first).toContain('{gate}');
-    expect(first).not.toContain('<TextInput');
-    expect(first).not.toContain('<SegmentedControl');
-    expect(first).not.toContain('<Learn');
+  it('is the whole page from the start: the field, the switcher, the sets — with the download card on top', () => {
+    // It used to be the card and nothing else until something was here.
+    expect(screen).not.toContain('firstOpen');
+    expect(screen).not.toContain('hadith-first-open');
+    const page = screen.slice(screen.indexOf('if (!scanned) return'), screen.indexOf('/** A heading that opens and closes what is under it. */'));
+    // One page, whatever is on the device.
+    expect(page.match(/return \(/g)).toHaveLength(1);
+    for (const part of ['<TextInput', '<SegmentedControl', '<Learn', '<Browse', '<LibraryShelf']) expect(page).toContain(part);
+    // The card at the top of the page while the hadith are not here.
+    expect(page).toContain("{library.missing.length && !searching && mode !== 'library' ? gate : null}");
   });
 
   it('does not flash the card before the device has been looked at', () => {
     expect(screen.indexOf('if (!scanned) return')).toBeGreaterThan(-1);
-    expect(screen.indexOf('if (!scanned) return')).toBeLessThan(screen.indexOf('if (firstOpen) {'));
-  });
-
-  it("holds through its own download: the tree's small pack lands before the hadith", () => {
-    expect(screen).toContain('!library.keys.includes(k as PackKey)');
+    expect(screen.indexOf('if (!scanned) return')).toBeLessThan(screen.indexOf('<SegmentedControl'));
   });
 
   it('offers the download where a search finds nothing because the hadith are not here', () => {
