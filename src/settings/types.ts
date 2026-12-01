@@ -1,5 +1,6 @@
 // tokens-ok: default accent hexes for stored settings
 import type { FastCheckUntil } from '../ramadan/fastCheck';
+import type { AuthoritySetting } from '../hijri/authorities';
 import type { SkyVariant } from '../theme/skyMoods';
 import type { HijriCalendarId } from '../hijri/calendar';
 import type { UserMonthStart } from '../hijri/userMonthStarts';
@@ -358,6 +359,13 @@ export type PrayerAppSettings = {
    * calendar's dates are taken as they are.
    */
   ramadanConfirmEdges: boolean;
+  /**
+   * Whose Ramadan and Eid announcement the app follows when the user has
+   * not answered (`hijri/authorities.ts`, docs/ramadan-excused-plan.md
+   * §4.10): 'auto' (the national authority of the location's country,
+   * where the app lists one), 'none', or an authority.
+   */
+  hijriAnnouncementAuthority: AuthoritySetting;
   /**
    * When Imsak is (`providers/imsak.ts`): the source's own (the default,
    * and what the app always showed), or minutes before the Fajr shown.
@@ -956,6 +964,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriAdjustDays: 0,
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
+  hijriAnnouncementAuthority: 'auto',
   imsakRule: 'source',
   ramadanFastCheckUntil: 'civil',
   ramadanAskNotify: true,

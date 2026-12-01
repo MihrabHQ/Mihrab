@@ -27,7 +27,9 @@ import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { coerceImsakRule } from '../providers/imsak';
 import { coerceSuhoorLead } from '../ramadan/ramadanAlertPlan';
 import { coerceFastCheckUntil } from '../ramadan/fastCheck';
+import { coerceAuthoritySetting } from '../hijri/authorities';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
+import { applyAnnouncementSettings, loadCachedAnnouncements } from '../hijri/announcements';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
   coerceCustomAngle,
@@ -300,6 +302,10 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       setRamadanConfirmEdges(s.ramadanConfirmEdges);
       // …with the last announced corrections this phone downloaded.
       void loadCachedHijriOverrides();
+      // …and, where the user has not answered, the announcement of the
+      // authority they follow (docs/ramadan-excused-plan.md §4.10).
+      applyAnnouncementSettings(s);
+      void loadCachedAnnouncements();
       // …and the newest correction lists it downloaded for the methods it computes.
       void loadCachedMethodCurrency();
       // And every calculation after this is under the user's high-latitude
@@ -618,6 +624,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     tabularGregorianToHijri(new Date()).year,
   );
   merged.ramadanConfirmEdges = parsed.ramadanConfirmEdges !== false;
+  merged.hijriAnnouncementAuthority = coerceAuthoritySetting(parsed.hijriAnnouncementAuthority);
   merged.imsakRule = coerceImsakRule(parsed.imsakRule);
   merged.ramadanFastCheckUntil = coerceFastCheckUntil(parsed.ramadanFastCheckUntil);
   merged.ramadanAskNotify = parsed.ramadanAskNotify !== false;

@@ -27,6 +27,7 @@ import { useIsActive } from '../../hooks/useIsActive';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 /**
  * Suhoor / Iftar countdown — visible only during Ramadan.
@@ -86,7 +87,7 @@ function RamadanCountdownCardImpl({
         maghrib: today.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
         fajr: today.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
       },
-      { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts },
+      { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today, now, hijriVersion, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts]);

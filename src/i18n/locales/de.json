@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "Nachzuholende Fastentage",
     "fastMakeUpReminderHelp": "Ergänzt die Anzahl in der Erinnerung für Montag und Donnerstag und meldet sich 30 Tage vor Ramadan.",
     "ramadanFastCheckUntil": "Das heutige Fasten-Häkchen bleibt bis",
-    "ramadanFastCheckUntilHelp": "Nach Isha wechselt „Heute“ zum nächsten Tag. Bis zur hier gewählten Zeit lässt sich das Fasten des Tages dort noch abhaken."
+    "ramadanFastCheckUntilHelp": "Nach Isha wechselt „Heute“ zum nächsten Tag. Bis zur hier gewählten Zeit lässt sich das Fasten des Tages dort noch abhaken.",
+    "announcementAuthority": "Der Ankündigung folgen von",
+    "announcementAuthorityHelp": "Wenn du nicht geantwortet hast, werden der erste Ramadantag und Eid aus dieser Ankündigung übernommen, sobald sie veröffentlicht ist, und die App fragt nicht. Deine eigene Antwort geht immer vor. Automatisch folgt dem Land, in dem du bist, wenn die App dessen Ankündigung kennt.",
+    "announcementAuto": "Automatisch",
+    "announcementAutoWith": "Automatisch ({{name}})",
+    "announcementNone": "Keine, frag mich",
+    "ramadanDateAnnounced": "{{date}} · verkündet von {{name}}"
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "Gefastete Tage in diesem Ramadan: {{count}}",
     "summaryLine": "Gefastet: {{fasted}} · Nachzuholen: {{owed}}",
     "askStartAgainBody": "Gestern Abend wurde der Ramadan nicht verkündet. Ist er jetzt verkündet?",
-    "pendingDate": "{{ramadan}} oder {{shawwal}}"
+    "pendingDate": "{{ramadan}} oder {{shawwal}}",
+    "announcedStart": "{{name}} hat den Beginn des Ramadan für {{date}} verkündet.",
+    "announcedEid": "{{name}} hat {{eid}} für {{date}} verkündet.",
+    "announcedChange": "Ändern",
+    "announcedAskBody": "Wenn bei dir etwas anderes verkündet wurde, wähle es hier."
   },
   "onboarding": {
     "skip": "Überspringen",
@@ -2187,7 +2197,13 @@
     "month_9": "Ramadan",
     "month_10": "Shawwal",
     "month_11": "Dhul-Qa'dah",
-    "month_12": "Dhul-Hijjah"
+    "month_12": "Dhul-Hijjah",
+    "authority": {
+      "sa": "Saudi-Arabien",
+      "ma": "Marokko",
+      "dz": "Algerien",
+      "id": "Indonesien"
+    }
   },
   "downloads": {
     "title": "Downloads verwalten",

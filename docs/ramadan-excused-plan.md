@@ -551,6 +551,32 @@ announcement is known reads "Saudi Arabia announced Eid for tomorrow.
 Tap to confirm or change." in place of the question — same id, same
 switch, same route.
 
+**As built in T10a (2026-12-01) — where the code differs from the above:**
+- The merge is not one call in front of `settleUserStarts`: the user's rows
+  reach the calendar through `setHijriUserMonthStarts` and eight screens
+  pass `rows:` to the core themselves. So `calendar.ts` holds the user's
+  rows, the file and the authority; `hijriUserMonthStarts()` returns the
+  merge; screens call `ramadanRows(settings.hijriUserMonthStarts)` and key
+  on the calendar's version.
+- Saudi Arabia is not among `countryAt`'s outlines, so Automatic resolves
+  only Morocco, Algeria and Indonesia; Saudi Arabia is chosen by hand.
+  Adding its outline changes a lookup that routes prayer sources — the
+  maintainer's call.
+- Years kept: five back and one ahead (the fasting grid reads five years
+  back), not "the current or the next".
+- No conditional request: the file is a few hundred bytes.
+- The announced line's sheet ("Change") states the announcement, asks
+  whether it was different where the user lives
+  (`ramadan.announcedAskBody`), and leaves out "Not announced yet", which
+  would lose to the announcement anyway. With an announced start the Imsak
+  choice is offered only in that sheet.
+- Tests: `hijriAnnouncements.test.ts` (reader, authorities, the checked-in
+  files) and `ramadanAnnounced.test.ts` (merge, core, Eid, notices, poll).
+- The reminder for Saudi Arabia, Morocco and Algeria is its own script
+  (`announcementReminder.ts`), a second step in the same workflow; the
+  window opens three days before the calendar's first of the month, or 28
+  days after that authority's recorded Ramadan.
+
 **The maintainer's side.** `tools/hijri-calendars/announce.ts <authority>
 <year> <month> <start> --source … --url …` edits the right file (for `id`,
 the `mabims` list) and validates it. `__tests__/hijriAnnouncements.test.ts`

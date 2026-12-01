@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "需补的斋戒",
     "fastMakeUpReminderHelp": "在周一和周四的提醒中加上数目，并在斋月前 30 天发出一则通知。",
     "ramadanFastCheckUntil": "今日斋戒勾选保留至",
-    "ramadanFastCheckUntilHelp": "宵礼后，“今日”页会转到第二天。在此选定的时间之前，仍可在那里勾选当天的斋戒。"
+    "ramadanFastCheckUntilHelp": "宵礼后，“今日”页会转到第二天。在此选定的时间之前，仍可在那里勾选当天的斋戒。",
+    "announcementAuthority": "遵循的公告",
+    "announcementAuthorityHelp": "如果你没有回答，斋月首日和开斋节将在该公告发布后取自该公告，应用不再询问。你自己的回答始终优先。“自动”跟随你所在国家的公告（如果应用知道该公告）。",
+    "announcementAuto": "自动",
+    "announcementAutoWith": "自动（{{name}}）",
+    "announcementNone": "不跟随，询问我",
+    "ramadanDateAnnounced": "{{date}} · {{name}}宣布"
   },
   "locationSetup": {
     "headline": "设置您的位置",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "本斋月已封斋天数：{{count}}",
     "summaryLine": "已封斋：{{fasted}} · 待补：{{owed}}",
     "askStartAgainBody": "昨晚尚未宣布斋月开始。现在宣布了吗？",
-    "pendingDate": "{{ramadan}} 或 {{shawwal}}"
+    "pendingDate": "{{ramadan}} 或 {{shawwal}}",
+    "announcedStart": "{{name}}宣布斋月于{{date}}开始。",
+    "announcedEid": "{{name}}宣布{{eid}}为{{date}}。",
+    "announcedChange": "更改",
+    "announcedAskBody": "如果你所在地的公告不同，请在此选择。"
   },
   "onboarding": {
     "skip": "跳过",
@@ -2187,7 +2197,13 @@
     "month_9": "莱麦丹月",
     "month_10": "闪瓦鲁月",
     "month_11": "都尔喀尔德月",
-    "month_12": "都尔黑哲月"
+    "month_12": "都尔黑哲月",
+    "authority": {
+      "sa": "沙特阿拉伯",
+      "ma": "摩洛哥",
+      "dz": "阿尔及利亚",
+      "id": "印度尼西亚"
+    }
   },
   "downloads": {
     "title": "管理下载",

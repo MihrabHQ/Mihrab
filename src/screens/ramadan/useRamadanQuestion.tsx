@@ -6,6 +6,12 @@
  * An answer is saved as a row of `hijriUserMonthStarts` through the
  * settings, which hand it to the Hijri calendar on the same save — so
  * every date in the app moves with it at once.
+ *
+ * An announcement the user follows (§4.10) takes the question away: it is
+ * confirmed. Then this says who announced what (`announced`), and the same
+ * sheet, opened from "Change", lets the user say otherwise — their own
+ * answer wins from then on. While a question is due and the authority has
+ * not announced yet, the file is asked for every 15 minutes.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text } from 'react-native';
@@ -28,6 +34,11 @@ import { combineLocalDateAndTime, eventAt, startOfLocalDay } from '../../utils/p
 import { typeStyle } from '../../theme/typography';
 import { ImsakRuleModal, imsakRuleLabel } from '../settings/ImsakRuleModal';
 import { choiceSheetStyles, type ChoiceSheetQuestion } from './RamadanChoiceSheet';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
+import { announcedBy, type MonthStartRow } from '../../hijri/effectiveMonthStarts';
+import { hijriAnnouncementAuthority } from '../../hijri/calendar';
+import { refreshAnnouncements } from '../../hijri/announcements';
+import { announcedSentence, type AnnouncedEdge } from '../../ramadan/announcedSentence';
 
 const ANSWER_KEYS: Record<EdgeAnswerId, [string, string]> = {
   'start-tomorrow': ['ramadan.answerStartTomorrow', 'Yes, it begins tomorrow'],
@@ -93,19 +104,48 @@ export function useRamadanQuestion(today: TimingsMap | undefined) {
     return () => clearInterval(id);
   }, [active]);
 
-  const question = useMemo(() => {
+  const { question, announced, watching } = useMemo(() => {
     const dayStart = startOfLocalDay(now);
-    const r = ramadanToday(
-      now,
-      {
-        maghrib: today?.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
-        fajr: today?.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
-      },
-      { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts },
+    const times = {
+      maghrib: today?.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
+      fajr: today?.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
+    };
+    const rows: MonthStartRow[] = ramadanRows(settings.hijriUserMonthStarts);
+    const due = dueQuestion(ramadanToday(now, times, { confirmEdges: settings.ramadanConfirmEdges, rows }));
+    // The question the user's own answers alone would leave: the moment an
+    // announcement stands in for.
+    const ownDue = dueQuestion(
+      ramadanToday(now, times, { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts }),
     );
-    return dueQuestion(r);
+    const month = ownDue?.kind === 'start' ? 9 : 10;
+    const by = ownDue ? announcedBy(rows, ownDue.year.hijriYear, month) : null;
+    const row = by ? rows.find(r => r.year === ownDue!.year.hijriYear && r.month === month) : undefined;
+    return {
+      question: due,
+      announced:
+        !due && ownDue && by && row
+          ? {
+              by,
+              kind: ownDue.kind,
+              date: row.start,
+              // "Not announced yet" would lose to the announcement (D16).
+              ask: { ...ownDue, answers: ownDue.answers.filter(id => !id.endsWith('not-yet')) },
+            }
+          : null,
+      watching: !!due && hijriAnnouncementAuthority() != null,
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, today, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion]);
+
+  // On the evening a question is due, ask the server every 15 minutes while
+  // Today is in front (`announcementCheckDue` throttles): an announcement
+  // that arrives takes the question away within one poll.
+  useEffect(() => {
+    if (active && watching) void refreshAnnouncements({ watching: true });
+  }, [active, watching, now]);
+
+  /** What the sheet asks: the due question, or the one an announcement answered. */
+  const askable: EdgeQuestion | null = question ?? announced?.ask ?? null;
 
   // The Imsak choice rides on the start question once a year.
   const [imsakAsked, setImsakAsked] = useState<number[] | null>(null);
@@ -117,20 +157,20 @@ export function useRamadanQuestion(today: TimingsMap | undefined) {
     };
   }, []);
   const askImsak =
-    question?.kind === 'start' && imsakAsked != null && !imsakAsked.includes(question.year.hijriYear);
+    askable?.kind === 'start' && imsakAsked != null && !imsakAsked.includes(askable.year.hijriYear);
 
   const [open, setOpen] = useState(false);
   const [imsakOpen, setImsakOpen] = useState(false);
 
   const answer = useCallback(
     (id: EdgeAnswerId) => {
-      if (!question) return;
-      const row = rowForAnswer(id, question.year, new Date().toISOString());
+      if (!askable) return;
+      const row = rowForAnswer(id, askable.year, new Date().toISOString());
       if (row) {
         updateSettings({ hijriUserMonthStarts: withUserMonthStart(settings.hijriUserMonthStarts, row) });
       }
       if (askImsak) {
-        const year = question.year.hijriYear;
+        const year = askable.year.hijriYear;
         void updateRamadanAsked(a => ({ ...a, imsakAsked: [...a.imsakAsked, year] })).then(a =>
           setImsakAsked(a.imsakAsked),
         );
@@ -140,12 +180,25 @@ export function useRamadanQuestion(today: TimingsMap | undefined) {
       void retireAskAlerts([todayKey, addDaysKey(todayKey, -1)]);
       setOpen(false);
     },
-    [question, askImsak, settings.hijriUserMonthStarts, updateSettings],
+    [askable, askImsak, settings.hijriUserMonthStarts, updateSettings],
   );
 
   const sheetQuestion = useMemo(
-    () => (open && question ? edgeQuestionText(question, t, i18n.language) : null),
-    [open, question, t, i18n.language],
+    () => {
+      if (!open || !askable) return null;
+      const text = edgeQuestionText(askable, t, i18n.language);
+      // Opened from an announcement: say it, and ask only whether it was
+      // different where the user lives.
+      if (!question && announced) {
+        return {
+          ...text,
+          title: announcedSentence(announced, t, i18n.language),
+          body: t('ramadan.announcedAskBody', 'If what was announced where you live is different, choose it here.'),
+        };
+      }
+      return text;
+    },
+    [open, askable, question, announced, t, i18n.language],
   );
 
   const imsakRow = askImsak ? (
@@ -170,9 +223,17 @@ export function useRamadanQuestion(today: TimingsMap | undefined) {
     </>
   ) : null;
 
+  const openSheet = useCallback(() => {
+    setOpen(true);
+    // Whatever the throttle says: the user is looking at the question now.
+    void refreshAnnouncements({ force: true });
+  }, []);
+
   return {
     question,
-    open: () => setOpen(true),
+    announced: announced as AnnouncedEdge | null,
+    askable,
+    open: openSheet,
     sheet: { question: sheetQuestion, onAnswer: answer, onCancel: () => setOpen(false), extra: imsakRow },
   };
 }

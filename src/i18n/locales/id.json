@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "Puasa yang harus diganti",
     "fastMakeUpReminderHelp": "Menambahkan jumlahnya ke pengingat Senin dan Kamis, dan pemberitahuan 30 hari sebelum Ramadan.",
     "ramadanFastCheckUntil": "Tanda puasa hari ini tetap sampai",
-    "ramadanFastCheckUntilHelp": "Setelah isya, Hari ini beralih ke hari berikutnya. Sampai waktu yang dipilih di sini, puasa hari itu masih bisa ditandai di sana."
+    "ramadanFastCheckUntilHelp": "Setelah isya, Hari ini beralih ke hari berikutnya. Sampai waktu yang dipilih di sini, puasa hari itu masih bisa ditandai di sana.",
+    "announcementAuthority": "Ikuti pengumuman dari",
+    "announcementAuthorityHelp": "Jika Anda belum menjawab, hari pertama Ramadan dan Idul Fitri diambil dari pengumuman ini begitu diterbitkan, dan aplikasi tidak bertanya. Jawaban Anda sendiri selalu didahulukan. Otomatis mengikuti negara tempat Anda berada, jika aplikasi mengenal pengumumannya.",
+    "announcementAuto": "Otomatis",
+    "announcementAutoWith": "Otomatis ({{name}})",
+    "announcementNone": "Tidak ada, tanya saya",
+    "ramadanDateAnnounced": "{{date}} · diumumkan oleh {{name}}"
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "Hari berpuasa Ramadan ini: {{count}}",
     "summaryLine": "Berpuasa: {{fasted}} · Harus diganti: {{owed}}",
     "askStartAgainBody": "Ramadan belum diumumkan kemarin malam. Apakah sekarang sudah diumumkan?",
-    "pendingDate": "{{ramadan}} atau {{shawwal}}"
+    "pendingDate": "{{ramadan}} atau {{shawwal}}",
+    "announcedStart": "{{name}} mengumumkan Ramadan dimulai {{date}}.",
+    "announcedEid": "{{name}} mengumumkan {{eid}} jatuh pada {{date}}.",
+    "announcedChange": "Ubah",
+    "announcedAskBody": "Jika yang diumumkan di tempat Anda berbeda, pilih di sini."
   },
   "onboarding": {
     "skip": "Lewati",
@@ -2187,7 +2197,13 @@
     "month_9": "Ramadan",
     "month_10": "Syawal",
     "month_11": "Zulkaidah",
-    "month_12": "Zulhijah"
+    "month_12": "Zulhijah",
+    "authority": {
+      "sa": "Arab Saudi",
+      "ma": "Maroko",
+      "dz": "Aljazair",
+      "id": "Indonesia"
+    }
   },
   "downloads": {
     "title": "Kelola unduhan",

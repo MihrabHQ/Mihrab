@@ -653,7 +653,13 @@
     "fastMakeUpReminder": "أيام القضاء",
     "fastMakeUpReminderHelp": "يضيف العدد إلى تذكير الاثنين والخميس، وإشعارًا قبل رمضان بثلاثين يومًا.",
     "ramadanFastCheckUntil": "تبقى علامة صيام اليوم حتى",
-    "ramadanFastCheckUntilHelp": "بعد العشاء تنتقل صفحة «اليوم» إلى اليوم التالي، ويبقى بالإمكان تسجيل صيام اليوم عليها حتى الوقت الذي تختاره هنا."
+    "ramadanFastCheckUntilHelp": "بعد العشاء تنتقل صفحة «اليوم» إلى اليوم التالي، ويبقى بالإمكان تسجيل صيام اليوم عليها حتى الوقت الذي تختاره هنا.",
+    "announcementAuthority": "اتباع إعلان",
+    "announcementAuthorityHelp": "إن لم تُجب، يؤخذ أول يوم من رمضان والعيد من هذا الإعلان عند نشره، ولا يسألك التطبيق. إجابتك أنت تُقدَّم دائمًا. «تلقائي» يتبع إعلان البلد الذي أنت فيه إن كان التطبيق يعرفه.",
+    "announcementAuto": "تلقائي",
+    "announcementAutoWith": "تلقائي ({{name}})",
+    "announcementNone": "لا أحد، اسألني",
+    "ramadanDateAnnounced": "{{date}} · بإعلان {{name}}"
   },
   "locationSetup": {
     "headline": "حدّد موقعك",
@@ -1958,7 +1964,11 @@
     "eidDaysFasted": "أيام الصيام في رمضان هذا: {{count}}",
     "summaryLine": "صِيمَ: {{fasted}} · للقضاء: {{owed}}",
     "askStartAgainBody": "لم يُعلَن رمضان مساء أمس. هل أُعلن الآن؟",
-    "pendingDate": "{{ramadan}} أو {{shawwal}}"
+    "pendingDate": "{{ramadan}} أو {{shawwal}}",
+    "announcedStart": "إعلان {{name}}: يبدأ رمضان يوم {{date}}.",
+    "announcedEid": "إعلان {{name}}: {{eid}} يوم {{date}}.",
+    "announcedChange": "تغيير",
+    "announcedAskBody": "إن كان ما أُعلن حيث تعيش مختلفًا، فاختره هنا."
   },
   "onboarding": {
     "skip": "تخطي",
@@ -2191,7 +2201,13 @@
     "month_9": "رمضان",
     "month_10": "شوال",
     "month_11": "ذو القعدة",
-    "month_12": "ذو الحجة"
+    "month_12": "ذو الحجة",
+    "authority": {
+      "sa": "السعودية",
+      "ma": "المغرب",
+      "dz": "الجزائر",
+      "id": "إندونيسيا"
+    }
   },
   "downloads": {
     "title": "إدارة التنزيلات",

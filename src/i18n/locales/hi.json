@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "क़ज़ा रोज़े",
     "fastMakeUpReminderHelp": "सोमवार और गुरुवार की याद में गिनती जोड़ता है, और रमज़ान से 30 दिन पहले एक सूचना।",
     "ramadanFastCheckUntil": "आज के रोज़े का निशान तब तक रहेगा",
-    "ramadanFastCheckUntilHelp": "इशा के बाद «आज» अगले दिन पर चला जाता है। यहाँ चुने समय तक वहाँ दिन का रोज़ा अब भी दर्ज किया जा सकता है।"
+    "ramadanFastCheckUntilHelp": "इशा के बाद «आज» अगले दिन पर चला जाता है। यहाँ चुने समय तक वहाँ दिन का रोज़ा अब भी दर्ज किया जा सकता है।",
+    "announcementAuthority": "किसकी घोषणा मानें",
+    "announcementAuthorityHelp": "अगर आपने जवाब नहीं दिया है, तो यह घोषणा प्रकाशित होते ही रमज़ान का पहला दिन और ईद उसी से लिए जाते हैं, और ऐप नहीं पूछता। आपका अपना जवाब हमेशा पहले आता है। स्वचालित उस देश की घोषणा मानता है जहाँ आप हैं, अगर ऐप उसे जानता है।",
+    "announcementAuto": "स्वचालित",
+    "announcementAutoWith": "स्वचालित ({{name}})",
+    "announcementNone": "कोई नहीं, मुझसे पूछें",
+    "ramadanDateAnnounced": "{{date}} · {{name}} की घोषणा"
   },
   "locationSetup": {
     "headline": "अपना स्थान निर्धारित करें",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "इस रमज़ान में रखे रोज़े: {{count}}",
     "summaryLine": "रखे: {{fasted}} · क़ज़ा बाक़ी: {{owed}}",
     "askStartAgainBody": "कल शाम रमज़ान का ऐलान नहीं हुआ था। क्या अब ऐलान हुआ है?",
-    "pendingDate": "{{ramadan}} या {{shawwal}}"
+    "pendingDate": "{{ramadan}} या {{shawwal}}",
+    "announcedStart": "{{name}} ने घोषणा की है कि रमज़ान {{date}} को शुरू होगा।",
+    "announcedEid": "{{name}} ने घोषणा की है कि {{eid}} {{date}} को है।",
+    "announcedChange": "बदलें",
+    "announcedAskBody": "अगर आपके यहाँ कुछ और घोषित हुआ है, तो उसे यहाँ चुनें।"
   },
   "onboarding": {
     "skip": "छोड़ें",
@@ -2187,7 +2197,13 @@
     "month_9": "रमज़ान",
     "month_10": "शव्वाल",
     "month_11": "ज़ुल-क़ादा",
-    "month_12": "ज़ुल-हिज्जा"
+    "month_12": "ज़ुल-हिज्जा",
+    "authority": {
+      "sa": "सऊदी अरब",
+      "ma": "मोरक्को",
+      "dz": "अल्जीरिया",
+      "id": "इंडोनेशिया"
+    }
   },
   "downloads": {
     "title": "डाउनलोड प्रबंधित करें",

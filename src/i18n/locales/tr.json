@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "Kaza edilecek oruçlar",
     "fastMakeUpReminderHelp": "Sayıyı pazartesi ve perşembe hatırlatıcısına ekler ve Ramazan'dan 30 gün önce bir bildirim gönderir.",
     "ramadanFastCheckUntil": "Bugünün oruç işareti şu vakte kadar kalır",
-    "ramadanFastCheckUntilHelp": "Yatsıdan sonra Bugün ekranı ertesi güne geçer. Burada seçilen vakte kadar günün orucu orada hâlâ işaretlenebilir."
+    "ramadanFastCheckUntilHelp": "Yatsıdan sonra Bugün ekranı ertesi güne geçer. Burada seçilen vakte kadar günün orucu orada hâlâ işaretlenebilir.",
+    "announcementAuthority": "Takip edilen duyuru",
+    "announcementAuthorityHelp": "Yanıt vermediyseniz, Ramazan'ın ilk günü ve bayram bu duyuru yayımlanır yayımlanmaz ondan alınır ve uygulama sormaz. Kendi yanıtınız her zaman önce gelir. Otomatik, uygulama duyurusunu biliyorsa bulunduğunuz ülkeyi takip eder.",
+    "announcementAuto": "Otomatik",
+    "announcementAutoWith": "Otomatik ({{name}})",
+    "announcementNone": "Hiçbiri, bana sor",
+    "ramadanDateAnnounced": "{{date}} · {{name}} duyurdu"
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "Bu Ramazan tutulan oruç: {{count}}",
     "summaryLine": "Tutulan: {{fasted}} · Kaza: {{owed}}",
     "askStartAgainBody": "Ramazan dün akşam ilan edilmedi. Şimdi ilan edildi mi?",
-    "pendingDate": "{{ramadan}} veya {{shawwal}}"
+    "pendingDate": "{{ramadan}} veya {{shawwal}}",
+    "announcedStart": "{{name}} duyurdu: Ramazan {{date}} başlıyor.",
+    "announcedEid": "{{name}} duyurdu: {{eid}} {{date}}.",
+    "announcedChange": "Değiştir",
+    "announcedAskBody": "Yaşadığınız yerde farklı bir duyuru yapıldıysa, burada seçin."
   },
   "onboarding": {
     "skip": "Atla",
@@ -2187,7 +2197,13 @@
     "month_9": "Ramazan",
     "month_10": "Şevval",
     "month_11": "Zilkade",
-    "month_12": "Zilhicce"
+    "month_12": "Zilhicce",
+    "authority": {
+      "sa": "Suudi Arabistan",
+      "ma": "Fas",
+      "dz": "Cezayir",
+      "id": "Endonezya"
+    }
   },
   "downloads": {
     "title": "İndirmeleri yönet",

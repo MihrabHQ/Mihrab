@@ -69,6 +69,7 @@ import {
 } from '../utils/prayerTimes';
 import { setTodaysMaghrib } from '../hijri/islamicDay';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
 import { collectWidgetExtras } from './collectWidgetExtras';
@@ -351,6 +352,7 @@ export async function republishWidgetPayload(
     // month and not the calendar's guess. Each setter ignores an equal value.
     setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts ?? []);
+    applyAnnouncementSettings(settings);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
     const seasonal = computeSeasonalTreatment(window[0], window[1], now);
     const extras = await collectWidgetExtras({

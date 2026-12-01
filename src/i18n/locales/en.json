@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "Fasts to make up",
     "fastMakeUpReminderHelp": "Adds the count to the Monday and Thursday reminder, and a notice 30 days before Ramadan.",
     "ramadanFastCheckUntil": "Today’s fast check stays until",
-    "ramadanFastCheckUntilHelp": "After Isha, Today turns to the next day. Until the time chosen here, the day’s fast can still be ticked on it."
+    "ramadanFastCheckUntilHelp": "After Isha, Today turns to the next day. Until the time chosen here, the day’s fast can still be ticked on it.",
+    "announcementAuthority": "Follow the announcement of",
+    "announcementAuthorityHelp": "If you have not answered, the first day of Ramadan and Eid are taken from this announcement once it is published, and the app does not ask. Your own answer always comes first. Automatic follows the country you are in, where the app knows its announcement.",
+    "announcementAuto": "Automatic",
+    "announcementAutoWith": "Automatic ({{name}})",
+    "announcementNone": "None, ask me",
+    "ramadanDateAnnounced": "{{date}} · announced by {{name}}"
   },
   "locationSetup": {
     "headline": "Set your location",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "Days fasted this Ramadan: {{count}}",
     "summaryLine": "Fasted: {{fasted}} · To make up: {{owed}}",
     "askStartAgainBody": "Ramadan was not announced yesterday evening. Has it been announced now?",
-    "pendingDate": "{{ramadan}} or {{shawwal}}"
+    "pendingDate": "{{ramadan}} or {{shawwal}}",
+    "announcedStart": "{{name}} announced that Ramadan begins on {{date}}.",
+    "announcedEid": "{{name}} announced {{eid}} on {{date}}.",
+    "announcedChange": "Change",
+    "announcedAskBody": "If what was announced where you live is different, choose it here."
   },
   "onboarding": {
     "skip": "Skip",
@@ -2187,7 +2197,13 @@
     "month_9": "Ramadan",
     "month_10": "Shawwal",
     "month_11": "Dhul-Qa'dah",
-    "month_12": "Dhul-Hijjah"
+    "month_12": "Dhul-Hijjah",
+    "authority": {
+      "sa": "Saudi Arabia",
+      "ma": "Morocco",
+      "dz": "Algeria",
+      "id": "Indonesia"
+    }
   },
   "downloads": {
     "title": "Manage downloads",

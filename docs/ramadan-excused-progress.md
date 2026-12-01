@@ -1160,3 +1160,117 @@ the four settings choices (by test).
 **Strings needing native review.** `ramadan.askStartAgainBody`,
 `ramadan.pendingDate`, and the reworded `stats.nothingOwed` /
 `stats.nothingOwedA11y`, in the twelve languages other than English.
+
+## T10a — Published announcements (2026-12-01)
+
+**What changed for the user.** Settings › Prayer times › Ramadan has
+"Follow the announcement of": Automatic (default), Saudi Arabia, Morocco,
+Algeria, Indonesia, or "None, ask me". Automatic follows the country the
+location is in where the app knows its announcement (Morocco, Algeria,
+Indonesia) and nobody elsewhere. Once the followed authority's
+announcement is in the published file, the question is not asked:
+Today's row says "Morocco announced that Ramadan begins on Tuesday,
+January 16." with Change, Settings shows the date "· announced by
+Morocco", and every date in the app follows it. A question notice
+delivered after the announcement says it instead of asking. The user's
+own confirmed answer always wins.
+
+**Files.** New: `src/hijri/authorities.ts`, `announcementsFile.ts`,
+`effectiveMonthStarts.ts`, `announcements.ts`,
+`src/ramadan/announcedSentence.ts`, `data/hijri/v1/announcements.json`
+(empty), `tools/hijri-calendars/announce.ts`, `announcementReminder.ts`.
+Changed: `hijri/calendar.ts` (own rows, file, authority, merge),
+`ramadan/ramadanSettings.ts` (`ramadanRows`), the eight screens that pass
+`rows:` and `notifications/ramadanAlerts.ts` (merged rows; D18 handler),
+`adhanSafetyControls.ts` (dispatch), `settings/types.ts` + `storage.ts`
+(`hijriAnnouncementAuthority: 'auto'`), `PrayerSettingsContext.tsx`,
+`republishWidgetPayload.ts`, `AppNavigationRoot.tsx` (cache + 3-hour
+fetch), `HomeScreen.tsx` (notice print includes the announcements),
+`useRamadanQuestion.tsx`, `RamadanQuestionRow.tsx`,
+`RamadanDatesCard.tsx`, `config/datasets.ts`, the workflow, 13 locales,
+ARCHITECTURE, CHANGELOG, the tools README, the plan.
+
+**Tests added.** `__tests__/hijriAnnouncements.test.ts` — each way an
+entry is dropped with its neighbours kept, duplicates, the year window,
+another schema; rows per authority, Indonesia from `mabims`; Automatic in
+Rabat, Algiers, Jakarta, Stockholm, London, Riyadh, no location, (0, 0);
+the checked-in files (source, https, listed authority, within two days of
+the arithmetic calendar, `mabims` Ramadan/Shawwal too).
+`__tests__/ramadanAnnounced.test.ts` (three zones) — D16's order; an
+announced start takes the start question away and moves Hijri dates; no
+authority or another authority's entry is not followed; an announced
+Shawwal gives no pending day, the Eid screen, and no question notice
+planned (with the counter-case that one is planned without it); the
+user's answer a day off wins; three days off is refused and the question
+stays; a withdrawn entry puts the question back; Indonesia via
+`setHijriOverrides`; `ramadanRows`; a change of authority wakes the
+listeners; `announcementCheckDue` in and out of the window, never checked,
+clock set back. `syncCompleteness`: the two cache keys STAY.
+
+**Commands run and their result.** `npm run preflight` green at the end
+(775 suites, 11,257 tests; one failing run before that: two new cache
+keys without a sync decision, and a render-time read in Settings that the
+React Compiler check caught — both fixed). The tools on
+copies of the data files: `announce.ts` wrote both files, refused a date
+five days off; `announcementReminder.ts` gave three issues on 2027-02-04,
+none on 2027-02-01, Saudi Arabia and Algeria (not Morocco, whose Ramadan
+was recorded) on 2027-03-07. The workflow YAML parses.
+
+**Checked on a device.** `Mihrab_Shots_37`, debug build, the URL pointed
+at a file served from the Mac through `adb reverse` (reverted; not in the
+commit). Ramadan 1450, location Mendocino, emulator on Pacific time for
+the test. Settings: Automatic with no country (California), the sheet,
+Morocco picked. **D18:** with the app in the background and Morocco's
+start published, the 17:44 start notice was delivered as "Ramadan ·
+Morocco announced that Ramadan begins on Tuesday, January 16."; tapping it
+opened Today with the sheet. Today's row with Change; the sheet (after
+the fix below) titled with the announcement, without "Not announced yet".
+**While open:** 29 Ramadan after Maghrib, the end question up and a fetch
+the moment it appeared; Morocco's Eid published; 16 minutes on, within a
+minute the row read "Morocco announced Eid al-Fitr on Wednesday, February
+14." Settings: both dates "· announced by Morocco". Switching Morocco →
+Automatic and back. Put back: Automatic, the URL, Stockholm zone,
+automatic time (`adb shell date` 13:24 CET 2026-12-01). Screenshots in
+`~/Downloads/mihrab-ramadan-review/T10a/`.
+
+Found and fixed on the device: (1) the Change sheet first said "Has
+Ramadan been announced? The calendar puts…", wrong once an announcement
+stands — now it states the announcement (new string
+`ramadan.announcedAskBody`); (2) Automatic after Morocco read "Automatic
+(Morocco)" in California when no row moved — the layer now wakes its
+listeners on any change of authority (test added).
+
+**Not verified.** Automatic in a real location in Morocco, Algeria or
+Indonesia on a device (by test, `countryAt`); Indonesia through
+`overrides.json` on a device; the 3-hour fetch at launch beyond the first;
+Minimal layout's sheet-only path with an announcement; Arabic and RTL on
+the new row and sheet; iOS (no delivery event in the background there, so
+D18 does nothing and the question notice is delivered as before); web and
+desktop. The workflow has not run on GitHub.
+
+**Differences from the plan and why.** Written into §4.10 as "As built":
+the merge lives in `calendar.ts` because the rows reach the core two ways;
+Automatic cannot resolve Saudi Arabia; five years back are kept; no
+conditional request; the Change sheet's wording; the reminder is its own
+script in the same workflow.
+
+**For the maintainer to decide.**
+1. Saudi Arabia under Automatic needs its outline in
+   `utils/data/countryShapes.json`, which `countryAt` uses to route prayer
+   sources — add it, or keep Saudi Arabia by hand?
+2. The file is empty. Past years (1443–1447) for the three authorities
+   would make the fasting grid's past Ramadans follow them for people who
+   never answered; each needs a source and link.
+3. D18 replaces the question notice in place. If you would rather the
+   question always be asked in the shade, `ANNOUNCED_NOTICE = false`.
+
+**Strings needing native review.** `hijri.authority.{sa,ma,dz,id}`,
+`ramadan.announcedStart`, `ramadan.announcedEid`, `ramadan.announcedChange`,
+`ramadan.announcedAskBody`, `settings.announcementAuthority`,
+`settings.announcementAuthorityHelp`, `settings.announcementAuto`,
+`settings.announcementAutoWith`, `settings.announcementNone`,
+`settings.ramadanDateAnnounced` — in the twelve languages other than
+English. The two announcement sentences state a date for a religious day:
+Arabic and Urdu are phrased "إعلان {{name}}: …" / "{{name}} کا اعلان: …"
+to avoid the verb's gender with country names; Turkish as "{{name}}
+duyurdu: …" to avoid inflecting the date.

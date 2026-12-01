@@ -650,7 +650,13 @@
     "fastMakeUpReminder": "Jeûnes à rattraper",
     "fastMakeUpReminderHelp": "Ajoute le nombre au rappel du lundi et du jeudi, et un avis 30 jours avant le Ramadan.",
     "ramadanFastCheckUntil": "La case du jeûne du jour reste jusqu’à",
-    "ramadanFastCheckUntilHelp": "Après l’isha, Aujourd’hui passe au jour suivant. Jusqu’à l’heure choisie ici, le jeûne du jour peut encore y être coché."
+    "ramadanFastCheckUntilHelp": "Après l’isha, Aujourd’hui passe au jour suivant. Jusqu’à l’heure choisie ici, le jeûne du jour peut encore y être coché.",
+    "announcementAuthority": "Suivre l’annonce de",
+    "announcementAuthorityHelp": "Si vous n’avez pas répondu, le premier jour du Ramadan et l’Aïd sont tirés de cette annonce dès sa publication, et l’app ne pose pas la question. Votre propre réponse passe toujours en premier. Automatique suit le pays où vous êtes, si l’app connaît son annonce.",
+    "announcementAuto": "Automatique",
+    "announcementAutoWith": "Automatique ({{name}})",
+    "announcementNone": "Aucune, me demander",
+    "ramadanDateAnnounced": "{{date}} · annoncé par {{name}}"
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",
@@ -1955,7 +1961,11 @@
     "eidDaysFasted": "Jours jeûnés ce Ramadan : {{count}}",
     "summaryLine": "Jeûnés : {{fasted}} · À rattraper : {{owed}}",
     "askStartAgainBody": "Le Ramadan n’a pas été annoncé hier soir. L’a-t-il été maintenant ?",
-    "pendingDate": "{{ramadan}} ou {{shawwal}}"
+    "pendingDate": "{{ramadan}} ou {{shawwal}}",
+    "announcedStart": "{{name}} a annoncé le début du Ramadan pour le {{date}}.",
+    "announcedEid": "{{name}} a annoncé l’{{eid}} pour le {{date}}.",
+    "announcedChange": "Modifier",
+    "announcedAskBody": "Si ce qui a été annoncé là où vous vivez est différent, choisissez-le ici."
   },
   "onboarding": {
     "skip": "Passer",
@@ -2188,7 +2198,13 @@
     "month_9": "Ramadan",
     "month_10": "Chawwal",
     "month_11": "Dhou al-Qi'da",
-    "month_12": "Dhou al-Hijja"
+    "month_12": "Dhou al-Hijja",
+    "authority": {
+      "sa": "Arabie saoudite",
+      "ma": "Maroc",
+      "dz": "Algérie",
+      "id": "Indonésie"
+    }
   },
   "downloads": {
     "title": "Gérer les téléchargements",

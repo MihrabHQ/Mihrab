@@ -79,6 +79,7 @@ import { TodayCard } from './home/TodayCard';
 import { rememberDayWord, rememberedDayWord } from './home/dayWordsMemory';
 import { LocationChip } from './home/LocationChip';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
+import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { formatHijriLabel } from '../hijri/formatHijriLabel';
 import { QuranCard } from './home/QuranCard';
 import { PermissionBanners, bringBackNotice, permissionBannersShown } from './home/PermissionBanners';
@@ -1147,7 +1148,8 @@ export function HomeScreen() {
     };
     const ramadanPrint = dayTzFingerprint(
       new Date(),
-      JSON.stringify(ramadanAlertSettings),
+      // An announcement that arrives (§4.10) takes the questions away.
+      JSON.stringify([ramadanAlertSettings, hijriAnnouncedStarts()]),
       state.baseDate.getTime(),
       weekTimesKey(phoneView.table.week),
     );
@@ -1219,6 +1221,8 @@ export function HomeScreen() {
     settings.fastMakeUpReminder,
     settings.fastingReminderHour,
     settings.prayerSilence,
+    // An announcement arriving moves the Ramadan rows in force.
+    hijriVersion,
     state,
     view,
     phoneView,

@@ -55,3 +55,27 @@ jobs:
           else
             gh issue create --title "$TITLE" --body-file body.md
           fi
+
+      # Saudi Arabia, Morocco and Algeria announce Ramadan and Shawwal too,
+      # and phones that follow them read data/hijri/v1/announcements.json
+      # (docs/ramadan-excused-plan.md §4.10). One issue per announcement
+      # that may come, opened once, on the first evening it may.
+      - name: Is another announcement due?
+        run: npx --yes tsx@4 tools/hijri-calendars/announcementReminder.ts announcements-due $DATE
+        env:
+          DATE: ${{ inputs.date }}
+
+      - name: Open those issues (once each)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in announcements-due/*.md; do
+            [ -e "$f" ] || continue
+            title=$(head -n 1 "$f")
+            tail -n +2 "$f" > body.md
+            if gh issue list --state all --search "in:title \"$title\"" --json title --jq '.[].title' | grep -Fxq "$title"; then
+              echo "Already opened: $title"
+            else
+              gh issue create --title "$title" --body-file body.md
+            fi
+          done

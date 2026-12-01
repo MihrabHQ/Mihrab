@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "قضا روزے",
     "fastMakeUpReminderHelp": "پیر اور جمعرات کی یاد دہانی میں تعداد شامل کرتا ہے، اور رمضان سے ۳۰ دن پہلے ایک اطلاع۔",
     "ramadanFastCheckUntil": "آج کے روزے کا نشان اس وقت تک رہے گا",
-    "ramadanFastCheckUntilHelp": "عشاء کے بعد «آج» اگلے دن پر چلا جاتا ہے۔ یہاں منتخب وقت تک وہاں دن کا روزہ اب بھی درج کیا جا سکتا ہے۔"
+    "ramadanFastCheckUntilHelp": "عشاء کے بعد «آج» اگلے دن پر چلا جاتا ہے۔ یہاں منتخب وقت تک وہاں دن کا روزہ اب بھی درج کیا جا سکتا ہے۔",
+    "announcementAuthority": "کس کا اعلان مانیں",
+    "announcementAuthorityHelp": "اگر آپ نے جواب نہیں دیا تو یہ اعلان شائع ہوتے ہی رمضان کا پہلا دن اور عید اسی سے لیے جاتے ہیں، اور ایپ نہیں پوچھتی۔ آپ کا اپنا جواب ہمیشہ مقدم ہے۔ خودکار اس ملک کا اعلان مانتا ہے جہاں آپ ہیں، اگر ایپ اسے جانتی ہو۔",
+    "announcementAuto": "خودکار",
+    "announcementAutoWith": "خودکار ({{name}})",
+    "announcementNone": "کوئی نہیں، مجھ سے پوچھیں",
+    "ramadanDateAnnounced": "{{date}} · {{name}} کا اعلان"
   },
   "locationSetup": {
     "headline": "اپنا مقام متعین کریں۔",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "اس رمضان میں رکھے گئے روزے: {{count}}",
     "summaryLine": "رکھے: {{fasted}} · قضا باقی: {{owed}}",
     "askStartAgainBody": "کل شام رمضان کا اعلان نہیں ہوا تھا۔ کیا اب اعلان ہو گیا ہے؟",
-    "pendingDate": "{{ramadan}} یا {{shawwal}}"
+    "pendingDate": "{{ramadan}} یا {{shawwal}}",
+    "announcedStart": "{{name}} کا اعلان: رمضان {{date}} سے شروع۔",
+    "announcedEid": "{{name}} کا اعلان: {{eid}} {{date}} کو۔",
+    "announcedChange": "تبدیل کریں",
+    "announcedAskBody": "اگر آپ کے ہاں کچھ اور اعلان ہوا ہے تو اسے یہاں منتخب کریں۔"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",
@@ -2187,7 +2197,13 @@
     "month_9": "رمضان",
     "month_10": "شوال",
     "month_11": "ذوالقعدہ",
-    "month_12": "ذوالحجہ"
+    "month_12": "ذوالحجہ",
+    "authority": {
+      "sa": "سعودی عرب",
+      "ma": "مراکش",
+      "dz": "الجزائر",
+      "id": "انڈونیشیا"
+    }
   },
   "downloads": {
     "title": "ڈاؤن لوڈز کا نظم کریں",

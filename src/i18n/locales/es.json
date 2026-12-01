@@ -650,7 +650,13 @@
     "fastMakeUpReminder": "Ayunos por recuperar",
     "fastMakeUpReminderHelp": "Añade la cifra al recordatorio de lunes y jueves, y un aviso 30 días antes de Ramadán.",
     "ramadanFastCheckUntil": "La marca del ayuno de hoy sigue hasta",
-    "ramadanFastCheckUntilHelp": "Tras el isha, Hoy pasa al día siguiente. Hasta la hora elegida aquí, el ayuno del día aún puede marcarse allí."
+    "ramadanFastCheckUntilHelp": "Tras el isha, Hoy pasa al día siguiente. Hasta la hora elegida aquí, el ayuno del día aún puede marcarse allí.",
+    "announcementAuthority": "Seguir el anuncio de",
+    "announcementAuthorityHelp": "Si no has respondido, el primer día de Ramadán y el Eid se toman de este anuncio en cuanto se publica, y la app no pregunta. Tu propia respuesta siempre tiene prioridad. Automático sigue el país en el que estás, si la app conoce su anuncio.",
+    "announcementAuto": "Automático",
+    "announcementAutoWith": "Automático ({{name}})",
+    "announcementNone": "Ninguno, pregúntame",
+    "ramadanDateAnnounced": "{{date}} · anunciado por {{name}}"
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",
@@ -1955,7 +1961,11 @@
     "eidDaysFasted": "Días ayunados este Ramadán: {{count}}",
     "summaryLine": "Ayunados: {{fasted}} · Por recuperar: {{owed}}",
     "askStartAgainBody": "Ayer por la tarde no se anunció el Ramadán. ¿Se ha anunciado ya?",
-    "pendingDate": "{{ramadan}} o {{shawwal}}"
+    "pendingDate": "{{ramadan}} o {{shawwal}}",
+    "announcedStart": "{{name}} ha anunciado que el Ramadán empieza el {{date}}.",
+    "announcedEid": "{{name}} ha anunciado el {{eid}} para el {{date}}.",
+    "announcedChange": "Cambiar",
+    "announcedAskBody": "Si lo anunciado donde vives es diferente, elígelo aquí."
   },
   "onboarding": {
     "skip": "Omitir",
@@ -2188,7 +2198,13 @@
     "month_9": "Ramadán",
     "month_10": "Shawwal",
     "month_11": "Dhul-Qa'dah",
-    "month_12": "Dhul-Hiyyah"
+    "month_12": "Dhul-Hiyyah",
+    "authority": {
+      "sa": "Arabia Saudí",
+      "ma": "Marruecos",
+      "dz": "Argelia",
+      "id": "Indonesia"
+    }
   },
   "downloads": {
     "title": "Gestionar descargas",

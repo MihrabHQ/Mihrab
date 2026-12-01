@@ -7,6 +7,9 @@
  *
  * And how long today's fast check stays on Today after Isha, when the card
  * has turned to the next day (`ramadan/fastCheck.ts`, `carriedFast`).
+ *
+ * And whose announcement is followed when the user has not answered
+ * (`hijri/authorities.ts`, docs/ramadan-excused-plan.md §4.10).
  */
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,9 +24,29 @@ import { daysBetween, ramadanYearFor } from '../../ramadan/ramadanYear';
 import { formatCivilDay } from '../../ramadan/formatDay';
 import { FAST_CHECK_UNTIL, coerceFastCheckUntil, type FastCheckUntil } from '../../ramadan/fastCheck';
 import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/RamadanChoiceSheet';
+import {
+  ANNOUNCEMENT_AUTHORITIES,
+  authorityName,
+  coerceAuthoritySetting,
+  type AuthoritySetting,
+} from '../../hijri/authorities';
+import { hijriAnnouncementAuthority } from '../../hijri/calendar';
+import { announcedBy } from '../../hijri/effectiveMonthStarts';
 import { SettingsGroup, SettingsLinkRow, SettingsToggleRow } from './SettingsGroup';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 const CALENDAR = 'calendar';
+
+/** The setting's name; Automatic says whom it follows here, if anyone. */
+function authorityLabel(setting: AuthoritySetting, t: TFunction, resolved?: string | null): string {
+  if (setting === 'none') return t('settings.announcementNone', 'None, ask me');
+  if (setting === 'auto') {
+    return resolved
+      ? t('settings.announcementAutoWith', { name: resolved, defaultValue: 'Automatic ({{name}})' })
+      : t('settings.announcementAuto', 'Automatic');
+  }
+  return authorityName(setting, t);
+}
 
 /** A cut-off's name: the prayer names the app already has, and 00:00 as it is. */
 function untilLabel(until: FastCheckUntil, t: TFunction): string {
@@ -38,6 +61,12 @@ function RamadanDatesCardImpl() {
   const hijriVersion = useHijriCalendarVersion();
   const [picking, setPicking] = useState<'start' | 'end' | null>(null);
   const [pickingUntil, setPickingUntil] = useState(false);
+  const [pickingAuthority, setPickingAuthority] = useState(false);
+  const authority = coerceAuthoritySetting(settings.hijriAnnouncementAuthority);
+  // Whom Automatic follows here; read with the calendar's version, which
+  // moves when the authority in force does.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const followed = useMemo(() => hijriAnnouncementAuthority(), [hijriVersion, authority]);
   const until = coerceFastCheckUntil(settings.ramadanFastCheckUntil);
   const lang = i18n.language;
   // The render clock, not `new Date()`: compiled, a clock read here would be
@@ -50,7 +79,7 @@ function RamadanDatesCardImpl() {
     if (!s) return null;
     const year = ramadanYearFor(s.hijriYear, today, {
       confirmEdges: settings.ramadanConfirmEdges,
-      rows: settings.hijriUserMonthStarts,
+      rows: ramadanRows(settings.hijriUserMonthStarts),
     });
     return year ? { ...s, year } : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,16 +141,31 @@ function RamadanDatesCardImpl() {
   };
 
   const y = season?.year;
-  const startValue = y
-    ? t(y.startConfirmed ? 'settings.ramadanDateConfirmed' : 'settings.ramadanDateCalendar', {
-        date: formatCivilDay(y.start, lang),
-      })
-    : '';
+  // The rows in force, read with the calendar's version (an announcement
+  // that arrives moves them), not in render.
+  const rowsInForce = useMemo(
+    () => ramadanRows(settings.hijriUserMonthStarts),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.hijriUserMonthStarts, hijriVersion],
+  );
+  /** A date in force, and where it comes from: the user, an announcement, the calendar. */
+  const dateValue = (date: string, confirmed: boolean, month: 9 | 10) => {
+    const by = season && confirmed ? announcedBy(rowsInForce, season.hijriYear, month) : null;
+    if (by) {
+      return t('settings.ramadanDateAnnounced', {
+        date: formatCivilDay(date, lang),
+        name: authorityName(by, t),
+        defaultValue: '{{date}} · announced by {{name}}',
+      });
+    }
+    return t(confirmed ? 'settings.ramadanDateConfirmed' : 'settings.ramadanDateCalendar', {
+      date: formatCivilDay(date, lang),
+    });
+  };
+  const startValue = y ? dateValue(y.start, y.startConfirmed, 9) : '';
   const endValue = y
     ? y.end
-      ? t(y.endConfirmed ? 'settings.ramadanDateConfirmed' : 'settings.ramadanDateCalendar', {
-          date: formatCivilDay(y.end, lang),
-        })
+      ? dateValue(y.end, y.endConfirmed, 10)
       : t('settings.ramadanEidUndecided')
     : '';
 
@@ -133,6 +177,30 @@ function RamadanDatesCardImpl() {
         value={settings.ramadanConfirmEdges}
         onValueChange={v => updateSettings({ ramadanConfirmEdges: v })}
       />
+      {settings.ramadanConfirmEdges ? (
+        <SettingsLinkRow
+          title={t('settings.announcementAuthority', 'Follow the announcement of')}
+          value={authorityLabel(authority, t, followed ? authorityName(followed, t) : null)}
+          onPress={() => setPickingAuthority(true)}
+        />
+      ) : null}
+      {pickingAuthority ? (
+        <RamadanChoiceSheet
+          question={{
+            title: t('settings.announcementAuthority', 'Follow the announcement of'),
+            body: t('settings.announcementAuthorityHelp'),
+            answers: (['auto', ...ANNOUNCEMENT_AUTHORITIES, 'none'] as AuthoritySetting[]).map(id => ({
+              id,
+              label: authorityLabel(id, t),
+            })),
+          }}
+          onAnswer={id => {
+            updateSettings({ hijriAnnouncementAuthority: coerceAuthoritySetting(id) });
+            setPickingAuthority(false);
+          }}
+          onCancel={() => setPickingAuthority(false)}
+        />
+      ) : null}
       {season && settings.ramadanConfirmEdges ? (
         <>
           <SettingsLinkRow

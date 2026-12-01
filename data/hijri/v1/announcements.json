@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "notes": "Who announced 1 Ramadan (month 9) and 1 Shawwal (month 10), per authority: sa Saudi Arabia, ma Morocco, dz Algeria. Indonesia (id) is read from overrides.json's mabims list, not from here. Add an entry on the evening of an announcement with tools/hijri-calendars/announce.ts; every entry needs its source and an https link. Phones that follow the authority stop asking the question. See docs/ramadan-excused-plan.md §4.10; checked by __tests__/hijriAnnouncements.test.ts.",
+  "announcements": []
+}

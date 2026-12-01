@@ -38,6 +38,7 @@ import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../theme/textScale'
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
+import { ramadanRows } from '../ramadan/ramadanSettings';
 
 /** How many Ramadans back the grid steps (docs/ramadan-excused-plan.md D12). */
 const YEARS_BACK = 5;
@@ -89,8 +90,10 @@ export function FastingScreen() {
   const now = useMemo(() => new Date(renderClock), [renderClock]);
   const today = civilDayKey(now);
   const opts = useMemo(
-    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts }),
-    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
+    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
+    // hijriVersion: an announcement that arrives moves the rows in force.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion],
   );
   const fasts = store.fasts;
   const live = useMemo(() => liveFasts(fasts), [fasts]);

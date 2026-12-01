@@ -20,17 +20,22 @@ import { formatCivilDay } from '../../ramadan/formatDay';
 import type { TimingsMap } from '../../types/prayer';
 import { addDays, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
 import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/RamadanChoiceSheet';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
+import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 
 type Answer = 'fasted' | 'not-fasted';
 
 export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const { t, i18n } = useTranslation();
   const { settings } = usePrayerSettings();
+  const hijriVersion = useHijriCalendarVersion();
   const store = usePracticeHistory();
   const [asking, setAsking] = useState<{ date: string; answers: readonly Answer[]; today: boolean } | null>(null);
   const opts = useMemo(
-    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts }),
-    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
+    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
+    // hijriVersion: an announcement that arrives moves the rows in force.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion],
   );
 
   /** A pill's props for the fast of `date`, at `mode`. */

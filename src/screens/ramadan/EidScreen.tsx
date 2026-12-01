@@ -35,6 +35,7 @@ import { CrescentIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { typeStyle } from '../../theme/typography';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 function EidScreenHostImpl() {
   const { t } = useTranslation();
@@ -49,9 +50,11 @@ function EidScreenHostImpl() {
   const opts = useMemo(
     () => ({
       confirmEdges: settings.ramadanConfirmEdges,
-      rows: settings.hijriUserMonthStarts,
+      rows: ramadanRows(settings.hijriUserMonthStarts),
     }),
-    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
+    // hijriVersion: an announcement that arrives moves the rows in force.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion],
   );
 
   const [showing, setShowing] = useState<RamadanYear | null>(null);

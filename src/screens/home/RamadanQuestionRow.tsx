@@ -9,11 +9,16 @@
  * dismiss; the question goes when it is answered or its moment passes,
  * and on the first day "Yes, it began today" is the one-tap way to take
  * the calendar's date.
+ *
+ * When the authority the user follows has announced it (§4.10), the same
+ * place says so instead — "Morocco announced 1 Ramadan for Monday 8
+ * February." — with Change, which opens the question.
  */
 import { memo, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { announcedSentence } from '../../ramadan/announcedSentence';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { CrescentIcon } from '../../theme/icons';
 import { SPACING } from '../../theme/tokens';
@@ -32,29 +37,32 @@ function RamadanQuestionRowImpl({
   /** No row: only the sheet, opened by a tapped question notice (Minimal). */
   sheetOnly?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
-  const { question, open, sheet } = useRamadanQuestion(today);
-  // A tapped question notice (T8) opens the sheet once there is a question.
+  const { question, announced, askable, open, sheet } = useRamadanQuestion(today);
+  // A tapped question notice (T8), or one that says what was announced,
+  // opens the sheet once there is something to ask.
   useEffect(() => {
-    if (!question) return undefined;
+    if (!askable) return undefined;
     const take = () => {
       if (ramadanAskRequested() && takeRamadanAskRequest()) open();
     };
     take();
     return onRamadanAskRequest(take);
-  }, [question, open]);
-  if (!question) return null;
+  }, [askable, open]);
+  if (!askable) return null;
   if (sheetOnly) return <RamadanChoiceSheet {...sheet} />;
-  const title =
-    question.kind === 'start'
+  const title = question
+    ? question.kind === 'start'
       ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
-      : t('ramadan.askEndTitle', 'Eid, or the 30th day?');
+      : t('ramadan.askEndTitle', 'Eid, or the 30th day?')
+    : announcedSentence(announced!, t, i18n.language);
+  const action = question ? t('ramadan.rowAnswer', 'Answer') : t('ramadan.announcedChange', 'Change');
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title} ${t('ramadan.rowAnswer', 'Answer')}`}
+        accessibilityLabel={`${title} ${action}`}
         onPress={open}
         style={({ pressed }) => [
           styles.card,
@@ -66,11 +74,11 @@ function RamadanQuestionRowImpl({
         ]}>
         <CrescentIcon color={palette.accentSolid} size={18} />
         <View style={styles.text}>
-          <Text style={[typeStyle('callout'), { color: palette.text }]} numberOfLines={2}>
+          <Text style={[typeStyle('callout'), { color: palette.text }]} numberOfLines={3}>
             {title}
           </Text>
         </View>
-        <Text style={[typeStyle('callout'), { color: palette.accent }]}>{t('ramadan.rowAnswer', 'Answer')}</Text>
+        <Text style={[typeStyle('callout'), { color: palette.accent }]}>{action}</Text>
       </Pressable>
       <RamadanChoiceSheet {...sheet} />
     </>

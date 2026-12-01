@@ -101,6 +101,22 @@ export const HIJRI_OVERRIDES_URL =
  *  before the month begins, so a few hours is what keeps that night right. */
 export const HIJRI_OVERRIDES_POLL_MS = 3 * 60 * 60 * 1000; // 3 hours
 
+// ── RAMADAN AND EID ANNOUNCEMENTS ─────────────────────────────────────
+//
+// Who announced 1 Ramadan and 1 Shawwal, per authority, edited by hand in
+// the repository (data/hijri/v1/announcements.json) on the evening of each
+// announcement; see `hijri/announcements.ts` and
+// docs/ramadan-excused-plan.md §4.10. Same host as the corrections above.
+
+export const HIJRI_ANNOUNCEMENTS_URL =
+  'https://raw.githubusercontent.com/MihrabHQ/Mihrab/main/data/hijri/v1/announcements.json';
+
+/** How often a phone asks, outside the evenings an announcement is due. */
+export const HIJRI_ANNOUNCEMENTS_POLL_MS = 3 * 60 * 60 * 1000; // 3 hours
+
+/** How often it asks while the app is open on such an evening. */
+export const HIJRI_ANNOUNCEMENTS_WATCH_MS = 15 * 60 * 1000; // 15 minutes
+
 // ── THE METHODS' CERTIFICATION AND CORRECTION LISTS ──────────────────
 //
 // MihrabHQ/mihrab-methods certifies each computed method against its

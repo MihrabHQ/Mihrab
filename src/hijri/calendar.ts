@@ -31,6 +31,9 @@ import data from './data/monthStarts.json';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
 import type { UserMonthStart } from './userMonthStarts';
+import type { AuthorityId } from './authorities';
+import { announcedRowsFor, type AnnouncedStart, type Announcement } from './announcementsFile';
+import { effectiveMonthStarts, type MonthStartRow } from './effectiveMonthStarts';
 
 export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt';
 
@@ -177,8 +180,15 @@ export function setHijriOverrides(
   overridesUpdated = updated;
   for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
   for (const k of Object.keys(baseTables) as HijriCalendarId[]) delete baseTables[k];
+  // Indonesia's announcements are the `mabims` list: they may have moved.
+  settleEffectiveStarts();
   version += 1;
   listeners.forEach(l => l());
+}
+
+/** One calendar's corrections in force (for the authority `id`, its announcements). */
+export function hijriOverrideList(id: HijriCalendarId): readonly MonthStartOverride[] {
+  return overrides[id] ?? [];
 }
 
 function ymdToJd(ymd: unknown): number | null {
@@ -254,22 +264,76 @@ export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
  * never answered, and then every conversion takes exactly the path it took
  * before this existed.
  */
-let userStarts: readonly UserMonthStart[] = [];
+let ownStarts: readonly UserMonthStart[] = [];
 
-/** Make these the user's month starts. Expects a coerced list. */
-export function setHijriUserMonthStarts(list: readonly UserMonthStart[]): void {
-  const next = Array.isArray(list) ? list : [];
-  // Settings are saved whole, so this is called with an equal list on every
-  // unrelated change; only a real change rebuilds the tables and wakes the
-  // listeners. `confirmed` counts as a change: the Ramadan core reads it.
-  if (JSON.stringify(next) === JSON.stringify(userStarts)) return;
+/**
+ * …and, beside them, the announcements of the authority the user follows
+ * (docs/ramadan-excused-plan.md §4.10): the downloaded file's entries and
+ * the authority in force, set from `hijri/announcements.ts`. The rows in
+ * force are both merged (`effectiveMonthStarts`, D16) — what every table and
+ * every Ramadan reader below uses.
+ */
+let announcementList: readonly Announcement[] = [];
+let announcementAuthority: AuthorityId | null = null;
+let announcedStarts: readonly AnnouncedStart[] = [];
+let userStarts: readonly MonthStartRow[] = [];
+
+/**
+ * Recompute the rows in force; true when they changed (the caller rebuilds
+ * the tables and wakes the listeners).
+ */
+function settleEffectiveStarts(): boolean {
+  announcedStarts = announcedRowsFor(announcementAuthority, announcementList, overrides.mabims ?? []);
+  const next = effectiveMonthStarts(ownStarts, announcedStarts);
+  // Settings are saved whole, so the setters are called with equal values on
+  // every unrelated change; only a real change counts. `confirmed` and
+  // `announcedBy` count: the Ramadan core and the screens read them.
+  if (JSON.stringify(next) === JSON.stringify(userStarts)) return false;
   userStarts = next;
   for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
+  return true;
+}
+
+function settleAndNotify(): void {
+  if (!settleEffectiveStarts()) return;
   version += 1;
   listeners.forEach(l => l());
 }
 
-export function hijriUserMonthStarts(): readonly UserMonthStart[] {
+/** Make these the user's month starts. Expects a coerced list. */
+export function setHijriUserMonthStarts(list: readonly UserMonthStart[]): void {
+  ownStarts = Array.isArray(list) ? list : [];
+  settleAndNotify();
+}
+
+/** The downloaded announcements (all authorities); `announcements.ts` sets them. */
+export function setHijriAnnouncements(list: readonly Announcement[]): void {
+  announcementList = Array.isArray(list) ? list : [];
+  settleAndNotify();
+}
+
+/** The authority whose announcements are followed, or null for none. */
+export function setHijriAnnouncementAuthority(id: AuthorityId | null): void {
+  if (id === announcementAuthority) return;
+  announcementAuthority = id;
+  // A change of authority is news even when no row moves (neither has
+  // announced anything yet): Settings names whom Automatic follows.
+  settleEffectiveStarts();
+  version += 1;
+  listeners.forEach(l => l());
+}
+
+export function hijriAnnouncementAuthority(): AuthorityId | null {
+  return announcementAuthority;
+}
+
+/** The followed authority's announced months, whether or not they are in force. */
+export function hijriAnnouncedStarts(): readonly AnnouncedStart[] {
+  return announcedStarts;
+}
+
+/** The Ramadan and Shawwal in force: the user's answers and the announcements. */
+export function hijriUserMonthStarts(): readonly MonthStartRow[] {
   return userStarts;
 }
 

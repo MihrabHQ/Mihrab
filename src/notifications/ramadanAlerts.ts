@@ -40,7 +40,11 @@ import { fastBalance } from '../fasting/balance';
 import { changeFasts } from '../fasting/fastWrites';
 import { flushRecordSync } from '../sync/recordChanged';
 import { civilDayKey } from '../hijri/islamicDay';
-import type { RamadanOptions } from '../ramadan/ramadanSettings';
+import { ramadanRows, type RamadanOptions } from '../ramadan/ramadanSettings';
+import { hijriUserMonthStarts } from '../hijri/calendar';
+import { loadCachedAnnouncements, refreshAnnouncements } from '../hijri/announcements';
+import { announcedSentence } from '../ramadan/announcedSentence';
+import { daysBetween } from '../ramadan/ramadanYear';
 import {
   ASK_END_AGAIN_AFTER,
   planRamadanAlerts,
@@ -220,7 +224,7 @@ export async function rescheduleRamadanAlerts(params: {
   if (!params.week.length) return [];
   if (switches.ask && !(await permissionHeld())) switches.ask = false;
 
-  const opts: RamadanOptions = { confirmEdges: s.ramadanConfirmEdges, rows: s.hijriUserMonthStarts };
+  const opts: RamadanOptions = { confirmEdges: s.ramadanConfirmEdges, rows: ramadanRows(s.hijriUserMonthStarts) };
   // The fast record is encrypted: read only for the two notices that need
   // it, so the default (the questions alone) costs no decrypt on a resync.
   const fasts =
@@ -319,5 +323,79 @@ export async function handleRamadanAlertEvent(event: Event): Promise<boolean> {
   if (notification?.id) await notifee.cancelNotification(notification.id).catch(() => {});
   // A background process may be torn down as soon as this resolves.
   await flushRecordSync().catch(() => {});
+  return true;
+}
+
+/**
+ * D18 (docs/ramadan-excused-plan.md §4.10): a question notice says what
+ * was announced instead of asking, when the announcement is known by the
+ * moment it is delivered. Off: the question is delivered as scheduled.
+ */
+export const ANNOUNCED_NOTICE = true;
+
+const ASK_KINDS: Record<string, 9 | 10> = { 'ask-start': 9, 'ask-end': 10, 'ask-end-again': 10 };
+
+/** The kind and evening of a question notice, from its id; null for any other. */
+function askOf(id: string | undefined): { kind: string; date: string; month: 9 | 10 } | null {
+  if (!id || !id.startsWith(RAMADAN_ALERT_PREFIX)) return null;
+  for (const kind of Object.keys(ASK_KINDS)) {
+    const prefix = ramadanAlertId(kind, '');
+    if (id.startsWith(prefix) && DATE.test(id.slice(prefix.length))) {
+      return { kind, date: id.slice(prefix.length), month: ASK_KINDS[kind] };
+    }
+  }
+  return null;
+}
+
+/**
+ * A question notice was delivered: ask the server, and if the authority
+ * the user follows has announced this month by now, the same notice (same
+ * id, so in place) states it — "Morocco announced Eid al-Fitr for Tuesday 9
+ * March." — and a tap opens the question to confirm or change it. Not a
+ * new notification, and never one when nothing is announced. True when the
+ * event was a question notice's.
+ */
+export async function handleRamadanAskDelivered(event: Event): Promise<boolean> {
+  if (event.type !== EventType.DELIVERED) return false;
+  const notification = event.detail.notification;
+  const ask = askOf(notification?.id);
+  if (!ask || !notification?.id) return false;
+  if (!ANNOUNCED_NOTICE) return true;
+  try {
+    // The settings set the authority and the user's answers on the Hijri
+    // layer; the cached file first, then the server's.
+    const { loadSettings } = require('../settings/storage') as typeof import('../settings/storage');
+    await loadSettings();
+    await loadCachedAnnouncements();
+    await refreshAnnouncements({ force: true });
+    // The month this evening asks about: the followed authority's row in
+    // force, beginning tomorrow or the day after (or today, announced early).
+    const row = hijriUserMonthStarts().find(r => {
+      if (r.month !== ask.month || !r.announcedBy) return false;
+      const d = daysBetween(ask.date, r.start);
+      return d >= 0 && d <= 2;
+    });
+    if (!row?.announcedBy) return true;
+    const t = i18n.t.bind(i18n);
+    const body = announcedSentence(
+      { by: row.announcedBy, kind: ask.month === 9 ? 'start' : 'end', date: row.start },
+      t,
+      i18n.language ?? 'en',
+    );
+    const channelId = await ensureChannel().catch(() => RAMADAN_CHANNEL_ID);
+    await notifee.displayNotification({
+      id: notification.id,
+      title: t('ramadan.notifTitle', 'Ramadan'),
+      body,
+      data: { route: ROUTE_RAMADAN_ASK },
+      android: { channelId, smallIcon: 'ic_stat_prayer', pressAction: { id: 'default' } },
+    });
+    // The second end question would only ask what is now known.
+    if (ask.kind === 'ask-end') {
+      await notifee.cancelTriggerNotification(ramadanAlertId('ask-end-again', ask.date)).catch(() => {});
+    }
+  } catch (quietError) {
+    quiet('notifications/ramadanAlerts', quietError);
+  }
   return true;
 }

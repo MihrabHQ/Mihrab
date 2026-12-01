@@ -649,7 +649,13 @@
     "fastMakeUpReminder": "Fastor att ta igen",
     "fastMakeUpReminderHelp": "Lägger till antalet i påminnelsen för måndag och torsdag, och en avisering 30 dagar före ramadan.",
     "ramadanFastCheckUntil": "Dagens fastemarkering visas till",
-    "ramadanFastCheckUntilHelp": "Efter isha går Idag över till nästa dag. Fram till tiden du väljer här kan dagens fasta fortfarande markeras där."
+    "ramadanFastCheckUntilHelp": "Efter isha går Idag över till nästa dag. Fram till tiden du väljer här kan dagens fasta fortfarande markeras där.",
+    "announcementAuthority": "Följ tillkännagivandet från",
+    "announcementAuthorityHelp": "Om du inte har svarat tas ramadans första dag och eid från detta tillkännagivande när det publiceras, och appen frågar inte. Ditt eget svar går alltid först. Automatiskt följer landet du är i, när appen känner till dess tillkännagivande.",
+    "announcementAuto": "Automatiskt",
+    "announcementAutoWith": "Automatiskt ({{name}})",
+    "announcementNone": "Ingen, fråga mig",
+    "ramadanDateAnnounced": "{{date}} · meddelat av {{name}}"
   },
   "locationSetup": {
     "headline": "Ange din plats",
@@ -1954,7 +1960,11 @@
     "eidDaysFasted": "Fastade dagar denna ramadan: {{count}}",
     "summaryLine": "Fastade: {{fasted}} · Att ta igen: {{owed}}",
     "askStartAgainBody": "Ramadan tillkännagavs inte i går kväll. Har den tillkännagetts nu?",
-    "pendingDate": "{{ramadan}} eller {{shawwal}}"
+    "pendingDate": "{{ramadan}} eller {{shawwal}}",
+    "announcedStart": "{{name}} har meddelat att ramadan börjar {{date}}.",
+    "announcedEid": "{{name}} har meddelat att {{eid}} är {{date}}.",
+    "announcedChange": "Ändra",
+    "announcedAskBody": "Om det som meddelades där du bor är annorlunda, välj det här."
   },
   "onboarding": {
     "skip": "Hoppa över",
@@ -2187,7 +2197,13 @@
     "month_9": "Ramadan",
     "month_10": "Shawwal",
     "month_11": "Dhul-Qa'dah",
-    "month_12": "Dhul-Hijjah"
+    "month_12": "Dhul-Hijjah",
+    "authority": {
+      "sa": "Saudiarabien",
+      "ma": "Marocko",
+      "dz": "Algeriet",
+      "id": "Indonesien"
+    }
   },
   "downloads": {
     "title": "Hantera nedladdningar",

@@ -23,7 +23,7 @@ import {
   isLastChanceChoice,
 } from './prayerAlertActions';
 import { handleEndOfDayLogEvent } from './endOfDayLog';
-import { handleRamadanAlertEvent } from './ramadanAlerts';
+import { handleRamadanAlertEvent, handleRamadanAskDelivered } from './ramadanAlerts';
 import { JOURNAL_LOG_ACTION_ID, handlePrayerLogEvent } from './prayerLogAction';
 import { syncWidgetLogQueue } from '../widget/syncWidgetLogQueue';
 import { syncWidgetTasbihQueue } from '../widget/syncWidgetTasbihQueue';
@@ -196,6 +196,8 @@ export function registerAdhanSafetyControls() {
   const handleJournalActions = async (event: Event): Promise<boolean> =>
     (await handleEndOfDayLogEvent(event)) ||
     (await handleRamadanAlertEvent(event)) ||
+    // A question notice delivered after the announcement says what it was (D18).
+    (await handleRamadanAskDelivered(event)) ||
     (await handlePrayerLogEvent(event));
 
   notifee.onForegroundEvent(event => {

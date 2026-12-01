@@ -22,6 +22,7 @@ import { CrescentIcon } from '../../theme/icons';
 import { tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
+import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 function RamadanSummaryCardImpl() {
   const { t } = useTranslation();
@@ -33,8 +34,10 @@ function RamadanSummaryCardImpl() {
   const renderClock = useRenderClock();
   const today = civilDayKey(new Date(renderClock));
   const opts = useMemo(
-    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts }),
-    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
+    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
+    // hijriVersion: an announcement that arrives moves the rows in force.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion],
   );
   const [year, setYear] = useState<RamadanYear | null>(null);
 

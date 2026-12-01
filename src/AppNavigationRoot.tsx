@@ -81,6 +81,7 @@ import {
   subscribeHijriCalendar,
 } from './hijri/calendar';
 import { loadCachedHijriOverrides, refreshHijriOverrides } from './hijri/overrides';
+import { loadCachedAnnouncements, refreshAnnouncements } from './hijri/announcements';
 import { resyncAfterUpdate } from './notifications/afterUpdate';
 import { refreshMethodCurrency } from './providers/methodCurrency';
 
@@ -212,6 +213,9 @@ export function AppNavigationRoot() {
       // prediction). Throttled on its own; adopting one moves the calendar,
       // which the subscription below turns into a forced resync.
       void refreshHijriOverrides();
+      // Ramadan and Eid announcements (§4.10), on the same clock; Today
+      // asks more often on the evenings one is due (`useRamadanQuestion`).
+      void refreshAnnouncements();
       // A newer correction list for the methods computed here (twice a day at
       // most): taking one changes the times, so the reminders are rebuilt.
       void refreshMethodCurrency().then(adopted => {
@@ -344,6 +348,7 @@ export function AppNavigationRoot() {
     let live = true;
     let painted = false;
     void loadCachedHijriOverrides();
+    void loadCachedAnnouncements();
     void afterFirstPaint().then(() => {
       if (live) sync(true);
       painted = true;

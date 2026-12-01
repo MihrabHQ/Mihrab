@@ -136,6 +136,7 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
+import { ramadanRows } from '../ramadan/ramadanSettings';
 
 const PRAYERS: JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const STATUSES: JournalStatus[] = ['on-time', 'late', 'missed', 'qadha'];
@@ -641,15 +642,18 @@ export function LogScreen() {
   // logging happens on — back-filling a fast in Ramadan from the week
   // after must still record it as a Ramadan fast.
   const selectedRamadanDay = ramadanDayNumber(dateFromKey(selected));
+  // An announcement that arrives moves the rows in force.
+  const rowsVersion = useHijriCalendarVersion();
   /** Ramadan fasts still to make up, every year together (`fasting/balance.ts`). */
   const makeUp = useMemo(
     () =>
       fastBalance(
         fasts,
-        { confirmEdges: settings.ramadanConfirmEdges, rows: settings.hijriUserMonthStarts },
+        { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) },
         today,
       ),
-    [fasts, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, today],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fasts, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, today, rowsVersion],
   );
   /** "Make-up or voluntary?" — asked when a fast outside Ramadan could pay a day owed. */
   const [askFastKind, setAskFastKind] = useState(false);

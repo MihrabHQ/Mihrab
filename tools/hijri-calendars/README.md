@@ -34,3 +34,22 @@ npx tsx tools/hijri-calendars/build.ts       # fetches KHGT, computes the rest, 
 
 - MABIMS is checked at ten points across Indonesia, from Sabang to Merauke. The western end decides nearly every month.
 - The computed KHGT tail (after 1492) checks a 4° × 5° grid of the world, with a coarse outline of the American mainland. It is right about 90% of the time against the official calendar.
+
+## Ramadan and Eid announcements (`announce.ts`, `announcementReminder.ts`)
+
+Phones that follow an authority's announcement (Settings › Prayer times ›
+Ramadan) read `data/hijri/v1/announcements.json` — Saudi Arabia, Morocco,
+Algeria — or, for Indonesia, the `mabims` list of `overrides.json`. Record
+one the evening it is made:
+
+```sh
+npx tsx tools/hijri-calendars/announce.ts ma 1448 10 2027-03-10 \
+  --source "Ministry of Habous and Islamic Affairs" --url "https://…"
+npx jest __tests__/hijriAnnouncements.test.ts
+```
+
+then commit and push to main. The script refuses an unknown authority, a
+month other than 9 or 10, no source, a non-https link, or a date more than
+two days from the arithmetic calendar. `announcementReminder.ts` opens an
+issue per authority on the evenings one may come (the same workflow as the
+isbat reminder). See docs/ramadan-excused-plan.md §4.10.

@@ -27,6 +27,7 @@ import { enteringMinimal, minimalLook } from '../settings/minimalLook';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { bootMark } from '../boot/bootTimeline';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import {
   DEFAULT_SETTINGS,
@@ -625,6 +626,20 @@ export function PrayerSettingsProvider({
     settings.hijriAdjustDays,
     settings.hijriUserMonthStarts,
     settings.ramadanConfirmEdges,
+  ]);
+
+  // Whose announcement is followed: the setting, and — on Automatic —
+  // the country of the location in use (`hijri/authorities.ts`).
+  useEffect(() => {
+    applyAnnouncementSettings(settings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    settings.hijriAnnouncementAuthority,
+    settings.locationMode,
+    settings.manualLatitude,
+    settings.manualLongitude,
+    settings.lastFetchedLatitude,
+    settings.lastFetchedLongitude,
   ]);
 
   const fullValue = useMemo<Ctx>(
