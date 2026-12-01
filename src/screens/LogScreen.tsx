@@ -39,7 +39,7 @@ import {
 } from 'react-native';
 import { useWindowSize } from '../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
-import { useNavigation, useScrollToTop } from '@react-navigation/native';
+import { useIsFocused, useNavigation, useScrollToTop } from '@react-navigation/native';
 import notifee, { EventType } from '../native/Alerts';
 import { JOURNAL_LOG_ACTION_ID } from '../notifications/prayerNotifications';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -113,17 +113,18 @@ import {
   editExcusedPeriod,
   removeExcusedPeriod,
   setExcusedPreferences,
+  setExcusedScope,
   setExcusedThisDeviceOnly,
   storedExcusedFn,
   switchExcusedOff,
   switchExcusedOn,
 } from '../excused/excusedStore';
 import { addEndInitial, currentSlot, slotConflict } from '../excused/excusedSlots';
-import { ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
+import { needsScope, periodInRamadan, ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
 import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
 import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
-import type { ExcusedStore } from '../excused/excused';
-import { slotLabel } from './log/slotLabel';
+import type { ExcusedScope, ExcusedStore } from '../excused/excused';
+import { periodLabel, scopeLabel, slotLabel } from './log/slotLabel';
 import { ExcusedSlotPicker } from './log/ExcusedSlotPicker';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
@@ -949,26 +950,91 @@ export function LogScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, rowsVersion],
   );
+  /**
+   * The Ramadan question (what a period excuses there: the prayer, the
+   * fast, or both — `ExcusedScope`). Asked once per period, when it reaches
+   * a Ramadan day: right after it is made or changed — BEFORE the fasts to
+   * make up are offered, so a prayer-only period offers none — or, for one
+   * that ran into Ramadan, the next time the Log is looked at. Dismissed,
+   * it counts as both and is not asked again this session; the period's
+   * sheet can still answer it. `scopeDismissed` holds every period handled
+   * this session, answered or not.
+   */
+  const [scopeAsk, setScopeAsk] = useState<string | null>(null);
+  const scopeDismissed = useRef(new Set<string>());
+  const offerAfterScope = useRef(new Set<string>());
+  const focused = useIsFocused();
+  /**
+   * Changes still being written and offered. The question waits for them:
+   * asked in between, it opened under the fasts sheet that followed the
+   * last answer — two sheets at once.
+   */
+  const [excusedBusy, setExcusedBusy] = useState(0);
   const afterExcused = useCallback(
     async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
-      const next = await change;
-      if (!next) return;
-      const fastsNow = (await clearStaleExcusedFasts(next)) ?? store.fasts;
-      const ids = new Set(which(next));
-      const seen = new Set<string>();
-      const offer: OfferedDay[] = [];
-      for (const p of next.periods) {
-        if (!ids.has(p.id) || p.deleted || p.to == null) continue;
-        for (const d of ramadanDaysToOffer(p, fastsNow, ramadanOpts, today)) {
-          if (!seen.has(d.date)) {
-            seen.add(d.date);
-            offer.push(d);
-          }
+      setExcusedBusy(n => n + 1);
+      try {
+        await offerAfter(change, which);
+      } finally {
+        setExcusedBusy(n => n - 1);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.fasts, ramadanOpts, today],
+  );
+  /** Write, clear what no period holds, then ask or offer. `afterExcused` is its only caller. */
+  const offerAfter = async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
+    const next = await change;
+    if (!next) return;
+    const fastsNow = (await clearStaleExcusedFasts(next)) ?? store.fasts;
+    const ids = new Set(which(next));
+    const unasked = next.periods.some(
+      p => ids.has(p.id) && needsScope(p, ramadanOpts, today) && !scopeDismissed.current.has(p.id),
+    );
+    if (next.enabled && unasked) {
+      // The question first; its answer runs this again for these periods.
+      for (const id of ids) offerAfterScope.current.add(id);
+      return;
+    }
+    const seen = new Set<string>();
+    const offer: OfferedDay[] = [];
+    for (const p of next.periods) {
+      if (!ids.has(p.id) || p.deleted || p.to == null) continue;
+      for (const d of ramadanDaysToOffer(p, fastsNow, ramadanOpts, today)) {
+        if (!seen.has(d.date)) {
+          seen.add(d.date);
+          offer.push(d);
         }
       }
-      if (worthOffering(offer)) setOfferedFasts(offer.sort((a, b) => (a.date < b.date ? -1 : 1)));
+    }
+    if (worthOffering(offer)) setOfferedFasts(offer.sort((a, b) => (a.date < b.date ? -1 : 1)));
+  };
+  // A period not yet asked that reaches Ramadan — just made, or one that
+  // ran into it — and nothing else open on the Log: ask.
+  useEffect(() => {
+    if (!focused || !excusedStore.enabled || scopeAsk || slotPick || editingPeriod || offeredFasts || excusedBusy) return;
+    const due = livePeriods(excusedStore.periods).find(
+      p => needsScope(p, ramadanOpts, today) && !scopeDismissed.current.has(p.id),
+    );
+    if (due) setScopeAsk(due.id);
+  }, [focused, excusedStore, ramadanOpts, today, scopeAsk, slotPick, editingPeriod, offeredFasts, excusedBusy]);
+  const answerScope = useCallback(
+    (id: string, scope: ExcusedScope | null) => {
+      // Handled for this session either way — before the sheet closes, so
+      // the check above cannot see the period unanswered again while the
+      // answer is still being written, and ask a second time.
+      scopeDismissed.current.add(id);
+      setScopeAsk(null);
+      const pending = [...offerAfterScope.current];
+      offerAfterScope.current.clear();
+      if (scope == null) {
+        // Not answered: counts as both, as before the question existed.
+        if (pending.length) void afterExcused(Promise.resolve(excusedStore), () => pending);
+        return;
+      }
+      void afterExcused(setExcusedScope(id, scope), () => [...new Set([...pending, id])]);
     },
-    [store.fasts, ramadanOpts, today],
+    [afterExcused, excusedStore],
   );
   /** Switch off, then offer what the periods that were on touched. */
   const endExcused = useCallback(
@@ -1933,18 +1999,51 @@ export function LogScreen() {
                     answers: [
                       { id: 'start', label: t('excused.changeStart', 'Change the start') },
                       ...(p.to ? [{ id: 'end', label: t('excused.changeEnd', 'Change the end') }] : []),
+                      // In Ramadan: what it excuses there, to change.
+                      ...(periodInRamadan(p, ramadanOpts, today)
+                        ? [
+                            {
+                              id: 'scope',
+                              label: t('excused.scopeChange', {
+                                scope: scopeLabel(p.scope ?? 'both', t as never),
+                                defaultValue: 'Excuses: {{scope}}',
+                              }),
+                            },
+                          ]
+                        : []),
                       { id: 'remove', label: t('excused.remove', 'Remove') },
                     ],
                   }}
                   onAnswer={id => {
                     setEditingPeriod(null);
-                    if (id === 'remove') void afterExcused(removeExcusedPeriod(p.id), () => []);
+                    if (id === 'scope') setScopeAsk(p.id);
+                    else if (id === 'remove') void afterExcused(removeExcusedPeriod(p.id), () => []);
                     else if (id === 'start')
                       setSlotPick({ kind: 'start', purpose: 'edit', id: p.id, initial: p.from, other: p.to });
                     else if (p.to)
                       setSlotPick({ kind: 'end', purpose: 'edit', id: p.id, initial: p.to, other: p.from });
                   }}
                   onCancel={() => setEditingPeriod(null)}
+                />
+              );
+            })()
+          : null}
+        {scopeAsk
+          ? (() => {
+              const p = excusedStore.periods.find(x => x.id === scopeAsk);
+              if (!p || p.deleted) return null;
+              return (
+                <RamadanChoiceSheet<ExcusedScope>
+                  question={{
+                    title: t('excused.scopeTitle', 'What does it excuse in Ramadan?'),
+                    body: `${periodLabel(p, t as never, i18n.language)}\n${t(
+                      'excused.scopeBody',
+                      'Some reasons excuse the prayer and the fast, some only one of them. Only what it excuses is kept, never why.',
+                    )}`,
+                    answers: (['both', 'prayer', 'fast'] as const).map(id => ({ id, label: scopeLabel(id, t as never) })),
+                  }}
+                  onAnswer={scope => answerScope(p.id, scope)}
+                  onCancel={() => answerScope(p.id, null)}
                 />
               );
             })()

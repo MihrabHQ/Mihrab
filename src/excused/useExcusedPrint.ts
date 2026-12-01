@@ -15,7 +15,7 @@ import { livePeriods, type ExcusedStore } from './excused';
 export function excusedPrint(store: ExcusedStore): string {
   if (!store.enabled) return '';
   return livePeriods(store.periods)
-    .map(p => `${p.id}:${p.from.date}${p.from.prayer}-${p.to ? `${p.to.date}${p.to.prayer}` : 'on'}`)
+    .map(p => `${p.id}:${p.from.date}${p.from.prayer}-${p.to ? `${p.to.date}${p.to.prayer}` : 'on'}:${p.scope ?? ''}`)
     .join(',');
 }
 

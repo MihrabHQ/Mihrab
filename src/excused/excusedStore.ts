@@ -31,10 +31,12 @@ import {
   NEVER_EXCUSED,
   removePeriod,
   setExcusedPrefs,
+  setPeriodScope,
   turnOff,
   turnOn,
   untangle,
   type ExcusedFn,
+  type ExcusedScope,
   type ExcusedStore,
   type Slot,
 } from './excused';
@@ -182,6 +184,14 @@ export function addExcusedPeriod(from: Slot, to: Slot): Promise<ExcusedStore | n
 export function removeExcusedPeriod(id: string): Promise<ExcusedStore | null> {
   return changeExcused(s => {
     const periods = removePeriod(s.periods, id, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** What a period excuses — the Ramadan question's answer. */
+export function setExcusedScope(id: string, scope: ExcusedScope): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = setPeriodScope(s.periods, id, scope, nowIso());
     return periods === s.periods ? s : { ...s, periods };
   });
 }

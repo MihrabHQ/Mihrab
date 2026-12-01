@@ -14,8 +14,13 @@
  * left alone unless it is ticked. Days it once added (`via: 'excused'`)
  * that no period touches any more are cleared; a row changed by hand (no
  * `via`) is never touched. Counted, never ruled on (D11).
+ *
+ * ONLY A PERIOD THAT EXCUSES THE FAST. In Ramadan a period may excuse the
+ * prayer, the fast or both (`ExcusedScope`, asked once — `needsScope`). A
+ * prayer-only period leaves every fast here as it was: asked about,
+ * notified, never offered or cleared on its account.
  */
-import { compareSlots, livePeriods, type ExcusedPeriod, type ExcusedStore } from './excused';
+import { compareSlots, excusesFast, livePeriods, type ExcusedPeriod, type ExcusedStore } from './excused';
 import { addSlotDays } from './excusedSlots';
 import { findFastEntry, liveFasts, type FastEntry } from '../fasting/fasting';
 import { ramadanDayOfDate } from '../ramadan/ramadanYear';
@@ -31,7 +36,7 @@ export function touchesDay(period: ExcusedPeriod, date: string): boolean {
 /** "Is the fast of `date` excused" — for the check, the notices. Nothing while the feature is off. */
 export function fastExcusedFn(store: ExcusedStore): (date: string) => boolean {
   if (!store.enabled) return () => false;
-  const live = livePeriods(store.periods);
+  const live = livePeriods(store.periods).filter(excusesFast);
   if (live.length === 0) return () => false;
   return date => live.some(p => touchesDay(p, date));
 }
@@ -64,7 +69,7 @@ export function ramadanDaysToOffer(
   opts: RamadanOptions,
   today: string,
 ): OfferedDay[] {
-  if (period.deleted) return [];
+  if (period.deleted || !excusesFast(period)) return [];
   const live = liveFasts(fasts as FastEntry[]);
   const out: OfferedDay[] = [];
   for (const date of daysTouched(period, today)) {
@@ -81,7 +86,7 @@ export function ramadanDaysToOffer(
  * Rows changed by hand (no `via`) are never in this list.
  */
 export function excusedRowsToClear(store: ExcusedStore, fasts: readonly FastEntry[]): string[] {
-  const live = livePeriods(store.periods);
+  const live = livePeriods(store.periods).filter(excusesFast);
   return liveFasts(fasts as FastEntry[])
     .filter(f => f.via === 'excused' && !live.some(p => touchesDay(p, f.date)))
     .map(f => f.date);
@@ -94,4 +99,29 @@ export function excusedRowsToClear(store: ExcusedStore, fasts: readonly FastEntr
  */
 export function worthOffering(days: readonly OfferedDay[]): boolean {
   return days.some(d => d.ticked);
+}
+
+/**
+ * Does any prayer of `period` fall on a Ramadan day — by the user's own
+ * month (`opts`), up to `today` for one still on? Its last prayer's day,
+ * not the day its end falls on: a period that ends at Fajr ends the night
+ * before. Bounded at a year, like `daysTouched`.
+ */
+export function periodInRamadan(period: ExcusedPeriod, opts: RamadanOptions, today: string): boolean {
+  if (period.deleted) return false;
+  const last = period.to ? (period.to.prayer === 'Fajr' ? addSlotDays(period.to.date, -1) : period.to.date) : today;
+  let d = period.from.date;
+  for (let i = 0; i < 400 && d <= last; i++, d = addSlotDays(d, 1)) {
+    if (ramadanDayOfDate(d, opts, today) != null) return true;
+  }
+  return false;
+}
+
+/**
+ * The Ramadan question is due: a live period that reaches Ramadan and has
+ * not been asked what it excuses. Outside Ramadan it never is — there a
+ * period excuses the prayer, and nothing else is at stake.
+ */
+export function needsScope(period: ExcusedPeriod, opts: RamadanOptions, today: string): boolean {
+  return !period.deleted && period.scope === undefined && periodInRamadan(period, opts, today);
 }

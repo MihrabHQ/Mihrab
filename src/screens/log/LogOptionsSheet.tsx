@@ -48,7 +48,7 @@ import { useSyncDialog } from '../sync/useSyncDialog';
 import { StripLegend } from '../../practice/PracticeStrip';
 import { solidColor } from '../../theme/appPalette';
 import type { ExcusedPeriod } from '../../excused/excused';
-import { slotLabel } from './slotLabel';
+import { scopeLabel, slotLabel } from './slotLabel';
 
 export type ExcusedOptions = {
   enabled: boolean;
@@ -218,6 +218,7 @@ export function LogOptionsSheet({
                             when: slotLabel(excused.openPeriod.from, t as never, i18n.language),
                             defaultValue: 'Excused since {{when}}',
                           })}
+                          subtitle={excused.openPeriod.scope ? scopeLabel(excused.openPeriod.scope, t as never) : undefined}
                           onPress={then(() => excused.onEdit(excused.openPeriod!.id))}
                         />
                         <Row
@@ -264,6 +265,8 @@ export function LogOptionsSheet({
                                 defaultValue: '{{from}} – now',
                               })
                         }
+                        // Answered in Ramadan: what it excuses there.
+                        subtitle={p.scope ? scopeLabel(p.scope, t as never) : undefined}
                         onPress={then(() => excused.onEdit(p.id))}
                       />
                     ))}

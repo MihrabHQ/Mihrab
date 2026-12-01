@@ -25,6 +25,20 @@ export const EXCUSED_PRAYERS: readonly JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr'
 
 export type Slot = { date: string; prayer: JournalPrayer };
 
+/**
+ * WHAT A PERIOD EXCUSES. Outside Ramadan only the prayer is at stake, and a
+ * period excuses it. In Ramadan some reasons excuse the prayer and the
+ * fast, some only the fast (travel), some only the prayer — so there the
+ * Log asks, once, when a period reaches a Ramadan day.
+ * - absent: not asked yet — counts as both, as every period did before;
+ * - 'both': the prayers and the fasts it covers;
+ * - 'prayer': the prayers only; Ramadan still asks about the fast;
+ * - 'fast': the fasts only; the prayers are owed and counted as usual.
+ * Never a reason: only what it excuses.
+ */
+export type ExcusedScope = 'both' | 'prayer' | 'fast';
+export const EXCUSED_SCOPES: readonly ExcusedScope[] = ['both', 'prayer', 'fast'];
+
 export type ExcusedPeriod = {
   id: string;
   /** The first excused prayer (inclusive). */
@@ -35,7 +49,19 @@ export type ExcusedPeriod = {
   updatedAt: string;
   /** A removal, carried so it reaches the other devices. */
   deleted?: true;
+  /** What it excuses; absent until asked (counts as both). See `ExcusedScope`. */
+  scope?: ExcusedScope;
 };
+
+/** Does this period excuse the prayers it covers? Not a fasting-only one. */
+export function excusesPrayer(p: ExcusedPeriod): boolean {
+  return p.scope !== 'fast';
+}
+
+/** Does this period excuse the fasts it touches? Not a prayer-only one. */
+export function excusesFast(p: ExcusedPeriod): boolean {
+  return p.scope !== 'prayer';
+}
 
 export type ExcusedStore = {
   v: 1;
@@ -116,6 +142,7 @@ function coercePeriod(v: unknown): ExcusedPeriod | null {
     to,
     updatedAt: o.updatedAt,
     ...(o.deleted === true ? { deleted: true as const } : {}),
+    ...(EXCUSED_SCOPES.includes(o.scope as ExcusedScope) ? { scope: o.scope as ExcusedScope } : {}),
   };
 }
 
@@ -181,7 +208,7 @@ export function isExcused(
   journal: readonly JournalEntry[] = [],
 ): boolean {
   const slot = { date, prayer };
-  if (!periods.some(p => covers(p, slot))) return false;
+  if (!periods.some(p => excusesPrayer(p) && covers(p, slot))) return false;
   return !journal.some(e => e.date === date && e.prayer === prayer && isLogged(e));
 }
 
@@ -302,39 +329,103 @@ export function removePeriod(periods: readonly ExcusedPeriod[], id: string, now:
   return periods.map(x => (x.id === id ? { ...x, deleted: true as const, updatedAt: now } : x));
 }
 
+/** Set what a period excuses (the Ramadan question's answer). Unchanged for an unknown or removed id, or the same answer. */
+export function setPeriodScope(
+  periods: readonly ExcusedPeriod[],
+  id: string,
+  scope: ExcusedScope,
+  now: string,
+): ExcusedPeriod[] {
+  const p = periods.find(x => x.id === id);
+  if (!p || p.deleted || p.scope === scope) return periods as ExcusedPeriod[];
+  return periods.map(x => (x.id === id ? { ...x, scope, updatedAt: now } : x));
+}
+
 /**
- * Periods that share a prayer, made one. Every change on a device refuses
- * an overlap, so this only meets one that two devices made apart before
- * they synced (each opened a period, say). Not done in the merge, which
- * must stay a plain join; done on the next write here (`changeExcused`),
- * which a sync that brought one asks for (`afterChange`).
+ * Periods that share a prayer, made apart again. Every change on a device
+ * refuses an overlap, so this only meets one that two devices made apart
+ * before they synced (each opened a period, say). Not done in the merge,
+ * which must stay a plain join; done on the next write here
+ * (`changeExcused`), which a sync that brought one asks for (`afterChange`).
  *
- * Each group of overlapping periods keeps its earliest (by start, then
- * id — the same on every device), stretched to cover them all and still
- * on if any was; the rest are removed. Nothing excused stops being
- * excused, and nothing else becomes so. Periods that only touch are left
- * as they are. Unchanged (the same array) when nothing overlaps.
+ * EXACT, IN BOTH THINGS EXCUSED. Each group of overlapping periods is cut
+ * at every start and end in it, and each piece gets what the group excused
+ * there — the prayer, the fast, or both — then neighbouring pieces that
+ * excuse the same are joined. So no prayer and no fast changes whether it
+ * is excused; only which records say so. When the group agreed on what it
+ * excuses, that is one period: its earliest (by start, then id — the same
+ * on every device), stretched to cover them all. Pieces past the first take
+ * ids made from the first's, so two devices mending the same merge write
+ * the same records. The rest are removed. Periods that only touch are left
+ * as they are, and so is a period the mending did not change.
  */
 export function untangle(periods: readonly ExcusedPeriod[], now: string): ExcusedPeriod[] {
   if (!hasOverlap(periods)) return periods as ExcusedPeriod[];
-  const replaced = new Map<string, ExcusedPeriod>();
-  let keep: ExcusedPeriod | null = null;
-  let to: Slot | null = null;
-  const close = () => {
-    if (keep && !sameSlot(keep.to, to)) replaced.set(keep.id, { ...keep, to, updatedAt: now });
-  };
+  const groups: ExcusedPeriod[][] = [];
+  let reach: Slot | null = null;
   for (const p of sortPeriods(livePeriods(periods))) {
-    if (keep && rangesOverlap({ from: keep.from, to }, p)) {
-      to = to == null || p.to == null ? null : compareSlots(p.to, to) > 0 ? p.to : to;
-      replaced.set(p.id, { ...p, deleted: true as const, updatedAt: now });
+    const last = groups[groups.length - 1];
+    // Still inside the group: it starts before the group's furthest end (or the group is still on).
+    if (last && (reach == null || compareSlots(p.from, reach) < 0)) {
+      last.push(p);
+      if (reach != null) reach = p.to == null ? null : compareSlots(p.to, reach) > 0 ? p.to : reach;
     } else {
-      close();
-      keep = p;
-      to = p.to;
+      groups.push([p]);
+      reach = p.to;
     }
   }
-  close();
-  return sortPeriods(periods.map(p => replaced.get(p.id) ?? p));
+  const out = new Map(periods.map(p => [p.id, p] as const));
+  for (const group of groups) {
+    if (group.length < 2) continue;
+    const pieces = piecesOf(group);
+    const base = group[0].id.slice(0, 56);
+    const kept = new Set<string>();
+    pieces.forEach((piece, k) => {
+      const id = k === 0 ? group[0].id : `${base}-u${k}`;
+      kept.add(id);
+      const was = out.get(id);
+      const same =
+        was && !was.deleted && compareSlots(was.from, piece.from) === 0 && sameSlot(was.to, piece.to) && was.scope === piece.scope;
+      if (same) return;
+      out.set(id, {
+        id,
+        from: piece.from,
+        to: piece.to,
+        updatedAt: now,
+        ...(piece.scope ? { scope: piece.scope } : {}),
+      });
+    });
+    for (const p of group) {
+      if (!kept.has(p.id)) out.set(p.id, { ...p, deleted: true as const, updatedAt: now });
+    }
+  }
+  return sortPeriods(out.values());
+}
+
+type Piece = { from: Slot; to: Slot | null; scope?: ExcusedScope };
+
+/** A group cut at every start and end, each piece with what the group excused there; like neighbours joined. */
+function piecesOf(group: readonly ExcusedPeriod[]): Piece[] {
+  const cuts: Slot[] = [];
+  for (const p of group) for (const x of [p.from, p.to]) if (x && !cuts.some(c => compareSlots(c, x) === 0)) cuts.push(x);
+  cuts.sort(compareSlots);
+  const anyOn = group.some(p => p.to == null);
+  const pieces: Piece[] = [];
+  cuts.forEach((from, i) => {
+    const to = cuts[i + 1] ?? null;
+    if (to == null && !anyOn) return;
+    const here = group.filter(p => covers(p, from));
+    if (here.length === 0) return;
+    const prayer = here.some(excusesPrayer);
+    const fast = here.some(excusesFast);
+    // Not asked anywhere here: still not asked. Otherwise the answer the pieces add up to.
+    const scope: ExcusedScope | undefined =
+      prayer && fast ? (here.every(p => p.scope === undefined) ? undefined : 'both') : prayer ? 'prayer' : 'fast';
+    const prev = pieces[pieces.length - 1];
+    if (prev && prev.to && compareSlots(prev.to, from) === 0 && prev.scope === scope) prev.to = to;
+    else pieces.push({ from, to, ...(scope ? { scope } : {}) });
+  });
+  return pieces;
 }
 
 function sameSlot(a: Slot | null, b: Slot | null): boolean {
@@ -413,7 +504,8 @@ export const NEVER_EXCUSED: ExcusedFn = () => false;
 
 /** The predicate for a list of periods (`NEVER_EXCUSED` when none is live). */
 export function excusedFn(periods: readonly ExcusedPeriod[]): ExcusedFn {
-  const live = livePeriods(periods);
+  // A fasting-only period leaves its prayers owed.
+  const live = livePeriods(periods).filter(excusesPrayer);
   if (live.length === 0) return NEVER_EXCUSED;
   return (date, prayer) => live.some(p => covers(p, { date, prayer }));
 }
@@ -445,7 +537,9 @@ export type LogPause = { from: Slot; to: Slot | null };
 export function logPauses(store: ExcusedStore, today: string): LogPause[] {
   if (!store.enabled) return [];
   const dawn: Slot = { date: today, prayer: 'Fajr' };
+  // A fasting-only period leaves the widget offering its prayers.
   return livePeriods(store.periods)
+    .filter(excusesPrayer)
     .filter(p => p.to == null || compareSlots(p.to, dawn) > 0)
     .map(p => ({
       from: compareSlots(p.from, dawn) < 0 ? dawn : { date: p.from.date, prayer: p.from.prayer },

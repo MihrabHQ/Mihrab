@@ -170,6 +170,17 @@ describe('excused days in the options sheet', () => {
     expect(texts(r)).toContain('Close');
   });
 
+  it('an answered period says what it excuses under its dates; an unasked one says nothing', async () => {
+    const { r } = await sheet(
+      options({ openPeriod: { ...open, scope: 'fast' }, periods: [{ ...past, scope: 'prayer' }] }),
+    );
+    const shown = texts(r);
+    expect(shown).toContain('Fasting only');
+    expect(shown).toContain('Prayer only');
+    const plain = await sheet(options({ openPeriod: open, periods: [past] }));
+    expect(texts(plain.r).join(' ')).not.toMatch(/Prayer only|Fasting only|Prayer and fasting/);
+  });
+
   it('names no reason and no person', async () => {
     const { r } = await sheet(options({ openPeriod: open, periods: [past] }));
     expect(texts(r).join(' ')).not.toMatch(/\b(she|her|period of|menstru|nifas|hayd)\b/i);
@@ -292,6 +303,19 @@ describe('the Excused chip on a prayer row', () => {
     // A period after this prayer: a past one starting here, its end asked next.
     expect(src).toMatch(/const later = livePeriods\(excusedStore\.periods\)\.some\(p => compareSlots\(p\.from, slot\) > 0\);/);
     expect(src).toMatch(/purpose: later \? 'add-start' : 'on',\s*initial: slot,/);
+    // In Ramadan the question comes first: a changed period not yet asked
+    // holds the fasts offer back until it is answered (or dismissed).
+    expect(src).toMatch(/needsScope\(p, ramadanOpts, today\) && !scopeDismissed\.current\.has\(p\.id\),\s*\);\s*if \(next\.enabled && unasked\) \{\s*\/\/[^\n]*\n\s*for \(const id of ids\) offerAfterScope\.current\.add\(id\);\s*return;/);
+    // Asked only on the focused Log, and never over another sheet.
+    expect(src).toMatch(/if \(!focused \|\| !excusedStore\.enabled \|\| scopeAsk \|\| slotPick \|\| editingPeriod \|\| offeredFasts \|\| excusedBusy\) return;/);
+    // And not while a change is still being written and offered: every change counts itself in and out.
+    expect(src).toMatch(/setExcusedBusy\(n => n \+ 1\);\s*try \{\s*await offerAfter\(change, which\);\s*\} finally \{\s*setExcusedBusy\(n => n - 1\);/);
+    // Handled before the sheet closes, so it is not asked twice while the answer is written.
+    expect(src).toMatch(/\(id: string, scope: ExcusedScope \| null\) => \{(?:\s*\/\/[^\n]*)*\s*scopeDismissed\.current\.add\(id\);\s*setScopeAsk\(null\);/);
+    // The answer is written, then the offer runs for the held periods and this one.
+    expect(src).toMatch(/void afterExcused\(setExcusedScope\(id, scope\), \(\) => \[\.\.\.new Set\(\[\.\.\.pending, id\]\)\]\);/);
+    // The period's sheet can change the answer, only when it reaches Ramadan.
+    expect(src).toMatch(/\.\.\.\(periodInRamadan\(p, ramadanOpts, today\)\s*\?\s*\[\s*\{\s*id: 'scope'/);
     // The picker is told what would overlap.
     expect(src).toMatch(/overlap=\{s => slotConflict\(excusedStore\.periods, slotPick, s\)\}/);
   });

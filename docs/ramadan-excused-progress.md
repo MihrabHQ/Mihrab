@@ -2227,3 +2227,66 @@ Found while testing: the emulator still holds three periods from
 February 2027, made when its clock was moved. With a period after today,
 starting one today rightly asks for its end. The same happens to anyone
 whose other device had its clock ahead.
+
+## Prayer, fast, or both — asked in Ramadan (2026-12-01)
+
+Asked for: the excuse exempts prayer all year outside Ramadan; in Ramadan
+it asks whether it is for prayer, fasting or both, since some excuses
+cover one and not the other.
+
+**Model.** `ExcusedPeriod.scope?: 'both' | 'prayer' | 'fast'`. Absent
+means not asked, and counts as both, as every period did before. Kept
+through a read; any other value is dropped. It travels with the period
+(the newer wins). Never a reason.
+
+**Readers.**
+- Prayer side (`excusesPrayer`): `excusedFn`, `isExcused`, `logPauses`.
+  That is everything prayer-side: streak, graph, "N of 5", fill buttons,
+  end-of-day prompt, the Log widget, "Log prayer" on alerts. A
+  fasting-only period leaves its prayers owed.
+- Fast side (`excusesFast`): `fastExcusedFn`, `ramadanDaysToOffer`,
+  `excusedRowsToClear`. That is Today's fast check, the fast and Suhoor
+  notices, the fasts to make up. A prayer-only period leaves the fasts
+  asked about. Switching a period to prayer-only clears the make-up rows
+  it added.
+- `excusedPrint` includes the answer, so the alerts are re-planned when it
+  changes.
+
+**When it asks.** `needsScope`: live, not asked, and a prayer of it falls
+on a Ramadan day by the user's own month (`periodInRamadan`; a period
+ending at Fajr ended the night before). On the Log, while it is in front
+and nothing else is open or being written:
+- right after a change: the offer of fasts to make up waits for the
+  answer;
+- a period that ran into Ramadan: the next time the Log is looked at.
+Cancel counts as both and is not asked again this session. The period's
+sheet has "Excuses: …" to change it, only for periods that reach Ramadan.
+The ⋯ menu shows each answered period's answer under its dates. Six
+strings in all 13 (Russian uses намаз, as `ruPlurals` requires).
+
+**Overlap.** Still global: two periods never share a prayer, whatever
+their answers. `untangle` (sync only) now cuts a mixed group at every
+start and end, gives each piece what the group excused there, and joins
+like neighbours, so neither the prayer side nor the fast side changes.
+
+**Two races found on the emulator and fixed.**
+- The question came back for the period just answered: clearing the
+  sheet let the check run before the answer was written. Periods are now
+  marked handled before the sheet closes.
+- The fasts offer opened over the next question. The question now waits
+  while a change is being written and offered (`excusedBusy`).
+
+**Tests.**
+- `excusedScope.test.ts` (27): the record; each reader by answer;
+  feature off; when it is due (before and after Ramadan begins, the Fajr
+  edge, Eid's eve, removed); mending mixed overlaps exactly; 400 random
+  mixed groups (no overlap left, both sides unchanged, the same in any
+  order).
+- `excusedOptions`: the menu shows answers; source checks for the order
+  (ask before offer, handled before close, busy wait).
+
+**Emulator** (the February 2027 periods lie in Ramadan 1448): the Log
+asked about each in turn, once each. Answering "Prayer and fasting" for
+Feb 15 Isha – Feb 18 Fajr offered the 16th and 17th. Changing Feb 10–12
+from "Prayer only" to "Fasting only" in its sheet offered its fasts. The
+menu showed all three answers. Nothing was added (Not now).
