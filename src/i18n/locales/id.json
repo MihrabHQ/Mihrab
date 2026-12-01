@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "Waktu {{prayer}} belum masuk",
     "passedTitle": "Catat {{prayer}} · {{day}}",
     "passedBody": "Waktunya telah lewat. Bagaimana dikerjakannya?",
-    "passedFirstBody": "Waktu pertamanya telah lewat dan waktu kedua masih berjalan. Dikerjakan pada waktu pertama, atau setelahnya?"
+    "passedFirstBody": "Waktu pertamanya telah lewat dan waktu kedua masih berjalan. Dikerjakan pada waktu pertama, atau setelahnya?",
+    "quickLogExcused": "{{prayer}}: uzur. Ketuk untuk mencatatnya."
   },
   "events": {
     "islamicNewYear": "Tahun Baru Hijriyah",
@@ -2363,7 +2364,8 @@
     "setUpSync": "Siapkan sinkronisasi",
     "legendTitle": "Arti grafik",
     "fastRow": "Puasa",
-    "sunnahRow": "Sunah"
+    "sunnahRow": "Sunah",
+    "excusedLegend": "Uzur"
   },
   "endOfDay": {
     "title": "Catat salat hari ini?",

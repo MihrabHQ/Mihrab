@@ -26,7 +26,7 @@ import {
 } from '../journal/journal';
 import { coerceFastEntries, type FastEntry } from '../fasting/fasting';
 import { coerceSunnahLog, type SunnahLog } from '../journal/sunnah';
-import { coerceExcused, EMPTY_EXCUSED, type ExcusedStore } from '../excused/excused';
+import { coerceExcused, EMPTY_EXCUSED, EXCUSED_PRAYERS, excusedFn, type ExcusedStore } from '../excused/excused';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 export const JOURNAL_KEY = 'prayerapp.journal.v1';
@@ -262,6 +262,11 @@ export type PracticeToday = {
   hydrated: boolean;
   /** How many of the five salāh have a journal entry today. */
   logged: number;
+  /**
+   * How many of today's five are excused — unlogged, inside a period
+   * (docs/ramadan-excused-plan.md §4.6). "N of M" counts out of the rest.
+   */
+  excused: number;
   /** True when today carries a fast entry. */
   fasted: boolean;
   fastType: FastEntry['type'] | null;
@@ -314,11 +319,14 @@ export function usePracticeToday(): PracticeToday {
   const today = dayKey(new Date(clock));
   // Not a tombstone: a fast taken off today is carried for sync, not kept.
   const fast = d.fasts.find(f => f.date === today && f.cleared !== true) ?? null;
+  const isExcusedToday = excusedFn(d.excused.periods);
+  const loggedToday = new Set(d.journal.filter(e => e.date === today && isLogged(e)).map(e => e.prayer));
   return {
     hydrated: data != null,
     // Tombstones are not logged prayers — see `JournalStatus`. Counting one
     // would put a tick on the Home card for a prayer the user un-logged.
     logged: d.journal.filter(e => e.date === today && isLogged(e)).length,
+    excused: EXCUSED_PRAYERS.filter(p => !loggedToday.has(p) && isExcusedToday(today, p)).length,
     fasted: fast != null,
     fastType: fast?.type ?? null,
     dhikrSets: d.dhikr[today] ?? 0,

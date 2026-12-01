@@ -310,3 +310,23 @@ export function mergeExcused(local: ExcusedStore, incoming: ExcusedStore): Excus
     periods: sortPeriods(byId.values()),
   };
 }
+
+// ── For the readers (T12) ───────────────────────────────────────────────
+
+/**
+ * "Is this prayer inside a live period" — the predicate every reader of the
+ * journal is handed (docs/ramadan-excused-plan.md §4.6, T12). It does NOT
+ * look at the journal: each reader checks its own entry first, because a
+ * prayer logged inside a period is logged, not excused.
+ */
+export type ExcusedFn = (date: string, prayer: JournalPrayer) => boolean;
+
+/** No periods: every reader takes exactly the path it took before. */
+export const NEVER_EXCUSED: ExcusedFn = () => false;
+
+/** The predicate for a list of periods (`NEVER_EXCUSED` when none is live). */
+export function excusedFn(periods: readonly ExcusedPeriod[]): ExcusedFn {
+  const live = livePeriods(periods);
+  if (live.length === 0) return NEVER_EXCUSED;
+  return (date, prayer) => live.some(p => covers(p, { date, prayer }));
+}

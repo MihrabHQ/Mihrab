@@ -1902,7 +1902,8 @@
     "quickLogNotYet": "{{prayer}} aún no ha llegado",
     "passedTitle": "Registrar {{prayer}} · {{day}}",
     "passedBody": "Su tiempo ya pasó. ¿Cómo se rezó?",
-    "passedFirstBody": "Su primer tiempo ya pasó y el segundo sigue abierto. ¿Se rezó en el primer tiempo o después?"
+    "passedFirstBody": "Su primer tiempo ya pasó y el segundo sigue abierto. ¿Se rezó en el primer tiempo o después?",
+    "quickLogExcused": "{{prayer}}: exenta. Toca para registrarla."
   },
   "events": {
     "islamicNewYear": "Año Nuevo islámico",
@@ -2364,7 +2365,8 @@
     "setUpSync": "Configurar la sincronización",
     "legendTitle": "Qué muestra el gráfico",
     "fastRow": "Ayuno",
-    "sunnahRow": "Sunna"
+    "sunnahRow": "Sunna",
+    "excusedLegend": "Exenta"
   },
   "endOfDay": {
     "title": "¿Registrar las oraciones de hoy?",

@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "{{prayer}} کا وقت ابھی نہیں آیا",
     "passedTitle": "{{prayer}} درج کریں · {{day}}",
     "passedBody": "اس کا وقت گزر چکا ہے۔ یہ کیسے پڑھی گئی؟",
-    "passedFirstBody": "اس کا پہلا وقت گزر چکا ہے اور دوسرا ابھی باقی ہے۔ کیا یہ پہلے وقت میں پڑھی گئی، یا اس کے بعد؟"
+    "passedFirstBody": "اس کا پہلا وقت گزر چکا ہے اور دوسرا ابھی باقی ہے۔ کیا یہ پہلے وقت میں پڑھی گئی، یا اس کے بعد؟",
+    "quickLogExcused": "{{prayer}}: معاف۔ درج کرنے کے لیے ٹیپ کریں۔"
   },
   "events": {
     "islamicNewYear": "اسلامی نیا سال",
@@ -2363,7 +2364,8 @@
     "setUpSync": "سنک سیٹ اپ کریں",
     "legendTitle": "گراف کیا دکھاتا ہے",
     "fastRow": "روزہ",
-    "sunnahRow": "سنت"
+    "sunnahRow": "سنت",
+    "excusedLegend": "معاف"
   },
   "endOfDay": {
     "title": "آج کی نمازیں درج کریں؟",

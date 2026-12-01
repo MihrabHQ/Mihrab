@@ -70,6 +70,8 @@ export type TimesSheetRow = {
   alert?: { mode: PrayerAlertMode; onCycle: () => void; emphasised: boolean };
   log?: {
     status: LoggedStatus | null;
+    /** Unlogged and inside an excused period (§4.6). */
+    excused?: boolean;
     phase: QuickLogPhase;
     ready: boolean;
     onToggle: () => void;
@@ -416,6 +418,7 @@ function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
               {row.log ? (
                 <LogCheck
                   status={row.log.status}
+                  excused={row.log.excused}
                   phase={row.log.phase}
                   ready={row.log.ready}
                   palette={palette}

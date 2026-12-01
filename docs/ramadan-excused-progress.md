@@ -1334,3 +1334,93 @@ and hadith stores behind (it removes journal, fasting, location and now
 excused) — older than this work; say if it should clear them too.
 
 **Strings needing native review.** None.
+
+## T12 — Excused, in every reader (2026-12-01)
+
+**What changed for the user.** Nothing until a period exists (T13 adds the
+switch). With one: the on-time streak and the best streak skip a fully
+excused day and count a partly excused day that was otherwise on time;
+the Log's graph draws an excused prayer as its own neutral mark (the pale
+cell with a dot) and no longer counts it as unaccounted; the key names
+the mark once the feature is on; Today's "N of 5 prayers logged" counts
+out of the prayers that were owed; the end-of-day prompt is not sent for
+a day whose unlogged prayers are all excused, and its "log all" leaves
+excused prayers empty; "Mark all on time", "Fill in earlier days" and
+"Fill the past three months" skip them; a Mālikī second-time alert for an
+excused prayer is not scheduled; the check on Today draws an excused
+prayer as a dashed ring with a dot, and a tap still logs it. The owed
+list and adhan alerts are unchanged.
+
+**Files.** `excused/excused.ts` (`ExcusedFn`, `NEVER_EXCUSED`,
+`excusedFn`), `excused/excusedStore.ts` (`storedExcusedFn`),
+`journal/journal.ts` (`ExcusedPredicate`, `NO_EXCUSED`, `streakKind`
+replacing `isPerfect`; both streaks and `scoreByDay` take the predicate),
+`practice/stripRecord.ts` + `PracticeStrip.tsx` (the mark, the key),
+`practice/practiceStore.ts` (`usePracticeToday().excused`),
+`screens/home/TodaySummary.tsx`, `notifications/endOfDayLog.ts`,
+`journal/backfill.ts`, `journal/fillMonths.ts`, `journal/loggedPrayers.ts`
+(`answeredByDate`), `notifications/prayerNotifications.ts` (the two reads
+of the answered set, nothing else), `journal/quickLog.ts` (`excusedOn`),
+`screens/home/TodayCard.tsx`, `PrayerRow.tsx`, `TodayTimesSheet.tsx`,
+`LogCheck.tsx`, `screens/LogScreen.tsx`, `screens/log/LogOptionsSheet.tsx`,
+`widget/collectWidgetExtras.ts` (the widget's streaks),
+`notifications/prayerLogAction.ts` (the end-of-day retire after a
+notification log), 13 locales (2 keys).
+
+**Tests added.** `__tests__/excusedReaders.test.ts` (two zones; the alert
+case in the runner's zone, as its own suite does): with no periods every
+changed function equals its old call on a mixed journal; a streak across
+seven fully excused days is 6, not 3, current and best; a partly excused
+perfect day; a late prayer inside a period still breaks; a fully excused
+today; the score's `excused`; the strip's marks and `unaccounted`; the
+owed list unchanged; the end-of-day "fully logged" and "log all"; both
+fills (a fully excused day is not a day to fill); "mark all on time"
+(source); the alert dropped through the real builder, and the scheduler's
+two call sites (source); the check and "N of 5" (source).
+`__tests__/excusedJournalUntouched.test.ts`: on, edit, off and remove
+leave the stored journal byte-identical and write only the excused key;
+"log all" from the notification fills only Fajr when Dhuhr onward is
+excused, and all five with nothing excused.
+
+Three source-reading tests matched the exact old text and now match the
+new lines (`redesignPhase1`: the fraction is out of `total`;
+`quickLog.test`: the end-of-day call passes the predicate;
+`heroSkyEdgeCases`: `<StripLegend showExcused={showExcusedKey} />`) —
+each asserts the same thing, now in its new form.
+
+**Commands run and their result.** `npm run preflight` green: 780 suites,
+11,351 tests (and again after the device fix below).
+
+**Checked on a device.** `Mihrab_Shots_37`, with two periods seeded by a
+temporary development-only line (not committed; the store emptied after):
+the strip's dots on two fully excused days and on today's last three
+prayers; Today's dashed checks. Found and fixed: after the period was
+switched off the rings stayed dashed — Android keeps a dashed border when
+the style is removed — so the base ring now states `borderStyle: 'solid'`;
+checked solid again after on → off. Screenshots in
+`~/Downloads/mihrab-ramadan-review/T12/`.
+
+**Not verified.** The end-of-day prompt and the second-time alerts with a
+period on a device (by test); the widget's streak with a period; the
+Log's day rows still read "Not yet — its time has not come" for an
+excused prayer (not in the §4.6 table — see below); iOS, web, desktop.
+
+**Differences from the plan and why.** The predicate takes only "inside
+a period"; each reader checks its own journal entry first, so "logged
+wins" is applied once, where the entry is. The answered set is built in
+`prayerNotifications.ts` from the two reads it already made plus the
+periods (`answeredByDate`), not by a new reader, so the existing tests'
+mocks still hold. The end-of-day "log all" from the notification reads
+the periods strictly, like the journal.
+
+**For the maintainer to decide.**
+1. The Log's rows for an excused prayer: still the four chips and "Not
+   yet…". Should they say "Excused" (T13 is the natural place)?
+2. Turning a period on or off does not yet reschedule the end-of-day
+   prompt or the second-time alerts (their resync prints do not include
+   the periods). T13's switch should trigger a resync; noted there.
+
+**Strings needing native review.** `log.excusedLegend`,
+`journal.quickLogExcused` — twelve languages. German uses "Entfällt"
+(lapses) rather than a word naming a person; Arabic معفاة and Urdu معاف
+agree with "prayer" (صلاة), not with the person.

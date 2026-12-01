@@ -1097,6 +1097,12 @@ what it returned before (assert it against the existing fixtures).
 
 ### T13 — Excused: the switch, the periods, the check-in
 
+*(Added after T12.)* Turning a period on, off, or editing it must
+reschedule the end-of-day prompt and the prayer alerts (the Mālikī
+second-time alerts read the excused set): their resync prints do not
+include the periods. And decide with the maintainer whether the Log's
+rows say "Excused" for an excused prayer (T12 left them as they were).
+
 **Read first** `src/screens/log/LogOptionsSheet.tsx`,
 `src/screens/LogScreen.tsx` (the header area and the day column),
 `src/screens/settings/LogRemindersGroup.tsx`,

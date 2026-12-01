@@ -1902,7 +1902,8 @@
     "quickLogNotYet": "{{prayer}} n’est pas encore arrivée",
     "passedTitle": "Consigner {{prayer}} · {{day}}",
     "passedBody": "Son heure est passée. Comment a-t-elle été priée ?",
-    "passedFirstBody": "Son premier temps est passé et le second court encore. A-t-elle été priée dans le premier temps, ou après ?"
+    "passedFirstBody": "Son premier temps est passé et le second court encore. A-t-elle été priée dans le premier temps, ou après ?",
+    "quickLogExcused": "{{prayer}} : dispensée. Touchez pour l’enregistrer."
   },
   "events": {
     "islamicNewYear": "Nouvel an hijri",
@@ -2364,7 +2365,8 @@
     "setUpSync": "Configurer la synchronisation",
     "legendTitle": "Ce que montre le graphique",
     "fastRow": "Jeûne",
-    "sunnahRow": "Sunna"
+    "sunnahRow": "Sunna",
+    "excusedLegend": "Dispensée"
   },
   "endOfDay": {
     "title": "Consigner les prières du jour ?",

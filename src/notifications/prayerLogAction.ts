@@ -63,6 +63,7 @@ import { dropDaruriAlertsForLogged } from './prayerNotifications';
 import { flushRecordSync } from '../sync/recordChanged';
 import { statusForExternalLog } from '../journal/logTiming';
 import { quiet } from '../utils/quiet';
+import { storedExcusedFn } from '../excused/excusedStore';
 
 /**
  * The action's id. Defined HERE and re-exported to `prayerNotifications`
@@ -220,7 +221,7 @@ export async function logPrayerOnTime(
   notifyPracticeChanged();
   // Logging the fifth prayer of the day should retire that evening's
   // "log today's prayers?" prompt — see syncEndOfDayReminderForDay.
-  await syncEndOfDayReminderForDay(date, next).catch(() => {});
+  await syncEndOfDayReminderForDay(date, next, await storedExcusedFn()).catch(() => {});
   // And this prayer's own second-time alerts, for the same reason one
   // step earlier: they would tell someone who has just recorded a prayer
   // that its window is closing, and then that it has expired.

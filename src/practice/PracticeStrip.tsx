@@ -15,6 +15,10 @@
  * strip whose first weeks are holes reads as misplaced. No rings, no corner
  * dots, no edges on empty days — the record's shape comes from the days that have something
  * in them, and a bright screen is answered by the ink's own contrast.
+ *
+ * An excused prayer (docs/ramadan-excused-plan.md §4.6, D8) is the empty
+ * cell with a small dot in its middle: not a gap, not a prayer, and no
+ * colour that could be read as either.
  */
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
@@ -248,6 +252,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
               day.fasted ? t('log.fasted', 'fasted') : '',
               day.sunnah >= 1 ? t('sunnah.a11yAll', 'all sunnah') : '',
               day.qiyam ? t('sunnah.qiyam', 'Qiyam al-Layl') : '',
+              day.excused?.some(Boolean) ? t('log.excusedLegend', 'Excused') : '',
               day.unaccounted ? t('log.unlogged') : '',
             ]
               .filter(Boolean)
@@ -276,9 +281,15 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
                 {selected ? (
                   <View pointerEvents="none" style={[styles.lit, { backgroundColor: solidColor(palette, 'accentBg') }]} />
                 ) : null}
-                {day.prayers.map((status, i) => (
-                  <View key={i} style={[styles.cell, prayerCell(status, day)]} />
-                ))}
+                {day.prayers.map((status, i) =>
+                  !day.future && day.excused?.[i] ? (
+                    <View key={i} style={[styles.cell, faint, styles.excusedCell]}>
+                      <View style={[styles.excusedDot, { backgroundColor: withAlpha(ink, 0.4) }]} />
+                    </View>
+                  ) : (
+                    <View key={i} style={[styles.cell, prayerCell(status, day)]} />
+                  ),
+                )}
                 <View
                   style={[
                     styles.cell,
@@ -316,22 +327,28 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
 export const PracticeStrip = memo(PracticeStripImpl);
 
 /** What the cells mean, in words — for the options sheet's key. */
-export function StripLegend() {
+export function StripLegend({ showExcused = false }: { showExcused?: boolean } = {}) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const ink = String(palette.textSolid);
-  const items: Array<[object, string]> = [
+  const items: Array<[object, string, boolean?]> = [
     [{ backgroundColor: withAlpha(ink, 0.85) }, t('journal.status.on-time')],
     [{ backgroundColor: withAlpha(ink, 0.38) }, t('journal.status.late')],
     [{ borderWidth: HOLLOW, borderColor: withAlpha(ink, 0.85) }, t('journal.status.qadha')],
     [{ backgroundColor: withAlpha(solidColor(palette, 'danger'), 0.8) }, t('journal.status.missed')],
     [{ backgroundColor: String(palette.accentSolid) }, t('log.fastRow', 'Fast')],
+    // Only once the feature is switched on: the key must not announce it.
+    ...(showExcused
+      ? [[{ backgroundColor: withAlpha(ink, 0.07) }, t('log.excusedLegend', 'Excused'), true] as [object, string, boolean]]
+      : []),
   ];
   return (
     <View style={styles.legend}>
-      {items.map(([style, label], i) => (
+      {items.map(([style, label, dot], i) => (
         <View key={i} style={styles.legendItem}>
-          <View style={[styles.cell, style]} />
+          <View style={[styles.cell, style, dot && styles.excusedCell]}>
+            {dot ? <View style={[styles.excusedDot, { backgroundColor: withAlpha(ink, 0.4) }]} /> : null}
+          </View>
           <Text style={[styles.labelText, { color: palette.muted }]}>{label}</Text>
         </View>
       ))}
@@ -379,5 +396,7 @@ const styles = StyleSheet.create({
   cellNone: { backgroundColor: 'transparent' },
   sunnahBar: { width: '100%' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.md, marginTop: SPACING.sm },
+  excusedCell: { alignItems: 'center', justifyContent: 'center' },
+  excusedDot: { width: 3, height: 3, borderRadius: 1.5 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs },
 });

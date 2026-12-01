@@ -15,6 +15,8 @@
 import {
   coerceJournalEntries,
   getEntryStatus,
+  NO_EXCUSED,
+  type ExcusedPredicate,
   type JournalEntry,
   type JournalPrayer,
 } from './journal';
@@ -70,3 +72,22 @@ export async function storedJournalEntries(): Promise<JournalEntry[]> {
     return [];
   }
 }
+
+/**
+ * What the second-time alerts take as already answered: the prayers
+ * recorded, and the prayers inside an excused period
+ * (docs/ramadan-excused-plan.md §4.6) — an excused prayer has no window to
+ * be told is closing. With nothing excused it is `loggedByDate`.
+ */
+export function answeredByDate(
+  entries: JournalEntry[],
+  dates: readonly string[],
+  excused: ExcusedPredicate = NO_EXCUSED,
+): Record<string, JournalPrayer[]> {
+  const out: Record<string, JournalPrayer[]> = {};
+  for (const d of dates) {
+    out[d] = PRAYERS.filter(p => getEntryStatus(entries, d, p) != null || excused(d, p));
+  }
+  return out;
+}
+

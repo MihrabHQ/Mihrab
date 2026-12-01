@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "{{prayer}} vakti henüz girmedi",
     "passedTitle": "{{prayer}} kaydet · {{day}}",
     "passedBody": "Vakti geçti. Nasıl kılındı?",
-    "passedFirstBody": "İlk vakti geçti, ikinci vakti sürüyor. İlk vakitte mi kılındı, sonrasında mı?"
+    "passedFirstBody": "İlk vakti geçti, ikinci vakti sürüyor. İlk vakitte mi kılındı, sonrasında mı?",
+    "quickLogExcused": "{{prayer}}: muaf. Kaydetmek için dokunun."
   },
   "events": {
     "islamicNewYear": "Hicri yılbaşı",
@@ -2363,7 +2364,8 @@
     "setUpSync": "Eşitlemeyi ayarla",
     "legendTitle": "Grafik neyi gösterir",
     "fastRow": "Oruç",
-    "sunnahRow": "Sünnet"
+    "sunnahRow": "Sünnet",
+    "excusedLegend": "Muaf"
   },
   "endOfDay": {
     "title": "Bugünün namazları kaydedilsin mi?",

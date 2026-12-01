@@ -234,7 +234,7 @@ describe('the row and the card', () => {
   });
 
   it('writes through the Log’s own path', () => {
-    for (const s of ['primePractice({ journal: next })', 'durableEncryptedSet(JOURNAL_KEY', 'syncEndOfDayReminderForDay(date, next)', 'dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date))']) {
+    for (const s of ['primePractice({ journal: next })', 'durableEncryptedSet(JOURNAL_KEY', 'syncEndOfDayReminderForDay(date, next, excusedRef.current)', 'dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date))']) {
       expect(quick).toContain(s);
     }
     // A second tap un-logs — a tombstone, never a deletion — and never asks.

@@ -44,6 +44,8 @@ import {
   upsertEntry,
   type JournalEntry,
   type JournalPrayer,
+  NO_EXCUSED,
+  type ExcusedPredicate,
 } from './journal';
 import type { FastEntry } from '../fasting/fasting';
 
@@ -137,6 +139,8 @@ export function planMonthFill(
   fasts: FastEntry[],
   now: Date = new Date(),
   months: number = FILL_MONTHS,
+  /** Excused prayers (§4.6) are not filled; a day all excused is not a day to fill. */
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): MonthFillPlan {
   const { from, to } = monthFillWindow(now, months);
   if (!isDayKey(from) || !isDayKey(to) || from > to) return EMPTY_PLAN;
@@ -144,22 +148,26 @@ export function planMonthFill(
   let first: string | null = null;
   let last: string | null = null;
   let days = 0;
+  let prayers = 0;
   let skipped = 0;
   for (const key of dayKeysBetween(from, to)) {
     if (!dayIsUntouched(entries, fasts, key)) {
       skipped++;
       continue;
     }
+    const fill = PRAYERS.filter(p => !excused(key, p)).length;
+    if (fill === 0) continue;
     if (first === null) first = key;
     last = key;
     days++;
+    prayers += fill;
   }
   if (days === 0) return { ...EMPTY_PLAN, skipped };
   return {
     from: first,
     to: last,
     days,
-    prayers: days * PRAYERS.length,
+    prayers,
     skipped,
   };
 }
@@ -176,6 +184,8 @@ export function applyMonthFill(
   fasts: FastEntry[],
   now: Date = new Date(),
   months: number = FILL_MONTHS,
+  /** As in `planMonthFill`: an excused prayer is left empty. */
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): JournalEntry[] {
   const { from, to } = monthFillWindow(now, months);
   if (!isDayKey(from) || !isDayKey(to) || from > to) return entries;
@@ -187,7 +197,7 @@ export function applyMonthFill(
     // would be harmless here but is the sort of thing that stops being
     // harmless the first time someone edits this loop.
     if (!dayIsUntouched(entries, fasts, key)) continue;
-    for (const p of PRAYERS) next = upsertEntry(next, key, p, 'on-time', now);
+    for (const p of PRAYERS) if (!excused(key, p)) next = upsertEntry(next, key, p, 'on-time', now);
   }
   assertNoDataLoss(entries, next);
   return next;

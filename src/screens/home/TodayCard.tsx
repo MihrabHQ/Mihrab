@@ -1429,6 +1429,7 @@ function TodayCardImpl({
           loggable && isSalah(key)
             ? {
                 status: quickLog.statusOf(key, day),
+                excused: quickLog.excusedOn(key, day),
                 phase: quickLogPhase(key, dayTimings, logNow, nextDay, day, dayClock),
                 // Until the journal has been read there is nothing to
                 // show and nothing safe to record: the ring at a whisper,
@@ -1571,6 +1572,7 @@ function TodayCardImpl({
         loggable && isSalah(key)
           ? {
               status: quickLog.statusOf(key, day),
+              excused: quickLog.excusedOn(key, day),
               phase: quickLogPhase(key, dayTimings, logNow, nextDay, day, dayClock),
               ready: quickLog.hydrated,
               onToggle: () => void toggleLog(key, dayTimings, offset),

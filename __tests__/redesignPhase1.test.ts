@@ -31,7 +31,9 @@ describe('Today', () => {
     // keep it.
     const rendered = summary.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
     expect(rendered).not.toContain('✕');
-    expect(summary).toContain('fraction={logged / LOGGABLE_PRAYERS}');
+    // Out of the five, less any excused (docs/ramadan-excused-plan.md §4.6).
+    expect(summary).toContain('const total = LOGGABLE_PRAYERS - excused;');
+    expect(summary).toContain('fraction={total > 0 ? logged / total : 1}');
     expect(summary).toMatch(/strokeDasharray/);
   });
 });

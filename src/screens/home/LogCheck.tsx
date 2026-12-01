@@ -24,6 +24,10 @@ export const LOG_CHECK_SIZE = 24;
  *   ◐✓  late or made up — the accent's tint with the tick in accent: it
  *       was prayed, and it was not on time; both facts are visible.
  *   ○–  missed — the ring with a dash; recorded, and recorded as missed.
+ *   ◌·  excused (docs/ramadan-excused-plan.md §4.6) — the open ring,
+ *       dashed, with a dot: nothing was owed, so it is neither a gap nor a
+ *       prayer. A tap still logs it; a prayer logged inside a period is
+ *       simply logged.
  *   ◌   not yet — the ring at a whisper. There is nothing to record
  *       before the prayer's time, but the tap is taken and ANSWERED
  *       (TodayCard says so under the day): a control that does nothing
@@ -37,6 +41,7 @@ export const LOG_CHECK_SIZE = 24;
  */
 function LogCheckImpl({
   status,
+  excused = false,
   phase,
   ready = true,
   palette,
@@ -44,6 +49,8 @@ function LogCheckImpl({
   onPress,
 }: {
   status: LoggedStatus | null;
+  /** Unlogged and inside an excused period: its own quiet state. */
+  excused?: boolean;
   phase: QuickLogPhase;
   /** The journal has been read: false while it is being, or after it failed. */
   ready?: boolean;
@@ -65,12 +72,15 @@ function LogCheckImpl({
       : palette.muted;
   const mark = onTime ? palette.onAccent : palette.accentSolid;
 
+  const isExcused = excused && !logged;
   const label = logged
     ? t('journal.quickLogLogged', {
         prayer: prayerLabel,
         status: t(`journal.statusShort.${status}`),
       })
-    : notYet
+    : isExcused
+      ? t('journal.quickLogExcused', { prayer: prayerLabel, defaultValue: '{{prayer}}: excused. Tap to log it.' })
+      : notYet
       ? t('journal.quickLogNotYet', { prayer: prayerLabel })
       : t('journal.quickLogMark', { prayer: prayerLabel });
 
@@ -87,8 +97,9 @@ function LogCheckImpl({
         style={[
           styles.ring,
           { borderColor: ring, backgroundColor: fill },
-          notYet && styles.notYet,
-          !logged && !notYet && styles.open,
+          notYet && !isExcused && styles.notYet,
+          !logged && !notYet && !isExcused && styles.open,
+          isExcused && styles.excused,
         ]}>
         {logged && !missed ? (
           <Svg width={14} height={14} viewBox="0 0 14 14">
@@ -103,6 +114,8 @@ function LogCheckImpl({
           </Svg>
         ) : missed ? (
           <View style={[styles.dash, { backgroundColor: palette.muted }]} />
+        ) : isExcused ? (
+          <View style={[styles.dot, { backgroundColor: palette.muted }]} />
         ) : null}
       </View>
     </Pressable>
@@ -124,10 +137,15 @@ const styles = StyleSheet.create({
     height: LOG_CHECK_SIZE,
     borderRadius: RADIUS.full,
     borderWidth: 1.5,
+    // Stated, not left to the default: Android keeps a view's dashed border
+    // after `excused` is taken off its style unless this puts it back.
+    borderStyle: 'solid',
     alignItems: 'center',
     justifyContent: 'center',
   },
   open: { opacity: 0.55 },
   notYet: { opacity: 0.22 },
   dash: { width: 10, height: 2, borderRadius: 1 },
+  excused: { borderStyle: 'dashed', opacity: 0.45 },
+  dot: { width: 4, height: 4, borderRadius: 2 },
 });

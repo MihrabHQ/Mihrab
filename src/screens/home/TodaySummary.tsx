@@ -122,7 +122,9 @@ function Line({
 function TodaySummaryImpl({ onOpenLog }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { hydrated, logged, fasted, fastType, dhikrSets } = usePracticeToday();
+  const { hydrated, logged, excused, fasted, fastType, dhikrSets } = usePracticeToday();
+  // Out of the prayers that were owed: an excused one is not a gap (§4.6).
+  const total = LOGGABLE_PRAYERS - excused;
 
   // Nothing to report before the encrypted stores have been read — an empty
   // card that fills in a beat later reads as a glitch.
@@ -152,11 +154,11 @@ function TodaySummaryImpl({ onOpenLog }: Props) {
         {logged > 0 ? (
           <Line
             first
-            fraction={logged / LOGGABLE_PRAYERS}
+            fraction={total > 0 ? logged / total : 1}
             label={t('home.prayersLogged', {
               defaultValue: '{{count}} of {{total}} prayers logged',
               count: logged,
-              total: LOGGABLE_PRAYERS,
+              total,
             })}
           />
         ) : null}

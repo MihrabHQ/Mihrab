@@ -53,6 +53,7 @@ import {
   type LoggedStatus,
 } from './journal';
 import { loggedPrayersOn } from './loggedPrayers';
+import { excusedFn } from '../excused/excused';
 import {
   dayKey,
   JOURNAL_KEY,
@@ -241,6 +242,11 @@ export type QuickLog = {
   /** The recorded status of `prayer` on `day` (today by default), or null. */
   statusOf: (prayer: JournalPrayer, day?: Date) => LoggedStatus | null;
   /**
+   * Unlogged and inside an excused period (docs/ramadan-excused-plan.md
+   * §4.6): the check draws its own quiet state, and a tap still logs it.
+   */
+  excusedOn: (prayer: JournalPrayer, day?: Date) => boolean;
+  /**
    * Un-log the prayer if it is recorded; record it on time if its window
    * is open; otherwise say 'ask' — the caller puts the question to the
    * user and answers it with `record`. Resolves once the write has landed
@@ -281,6 +287,17 @@ export function useQuickLog(): QuickLog {
     [store.journal],
   );
 
+  const excusedPredicate = useMemo(() => excusedFn(store.excused.periods), [store.excused]);
+  const excusedRef = useRef(excusedPredicate);
+  excusedRef.current = excusedPredicate;
+  const excusedOn = useCallback(
+    (prayer: JournalPrayer, day?: Date): boolean => {
+      const date = dayKey(day);
+      return getEntryStatus(store.journal, date, prayer) == null && excusedPredicate(date, prayer);
+    },
+    [store.journal, excusedPredicate],
+  );
+
   /** The one writer: publish first, persist, and put back on failure. */
   const persist = useCallback(async (next: JournalEntry[], date: string) => {
     const prev = journalRef.current;
@@ -288,7 +305,7 @@ export function useQuickLog(): QuickLog {
     primePractice({ journal: next });
     try {
       await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
-      void syncEndOfDayReminderForDay(date, next);
+      void syncEndOfDayReminderForDay(date, next, excusedRef.current);
       void dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date));
     } catch (e) {
       console.warn('quickLog persist failed', e);
@@ -364,7 +381,7 @@ export function useQuickLog(): QuickLog {
   );
 
   return useMemo(
-    () => ({ hydrated: store.hydrated, statusOf, toggle, askedAt, record }),
-    [store.hydrated, statusOf, toggle, askedAt, record],
+    () => ({ hydrated: store.hydrated, statusOf, excusedOn, toggle, askedAt, record }),
+    [store.hydrated, statusOf, excusedOn, toggle, askedAt, record],
   );
 }

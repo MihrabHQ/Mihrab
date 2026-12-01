@@ -39,6 +39,7 @@ export function LogOptionsSheet({
   onBackfill,
   onMonthFill,
   onReset,
+  showExcusedKey = false,
   reminderOn,
   onReminderChange,
 }: {
@@ -50,6 +51,8 @@ export function LogOptionsSheet({
   onBackfill: () => void;
   onMonthFill: () => void;
   onReset: () => void;
+  /** The key names the excused mark only once the feature is on (§4.6). */
+  showExcusedKey?: boolean;
   reminderOn: boolean;
   onReminderChange: (on: boolean) => void;
 }) {
@@ -169,7 +172,7 @@ export function LogOptionsSheet({
             <Text style={[typeStyle('footnote'), styles.legendTitle, { color: palette.muted }]}>
               {t('log.legendTitle', 'What the graph shows')}
             </Text>
-            <StripLegend />
+            <StripLegend showExcused={showExcusedKey} />
           </View>
           <Pressable
             accessibilityRole="button"

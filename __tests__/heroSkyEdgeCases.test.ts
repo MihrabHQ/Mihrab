@@ -423,7 +423,7 @@ describe('the hero grows but never shrinks under its text', () => {
     expect(log).toMatch(/marginVertical: -\(heatmapH \* \(1 - HEATMAP_SHORT_SCALE\)\) \/ 2/);
     // The legend left the page for the ⋯; the graph is the strip alone.
     expect(log).not.toMatch(/PracticeHeatmap/);
-    expect(read('src/screens/log/LogOptionsSheet.tsx')).toContain('<StripLegend />');
+    expect(read('src/screens/log/LogOptionsSheet.tsx')).toContain('<StripLegend showExcused={showExcusedKey} />');
   });
 
   it('the sky is the wrap’s only ground on the phone', () => {

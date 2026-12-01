@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "{{prayer}} har inte infallit ännu",
     "passedTitle": "Logga {{prayer}} · {{day}}",
     "passedBody": "Dess tid har passerat. Hur bads den?",
-    "passedFirstBody": "Första tiden har passerat och den andra är öppen. Bads den i första tiden, eller efter den?"
+    "passedFirstBody": "Första tiden har passerat och den andra är öppen. Bads den i första tiden, eller efter den?",
+    "quickLogExcused": "{{prayer}}: undantagen. Tryck för att logga den."
   },
   "events": {
     "islamicNewYear": "Islamiskt nyår",
@@ -2363,7 +2364,8 @@
     "setUpSync": "Ställ in synk",
     "legendTitle": "Vad grafen visar",
     "fastRow": "Fasta",
-    "sunnahRow": "Sunna"
+    "sunnahRow": "Sunna",
+    "excusedLegend": "Undantagen"
   },
   "endOfDay": {
     "title": "Logga dagens böner?",

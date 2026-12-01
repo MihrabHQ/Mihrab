@@ -18,7 +18,7 @@
  * the weeks asked for) to the end of this week, so the two views agree
  * about what history there is.
  */
-import type { JournalEntry, JournalPrayer, JournalStatus } from '../journal/journal';
+import type { ExcusedPredicate, JournalEntry, JournalPrayer, JournalStatus } from '../journal/journal';
 import { isLogged } from '../journal/journal';
 import { dayAt, sunnahFraction, type SunnahLog } from '../journal/sunnah';
 import { dayKey } from './practiceStore';
@@ -35,6 +35,12 @@ export type StripDay = {
   weekday: number;
   /** One per `STRIP_PRAYERS`. */
   prayers: StripStatus[];
+  /**
+   * One per `STRIP_PRAYERS`: unlogged and inside an excused period (§4.6,
+   * D8) — drawn as its own neutral mark, neither a gap nor a prayer.
+   * Present only on a day that has one.
+   */
+  excused?: boolean[];
   fasted: boolean;
   /** 0…1, how much of the day's sunnah was prayed. */
   sunnah: number;
@@ -95,6 +101,8 @@ export function buildStrip(
   weeks = 13,
   sunnahLog: SunnahLog = {},
   since: string | null = null,
+  /** Excused prayers (`excused/excused.ts`, `excusedFn`); none by default. */
+  excused?: ExcusedPredicate,
 ): StripDay[] {
   const today = atNoon(now);
   const from = since ? parseDayKey(since) : null;
@@ -110,6 +118,10 @@ export function buildStrip(
     const key = dayKey(d);
     const statuses = byDay.get(key);
     const prayers = STRIP_PRAYERS.map(p => statuses?.get(p) ?? null);
+    const excusedCells = excused
+      ? STRIP_PRAYERS.map((p, j) => prayers[j] == null && excused(key, p))
+      : null;
+    const anyExcused = excusedCells != null && excusedCells.some(Boolean);
     const sun = dayAt(sunnahLog, key);
     const future = d.getTime() > today.getTime();
     const beforeRecord = from != null && d.getTime() < from.getTime();
@@ -118,10 +130,16 @@ export function buildStrip(
       key,
       weekday: i % 7,
       prayers,
+      ...(anyExcused ? { excused: excusedCells as boolean[] } : {}),
       fasted: fastedDays.has(key),
       sunnah: sunnahFraction(sun),
       qiyam: sun.qiyam > 0,
-      unaccounted: from != null && !beforeRecord && finished && prayers.some(s => s == null),
+      // An excused prayer is accounted for: nothing was owed.
+      unaccounted:
+        from != null &&
+        !beforeRecord &&
+        finished &&
+        prayers.some((s, j) => s == null && !(anyExcused && excusedCells?.[j])),
       beforeRecord,
       future,
       monthStart: d.getDate() === 1,

@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "{{prayer}}时间尚未到",
     "passedTitle": "记录{{prayer}} · {{day}}",
     "passedBody": "时间已过。这次礼拜是怎么完成的？",
-    "passedFirstBody": "首选时段已过，必要时段仍在。这次礼拜是在首选时段内，还是之后？"
+    "passedFirstBody": "首选时段已过，必要时段仍在。这次礼拜是在首选时段内，还是之后？",
+    "quickLogExcused": "{{prayer}}：免除。点按以记录。"
   },
   "events": {
     "islamicNewYear": "伊斯兰新年",
@@ -2363,7 +2364,8 @@
     "setUpSync": "设置同步",
     "legendTitle": "图表说明",
     "fastRow": "斋戒",
-    "sunnahRow": "圣行"
+    "sunnahRow": "圣行",
+    "excusedLegend": "免除"
   },
   "endOfDay": {
     "title": "记录今天的拜功吗？",

@@ -1901,7 +1901,8 @@
     "quickLogNotYet": "{{prayer}} ist noch nicht eingetreten",
     "passedTitle": "{{prayer}} eintragen · {{day}}",
     "passedBody": "Ihre Zeit ist vorbei. Wie wurde sie verrichtet?",
-    "passedFirstBody": "Die erste Zeit ist vorbei, die zweite läuft noch. Wurde sie in der ersten Zeit verrichtet oder danach?"
+    "passedFirstBody": "Die erste Zeit ist vorbei, die zweite läuft noch. Wurde sie in der ersten Zeit verrichtet oder danach?",
+    "quickLogExcused": "{{prayer}}: entfällt. Tippen, um es einzutragen."
   },
   "events": {
     "islamicNewYear": "Islamisches Neujahr",
@@ -2363,7 +2364,8 @@
     "setUpSync": "Synchronisierung einrichten",
     "legendTitle": "Was die Grafik zeigt",
     "fastRow": "Fasten",
-    "sunnahRow": "Sunna"
+    "sunnahRow": "Sunna",
+    "excusedLegend": "Entfällt"
   },
   "endOfDay": {
     "title": "Heutige Gebete eintragen?",

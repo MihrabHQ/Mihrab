@@ -106,6 +106,8 @@ import {
 import { upcomingPrayers } from '../journal/upcoming';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
+import { excusedFn, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
+import { storedExcusedFn } from '../excused/excusedStore';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
 import { installedOnDay } from '../journal/installDate';
@@ -492,6 +494,14 @@ export function LogScreen() {
    * renders and writes; this only pulls in changes it did not make.
    */
   const store = usePracticeHistory();
+  /**
+   * Excused prayers (docs/ramadan-excused-plan.md §4.6), from the same read
+   * as the journal: out of the streaks and the graph's gaps, and left alone
+   * by every fill. With no periods it excuses nothing.
+   */
+  const excused = useMemo(() => excusedFn(store.excused.periods), [store.excused]);
+  const excusedRef = useRef(excused);
+  excusedRef.current = excused;
   useEffect(() => {
     if (!hydrated || !store.hydrated) return;
     setEntries(cur => (cur === store.journal ? cur : store.journal));
@@ -518,7 +528,7 @@ export function LogScreen() {
         // "log today's prayers?" prompt before it was asked, so the prompt
         // is retired here rather than left to fire at us tonight.
         for (const date of dates) {
-          void syncEndOfDayReminderForDay(date, next);
+          void syncEndOfDayReminderForDay(date, next, excusedRef.current);
           // Same idea, one prayer at a time: a recorded prayer's own
           // second-time alerts have nothing left to say, and saying it
           // anyway is the app contradicting its own journal.
@@ -734,11 +744,11 @@ export function LogScreen() {
 
   const stripDays = useMemo(() => {
     const fasted = new Set(liveFasts(fasts).filter(f => f.completed).map(f => f.date));
-    return buildStrip(entries, fasted, new Date(), spanWeeks, sunnah, firstPrayerLogged);
-  }, [entries, fasts, sunnah, spanWeeks, firstPrayerLogged]);
+    return buildStrip(entries, fasted, new Date(), spanWeeks, sunnah, firstPrayerLogged, excused);
+  }, [entries, fasts, sunnah, spanWeeks, firstPrayerLogged, excused]);
 
-  const streak = computeCurrentStreak(entries);
-  const longestStreak = computeLongestStreak(entries);
+  const streak = computeCurrentStreak(entries, new Date(), excused);
+  const longestStreak = computeLongestStreak(entries, excused);
 
   /**
    * The four headline numbers, and the owed list behind the fourth.
@@ -893,12 +903,14 @@ export function LogScreen() {
     let next = entries;
     for (const p of PRAYERS) {
       if (upcoming.has(p)) continue;
+      // An excused prayer was not owed: "all" means the ones that were.
+      if (excused(selected, p)) continue;
       if (!getEntryStatus(next, selected, p)) {
         next = upsertEntry(next, selected, p, 'on-time');
       }
     }
     if (next !== entries) void persistJournal(next);
-  }, [entries, selected, persistJournal, upcoming]);
+  }, [entries, selected, persistJournal, upcoming, excused]);
 
   /**
    * ── Filling in the days before you started logging ──────────────────
@@ -1016,9 +1028,13 @@ export function LogScreen() {
       // record. If the read fails we abort — a journal we could not read is
       // not one we may overwrite.
       let stored: JournalEntry[];
+      let storedExcused: ExcusedFn = NEVER_EXCUSED;
       try {
         const raw = await durableEncryptedGet(JOURNAL_KEY, { strict: true });
         stored = raw ? coerceJournalEntries(JSON.parse(raw)) : [];
+        // Beside the journal, as strictly: a fill that did not know which
+        // prayers are excused would record prayers she did not pray.
+        storedExcused = await storedExcusedFn({ strict: true });
       } catch (e) {
         console.warn('LogScreen backfill: journal unreadable', e);
         setNotice({
@@ -1033,7 +1049,7 @@ export function LogScreen() {
       const installedOn = await installedOnDay(
         earliestEntryOf(stored) ?? earliestEntry,
       );
-      const plan = planBackfill(stored, installedOn);
+      const plan = planBackfill(stored, installedOn, new Date(), storedExcused);
       if (!plan.from || !plan.to) {
         setNotice({
           title: t('log.backfillNothingTitle', 'Nothing to fill in'),
@@ -1057,7 +1073,7 @@ export function LogScreen() {
         // not the screen's state, which may have moved on while the dialog
         // was open.
         apply: () =>
-          commitFill(() => applyBackfill(stored, installedOn), stored),
+          commitFill(() => applyBackfill(stored, installedOn, new Date(), storedExcused), stored),
       });
     } finally {
       setBackfilling(false);
@@ -1083,16 +1099,19 @@ export function LogScreen() {
     try {
       let storedJournal: JournalEntry[];
       let storedFasts: FastEntry[];
+      let storedExcused: ExcusedFn = NEVER_EXCUSED;
       try {
         // From disk, both stores, for the same reason as the button above:
         // planning against a stale render value is how a fill becomes a
         // replacement.
-        const [j, f] = await Promise.all([
+        const [j, f, ex] = await Promise.all([
           durableEncryptedGet(JOURNAL_KEY, { strict: true }),
           durableEncryptedGet(FASTING_KEY, { strict: true }),
+          storedExcusedFn({ strict: true }),
         ]);
         storedJournal = j ? coerceJournalEntries(JSON.parse(j)) : [];
         storedFasts = f ? coerceFastEntries(JSON.parse(f)) : [];
+        storedExcused = ex;
       } catch (e) {
         console.warn('LogScreen month fill: stores unreadable', e);
         setNotice({
@@ -1105,7 +1124,7 @@ export function LogScreen() {
         return;
       }
 
-      const plan = planMonthFill(storedJournal, storedFasts);
+      const plan = planMonthFill(storedJournal, storedFasts, new Date(), undefined, storedExcused);
       if (!plan.from || !plan.to) {
         setNotice({
           title: t('log.backfillNothingTitle', 'Nothing to fill in'),
@@ -1131,7 +1150,7 @@ export function LogScreen() {
         }),
         apply: () =>
           commitFill(
-            () => applyMonthFill(storedJournal, storedFasts),
+            () => applyMonthFill(storedJournal, storedFasts, new Date(), undefined, storedExcused),
             storedJournal,
           ),
       });
@@ -1680,6 +1699,7 @@ export function LogScreen() {
           onBackfill={runBackfill}
           onMonthFill={runMonthFill}
           onReset={() => setResetOpen(true)}
+          showExcusedKey={store.excused.enabled}
           reminderOn={settings.endOfDayLogReminderEnabled}
           onReminderChange={v => updateSettings({ endOfDayLogReminderEnabled: v })}
         />

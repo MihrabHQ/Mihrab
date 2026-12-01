@@ -338,17 +338,43 @@ function indexByDate(
 }
 
 /**
- * All five present and all five on time.
+ * Excused prayers (docs/ramadan-excused-plan.md §4.6): "is this prayer in a
+ * live period" — `excused/excused.ts` builds it (`excusedFn`). Kept as a
+ * plain function type here so the journal does not import the excused
+ * module, which imports the journal. The default excuses nothing, and then
+ * every function below takes exactly the path it took before.
+ */
+export type ExcusedPredicate = (date: string, prayer: JournalPrayer) => boolean;
+export const NO_EXCUSED: ExcusedPredicate = () => false;
+
+/**
+ * A day for the streaks:
+ *   perfect — every prayer on time, or unlogged and excused (at least one on time)
+ *   skip    — all five unlogged and excused: it neither counts nor breaks
+ *   other   — anything else
+ * With nothing excused, `perfect` is what it always was: all five present
+ * and all five on time.
  *
  * Shared by both streaks on purpose: the longest must be measured with the
  * same ruler as the current one, or a user can be shown a "best" smaller
  * than the streak they are standing in.
  */
-function isPerfect(
+function streakKind(
   day: Map<JournalPrayer, JournalStatus> | undefined,
-): boolean {
-  if (!day) return false;
-  return ALL_PRAYERS.every(p => day.get(p) === 'on-time');
+  date: string,
+  excused: ExcusedPredicate,
+): 'perfect' | 'skip' | 'other' {
+  let excusedCount = 0;
+  for (const p of ALL_PRAYERS) {
+    const status = day?.get(p);
+    if (status === 'on-time') continue;
+    if (status == null && excused(date, p)) {
+      excusedCount += 1;
+      continue;
+    }
+    return 'other';
+  }
+  return excusedCount === ALL_PRAYERS.length ? 'skip' : 'perfect';
 }
 
 /** Something is already recorded that no later prayer can take back. */
@@ -378,14 +404,31 @@ function isSpoiled(
  * it is not, in which case it belongs to no run yet. There is no third state
  * to be careful about, because a best is a fact about finished days.
  */
-export function computeLongestStreak(entries: JournalEntry[]): number {
+export function computeLongestStreak(
+  entries: JournalEntry[],
+  /**
+   * Excused prayers (§4.6): a fully excused day is skipped — it neither
+   * counts nor breaks a run — and a partly excused day is perfect when
+   * every prayer that is not excused was on time.
+   */
+  excused: ExcusedPredicate = NO_EXCUSED,
+): number {
   const byDate = indexByDate(entries);
+  const kind = (date: string) => streakKind(byDate.get(date), date, excused);
 
   const perfect = new Set<string>();
-  for (const [date, day] of byDate) {
-    if (isPerfect(day)) perfect.add(date);
+  for (const date of byDate.keys()) {
+    if (kind(date) === 'perfect') perfect.add(date);
   }
   if (perfect.size === 0) return 0;
+  // A perfect day always has an entry, so runs lie between these two;
+  // the walks below never go past them through a period still open.
+  let first = '';
+  let last = '';
+  for (const d of perfect) {
+    if (first === '' || d < first) first = d;
+    if (d > last) last = d;
+  }
 
   /** The day before `key`, via a noon-anchored Date so DST cannot shift it. */
   function dayBefore(key: string): string | null {
@@ -400,14 +443,20 @@ export function computeLongestStreak(entries: JournalEntry[]): number {
   let longest = 0;
   for (const start of perfect) {
     // Only walk forward from the START of a run, so each run is measured
-    // once however long it is — the whole thing stays O(days).
-    const before = dayBefore(start);
+    // once however long it is — the whole thing stays O(days). Skipped
+    // (fully excused) days are walked through, not stopped at.
+    let before = dayBefore(start);
+    while (before !== null && before >= first && kind(before) === 'skip') {
+      before = dayBefore(before);
+    }
     if (before !== null && perfect.has(before)) continue;
 
     let run = 0;
     let cursor: string | null = start;
-    while (cursor !== null && perfect.has(cursor)) {
-      run += 1;
+    while (cursor !== null && cursor <= last) {
+      const k = perfect.has(cursor) ? 'perfect' : kind(cursor);
+      if (k === 'other') break;
+      if (k === 'perfect') run += 1;
       const next = new Date(
         Number(cursor.slice(0, 4)),
         Number(cursor.slice(5, 7)) - 1,
@@ -452,8 +501,11 @@ export function computeLongestStreak(entries: JournalEntry[]): number {
 export function computeCurrentStreak(
   entries: JournalEntry[],
   now: Date = new Date(),
+  /** Excused prayers (§4.6), as in `computeLongestStreak`. */
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): number {
   const byDate = indexByDate(entries);
+  const kind = (d: Date) => streakKind(byDate.get(fmt(d)), fmt(d), excused);
 
   // Noon, so that adding and subtracting days never lands on an hour that
   // does not exist — the same anchor `computeSunnahStreak` and
@@ -463,9 +515,10 @@ export function computeCurrentStreak(
   cur.setHours(12, 0, 0, 0);
 
   const today = byDate.get(fmt(cur));
-  if (!isPerfect(today)) {
+  if (kind(cur) !== 'perfect') {
     // A spoiled today ends the run here and now; an unfinished one is simply
-    // not part of the record yet, so the question moves to yesterday.
+    // not part of the record yet, so the question moves to yesterday. A
+    // fully excused today is neither: it is skipped like any excused day.
     if (isSpoiled(today)) return 0;
     cur.setDate(cur.getDate() - 1);
   }
@@ -474,8 +527,10 @@ export function computeCurrentStreak(
   // A year and a day bounds the loop against a corrupt clock; no streak
   // anyone can hold needs more.
   for (let i = 0; i < 366; i++) {
-    if (!isPerfect(byDate.get(fmt(cur)))) break;
-    streak += 1;
+    const k = kind(cur);
+    if (k === 'other') break;
+    // A fully excused day neither counts nor breaks (§4.6).
+    if (k === 'perfect') streak += 1;
     cur.setDate(cur.getDate() - 1);
   }
   return streak;
@@ -517,6 +572,12 @@ export type DayScore = {
    * invisible in the depth. The graph draws a mark from this.
    */
   missed: number;
+  /**
+   * How many of the five were excused (unlogged, inside a period — §4.6):
+   * out of the denominator, so a day is scored on the prayers that were
+   * owed. Present only when one was; a day with none reads as it always did.
+   */
+  excused?: number;
 };
 
 /**
@@ -524,7 +585,11 @@ export type DayScore = {
  * graph can tell "nothing recorded" (blank paper) from "recorded, and none
  * of them kept" (a mark, because the user did the work of logging it).
  */
-export function scoreByDay(entries: JournalEntry[]): Map<string, DayScore> {
+export function scoreByDay(
+  entries: JournalEntry[],
+  /** Excused prayers (§4.6): counted on the days that have entries. */
+  excused: ExcusedPredicate = NO_EXCUSED,
+): Map<string, DayScore> {
   const out = new Map<string, DayScore>();
   for (const e of entries) {
     if (!isLogged(e)) continue;
@@ -533,6 +598,14 @@ export function scoreByDay(entries: JournalEntry[]): Map<string, DayScore> {
     cur.logged += 1;
     if (e.status === 'missed') cur.missed += 1;
     out.set(e.date, cur);
+  }
+  if (excused !== NO_EXCUSED) {
+    const byDate = indexByDate(entries);
+    for (const [date, score] of out) {
+      const day = byDate.get(date);
+      const n = ALL_PRAYERS.filter(p => day?.get(p) == null && excused(date, p)).length;
+      if (n > 0) score.excused = n;
+    }
   }
   return out;
 }

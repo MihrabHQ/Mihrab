@@ -1905,7 +1905,8 @@
     "quickLogNotYet": "لم يدخل وقت {{prayer}} بعد",
     "passedTitle": "تسجيل {{prayer}} · {{day}}",
     "passedBody": "مضى وقتها. كيف صُلّيت؟",
-    "passedFirstBody": "مضى وقتها الاختياري ووقتها الضروري ما زال قائمًا. هل صُلّيت في الوقت الأول أم بعده؟"
+    "passedFirstBody": "مضى وقتها الاختياري ووقتها الضروري ما زال قائمًا. هل صُلّيت في الوقت الأول أم بعده؟",
+    "quickLogExcused": "{{prayer}}: معفاة. اضغط لتسجيلها."
   },
   "events": {
     "islamicNewYear": "رأس السنة الهجرية",
@@ -2367,7 +2368,8 @@
     "setUpSync": "إعداد المزامنة",
     "legendTitle": "ما يعرضه الرسم",
     "fastRow": "صيام",
-    "sunnahRow": "السنن"
+    "sunnahRow": "السنن",
+    "excusedLegend": "معفاة"
   },
   "endOfDay": {
     "title": "تسجيل صلوات اليوم؟",

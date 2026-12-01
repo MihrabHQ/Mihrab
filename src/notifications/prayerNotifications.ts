@@ -68,7 +68,8 @@ import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTo
 // somewhere neither module imports the other from.
 export { clampPrePrayerReminderMinutes };
 import type { TimingsMap } from '../types/prayer';
-import { loggedByDate, storedJournalEntries } from '../journal/loggedPrayers';
+import { answeredByDate, storedJournalEntries } from '../journal/loggedPrayers';
+import { storedExcusedFn } from '../excused/excusedStore';
 import { isNonPrayerEvent } from '../types/prayer';
 import {
   addDays,
@@ -843,9 +844,11 @@ async function syncPrayerNotificationsNow(params: {
     (params.daruriAlerts ?? []).length === 0
       ? undefined
       : params.daruriLogged ??
-        loggedByDate(
+        // Recorded, or excused (§4.6): either way already answered.
+        answeredByDate(
           await storedJournalEntries().catch(() => []),
           daruriDatesFrom(params.baseDate ?? now),
+          await storedExcusedFn(),
         );
 
   /**
@@ -1340,9 +1343,10 @@ async function syncPrayerNotificationsNow(params: {
     (daruriEvents.length > 0 || daruriEndEvents.length > 0)
   ) {
     try {
-      const latest = loggedByDate(
+      const latest = answeredByDate(
         await storedJournalEntries().catch(() => []),
         daruriDatesFrom(params.baseDate ?? now),
+        await storedExcusedFn(),
       );
       for (const [date, prayers] of Object.entries(latest)) {
         const before = daruriLogged[date]?.length ?? 0;

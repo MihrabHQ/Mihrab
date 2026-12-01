@@ -162,6 +162,8 @@ type PrayerRowProps = {
    */
   log?: {
     status: LoggedStatus | null;
+    /** Unlogged and inside an excused period (§4.6). */
+    excused?: boolean;
     phase: QuickLogPhase;
     /** The journal has been read — until then nothing can be recorded. */
     ready?: boolean;
@@ -270,6 +272,7 @@ function PrayerRowImpl({
         <View style={styles.lineBox}>
           <LogCheck
             status={log.status}
+            excused={log.excused}
             phase={log.phase}
             ready={log.ready}
             palette={palette}

@@ -24,10 +24,13 @@ import {
   coerceExcused,
   EMPTY_EXCUSED,
   editPeriod,
+  excusedFn,
+  NEVER_EXCUSED,
   removePeriod,
   setExcusedPrefs,
   turnOff,
   turnOn,
+  type ExcusedFn,
   type ExcusedStore,
   type Slot,
 } from './excused';
@@ -124,4 +127,21 @@ export function setExcusedThisDeviceOnly(value: boolean): Promise<ExcusedStore |
 /** For tests: forget the queue. */
 export function _resetExcusedWrites(): void {
   chain = Promise.resolve();
+}
+
+/**
+ * The predicate from the stored periods, for a path that has just read the
+ * journal from disk and has no practice store to hand (a notification
+ * scheduler, the end-of-day action). Lenient: a store that cannot be read
+ * excuses nothing — every prayer is asked about, as before this existed.
+ * `strict` throws instead, for a writer that fills prayers in.
+ */
+export async function storedExcusedFn(options: { strict?: boolean } = {}): Promise<ExcusedFn> {
+  if (options.strict) return excusedFn((await readExcusedStrict()).periods);
+  try {
+    return excusedFn((await readExcusedStrict()).periods);
+  } catch (quietError) {
+    quiet('excused/excusedStore', quietError);
+    return NEVER_EXCUSED;
+  }
 }

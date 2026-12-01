@@ -47,8 +47,11 @@ import {
   upsertEntry,
   type JournalEntry,
   type JournalPrayer,
+  NO_EXCUSED,
+  type ExcusedPredicate,
 } from '../journal/journal';
 import { JOURNAL_KEY, notifyPracticeChanged } from '../practice/practiceStore';
+import { storedExcusedFn } from '../excused/excusedStore';
 import { flushRecordSync } from '../sync/recordChanged';
 import type { TimingsMap } from '../types/prayer';
 import { eventAt } from '../utils/prayerTimes';
@@ -151,8 +154,13 @@ export async function cancelEndOfDayLogReminders(): Promise<void> {
 export function dayIsFullyLogged(
   entries: JournalEntry[],
   date: string,
+  /**
+   * Excused prayers (§4.6) are accounted for: a day whose unlogged prayers
+   * are all excused has nothing to ask about.
+   */
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): boolean {
-  return PRAYERS.every(p => Boolean(getEntryStatus(entries, date, p)));
+  return PRAYERS.every(p => Boolean(getEntryStatus(entries, date, p)) || excused(date, p));
 }
 
 /**
@@ -172,8 +180,9 @@ export function dayIsFullyLogged(
 export async function syncEndOfDayReminderForDay(
   date: string,
   entries: JournalEntry[],
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): Promise<void> {
-  if (!dayIsFullyLogged(entries, date)) return;
+  if (!dayIsFullyLogged(entries, date, excused)) return;
   await notifee
     .cancelTriggerNotification(`${ID_PREFIX}${date}`)
     .catch(() => {});
@@ -210,6 +219,8 @@ export async function rescheduleEndOfDayLogReminders(params: {
    *  encrypted storage otherwise — a day that is fully logged gets no
    *  prompt, so this is needed either way. */
   entries?: JournalEntry[];
+  /** Excused prayers, with `entries`. Read beside the journal otherwise. */
+  excused?: ExcusedPredicate;
 }): Promise<void> {
   await cancelEndOfDayLogReminders();
   if (!params.enabled) return;
@@ -223,6 +234,10 @@ export async function rescheduleEndOfDayLogReminders(params: {
   // Read once, outside the loop: the journal is encrypted and this runs on
   // every foreground resync.
   const entries = params.entries ?? (await storedEntries());
+  // The periods where the journal is read, never on a path that did not
+  // already decrypt (§4.6, T12).
+  const excused =
+    params.excused ?? (params.entries ? NO_EXCUSED : await storedExcusedFn());
 
   for (let i = 0; i < Math.min(week.length, DAYS_AHEAD); i++) {
     const day = new Date(base);
@@ -234,7 +249,7 @@ export async function rescheduleEndOfDayLogReminders(params: {
     // logs each prayer as they pray it has answered the question before it
     // is asked. Tomorrow and later can be complete too, if the day was
     // filled in ahead by the backfill button.
-    if (dayIsFullyLogged(entries, target)) continue;
+    if (dayIsFullyLogged(entries, target, excused)) continue;
     await notifee
       .createTriggerNotification(
         {
@@ -279,10 +294,12 @@ export function fillDayOnTime(
   entries: JournalEntry[],
   date: string,
   now: Date = new Date(),
+  /** Excused prayers (§4.6) are left alone: "log all" means the ones owed. */
+  excused: ExcusedPredicate = NO_EXCUSED,
 ): JournalEntry[] {
   let next = entries;
   for (const p of PRAYERS) {
-    if (!getEntryStatus(next, date, p)) {
+    if (!getEntryStatus(next, date, p) && !excused(date, p)) {
       next = upsertEntry(next, date, p, 'on-time', now);
     }
   }
@@ -306,7 +323,10 @@ export async function logAllPrayersOnTime(date: string): Promise<boolean> {
       entries = [];
     }
   }
-  const next = fillDayOnTime(entries, date);
+  // Strict, like the journal's read: filling a day while not knowing which
+  // of its prayers are excused would record prayers she did not pray.
+  const excused = await storedExcusedFn({ strict: true });
+  const next = fillDayOnTime(entries, date, new Date(), excused);
   if (next === entries) return false;
   await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
   notifyPracticeChanged();
