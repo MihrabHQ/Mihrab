@@ -3368,6 +3368,10 @@
     "remove": "Supprimer",
     "checkInTitle": "Journal",
     "checkInBody": "Un réglage de votre journal est toujours actif. Touchez pour le vérifier.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Ajouter aux jeûnes à rattraper ?",
+    "fastsBody": "Les jours de Ramadan de cette période. Un jour qui a déjà une entrée reste tel quel, sauf si vous le cochez.",
+    "fastsSkip": "Pas maintenant",
+    "fastsAdd": "Ajouter"
   }
 }

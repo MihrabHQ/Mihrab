@@ -3367,6 +3367,10 @@
     "remove": "删除",
     "checkInTitle": "记录",
     "checkInBody": "你记录中的一项设置仍处于开启状态。点按以查看。",
-    "slot": "{{day}}，{{prayer}}"
+    "slot": "{{day}}，{{prayer}}",
+    "fastsTitle": "添加到待补的斋戒？",
+    "fastsBody": "此时段内的斋月日子。已有记录的日子保持不变，除非你勾选它。",
+    "fastsSkip": "暂不",
+    "fastsAdd": "添加"
   }
 }

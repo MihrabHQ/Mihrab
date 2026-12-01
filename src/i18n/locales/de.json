@@ -3367,6 +3367,10 @@
     "remove": "Entfernen",
     "checkInTitle": "Log",
     "checkInBody": "Eine Einstellung in deinem Log ist noch an. Tippen, um sie zu prüfen.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Zu den nachzuholenden Fastentagen hinzufügen?",
+    "fastsBody": "Die Ramadantage in diesem Zeitraum. Ein Tag mit einem Eintrag bleibt, wie er ist, außer du hakst ihn an.",
+    "fastsSkip": "Nicht jetzt",
+    "fastsAdd": "Hinzufügen"
   }
 }

@@ -3367,6 +3367,10 @@
     "remove": "Kaldır",
     "checkInTitle": "Kayıt",
     "checkInBody": "Kaydınızdaki bir ayar hâlâ açık. İncelemek için dokunun.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Kaza oruçlarına eklensin mi?",
+    "fastsBody": "Bu dönemdeki Ramazan günleri. Zaten kaydı olan bir gün, işaretlemezseniz olduğu gibi kalır.",
+    "fastsSkip": "Şimdi değil",
+    "fastsAdd": "Ekle"
   }
 }

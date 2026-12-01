@@ -3367,6 +3367,10 @@
     "remove": "Hapus",
     "checkInTitle": "Catatan",
     "checkInBody": "Sebuah pengaturan di catatan Anda masih aktif. Ketuk untuk meninjau.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Tambahkan ke puasa yang harus diganti?",
+    "fastsBody": "Hari-hari Ramadan dalam periode ini. Hari yang sudah ada catatannya dibiarkan, kecuali Anda mencentangnya.",
+    "fastsSkip": "Nanti",
+    "fastsAdd": "Tambahkan"
   }
 }

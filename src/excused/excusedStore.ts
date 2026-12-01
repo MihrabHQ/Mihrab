@@ -155,6 +155,20 @@ export function _resetExcusedWrites(): void {
 }
 
 /**
+ * "Is the fast of this day excused" from the stored periods (§4.7, T14),
+ * for the Ramadan notices. Lenient, like `storedExcusedFn`.
+ */
+export async function storedFastExcusedFn(): Promise<(date: string) => boolean> {
+  try {
+    const { fastExcusedFn } = require('./excusedRamadan') as typeof import('./excusedRamadan');
+    return fastExcusedFn(await readExcusedStrict());
+  } catch (quietError) {
+    quiet('excused/excusedStore', quietError);
+    return () => false;
+  }
+}
+
+/**
  * The predicate from the stored periods, for a path that has just read the
  * journal from disk and has no practice store to hand (a notification
  * scheduler, the end-of-day action). Lenient: a store that cannot be read

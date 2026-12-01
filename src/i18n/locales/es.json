@@ -3368,6 +3368,10 @@
     "remove": "Eliminar",
     "checkInTitle": "Registro",
     "checkInBody": "Un ajuste de tu registro sigue activado. Toca para revisarlo.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "¿Añadir a los ayunos por recuperar?",
+    "fastsBody": "Los días de Ramadán de este periodo. Un día que ya tiene una entrada se deja como está salvo que lo marques.",
+    "fastsSkip": "Ahora no",
+    "fastsAdd": "Añadir"
   }
 }

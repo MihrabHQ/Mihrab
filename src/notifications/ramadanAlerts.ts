@@ -45,6 +45,7 @@ import { hijriUserMonthStarts } from '../hijri/calendar';
 import { loadCachedAnnouncements, refreshAnnouncements } from '../hijri/announcements';
 import { announcedSentence } from '../ramadan/announcedSentence';
 import { daysBetween } from '../ramadan/ramadanYear';
+import { storedFastExcusedFn } from '../excused/excusedStore';
 import {
   ASK_END_AGAIN_AFTER,
   planRamadanAlerts,
@@ -205,6 +206,8 @@ export async function rescheduleRamadanAlerts(params: {
   now?: Date;
   /** The fast record, when the caller has it; read otherwise. */
   fasts?: FastEntry[];
+  /** Excused fasts (§4.7), when the caller has them; read otherwise. */
+  excused?: (date: string) => boolean;
 }): Promise<PlannedRamadanAlert[]> {
   await cancelRamadanAlerts();
   const s = params.settings;
@@ -230,6 +233,10 @@ export async function rescheduleRamadanAlerts(params: {
   const fasts =
     params.fasts ?? (switches.fastLog || switches.makeUp ? await storedFasts() : []);
   const owed = switches.makeUp ? fastBalance(fasts, opts, civilDayKey(now)).remaining : 0;
+  // The excused periods, beside the fasts and on the same gate: only the
+  // two notices about a day's fast stand down for them (§4.7, T14).
+  const excused =
+    params.excused ?? (switches.fastLog || switches.suhoor ? await storedFastExcusedFn() : undefined);
   const plan = planRamadanAlerts({
     now,
     week: params.week,
@@ -237,6 +244,7 @@ export async function rescheduleRamadanAlerts(params: {
     opts,
     switches,
     fastState: date => fastStateOf(findFastEntry(fasts, date)),
+    excused,
     owed,
   });
   if (!plan.length) return plan;

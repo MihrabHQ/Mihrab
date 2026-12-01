@@ -133,6 +133,12 @@ export function planRamadanAlerts(p: {
   opts: RamadanOptions;
   switches: RamadanAlertSwitches;
   fastState: (date: string) => FastState;
+  /**
+   * The day's fast is inside an excused period (§4.7, T14): no fast notice
+   * and no Suhoor notice for it. A predicate beside `fastState`, not a
+   * faked state. None by default.
+   */
+  excused?: (date: string) => boolean;
   /** Ramadan days still to make up (`fastBalance().remaining`). */
   owed: number;
 }): PlannedRamadanAlert[] {
@@ -164,10 +170,11 @@ export function planRamadanAlerts(p: {
     }
 
     const fastDay = isSettledRamadanDay(date, opts, today);
-    if (fastDay && switches.fastLog && times.maghrib && p.fastState(date) === 'blank') {
+    const fastExcused = p.excused?.(date) === true;
+    if (fastDay && !fastExcused && switches.fastLog && times.maghrib && p.fastState(date) === 'blank') {
       out.push({ kind: 'fast-log', at: plus(times.maghrib, FAST_LOG_AFTER_MAGHRIB), date });
     }
-    if (fastDay && switches.suhoor && timings.Imsak) {
+    if (fastDay && !fastExcused && switches.suhoor && timings.Imsak) {
       const imsak = combineLocalDateAndTime(dayStart, timings.Imsak);
       if (valid(imsak)) out.push({ kind: 'suhoor', at: plus(imsak, -coerceSuhoorLead(switches.suhoorLeadMinutes)), date });
     }

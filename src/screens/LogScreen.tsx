@@ -118,6 +118,10 @@ import {
   switchExcusedOn,
 } from '../excused/excusedStore';
 import { currentSlot } from '../excused/excusedSlots';
+import { ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
+import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
+import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
+import type { ExcusedStore } from '../excused/excused';
 import { ExcusedRow, slotLabel } from './log/ExcusedRow';
 import { ExcusedSlotPicker } from './log/ExcusedSlotPicker';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
@@ -932,24 +936,73 @@ export function LogScreen() {
   const [editingPeriod, setEditingPeriod] = useState<string | null>(null);
   const [checkInOpen, setCheckInOpen] = useState(false);
 
+  /**
+   * The link to Ramadan (§4.7, T14): after a period is switched off,
+   * edited, added or removed, the rows the link once added that nothing
+   * touches now are cleared, and the Ramadan days the changed period
+   * touches are offered as fasts to make up.
+   */
+  const [offeredFasts, setOfferedFasts] = useState<OfferedDay[] | null>(null);
+  const ramadanOpts = useMemo(
+    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, rowsVersion],
+  );
+  const afterExcused = useCallback(
+    async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
+      const next = await change;
+      if (!next) return;
+      const fasts = (await clearStaleExcusedFasts(next)) ?? store.fasts;
+      const ids = new Set(which(next));
+      const seen = new Set<string>();
+      const offer: OfferedDay[] = [];
+      for (const p of next.periods) {
+        if (!ids.has(p.id) || p.deleted || p.to == null) continue;
+        for (const d of ramadanDaysToOffer(p, fasts, ramadanOpts, today)) {
+          if (!seen.has(d.date)) {
+            seen.add(d.date);
+            offer.push(d);
+          }
+        }
+      }
+      if (worthOffering(offer)) setOfferedFasts(offer.sort((a, b) => (a.date < b.date ? -1 : 1)));
+    },
+    [store.fasts, ramadanOpts, today],
+  );
+  /** Switch off, then offer what the periods that were on touched. */
+  const endExcused = useCallback(
+    (slot: Slot) => {
+      const wasOpen = openPeriods(excusedStore.periods).map(p => p.id);
+      void afterExcused(switchExcusedOff(slot), () => wasOpen);
+    },
+    [excusedStore, afterExcused],
+  );
+
   const onPickSlot = useCallback(
     (slot: Slot) => {
       const pick = slotPick;
       setSlotPick(null);
       if (!pick) return;
       if (pick.purpose === 'on') void switchExcusedOn(slot);
-      else if (pick.purpose === 'off') void switchExcusedOff(slot);
+      else if (pick.purpose === 'off') endExcused(slot);
       else if (pick.purpose === 'add-start') {
         // Then the end, held against this start.
         setSlotPick({ kind: 'end', purpose: 'add-end', initial: pickLimit, other: slot });
-      } else if (pick.purpose === 'add-end' && pick.other) void addExcusedPeriod(pick.other, slot);
-      else if (pick.purpose === 'edit' && pick.id) {
+      } else if (pick.purpose === 'add-end' && pick.other) {
+        const before = new Set(excusedStore.periods.map(p => p.id));
+        void afterExcused(addExcusedPeriod(pick.other, slot), next =>
+          next.periods.filter(p => !before.has(p.id)).map(p => p.id),
+        );
+      } else if (pick.purpose === 'edit' && pick.id) {
         const p = excusedStore.periods.find(x => x.id === pick.id);
         if (!p) return;
-        void editExcusedPeriod(p.id, pick.kind === 'start' ? { from: slot, to: p.to } : { from: p.from, to: slot });
+        void afterExcused(
+          editExcusedPeriod(p.id, pick.kind === 'start' ? { from: slot, to: p.to } : { from: p.from, to: slot }),
+          () => [p.id],
+        );
       }
     },
-    [slotPick, excusedStore, pickLimit],
+    [slotPick, excusedStore, pickLimit, endExcused, afterExcused],
   );
 
 
@@ -1434,7 +1487,7 @@ export function LogScreen() {
               onStartEarlier={() => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null })}
               onEndNow={() =>
                 nowSlot
-                  ? void switchExcusedOff(nowSlot)
+                  ? endExcused(nowSlot)
                   : setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null })
               }
               onEndEarlier={() =>
@@ -1844,7 +1897,7 @@ export function LogScreen() {
                   }}
                   onAnswer={id => {
                     setEditingPeriod(null);
-                    if (id === 'remove') void removeExcusedPeriod(p.id);
+                    if (id === 'remove') void afterExcused(removeExcusedPeriod(p.id), () => []);
                     else if (id === 'start')
                       setSlotPick({ kind: 'start', purpose: 'edit', id: p.id, initial: p.from, other: p.to });
                     else if (p.to)
@@ -1855,6 +1908,14 @@ export function LogScreen() {
               );
             })()
           : null}
+        <ExcusedFastsSheet
+          days={offeredFasts}
+          onAdd={dates => {
+            setOfferedFasts(null);
+            void addExcusedFasts(dates);
+          }}
+          onClose={() => setOfferedFasts(null)}
+        />
         {checkInOpen ? (
           <RamadanChoiceSheet
             question={{

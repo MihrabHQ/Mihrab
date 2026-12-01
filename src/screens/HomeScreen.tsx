@@ -1158,7 +1158,7 @@ export function HomeScreen() {
     const ramadanPrint = dayTzFingerprint(
       new Date(),
       // An announcement that arrives (§4.10) takes the questions away.
-      JSON.stringify([ramadanAlertSettings, hijriAnnouncedStarts()]),
+      JSON.stringify([ramadanAlertSettings, hijriAnnouncedStarts(), excusedSchedulePrint]),
       state.baseDate.getTime(),
       weekTimesKey(phoneView.table.week),
     );

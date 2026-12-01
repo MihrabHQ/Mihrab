@@ -3367,6 +3367,10 @@
     "remove": "Remove",
     "checkInTitle": "Log",
     "checkInBody": "A setting on your Log is still on. Tap to review.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Add to fasts to make up?",
+    "fastsBody": "The Ramadan days in this period. A day that already has an entry is left as it is unless you tick it.",
+    "fastsSkip": "Not now",
+    "fastsAdd": "Add"
   }
 }

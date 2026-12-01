@@ -21,6 +21,7 @@ import type { TimingsMap } from '../../types/prayer';
 import { addDays, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
 import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/RamadanChoiceSheet';
 import { ramadanRows } from '../../ramadan/ramadanSettings';
+import { fastExcusedFn } from '../../excused/excusedRamadan';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 
 type Answer = 'fasted' | 'not-fasted';
@@ -30,6 +31,7 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const { settings } = usePrayerSettings();
   const hijriVersion = useHijriCalendarVersion();
   const store = usePracticeHistory();
+  const fastExcused = useMemo(() => fastExcusedFn(store.excused), [store.excused]);
   const [asking, setAsking] = useState<{ date: string; answers: readonly Answer[]; today: boolean } | null>(null);
   const opts = useMemo(
     () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
@@ -66,11 +68,11 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
       const date = dayKey(dayStart);
       const today = dayKey(logNow);
       const maghrib = dayTimings.Maghrib ? eventAt('Maghrib', dayTimings, dayStart, dayClock ?? undefined) : null;
-      // `excused` joins here in T14.
-      const mode = fastCheckMode(date, today, logNow, maghrib, opts);
+      // A day an excused period touches asks nothing about its fast (§4.7).
+      const mode = fastCheckMode(date, today, logNow, maghrib, opts, fastExcused(date));
       return mode ? pillFor(date, mode) : undefined;
     },
-    [logNow, dayClock, opts, pillFor],
+    [logNow, dayClock, opts, pillFor, fastExcused],
   );
 
   /**
@@ -95,6 +97,7 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
         prevIsha: at('Isha', prevTimings, prevStart),
         cardFajr: at('Fajr', cardTimings, cardStart),
         opts,
+        excused: fastExcused(dayKey(prevStart)),
       });
       if (!carried) return null;
       const label =
@@ -103,7 +106,7 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
           : t('ramadan.fastAskDayTitle', { date: formatCivilDay(carried.date, i18n.language) });
       return { label, fast: pillFor(carried.date, carried.mode) };
     },
-    [logNow, dayClock, opts, settings.ramadanFastCheckUntil, pillFor, t, i18n.language],
+    [logNow, dayClock, opts, settings.ramadanFastCheckUntil, pillFor, t, i18n.language, fastExcused],
   );
 
   const question: ChoiceSheetQuestion<Answer> | null = asking

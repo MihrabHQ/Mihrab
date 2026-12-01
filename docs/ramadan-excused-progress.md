@@ -1522,3 +1522,120 @@ Settings' copy of the switch on a device; iOS, web, desktop.
 languages, and T12's `log.excusedLegend` / `journal.quickLogExcused`
 (Russian changed to the masculine for намаз). Arabic uses معفاة (agreeing
 with صلاة), no gendered address anywhere.
+
+## T14 — The link: excused periods and Ramadan's fasts (2026-12-01)
+
+**What changed for the user.** With "Excused days" on, a period that
+touches a day of Ramadan (by the user's own month, confirmed starts and
+announcements included):
+- Today asks nothing about that day's fast. No "did you fast?" check
+  and no carried-over check for a touched yesterday.
+- That day's fast-log notice and Suhoor notice are not scheduled. The
+  month questions, the odd-night and make-up notices are untouched.
+- After a period is ended, added, or has its start or end changed, a
+  sheet opens: "Add to fasts to make up?". It lists the touched Ramadan
+  days. A day with no entry is ticked. A day that already has an entry is
+  shown unticked and left alone unless ticked. A day the link already
+  added is not listed. "Add" writes the ticked days as not fasted
+  (`via: 'excused'`), so they join "Fasts to make up". "Not now" writes
+  nothing.
+- After any change, including Remove, the days the link added that no
+  live period touches any more are cleared. Rows changed by hand are
+  never cleared.
+
+A day is touched when the period starts by Asr of that day (Maghrib
+belongs to the next fast) and ends after its Fajr (ending at Fajr means
+the fast was not excused).
+
+**How.**
+- `src/excused/excusedRamadan.ts` holds the pure rules:
+  `touchesDay`, `fastExcusedFn`, `ramadanDaysToOffer`,
+  `excusedRowsToClear` and `worthOffering`.
+- `src/excused/excusedLink.ts` does the two writes, through `changeFasts`.
+- `planRamadanAlerts` takes an `excused(date)` predicate beside
+  `fastState`, rather than a faked state.
+- `rescheduleRamadanAlerts` reads `storedFastExcusedFn()` itself, on the
+  same gate as the fasts, so both callers (Today and `afterUpdate.ts`)
+  get it without a change.
+- Today's Ramadan print now carries the periods' print, so a change
+  re-plans.
+- `useFastCheck` uses the seam left in T8.
+- The sheet is `src/screens/log/ExcusedFastsSheet.tsx`, opened from
+  LogScreen after each change resolves.
+- There are four new keys, `excused.fasts*`, in all 13 locales.
+
+**Tests.** `__tests__/excusedTouchesRamadan.test.ts` covers the
+following, in Stockholm and Jakarta:
+- the touch rule at Asr and Maghrib starts and Fajr and Dhuhr ends;
+- a removed period;
+- five days, all ticked;
+- entries left unticked, and rows already added not offered;
+- a period outside Ramadan;
+- across the first day (and a day fewer when the month is confirmed
+  later);
+- across the last day (not Eid);
+- shortening clears only live `via: 'excused'` rows;
+- removing clears;
+- the fast check and both notices stand down;
+- nothing stands down while the feature is off;
+- no sheet of empty boxes.
+
+Preflight green: 783 suites and 11,398 tests.
+
+**Checked on a device.** `Mihrab_Shots_37`, with the clock at
+2027-02-15 20:00 in Pacific time (the location's zone), on 8 Ramadan:
+1. Added a past period, Feb 10 Dhuhr to Feb 15 Dhuhr. The sheet
+   listed the 10th to the 15th, with the 10th, 11th and 15th ticked; the
+   12th to 14th already had entries and were unticked. After "Add", the
+   balance was 5.
+2. Changed the end to Feb 13 Dhuhr. The balance went to 4: the 15th was
+   cleared and is blank again, and the hand-entered 12th to 14th were
+   kept.
+3. That edit also re-opened the sheet with only the 12th and 13th, both
+   unticked. That was noise, so it was fixed (`worthOffering`: the sheet
+   opens only when a day would be added).
+4. Changed the end to Feb 12 Dhuhr. No sheet opened, and the balance
+   stayed 4.
+
+Put back: automatic time, Europe/Stockholm. Screenshots are in
+`~/Downloads/mihrab-ramadan-review/T14/`; `3-before-fix-…` shows the
+empty sheet that is now gone. The emulator keeps the test period and the
+feature switched on, because it is the review device.
+
+**Not verified.**
+- The notices skipped on a device; this is checked by test and by the
+  print.
+- A switch-off from the row reaching the sheet on a device. It is the
+  same path as add and edit, but was not watched.
+- A period arriving by sync. Its stale rows are cleared only at the next
+  local change; see below.
+- Arabic layout of the sheet.
+- iOS, web and desktop.
+
+**Differences from the plan and why.**
+- `afterUpdate.ts` is not edited. `rescheduleRamadanAlerts` reads the
+  periods itself when a caller passes none, the same way it already
+  reads the fasts. Making each caller pass them would be two copies of
+  one read.
+- The sheet opens only when at least one day would be added. The plan
+  says "the sheet at switch-off; the re-run on edit". Re-running it after
+  every edit showed a sheet of empty boxes for days the user had logged.
+- The sheet opens after adding a past period too, not only at
+  switch-off: a past period is a switch-off that happened earlier.
+- Clearing runs after the user's own changes, not after a sync. A synced
+  shortening leaves the added rows until the next local change. They are
+  still counted as owed, which is the conservative side.
+
+**For the maintainer to decide.**
+1. Should the sheet also open after a sync brings in a period that
+   touches Ramadan? (Now it does not: no sheet ever opens without the
+   user's own action.)
+2. The T13 decisions are kept as built, per "do what you see is best":
+   - the Log rows ("Excused" beside the time, buttons kept);
+   - the help line;
+   - off keeps the periods;
+   - the check-in channel and its day choices.
+
+**Strings needing native review.** `excused.fastsTitle`, `fastsBody`,
+`fastsSkip`, `fastsAdd` in twelve languages. Arabic and Urdu use قضاء/قضا
+for "to make up".

@@ -3367,6 +3367,10 @@
     "remove": "Ta bort",
     "checkInTitle": "Logg",
     "checkInBody": "En inställning i din logg är fortfarande på. Tryck för att se över den.",
-    "slot": "{{day}}, {{prayer}}"
+    "slot": "{{day}}, {{prayer}}",
+    "fastsTitle": "Lägg till bland fastor att ta igen?",
+    "fastsBody": "Ramadandagarna i den här perioden. En dag som redan har en anteckning lämnas som den är om du inte bockar för den.",
+    "fastsSkip": "Inte nu",
+    "fastsAdd": "Lägg till"
   }
 }
