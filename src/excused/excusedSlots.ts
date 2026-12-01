@@ -10,7 +10,15 @@
  */
 import type { JournalPrayer } from '../journal/journal';
 import type { TimingsMap } from '../types/prayer';
-import { compareSlots, EXCUSED_PRAYERS, type ExcusedStore, type Slot } from './excused';
+import {
+  compareSlots,
+  EXCUSED_PRAYERS,
+  overlappingPeriod,
+  type ExcusedPeriod,
+  type ExcusedStore,
+  type Slot,
+  type SlotRange,
+} from './excused';
 
 function minutesOf(hhmm: string | undefined): number | null {
   const m = typeof hhmm === 'string' ? /^(\d{1,2}):(\d{2})/.exec(hhmm) : null;
@@ -62,6 +70,73 @@ export function slotRefusal(
   if (kind === 'end' && other && compareSlots(slot, other) <= 0) return 'before-start';
   if (kind === 'start' && other && compareSlots(slot, other) >= 0) return 'after-end';
   return null;
+}
+
+/** The prayer after `slot`: the next of the five, or the next day's Fajr after Isha. */
+export function nextSlot(slot: Slot): Slot {
+  const i = EXCUSED_PRAYERS.indexOf(slot.prayer);
+  return i < EXCUSED_PRAYERS.length - 1
+    ? { date: slot.date, prayer: EXCUSED_PRAYERS[i + 1] }
+    : { date: addSlotDays(slot.date, 1), prayer: 'Fajr' };
+}
+
+/** What a pick is for — the Log's `SlotPick`, less its starting point. */
+export type SlotPickPurpose = {
+  kind: 'start' | 'end';
+  /**
+   * on: a period that runs on from the start; off: the end of every open
+   * period; add-start / add-end: the two ends of a past period, start
+   * first; edit: one end of period `id`, `other` its other end.
+   */
+  purpose: 'on' | 'off' | 'edit' | 'add-start' | 'add-end';
+  other: Slot | null;
+  id?: string;
+};
+
+/**
+ * The period a picked slot would run into, or null — the picker's refusal
+ * that keeps periods apart (`overlappingPeriod`, which the store applies
+ * again). Ending periods only shortens them, so it is never refused here;
+ * nor is an end before its start, which `slotRefusal` already refuses.
+ */
+export function slotConflict(
+  periods: readonly ExcusedPeriod[],
+  pick: SlotPickPurpose,
+  slot: Slot,
+): ExcusedPeriod | null {
+  let range: SlotRange;
+  switch (pick.purpose) {
+    case 'off':
+      return null;
+    case 'on':
+      range = { from: slot, to: null };
+      break;
+    case 'add-start':
+      // Its end is asked next, and comes at the earliest one prayer later.
+      range = { from: slot, to: nextSlot(slot) };
+      break;
+    case 'add-end':
+      if (!pick.other) return null;
+      range = { from: pick.other, to: slot };
+      break;
+    case 'edit':
+      range = pick.kind === 'start' ? { from: slot, to: pick.other } : { from: pick.other ?? slot, to: slot };
+      break;
+  }
+  if (range.to && compareSlots(range.to, range.from) <= 0) return null;
+  return overlappingPeriod(periods, range, pick.purpose === 'edit' ? pick.id : undefined);
+}
+
+/**
+ * Where a past period's end is first offered, once its start is picked:
+ * just before the next period, when there is one before the current
+ * prayer — so the picker opens on an end it will take.
+ */
+export function addEndInitial(periods: readonly ExcusedPeriod[], start: Slot, current: Slot): Slot {
+  const next = periods
+    .filter(p => !p.deleted && compareSlots(p.from, start) > 0)
+    .sort((a, b) => compareSlots(a.from, b.from))[0];
+  return next && compareSlots(next.from, current) < 0 ? next.from : current;
 }
 
 /** Midday, local, on the day the check-in is due. */

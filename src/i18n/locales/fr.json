@@ -3353,6 +3353,7 @@
     "refuseFuture": "Cette prière n’est pas encore venue.",
     "refuseBeforeStart": "La fin doit venir après le début.",
     "refuseAfterEnd": "Le début doit venir avant la fin.",
+    "refuseOverlap": "Cela chevaucherait une autre période : {{period}}.",
     "dayEarlier": "Jour précédent",
     "dayLater": "Jour suivant",
     "thisDeviceOnly": "Garder sur cet appareil uniquement",

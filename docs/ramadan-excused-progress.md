@@ -2166,3 +2166,64 @@ gives the period its start.
 - Checked on the emulator: "+ Excused" on Asr → picker on Asr → Save →
   Asr, Maghrib, Isha filled; tapping Asr's chip opened "Asr – now";
   Remove put all five back.
+
+## Periods never overlap (2026-12-01)
+
+Asked for: edge cases still work, periods never overlap, every scenario
+right.
+
+**Where overlap could get in before this.** Nothing checked it.
+`turnOn`, `addPeriod` and `editPeriod` checked only that a period covers
+something. The picker refused only the future and an end before its
+start. So "Started earlier…" could go back over a past period, a past
+period's end could run into the next one, an edit could stretch into a
+neighbour, and the new row chip on a past prayer could start a period
+running into a later one. Sync could also bring two overlapping periods
+from two devices.
+
+**Three layers now.**
+1. The changes refuse it: `overlappingPeriod` in `turnOn`, `addPeriod`,
+   `editPeriod`. Touching ends are allowed. A removed period blocks
+   nothing.
+2. The picker refuses it first and names the period ("That would overlap
+   another period: …", `excused.refuseOverlap` in all 13), with Save
+   disabled (`slotConflict`). Ending only shortens, so it is never
+   refused. A past period's end opens on the next period's start when
+   that is before now (`addEndInitial`). "Excused from now" goes to the
+   picker when the current prayer is already covered. The row chip asks
+   for a past period when any period comes after its prayer, so a period
+   started there can never run into a later one.
+3. Sync: the merge stays a plain join by id, so it stays commutative,
+   idempotent and associative. `untangle` runs on every write
+   (`changeExcused`), and `afterChange` asks for one write after a sync
+   that brought an overlap. Each group keeps its earliest period (by
+   start, then id), stretched over the group and still on if any member
+   was; the rest are removed. What counts as excused is unchanged.
+
+**Tests** (`__tests__/excusedNoOverlap.test.ts`, 27):
+- every overlap shape: touching, one shared prayer at either end,
+  containing, contained, identical, two still on;
+- each change refused, and allowed where it only touches;
+- `slotConflict` for each purpose;
+- `untangle`: chains, nesting, equal starts in either order, removed
+  periods left alone, a second pass is a no-op;
+- the store writes nothing on a refused change and mends a synced
+  overlap;
+- properties:
+  - 300 seeded random sequences of 40 changes never overlap;
+  - 300 pairs of devices that diverged, merged both ways and mended never
+    overlap, agree with each other, and excuse exactly what the merge
+    did.
+
+Plus a rendered picker test: the refusal names the period and Save is
+disabled.
+
+**On the emulator:** Asr → Isha made from Asr's chip; then Fajr's chip →
+start Fajr → the end opened on Asr; Maghrib refused with "That would
+overlap another period: Tuesday, December 1, Asr – Tuesday, December 1,
+Isha.", Save greyed out. Removed afterwards.
+
+Found while testing: the emulator still holds three periods from
+February 2027, made when its clock was moved. With a period after today,
+starting one today rightly asks for its end. The same happens to anyone
+whose other device had its clock ahead.

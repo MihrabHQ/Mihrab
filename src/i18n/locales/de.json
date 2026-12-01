@@ -3352,6 +3352,7 @@
     "refuseFuture": "Dieses Gebet ist noch nicht gekommen.",
     "refuseBeforeStart": "Das Ende muss nach dem Beginn liegen.",
     "refuseAfterEnd": "Der Beginn muss vor dem Ende liegen.",
+    "refuseOverlap": "Das würde sich mit einem anderen Zeitraum überschneiden: {{period}}.",
     "dayEarlier": "Früherer Tag",
     "dayLater": "Späterer Tag",
     "thisDeviceOnly": "Nur auf diesem Gerät behalten",

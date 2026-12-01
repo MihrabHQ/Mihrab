@@ -3352,6 +3352,7 @@
     "refuseFuture": "That prayer has not come yet.",
     "refuseBeforeStart": "The end must come after the start.",
     "refuseAfterEnd": "The start must come before the end.",
+    "refuseOverlap": "That would overlap another period: {{period}}.",
     "dayEarlier": "Earlier day",
     "dayLater": "Later day",
     "thisDeviceOnly": "Keep on this device only",

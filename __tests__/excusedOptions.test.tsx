@@ -215,6 +215,22 @@ describe('the picker', () => {
     expect(onPick).not.toHaveBeenCalled();
   });
 
+  it('refuses a slot that would overlap another period, naming it, and cannot save it', async () => {
+    const clash = {
+      id: 'past',
+      from: { date: '2026-11-28', prayer: 'Fajr' as const },
+      to: { date: '2026-12-01', prayer: 'Maghrib' as const },
+      updatedAt: 'x',
+    };
+    const { r, onPick } = await open({ overlap: () => clash });
+    expect(refusal(r)).toMatch(/^That would overlap another period: .*November 28.*Fajr – .*December 1.*Maghrib\.$/);
+    expect(save(r).props.disabled).toBe(true);
+    expect(onPick).not.toHaveBeenCalled();
+    // Without one, the same slot saves.
+    const ok = await open({ overlap: () => null });
+    expect(save(ok.r).props.disabled).toBe(false);
+  });
+
   it('will not step past today', async () => {
     const { r } = await open({});
     const next = r.root.find(n => n.props.testID === 'excused-day-next' && 'disabled' in n.props);
@@ -273,6 +289,10 @@ describe('the Excused chip on a prayer row', () => {
     const src: string = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
     expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \|\| !notYet\) \? \(\s*<ExcusedChip/);
     expect(src).toMatch(/if \(periodId\) \{\s*setEditingPeriod\(periodId\);/);
-    expect(src).toMatch(/purpose: openPeriod \? 'add-start' : 'on',\s*initial: slot,/);
+    // A period after this prayer: a past one starting here, its end asked next.
+    expect(src).toMatch(/const later = livePeriods\(excusedStore\.periods\)\.some\(p => compareSlots\(p\.from, slot\) > 0\);/);
+    expect(src).toMatch(/purpose: later \? 'add-start' : 'on',\s*initial: slot,/);
+    // The picker is told what would overlap.
+    expect(src).toMatch(/overlap=\{s => slotConflict\(excusedStore\.periods, slotPick, s\)\}/);
   });
 });

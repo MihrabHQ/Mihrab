@@ -3402,6 +3402,7 @@
     "refuseFuture": "لم يحن وقت هذه الصلاة بعد.",
     "refuseBeforeStart": "يجب أن تأتي النهاية بعد البداية.",
     "refuseAfterEnd": "يجب أن تأتي البداية قبل النهاية.",
+    "refuseOverlap": "سيتداخل ذلك مع فترة أخرى: {{period}}.",
     "dayEarlier": "يوم سابق",
     "dayLater": "يوم لاحق",
     "thisDeviceOnly": "الإبقاء على هذا الجهاز فقط",

@@ -3352,6 +3352,7 @@
     "refuseFuture": "Den bönen har inte kommit än.",
     "refuseBeforeStart": "Slutet måste komma efter början.",
     "refuseAfterEnd": "Början måste komma före slutet.",
+    "refuseOverlap": "Det skulle överlappa en annan period: {{period}}.",
     "dayEarlier": "Tidigare dag",
     "dayLater": "Senare dag",
     "thisDeviceOnly": "Behåll bara på den här enheten",

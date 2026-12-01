@@ -3352,6 +3352,7 @@
     "refuseFuture": "Waktu salat itu belum tiba.",
     "refuseBeforeStart": "Akhir harus setelah awal.",
     "refuseAfterEnd": "Awal harus sebelum akhir.",
+    "refuseOverlap": "Itu akan tumpang tindih dengan periode lain: {{period}}.",
     "dayEarlier": "Hari sebelumnya",
     "dayLater": "Hari berikutnya",
     "thisDeviceOnly": "Simpan hanya di perangkat ini",

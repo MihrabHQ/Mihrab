@@ -185,6 +185,36 @@ export function isExcused(
   return !journal.some(e => e.date === date && e.prayer === prayer && isLogged(e));
 }
 
+/** A stretch of prayers: `from` inclusive, `to` exclusive, null while still on. */
+export type SlotRange = { from: Slot; to: Slot | null };
+
+/** Do two stretches share a prayer? Touching ends (one's `to` is the other's `from`) do not. */
+export function rangesOverlap(a: SlotRange, b: SlotRange): boolean {
+  const aFirst = a.to != null && compareSlots(a.to, b.from) <= 0;
+  const bFirst = b.to != null && compareSlots(b.to, a.from) <= 0;
+  return !aFirst && !bFirst;
+}
+
+/**
+ * NO TWO LIVE PERIODS SHARE A PRAYER. The first live period — other than
+ * `exceptId`, the one being changed — that would share one with `range`,
+ * or null. Every change below refuses what this finds; the picker says so
+ * first (`slotConflict`, excusedSlots.ts).
+ */
+export function overlappingPeriod(
+  periods: readonly ExcusedPeriod[],
+  range: SlotRange,
+  exceptId?: string,
+): ExcusedPeriod | null {
+  return sortPeriods(livePeriods(periods)).find(p => p.id !== exceptId && rangesOverlap(p, range)) ?? null;
+}
+
+/** Two live periods share a prayer — only ever after two devices changed them apart. */
+export function hasOverlap(periods: readonly ExcusedPeriod[]): boolean {
+  const live = livePeriods(periods);
+  return live.some((p, i) => live.some((q, j) => j > i && rangesOverlap(p, q)));
+}
+
 /** A period is on now (one still open). */
 export function isOn(periods: readonly ExcusedPeriod[]): boolean {
   return periods.some(p => !p.deleted && p.to == null);
@@ -202,7 +232,10 @@ export function newPeriodId(now: string, random: () => number = Math.random): st
   return `ex-${atMs(now).toString(36)}-${Math.floor(random() * 36 ** 6).toString(36)}`;
 }
 
-/** Switch on from `from`. Already on: unchanged (the open period stands). */
+/**
+ * Switch on from `from`. Already on: unchanged (the open period stands).
+ * Refused (unchanged) when a period already covers a prayer from `from` on.
+ */
 export function turnOn(
   periods: readonly ExcusedPeriod[],
   from: Slot,
@@ -210,6 +243,7 @@ export function turnOn(
   id: string = newPeriodId(now),
 ): ExcusedPeriod[] {
   if (isOn(periods)) return periods as ExcusedPeriod[];
+  if (overlappingPeriod(periods, { from, to: null })) return periods as ExcusedPeriod[];
   return sortPeriods([...periods, { id, from, to: null, updatedAt: now }]);
 }
 
@@ -231,7 +265,7 @@ export function turnOff(periods: readonly ExcusedPeriod[], to: Slot, now: string
 
 /**
  * Change a period's ends. Refused (unchanged) for an unknown or removed id,
- * or ends that would cover nothing.
+ * ends that would cover nothing, or ends that reach into another period.
  */
 export function editPeriod(
   periods: readonly ExcusedPeriod[],
@@ -242,12 +276,13 @@ export function editPeriod(
   const p = periods.find(x => x.id === id);
   if (!p || p.deleted) return periods as ExcusedPeriod[];
   if (ends.to && compareSlots(ends.to, ends.from) <= 0) return periods as ExcusedPeriod[];
+  if (overlappingPeriod(periods, ends, id)) return periods as ExcusedPeriod[];
   return sortPeriods(
     periods.map(x => (x.id === id ? { ...x, from: ends.from, to: ends.to, updatedAt: now } : x)),
   );
 }
 
-/** Add a closed period, from the past. Refused (unchanged) when it would cover nothing. */
+/** Add a closed period, from the past. Refused (unchanged) when it would cover nothing or reach into another. */
 export function addPeriod(
   periods: readonly ExcusedPeriod[],
   from: Slot,
@@ -256,6 +291,7 @@ export function addPeriod(
   id: string = newPeriodId(now),
 ): ExcusedPeriod[] {
   if (compareSlots(to, from) <= 0) return periods as ExcusedPeriod[];
+  if (overlappingPeriod(periods, { from, to })) return periods as ExcusedPeriod[];
   return sortPeriods([...periods, { id, from, to, updatedAt: now }]);
 }
 
@@ -264,6 +300,45 @@ export function removePeriod(periods: readonly ExcusedPeriod[], id: string, now:
   const p = periods.find(x => x.id === id);
   if (!p || p.deleted) return periods as ExcusedPeriod[];
   return periods.map(x => (x.id === id ? { ...x, deleted: true as const, updatedAt: now } : x));
+}
+
+/**
+ * Periods that share a prayer, made one. Every change on a device refuses
+ * an overlap, so this only meets one that two devices made apart before
+ * they synced (each opened a period, say). Not done in the merge, which
+ * must stay a plain join; done on the next write here (`changeExcused`),
+ * which a sync that brought one asks for (`afterChange`).
+ *
+ * Each group of overlapping periods keeps its earliest (by start, then
+ * id — the same on every device), stretched to cover them all and still
+ * on if any was; the rest are removed. Nothing excused stops being
+ * excused, and nothing else becomes so. Periods that only touch are left
+ * as they are. Unchanged (the same array) when nothing overlaps.
+ */
+export function untangle(periods: readonly ExcusedPeriod[], now: string): ExcusedPeriod[] {
+  if (!hasOverlap(periods)) return periods as ExcusedPeriod[];
+  const replaced = new Map<string, ExcusedPeriod>();
+  let keep: ExcusedPeriod | null = null;
+  let to: Slot | null = null;
+  const close = () => {
+    if (keep && !sameSlot(keep.to, to)) replaced.set(keep.id, { ...keep, to, updatedAt: now });
+  };
+  for (const p of sortPeriods(livePeriods(periods))) {
+    if (keep && rangesOverlap({ from: keep.from, to }, p)) {
+      to = to == null || p.to == null ? null : compareSlots(p.to, to) > 0 ? p.to : to;
+      replaced.set(p.id, { ...p, deleted: true as const, updatedAt: now });
+    } else {
+      close();
+      keep = p;
+      to = p.to;
+    }
+  }
+  close();
+  return sortPeriods(periods.map(p => replaced.get(p.id) ?? p));
+}
+
+function sameSlot(a: Slot | null, b: Slot | null): boolean {
+  return a == null || b == null ? a === b : compareSlots(a, b) === 0;
 }
 
 /** Change the shared preferences (the opt-in, the check-in days) as one. */

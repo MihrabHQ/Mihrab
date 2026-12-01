@@ -27,11 +27,13 @@ import {
   EXCUSED_PRAYERS,
   editPeriod,
   excusedFnFor,
+  hasOverlap,
   NEVER_EXCUSED,
   removePeriod,
   setExcusedPrefs,
   turnOff,
   turnOn,
+  untangle,
   type ExcusedFn,
   type ExcusedStore,
   type Slot,
@@ -62,7 +64,10 @@ export function changeExcused(
       quiet('excused/excusedStore', quietError);
       return null;
     }
-    const next = change(current);
+    const changed = change(current);
+    // An overlap a sync brought in is mended by the next write (`untangle`).
+    const healed = untangle(changed.periods, nowIso());
+    const next = healed === changed.periods ? changed : { ...changed, periods: healed };
     if (next === current) return current;
     primePractice({ excused: next });
     try {
@@ -93,6 +98,9 @@ const nowIso = () => new Date().toISOString();
  * widget code.
  */
 export function afterChange(store: ExcusedStore): void {
+  // A sync that brought two overlapping periods: one write mends it, and
+  // that write comes back here with nothing left to mend.
+  if (hasOverlap(store.periods)) void changeExcused(s => s);
   try {
     const { rescheduleExcusedCheckIn } =
       require('../notifications/excusedCheckIn') as typeof import('../notifications/excusedCheckIn');

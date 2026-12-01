@@ -6,6 +6,9 @@
  * prayer that has not come cannot have been excused or not), an end after
  * its start, a start before its end. A refused choice says why and cannot
  * be saved. The day steps back freely and forward no further than today.
+ *
+ * NO TWO PERIODS SHARE A PRAYER: `overlap` names the period a slot would
+ * run into, and the picker refuses it in words that name that period.
  */
 import { memo, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,7 +18,8 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { ResponsiveModal } from '../../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
-import { EXCUSED_PRAYERS, type Slot } from '../../excused/excused';
+import { EXCUSED_PRAYERS, type ExcusedPeriod, type Slot } from '../../excused/excused';
+import { slotLabel } from './slotLabel';
 import { addSlotDays, slotRefusal, type SlotRefusal } from '../../excused/excusedSlots';
 import { formatCivilDay } from '../../ramadan/formatDay';
 
@@ -33,6 +37,7 @@ function ExcusedSlotPickerImpl({
   other,
   onPick,
   onClose,
+  overlap,
 }: {
   visible: boolean;
   /** Which end is being picked. */
@@ -44,6 +49,8 @@ function ExcusedSlotPickerImpl({
   other: Slot | null;
   onPick: (slot: Slot) => void;
   onClose: () => void;
+  /** The live period this slot would run into, if any (`slotConflict`). */
+  overlap?: (slot: Slot) => ExcusedPeriod | null;
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
@@ -54,6 +61,20 @@ function ExcusedSlotPickerImpl({
   }, [visible, initial.date, initial.prayer]);
 
   const refusal = slotRefusal(kind, slot, current, other);
+  const clash = refusal ? null : overlap?.(slot) ?? null;
+  const blocked = refusal != null || clash != null;
+  const clashText = clash
+    ? t('excused.refuseOverlap', {
+        period: clash.to
+          ? t('excused.periodRange', {
+              from: slotLabel(clash.from, t as never, i18n.language),
+              to: slotLabel(clash.to, t as never, i18n.language),
+              defaultValue: '{{from}} – {{to}}',
+            })
+          : t('excused.periodOpen', { from: slotLabel(clash.from, t as never, i18n.language), defaultValue: '{{from}} – now' }),
+        defaultValue: 'That would overlap another period: {{period}}.',
+      })
+    : null;
   const atLatestDay = slot.date >= current.date;
 
   return (
@@ -109,7 +130,7 @@ function ExcusedSlotPickerImpl({
         <Text
           testID="excused-refusal"
           style={[typeStyle('footnote'), styles.refusal, { color: palette.danger ?? palette.muted }]}>
-          {refusal ? t(REFUSAL[refusal][0], REFUSAL[refusal][1]) : ' '}
+          {refusal ? t(REFUSAL[refusal][0], REFUSAL[refusal][1]) : clashText ?? ' '}
         </Text>
         <View style={styles.buttons}>
           <Pressable
@@ -123,10 +144,10 @@ function ExcusedSlotPickerImpl({
             testID="excused-save"
             accessibilityRole="button"
             accessibilityLabel={t('common.save', 'Save')}
-            accessibilityState={{ disabled: refusal != null }}
-            disabled={refusal != null}
+            accessibilityState={{ disabled: blocked }}
+            disabled={blocked}
             onPress={() => onPick(slot)}
-            style={[styles.button, { backgroundColor: palette.accentBg }, refusal != null && styles.stepOff]}>
+            style={[styles.button, { backgroundColor: palette.accentBg }, blocked && styles.stepOff]}>
             <Text style={[typeStyle('headline'), { color: palette.accentSolid }]}>{t('common.save', 'Save')}</Text>
           </Pressable>
         </View>

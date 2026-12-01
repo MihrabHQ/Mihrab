@@ -3352,6 +3352,7 @@
     "refuseFuture": "这次礼拜的时间还没到。",
     "refuseBeforeStart": "结束必须在开始之后。",
     "refuseAfterEnd": "开始必须在结束之前。",
+    "refuseOverlap": "这会与另一个时段重叠：{{period}}。",
     "dayEarlier": "前一天",
     "dayLater": "后一天",
     "thisDeviceOnly": "仅保留在此设备上",

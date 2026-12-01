@@ -3352,6 +3352,7 @@
     "refuseFuture": "এই নামাজের সময় এখনো আসেনি।",
     "refuseBeforeStart": "শেষ অবশ্যই শুরুর পরে হবে।",
     "refuseAfterEnd": "শুরু অবশ্যই শেষের আগে হবে।",
+    "refuseOverlap": "এটি আরেকটি সময়ের সঙ্গে ওভারল্যাপ করবে: {{period}}।",
     "dayEarlier": "আগের দিন",
     "dayLater": "পরের দিন",
     "thisDeviceOnly": "শুধু এই ডিভাইসে রাখুন",

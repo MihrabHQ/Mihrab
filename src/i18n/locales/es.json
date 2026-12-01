@@ -3353,6 +3353,7 @@
     "refuseFuture": "Esa oración aún no ha llegado.",
     "refuseBeforeStart": "El final debe ser posterior al inicio.",
     "refuseAfterEnd": "El inicio debe ser anterior al final.",
+    "refuseOverlap": "Se solaparía con otro periodo: {{period}}.",
     "dayEarlier": "Día anterior",
     "dayLater": "Día siguiente",
     "thisDeviceOnly": "Guardar solo en este dispositivo",

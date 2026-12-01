@@ -3352,6 +3352,7 @@
     "refuseFuture": "O namazın vakti henüz gelmedi.",
     "refuseBeforeStart": "Bitiş, başlangıçtan sonra olmalı.",
     "refuseAfterEnd": "Başlangıç, bitişten önce olmalı.",
+    "refuseOverlap": "Bu, başka bir dönemle çakışır: {{period}}.",
     "dayEarlier": "Önceki gün",
     "dayLater": "Sonraki gün",
     "thisDeviceOnly": "Yalnızca bu cihazda tut",

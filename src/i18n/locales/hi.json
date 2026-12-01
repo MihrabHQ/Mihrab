@@ -3352,6 +3352,7 @@
     "refuseFuture": "इस नमाज़ का समय अभी नहीं आया।",
     "refuseBeforeStart": "अंत शुरुआत के बाद होना चाहिए।",
     "refuseAfterEnd": "शुरुआत अंत से पहले होनी चाहिए।",
+    "refuseOverlap": "यह किसी दूसरी अवधि से टकराएगा: {{period}}।",
     "dayEarlier": "पिछला दिन",
     "dayLater": "अगला दिन",
     "thisDeviceOnly": "केवल इस डिवाइस पर रखें",

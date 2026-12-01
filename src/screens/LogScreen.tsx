@@ -107,7 +107,7 @@ import {
 import { upcomingPrayers } from '../journal/upcoming';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
-import { covers, excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
+import { compareSlots, covers, excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
 import {
   addExcusedPeriod,
   editExcusedPeriod,
@@ -118,7 +118,7 @@ import {
   switchExcusedOff,
   switchExcusedOn,
 } from '../excused/excusedStore';
-import { currentSlot } from '../excused/excusedSlots';
+import { addEndInitial, currentSlot, slotConflict } from '../excused/excusedSlots';
 import { ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
 import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
 import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
@@ -980,10 +980,10 @@ export function LogScreen() {
   );
 
   /**
-   * The Excused chip on a prayer's row. Inside a period: that period. With
-   * none open: the start picker, on this prayer, for a period that runs on
-   * from it. With one open (this prayer is before it): a past period,
-   * starting here, whose end is asked next.
+   * The Excused chip on a prayer's row. Inside a period: that period.
+   * With a period after this prayer (the open one, or a past one): a past
+   * period starting here, whose end is asked next and may not reach it.
+   * Otherwise: the start picker, on this prayer, for a period that runs on.
    */
   const onExcusedChip = useCallback(
     (prayer: JournalPrayer, periodId: string | null) => {
@@ -992,14 +992,15 @@ export function LogScreen() {
         return;
       }
       const slot = { date: selected, prayer };
+      const later = livePeriods(excusedStore.periods).some(p => compareSlots(p.from, slot) > 0);
       setSlotPick({
         kind: 'start',
-        purpose: openPeriod ? 'add-start' : 'on',
+        purpose: later ? 'add-start' : 'on',
         initial: slot,
         other: null,
       });
     },
-    [selected, openPeriod],
+    [selected, excusedStore],
   );
 
   const onPickSlot = useCallback(
@@ -1011,7 +1012,12 @@ export function LogScreen() {
       else if (pick.purpose === 'off') endExcused(slot);
       else if (pick.purpose === 'add-start') {
         // Then the end, held against this start.
-        setSlotPick({ kind: 'end', purpose: 'add-end', initial: pickLimit, other: slot });
+        setSlotPick({
+          kind: 'end',
+          purpose: 'add-end',
+          initial: addEndInitial(excusedStore.periods, slot, pickLimit),
+          other: slot,
+        });
       } else if (pick.purpose === 'add-end' && pick.other) {
         const before = new Set(excusedStore.periods.map(p => p.id));
         void afterExcused(addExcusedPeriod(pick.other, slot), next =>
@@ -1871,8 +1877,11 @@ export function LogScreen() {
             periods: livePeriods(excusedStore.periods)
               .filter(p => p.id !== openPeriod?.id)
               .reverse(),
+            // A period already reaching the current prayer (ended later on
+            // another device, say): the picker says which, rather than a
+            // switch that silently does nothing.
             onStartNow: () =>
-              nowSlot
+              nowSlot && !slotConflict(excusedStore.periods, { kind: 'start', purpose: 'on', other: null }, nowSlot)
                 ? void switchExcusedOn(nowSlot)
                 : setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
             onStartEarlier: () => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
@@ -1902,6 +1911,7 @@ export function LogScreen() {
             other={slotPick.other}
             onPick={onPickSlot}
             onClose={() => setSlotPick(null)}
+            overlap={s => slotConflict(excusedStore.periods, slotPick, s)}
           />
         ) : null}
         {editingPeriod
