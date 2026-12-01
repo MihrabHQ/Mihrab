@@ -82,6 +82,7 @@ function ExcusedFastsSheetImpl({
         <View style={styles.buttons}>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t('excused.fastsSkip', 'Not now')}
             onPress={onClose}
             style={[styles.button, { backgroundColor: palette.controlBg }]}>
             <Text style={[typeStyle('headline'), { color: palette.text }]}>{t('excused.fastsSkip', 'Not now')}</Text>
@@ -89,6 +90,7 @@ function ExcusedFastsSheetImpl({
           <Pressable
             testID="excused-fasts-add"
             accessibilityRole="button"
+            accessibilityLabel={t('excused.fastsAdd', 'Add')}
             accessibilityState={{ disabled: ticked.size === 0 }}
             disabled={ticked.size === 0}
             onPress={() => onAdd(days.map(d => d.date).filter(d => ticked.has(d)))}

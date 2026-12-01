@@ -353,6 +353,25 @@ One answer to "is it Ramadan, which day, is the month over", asked everywhere.
 
 `src/excused/excused.ts` (pure): periods of prayer slots, `from` inclusive, `to` exclusive or null while on; excused is **derived** — covered by a live period and not logged in the journal — and never stored in the journal. `excusedStore.ts` is the one writer (encrypted, strict, serialised); the store is read with the other practice stores (`PracticeData.excused`). It syncs with **prayers**, per period id by `updatedAt` with tombstones, unless `thisDeviceOnly`, which keeps it out of sync both ways and is never taken from a peer. Its preferences live inside it, not in the settings blob, and nothing from it reaches a crash report.
 
+**Readers.** Every reader takes a predicate, `ExcusedPredicate` (`journal.ts`; `NO_EXCUSED` is the default, so a caller that passes none behaves as before the feature). `excusedFnFor(store)` builds it, and answers `NEVER_EXCUSED` while the feature is off: off keeps the periods and stops them counting. Outside React, `storedExcusedFn()` reads the store leniently.
+
+| Reader | File | What an excused prayer does there |
+|---|---|---|
+| Streaks, "N of 5", the month score | `journal/journal.ts` (`streakKind`, `scoreByDay`) | neither keeps nor breaks; the day's total is 5 − excused |
+| The graph | `practice/stripRecord.ts`, `StripLegend` | a small neutral dot; the legend shows it only with the feature on |
+| Fill the day / mark all on time | `notifications/endOfDayLog.ts`, `journal/quickLog.ts` | skipped; a fully excused day counts as logged |
+| Fill earlier days / three months | `journal/backfill.ts`, `journal/fillMonths.ts` | skipped |
+| The end-of-day prompt and the log action | `notifications/prayerNotifications.ts` (`answeredByDate`), `prayerLogAction.ts` | counted as answered |
+| The Log's rows | `screens/LogScreen.tsx`, `LogCheck` | "Excused" beside the time, a dashed ring; still loggable |
+| Widget streaks | `widget/collectWidgetExtras.ts` | as the streaks |
+| Ramadan's fasts | `excused/excusedRamadan.ts` (`fastExcusedFn`) | see below |
+
+A logged prayer is never excused: the journal wins.
+
+**Ramadan (§4.7).** A period **touches** a day when it starts by that day's Asr and ends after its Fajr (`touchesDay`). For a touched Ramadan day the fast check on Today (`useFastCheck`) and the fast and Suhoor notices (`planRamadanAlerts`' `excused`, read by `rescheduleRamadanAlerts` itself) stand down. After the user ends, adds or changes a period, the Log offers the touched Ramadan days as fasts to make up (`ExcusedFastsSheet`; days with an entry unticked, shown only when a day would be added) and writes them `via: 'excused'` (`excusedLink.ts`). After any change the `via: 'excused'` rows no live period touches are cleared (`excusedRowsToClear`); a row changed by hand is never cleared. The writes go through `changeFasts`, the fasts' one writer.
+
+**The switch and the check-in.** `excusedSlots.ts` (the current slot, what the picker refuses), `ExcusedRow`/`ExcusedSlotPicker` on the Log, the options sheet's section, and `excusedCheckIn.ts`: one notice (id `exc-checkin`) at midday after the chosen number of days, on the end-of-day channel, rescheduled after every change. Today's alert print carries the periods (`excusedPrint`), so a change re-plans the alerts.
+
 ## 7. Tests
 
 ```sh

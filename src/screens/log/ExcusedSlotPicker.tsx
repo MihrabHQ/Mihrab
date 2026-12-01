@@ -114,6 +114,7 @@ function ExcusedSlotPickerImpl({
         <View style={styles.buttons}>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t('common.cancel', 'Cancel')}
             onPress={onClose}
             style={[styles.button, { backgroundColor: palette.controlBg }]}>
             <Text style={[typeStyle('headline'), { color: palette.text }]}>{t('common.cancel', 'Cancel')}</Text>
@@ -121,6 +122,7 @@ function ExcusedSlotPickerImpl({
           <Pressable
             testID="excused-save"
             accessibilityRole="button"
+            accessibilityLabel={t('common.save', 'Save')}
             accessibilityState={{ disabled: refusal != null }}
             disabled={refusal != null}
             onPress={() => onPick(slot)}

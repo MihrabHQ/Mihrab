@@ -1639,3 +1639,206 @@ feature switched on, because it is the review device.
 **Strings needing native review.** `excused.fastsTitle`, `fastsBody`,
 `fastsSkip`, `fastsAdd` in twelve languages. Arabic and Urdu use قضاء/قضا
 for "to make up".
+
+## T15 — Final pass (stop for review) (2026-12-01)
+
+**1. Privacy policy.**
+- New "Excused days (optional)" paragraph in English and the matching
+  "Undantagna dagar (valfritt)" in Swedish, using the app's own labels.
+- It says what is stored: when each period began and ended, by day and
+  prayer, never a reason.
+- Where it is kept: with the prayer log, encrypted the same way.
+- When it leaves the device: only readable in a Mihrab sync or backup the
+  user sets up, and not even then with "Keep on this device only".
+- Never in a crash report.
+- Off stops it counting; resetting the log deletes it.
+- One honest addition. Android's own system backup carries the encrypted
+  store as it is (`backup_rules.xml` includes the shared prefs), but the
+  key never leaves the Keystore. The help line "not included in backups"
+  is true of anything readable; the paragraph says it precisely.
+- `build-site.js --check` and `build-copy.js --check` are both current, so
+  the site and store copy needed no change. The announcements download
+  (T10a) was already covered by the policy's existing line on
+  `raw.githubusercontent.com/MihrabHQ/Mihrab`.
+
+**2. Docs.**
+- `ARCHITECTURE.md`, "Excused periods":
+  - the reader table: what an excused prayer does in each of eight
+    readers, with files;
+  - "the journal wins";
+  - the Ramadan link (touch rule, stand-down, sheet, clearing);
+  - the switch and the check-in.
+- `CHANGELOG.md`: the Excused bullet now says what happens in Ramadan, and
+  no longer claims "nothing on Today beyond the quiet check" (the fast
+  check now stands down too).
+
+**3. Audits and the web builds.**
+- `/locale-audit`: 157 key mismatches, the same as `main`. The only flag
+  from this branch is `excused.periodRange` = `{{from}} – {{to}}`, which
+  is the same in every language by design.
+- `/tokens-audit`, `/icon-audit`: nothing from this branch. The
+  `PracticeStrip` radii it lists are `main`'s, moved down by lines.
+- `/a11y-scan`: four of ours, fixed: the two buttons of
+  `ExcusedFastsSheet` and of `ExcusedSlotPicker` have labels now.
+  `LogScreen.tsx:1388` is `main`'s (2026-08-19).
+- `npx webpack --mode production --env web` and `npm run build`: both
+  compile, with `main`'s four warnings. `desktop/node_modules` was linked
+  from the main checkout for the run and the link removed.
+- Driven in Electron (`page.clock` at 15 Feb 2027 20:00, Stockholm, fresh
+  profile): Excused days on, a past period 10–15 Feb, the sheet with six
+  ticked days, "Add", "Fasts to make up: 6", "Excused" on the Log's rows.
+
+**4. Installs.**
+- Built with `assembleFdroidBeta -PbetaIdSuffix=…`, so each is a package
+  of its own, signed with the release key. The worktree had to borrow
+  `keystore.properties` and the keystore by symlink, which have since
+  been removed; the first try, debug-signed, was refused as an update.
+- **Over `main`.** `main`'s build was onboarded in Stockholm, the past
+  three months filled (91 days), today Fajr on time, Dhuhr late, Asr
+  missed, and today's fast kept. The branch build was then installed
+  over it (`adb install -r --user 0`).
+  - The Log's header, all 91 days of the graph, "1 prayers owed", best
+    streak 91 and "Fast kept" are identical (the dump diffed line for
+    line).
+  - "Excused days" is present and off.
+  - No Ramadan row in December.
+- **Fresh** (`.t15fresh`): onboarding and the Log; "Excused days" off; no
+  errors from either package in logcat.
+- **Found, older than this work:** `android:appComponentFactory=
+  ".MihrabComponentFactory"` resolves against the applicationId. On every
+  build with a suffix (`.debug`, `.beta`, these test builds) Android
+  looks for `com.prayer_times.<suffix>.MihrabComponentFactory`, fails
+  ("Unable to instantiate appComponentFactory", 34 times for the debug
+  app in this emulator's log) and uses the default factory. So on the Play
+  beta and in debug, notifee's download service is not replaced by
+  `DownloadForegroundService`, and Android 15's foreground-service
+  timeout is not handled there. Stable (`com.prayer_times`) is
+  unaffected. The fix is the fully qualified name in the manifest; it is
+  not this branch's, so it is left for you.
+
+**5. Sync**, through the real merge and a shared folder. Each copy was
+given a clock that moves on between launches; with a frozen clock every
+snapshot carried the same time and was skipped as old, which is a test
+artefact, not a bug.
+
+The four things sent were:
+- a confirmed Ramadan start: the start question answered on 7 Feb with
+  "No, it begins tomorrow", so 15 Feb is 8 Ramadan, not the calendar's 9;
+- an excused period, 10 Feb Dhuhr to 15 Feb Dhuhr;
+- its six `missed` fasts (`via: 'excused'`);
+- then the period's removal.
+
+| Pair | Direction | Result |
+|---|---|---|
+| Desktop ↔ desktop (both the branch) | A → B | the start, the period and the 6 fasts arrive |
+| | B removes → A | period gone on A, its 6 fasts cleared, the start kept |
+| **Phone emulator (branch) ↔ desktop (branch)** | phone → desktop | all four arrive |
+| | desktop removes → phone | phone: no period, nothing owed, 8 Ramadan kept |
+| **Phone emulator (`main`) ↔ desktop (branch)** | desktop → `main` | merged, "Synced", no crash, nothing in logcat |
+| | `main` logs Fajr → desktop | Fajr arrives; the desktop keeps the period, the 6 fasts and the start (the settings blob still has the row) |
+| | desktop shortens the period afterwards | owed 6 → 4: the `via: 'excused'` marks survived `main`'s round trip |
+
+The phone reached the folder through the system's folder picker
+(`/sdcard/Documents/MihrabSync…/Mihrab`). The folder was carried to and
+from the Mac's with `adb push`/`pull` between syncs; on real devices
+Syncthing or a cloud folder does that. Pairing on the phone took both
+routes: accepting a device that announced itself, and typing its code.
+
+**Found in sync (for you to decide):**
+- **The confirmed month starts travel only with the "Settings" category,
+  which is off by default** (`defaultSyncSelection`). That was the plan's
+  design (§4.1, `mergeSettings`). But someone who confirms Ramadan a day
+  late on the phone gets a different fasting count on the tablet, and the
+  Settings row's own description ("Appearance, calculation method,
+  notifications and widgets") does not mention it. Every result above
+  with "the start" had Settings switched on for both devices. Options:
+  - carry `hijriUserMonthStarts` with the fasting category too;
+  - mention it in the Settings row's description;
+  - leave it.
+- **`main` (v2.41.0) shows a not-fasted day as "Fast kept"** on the Log:
+  its line checks only that a row exists (`dayFast ? statusKept`).
+  - Its stats and graph count only `completed` rows, so they are right.
+  - But "Unmark" there would delete the row, and the deletion would sync
+    back and remove the "not fasted" mark on every device.
+  - This applies to any "Not fasted" row the branch writes (T6/T7), not
+    only the excused ones. It cannot be fixed in the old app. It is worth
+    a line in the release notes, or a short wait before the first
+    release that writes `missed` rows reaches people who also run an
+    older build.
+- The desktop's "Sync now" reported "Nothing new" on rounds where data did
+  arrive, judging by what changed after. I did not look further, and
+  this is not verified.
+
+**Not verified.**
+- iOS and the Mac, for everything in this branch.
+- Two Android phones syncing directly.
+- A backup file round-trip with "Keep on this device only" on (by test:
+  `syncCompleteness`, T11).
+- Arabic and Urdu layout of the new sheets on a device.
+- The headless resync of the fast notices for an excused day (by test).
+
+**Put back.**
+- Emulator: automatic time, Europe/Stockholm, all test apps stopped.
+- The test packages `com.prayer_times.t15` (`main` → branch),
+  `.t15fresh` and `.t15main` stay installed, since nothing is
+  uninstalled here; uninstall them when you like.
+- The sync folders `/sdcard/Documents/MihrabSync`, `MihrabSync3` are
+  still on the emulator.
+- The debug app keeps the T14 period.
+- Screenshots in `~/Downloads/mihrab-ramadan-review/T15/`.
+
+**6. Open questions, all of them**, from every task. Answered ones are
+left out (T12's two were settled in T13).
+1. **T1:** the arithmetic calendar's yearly skip and repeat in
+   Dhul-Hijjah, which is older than this work. Fix it, knowing it moves
+   other arithmetic dates by a day in some years?
+2. **T2:** the offline Umm al-Qura 120-minute Isha follows a confirmed
+   Ramadan. Keep it, or read the calendar's own month?
+3. **T3:** `mergeFasting` keys rows by `(date, type)` while a device keeps
+   one row per date, so a changed type can leave two rows after a sync.
+   Key by date, newest wins?
+4. **T7:**
+   - the Monday/Thursday line is gone until it has a sourced wording;
+   - the not-fasted mark is a line through the number (hard to see on
+     6, 8 and 9);
+   - "Nothing owed ✓" sits above a fast balance.
+5. **T8:**
+   - `fasting.reminder.*` was never translated, so it is English in every
+     language. Translate it?
+   - The Monday/Thursday make-up count is the count when the reminders
+     were written.
+6. **T10a:**
+   - Saudi Arabia under Automatic needs its outline in
+     `countryShapes.json`;
+   - past years for the announcements file;
+   - `ANNOUNCED_NOTICE`, replacing the question notice in place.
+7. **T11:** "Reset app data" leaves the dhikr, sunnah, Quran and hadith
+   stores, which is older than this work.
+8. **T13 and T14:**
+   - the Log's rows for an excused prayer ("Excused" beside the time,
+     buttons kept);
+   - the help line's wording;
+   - off keeps the periods;
+   - the check-in channel and its days 3/7/14/30/never;
+   - should the sheet open after a period arrives by sync (now: never)?
+9. **T15:** the three sync findings above, and the `appComponentFactory`
+   name.
+
+**Strings for native review.** Every key this branch added: 137 in each of
+the twelve languages besides English. Two English values changed:
+`stats.nothingOwed` and `stats.nothingOwedA11y`. All were written by me,
+none by a native speaker. Points to check:
+- Arabic uses معفاة for "excused" (agreeing with صلاة).
+- Russian uses намаз throughout the excused strings (a test holds this).
+- Arabic and Urdu use قضاء/قضا for "to make up".
+- No string names a reason or addresses a gender.
+
+- `excused.*` (34): `addPast`, `changeEnd`, `changeStart`, `checkIn`, `checkInBody`, `checkInHelp`, `checkInNever`, `checkInTitle`, `dayEarlier`, `dayLater`, `end`, `endedEarlier`, `fastsAdd`, `fastsBody`, `fastsSkip`, `fastsTitle`, `fromNow`, `optIn`, `optInHelp`, `periodOpen`, `periodRange`, `pickEnd`, `pickEndHelp`, `pickStart`, `pickStartHelp`, `refuseAfterEnd`, `refuseBeforeStart`, `refuseFuture`, `remove`, `since`, `slot`, `startedEarlier`, `thisDeviceOnly`, `thisDeviceOnlyHelp`
+- `fasting.*` (18): `balanceLine`, `balanceTitle`, `cellA11y`, `earlierYear`, `kindBody`, `kindQadha`, `kindTitle`, `kindVoluntary`, `laterYear`, `makeUpLine`, `ramadanYear`, `reminder.arafah`, `reminder.ashura`, `reminder.monday`, `reminder.sixOfShawwal`, `reminder.thursday`, `reminder.whiteDays`, `typeQadha`
+- `hijri.*` (4): `authority.dz`, `authority.id`, `authority.ma`, `authority.sa`
+- `journal.*` (1): `quickLogExcused`
+- `log.*` (1): `excusedLegend`
+- `ramadan.*` (42): `announcedAskBody`, `announcedChange`, `announcedEid`, `announcedStart`, `answerBeganToday`, `answerBeginsTomorrow`, `answerEidToday`, `answerEidTomorrow`, `answerNotYet`, `answerStartTodayEarly`, `answerStartTomorrow`, `answerThirtiethToday`, `answerThirtiethTomorrow`, `askEndEveBody`, `askEndPendingBody`, `askEndTitle`, `askStartAgainBody`, `askStartDayBody`, `askStartEveBody`, `askStartTitle`, `channelName`, `eidDaysFasted`, `eidTitle`, `fastAskDayBody`, `fastAskDayTitle`, `fastAskTodayBody`, `fastAskTodayTitle`, `fastCheck`, `fastCheckFasted`, `fastCheckNot`, `fastNotFasted`, `fastNotToday`, `notifAskBody`, `notifMakeUpTitle`, `notifSuhoorBody`, `notifSuhoorTitle`, `notifTitle`, `oddNight`, `pendingDate`, `rowAnswer`, `summaryLine`, `useCalendar`
+- `settings.*` (37): `announcementAuthority`, `announcementAuthorityHelp`, `announcementAuto`, `announcementAutoWith`, `announcementNone`, `fastMakeUpReminder`, `fastMakeUpReminderHelp`, `imsakRule`, `imsakRuleHelp`, `imsakRule_atFajr`, `imsakRule_before`, `imsakRule_source`, `ramadanAlerts`, `ramadanAskNotify`, `ramadanAskNotifyHelp`, `ramadanBegins`, `ramadanConfirmEdges`, `ramadanConfirmEdgesHelp`, `ramadanDateAnnounced`, `ramadanDateCalendar`, `ramadanDateConfirmed`, `ramadanEidAfter`, `ramadanEidUndecided`, `ramadanFastCheckUntil`, `ramadanFastCheckUntilHelp`, `ramadanFastLogAlert`, `ramadanFastLogAlertHelp`, `ramadanOddNightAlert`, `ramadanOddNightAlertHelp`, `ramadanPickEid`, `ramadanPickStart`, `ramadanSection`, `ramadanSuhoorAlert`, `ramadanSuhoorAlertHelp`, `ramadanSuhoorLead`, `ramadanSuhoorLeadValue`, `ramadanUseCalendar`
+
+**Stopped here for review.** T16 (the Log widget and the notification's "Log prayer", native) waits until you ask.
