@@ -298,9 +298,11 @@ describe('alarm screen sky', () => {
     expect(read('src/notifications/notificationActions.ts')).toMatch(/await loadSettings\(\)\s*\.then\(s => \(\{ on: s\.appearance === 'sky', variant: s\.skyVariant, where: resolveCoordsFromSettings\(s\) \}\)\)[\s\S]{0,120}setFullScreenAlarmSkyTheme\(theme\.on, theme\.variant, theme\.where\)/);
     // Every builder passes the moment: the scheduler the prayer's, the
     // snooze the re-fire's, the mute toggle the event's.
-    expect(read('src/notifications/prayerNotifications.ts')).toMatch(/fullScreenAlarmData\(e\.name, nextLine, snoozeOptions, endsAt, e\.at\)/);
-    expect(read('src/notifications/notificationActions.ts')).toMatch(/fullScreenAlarmData\(prayer, data\.fsNext \?\? '', menu, deadline, at\)/);
-    expect(read('src/notifications/adhanMute.ts')).toMatch(/fullScreenAlarmData\(name, '', undefined, undefined, epoch\)/);
+    // Each passes its own instant; the last argument is whether the Log
+    // button is offered (T16).
+    expect(read('src/notifications/prayerNotifications.ts')).toMatch(/fullScreenAlarmData\(e\.name, nextLine, snoozeOptions, endsAt, e\.at, logOffered\)/);
+    expect(read('src/notifications/notificationActions.ts')).toMatch(/fullScreenAlarmData\(prayer, data\.fsNext \?\? '', menu, deadline, at, logOffered\)/);
+    expect(read('src/notifications/adhanMute.ts')).toMatch(/fullScreenAlarmData\(\s*name,\s*'',\s*undefined,\s*undefined,\s*epoch,/);
   });
 
   it('puts the reader\'s own sun over Dhuhr and Asr, and the posed one over the twilight prayers', () => {

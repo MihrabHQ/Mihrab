@@ -38,7 +38,7 @@ import {
   deleteAdhanChannel,
   syncCustomAdhan,
 } from '../native/CustomAdhan';
-import { ADHAN_CONTROLS_CATEGORY_ID } from './adhanActionIds';
+import { ADHAN_CONTROLS_CATEGORY_ID, ADHAN_CONTROLS_NOLOG_CATEGORY_ID } from './adhanActionIds';
 import { adhanVoiceInUse } from '../settings/adhanVoice';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
@@ -70,6 +70,7 @@ export { clampPrePrayerReminderMinutes };
 import type { TimingsMap } from '../types/prayer';
 import { answeredByDate, storedJournalEntries } from '../journal/loggedPrayers';
 import { storedExcusedFn } from '../excused/excusedStore';
+import type { JournalPrayer } from '../journal/journal';
 import { isNonPrayerEvent } from '../types/prayer';
 import {
   addDays,
@@ -965,6 +966,10 @@ async function syncPrayerNotificationsNow(params: {
   // with little of it left is what has the next days written (alertCoverage.ts).
   const coveredUntil = coveredUntilOf(audibleEvents);
 
+  // An excused prayer's alert offers no "Log prayer" (T16). The alert itself
+  // — the adhan, the reminder before it — is unchanged: it marks the time
+  // and asks nothing. Read once for the whole run.
+  const excusedAt = await storedExcusedFn();
   for (let i = 0; i < audibleEvents.length; i++) {
     const e = audibleEvents[i];
     const notificationId = `${PRAYER_NOTIFICATION_ID_PREFIX}${e.at.getTime()}-${
@@ -975,6 +980,8 @@ async function syncPrayerNotificationsNow(params: {
     // prayers. They fall back to the plain default notification sound; every
     // actual prayer uses the user's chosen adhan/sound.
     const isNonPrayer = isNonPrayerEvent(e.name);
+    const logOffered =
+      isNonPrayer || !excusedAt(ymdLocal(e.at), e.name as JournalPrayer);
     // The row's own mode decides, unless the card's button spoke for this
     // one instant. `isNonPrayer` stays in the condition rather than being
     // folded into the mode: Sunrise can never reach 'adhan' through the
@@ -1101,7 +1108,7 @@ async function syncPrayerNotificationsNow(params: {
           adhanSound: eventSound.id,
           ...(coveredUntil ? { [COVERED_UNTIL_KEY]: coveredUntil } : {}),
           ...(fullScreen
-            ? fullScreenAlarmData(e.name, nextLine, snoozeOptions, endsAt, e.at)
+            ? fullScreenAlarmData(e.name, nextLine, snoozeOptions, endsAt, e.at, logOffered)
             : {}),
         },
         ios: {
@@ -1109,7 +1116,13 @@ async function syncPrayerNotificationsNow(params: {
           // Every real prayer (adhan or plain) carries the Stop + Snooze
           // category so both actions are available; non-prayer events (Sunrise,
           // night times) get no actions.
-          ...(isNonPrayer ? {} : { categoryId: ADHAN_CONTROLS_CATEGORY_ID }),
+          ...(isNonPrayer
+            ? {}
+            : {
+                categoryId: logOffered
+                  ? ADHAN_CONTROLS_CATEGORY_ID
+                  : ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
+              }),
         },
         android: {
           channelId: eventTargets.androidChannelId,
@@ -1145,6 +1158,7 @@ async function syncPrayerNotificationsNow(params: {
                 e.name,
                 fullScreen ? FULL_SCREEN_SNOOZE_MIN : undefined,
                 snoozeOptions,
+                logOffered,
               ),
           // Last, so its ALARM category wins over the plain alert's
           // REMINDER: Do Not Disturb lets alarms through by default.

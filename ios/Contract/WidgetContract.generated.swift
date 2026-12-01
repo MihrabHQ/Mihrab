@@ -361,19 +361,28 @@ enum WidgetContract {
     /// Missed today and not yet made up.
     var owed: Int
     var prayers: [TodayPrayer]
+    /// When logging is paused (docs/ramadan-excused-plan.md, T16): a prayer a
+    /// pause covers and nothing is logged for takes no tap, is not offered
+    /// next and is not counted. Decided at draw time with `logPaused`, so a
+    /// block the widget rolls onto the next day keeps it. Only from today on,
+    /// the start clamped to today's Fajr; never why. Empty while the feature
+    /// is off.
+    var pauses: [LogPause]
 
     init(
       dateKey: String,
       logged: Int = 0,
       loggable: Int = 0,
       owed: Int = 0,
-      prayers: [TodayPrayer] = []
+      prayers: [TodayPrayer] = [],
+      pauses: [LogPause] = []
     ) {
       self.dateKey = dateKey
       self.logged = logged
       self.loggable = loggable
       self.owed = owed
       self.prayers = prayers
+      self.pauses = pauses
     }
 
     enum CodingKeys: String, CodingKey {
@@ -382,6 +391,7 @@ enum WidgetContract {
       case loggable
       case owed
       case prayers
+      case pauses
     }
 
     init(from decoder: Decoder) throws {
@@ -391,6 +401,63 @@ enum WidgetContract {
       loggable = c.wcInt(.loggable).flatMap(wcInt32) ?? 0
       owed = c.wcInt(.owed).flatMap(wcInt32) ?? 0
       prayers = c.wcList(TodayPrayer.self, .prayers) ?? []
+      pauses = c.wcList(LogPause.self, .pauses) ?? []
+    }
+  }
+
+  /// One stretch with logging paused: from a prayer, inclusive, to a prayer,
+  /// exclusive.
+  struct LogPause: Codable, Hashable {
+    /// The first prayer paused.
+    var from: LogSlot
+    /// The first prayer not paused; null while it is still on.
+    var to: LogSlot?
+
+    init(
+      from: LogSlot,
+      to: LogSlot? = nil
+    ) {
+      self.from = from
+      self.to = to
+    }
+
+    enum CodingKeys: String, CodingKey {
+      case from
+      case to
+    }
+
+    init(from decoder: Decoder) throws {
+      let c = try decoder.container(keyedBy: CodingKeys.self)
+      from = try c.wcRequire(c.wcValue(LogSlot.self, .from), .from)
+      to = c.wcValue(LogSlot.self, .to)
+    }
+  }
+
+  /// A day and one of the five. Ordered by the date, then by the prayer's
+  /// place among the five.
+  struct LogSlot: Codable, Hashable {
+    /// Local YYYY-MM-DD.
+    var date: String
+    /// Fajr, Dhuhr, Asr, Maghrib or Isha.
+    var prayer: String
+
+    init(
+      date: String,
+      prayer: String
+    ) {
+      self.date = date
+      self.prayer = prayer
+    }
+
+    enum CodingKeys: String, CodingKey {
+      case date
+      case prayer
+    }
+
+    init(from decoder: Decoder) throws {
+      let c = try decoder.container(keyedBy: CodingKeys.self)
+      date = try c.wcRequire(c.wcValue(String.self, .date), .date)
+      prayer = try c.wcRequire(c.wcValue(String.self, .prayer), .prayer)
     }
   }
 

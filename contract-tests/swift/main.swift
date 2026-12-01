@@ -118,6 +118,18 @@ for c in section("since") {
   check(want == have, "since \(prayerAt) → \(String(describing: nextAt)), \(window): want \(String(describing: want)), have \(String(describing: have))")
 }
 
+// ── T16: whether logging is paused for a prayer ──────────────────────────
+
+for c in section("pause") {
+  let date = c["date"] as? String ?? ""
+  let prayer = c["prayer"] as? String ?? ""
+  let want = c["paused"] as? Bool ?? false
+  let raw = (try? JSONSerialization.data(withJSONObject: c["pauses"] ?? [], options: .fragmentsAllowed)) ?? Data()
+  let pauses = WidgetContract.readList(WidgetContract.LogPause.self, from: raw)
+  let have = WidgetPayloadV1.logPaused(date: date, prayer: prayer, pauses: pauses)
+  check(want == have, "pause \(date) \(prayer) \(canonical(c["pauses"])): want \(want), have \(have)")
+}
+
 // ── The shared Live Activity payload → the ActivityKit content ───────────
 
 for c in section("liveActivity") {

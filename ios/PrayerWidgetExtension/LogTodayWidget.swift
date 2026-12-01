@@ -142,10 +142,10 @@ func logToday(
     rolled.minutes = row?.minutes
     return rolled
   }
-  return (
-    WidgetPayload.Today(dateKey: key, logged: 0, loggable: block.loggable, owed: 0, prayers: prayers),
-    day
-  )
+  var rolled = WidgetPayload.Today(dateKey: key, logged: 0, loggable: block.loggable, owed: 0, prayers: prayers)
+  // A pause still on reaches the new day: the card decides at draw time (T16).
+  rolled.pauses = block.pauses
+  return (rolled, day)
 }
 
 struct LogTodayProvider: TimelineProvider {
@@ -306,7 +306,7 @@ struct LogTodayEntryView: View {
         .font(.system(size: 9, weight: .semibold))
         .foregroundStyle(widgetMuted)
       Spacer(minLength: 6)
-      Text(verbatim: widgetString("widget_log_count", loggedCount(t), t.loggable))
+      Text(verbatim: widgetString("widget_log_count", loggedCount(t), loggableCount(t)))
         .font(.system(size: 11, weight: .semibold))
         .foregroundStyle(widgetMuted)
     }
@@ -396,8 +396,26 @@ struct LogTodayEntryView: View {
     switch p.status {
     case "on-time", "late", "qadha": return .done
     case "missed": return .missed
-    default: return isDue(p) ? .due : .waiting
+    // A paused prayer is drawn as one not yet come: waiting, no tap (T16).
+    default: return isDue(p) && !isPaused(p) ? .due : .waiting
     }
+  }
+
+  /// Is logging paused for this prayer (T16)? Only while nothing is logged
+  /// or queued for it — the journal wins. `WidgetPayloadV1.logPaused`, the
+  /// rule the app and the Android card share (the `pause` contract
+  /// fixtures), against the block's own date, so a block rolled onto today
+  /// keeps a pause that is still on.
+  private func isPaused(_ p: WidgetPayload.TodayPrayer) -> Bool {
+    guard p.status == nil, !entry.queued.contains(p.key), let t = entry.today else { return false }
+    return WidgetPayloadV1.logPaused(date: t.dateKey, prayer: p.key, pauses: t.pauses)
+  }
+
+  /// "N of the five that can be logged": worked out again rather than read
+  /// when there are pauses, because a rolled block copies yesterday's.
+  private func loggableCount(_ t: WidgetPayload.Today) -> Int {
+    guard let pauses = t.pauses, !pauses.isEmpty else { return t.loggable }
+    return t.prayers.filter { !isPaused($0) }.count
   }
 
   /// Due as of the moment THIS entry is for, not as of the last payload

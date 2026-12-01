@@ -191,6 +191,8 @@ export function fullScreenAlarmData(
   deadlineMs?: number | null,
   /** When the prayer comes in (or the re-fire rings), for the sun over the alert. */
   when?: Date | number | null,
+  /** False for a prayer inside an excused period (T16): no Log button. */
+  logOffered = true,
 ): Record<string, string> {
   const lang = (i18n.language || 'en').split('-')[0];
   // The big button is ten minutes while ten minutes fit; then five; then,
@@ -265,7 +267,7 @@ export function fullScreenAlarmData(
     ...fullScreenAlarmSky(prayer, when),
   };
   if (nextLine) out.fsNext = nextLine;
-  if (prayer) {
+  if (prayer && logOffered) {
     out.fsLog = i18n.t('journal.logActionTitle', {
       defaultValue: 'Log prayer',
     });

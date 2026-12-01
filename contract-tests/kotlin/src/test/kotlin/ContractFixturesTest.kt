@@ -139,6 +139,21 @@ class ContractFixturesTest {
   }
 
   @Test
+  fun decidesLogPauses() {
+    val failures = mutableListOf<String>()
+    val cases = section("pause")
+    for (c in cases) {
+      val date = c.getString("date")
+      val prayer = c.getString("prayer")
+      val want = c.getBoolean("paused")
+      val pauses = WidgetContract.readList(c.getJSONArray("pauses").toString()) { WidgetContract.LogPause.fromJson(it) }
+      val have = WidgetPayloadV1.logPaused(date, prayer, pauses)
+      if (want != have) failures += "pause $date $prayer ${c.getJSONArray("pauses")}: want $want, have $have"
+    }
+    report(failures, cases.size)
+  }
+
+  @Test
   fun readsTheV1Clock() {
     val failures = mutableListOf<String>()
     val cases = section("hhmm")

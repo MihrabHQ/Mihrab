@@ -81,6 +81,8 @@ export async function collectWidgetExtras(input: {
       journal: practice.journal,
       timings: input.timings,
       now,
+      // When logging is paused, from today on; never why (T16).
+      excused: practice.excused,
     });
   } catch (quietError) {
     quiet('widget/collectWidgetExtras', quietError);

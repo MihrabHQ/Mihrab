@@ -28,6 +28,14 @@ let contractReaders: [String: (Data) -> Data?] = [
     guard let v = try? JSONDecoder().decode(WidgetContract.Today.self, from: data) else { return nil }
     return try? JSONEncoder().encode(v)
   },
+  "LogPause": { data in
+    guard let v = try? JSONDecoder().decode(WidgetContract.LogPause.self, from: data) else { return nil }
+    return try? JSONEncoder().encode(v)
+  },
+  "LogSlot": { data in
+    guard let v = try? JSONDecoder().decode(WidgetContract.LogSlot.self, from: data) else { return nil }
+    return try? JSONEncoder().encode(v)
+  },
   "TodayPrayer": { data in
     guard let v = try? JSONDecoder().decode(WidgetContract.TodayPrayer.self, from: data) else { return nil }
     return try? JSONEncoder().encode(v)
@@ -114,6 +122,14 @@ let contractListReaders: [String: (Data) -> Data?] = [
   },
   "Today": { data in
     guard let v = WidgetContract.readList(WidgetContract.Today.self, from: data) else { return nil }
+    return try? JSONEncoder().encode(v)
+  },
+  "LogPause": { data in
+    guard let v = WidgetContract.readList(WidgetContract.LogPause.self, from: data) else { return nil }
+    return try? JSONEncoder().encode(v)
+  },
+  "LogSlot": { data in
+    guard let v = WidgetContract.readList(WidgetContract.LogSlot.self, from: data) else { return nil }
     return try? JSONEncoder().encode(v)
   },
   "TodayPrayer": { data in

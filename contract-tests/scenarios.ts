@@ -86,7 +86,7 @@ const EXTRAS: WidgetExtras = {
   today: {
     dateKey: '2026-04-09',
     logged: 2,
-    loggable: 5,
+    loggable: 2,
     owed: 1,
     prayers: [
       {
@@ -113,6 +113,9 @@ const EXTRAS: WidgetExtras = {
       },
       { key: 'Isha', name: 'Isha', time: '—', status: null, due: false },
     ],
+    // Logging paused from Asr, still on (T16): the three after it are not
+    // the day's to log, so 2 of the five are.
+    pauses: [{ from: { date: '2026-04-09', prayer: 'Asr' }, to: null }],
   },
   practice: {
     streak: 3,

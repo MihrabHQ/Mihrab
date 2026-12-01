@@ -71,6 +71,7 @@ import {
 import { modesFor, type PrayerAlertMode } from '../settings/alertModes';
 import { fullScreenAlarmAndroid, fullScreenAlarmData, setFullScreenAlarmSkyTheme } from './fullScreenAlarm';
 import { quiet } from '../utils/quiet';
+import { logOfferedFor } from '../excused/excusedStore';
 
 /**
  * AsyncStorage key holding the override.
@@ -498,7 +499,16 @@ export async function adhanMuteToggleTask(
           // What the alarm screen's Log button and the shade's need.
           prayer: name,
           targetDate: ymdLocal(new Date(epoch)),
-          ...(fullScreen ? fullScreenAlarmData(name, '', undefined, undefined, epoch) : {}),
+          ...(fullScreen
+            ? fullScreenAlarmData(
+                name,
+                '',
+                undefined,
+                undefined,
+                epoch,
+                await logOfferedFor(name, ymdLocal(new Date(epoch))),
+              )
+            : {}),
         },
         android: {
           channelId,

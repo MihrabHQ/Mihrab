@@ -106,6 +106,31 @@ object WidgetPayloadV1 {
     return prayerAt + minOf(window, Math.floorDiv(nextAt - prayerAt, 2))
   }
 
+  /** The five in their order: what a `LogSlot` is ordered by after its date. */
+  private val LOG_SLOT_ORDER = listOf("Fajr", "Dhuhr", "Asr", "Maghrib", "Isha")
+
+  /**
+   * Whether logging is paused for [prayer] on [date] (T16): a pause covers
+   * it when `from ≤ (date, prayer) < to`, by the date and then the prayer's
+   * place among the five. A null `to` is still on; a slot naming no prayer
+   * of the five pauses nothing. `logPaused` in widgetPayloadV2.ts, held to
+   * the same answers by the `pause` fixtures.
+   */
+  fun logPaused(date: String, prayer: String, pauses: List<WidgetContract.LogPause>?): Boolean {
+    val at = LOG_SLOT_ORDER.indexOf(prayer)
+    if (at < 0) return false
+    for (p in pauses.orEmpty()) {
+      val from = LOG_SLOT_ORDER.indexOf(p.from.prayer)
+      if (from < 0) continue
+      if (date < p.from.date || (date == p.from.date && at < from)) continue
+      val end = p.to ?: return true
+      val to = LOG_SLOT_ORDER.indexOf(end.prayer)
+      if (to < 0) continue
+      if (date < end.date || (date == end.date && at < to)) return true
+    }
+    return false
+  }
+
   /**
    * A drawn row's minutes after its day's midnight — what every renderer
    * places a time by (docs/rewrite-plan.md, step 1.7). The adapter writes
@@ -189,7 +214,27 @@ object WidgetPayloadV1 {
                 put(o)
               }
             },
-          ),
+          )
+          // When logging is paused (T16); left out when there are none.
+          .apply {
+            if (t.pauses.isNotEmpty()) {
+              put(
+                "pauses",
+                JSONArray().apply {
+                  for (x in t.pauses) {
+                    put(
+                      JSONObject()
+                        .put("from", JSONObject().put("date", x.from.date).put("prayer", x.from.prayer))
+                        .put(
+                          "to",
+                          x.to?.let { JSONObject().put("date", it.date).put("prayer", it.prayer) } ?: JSONObject.NULL,
+                        ),
+                    )
+                  }
+                },
+              )
+            }
+          },
       )
     }
     p.practice?.let { pr ->

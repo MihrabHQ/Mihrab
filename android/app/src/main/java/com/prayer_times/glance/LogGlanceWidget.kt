@@ -40,6 +40,7 @@ import com.prayer_times.cardfit.graphBoxDp
 import com.prayer_times.cardfit.graphRoom
 import com.prayer_times.contract.WallClock
 import com.prayer_times.contract.WidgetContract
+import com.prayer_times.contract.WidgetPayloadV1
 
 /**
  * Log Today on Glance — PrayerWidgetLogProvider's card.
@@ -140,13 +141,21 @@ internal class LogGlanceWidget(
     // Queued taps have not reached the journal; count them so "3 of 5"
     // agrees with the three filled chips beside it.
     val logged = today.logged + pending.count { key -> today.prayers.none { it.key == key && it.status != null } }
+    // Logging paused (T16): decided here, against the block's own date, so a
+    // block rolled onto today by `todayOf` keeps a pause that is still on.
+    // A prayer logged inside one is shown as logged — the journal wins.
+    val paused = { pr: WidgetContract.TodayPrayer -> isPaused(pr, dateKey, today, pending) }
+    // "N of the five that can be logged": worked out again rather than read,
+    // because a rolled block copies yesterday's `loggable`.
+    val loggable = if (today.pauses.isEmpty()) today.loggable else today.prayers.count { !paused(it) }
     val chips = today.prayers.take(CHIPS).map { pr ->
       Chip(
         key = pr.key,
         name = pr.name.ifEmpty { pr.key },
         minutes = pr.minutes,
         status = pr.status,
-        due = isDue(pr, describesToday, now),
+        // A paused prayer is drawn as one not yet come: the idle chip, no tap.
+        due = isDue(pr, describesToday, now) && !paused(pr),
         queued = pending.contains(pr.key),
       )
     }
@@ -156,9 +165,9 @@ internal class LogGlanceWidget(
       clock = p.clock,
       // The payload's `dayLabel`, as the RemoteViews card reads it.
       title = schedule?.shown?.label?.ifEmpty { null } ?: context.getString(R.string.widget_log_today),
-      count = context.getString(R.string.widget_log_count, logged, today.loggable),
+      count = context.getString(R.string.widget_log_count, logged, loggable),
       chips = chips,
-      footLeft = footerLeft(context, today, pending, describesToday, now),
+      footLeft = footerLeft(context, today, pending, describesToday, now, paused),
       next = nextEvent(p, today, describesToday, now),
       // The practice line counts today's logs too: on a rolled day the
       // payload's count is yesterday's, and today's is what the chips say.
@@ -166,6 +175,19 @@ internal class LogGlanceWidget(
       now = now,
     )
   }
+
+  /**
+   * Is logging paused for this prayer (T16)? Only while nothing is logged or
+   * queued for it: `WidgetPayloadV1.logPaused`, the rule the app and the
+   * iOS card share (the `pause` contract fixtures).
+   */
+  private fun isPaused(
+    pr: WidgetContract.TodayPrayer,
+    dateKey: String,
+    today: WidgetContract.Today,
+    pending: Set<String>,
+  ): Boolean =
+    pr.status == null && !pending.contains(pr.key) && WidgetPayloadV1.logPaused(dateKey, pr.key, today.pauses)
 
   /**
    * Has this prayer's time arrived? From its minutes against the clock when
@@ -184,9 +206,10 @@ internal class LogGlanceWidget(
     pending: Set<String>,
     describesToday: Boolean,
     now: Now,
+    paused: (WidgetContract.TodayPrayer) -> Boolean,
   ): String {
     for (pr in today.prayers) {
-      if (isDue(pr, describesToday, now) && pr.status == null && !pending.contains(pr.key)) {
+      if (isDue(pr, describesToday, now) && pr.status == null && !pending.contains(pr.key) && !paused(pr)) {
         return context.getString(R.string.widget_log_tap_to_log, pr.name.ifEmpty { pr.key })
       }
     }
@@ -555,8 +578,17 @@ class LogTap : ActionCallback {
     if (!WidgetLogQueue.PRAYERS.contains(prayer)) return
     // The day the chip was drawn under — rolled onto today, as the card is.
     val now = Now.current()
-    val date = GlancePayload.live(context, now)?.let { GlancePayload.todayOf(it, now) }?.dateKey.orEmpty()
+    val today = GlancePayload.live(context, now)?.let { GlancePayload.todayOf(it, now) }
+    val date = today?.dateKey.orEmpty()
     if (date.isEmpty()) return
+    // A tap that raced the redraw after logging was paused (T16): the chip it
+    // came from is no longer offered, so it records nothing.
+    val row = today?.prayers?.firstOrNull { it.key == prayer }
+    // Undoing a tap already queued is still allowed.
+    if (row?.status == null &&
+      !WidgetLogQueue.pendingFor(context, date).contains(prayer) &&
+      WidgetPayloadV1.logPaused(date, prayer, today?.pauses)
+    ) return
     WidgetLogQueue.tap(context, date, prayer)
     WidgetQueueEvents.postChanged(context)
     PrayerWidgetProvider.requestUpdate(context)

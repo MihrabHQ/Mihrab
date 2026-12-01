@@ -117,6 +117,7 @@ function todayV2(
         due: p.due,
       };
     }),
+    ...(today.pauses && today.pauses.length > 0 ? { pauses: today.pauses } : {}),
   };
 }
 
@@ -171,6 +172,10 @@ export function sinceAdhanEnd(
   if (!(window > 0) || nextAt == null || nextAt <= prayerAt) return null;
   return prayerAt + Math.min(window, Math.floor((nextAt - prayerAt) / 2));
 }
+
+// The rule a widget decides a paused prayer by (T16), kept in its own
+// module so the block builder can share it; re-exported for the fixtures.
+export { logPaused } from './logPause';
 
 /** Payload v2 from the v1 payload, for the same moment. */
 export function widgetPayloadV2FromV1(
@@ -479,6 +484,14 @@ export function widgetPayloadV1FromV2(
         status: p.status ?? null,
         due: p.due ?? false,
       })),
+      ...(v2.today.pauses && v2.today.pauses.length > 0
+        ? {
+            pauses: v2.today.pauses.map(x => ({
+              from: { date: x.from.date, prayer: x.from.prayer },
+              to: x.to ? { date: x.to.date, prayer: x.to.prayer } : null,
+            })),
+          }
+        : {}),
     };
   }
   if (v2.practice) {

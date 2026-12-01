@@ -219,6 +219,27 @@ module.exports = {
         ['loggable', t.int({ default: 0 })],
         ['owed', t.int({ default: 0 }), 'Missed today and not yet made up.'],
         ['prayers', t.list(t.ref('TodayPrayer'), { default: [] })],
+        [
+          'pauses',
+          t.list(t.ref('LogPause'), { default: [] }),
+          'When logging is paused (docs/ramadan-excused-plan.md, T16): a prayer a pause covers and nothing is logged for takes no tap, is not offered next and is not counted. Decided at draw time with `logPaused`, so a block the widget rolls onto the next day keeps it. Only from today on, the start clamped to today\'s Fajr; never why. Empty while the feature is off.',
+        ],
+      ],
+    },
+    {
+      name: 'LogPause',
+      doc: 'One stretch with logging paused: from a prayer, inclusive, to a prayer, exclusive.',
+      fields: [
+        ['from', t.ref('LogSlot', REQUIRED), 'The first prayer paused.'],
+        ['to', t.ref('LogSlot'), 'The first prayer not paused; null while it is still on.'],
+      ],
+    },
+    {
+      name: 'LogSlot',
+      doc: 'A day and one of the five. Ordered by the date, then by the prayer\'s place among the five.',
+      fields: [
+        ['date', t.string(REQUIRED), 'Local YYYY-MM-DD.'],
+        ['prayer', t.string(REQUIRED), 'Fajr, Dhuhr, Asr, Maghrib or Isha.'],
       ],
     },
     {

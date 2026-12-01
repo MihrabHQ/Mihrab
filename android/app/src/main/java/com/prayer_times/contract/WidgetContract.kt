@@ -403,6 +403,15 @@ object WidgetContract {
     /** Missed today and not yet made up. */
     val owed: Int = 0,
     val prayers: List<TodayPrayer> = emptyList(),
+    /**
+     * When logging is paused (docs/ramadan-excused-plan.md, T16): a prayer a
+     * pause covers and nothing is logged for takes no tap, is not offered
+     * next and is not counted. Decided at draw time with `logPaused`, so a
+     * block the widget rolls onto the next day keeps it. Only from today on,
+     * the start clamped to today's Fajr; never why. Empty while the feature
+     * is off.
+     */
+    val pauses: List<LogPause> = emptyList(),
   ) {
     fun toJson(): JSONObject = JSONObject().apply {
       put("dateKey", dateKey)
@@ -410,6 +419,7 @@ object WidgetContract {
       put("loggable", loggable)
       put("owed", owed)
       put("prayers", JSONArray().apply { prayers.forEach { put(it.toJson()) } })
+      put("pauses", JSONArray().apply { pauses.forEach { put(it.toJson()) } })
     }
 
     companion object {
@@ -421,10 +431,77 @@ object WidgetContract {
           loggable = o.wcRaw("loggable").wcAsInt() ?: 0,
           owed = o.wcRaw("owed").wcAsInt() ?: 0,
           prayers = o.wcList("prayers") { TodayPrayer.fromJson(it as? JSONObject) } ?: emptyList(),
+          pauses = o.wcList("pauses") { LogPause.fromJson(it as? JSONObject) } ?: emptyList(),
         )
       }
 
       fun parse(json: String?): Today? =
+        try {
+          if (json.isNullOrEmpty()) null else fromJson(JSONObject(json))
+        } catch (e: JSONException) {
+          null
+        }
+    }
+  }
+
+  /**
+   * One stretch with logging paused: from a prayer, inclusive, to a prayer,
+   * exclusive.
+   */
+  data class LogPause(
+    /** The first prayer paused. */
+    val from: LogSlot,
+    /** The first prayer not paused; null while it is still on. */
+    val to: LogSlot? = null,
+  ) {
+    fun toJson(): JSONObject = JSONObject().apply {
+      put("from", from.toJson())
+      to?.let { put("to", it.toJson()) }
+    }
+
+    companion object {
+      fun fromJson(o: JSONObject?): LogPause? {
+        if (o == null) return null
+        return LogPause(
+          from = LogSlot.fromJson(o.wcRaw("from") as? JSONObject) ?: return null,
+          to = LogSlot.fromJson(o.wcRaw("to") as? JSONObject),
+        )
+      }
+
+      fun parse(json: String?): LogPause? =
+        try {
+          if (json.isNullOrEmpty()) null else fromJson(JSONObject(json))
+        } catch (e: JSONException) {
+          null
+        }
+    }
+  }
+
+  /**
+   * A day and one of the five. Ordered by the date, then by the prayer's
+   * place among the five.
+   */
+  data class LogSlot(
+    /** Local YYYY-MM-DD. */
+    val date: String,
+    /** Fajr, Dhuhr, Asr, Maghrib or Isha. */
+    val prayer: String,
+  ) {
+    fun toJson(): JSONObject = JSONObject().apply {
+      put("date", date)
+      put("prayer", prayer)
+    }
+
+    companion object {
+      fun fromJson(o: JSONObject?): LogSlot? {
+        if (o == null) return null
+        return LogSlot(
+          date = o.wcString("date") ?: return null,
+          prayer = o.wcString("prayer") ?: return null,
+        )
+      }
+
+      fun parse(json: String?): LogSlot? =
         try {
           if (json.isNullOrEmpty()) null else fromJson(JSONObject(json))
         } catch (e: JSONException) {

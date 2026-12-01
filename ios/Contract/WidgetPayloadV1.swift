@@ -112,6 +112,26 @@ enum WidgetPayloadV1 {
     return prayerAt + min(window, half)
   }
 
+  /// The five in their order: what a `LogSlot` is ordered by after its date.
+  static let logSlotOrder = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+  /// Whether logging is paused for `prayer` on `date` (T16): a pause covers
+  /// it when `from ≤ (date, prayer) < to`, by the date and then the
+  /// prayer's place among the five. A nil `to` is still on; a slot naming no
+  /// prayer of the five pauses nothing. `logPaused` in widgetPayloadV2.ts,
+  /// held to the same answers by the `pause` fixtures.
+  static func logPaused(date: String, prayer: String, pauses: [WidgetContract.LogPause]?) -> Bool {
+    guard let at = logSlotOrder.firstIndex(of: prayer) else { return false }
+    for p in pauses ?? [] {
+      guard let from = logSlotOrder.firstIndex(of: p.from.prayer) else { continue }
+      if date < p.from.date || (date == p.from.date && at < from) { continue }
+      guard let end = p.to else { return true }
+      guard let to = logSlotOrder.firstIndex(of: end.prayer) else { continue }
+      if date < end.date || (date == end.date && at < to) { return true }
+    }
+    return false
+  }
+
   /// The v1 payload as a JSON object, or nil when there are no days to draw from.
   static func object(from p: WidgetContract.Payload, todayKey: String, nowMinutes: Int) -> [String: Any]? {
     let days = p.days
@@ -145,7 +165,7 @@ enum WidgetPayloadV1 {
       return o
     }
     if let t = p.today {
-      out["today"] = [
+      var today: [String: Any] = [
         "dateKey": t.dateKey,
         "logged": t.logged,
         "loggable": t.loggable,
@@ -157,7 +177,17 @@ enum WidgetPayloadV1 {
           o["due"] = pr.due
           return o
         },
-      ] as [String: Any]
+      ]
+      // When logging is paused (T16); left out when there are none.
+      if !t.pauses.isEmpty {
+        today["pauses"] = t.pauses.map { x -> [String: Any] in
+          [
+            "from": ["date": x.from.date, "prayer": x.from.prayer],
+            "to": x.to.map { ["date": $0.date, "prayer": $0.prayer] as Any } ?? NSNull(),
+          ]
+        }
+      }
+      out["today"] = today
     }
     if let pr = p.practice {
       var o: [String: Any] = [

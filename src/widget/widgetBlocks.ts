@@ -52,6 +52,8 @@ import { formatHijriLabel } from '../hijri/formatHijriLabel';
 import { TASBIH_PRESETS, findPreset } from '../tasbih/tasbih';
 import { activeClock } from '../utils/activeClock';
 import i18n from '../i18n';
+import { logPauses, type ExcusedStore } from '../excused/excused';
+import { logPaused } from './logPause';
 
 /** The five salāh a day can hold, in the order they are prayed. */
 export const WIDGET_LOGGABLE: ReadonlyArray<JournalPrayer> = [
@@ -199,6 +201,18 @@ export type WidgetTodayBlock = {
   /** Missed today and not yet made up. */
   owed: number;
   prayers: WidgetTodayPrayer[];
+  /**
+   * When logging is paused, from today on (T16; `logPauses`). Left out
+   * when there are none, so a payload with the feature off is the one it
+   * always was.
+   */
+  pauses?: WidgetLogPause[];
+};
+
+/** A pause as it crosses to the widgets: a day and one of the five, as text. */
+export type WidgetLogPause = {
+  from: { date: string; prayer: string };
+  to: { date: string; prayer: string } | null;
 };
 
 export type WidgetKhatmah = {
@@ -470,6 +484,8 @@ export function buildTodayBlock(input: {
   journal: JournalEntry[];
   timings: TimingsMap;
   now?: Date;
+  /** The excused periods (T16): the widget is told when logging is paused. */
+  excused?: ExcusedStore;
 }): WidgetTodayBlock {
   const now = input.now ?? new Date();
   const dateKey = dayKeyOf(now);
@@ -495,12 +511,21 @@ export function buildTodayBlock(input: {
     };
   });
 
+  // A paused prayer with nothing logged is not one of the day's to log:
+  // "2 of 3", as the Log says. The renderers work this out again at draw
+  // time (a block they roll onto the next day copies this one), by the
+  // same rule.
+  const pauses = input.excused ? logPauses(input.excused, dateKey) : [];
+  const paused = prayers.filter(
+    p => p.status == null && logPaused(dateKey, p.key, pauses),
+  ).length;
   return {
     dateKey,
     logged: todays.length,
-    loggable: WIDGET_LOGGABLE.length,
+    loggable: WIDGET_LOGGABLE.length - paused,
     owed: todays.filter(e => e.status === 'missed').length,
     prayers,
+    ...(pauses.length > 0 ? { pauses } : {}),
   };
 }
 

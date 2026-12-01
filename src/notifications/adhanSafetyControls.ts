@@ -10,6 +10,7 @@ import { AdhanPlayer } from '../native/AdhanPlayer';
 import { syncCustomAdhan } from '../native/CustomAdhan';
 import {
   ADHAN_CONTROLS_CATEGORY_ID,
+  ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
   ADHAN_ACTION_STOP,
   ADHAN_ACTION_DISABLE,
   ADHAN_ACTION_SNOOZE,
@@ -33,7 +34,12 @@ import { anyRowSetToAdhan, withoutAdhan } from '../settings/adhanVoice';
 import { topUpAlertsIfLow } from './alertCoverage';
 
 // Re-exported for back-compat with existing importers.
-export { ADHAN_CONTROLS_CATEGORY_ID, ADHAN_ACTION_STOP, ADHAN_ACTION_DISABLE };
+export {
+  ADHAN_CONTROLS_CATEGORY_ID,
+  ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
+  ADHAN_ACTION_STOP,
+  ADHAN_ACTION_DISABLE,
+};
 
 function isAdhanPrayerNotification(notification?: Notification): boolean {
   const data = notification?.data ?? {};
@@ -142,6 +148,24 @@ export function registerAdhanSafetyControls() {
   registered = true;
 
   if (Platform.OS === 'ios') {
+    // Stop and Snooze, with and without "Log prayer" (T16): an excused
+    // prayer's alert names the second.
+    const stopAction = {
+      id: ADHAN_ACTION_STOP,
+      title: i18n.t('alertCopy.adhanStopAction'),
+      foreground: false,
+    };
+    const snoozeAction = {
+      // Text-input action: iOS shows an inline field so the user can type
+      // any number of minutes (there are no quick chips on iOS).
+      id: ADHAN_ACTION_SNOOZE,
+      title: i18n.t('alertCopy.snoozeAction', 'Snooze'),
+      foreground: false,
+      input: {
+        buttonText: i18n.t('alertCopy.snoozeAction', 'Snooze'),
+        placeholderText: i18n.t('alertCopy.snoozeMinutes', 'Minutes'),
+      },
+    };
     void notifee.setNotificationCategories([
       {
         id: ADHAN_CONTROLS_CATEGORY_ID,
@@ -150,22 +174,8 @@ export function registerAdhanSafetyControls() {
         // notification simple. The disable-until-next-prayer
         // affordance lives in Settings instead, where it belongs.
         actions: [
-          {
-            id: ADHAN_ACTION_STOP,
-            title: i18n.t('alertCopy.adhanStopAction'),
-            foreground: false,
-          },
-          {
-            // Text-input action: iOS shows an inline field so the user can type
-            // any number of minutes (there are no quick chips on iOS).
-            id: ADHAN_ACTION_SNOOZE,
-            title: i18n.t('alertCopy.snoozeAction', 'Snooze'),
-            foreground: false,
-            input: {
-              buttonText: i18n.t('alertCopy.snoozeAction', 'Snooze'),
-              placeholderText: i18n.t('alertCopy.snoozeMinutes', 'Minutes'),
-            },
-          },
+          stopAction,
+          snoozeAction,
           {
             // Same button Android has. The id is bare — a category's actions
             // are declared once for every notification that uses it, so the
@@ -177,6 +187,10 @@ export function registerAdhanSafetyControls() {
             foreground: false,
           },
         ],
+      },
+      {
+        id: ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
+        actions: [stopAction, snoozeAction],
       },
     ]);
   }

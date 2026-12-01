@@ -186,6 +186,11 @@ export function prayerAlertActions(
    * the whole menu, as before.
    */
   menu?: SnoozeMenu,
+  /**
+   * False for a prayer inside an excused period (T16): no "Log prayer" and
+   * no "Log with sunnah". Snooze stays — the alert itself is unchanged.
+   */
+  logOffered = true,
 ): PrayerAlertAction[] {
   // The fixed single button needs ITS length to still fit; otherwise it is
   // dropped for the chips, which say what is actually possible.
@@ -218,6 +223,7 @@ export function prayerAlertActions(
             },
     });
   }
+  if (!logOffered) return actions;
   actions.push(
     {
       title: i18n.t('journal.logActionTitle', 'Log prayer'),

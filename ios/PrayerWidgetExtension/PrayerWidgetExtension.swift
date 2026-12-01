@@ -654,6 +654,9 @@ struct WidgetPayload: Codable {
     let loggable: Int
     let owed: Int
     let prayers: [TodayPrayer]
+    /// When logging is paused (T16), from the v2 adapter; absent when there
+    /// are none. Read through `logPaused`, at draw time.
+    var pauses: [WidgetContract.LogPause]? = nil
   }
 
   struct TodayPrayer: Codable {

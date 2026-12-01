@@ -181,6 +181,36 @@ export type WidgetContractToday = {
   /** Missed today and not yet made up. */
   owed?: number;
   prayers?: WidgetContractTodayPrayer[];
+  /**
+   * When logging is paused (docs/ramadan-excused-plan.md, T16): a prayer a
+   * pause covers and nothing is logged for takes no tap, is not offered next
+   * and is not counted. Decided at draw time with `logPaused`, so a block the
+   * widget rolls onto the next day keeps it. Only from today on, the start
+   * clamped to today's Fajr; never why. Empty while the feature is off.
+   */
+  pauses?: WidgetContractLogPause[];
+};
+
+/**
+ * One stretch with logging paused: from a prayer, inclusive, to a prayer,
+ * exclusive.
+ */
+export type WidgetContractLogPause = {
+  /** The first prayer paused. */
+  from: WidgetContractLogSlot;
+  /** The first prayer not paused; null while it is still on. */
+  to?: WidgetContractLogSlot | null;
+};
+
+/**
+ * A day and one of the five. Ordered by the date, then by the prayer's place
+ * among the five.
+ */
+export type WidgetContractLogSlot = {
+  /** Local YYYY-MM-DD. */
+  date: string;
+  /** Fajr, Dhuhr, Asr, Maghrib or Isha. */
+  prayer: string;
 };
 
 /** One prayer on the Log Today widget. */
@@ -583,6 +613,36 @@ export function readWidgetContractToday(
     loggable: wcInt(input.loggable) ?? 0,
     owed: wcInt(input.owed) ?? 0,
     prayers: wcList(input.prayers, x => readWidgetContractTodayPrayer(x)) ?? [],
+    pauses: wcList(input.pauses, x => readWidgetContractLogPause(x)) ?? [],
+  };
+  return out;
+}
+
+export function readWidgetContractLogPause(
+  input: unknown,
+): WidgetContractLogPause | null {
+  if (!wcIsObject(input)) return null;
+  const fromRead = readWidgetContractLogSlot(input.from);
+  if (fromRead == null) return null;
+  const out: WidgetContractLogPause = {
+    from: fromRead,
+  };
+  const toRead = readWidgetContractLogSlot(input.to);
+  if (toRead != null) out.to = toRead;
+  return out;
+}
+
+export function readWidgetContractLogSlot(
+  input: unknown,
+): WidgetContractLogSlot | null {
+  if (!wcIsObject(input)) return null;
+  const dateRead = wcString(input.date);
+  if (dateRead == null) return null;
+  const prayerRead = wcString(input.prayer);
+  if (prayerRead == null) return null;
+  const out: WidgetContractLogSlot = {
+    date: dateRead,
+    prayer: prayerRead,
   };
   return out;
 }

@@ -24,6 +24,7 @@ import {
   addPeriod,
   coerceExcused,
   EMPTY_EXCUSED,
+  EXCUSED_PRAYERS,
   editPeriod,
   excusedFnFor,
   NEVER_EXCUSED,
@@ -35,6 +36,7 @@ import {
   type ExcusedStore,
   type Slot,
 } from './excused';
+import type { JournalPrayer } from '../journal/journal';
 
 let chain: Promise<unknown> = Promise.resolve();
 
@@ -80,9 +82,15 @@ export function changeExcused(
 const nowIso = () => new Date().toISOString();
 
 /**
- * After a write: the check-in follows the open period (T13) — scheduled,
- * moved, or cancelled. Asked for lazily, so the pure tests of this store
- * load no notification code.
+ * After a write (here, or a sync's — `snapshotStore` calls this too):
+ * - the check-in follows the open period (T13): scheduled, moved, or
+ *   cancelled;
+ * - the widgets are told when logging is paused, and the prayer alerts are
+ *   written again so an excused prayer's has no "Log prayer" (T16). Without
+ *   this a switch made on the Log waited for the next visit to Today.
+ *
+ * Asked for lazily, so the pure tests of this store load no notification or
+ * widget code.
  */
 export function afterChange(store: ExcusedStore): void {
   try {
@@ -92,6 +100,39 @@ export function afterChange(store: ExcusedStore): void {
   } catch (quietError) {
     quiet('excused/excusedStore', quietError);
   }
+  resyncSurfaces();
+}
+
+let resyncing: Promise<void> | null = null;
+let resyncAgain = false;
+
+/**
+ * The widget payload and the prayer alerts, written again from storage.
+ * One run at a time: a change while one is under way asks for one more
+ * after it, so a burst of edits costs two runs, not one per edit.
+ */
+function resyncSurfaces(): void {
+  if (resyncing) {
+    resyncAgain = true;
+    return;
+  }
+  resyncing = (async () => {
+    do {
+      resyncAgain = false;
+      try {
+        const { republishWidgetPayload } =
+          require('../widget/republishWidgetPayload') as typeof import('../widget/republishWidgetPayload');
+        await republishWidgetPayload('practice').catch(() => false);
+        const { resyncPrayerAlertsFromStorage } =
+          require('../notifications/afterUpdate') as typeof import('../notifications/afterUpdate');
+        await resyncPrayerAlertsFromStorage().catch(() => false);
+      } catch (quietError) {
+        quiet('excused/excusedStore', quietError);
+      }
+    } while (resyncAgain);
+  })().finally(() => {
+    resyncing = null;
+  });
 }
 
 /** Switch on from `from` (already on: unchanged). */
@@ -183,4 +224,16 @@ export async function storedExcusedFn(options: { strict?: boolean } = {}): Promi
     quiet('excused/excusedStore', quietError);
     return NEVER_EXCUSED;
   }
+}
+
+/**
+ * Whether an alert for `prayer` on `date` offers "Log prayer" (T16): not for
+ * a prayer inside an excused period. Anything that is not one of the five,
+ * or a date that is not a day, offers it as before — the question only
+ * takes the button away, never adds one.
+ */
+export async function logOfferedFor(prayer: string, date: unknown): Promise<boolean> {
+  if (!(EXCUSED_PRAYERS as readonly string[]).includes(prayer)) return true;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return true;
+  return !(await storedExcusedFn())(date, prayer as JournalPrayer);
 }

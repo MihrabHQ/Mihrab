@@ -318,6 +318,8 @@ internal object GlancePayload {
           due = false,
         )
       },
+      // A pause still on reaches the new day: the card decides at draw time.
+      pauses = block.pauses,
     )
   }
 

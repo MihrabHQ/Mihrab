@@ -107,7 +107,8 @@ describe('ios and macos decide dueness per timeline entry', () => {
     const reads = logToday.match(/\breturn p\.due\b/g) ?? [];
     expect(reads).toHaveLength(2); // unparseable time / not today, and no block
     expect(logToday).not.toMatch(/p\.due \? \.due : \.waiting/);
-    expect(logToday).toMatch(/default: return isDue\(p\) \? \.due : \.waiting/);
+    // Due by the clock, unless logging is paused for it (T16).
+    expect(logToday).toMatch(/default: return isDue\(p\) && !isPaused\(p\) \? \.due : \.waiting/);
   });
 
   it('the footer counts to the next EVENT, not the next loggable chip', () => {
@@ -187,7 +188,8 @@ describe('the Log widget rolls onto the new day without the app (#81)', () => {
   it('android: the card and a tap both use the rolled day', () => {
     expect(glance).toMatch(/GlancePayload\.todayOf\(it, now\)\s*\}\?\.let \{ model\(context, p, it, now\) \}/);
     const tap = glance.slice(glance.indexOf('class LogTap'));
-    expect(tap).toMatch(/GlancePayload\.todayOf\(it, now\) \}\?\.dateKey/);
+    expect(tap).toMatch(/val today = GlancePayload\.live\(context, now\)\?\.let \{ GlancePayload\.todayOf\(it, now\) \}/);
+    expect(tap).toMatch(/val date = today\?\.dateKey/);
     expect(tap).not.toMatch(/\?\.today\?\.dateKey/);
     // "3 of 5 today" on the graph line follows the chips on a rolled day.
     expect(glance).toMatch(/if \(today === p\.today\) p\.practice else p\.practice\?\.copy\(loggedToday = logged\)/);
@@ -202,5 +204,29 @@ describe('the Log widget rolls onto the new day without the app (#81)', () => {
     expect(swift).toMatch(/let rolled = p\.flatMap \{ logToday\(\$0, at: when\) \}/);
     expect(swift).toMatch(/queued: today\.map \{ WidgetLogQueue\.pending\(for: \$0\.dateKey\) \}/);
     expect(swift).toMatch(/let rolled = logToday\(p, at: now\)/);
+  });
+});
+
+/**
+ * T16: a prayer inside a pause is not offered — decided at draw time, by
+ * the shared rule (`logPaused`, the `pause` contract fixtures), against the
+ * block's own date so a block rolled onto the next day keeps the pause.
+ */
+describe('both cards skip a paused prayer, at draw time', () => {
+  it('android: no tap, not named next, not counted; the rolled block keeps the pauses', () => {
+    expect(log).toMatch(/due = isDue\(pr, describesToday, now\) && !paused\(pr\)/);
+    expect(log).toMatch(/WidgetPayloadV1\.logPaused\(dateKey, pr\.key, today\.pauses\)/);
+    expect(log).toMatch(/!pending\.contains\(pr\.key\) && !paused\(pr\)/);
+    expect(log).toMatch(/R\.string\.widget_log_count, logged, loggable\)/);
+    expect(support).toMatch(/pauses = block\.pauses/);
+    // A tap racing the redraw records nothing; undoing a queued one still works.
+    expect(log).toMatch(/!WidgetLogQueue\.pendingFor\(context, date\)\.contains\(prayer\) &&\s*WidgetPayloadV1\.logPaused\(date, prayer, today\?\.pauses\)\s*\) return/);
+  });
+
+  it('ios: waiting, not due; the count worked out again; the rolled block keeps the pauses', () => {
+    expect(logToday).toMatch(/default: return isDue\(p\) && !isPaused\(p\) \? \.due : \.waiting/);
+    expect(logToday).toMatch(/WidgetPayloadV1\.logPaused\(date: t\.dateKey, prayer: p\.key, pauses: t\.pauses\)/);
+    expect(logToday).toMatch(/widgetString\("widget_log_count", loggedCount\(t\), loggableCount\(t\)\)/);
+    expect(logToday).toMatch(/rolled\.pauses = block\.pauses/);
   });
 });

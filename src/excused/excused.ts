@@ -352,3 +352,29 @@ export function excusedFn(periods: readonly ExcusedPeriod[]): ExcusedFn {
 export function excusedFnFor(store: ExcusedStore): ExcusedFn {
   return store.enabled ? excusedFn(store.periods) : NEVER_EXCUSED;
 }
+
+/** One stretch with logging paused, as a widget is told it (T16). */
+export type LogPause = { from: Slot; to: Slot | null };
+
+/**
+ * What the home-screen widgets are told (docs/ramadan-excused-plan.md,
+ * T16): when logging is paused, from `today` on — never why, and never
+ * before today. The live periods that reach today's Fajr or later, each
+ * start clamped to today's Fajr, oldest first. Nothing while the feature
+ * is off.
+ *
+ * The widget decides at draw time whether a prayer falls inside one
+ * (`logPaused`, src/widget/widgetPayloadV2.ts), so a period still on keeps
+ * pausing the days the widget rolls onto by itself.
+ */
+export function logPauses(store: ExcusedStore, today: string): LogPause[] {
+  if (!store.enabled) return [];
+  const dawn: Slot = { date: today, prayer: 'Fajr' };
+  return livePeriods(store.periods)
+    .filter(p => p.to == null || compareSlots(p.to, dawn) > 0)
+    .map(p => ({
+      from: compareSlots(p.from, dawn) < 0 ? dawn : { date: p.from.date, prayer: p.from.prayer },
+      to: p.to == null ? null : { date: p.to.date, prayer: p.to.prayer },
+    }))
+    .sort((a, b) => compareSlots(a.from, b.from));
+}

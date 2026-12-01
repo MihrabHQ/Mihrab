@@ -30,6 +30,7 @@ import {
   type EpochOf,
 } from '../src/liveActivity/liveActivityV2';
 import {
+  logPaused,
   sinceAdhanEnd,
   widgetPayloadV1FromV2,
   type WidgetNow,
@@ -88,6 +89,13 @@ const FULL_PAYLOAD = {
       },
       { key: 'Dhuhr', name: 'الظهر', minutes: 752, status: 'qadha', due: true },
       { key: 'Asr', name: 'العصر', minutes: 950, due: false },
+    ],
+    pauses: [
+      {
+        from: { date: '2026-09-28', prayer: 'Maghrib' },
+        to: { date: '2026-09-30', prayer: 'Dhuhr' },
+      },
+      { from: { date: '2026-10-02', prayer: 'Fajr' } },
     ],
   },
   practice: {
@@ -586,6 +594,34 @@ const SINCE_CASES: { prayerAt: number; nextAt: number | null; window: number }[]
   { prayerAt: -60, nextAt: 270, window: 30 },
 ];
 
+/**
+ * T16: whether logging is paused for a prayer — `logPaused`. Each edge:
+ * the first prayer in, the one before it out, `to` exclusive, a pause
+ * still on, two pauses on one day, the next day of an open pause (what a
+ * block rolled by the widget asks), and a slot naming no prayer.
+ */
+const PAUSE_A = { from: { date: '2027-02-15', prayer: 'Asr' }, to: { date: '2027-02-17', prayer: 'Dhuhr' } };
+const PAUSE_OPEN = { from: { date: '2027-02-15', prayer: 'Maghrib' } };
+const PAUSE_MORNING = { from: { date: '2027-02-15', prayer: 'Fajr' }, to: { date: '2027-02-15', prayer: 'Dhuhr' } };
+const PAUSE_BAD = { from: { date: '2027-02-15', prayer: 'Sunrise' } };
+const PAUSE_CASES: { date: string; prayer: string; pauses: Json }[] = [
+  { date: '2027-02-15', prayer: 'Asr', pauses: [PAUSE_A] },
+  { date: '2027-02-15', prayer: 'Dhuhr', pauses: [PAUSE_A] },
+  { date: '2027-02-16', prayer: 'Fajr', pauses: [PAUSE_A] },
+  { date: '2027-02-17', prayer: 'Fajr', pauses: [PAUSE_A] },
+  { date: '2027-02-17', prayer: 'Dhuhr', pauses: [PAUSE_A] },
+  { date: '2027-02-14', prayer: 'Isha', pauses: [PAUSE_A] },
+  { date: '2027-02-15', prayer: 'Isha', pauses: [PAUSE_OPEN] },
+  { date: '2027-02-15', prayer: 'Asr', pauses: [PAUSE_OPEN] },
+  { date: '2027-03-01', prayer: 'Fajr', pauses: [PAUSE_OPEN] },
+  { date: '2027-02-15', prayer: 'Fajr', pauses: [PAUSE_MORNING, PAUSE_OPEN] },
+  { date: '2027-02-15', prayer: 'Dhuhr', pauses: [PAUSE_MORNING, PAUSE_OPEN] },
+  { date: '2027-02-15', prayer: 'Maghrib', pauses: [PAUSE_MORNING, PAUSE_OPEN] },
+  { date: '2027-02-15', prayer: 'Sunrise', pauses: [PAUSE_OPEN] },
+  { date: '2027-02-16', prayer: 'Fajr', pauses: [PAUSE_BAD] },
+  { date: '2027-02-16', prayer: 'Fajr', pauses: [] },
+];
+
 type ZoneJob =
   | { kind: 'epoch'; dateKey: string; minutes: number }
   | { kind: 'offset'; dateKey: string }
@@ -757,6 +793,14 @@ export async function buildFixtures() {
     since: SINCE_CASES.map(c => ({
       ...c,
       end: sinceAdhanEnd(c.prayerAt, c.nextAt, c.window),
+    })),
+    pause: PAUSE_CASES.map(c => ({
+      ...c,
+      paused: logPaused(
+        c.date,
+        c.prayer,
+        Contract.readWidgetContractToday({ dateKey: c.date, pauses: c.pauses })?.pauses,
+      ),
     })),
     liveActivity: await liveActivityCases(),
     decode: DECODE_CASES.map(c => ({

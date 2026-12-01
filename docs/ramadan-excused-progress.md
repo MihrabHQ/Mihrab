@@ -1843,163 +1843,198 @@ none by a native speaker. Points to check:
 
 **Stopped here for review.** T16 (the Log widget and the notification's "Log prayer", native) waits until you ask.
 
-## T16 — The Log widget and the notification's "Log prayer": the proposal (2026-12-01)
+## T16 — The Log widget and the notification's "Log prayer" (2026-12-01)
 
-Asked for after T15. As §T16 says, this is the proposal only. Nothing is
-built until you answer.
+### The proposal, as agreed
 
-**The rule, the same as the app's (T12).** A prayer is excused when a live
-period covers it and nothing is logged for it. The journal wins: a prayer
-logged inside a period is shown as logged. An excused prayer is never
-asked about and never shown as prayed. While the feature is off, nothing
-changes (`excusedFnFor` answers "never").
+A first proposal (`b8b095e8`) stamped an `excused` flag on each of
+today's prayers and drew them with a dot and a label. That was dropped for
+two reasons:
+- **It went stale at midnight.** A flag written when the app runs is
+  stale once the widget rolls onto the next day by itself (`todayOf`,
+  `logToday`). With a period still on, every prayer would be offered for
+  logging again. This is the mistake `logWidgetDueness.test.ts` records
+  for `due`.
+- **It put the periods on the home screen and in plain storage.** The dot,
+  the word and a grid letter would show the periods to anyone glancing at
+  the phone. They would also write up to 210 days of them into the
+  widget's unencrypted preferences, which Android's backup carries.
 
-### 1. The widget contract (`scripts/contract/widget-contract.js`)
+**What is built instead:** the widget is told *when* logging is paused,
+never *why*, and decides for itself at draw time.
 
-Three additions. Each is optional with a default, so a payload written by
-the current app reads exactly as today, and so does a widget drawing a
-payload from before the update. No field is renamed or removed.
+**The contract.** `Today` gains `pauses`, a list (default `[]`) of
+`LogPause { from: Slot, to: Slot | null }`, where `Slot` is
+`{ date, prayer }`, a day and one of the five. A pause covers a prayer
+when `from ≤ (day, prayer) < to`, comparing the date and then the
+prayer's place among the five (`compareSlots`). A null `to` means it is
+still on. The rule is `logPaused` in each language, held to the same
+answers by the new `pause` fixtures.
 
-```js
-// TodayPrayer, after `due`:
-[
-  'excused',
-  t.bool({ default: false }),
-  'Inside an excused period and not logged (docs/ramadan-excused-plan.md §4.6). Takes no tap, is not offered next, and is drawn as excused. A logged prayer is never excused.',
-],
+**What the writer sends:**
+- only the live periods that reach today or later, with their start
+  **clamped to today's Fajr**, so the real start never leaves the
+  encrypted store;
+- nothing at all while the feature is off. The list is then omitted and
+  the payload is byte-identical to what it was.
 
-// Today, after `owed`:
-[
-  'excusedLabel',
-  t.string({ default: '' }),
-  'The word "Excused" in the app\'s language, for the chip\'s accessibility label. Empty when no prayer today is excused.',
-],
+**`loggable`** stays in the payload as before. Both renderers work the
+count out themselves when there are pauses ("N of the five not paused,
+or logged"), because a block rolled over by the widget copies yesterday's
+`loggable`.
 
-// PracticeDay.p: the doc gains one letter, no new field:
-//   "… q made up, x excused, '-' nothing."
-```
+**How the widget draws it.** A paused prayer with nothing logged is drawn
+exactly like one whose time has not come: the idle chip, no tap, and
+skipped when naming the next prayer to log. There is no new visual, label
+or string. A logged prayer inside a pause shows as logged (the journal
+wins). The practice grid is untouched: it shows an empty cell, as it
+does today.
 
-Two decisions in that, for you to check:
+**The alert's "Log prayer"** (JS only):
+- **Android:** "Log prayer" and "Log with sunnah" are left off an excused
+  prayer's alert. Snooze stays.
+- **Snooze re-fire:** the copy that comes back asks the store again.
+- **Full-screen alarm:** `fsLog` is left out, so its screen shows no Log
+  button.
+- **iOS:** an alert uses a second category without Log.
+- **Unchanged, as you decided:** the adhan sounds and the pre-prayer
+  reminder comes. Both mark the time; neither asks anything.
 
-- **The label rides in the payload** (`excusedLabel`, from `i18n` like
-  `name`) instead of a new native string in thirteen Android `values-*`
-  folders and iOS `Localizable`. One translation, the one the app already
-  has (`log.excusedLegend`).
-- **`loggable` changes meaning, not shape.** It is "how many of the five
-  can be logged today", and becomes 5 − excused. Both renderers already
-  draw "N of `loggable`" (`R.string.widget_log_count`, `widgetString(…)`
-  in Swift), so "2 of 3" is a JS-only change. An older widget build
-  reading a new payload would show the right count too.
+**Resync.** After a change, `excusedStore.afterChange` republishes the
+widget payload and resyncs the prayer alerts, both lazily and quietly,
+so a switch made on the Log (or arriving by sync) needs no visit to
+Today.
 
-The streak and the best streak are already excused-aware: they are
-computed in JS (T12, `collectWidgetExtras.ts`).
+**What this costs:**
+- The widget does not say why a prayer is not offered; only the count
+  hints at it.
+- The widget's grid shows an empty cell where the app's graph shows a
+  dot.
+- A pause's day and prayer (from today on) sit in the widget's storage
+  while a period is on.
 
-### 2. Writers (JS)
+### Built (2026-12-01)
 
-- `buildTodayBlock` takes the `ExcusedPredicate`, fills `excused` per
-  prayer, `loggable`, and `excusedLabel`. `collectWidgetExtras` already
-  has `practice.excused`.
-- `buildPracticeBlock` writes `x` for an excused prayer with no entry.
-  - The older renderers draw an unknown letter as an empty cell (Swift
-    `default:`, Kotlin `else ->`), which is exactly what they draw for it
-    today, so nothing regresses before the native part lands.
-- `npm run gen-widget-contract` regenerates the TS, Swift and Kotlin
-  types. `contract-tests/cases.ts` gains three cases (a payload with no
-  `excused`, one with `excused: true` and a status, one with `x` in `p`),
-  so the fixtures prove the defaults and the journal-wins case in all
-  three languages (`scripts/contract-test-native.sh`).
-- `widgetPayloadV1FromV2` (TS and both natives) passes the field through
-  to the renderers' v1 view.
+**What changed for the user.** With "Excused days" on, a prayer inside a
+period with nothing logged:
+- **The Log widget (Android; iPhone and Mac):** it is drawn as one whose
+  time has not come (the idle "·" chip), takes no tap, and is skipped
+  when the card names the next prayer to log. The count reads "N of"
+  the prayers left to log.
+- **Across days:** this holds on the days the widget rolls onto by
+  itself while the app is closed.
+- **When logged anyway:** a prayer logged inside a period shows as
+  logged.
+- **The prayer alert:**
+  - "Log prayer" and "Log with sunnah" are left off; Snooze stays.
+  - The same holds for a snoozed alert that comes back, for the
+    full-screen alarm's Log button, and for the copy `adhanMute` posts
+    again after a mode change.
+  - On iOS the alert uses a second category, `adhan_controls_nolog`.
+- **Unchanged, as decided:** the adhan sounds and the reminder before a
+  prayer still comes.
+- **Without a visit to Today:** switching on, ending, editing or
+  removing a period (on the Log, or by sync) rewrites the widget and
+  the alerts.
 
-### 3. Renderers (native)
+**How.**
+- **Contract:**
+  - `Today.pauses` is a list of `LogPause { from: LogSlot, to: LogSlot? }`.
+  - The rule is `logPaused` in `src/widget/logPause.ts`,
+    `WidgetPayloadV1.swift` and `WidgetPayloadV1.kt`.
+  - 15 `pause` fixtures hold all three to the same answers.
+  - The whole-payload decode case and one `adapt` scenario carry
+    pauses, so both native v2→v1 adapters are checked too.
+- **Writer:**
+  - `logPauses(store, today)` in `excused.ts`: live periods that reach
+    today, starts clamped to today's Fajr, nothing while the feature is
+    off.
+  - `buildTodayBlock({ excused })` adds `pauses` only when there are
+    some, so the block is byte-identical with the feature off.
+  - `loggable` becomes 5 − paused.
+- **Renderers:**
+  - Android: `LogGlanceWidget` (`isPaused`, the count, the footer), and
+    `GlanceSupport.todayOf`, whose rolled block keeps the pauses.
+  - Android, `LogTap`: a tap that races the redraw records nothing;
+    undoing a queued tap still works.
+  - iOS: `LogTodayWidget` (`stateOf`, `loggableCount`, the rolled
+    `logToday`) and the v1 `Today` struct.
+- **Alerts:**
+  - `prayerAlertActions(…, logOffered)` and
+    `fullScreenAlarmData(…, logOffered)`.
+  - `logOfferedFor(prayer, date)` in `excusedStore.ts`, used by the
+    re-fire and `adhanMute`.
+  - `syncPrayerNotifications` reads the predicate once per run.
+- **Resync:** `excusedStore.afterChange` runs
+  `republishWidgetPayload('practice')` and
+  `resyncPrayerAlertsFromStorage()`, one run at a time, with at most one
+  more for a burst of edits.
 
-- **Android, `glance/LogGlanceWidget.kt`:**
-  - an excused prayer with no status draws a neutral chip with a small
-    dot (the graph's excused mark), no click action, and the content
-    description `"$name: $excusedLabel"`;
-  - the "next to log" footer (`firstOrNull { !isDue(…) }`) and the tap
-    guard (`isDue && status == null && !pending`) both skip `excused`;
-  - `PrayerWidgetLogProvider`'s queued tap refuses an excused key, in
-    case a stale tap arrives after a redraw.
-- **iOS and Mac, `LogTodayWidget.swift`:**
-  - the same three: the state enum gains `.excused`, checked after
-    `status` and before `isDue`, the tap intent is not attached, and it
-    is skipped as "next";
-  - `PracticeGrid.swift` gets `case "x"`.
-- **Android, `PracticeGridBitmap.kt`:** `'x' ->`, drawn like the app's
-  graph (`PracticeStrip`): the empty cell's fill with a dot at 0.4 ink.
-- **Not touched:** the prayer widgets, the Live Activity and the
-  lock-screen accessories. They show no log state. The Garmin watch gets
-  prayer times only (`GarminWatch.kt`: three days of times, no journal).
+**Tests.**
+- `__tests__/excusedWidget.test.ts`, 12 tests:
+  - the pauses: off, clamped, ended, begun today, removed, order;
+  - the block: byte-identical when off, the count, the journal winning,
+    the renderer's rule agreeing with the block;
+  - the buttons;
+  - `logOfferedFor`;
+  - the resync after a switch.
+- `logWidgetDueness.test.ts`: source checks that both cards skip a
+  paused prayer for taps, for "next" and in the count, and that the
+  rolled block keeps the pauses. Two existing checks were updated to the
+  new lines; they test the same thing.
+- Two source checks in `fullScreenAlarm.test.ts` and `snoozeWindow.test.ts`
+  now expect the extra argument.
+- `scripts/contract-test-native.sh`: Swift 309 checks, Kotlin passed.
+- Preflight green: 784 suites, 11,414 tests; the F-Droid release APK
+  builds.
+- The iOS widget extension builds for the simulator
+  (`xcodebuild -target PrayerWidgetExtension`).
 
-### 4. The prayer alert's "Log prayer"
+**Checked on a device.** `Mihrab_Shots_37`, debug build, zone
+America/Los_Angeles (the location's), 15 Feb 2027:
+1. At 16:00, "Excused from now" (Asr). The tall Log card showed Fajr and
+   Dhuhr due, and Asr idle like Maghrib and Isha.
+2. At 17:50, Maghrib's alert: one action, Snooze. The stable and beta
+   apps installed beside it posted the same prayer with three actions,
+   which was the control.
+3. "End" from the Log, opened by link, so Today was never focused. The
+   card redrew at once: Maghrib offered again, Asr still idle.
+4. At 19:03, Isha's alert had Snooze, Log prayer and Log with sunnah.
+5. On again at Isha, then the app force-stopped and the clock moved to
+   Thursday 18 Feb. Only the Log card's receiver was woken. The stored
+   payload was still Wednesday's, and the card drew Thursday's times
+   with every prayer idle, Fajr included though its time had passed: the
+   widget rolled the day by itself and kept the pause.
+   - Before that, with the app alive (its Live Activity service keeps
+     it), it had rewritten the day itself, with the start clamped to
+     that day's Fajr and `loggable` 0.
+6. Ended again at Fajr on Thursday. T14's sheet offered the 16th and 17th
+   (not the 15th: the period began at Isha), and "Not now" was pressed.
 
-All of this is JS. Nothing native changes.
+Put back: automatic time, Europe/Stockholm. Screenshots are in
+`~/Downloads/mihrab-ramadan-review/T16/`.
 
-- **Android:** `prayerAlertActions` gains an `excused` flag. When it is
-  set, "Log prayer" and "Log with sunnah" are left out; snooze stays.
-  `syncPrayerNotifications` reads the predicate once per run
-  (`storedExcusedFn()`, already imported there) and passes it per
-  prayer.
-- **Snooze re-fire** (`notificationActions.ts:185`): the re-fired copy
-  asks the store again, so a period switched on during the snooze is
-  respected.
-- **The full-screen alarm:** `fsLog` is left out for an excused prayer,
-  and the alarm screen already draws no Log button without it.
-- **iOS:** a category's actions are fixed, so a second category,
-  `ADHAN_CONTROLS_NOLOG_CATEGORY_ID`, is registered beside the first
-  (Stop and Snooze, no Log). An excused prayer's alert uses it. The iOS
-  AlarmKit alarms have no Log button and are untouched.
-- **Unchanged:** the alert itself still sounds. Whether an excused
-  prayer should alert at all is a separate question, below.
-- **A tap that does arrive** (an alert scheduled before the period, the
-  action pressed afterwards) still logs: logging an excused prayer is
-  allowed everywhere, and the journal wins.
+**Not verified.**
+- **iOS at run time:** the widget and the second notification category
+  on a simulator or phone. The worktree has no `pod install`, so the app
+  cannot be run there. The Swift compiles, and its contract tests pass.
+- **The full-screen alarm's screen** without its Log button on a device
+  (checked by test: `fsLog` is absent).
+- **The Mac widget:** it is the same Swift.
 
-### 5. Resync when a period starts or ends
+**Differences from the plan and why.**
+- **Pauses instead of a per-prayer flag:** see "The proposal, as
+  agreed" above.
+- **Already posted alerts are not changed.** An alert already on screen
+  keeps the buttons it was posted with. Maghrib's, posted inside the
+  period, kept Snooze only after the period was ended at Maghrib.
+  Changing posted alerts would mean rebuilding notifications, for a
+  minute's overlap.
+- **`LogTap` refuses a racing tap on Android only.** On iOS the intent
+  is attached only to a chip drawn as due, and an intent cannot see the
+  payload without reading it from disk. Left as is.
 
-Today re-plans on focus through its `excusedPrint` (T13), but a switch
-made on the Log, or in the notification check-in, should not wait for
-Today. `excusedStore.afterChange` would also call two things, both lazy
-and quiet like the check-in:
-- `republishWidgetPayload()`, the headless builder that already sets the
-  language and clock;
-- `resyncPrayerAlertsFromStorage()`.
-
-Both are debounced (one run for a burst of edits). A period arriving by
-sync takes the same path, because `snapshotStore` writes through the
-same key.
-
-### 6. Tests
-
-- `__tests__/excusedWidget.test.ts` covers:
-  - the blocks: `excused` per prayer, the journal winning, `loggable`;
-  - the label empty when nothing is excused;
-  - `x` in `p`;
-  - the feature off giving today's payload, byte-identical.
-- `logWidgetDueness.test.ts` gets source checks that both renderers skip
-  an excused prayer for taps and for "next".
-- `prayerAlertActions`: no Log actions when excused, snooze kept. The iOS
-  category is chosen by the flag. The full-screen `fsLog` is absent.
-- The contract fixtures above, through `contract-test-native.sh`, with
-  Swift and Kotlin.
-- The emulator: a period over Asr. The Log widget shows Asr excused with
-  no chip and "2 of 4", and the footer names Maghrib. Asr's alert has
-  Snooze only. Ending the period from the Log brings the Log button back
-  on the next alert, with no visit to Today. Then the iPhone simulator for
-  the Swift side.
-
-### 7. Questions before building
-
-1. **The contract shape** as in §1: `excused` on the prayer,
-   `excusedLabel` on the block, `x` in `p`, `loggable` = 5 − excused.
-2. **Should an excused prayer's adhan sound at all?** Proposed: yes,
-   unchanged. The adhan is the time, not a question, and the feature's
-   first rule was that nothing about it shows outside the Log (D-list).
-   Silencing it would be one more flag in the same place if you want it.
-3. **The end-of-day prompt** already treats excused as answered (T12).
-   The Ramadan fast notices stand down (T14). Is that the whole set, or
-   should the pre-prayer reminder skip an excused prayer too? Proposed:
-   no, for the same reason as 2.
-
-**Stopped here.** Waiting for your answer on the proposal.
+**Noticed, not changed.** The Log's graph gives *future* days inside an
+open period the accessibility label "Excused" (the cells draw nothing).
+That comes from T12's `buildStrip` and is worth a look when the graph is
+next touched.

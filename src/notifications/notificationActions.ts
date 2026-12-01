@@ -14,7 +14,8 @@ import notifee, { AndroidStyle, type Notification } from '../native/Alerts';
 import i18n from '../i18n';
 import { loadSettings } from '../settings/storage';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
-import { ADHAN_CONTROLS_CATEGORY_ID } from './adhanActionIds';
+import { ADHAN_CONTROLS_CATEGORY_ID, ADHAN_CONTROLS_NOLOG_CATEGORY_ID } from './adhanActionIds';
+import { logOfferedFor } from '../excused/excusedStore';
 import { DEFAULT_PRAYER_CHANNEL_ID } from './notificationSounds';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { resolveSnooze, snoozeMenu, type SnoozeMenu } from './snoozeWindow';
@@ -180,12 +181,16 @@ export async function snoozePrayerNotification(
       .catch(() => ({ on: false, variant: undefined, where: undefined }));
     setFullScreenAlarmSkyTheme(theme.on, theme.variant, theme.where);
   }
+  // Asked again at the re-fire (T16): a period switched on during the
+  // snooze takes the Log button off what comes back.
+  const logOffered = await logOfferedFor(prayer, data.targetDate);
   // The prayer name travels in the payload; without it there is nothing to
   // log, so the re-fire falls back to a snooze-only button.
   const actions = prayerAlertActions(
     prayer,
     fullScreen ? FULL_SCREEN_SNOOZE_MIN : undefined,
     menu,
+    logOffered,
   );
   const refireData: Record<string, string> = {
     ...data,
@@ -195,7 +200,9 @@ export async function snoozePrayerNotification(
     // older build carries the menu IT was drawn with (no hour, labels from
     // before), and copying that forward would keep the old buttons alive for
     // as long as the person goes on snoozing it.
-    ...(fullScreen ? fullScreenAlarmData(prayer, data.fsNext ?? '', menu, deadline, at) : {}),
+    ...(fullScreen
+      ? fullScreenAlarmData(prayer, data.fsNext ?? '', menu, deadline, at, logOffered)
+      : {}),
     ...(data.kind === 'prayer_time' ? { snoozed: '1' } : {}),
     ...(target.lastChance ? { lastChance: '1' } : {}),
   };
@@ -211,7 +218,8 @@ export async function snoozePrayerNotification(
       ios: {
         ...(iosSound ? { sound: iosSound } : {}),
         // Real prayers carry the Stop + Snooze category; harmless on plain ones.
-        categoryId: ADHAN_CONTROLS_CATEGORY_ID,
+        // Without "Log prayer" for an excused one (T16).
+        categoryId: logOffered ? ADHAN_CONTROLS_CATEGORY_ID : ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
       },
       android: {
         channelId,
