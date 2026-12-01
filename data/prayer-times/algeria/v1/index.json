@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "builtAt": "2026-11-01T10:27:17.648Z",
+  "builtAt": "2026-12-01T21:02:20.572Z",
   "timezone": "Africa/Algiers",
   "serverStatus": "ok",
-  "firstDate": "2026-11-01",
-  "lastDate": "2027-02-28",
-  "minCoverageDays": 120,
+  "firstDate": "2026-12-01",
+  "lastDate": "2027-03-31",
+  "minCoverageDays": 121,
   "deadCities": [],
   "cities": [
     {
