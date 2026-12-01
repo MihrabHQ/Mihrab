@@ -2074,3 +2074,46 @@ keeps it on a row it edits. A day changed by hand on an older build,
 synced back, could then be cleared when the period is shortened on a
 newer one. It is the same cross-version case as T15's "Fast kept"
 finding, and it ends once every device runs this release.
+
+### Checked on the maintainer's Pixel 10 Pro (2026-12-01)
+
+**Setup.**
+- Asked for by the maintainer. His Mihrab syncs with his Mac, and any
+  record write starts a round, so a clock moved to 2027 would have pushed
+  2027-stamped snapshots there. The test therefore ran in a separate app,
+  "Mihrab test" (`com.prayer_times.t16`, the `github` beta build type,
+  release-signed, no sync set up), installed for the main user only.
+- The date was set by hand in Settings (a production phone refuses
+  `adb shell date`) to Mon 15 Feb 2027, 9 Ramadan 1448, Stockholm.
+- The test app's Log widget was placed on the home screen by the
+  maintainer.
+
+**What was seen.**
+1. A past period, 10 Feb Dhuhr to 13 Feb Dhuhr: the sheet listed the
+   10th to the 13th, all ticked. "Add" gave "Fasts to make up: 4".
+2. "Excused from now" at 15:00: Today's fast check beside Maghrib went
+   away (it showed "Fast" before). On the widget, Fajr and Dhuhr were due,
+   and Asr (14:09, past) was idle.
+3. Maghrib's alert, 16:46: one action, Snooze.
+4. "End" from the Log, opened by link: the sheet offered the 15th, and
+   "Add" gave 5. The widget showed Maghrib offered again, Asr still idle.
+5. The past period's end moved back a day: no sheet, and the balance went
+   back to 4.
+6. Isha's alert, 18:41: Snooze, Log prayer, Log with sunnah. The first
+   try came late: without exact-alarm permission the test app's alarm had
+   a one-hour window, so the permission was granted to the test app and
+   Isha run again.
+
+**Put back.**
+- Automatic time (on), Europe/Stockholm; screen-on-while-plugged off (0,
+  as it was).
+- His Mihrab was opened once at the real time, which put its alarms back
+  on December's dates. That opening synced as normal.
+- In `~/Documents/Mihrab` on the Mac every file is stamped 2026; the
+  phone's last write is the one at 17:26 real time. Nothing reached the
+  Mac during the test.
+- Left for the maintainer: uninstall "Mihrab test", put his own Log
+  widget back, and clear the silent "second time" notices his Mihrab
+  posted for the skipped days.
+
+Screenshots are in `~/Downloads/mihrab-ramadan-review/T16-phone/`.
