@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – now",
     "addPast": "Add a past period",
+    "pauseAlerts": "Pause prayer alerts while excused",
+    "pauseAlertsHelp": "No adhan and no reminder for a prayer that is excused. Other notifications come as usual.",
     "changeStart": "Change the start",
     "changeEnd": "Change the end",
     "remove": "Remove",

@@ -365,7 +365,7 @@ One answer to "is it Ramadan, which day, is the month over", asked everywhere.
 | The Log's rows | `screens/LogScreen.tsx`, `LogCheck` | "Excused" beside the time, a dashed ring; still loggable |
 | Widget streaks | `widget/collectWidgetExtras.ts` | as the streaks |
 | The Log widget | `excused.ts` (`logPauses`) → `Today.pauses` in the widget contract; `logPaused` in `widget/logPause.ts`, `WidgetPayloadV1.swift`, `WidgetPayloadV1.kt` | drawn as not yet come, no tap, not named next, not counted; decided at draw time, so a day the widget rolls onto keeps a pause still on (T16) |
-| The prayer alert | `prayerAlertActions`, `fullScreenAlarmData` (`logOffered`), `logOfferedFor`; iOS `adhan_controls_nolog` | no "Log prayer" / "Log with sunnah"; the adhan and the reminder unchanged |
+| The prayer alert | `prayerAlertActions`, `fullScreenAlarmData` (`logOffered`), `logOfferedFor`; iOS `adhan_controls_nolog` | no "Log prayer" / "Log with sunnah"; the adhan and the reminder unchanged — unless `pauseAlerts` is on (`alertsPausedFn` → `storedAlertsPausedFn` in `prayerNotifications.ts`): then neither is scheduled, and a run where everything ahead is paused still cancels what was |
 | Ramadan's fasts | `excused/excusedRamadan.ts` (`fastExcusedFn`) | see below |
 
 A logged prayer is never excused: the journal wins.

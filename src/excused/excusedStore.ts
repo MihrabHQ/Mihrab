@@ -26,6 +26,7 @@ import {
   EMPTY_EXCUSED,
   EXCUSED_PRAYERS,
   editPeriod,
+  alertsPausedFn,
   excusedFnFor,
   hasOverlap,
   NEVER_EXCUSED,
@@ -196,9 +197,9 @@ export function setExcusedScope(id: string, scope: ExcusedScope): Promise<Excuse
   });
 }
 
-/** The opt-in and the check-in days, which travel together. */
+/** The opt-in, the check-in days and the alert pause, which travel together. */
 export function setExcusedPreferences(
-  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays'>>,
+  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays' | 'pauseAlerts'>>,
 ): Promise<ExcusedStore | null> {
   return changeExcused(s => setExcusedPrefs(s, patch, nowIso()));
 }
@@ -234,6 +235,20 @@ export async function storedFastExcusedFn(): Promise<(date: string) => boolean> 
  * excuses nothing — every prayer is asked about, as before this existed.
  * `strict` throws instead, for a writer that fills prayers in.
  */
+/**
+ * The prayers whose alerts are paused, for the scheduler (`alertsPausedFn`).
+ * Lenient the safe way: a store that cannot be read pauses nothing, so the
+ * adhan still comes.
+ */
+export async function storedAlertsPausedFn(): Promise<ExcusedFn> {
+  try {
+    return alertsPausedFn(await readExcusedStrict());
+  } catch (quietError) {
+    quiet('excused/excusedStore', quietError);
+    return NEVER_EXCUSED;
+  }
+}
+
 export async function storedExcusedFn(options: { strict?: boolean } = {}): Promise<ExcusedFn> {
   if (options.strict) return excusedFnFor(await readExcusedStrict());
   try {

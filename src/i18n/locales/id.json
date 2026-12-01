@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – sekarang",
     "addPast": "Tambah periode lampau",
+    "pauseAlerts": "Jeda pengingat salat selama uzur",
+    "pauseAlertsHelp": "Tidak ada azan dan pengingat untuk salat yang sedang uzur. Notifikasi lain tetap datang seperti biasa.",
     "changeStart": "Ubah awal",
     "changeEnd": "Ubah akhir",
     "remove": "Hapus",

@@ -53,6 +53,8 @@ import { scopeLabel, slotLabel } from './slotLabel';
 export type ExcusedOptions = {
   enabled: boolean;
   thisDeviceOnly: boolean;
+  /** No adhan or reminder for an excused prayer (`ExcusedStore.pauseAlerts`). */
+  pauseAlerts: boolean;
   checkInDays: number;
   /** The period that is on, or null. */
   openPeriod: ExcusedPeriod | null;
@@ -64,6 +66,7 @@ export type ExcusedOptions = {
   onEndEarlier: () => void;
   onEnabled: (on: boolean) => void;
   onThisDeviceOnly: (on: boolean) => void;
+  onPauseAlerts: (on: boolean) => void;
   onCheckIn: () => void;
   onEdit: (id: string) => void;
   onAdd: () => void;
@@ -271,6 +274,19 @@ export function LogOptionsSheet({
                       />
                     ))}
                     <Row tone="accent" title={t('excused.addPast', 'Add a past period')} onPress={then(excused.onAdd)} />
+                    <Row
+                      testID="excused-pause-alerts"
+                      title={t('excused.pauseAlerts', 'Pause prayer alerts while excused')}
+                      subtitle={t('excused.pauseAlertsHelp')}
+                      trailing={
+                        <Switch
+                          value={excused.pauseAlerts}
+                          {...switchColours}
+                          onValueChange={excused.onPauseAlerts}
+                          accessibilityLabel={t('excused.pauseAlerts', 'Pause prayer alerts while excused')}
+                        />
+                      }
+                    />
                     <Row
                       title={t('excused.thisDeviceOnly', 'Keep on this device only')}
                       subtitle={t('excused.thisDeviceOnlyHelp')}

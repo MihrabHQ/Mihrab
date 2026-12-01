@@ -14,7 +14,8 @@ import { livePeriods, type ExcusedStore } from './excused';
 
 export function excusedPrint(store: ExcusedStore): string {
   if (!store.enabled) return '';
-  return livePeriods(store.periods)
+  // The alert pause changes what is scheduled as much as a period does.
+  return (store.pauseAlerts ? 'paused|' : '') + livePeriods(store.periods)
     .map(p => `${p.id}:${p.from.date}${p.from.prayer}-${p.to ? `${p.to.date}${p.to.prayer}` : 'on'}:${p.scope ?? ''}`)
     .join(',');
 }

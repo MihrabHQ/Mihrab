@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – şimdi",
     "addPast": "Geçmiş bir dönem ekle",
+    "pauseAlerts": "Muafiyet süresince namaz bildirimlerini duraklat",
+    "pauseAlertsHelp": "Muaf olunan namaz için ezan ve hatırlatma yok. Diğer bildirimler her zamanki gibi gelir.",
     "changeStart": "Başlangıcı değiştir",
     "changeEnd": "Bitişi değiştir",
     "remove": "Kaldır",

@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – jetzt",
     "addPast": "Einen früheren Zeitraum hinzufügen",
+    "pauseAlerts": "Gebetshinweise pausieren, solange Gebete entfallen",
+    "pauseAlertsHelp": "Kein Adhan und keine Erinnerung für ein Gebet, das entfällt. Andere Benachrichtigungen kommen wie gewohnt.",
     "changeStart": "Beginn ändern",
     "changeEnd": "Ende ändern",
     "remove": "Entfernen",

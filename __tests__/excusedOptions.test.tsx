@@ -85,6 +85,7 @@ describe('excused days in the options sheet', () => {
   const options = (patch: Partial<ExcusedOptions> = {}): ExcusedOptions => ({
     enabled: true,
     thisDeviceOnly: false,
+    pauseAlerts: false,
     checkInDays: 7,
     openPeriod: null,
     periods: [],
@@ -94,6 +95,7 @@ describe('excused days in the options sheet', () => {
     onEndEarlier: jest.fn(),
     onEnabled: jest.fn(),
     onThisDeviceOnly: jest.fn(),
+    onPauseAlerts: jest.fn(),
     onCheckIn: jest.fn(),
     onEdit: jest.fn(),
     onAdd: jest.fn(),
@@ -179,6 +181,21 @@ describe('excused days in the options sheet', () => {
     expect(shown).toContain('Prayer only');
     const plain = await sheet(options({ openPeriod: open, periods: [past] }));
     expect(texts(plain.r).join(' ')).not.toMatch(/Prayer only|Fasting only|Prayer and fasting/);
+  });
+
+  it('has the alert pause, off as stored, and says what it does', async () => {
+    const o = options();
+    const { r } = await sheet(o);
+    const row = r.root.find(n => n.props.testID === 'excused-pause-alerts' && n.props.title !== undefined);
+    expect(row.props.title).toBe('Pause prayer alerts while excused');
+    expect(row.props.subtitle).toBe('excused.pauseAlertsHelp');
+    const sw = r.root.findAll(n => n.props.accessibilityLabel === 'Pause prayer alerts while excused' && typeof n.props.onValueChange === 'function')[0];
+    expect(sw.props.value).toBe(false);
+    await act(async () => sw.props.onValueChange(true));
+    expect(o.onPauseAlerts).toHaveBeenCalledWith(true);
+    // Not there while the feature is off.
+    const off = await sheet(options({ enabled: false }));
+    expect(off.r.root.findAll(n => n.props.testID === 'excused-pause-alerts')).toHaveLength(0);
   });
 
   it('names no reason and no person', async () => {

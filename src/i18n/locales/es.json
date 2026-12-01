@@ -3370,6 +3370,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – ahora",
     "addPast": "Añadir un periodo pasado",
+    "pauseAlerts": "Pausar los avisos de oración durante la exención",
+    "pauseAlertsHelp": "Sin adhan ni recordatorio para una oración exenta. Las demás notificaciones llegan como siempre.",
     "changeStart": "Cambiar el inicio",
     "changeEnd": "Cambiar el final",
     "remove": "Eliminar",

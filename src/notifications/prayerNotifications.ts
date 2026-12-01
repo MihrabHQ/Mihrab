@@ -69,7 +69,7 @@ import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTo
 export { clampPrePrayerReminderMinutes };
 import type { TimingsMap } from '../types/prayer';
 import { answeredByDate, storedJournalEntries } from '../journal/loggedPrayers';
-import { storedExcusedFn } from '../excused/excusedStore';
+import { storedAlertsPausedFn, storedExcusedFn } from '../excused/excusedStore';
 import type { JournalPrayer } from '../journal/journal';
 import { isNonPrayerEvent } from '../types/prayer';
 import {
@@ -827,6 +827,18 @@ async function syncPrayerNotificationsNow(params: {
   // at Dhuhr's minute is not a second alarm. After the silent filter, so a
   // silenced Dhuhr leaves the Asr at that minute to ring.
   audibleEvents = oneEventPerInstant(audibleEvents);
+  // Excused days, with "Pause prayer alerts" on (the Log's ⋯ menu): an
+  // excused prayer has no alert and no reminder before it. Only the five
+  // — Sunrise and the night times are not prayers. Off (the default), an
+  // excused prayer's alert comes as any other, without "Log prayer".
+  const alertsPaused = await storedAlertsPausedFn();
+  const beforePause = audibleEvents.length;
+  audibleEvents = audibleEvents.filter(
+    e => isNonPrayerEvent(e.name) || !alertsPaused(ymdLocal(e.at), e.name as JournalPrayer),
+  );
+  // Paused, not empty: the early return below keeps what is scheduled when
+  // the data has nothing ahead, and a pause must take the alarms away.
+  const pausedSome = audibleEvents.length < beforePause;
   const reminderEvents =
     reminderMinutes > 0
       ? buildPrePrayerReminderEvents(audibleEvents, reminderMinutes, now)
@@ -910,6 +922,7 @@ async function syncPrayerNotificationsNow(params: {
   // Keep whatever is already scheduled rather than wiping the pending
   // alarms and leaving the user with NO alerts until the next good sync.
   if (
+    !pausedSome &&
     audibleEvents.length === 0 &&
     reminderEvents.length === 0 &&
     daruriEvents.length === 0 &&

@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – 至今",
     "addPast": "添加过去的时段",
+    "pauseAlerts": "免除期间暂停礼拜提醒",
+    "pauseAlertsHelp": "被免除的礼拜不响宣礼、不发提醒。其他通知照常。",
     "changeStart": "更改开始",
     "changeEnd": "更改结束",
     "remove": "删除",

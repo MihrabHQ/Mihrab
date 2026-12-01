@@ -3369,6 +3369,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – nu",
     "addPast": "Lägg till en tidigare period",
+    "pauseAlerts": "Pausa bönenotiser under undantag",
+    "pauseAlertsHelp": "Ingen adhan och ingen påminnelse för en bön som är undantagen. Övriga notiser kommer som vanligt.",
     "changeStart": "Ändra början",
     "changeEnd": "Ändra slutet",
     "remove": "Ta bort",

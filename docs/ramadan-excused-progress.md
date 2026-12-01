@@ -2373,3 +2373,35 @@ period still on, no end at all.
   Maghrib's chip: "End after Maghrib" / "End before Maghrib" with the two
   lines. "End after Maghrib" made it Dhuhr – Isha, so Isha is free again.
   Removed afterwards.
+
+## Pause prayer alerts while excused (2026-12-01)
+
+Asked for: a toggle in the ⋯ menu to pause notifications during an excused
+period.
+
+- `ExcusedStore.pauseAlerts`. Off by default, because the earlier decision
+  stands: an excused prayer's adhan and reminder still come. It travels
+  with `enabled` and `checkInDays` (`prefsAt`), and a store written before
+  it reads as off.
+- `alertsPausedFn`: the prayer side only (`excusedFnFor`), so a
+  fasting-only period pauses nothing; nothing while the pause or the
+  feature is off. `storedAlertsPausedFn` reads it leniently the safe way:
+  an unreadable store pauses nothing.
+- `prayerNotifications.ts` drops paused prayers from `audibleEvents`
+  before the reminders are built from them, so both go. Only the five
+  prayers: Sunrise and the night times stay. The early return that keeps
+  existing alarms when the data has nothing ahead now skips when anything
+  was paused (`pausedSome`). Otherwise a period covering every day ahead
+  would have left the old alarms ringing.
+- The second-time alerts already skipped excused prayers. The fast and
+  Suhoor notices follow the fast answer, as before.
+- `excusedPrint` includes it, so Today re-plans; `afterChange` writes the
+  alerts again after the switch.
+- The switch is in the menu's excused group above "Keep on this device
+  only". Two strings in all 13.
+- Tests: `excusedPauseAlerts.test.ts` (default, reading, sync, print, what
+  it pauses by scope and feature state, the scheduler's order and the
+  early return, the lenient read) and the menu row.
+- Emulator, with a period on from Dec 1 Isha (every prayer ahead
+  excused): 84 of the app's alarms pending → pause on: 35 → off: 86. The
+  test period was ended afterwards (it covered nothing, so it is removed).

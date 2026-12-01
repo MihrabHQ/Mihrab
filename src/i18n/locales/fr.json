@@ -3370,6 +3370,8 @@
     "periodRange": "{{from}} – {{to}}",
     "periodOpen": "{{from}} – maintenant",
     "addPast": "Ajouter une période passée",
+    "pauseAlerts": "Suspendre les alertes de prière pendant la dispense",
+    "pauseAlertsHelp": "Ni adhan ni rappel pour une prière dont on est dispensé. Les autres notifications arrivent comme d’habitude.",
     "changeStart": "Modifier le début",
     "changeEnd": "Modifier la fin",
     "remove": "Supprimer",

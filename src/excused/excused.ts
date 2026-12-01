@@ -70,11 +70,18 @@ export type ExcusedStore = {
   /** Days a period may stay on before the check-in; 0 = never (D7). */
   checkInDays: number;
   /**
+   * No adhan and no reminder before it for a prayer an excused period
+   * covers (the Log's ⋯ menu). Off by default: the maintainer's rule is that
+   * an excused prayer's alert still comes, only without "Log prayer". A
+   * preference like `enabled`, travelling with it (`prefsAt`).
+   */
+  pauseAlerts: boolean;
+  /**
    * This store takes no part in sync or backup, either way (D10). It
    * describes this device: a peer's value is never taken (`mergeExcused`).
    */
   thisDeviceOnly: boolean;
-  /** ISO time `enabled` and `checkInDays` last changed, as one. */
+  /** ISO time `enabled`, `checkInDays` and `pauseAlerts` last changed, as one. */
   prefsAt: string;
   periods: ExcusedPeriod[];
 };
@@ -89,6 +96,7 @@ export const EMPTY_EXCUSED: ExcusedStore = {
   v: 1,
   enabled: false,
   checkInDays: DEFAULT_CHECK_IN_DAYS,
+  pauseAlerts: false,
   thisDeviceOnly: false,
   prefsAt: EPOCH,
   periods: [],
@@ -170,6 +178,7 @@ export function coerceExcused(v: unknown, now: number = Date.now()): ExcusedStor
     v: 1,
     enabled: o.enabled === true,
     checkInDays: coerceCheckInDays(o.checkInDays),
+    pauseAlerts: o.pauseAlerts === true,
     thisDeviceOnly: o.thisDeviceOnly === true,
     prefsAt:
       typeof o.prefsAt === 'string' && Number.isFinite(Date.parse(o.prefsAt)) ? o.prefsAt : EPOCH,
@@ -432,15 +441,16 @@ function sameSlot(a: Slot | null, b: Slot | null): boolean {
   return a == null || b == null ? a === b : compareSlots(a, b) === 0;
 }
 
-/** Change the shared preferences (the opt-in, the check-in days) as one. */
+/** Change the shared preferences (the opt-in, the check-in days, the alert pause) as one. */
 export function setExcusedPrefs(
   store: ExcusedStore,
-  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays'>>,
+  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays' | 'pauseAlerts'>>,
   now: string,
 ): ExcusedStore {
   return {
     ...store,
     ...(patch.enabled !== undefined ? { enabled: patch.enabled } : {}),
+    ...(patch.pauseAlerts !== undefined ? { pauseAlerts: patch.pauseAlerts } : {}),
     ...(patch.checkInDays !== undefined ? { checkInDays: coerceCheckInDays(patch.checkInDays) } : {}),
     prefsAt: now,
   };
@@ -476,13 +486,14 @@ export function mergeExcused(local: ExcusedStore, incoming: ExcusedStore): Excus
   const localWins =
     lp !== ip
       ? lp > ip
-      : JSON.stringify([local.enabled, local.checkInDays]) >=
-        JSON.stringify([incoming.enabled, incoming.checkInDays]);
+      : JSON.stringify([local.enabled, local.checkInDays, local.pauseAlerts]) >=
+        JSON.stringify([incoming.enabled, incoming.checkInDays, incoming.pauseAlerts]);
   const prefsFrom = localWins ? local : incoming;
   return {
     v: 1,
     enabled: prefsFrom.enabled,
     checkInDays: prefsFrom.checkInDays,
+    pauseAlerts: prefsFrom.pauseAlerts,
     prefsAt: prefsFrom.prefsAt,
     thisDeviceOnly: local.thisDeviceOnly,
     periods: sortPeriods(byId.values()),
@@ -546,4 +557,13 @@ export function logPauses(store: ExcusedStore, today: string): LogPause[] {
       to: p.to == null ? null : { date: p.to.date, prayer: p.to.prayer },
     }))
     .sort((a, b) => compareSlots(a.from, b.from));
+}
+
+/**
+ * The prayers whose alerts are paused (`pauseAlerts`): the excused ones —
+ * prayer-side only, so a fasting-only period pauses nothing — and none at
+ * all while the pause or the feature is off.
+ */
+export function alertsPausedFn(store: ExcusedStore): ExcusedFn {
+  return store.pauseAlerts ? excusedFnFor(store) : NEVER_EXCUSED;
 }

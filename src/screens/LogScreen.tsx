@@ -1992,6 +1992,7 @@ export function LogScreen() {
           excused={{
             enabled: excusedStore.enabled,
             thisDeviceOnly: excusedStore.thisDeviceOnly,
+            pauseAlerts: excusedStore.pauseAlerts,
             checkInDays: excusedStore.checkInDays,
             // Starting and ending a period are here, not on the page: the
             // page says "Excused" beside an excused prayer and nothing more.
@@ -2015,6 +2016,8 @@ export function LogScreen() {
               setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null }),
             onEnabled: v => void setExcusedPreferences({ enabled: v }),
             onThisDeviceOnly: v => void setExcusedThisDeviceOnly(v),
+            // The alerts are written again after the change (`excusedStore.afterChange`).
+            onPauseAlerts: v => void setExcusedPreferences({ pauseAlerts: v }),
             onCheckIn: () => setCheckInOpen(true),
             onEdit: id => setEditingPeriod({ id, at: null }),
             onAdd: () =>
