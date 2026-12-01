@@ -72,6 +72,7 @@ import {
 } from '../quran/khatmahProgress';
 import { DEFAULT_RIWAYAH } from '../quran/riwayat';
 import { mergeUserMonthStarts } from '../hijri/userMonthStarts';
+import { mergeExcused } from '../excused/excused';
 import type { Snapshot, SnapshotData, SyncSelection } from './snapshot';
 
 /** Epoch ms from an ISO string, or 0 when it is missing or nonsense. */
@@ -1035,6 +1036,12 @@ export function mergeData(
       accept.location && d.location
         ? mergeLocation(local.location, d.location)
         : local.location,
+    // With the prayers, and only when this device takes part: a store kept
+    // on this device only neither leaves it nor takes a peer's periods.
+    excused:
+      accept.prayers && d.excused && !local.excused.thisDeviceOnly
+        ? mergeExcused(local.excused, d.excused)
+        : local.excused,
   };
 }
 

@@ -49,6 +49,8 @@ const RECORD_KEYS = new Set([
   'prayerapp.dhikr.v1',
   'prayerapp.sunnah.v1',
   'prayerapp.hadith.v1',
+  // Excused periods (docs/ramadan-excused-plan.md §4.6), carried with the prayers.
+  'prayerapp.excused.v1',
 ]);
 
 /**

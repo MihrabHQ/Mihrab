@@ -20,6 +20,7 @@ import {
   FASTING_KEY,
   DHIKR_KEY,
   SUNNAH_KEY,
+  EXCUSED_KEY,
 } from '../src/practice/practiceStore';
 import {
   flushRecordSync,
@@ -47,6 +48,7 @@ describe('what counts as a change', () => {
     ['a fast', FASTING_KEY],
     ['a dhikr set', DHIKR_KEY],
     ['a sunnah', SUNNAH_KEY],
+    ['an excused period', EXCUSED_KEY],
   ])('syncs after %s is written', async (_what, key) => {
     noteRecordWrite(key);
     await flushRecordSync();

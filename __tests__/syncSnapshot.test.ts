@@ -37,6 +37,7 @@ import {
   mergeSunnah,
 } from '../src/sync/merge';
 import { DEFAULT_QURAN_STATE } from '../src/quran/quranState';
+import { EMPTY_EXCUSED } from '../src/excused/excused';
 import { pagesThroughAyahs } from '../src/quran/khatmahProgress';
 
 const NOW = '2026-08-19T06:00:00.000Z';
@@ -95,6 +96,7 @@ function populated(): SnapshotData {
     },
     settings: { appearance: 'dark', language: 'sv', quranTranslationEdition: 'en.sahih' },
     location: { manualLatitude: 59.33, manualLongitude: 18.06, manualLocationLabel: 'Stockholm' },
+    excused: EMPTY_EXCUSED,
   };
 }
 

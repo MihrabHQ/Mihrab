@@ -31,8 +31,10 @@ import {
   FASTING_KEY,
   JOURNAL_KEY,
   SUNNAH_KEY,
+  EXCUSED_KEY,
   notifyPracticeChanged,
 } from '../practice/practiceStore';
+import { coerceExcused } from '../excused/excused';
 import {
   adoptQuranState,
   coerceQuranState,
@@ -93,7 +95,7 @@ export async function collectData(
     options.strict
       ? durableEncryptedGet(key, { strict: true })
       : durableEncryptedGet(key).catch(() => null);
-  const [journal, fasting, dhikr, sunnah, quran, settings, location, hadith] =
+  const [journal, fasting, dhikr, sunnah, quran, settings, location, hadith, excused] =
     await Promise.all([
       enc(JOURNAL_KEY),
       enc(FASTING_KEY),
@@ -103,6 +105,7 @@ export async function collectData(
       AsyncStorage.getItem(SETTINGS_KEY).catch(() => null),
       enc(LOCATION_KEY),
       enc(HADITH_KEY),
+      enc(EXCUSED_KEY),
     ]);
   /**
    * THE QURAN STORE IS READ LIVE, not off the disk. It holds its state in
@@ -122,6 +125,7 @@ export async function collectData(
     hadith: parse(hadith, coerceHadithRecord, base.hadith),
     settings: parse(settings, asObject, base.settings),
     location: parse(location, asObject, base.location),
+    excused: parse(excused, v => coerceExcused(v), base.excused),
   };
 }
 
@@ -140,6 +144,8 @@ export async function writeData(
   const jobs: Array<Promise<unknown>> = [];
   if (touched.prayers) {
     jobs.push(durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next.prayers)));
+    // The excused periods travel with the prayers (`snapshot.ts`).
+    jobs.push(durableEncryptedSet(EXCUSED_KEY, JSON.stringify(next.excused)));
   }
   if (touched.fasting) {
     jobs.push(durableEncryptedSet(FASTING_KEY, JSON.stringify(next.fasting)));

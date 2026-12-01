@@ -26,12 +26,15 @@ import {
 } from '../journal/journal';
 import { coerceFastEntries, type FastEntry } from '../fasting/fasting';
 import { coerceSunnahLog, type SunnahLog } from '../journal/sunnah';
+import { coerceExcused, EMPTY_EXCUSED, type ExcusedStore } from '../excused/excused';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 export const JOURNAL_KEY = 'prayerapp.journal.v1';
 export const FASTING_KEY = 'prayerapp.fasting.v1';
 export const DHIKR_KEY = 'prayerapp.dhikr.v1';
 export const SUNNAH_KEY = 'prayerapp.sunnah.v1';
+/** Excused periods and their preferences (`excused/excused.ts`, docs/ramadan-excused-plan.md §4.6). */
+export const EXCUSED_KEY = 'prayerapp.excused.v1';
 
 /** The five salāh a day can log. */
 export const LOGGABLE_PRAYERS = 5;
@@ -45,9 +48,15 @@ export type PracticeData = {
   dhikr: DhikrLog;
   /** ISO date (YYYY-MM-DD) → that day's sunnah prayers. */
   sunnah: SunnahLog;
+  /**
+   * Excused periods. Read here, beside the journal, so every surface that
+   * reads prayers gets the periods from the same read and the same change
+   * notice — excused is derived from both (`isExcused`).
+   */
+  excused: ExcusedStore;
 };
 
-const EMPTY: PracticeData = { journal: [], fasts: [], dhikr: {}, sunnah: {} };
+const EMPTY: PracticeData = { journal: [], fasts: [], dhikr: {}, sunnah: {}, excused: EMPTY_EXCUSED };
 /**
  * How long a hook waits before asking again after a read that failed.
  * Each attempt already retries three times inside `durableEncryptedGet`;
@@ -124,11 +133,12 @@ function parseOr<T>(raw: string | null, coerce: (v: unknown) => T, fallback: T):
  * null and `hydrated` false, and the next read tries again.
  */
 async function readAll(): Promise<PracticeData> {
-  const [journalRaw, fastRaw, dhikrRaw, sunnahRaw] = await Promise.all([
+  const [journalRaw, fastRaw, dhikrRaw, sunnahRaw, excusedRaw] = await Promise.all([
     durableEncryptedGet(JOURNAL_KEY, { strict: true }),
     durableEncryptedGet(FASTING_KEY, { strict: true }),
     durableEncryptedGet(DHIKR_KEY, { strict: true }),
     durableEncryptedGet(SUNNAH_KEY, { strict: true }),
+    durableEncryptedGet(EXCUSED_KEY, { strict: true }),
   ]);
   return {
     journal: parseOr(journalRaw, coerceJournalEntries, [] as JournalEntry[]),
@@ -137,6 +147,8 @@ async function readAll(): Promise<PracticeData> {
     // Absent on every install that predates this feature, which reads as an
     // empty log rather than as a failure — that is the whole migration.
     sunnah: parseOr(sunnahRaw, coerceSunnahLog, {} as SunnahLog),
+    // Absent until the feature is first used; the same migration.
+    excused: parseOr(excusedRaw, v => coerceExcused(v), EMPTY_EXCUSED),
   };
 }
 
@@ -326,6 +338,7 @@ export function usePracticeHistory(): {
   journal: JournalEntry[];
   fasts: FastEntry[];
   sunnah: SunnahLog;
+  excused: ExcusedStore;
 } {
   const [data, setData] = useState<PracticeData | null>(cache);
 
@@ -358,5 +371,6 @@ export function usePracticeHistory(): {
     journal: d.journal,
     fasts: d.fasts,
     sunnah: d.sunnah,
+    excused: d.excused,
   };
 }

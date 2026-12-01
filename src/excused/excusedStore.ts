@@ -1,0 +1,127 @@
+/**
+ * THE ONE WRITER for excused periods (docs/ramadan-excused-plan.md §4.6).
+ *
+ * Encrypted (`durableEncryptedSet`), like the journal; its preferences live
+ * inside it and NOT in the settings blob, which is plaintext and feeds the
+ * crash report's whitelist. Nothing from here is ever handed to the crash
+ * recorder (`__tests__/excusedNeverInCrashReport.test.ts`).
+ *
+ * Every change reads the store STRICTLY first and writes what it read plus
+ * the change — the fasting writer's rule (`fasting/fastWrites.ts`): a store
+ * that cannot be read is never replaced by "nothing plus this tap", the
+ * change is refused (`null`). Changes are serialised. The value is
+ * published through `primePractice` before the write lands, so every
+ * reader of the practice store sees it at once, and put back if the write
+ * fails. The encrypted write wakes sync (`sync/recordChanged.ts`).
+ *
+ * Reading is the practice store's: `loadPractice().excused`, or the
+ * `excused` of `usePracticeHistory()`.
+ */
+import { durableEncryptedGet, durableEncryptedSet } from '../storage/durableWrite';
+import { EXCUSED_KEY, primePractice } from '../practice/practiceStore';
+import { quiet } from '../utils/quiet';
+import {
+  coerceExcused,
+  EMPTY_EXCUSED,
+  editPeriod,
+  removePeriod,
+  setExcusedPrefs,
+  turnOff,
+  turnOn,
+  type ExcusedStore,
+  type Slot,
+} from './excused';
+
+let chain: Promise<unknown> = Promise.resolve();
+
+/** The store as it is on disk, strictly: throws when it exists and cannot be read. */
+export async function readExcusedStrict(): Promise<ExcusedStore> {
+  const raw = await durableEncryptedGet(EXCUSED_KEY, { strict: true });
+  return raw ? coerceExcused(JSON.parse(raw)) : EMPTY_EXCUSED;
+}
+
+/**
+ * Apply `change` to the stored periods and preferences. Resolves to what
+ * was written, the store unchanged when `change` changed nothing, or null
+ * when the store could not be read or the write failed — nothing changed.
+ */
+export function changeExcused(
+  change: (current: ExcusedStore) => ExcusedStore,
+): Promise<ExcusedStore | null> {
+  const run = chain.then(async () => {
+    let current: ExcusedStore;
+    try {
+      current = await readExcusedStrict();
+    } catch (quietError) {
+      quiet('excused/excusedStore', quietError);
+      return null;
+    }
+    const next = change(current);
+    if (next === current) return current;
+    primePractice({ excused: next });
+    try {
+      await durableEncryptedSet(EXCUSED_KEY, JSON.stringify(next));
+      return next;
+    } catch (e) {
+      console.warn('excusedStore: write failed', e);
+      primePractice({ excused: current });
+      return null;
+    }
+  });
+  chain = run.catch(() => undefined);
+  return run;
+}
+
+const nowIso = () => new Date().toISOString();
+
+/** Switch on from `from` (already on: unchanged). */
+export function switchExcusedOn(from: Slot): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = turnOn(s.periods, from, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** Switch off at `to`, the first prayer that is not excused (every open period). */
+export function switchExcusedOff(to: Slot): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = turnOff(s.periods, to, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** Change one period's ends. */
+export function editExcusedPeriod(
+  id: string,
+  ends: { from: Slot; to: Slot | null },
+): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = editPeriod(s.periods, id, ends, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** Remove one period (a tombstone, so the removal travels). */
+export function removeExcusedPeriod(id: string): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = removePeriod(s.periods, id, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** The opt-in and the check-in days, which travel together. */
+export function setExcusedPreferences(
+  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays'>>,
+): Promise<ExcusedStore | null> {
+  return changeExcused(s => setExcusedPrefs(s, patch, nowIso()));
+}
+
+/** Keep this store on this device only (not synced or backed up, either way). */
+export function setExcusedThisDeviceOnly(value: boolean): Promise<ExcusedStore | null> {
+  return changeExcused(s => (s.thisDeviceOnly === value ? s : { ...s, thisDeviceOnly: value }));
+}
+
+/** For tests: forget the queue. */
+export function _resetExcusedWrites(): void {
+  chain = Promise.resolve();
+}

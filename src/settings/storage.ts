@@ -912,6 +912,8 @@ export async function resetAppData(): Promise<void> {
       'prayerapp.location.v1',
       'prayerapp.journal.v1',
       'prayerapp.fasting.v1',
+      // Excused periods and their preferences (excused/excused.ts).
+      'prayerapp.excused.v1',
     ];
     for (const k of secureKeys) {
       try {

@@ -1274,3 +1274,63 @@ English. The two announcement sentences state a date for a religious day:
 Arabic and Urdu are phrased "إعلان {{name}}: …" / "{{name}} کا اعلان: …"
 to avoid the verb's gender with country names; Turkish as "{{name}}
 duyurdu: …" to avoid inflecting the date.
+
+## T11 — Excused periods: the store (2026-12-01)
+
+**What changed for the user.** Nothing visible yet: the store, its sync
+and its reset path, with no UI and no reader changes (T12–T13).
+
+**Files.** New: `src/excused/excused.ts` (pure: slots, `covers`,
+`isExcused`, `isOn`, `openPeriods`, `turnOn`, `turnOff`, `editPeriod`,
+`removePeriod`, `setExcusedPrefs`, `coerceExcused`, `mergeExcused`),
+`src/excused/excusedStore.ts` (the one writer). Changed:
+`practice/practiceStore.ts` (`EXCUSED_KEY`, `PracticeData.excused`, read
+strictly with the rest, `usePracticeHistory().excused`),
+`sync/snapshot.ts` (`SnapshotData.excused`, built with prayers unless
+`thisDeviceOnly`, read through `coerceExcused`), `sync/snapshotStore.ts`
+(read and write with prayers), `sync/merge.ts`, `sync/recordChanged.ts`
+(a write wakes sync), `settings/storage.ts` (reset removes the key),
+`docs/sync-conflict-rules.md`, ARCHITECTURE, the plan.
+
+**Tests added.** `__tests__/excused.test.ts` (two zones) — slot order
+across midnight, month and year ends; both ends of a closed period and an
+open one; a removed period; a logged entry inside a period is not excused
+and a cleared one does not count; on twice; `turnOff` closes two open
+periods; off at the start removes; edits refused when they cover nothing;
+removals; preferences as one; bad blobs; one per id.
+`__tests__/excusedSync.test.ts` — the merge commutative, idempotent and
+associative over three devices; lands on each device's latest; a tie keeps
+the removal; a peer's `thisDeviceOnly` never taken; in a snapshot: with
+prayers only, absent with `thisDeviceOnly`, read back, merged only with
+prayers accepted, not merged into a this-device-only store, a snapshot
+from before this field leaves local periods alone, an old reader does not
+throw. `__tests__/excusedNeverInCrashReport.test.ts` — no import either
+way between `src/crash` and `src/excused`, no crash context or trail line
+built from it, no excused field in the settings blob. Added cases:
+`syncRemovalsTravel` (a removed period, both ways, through the stored blob,
+forgotten after 90 days), `recordChanged` (a write syncs),
+`syncCompleteness` (the key travels; nine stores). Two existing fixtures
+gained `excused: EMPTY_EXCUSED` (a required field; nothing loosened).
+
+**Commands run and their result.** `npm run preflight` green: 778 suites,
+11,314 tests.
+
+**Checked on a device.** `Mihrab_Shots_37`, debug build: Today and the Log
+load and show their history with the new key never written (the strict
+read of an absent key). Screenshot in
+`~/Downloads/mihrab-ramadan-review/T11/`.
+
+**Not verified.** A real sync round between two devices carrying a
+period (by test); an exported file with and without `thisDeviceOnly` on a
+device; reset on a device; iOS, web, desktop.
+
+**Differences from the plan and why.** `thisDeviceOnly` keeps the store
+out of sync both ways and is never taken from a peer (written into §4.6);
+an open period switched off at or before its own start is removed;
+`usePracticeHistory` also returns `excused` for T12.
+
+**For the maintainer to decide.** Reset still leaves the dhikr, sunnah
+and hadith stores behind (it removes journal, fasting, location and now
+excused) — older than this work; say if it should clear them too.
+
+**Strings needing native review.** None.

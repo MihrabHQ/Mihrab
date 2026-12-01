@@ -349,6 +349,10 @@ One answer to "is it Ramadan, which day, is the month over", asked everywhere.
 
 `src/fasting/fasting.ts`: a day's fast is **fasted**, **not fasted** (`completed: false, missed: true` — a Ramadan day owed) or **blank**; a `completed: false` row without `missed` is blank, as old unticks left them. One row per date (`onePerDate`, `pickFastEntry`), deletions travel as tombstones. **One writer**: `fasting/fastWrites.ts` reads the store strictly, applies the change, primes the shared cache and writes, serialised; a store it cannot read is never replaced (`__tests__/fastWrites.test.ts` holds that nothing else writes the key). `balance.ts` counts, never rules: days owed per Hijri year, each completed `qadha` fast paying one day of the oldest year whose Ramadan had ended before it. The Fasting page is a view over the record (a grid per Ramadan, five years back).
 
+### Excused periods
+
+`src/excused/excused.ts` (pure): periods of prayer slots, `from` inclusive, `to` exclusive or null while on; excused is **derived** — covered by a live period and not logged in the journal — and never stored in the journal. `excusedStore.ts` is the one writer (encrypted, strict, serialised); the store is read with the other practice stores (`PracticeData.excused`). It syncs with **prayers**, per period id by `updatedAt` with tombstones, unless `thisDeviceOnly`, which keeps it out of sync both ways and is never taken from a peer. Its preferences live inside it, not in the settings blob, and nothing from it reaches a crash report.
+
 ## 7. Tests
 
 ```sh

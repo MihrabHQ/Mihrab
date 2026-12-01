@@ -414,6 +414,21 @@ type ExcusedStore = {
 - Never in a crash report: nothing from this store is passed to
   `setCrashContext`, and a test says so.
 
+**As built in T11 (2026-12-01):**
+- `thisDeviceOnly` means the store takes no part in sync **either way**:
+  not sent (`buildSnapshot`), and a peer's periods are not merged in
+  (`mergeData`). It is itself never taken from a peer (`mergeExcused` keeps
+  the local value), or a newer "off" on another phone would switch it off
+  here and send the periods out on the next round.
+- `EXCUSED_KEY` lives in `practiceStore.ts` beside the other four keys;
+  the writer is `excused/excusedStore.ts` (`changeExcused` and the five
+  named changes), serialised and strict like `fastWrites.ts`. A write wakes
+  sync (`recordChanged.ts`), and "Reset app data" removes the key.
+- `usePracticeHistory()` also returns `excused`, for T12.
+- An open period switched off at or before its own start is removed (it
+  covered nothing); a stored period whose `to` is not after its `from` is
+  dropped on read.
+
 **What "excused" changes for each reader** (T12):
 
 | Reader | Rule |

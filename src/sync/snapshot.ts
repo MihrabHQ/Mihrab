@@ -43,6 +43,7 @@ import { coerceDhikrLog, type DhikrLog } from '../practice/practiceStore';
 import { coerceQuranState, DEFAULT_QURAN_STATE } from '../quran/quranState';
 import type { QuranState } from '../quran/quranTypes';
 import { coerceHadithRecord, EMPTY_HADITH_RECORD, type HadithRecord } from '../hadith/hadithRecord';
+import { coerceExcused, EMPTY_EXCUSED, type ExcusedStore } from '../excused/excused';
 
 export const SNAPSHOT_FORMAT = 'mihrab.snapshot';
 export const SNAPSHOT_FORMAT_VERSION = 1;
@@ -126,6 +127,13 @@ export type SnapshotData = {
   hadith: HadithRecord;
   settings: Record<string, unknown>;
   location: Record<string, unknown>;
+  /**
+   * Excused periods (docs/ramadan-excused-plan.md §4.6). Not a category of
+   * its own — a labelled switch would announce it — but carried with
+   * `prayers`, and left out whenever the store says `thisDeviceOnly`.
+   * Readers before this field ignore it; the format version stays 1.
+   */
+  excused: ExcusedStore;
 };
 
 /**
@@ -155,6 +163,7 @@ export function emptyData(): SnapshotData {
     hadith: EMPTY_HADITH_RECORD,
     settings: {},
     location: {},
+    excused: EMPTY_EXCUSED,
   };
 }
 
@@ -167,6 +176,7 @@ export function buildSnapshot(
 ): Snapshot {
   const out: Partial<SnapshotData> = {};
   if (selection.prayers) out.prayers = data.prayers;
+  if (selection.prayers && !data.excused.thisDeviceOnly) out.excused = data.excused;
   if (selection.fasting) out.fasting = data.fasting;
   if (selection.dhikr) out.dhikr = data.dhikr;
   if (selection.sunnah) out.sunnah = data.sunnah;
@@ -235,6 +245,7 @@ export function readSnapshot(raw: unknown): Snapshot {
   if (rawData.location !== undefined) {
     data.location = plainObject(rawData.location);
   }
+  if (rawData.excused !== undefined) data.excused = coerceExcused(rawData.excused);
 
   return {
     format: SNAPSHOT_FORMAT,

@@ -65,6 +65,8 @@ const TRAVELS = new Set([
   'prayerapp.settings.v1',
   'prayerapp.location.v1',
   'prayerapp.hadith.v1',
+  // Carried with the prayers, unless kept on this device only (§4.6).
+  'prayerapp.excused.v1',
 ]);
 
 /**
@@ -355,7 +357,7 @@ describe('every store is either carried or deliberately left', () => {
     expect(undecided).toEqual([]);
   });
 
-  it('carries exactly the eight the snapshot layer knows about', () => {
+  it('carries exactly the nine the snapshot layer knows about', () => {
     // The other direction: something in TRAVELS that snapshotStore forgot
     // would look decided here while never actually being written.
     const store = fs.readFileSync(
@@ -371,6 +373,7 @@ describe('every store is either carried or deliberately left', () => {
       'SETTINGS_KEY',
       'LOCATION_KEY',
       'HADITH_KEY',
+      'EXCUSED_KEY',
     ];
     for (const name of referenced) {
       // Once to read it, once to write it.

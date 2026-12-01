@@ -1,0 +1,312 @@
+/**
+ * EXCUSED PERIODS — the days she does not pray, as stretches of prayers
+ * (docs/ramadan-excused-plan.md §4.6). Pure: no storage, no clock but the
+ * `now` handed in. The store is `excusedStore.ts`; the readers come in T12.
+ *
+ * A period runs from the first prayer that is excused (inclusive) to the
+ * first that is not (`to`, exclusive); `to: null` is "still on". Prayers are
+ * slots — a civil date and one of the five — ordered by date, then Fajr <
+ * Dhuhr < Asr < Maghrib < Isha. Nothing here names a reason, and nothing
+ * leaves the phone except through sync, which the user can switch off for
+ * this store alone (`thisDeviceOnly`).
+ *
+ * THE JOURNAL NEVER HOLDS "EXCUSED". `JournalStatus` is not extended, so an
+ * older app can never meet a status it does not know. Excused is derived:
+ * a prayer is excused when a live period covers it and the journal has no
+ * logged entry for it. A prayer logged by hand inside a period is logged.
+ *
+ * Deletions are tombstones (`deleted: true`), kept 90 days like the sunnah
+ * log's, so a removal on one phone reaches the other instead of coming
+ * back from it.
+ */
+import { isLogged, type JournalEntry, type JournalPrayer } from '../journal/journal';
+
+export const EXCUSED_PRAYERS: readonly JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+export type Slot = { date: string; prayer: JournalPrayer };
+
+export type ExcusedPeriod = {
+  id: string;
+  /** The first excused prayer (inclusive). */
+  from: Slot;
+  /** The first prayer that is NOT excused; null while the period is on. */
+  to: Slot | null;
+  /** ISO time of the last change — the merge's rule. */
+  updatedAt: string;
+  /** A removal, carried so it reaches the other devices. */
+  deleted?: true;
+};
+
+export type ExcusedStore = {
+  v: 1;
+  /** The opt-in. Off: the feature is not offered anywhere. */
+  enabled: boolean;
+  /** Days a period may stay on before the check-in; 0 = never (D7). */
+  checkInDays: number;
+  /**
+   * This store takes no part in sync or backup, either way (D10). It
+   * describes this device: a peer's value is never taken (`mergeExcused`).
+   */
+  thisDeviceOnly: boolean;
+  /** ISO time `enabled` and `checkInDays` last changed, as one. */
+  prefsAt: string;
+  periods: ExcusedPeriod[];
+};
+
+export const DEFAULT_CHECK_IN_DAYS = 7;
+export const MAX_CHECK_IN_DAYS = 60;
+export const EXCUSED_TOMBSTONE_TTL_DAYS = 90;
+
+const EPOCH = '1970-01-01T00:00:00.000Z';
+
+export const EMPTY_EXCUSED: ExcusedStore = {
+  v: 1,
+  enabled: false,
+  checkInDays: DEFAULT_CHECK_IN_DAYS,
+  thisDeviceOnly: false,
+  prefsAt: EPOCH,
+  periods: [],
+};
+
+// ── Slots ────────────────────────────────────────────────────────────────
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function realDay(ymd: string): boolean {
+  if (!DATE.test(ymd)) return false;
+  const ms = Date.parse(`${ymd}T00:00:00Z`);
+  return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === ymd;
+}
+
+/** Negative when `a` comes before `b`; zero when they are the same prayer. */
+export function compareSlots(a: Slot, b: Slot): number {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  return EXCUSED_PRAYERS.indexOf(a.prayer) - EXCUSED_PRAYERS.indexOf(b.prayer);
+}
+
+function coerceSlot(v: unknown): Slot | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.date !== 'string' || !realDay(o.date)) return null;
+  if (!EXCUSED_PRAYERS.includes(o.prayer as JournalPrayer)) return null;
+  return { date: o.date, prayer: o.prayer as JournalPrayer };
+}
+
+function atMs(iso: string): number {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+}
+
+// ── Reading ──────────────────────────────────────────────────────────────
+
+function coercePeriod(v: unknown): ExcusedPeriod | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.id !== 'string' || o.id === '' || o.id.length > 64) return null;
+  const from = coerceSlot(o.from);
+  if (!from) return null;
+  const to = o.to == null ? null : coerceSlot(o.to);
+  if (o.to != null && !to) return null;
+  // A period that ends where it begins covers nothing: it is not a period.
+  if (to && compareSlots(to, from) <= 0) return null;
+  if (typeof o.updatedAt !== 'string' || !Number.isFinite(Date.parse(o.updatedAt))) return null;
+  return {
+    id: o.id,
+    from,
+    to,
+    updatedAt: o.updatedAt,
+    ...(o.deleted === true ? { deleted: true as const } : {}),
+  };
+}
+
+function coerceCheckInDays(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return DEFAULT_CHECK_IN_DAYS;
+  return Math.min(MAX_CHECK_IN_DAYS, Math.max(0, Math.round(v)));
+}
+
+/**
+ * The stored blob (or a peer's), cleaned: bad periods dropped, one per id
+ * (the newer), and tombstones older than 90 days at `now` forgotten.
+ */
+export function coerceExcused(v: unknown, now: number = Date.now()): ExcusedStore {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return EMPTY_EXCUSED;
+  const o = v as Record<string, unknown>;
+  const byId = new Map<string, ExcusedPeriod>();
+  for (const raw of Array.isArray(o.periods) ? o.periods : []) {
+    const p = coercePeriod(raw);
+    if (!p) continue;
+    if (p.deleted && now - atMs(p.updatedAt) > EXCUSED_TOMBSTONE_TTL_DAYS * 86_400_000) continue;
+    const had = byId.get(p.id);
+    byId.set(p.id, had ? newerPeriod(had, p) : p);
+  }
+  return {
+    v: 1,
+    enabled: o.enabled === true,
+    checkInDays: coerceCheckInDays(o.checkInDays),
+    thisDeviceOnly: o.thisDeviceOnly === true,
+    prefsAt:
+      typeof o.prefsAt === 'string' && Number.isFinite(Date.parse(o.prefsAt)) ? o.prefsAt : EPOCH,
+    periods: sortPeriods(byId.values()),
+  };
+}
+
+function sortPeriods(list: Iterable<ExcusedPeriod>): ExcusedPeriod[] {
+  return [...list].sort(
+    (a, b) => compareSlots(a.from, b.from) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+  );
+}
+
+/** Periods that are not removals. */
+export function livePeriods(periods: readonly ExcusedPeriod[]): ExcusedPeriod[] {
+  return periods.filter(p => !p.deleted);
+}
+
+// ── Questions ────────────────────────────────────────────────────────────
+
+/** A live period covers this prayer. */
+export function covers(period: ExcusedPeriod, slot: Slot): boolean {
+  if (period.deleted) return false;
+  if (compareSlots(slot, period.from) < 0) return false;
+  return period.to == null || compareSlots(slot, period.to) < 0;
+}
+
+/**
+ * Is this prayer excused: covered by a live period, and not logged in the
+ * journal (a prayer logged by hand inside a period is simply logged).
+ */
+export function isExcused(
+  periods: readonly ExcusedPeriod[],
+  date: string,
+  prayer: JournalPrayer,
+  journal: readonly JournalEntry[] = [],
+): boolean {
+  const slot = { date, prayer };
+  if (!periods.some(p => covers(p, slot))) return false;
+  return !journal.some(e => e.date === date && e.prayer === prayer && isLogged(e));
+}
+
+/** A period is on now (one still open). */
+export function isOn(periods: readonly ExcusedPeriod[]): boolean {
+  return periods.some(p => !p.deleted && p.to == null);
+}
+
+/** The open periods, earliest first. Usually one; two devices can each open one. */
+export function openPeriods(periods: readonly ExcusedPeriod[]): ExcusedPeriod[] {
+  return periods.filter(p => !p.deleted && p.to == null);
+}
+
+// ── Changes ──────────────────────────────────────────────────────────────
+
+/** A new id: the moment plus a random tail, unique across devices in practice. */
+export function newPeriodId(now: string, random: () => number = Math.random): string {
+  return `ex-${atMs(now).toString(36)}-${Math.floor(random() * 36 ** 6).toString(36)}`;
+}
+
+/** Switch on from `from`. Already on: unchanged (the open period stands). */
+export function turnOn(
+  periods: readonly ExcusedPeriod[],
+  from: Slot,
+  now: string,
+  id: string = newPeriodId(now),
+): ExcusedPeriod[] {
+  if (isOn(periods)) return periods as ExcusedPeriod[];
+  return sortPeriods([...periods, { id, from, to: null, updatedAt: now }]);
+}
+
+/**
+ * Switch off at `to` (the first prayer that is not excused). Closes EVERY
+ * open period — two devices can each have opened one. An open period that
+ * began at or after `to` covered nothing and is removed.
+ */
+export function turnOff(periods: readonly ExcusedPeriod[], to: Slot, now: string): ExcusedPeriod[] {
+  if (!isOn(periods)) return periods as ExcusedPeriod[];
+  return sortPeriods(
+    periods.map(p => {
+      if (p.deleted || p.to != null) return p;
+      if (compareSlots(to, p.from) <= 0) return { ...p, deleted: true as const, updatedAt: now };
+      return { ...p, to, updatedAt: now };
+    }),
+  );
+}
+
+/**
+ * Change a period's ends. Refused (unchanged) for an unknown or removed id,
+ * or ends that would cover nothing.
+ */
+export function editPeriod(
+  periods: readonly ExcusedPeriod[],
+  id: string,
+  ends: { from: Slot; to: Slot | null },
+  now: string,
+): ExcusedPeriod[] {
+  const p = periods.find(x => x.id === id);
+  if (!p || p.deleted) return periods as ExcusedPeriod[];
+  if (ends.to && compareSlots(ends.to, ends.from) <= 0) return periods as ExcusedPeriod[];
+  return sortPeriods(
+    periods.map(x => (x.id === id ? { ...x, from: ends.from, to: ends.to, updatedAt: now } : x)),
+  );
+}
+
+/** Remove a period: a tombstone, so the removal travels. */
+export function removePeriod(periods: readonly ExcusedPeriod[], id: string, now: string): ExcusedPeriod[] {
+  const p = periods.find(x => x.id === id);
+  if (!p || p.deleted) return periods as ExcusedPeriod[];
+  return periods.map(x => (x.id === id ? { ...x, deleted: true as const, updatedAt: now } : x));
+}
+
+/** Change the shared preferences (the opt-in, the check-in days) as one. */
+export function setExcusedPrefs(
+  store: ExcusedStore,
+  patch: Partial<Pick<ExcusedStore, 'enabled' | 'checkInDays'>>,
+  now: string,
+): ExcusedStore {
+  return {
+    ...store,
+    ...(patch.enabled !== undefined ? { enabled: patch.enabled } : {}),
+    ...(patch.checkInDays !== undefined ? { checkInDays: coerceCheckInDays(patch.checkInDays) } : {}),
+    prefsAt: now,
+  };
+}
+
+// ── Merging two devices ─────────────────────────────────────────────────
+
+/** Of two versions of one period: the newer; at the same moment, the removal; then a fixed order. */
+function newerPeriod(a: ExcusedPeriod, b: ExcusedPeriod): ExcusedPeriod {
+  const ta = atMs(a.updatedAt);
+  const tb = atMs(b.updatedAt);
+  if (ta !== tb) return ta > tb ? a : b;
+  if (!!a.deleted !== !!b.deleted) return a.deleted ? a : b;
+  return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
+}
+
+/**
+ * Two devices' stores. Periods by id, the newer `updatedAt` winning and a
+ * tie keeping the removal; the opt-in and check-in days by `prefsAt`, as
+ * one. `thisDeviceOnly` is always this device's own — never a peer's, or a
+ * newer "off" elsewhere would switch it off here and send the periods out.
+ * Commutative, idempotent and associative in everything a peer can send
+ * (`sync/merge.ts`).
+ */
+export function mergeExcused(local: ExcusedStore, incoming: ExcusedStore): ExcusedStore {
+  const byId = new Map<string, ExcusedPeriod>();
+  for (const p of [...local.periods, ...incoming.periods]) {
+    const had = byId.get(p.id);
+    byId.set(p.id, had ? newerPeriod(had, p) : p);
+  }
+  const lp = atMs(local.prefsAt);
+  const ip = atMs(incoming.prefsAt);
+  const localWins =
+    lp !== ip
+      ? lp > ip
+      : JSON.stringify([local.enabled, local.checkInDays]) >=
+        JSON.stringify([incoming.enabled, incoming.checkInDays]);
+  const prefsFrom = localWins ? local : incoming;
+  return {
+    v: 1,
+    enabled: prefsFrom.enabled,
+    checkInDays: prefsFrom.checkInDays,
+    prefsAt: prefsFrom.prefsAt,
+    thisDeviceOnly: local.thisDeviceOnly,
+    periods: sortPeriods(byId.values()),
+  };
+}

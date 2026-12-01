@@ -110,6 +110,7 @@ see the pacing row below.
 | quran · khatmah pacing (`targetDays` + `deadline` + `pacedDay` + `pacedFrom`) | newest `pacedAt` wins and takes the whole set; equal stamps → a duration wins, then the later date, then the longer length | yes — the stamp survives the date, so "no deadline" travels |
 | quran · khatmah day cut (`pace`) | goes with the date it was cut for; between two cuts for the same date, later `day` wins and within a day the EARLIEST cut (smallest `from`) | n/a — one value, replaced daily |
 | settings · `hijriUserMonthStarts` (the Ramadan and Shawwal the user confirmed) | per `(year, month)`, newest `at` wins; equal times → the row whose JSON sorts later | n/a — a row is replaced, never removed; rows older than five Hijri years are pruned on load, on each device by itself |
+| excused periods (`excused/excused.ts`, carried with **prayers**) | per period `id`, newest `updatedAt` wins; a tie keeps the removal, then a fixed order. The opt-in and check-in days as one, by `prefsAt`. `thisDeviceOnly` is never taken from a peer: while it is on this device the store is neither sent nor merged into | yes — `deleted: true`, 90-day TTL |
 | settings, location | incoming wins per top-level field | **no** — see below |
 
 ### Two left as they are, on purpose

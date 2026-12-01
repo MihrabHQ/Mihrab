@@ -720,3 +720,31 @@ describe('the shape holds as the book is read', () => {
     expect(afterHelper).not.toMatch(/\n\s+position:/);
   });
 });
+
+describe('a removed excused period does not come back (docs/ramadan-excused-plan.md §4.6)', () => {
+  const { mergeExcused, removePeriod, livePeriods, coerceExcused, EMPTY_EXCUSED } =
+    require('../src/excused/excused') as typeof import('../src/excused/excused');
+  const period = {
+    id: 'ex-1',
+    from: { date: '2026-11-01', prayer: 'Dhuhr' as const },
+    to: { date: '2026-11-07', prayer: 'Fajr' as const },
+    updatedAt: '2026-11-07T06:00:00.000Z',
+  };
+
+  it("the phone that removed it wins over the phone that still has it, both ways", () => {
+    const kept = { ...EMPTY_EXCUSED, periods: [period] };
+    const removed = { ...kept, periods: removePeriod(kept.periods, 'ex-1', '2026-11-08T10:00:00.000Z') };
+    for (const merged of [mergeExcused(kept, removed), mergeExcused(removed, kept)]) {
+      expect(livePeriods(merged.periods)).toEqual([]);
+      expect(merged.periods[0].deleted).toBe(true);
+    }
+  });
+
+  it('the removal outlives a round trip through the stored blob', () => {
+    const removed = { ...EMPTY_EXCUSED, periods: removePeriod([period], 'ex-1', '2026-11-08T10:00:00.000Z') };
+    const stored = coerceExcused(JSON.parse(JSON.stringify(removed)), Date.parse('2026-11-09T00:00:00Z'));
+    expect(stored.periods[0].deleted).toBe(true);
+    // …and is forgotten after 90 days, by which time every peer has it.
+    expect(coerceExcused(removed, Date.parse('2027-02-10T00:00:00Z')).periods).toEqual([]);
+  });
+});

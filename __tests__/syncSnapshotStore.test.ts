@@ -76,6 +76,7 @@ import {
 } from '../src/quran/khatmahActions';
 import { durableEncryptedGet } from '../src/storage/durableWrite';
 import { EMPTY_HADITH_RECORD } from '../src/hadith/hadithRecord';
+import { EMPTY_EXCUSED } from '../src/excused/excused';
 
 const NOW = '2026-08-19T06:00:00.000Z';
 
@@ -289,6 +290,7 @@ describe('writeData', () => {
       hadith: EMPTY_HADITH_RECORD,
       settings: { a: 1 },
       location: { b: 2 },
+      excused: EMPTY_EXCUSED,
     };
     await writeData(data, { ...nothing(), settings: true });
     expect(mockStore.has(SETTINGS_KEY)).toBe(true);
