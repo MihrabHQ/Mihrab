@@ -1842,3 +1842,164 @@ none by a native speaker. Points to check:
 - `settings.*` (37): `announcementAuthority`, `announcementAuthorityHelp`, `announcementAuto`, `announcementAutoWith`, `announcementNone`, `fastMakeUpReminder`, `fastMakeUpReminderHelp`, `imsakRule`, `imsakRuleHelp`, `imsakRule_atFajr`, `imsakRule_before`, `imsakRule_source`, `ramadanAlerts`, `ramadanAskNotify`, `ramadanAskNotifyHelp`, `ramadanBegins`, `ramadanConfirmEdges`, `ramadanConfirmEdgesHelp`, `ramadanDateAnnounced`, `ramadanDateCalendar`, `ramadanDateConfirmed`, `ramadanEidAfter`, `ramadanEidUndecided`, `ramadanFastCheckUntil`, `ramadanFastCheckUntilHelp`, `ramadanFastLogAlert`, `ramadanFastLogAlertHelp`, `ramadanOddNightAlert`, `ramadanOddNightAlertHelp`, `ramadanPickEid`, `ramadanPickStart`, `ramadanSection`, `ramadanSuhoorAlert`, `ramadanSuhoorAlertHelp`, `ramadanSuhoorLead`, `ramadanSuhoorLeadValue`, `ramadanUseCalendar`
 
 **Stopped here for review.** T16 (the Log widget and the notification's "Log prayer", native) waits until you ask.
+
+## T16 — The Log widget and the notification's "Log prayer": the proposal (2026-12-01)
+
+Asked for after T15. As §T16 says, this is the proposal only. Nothing is
+built until you answer.
+
+**The rule, the same as the app's (T12).** A prayer is excused when a live
+period covers it and nothing is logged for it. The journal wins: a prayer
+logged inside a period is shown as logged. An excused prayer is never
+asked about and never shown as prayed. While the feature is off, nothing
+changes (`excusedFnFor` answers "never").
+
+### 1. The widget contract (`scripts/contract/widget-contract.js`)
+
+Three additions. Each is optional with a default, so a payload written by
+the current app reads exactly as today, and so does a widget drawing a
+payload from before the update. No field is renamed or removed.
+
+```js
+// TodayPrayer, after `due`:
+[
+  'excused',
+  t.bool({ default: false }),
+  'Inside an excused period and not logged (docs/ramadan-excused-plan.md §4.6). Takes no tap, is not offered next, and is drawn as excused. A logged prayer is never excused.',
+],
+
+// Today, after `owed`:
+[
+  'excusedLabel',
+  t.string({ default: '' }),
+  'The word "Excused" in the app\'s language, for the chip\'s accessibility label. Empty when no prayer today is excused.',
+],
+
+// PracticeDay.p: the doc gains one letter, no new field:
+//   "… q made up, x excused, '-' nothing."
+```
+
+Two decisions in that, for you to check:
+
+- **The label rides in the payload** (`excusedLabel`, from `i18n` like
+  `name`) instead of a new native string in thirteen Android `values-*`
+  folders and iOS `Localizable`. One translation, the one the app already
+  has (`log.excusedLegend`).
+- **`loggable` changes meaning, not shape.** It is "how many of the five
+  can be logged today", and becomes 5 − excused. Both renderers already
+  draw "N of `loggable`" (`R.string.widget_log_count`, `widgetString(…)`
+  in Swift), so "2 of 3" is a JS-only change. An older widget build
+  reading a new payload would show the right count too.
+
+The streak and the best streak are already excused-aware: they are
+computed in JS (T12, `collectWidgetExtras.ts`).
+
+### 2. Writers (JS)
+
+- `buildTodayBlock` takes the `ExcusedPredicate`, fills `excused` per
+  prayer, `loggable`, and `excusedLabel`. `collectWidgetExtras` already
+  has `practice.excused`.
+- `buildPracticeBlock` writes `x` for an excused prayer with no entry.
+  - The older renderers draw an unknown letter as an empty cell (Swift
+    `default:`, Kotlin `else ->`), which is exactly what they draw for it
+    today, so nothing regresses before the native part lands.
+- `npm run gen-widget-contract` regenerates the TS, Swift and Kotlin
+  types. `contract-tests/cases.ts` gains three cases (a payload with no
+  `excused`, one with `excused: true` and a status, one with `x` in `p`),
+  so the fixtures prove the defaults and the journal-wins case in all
+  three languages (`scripts/contract-test-native.sh`).
+- `widgetPayloadV1FromV2` (TS and both natives) passes the field through
+  to the renderers' v1 view.
+
+### 3. Renderers (native)
+
+- **Android, `glance/LogGlanceWidget.kt`:**
+  - an excused prayer with no status draws a neutral chip with a small
+    dot (the graph's excused mark), no click action, and the content
+    description `"$name: $excusedLabel"`;
+  - the "next to log" footer (`firstOrNull { !isDue(…) }`) and the tap
+    guard (`isDue && status == null && !pending`) both skip `excused`;
+  - `PrayerWidgetLogProvider`'s queued tap refuses an excused key, in
+    case a stale tap arrives after a redraw.
+- **iOS and Mac, `LogTodayWidget.swift`:**
+  - the same three: the state enum gains `.excused`, checked after
+    `status` and before `isDue`, the tap intent is not attached, and it
+    is skipped as "next";
+  - `PracticeGrid.swift` gets `case "x"`.
+- **Android, `PracticeGridBitmap.kt`:** `'x' ->`, drawn like the app's
+  graph (`PracticeStrip`): the empty cell's fill with a dot at 0.4 ink.
+- **Not touched:** the prayer widgets, the Live Activity and the
+  lock-screen accessories. They show no log state. The Garmin watch gets
+  prayer times only (`GarminWatch.kt`: three days of times, no journal).
+
+### 4. The prayer alert's "Log prayer"
+
+All of this is JS. Nothing native changes.
+
+- **Android:** `prayerAlertActions` gains an `excused` flag. When it is
+  set, "Log prayer" and "Log with sunnah" are left out; snooze stays.
+  `syncPrayerNotifications` reads the predicate once per run
+  (`storedExcusedFn()`, already imported there) and passes it per
+  prayer.
+- **Snooze re-fire** (`notificationActions.ts:185`): the re-fired copy
+  asks the store again, so a period switched on during the snooze is
+  respected.
+- **The full-screen alarm:** `fsLog` is left out for an excused prayer,
+  and the alarm screen already draws no Log button without it.
+- **iOS:** a category's actions are fixed, so a second category,
+  `ADHAN_CONTROLS_NOLOG_CATEGORY_ID`, is registered beside the first
+  (Stop and Snooze, no Log). An excused prayer's alert uses it. The iOS
+  AlarmKit alarms have no Log button and are untouched.
+- **Unchanged:** the alert itself still sounds. Whether an excused
+  prayer should alert at all is a separate question, below.
+- **A tap that does arrive** (an alert scheduled before the period, the
+  action pressed afterwards) still logs: logging an excused prayer is
+  allowed everywhere, and the journal wins.
+
+### 5. Resync when a period starts or ends
+
+Today re-plans on focus through its `excusedPrint` (T13), but a switch
+made on the Log, or in the notification check-in, should not wait for
+Today. `excusedStore.afterChange` would also call two things, both lazy
+and quiet like the check-in:
+- `republishWidgetPayload()`, the headless builder that already sets the
+  language and clock;
+- `resyncPrayerAlertsFromStorage()`.
+
+Both are debounced (one run for a burst of edits). A period arriving by
+sync takes the same path, because `snapshotStore` writes through the
+same key.
+
+### 6. Tests
+
+- `__tests__/excusedWidget.test.ts` covers:
+  - the blocks: `excused` per prayer, the journal winning, `loggable`;
+  - the label empty when nothing is excused;
+  - `x` in `p`;
+  - the feature off giving today's payload, byte-identical.
+- `logWidgetDueness.test.ts` gets source checks that both renderers skip
+  an excused prayer for taps and for "next".
+- `prayerAlertActions`: no Log actions when excused, snooze kept. The iOS
+  category is chosen by the flag. The full-screen `fsLog` is absent.
+- The contract fixtures above, through `contract-test-native.sh`, with
+  Swift and Kotlin.
+- The emulator: a period over Asr. The Log widget shows Asr excused with
+  no chip and "2 of 4", and the footer names Maghrib. Asr's alert has
+  Snooze only. Ending the period from the Log brings the Log button back
+  on the next alert, with no visit to Today. Then the iPhone simulator for
+  the Swift side.
+
+### 7. Questions before building
+
+1. **The contract shape** as in §1: `excused` on the prayer,
+   `excusedLabel` on the block, `x` in `p`, `loggable` = 5 − excused.
+2. **Should an excused prayer's adhan sound at all?** Proposed: yes,
+   unchanged. The adhan is the time, not a question, and the feature's
+   first rule was that nothing about it shows outside the Log (D-list).
+   Silencing it would be one more flag in the same place if you want it.
+3. **The end-of-day prompt** already treats excused as answered (T12).
+   The Ramadan fast notices stand down (T14). Is that the whole set, or
+   should the pre-prayer reminder skip an excused prayer too? Proposed:
+   no, for the same reason as 2.
+
+**Stopped here.** Waiting for your answer on the proposal.
