@@ -1896,6 +1896,8 @@
     "saveFailedBody": "Försök igen.",
     "noteLabel": "Personlig anteckning (privat, krypterad)",
     "notYet": "Inte än – tiden har inte kommit",
+    "jam": "Jamʿ",
+    "jamA11y": "Förena {{prayer}} med {{with}} (jamʿ): logga {{prayer}} som bedd i tid",
     "quickLogMark": "Markera {{prayer}} som bedd",
     "quickLogLogged": "{{prayer}} loggad: {{status}}. Tryck för att ångra",
     "quickLogNotYet": "{{prayer}} har inte infallit ännu",

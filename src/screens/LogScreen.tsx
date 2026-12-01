@@ -51,6 +51,10 @@ import { FillSummary } from '../components/FillSummary';
 import { ResetScopePicker } from '../components/ResetScopePicker';
 import { SunnahChip } from './log/SunnahChip';
 import { ExcusedChip } from './log/ExcusedChip';
+import { JamButton } from './log/JamButton';
+import { JAM_PARTNER, jamOfferAfter } from '../journal/jam';
+import { useJamOffer } from '../journal/useJamOffer';
+import { quickLogPhase } from '../journal/quickLog';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { IshaExtras } from './log/IshaExtras';
@@ -641,17 +645,52 @@ export function LogScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, selected]);
 
+  /**
+   * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr or Maghrib is
+   * logged as prayed in its own time today, "+ Jamʿ" by ʿAṣr's or
+   * ʿIshāʾ's time logs that one too.
+   */
+  const jam = useJamOffer();
+  const todayTimesForJam = state.phase === 'ready' ? state.today : undefined;
   const onMark = useCallback(
     (prayer: JournalPrayer, status: JournalStatus) => {
       // Tapping the selected status again clears it — the only way to undo
       // a mis-tap.
       if (getEntryStatus(entries, selected, prayer) === status) {
         void persistJournal(clearEntry(entries, selected, prayer));
+        // Un-logging the first prayer takes its offer with it.
+        if (jam.offer?.with === prayer) jam.show(null);
         return;
       }
       void persistJournal(upsertEntry(entries, selected, prayer, status));
+      const partner = JAM_PARTNER[prayer];
+      if (!partner) return;
+      const now = new Date();
+      const phase = isToday && todayTimesForJam ? quickLogPhase(prayer, todayTimesForJam, now) : 'not-yet';
+      jam.show(
+        jamOfferAfter({
+          prayer,
+          status: status === 'cleared' ? null : status,
+          date: selected,
+          today,
+          inOwnWindow: phase === 'in-window' || phase === 'after-first',
+          partnerStatus: getEntryStatus(entries, selected, partner),
+          partnerExcused: excused(selected, partner),
+        }),
+      );
     },
-    [entries, selected, persistJournal],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, selected, persistJournal, jam.offer, jam.show, isToday, today, todayTimesForJam, excused],
+  );
+  /** "+ Jamʿ": the offered prayer, on time; the offer is spent. */
+  const onJam = useCallback(
+    (prayer: JournalPrayer) => {
+      jam.show(null);
+      if (getEntryStatus(entries, selected, prayer) != null) return;
+      void persistJournal(upsertEntry(entries, selected, prayer, 'on-time'));
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [entries, selected, persistJournal, jam.show],
   );
 
   const onSaveNote = useCallback(
@@ -1606,7 +1645,8 @@ export function LogScreen() {
               // its sunnah prayed either. Keyed on the sunnah's own count, so
               // logging the fard does not quietly unlock it — and so anything
               // already logged stays editable.
-              const sunnahNotYet = upcoming.has(prayer) && sunnahDone === 0;
+              // A prayer logged before its time (with jamʿ) has been prayed: its sunnah can be too.
+              const sunnahNotYet = upcoming.has(prayer) && sunnahDone === 0 && !current;
               return (
                 <View
                   key={prayer}
@@ -1635,6 +1675,15 @@ export function LogScreen() {
                       >
                         {clock(time)}
                       </Text>
+                    ) : null}
+                    {/* Jamʿ: ten seconds after Ẓuhr / Maghrib is logged in its time. */}
+                    {jam.offer && jam.offer.prayer === prayer && jam.offer.date === selected && !current ? (
+                      <JamButton
+                        prayer={prayer}
+                        withPrayer={jam.offer.with}
+                        palette={palette}
+                        onPress={() => onJam(prayer)}
+                      />
                     ) : null}
                     <View style={styles.headSpacer} />
                     {/* Excused days: filled when this prayer is excused
@@ -1729,6 +1778,7 @@ export function LogScreen() {
                       // undoable even before the prayer's time arrives.
                       notYet={
                         upcoming.has('Isha') &&
+                        !current &&
                         !sunnahToday.witr &&
                         sunnahToday.qiyam === 0
                       }

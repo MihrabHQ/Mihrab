@@ -35,6 +35,9 @@ export const LOG_CHECK_SIZE = 24;
  *       The one state that truly cannot be pressed is a journal that has
  *       not been read yet — there is nothing to answer with, and it
  *       lasts a moment rather than half a day.
+ *   ●✓  logged before its time — ʿAṣr or ʿIshāʾ joined with the prayer
+ *       before it (jamʿ, `journal/jam.ts`): drawn as logged, at full ink,
+ *       and a tap un-logs it like any other.
  *
  * Drawn with SVG for the tick so it is the same stroke as the rest of the
  * app's marks and not whichever ✓ glyph the system font ships.
@@ -87,7 +90,7 @@ function LogCheckImpl({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: logged, disabled: notYet }}
+      accessibilityState={{ checked: logged, disabled: notYet && !logged }}
       accessibilityLabel={label}
       disabled={!ready}
       onPress={onPress}
@@ -97,7 +100,8 @@ function LogCheckImpl({
         style={[
           styles.ring,
           { borderColor: ring, backgroundColor: fill },
-          notYet && !isExcused && styles.notYet,
+          // Logged before its time (jamʿ): drawn as logged, not at a whisper.
+          notYet && !isExcused && !logged && styles.notYet,
           !logged && !notYet && !isExcused && styles.open,
           isExcused && styles.excused,
         ]}>

@@ -18,7 +18,8 @@ import {
 } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
-import type { LoggedStatus } from '../../journal/journal';
+import type { JournalPrayer, LoggedStatus } from '../../journal/journal';
+import { JamButton } from '../log/JamButton';
 import type { QuickLogPhase } from '../../journal/quickLog';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { isRtlLanguage } from '../../i18n/layoutDirection';
@@ -75,6 +76,11 @@ export type TimesSheetRow = {
     phase: QuickLogPhase;
     ready: boolean;
     onToggle: () => void;
+    /**
+     * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr / Maghrib is
+     * logged in its time, "+ Jamʿ" by ʿAṣr / ʿIshāʾ logs it too.
+     */
+    jam?: { with: JournalPrayer; onPress: () => void };
   };
   /** The day's fast, on Maghrib's row in Ramadan (`ramadan/fastCheck.ts`). */
   fast?: { state: FastState; ready: boolean; onPress: () => void };
@@ -443,6 +449,9 @@ function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
                   palette={palette}
                   onPress={row.fast.onPress}
                 />
+              ) : null}
+              {row.log?.jam ? (
+                <JamButton prayer={row.key as JournalPrayer} withPrayer={row.log.jam.with} palette={palette} onPress={row.log.jam.onPress} />
               ) : null}
               {row.tag ? (
                 <Text

@@ -2290,3 +2290,55 @@ asked about each in turn, once each. Answering "Prayer and fasting" for
 Feb 15 Isha – Feb 18 Fajr offered the 16th and 17th. Changing Feb 10–12
 from "Prayer only" to "Fasting only" in its sheet offered its fasts. The
 menu showed all three answers. Nothing was added (Not now).
+
+## Jamʿ — Asr with Dhuhr, Isha with Maghrib (2026-12-01)
+
+Asked for: in travel, illness and the like, Dhuhr and Asr may be prayed
+together in Dhuhr's time, and Maghrib and Isha in Maghrib's. A "+" with
+جمع by Asr's and Isha's time on the Log for 10 s, and on Today a greyed
+"+" that ticks Isha (and Asr).
+
+**Rule (`journal/jam.ts`).** `jamOfferAfter` offers the partner when:
+- the first prayer was logged as prayed (on time, or late inside the
+  Mālikī second window; not missed, made up or cleared);
+- it was today, inside its own window;
+- the partner is not logged and not excused.
+The app does not judge whether combining is allowed. Only the early
+combining needs this: in the late one both prayers already fall in a
+time where they can be logged.
+
+**Pieces.**
+- `useJamOffer`: the 10 s (`JAM_OFFER_MS`), restarted by a new offer,
+  cleared by taking it or un-logging the first prayer, no timer left on
+  unmount.
+- `JamButton`: "+ Jamʿ", muted ink and hairline, with a spoken label.
+  The word is جمع in Arabic and Urdu and the usual form elsewhere (Jamʿ,
+  Jamak, Cem, Джам, 并礼, জমা, जमा).
+- Log: beside the partner's time. One tap writes `on-time`; the four
+  chips then appear, so it can be undone.
+- Today: beside the partner's name, in both layouts (card and times
+  sheet). Also offered after the second-window answer sheet.
+
+**Knock-on fixes.**
+- `LogCheck` drew a prayer logged before its time at the "not yet"
+  whisper. It now draws it as logged and pressable (to un-log).
+- On the Log, a prayer logged early has its sunnah open, and Isha's Witr
+  and Qiyam too.
+
+**Tests** (`__tests__/jam.test.tsx`, 15): every condition of the rule;
+the 10 s exactly (fake timers), replacement, clearing, no leaked timer;
+the button's text, label, greyed ink, the word in all 13; the early-logged
+check; the wiring on both screens. `quickLog.test` updated for the
+check's new accessibility state.
+
+**Emulator.** The app's place is Mendocino, so the emulator was moved to
+Los Angeles time, 17:10 (between Maghrib 16:50 and Isha 18:09), then put
+back (Europe/Stockholm, automatic time; matches the Mac).
+- Today: ticking Maghrib showed "+ Jamʿ" by Isha; tapping it ticked Isha
+  at full ink.
+- Log: marking Maghrib on time showed "+ Jamʿ" by Isha's time (TalkBack
+  reaches it: "Combine Isha with Maghrib (jamʿ): log Isha as prayed on
+  time"); tapping it logged Isha on time and opened its sunnah and Witr;
+  left alone, it was gone after 10 s.
+- The trailing ʿ was clipped on Android; a hair space after it fixed
+  that.

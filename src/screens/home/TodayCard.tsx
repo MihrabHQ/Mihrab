@@ -85,6 +85,9 @@ import {
   type PassedPrayerAnswer,
 } from '../../journal/quickLog';
 import type { JournalPrayer } from '../../journal/journal';
+import { JAM_PARTNER, jamOfferAfter } from '../../journal/jam';
+import { useJamOffer } from '../../journal/useJamOffer';
+import { dayKey } from '../../practice/practiceStore';
 import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
 import { useFastCheck } from './useFastCheck';
@@ -1000,6 +1003,44 @@ function TodayCardImpl({
    * tomorrow's Fajr has nothing to record, and yesterday is the Log's.
    */
   const quickLog = useQuickLog();
+  /**
+   * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr or Maghrib is
+   * ticked in its own time today, a greyed "+ Jamʿ" by ʿAṣr or ʿIshāʾ
+   * ticks that one too.
+   */
+  const jam = useJamOffer();
+  const offerJam = useCallback(
+    (prayer: JournalPrayer, day: Date, status: PassedPrayerAnswer | null, inOwnWindow: boolean) => {
+      const partner = JAM_PARTNER[prayer];
+      if (!partner) return;
+      jam.show(
+        jamOfferAfter({
+          prayer,
+          status,
+          date: dayKey(day),
+          today: dayKey(),
+          inOwnWindow,
+          partnerStatus: quickLog.statusOf(partner, day),
+          partnerExcused: quickLog.excusedOn(partner, day),
+        }),
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [jam.show, quickLog],
+  );
+  /** The "+ Jamʿ" for this row, while its offer stands — today only. */
+  const jamFor = (key: string, day: Date, offset: number) => {
+    const o = jam.offer;
+    if (!o || offset !== 0 || o.prayer !== key || o.date !== dayKey(day)) return undefined;
+    if (quickLog.statusOf(o.prayer, day) != null) return undefined;
+    return {
+      with: o.with,
+      onPress: () => {
+        jam.show(null);
+        void quickLog.record(o.prayer, day, 'on-time');
+      },
+    };
+  };
   const tomorrow = week[1];
   /**
    * The sky's day and tomorrow's Fajr on the PHONE's clock: the sky places
@@ -1058,7 +1099,15 @@ function TodayCardImpl({
     async (prayer: JournalPrayer, dayTimings: TimingsMap, offset: number) => {
       const day = addDays(startOfLocalDay(new Date()), offset);
       const options = { day, tomorrow: dayAt(offset + 1), clock: dayClock };
+      const wasLogged = quickLog.statusOf(prayer, day) != null;
+      const phaseBefore = quickLogPhase(prayer, dayTimings, new Date(), options.tomorrow, day, dayClock);
       const outcome = await quickLog.toggle(prayer, dayTimings, options);
+      if (outcome === 'written') {
+        // Ticked in its own window: offer the prayer it can be joined with.
+        // Un-ticked: its offer goes with it.
+        if (!wasLogged && offset === 0) offerJam(prayer, day, 'on-time', phaseBefore === 'in-window');
+        else if (wasLogged && jam.offer?.with === prayer) jam.show(null);
+      }
       if (outcome === 'nothing') {
         // The one reason a tap is refused that the reader can act on: the
         // prayer has not come. (An unread journal takes no press at all.)
@@ -1083,20 +1132,20 @@ function TodayCardImpl({
         secondOpen: phase === 'after-first',
       });
     },
-    [quickLog, dayAt, say, t, dayClock],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [quickLog, dayAt, say, t, dayClock, offerJam, jam.offer, jam.show],
   );
   const answerPassed = useCallback(
     (status: PassedPrayerAnswer) => {
       const q = question;
       setQuestion(null);
       if (!q) return;
-      void quickLog.record(
-        q.prayer,
-        addDays(startOfLocalDay(new Date()), q.offset),
-        status,
-      );
+      const day = addDays(startOfLocalDay(new Date()), q.offset);
+      void quickLog.record(q.prayer, day, status);
+      // The Mālikī second window is still the prayer's own time (#40).
+      if (q.offset === 0) offerJam(q.prayer, day, status, q.secondOpen);
     },
-    [question, quickLog],
+    [question, quickLog, offerJam],
   );
   const dismissQuestion = useCallback(() => setQuestion(null), []);
 
@@ -1437,6 +1486,7 @@ function TodayCardImpl({
                 // nothing to answer a tap with either, so that one state
                 // alone takes no press.
                 ready: quickLog.hydrated,
+                jam: jamFor(key, day, offset),
               }
             : undefined
         }
@@ -1576,6 +1626,7 @@ function TodayCardImpl({
               phase: quickLogPhase(key, dayTimings, logNow, nextDay, day, dayClock),
               ready: quickLog.hydrated,
               onToggle: () => void toggleLog(key, dayTimings, offset),
+              jam: jamFor(key, day, offset),
             }
           : undefined,
       fast: fastCheck.fastFor(key, offset, dayTimings),

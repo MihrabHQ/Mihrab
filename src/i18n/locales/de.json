@@ -1896,6 +1896,8 @@
     "saveFailedBody": "Bitte erneut versuchen.",
     "noteLabel": "Persönliche Notiz (privat, verschlüsselt)",
     "notYet": "Noch nicht – die Zeit ist noch nicht gekommen",
+    "jam": "Jamʿ",
+    "jamA11y": "{{prayer}} mit {{with}} zusammenlegen (Jamʿ): {{prayer}} als pünktlich gebetet eintragen",
     "quickLogMark": "{{prayer}} als gebetet markieren",
     "quickLogLogged": "{{prayer}} eingetragen: {{status}}. Tippen zum Rückgängigmachen",
     "quickLogNotYet": "{{prayer}} ist noch nicht eingetreten",

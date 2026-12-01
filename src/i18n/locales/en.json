@@ -1896,6 +1896,8 @@
     "saveFailedBody": "Please try again.",
     "noteLabel": "Personal note (private, encrypted)",
     "notYet": "Not yet — its time has not come",
+    "jam": "Jamʿ",
+    "jamA11y": "Combine {{prayer}} with {{with}} (jamʿ): log {{prayer}} as prayed on time",
     "quickLogMark": "Mark {{prayer}} as prayed",
     "quickLogLogged": "{{prayer}} logged: {{status}}. Tap to undo",
     "quickLogNotYet": "{{prayer}} has not come yet",

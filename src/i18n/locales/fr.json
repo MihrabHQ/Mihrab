@@ -1897,6 +1897,8 @@
     "saveFailedBody": "Veuillez réessayer.",
     "noteLabel": "Note personnelle (privée, chiffrée)",
     "notYet": "Pas encore — son heure n’est pas venue",
+    "jam": "Jamʿ",
+    "jamA11y": "Combiner {{prayer}} avec {{with}} (jamʿ) : noter {{prayer}} comme priée à l’heure",
     "quickLogMark": "Marquer {{prayer}} comme priée",
     "quickLogLogged": "{{prayer}} enregistrée : {{status}}. Touchez pour annuler",
     "quickLogNotYet": "{{prayer}} n’est pas encore arrivée",

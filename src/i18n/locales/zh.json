@@ -1896,6 +1896,8 @@
     "saveFailedBody": "请重试。",
     "noteLabel": "私人笔记（私密、已加密）",
     "notYet": "还未到——时间尚未到来",
+    "jam": "并礼",
+    "jamA11y": "将{{prayer}}与{{with}}并礼：记录{{prayer}}为按时礼拜",
     "quickLogMark": "将{{prayer}}标记为已礼",
     "quickLogLogged": "{{prayer}}已记录：{{status}}。点按可撤销",
     "quickLogNotYet": "{{prayer}}时间尚未到",

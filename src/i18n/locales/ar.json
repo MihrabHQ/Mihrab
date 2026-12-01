@@ -1900,6 +1900,8 @@
     "saveFailedBody": "يرجى المحاولة مرة أخرى.",
     "noteLabel": "ملاحظة شخصية (خاصة ومشفّرة)",
     "notYet": "ليس بعد — لم يحن وقتها",
+    "jam": "جمع",
+    "jamA11y": "جمع {{prayer}} مع {{with}}: تسجيل {{prayer}} في وقتها",
     "quickLogMark": "تسجيل صلاة {{prayer}}",
     "quickLogLogged": "سُجّلت {{prayer}}: {{status}}. اضغط للتراجع",
     "quickLogNotYet": "لم يدخل وقت {{prayer}} بعد",

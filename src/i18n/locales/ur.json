@@ -1896,6 +1896,8 @@
     "saveFailedBody": "دوبارہ کوشش کریں۔",
     "noteLabel": "ذاتی نوٹ (نجی، خفیہ کردہ)",
     "notYet": "ابھی نہیں — اس کا وقت نہیں آیا",
+    "jam": "جمع",
+    "jamA11y": "{{prayer}} کو {{with}} کے ساتھ جمع کریں: {{prayer}} وقت پر ادا درج کریں",
     "quickLogMark": "{{prayer}} کو ادا شدہ نشان زد کریں",
     "quickLogLogged": "{{prayer}} درج: {{status}}۔ واپس لینے کے لیے دبائیں",
     "quickLogNotYet": "{{prayer}} کا وقت ابھی نہیں آیا",

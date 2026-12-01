@@ -1896,6 +1896,8 @@
     "saveFailedBody": "Lütfen tekrar deneyin.",
     "noteLabel": "Kişisel not (özel, şifreli)",
     "notYet": "Henüz değil — vakti gelmedi",
+    "jam": "Cem",
+    "jamA11y": "{{prayer}} namazını {{with}} ile cem et: {{prayer}} vaktinde kılındı olarak kaydet",
     "quickLogMark": "{{prayer}} kılındı olarak işaretle",
     "quickLogLogged": "{{prayer}} kaydedildi: {{status}}. Geri almak için dokunun",
     "quickLogNotYet": "{{prayer}} vakti henüz girmedi",

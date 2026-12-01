@@ -11,7 +11,8 @@ import { ROW_PAD, type HomeTier } from './homeBudget';
 import { AlertModeButton } from './AlertModeButton';
 import { AlertOverrideChip } from './AlertOverrideChip';
 import { LogCheck, LOG_CHECK_SIZE } from './LogCheck';
-import type { LoggedStatus } from '../../journal/journal';
+import type { JournalPrayer, LoggedStatus } from '../../journal/journal';
+import { JamButton } from '../log/JamButton';
 import type { QuickLogPhase } from '../../journal/quickLog';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -167,6 +168,11 @@ type PrayerRowProps = {
     phase: QuickLogPhase;
     /** The journal has been read — until then nothing can be recorded. */
     ready?: boolean;
+    /**
+     * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr / Maghrib is
+     * logged in its time, "+ Jamʿ" by ʿAṣr / ʿIshāʾ logs it too.
+     */
+    jam?: { with: JournalPrayer; onPress: () => void };
   };
   onToggleLog?: () => void;
   /**
@@ -306,6 +312,9 @@ function PrayerRowImpl({
           </Text>
           {fast ? (
             <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
+          ) : null}
+          {log?.jam ? (
+            <JamButton prayer={prayerKey as JournalPrayer} withPrayer={log.jam.with} palette={palette} onPress={log.jam.onPress} />
           ) : null}
           {daruriAt && !daruriBelow ? (
             <Text

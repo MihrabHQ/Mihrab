@@ -1896,6 +1896,8 @@
     "saveFailedBody": "Silakan coba lagi.",
     "noteLabel": "Catatan pribadi (privat, terenkripsi)",
     "notYet": "Belum — waktunya belum tiba",
+    "jam": "Jamak",
+    "jamA11y": "Jamak {{prayer}} dengan {{with}}: catat {{prayer}} sebagai tepat waktu",
     "quickLogMark": "Tandai {{prayer}} sudah ditunaikan",
     "quickLogLogged": "{{prayer}} dicatat: {{status}}. Ketuk untuk membatalkan",
     "quickLogNotYet": "Waktu {{prayer}} belum masuk",
