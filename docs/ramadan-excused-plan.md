@@ -108,6 +108,10 @@ turns out not to be buildable as written, stop and report.
 | D12 | Earlier years' owed fasts | Marked as days on the past Ramadan's own grid (five Hijri years back). No separate typed-in count, so no new store. |
 | D13 | Per-prayer "excused" chip | Not in this plan. A period has prayer-exact ends, and a prayer logged by hand inside a period wins. |
 | D14 | Notifications | Every Ramadan alert is opt-in except the two questions (start, end), which are on by default **only if** the app already holds notification permission, and never ask for it themselves. |
+| D15 | Whose announcement the app follows (T10a) | The one the user picks. The default, "Automatic", is the national authority of the location's country **where the app lists one**, and none anywhere else: the app never guesses whom someone outside those countries follows. |
+| D16 | A published announcement against the user's own answer | Own confirmed answer, then the announcement, then the user's "not announced yet" guess, then the calendar. An announced start counts as confirmed and its question is not asked. |
+| D17 | Authorities listed at first | Saudi Arabia, Morocco, Algeria, Indonesia (government). One list; each is an evening of the maintainer's attention twice a year, so it grows only when he says. |
+| D18 | Telling a phone that is not open | No new notification. The question notice that was going to be sent anyway states the announcement instead, when it is known at that moment (`ANNOUNCED_NOTICE`, one constant, to turn off). |
 
 ---
 
@@ -447,6 +451,7 @@ type ExcusedStore = {
 `ramadanFastLogAlert: false` · `ramadanSuhoorAlert: false` ·
 `ramadanSuhoorLeadMinutes: 45` · `ramadanOddNightAlert: false` ·
 `fastMakeUpReminder: false`.
+T10a adds `hijriAnnouncementAuthority: 'auto'`.
 
 Each goes in `PrayerAppSettings` and `DEFAULT_SETTINGS`
 (`src/settings/types.ts`), is coerced in `src/settings/storage.ts`, and is
@@ -471,6 +476,90 @@ whitelist.
   of what is owed or permitted, "official", "the only", "the first".
 - Notification text for the excused check-in must not say what is paused
   or why: "A setting on your Log is still on. Tap to review."
+
+### 4.10 Published announcements (added 2026-12-01; built in T10a)
+
+Someone who never answers the two questions still gets the right Ramadan
+and the right Eid when the authority they follow has announced it and the
+phone has been online since. Nothing about the user leaves the phone: the
+whole file is downloaded and matched on the device.
+
+**The file.** `data/hijri/v1/announcements.json`, beside `overrides.json`
+on the same host. Its own file although the current reader of
+`overrides.json` ignores keys it does not know (`overridesFile.ts` reads
+four fields): that file is strict on purpose and replaced whole by
+`updated`, and a typo in one announcement must not switch off a calendar
+correction, nor the other way round. It is polled on its own clock.
+
+```json
+{ "schema": 1,
+  "announcements": [
+    { "authority": "sa", "year": 1448, "month": 10, "start": "2027-03-10",
+      "source": "Supreme Court of Saudi Arabia", "url": "https://…" } ] }
+```
+
+Read by `src/hijri/announcementsFile.ts` (pure): another `schema` → the
+file is refused; otherwise **each entry stands alone** — dropped when its
+authority is not in the app's list, its month is not 9 or 10, its day is
+not real (`isRealDay`), its `url` is not https, or its year is not the
+current or the next Hijri year. Two entries for one authority and month:
+both dropped. Not bundled with the build; a phone that has never fetched
+has none.
+
+**Indonesia needs no entry.** `overrides.json`'s `mabims` list already
+holds every sidang isbat result ("entries that agree are kept as a
+record"). For the authority `id`, an announcement *is* the `mabims` row
+for that month. One place to edit, as today.
+
+**The authorities** (`src/hijri/authorities.ts`, D17): id, the countries
+it is the default for, and a name key in the 13 locales. `sa` Saudi
+Arabia, `ma` Morocco, `dz` Algeria, `id` Indonesia. The setting
+`hijriAnnouncementAuthority` is `'auto'`, `'none'` or an id; `'auto'`
+resolves from the country the app already holds for the location
+(`countryCode`, as `cityRegistry.ts` reads it) and to none when there is
+no country or no authority for it (D15).
+
+**Where it joins.** One pure function,
+`effectiveMonthStarts(userRows, announcements, authority)`, returns the
+rows `settleUserStarts` (§4.1) already consumes, in D16's order, each
+marked with where it came from (`user` / `announced`). An announced row
+is `confirmed`. Nothing is written into `hijriUserMonthStarts`: the
+fetched file lives in its own cache key, so a corrected or withdrawn
+entry reaches every phone at its next fetch and no answer the user gave
+is ever overwritten. The ±2-day limit applies as it does to the user's
+rows. Everything downstream — `ramadanToday`, the Eid screen, the alert
+planner, the fast check, `formatHijriLabel` — reads the settled rows and
+is not edited. `calendarGregorianToHijri` still ignores them.
+
+**What the user sees.** Where the question row would have been, one quiet
+line: "Announced by Saudi Arabia" with **Change**, which opens the
+existing sheet; an answer there is the user's own and wins from then on.
+Settings › Ramadan dates gets the authority row. An Eid screen already
+shown is not shown again if an entry is later corrected; the dates follow
+the file.
+
+**When it is fetched.** `HIJRI_ANNOUNCEMENTS_POLL_MS` (3 h) with the
+overrides. In a **watch window** — the phase is `ask-start`, `ask-end` or
+`pending-end`, an authority is set, and it has no row for that edge yet —
+every 15 minutes while the app is in front, at every return to the
+foreground, when the question sheet opens, and in the background handler
+when a question notice is delivered (`EventType.DELIVERED` already
+reaches `adhanSafetyControls.ts`). A fetch that changes the effective rows
+runs the same resync Today's effect runs, which retires question notices
+that no longer apply. D18: a question notice delivered after the
+announcement is known reads "Saudi Arabia announced Eid for tomorrow.
+Tap to confirm or change." in place of the question — same id, same
+switch, same route.
+
+**The maintainer's side.** `tools/hijri-calendars/announce.ts <authority>
+<year> <month> <start> --source … --url …` edits the right file (for `id`,
+the `mabims` list) and validates it. `__tests__/hijriAnnouncements.test.ts`
+reads the checked-in file: every entry has a source and an https url, is
+within two days of the tabular calendar, names a listed authority, no
+duplicates. The isbat reminder opens an issue per listed authority on
+the evening of **its** 29th — counted from that authority's own previous
+start when the file has it, otherwise the calendar's date and the day
+after.
 
 ---
 
@@ -841,6 +930,73 @@ never answered), English and Arabic, phone and tablet, light and dark.
 5. Write the checkpoint entry and **stop**. Do not start T11 until the
    maintainer says the review is done.
 
+### T10a — Published announcements (only when the maintainer says)
+
+Independent of T11–T15; it can be built before or after them. §4.10 is
+the design, D15–D18 the decisions.
+
+**Read first** `src/hijri/overrides.ts`, `overridesFile.ts` and their
+callers (where a refresh is triggered), `src/config/datasets.ts`,
+`__tests__/hijriOverrides.test.ts`, `tools/hijri-calendars/` (README,
+`isbatReminder.ts`), `.github/workflows/hijri-isbat-reminder.yml`,
+`settleUserStarts` and every reader of `hijriUserMonthStarts`,
+`src/ramadan/ramadanYear.ts`, `edgeQuestions.ts`, `askRequest.ts`,
+`src/screens/ramadan/useRamadanQuestion.tsx`,
+`src/screens/home/RamadanQuestionRow.tsx`,
+`src/notifications/ramadanAlerts.ts`, `ramadanAlertPlan.ts`,
+`adhanSafetyControls.ts` (the background handler), `afterUpdate.ts`,
+`src/prayer/cityRegistry.ts` (how the country is known),
+`src/screens/settings/RamadanDatesCard.tsx`,
+`__tests__/syncCompleteness.test.ts`.
+
+**Do**, in this order, so each step is green alone:
+1. `announcementsFile.ts` (pure reader), `authorities.ts`, the empty
+   `data/hijri/v1/announcements.json`, the file test, `announce.ts`.
+2. `effectiveMonthStarts` and its one call site in front of
+   `settleUserStarts`. With no file and `'auto'` resolving to none,
+   every existing test passes untouched — that is the proof nothing moved.
+3. `announcements.ts`: cache, fetch (conditional request if the host
+   honours `If-None-Match`; the file is under 2 KB either way), the
+   poll and the watch window as one pure `nextAnnouncementCheck(phase,
+   lastChecked, now)`; the resync on change. The cache key **stays on
+   the device** (add it to the STAYS list); the setting travels with the
+   other settings.
+4. The setting, its row and sheet in `RamadanDatesCard`, the "Announced
+   by …" line with Change (full layout and Minimal), the strings in 13
+   locales. Authority names are plain country names; no "official".
+5. D18 in `ramadanAlerts.ts`: at delivery, fetch, and if the edge is now
+   announced, show the statement under the same id. If the handler turns
+   out not to run at delivery on the emulator, drop this step, leave the
+   question notice as it is, and say so in the entry.
+6. The reminder: one issue per authority, on its own 29th.
+
+**Stop and report** if `settleUserStarts` cannot take a row's origin
+without a change to the stored shape of `hijriUserMonthStarts`, or if
+the country is not held anywhere readable outside React.
+
+**Tests** `__tests__/hijriAnnouncementsFile.test.ts`: each way an entry
+is dropped, and that its neighbours survive; a refused schema.
+`__tests__/effectiveMonthStarts.test.ts`: D16's order as a table; an
+announcement three days from the calendar is ignored; `'none'` and an
+unlisted country give the user's rows back unchanged; `id` reads
+`mabims`; a withdrawn entry puts the question back.
+`__tests__/ramadanAnnounced.test.ts`: with an announced start the phase
+is `in`, not `ask-start`; with an announced Shawwal the Eid screen is
+due and no question notice is planned; the user's confirmed answer one
+day off wins; the pending day never occurs. `nextAnnouncementCheck` in
+and out of the window, with a clock set back. The file test of §4.10.
+
+**Check on a device** (emulator; point `HIJRI_ANNOUNCEMENTS_URL` at a
+file served from the Mac in the debug build only, and say so): an
+announcement arriving while Today is open on the evening of the 29th —
+the question row becomes the line within one poll; Change, then an own
+answer, then a different announcement that does not move it; the notice
+of step 5 with the app closed; a location in Sweden asked as before;
+Arabic.
+
+**Strings needing native review** all of them; the notice sentence in
+particular states a date for a religious day.
+
 ### T11 — Excused periods: the store
 
 **Read first** `src/journal/journal.ts` (why `cleared` is a status),
@@ -1051,6 +1207,7 @@ The reviewer reads the progress file, then the branch, task by task
 A male/female setting. A per-prayer excused chip (D13). Cycle prediction
 or any statistic about the periods. A typed-in count of fasts owed (D12).
 Fidya, kaffarah, or any ruling. Eid al-Adha's screen (D3). A Zakat al-Fitr
-reminder (D4). A tarawih log. Crash reports on desktop and web. A rebuild
+reminder (D4). Fetching announcements while the app is closed (it needs native
+scheduling; T10a says what is done instead). A tarawih log. Crash reports on desktop and web. A rebuild
 of `isInTahajjudWindow`. Version bump, release notes and store text —
 those belong to the release, after review.
