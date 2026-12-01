@@ -1,0 +1,236 @@
+/**
+ * Excused days in the Log's options — the switch, starting and ending a
+ * period, the periods — and the slot picker's limits, rendered
+ * (docs/ramadan-excused-plan.md §4.6, T13). Starting and ending used to be
+ * a row on the Log page; they are rows in the ⋯ sheet now, and the sheet
+ * scrolls.
+ */
+import * as React from 'react';
+import { act } from 'react';
+import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { Text } from 'react-native';
+
+jest.mock('../src/hooks/useAppPalette', () => ({
+  useAppPalette: () => ({
+    isDark: false,
+    palette: {
+      isDark: false,
+      bg: '#FFFFFF',
+      card: '#F5F5F5',
+      text: '#111111',
+      muted: '#666666',
+      border: '#DDDDDD',
+      accent: '#0F5132',
+      accentBg: '#E7F0EB',
+      accentSolid: '#0F5132',
+      onAccent: '#FFFFFF',
+      controlBg: '#EEEEEE',
+      danger: '#B00020',
+    },
+  }),
+}));
+jest.mock('react-i18next', () => ({
+  ...jest.requireActual('react-i18next'),
+  useTranslation: () => ({
+    t: (k: string, d?: unknown) => {
+      if (typeof d === 'string') return d;
+      const o = d as { defaultValue?: string; [k: string]: unknown } | undefined;
+      let s = o?.defaultValue ?? k;
+      for (const [key, v] of Object.entries(o ?? {})) s = s.replace(`{{${key}}}`, String(v));
+      return s;
+    },
+    i18n: { language: 'en' },
+  }),
+}));
+// The sheet's own chrome is not what is under test: its children are.
+jest.mock('../src/responsive/ResponsiveModal', () => ({
+  ResponsiveModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
+    visible ? children : null,
+}));
+
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: () => {},
+  useNavigation: () => ({ navigate: () => {} }),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock('../src/responsive/breakpoints', () => ({ useBreakpoint: () => 'compact' }));
+jest.mock('../src/sync/folderAccess', () => ({ hasFolderPicker: () => false }));
+jest.mock('../src/sync/runSync', () => ({ syncIsReady: async () => false, runSyncNow: async () => null }));
+jest.mock('../src/practice/PracticeStrip', () => ({ StripLegend: () => null }));
+
+import { ScrollView } from 'react-native';
+import { LogOptionsSheet, type ExcusedOptions } from '../src/screens/log/LogOptionsSheet';
+import { ExcusedSlotPicker } from '../src/screens/log/ExcusedSlotPicker';
+import type { ExcusedPeriod } from '../src/excused/excused';
+
+function texts(r: ReactTestRenderer): string[] {
+  return r.root.findAllByType(Text).map(t => [].concat(t.props.children as never).join(''));
+}
+
+describe('excused days in the options sheet', () => {
+  const open: ExcusedPeriod = {
+    id: 'open',
+    from: { date: '2026-12-01', prayer: 'Asr' },
+    to: null,
+    updatedAt: '2026-12-01T12:00:00.000Z',
+  };
+  const past: ExcusedPeriod = {
+    id: 'past',
+    from: { date: '2026-11-25', prayer: 'Asr' },
+    to: { date: '2026-11-27', prayer: 'Asr' },
+    updatedAt: '2026-11-28T12:00:00.000Z',
+  };
+  const options = (patch: Partial<ExcusedOptions> = {}): ExcusedOptions => ({
+    enabled: true,
+    thisDeviceOnly: false,
+    checkInDays: 7,
+    openPeriod: null,
+    periods: [],
+    onStartNow: jest.fn(),
+    onStartEarlier: jest.fn(),
+    onEndNow: jest.fn(),
+    onEndEarlier: jest.fn(),
+    onEnabled: jest.fn(),
+    onThisDeviceOnly: jest.fn(),
+    onCheckIn: jest.fn(),
+    onEdit: jest.fn(),
+    onAdd: jest.fn(),
+    ...patch,
+  });
+  async function sheet(excused: ExcusedOptions) {
+    const onClose = jest.fn();
+    let r!: ReactTestRenderer;
+    await act(async () => {
+      r = create(
+        <LogOptionsSheet
+          visible
+          onClose={onClose}
+          disabled={false}
+          onMarkAllOnTime={() => {}}
+          onBackfill={() => {}}
+          onMonthFill={() => {}}
+          onReset={() => {}}
+          excused={excused}
+          reminderOn={false}
+          onReminderChange={() => {}}
+        />,
+      );
+    });
+    return { r, onClose };
+  }
+  const press = async (r: ReactTestRenderer, id: string) =>
+    act(async () => r.root.find(n => n.props.testID === id && typeof n.props.onPress === 'function').props.onPress());
+  const has = (r: ReactTestRenderer, id: string) => r.root.findAll(n => n.props.testID === id).length > 0;
+
+  it('off: only the switch — nothing to start or end, no periods', async () => {
+    const { r } = await sheet(options({ enabled: false, periods: [past] }));
+    const shown = texts(r).join(' | ');
+    expect(shown).toContain('Excused days');
+    expect(shown).not.toMatch(/Excused from now|Started earlier|End\b|Add a past period|November 25/);
+  });
+
+  it('on, none open: "Excused from now" and "Started earlier…"; each closes the sheet, then acts', async () => {
+    const o = options();
+    const { r, onClose } = await sheet(o);
+    expect(has(r, 'excused-start-now')).toBe(true);
+    expect(has(r, 'excused-start-earlier')).toBe(true);
+    expect(has(r, 'excused-end-now')).toBe(false);
+    await press(r, 'excused-start-now');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(o.onStartNow).toHaveBeenCalledTimes(1);
+    await press(r, 'excused-start-earlier');
+    expect(o.onStartEarlier).toHaveBeenCalledTimes(1);
+  });
+
+  it('on, one open: since when (tap to change it), "End" and "Ended earlier…"; the open one is not listed twice', async () => {
+    const o = options({ openPeriod: open, periods: [past] });
+    const { r } = await sheet(o);
+    const shown = texts(r);
+    expect(shown.filter(x => /^Excused since .*1.*, Asr$/.test(x))).toHaveLength(1);
+    expect(shown.filter(x => /– now$/.test(x))).toHaveLength(0);
+    expect(shown.some(x => /November 25.*–.*November 27/.test(x) || /25.*Asr – .*27.*Asr/.test(x))).toBe(true);
+    expect(has(r, 'excused-start-now')).toBe(false);
+    await press(r, 'excused-on');
+    expect(o.onEdit).toHaveBeenCalledWith('open');
+    await press(r, 'excused-end-now');
+    expect(o.onEndNow).toHaveBeenCalledTimes(1);
+    await press(r, 'excused-end-earlier');
+    expect(o.onEndEarlier).toHaveBeenCalledTimes(1);
+  });
+
+  it('scrolls: the rows sit in a scroll view, the title and Close outside it', async () => {
+    const { r } = await sheet(options({ openPeriod: open, periods: [past] }));
+    const scroll = r.root.findByType(ScrollView);
+    const inside = scroll.findAllByType(Text).map(t => [].concat(t.props.children as never).join(''));
+    expect(inside.join(' ')).toContain('Ended earlier…');
+    expect(inside).not.toContain('Options');
+    expect(inside).not.toContain('Close');
+    expect(texts(r)).toContain('Close');
+  });
+
+  it('names no reason and no person', async () => {
+    const { r } = await sheet(options({ openPeriod: open, periods: [past] }));
+    expect(texts(r).join(' ')).not.toMatch(/\b(she|her|period of|menstru|nifas|hayd)\b/i);
+  });
+});
+
+describe('the picker', () => {
+  const current = { date: '2026-12-01', prayer: 'Asr' as const };
+  async function open(props: Partial<React.ComponentProps<typeof ExcusedSlotPicker>>) {
+    const onPick = jest.fn();
+    let r!: ReactTestRenderer;
+    await act(async () => {
+      r = create(
+        <ExcusedSlotPicker
+          visible
+          kind="start"
+          initial={current}
+          current={current}
+          other={null}
+          onPick={onPick}
+          onClose={() => {}}
+          {...props}
+        />,
+      );
+    });
+    return { r, onPick };
+  }
+  const save = (r: ReactTestRenderer) => r.root.find(n => n.props.testID === 'excused-save' && 'disabled' in n.props);
+  const refusal = (r: ReactTestRenderer) =>
+    [].concat(r.root.find(n => n.props.testID === 'excused-refusal' && n.type === Text).props.children as never).join('');
+
+  it('takes the current prayer', async () => {
+    const { r, onPick } = await open({});
+    expect(save(r).props.disabled).toBe(false);
+    await act(async () => save(r).props.onPress());
+    expect(onPick).toHaveBeenCalledWith(current);
+  });
+
+  it('refuses a start in the future, says why, and cannot save it', async () => {
+    const { r, onPick } = await open({ initial: { date: '2026-12-01', prayer: 'Isha' } });
+    expect(refusal(r)).toBe('That prayer has not come yet.');
+    expect(save(r).props.disabled).toBe(true);
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('will not step past today', async () => {
+    const { r } = await open({});
+    const next = r.root.find(n => n.props.testID === 'excused-day-next' && 'disabled' in n.props);
+    expect(next.props.disabled).toBe(true);
+  });
+
+  it('refuses an end before the start', async () => {
+    const { r } = await open({
+      kind: 'end',
+      initial: { date: '2026-11-28', prayer: 'Fajr' },
+      other: { date: '2026-11-28', prayer: 'Dhuhr' },
+    });
+    expect(refusal(r)).toBe('The end must come after the start.');
+    expect(save(r).props.disabled).toBe(true);
+    // One day later is fine.
+    await act(async () => r.root.find(n => n.props.testID === 'excused-day-next' && 'disabled' in n.props).props.onPress());
+    expect(save(r).props.disabled).toBe(false);
+  });
+});

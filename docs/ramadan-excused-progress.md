@@ -2117,3 +2117,29 @@ finding, and it ends once every device runs this release.
   posted for the skipped days.
 
 Screenshots are in `~/Downloads/mihrab-ramadan-review/T16-phone/`.
+
+## The excused controls move into the ⋯ menu (2026-12-01)
+
+Asked for after the phone test: every excused button in the Log's ⋯ menu,
+and the menu fixed — with the feature on it was taller than the phone and
+could not scroll.
+
+- The row on the Log page (`ExcusedRow`) is gone. The options sheet's
+  excused group now holds it all: the switch; then either "Excused from
+  now" and "Started earlier…", or "Excused since …" (opens the period),
+  "End" and "Ended earlier…"; then the other periods, "Add a past period",
+  "Keep on this device only" and the check-in days. Every action closes
+  the sheet first. `slotLabel` moved to `src/screens/log/slotLabel.ts`.
+- The sheet is capped at 88% of the screen (`ResponsiveModal bare
+  maxHeightRatio`, as the changelog sheet does it): the title stays at the
+  top, Close is pinned at the bottom above the safe area, and everything
+  between scrolls.
+- `__tests__/excusedRow.test.tsx` became `excusedOptions.test.tsx`: what
+  shows off, on with none open and on with one open, that each action
+  closes then acts, that the rows sit inside the scroll view, and that no
+  reason is named.
+
+Checked on the emulator (start from the menu, "Excused since …", End, back
+to "Excused from now") and on the Pixel in "Mihrab test", rebuilt: the
+sheet opens below the stats, scrolls to the legend, Close stays put.
+Screenshots in `~/Downloads/mihrab-ramadan-review/menu/`.

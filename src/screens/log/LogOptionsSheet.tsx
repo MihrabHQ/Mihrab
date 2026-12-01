@@ -14,19 +14,31 @@
  * use, so the danger tone on Reset and the switch on the reminder look
  * the way they look everywhere else in the app.
  *
- * Excused days (docs/ramadan-excused-plan.md §4.6, T13) live here too: the
- * opt-in, and — only while it is on — this device only, the check-in, and
- * the periods. The actions are handed back to the Log, which owns the
- * pickers, as the fills are.
+ * Excused days (docs/ramadan-excused-plan.md §4.6, T13) live here, and
+ * only here: the opt-in, and — only while it is on — starting and ending a
+ * period ("Excused from now", "Started earlier…"; or "Excused since …",
+ * "End", "Ended earlier…"), the periods, this device only and the
+ * check-in. They were a row on the Log page above the prayers; the page
+ * carries only the "Excused" beside an excused prayer's time now. The
+ * actions are handed back to the Log, which owns the pickers, as the fills
+ * are.
+ *
+ * THE SHEET SCROLLS. With excused days on it is taller than a phone, and
+ * the card used to grow past the top of the screen with nothing to scroll:
+ * the title and the first rows could not be reached. The card is capped
+ * (`maxHeightRatio`), the title stays put, the rows scroll under it, and
+ * Close is pinned at the foot — ChangelogSheet's shape.
  */
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Group, Row } from '../../components/ui';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { ResponsiveModal } from '../../responsive/ResponsiveModal';
+import { useBreakpoint } from '../../responsive/breakpoints';
 import { listPeers } from '../../sync/peers';
 import { reportForRound } from '../../sync/roundReport';
 import { runSyncNow, syncIsReady } from '../../sync/runSync';
@@ -36,14 +48,20 @@ import { useSyncDialog } from '../sync/useSyncDialog';
 import { StripLegend } from '../../practice/PracticeStrip';
 import { solidColor } from '../../theme/appPalette';
 import type { ExcusedPeriod } from '../../excused/excused';
-import { slotLabel } from './ExcusedRow';
+import { slotLabel } from './slotLabel';
 
 export type ExcusedOptions = {
   enabled: boolean;
   thisDeviceOnly: boolean;
   checkInDays: number;
-  /** Live periods, newest first. */
+  /** The period that is on, or null. */
+  openPeriod: ExcusedPeriod | null;
+  /** The other live periods, newest first. */
   periods: ExcusedPeriod[];
+  onStartNow: () => void;
+  onStartEarlier: () => void;
+  onEndNow: () => void;
+  onEndEarlier: () => void;
   onEnabled: (on: boolean) => void;
   onThisDeviceOnly: (on: boolean) => void;
   onCheckIn: () => void;
@@ -87,6 +105,8 @@ export function LogOptionsSheet({
     thumbColor: '#ffffff', // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
   };
   const { tell, dialog } = useSyncDialog();
+  const insets = useSafeAreaInsets();
+  const wide = useBreakpoint() !== 'compact';
   const [syncReady, setSyncReady] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
@@ -130,142 +150,199 @@ export function LogOptionsSheet({
 
   return (
     <>
-      <ResponsiveModal visible={visible} onClose={onClose} closeLabel={t('common.close', 'Close')}>
+      <ResponsiveModal
+        visible={visible}
+        onClose={onClose}
+        bare
+        maxHeightRatio={MAX_HEIGHT_RATIO}
+        closeLabel={t('common.close', 'Close')}>
         <View style={styles.sheet}>
-          <Text style={[typeStyle('title3'), { color: palette.text }]}>
-            {t('log.options', 'Options')}
-          </Text>
-          <Group>
-            <Row
-              tone="accent"
-              title={t('log.markAllOnTime', 'Mark all on time')}
-              onPress={then(onMarkAllOnTime)}
-            />
-            <Row
-              tone="accent"
-              title={t('log.backfillAction', 'Fill in earlier days')}
-              onPress={disabled ? undefined : then(onBackfill)}
-              quiet={disabled}
-            />
-            <Row
-              tone="accent"
-              title={t('log.fillMonthsAction', 'Fill the past three months')}
-              onPress={disabled ? undefined : then(onMonthFill)}
-              quiet={disabled}
-            />
-            <Row
-              tone="danger"
-              title={t('log.resetAction', 'Reset the prayer log')}
-              onPress={disabled ? undefined : then(onReset)}
-              quiet={disabled}
-            />
-          </Group>
-          <Group>
-            <Row
-              title={t('settings.endOfDayLog')}
-              subtitle={t('settings.endOfDayLogHelp')}
-              trailing={
-                <Switch
-                  value={reminderOn}
-                  trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
-                  thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
-                  onValueChange={onReminderChange}
-                />
-              }
-            />
-            {!hasFolderPicker() ? null : syncReady ? (
-              <Row
-                tone="accent"
-                title={t('sync.syncNow')}
-                onPress={syncing ? undefined : syncNow}
-                quiet={syncing}
-                trailing={
-                  syncing ? (
-                    <ActivityIndicator size="small" color={String(palette.accentSolid)} />
-                  ) : undefined
-                }
-              />
-            ) : (
-              <Row
-                tone="accent"
-                title={t('log.setUpSync', 'Set up sync')}
-                subtitle={t('sync.hint.logBody')}
-                onPress={then(() => navigation.navigate('SettingsDevices' as never))}
-              />
-            )}
-          </Group>
-          {excused ? (
+          <View style={styles.header}>
+            <Text style={[typeStyle('title3'), { color: palette.text }]}>
+              {t('log.options', 'Options')}
+            </Text>
+          </View>
+          <ScrollView
+            testID="log-options-scroll"
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollBody}>
             <Group>
               <Row
-                title={t('excused.optIn', 'Excused days')}
-                subtitle={t('excused.optInHelp')}
+                tone="accent"
+                title={t('log.markAllOnTime', 'Mark all on time')}
+                onPress={then(onMarkAllOnTime)}
+              />
+              <Row
+                tone="accent"
+                title={t('log.backfillAction', 'Fill in earlier days')}
+                onPress={disabled ? undefined : then(onBackfill)}
+                quiet={disabled}
+              />
+              <Row
+                tone="accent"
+                title={t('log.fillMonthsAction', 'Fill the past three months')}
+                onPress={disabled ? undefined : then(onMonthFill)}
+                quiet={disabled}
+              />
+              <Row
+                tone="danger"
+                title={t('log.resetAction', 'Reset the prayer log')}
+                onPress={disabled ? undefined : then(onReset)}
+                quiet={disabled}
+              />
+            </Group>
+            {/* Excused days next: with the feature on, starting and ending a
+                period are the rows here used most after the fills. */}
+            {excused ? (
+              <Group>
+                <Row
+                  title={t('excused.optIn', 'Excused days')}
+                  subtitle={t('excused.optInHelp')}
+                  trailing={
+                    <Switch
+                      testID="excused-opt-in"
+                      value={excused.enabled}
+                      {...switchColours}
+                      onValueChange={excused.onEnabled}
+                    />
+                  }
+                />
+                {excused.enabled ? (
+                  <>
+                    {excused.openPeriod ? (
+                      <>
+                        {/* The period that is on: tap to change its start or remove it. */}
+                        <Row
+                          testID="excused-on"
+                          title={t('excused.since', {
+                            when: slotLabel(excused.openPeriod.from, t as never, i18n.language),
+                            defaultValue: 'Excused since {{when}}',
+                          })}
+                          onPress={then(() => excused.onEdit(excused.openPeriod!.id))}
+                        />
+                        <Row
+                          testID="excused-end-now"
+                          tone="accent"
+                          title={t('excused.end', 'End')}
+                          onPress={then(excused.onEndNow)}
+                        />
+                        <Row
+                          testID="excused-end-earlier"
+                          tone="accent"
+                          title={t('excused.endedEarlier', 'Ended earlier…')}
+                          onPress={then(excused.onEndEarlier)}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Row
+                          testID="excused-start-now"
+                          tone="accent"
+                          title={t('excused.fromNow', 'Excused from now')}
+                          onPress={then(excused.onStartNow)}
+                        />
+                        <Row
+                          testID="excused-start-earlier"
+                          tone="accent"
+                          title={t('excused.startedEarlier', 'Started earlier…')}
+                          onPress={then(excused.onStartEarlier)}
+                        />
+                      </>
+                    )}
+                    {excused.periods.map(p => (
+                      <Row
+                        key={p.id}
+                        title={
+                          p.to
+                            ? t('excused.periodRange', {
+                                from: slotLabel(p.from, t as never, i18n.language),
+                                to: slotLabel(p.to, t as never, i18n.language),
+                                defaultValue: '{{from}} – {{to}}',
+                              })
+                            : t('excused.periodOpen', {
+                                from: slotLabel(p.from, t as never, i18n.language),
+                                defaultValue: '{{from}} – now',
+                              })
+                        }
+                        onPress={then(() => excused.onEdit(p.id))}
+                      />
+                    ))}
+                    <Row tone="accent" title={t('excused.addPast', 'Add a past period')} onPress={then(excused.onAdd)} />
+                    <Row
+                      title={t('excused.thisDeviceOnly', 'Keep on this device only')}
+                      subtitle={t('excused.thisDeviceOnlyHelp')}
+                      trailing={
+                        <Switch value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
+                      }
+                    />
+                    <Row
+                      title={t('excused.checkIn', 'Days before the check-in')}
+                      subtitle={t('excused.checkInHelp')}
+                      trailing={
+                        <Text style={[typeStyle('callout'), { color: palette.accent }]}>
+                          {excused.checkInDays > 0 ? String(excused.checkInDays) : t('excused.checkInNever', 'Never')}
+                        </Text>
+                      }
+                      onPress={then(excused.onCheckIn)}
+                    />
+                  </>
+                ) : null}
+              </Group>
+            ) : null}
+            <Group>
+              <Row
+                title={t('settings.endOfDayLog')}
+                subtitle={t('settings.endOfDayLogHelp')}
                 trailing={
                   <Switch
-                    testID="excused-opt-in"
-                    value={excused.enabled}
-                    {...switchColours}
-                    onValueChange={excused.onEnabled}
+                    value={reminderOn}
+                    trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
+                    thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
+                    onValueChange={onReminderChange}
                   />
                 }
               />
-              {excused.enabled ? (
-                <>
-                  <Row
-                    title={t('excused.thisDeviceOnly', 'Keep on this device only')}
-                    subtitle={t('excused.thisDeviceOnlyHelp')}
-                    trailing={
-                      <Switch value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
-                    }
-                  />
-                  <Row
-                    title={t('excused.checkIn', 'Days before the check-in')}
-                    subtitle={t('excused.checkInHelp')}
-                    trailing={
-                      <Text style={[typeStyle('callout'), { color: palette.accent }]}>
-                        {excused.checkInDays > 0 ? String(excused.checkInDays) : t('excused.checkInNever', 'Never')}
-                      </Text>
-                    }
-                    onPress={then(excused.onCheckIn)}
-                  />
-                  {excused.periods.map(p => (
-                    <Row
-                      key={p.id}
-                      title={
-                        p.to
-                          ? t('excused.periodRange', {
-                              from: slotLabel(p.from, t as never, i18n.language),
-                              to: slotLabel(p.to, t as never, i18n.language),
-                              defaultValue: '{{from}} – {{to}}',
-                            })
-                          : t('excused.periodOpen', {
-                              from: slotLabel(p.from, t as never, i18n.language),
-                              defaultValue: '{{from}} – now',
-                            })
-                      }
-                      onPress={then(() => excused.onEdit(p.id))}
-                    />
-                  ))}
-                  <Row tone="accent" title={t('excused.addPast', 'Add a past period')} onPress={then(excused.onAdd)} />
-                </>
-              ) : null}
+              {!hasFolderPicker() ? null : syncReady ? (
+                <Row
+                  tone="accent"
+                  title={t('sync.syncNow')}
+                  onPress={syncing ? undefined : syncNow}
+                  quiet={syncing}
+                  trailing={
+                    syncing ? (
+                      <ActivityIndicator size="small" color={String(palette.accentSolid)} />
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <Row
+                  tone="accent"
+                  title={t('log.setUpSync', 'Set up sync')}
+                  subtitle={t('sync.hint.logBody')}
+                  onPress={then(() => navigation.navigate('SettingsDevices' as never))}
+                />
+              )}
             </Group>
-          ) : null}
-          {/* What the graph's squares mean — it lived under the graph. */}
-          <View style={styles.legend}>
-            <Text style={[typeStyle('footnote'), styles.legendTitle, { color: palette.muted }]}>
-              {t('log.legendTitle', 'What the graph shows')}
-            </Text>
-            <StripLegend showExcused={showExcusedKey} />
+            {/* What the graph's squares mean — it lived under the graph. */}
+            <View style={styles.legend}>
+              <Text style={[typeStyle('footnote'), styles.legendTitle, { color: palette.muted }]}>
+                {t('log.legendTitle', 'What the graph shows')}
+              </Text>
+              <StripLegend showExcused={showExcusedKey} />
+            </View>
+          </ScrollView>
+          {/* Pinned, so the way out is never below the fold. */}
+          <View style={[styles.footer, { paddingBottom: (wide ? 0 : insets.bottom) + SPACING.lg }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close', 'Close')}
+              onPress={onClose}
+              style={[styles.close, { backgroundColor: palette.accentBg }]}>
+              <Text style={[typeStyle('headline'), { color: palette.accentSolid }]}>
+                {t('common.close', 'Close')}
+              </Text>
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close', 'Close')}
-            onPress={onClose}
-            style={[styles.close, { backgroundColor: palette.accentBg }]}>
-            <Text style={[typeStyle('headline'), { color: palette.accentSolid }]}>
-              {t('common.close', 'Close')}
-            </Text>
-          </Pressable>
         </View>
       </ResponsiveModal>
       {dialog}
@@ -293,8 +370,16 @@ export function LogOptionsButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+/** As tall as a phone allows, short of covering the whole screen. */
+const MAX_HEIGHT_RATIO = 0.88;
+
 const styles = StyleSheet.create({
-  sheet: { gap: SPACING.md },
+  // `flexShrink` lets the scroll view take what the cap leaves it.
+  sheet: { flexShrink: 1 },
+  header: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg, paddingBottom: SPACING.sm },
+  scroll: { flexShrink: 1 },
+  scrollBody: { gap: SPACING.md, paddingHorizontal: SPACING.lg, paddingBottom: SPACING.md },
+  footer: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm },
   legend: { gap: SPACING.sm, paddingHorizontal: SPACING.xs },
   legendTitle: { fontWeight: '400' },
   close: {

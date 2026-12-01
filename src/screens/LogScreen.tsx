@@ -122,7 +122,7 @@ import { ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/e
 import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
 import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
 import type { ExcusedStore } from '../excused/excused';
-import { ExcusedRow, slotLabel } from './log/ExcusedRow';
+import { slotLabel } from './log/slotLabel';
 import { ExcusedSlotPicker } from './log/ExcusedSlotPicker';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
@@ -952,13 +952,13 @@ export function LogScreen() {
     async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
       const next = await change;
       if (!next) return;
-      const fasts = (await clearStaleExcusedFasts(next)) ?? store.fasts;
+      const fastsNow = (await clearStaleExcusedFasts(next)) ?? store.fasts;
       const ids = new Set(which(next));
       const seen = new Set<string>();
       const offer: OfferedDay[] = [];
       for (const p of next.periods) {
         if (!ids.has(p.id) || p.deleted || p.to == null) continue;
-        for (const d of ramadanDaysToOffer(p, fasts, ramadanOpts, today)) {
+        for (const d of ramadanDaysToOffer(p, fastsNow, ramadanOpts, today)) {
           if (!seen.has(d.date)) {
             seen.add(d.date);
             offer.push(d);
@@ -1475,28 +1475,6 @@ export function LogScreen() {
             )}
           </View>
 
-          {excusedStore.enabled && isToday ? (
-            <View style={styles.excusedSection}>
-            <ExcusedRow
-              since={openPeriod?.from ?? null}
-              onStartNow={() =>
-                nowSlot
-                  ? void switchExcusedOn(nowSlot)
-                  : setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null })
-              }
-              onStartEarlier={() => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null })}
-              onEndNow={() =>
-                nowSlot
-                  ? endExcused(nowSlot)
-                  : setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null })
-              }
-              onEndEarlier={() =>
-                setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null })
-              }
-            />
-            </View>
-          ) : null}
-
           <View style={styles.panelSection}>
             {PRAYERS.map((prayer, index) => {
               const current = getEntryStatus(entries, selected, prayer);
@@ -1850,7 +1828,23 @@ export function LogScreen() {
             enabled: excusedStore.enabled,
             thisDeviceOnly: excusedStore.thisDeviceOnly,
             checkInDays: excusedStore.checkInDays,
-            periods: livePeriods(excusedStore.periods).slice().reverse(),
+            // Starting and ending a period are here, not on the page: the
+            // page says "Excused" beside an excused prayer and nothing more.
+            openPeriod,
+            periods: livePeriods(excusedStore.periods)
+              .filter(p => p.id !== openPeriod?.id)
+              .reverse(),
+            onStartNow: () =>
+              nowSlot
+                ? void switchExcusedOn(nowSlot)
+                : setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
+            onStartEarlier: () => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
+            onEndNow: () =>
+              nowSlot
+                ? endExcused(nowSlot)
+                : setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null }),
+            onEndEarlier: () =>
+              setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null }),
             onEnabled: v => void setExcusedPreferences({ enabled: v }),
             onThisDeviceOnly: v => void setExcusedThisDeviceOnly(v),
             onCheckIn: () => setCheckInOpen(true),
@@ -2124,7 +2118,6 @@ const styles = StyleSheet.create({
    *  did, so nothing shifted visually except the seams between them. */
   panelSection: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md },
   // In line with the prayers below it, and no taller than its one line.
-  excusedSection: { paddingHorizontal: SPACING.lg },
   panelDivider: { borderTopWidth: StyleSheet.hairlineWidth },
   hint: { fontSize: TYPE.footnote.fontSize, textAlign: 'center', marginTop: SPACING.sm },
 });
