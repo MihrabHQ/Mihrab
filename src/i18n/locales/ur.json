@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "طاق راتیں",
     "ramadanOddNightAlertHelp": "آخری دس راتوں کی ہر طاق رات سے پہلے مغرب کے وقت۔",
     "fastMakeUpReminder": "قضا روزے",
-    "fastMakeUpReminderHelp": "پیر اور جمعرات کی یاد دہانی میں تعداد شامل کرتا ہے، اور رمضان سے ۳۰ دن پہلے ایک اطلاع۔"
+    "fastMakeUpReminderHelp": "پیر اور جمعرات کی یاد دہانی میں تعداد شامل کرتا ہے، اور رمضان سے ۳۰ دن پہلے ایک اطلاع۔",
+    "ramadanFastCheckUntil": "آج کے روزے کا نشان اس وقت تک رہے گا",
+    "ramadanFastCheckUntilHelp": "عشاء کے بعد «آج» اگلے دن پر چلا جاتا ہے۔ یہاں منتخب وقت تک وہاں دن کا روزہ اب بھی درج کیا جا سکتا ہے۔"
   },
   "locationSetup": {
     "headline": "اپنا مقام متعین کریں۔",

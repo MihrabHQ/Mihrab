@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "Tek geceler",
     "ramadanOddNightAlertHelp": "Son on gecenin her tek gecesinden önce akşam vaktinde.",
     "fastMakeUpReminder": "Kaza edilecek oruçlar",
-    "fastMakeUpReminderHelp": "Sayıyı pazartesi ve perşembe hatırlatıcısına ekler ve Ramazan'dan 30 gün önce bir bildirim gönderir."
+    "fastMakeUpReminderHelp": "Sayıyı pazartesi ve perşembe hatırlatıcısına ekler ve Ramazan'dan 30 gün önce bir bildirim gönderir.",
+    "ramadanFastCheckUntil": "Bugünün oruç işareti şu vakte kadar kalır",
+    "ramadanFastCheckUntilHelp": "Yatsıdan sonra Bugün ekranı ertesi güne geçer. Burada seçilen vakte kadar günün orucu orada hâlâ işaretlenebilir."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

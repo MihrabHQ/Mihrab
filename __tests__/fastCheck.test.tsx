@@ -114,3 +114,60 @@ describe('how it reads', () => {
     expect(pill.props.accessibilityState.disabled).toBe(true);
   });
 });
+
+describe('today’s check, carried onto the next card after Isha', () => {
+  const { carriedFast, coerceFastCheckUntil } = require('../src/ramadan/fastCheck') as typeof import('../src/ramadan/fastCheck');
+  // The fast of 10 Feb (a Ramadan day): Maghrib 17:00, Isha 18:30; the
+  // next morning's Fajr 05:30, so Islamic midnight is 23:15.
+  const D = '2027-02-10';
+  const NEXT = '2027-02-11';
+  const carry = (now: Date, until: 'isha' | 'midnight' | 'civil' | 'fajr', cardDate = NEXT) =>
+    carriedFast({
+      cardDate,
+      today: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+      now,
+      until,
+      prevMaghrib: at(cardDate === NEXT ? D : '2027-02-06', 17),
+      prevIsha: new Date(at(cardDate === NEXT ? D : '2027-02-06', 18).getTime() + 30 * 60_000),
+      cardFajr: new Date(at(cardDate, 5).getTime() + 30 * 60_000),
+      opts: opts(),
+    });
+  const t = (ymd: string, hh: number, mm = 0) => new Date(at(ymd, hh).getTime() + mm * 60_000);
+
+  test('the default is 00:00, and an unknown value reads as it', () => {
+    expect(coerceFastCheckUntil(undefined)).toBe('civil');
+    expect(coerceFastCheckUntil('noon')).toBe('civil');
+    expect(coerceFastCheckUntil('fajr')).toBe('fajr');
+  });
+  test('"Isha": nothing is carried — the check goes with the turned card, as before', () => {
+    expect(carry(t(D, 19), 'isha')).toBeNull();
+  });
+  test('before Isha the day’s own card still has it: nothing carried', () => {
+    expect(carry(t(D, 18), 'civil')).toBeNull();
+  });
+  test('00:00: from Isha to midnight, one tap marks it kept', () => {
+    expect(carry(t(D, 19), 'civil')).toEqual({ date: D, mode: 'after' });
+    expect(carry(t(D, 23, 59), 'civil')).toEqual({ date: D, mode: 'after' });
+    expect(carry(t(NEXT, 0, 1), 'civil')).toBeNull();
+  });
+  test('Islamic midnight: halfway from Maghrib to the next Fajr (23:15 here)', () => {
+    expect(carry(t(D, 23, 10), 'midnight')).toEqual({ date: D, mode: 'after' });
+    expect(carry(t(D, 23, 20), 'midnight')).toBeNull();
+  });
+  test('Fajr: past midnight the fast is yesterday’s, and a tap asks', () => {
+    expect(carry(t(NEXT, 2), 'fajr')).toEqual({ date: D, mode: 'past' });
+    expect(carry(t(NEXT, 5, 31), 'fajr')).toBeNull();
+  });
+  test('never for a day that is not a Ramadan day', () => {
+    // The card of 7 Feb (day 1) carries 6 Feb, the last of Sha'ban.
+    expect(carry(t('2027-02-06', 20), 'fajr', '2027-02-07')).toBeNull();
+  });
+  test('both the full page and the Minimal sheet draw it', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const card = fs.readFileSync(path.join(__dirname, '../src/screens/home/TodayCard.tsx'), 'utf8');
+    expect(card.match(/fastCheck\.carriedFor\(offset, dayAt\(offset - 1\), dayTimings\)/g)).toHaveLength(2);
+    const sheet = fs.readFileSync(path.join(__dirname, '../src/screens/home/TodayTimesSheet.tsx'), 'utf8');
+    expect(sheet).toContain('<CarriedFastLine label={carried.name} fast={carried.fast} />');
+  });
+});

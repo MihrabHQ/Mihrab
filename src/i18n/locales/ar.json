@@ -651,7 +651,9 @@
     "ramadanOddNightAlert": "الليالي الوتر",
     "ramadanOddNightAlertHelp": "عند المغرب قبل كل ليلة وتر من الليالي العشر الأواخر.",
     "fastMakeUpReminder": "أيام القضاء",
-    "fastMakeUpReminderHelp": "يضيف العدد إلى تذكير الاثنين والخميس، وإشعارًا قبل رمضان بثلاثين يومًا."
+    "fastMakeUpReminderHelp": "يضيف العدد إلى تذكير الاثنين والخميس، وإشعارًا قبل رمضان بثلاثين يومًا.",
+    "ramadanFastCheckUntil": "تبقى علامة صيام اليوم حتى",
+    "ramadanFastCheckUntilHelp": "بعد العشاء تنتقل صفحة «اليوم» إلى اليوم التالي، ويبقى بالإمكان تسجيل صيام اليوم عليها حتى الوقت الذي تختاره هنا."
   },
   "locationSetup": {
     "headline": "حدّد موقعك",

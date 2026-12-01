@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 // plain scroll view had its touch cancelled part way — the page stopped
 // between two days and did not snap. This one is a native handler of its
 // own that the drag, failing on a sideways move, hands the finger to.
+import { CarriedFastLine } from './CarriedFastLine';
 import { useWebScrollSettle } from '../../hooks/useWebScrollSettle';
 import { FlatList } from 'react-native-gesture-handler';
 import {
@@ -79,6 +80,13 @@ export type TimesSheetRow = {
 
 /** One day of the sheet's pager: its offset from today, and its rows. */
 export type TimesSheetDay = { offset: number; rows: TimesSheetRow[] };
+
+/**
+ * A row with this key is not a time: it is the day before's fast, carried
+ * onto this day after Isha (`CarriedFastLine`), drawn above the rows with
+ * its `name` as the label and its `fast` as the pill.
+ */
+export const CARRIED_FAST_KEY = 'carried-fast';
 
 /**
  * The day's times, one tap away — the minimal Today's table
@@ -318,8 +326,10 @@ function TodayTimesSheetImpl({
 }
 
 /** One day's rows: the check, the name, the time. */
-function DayRows({ rows }: { rows: TimesSheetRow[] }) {
+function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
   const { palette } = useAppPalette();
+  const carried = given.find(r => r.key === CARRIED_FAST_KEY);
+  const rows = carried ? given.filter(r => r !== carried) : given;
   // The prayers are the sheet's rows. The times that are not prayers —
   // Sunrise, Islamic Midnight, the thirds of the night — were rows as
   // tall, with an empty place where a check would be: on a sheet whose
@@ -335,6 +345,7 @@ function DayRows({ rows }: { rows: TimesSheetRow[] }) {
   }
   return (
     <View style={styles.rows}>
+      {carried?.fast ? <CarriedFastLine label={carried.name} fast={carried.fast} /> : null}
       {groups.map(group => {
         if (group.kind === 'aside') {
           // Fajr's second time leads the line it shares with Sunrise.

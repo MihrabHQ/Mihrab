@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "Malam ganjil",
     "ramadanOddNightAlertHelp": "Saat magrib sebelum setiap malam ganjil dari sepuluh malam terakhir.",
     "fastMakeUpReminder": "Puasa yang harus diganti",
-    "fastMakeUpReminderHelp": "Menambahkan jumlahnya ke pengingat Senin dan Kamis, dan pemberitahuan 30 hari sebelum Ramadan."
+    "fastMakeUpReminderHelp": "Menambahkan jumlahnya ke pengingat Senin dan Kamis, dan pemberitahuan 30 hari sebelum Ramadan.",
+    "ramadanFastCheckUntil": "Tanda puasa hari ini tetap sampai",
+    "ramadanFastCheckUntilHelp": "Setelah isya, Hari ini beralih ke hari berikutnya. Sampai waktu yang dipilih di sini, puasa hari itu masih bisa ditandai di sana."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

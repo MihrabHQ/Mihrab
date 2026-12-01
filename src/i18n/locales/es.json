@@ -648,7 +648,9 @@
     "ramadanOddNightAlert": "Noches impares",
     "ramadanOddNightAlertHelp": "Al magrib antes de cada noche impar de las diez últimas.",
     "fastMakeUpReminder": "Ayunos por recuperar",
-    "fastMakeUpReminderHelp": "Añade la cifra al recordatorio de lunes y jueves, y un aviso 30 días antes de Ramadán."
+    "fastMakeUpReminderHelp": "Añade la cifra al recordatorio de lunes y jueves, y un aviso 30 días antes de Ramadán.",
+    "ramadanFastCheckUntil": "La marca del ayuno de hoy sigue hasta",
+    "ramadanFastCheckUntilHelp": "Tras el isha, Hoy pasa al día siguiente. Hasta la hora elegida aquí, el ayuno del día aún puede marcarse allí."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

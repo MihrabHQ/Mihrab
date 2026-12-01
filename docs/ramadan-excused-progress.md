@@ -1057,3 +1057,55 @@ by hand. Screenshots in `~/Downloads/mihrab-ramadan-review/T10/`.
 "After T9", none new here.
 
 **Stop.** T11 waits for the maintainer.
+
+## After T10 — today's fast check after Isha (2026-12-01)
+
+**The maintainer's decision.** After Isha, when Today turns to the next
+day, keep today's fast check on the card until 00:00, with a choice of
+Isha, Islamic midnight, 00:00 or Fajr.
+
+**What changed for the user.**
+- After the day's card has turned (from its Isha), the next day's card
+  carries a quiet line above its rows: "Today's fast" and the same pill as
+  beside Maghrib — one tap marks it kept. After 00:00 the fast is
+  yesterday's, so the line says "The fast of Wednesday, February 2", and a
+  tap asks (as on any past day). The line goes at the moment chosen.
+- Settings › Prayer times › Ramadan › "Today's fast check stays until":
+  **Isha** (the line never appears — how it was), **Islamic midnight**
+  (halfway from Maghrib to the next Fajr, as the app's own night times),
+  **00:00** (the default), **Fajr**.
+- The same in the Minimal layout's times sheet.
+- Never for a day the check would not have on its own card: not a
+  settled Ramadan day, the pending day, (later) an excused day.
+
+**Files.** `ramadan/fastCheck.ts` (`carriedFast`, `FastCheckUntil`,
+`coerceFastCheckUntil`), `screens/home/useFastCheck.tsx` (`carriedFor`, one
+pill builder for both places), `screens/home/CarriedFastLine.tsx` (new),
+`TodayCard.tsx` (full page and the sheet's rows),
+`TodayTimesSheet.tsx` (`CARRIED_FAST_KEY`), `RamadanDatesCard.tsx` (the
+row and its sheet), settings `ramadanFastCheckUntil` (default `'civil'`),
+2 strings in 13 locales (the choices reuse the prayer names and "00:00").
+
+**Tests added.** `fastCheck.test.tsx` (8): the default and coercion;
+"Isha" carries nothing; nothing before Isha; 00:00 from Isha to midnight
+with one tap; Islamic midnight at the midpoint; Fajr past midnight, asking;
+never for a day outside Ramadan; both layouts draw it. `syncCompleteness`:
+the sheet's row key recorded as not a store.
+
+**Commands run.** `npm run preflight`: green — 772 suites, 11,190 tests.
+
+**Checked on a device.** `Mihrab_Shots_37`, zone America/Los_Angeles,
+Ramadan 1449 (from 30 Jan 2028): 2 Feb 19:30, after Isha — tomorrow's card
+with "Today's fast [Fast]"; one tap → "Fasted", the Fasting page agrees.
+3 Feb 00:30 with 00:00 — no line. Setting → Fajr (the sheet of four):
+3 Feb 00:32 — "The fast of Wednesday, February 2 · Fasted" above the 3rd's
+rows, Maghrib keeping its own check for the 3rd. The same in Minimal's
+times sheet. Put back: 00:00, Full layout, System theme, Painted band,
+clock and zone. Screenshots in `~/Downloads/mihrab-ramadan-review/fast-until/`.
+
+**Not verified.** Islamic midnight on a device (by test); Arabic for the
+line; iOS.
+
+**Strings needing native review.** `settings.ramadanFastCheckUntil`,
+`settings.ramadanFastCheckUntilHelp` in the twelve languages other than
+English.

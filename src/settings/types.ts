@@ -1,4 +1,5 @@
 // tokens-ok: default accent hexes for stored settings
+import type { FastCheckUntil } from '../ramadan/fastCheck';
 import type { SkyVariant } from '../theme/skyMoods';
 import type { HijriCalendarId } from '../hijri/calendar';
 import type { UserMonthStart } from '../hijri/userMonthStarts';
@@ -362,6 +363,11 @@ export type PrayerAppSettings = {
    * and what the app always showed), or minutes before the Fajr shown.
    */
   imsakRule: ImsakRule;
+  /**
+   * How long today's fast check stays on Today after the card has turned
+   * to the next day (`ramadan/fastCheck.ts`, `carriedFast`).
+   */
+  ramadanFastCheckUntil: FastCheckUntil;
   /**
    * The two Ramadan questions as notifications (`notifications/ramadanAlerts.ts`).
    * On by default, but only sent while the app already holds notification
@@ -951,6 +957,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
   imsakRule: 'source',
+  ramadanFastCheckUntil: 'civil',
   ramadanAskNotify: true,
   ramadanFastLogAlert: false,
   ramadanSuhoorAlert: false,

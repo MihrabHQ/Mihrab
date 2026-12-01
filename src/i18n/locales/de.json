@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "Ungerade Nächte",
     "ramadanOddNightAlertHelp": "Zu Maghrib vor jeder ungeraden der letzten zehn Nächte.",
     "fastMakeUpReminder": "Nachzuholende Fastentage",
-    "fastMakeUpReminderHelp": "Ergänzt die Anzahl in der Erinnerung für Montag und Donnerstag und meldet sich 30 Tage vor Ramadan."
+    "fastMakeUpReminderHelp": "Ergänzt die Anzahl in der Erinnerung für Montag und Donnerstag und meldet sich 30 Tage vor Ramadan.",
+    "ramadanFastCheckUntil": "Das heutige Fasten-Häkchen bleibt bis",
+    "ramadanFastCheckUntilHelp": "Nach Isha wechselt „Heute“ zum nächsten Tag. Bis zur hier gewählten Zeit lässt sich das Fasten des Tages dort noch abhaken."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

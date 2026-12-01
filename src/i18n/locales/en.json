@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "Odd nights",
     "ramadanOddNightAlertHelp": "At Maghrib before each odd night of the last ten nights.",
     "fastMakeUpReminder": "Fasts to make up",
-    "fastMakeUpReminderHelp": "Adds the count to the Monday and Thursday reminder, and a notice 30 days before Ramadan."
+    "fastMakeUpReminderHelp": "Adds the count to the Monday and Thursday reminder, and a notice 30 days before Ramadan.",
+    "ramadanFastCheckUntil": "Today’s fast check stays until",
+    "ramadanFastCheckUntilHelp": "After Isha, Today turns to the next day. Until the time chosen here, the day’s fast can still be ticked on it."
   },
   "locationSetup": {
     "headline": "Set your location",

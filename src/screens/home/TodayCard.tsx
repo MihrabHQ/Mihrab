@@ -88,13 +88,19 @@ import type { JournalPrayer } from '../../journal/journal';
 import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
 import { useFastCheck } from './useFastCheck';
+import { CarriedFastLine } from './CarriedFastLine';
 import {
   PanGestureHandler,
   State,
   type HandlerStateChangeEvent,
   type PanGestureHandlerEventPayload,
 } from 'react-native-gesture-handler';
-import { TodayTimesSheet, type TimesSheetDay, type TimesSheetRow } from './TodayTimesSheet';
+import {
+  CARRIED_FAST_KEY,
+  TodayTimesSheet,
+  type TimesSheetDay,
+  type TimesSheetRow,
+} from './TodayTimesSheet';
 import { pageRecess } from './MinimalSheet';
 import { type SkyInkColors } from './skyModel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -1443,7 +1449,10 @@ function TodayCardImpl({
         tier={fullBleed ? tier : 'comfortable'}
       />
     );
-    return groups.map((group, index) => {
+    // Ramadan: the fast of the day before, carried onto this card after
+    // that day's card has turned, until the moment the user chose.
+    const carried = fastCheck.carriedFor(offset, dayAt(offset - 1), dayTimings);
+    const drawn = groups.map((group, index) => {
       const last = index === groups.length - 1;
       if (group.kind === 'row') {
         // No hairline between a prayer and the strip under it: Sunrise
@@ -1491,6 +1500,9 @@ function TodayCardImpl({
         />
       );
     });
+    return carried
+      ? [<CarriedFastLine key="carried-fast" label={carried.label} fast={carried.fast} />, ...drawn]
+      : drawn;
   };
 
   /**
@@ -1535,7 +1547,12 @@ function TodayCardImpl({
     // Fajr's rides on Sunrise's line, first on it; on Fajr's own row only
     // where Sunrise is not shown.
     const sunriseShown = rows.includes('Sunrise');
-    return rows.map(key => ({
+    // The day before's fast, carried here after Isha, as on the full page.
+    const carried = fastCheck.carriedFor(offset, dayAt(offset - 1), dayTimings);
+    const carriedRow: TimesSheetRow[] = carried
+      ? [{ key: CARRIED_FAST_KEY, name: carried.label, time: '', secondary: false, lit: false, fast: carried.fast }]
+      : [];
+    return [...carriedRow, ...rows.map(key => ({
       key,
       name: t(`prayer.${key}`),
       time: clock(dayTimings[key] as string),
@@ -1560,7 +1577,7 @@ function TodayCardImpl({
             }
           : undefined,
       fast: fastCheck.fastFor(key, offset, dayTimings),
-    }));
+    }))];
   };
 
   // The sheet's rows only while it is open: they were rebuilt every second

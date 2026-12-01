@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "ताक़ रातें",
     "ramadanOddNightAlertHelp": "आख़िरी दस रातों की हर ताक़ रात से पहले मग़रिब पर।",
     "fastMakeUpReminder": "क़ज़ा रोज़े",
-    "fastMakeUpReminderHelp": "सोमवार और गुरुवार की याद में गिनती जोड़ता है, और रमज़ान से 30 दिन पहले एक सूचना।"
+    "fastMakeUpReminderHelp": "सोमवार और गुरुवार की याद में गिनती जोड़ता है, और रमज़ान से 30 दिन पहले एक सूचना।",
+    "ramadanFastCheckUntil": "आज के रोज़े का निशान तब तक रहेगा",
+    "ramadanFastCheckUntilHelp": "इशा के बाद «आज» अगले दिन पर चला जाता है। यहाँ चुने समय तक वहाँ दिन का रोज़ा अब भी दर्ज किया जा सकता है।"
   },
   "locationSetup": {
     "headline": "अपना स्थान निर्धारित करें",

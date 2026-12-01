@@ -9,7 +9,13 @@ import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { usePracticeHistory, dayKey } from '../../practice/practiceStore';
 import { fastStateOf, findFastEntry } from '../../fasting/fasting';
 import { writeFastCleared, writeFasted, writeNotFasted } from '../../fasting/fastWrites';
-import { fastCheckMode, fastCheckTap } from '../../ramadan/fastCheck';
+import {
+  carriedFast,
+  coerceFastCheckUntil,
+  fastCheckMode,
+  fastCheckTap,
+  type FastCheckMode,
+} from '../../ramadan/fastCheck';
 import { formatCivilDay } from '../../ramadan/formatDay';
 import type { TimingsMap } from '../../types/prayer';
 import { addDays, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
@@ -27,17 +33,10 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
     [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts],
   );
 
-  /** The `fast` prop for Maghrib's row on the card `offset` days from today. */
-  const fastFor = useCallback(
-    (key: string, offset: number, dayTimings: TimingsMap) => {
-      if (key !== 'Maghrib') return undefined;
-      const dayStart = addDays(startOfLocalDay(logNow), offset);
-      const date = dayKey(dayStart);
+  /** A pill's props for the fast of `date`, at `mode`. */
+  const pillFor = useCallback(
+    (date: string, mode: FastCheckMode) => {
       const today = dayKey(logNow);
-      const maghrib = dayTimings.Maghrib ? eventAt('Maghrib', dayTimings, dayStart, dayClock ?? undefined) : null;
-      // `excused` joins here in T14.
-      const mode = fastCheckMode(date, today, logNow, maghrib, opts);
-      if (!mode) return undefined;
       const state = fastStateOf(findFastEntry(store.fasts, date));
       return {
         state,
@@ -51,7 +50,55 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
         },
       };
     },
-    [logNow, dayClock, opts, store.fasts, store.hydrated],
+    [logNow, store.fasts, store.hydrated],
+  );
+
+  /** The `fast` prop for Maghrib's row on the card `offset` days from today. */
+  const fastFor = useCallback(
+    (key: string, offset: number, dayTimings: TimingsMap) => {
+      if (key !== 'Maghrib') return undefined;
+      const dayStart = addDays(startOfLocalDay(logNow), offset);
+      const date = dayKey(dayStart);
+      const today = dayKey(logNow);
+      const maghrib = dayTimings.Maghrib ? eventAt('Maghrib', dayTimings, dayStart, dayClock ?? undefined) : null;
+      // `excused` joins here in T14.
+      const mode = fastCheckMode(date, today, logNow, maghrib, opts);
+      return mode ? pillFor(date, mode) : undefined;
+    },
+    [logNow, dayClock, opts, pillFor],
+  );
+
+  /**
+   * The fast carried onto the card `offset` days from today from the day
+   * before it, after that day's card has turned (`carriedFast`), with the
+   * words that say which fast it is — "Today's fast" until 00:00, then the
+   * fast's own date.
+   */
+  const carriedFor = useCallback(
+    (offset: number, prevTimings: TimingsMap | undefined, cardTimings: TimingsMap | undefined) => {
+      if (!prevTimings || !cardTimings) return null;
+      const cardStart = addDays(startOfLocalDay(logNow), offset);
+      const prevStart = addDays(cardStart, -1);
+      const at = (key: string, timings: TimingsMap, base: Date) =>
+        timings[key] ? eventAt(key, timings, base, dayClock ?? undefined) : null;
+      const carried = carriedFast({
+        cardDate: dayKey(cardStart),
+        today: dayKey(logNow),
+        now: logNow,
+        until: coerceFastCheckUntil(settings.ramadanFastCheckUntil),
+        prevMaghrib: at('Maghrib', prevTimings, prevStart),
+        prevIsha: at('Isha', prevTimings, prevStart),
+        cardFajr: at('Fajr', cardTimings, cardStart),
+        opts,
+      });
+      if (!carried) return null;
+      const label =
+        carried.date === dayKey(logNow)
+          ? t('ramadan.fastAskTodayTitle', 'Today’s fast')
+          : t('ramadan.fastAskDayTitle', { date: formatCivilDay(carried.date, i18n.language) });
+      return { label, fast: pillFor(carried.date, carried.mode) };
+    },
+    [logNow, dayClock, opts, settings.ramadanFastCheckUntil, pillFor, t, i18n.language],
   );
 
   const question: ChoiceSheetQuestion<Answer> | null = asking
@@ -86,5 +133,5 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
     <RamadanChoiceSheet question={question} onAnswer={onAnswer} onCancel={() => setAsking(null)} />
   ) : null;
 
-  return { fastFor, sheet };
+  return { fastFor, carriedFor, sheet };
 }

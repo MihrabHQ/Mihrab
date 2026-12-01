@@ -251,6 +251,7 @@ const STAYS: Record<string, string> = {
   'ayah-day-': 'a notification id prefix, not a store',
   'eod-log-': 'a notification id prefix, not a store',
   'ram-': 'a notification id prefix, not a store',
+  'carried-fast': 'a row key on the times sheet, not a store',
   'dua-adhkar-': 'a notification id prefix, not a store',
   'fast-rem-': 'a notification id prefix, not a store',
   'khatmah-rem-': 'a notification id prefix, not a store',

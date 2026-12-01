@@ -647,7 +647,9 @@
     "ramadanOddNightAlert": "单数夜",
     "ramadanOddNightAlertHelp": "最后十夜中每个单数夜之前，于昏礼时提醒。",
     "fastMakeUpReminder": "需补的斋戒",
-    "fastMakeUpReminderHelp": "在周一和周四的提醒中加上数目，并在斋月前 30 天发出一则通知。"
+    "fastMakeUpReminderHelp": "在周一和周四的提醒中加上数目，并在斋月前 30 天发出一则通知。",
+    "ramadanFastCheckUntil": "今日斋戒勾选保留至",
+    "ramadanFastCheckUntilHelp": "宵礼后，“今日”页会转到第二天。在此选定的时间之前，仍可在那里勾选当天的斋戒。"
   },
   "locationSetup": {
     "headline": "设置您的位置",
