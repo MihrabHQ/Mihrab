@@ -49,7 +49,7 @@ import {
   type ExcusedStore,
   type Slot,
 } from '../src/excused/excused';
-import { addEndInitial, addSlotDays, nextSlot, slotConflict } from '../src/excused/excusedSlots';
+import { addEndInitial, addSlotDays, endChoicesAt, nextSlot, slotConflict } from '../src/excused/excusedSlots';
 import {
   _resetExcusedWrites,
   addExcusedPeriod,
@@ -367,5 +367,94 @@ describe('the store', () => {
     seed([P('a', s('2026-11-20', 'Fajr'), null), P('b', s('2026-11-20', 'Asr'), null)]);
     await changeExcused(x => ({ ...x, checkInDays: 3 }));
     expect(hasOverlap(stored())).toBe(false);
+  });
+});
+
+describe('ending a period at a prayer tapped inside it (endChoicesAt)', () => {
+  const now = s('2026-12-03', 'Asr');
+  const open = P('open', s('2026-12-01', 'Asr'), null);
+
+  it('a later prayer the same day: after it (it was the last excused) or before it (it is to be logged)', () => {
+    expect(endChoicesAt(open, s('2026-12-01', 'Isha'), now)).toEqual({
+      after: s('2026-12-02', 'Fajr'),
+      before: s('2026-12-01', 'Isha'),
+    });
+  });
+
+  it('a prayer on a later day, likewise', () => {
+    expect(endChoicesAt(open, s('2026-12-02', 'Dhuhr'), now)).toEqual({
+      after: s('2026-12-02', 'Asr'),
+      before: s('2026-12-02', 'Dhuhr'),
+    });
+  });
+
+  it('its first prayer: only "after" — ending before it would cover nothing', () => {
+    expect(endChoicesAt(open, open.from, now)).toEqual({ after: s('2026-12-01', 'Maghrib'), before: null });
+  });
+
+  it('the current prayer: only "before" — the prayer after it has not come', () => {
+    expect(endChoicesAt(open, now, now)).toEqual({ after: null, before: now });
+  });
+
+  it('a prayer still to come: neither', () => {
+    expect(endChoicesAt(open, s('2026-12-03', 'Isha'), now)).toEqual({ after: null, before: null });
+  });
+
+  it('a prayer the period does not cover, or a removed period: neither', () => {
+    expect(endChoicesAt(open, s('2026-12-01', 'Dhuhr'), now)).toEqual({ after: null, before: null });
+    const past = P('past', s('2026-11-20', 'Fajr'), s('2026-11-22', 'Fajr'));
+    expect(endChoicesAt(past, s('2026-11-22', 'Fajr'), now)).toEqual({ after: null, before: null });
+    expect(endChoicesAt({ ...open, deleted: true }, s('2026-12-02', 'Fajr'), now)).toEqual({ after: null, before: null });
+  });
+
+  it('a closed period: shortened, never to the end it already has', () => {
+    const past = P('past', s('2026-11-20', 'Fajr'), s('2026-11-22', 'Fajr'));
+    expect(endChoicesAt(past, s('2026-11-21', 'Isha'), now)).toEqual({ after: null, before: s('2026-11-21', 'Isha') });
+    expect(endChoicesAt(past, s('2026-11-21', 'Asr'), now)).toEqual({
+      after: s('2026-11-21', 'Maghrib'),
+      before: s('2026-11-21', 'Asr'),
+    });
+  });
+
+  it('what it offers is a valid end: it covers something, and the period never grows', () => {
+    const periods = [open, P('past', s('2026-11-20', 'Fajr'), s('2026-11-22', 'Fajr'))];
+    for (const p of periods) {
+      for (const at of slotsOver('2026-11-19', 16)) {
+        const { after, before } = endChoicesAt(p, at, now);
+        for (const to of [after, before]) {
+          if (!to) continue;
+          expect(compareSlots(to, p.from)).toBeGreaterThan(0);
+          expect(compareSlots(to, now)).toBeLessThanOrEqual(0);
+          if (p.to) expect(compareSlots(to, p.to)).toBeLessThan(0);
+          expect(editPeriod(periods, p.id, { from: p.from, to }, NOW)).not.toBe(periods);
+        }
+      }
+    }
+  });
+});
+
+describe('the Log offers it from the chip', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8') as string;
+
+  it('the chip opens its period with the prayer it was tapped on; the options sheet without one', () => {
+    expect(src).toContain('setEditingPeriod({ id: periodId, at: { date: selected, prayer } });');
+    expect(src).toContain('onEdit: id => setEditingPeriod({ id, at: null }),');
+  });
+
+  it('the sheet offers both ends first, says what each means, and ends an open period as "End" does', () => {
+    expect(src).toContain('const ends = at ? endChoicesAt(p, at, pickLimit) : { after: null, before: null };');
+    expect(src).toMatch(/answers: \[\s*\.\.\.\(ends\.after\s*\?\s*\[\{ id: 'endAfter'/);
+    expect(src).toContain("ends.after ? t('excused.endAfterHint'");
+    expect(src).toContain("ends.before ? t('excused.endBeforeHint'");
+    expect(src).toMatch(/if \(p\.to == null\) endExcused\(to\);\s*else void afterExcused\(editExcusedPeriod\(p\.id, \{ from: p\.from, to \}\), \(\) => \[p\.id\]\);/);
+    expect(src).toContain("if (id === 'endAfter' && ends.after) endAt(ends.after);");
+    expect(src).toContain("else if (id === 'endBefore' && ends.before) endAt(ends.before);");
+  });
+
+  it('is in every language', () => {
+    for (const l of ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ru', 'tr', 'ur', 'zh']) {
+      const e = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, `../src/i18n/locales/${l}.json`), 'utf8')).excused;
+      for (const k of ['endAfter', 'endBefore', 'endAfterHint', 'endBeforeHint']) expect(e[k]).toContain('{{prayer}}');
+    }
   });
 });

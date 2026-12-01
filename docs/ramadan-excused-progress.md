@@ -2342,3 +2342,34 @@ back (Europe/Stockholm, automatic time; matches the Mac).
   left alone, it was gone after 10 s.
 - The trailing ʿ was clipped on Android; a hair space after it fixed
   that.
+
+## Ending a period from a later prayer's chip (2026-12-01)
+
+Reported: start a period on a prayer with no end, tap a later prayer the
+same day or later, and there is no way to make it the end — a real use.
+Every later prayer is inside an open period, so its chip opened the
+period's sheet, which had "Change the start" and "Remove" and, for a
+period still on, no end at all.
+
+- The chip now opens the sheet with the prayer it was tapped on
+  (`editingPeriod: { id, at }`; the ⋯ menu's rows pass `at: null`).
+- `endChoicesAt(period, at, current)` (excusedSlots.ts) gives two ends,
+  because a period's end is the first prayer NOT excused:
+  - "End after X": X was the last excused, so `to` is the prayer after X.
+    Only once that prayer has come, and not when the period already ends
+    there.
+  - "End before X": X is the first to log, so `to` is X. Not at the
+    period's first prayer (it would cover nothing), not at a prayer still
+    to come.
+  Only ever a shorter period, so no overlap can come of it. A line in the
+  sheet says what each means. An open period is ended as "End" ends it,
+  then its Ramadan fasts are offered; a closed one is edited.
+- Four strings in all 13.
+- Tests: the same day, a later day, the first prayer, the current one, one
+  to come, one not covered, a closed period, and every offered end being
+  a valid edit; plus the wiring.
+- Emulator: removed the three February 2027 test periods (a period still
+  on would run into them). "+ Excused" on Dhuhr, saved, still on. Tapped
+  Maghrib's chip: "End after Maghrib" / "End before Maghrib" with the two
+  lines. "End after Maghrib" made it Dhuhr – Isha, so Isha is free again.
+  Removed afterwards.

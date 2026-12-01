@@ -139,6 +139,37 @@ export function addEndInitial(periods: readonly ExcusedPeriod[], start: Slot, cu
   return next && compareSlots(next.from, current) < 0 ? next.from : current;
 }
 
+/**
+ * Ending a period at a prayer tapped inside it (the Excused chip on a
+ * prayer's row opens its period with these). Two ends, because a period's
+ * end is the first prayer that is NOT excused:
+ * - `after`: the tapped prayer was the last excused one — the end is the
+ *   prayer after it. Not when that one has not come yet (nothing is said
+ *   of a prayer that has not come; the period stays on until it has), nor
+ *   when the period already ends there.
+ * - `before`: the tapped prayer is the first not excused — the end is the
+ *   prayer itself. Not at the period's first prayer (it would cover
+ *   nothing), nor at a prayer that has not come.
+ * Both null for a prayer the period does not cover. Only ever shortens it,
+ * so no overlap can come of either.
+ */
+export function endChoicesAt(
+  period: ExcusedPeriod,
+  at: Slot,
+  current: Slot,
+): { after: Slot | null; before: Slot | null } {
+  const covered =
+    !period.deleted &&
+    compareSlots(at, period.from) >= 0 &&
+    (period.to == null || compareSlots(at, period.to) < 0);
+  if (!covered) return { after: null, before: null };
+  const next = nextSlot(at);
+  const after =
+    compareSlots(next, current) <= 0 && !(period.to && compareSlots(next, period.to) === 0) ? next : null;
+  const before = compareSlots(at, period.from) > 0 && compareSlots(at, current) <= 0 ? at : null;
+  return { after, before };
+}
+
 /** Midday, local, on the day the check-in is due. */
 export const CHECK_IN_HOUR = 12;
 

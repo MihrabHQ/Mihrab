@@ -299,7 +299,8 @@ describe('the Excused chip on a prayer row', () => {
   it('the Log shows it only while the feature is on, opens a period it falls in, and starts one on the row', () => {
     const src: string = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
     expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \|\| !notYet\) \? \(\s*<ExcusedChip/);
-    expect(src).toMatch(/if \(periodId\) \{\s*setEditingPeriod\(periodId\);/);
+    // …with the prayer it was tapped on, so its sheet can end the period there.
+    expect(src).toMatch(/if \(periodId\) \{\s*setEditingPeriod\(\{ id: periodId, at: \{ date: selected, prayer \} \}\);/);
     // A period after this prayer: a past one starting here, its end asked next.
     expect(src).toMatch(/const later = livePeriods\(excusedStore\.periods\)\.some\(p => compareSlots\(p\.from, slot\) > 0\);/);
     expect(src).toMatch(/purpose: later \? 'add-start' : 'on',\s*initial: slot,/);

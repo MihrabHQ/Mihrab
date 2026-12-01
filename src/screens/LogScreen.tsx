@@ -123,7 +123,7 @@ import {
   switchExcusedOff,
   switchExcusedOn,
 } from '../excused/excusedStore';
-import { addEndInitial, currentSlot, slotConflict } from '../excused/excusedSlots';
+import { addEndInitial, currentSlot, endChoicesAt, slotConflict } from '../excused/excusedSlots';
 import { needsScope, periodInRamadan, ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
 import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
 import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
@@ -974,7 +974,12 @@ export function LogScreen() {
     id?: string;
   };
   const [slotPick, setSlotPick] = useState<SlotPick | null>(null);
-  const [editingPeriod, setEditingPeriod] = useState<string | null>(null);
+  /**
+   * The period whose sheet is open — and, when it was opened from a
+   * prayer's Excused chip, that prayer: the sheet then offers to end the
+   * period there (`endChoicesAt`).
+   */
+  const [editingPeriod, setEditingPeriod] = useState<{ id: string; at: Slot | null } | null>(null);
   const [checkInOpen, setCheckInOpen] = useState(false);
 
   /**
@@ -1085,7 +1090,8 @@ export function LogScreen() {
   );
 
   /**
-   * The Excused chip on a prayer's row. Inside a period: that period.
+   * The Excused chip on a prayer's row. Inside a period: that period, with
+   * ending it at this prayer among what its sheet offers.
    * With a period after this prayer (the open one, or a past one): a past
    * period starting here, whose end is asked next and may not reach it.
    * Otherwise: the start picker, on this prayer, for a period that runs on.
@@ -1093,7 +1099,7 @@ export function LogScreen() {
   const onExcusedChip = useCallback(
     (prayer: JournalPrayer, periodId: string | null) => {
       if (periodId) {
-        setEditingPeriod(periodId);
+        setEditingPeriod({ id: periodId, at: { date: selected, prayer } });
         return;
       }
       const slot = { date: selected, prayer };
@@ -2010,7 +2016,7 @@ export function LogScreen() {
             onEnabled: v => void setExcusedPreferences({ enabled: v }),
             onThisDeviceOnly: v => void setExcusedThisDeviceOnly(v),
             onCheckIn: () => setCheckInOpen(true),
-            onEdit: id => setEditingPeriod(id),
+            onEdit: id => setEditingPeriod({ id, at: null }),
             onAdd: () =>
               setSlotPick({ kind: 'start', purpose: 'add-start', initial: pickLimit, other: null }),
           }}
@@ -2032,9 +2038,18 @@ export function LogScreen() {
         ) : null}
         {editingPeriod
           ? (() => {
-              const p = excusedStore.periods.find(x => x.id === editingPeriod);
+              const p = excusedStore.periods.find(x => x.id === editingPeriod.id);
               if (!p) return null;
               const from = slotLabel(p.from, t as never, i18n.language);
+              // Opened from a prayer inside it: end it there, after that prayer or before it.
+              const at = editingPeriod.at;
+              const ends = at ? endChoicesAt(p, at, pickLimit) : { after: null, before: null };
+              const atName = at ? t(`prayer.${at.prayer}`) : '';
+              const endAt = (to: Slot) => {
+                // Still on: ended as "End" ends it (every open period, its fasts then offered).
+                if (p.to == null) endExcused(to);
+                else void afterExcused(editExcusedPeriod(p.id, { from: p.from, to }), () => [p.id]);
+              };
               return (
                 <RamadanChoiceSheet
                   question={{
@@ -2045,8 +2060,19 @@ export function LogScreen() {
                           defaultValue: '{{from}} – {{to}}',
                         })
                       : t('excused.periodOpen', { from, defaultValue: '{{from}} – now' }),
-                    body: '',
+                    body: [
+                      ends.after ? t('excused.endAfterHint', { prayer: atName, defaultValue: 'After: {{prayer}} counts as excused.' }) : null,
+                      ends.before ? t('excused.endBeforeHint', { prayer: atName, defaultValue: 'Before: {{prayer}} is to be logged.' }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join('\n'),
                     answers: [
+                      ...(ends.after
+                        ? [{ id: 'endAfter', label: t('excused.endAfter', { prayer: atName, defaultValue: 'End after {{prayer}}' }) }]
+                        : []),
+                      ...(ends.before
+                        ? [{ id: 'endBefore', label: t('excused.endBefore', { prayer: atName, defaultValue: 'End before {{prayer}}' }) }]
+                        : []),
                       { id: 'start', label: t('excused.changeStart', 'Change the start') },
                       ...(p.to ? [{ id: 'end', label: t('excused.changeEnd', 'Change the end') }] : []),
                       // In Ramadan: what it excuses there, to change.
@@ -2066,7 +2092,9 @@ export function LogScreen() {
                   }}
                   onAnswer={id => {
                     setEditingPeriod(null);
-                    if (id === 'scope') setScopeAsk(p.id);
+                    if (id === 'endAfter' && ends.after) endAt(ends.after);
+                    else if (id === 'endBefore' && ends.before) endAt(ends.before);
+                    else if (id === 'scope') setScopeAsk(p.id);
                     else if (id === 'remove') void afterExcused(removeExcusedPeriod(p.id), () => []);
                     else if (id === 'start')
                       setSlotPick({ kind: 'start', purpose: 'edit', id: p.id, initial: p.from, other: p.to });
