@@ -85,7 +85,7 @@ function PracticeStatsRowImpl({
         accessibilityState={{ expanded: showingOwed, disabled: owed === 0 }}
         accessibilityLabel={
           owed === 0
-            ? t('stats.nothingOwedA11y', 'Nothing owed')
+            ? t('stats.nothingOwedA11y', 'No prayers owed')
             : // `{{owed}}` rather than `{{count}}`: `count` is i18next's
               // plural selector, and Arabic would then need six forms.
               t('stats.owedA11y', '{{owed}} prayers owed, show them', {
@@ -98,11 +98,11 @@ function PracticeStatsRowImpl({
       >
         <Tile
           // A tick, not "0": under a zero the label read as a count of
-          // something called "Nothing owed", beside three tiles that count.
+          // something called "No prayers owed", beside three tiles that count.
           value={owed === 0 ? '✓' : String(owed)}
           label={
             owed === 0
-              ? t('stats.nothingOwed', 'Nothing owed')
+              ? t('stats.nothingOwed', 'No prayers owed')
               : t('stats.owedLabel', 'Prayers owed')
           }
           caption={

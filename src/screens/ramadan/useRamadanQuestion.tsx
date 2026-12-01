@@ -17,9 +17,9 @@ import { useIsActive } from '../../hooks/useIsActive';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { withUserMonthStart } from '../../hijri/userMonthStarts';
 import { dueQuestion, rowForAnswer, type EdgeAnswerId, type EdgeQuestion } from '../../ramadan/edgeQuestions';
-import { ramadanToday } from '../../ramadan/ramadanYear';
+import { addDaysKey, civilFirstDayOf, ramadanToday } from '../../ramadan/ramadanYear';
+import { calendarGregorianToHijri } from '../../hijri/convert';
 import { readRamadanAsked, updateRamadanAsked } from '../../ramadan/ramadanAsked';
-import { addDaysKey } from '../../ramadan/ramadanYear';
 import { retireAskAlerts } from '../../notifications/ramadanAlertIds';
 import { civilDayKey } from '../../hijri/islamicDay';
 import { formatCivilDay } from '../../ramadan/formatDay';
@@ -58,11 +58,17 @@ export function edgeQuestionText(
     q.kind === 'start'
       ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
       : t('ramadan.askEndTitle', 'Eid, or the 30th day?');
+  // After a "not announced yet" the first day in force is our placeholder,
+  // not the calendar's, and "the calendar puts it tomorrow" is untrue.
+  const calendarStart = civilFirstDayOf(q.year.hijriYear, 9, calendarGregorianToHijri);
+  const afterNotYet = q.kind === 'start' && !q.year.startConfirmed && calendarStart != null && q.year.start !== calendarStart;
   const body =
     q.kind === 'start'
-      ? q.moment === 'eve'
-        ? t('ramadan.askStartEveBody', { date: formatCivilDay(q.year.start, language) })
-        : t('ramadan.askStartDayBody')
+      ? afterNotYet
+        ? t('ramadan.askStartAgainBody', 'Ramadan was not announced yesterday evening. Has it been announced now?')
+        : q.moment === 'eve'
+          ? t('ramadan.askStartEveBody', { date: formatCivilDay(q.year.start, language) })
+          : t('ramadan.askStartDayBody')
       : q.moment === 'eve'
         ? t('ramadan.askEndEveBody', { eid })
         : t('ramadan.askEndPendingBody', { eid });

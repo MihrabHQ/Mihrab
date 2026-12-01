@@ -1953,7 +1953,9 @@
     "notifMakeUpTitle": "Faltan 30 días para Ramadán",
     "eidTitle": "Eid Mubarak",
     "eidDaysFasted": "Días ayunados este Ramadán: {{count}}",
-    "summaryLine": "Ayunados: {{fasted}} · Por recuperar: {{owed}}"
+    "summaryLine": "Ayunados: {{fasted}} · Por recuperar: {{owed}}",
+    "askStartAgainBody": "Ayer por la tarde no se anunció el Ramadán. ¿Se ha anunciado ya?",
+    "pendingDate": "{{ramadan}} o {{shawwal}}"
   },
   "onboarding": {
     "skip": "Omitir",
@@ -2543,13 +2545,13 @@
     "thisMonth": "este mes",
     "fastedLabel": "Ayunado",
     "owedLabel": "Rezos pendientes",
-    "nothingOwed": "Nada pendiente",
+    "nothingOwed": "Ningún rezo pendiente",
     "owedShow": "toca para ver",
     "owedHide": "mostrando ✕",
     "owedHint": "Toca un día para recuperarlo",
     "owedMore": "+{{more}} más",
     "owedA11y": "{{owed}} rezos pendientes, mostrarlos",
-    "nothingOwedA11y": "Nada pendiente"
+    "nothingOwedA11y": "Ningún rezo pendiente"
   },
   "surahReminders": {
     "groupTitle": "Recordatorios de suras",

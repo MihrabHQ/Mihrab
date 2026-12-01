@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "Noch 30 Tage bis Ramadan",
     "eidTitle": "Eid Mubarak",
     "eidDaysFasted": "Gefastete Tage in diesem Ramadan: {{count}}",
-    "summaryLine": "Gefastet: {{fasted}} · Nachzuholen: {{owed}}"
+    "summaryLine": "Gefastet: {{fasted}} · Nachzuholen: {{owed}}",
+    "askStartAgainBody": "Gestern Abend wurde der Ramadan nicht verkündet. Ist er jetzt verkündet?",
+    "pendingDate": "{{ramadan}} oder {{shawwal}}"
   },
   "onboarding": {
     "skip": "Überspringen",
@@ -2542,13 +2544,13 @@
     "thisMonth": "diesen Monat",
     "fastedLabel": "Gefastet",
     "owedLabel": "Offene Gebete",
-    "nothingOwed": "Nichts offen",
+    "nothingOwed": "Keine offenen Gebete",
     "owedShow": "tippen zum Ansehen",
     "owedHide": "wird gezeigt ✕",
     "owedHint": "Tippe auf einen Tag zum Nachholen",
     "owedMore": "+{{more}} weitere",
     "owedA11y": "{{owed}} offene Gebete, anzeigen",
-    "nothingOwedA11y": "Nichts offen"
+    "nothingOwedA11y": "Keine offenen Gebete"
   },
   "surahReminders": {
     "groupTitle": "Sura-Erinnerungen",

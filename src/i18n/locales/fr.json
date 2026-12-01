@@ -1953,7 +1953,9 @@
     "notifMakeUpTitle": "Ramadan dans 30 jours",
     "eidTitle": "Aïd Moubarak",
     "eidDaysFasted": "Jours jeûnés ce Ramadan : {{count}}",
-    "summaryLine": "Jeûnés : {{fasted}} · À rattraper : {{owed}}"
+    "summaryLine": "Jeûnés : {{fasted}} · À rattraper : {{owed}}",
+    "askStartAgainBody": "Le Ramadan n’a pas été annoncé hier soir. L’a-t-il été maintenant ?",
+    "pendingDate": "{{ramadan}} ou {{shawwal}}"
   },
   "onboarding": {
     "skip": "Passer",
@@ -2543,13 +2545,13 @@
     "thisMonth": "ce mois-ci",
     "fastedLabel": "Jeûné",
     "owedLabel": "Prières dues",
-    "nothingOwed": "Rien à rattraper",
+    "nothingOwed": "Aucune prière due",
     "owedShow": "appuyer pour voir",
     "owedHide": "affichées ✕",
     "owedHint": "Touchez un jour pour le rattraper",
     "owedMore": "+{{more}} autres",
     "owedA11y": "{{owed}} prières dues, les afficher",
-    "nothingOwedA11y": "Rien à rattraper"
+    "nothingOwedA11y": "Aucune prière due"
   },
   "surahReminders": {
     "groupTitle": "Rappels de sourates",

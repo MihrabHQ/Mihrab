@@ -148,8 +148,8 @@ describe('from Settings, in season and out of it', () => {
     expect(settingsRamadanYear('2026-11-30')).toBeNull();
   });
 
-  test("the choices: the calendar's first day and a day either side; Eid after 29 or 30", () => {
-    expect(startChoices('2027-02-07').map(c => c.start)).toEqual(['2027-02-06', '2027-02-07', '2027-02-08']);
+  test("the choices: a day before the calendar's first day to two after it; Eid after 29 or 30", () => {
+    expect(startChoices('2027-02-07').map(c => c.start)).toEqual(['2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09']);
     expect(endChoices('2027-02-07').map(c => c.start)).toEqual(['2027-03-08', '2027-03-09']);
   });
 

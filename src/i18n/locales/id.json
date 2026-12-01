@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "30 hari lagi menuju Ramadan",
     "eidTitle": "Selamat Idulfitri",
     "eidDaysFasted": "Hari berpuasa Ramadan ini: {{count}}",
-    "summaryLine": "Berpuasa: {{fasted}} · Harus diganti: {{owed}}"
+    "summaryLine": "Berpuasa: {{fasted}} · Harus diganti: {{owed}}",
+    "askStartAgainBody": "Ramadan belum diumumkan kemarin malam. Apakah sekarang sudah diumumkan?",
+    "pendingDate": "{{ramadan}} atau {{shawwal}}"
   },
   "onboarding": {
     "skip": "Lewati",
@@ -2542,13 +2544,13 @@
     "thisMonth": "bulan ini",
     "fastedLabel": "Berpuasa",
     "owedLabel": "Salat qadha",
-    "nothingOwed": "Tidak ada qadha",
+    "nothingOwed": "Tidak ada salat qadha",
     "owedShow": "ketuk untuk lihat",
     "owedHide": "ditampilkan ✕",
     "owedHint": "Ketuk hari untuk mengqadhanya",
     "owedMore": "+{{more}} lagi",
     "owedA11y": "{{owed}} salat qadha, tampilkan",
-    "nothingOwedA11y": "Tidak ada qadha"
+    "nothingOwedA11y": "Tidak ada salat qadha"
   },
   "surahReminders": {
     "groupTitle": "Pengingat surah",

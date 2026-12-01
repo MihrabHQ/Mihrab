@@ -150,9 +150,13 @@ export function settingsRamadanYear(today: string): { hijriYear: number; calenda
   return null;
 }
 
-/** The first days a settings sheet offers: the calendar's, a day either side. */
+/**
+ * The first days a settings sheet offers: a day before the calendar's to two
+ * after it — what the questions can reach (two "not announced yet"), so the
+ * date in force is always one of the choices.
+ */
 export function startChoices(calendarStart: string): DateChoice[] {
-  return [-1, 0, 1].map(o => ({ start: addDaysKey(calendarStart, o), month: 9 as const }));
+  return [-1, 0, 1, 2].map(o => ({ start: addDaysKey(calendarStart, o), month: 9 as const }));
 }
 
 /** Eid after 29 or after 30 days of the Ramadan in force. */

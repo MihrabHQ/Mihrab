@@ -210,6 +210,21 @@ export function ramadanDayOfDate(
 }
 
 /**
+ * The day after the 29th while nobody has said whether it is the 30th or
+ * Eid (the pending day): its Ramadan year, or null. Its date is not the
+ * app's to name, so the date line says both (`formatHijriLabel`).
+ */
+export function undecidedLastDay(
+  date: string,
+  today: string,
+  opts: RamadanOptions,
+): RamadanYear | null {
+  const year = ramadanYearFor(gregorianToHijri(noonOf(date)).year, today, opts);
+  if (!year || year.end !== null) return null;
+  return daysBetween(year.start, date) === 29 ? year : null;
+}
+
+/**
  * 1 Shawwal only by the calendar's guess: the app is asking and Ramadan's
  * length is still undecided. No surface names Eid on such a day — not the
  * event banner, not the widget — until the user says, or the question is

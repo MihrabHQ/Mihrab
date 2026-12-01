@@ -304,3 +304,12 @@ test('the questions alone never read the encrypted fast record', async () => {
   expect(p.map(a => a.kind)).toEqual(['ask-start']);
   expect(durableEncryptedGet).not.toHaveBeenCalled();
 });
+
+test('the first end question goes when the second comes', async () => {
+  await rescheduleRamadanAlerts({ settings: SETTINGS, week: week(), baseDate: at('2027-03-07', 0), now: at('2027-03-07', 9), fasts: [] });
+  const calls = (notifee.createTriggerNotification as jest.Mock).mock.calls;
+  const first = calls.find(c => c[0].id === 'ram-ask-end-2027-03-07');
+  const again = calls.find(c => c[0].id === 'ram-ask-end-again-2027-03-07');
+  expect(first[0].android.timeoutAfter).toBe(120 * 60_000);
+  expect(again[0].android.timeoutAfter).toBeUndefined();
+});

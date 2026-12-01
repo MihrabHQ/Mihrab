@@ -1109,3 +1109,54 @@ line; iOS.
 **Strings needing native review.** `settings.ramadanFastCheckUntil`,
 `settings.ramadanFastCheckUntilHelp` in the twelve languages other than
 English.
+
+## After T10 — the open decisions, as suggested (2026-12-01)
+
+The maintainer took every suggestion.
+
+1. **The end questions in the shade.** The first (Maghrib + 60) now times
+   out after two hours, exactly when the second arrives, so the shade
+   holds the question once (`ramadanAlerts.ts`, `timeoutAfter`).
+2. **The evening after "Not announced yet".** When the first day in force
+   is our placeholder rather than the calendar's, the sheet says "Ramadan
+   was not announced yesterday evening. Has it been announced now?"
+   (`useRamadanQuestion.tsx`). New string `ramadan.askStartAgainBody`.
+3. **The pending day's date.** `formatHijriLabel` — the one source of the
+   date line on Today, the Log, the widget, the Live Activity and
+   Settings — names the day after the 29th both ways while the app is
+   asking: "30 Ramadan 1453 or 1 Shawwal 1453" (`undecidedLastDay` in
+   the core). Once answered, once the question is over, or with the
+   questions off, one date again. New string `ramadan.pendingDate`.
+4. **Settings' first-day choices** now run from a day before the
+   calendar's to two after — what two "not yet" answers can reach — so
+   the date in force is always one of them.
+5. **The grid**: a day not fasted is a small muted dot under the number,
+   on a plain cell; the line through the number and the grey cell are
+   gone.
+6. **"No prayers owed"** for the Log's zero state (and its screen-reader
+   label), in all 13 languages — the existing two keys re-worded, no new
+   key.
+7. 747 kept on the hadith link; 8. the smaller ones left as they are —
+   no change.
+
+**Tests added.** `ramadanDecisions.test.ts` (5): the pending day named
+both ways; one date once answered either way; the calendar's date once
+the question is over or the questions are off; other days untouched; the
+evening after "not yet" worded for it. `ramadanAlerts` (the first end
+question times out at the second, the second does not);
+`ramadanEdgeQuestions` (the four start choices); `practiceStatsRow` ("No
+prayers owed").
+
+**Commands run.** `npm run preflight`: green — 773 suites, 11,196 tests.
+
+**Checked on a device.** The grid dot under a round "6" (1447, marked and
+then unmarked again: the debug app's record is as it was); "No prayers
+owed" on the Log; the pending day of 1453 (13 Jan 2032, unanswered):
+"30 Ramadan 1453 or 1 Shawwal 1453" over the question row. Clock and zone
+put back. Screenshots in `~/Downloads/mihrab-ramadan-review/decisions/`.
+Not on a device: the timed-out first question, the new evening sentence,
+the four settings choices (by test).
+
+**Strings needing native review.** `ramadan.askStartAgainBody`,
+`ramadan.pendingDate`, and the reworded `stats.nothingOwed` /
+`stats.nothingOwedA11y`, in the twelve languages other than English.

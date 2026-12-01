@@ -42,6 +42,7 @@ import { flushRecordSync } from '../sync/recordChanged';
 import { civilDayKey } from '../hijri/islamicDay';
 import type { RamadanOptions } from '../ramadan/ramadanSettings';
 import {
+  ASK_END_AGAIN_AFTER,
   planRamadanAlerts,
   type PlannedRamadanAlert,
   type RamadanAlertSwitches,
@@ -260,6 +261,9 @@ export async function rescheduleRamadanAlerts(params: {
             pressAction: { id: 'default' },
             // "Imsak in 45 min." is untrue after Imsak: it goes then.
             ...(a.kind === 'suhoor' ? { timeoutAfter: switches.suhoorLeadMinutes * 60_000 } : null),
+            // The first end question goes when the second comes, so the
+            // shade never holds the same question twice.
+            ...(a.kind === 'ask-end' ? { timeoutAfter: ASK_END_AGAIN_AFTER * 60_000 } : null),
             ...(fastLog
               ? {
                   actions: [

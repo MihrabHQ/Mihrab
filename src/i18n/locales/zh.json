@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "距斋月还有 30 天",
     "eidTitle": "开斋节吉庆",
     "eidDaysFasted": "本斋月已封斋天数：{{count}}",
-    "summaryLine": "已封斋：{{fasted}} · 待补：{{owed}}"
+    "summaryLine": "已封斋：{{fasted}} · 待补：{{owed}}",
+    "askStartAgainBody": "昨晚尚未宣布斋月开始。现在宣布了吗？",
+    "pendingDate": "{{ramadan}} 或 {{shawwal}}"
   },
   "onboarding": {
     "skip": "跳过",
@@ -2542,13 +2544,13 @@
     "thisMonth": "本月",
     "fastedLabel": "封斋",
     "owedLabel": "待补拜功",
-    "nothingOwed": "无待补",
+    "nothingOwed": "无待补拜功",
     "owedShow": "点按查看",
     "owedHide": "显示中 ✕",
     "owedHint": "点按某天进行补拜",
     "owedMore": "+{{more}} 更多",
     "owedA11y": "{{owed}} 项待补拜功，显示",
-    "nothingOwedA11y": "无待补"
+    "nothingOwedA11y": "无待补拜功"
   },
   "surahReminders": {
     "groupTitle": "章节提醒",

@@ -2019,7 +2019,9 @@
     "notifMakeUpTitle": "До Рамадана 30 дней",
     "eidTitle": "Ид мубарак",
     "eidDaysFasted": "Дней поста в этот Рамадан: {{count}}",
-    "summaryLine": "Постился: {{fasted}} · К возмещению: {{owed}}"
+    "summaryLine": "Постился: {{fasted}} · К возмещению: {{owed}}",
+    "askStartAgainBody": "Вчера вечером Рамадан не объявили. Объявили ли его теперь?",
+    "pendingDate": "{{ramadan}} или {{shawwal}}"
   },
   "onboarding": {
     "skip": "Пропустить",
@@ -2623,13 +2625,13 @@
     "thisMonth": "в этом месяце",
     "fastedLabel": "Пост",
     "owedLabel": "Пропущенные намазы",
-    "nothingOwed": "Нет пропущенных",
+    "nothingOwed": "Нет пропущенных намазов",
     "owedShow": "нажмите, чтобы увидеть",
     "owedHide": "показаны ✕",
     "owedHint": "Нажмите на день, чтобы восполнить",
     "owedMore": "+{{more}} ещё",
     "owedA11y": "Пропущенных намазов: {{owed}}, показать",
-    "nothingOwedA11y": "Нет пропущенных"
+    "nothingOwedA11y": "Нет пропущенных намазов"
   },
   "surahReminders": {
     "groupTitle": "Напоминания о сурах",

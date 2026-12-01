@@ -8,6 +8,9 @@
  */
 import i18n from '../i18n';
 import { gregorianToHijri } from './convert';
+import { civilDayKey } from './islamicDay';
+import { undecidedLastDay } from '../ramadan/ramadanYear';
+import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 
 const HIJRI_MONTHS_EN = [
   'Muharram',
@@ -31,14 +34,33 @@ function toArabicIndic(n: number): string {
   return String(n).replace(/\d/g, c => ARABIC_INDIC[Number(c)]);
 }
 
-export function formatHijriLabel(d: Date): string {
-  const h = gregorianToHijri(d);
-  const monthKey = `hijri.month_${h.month}`;
+function hijriText(dayN: number, monthN: number, yearN: number): string {
+  const monthKey = `hijri.month_${monthN}`;
   const month = i18n.exists(monthKey)
     ? i18n.t(monthKey)
-    : HIJRI_MONTHS_EN[h.month - 1];
+    : HIJRI_MONTHS_EN[monthN - 1];
   const arabic = (i18n.language || '').slice(0, 2) === 'ar';
-  const day = arabic ? toArabicIndic(h.day) : String(h.day);
-  const year = arabic ? toArabicIndic(h.year) : String(h.year);
+  const day = arabic ? toArabicIndic(dayN) : String(dayN);
+  const year = arabic ? toArabicIndic(yearN) : String(yearN);
   return `${day} ${month} ${year}`;
+}
+
+/**
+ * `d`'s Hijri date — except on the day after the 29th of Ramadan while the
+ * app is still asking whether it is the 30th or Eid, which is named both
+ * ways ("30 Ramadan 1449 or 1 Shawwal 1449"): either alone would be the app
+ * answering the question it has just asked (`undecidedLastDay`).
+ */
+export function formatHijriLabel(d: Date, now: Date = new Date()): string {
+  const pending = undecidedLastDay(civilDayKey(d), civilDayKey(now), currentRamadanOptions());
+  if (pending) {
+    return i18n.t('ramadan.pendingDate', {
+      ramadan: hijriText(30, 9, pending.hijriYear),
+      shawwal: hijriText(1, 10, pending.hijriYear),
+      defaultValue: '{{ramadan}} or {{shawwal}}',
+      interpolation: { escapeValue: false },
+    });
+  }
+  const h = gregorianToHijri(d);
+  return hijriText(h.day, h.month, h.year);
 }

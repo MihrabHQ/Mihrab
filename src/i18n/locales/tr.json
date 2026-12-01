@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "Ramazan'a 30 gün kaldı",
     "eidTitle": "Bayramınız mübarek olsun",
     "eidDaysFasted": "Bu Ramazan tutulan oruç: {{count}}",
-    "summaryLine": "Tutulan: {{fasted}} · Kaza: {{owed}}"
+    "summaryLine": "Tutulan: {{fasted}} · Kaza: {{owed}}",
+    "askStartAgainBody": "Ramazan dün akşam ilan edilmedi. Şimdi ilan edildi mi?",
+    "pendingDate": "{{ramadan}} veya {{shawwal}}"
   },
   "onboarding": {
     "skip": "Atla",
@@ -2542,13 +2544,13 @@
     "thisMonth": "bu ay",
     "fastedLabel": "Oruç",
     "owedLabel": "Kaza namazı",
-    "nothingOwed": "Kaza yok",
+    "nothingOwed": "Kaza namazı yok",
     "owedShow": "görmek için dokun",
     "owedHide": "gösteriliyor ✕",
     "owedHint": "Kaza etmek için bir güne dokunun",
     "owedMore": "+{{more}} daha",
     "owedA11y": "{{owed}} kaza namazı, göster",
-    "nothingOwedA11y": "Kaza yok"
+    "nothingOwedA11y": "Kaza namazı yok"
   },
   "surahReminders": {
     "groupTitle": "Sure hatırlatıcıları",

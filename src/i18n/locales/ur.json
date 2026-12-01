@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "رمضان میں ۳۰ دن باقی",
     "eidTitle": "عید مبارک",
     "eidDaysFasted": "اس رمضان میں رکھے گئے روزے: {{count}}",
-    "summaryLine": "رکھے: {{fasted}} · قضا باقی: {{owed}}"
+    "summaryLine": "رکھے: {{fasted}} · قضا باقی: {{owed}}",
+    "askStartAgainBody": "کل شام رمضان کا اعلان نہیں ہوا تھا۔ کیا اب اعلان ہو گیا ہے؟",
+    "pendingDate": "{{ramadan}} یا {{shawwal}}"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",
@@ -2542,13 +2544,13 @@
     "thisMonth": "اس ماہ",
     "fastedLabel": "روزے",
     "owedLabel": "قضا نمازیں",
-    "nothingOwed": "کوئی قضا نہیں",
+    "nothingOwed": "کوئی قضا نماز نہیں",
     "owedShow": "دیکھنے کے لیے دبائیں",
     "owedHide": "دکھائی جا رہی ✕",
     "owedHint": "قضا کرنے کے لیے دن پر دبائیں",
     "owedMore": "+{{more}} مزید",
     "owedA11y": "{{owed}} قضا نمازیں، دکھائیں",
-    "nothingOwedA11y": "کوئی قضا نہیں"
+    "nothingOwedA11y": "کوئی قضا نماز نہیں"
   },
   "surahReminders": {
     "groupTitle": "سورتوں کی یاد دہانی",

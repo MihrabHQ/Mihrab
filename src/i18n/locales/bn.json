@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "রমজান আসতে ৩০ দিন বাকি",
     "eidTitle": "ঈদ মোবারক",
     "eidDaysFasted": "এই রমজানে রোজা রাখা দিন: {{count}}",
-    "summaryLine": "রোজা রাখা: {{fasted}} · কাজা বাকি: {{owed}}"
+    "summaryLine": "রোজা রাখা: {{fasted}} · কাজা বাকি: {{owed}}",
+    "askStartAgainBody": "গতকাল সন্ধ্যায় রমজান ঘোষণা করা হয়নি। এখন কি ঘোষণা করা হয়েছে?",
+    "pendingDate": "{{ramadan}} অথবা {{shawwal}}"
   },
   "onboarding": {
     "skip": "এড়িয়ে যান",
@@ -2542,13 +2544,13 @@
     "thisMonth": "এই মাসে",
     "fastedLabel": "রোজা",
     "owedLabel": "কাজা নামাজ",
-    "nothingOwed": "কোনো কাজা নেই",
+    "nothingOwed": "কোনো কাজা নামাজ নেই",
     "owedShow": "দেখতে চাপুন",
     "owedHide": "দেখানো হচ্ছে ✕",
     "owedHint": "কাজা আদায় করতে দিনে চাপুন",
     "owedMore": "+{{more}} আরও",
     "owedA11y": "{{owed}}টি কাজা নামাজ, দেখান",
-    "nothingOwedA11y": "কোনো কাজা নেই"
+    "nothingOwedA11y": "কোনো কাজা নামাজ নেই"
   },
   "surahReminders": {
     "groupTitle": "সূরার রিমাইন্ডার",

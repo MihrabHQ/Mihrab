@@ -1956,7 +1956,9 @@
     "notifMakeUpTitle": "بقي على رمضان ٣٠ يومًا",
     "eidTitle": "عيد مبارك",
     "eidDaysFasted": "أيام الصيام في رمضان هذا: {{count}}",
-    "summaryLine": "صِيمَ: {{fasted}} · للقضاء: {{owed}}"
+    "summaryLine": "صِيمَ: {{fasted}} · للقضاء: {{owed}}",
+    "askStartAgainBody": "لم يُعلَن رمضان مساء أمس. هل أُعلن الآن؟",
+    "pendingDate": "{{ramadan}} أو {{shawwal}}"
   },
   "onboarding": {
     "skip": "تخطي",
@@ -2550,13 +2552,13 @@
     "thisMonth": "هذا الشهر",
     "fastedLabel": "صيام",
     "owedLabel": "صلوات فائتة",
-    "nothingOwed": "لا شيء فائت",
+    "nothingOwed": "لا صلوات فائتة",
     "owedShow": "اضغط للعرض",
     "owedHide": "معروضة ✕",
     "owedHint": "اضغط على يوم لقضائه",
     "owedMore": "+{{more}} أخرى",
     "owedA11y": "{{owed}} صلوات فائتة، اعرضها",
-    "nothingOwedA11y": "لا شيء فائت"
+    "nothingOwedA11y": "لا صلوات فائتة"
   },
   "surahReminders": {
     "groupTitle": "تذكير بالسور",

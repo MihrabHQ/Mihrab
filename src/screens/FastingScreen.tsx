@@ -255,12 +255,7 @@ export function FastingScreen() {
                   style={[
                     styles.gridCell,
                     {
-                      backgroundColor:
-                        cell.state === 'fasted'
-                          ? palette.accent
-                          : cell.state === 'not-fasted'
-                            ? palette.controlBg
-                            : palette.bg,
+                      backgroundColor: cell.state === 'fasted' ? palette.accent : palette.bg,
                       borderColor: isToday ? palette.accent : palette.border,
                       borderRadius: RADIUS.xs,
                     },
@@ -273,12 +268,16 @@ export function FastingScreen() {
                       {
                         color: cell.state === 'fasted' ? palette.bg : palette.text,
                         fontWeight: isToday ? '500' : '400',
-                        textDecorationLine: cell.state === 'not-fasted' ? 'line-through' : 'none',
                       },
                     ]}
                     maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
                     {cell.day}
                   </Text>
+                  {/* Not fasted: a dot under the number. A line through it
+                      vanished into round digits (6, 8, 9). */}
+                  {cell.state === 'not-fasted' ? (
+                    <View style={[styles.missedDot, { backgroundColor: palette.muted }]} />
+                  ) : null}
                 </Pressable>
               );
             })}
@@ -437,6 +436,7 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.35 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   gridCell: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  missedDot: { position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, alignSelf: 'center' },
   reminderCard: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1952,7 +1952,9 @@
     "notifMakeUpTitle": "Ramadan is 30 days away",
     "eidTitle": "Eid Mubarak",
     "eidDaysFasted": "Days fasted this Ramadan: {{count}}",
-    "summaryLine": "Fasted: {{fasted}} · To make up: {{owed}}"
+    "summaryLine": "Fasted: {{fasted}} · To make up: {{owed}}",
+    "askStartAgainBody": "Ramadan was not announced yesterday evening. Has it been announced now?",
+    "pendingDate": "{{ramadan}} or {{shawwal}}"
   },
   "onboarding": {
     "skip": "Skip",
@@ -2542,13 +2544,13 @@
     "thisMonth": "this month",
     "fastedLabel": "Fasted",
     "owedLabel": "Prayers owed",
-    "nothingOwed": "Nothing owed",
+    "nothingOwed": "No prayers owed",
     "owedShow": "tap to see",
     "owedHide": "showing ✕",
     "owedHint": "Tap a day to make it up",
     "owedMore": "+{{more}} more",
     "owedA11y": "{{owed}} prayers owed, show them",
-    "nothingOwedA11y": "Nothing owed"
+    "nothingOwedA11y": "No prayers owed"
   },
   "surahReminders": {
     "groupTitle": "Surah reminders",
