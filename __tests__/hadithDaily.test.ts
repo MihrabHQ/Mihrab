@@ -12,7 +12,7 @@ jest.mock('../src/hadith/packs', () => ({
 import fs from 'fs';
 import path from 'path';
 import { AGREED_IDS } from '../src/hadith/catalog';
-import { dailyHadithId, dailyIndex, dayNumber, strideFor } from '../src/hadith/daily';
+import { cycleOrder, DAILY_AREAS, DAILY_IDS, dailyHadithId, dailyIndex, dayNumber } from '../src/hadith/daily';
 
 describe('the hadith of the day', () => {
   it('is one of the hadith al-Bukhārī and Muslim both report', () => {
@@ -38,30 +38,51 @@ describe('the hadith of the day', () => {
     expect(dayNumber(2028, 3, 1) - dayNumber(2028, 2, 28)).toBe(2);
   });
 
-  it('comes round to every hadith once before any twice', () => {
-    const n = AGREED_IDS.length;
-    const seen = new Set<number>();
-    for (let d = 0; d < n; d++) seen.add(dailyIndex(d, n));
-    expect(seen.size).toBe(n);
-    // And on from where it began.
-    expect(dailyIndex(n, n)).toBe(dailyIndex(0, n));
-  });
+  const n = DAILY_IDS.length;
+  /** The list's positions, day by day, for `cycles` whole cycles from cycle `from`. */
+  const days = (from: number, cycles: number) =>
+    Array.from({ length: n * cycles }, (_, k) => dailyIndex(from * n + k, n, DAILY_AREAS));
 
-  it('does not walk the list in its own order: two days running are not neighbours', () => {
-    const n = AGREED_IDS.length;
-    let neighbours = 0;
-    for (let d = 0; d < 365; d++) if (Math.abs(dailyIndex(d + 1, n) - dailyIndex(d, n)) <= 1) neighbours++;
-    expect(neighbours).toBe(0);
-  });
-
-  it('steps by a number that shares no factor with the list’s length, whatever that comes to be', () => {
-    for (const n of [1, 2, 613, 1226, 1243, 1300, 3065]) {
-      const s = strideFor(n);
-      const seen = new Set<number>();
-      for (let d = 0; d < n; d++) seen.add(dailyIndex(d, n));
-      expect([n, seen.size]).toEqual([n, n]);
-      expect(s).toBeGreaterThanOrEqual(613);
+  it('shows every hadith once in each cycle, before any comes twice — cycle after cycle', () => {
+    for (const from of [-3, 0, 1, 7, 40]) {
+      const seq = days(from, 3);
+      for (let c = 0; c < 3; c++) expect(new Set(seq.slice(c * n, (c + 1) * n)).size).toBe(n);
     }
+    // And for lists of any length.
+    for (const len of [1, 2, 3, 5, 104, 613, 1243]) {
+      const seen = new Set(Array.from({ length: len }, (_, d) => dailyIndex(len * 4 + d, len)));
+      expect([len, seen.size]).toEqual([len, len]);
+    }
+  });
+
+  it('is shuffled: another order every cycle, and not the list\'s own order or a fixed step', () => {
+    const orders = [0, 1, 2, 3].map(c => cycleOrder(c, n, DAILY_AREAS).join());
+    expect(new Set(orders).size).toBe(4);
+    const seq = days(0, 1);
+    // Not the list walked in its order, nor at a fixed step (it was 11 back, every day).
+    const steps = new Set(seq.slice(1).map((p, i) => (p - seq[i] + n) % n));
+    expect(steps.size).toBeGreaterThan(n / 3);
+    let neighbours = 0;
+    for (let k = 1; k < n; k++) if (Math.abs(seq[k] - seq[k - 1]) <= 1) neighbours++;
+    expect(neighbours).toBeLessThanOrEqual(6);
+  });
+
+  it('is the same for everyone: the same date, the same hadith, however often it is asked', () => {
+    const a = days(5, 2);
+    cycleOrder(99, n, DAILY_AREAS); // another cycle asked for in between
+    expect(days(5, 2)).toEqual(a);
+  });
+
+  it('never the same hadith two days running, across the join of two cycles too', () => {
+    const seq = days(-2, 12);
+    for (let k = 1; k < seq.length; k++) expect(seq[k]).not.toBe(seq[k - 1]);
+  });
+
+  it('two days running are not of one subject area, cycle after cycle', () => {
+    expect(DAILY_AREAS.length).toBe(n);
+    const seq = days(-2, 12);
+    const clashes = seq.slice(1).filter((p, i) => DAILY_AREAS[p] === DAILY_AREAS[seq[i]]).length;
+    expect(clashes).toBe(0);
   });
 
   it('works for a day before the first, and says nothing of an empty list', () => {

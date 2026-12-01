@@ -7,7 +7,10 @@
  *   node scripts/hadith/daily-list.js --packs <dir>    # or this folder of packs (henc/all/en.json, categories/en.json)
  *   node scripts/hadith/daily-list.js --check          # exits 1 if what is written is not what this writes
  *
- * Writes src/hadith/daily.json (the ids, in "Agreed upon"'s order) and
+ * Writes src/hadith/daily.json (the ids, in "Agreed upon"'s order, each
+ * with its subject area — the second level of HadeethEnc's tree its first
+ * chosen topic is under, which the day's order uses to keep two days
+ * running apart, src/hadith/daily.ts) and
  * docs/hadith/daily-review.md (every candidate, picked or not, with its
  * title and topics — what a reviewer reads).
  *
@@ -86,7 +89,11 @@ function candidates(agreedIds, en, tree) {
     const tags = Array.isArray(e.c) ? e.c : [];
     if (tags.some(t => under(t, exclude))) continue;
     if (!tags.some(t => under(t, include))) continue;
-    out.push({ id, title: String(e.t ?? '').replace(/\s+/g, ' ').trim(), topics: tags.map(t => name.get(t) ?? t) });
+    // Its subject area: where in the tree its first topic among the chosen ones sits, one below the root.
+    const chosen = tags.find(t => under(t, include)) ?? tags[0];
+    let area = chosen;
+    for (let n = 0; parent.get(area) != null && parent.get(parent.get(area)) != null && n < 50; n++) area = parent.get(area);
+    out.push({ id, area, title: String(e.t ?? '').replace(/\s+/g, ' ').trim(), topics: tags.map(t => name.get(t) ?? t) });
   }
   return out;
 }
@@ -151,6 +158,8 @@ function main() {
     reviewed: picksFile.reviewed === true,
     ids: agreed.filter(id => picked.has(id)),
   };
+  const areaOf = new Map(cands.map(c => [c.id, c.area]));
+  file.areas = file.ids.map(id => areaOf.get(id));
   const text = `${JSON.stringify(file, null, 1)}\n`;
   const doc = review(cands, picked, en.retrieved ?? 'unknown');
   console.log(`${agreed.length} agreed upon · ${cands.length} candidates · ${file.ids.length} picked`);
