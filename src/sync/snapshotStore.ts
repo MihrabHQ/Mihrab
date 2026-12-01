@@ -144,8 +144,13 @@ export async function writeData(
   const jobs: Array<Promise<unknown>> = [];
   if (touched.prayers) {
     jobs.push(durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next.prayers)));
-    // The excused periods travel with the prayers (`snapshot.ts`).
-    jobs.push(durableEncryptedSet(EXCUSED_KEY, JSON.stringify(next.excused)));
+    // The excused periods travel with the prayers (`snapshot.ts`), and the
+    // check-in follows a period another device opened or closed.
+    jobs.push(
+      durableEncryptedSet(EXCUSED_KEY, JSON.stringify(next.excused)).then(() =>
+        (require('../excused/excusedStore') as typeof import('../excused/excusedStore')).afterChange(next.excused),
+      ),
+    );
   }
   if (touched.fasting) {
     jobs.push(durableEncryptedSet(FASTING_KEY, JSON.stringify(next.fasting)));

@@ -1424,3 +1424,101 @@ the periods strictly, like the journal.
 `journal.quickLogExcused` — twelve languages. German uses "Entfällt"
 (lapses) rather than a word naming a person; Arabic معفاة and Urdu معاف
 agree with "prayer" (صلاة), not with the person.
+
+## T13 — Excused: the switch, the periods, the check-in (2026-12-01)
+
+**What changed for the user.** "Excused days" is a switch in the Log's
+options (⋯) and in Settings › Notifications › Log, off by default, with
+one line of help that names no reason. While it is on:
+- today's Log page has a row "Excused from now · Started earlier…"; once
+  on, "Excused since Tuesday, December 1, Asr · End · Ended earlier…".
+  "From now" and "End" use the current prayer (before today's Fajr,
+  yesterday's Isha); without today's times they open the picker;
+- the picker is a day and one of the five, refusing a prayer that has
+  not come, an end at or before its start and a start at or after its
+  end, and saying why;
+- the options sheet adds "Keep on this device only", "Days before the
+  check-in" (3, 7, 14, 30, never) and the periods — each opens Change the
+  start / Change the end / Remove — and "Add a past period";
+- the Log's rows say "Excused" beside the time of an excused prayer and
+  drop the "on time" suggestion; the four buttons stay, so it can still
+  be logged;
+- one check-in notification at midday, `checkInDays` after the start:
+  "A setting on your Log is still on. Tap to review.", opening the Log.
+Switching the feature off hides all of it and keeps the periods, which
+then count nowhere.
+
+**Files.** New: `src/excused/excusedSlots.ts` (`currentSlot`,
+`slotRefusal`, `checkInAt`, `addSlotDays`), `src/excused/useExcusedPrint.ts`,
+`src/notifications/excusedCheckIn.ts`, `src/screens/log/ExcusedRow.tsx`,
+`src/screens/log/ExcusedSlotPicker.tsx`. Changed: `excused/excused.ts`
+(`addPeriod`, `excusedFnFor`), `excused/excusedStore.ts`
+(`addExcusedPeriod`, `afterChange` → the check-in), `screens/LogScreen.tsx`,
+`screens/log/LogOptionsSheet.tsx`, `screens/settings/LogRemindersGroup.tsx`,
+`screens/HomeScreen.tsx` + `screens/home/writeTodayAlerts.ts` (the
+periods in the end-of-day and alert prints), `notifications/notificationRoute.ts`
+(`ROUTE_LOG`), `sync/snapshotStore.ts` (a sync round reschedules the
+check-in), the T12 readers now through `excusedFnFor`, 13 locales
+(30 keys), `__tests__/syncCompleteness.test.ts` (`exc-`).
+
+**Tests added.** `__tests__/excusedCheckIn.test.ts`: the current prayer
+(after Asr, at Dhuhr, after Isha, before Fajr across a month end, no
+times); the picker's limits; the check-in's day and hour, never when off,
+set to never, or nothing on; scheduled once with neutral text and the
+Log's route, opened by the route; cancelled first every time; through
+the store: scheduled on, moved when the start is edited, cancelled when
+ended. `__tests__/excusedRow.test.tsx` (rendered): the row's two states
+and their buttons, no reason or person named; the picker takes the
+current prayer, refuses a future start and cannot save it, will not step
+past today, refuses an end before the start and accepts the next day.
+`excusedJournalUntouched.test.ts` now switches the feature on before
+"log all" (off keeps the periods without applying them).
+
+**Commands run and their result.** `npm run preflight` green: 782 suites,
+11,372 tests (and again before the commit). On the way: a hooks lint
+error (`pickLimit` memoised), the Russian term check (намаз, not
+молитва, so "excused" is masculine — T12's two strings too), and the
+source check on Today's print (the print line kept as it was; the
+periods ride a field of their own).
+
+**Checked on a device.** `Mihrab_Shots_37`: switched on in the options
+at 14:46 → Asr onward excused, Fajr and Dhuhr untouched, three dots on
+the graph; at 17:00 Maghrib logged by hand inside it — logged, its dot
+gone; the next day at 14:00 "Ended earlier…" at Dhuhr → Fajr of the
+second excused, Dhuhr not, the row back to "Excused from now"; Today
+showed only Fajr's quiet check. Arabic: both states of the row, right to
+left. Found and fixed: the row was not inset like the prayers below it;
+the day and prayer were joined with a Latin comma in Arabic
+(`excused.slot`, "،" in Arabic and Urdu, "，" in Chinese). Put back:
+store emptied, feature off, English, automatic time, the Maghrib entry
+cleared. Screenshots in `~/Downloads/mihrab-ramadan-review/T13/`.
+
+**Not verified.** The check-in delivered on a device (by test); a
+period arriving by sync; the end-of-day prompt and second-time alerts
+rewritten on a device after a switch (by the print, not watched); the
+streak through a whole excused stretch on a device (by test in T12);
+Settings' copy of the switch on a device; iOS, web, desktop.
+
+**Differences from the plan and why.**
+- Switching the feature off keeps the periods and stops them counting
+  anywhere (`excusedFnFor`): otherwise the graph would carry marks with
+  no key, and someone who switched it off would still see prayers
+  excused.
+- The check-in rides the end-of-day prompt's channel: a channel of its
+  own would put a name for this feature in the system's notification
+  settings.
+- The check-in days are 3, 7, 14, 30 or never, shown as bare numbers —
+  no plural forms in twelve languages for one label.
+- The Log's rows: "Excused" beside the time, no suggestion, buttons kept
+  (the open question from T12, taken this way; see below).
+
+**For the maintainer to decide.**
+1. The Log's rows for an excused prayer — as built above, or hide the
+   buttons behind "Excused" too?
+2. The help line: "Mark days without prayer, so they count neither for
+   nor against your record." — is that the wording you want?
+
+**Strings needing native review.** All 30 `excused.*` keys in twelve
+languages, and T12's `log.excusedLegend` / `journal.quickLogExcused`
+(Russian changed to the masculine for намаз). Arabic uses معفاة (agreeing
+with صلاة), no gendered address anywhere.

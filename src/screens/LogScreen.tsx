@@ -106,8 +106,20 @@ import {
 import { upcomingPrayers } from '../journal/upcoming';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
-import { excusedFn, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
-import { storedExcusedFn } from '../excused/excusedStore';
+import { excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
+import {
+  addExcusedPeriod,
+  editExcusedPeriod,
+  removeExcusedPeriod,
+  setExcusedPreferences,
+  setExcusedThisDeviceOnly,
+  storedExcusedFn,
+  switchExcusedOff,
+  switchExcusedOn,
+} from '../excused/excusedStore';
+import { currentSlot } from '../excused/excusedSlots';
+import { ExcusedRow, slotLabel } from './log/ExcusedRow';
+import { ExcusedSlotPicker } from './log/ExcusedSlotPicker';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
 import { installedOnDay } from '../journal/installDate';
@@ -499,7 +511,7 @@ export function LogScreen() {
    * as the journal: out of the streaks and the graph's gaps, and left alone
    * by every fill. With no periods it excuses nothing.
    */
-  const excused = useMemo(() => excusedFn(store.excused.periods), [store.excused]);
+  const excused = useMemo(() => excusedFnFor(store.excused), [store.excused]);
   const excusedRef = useRef(excused);
   excusedRef.current = excused;
   useEffect(() => {
@@ -890,6 +902,56 @@ export function LogScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isToday, dayTimes, minuteTick],
   );
+
+  /**
+   * ── Excused days (docs/ramadan-excused-plan.md §4.6, T13) ────────────
+   *
+   * The row on today's page, the pickers behind it, and the options
+   * sheet's section. All of it only while the feature is on; turning it off
+   * hides the controls and keeps the periods.
+   */
+  const excusedStore = store.excused;
+  const openPeriod = useMemo(() => openPeriods(excusedStore.periods)[0] ?? null, [excusedStore]);
+  const todayTimes = state.phase === 'ready' ? state.today : undefined;
+  /** The current prayer, or null without today's times (then the picker). */
+  const nowSlot = useMemo(
+    () => currentSlot(new Date(), todayTimes),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [todayTimes, minuteTick],
+  );
+  /** Nothing after this can be picked: the current prayer, or today's Isha without times. */
+  const pickLimit = useMemo<Slot>(() => nowSlot ?? { date: today, prayer: 'Isha' }, [nowSlot, today]);
+  type SlotPick = {
+    kind: 'start' | 'end';
+    purpose: 'on' | 'off' | 'edit' | 'add-start' | 'add-end';
+    initial: Slot;
+    other: Slot | null;
+    id?: string;
+  };
+  const [slotPick, setSlotPick] = useState<SlotPick | null>(null);
+  const [editingPeriod, setEditingPeriod] = useState<string | null>(null);
+  const [checkInOpen, setCheckInOpen] = useState(false);
+
+  const onPickSlot = useCallback(
+    (slot: Slot) => {
+      const pick = slotPick;
+      setSlotPick(null);
+      if (!pick) return;
+      if (pick.purpose === 'on') void switchExcusedOn(slot);
+      else if (pick.purpose === 'off') void switchExcusedOff(slot);
+      else if (pick.purpose === 'add-start') {
+        // Then the end, held against this start.
+        setSlotPick({ kind: 'end', purpose: 'add-end', initial: pickLimit, other: slot });
+      } else if (pick.purpose === 'add-end' && pick.other) void addExcusedPeriod(pick.other, slot);
+      else if (pick.purpose === 'edit' && pick.id) {
+        const p = excusedStore.periods.find(x => x.id === pick.id);
+        if (!p) return;
+        void editExcusedPeriod(p.id, pick.kind === 'start' ? { from: slot, to: p.to } : { from: p.from, to: slot });
+      }
+    },
+    [slotPick, excusedStore, pickLimit],
+  );
+
 
   /**
    * "Mark all on time" fills the prayers that HAVE HAPPENED and no others.
@@ -1360,9 +1422,35 @@ export function LogScreen() {
             )}
           </View>
 
+          {excusedStore.enabled && isToday ? (
+            <View style={styles.excusedSection}>
+            <ExcusedRow
+              since={openPeriod?.from ?? null}
+              onStartNow={() =>
+                nowSlot
+                  ? void switchExcusedOn(nowSlot)
+                  : setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null })
+              }
+              onStartEarlier={() => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null })}
+              onEndNow={() =>
+                nowSlot
+                  ? void switchExcusedOff(nowSlot)
+                  : setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null })
+              }
+              onEndEarlier={() =>
+                setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null })
+              }
+            />
+            </View>
+          ) : null}
+
           <View style={styles.panelSection}>
             {PRAYERS.map((prayer, index) => {
               const current = getEntryStatus(entries, selected, prayer);
+              // Inside a period and not logged: said beside the time, and
+              // no "on time" suggested — nothing was owed. The chips stay,
+              // so it can still be logged (§4.6).
+              const prayerExcused = excusedStore.enabled && !current && excused(selected, prayer);
               const draft = draftNotes[prayer] ?? '';
               const savedNote = entries.find(
                 e => e.date === selected && e.prayer === prayer,
@@ -1414,6 +1502,11 @@ export function LogScreen() {
                         ]}
                       >
                         {clock(time)}
+                      </Text>
+                    ) : null}
+                    {prayerExcused ? (
+                      <Text style={[styles.prayerTime, { color: palette.muted }]}>
+                        {t('log.excusedLegend', 'Excused')}
                       </Text>
                     ) : null}
                     <View style={styles.headSpacer} />
@@ -1475,7 +1568,7 @@ export function LogScreen() {
                           selected={current === s}
                           // The answer the app expects but has not been
                           // given: the light tint, not the fill.
-                          suggested={!current && s === 'on-time'}
+                          suggested={!current && !prayerExcused && s === 'on-time'}
                           disabled={notYet}
                           onPress={() => onMark(prayer, s)}
                         />
@@ -1700,9 +1793,85 @@ export function LogScreen() {
           onMonthFill={runMonthFill}
           onReset={() => setResetOpen(true)}
           showExcusedKey={store.excused.enabled}
+          excused={{
+            enabled: excusedStore.enabled,
+            thisDeviceOnly: excusedStore.thisDeviceOnly,
+            checkInDays: excusedStore.checkInDays,
+            periods: livePeriods(excusedStore.periods).slice().reverse(),
+            onEnabled: v => void setExcusedPreferences({ enabled: v }),
+            onThisDeviceOnly: v => void setExcusedThisDeviceOnly(v),
+            onCheckIn: () => setCheckInOpen(true),
+            onEdit: id => setEditingPeriod(id),
+            onAdd: () =>
+              setSlotPick({ kind: 'start', purpose: 'add-start', initial: pickLimit, other: null }),
+          }}
           reminderOn={settings.endOfDayLogReminderEnabled}
           onReminderChange={v => updateSettings({ endOfDayLogReminderEnabled: v })}
         />
+
+        {slotPick ? (
+          <ExcusedSlotPicker
+            visible
+            kind={slotPick.kind}
+            initial={slotPick.initial}
+            current={pickLimit}
+            other={slotPick.other}
+            onPick={onPickSlot}
+            onClose={() => setSlotPick(null)}
+          />
+        ) : null}
+        {editingPeriod
+          ? (() => {
+              const p = excusedStore.periods.find(x => x.id === editingPeriod);
+              if (!p) return null;
+              const from = slotLabel(p.from, t as never, i18n.language);
+              return (
+                <RamadanChoiceSheet
+                  question={{
+                    title: p.to
+                      ? t('excused.periodRange', {
+                          from,
+                          to: slotLabel(p.to, t as never, i18n.language),
+                          defaultValue: '{{from}} – {{to}}',
+                        })
+                      : t('excused.periodOpen', { from, defaultValue: '{{from}} – now' }),
+                    body: '',
+                    answers: [
+                      { id: 'start', label: t('excused.changeStart', 'Change the start') },
+                      ...(p.to ? [{ id: 'end', label: t('excused.changeEnd', 'Change the end') }] : []),
+                      { id: 'remove', label: t('excused.remove', 'Remove') },
+                    ],
+                  }}
+                  onAnswer={id => {
+                    setEditingPeriod(null);
+                    if (id === 'remove') void removeExcusedPeriod(p.id);
+                    else if (id === 'start')
+                      setSlotPick({ kind: 'start', purpose: 'edit', id: p.id, initial: p.from, other: p.to });
+                    else if (p.to)
+                      setSlotPick({ kind: 'end', purpose: 'edit', id: p.id, initial: p.to, other: p.from });
+                  }}
+                  onCancel={() => setEditingPeriod(null)}
+                />
+              );
+            })()
+          : null}
+        {checkInOpen ? (
+          <RamadanChoiceSheet
+            question={{
+              title: t('excused.checkIn', 'Days before the check-in'),
+              body: t('excused.checkInHelp'),
+              answers: ['3', '7', '14', '30', '0'].map(id => ({
+                id,
+                label: id === '0' ? t('excused.checkInNever', 'Never') : id,
+              })),
+            }}
+            onAnswer={id => {
+              setCheckInOpen(false);
+              void setExcusedPreferences({ checkInDays: Number(id) });
+            }}
+            onCancel={() => setCheckInOpen(false)}
+          />
+        ) : null}
 
         {/* Themed, in-app, and the same dialog the theme-restart prompt
             uses — a stock Alert cannot show the figures, and these are the
@@ -1893,6 +2062,8 @@ const styles = StyleSheet.create({
   /** Sections inside that card carry the padding the old separate cards
    *  did, so nothing shifted visually except the seams between them. */
   panelSection: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md },
+  // In line with the prayers below it, and no taller than its one line.
+  excusedSection: { paddingHorizontal: SPACING.lg },
   panelDivider: { borderTopWidth: StyleSheet.hairlineWidth },
   hint: { fontSize: TYPE.footnote.fontSize, textAlign: 'center', marginTop: SPACING.sm },
 });

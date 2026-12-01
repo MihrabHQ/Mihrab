@@ -13,6 +13,11 @@
  * Rows, not a menu of words: the same Group/Row idiom the settings pages
  * use, so the danger tone on Reset and the switch on the reminder look
  * the way they look everywhere else in the app.
+ *
+ * Excused days (docs/ramadan-excused-plan.md §4.6, T13) live here too: the
+ * opt-in, and — only while it is on — this device only, the check-in, and
+ * the periods. The actions are handed back to the Log, which owns the
+ * pickers, as the fills are.
  */
 import { hasFolderPicker } from '../../sync/folderAccess';
 import { useCallback, useState } from 'react';
@@ -30,6 +35,21 @@ import { TYPE, typeStyle } from '../../theme/typography';
 import { useSyncDialog } from '../sync/useSyncDialog';
 import { StripLegend } from '../../practice/PracticeStrip';
 import { solidColor } from '../../theme/appPalette';
+import type { ExcusedPeriod } from '../../excused/excused';
+import { slotLabel } from './ExcusedRow';
+
+export type ExcusedOptions = {
+  enabled: boolean;
+  thisDeviceOnly: boolean;
+  checkInDays: number;
+  /** Live periods, newest first. */
+  periods: ExcusedPeriod[];
+  onEnabled: (on: boolean) => void;
+  onThisDeviceOnly: (on: boolean) => void;
+  onCheckIn: () => void;
+  onEdit: (id: string) => void;
+  onAdd: () => void;
+};
 
 export function LogOptionsSheet({
   visible,
@@ -40,6 +60,7 @@ export function LogOptionsSheet({
   onMonthFill,
   onReset,
   showExcusedKey = false,
+  excused,
   reminderOn,
   onReminderChange,
 }: {
@@ -53,12 +74,18 @@ export function LogOptionsSheet({
   onReset: () => void;
   /** The key names the excused mark only once the feature is on (§4.6). */
   showExcusedKey?: boolean;
+  /** Excused days; absent leaves the section out. */
+  excused?: ExcusedOptions;
   reminderOn: boolean;
   onReminderChange: (on: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation();
+  const switchColours = {
+    trackColor: { true: palette.accentSolid, false: solidColor(palette, 'border') },
+    thumbColor: '#ffffff', // tokens-ok-line: a Switch thumb stays light in both states so it reads against an accent track
+  };
   const { tell, dialog } = useSyncDialog();
   const [syncReady, setSyncReady] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -167,6 +194,62 @@ export function LogOptionsSheet({
               />
             )}
           </Group>
+          {excused ? (
+            <Group>
+              <Row
+                title={t('excused.optIn', 'Excused days')}
+                subtitle={t('excused.optInHelp')}
+                trailing={
+                  <Switch
+                    testID="excused-opt-in"
+                    value={excused.enabled}
+                    {...switchColours}
+                    onValueChange={excused.onEnabled}
+                  />
+                }
+              />
+              {excused.enabled ? (
+                <>
+                  <Row
+                    title={t('excused.thisDeviceOnly', 'Keep on this device only')}
+                    subtitle={t('excused.thisDeviceOnlyHelp')}
+                    trailing={
+                      <Switch value={excused.thisDeviceOnly} {...switchColours} onValueChange={excused.onThisDeviceOnly} />
+                    }
+                  />
+                  <Row
+                    title={t('excused.checkIn', 'Days before the check-in')}
+                    subtitle={t('excused.checkInHelp')}
+                    trailing={
+                      <Text style={[typeStyle('callout'), { color: palette.accent }]}>
+                        {excused.checkInDays > 0 ? String(excused.checkInDays) : t('excused.checkInNever', 'Never')}
+                      </Text>
+                    }
+                    onPress={then(excused.onCheckIn)}
+                  />
+                  {excused.periods.map(p => (
+                    <Row
+                      key={p.id}
+                      title={
+                        p.to
+                          ? t('excused.periodRange', {
+                              from: slotLabel(p.from, t as never, i18n.language),
+                              to: slotLabel(p.to, t as never, i18n.language),
+                              defaultValue: '{{from}} – {{to}}',
+                            })
+                          : t('excused.periodOpen', {
+                              from: slotLabel(p.from, t as never, i18n.language),
+                              defaultValue: '{{from}} – now',
+                            })
+                      }
+                      onPress={then(() => excused.onEdit(p.id))}
+                    />
+                  ))}
+                  <Row tone="accent" title={t('excused.addPast', 'Add a past period')} onPress={then(excused.onAdd)} />
+                </>
+              ) : null}
+            </Group>
+          ) : null}
           {/* What the graph's squares mean — it lived under the graph. */}
           <View style={styles.legend}>
             <Text style={[typeStyle('footnote'), styles.legendTitle, { color: palette.muted }]}>

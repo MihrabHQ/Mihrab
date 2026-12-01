@@ -11,7 +11,7 @@
  * unreadable Quran blob must not cost the user their prayer times, which
  * are the reason the widget exists.
  */
-import { excusedFn } from '../excused/excused';
+import { excusedFnFor } from '../excused/excused';
 import {
   computeCurrentStreak,
   computeLongestStreak,
@@ -73,8 +73,8 @@ export async function collectWidgetExtras(input: {
       fasts: practice.fasts,
       sunnah: practice.sunnah,
       // Excused days (§4.6) neither count nor break, as on the Log.
-      streak: computeCurrentStreak(practice.journal, now, excusedFn(practice.excused.periods)),
-      bestStreak: computeLongestStreak(practice.journal, excusedFn(practice.excused.periods)),
+      streak: computeCurrentStreak(practice.journal, now, excusedFnFor(practice.excused)),
+      bestStreak: computeLongestStreak(practice.journal, excusedFnFor(practice.excused)),
       now,
     });
     extras.today = buildTodayBlock({

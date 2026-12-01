@@ -58,6 +58,7 @@ test('on, edit, off and remove never touch the journal', async () => {
 
 test('"log all" from the notification leaves the excused prayers empty', async () => {
   mockDisk.set(JOURNAL_KEY, '[]');
+  await setExcusedPreferences({ enabled: true });
   await switchExcusedOn({ date: '2026-11-03', prayer: 'Dhuhr' });
   await logAllPrayersOnTime('2026-11-03');
   const stored: JournalEntry[] = JSON.parse(mockDisk.get(JOURNAL_KEY)!);

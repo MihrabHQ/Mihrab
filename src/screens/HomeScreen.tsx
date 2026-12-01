@@ -80,6 +80,7 @@ import { rememberDayWord, rememberedDayWord } from './home/dayWordsMemory';
 import { LocationChip } from './home/LocationChip';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
+import { useExcusedPrint } from '../excused/useExcusedPrint';
 import { formatHijriLabel } from '../hijri/formatHijriLabel';
 import { QuranCard } from './home/QuranCard';
 import { PermissionBanners, bringBackNotice, permissionBannersShown } from './home/PermissionBanners';
@@ -290,6 +291,11 @@ export function HomeScreen() {
   const alertOverridePrint = alertOverride
     ? `${alertOverride.epoch}-${alertOverride.name}-${alertOverride.mode}`
     : '';
+  // The excused periods (§4.6, T13): the second-time alerts take an excused
+  // prayer as answered and the end-of-day prompt skips a day all excused, so
+  // switching a period on, off or editing it rewrites both. Empty while the
+  // feature is off or nothing is recorded.
+  const excusedSchedulePrint = useExcusedPrint();
   const { width: screenWidth, height: screenHeight } = useWindowSize();
   // Cap the day-card width to the centered content column so the carousel
   // doesn't overflow the capped column on iPad/Mac windows.
@@ -1078,6 +1084,7 @@ export function HomeScreen() {
         hour12: clockHour12,
         accentColor: palette.accentSolid,
         alertOverridePrint,
+        excusedPrint: excusedSchedulePrint,
       }),
       'effect',
     );
@@ -1092,6 +1099,8 @@ export function HomeScreen() {
     const eodPrint = dayTzFingerprint(
       new Date(),
       String(settings.endOfDayLogReminderEnabled),
+      // A day all excused gets no prompt (§4.6): the periods are an input.
+      excusedSchedulePrint,
       state.baseDate.getTime(),
       // The times themselves: a saved place switched to within the gap is
       // the same day, zone and setting, and must still rewrite.
@@ -1207,6 +1216,7 @@ export function HomeScreen() {
     // Both directions: the card setting one while the app is open, and
     // the row clearing it.
     alertOverridePrint,
+    excusedSchedulePrint,
     settings.journalNotificationActionsEnabled,
     settings.endOfDayLogReminderEnabled,
     settings.morningDuaReminderEnabled,
@@ -1317,6 +1327,7 @@ export function HomeScreen() {
           hour12: clockHour12,
           accentColor: palette.accentSolid,
           alertOverridePrint,
+          excusedPrint: excusedSchedulePrint,
         }),
         'focus',
       );
@@ -1412,6 +1423,7 @@ export function HomeScreen() {
       // without this the effect keeps its identity, the focus pass never
       // re-runs, and the alarm keeps whatever the card gave it.
       alertOverridePrint,
+      excusedSchedulePrint,
       state,
       view,
       phoneView,

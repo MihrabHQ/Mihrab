@@ -70,6 +70,12 @@ export type TodayAlertsInput = {
   accentColor: string;
   /** The Live Activity's one-occurrence override, as Today reads it. */
   alertOverridePrint: string;
+  /**
+   * The excused periods (`excused/useExcusedPrint.ts`): the second-time
+   * alerts take an excused prayer as answered, so a period switched on or
+   * off rewrites them.
+   */
+  excusedPrint?: string;
 };
 
 export type TodayAlertsJob = { print: string; params: SyncParams };
@@ -141,6 +147,7 @@ export function todayAlertsJob(
     // Which prayers speak, and how.
     JSON.stringify(s.prayerAlertModes),
     String(s.journalNotificationActionsEnabled),
+    i.excusedPrint ?? '',
     // Not a setting, and not from this process: the card's button writes
     // it. It changes which channel ONE prayer is scheduled against.
     i.alertOverridePrint,

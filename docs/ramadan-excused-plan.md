@@ -1141,6 +1141,10 @@ Fajr and Dhuhr untouched; log Maghrib by hand inside it; end it the next
 day "earlier, at Dhuhr"; the streak, the graph and the count on Today at
 each step. English and Arabic.
 
+*(As built in T13.)* Off keeps the periods and stops them counting
+anywhere (`excusedFnFor`); the check-in rides the end-of-day channel;
+the resyncs follow `useExcusedPrint`. Details in the progress log.
+
 ### T14 — The link
 
 **Do** §4.7. The fast check on Today and the fast-log alert of T8 stand

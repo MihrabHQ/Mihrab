@@ -75,6 +75,8 @@ export const ROUTE_QURAN_DOWNLOADS = 'quranDownloads';
 // not load this module's readers to name them.
 import { ROUTE_FASTING, ROUTE_RAMADAN_ASK, ROUTE_TODAY } from './ramadanAlertIds';
 export { ROUTE_FASTING, ROUTE_RAMADAN_ASK, ROUTE_TODAY };
+import { ROUTE_LOG } from './excusedCheckIn';
+export { ROUTE_LOG };
 
 function positiveInt(value: unknown): number | null {
   const n = Number(value);
@@ -113,6 +115,8 @@ export async function notificationRoute(
   }
   if (data.route === ROUTE_TODAY) return `${MIHRAB_SCHEME}today`;
   if (data.route === ROUTE_FASTING) return `${MIHRAB_SCHEME}fasting`;
+  // The excused check-in (§4.6): the Log, where the setting is.
+  if (data.route === ROUTE_LOG) return `${MIHRAB_SCHEME}log`;
 
   // The hadith of the day opens that hadith; an id that is not one opens the tab.
   if (data.route === ROUTE_HADITH) {

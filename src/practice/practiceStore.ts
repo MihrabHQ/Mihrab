@@ -26,7 +26,7 @@ import {
 } from '../journal/journal';
 import { coerceFastEntries, type FastEntry } from '../fasting/fasting';
 import { coerceSunnahLog, type SunnahLog } from '../journal/sunnah';
-import { coerceExcused, EMPTY_EXCUSED, EXCUSED_PRAYERS, excusedFn, type ExcusedStore } from '../excused/excused';
+import { coerceExcused, EMPTY_EXCUSED, EXCUSED_PRAYERS, excusedFnFor, type ExcusedStore } from '../excused/excused';
 import { useRenderClock } from '../hooks/useRenderClock';
 
 export const JOURNAL_KEY = 'prayerapp.journal.v1';
@@ -319,7 +319,7 @@ export function usePracticeToday(): PracticeToday {
   const today = dayKey(new Date(clock));
   // Not a tombstone: a fast taken off today is carried for sync, not kept.
   const fast = d.fasts.find(f => f.date === today && f.cleared !== true) ?? null;
-  const isExcusedToday = excusedFn(d.excused.periods);
+  const isExcusedToday = excusedFnFor(d.excused);
   const loggedToday = new Set(d.journal.filter(e => e.date === today && isLogged(e)).map(e => e.prayer));
   return {
     hydrated: data != null,

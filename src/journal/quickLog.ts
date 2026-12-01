@@ -53,7 +53,7 @@ import {
   type LoggedStatus,
 } from './journal';
 import { loggedPrayersOn } from './loggedPrayers';
-import { excusedFn } from '../excused/excused';
+import { excusedFnFor } from '../excused/excused';
 import {
   dayKey,
   JOURNAL_KEY,
@@ -287,7 +287,7 @@ export function useQuickLog(): QuickLog {
     [store.journal],
   );
 
-  const excusedPredicate = useMemo(() => excusedFn(store.excused.periods), [store.excused]);
+  const excusedPredicate = useMemo(() => excusedFnFor(store.excused), [store.excused]);
   const excusedRef = useRef(excusedPredicate);
   excusedRef.current = excusedPredicate;
   const excusedOn = useCallback(

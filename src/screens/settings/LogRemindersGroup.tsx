@@ -5,15 +5,22 @@
  * Both sat on the Additional times page. That page went to Prayer times,
  * where it belongs; these two are about notifications and stayed. The
  * end-of-day switch also lives on the Log screen, beside what it affects.
+ *
+ * And the opt-in for excused days (docs/ramadan-excused-plan.md §4.6, T13),
+ * the same switch as in the Log's options; it lives in the encrypted
+ * excused store, not in settings.
  */
 import { useTranslation } from 'react-i18next';
 import { useNotificationsSettings } from '../../context/PrayerSettingsContext';
 import { ensureNotifPermission } from '../../notifications/ensureNotifPermission';
 import { SettingsGroup, SettingsToggleRow } from './SettingsGroup';
+import { usePracticeHistory } from '../../practice/practiceStore';
+import { setExcusedPreferences } from '../../excused/excusedStore';
 
 export function LogRemindersGroup() {
   const { t } = useTranslation();
   const { slice: settings, update: updateSettings } = useNotificationsSettings();
+  const practice = usePracticeHistory();
 
   const onToggleEndOfDayLog = async (value: boolean) => {
     if (!value) {
@@ -40,6 +47,14 @@ export function LogRemindersGroup() {
         value={settings.logLateByClock}
         onValueChange={v => updateSettings({ logLateByClock: v })}
       />
+      {practice.hydrated ? (
+        <SettingsToggleRow
+          title={t('excused.optIn', 'Excused days')}
+          help={t('excused.optInHelp')}
+          value={practice.excused.enabled}
+          onValueChange={v => void setExcusedPreferences({ enabled: v })}
+        />
+      ) : null}
     </SettingsGroup>
   );
 }

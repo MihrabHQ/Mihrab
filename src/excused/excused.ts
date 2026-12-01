@@ -247,6 +247,18 @@ export function editPeriod(
   );
 }
 
+/** Add a closed period, from the past. Refused (unchanged) when it would cover nothing. */
+export function addPeriod(
+  periods: readonly ExcusedPeriod[],
+  from: Slot,
+  to: Slot,
+  now: string,
+  id: string = newPeriodId(now),
+): ExcusedPeriod[] {
+  if (compareSlots(to, from) <= 0) return periods as ExcusedPeriod[];
+  return sortPeriods([...periods, { id, from, to, updatedAt: now }]);
+}
+
 /** Remove a period: a tombstone, so the removal travels. */
 export function removePeriod(periods: readonly ExcusedPeriod[], id: string, now: string): ExcusedPeriod[] {
   const p = periods.find(x => x.id === id);
@@ -329,4 +341,14 @@ export function excusedFn(periods: readonly ExcusedPeriod[]): ExcusedFn {
   const live = livePeriods(periods);
   if (live.length === 0) return NEVER_EXCUSED;
   return (date, prayer) => live.some(p => covers(p, { date, prayer }));
+}
+
+/**
+ * The predicate for a store: its periods while the feature is on, nothing
+ * while it is off. Switching it off keeps the periods (T13) but stops them
+ * counting anywhere, so the record reads as it did before the feature —
+ * what every reader uses.
+ */
+export function excusedFnFor(store: ExcusedStore): ExcusedFn {
+  return store.enabled ? excusedFn(store.periods) : NEVER_EXCUSED;
 }

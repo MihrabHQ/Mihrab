@@ -21,10 +21,11 @@ import { durableEncryptedGet, durableEncryptedSet } from '../storage/durableWrit
 import { EXCUSED_KEY, primePractice } from '../practice/practiceStore';
 import { quiet } from '../utils/quiet';
 import {
+  addPeriod,
   coerceExcused,
   EMPTY_EXCUSED,
   editPeriod,
-  excusedFn,
+  excusedFnFor,
   NEVER_EXCUSED,
   removePeriod,
   setExcusedPrefs,
@@ -64,6 +65,7 @@ export function changeExcused(
     primePractice({ excused: next });
     try {
       await durableEncryptedSet(EXCUSED_KEY, JSON.stringify(next));
+      afterChange(next);
       return next;
     } catch (e) {
       console.warn('excusedStore: write failed', e);
@@ -76,6 +78,21 @@ export function changeExcused(
 }
 
 const nowIso = () => new Date().toISOString();
+
+/**
+ * After a write: the check-in follows the open period (T13) — scheduled,
+ * moved, or cancelled. Asked for lazily, so the pure tests of this store
+ * load no notification code.
+ */
+export function afterChange(store: ExcusedStore): void {
+  try {
+    const { rescheduleExcusedCheckIn } =
+      require('../notifications/excusedCheckIn') as typeof import('../notifications/excusedCheckIn');
+    void rescheduleExcusedCheckIn(store).catch(() => undefined);
+  } catch (quietError) {
+    quiet('excused/excusedStore', quietError);
+  }
+}
 
 /** Switch on from `from` (already on: unchanged). */
 export function switchExcusedOn(from: Slot): Promise<ExcusedStore | null> {
@@ -100,6 +117,14 @@ export function editExcusedPeriod(
 ): Promise<ExcusedStore | null> {
   return changeExcused(s => {
     const periods = editPeriod(s.periods, id, ends, nowIso());
+    return periods === s.periods ? s : { ...s, periods };
+  });
+}
+
+/** Add a past period. */
+export function addExcusedPeriod(from: Slot, to: Slot): Promise<ExcusedStore | null> {
+  return changeExcused(s => {
+    const periods = addPeriod(s.periods, from, to, nowIso());
     return periods === s.periods ? s : { ...s, periods };
   });
 }
@@ -137,9 +162,9 @@ export function _resetExcusedWrites(): void {
  * `strict` throws instead, for a writer that fills prayers in.
  */
 export async function storedExcusedFn(options: { strict?: boolean } = {}): Promise<ExcusedFn> {
-  if (options.strict) return excusedFn((await readExcusedStrict()).periods);
+  if (options.strict) return excusedFnFor(await readExcusedStrict());
   try {
-    return excusedFn((await readExcusedStrict()).periods);
+    return excusedFnFor(await readExcusedStrict());
   } catch (quietError) {
     quiet('excused/excusedStore', quietError);
     return NEVER_EXCUSED;
