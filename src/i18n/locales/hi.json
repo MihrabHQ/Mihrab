@@ -3365,6 +3365,8 @@
     "changeStart": "शुरुआत बदलें",
     "changeEnd": "अंत बदलें",
     "remove": "हटाएँ",
+    "rowStart": "{{prayer}} से छूट की अवधि शुरू करें",
+    "rowOpen": "{{prayer}} छूट की एक अवधि में है। इसे खोलें",
     "checkInTitle": "लॉग",
     "checkInBody": "आपके लॉग की एक सेटिंग अभी भी चालू है। देखने के लिए टैप करें।",
     "slot": "{{day}}, {{prayer}}",

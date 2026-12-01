@@ -3366,6 +3366,8 @@
     "changeStart": "Modifier le début",
     "changeEnd": "Modifier la fin",
     "remove": "Supprimer",
+    "rowStart": "Commencer une période de dispense à {{prayer}}",
+    "rowOpen": "{{prayer}} fait partie d’une période de dispense. L’ouvrir",
     "checkInTitle": "Journal",
     "checkInBody": "Un réglage de votre journal est toujours actif. Touchez pour le vérifier.",
     "slot": "{{day}}, {{prayer}}",

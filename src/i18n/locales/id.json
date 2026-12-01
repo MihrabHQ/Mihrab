@@ -3365,6 +3365,8 @@
     "changeStart": "Ubah awal",
     "changeEnd": "Ubah akhir",
     "remove": "Hapus",
+    "rowStart": "Mulai periode uzur pada {{prayer}}",
+    "rowOpen": "{{prayer}} berada dalam periode uzur. Buka",
     "checkInTitle": "Catatan",
     "checkInBody": "Sebuah pengaturan di catatan Anda masih aktif. Ketuk untuk meninjau.",
     "slot": "{{day}}, {{prayer}}",

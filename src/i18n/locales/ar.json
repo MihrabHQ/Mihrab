@@ -3415,6 +3415,8 @@
     "changeStart": "تغيير البداية",
     "changeEnd": "تغيير النهاية",
     "remove": "إزالة",
+    "rowStart": "بدء فترة إعفاء من {{prayer}}",
+    "rowOpen": "{{prayer}} ضمن فترة إعفاء. افتحها",
     "checkInTitle": "السجل",
     "checkInBody": "إعداد في سجلك لا يزال مُفعَّلًا. اضغط للمراجعة.",
     "slot": "{{day}}، {{prayer}}",

@@ -3365,6 +3365,8 @@
     "changeStart": "Ändra början",
     "changeEnd": "Ändra slutet",
     "remove": "Ta bort",
+    "rowStart": "Börja en undantagen period vid {{prayer}}",
+    "rowOpen": "{{prayer}} ingår i en undantagen period. Öppna den",
     "checkInTitle": "Logg",
     "checkInBody": "En inställning i din logg är fortfarande på. Tryck för att se över den.",
     "slot": "{{day}}, {{prayer}}",

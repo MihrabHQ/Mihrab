@@ -234,3 +234,45 @@ describe('the picker', () => {
     expect(save(r).props.disabled).toBe(false);
   });
 });
+
+describe('the Excused chip on a prayer row', () => {
+  const { ExcusedChip } = require('../src/screens/log/ExcusedChip');
+  const palette = { text: '#111111', muted: '#666666', border: '#DDDDDD', accentBg: '#E7F0EB' };
+  const chip = (excused: boolean, inPeriod: boolean, onPress = jest.fn()) => {
+    let r!: ReactTestRenderer;
+    act(() => {
+      r = create(<ExcusedChip prayer="Asr" excused={excused} inPeriod={inPeriod} palette={palette} onPress={onPress} />);
+    });
+    const button = r.root.find(n => n.props.testID === 'excused-chip-Asr' && n.props.accessibilityRole === 'button');
+    return { r, button, onPress };
+  };
+
+  it('outside a period: one word, and its label says it starts a period at this prayer', () => {
+    const { r, button, onPress } = chip(false, false);
+    expect(r.root.findAllByType(Text).map(n => [n.props.children].flat().join('')).join('')).toBe('+ Excused');
+    expect(button.props.accessibilityLabel).toBe('Start an excused period at prayer.Asr');
+    expect(button.props.accessibilityState).toEqual({ selected: false });
+    act(() => button.props.onPress());
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('excused: selected, and its label says it opens the period', () => {
+    const { r, button } = chip(true, true);
+    expect(r.root.findAllByType(Text).map(n => [n.props.children].flat().join('')).join('')).toBe('Excused');
+    expect(button.props.accessibilityState).toEqual({ selected: true });
+    expect(button.props.accessibilityLabel).toBe('prayer.Asr is in an excused period. Open it');
+  });
+
+  it('logged inside a period: not filled, but still opens the period', () => {
+    const { button } = chip(false, true);
+    expect(button.props.accessibilityState).toEqual({ selected: false });
+    expect(button.props.accessibilityLabel).toMatch(/Open it$/);
+  });
+
+  it('the Log shows it only while the feature is on, opens a period it falls in, and starts one on the row', () => {
+    const src: string = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
+    expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \|\| !notYet\) \? \(\s*<ExcusedChip/);
+    expect(src).toMatch(/if \(periodId\) \{\s*setEditingPeriod\(periodId\);/);
+    expect(src).toMatch(/purpose: openPeriod \? 'add-start' : 'on',\s*initial: slot,/);
+  });
+});

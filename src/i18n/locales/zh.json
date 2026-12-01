@@ -3365,6 +3365,8 @@
     "changeStart": "更改开始",
     "changeEnd": "更改结束",
     "remove": "删除",
+    "rowStart": "从{{prayer}}开始一个免除时段",
+    "rowOpen": "{{prayer}}在一个免除时段内。打开",
     "checkInTitle": "记录",
     "checkInBody": "你记录中的一项设置仍处于开启状态。点按以查看。",
     "slot": "{{day}}，{{prayer}}",

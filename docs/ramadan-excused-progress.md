@@ -2143,3 +2143,26 @@ Checked on the emulator (start from the menu, "Excused since …", End, back
 to "Excused from now") and on the Pixel in "Mihrab test", rebuilt: the
 sheet opens below the stats, scrolls to the legend, Close stays put.
 Screenshots in `~/Downloads/mihrab-ramadan-review/menu/`.
+
+## A second way in: the Excused chip on each prayer (2026-12-01)
+
+Asked for: a button beside the sunnah and the note that brings up the
+period setup. Chosen over one under the fast button because a prayer row
+gives the period its start.
+
+- `src/screens/log/ExcusedChip.tsx`, in the prayer's header before the
+  sunnah chip. Only while the feature is on.
+  - Outlined "+ Excused": opens the start picker on that prayer. Saving
+    starts a period from it; if one is already open (so this prayer is
+    before it), it is a past period and the end is asked next. Hidden on a
+    prayer still to come that no period covers — the picker would refuse it.
+  - Filled "Excused": the prayer is excused. It opens the period's sheet
+    (change the start or end, remove). A logged prayer inside a period
+    keeps the outline but still opens its period.
+  - The filled chip replaces the plain "Excused" beside the time.
+  - The "+" is there because five outlined "Excused" read as five excused
+    prayers in the first screenshot. The word is the legend's; two new
+    screen-reader labels (`excused.rowStart`, `excused.rowOpen`) in all 13.
+- Checked on the emulator: "+ Excused" on Asr → picker on Asr → Save →
+  Asr, Maghrib, Isha filled; tapping Asr's chip opened "Asr – now";
+  Remove put all five back.

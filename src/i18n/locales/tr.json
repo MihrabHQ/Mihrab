@@ -3365,6 +3365,8 @@
     "changeStart": "Başlangıcı değiştir",
     "changeEnd": "Bitişi değiştir",
     "remove": "Kaldır",
+    "rowStart": "{{prayer}} vaktinde bir muafiyet dönemi başlat",
+    "rowOpen": "{{prayer}} bir muafiyet dönemi içinde. Aç",
     "checkInTitle": "Kayıt",
     "checkInBody": "Kaydınızdaki bir ayar hâlâ açık. İncelemek için dokunun.",
     "slot": "{{day}}, {{prayer}}",

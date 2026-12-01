@@ -3366,6 +3366,8 @@
     "changeStart": "Cambiar el inicio",
     "changeEnd": "Cambiar el final",
     "remove": "Eliminar",
+    "rowStart": "Empezar un periodo de exención en {{prayer}}",
+    "rowOpen": "{{prayer}} está en un periodo de exención. Abrirlo",
     "checkInTitle": "Registro",
     "checkInBody": "Un ajuste de tu registro sigue activado. Toca para revisarlo.",
     "slot": "{{day}}, {{prayer}}",

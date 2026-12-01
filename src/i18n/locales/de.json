@@ -3365,6 +3365,8 @@
     "changeStart": "Beginn ändern",
     "changeEnd": "Ende ändern",
     "remove": "Entfernen",
+    "rowStart": "Einen Zeitraum ab {{prayer}} beginnen, in dem die Gebete entfallen",
+    "rowOpen": "{{prayer}} liegt in einem Zeitraum, in dem die Gebete entfallen. Öffnen",
     "checkInTitle": "Log",
     "checkInBody": "Eine Einstellung in deinem Log ist noch an. Tippen, um sie zu prüfen.",
     "slot": "{{day}}, {{prayer}}",

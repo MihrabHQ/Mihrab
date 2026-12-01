@@ -3365,6 +3365,8 @@
     "changeStart": "Change the start",
     "changeEnd": "Change the end",
     "remove": "Remove",
+    "rowStart": "Start an excused period at {{prayer}}",
+    "rowOpen": "{{prayer}} is in an excused period. Open it",
     "checkInTitle": "Log",
     "checkInBody": "A setting on your Log is still on. Tap to review.",
     "slot": "{{day}}, {{prayer}}",

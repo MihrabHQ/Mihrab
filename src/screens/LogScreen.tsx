@@ -50,6 +50,7 @@ import { LogOptionsButton, LogOptionsSheet } from './log/LogOptionsSheet';
 import { FillSummary } from '../components/FillSummary';
 import { ResetScopePicker } from '../components/ResetScopePicker';
 import { SunnahChip } from './log/SunnahChip';
+import { ExcusedChip } from './log/ExcusedChip';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { IshaExtras } from './log/IshaExtras';
@@ -106,7 +107,7 @@ import {
 import { upcomingPrayers } from '../journal/upcoming';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
-import { excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
+import { covers, excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
 import {
   addExcusedPeriod,
   editExcusedPeriod,
@@ -910,9 +911,9 @@ export function LogScreen() {
   /**
    * ── Excused days (docs/ramadan-excused-plan.md §4.6, T13) ────────────
    *
-   * The row on today's page, the pickers behind it, and the options
-   * sheet's section. All of it only while the feature is on; turning it off
-   * hides the controls and keeps the periods.
+   * The options sheet's section, the Excused chip on each prayer's row,
+   * and the pickers behind both. All of it only while the feature is on;
+   * turning it off hides the controls and keeps the periods.
    */
   const excusedStore = store.excused;
   const openPeriod = useMemo(() => openPeriods(excusedStore.periods)[0] ?? null, [excusedStore]);
@@ -976,6 +977,29 @@ export function LogScreen() {
       void afterExcused(switchExcusedOff(slot), () => wasOpen);
     },
     [excusedStore, afterExcused],
+  );
+
+  /**
+   * The Excused chip on a prayer's row. Inside a period: that period. With
+   * none open: the start picker, on this prayer, for a period that runs on
+   * from it. With one open (this prayer is before it): a past period,
+   * starting here, whose end is asked next.
+   */
+  const onExcusedChip = useCallback(
+    (prayer: JournalPrayer, periodId: string | null) => {
+      if (periodId) {
+        setEditingPeriod(periodId);
+        return;
+      }
+      const slot = { date: selected, prayer };
+      setSlotPick({
+        kind: 'start',
+        purpose: openPeriod ? 'add-start' : 'on',
+        initial: slot,
+        other: null,
+      });
+    },
+    [selected, openPeriod],
   );
 
   const onPickSlot = useCallback(
@@ -1482,6 +1506,11 @@ export function LogScreen() {
               // no "on time" suggested — nothing was owed. The chips stay,
               // so it can still be logged (§4.6).
               const prayerExcused = excusedStore.enabled && !current && excused(selected, prayer);
+              // The live period this prayer falls in (logged or not): the
+              // header's Excused chip opens it rather than starting another.
+              const inPeriod = excusedStore.enabled
+                ? livePeriods(excusedStore.periods).find(p => covers(p, { date: selected, prayer })) ?? null
+                : null;
               const draft = draftNotes[prayer] ?? '';
               const savedNote = entries.find(
                 e => e.date === selected && e.prayer === prayer,
@@ -1535,12 +1564,20 @@ export function LogScreen() {
                         {clock(time)}
                       </Text>
                     ) : null}
-                    {prayerExcused ? (
-                      <Text style={[styles.prayerTime, { color: palette.muted }]}>
-                        {t('log.excusedLegend', 'Excused')}
-                      </Text>
-                    ) : null}
                     <View style={styles.headSpacer} />
+                    {/* Excused days: filled when this prayer is excused
+                        (it opens the period), outlined otherwise (it starts
+                        one here). Only while the feature is on, and not on a
+                        prayer still to come that no period covers. */}
+                    {excusedStore.enabled && (inPeriod || !notYet) ? (
+                      <ExcusedChip
+                        prayer={prayer}
+                        excused={prayerExcused}
+                        inPeriod={inPeriod != null}
+                        palette={palette}
+                        onPress={() => onExcusedChip(prayer, inPeriod?.id ?? null)}
+                      />
+                    ) : null}
                     {/* The sunnah sits with the TIME, not with the statuses:
                         it is a count, not a choice, and mixing the two
                         grammars in one row is what made this screen read as
