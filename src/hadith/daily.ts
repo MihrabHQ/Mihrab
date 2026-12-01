@@ -2,12 +2,19 @@
  * The hadith of the day: one a day, the same one for everyone on that
  * day, from the hadith al-Bukhārī and Muslim both report.
  *
- * FROM "AGREED UPON" AND NOWHERE ELSE (`AGREED_IDS`, catalog.ts). A
+ * FROM A PICKED LIST INSIDE "AGREED UPON" (`DAILY_IDS`, daily.json). A
  * hadith put in front of a reader who did not go looking for it — on
- * Today, in a notification — is the app choosing for them, so it is
- * chosen from where there is nothing to choose between: HadeethEnc's
- * entries attributed to both Ṣaḥīḥs and graded ṣaḥīḥ, each of which the
- * app already serves and has in translation.
+ * Today, in a notification — is the app choosing for them. Two things
+ * are asked of it. That it is sound beyond question: every one is an
+ * entry HadeethEnc attributes to both Ṣaḥīḥs and grades ṣaḥīḥ. And that
+ * it stands alone: it was the whole of "Agreed upon", and a card that
+ * opened the day on the cutting of a thief's hand was a ruling out of
+ * the context it is taught in. So a rule draws candidates by HadeethEnc's
+ * own topics (virtues, character, remembrance, the heart, the Prophet ﷺ,
+ * the hereafter — never punishments, family law, battles or the grave),
+ * and a reader picks from those the ones complete on their own
+ * (`scripts/hadith/daily-list.js`; the list for review is
+ * docs/hadith/daily-review.md).
  *
  * BY THE DATE, NOT BY CHANCE. The day is the reader's own calendar day
  * (year, month, day — no clock, no zone arithmetic: `zoneClock.ts` has
@@ -19,11 +26,14 @@
  * stored: the same date gives the same hadith on every device, before and
  * after a reinstall, which is what lets two people talk about "today's".
  *
- * When the list is rebuilt (`scripts/hadith/agreed-list.js`) its length
+ * When the list is rebuilt (`scripts/hadith/daily-list.js`) its length
  * changes and so does the walk: tomorrow's hadith is another than it
  * would have been. Nothing depends on yesterday's.
  */
-import { AGREED_IDS } from './catalog';
+import DAILY from './daily.json';
+
+/** The hadith of the day's list (HadeethEnc ids), in "Agreed upon"'s order. */
+export const DAILY_IDS: readonly string[] = DAILY.ids;
 
 /** A step through the list: prime, and far from any short cycle of days (a week, a month). */
 const STRIDE = 613;
@@ -50,7 +60,7 @@ export function dailyIndex(day: number, length: number): number {
 }
 
 /** The entry id (`h:<HadeethEnc id>`) of the hadith of this calendar day, or null where the list is empty. */
-export function dailyHadithId(date: Date, ids: readonly string[] = AGREED_IDS): string | null {
+export function dailyHadithId(date: Date, ids: readonly string[] = DAILY_IDS): string | null {
   const at = dailyIndex(dayNumber(date.getFullYear(), date.getMonth() + 1, date.getDate()), ids.length);
   return at < 0 ? null : `h:${ids[at]}`;
 }
