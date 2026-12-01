@@ -2038,3 +2038,39 @@ Put back: automatic time, Europe/Stockholm. Screenshots are in
 open period the accessibility label "Excused" (the cells draw nothing).
 That comes from T12's `buildStrip` and is worth a look when the graph is
 next touched.
+
+### Rechecked in code (2026-12-01)
+
+The T14–T16 diffs were read again line by line.
+
+**The code held. Checked:**
+- the slot order is the same in all three `logPaused`, and
+  `compareSlots` uses it too;
+- `logPauses` respects the switch;
+- the block is byte-identical with the feature off;
+- the alert's excused date is the same day "Log prayer" writes to
+  (`ymdLocal(e.at)`);
+- a queued widget tap can still be undone inside a pause;
+- a hand edit of a fast row drops `via`, so shortening never deletes it
+  (`upsertFastEntry`);
+- the background resync leaves nothing running after the tests that
+  write the store (six suites run without `--silent`: no warnings).
+
+**The docs T15 wrote were wrong after T16, and are fixed:**
+- **The privacy policy (EN/SV)** said the periods are kept only encrypted
+  with the log. While one is on, the widget's own storage now holds its
+  pause (day and prayer, from today on, never why). That storage is not
+  encrypted, and on Android `prayer_widget.xml` is in the system backup.
+  The paragraph now says so, and says when the copy goes: from the app's
+  first update of the widget after the day the period ends.
+- **`CHANGELOG.md`** claimed nothing appears "on any widget, or in any
+  other notification". It now says what the Log widget and the alert do.
+- **`ARCHITECTURE.md`**: the reader table gains the Log widget and the
+  prayer alert, plus a paragraph on what the widgets are told.
+- **A comment** in `excused.ts` pointed `logPaused` at the wrong file.
+
+**Noted, not changed.** `main`'s fast writer does not know `via` and
+keeps it on a row it edits. A day changed by hand on an older build,
+synced back, could then be cleared when the period is shortened on a
+newer one. It is the same cross-version case as T15's "Fast kept"
+finding, and it ends once every device runs this release.

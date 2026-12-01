@@ -364,7 +364,7 @@ export type LogPause = { from: Slot; to: Slot | null };
  * is off.
  *
  * The widget decides at draw time whether a prayer falls inside one
- * (`logPaused`, src/widget/widgetPayloadV2.ts), so a period still on keeps
+ * (`logPaused`, src/widget/logPause.ts), so a period still on keeps
  * pausing the days the widget rolls onto by itself.
  */
 export function logPauses(store: ExcusedStore, today: string): LogPause[] {

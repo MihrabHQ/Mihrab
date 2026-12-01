@@ -364,11 +364,15 @@ One answer to "is it Ramadan, which day, is the month over", asked everywhere.
 | The end-of-day prompt and the log action | `notifications/prayerNotifications.ts` (`answeredByDate`), `prayerLogAction.ts` | counted as answered |
 | The Log's rows | `screens/LogScreen.tsx`, `LogCheck` | "Excused" beside the time, a dashed ring; still loggable |
 | Widget streaks | `widget/collectWidgetExtras.ts` | as the streaks |
+| The Log widget | `excused.ts` (`logPauses`) → `Today.pauses` in the widget contract; `logPaused` in `widget/logPause.ts`, `WidgetPayloadV1.swift`, `WidgetPayloadV1.kt` | drawn as not yet come, no tap, not named next, not counted; decided at draw time, so a day the widget rolls onto keeps a pause still on (T16) |
+| The prayer alert | `prayerAlertActions`, `fullScreenAlarmData` (`logOffered`), `logOfferedFor`; iOS `adhan_controls_nolog` | no "Log prayer" / "Log with sunnah"; the adhan and the reminder unchanged |
 | Ramadan's fasts | `excused/excusedRamadan.ts` (`fastExcusedFn`) | see below |
 
 A logged prayer is never excused: the journal wins.
 
 **Ramadan (§4.7).** A period **touches** a day when it starts by that day's Asr and ends after its Fajr (`touchesDay`). For a touched Ramadan day the fast check on Today (`useFastCheck`) and the fast and Suhoor notices (`planRamadanAlerts`' `excused`, read by `rescheduleRamadanAlerts` itself) stand down. After the user ends, adds or changes a period, the Log offers the touched Ramadan days as fasts to make up (`ExcusedFastsSheet`; days with an entry unticked, shown only when a day would be added) and writes them `via: 'excused'` (`excusedLink.ts`). After any change the `via: 'excused'` rows no live period touches are cleared (`excusedRowsToClear`); a row changed by hand is never cleared. The writes go through `changeFasts`, the fasts' one writer.
+
+**The widgets are told when, never why (T16).** `Today.pauses` holds only the live periods that reach today, each start clamped to today's Fajr; nothing while the feature is off, and the block is then byte-identical. After any change (here or by sync) `excusedStore.afterChange` republishes the payload and resyncs the prayer alerts.
 
 **The switch and the check-in.** `excusedSlots.ts` (the current slot, what the picker refuses), `ExcusedRow`/`ExcusedSlotPicker` on the Log, the options sheet's section, and `excusedCheckIn.ts`: one notice (id `exc-checkin`) at midday after the chosen number of days, on the end-of-day channel, rescheduled after every change. Today's alert print carries the periods (`excusedPrint`), so a change re-plans the alerts.
 
