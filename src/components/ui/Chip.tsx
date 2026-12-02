@@ -33,6 +33,13 @@ type Props = {
   grow?: boolean;
   /** A shorter chip, for a row of them under a line that must fit a page. */
   compact?: boolean;
+  /**
+   * With `grow`: shares the row by what each word needs rather than in
+   * equal parts, and takes a second line before it cuts a word. Four equal
+   * quarters gave "Tarde" room it had no use for and cut "Recupera…",
+   * "Nachgeh…", "Tepat wa…" and three of the four in Russian.
+   */
+  fit?: boolean;
 };
 
 function ChipImpl({
@@ -47,6 +54,7 @@ function ChipImpl({
   testID,
   grow,
   compact,
+  fit,
 }: Props) {
   const { palette } = useAppPalette();
   const bg = selected
@@ -70,7 +78,10 @@ function ChipImpl({
       testID={testID}
       style={({ pressed }) => [
         styles.chip,
-        grow && styles.grow,
+        // Not both: `flex: 1` is a basis of zero, and Yoga keeps it over a
+        // later `flexBasis: 'auto'` — the chips stayed equal quarters.
+        grow && !fit && styles.grow,
+        grow && fit && styles.fit,
         compact && styles.compact,
         { backgroundColor: bg },
         pressed && !selected && { backgroundColor: palette.controlBg },
@@ -92,7 +103,11 @@ function ChipImpl({
             styles.label,
             { color: fg },
           ]}
-          numberOfLines={1}>
+          // Two words take two lines; one word that is still too wide is
+          // drawn a little smaller rather than broken ("Recuperad / a").
+          numberOfLines={fit && label.trim().includes(' ') ? 2 : 1}
+          adjustsFontSizeToFit={fit}
+          minimumFontScale={fit ? 0.8 : undefined}>
           {label}
         </Text>
         {children}
@@ -113,6 +128,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   grow: { flex: 1 },
+  fit: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: SPACING.xs + 2 },
   compact: { minHeight: 28, paddingVertical: SPACING.xs, paddingHorizontal: SPACING.sm },
   labelCompact: { fontWeight: '400' },
   inner: { alignItems: 'center' },

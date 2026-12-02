@@ -63,3 +63,20 @@ describe('fastExcusedFn', () => {
     expect(typeof fastExcusedFn).toBe('function');
   });
 });
+
+describe('the fast in words that name nobody', () => {
+  const json = (l: string) => JSON.parse(read(`src/i18n/locales/${l}.json`));
+
+  it('agrees with the fast, not with a person, where the language has gender', () => {
+    // "exenta" / "dispensée" / "معفاة" were copied from the prayer's chip
+    // (feminine nouns); the fast is masculine in all three, so beside it
+    // they read as addressing a woman.
+    expect(json('es').excused.fastExcusedRow).toBe('Ayuno: exento');
+    expect(json('fr').excused.fastExcusedRow).toBe('Jeûne : dispensé');
+    expect(json('ar').excused.fastExcusedRow).not.toMatch(/معفاة/);
+  });
+
+  it('does not say "he fasted" in Russian', () => {
+    expect(read('src/i18n/locales/ru.json')).not.toMatch(/[Пп]остился/);
+  });
+});

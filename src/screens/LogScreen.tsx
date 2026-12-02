@@ -1866,6 +1866,7 @@ export function LogScreen() {
                         <Chip
                           key={s}
                           grow
+                          fit
                           compact
                           label={t(`journal.statusShort.${s}`)}
                           accessibilityLabel={t(`journal.status.${s}`)}

@@ -3451,7 +3451,7 @@
     "scopeBoth": "الصلاة والصيام",
     "scopePrayer": "الصلاة فقط",
     "scopeFast": "الصيام فقط",
-    "fastExcusedRow": "الصيام: معفاة",
+    "fastExcusedRow": "الصيام: بعذر",
     "scopeChange": "الإعفاء: {{scope}}",
     "rowStart": "بدء فترة إعفاء من {{prayer}}",
     "rowOpen": "{{prayer}} ضمن فترة إعفاء. افتحها",

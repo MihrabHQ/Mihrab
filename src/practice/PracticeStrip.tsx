@@ -35,7 +35,6 @@ import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { KeepsSideways } from '../navigation/KeepsSideways';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
-import { TABULAR_MAX_FONT_SCALE } from '../theme/textScale';
 import { SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { monthLabelFor, STRIP_PRAYERS, type StripDay, type StripStatus } from './stripRecord';
@@ -54,6 +53,12 @@ const COLUMN = DAY + WEEK_GAP / 7;
 /** A whole week of columns and the gap after it. */
 const WEEK = 7 * DAY + WEEK_GAP;
 const ROW = CELL + GAP;
+/**
+ * The row labels do not grow with the text size: each stands beside a row
+ * of cells 13dp tall, and an 11pt label has two points of that to spare.
+ * At 1.18 (a full row) the descender of one still touched the next.
+ */
+export const ROW_LABEL_MAX_FONT_SCALE = 1;
 const MONTH_ROW = 16;
 /** How far the hollow make-up cell's line is from its edge. */
 const HOLLOW = 1.5;
@@ -213,7 +218,10 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
             <Text
               style={[styles.labelText, { color: palette.muted }]}
               numberOfLines={1}
-              maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
+              // The labels stand beside rows of a fixed height, one each:
+              // at the tables' 1.3 an 11pt label is 14.3 on a 13dp row, and
+              // "Maghrib" ran into "Isha" under it.
+              maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}>
               {label}
             </Text>
           </View>

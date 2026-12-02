@@ -3402,7 +3402,7 @@
     "scopeBoth": "Prière et jeûne",
     "scopePrayer": "Prière seulement",
     "scopeFast": "Jeûne seulement",
-    "fastExcusedRow": "Jeûne : dispensée",
+    "fastExcusedRow": "Jeûne : dispensé",
     "scopeChange": "Dispense : {{scope}}",
     "rowStart": "Commencer une période de dispense à {{prayer}}",
     "rowOpen": "{{prayer}} fait partie d’une période de dispense. L’ouvrir",
