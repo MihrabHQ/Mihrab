@@ -21,10 +21,29 @@ describe("the Log's status chips", () => {
 });
 
 describe('the practice grid at a large text size', () => {
-  it('caps its row labels at the height of a row', () => {
+  const { stripRowHeight, ROW_LABEL_MAX_FONT_SCALE, CELL } = require('../src/practice/PracticeStrip');
+  const { TYPE } = require('../src/theme/typography');
+
+  it('keeps its rows as they were at the default size', () => {
+    expect(stripRowHeight(1)).toBe(CELL + 3);
+    expect(stripRowHeight(0.85)).toBe(CELL + 3);
+    expect(stripRowHeight(NaN)).toBe(CELL + 3);
+  });
+
+  it('grows the rows with the labels, so the labels still grow and never overlap', () => {
+    expect(ROW_LABEL_MAX_FONT_SCALE).toBeGreaterThan(1);
+    for (const scale of [1.15, 1.3, 2]) {
+      const label = TYPE.caption.fontSize * Math.min(scale, ROW_LABEL_MAX_FONT_SCALE);
+      expect(stripRowHeight(scale)).toBeGreaterThanOrEqual(Math.ceil(label * 1.17));
+    }
+    expect(stripRowHeight(2)).toBe(stripRowHeight(ROW_LABEL_MAX_FONT_SCALE));
+  });
+
+  it('draws the labels and the cells on that one height', () => {
     const strip = read('src/practice/PracticeStrip.tsx');
-    expect(strip).toContain('export const ROW_LABEL_MAX_FONT_SCALE = 1;');
     expect(strip).toContain('maxFontSizeMultiplier={ROW_LABEL_MAX_FONT_SCALE}');
+    expect(strip).toContain('styles.labelCell, { height: row }');
+    expect(strip.match(/styles\.cell,\s+cellGap,/g)).toHaveLength(3);
   });
 });
 
