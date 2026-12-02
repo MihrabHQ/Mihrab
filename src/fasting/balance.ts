@@ -72,7 +72,9 @@ export function fastBalance(
   const after = new Map<number, string>();
   for (const y of years) {
     const ry = ramadanYearFor(y.hijriYear, today, opts);
-    y.payableFrom = ry ? (ry.end ?? addDaysKey(ry.start, 30)) : '9999-12-31';
+    // From the day AFTER Eid: no fast is kept on 1 Shawwal, so one logged
+    // there does not pay a day back (it counted, from Eid itself).
+    y.payableFrom = ry ? addDaysKey(ry.end ?? addDaysKey(ry.start, 30), 1) : '9999-12-31';
     after.set(y.hijriYear, y.payableFrom);
   }
 

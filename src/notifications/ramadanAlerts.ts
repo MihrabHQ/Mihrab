@@ -48,11 +48,14 @@ import { daysBetween, ramadanDayOfDate } from '../ramadan/ramadanYear';
 import { storedFastExcusedFn } from '../excused/excusedStore';
 import {
   ASK_END_AGAIN_AFTER,
+  RAMADAN_LOOK_AHEAD_DAYS,
   planRamadanAlerts,
   type PlannedRamadanAlert,
   type RamadanAlertSwitches,
 } from '../ramadan/ramadanAlertPlan';
 import type { TimingsMap } from '../types/prayer';
+import { addDays, startOfLocalDay } from '../utils/prayerTimes';
+import { COVERED_UNTIL_KEY } from './alertCoverage';
 import { formatCivilDay } from '../ramadan/formatDay';
 import { quiet } from '../utils/quiet';
 import { SYSTEM_TONE } from './systemTone';
@@ -306,16 +309,29 @@ export async function rescheduleRamadanAlerts(params: {
   const exact = await canUseExactAlarms().catch(() => false);
   if (plan.some(a => a.kind === 'fast-log')) await ensureIosCategory().catch(() => {});
 
+  // WHERE THIS SCHEDULE ENDS, on every notice (`alertCoverage.ts`). These
+  // are written three days ahead, and were written again only when a
+  // PRAYER alert ran low: with prayer alerts off, Suhoor and the odd nights
+  // stopped after three days without the app opened. A notice shown with
+  // less than two days of this window left now has the next days written.
+  // The questions say "now": Android then starts JavaScript for them even
+  // with the app closed, which is what lets a question that arrives after
+  // the announcement say what was announced (`handleRamadanAskDelivered`).
+  const windowEnd = addDays(
+    startOfLocalDay(params.baseDate),
+    Math.min(params.week.length, RAMADAN_LOOK_AHEAD_DAYS),
+  ).getTime();
   for (const a of plan) {
     const c = content(a, switches, owed);
     const fastLog = a.kind === 'fast-log';
+    const covered = a.kind.startsWith('ask-') ? a.at.getTime() : windowEnd;
     await notifee
       .createTriggerNotification(
         {
           id: ramadanAlertId(a.kind, a.date),
           title: c.title,
           body: c.body,
-          data: c.data,
+          data: { ...c.data, [COVERED_UNTIL_KEY]: String(covered) },
           ios: fastLog ? { categoryId: RAMADAN_FAST_CATEGORY_ID } : undefined,
           android: {
             channelId,
@@ -391,6 +407,8 @@ export async function handleRamadanAlertEvent(event: Event): Promise<boolean> {
  */
 export const ANNOUNCED_NOTICE = true;
 
+/** In the data of a question notice already replaced by what was announced. */
+export const ANNOUNCED_MARK = 'announced';
 const ASK_KINDS: Record<string, 9 | 10> = { 'ask-start': 9, 'ask-end': 10, 'ask-end-again': 10 };
 
 /** The kind and evening of a question notice, from its id; null for any other. */
@@ -418,6 +436,10 @@ export async function handleRamadanAskDelivered(event: Event): Promise<boolean> 
   const notification = event.detail.notification;
   const ask = askOf(notification?.id);
   if (!ask || !notification?.id) return false;
+  // The notice this function itself put up (below, under the same id) is
+  // delivered too. Without this it asked the server and showed itself again
+  // for as long as the announcement stood.
+  if (notification.data?.[ANNOUNCED_MARK] === '1') return true;
   if (!ANNOUNCED_NOTICE) return true;
   try {
     // The settings set the authority and the user's answers on the Hijri
@@ -445,7 +467,7 @@ export async function handleRamadanAskDelivered(event: Event): Promise<boolean> 
       id: notification.id,
       title: t('ramadan.notifTitle', 'Ramadan'),
       body,
-      data: { route: ROUTE_RAMADAN_ASK },
+      data: { route: ROUTE_RAMADAN_ASK, [ANNOUNCED_MARK]: '1' },
       android: { channelId, smallIcon: 'ic_stat_prayer', pressAction: { id: 'default' } },
     });
     // The second end question would only ask what is now known.

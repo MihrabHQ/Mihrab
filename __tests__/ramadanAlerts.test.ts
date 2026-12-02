@@ -354,3 +354,50 @@ describe('a notice that is due is left to arrive', () => {
     expect(notifee.cancelTriggerNotifications).toHaveBeenCalledWith(['ram-odd-night-2027-02-28']);
   });
 });
+
+describe('the notices do not run out', () => {
+  // Found auditing the code (2026-12-02): written three days ahead and
+  // topped up only by a PRAYER alert, so with prayer alerts off they stopped
+  // after three days without the app opened.
+  const { coverageRunsLow, COVERED_UNTIL_KEY } = require('../src/notifications/alertCoverage');
+  const DAY_MS = 86_400_000;
+
+  beforeEach(() => {
+    (notifee.createTriggerNotification as jest.Mock).mockClear();
+  });
+
+  it('each carries where its three days end, and asks for more in the last two', async () => {
+    const base = at('2027-02-10', 0);
+    await rescheduleRamadanAlerts({ settings: SETTINGS, week: week(), baseDate: base, now: at('2027-02-10', 9), fasts: [] });
+    const calls = (notifee.createTriggerNotification as jest.Mock).mock.calls.filter(c => !c[0].id.startsWith('ram-ask-'));
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [n] of calls) {
+      expect(Number(n.data[COVERED_UNTIL_KEY])).toBe(base.getTime() + 3 * DAY_MS);
+    }
+    const data = calls[0][0].data;
+    // Shown on the first day: nothing to do. Shown on the second: write on.
+    expect(coverageRunsLow(data, base.getTime() + 12 * 3_600_000)).toBe(false);
+    expect(coverageRunsLow(data, base.getTime() + DAY_MS + 3_600_000)).toBe(true);
+  });
+
+  it('a question starts JavaScript whenever it is shown', async () => {
+    await rescheduleRamadanAlerts({ settings: SETTINGS, week: week(), baseDate: at('2027-02-06', 0), now: at('2027-02-06', 9), fasts: [] });
+    const ask = (notifee.createTriggerNotification as jest.Mock).mock.calls.find(c => c[0].id === 'ram-ask-start-2027-02-06');
+    expect(ask).toBeTruthy();
+    const until = Number(ask![0].data[COVERED_UNTIL_KEY]);
+    expect(until).toBe(ask![1].timestamp);
+    expect(coverageRunsLow(ask![0].data, until)).toBe(true);
+  });
+
+  it('the notice that states an announcement is not answered by itself again', async () => {
+    const { handleRamadanAskDelivered, ANNOUNCED_MARK } = require('../src/notifications/ramadanAlerts');
+    const { EventType } = require('../src/native/Alerts');
+    (notifee.displayNotification as jest.Mock | undefined)?.mockClear?.();
+    const handled = await handleRamadanAskDelivered({
+      type: EventType.DELIVERED,
+      detail: { notification: { id: 'ram-ask-end-2027-03-07', data: { [ANNOUNCED_MARK]: '1' } } },
+    });
+    expect(handled).toBe(true);
+    if (notifee.displayNotification) expect(notifee.displayNotification).not.toHaveBeenCalled();
+  });
+});

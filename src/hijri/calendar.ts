@@ -370,6 +370,8 @@ export function hijriUserStartEntries(): UserStartEntry[] {
  *
  * What is refused, as with the server's file:
  *   • a start more than `MAX_OVERRIDE_SHIFT_DAYS` from the table's own;
+ *     (a Shawwal that ends the user's own Ramadan at 29 or 30 days is not
+ *     held to this — see below);
  *   • a start that could only stand by moving one the user already gave
  *     (a Shawwal that would make the confirmed Ramadan 28 or 31 days), or
  *     the table's first or last edge, which hold it to the calendar beyond.
@@ -385,7 +387,16 @@ export function settleUserStarts(
   for (const e of ordered) {
     const i = (e.year - table.year) * 12 + (e.month - table.month);
     if (i <= 0 || i >= starts.length - 1) continue;
-    if (Math.abs(e.jd - table.starts[i]) > MAX_OVERRIDE_SHIFT_DAYS) continue;
+    // Too far from the table's own date to be an answer about this month —
+    // unless it closes a month the user already gave: a Shawwal 29 or 30
+    // days after their own Ramadan is that Ramadan's end, however far the
+    // pair has moved together. (Ramadan confirmed two days late, in a
+    // table whose Ramadan is 29 days, and thirty days fasted: Shawwal is
+    // three days from the table's, and was refused — the 30th day became
+    // Eid and the answer was asked for again.)
+    const afterOwn = pinned.has(i - 1) ? e.jd - starts[i - 1] : 0;
+    const closesOwnMonth = afterOwn === 29 || afterOwn === 30;
+    if (!closesOwnMonth && Math.abs(e.jd - table.starts[i]) > MAX_OVERRIDE_SHIFT_DAYS) continue;
     const trial = starts.slice();
     trial[i] = e.jd;
     let ok = true;

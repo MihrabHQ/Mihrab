@@ -50,8 +50,8 @@ test('two years, make-up fasts before, between and after', () => {
   ];
   const b = fastBalance(entries, OPTS, TODAY);
   expect(b.years).toEqual([
-    { hijriYear: 1447, owed: 3, madeUp: 3, remaining: 0, payableFrom: S47() },
-    { hijriYear: 1448, owed: 2, madeUp: 1, remaining: 1, payableFrom: civilFirstDayOf(1448, 10) },
+    { hijriYear: 1447, owed: 3, madeUp: 3, remaining: 0, payableFrom: addDaysKey(S47(), 1) },
+    { hijriYear: 1448, owed: 2, madeUp: 1, remaining: 1, payableFrom: addDaysKey(civilFirstDayOf(1448, 10) as string, 1) },
   ]);
   expect(b.remaining).toBe(1);
 });
@@ -85,4 +85,13 @@ test('a make-up fast is asked about only on a date where it would pay a day', ()
   expect(makeUpCountsOn(b, '2027-04-01')).toBe(true);
   // Nothing owed: never.
   expect(makeUpCountsOn(fastBalance([], OPTS, TODAY), '2027-04-01')).toBe(false);
+});
+
+test('a make-up fast logged on Eid day pays nothing; the day after does', () => {
+  // No fast is kept on 1 Shawwal. It counted from Eid itself (audit, 2026-12-02).
+  const owed = notFasted(R47(), [3]);
+  const onEid = fastBalance([...owed, ...makeUps([S47()])], OPTS, TODAY);
+  expect(onEid.remaining).toBe(1);
+  const dayAfter = fastBalance([...owed, ...makeUps([addDaysKey(S47(), 1)])], OPTS, TODAY);
+  expect(dayAfter.remaining).toBe(0);
 });
