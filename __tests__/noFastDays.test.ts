@@ -71,6 +71,19 @@ describe('a sunnah fast is never recommended on a no-fast day', () => {
     expect(isRecommendedVoluntaryFastDay(noon(2027, 3, 11))).toBe(true);
   });
 
+  it('the six of Shawwal are recommended, as the reminders already say — and the 1st and 8th are not for that', () => {
+    // Shawwal 1448 by the app's calendar; found, not typed in.
+    const days: Date[] = [];
+    for (const d = noon(2027, 3, 1); d <= noon(2027, 4, 15); d.setDate(d.getDate() + 1)) {
+      if (gregorianToHijri(d).month === 10) days.push(new Date(d));
+    }
+    const byDay = (n: number) => days.find(d => gregorianToHijri(d).day === n)!;
+    for (let n = 2; n <= 7; n++) expect([n, isRecommendedVoluntaryFastDay(byDay(n))]).toEqual([n, true]);
+    expect(isRecommendedVoluntaryFastDay(byDay(1))).toBe(false);
+    const eighth = byDay(8);
+    expect(isRecommendedVoluntaryFastDay(eighth)).toBe(eighth.getDay() === 1 || eighth.getDay() === 4);
+  });
+
   it('ordinary Mondays and Thursdays are still recommended', () => {
     expect(isRecommendedVoluntaryFastDay(noon(2026, 4, 13))).toBe(true);
     expect(isRecommendedVoluntaryFastDay(noon(2026, 4, 16))).toBe(true);

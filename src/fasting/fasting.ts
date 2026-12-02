@@ -251,7 +251,8 @@ export function findFastEntry(
 
 /** Detects whether the given Gregorian date is a recurring Sunnah voluntary
  *  fast: Mondays/Thursdays, the three white days (13–15 Hijri), the Day of
- *  Arafah (9 Dhul Hijjah), or Ashura (10 Muharram) — and never one of the
+ *  Arafah (9 Dhul Hijjah), Ashura (10 Muharram), or the six of Shawwal (the
+ *  2nd to the 7th, as the reminders have them) — and never one of the
  *  days no fast is kept on (`isNoFastDay`: the two Eids, the days of Tashriq).
  */
 export function isRecommendedVoluntaryFastDay(date: Date): boolean {
@@ -267,6 +268,8 @@ export function isRecommendedVoluntaryFastDay(date: Date): boolean {
   if (h.month === 12 && h.day === 9) return true;
   // Ashura (10 Muharram)
   if (h.month === 1 && h.day === 10) return true;
+  // The six of Shawwal — the same days the reminders name (2–7 Shawwal).
+  if (h.month === 10 && h.day >= 2 && h.day <= 7) return true;
   return false;
 }
 
