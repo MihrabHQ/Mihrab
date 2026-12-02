@@ -127,6 +127,37 @@ export const BELOW_GAP: Record<HomeTier, number> = { roomy: 0, comfortable: 0, c
  */
 export const FOOT_GAP: Record<HomeTier, number> = { roomy: 0, comfortable: 0, compact: 0 };
 
+/* ── Ramadan's rows ───────────────────────────────────────────────────── */
+
+/**
+ * The rows Ramadan adds under the Quran door on the phone's page, at their
+ * own heights, for `extra`. They were not in the budget at all: the page
+ * was sized as if they were not there, so on a small phone or a large text
+ * size the hero kept its comfortable size and the Suhoor row went under
+ * the fold. Counted, the page drops a tier — the hero's scene, the
+ * countdown and the rows' padding all give — before anything scrolls.
+ *
+ *  - `question`: "Has Ramadan been announced?" / "Eid, or the 30th day?",
+ *    and the offer of the odd-nights reminder — one line, 44 at least;
+ *  - `countdown`: Suhoor / Iftar — a name and a line under it;
+ *  - `night`: an odd night — a name and two lines under it.
+ */
+export type RamadanRowsShown = { question: number; countdown: boolean; night: boolean };
+
+const RAMADAN_ROW_PAD = SPACING.md * 2;
+const NAME_LINE = TYPE.callout.lineHeight;
+const SECOND_LINE = TYPE.caption.lineHeight + 1;
+
+export function ramadanRowsHeight(shown: RamadanRowsShown, fontScale: number): number {
+  const scale = Math.max(fontScale, 1);
+  const question = Math.max(44, RAMADAN_ROW_PAD + NAME_LINE * scale);
+  const countdown = RAMADAN_ROW_PAD + (NAME_LINE + SECOND_LINE) * scale;
+  const night = RAMADAN_ROW_PAD + (NAME_LINE + SECOND_LINE * 2) * scale;
+  return Math.round(
+    shown.question * question + (shown.countdown ? countdown : 0) + (shown.night ? night : 0),
+  );
+}
+
 /* ── The sum ──────────────────────────────────────────────────────────── */
 
 /** The hero's parts that are text, which scale, and those that are not. */

@@ -69,7 +69,11 @@ import {
 } from '../utils/prayerTimes';
 import { filterOptionalTimes } from '../utils/nightTimes';
 import { DISPLAY_ORDER, displayRowsFor, groupDayRows, type TimingsMap } from '../types/prayer';
-import { FOOT_GAP, pickHomeTier, type HomeTier } from './home/homeBudget';
+import { FOOT_GAP, pickHomeTier, ramadanRowsHeight, type HomeTier } from './home/homeBudget';
+import { ramadanRowsOnToday } from '../ramadan/oddNights';
+import { ramadanToday } from '../ramadan/ramadanYear';
+import { combineLocalDateAndTime as ramadanClockAt, eventAt as ramadanEventAt, startOfLocalDay as ramadanDayStart } from '../utils/prayerTimes';
+import { ramadanRows as ramadanRowsInForce } from '../ramadan/ramadanSettings';
 import { injectDaruriTimes, withoutMatchingDaruri } from '../prayer/daruriTimes';
 import { useClockFormatter } from '../hooks/useClockFormatter';
 import { qiblaBearingFrom } from '../utils/qibla';
@@ -78,7 +82,7 @@ import { computeSeasonalTreatment } from '../seasonal/treatments';
 import { TodayCard } from './home/TodayCard';
 import { rememberDayWord, rememberedDayWord } from './home/dayWordsMemory';
 import { LocationChip } from './home/LocationChip';
-import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
+import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
 import { formatHijriLabel } from '../hijri/formatHijriLabel';
@@ -1904,6 +1908,24 @@ export function HomeScreen() {
     minimalFooter = [cityOf(locationLabel), getHijriDate(0)].filter(Boolean).join(' · ');
   }
   const budgeted = !isDashboard && !desktopLayout && !isRoomy && !book && !tabletop && viewport > 0;
+  // Which of Ramadan's rows are on the page now: asked of the calendar
+  // through `inCalendar`, so an answer re-sizes the page at once.
+  const ramadanShown = inCalendar(hijriVersion, () => {
+    const at = new Date(clock);
+    const dayStart = ramadanDayStart(at);
+    const t0 = phoneView?.today ?? state.today;
+    return ramadanRowsOnToday(
+      ramadanToday(
+        at,
+        {
+          maghrib: t0?.Maghrib ? ramadanEventAt('Maghrib', t0, dayStart) : null,
+          fajr: t0?.Fajr ? ramadanClockAt(dayStart, t0.Fajr) : null,
+        },
+        { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRowsInForce(settings.hijriUserMonthStarts) },
+      ),
+      settings.ramadanOddNightAlert,
+    );
+  });
   const todayGroups = groupDayRows(displayRowsFor(todayMap));
   const budgetInput = {
     viewport,
@@ -1929,8 +1951,11 @@ export function HomeScreen() {
             ),
         ).length
       : 0,
-    // A banner's height is its own; this is a notice's usual size.
-    extra: bannerInFlow ? 72 : 0,
+    // A banner's height is its own; this is a notice's usual size. And
+    // Ramadan's rows under the Quran door, which the budget did not know
+    // about: with them counted the page drops a tier — a smaller hero —
+    // before the Suhoor row goes under the fold.
+    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight(ramadanShown, fontScale)),
   };
   const tier: HomeTier = budgeted ? pickHomeTier(budgetInput) : 'comfortable';
 

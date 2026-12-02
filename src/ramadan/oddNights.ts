@@ -40,3 +40,22 @@ export function oddNightAskDue(
   if (r.phase !== 'in') return false;
   return ODD_ASK_DAYS.includes(r.day) && !askedYears.includes(r.year.hijriYear);
 }
+
+/**
+ * Which of Ramadan's rows Today is showing, for the page's budget
+ * (`home/homeBudget.ts`): the same conditions the rows themselves use. The
+ * reminder's offer is counted without the device's "already asked" record
+ * (the budget is worked out in render); answered, the page is sized for a
+ * row it no longer has until the 21st — a slightly smaller hero, never a
+ * hidden row.
+ */
+export function ramadanRowsOnToday(
+  r: RamadanToday,
+  oddAlertOn: boolean,
+): { question: number; countdown: boolean; night: boolean } {
+  return {
+    question: (r.question ? 1 : 0) + (oddNightAskDue(r, oddAlertOn, []) ? 1 : 0),
+    countdown: r.ramadanIslamicDay && r.phase !== 'pending-end',
+    night: oddNightNumber(r) != null,
+  };
+}

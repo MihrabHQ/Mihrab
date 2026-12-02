@@ -124,3 +124,47 @@ describe('what is said', () => {
     expect(ROWS).toMatch(/inCalendar\(hijriVersion,/);
   });
 });
+
+describe("Ramadan's rows are in Today's budget", () => {
+  const { ramadanRowsOnToday } = require('../src/ramadan/oddNights');
+  const { ramadanRowsHeight, pickHomeTier } = require('../src/screens/home/homeBudget');
+
+  test('which rows are showing, by the rows’ own conditions', () => {
+    expect(ramadanRowsOnToday(at(15, 12), false)).toEqual({ question: 0, countdown: true, night: false });
+    expect(ramadanRowsOnToday(at(19, 12), false)).toEqual({ question: 1, countdown: true, night: false });
+    expect(ramadanRowsOnToday(at(19, 12), true)).toEqual({ question: 0, countdown: true, night: false });
+    expect(ramadanRowsOnToday(at(20, 21), false)).toEqual({ question: 0, countdown: true, night: true });
+  });
+
+  test('nothing outside Ramadan', () => {
+    const [y, m, d] = addDaysKey(R, -40).split('-').map(Number);
+    const r = ramadanToday(new Date(y, m - 1, d, 12), { maghrib: null, fajr: null }, OPTS);
+    expect(ramadanRowsHeight(ramadanRowsOnToday(r, false), 1)).toBe(0);
+  });
+
+  test('each row has a height, and it grows with the text size', () => {
+    const one = ramadanRowsHeight({ question: 0, countdown: true, night: false }, 1);
+    const two = ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1);
+    const three = ramadanRowsHeight({ question: 1, countdown: true, night: true }, 1);
+    expect(one).toBeGreaterThan(50);
+    expect(two).toBeGreaterThan(one + 60);
+    expect(three - two).toBeGreaterThanOrEqual(44);
+    expect(ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1.3)).toBeGreaterThan(two);
+  });
+
+  test('counted, a page that just fit comfortably goes compact instead of scrolling', () => {
+    const base = { topInset: 40, fontScale: 1, rows: 5, stripRows: 1, sublineRows: 0 };
+    // The tallest page that is still comfortable with nothing extra on it.
+    let viewport = 500;
+    while (pickHomeTier({ ...base, viewport, extra: 0 }) === 'compact') viewport += 1;
+    expect(pickHomeTier({ ...base, viewport, extra: 0 })).toBe('comfortable');
+    const extra = ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1);
+    expect(pickHomeTier({ ...base, viewport, extra })).toBe('compact');
+  });
+
+  test('Today passes them to the budget, through the calendar', () => {
+    const HOME = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+    expect(HOME).toMatch(/ramadanRowsHeight\(ramadanShown, fontScale\)/);
+    expect(HOME).toMatch(/const ramadanShown = inCalendar\(hijriVersion,/);
+  });
+});

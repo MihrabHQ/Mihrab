@@ -145,7 +145,7 @@ describe('a notice is a card over the page, not a row of it (the phone)', () => 
     expect(home).toMatch(/floatingNotices: \{\s*position: 'absolute',/);
     // the sky keeps the status bar, the hero its tier and its top inset: nothing asks about a floating notice
     expect(home).toMatch(/topInset: bannerInFlow \? 0 : insets\.top,/);
-    expect(home).toMatch(/extra: bannerInFlow \? 72 : 0,/);
+    expect(home).toMatch(/extra: \(bannerInFlow \? 72 : 0\) \+/);
     expect(home).toMatch(/bannerAbove=\{bannerInFlow\}/);
     expect(home).not.toMatch(/bannerAbove=\{hasBanner\}/);
   });
