@@ -65,3 +65,17 @@ export function isLaylatAlQadrCandidate(date: HijriDate): boolean {
   if (date.month !== 9) return false;
   return [21, 23, 25, 27, 29].includes(date.day);
 }
+
+/**
+ * The days no fast is kept on: the two Eids (1 Shawwal, 10 Dhul Hijjah) and
+ * the days of Tashriq after the second (11–13 Dhul Hijjah).
+ *
+ * The weekly and monthly sunnah fasts do not know about these on their own
+ * — an Eid that lands on a Monday is still a Monday, and the 13th of Dhul
+ * Hijjah is both a white day and a day of Tashriq — so everything that
+ * recommends a fast, or reminds of one, asks here first.
+ */
+export function isNoFastDay(date: HijriDate): boolean {
+  if (date.month === 10 && date.day === 1) return true;
+  return date.month === 12 && date.day >= 10 && date.day <= 13;
+}

@@ -19,6 +19,7 @@ import {
   computeFastStats,
   fastStateOf,
   findFastEntry,
+  isRecommendedVoluntaryFastDay,
   liveFasts,
   type FastState,
 } from '../fasting/fasting';
@@ -317,7 +318,9 @@ export function FastingScreen() {
         {/* Monday and Thursday, outside Ramadan: why these two days, with
             its source one tap away (Jāmiʿ at-Tirmidhī 747; the presentation
             of deeds on these days is also in Ṣaḥīḥ Muslim 2565). */}
-        {!inRamadan && (now.getDay() === 1 || now.getDay() === 4) ? (
+        {/* …and not when that weekday is an Eid or a day of Tashriq
+            (`isNoFastDay`, which the recommendation asks first). */}
+        {!inRamadan && (now.getDay() === 1 || now.getDay() === 4) && isRecommendedVoluntaryFastDay(now) ? (
           <View style={styles.sunnahNote}>
             <Text style={[typeStyle('footnote'), { color: palette.text }]}>
               {now.getDay() === 1

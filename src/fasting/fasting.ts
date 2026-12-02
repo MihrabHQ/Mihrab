@@ -12,7 +12,7 @@
  */
 
 import { gregorianToHijri } from '../hijri/convert';
-import type { HijriDate } from '../hijri/events';
+import { isNoFastDay, type HijriDate } from '../hijri/events';
 import { civilDayKey } from '../hijri/islamicDay';
 import { ramadanDayOfDate } from '../ramadan/ramadanYear';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
@@ -251,12 +251,16 @@ export function findFastEntry(
 
 /** Detects whether the given Gregorian date is a recurring Sunnah voluntary
  *  fast: Mondays/Thursdays, the three white days (13–15 Hijri), the Day of
- *  Arafah (9 Dhul Hijjah), or Ashura (10 Muharram).
+ *  Arafah (9 Dhul Hijjah), or Ashura (10 Muharram) — and never one of the
+ *  days no fast is kept on (`isNoFastDay`: the two Eids, the days of Tashriq).
  */
 export function isRecommendedVoluntaryFastDay(date: Date): boolean {
+  const h = gregorianToHijri(date);
+  // An Eid on a Monday is not a Monday fast, and the 13th of Dhul Hijjah is
+  // a day of Tashriq before it is a white day.
+  if (isNoFastDay(h)) return false;
   const dow = date.getDay();
   if (dow === 1 || dow === 4) return true; // Monday or Thursday
-  const h = gregorianToHijri(date);
   // White days
   if (h.day === 13 || h.day === 14 || h.day === 15) return true;
   // Arafah (9 Dhul Hijjah)

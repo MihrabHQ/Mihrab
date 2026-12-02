@@ -27,6 +27,7 @@
 import notifee, { AndroidImportance, TriggerType } from '../native/Alerts';
 import i18n from '../i18n';
 import { gregorianToHijri } from '../hijri/convert';
+import { isNoFastDay } from '../hijri/events';
 import { quiet } from '../utils/quiet';
 import { durableEncryptedGet } from '../storage/durableWrite';
 import { FASTING_KEY } from '../practice/practiceStore';
@@ -55,7 +56,7 @@ const FASTING_REMINDER_ID_PREFIX = 'fast-rem-';
 // 'prayer_app_fasting_reminders' until #134: made without a sound, so silent (systemTone.ts).
 const FASTING_CHANNEL_ID = 'prayer_app_fasting_reminders_tone';
 
-type CandidateDay = {
+export type CandidateDay = {
   /** ISO yyyy-mm-dd of the fast day itself. */
   date: Date;
   /** Stable id suffix for the trigger (e.g. 'mon-2026-05-11'). */
@@ -87,10 +88,16 @@ function isMonOrThu(d: Date): 'monday' | 'thursday' | null {
 }
 
 /** Walk N days forward from `from` and collect every candidate day. */
-function collectCandidates(from: Date, lookAheadDays: number): CandidateDay[] {
+export function collectCandidates(from: Date, lookAheadDays: number): CandidateDay[] {
   const out: CandidateDay[] = [];
   const cur = new Date(from);
   for (let i = 0; i < lookAheadDays; i++) {
+    // No reminder to fast an Eid or a day of Tashriq, whatever weekday or
+    // day of the month it is.
+    if (isNoFastDay(gregorianToHijri(cur))) {
+      cur.setDate(cur.getDate() + 1);
+      continue;
+    }
     const dow = isMonOrThu(cur);
     if (dow === 'monday') {
       out.push({
