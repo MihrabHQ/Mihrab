@@ -117,6 +117,48 @@ export async function cancelRamadanAlerts(): Promise<void> {
   if (mine.length) await notifee.cancelTriggerNotifications(mine).catch(() => {});
 }
 
+/** A notice whose time has come and which the system has not shown yet is left this long to arrive. */
+export const DUE_GRACE_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * The pending notices a rebuild may clear: all of them but those already
+ * DUE. Without exact alarms the system shows a notice anywhere in the hour
+ * after its time, and the rebuild runs whenever the app is opened: opened
+ * a minute after Maghrib it cancelled the odd night's notice, which was
+ * still waiting, and did not plan it again (its time had passed) — so
+ * opening the app at Maghrib lost that evening's notice. A due one is left
+ * to arrive. Not the fast's question: that one depends on the record, and
+ * a rebuild after the fast is logged must take it away.
+ */
+export function clearablePending(
+  pending: readonly { id: string; at: number | null }[],
+  now: number,
+): string[] {
+  return pending
+    .filter(p => p.id.startsWith(RAMADAN_ALERT_PREFIX))
+    .filter(p => {
+      const due = p.at != null && p.at <= now && now - p.at < DUE_GRACE_MS;
+      return !due || p.id.startsWith(`${RAMADAN_ALERT_PREFIX}fast-log-`);
+    })
+    .map(p => p.id);
+}
+
+async function cancelForRebuild(now: Date): Promise<void> {
+  let pending: { id: string; at: number | null }[];
+  try {
+    const list = await notifee.getTriggerNotifications();
+    pending = list.map(n => {
+      const at = (n.trigger as { timestamp?: unknown } | undefined)?.timestamp;
+      return { id: n.notification.id ?? '', at: typeof at === 'number' ? at : null };
+    });
+  } catch (quietError) {
+    quiet('notifications/ramadanAlerts', quietError);
+    return cancelRamadanAlerts();
+  }
+  const ids = clearablePending(pending, now.getTime());
+  if (ids.length) await notifee.cancelTriggerNotifications(ids).catch(() => {});
+}
+
 async function storedFasts(): Promise<FastEntry[]> {
   const raw = await durableEncryptedGet(FASTING_KEY).catch(() => null);
   if (!raw) return [];
@@ -217,9 +259,9 @@ export async function rescheduleRamadanAlerts(params: {
   /** Excused fasts (§4.7), when the caller has them; read otherwise. */
   excused?: (date: string) => boolean;
 }): Promise<PlannedRamadanAlert[]> {
-  await cancelRamadanAlerts();
   const s = params.settings;
   const now = params.now ?? new Date();
+  await cancelForRebuild(now);
   const switches: RamadanAlertSwitches = {
     ask: s.ramadanAskNotify && s.ramadanConfirmEdges,
     fastLog: s.ramadanFastLogAlert,

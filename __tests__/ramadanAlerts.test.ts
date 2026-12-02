@@ -198,13 +198,16 @@ const SETTINGS: RamadanAlertSettings = {
 
 describe('the scheduler', () => {
   test('cancels its own ids and no one else’s', async () => {
-    (notifee.getTriggerNotificationIds as jest.Mock).mockResolvedValueOnce([
-      'pt-1798000000000-Fajr',
-      'eod-log-2027-02-06',
-      'fast-rem-mon-2027-02-08',
-      'ram-suhoor-2027-02-05',
-      'ram-ask-start-2027-02-06',
-    ]);
+    const later = at('2027-02-06', 20).getTime();
+    (notifee.getTriggerNotifications as jest.Mock).mockResolvedValueOnce(
+      [
+        'pt-1798000000000-Fajr',
+        'eod-log-2027-02-06',
+        'fast-rem-mon-2027-02-08',
+        'ram-suhoor-2027-02-05',
+        'ram-ask-start-2027-02-06',
+      ].map(id => ({ notification: { id }, trigger: { timestamp: later } })),
+    );
     await rescheduleRamadanAlerts({ settings: SETTINGS, week: week(), baseDate: at('2027-02-06', 0), now: at('2027-02-06', 9), fasts: [] });
     expect(notifee.cancelTriggerNotifications).toHaveBeenCalledWith(['ram-suhoor-2027-02-05', 'ram-ask-start-2027-02-06']);
     expect(notifee.cancelTriggerNotification).not.toHaveBeenCalled();
@@ -312,4 +315,42 @@ test('the first end question goes when the second comes', async () => {
   const again = calls.find(c => c[0].id === 'ram-ask-end-again-2027-03-07');
   expect(first[0].android.timeoutAfter).toBe(120 * 60_000);
   expect(again[0].android.timeoutAfter).toBeUndefined();
+});
+
+describe('a notice that is due is left to arrive', () => {
+  const { clearablePending, DUE_GRACE_MS } = require('../src/notifications/ramadanAlerts');
+  const now = at('2027-02-26', 18).getTime();
+  const min = 60_000;
+
+  test('still to come: cleared, to be planned again', () => {
+    expect(clearablePending([{ id: 'ram-odd-night-2027-02-28', at: now + 60 * min }], now)).toEqual(['ram-odd-night-2027-02-28']);
+  });
+
+  test('due a minute ago and not shown yet: kept — the rebuild would not plan it again', () => {
+    expect(clearablePending([{ id: 'ram-odd-night-2027-02-26', at: now - min }], now)).toEqual([]);
+    expect(clearablePending([{ id: 'ram-suhoor-2027-02-26', at: now - 50 * min }], now)).toEqual([]);
+  });
+
+  test('long overdue, or with no time on it: cleared', () => {
+    expect(clearablePending([{ id: 'ram-odd-night-2027-02-24', at: now - DUE_GRACE_MS - min }], now)).toHaveLength(1);
+    expect(clearablePending([{ id: 'ram-suhoor-2027-02-26', at: null }], now)).toHaveLength(1);
+  });
+
+  test('the fast’s question is always cleared: it depends on the record', () => {
+    expect(clearablePending([{ id: 'ram-fast-log-2027-02-26', at: now - min }], now)).toEqual(['ram-fast-log-2027-02-26']);
+  });
+
+  test('never anyone else’s', () => {
+    expect(clearablePending([{ id: 'pt-1-Fajr', at: now + min }, { id: 'eod-log-2027-02-26', at: now - min }], now)).toEqual([]);
+  });
+
+  test('a rebuild a minute after Maghrib leaves the odd night’s notice pending', async () => {
+    (notifee.cancelTriggerNotifications as jest.Mock).mockClear();
+    (notifee.getTriggerNotifications as jest.Mock).mockResolvedValueOnce([
+      { notification: { id: 'ram-odd-night-2027-02-26' }, trigger: { timestamp: now - min } },
+      { notification: { id: 'ram-odd-night-2027-02-28' }, trigger: { timestamp: now + 2 * 24 * 60 * min } },
+    ]);
+    await rescheduleRamadanAlerts({ settings: { ...SETTINGS, ramadanOddNightAlert: true }, week: week(), baseDate: at('2027-02-26', 0), now: new Date(now), fasts: [] });
+    expect(notifee.cancelTriggerNotifications).toHaveBeenCalledWith(['ram-odd-night-2027-02-28']);
+  });
 });

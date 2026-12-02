@@ -1398,7 +1398,15 @@ export function HomeScreen() {
         }).catch(e => console.warn('syncLiveActivity (focus):', e));
       }
 
-      if (settings.notificationsEnabled) {
+      // The Ramadan notices run on the same alarms: with the prayer alerts
+      // off and one of these on, a refused exact alarm went unsaid, and
+      // the Suhoor or odd-night notice came up to an hour late.
+      if (
+        settings.notificationsEnabled ||
+        settings.ramadanSuhoorAlert ||
+        settings.ramadanOddNightAlert ||
+        settings.ramadanFastLogAlert
+      ) {
         notifee
           .getNotificationSettings()
           .then(s => {
@@ -1423,6 +1431,9 @@ export function HomeScreen() {
       hydrated,
       alertSettings,
       settings.notificationsEnabled,
+      settings.ramadanSuhoorAlert,
+      settings.ramadanOddNightAlert,
+      settings.ramadanFastLogAlert,
       clockHour12,
       // Pressing reset on a row changes nothing this screen owns, so
       // without this the effect keeps its identity, the focus pass never

@@ -65,3 +65,14 @@ describe('a change of madhab renames the dawn prayer on screens already drawn', 
     }
   });
 });
+
+describe('a launch run stopped by Reduce Motion is ended after the render, not in it', () => {
+  it('useLaunchWarp ends the run in an effect', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'boot', 'launchWarp.ts'), 'utf8');
+    const hook = src.slice(src.indexOf('export function useLaunchWarp('), src.indexOf('/** Whether a launch run is drawing'));
+    // Ending it wakes the card around the hero; in render that is React's
+    // "Cannot update a component while rendering a different component".
+    expect(hook).not.toMatch(/^\s*if \(enabled && reduceMotion && run\) endRun\(\);/m);
+    expect(hook).toMatch(/useEffect\(\(\) => \{\s+if \(!stopped \|\| !run\) return;\s+endRun\(\);/);
+  });
+});

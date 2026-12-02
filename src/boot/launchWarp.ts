@@ -477,10 +477,19 @@ export function useLaunchWarp(
 ): { start: WarpStart | null; e: number } | null {
   if (enabled) decide(reduceMotion, ownAt);
   // The setting is read asynchronously and can arrive after the run was
-  // decided: Reduce Motion stops it where it is.
-  if (enabled && reduceMotion && run) endRun();
+  // decided: Reduce Motion stops it where it is. Ended in an EFFECT: ending
+  // it tells the run's other readers (`useLaunchRunActive`, in the card
+  // around the hero), and telling them while this hero renders was React's
+  // "Cannot update a component (TodayCardImpl) while rendering a different
+  // component (HeroToday)". This render already draws no run (`stopped`).
+  const stopped = enabled && reduceMotion && !!run;
   const [, bump] = useReducer((x: number) => x + 1, 0);
-  const progress = enabled ? warpProgress() : null;
+  useEffect(() => {
+    if (!stopped || !run) return;
+    endRun();
+    bump();
+  }, [stopped]);
+  const progress = enabled && !stopped ? warpProgress() : null;
   const live = progress != null;
   useEffect(() => {
     if (!live) return undefined;
