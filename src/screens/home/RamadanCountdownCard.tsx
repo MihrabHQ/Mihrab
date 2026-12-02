@@ -131,13 +131,19 @@ function RamadanCountdownCardImpl({
   const eventNameKey =
     event.type === 'suhoor' ? 'ramadan.suhoor' : 'ramadan.iftar';
 
-  const a11yLabel = `${t(eventNameKey)} ${clock.fromDate(event.at)} — ${t(labelKey, { time: formatCountdown(remainingSeconds) })}`;
+  // The countdown in the reader's own unit letters, as the hero writes it
+  // ("10 س 7 د"): `formatCountdown` is "10h 7m" in every language, and in
+  // Arabic that sat in Latin letters under an Arabic name.
+  const countdown = formatCountdown(remainingSeconds)
+    .replace(/(\d)h/, `$1\u200a${t('home.countdownUnitHour', 'h')}`)
+    .replace(/(\d)m/, `$1\u200a${t('home.countdownUnitMinute', 'm')}`);
+  const a11yLabel = `${t(eventNameKey)} ${clock.fromDate(event.at)} — ${t(labelKey, { time: countdown })}`;
   if (bare) {
     // One row: the crescent where the door has its dot, the meal's name,
     // the countdown as the quiet second line (and the odd-night label with
     // it), the time at the row's end in the times' own numerals.
     // The odd night has its own row over this one (`OddNightRows`).
-    const second = t(labelKey, { time: formatCountdown(remainingSeconds) });
+    const second = t(labelKey, { time: countdown });
     // On an odd night the two are ONE row: the night is the row's name,
     // under its star, with the door to its dua at the end; Suhoor and its
     // countdown are the line under it. Two rows cost the page 77 points it
@@ -169,7 +175,7 @@ function RamadanCountdownCardImpl({
               {nightName}
             </Text>
             <Text style={[styles.bareSecond, tabularNumeralStyle, { color: palette.muted }]} numberOfLines={1}>
-              {`${t(eventNameKey)} ${clock.fromDate(event.at)} · ${formatCountdown(remainingSeconds)}`}
+              {`${t(eventNameKey)} ${clock.fromDate(event.at)} · ${countdown}`}
             </Text>
           </View>
           <Text style={[styles.bareDoor, { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} →`}</Text>
@@ -242,7 +248,7 @@ function RamadanCountdownCardImpl({
               { color: palette.accent },
             ]}
             maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-            {t(labelKey, { time: formatCountdown(remainingSeconds) })}
+            {t(labelKey, { time: countdown })}
           </Text>
         </View>
       </View>

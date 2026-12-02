@@ -338,11 +338,26 @@ export function buildProvisionalWeek(params: {
   );
 }
 
-/** Gate key for the foreground refresh. */
+/**
+ * Gate key for the foreground refresh — ONE PER USER OF THE HOOK.
+ *
+ * It was one key for all of them, and there are two: Today and the Log each
+ * hold their own day. On a return to the app Today's listener ran first,
+ * marked the gate with the new day's fingerprint, and the Log's — a moment
+ * later, same fingerprint — was told there was nothing to do. So the Log
+ * kept the times of the day the app was started on: found on a device with
+ * the app left open from the 7th to the 21st of a month, the Log still
+ * giving "Iftar 16:25" and greying out prayers by a fortnight-old Maghrib
+ * (2026-12-02). Each instance now gates only its own repeats.
+ */
 const RESYNC_KEY = 'prayerDay.foreground';
+let resyncKeySeq = 0;
 
 export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
   const [state, setState] = useState<PrayerDayState>({ phase: 'idle' });
+  const resyncKeyRef = useRef<string | null>(null);
+  if (resyncKeyRef.current === null) resyncKeyRef.current = `${RESYNC_KEY}.${++resyncKeySeq}`;
+  const resyncKey = resyncKeyRef.current;
   const loadGenerationRef = useRef(0);
   // City-registry wiring (automatic mode). Track the last coords we
   // reverse-geocoded so we only hit the network when the device has actually
@@ -1538,7 +1553,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       // read as a return: every cold start found the position, loaded the
       // week and published the screen a second time, a second after the
       // first (iPhone 13, Nov 2026). The gate is told this look happened.
-      markResynced(RESYNC_KEY, foregroundPrint());
+      markResynced(resyncKey, foregroundPrint());
       requestAndLoad();
     } else {
       if (loadDebounceRef.current) clearTimeout(loadDebounceRef.current);
@@ -1564,8 +1579,8 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       // has been away long enough to have moved has been away longer than it
       // (docs/design/background-power.md).
       const fingerprint = foregroundPrint();
-      if (!shouldResync(RESYNC_KEY, fingerprint)) return;
-      markResynced(RESYNC_KEY, fingerprint);
+      if (!shouldResync(resyncKey, fingerprint)) return;
+      markResynced(resyncKey, fingerprint);
       // After the hero's return run, which draws on the same frames this
       // would take (src/boot/launchWarp.ts, `afterRun`).
       void afterRun().then(() => requestAndLoad(true));
@@ -1579,6 +1594,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       sub.remove();
     };
   }, [
+    resyncKey,
     hydrated,
     settings.locationOnboardingComplete,
     settings.locationMode,

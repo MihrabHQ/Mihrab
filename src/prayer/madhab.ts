@@ -116,6 +116,7 @@ export function applyMadhabNaming(
   // be lost when it did.
   ensureLanguage(lng, i18n);
   const subh = madhab === 'maliki';
+  let changed = false;
   for (const [key, fallbackKey] of [
     ['prayer.Fajr', 'prayer.Subh'],
     ['prayer.Fajr_abbr', 'prayer.Subh_abbr'],
@@ -135,7 +136,17 @@ export function applyMadhabNaming(
       ? (i18n.getResource(lng, ns, fallbackKey) ?? base)
       : base;
     if (replacement !== undefined) {
+      if (replacement !== shown) changed = true;
       i18n.addResource(lng, ns, key, replacement, { silent: true } as never);
     }
   }
+  // The name moved under screens that are already drawn. The writes above
+  // are silent, and a row that has asked for `prayer.Fajr` once keeps its
+  // answer: after choosing Mālikī in setup, Today said "Fajr" and the Log
+  // "Subh" until the app was restarted (seen on a device, 2026-12-02).
+  // Saying the language changed is the one event every reader of a string
+  // already listens for — the screens, the widget, the day's labels — and
+  // it is true of this key. Only when something did change: this runs on
+  // every hydration and language change, and must not answer itself.
+  if (changed && i18n.language === lng) i18n.emit('languageChanged', lng);
 }
