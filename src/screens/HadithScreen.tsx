@@ -33,15 +33,17 @@
  * second (`hadith/packs.ts`); each book is a download of its own. The
  * switcher's choice is remembered.
  *
- * ── THE FIRST OPEN ─────────────────────────────────────────────────────
+ * ── BEFORE ANYTHING IS DOWNLOADED ──────────────────────────────────────
  *
- * With nothing on the device the page is the download card and nothing
- * else. It was the card over everything — a search field with nothing to
- * search, a switcher between two empty pages, a question about level and
- * three sets that each opened on another download prompt — and the one
- * thing to do was the fourth thing down. Once there is anything here (a
- * book, another language's hadith) the page is whole and the card sits
- * at its top, because then there is something to read and to search.
+ * The page is whole from the first open: the search field, Learn and Look
+ * up, the sets, the topics and the books — what the tab holds, before any
+ * of it is here. The download card sits at the top, and anything opened
+ * leads to its own download (`PackGate` on the list or book it opens), so
+ * the way in is wherever the reader looks. It used to be the card and
+ * nothing else, which hid what the tab is until it had been downloaded.
+ *
+ * In Mihrab Web nothing is downloaded at all: the site carries the packs
+ * (`desktop/scripts/build-web.js`), and the app finds them in place.
  *
  * Sources: HadeethEnc.com (texts, translations, explanations); an-Nawawi's
  * Arabic from fawazahmed0/hadith-api; the books from
@@ -102,7 +104,6 @@ import { checkPackUpdates } from '../hadith/packUpdates';
 import { continueAt, levelOf, resumeTarget, resumeWhere, setProgress, shelfFor, type SetProgress } from '../hadith/progress';
 import { lookUpReference, NAWAWI_REF, parseReference, type ReferenceAnswer } from '../hadith/reference';
 import { summarisePacks, useAppLang, useCategoryTree, useListRows } from '../hadith/useHadith';
-import type { PackKey } from '../hadith/packTypes';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import { CloseIcon, SearchIcon } from '../theme/icons';
 import { inlineSize, ProgressTrack, TextAction } from '../quran/downloadsUi';
@@ -238,14 +239,9 @@ function HadithScreenPage() {
   );
 
   // The one download: asked for at the top of whichever page is showing,
-  // until it is here — and alone on the page while nothing else is.
+  // until it is here. The page itself is whole either way (the header).
   const library = summarisePacks(libraryPacks(lang), statuses);
   const scanned = usePacksScanned();
-  // "Nothing else": no pack but this download's own. Its small parts land
-  // before its large one, and the page must not change under a download.
-  const firstOpen =
-    library.missing.length > 0 &&
-    !Object.keys(statuses).some(k => statuses[k].state === 'ready' && !library.keys.includes(k as PackKey));
   const gate = (
     <View
       style={[styles.card, styles.gate, cardEdgeStyle(palette), { backgroundColor: palette.card }]}
@@ -258,23 +254,6 @@ function HadithScreenPage() {
 
   // Not looked yet: neither the prompt nor the page, for a moment.
   if (!scanned) return <View style={[styles.root, { backgroundColor: palette.bg }]} />;
-  if (firstOpen) {
-    return (
-      <View style={[styles.root, { backgroundColor: palette.bg }]} testID="hadith-first-open">
-        <ScrollView
-          ref={scrollRef}
-          style={styles.flex}
-          // The one card in the middle of the page: at its top it left
-          // four-fifths of a phone's screen empty under it, and read as a
-          // page that had not finished loading.
-          contentContainerStyle={[styles.firstOpen, { paddingTop: pageTop + SPACING.sm, paddingBottom: tabBarInset }]}
-          contentInsetAdjustmentBehavior="never"
-        >
-          <Column style={styles.page}>{gate}</Column>
-        </ScrollView>
-      </View>
-    );
-  }
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
@@ -771,14 +750,18 @@ function Browse({ navigation }: { navigation: Nav }) {
       <Text style={[styles.sectionTitle, { color: palette.text }]} accessibilityRole="header">
         {t('hadith.books')}
       </Text>
-      <Text style={[styles.blurb, { color: palette.muted }]}>{t('hadith.booksNote')}</Text>
+      {/* Mihrab Web carries the books (`packs.ts`): nothing there is a download, so neither the note's
+          last sentence nor "Downloaded" against each book is said. */}
+      <Text style={[styles.blurb, { color: palette.muted }]}>{t(IS_WEB_APP ? 'hadith.booksNoteWeb' : 'hadith.booksNote')}</Text>
       <Group>
         {BOOKS.map(book => {
           const s = statuses[bookKey(book)];
           const size = packsBytes(manifest, summarisePacks([bookKey(book)], statuses));
           const value =
             s?.state === 'ready'
-              ? t('hadith.onDevice')
+              ? IS_WEB_APP
+                ? arabicTag || undefined
+                : t('hadith.onDevice')
               : s?.state === 'downloading'
                 ? `${Math.round(s.progress * 100)}%`
                 : size
@@ -1077,7 +1060,10 @@ function SearchResults({
       {reference}
       {hits?.length ? (
         <>
-          <Text style={[styles.small, styles.scope, { color: palette.muted }]}>{t('hadith.searchScope')}</Text>
+          {/* Mihrab Web searches everything: the site carries it all, and nothing there is "downloaded". */}
+          {IS_WEB_APP ? null : (
+            <Text style={[styles.small, styles.scope, { color: palette.muted }]}>{t('hadith.searchScope')}</Text>
+          )}
           {sources ? (
             <Text style={[styles.small, styles.scope, tabularNumeralStyle, { color: palette.muted }]} testID="hadith-search-counts">
               {sources.map(([k, n]) => `${sourceName(k)} ${n}`).join(' · ')}
@@ -1164,7 +1150,6 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: TYPE.body.fontSize, paddingVertical: SPACING.sm },
   searchClear: { padding: SPACING.xs },
-  firstOpen: { flexGrow: 1, justifyContent: 'center' },
   // ▸ at the text's own size was a speck beside its heading on Android.
   foldMark: { fontSize: TYPE.title3.fontSize, lineHeight: 22 },
   page: { paddingHorizontal: SPACING.lg },

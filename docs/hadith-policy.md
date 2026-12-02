@@ -146,6 +146,20 @@ changes. No count is typed here.
 - Texts are republished **unmodified**. Leaving an entry out changes
   nothing in the ones that are served.
 
+### The hadith of the day: sound, and whole on its own
+
+A hadith shown to someone who did not go looking for it — on Today, in a
+notification — is the app choosing for them, so two things are asked of
+it. It is in "Agreed upon" (both Ṣaḥīḥs, graded ṣaḥīḥ), so its soundness
+is never the question. And it stands alone: a ruling read out of the
+chapter it is taught in (a punishment, an inheritance share, a battle)
+is not shown there, however sound. A rule makes the candidates from
+HadeethEnc's own topics, and a reader picks from them the ones complete
+on their own (`scripts/hadith/daily-list.js`, the picks in
+`scripts/hadith/daily-picks.json`, the list for review in
+`docs/hadith/daily-review.md`). Nothing left out is hidden: every one is
+still in its topics, its sets and every search.
+
 ## 5. What this rule does not claim
 
 - **The grades are as the datasets record them.** The grades of the four

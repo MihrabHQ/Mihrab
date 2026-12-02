@@ -111,8 +111,10 @@ describe('the setting', () => {
   it('is named in all thirteen languages, and has a page under Settings → Hadith', () => {
     for (const f of fs.readdirSync(path.join(REPO, 'src/i18n/locales'))) {
       const k = JSON.parse(read(`src/i18n/locales/${f}`)).hadith.language;
-      expect([f, Object.keys(k).sort()]).toEqual([f, ['auto', 'blurb', 'note', 'title']]);
+      // noteWeb: Mihrab Web's, without the sentence about downloading (webHadithBundled.test.ts).
+      expect([f, Object.keys(k).sort()]).toEqual([f, ['auto', 'blurb', 'note', 'noteWeb', 'title']]);
       expect(k.note).toContain('HadeethEnc.com');
+      expect(k.noteWeb).toContain('HadeethEnc.com');
     }
     expect(read('src/screens/settings/subpages.tsx')).toContain("route: 'SettingsHadithLanguage',");
   });

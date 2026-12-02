@@ -476,10 +476,10 @@ describe('in the app', () => {
     expect(read('src/screens/hadith/HadithListScreen.tsx')).toContain("t('hadith.comp.more', { more: compilationWaiting(comp, rows) })");
   });
 
-  it('says on its list how many of the book it holds, and is not offered in a browser', () => {
+  it('says on its list how many of the book it holds, and is offered in a browser too (Mihrab Web carries its books)', () => {
     const list = read('src/screens/hadith/HadithListScreen.tsx');
     expect(list).toMatch(/'hadith\.comp\.note', \{[\s\S]{0,200}held: rows\.length,\s+of: comp\.of,/);
-    expect(read('src/hadith/catalog.ts')).toContain('export const COMPILATIONS: readonly Compilation[] = IS_WEB_APP ? [] : ALL_COMPILATIONS;');
+    expect(read('src/hadith/catalog.ts')).toContain('export const COMPILATIONS: readonly Compilation[] = ALL_COMPILATIONS;');
   });
 
   it('is under the policy’s clause for compilations', () => {

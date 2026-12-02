@@ -477,6 +477,7 @@
     "sectionQuran": "Kur'an",
     "sectionQuranBlurb": "Okuma, meal, tefsir",
     "sectionHadithBlurb": "Başlangıç düzeyi, indirmeler",
+    "sectionHadithBlurbWeb": "Başlangıç düzeyi",
     "sectionDownloads": "İndirmeler",
     "sectionDownloadsBlurb": "Mushaf, tilavetler, tefsir, hadis, depolama",
     "sectionAbout": "Hakkında",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "Bu bilgisayar Mihrab’a konumunu vermedi, bu yüzden kapalı. Windows’ta Ayarlar’da Gizlilik ve güvenlik → Konum → Masaüstü uygulamalarının konumunuza erişmesine izin ver altından izin verin. Birçok Linux bilgisayarında konum hizmeti yoktur; orada yerinizi Mihrab’da kendiniz seçin.",
     "hadithOfDay": "Günlük hadis bildirimi",
     "hadithOfDayHelp": "Günün hadisi — Buhârî ve Müslim'in birlikte rivayet ettiği bir hadis — seçtiğiniz saatte. Hadislerin indirilmiş olması gerekir.",
+    "hadithOfDayHelpWeb": "Günün hadisi — Buhârî ve Müslim'in birlikte rivayet ettiği bir hadis — seçtiğiniz saatte.",
     "hadithPlanReminder": "Okuma planı hatırlatıcısı",
     "hadithPlanReminderHelp": "Hadis okuma planınızın bugünkü payının henüz okunmadığı günlerde.",
     "imsakRule": "İmsak",
@@ -3046,6 +3048,7 @@
     "entries": "{{count}} hadis",
     "books": "Kitaplar",
     "booksNote": "Arapça olarak, Open-Hadith-Data’dan. Sahîh-i Buhârî ve Sahîh-i Müslim tamdır; diğer beşinde yalnızca âlimlerin sahih veya hasen dediği hadisler yer alır. Her biri ayrı indirilir.",
+    "booksNoteWeb": "Arapça olarak, Open-Hadith-Data’dan. Sahîh-i Buhârî ve Sahîh-i Müslim tamdır; diğer beşinde yalnızca âlimlerin sahih veya hasen dediği hadisler yer alır.",
     "onDevice": "İndirildi",
     "attribution": "Metinler, çeviriler ve açıklamalar: HadeethEnc.com. Arapça Nevevî’nin Kırk Hadisi: fawazahmed0/hadith-api. Kitaplar: Open-Hadith-Data (ODbL). Dereceleri: fawazahmed0/hadith-api.",
     "needsDownload": "Bu liste henüz cihazınızda değil.",
@@ -3258,7 +3261,8 @@
       "title": "Hadis dili",
       "blurb": "Hadisleri uygulamanın dilinden başka bir dilde okuyun",
       "auto": "Uygulamayla aynı",
-      "note": "Çeviriler ve açıklamalar, yayımladığı bütün dillerde HadeethEnc.com'a aittir. Bir dilin yanındaki sayı, şimdiye kadar o dile çevrilen hadis sayısıdır; diğerleri için İngilizce gösterilir. Bir dil, o dilde ilk kez bir liste açtığınızda indirilir."
+      "note": "Çeviriler ve açıklamalar, yayımladığı bütün dillerde HadeethEnc.com'a aittir. Bir dilin yanındaki sayı, şimdiye kadar o dile çevrilen hadis sayısıdır; diğerleri için İngilizce gösterilir. Bir dil, o dilde ilk kez bir liste açtığınızda indirilir.",
+      "noteWeb": "Çeviriler ve açıklamalar, yayımladığı bütün dillerde HadeethEnc.com'a aittir. Bir dilin yanındaki sayı, şimdiye kadar o dile çevrilen hadis sayısıdır; diğerleri için İngilizce gösterilir."
     },
     "library": {
       "tab": "Kütüphane",

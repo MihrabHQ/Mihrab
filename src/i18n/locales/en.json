@@ -477,6 +477,7 @@
     "sectionQuran": "Quran",
     "sectionQuranBlurb": "Reading, translation, tafsir",
     "sectionHadithBlurb": "Starting level, downloads",
+    "sectionHadithBlurbWeb": "Starting level",
     "sectionDownloads": "Downloads",
     "sectionDownloadsBlurb": "Mushaf, recitations, tafsir, hadith, storage",
     "sectionAbout": "About",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "This computer did not give Mihrab its location, so this is off. On Windows, allow it in Settings, under Privacy & security → Location → Let desktop apps access your location. Many Linux computers have no location service; there, choose your place in Mihrab instead.",
     "hadithOfDay": "Daily hadith notification",
     "hadithOfDayHelp": "The hadith of the day — one that al-Bukhari and Muslim both report — at the time you choose. It needs the hadith downloaded.",
+    "hadithOfDayHelpWeb": "The hadith of the day — one that al-Bukhari and Muslim both report — at the time you choose.",
     "hadithPlanReminder": "Reading plan reminder",
     "hadithPlanReminderHelp": "On the days today's share of your hadith reading plan is not yet read.",
     "imsakRule": "Imsak",
@@ -3046,6 +3048,7 @@
     "entries": "{{count}} hadith",
     "books": "The books",
     "booksNote": "In Arabic, from Open-Hadith-Data. Sahih al-Bukhari and Sahih Muslim are whole; the other five hold only the hadith their graders call sahih or hasan. Each is a separate download.",
+    "booksNoteWeb": "In Arabic, from Open-Hadith-Data. Sahih al-Bukhari and Sahih Muslim are whole; the other five hold only the hadith their graders call sahih or hasan.",
     "onDevice": "Downloaded",
     "attribution": "Texts, translations and explanations: HadeethEnc.com. an-Nawawi's Forty in Arabic: fawazahmed0/hadith-api. The books: Open-Hadith-Data (ODbL). Their grades: fawazahmed0/hadith-api.",
     "needsDownload": "This list is not on your device yet.",
@@ -3258,7 +3261,8 @@
       "title": "Hadith language",
       "blurb": "Read hadith in a language other than the app's",
       "auto": "Same as the app",
-      "note": "Translations and explanations are HadeethEnc.com's, in every language it publishes. The number beside a language is how many hadith it has translated so far; English stands in for the rest. A language is downloaded the first time you open a list in it."
+      "note": "Translations and explanations are HadeethEnc.com's, in every language it publishes. The number beside a language is how many hadith it has translated so far; English stands in for the rest. A language is downloaded the first time you open a list in it.",
+      "noteWeb": "Translations and explanations are HadeethEnc.com's, in every language it publishes. The number beside a language is how many hadith it has translated so far; English stands in for the rest."
     },
     "library": {
       "tab": "Library",

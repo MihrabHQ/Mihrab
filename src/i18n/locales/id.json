@@ -477,6 +477,7 @@
     "sectionQuran": "Al-Qur'an",
     "sectionQuranBlurb": "Bacaan, terjemahan, tafsir",
     "sectionHadithBlurb": "Tingkat awal, unduhan",
+    "sectionHadithBlurbWeb": "Tingkat awal",
     "sectionDownloads": "Unduhan",
     "sectionDownloadsBlurb": "Mushaf, tilawah, tafsir, hadis, penyimpanan",
     "sectionAbout": "Tentang",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "Komputer ini tidak memberikan lokasinya kepada Mihrab, jadi ini nonaktif. Di Windows, izinkan di Pengaturan, di Privasi & keamanan → Lokasi → Izinkan aplikasi desktop mengakses lokasi Anda. Banyak komputer Linux tidak punya layanan lokasi; di sana, pilih tempat Anda di Mihrab.",
     "hadithOfDay": "Notifikasi hadis harian",
     "hadithOfDayHelp": "Hadis hari ini — yang diriwayatkan oleh al-Bukhari dan Muslim — pada waktu yang Anda pilih. Hadis harus sudah diunduh.",
+    "hadithOfDayHelpWeb": "Hadis hari ini — yang diriwayatkan oleh al-Bukhari dan Muslim — pada waktu yang Anda pilih.",
     "hadithPlanReminder": "Pengingat rencana membaca",
     "hadithPlanReminderHelp": "Pada hari-hari ketika bagian hari ini dari rencana membaca hadis Anda belum dibaca.",
     "imsakRule": "Imsak",
@@ -3046,6 +3048,7 @@
     "entries": "{{count}} hadis",
     "books": "Kitab-kitab",
     "booksNote": "Dalam bahasa Arab, dari Open-Hadith-Data. Shahih al-Bukhari dan Shahih Muslim lengkap; lima kitab lainnya hanya memuat hadis yang dinilai sahih atau hasan oleh para ulama penilainya. Masing-masing diunduh terpisah.",
+    "booksNoteWeb": "Dalam bahasa Arab, dari Open-Hadith-Data. Shahih al-Bukhari dan Shahih Muslim lengkap; lima kitab lainnya hanya memuat hadis yang dinilai sahih atau hasan oleh para ulama penilainya.",
     "onDevice": "Sudah diunduh",
     "attribution": "Teks, terjemahan, dan penjelasan: HadeethEnc.com. Arbain Nawawi dalam bahasa Arab: fawazahmed0/hadith-api. Kitab-kitab: Open-Hadith-Data (ODbL). Derajatnya: fawazahmed0/hadith-api.",
     "needsDownload": "Daftar ini belum ada di perangkat Anda.",
@@ -3258,7 +3261,8 @@
       "title": "Bahasa hadis",
       "blurb": "Membaca hadis dalam bahasa selain bahasa aplikasi",
       "auto": "Sama dengan aplikasi",
-      "note": "Terjemahan dan penjelasan berasal dari HadeethEnc.com, dalam semua bahasa yang diterbitkannya. Angka di samping bahasa menunjukkan jumlah hadis yang sudah diterjemahkan sejauh ini; untuk yang lain ditampilkan bahasa Inggris. Sebuah bahasa diunduh saat Anda pertama kali membuka daftar dalam bahasa itu."
+      "note": "Terjemahan dan penjelasan berasal dari HadeethEnc.com, dalam semua bahasa yang diterbitkannya. Angka di samping bahasa menunjukkan jumlah hadis yang sudah diterjemahkan sejauh ini; untuk yang lain ditampilkan bahasa Inggris. Sebuah bahasa diunduh saat Anda pertama kali membuka daftar dalam bahasa itu.",
+      "noteWeb": "Terjemahan dan penjelasan berasal dari HadeethEnc.com, dalam semua bahasa yang diterbitkannya. Angka di samping bahasa menunjukkan jumlah hadis yang sudah diterjemahkan sejauh ini; untuk yang lain ditampilkan bahasa Inggris."
     },
     "library": {
       "tab": "Perpustakaan",

@@ -22,6 +22,7 @@ import {
 import { SettingsPage } from '../SettingsPage';
 import { TimePickerSheet } from '../TimePickerSheet';
 import { useKeepLatest } from '../../../hooks/useLatest';
+import { IS_WEB_APP } from '../../../config/webApp';
 
 export function DailyRemindersSettingsScreen() {
   const { t } = useTranslation();
@@ -340,7 +341,7 @@ export function DailyRemindersSettingsScreen() {
         <SettingsGroup title={t('nav.hadith')}>
           <SettingsToggleRow
             title={t('settings.hadithOfDay')}
-            help={t('settings.hadithOfDayHelp')}
+            help={t(IS_WEB_APP ? 'settings.hadithOfDayHelpWeb' : 'settings.hadithOfDayHelp')}
             value={settings.hadithOfDayEnabled}
             onValueChange={v => onToggleHadith('hadithOfDayEnabled', v)}
           />

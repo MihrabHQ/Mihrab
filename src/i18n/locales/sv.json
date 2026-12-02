@@ -477,6 +477,7 @@
     "sectionQuran": "Koranen",
     "sectionQuranBlurb": "Läsning, översättning, tafsir",
     "sectionHadithBlurb": "Startnivå, nedladdningar",
+    "sectionHadithBlurbWeb": "Startnivå",
     "sectionDownloads": "Nedladdningar",
     "sectionDownloadsBlurb": "Muṣḥaf, reciteringar, tafsir, hadith, lagring",
     "sectionAbout": "Om",
@@ -617,6 +618,7 @@
     "backgroundLocationDeniedDesktop": "Datorn gav inte Mihrab sin plats, så detta är av. I Windows tillåter du det i Inställningar, under Sekretess och säkerhet → Plats → Ge skrivbordsappar åtkomst till din plats. Många Linux-datorer saknar platstjänst; välj där din plats i Mihrab i stället.",
     "hadithOfDay": "Daglig hadithavisering",
     "hadithOfDayHelp": "Dagens hadith – en som både al-Bukhari och Muslim återger – vid den tid du väljer. Haditherna måste vara nedladdade.",
+    "hadithOfDayHelpWeb": "Dagens hadith – en som både al-Bukhari och Muslim återger – vid den tid du väljer.",
     "hadithPlanReminder": "Påminnelse om läsplanen",
     "hadithPlanReminderHelp": "De dagar då dagens del av din läsplan för hadither ännu inte är läst.",
     "imsakRule": "Imsak",
@@ -3046,6 +3048,7 @@
     "entries": "Hadither: {{count}}",
     "books": "Böckerna",
     "booksNote": "På arabiska, från Open-Hadith-Data. Sahih al-Bukhari och Sahih Muslim är fullständiga; de fem övriga innehåller bara de hadither som deras granskare kallar sahih eller hasan. Varje bok laddas ner för sig.",
+    "booksNoteWeb": "På arabiska, från Open-Hadith-Data. Sahih al-Bukhari och Sahih Muslim är fullständiga; de fem övriga innehåller bara de hadither som deras granskare kallar sahih eller hasan.",
     "onDevice": "Nedladdad",
     "attribution": "Texter, översättningar och förklaringar: HadeethEnc.com. an-Nawawis fyrtio på arabiska: fawazahmed0/hadith-api. Böckerna: Open-Hadith-Data (ODbL). Deras graderingar: fawazahmed0/hadith-api.",
     "needsDownload": "Den här listan finns inte på din enhet än.",
@@ -3258,7 +3261,8 @@
       "title": "Hadithspråk",
       "blurb": "Läs hadither på ett annat språk än appens",
       "auto": "Samma som appen",
-      "note": "Översättningar och förklaringar kommer från HadeethEnc.com, på alla språk som de ger ut. Siffran bredvid ett språk är hur många hadither som hittills har översatts; engelska visas för de övriga. Ett språk laddas ned första gången du öppnar en lista på det."
+      "note": "Översättningar och förklaringar kommer från HadeethEnc.com, på alla språk som de ger ut. Siffran bredvid ett språk är hur många hadither som hittills har översatts; engelska visas för de övriga. Ett språk laddas ned första gången du öppnar en lista på det.",
+      "noteWeb": "Översättningar och förklaringar kommer från HadeethEnc.com, på alla språk som de ger ut. Siffran bredvid ett språk är hur många hadither som hittills har översatts; engelska visas för de övriga."
     },
     "library": {
       "tab": "Bibliotek",

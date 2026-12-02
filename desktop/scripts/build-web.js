@@ -17,6 +17,17 @@
  * The hard-word meanings are fetched here, from the app's own mirror, and
  * written as the app writes them (src/quran/wordMeanings.ts).
  *
+ * So are the Hadith packs (src/hadith/packs.ts): every pack the app would
+ * download, in the app's thirteen languages — HadeethEnc and its topic tree
+ * in each, an-Nawawi's Arabic, and the seven books — from the
+ * `data-hadith-v1` release, each checked against the SHA-256 its manifest
+ * gives and put where the app keeps them (Documents/hadith/v1/<key>.json).
+ * The Hadith tab then finds them there and offers no download. A pack the
+ * profile already holds as the manifest names it is copied instead of
+ * fetched: the site's own files/ is that profile when the site is rebuilt,
+ * so an unchanged pack is not downloaded again. The Library's books are
+ * not carried: Mihrab Web has no Library.
+ *
  * `files/index.json` lists every preloaded file with its size: the web app's
  * file layer (web/webapp/bridge.js) answers exists/stat/ls from it.
  */
@@ -29,12 +40,8 @@ const arg = name => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : null;
 };
-const profile = arg('profile');
-const out = arg('out');
-if (!profile || !out) {
-  console.error('usage: build-web.js --profile <app profile> --out <site folder>');
-  process.exit(1);
-}
+const profile = arg('profile') ?? '';
+const out = arg('out') ?? '';
 
 const DESKTOP = path.resolve(__dirname, '..');
 const BUILD = path.join(DESKTOP, 'build', 'web');
@@ -42,6 +49,13 @@ const BUNDLE = path.join(DESKTOP, 'build', 'bundle');
 const DOCS = path.join(profile, 'Documents');
 const FILES = path.join(out, 'files');
 const MIRROR = 'https://github.com/MihrabHQ/Mihrab/releases/download/data-wordmeanings-v1';
+const HADITH_MIRROR = 'https://github.com/MihrabHQ/Mihrab/releases/download/data-hadith-v1';
+/** The app's languages: the locale files, which are kept to these thirteen (AGENTS.md). */
+const APP_LANGS = fs
+  .readdirSync(path.join(DESKTOP, '..', 'src', 'i18n', 'locales'))
+  .filter(n => n.endsWith('.json'))
+  .map(n => n.slice(0, -5))
+  .sort();
 // A fixed stamp, so rebuilding the site does not rewrite 114 unchanged files.
 const WORD_MEANINGS_STAMP = '2026-01-01T00:00:00.000Z';
 
@@ -98,6 +112,75 @@ async function wordMeanings(dest) {
   await Promise.all([worker(), worker(), worker(), worker()]);
 }
 
+/**
+ * The packs Mihrab Web carries, by the release's manifest: each key with the
+ * entry that names it. Exported for the test that holds it to the app's own
+ * keys (src/hadith/catalog.ts).
+ */
+function hadithPacks(m, langs = APP_LANGS) {
+  const out = [];
+  for (const [book, e] of Object.entries(m.books ?? {})) out.push([`books/${book}`, e]);
+  if (m.nawawi) out.push(['nawawi/ar', m.nawawi]);
+  for (const l of langs) {
+    if (m.categories?.[l]) out.push([`categories/${l}`, m.categories[l]]);
+    if (m.henc?.all?.langs?.[l]) out.push([`henc/all/${l}`, m.henc.all.langs[l]]);
+  }
+  return out;
+}
+
+const sha256 = buf => require('crypto').createHash('sha256').update(buf).digest('hex');
+
+async function fetchBytes(url, what) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (e) {
+      if (attempt === 4) throw new Error(`${what}: ${e.message}`);
+      // GitHub's release storage answers a 502 now and then; a moment later it serves the file.
+      await new Promise(r => setTimeout(r, 2000 * attempt));
+    }
+  }
+}
+
+/** Every pack into `dest` (the site's Documents), reused from the profile where it is the same file. */
+async function hadith(dest) {
+  const m = JSON.parse((await fetchBytes(`${HADITH_MIRROR}/manifest.json`, 'hadith manifest')).toString('utf8'));
+  const packs = hadithPacks(m);
+  // Every language must be there: a missing one would be a Hadith tab that asks to download.
+  for (const l of APP_LANGS) {
+    if (!packs.some(([k]) => k === `henc/all/${l}`)) throw new Error(`the hadith release has no HadeethEnc pack in ${l}`);
+    if (!packs.some(([k]) => k === `categories/${l}`)) throw new Error(`the hadith release has no topic tree in ${l}`);
+  }
+  let next = 0;
+  let reused = 0;
+  let bytes = 0;
+  const worker = async () => {
+    for (;;) {
+      const item = packs[next++];
+      if (!item) return;
+      const [key, entry] = item;
+      if (!entry.sha256) throw new Error(`hadith ${key}: the manifest gives no SHA-256`);
+      const rel = path.join('hadith', 'v1', `${key}.json`);
+      const target = path.join(dest, rel);
+      await fsp.mkdir(path.dirname(target), { recursive: true });
+      const have = path.join(DOCS, rel);
+      let body = fs.existsSync(have) ? await fsp.readFile(have) : null;
+      if (body && sha256(body) === entry.sha256) reused++;
+      else {
+        // As the app names the asset (src/config/mirrors.ts, hadithAssetName).
+        body = await fetchBytes(`${HADITH_MIRROR}/${key.split('/').join('.')}.json`, `hadith ${key}`);
+        if (sha256(body) !== entry.sha256) throw new Error(`hadith ${key}: not the file the manifest names`);
+      }
+      await fsp.writeFile(target, body);
+      bytes += body.length;
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return { count: packs.length, reused, bytes };
+}
+
 async function manifest(root) {
   const index = {};
   const walk = async rel => {
@@ -112,7 +195,10 @@ async function manifest(root) {
   return index;
 }
 
-(async () => {
+// For the tests, and for trying the Hadith packs without a muṣḥaf profile.
+module.exports = { hadithPacks, hadith, manifest, APP_LANGS };
+
+async function main() {
   if (!fs.existsSync(path.join(BUILD, 'index.html'))) throw new Error('no build/web: run `npx webpack --mode production --env web` first');
   for (const [rel, min] of PRELOADED) {
     const dir = path.join(DOCS, rel);
@@ -141,12 +227,23 @@ async function manifest(root) {
   await copyDir(BUNDLE, path.join(FILES, 'bundle'));
   console.log('fetching the hard-word meanings…');
   await wordMeanings(path.join(FILES, 'Documents', 'quran', 'wordmeanings'));
+  console.log('the Hadith packs…');
+  const h = await hadith(path.join(FILES, 'Documents'));
+  console.log(`  ${h.count} packs, ${(h.bytes / 1e6).toFixed(0)} MB (${h.reused} unchanged, ${h.count - h.reused} fetched)`);
 
   const index = await manifest(FILES);
   await fsp.writeFile(path.join(FILES, 'index.json'), JSON.stringify(index));
   const bytes = Object.values(index).reduce((a, b) => a + b, 0);
   console.log(`Mihrab Web: ${Object.keys(index).length} preloaded files, ${(bytes / 1e6).toFixed(0)} MB → ${out}`);
-})().catch(e => {
-  console.error(e.message);
-  process.exit(1);
-});
+}
+
+if (require.main === module) {
+  if (!profile || !out) {
+    console.error('usage: build-web.js --profile <app profile> --out <site folder>');
+    process.exit(1);
+  }
+  main().catch(e => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}
