@@ -76,6 +76,7 @@ import { RAIL_LINE, RAIL_TICK, RAIL_TICK_TARGET, styles } from './todayCardStyle
 import { solidColor } from '../../theme/appPalette';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
+import { UnderBarFade } from './UnderBarFade';
 
 /** Minimal under the Track: the chart goes on under the line to its floor (see `trackDepth`). */
 const MINIMAL_TRACK_DEPTH = true;
@@ -1169,7 +1170,9 @@ export const HeroToday = memo(function HeroToday({
           </View>
         ) : null
       ) : topRow && fill && vbar ? null : topRow ? (
-        <HeroTopRow topRow={topRow} ink={inkRow} rtl={rtl} onLayout={banded ? onTopRowLayout : undefined} />
+        <UnderBarFade>
+          <HeroTopRow topRow={topRow} ink={inkRow} rtl={rtl} onLayout={banded ? onTopRowLayout : undefined} />
+        </UnderBarFade>
       ) : null}
       {/* The room the sky's bodies move in. */}
       {/* The dashboard's card does not grow, so its band is a fixed
@@ -1198,14 +1201,16 @@ export const HeroToday = memo(function HeroToday({
           the side with nothing on it — the heart that opens Help Mihrab.
           Minimal says it under the figures instead. */}
       {minimal ? null : (
-        <HeroEyebrow
-          label={eyebrowLabel}
-          chosen={chosen ? t('home.chosenTarget', 'chosen') : null}
-          chosenA11y={t('a11y.countdownHere')}
-          onClear={onExpire}
-          ink={inkTop}
-          renderHelp={topRow?.renderHelp}
-        />
+        <UnderBarFade>
+          <HeroEyebrow
+            label={eyebrowLabel}
+            chosen={chosen ? t('home.chosenTarget', 'chosen') : null}
+            chosenA11y={t('a11y.countdownHere')}
+            onClear={onExpire}
+            ink={inkTop}
+            renderHelp={topRow?.renderHelp}
+          />
+        </UnderBarFade>
       )}
       {/*
         THE COUNTDOWN IS ONE LINE OF TEXT, AND THE TIME IS AT THE OTHER END.
@@ -1224,6 +1229,7 @@ export const HeroToday = memo(function HeroToday({
         measured from both lines (see `onCountdownLine`), because no style
         can say "this baseline" across two views.
       */}
+      <UnderBarFade>
       <View style={[styles.heroCountdownRow, minimal && styles.heroCountdownRowMinimal]}>
         <Text
           style={[
@@ -1306,6 +1312,7 @@ export const HeroToday = memo(function HeroToday({
           </Text>
         )}
       </View>
+      </UnderBarFade>
       {/* Minimal: the prayer's name and its time, one quiet line under the
           figures — what the eyebrow and the time at the far end said. */}
       {minimal ? (
@@ -1335,6 +1342,7 @@ export const HeroToday = memo(function HeroToday({
         </Text>
       ) : null}
       {(rail || dayRail) && !railHidden ? (
+        <UnderBarFade>
         <View style={styles.railWrap}>
           <View style={[styles.railTrack, { backgroundColor: railInk.track }]}>
             {/* Minimal: the day's prayers, marked along the rail — the
@@ -1418,6 +1426,7 @@ export const HeroToday = memo(function HeroToday({
           </View>
           )}
         </View>
+        </UnderBarFade>
       ) : null}
       </View>
       {/* Minimal: as much sky under the block as over it, so the figures

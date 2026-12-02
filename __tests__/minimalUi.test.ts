@@ -418,7 +418,7 @@ describe('under the Track', () => {
       /const railHidden = minimal && heroLook === 'track' && typeof latitude === 'number' && typeof longitude === 'number';/,
     );
     expect(card).toMatch(/const breathing = minimal && !railHidden && /);
-    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<View style=\{styles\.railWrap\}>/);
+    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<UnderBarFade>\s*<View style=\{styles\.railWrap\}>/);
     // The line under the figures is not the rail's: it stays.
   });
 });
