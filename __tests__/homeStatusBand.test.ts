@@ -63,9 +63,15 @@ describe('the band is wired to the page', () => {
     expect(home).toMatch(/listener: tabBarScroll\.onScroll/);
   });
 
-  it('draws nothing behind the status bar — no strip over the sky', () => {
+  it('draws nothing behind the status bar while the sky is under it', () => {
     expect(band).not.toMatch(/Animated\.View/);
-    expect(band).not.toMatch(/backgroundColor/);
+    // One strip, in the page's own flat colour, and only after the early
+    // return that keeps it off the sky.
+    const gate = band.indexOf('if (!sky || insetTop <= 0 || !overPage) return null;');
+    expect(gate).toBeGreaterThan(-1);
+    expect(band.slice(0, gate)).not.toMatch(/backgroundColor/);
+    expect(band.slice(gate).match(/backgroundColor: pageColor/g)).toHaveLength(1);
+    expect(band).toMatch(/pointerEvents="none"/);
   });
 
   it('takes the status bar\'s glyphs only once the page is what they sit on', () => {

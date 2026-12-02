@@ -105,6 +105,7 @@ import { HOME_SCREEN_PADDING } from './home/tokens';
 import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { HomeStatusBand } from './home/HomeStatusBand';
+import { BarFadeContext } from './home/UnderBarFade';
 import { setVerticalBarActions, useVerticalBar, useVerticalBarInsets } from '../native/VerticalBar';
 import { QiblaChip } from './home/QiblaChip';
 import { SettingsChip } from './home/SettingsChip';
@@ -624,6 +625,16 @@ export function HomeScreen() {
         listener: tabBarScroll.onScroll,
       }),
     [scrollY, tabBarScroll.onScroll],
+  );
+  // The hero's lines fade as they come up under the status bar — only
+  // where the hero runs under it: the phone's full-bleed page, with no
+  // notice in the flow above it (the conditions `HomeStatusBand` has).
+  const barFade = useMemo(
+    () =>
+      !isDashboard && !desktopLayout && !bannerInFlow && insets.top > 0
+        ? { scrollY, insetTop: insets.top }
+        : null,
+    [isDashboard, desktopLayout, bannerInFlow, insets.top, scrollY],
   );
   // Focus + foreground; see the watchdog effect below and useIsActive.
   const homeActive = useIsActive();
@@ -1910,6 +1921,7 @@ export function HomeScreen() {
           <HeaderPlaybackBar surface={palette.bg} inline />
         </>
       ) : null}
+    <BarFadeContext.Provider value={barFade}>
     <PullToRefreshFrame
       store={pull}
       enabled={pullEnabled}
@@ -2271,6 +2283,7 @@ export function HomeScreen() {
       />
     </ScrollView>
     </PullToRefreshFrame>
+    </BarFadeContext.Provider>
     {/* Over the page, and only on the phone's full-bleed hero: the
         dashboard's card does not run under the status bar. */}
     {!isDashboard && !desktopLayout && !bannerInFlow ? (

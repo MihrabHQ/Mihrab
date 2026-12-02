@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Animated, StatusBar } from 'react-native';
+import { Animated, StatusBar, StyleSheet, View } from 'react-native';
 import { INK_SWITCH_LUMINANCE, luminance } from './skyModel';
 import { useHeroSkyBand } from './heroSkyBand';
 import { SPACING } from '../../theme/tokens';
@@ -8,7 +8,7 @@ import { SPACING } from '../../theme/tokens';
  * The status bar's glyphs on the phone's Today screen, once the page has
  * scrolled past the sky.
  *
- * NOTHING IS DRAWN BEHIND THE STATUS BAR. The sky runs up under the clock
+ * NOTHING IS DRAWN BEHIND THE STATUS BAR WHILE THE SKY IS UNDER IT. The sky runs up under the clock
  * and the battery, and the page scrolls up under them too. A strip used to
  * appear there on scroll, coloured to match the sky under its foot; it
  * could only match a two-stop gradient, and the hero's sky has a middle
@@ -53,13 +53,28 @@ export function HomeStatusBand({
   // the bar, from the sky it is drawing — see TodayCard.
   if (!sky || insetTop <= 0 || !overPage) return null;
   return (
-    <StatusBar
-      barStyle={
-        luminance(pageColor) < INK_SWITCH_LUMINANCE
-          ? 'light-content'
-          : 'dark-content'
-      }
-      animated
-    />
+    <>
+      <StatusBar
+        barStyle={
+          luminance(pageColor) < INK_SWITCH_LUMINANCE
+            ? 'light-content'
+            : 'dark-content'
+        }
+        animated
+      />
+      {/* Past the sky the page is one flat colour, and its rows — the date,
+          the prayers — were drawn through the clock as they went up. Here,
+          and only here, the bar gets the page's own colour under it: the
+          one place a strip matches what it covers exactly. Over the sky
+          the hero's lines fade instead (`UnderBarFade`). */}
+      <View
+        pointerEvents="none"
+        style={[styles.pageBand, { height: insetTop, backgroundColor: pageColor }]}
+      />
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  pageBand: { position: 'absolute', top: 0, start: 0, end: 0 },
+});
