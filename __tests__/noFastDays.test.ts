@@ -114,3 +114,30 @@ describe('the fasting page', () => {
     expect(src).toMatch(/=== 1 \|\| (dow|now\.getDay\(\)) === 4\) && isRecommended/);
   });
 });
+
+describe('fasting reminders in and around Ramadan', () => {
+  // Found on the emulator in Ramadan 1448: "Tomorrow is Monday — a Sunnah
+  // fast" every Sunday and Wednesday of the month, and two reminders on
+  // Thursday 11 and Monday 15 March 2027 (the weekday and the six of Shawwal).
+  const reminders = collectCandidates(noon(2026, 1, 1), 3 * 366);
+  const ymd = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+  it('never reminds of a sunnah fast on a day of Ramadan', () => {
+    const inRamadan = reminders.filter((c) => gregorianToHijri(c.date).month === 9);
+    expect(inRamadan.map((c) => `${ymd(c.date)} ${c.reasonKey}`)).toEqual([]);
+  });
+
+  it('gives a day one reminder, its occasion over its weekday', () => {
+    const seen = new Map<string, string[]>();
+    for (const c of reminders) seen.set(ymd(c.date), [...(seen.get(ymd(c.date)) ?? []), c.reasonKey]);
+    const twice = [...seen].filter(([, r]) => r.length > 1);
+    expect(twice).toEqual([]);
+    expect(seen.get('2027-3-11')).toEqual(['sixOfShawwal']);
+    expect(seen.get('2027-3-15')).toEqual(['sixOfShawwal']);
+  });
+
+  it('still reminds of Monday and Thursday outside Ramadan', () => {
+    expect(reminders.some((c) => c.reasonKey === 'monday')).toBe(true);
+    expect(reminders.some((c) => c.reasonKey === 'thursday')).toBe(true);
+  });
+});
