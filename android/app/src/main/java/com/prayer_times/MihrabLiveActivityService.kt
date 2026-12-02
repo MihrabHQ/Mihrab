@@ -664,15 +664,15 @@ class MihrabLiveActivityService : Service() {
         }
       }
 
-      // Roll the Hijri date with the day so it stays in step with the prayer
-      // times across midnight without reopening the app. Keyed to the CIVIL
-      // current date (not the in-progress prayer day) so it always matches the
-      // home cards — e.g. between midnight and Fajr it shows today's Hijri, not
-      // the previous day's.
-      // WallClock's key: a Calendar.getInstance() and a locale's String.format
-      // wrote 2569 on a Thai phone and Arabic-Indic digits on an Arabic or
-      // Persian one, matched no day, and the Hijri date never rolled.
-      val nowDateKey = WallClock.dateKey(now)
+      // The Hijri date of the day the NEXT prayer falls on, as the app sends
+      // it (`liveActivityAndroidPayload`) and as Today's date bar shows it.
+      // It was the civil date: after Isha, with Today already on tomorrow
+      // ("21 Ramadan"), the card said "Subh · 20 Ramadan" beside tomorrow's
+      // Subh. Between midnight and Fajr the next prayer is today's, so the
+      // date is today's — what the civil date was there for.
+      // The day's key comes from the payload itself, never from a Calendar:
+      // a Thai phone wrote 2569 and an Arabic one Arabic-Indic digits.
+      val nowDateKey = next.dateKey
       for (i in 0 until days.length()) {
         val day = days.optJSONObject(i) ?: continue
         if (day.optString("dateKey") == nowDateKey) {
