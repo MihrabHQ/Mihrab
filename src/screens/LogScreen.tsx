@@ -148,7 +148,8 @@ import {
 } from '../fasting/fasting';
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
 import { fastBalance, makeUpCountsOn } from '../fasting/balance';
-import { ODD_NIGHT_DAYS } from '../ramadan/ramadanYear';
+import { ODD_NIGHT_EVES } from '../ramadan/ramadanYear';
+import { followToday } from '../journal/followToday';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import { tabularNumeralStyle } from '../theme/textScale';
@@ -266,6 +267,14 @@ export function LogScreen() {
    * on this screen goes here rather than to `today`.
    */
   const [selected, setSelected] = useState(today);
+  // On today, the screen follows today across midnight (`followToday`); on
+  // a day the user stepped to, it stays. Done in render, the way React asks
+  // for state derived from a changed input: no frame of yesterday is drawn.
+  const [seenToday, setSeenToday] = useState(today);
+  if (seenToday !== today) {
+    setSeenToday(today);
+    setSelected(cur => followToday(cur, seenToday, today));
+  }
   const isToday = selected === today;
   /** The day, readable from callbacks that must not be rebuilt when it
    *  changes — the pan responder, above all: rebuilding it mid-gesture
@@ -1880,10 +1889,15 @@ export function LogScreen() {
                   ? t('fasting.statusRecommended')
                   : t('log.noFastLogged')}
               </Text>
-              {/* The night that ends this day's dawn is one of the odd
-                  nights of the last ten — a plain label, nothing more
+              {/* The night that begins at this day's Maghrib is one of the
+                  odd nights of the last ten — the night whose Witr and
+                  Qiyam are logged on this day, and the same evenings
+                  Today's card says it (`ramadanToday`'s `oddNight`). It
+                  was the day AFTER (the night that ended at its dawn),
+                  so on the evening of the 25th the Log said "an odd
+                  night" of the 26th. A plain label, nothing more
                   (docs/ramadan-excused-plan.md §4.9). */}
-              {ramadanDay != null && ODD_NIGHT_DAYS.includes(ramadanDay) ? (
+              {ramadanDay != null && ODD_NIGHT_EVES.includes(ramadanDay) ? (
                 <Text style={[styles.fastMeta, { color: palette.muted }]} numberOfLines={1}>
                   {t('ramadan.oddNight', 'An odd night of the last ten nights')}
                 </Text>

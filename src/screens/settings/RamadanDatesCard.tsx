@@ -15,7 +15,7 @@ import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
-import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { civilDayKey } from '../../hijri/islamicDay';
 import { withUserMonthStart, type UserMonthStart } from '../../hijri/userMonthStarts';
@@ -66,7 +66,7 @@ function RamadanDatesCardImpl() {
   // Whom Automatic follows here; read with the calendar's version, which
   // moves when the authority in force does.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const followed = useMemo(() => hijriAnnouncementAuthority(), [hijriVersion, authority]);
+  const followed = useMemo(() => inCalendar(hijriVersion, () => hijriAnnouncementAuthority()), [hijriVersion, authority]);
   const until = coerceFastCheckUntil(settings.ramadanFastCheckUntil);
   const lang = i18n.language;
   // The render clock, not `new Date()`: compiled, a clock read here would be
@@ -75,14 +75,15 @@ function RamadanDatesCardImpl() {
   const today = civilDayKey(new Date(clock));
 
   const season = useMemo(() => {
-    const s = settingsRamadanYear(today);
-    if (!s) return null;
-    const year = ramadanYearFor(s.hijriYear, today, {
-      confirmEdges: settings.ramadanConfirmEdges,
-      rows: ramadanRows(settings.hijriUserMonthStarts),
+    return inCalendar(hijriVersion, () => {
+      const s = settingsRamadanYear(today);
+      if (!s) return null;
+      const year = ramadanYearFor(s.hijriYear, today, {
+        confirmEdges: settings.ramadanConfirmEdges,
+        rows: ramadanRows(settings.hijriUserMonthStarts),
+      });
+      return year ? { ...s, year } : null;
     });
-    return year ? { ...s, year } : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion]);
 
   /** Save an answer, or (null) take this month's answer back. */
@@ -144,8 +145,7 @@ function RamadanDatesCardImpl() {
   // The rows in force, read with the calendar's version (an announcement
   // that arrives moves them), not in render.
   const rowsInForce = useMemo(
-    () => ramadanRows(settings.hijriUserMonthStarts),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => inCalendar(hijriVersion, () => ramadanRows(settings.hijriUserMonthStarts)),
     [settings.hijriUserMonthStarts, hijriVersion],
   );
   /** A date in force, and where it comes from: the user, an announcement, the calendar. */

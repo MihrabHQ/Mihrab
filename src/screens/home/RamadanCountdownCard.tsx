@@ -26,7 +26,7 @@ import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
 import { useIsActive } from '../../hooks/useIsActive';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 /**
@@ -81,15 +81,18 @@ function RamadanCountdownCardImpl({
   const { settings } = usePrayerSettings();
   const r = useMemo(() => {
     const dayStart = startOfLocalDay(now);
-    return ramadanToday(
-      now,
-      {
-        maghrib: today.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
-        fajr: today.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
-      },
-      { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) },
+    // `inCalendar`: this file is compiled, and the version has to be read
+    // for the compiler to keep it (see `useHijriCalendarVersion.ts`).
+    return inCalendar(hijriVersion, () =>
+      ramadanToday(
+        now,
+        {
+          maghrib: today.Maghrib ? eventAt('Maghrib', today, dayStart) : null,
+          fajr: today.Fajr ? combineLocalDateAndTime(dayStart, today.Fajr) : null,
+        },
+        { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) },
+      ),
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today, now, hijriVersion, settings.ramadanConfirmEdges, settings.hijriUserMonthStarts]);
   const shown = r.ramadanIslamicDay && r.phase !== 'pending-end';
 

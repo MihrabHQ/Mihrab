@@ -16,3 +16,25 @@ export function useHijriCalendarVersion(): number {
     hijriCalendarVersion,
   );
 }
+
+/**
+ * Read something that depends on the Hijri calendar, in a way the React
+ * Compiler can see.
+ *
+ * The calendar is module state (`hijri/calendar.ts`): `gregorianToHijri`,
+ * `ramadanToday`, `ramadanRows` and their like take no calendar argument.
+ * In a file the compiler builds (`babel.reactCompiler.js`), it works out a
+ * computation's dependencies from what the code reads, and a version that
+ * is only named in a `useMemo` dependency list is not read — so it was
+ * dropped, and the Ramadan card kept "Suhoor" on screen after "Eid is
+ * tomorrow" until its next clock tick. Passing the version here makes it an
+ * input of the call:
+ *
+ *     const version = useHijriCalendarVersion();
+ *     const r = useMemo(() => inCalendar(version, () => ramadanToday(…)), […]);
+ *
+ * `__tests__/hijriVersionCompiled.test.ts` holds every compiled file to it.
+ */
+export function inCalendar<T>(version: number, read: () => T): T {
+  return read();
+}

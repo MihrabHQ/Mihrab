@@ -2405,3 +2405,35 @@ period.
 - Emulator, with a period on from Dec 1 Isha (every prayer ahead
   excused): 84 of the app's alarms pending → pause on: 35 → off: 86. The
   test period was ended afterwards (it covered nothing, so it is removed).
+
+## The month walked on a device, and what it found (2026-12-02)
+
+Asked for: every stage of Ramadan 1448 on the emulator — the day before,
+days 1, 5, 15, the last ten one by one, both endings (Eid on the 30th and
+on the 31st civil day), Eid's three days and the day after. Run in "Mihrab
+test" (`com.prayer_times.t16`), Stockholm, the clock moved day by day and
+put back. Screenshots: `~/Downloads/mihrab-ramadan-review/walk/`.
+
+**Worked as planned:** the start question from Maghrib on the eve; the
+Fast chip and Iftar/Suhoor card; the odd-night line on Today on the
+evenings of the 20th–28th; the end question; the Eid screen once, with the
+days fasted (13, and 14 with a 30th); the Log's summary card.
+
+**Found and fixed.**
+1. *A sunnah fast recommended on Eid* (main too, `3cd0731a`): Eid al-Fitr
+   fell on a Monday. `isNoFastDay` (1 Shawwal, 10–13 Dhul-Hijjah) is asked
+   by the recommendation, the fasting page's Monday/Thursday line and the
+   day-before reminders. `__tests__/noFastDays.test.ts`.
+2. *The Ramadan card stale after an answer.* `src/screens/home` and
+   `src/screens/settings` are compiled; the compiler dropped `hijriVersion`
+   from the card's, the fast check's and the dates card's memos, because
+   nothing read it. `inCalendar(version, read)` makes it an input;
+   `__tests__/hijriVersionCompiled.test.ts` compiles each taker and checks.
+   **Any new compiled reader of the calendar must use it.**
+3. *Odd nights on the Log:* `ODD_NIGHT_EVES`, not `ODD_NIGHT_DAYS`.
+4. *The Log on yesterday after midnight:* `journal/followToday.ts`.
+5. *The six of Shawwal on the Log* (main too, `b15fdc93`).
+
+**Left as it is, for the maintainer to decide:** a Ramadan day never
+recorded counts as neither fasted nor owed — the summary read "Fasted: 13 ·
+To make up: 0" with sixteen blank days.

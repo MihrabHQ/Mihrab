@@ -22,7 +22,7 @@ import { addDays, eventAt, startOfLocalDay } from '../../utils/prayerTimes';
 import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/RamadanChoiceSheet';
 import { ramadanRows } from '../../ramadan/ramadanSettings';
 import { fastExcusedFn } from '../../excused/excusedRamadan';
-import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 
 type Answer = 'fasted' | 'not-fasted';
 
@@ -34,9 +34,12 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const fastExcused = useMemo(() => fastExcusedFn(store.excused), [store.excused]);
   const [asking, setAsking] = useState<{ date: string; answers: readonly Answer[]; today: boolean } | null>(null);
   const opts = useMemo(
-    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
+    () =>
+      inCalendar(hijriVersion, () => ({
+        confirmEdges: settings.ramadanConfirmEdges,
+        rows: ramadanRows(settings.hijriUserMonthStarts),
+      })),
     // hijriVersion: an announcement that arrives moves the rows in force.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, hijriVersion],
   );
 
