@@ -2,7 +2,7 @@
  * The hadith of the day: one a day, the same one for everyone on that
  * day, from the hadith al-Bukhārī and Muslim both report.
  *
- * FROM A PICKED LIST INSIDE "AGREED UPON" (`DAILY_IDS`, daily.json). A
+ * FROM A PICKED LIST INSIDE "AGREED UPON" (`DAILY_IDS`, daily-list.json). A
  * hadith put in front of a reader who did not go looking for it — on
  * Today, in a notification — is the app choosing for them. Two things
  * are asked of it. That it is sound beyond question: every one is an
@@ -32,7 +32,7 @@
  * TWO DAYS RUNNING ARE APART. The first day of a cycle is never the last
  * day of the one before, nor of its subject area; inside a cycle, a day
  * whose area is the day before's is swapped with the nearest later day
- * that is not (the areas come with the list, `daily.json`). The last day
+ * that is not (the areas come with the list, `daily-list.json`). The last day
  * of a cycle stays where the shuffle put it, so the next cycle can know it
  * without working out the one before that.
  *
@@ -40,7 +40,7 @@
  * changes and so do the cycles: tomorrow's hadith is another than it
  * would have been. Nothing depends on yesterday's.
  */
-import DAILY from './daily.json';
+import DAILY from './daily-list.json';
 
 /** The hadith of the day's list (HadeethEnc ids), in "Agreed upon"'s order. */
 export const DAILY_IDS: readonly string[] = DAILY.ids;

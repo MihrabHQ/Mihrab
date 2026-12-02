@@ -7,7 +7,7 @@
  *   node scripts/hadith/daily-list.js --packs <dir>    # or this folder of packs (henc/all/en.json, categories/en.json)
  *   node scripts/hadith/daily-list.js --check          # exits 1 if what is written is not what this writes
  *
- * Writes src/hadith/daily.json (the ids, in "Agreed upon"'s order, each
+ * Writes src/hadith/daily-list.json (the ids, in "Agreed upon"'s order, each
  * with its subject area — the second level of HadeethEnc's tree its first
  * chosen topic is under, which the day's order uses to keep two days
  * running apart, src/hadith/daily.ts) and
@@ -47,7 +47,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'src', 'hadith', 'daily.json');
+const OUT = path.join(ROOT, 'src', 'hadith', 'daily-list.json');
 const REVIEW = path.join(ROOT, 'docs', 'hadith', 'daily-review.md');
 const PICKS = path.join(__dirname, 'daily-picks.json');
 const AGREED = path.join(ROOT, 'src', 'hadith', 'agreed.json');
@@ -166,7 +166,7 @@ function main() {
   if (CHECK) {
     const same = (p, want) => fs.existsSync(p) && fs.readFileSync(p, 'utf8') === want;
     if (!same(OUT, text) || !same(REVIEW, doc)) {
-      console.error('src/hadith/daily.json or docs/hadith/daily-review.md is not what this writes. Run node scripts/hadith/daily-list.js');
+      console.error('src/hadith/daily-list.json or docs/hadith/daily-review.md is not what this writes. Run node scripts/hadith/daily-list.js');
       process.exit(1);
     }
     return;
