@@ -103,6 +103,7 @@ import {
   type SunnahLog,
 } from '../journal/sunnah';
 import { upcomingPrayers } from '../journal/upcoming';
+import { onDeviceClock } from '../utils/prayerTimes';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
@@ -220,6 +221,19 @@ export function LogScreen() {
     updateSettings,
   } = usePrayerSettings();
   const { state } = usePrayerDay(settings, settingsHydrated);
+  /**
+   * Today's times ON THE PHONE'S CLOCK, for what is compared with "now":
+   * which prayers have come. With a place set by hand in another zone the
+   * day's times are that place's wall clock (Istanbul's Dhuhr reads 12:58)
+   * and `new Date()` is the phone's (11:05 in Stockholm, the same instant
+   * as 13:05 there) — so the Log greyed out a prayer that had begun. Today
+   * has always read them this way (`phoneView`). The rows still SHOW the
+   * place's own times. On the phone's own zone this is the same object.
+   */
+  const todayOnPhoneClock = useMemo(
+    () => (state.phase === 'ready' ? onDeviceClock(state.today, state.baseDate, state.clock) : undefined),
+    [state],
+  );
   useAndroidSubScreenBack();
 
   const [entries, setEntries] = useState<JournalEntry[]>([]);
@@ -851,7 +865,7 @@ export function LogScreen() {
    * to the user.
    */
   const upcoming = useMemo(
-    () => upcomingPrayers(PRAYERS, dayTimes, new Date(), isToday),
+    () => upcomingPrayers(PRAYERS, isToday ? todayOnPhoneClock : dayTimes, new Date(), isToday),
     // `minuteTick` re-runs this as the clock passes each prayer, so a row
     // un-greys itself while the screen is open rather than on next launch.
     // eslint-disable-next-line react-hooks/exhaustive-deps

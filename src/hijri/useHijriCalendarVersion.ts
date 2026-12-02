@@ -16,3 +16,13 @@ export function useHijriCalendarVersion(): number {
     hijriCalendarVersion,
   );
 }
+
+/**
+ * Read something that depends on the Hijri calendar, in a way the React
+ * Compiler can see: in a compiled file a version only named in a `useMemo`
+ * dependency list is not read, and is dropped. Passing it here makes it an
+ * input of the call.
+ */
+export function inCalendar<T>(version: number, read: () => T): T {
+  return read();
+}

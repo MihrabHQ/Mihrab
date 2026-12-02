@@ -126,10 +126,10 @@ describe('the call sites are gated', () => {
 
   test('the foreground location refresh', () => {
     const src = read('src/hooks/usePrayerDay.ts');
-    expect(src).toMatch(/shouldResync\(RESYNC_KEY/);
+    expect(src).toMatch(/shouldResync\(resyncKey/);
     // The launch's own look is one: the 'active' the iPhone reports a moment
     // after a cold start must not find the position and load the week again.
-    expect(src).toMatch(/markResynced\(RESYNC_KEY, foregroundPrint\(\)\);\s*requestAndLoad\(\);/);
+    expect(src).toMatch(/markResynced\(resyncKey, foregroundPrint\(\)\);\s*requestAndLoad\(\);/);
     // And it still refreshes on a real change: the fingerprint carries the
     // settings that decide the times.
     expect(src).toMatch(/settings\.calculationMethod,[\s\S]{0,80}settings\.school/);

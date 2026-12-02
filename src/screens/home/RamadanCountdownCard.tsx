@@ -20,7 +20,7 @@ import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
 import { useIsActive } from '../../hooks/useIsActive';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
+import { inCalendar, useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 
 /**
  * Suhoor / Iftar countdown — visible only during Ramadan.
@@ -68,8 +68,7 @@ function RamadanCountdownCardImpl({
   // same `now` value so a midnight rollover off Ramadan removes the card.
   const hijriVersion = useHijriCalendarVersion();
   const treatment = useMemo(
-    () => computeSeasonalTreatment(today, tomorrow, now),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => inCalendar(hijriVersion, () => computeSeasonalTreatment(today, tomorrow, now)),
     [today, tomorrow, now, hijriVersion],
   );
 
