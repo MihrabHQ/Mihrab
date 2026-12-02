@@ -2437,3 +2437,38 @@ days fasted (13, and 14 with a 30th); the Log's summary card.
 **Left as it is, for the maintainer to decide:** a Ramadan day never
 recorded counts as neither fasted nor owed — the summary read "Fasted: 13 ·
 To make up: 0" with sixteen blank days.
+
+## 2026-12-02: the missing testing, and an audit of the code since 2.41.0
+
+**Tested** on the emulator (and the iPhone and iPad simulators, with
+`-MihrabFakeNow <ISO time>` at launch — `src/dev/fakeClock.js`, debug builds
+only): every stage of the month again on a fresh install; the excused scope
+sheet, the excused fast row and the make-up offer; the end question's sheet
+and notice and the Eid screen in all thirteen languages; large text, a
+small phone, a tablet, the wide layout, Light and Dark, Minimal; the
+Android widget and Live Activity on Ramadan dates; the iPhone's Hijri and
+Lock Screen widgets with Ramadan data.
+
+**Fixed:** see the changelog's entries of this date. The ones with a rule
+behind them:
+
+1. *Ramadan notices carry `coveredUntil`* (`alertCoverage.ts`): the end of
+   their three-day window, or their own time for a question, which makes
+   Android start JavaScript for it with the app closed. A new kind of
+   notice must carry it too, or it stops after three days unopened.
+2. *The notice that states an announcement is marked* (`ANNOUNCED_MARK`):
+   it is delivered under the question's id, and unmarked it answered itself.
+3. *`settleUserStarts` lets a Shawwal close the user's own Ramadan* at 29
+   or 30 days however far the pair is from the table.
+4. *Days owed are paid from the day after Eid* (`fasting/balance.ts`).
+5. *The Log's grid rows grow with the text* (`stripRowHeight`).
+
+**Not tested:** the Mac app (needs signing: an unsigned copy read the real
+app's data and was removed); iPhone notifications on Ramadan dates; sync
+between two real devices; a screen reader actually running.
+
+**Left for the maintainer:** Minimal shows no Ramadan row, so with the
+question notices off the two questions are only in Settings there; the
+Ramadan rows read the phone's clock when the place is in another zone; the
+question row on the morning after the 29th; the Iftar countdown on a day
+excused from fasting.
