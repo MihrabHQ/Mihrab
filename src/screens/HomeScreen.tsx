@@ -2164,18 +2164,22 @@ export function HomeScreen() {
             }
           />
         );
-        const ramadanCard = (
+        const ramadanRows = (bare: boolean) => (
           // Its countdown and its time are read on the phone's clock. The
           // question row above it ("Has Ramadan been announced?") draws
           // nothing outside its two evenings and the day after the 29th.
+          // `bare`: rows of the phone's page, like the Quran door; cards
+          // on the dashboard and the book.
           <>
-            <RamadanQuestionRow today={phoneView?.today ?? state.today} />
+            <RamadanQuestionRow bare={bare} today={phoneView?.today ?? state.today} />
             <RamadanCountdownCard
               today={phoneView?.today ?? state.today}
               tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
+              bare={bare}
             />
           </>
         );
+        const ramadanCard = ramadanRows(false);
         const quranShortcut = (
           <QuranCard
             onOpenAt={handleOpenQuranAt}
@@ -2301,7 +2305,7 @@ export function HomeScreen() {
               {minimal ? (
                 <RamadanQuestionRow sheetOnly today={phoneView?.today ?? state.today} />
               ) : (
-                ramadanCard
+                ramadanRows(fullBleed)
               )}
             </View>
           </>
@@ -2464,7 +2468,9 @@ const styles = StyleSheet.create({
   // The phone's page: the door's hairline closes the table the way a row's
   // does, directly under the last row's own padding. The scroll content's
   // gap between its children put a second, empty 12 under Isha.
-  belowHeroFlush: { marginTop: -SPACING.md },
+  // …and no gap between the door and the Ramadan rows under it: each is a
+  // row with its own hairline, and a gap would float them apart.
+  belowHeroFlush: { marginTop: -SPACING.md, gap: 0 },
   // Dashboard: let the content grow to the viewport and center it
   // vertically when shorter (§B1 — kills the dead bottom half).
   scrollContentDash: {

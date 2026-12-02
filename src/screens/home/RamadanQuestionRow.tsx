@@ -27,12 +27,15 @@ import type { TimingsMap } from '../../types/prayer';
 import { RamadanChoiceSheet } from '../ramadan/RamadanChoiceSheet';
 import { useRamadanQuestion } from '../ramadan/useRamadanQuestion';
 import { onRamadanAskRequest, ramadanAskRequested, takeRamadanAskRequest } from '../../ramadan/askRequest';
-import { HOME_CARD_PADDING, HOME_CARD_RADIUS } from './tokens';
+import { HOME_CARD_PADDING, HOME_CARD_RADIUS, HOME_SCREEN_PADDING } from './tokens';
 
 function RamadanQuestionRowImpl({
   today,
   sheetOnly = false,
+  bare = false,
 }: {
+  /** A row of the page under a hairline, not a card (see RamadanCountdownCard's `bare`). */
+  bare?: boolean;
   today: TimingsMap | undefined;
   /** No row: only the sheet, opened by a tapped question notice (Minimal). */
   sheetOnly?: boolean;
@@ -64,15 +67,28 @@ function RamadanQuestionRowImpl({
         accessibilityRole="button"
         accessibilityLabel={`${title} ${action}`}
         onPress={open}
-        style={({ pressed }) => [
-          styles.card,
-          {
-            backgroundColor: pressed ? palette.controlBg : palette.card,
-            borderRadius: HOME_CARD_RADIUS,
-            ...cardEdgeStyle(palette),
-          },
-        ]}>
-        <CrescentIcon color={palette.accentSolid} size={18} />
+        style={({ pressed }) =>
+          bare
+            ? [
+                styles.card,
+                styles.bare,
+                {
+                  borderTopColor: palette.border ?? palette.muted,
+                  backgroundColor: pressed ? palette.controlBg : undefined,
+                },
+              ]
+            : [
+                styles.card,
+                {
+                  backgroundColor: pressed ? palette.controlBg : palette.card,
+                  borderRadius: HOME_CARD_RADIUS,
+                  ...cardEdgeStyle(palette),
+                },
+              ]
+        }>
+        <View style={bare ? styles.checkColumn : undefined}>
+          <CrescentIcon color={palette.accentSolid} size={bare ? 16 : 18} />
+        </View>
         <View style={styles.text}>
           <Text style={[typeStyle('callout'), { color: palette.text }]} numberOfLines={3}>
             {title}
@@ -97,4 +113,12 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   text: { flex: 1 },
+  checkColumn: { width: 24, alignItems: 'center' },
+  bare: {
+    marginHorizontal: -HOME_SCREEN_PADDING,
+    // The prayer rows' own inset, so the crescent sits in the column of
+    // their checks and the name under theirs, the time under their times.
+    paddingHorizontal: HOME_SCREEN_PADDING + SPACING.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });

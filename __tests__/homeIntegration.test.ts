@@ -138,6 +138,33 @@ describe('HomeScreen integration (tasks #45–#47)', () => {
   });
 });
 
+describe("Ramadan on the phone's Today is rows of the page, not a card on it", () => {
+  const CARD = fs.readFileSync(path.join(SRC, 'home', 'RamadanCountdownCard.tsx'), 'utf-8');
+  const ROW = fs.readFileSync(path.join(SRC, 'home', 'RamadanQuestionRow.tsx'), 'utf-8');
+
+  test('the phone page asks for the bare rows; the dashboard and the book keep the cards', () => {
+    expect(HOME).toMatch(/ramadanRows\(fullBleed\)/);
+    expect(HOME).toMatch(/const ramadanCard = ramadanRows\(false\)/);
+    expect(HOME).toMatch(/<RamadanQuestionRow bare=\{bare\}/);
+  });
+
+  test('both draw the row edge to edge under a hairline, at the prayer rows\' inset', () => {
+    for (const src of [CARD, ROW]) {
+      expect(src).toMatch(/marginHorizontal: -HOME_SCREEN_PADDING/);
+      expect(src).toMatch(/borderTopWidth: StyleSheet\.hairlineWidth/);
+      expect(src).toMatch(/paddingHorizontal: HOME_SCREEN_PADDING \+ SPACING\.sm/);
+      expect(src).toMatch(/checkColumn: \{ width: 24, alignItems: 'center' \}/);
+    }
+  });
+
+  test('the bare row keeps the time tabular and says the odd night', () => {
+    const bare = CARD.slice(CARD.indexOf('if (bare) {'), CARD.indexOf('return (\n    <View\n      accessibilityRole="text"\n      accessibilityLabel={a11yLabel}'));
+    expect(bare).toMatch(/styles\.bareTime, tabularNumeralStyle/);
+    expect(bare).toMatch(/maxFontSizeMultiplier=\{TABULAR_MAX_FONT_SCALE\}/);
+    expect(bare).toMatch(/ramadan\.oddNight/);
+  });
+});
+
 describe('home/RamadanCountdownCard module surface', () => {
   test('exports the RamadanCountdownCard component (memoised)', () => {
     const mod = require('../src/screens/home/RamadanCountdownCard');
