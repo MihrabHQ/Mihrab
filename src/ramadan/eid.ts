@@ -16,6 +16,8 @@
  */
 import { gregorianToHijri } from '../hijri/convert';
 import { liveFasts, type FastEntry } from '../fasting/fasting';
+import type { JournalEntry } from '../journal/journal';
+import type { SunnahLog } from '../journal/sunnah';
 import { fastBalance } from '../fasting/balance';
 import type { RamadanOptions } from './ramadanSettings';
 import { daysBetween, ramadanYearFor, type RamadanYear } from './ramadanYear';
@@ -74,4 +76,45 @@ export function ramadanCounts(
   const owed =
     fastBalance(entries, opts, today).years.find(y => y.hijriYear === year.hijriYear)?.remaining ?? 0;
   return { fasted, owed };
+}
+
+/**
+ * What the user recorded of that Ramadan, for the Eid screen: counts of
+ * what is in the logs and nothing derived from them. No totals to be
+ * measured against ("24 of 29"): days the user was excused, travelling or
+ * simply did not log are not the screen's to weigh on a day of celebration.
+ */
+export type RamadanEffort = {
+  /** Days recorded fasted. */
+  fasted: number;
+  /** Prayers recorded as prayed: on time, late or made up. */
+  prayed: number;
+  /** …of which on time. */
+  onTime: number;
+  /** Nights with Qiyam al-Layl recorded. */
+  qiyamNights: number;
+  /** Something was logged: the screen has something of theirs to say. */
+  logged: boolean;
+};
+
+export function ramadanEffort(
+  logs: { fasts: readonly FastEntry[]; journal: readonly JournalEntry[]; sunnah: SunnahLog },
+  year: RamadanYear,
+): RamadanEffort {
+  const end = year.end ?? '9999-12-31';
+  const inMonth = (date: string) => date >= year.start && date < end;
+  const fasted = liveFasts([...logs.fasts]).filter(
+    e => e.completed && e.type === 'ramadan' && inMonth(e.date),
+  ).length;
+  const prayers = logs.journal.filter(
+    e => inMonth(e.date) && (e.status === 'on-time' || e.status === 'late' || e.status === 'qadha'),
+  );
+  const qiyamNights = Object.keys(logs.sunnah).filter(d => inMonth(d) && (logs.sunnah[d]?.qiyam ?? 0) > 0).length;
+  return {
+    fasted,
+    prayed: prayers.length,
+    onTime: prayers.filter(e => e.status === 'on-time').length,
+    qiyamNights,
+    logged: fasted > 0 || prayers.length > 0,
+  };
 }

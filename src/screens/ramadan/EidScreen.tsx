@@ -8,14 +8,25 @@
  * replaces the whole app) or a screen a notification opened: it waits for
  * the next time Today is shown.
  *
- * Calm (principles 1, 2, 4): the greeting, the Hijri date, the one number
- * the app already holds — days fasted this Ramadan — and one button. No
- * balance here; that is the Log's. A fade, or nothing under reduce-motion.
+ * For everyone: the greeting, the Hijri date, the Companions' greeting in
+ * its Arabic (the Duas page's own entry, with its source there), a line
+ * that the month is complete and the day is for joy, and a door to what is
+ * said on Eid — the takbir and the greeting, in Dhikr.
+ *
+ * For someone who logged: "Your Ramadan" — what they recorded of it, as
+ * plain counts (`ramadanEffort`), each line only when there is something
+ * on it, and a prayer that it be accepted. Never a total to be measured
+ * against, never what was left undone, and no balance: that is the Log's.
+ * Someone who logged nothing gets the same greeting without the block;
+ * the app has nothing of theirs to recite and does not pretend to.
+ *
+ * Calm (principles 1, 2, 4): one accent, no motif beyond the crescent, a
+ * fade or nothing under reduce-motion.
  */
 import { memo, useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useIsFocused } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
@@ -24,7 +35,8 @@ import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { formatHijriLabel } from '../../hijri/formatHijriLabel';
 import { civilDayKey } from '../../hijri/islamicDay';
 import { usePracticeHistory } from '../../practice/practiceStore';
-import { eidScreenDue, ramadanCounts } from '../../ramadan/eid';
+import { eidScreenDue, ramadanEffort } from '../../ramadan/eid';
+import { findDua } from '../../duas/duas';
 import {
   readRamadanAsked,
   updateRamadanAsked,
@@ -34,11 +46,12 @@ import { useSheetPadding } from '../../responsive/sheetSides';
 import { CrescentIcon } from '../../theme/icons';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { tabularNumeralStyle } from '../../theme/textScale';
-import { typeStyle } from '../../theme/typography';
+import { arabicTextStyle, typeStyle } from '../../theme/typography';
 import { ramadanRows } from '../../ramadan/ramadanSettings';
 
 function EidScreenHostImpl() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const navigation = useNavigation();
   const { palette } = useAppPalette();
   const { settings, hydrated } = usePrayerSettings();
   const store = usePracticeHistory();
@@ -95,9 +108,26 @@ function EidScreenHostImpl() {
   ]);
 
   if (!showing) return null;
-  const { fasted } = ramadanCounts(store.fasts, showing, opts, today);
+  const effort = ramadanEffort(store, showing);
   const [y, m, d] = today.split('-').map(Number);
   const close = () => setShowing(null);
+  const openDuas = () => {
+    setShowing(null);
+    (navigation as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {
+      view: 'duas',
+      category: 'eid',
+    });
+  };
+  const greeting = findDua('eid_taqabbal');
+  const rows: Array<[string, number]> = (
+    [
+      [t('ramadan.eidRowFasted', 'Days fasted'), effort.fasted],
+      [t('ramadan.eidRowPrayers', 'Prayers logged'), effort.prayed],
+      [t('ramadan.eidRowOnTime', 'Prayed on time'), effort.onTime],
+      [t('ramadan.eidRowQiyam', 'Nights with Qiyam'), effort.qiyamNights],
+    ] as Array<[string, number]>
+  ).filter(([, n]) => n > 0);
+  const personal = store.hydrated && effort.logged;
 
   return (
     <Modal
@@ -107,61 +137,80 @@ function EidScreenHostImpl() {
       onRequestClose={close}
     >
       <View style={[styles.fill, { backgroundColor: palette.bg }, sheetPad]}>
-        <View style={styles.root}>
+        <ScrollView contentContainerStyle={styles.root} showsVerticalScrollIndicator={false}>
           <View style={styles.body} accessible accessibilityRole="header">
             <CrescentIcon color={palette.accentSolid} size={28} />
-            <Text
-              style={[
-                typeStyle('title1'),
-                styles.center,
-                { color: palette.text },
-              ]}
-            >
+            <Text style={[typeStyle('title1'), styles.center, { color: palette.text }]}>
               {t('ramadan.eidTitle', 'Eid Mubarak')}
             </Text>
-            <Text
-              style={[
-                typeStyle('callout'),
-                styles.center,
-                { color: palette.muted },
-              ]}
-            >
+            <Text style={[typeStyle('callout'), styles.center, { color: palette.muted }]}>
               {formatHijriLabel(new Date(y, m - 1, d, 12))}
             </Text>
-            {fasted > 0 && store.hydrated ? (
-              <Text
-                style={[
-                  typeStyle('callout'),
-                  tabularNumeralStyle,
-                  styles.center,
-                  styles.count,
-                  { color: palette.text },
-                ]}
-              >
-                {t('ramadan.eidDaysFasted', {
-                  count: fasted,
-                  defaultValue: 'Days fasted this Ramadan: {{count}}',
-                })}
-              </Text>
-            ) : null}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close', 'Close')}
-            onPress={close}
-            style={({ pressed }) => [
-              styles.button,
-              {
-                backgroundColor: pressed ? palette.controlBg : palette.card,
-                borderColor: palette.border,
-              },
-            ]}
-          >
-            <Text style={[typeStyle('callout'), { color: palette.accent }]}>
-              {t('common.close', 'Close')}
-            </Text>
-          </Pressable>
-        </View>
+
+          {greeting ? (
+            <View style={styles.body}>
+              <Text style={[styles.arabic, arabicTextStyle('body'), styles.center, { color: palette.text }]}>
+                {greeting.arabic}
+              </Text>
+              {/* In Arabic the line above has already said it. */}
+              {i18n.language.startsWith('ar') ? null : (
+                <Text style={[typeStyle('footnote'), styles.center, { color: palette.muted }]}>
+                  {t('ramadan.eidGreetingMeaning', 'May Allah accept from us and from you.')}
+                </Text>
+              )}
+            </View>
+          ) : null}
+
+          <Text style={[typeStyle('callout'), styles.center, { color: palette.text }]}>
+            {t(
+              'ramadan.eidMessage',
+              'Ramadan is complete. Today is a day of joy and thanks — celebrate it with the people around you.',
+            )}
+          </Text>
+
+          {personal ? (
+            <View style={[styles.yours, { borderColor: palette.border }]}>
+              <Text style={[typeStyle('label'), { color: palette.muted }]}>
+                {t('ramadan.eidYours', 'Your Ramadan')}
+              </Text>
+              {rows.map(([label, n]) => (
+                <View key={label} style={styles.row} accessible accessibilityLabel={`${label}: ${n}`}>
+                  <Text style={[typeStyle('callout'), styles.rowLabel, { color: palette.text }]}>{label}</Text>
+                  <Text style={[typeStyle('title3'), tabularNumeralStyle, { color: palette.accent }]}>{n}</Text>
+                </View>
+              ))}
+              <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
+                {t('ramadan.eidAccept', 'From what you logged this month. May Allah accept it from you.')}
+              </Text>
+            </View>
+          ) : null}
+
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('ramadan.eidWhatToSay', 'What to say on Eid')}
+              onPress={openDuas}
+              style={({ pressed }) => [
+                styles.button,
+                { backgroundColor: pressed ? palette.controlBg : palette.accentBg, borderColor: palette.border },
+              ]}
+            >
+              <Text style={[typeStyle('callout'), { color: palette.accent }]}>
+                {t('ramadan.eidWhatToSay', 'What to say on Eid')}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close', 'Close')}
+              onPress={close}
+              hitSlop={8}
+              style={styles.closeLink}
+            >
+              <Text style={[typeStyle('callout'), { color: palette.muted }]}>{t('common.close', 'Close')}</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -172,7 +221,8 @@ export const EidScreenHost = memo(EidScreenHostImpl);
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   root: {
-    flex: 1,
+    flexGrow: 1,
+    paddingVertical: SPACING.xxxl,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.xl,
@@ -182,8 +232,22 @@ const styles = StyleSheet.create({
   // shrink-to-fit box too narrow, and «عيد مبارك» broke onto two lines.
   body: { alignSelf: 'stretch', alignItems: 'center', gap: SPACING.md },
   center: { textAlign: 'center', alignSelf: 'stretch' },
-  count: { marginTop: SPACING.sm },
+  arabic: { fontSize: 26, lineHeight: 44 }, // tokens-ok-line: display or Arabic scale, sized by hand
+  yours: {
+    alignSelf: 'stretch',
+    gap: SPACING.sm,
+    paddingVertical: SPACING.lg,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  row: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: SPACING.md },
+  rowLabel: { flex: 1 },
+  actions: { alignSelf: 'stretch', alignItems: 'center', gap: SPACING.md },
+  closeLink: { minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.xl },
   button: {
+    alignSelf: 'stretch',
+    minHeight: 48,
+    justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: SPACING.md,
     paddingHorizontal: SPACING.xxxl,
