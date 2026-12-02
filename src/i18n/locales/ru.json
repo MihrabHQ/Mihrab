@@ -3506,6 +3506,7 @@
     "scopeBoth": "Намаз и пост",
     "scopePrayer": "Только намаз",
     "scopeFast": "Только пост",
+    "fastExcusedRow": "Пост: освобождение",
     "scopeChange": "Освобождение: {{scope}}",
     "rowStart": "Начать период освобождения с {{prayer}}",
     "rowOpen": "{{prayer}} входит в период освобождения. Открыть",

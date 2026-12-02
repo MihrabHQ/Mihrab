@@ -3401,6 +3401,7 @@
     "scopeBoth": "Bön och fasta",
     "scopePrayer": "Bara bön",
     "scopeFast": "Bara fasta",
+    "fastExcusedRow": "Fastan: undantagen",
     "scopeChange": "Gäller: {{scope}}",
     "rowStart": "Börja en undantagen period vid {{prayer}}",
     "rowOpen": "{{prayer}} ingår i en undantagen period. Öppna den",

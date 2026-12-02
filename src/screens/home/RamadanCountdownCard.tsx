@@ -134,10 +134,14 @@ function RamadanCountdownCardImpl({
   // The countdown in the reader's own unit letters, as the hero writes it
   // ("10 س 7 د"): `formatCountdown` is "10h 7m" in every language, and in
   // Arabic that sat in Latin letters under an Arabic name.
-  const countdown = formatCountdown(remainingSeconds)
+  // Isolated (FSI … PDI): Urdu keeps the Latin "h"/"m" inside a
+  // right-to-left line, and unisolated the bidi algorithm drew "10h 45m"
+  // as "h 45m10". First-strong picks the direction from the unit letter,
+  // so Arabic's "10 س 45 د" still reads right to left.
+  const countdown = `\u2068${formatCountdown(remainingSeconds)
     .replace(/(\d)h/, `$1\u200a${t('home.countdownUnitHour', 'h')}`)
-    .replace(/(\d)m/, `$1\u200a${t('home.countdownUnitMinute', 'm')}`);
-  const a11yLabel = `${t(eventNameKey)} ${clock.fromDate(event.at)} — ${t(labelKey, { time: countdown })}`;
+    .replace(/(\d)m/, `$1\u200a${t('home.countdownUnitMinute', 'm')}`)}\u2069`;
+  const a11yLabel = `${t(eventNameKey)} ${clock.fromDate(event.at)} — ${t(labelKey, { time: countdown.replace(/[\u2068\u2069]/g, '') })}`;
   if (bare) {
     // One row: the crescent where the door has its dot, the meal's name,
     // the countdown as the quiet second line (and the odd-night label with

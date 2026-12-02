@@ -252,7 +252,9 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
               day.fasted ? t('log.fasted', 'fasted') : '',
               day.sunnah >= 1 ? t('sunnah.a11yAll', 'all sunnah') : '',
               day.qiyam ? t('sunnah.qiyam', 'Qiyam al-Layl') : '',
-              day.excused?.some(Boolean) ? t('log.excusedLegend', 'Excused') : '',
+              // Not on a day still to come: an open period runs on, but a
+              // day that has not happened is not yet excused (the cells say so).
+              !day.future && day.excused?.some(Boolean) ? t('log.excusedLegend', 'Excused') : '',
               day.unaccounted ? t('log.unlogged') : '',
             ]
               .filter(Boolean)

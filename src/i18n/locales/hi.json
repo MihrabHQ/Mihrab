@@ -3401,6 +3401,7 @@
     "scopeBoth": "नमाज़ और रोज़ा",
     "scopePrayer": "केवल नमाज़",
     "scopeFast": "केवल रोज़ा",
+    "fastExcusedRow": "रोज़ा: छूट",
     "scopeChange": "छूट: {{scope}}",
     "rowStart": "{{prayer}} से छूट की अवधि शुरू करें",
     "rowOpen": "{{prayer}} छूट की एक अवधि में है। इसे खोलें",

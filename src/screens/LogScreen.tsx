@@ -150,6 +150,7 @@ import {
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
 import { fastBalance, makeUpCountsOn } from '../fasting/balance';
 import { ODD_NIGHT_EVES } from '../ramadan/ramadanYear';
+import { fastExcusedFn } from '../excused/excusedRamadan';
 import { followToday } from '../journal/followToday';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
@@ -986,6 +987,13 @@ export function LogScreen() {
    * turning it off hides the controls and keeps the periods.
    */
   const excusedStore = store.excused;
+  /**
+   * The selected day's fast is excused by a period (scope fast or both,
+   * `excused/excusedRamadan.ts`): its row says so instead of offering
+   * "Fasted / Not fasted", as Today's check already stands down. A day
+   * recorded by hand keeps its answer on show.
+   */
+  const dayFastExcused = useMemo(() => fastExcusedFn(excusedStore)(selected), [excusedStore, selected]);
   const openPeriod = useMemo(() => openPeriods(excusedStore.periods)[0] ?? null, [excusedStore]);
   const todayTimes = todayOnPhoneClock;
   /** The current prayer, or null without today's times (then the picker). */
@@ -1657,7 +1665,11 @@ export function LogScreen() {
                 stays: a voluntary fast is not the day's subject. */}
             {ramadanDay != null ? (
               <View style={styles.prayerRow}>
-                <View style={styles.prayerHead}>
+                {/* Wraps: "Semua mendatang →" and "Все предстоящие →" ran off
+                    the card's edge beside the day and Iftar, and at large
+                    text every language did. The link keeps the row's end
+                    when it drops to a second line. */}
+                <View style={[styles.prayerHead, styles.ramadanHead]}>
                   <Text style={[styles.prayerName, { color: palette.text }]}>
                     {t('fasting.ramadanDayLabel', { day: ramadanDay })}
                   </Text>
@@ -1666,8 +1678,8 @@ export function LogScreen() {
                       {t('log.iftarAt', { defaultValue: 'Iftar {{time}}', time: clock(maghrib) })}
                     </Text>
                   ) : null}
-                  <View style={styles.headSpacer} />
                   <Pressable
+                    style={styles.ramadanLink}
                     accessibilityRole="button"
                     accessibilityLabel={t('log.allUpcoming', 'All upcoming')}
                     onPress={() => navigation.navigate('Fasting' as never)}
@@ -1685,6 +1697,12 @@ export function LogScreen() {
                     {t('ramadan.oddNight', 'An odd night of the last ten nights')}
                   </Text>
                 ) : null}
+                {dayFastExcused && dayFastState === 'blank' ? (
+                  <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
+                    {t('excused.fastExcusedRow', 'The fast: excused')}
+                  </Text>
+                ) : (
+                <>
                 {/* Two answers, like a prayer's four: a day not fasted is a
                     fast owed. The chosen one, tapped again, takes it back. */}
                 <View style={styles.statusRow}>
@@ -1704,6 +1722,8 @@ export function LogScreen() {
                     onPress={dayFastState === 'not-fasted' ? toggleFast : markNotFasted}
                   />
                 </View>
+                </>
+                )}
               </View>
             ) : null}
             {PRAYERS.map((prayer, index) => {
@@ -2400,6 +2420,8 @@ const styles = StyleSheet.create({
   prayerTime: { fontSize: TYPE.footnote.fontSize },
   /** Pushes the sunnah chip and the note toggle to the end of the header. */
   headSpacer: { flex: 1 },
+  ramadanHead: { flexWrap: 'wrap', rowGap: SPACING.xs },
+  ramadanLink: { marginStart: 'auto' },
   noteToggle: { padding: SPACING.xs },
   statusRow: { flexDirection: 'row', gap: SPACING.xs, marginTop: SPACING.xs, alignItems: 'stretch' },
   notYet: { fontSize: TYPE.footnote.fontSize, marginTop: SPACING.xs },

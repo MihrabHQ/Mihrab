@@ -98,8 +98,51 @@ export function collectCandidates(from: Date, lookAheadDays: number): CandidateD
       cur.setDate(cur.getDate() + 1);
       continue;
     }
+    const h = gregorianToHijri(cur);
+    // Ramadan is fasted already: a "Tomorrow is Monday — a Sunnah fast"
+    // in the middle of it reads as if the month were not.
+    if (h.month === 9) {
+      cur.setDate(cur.getDate() + 1);
+      continue;
+    }
+    // One reminder a day. The day's own occasion says more than its
+    // weekday, so Ashura, Arafah, a White Day or one of the six of Shawwal
+    // replaces Monday/Thursday rather than arriving beside it.
+    let special: CandidateDay | null = null;
+    if (h.month === 1 && h.day === 10) {
+      special = {
+        date: new Date(cur),
+        idSuffix: `ashura-${ymd(cur)}`,
+        reasonKey: 'ashura',
+        reasonEn: 'Tomorrow is the Day of Ashura.',
+      };
+    } else if (h.month === 12 && h.day === 9) {
+      special = {
+        date: new Date(cur),
+        idSuffix: `arafah-${ymd(cur)}`,
+        reasonKey: 'arafah',
+        reasonEn: 'Tomorrow is the Day of Arafah.',
+      };
+    } else if (h.day === 13 || h.day === 14 || h.day === 15) {
+      // White Days — every Hijri month but Ramadan (skipped above).
+      special = {
+        date: new Date(cur),
+        idSuffix: `white-${ymd(cur)}`,
+        reasonKey: 'whiteDays',
+        reasonEn: 'Tomorrow is one of the White Days.',
+      };
+    } else if (h.month === 10 && h.day >= 2 && h.day <= 7) {
+      special = {
+        date: new Date(cur),
+        idSuffix: `shawwal-${ymd(cur)}`,
+        reasonKey: 'sixOfShawwal',
+        reasonEn: 'Tomorrow is one of the six days of Shawwal.',
+      };
+    }
     const dow = isMonOrThu(cur);
-    if (dow === 'monday') {
+    if (special) {
+      out.push(special);
+    } else if (dow === 'monday') {
       out.push({
         date: new Date(cur),
         idSuffix: `mon-${ymd(cur)}`,
@@ -112,40 +155,6 @@ export function collectCandidates(from: Date, lookAheadDays: number): CandidateD
         idSuffix: `thu-${ymd(cur)}`,
         reasonKey: 'thursday',
         reasonEn: 'Tomorrow is Thursday — a Sunnah fast.',
-      });
-    }
-    const h = gregorianToHijri(cur);
-    if (h.month === 1 && h.day === 10) {
-      out.push({
-        date: new Date(cur),
-        idSuffix: `ashura-${ymd(cur)}`,
-        reasonKey: 'ashura',
-        reasonEn: 'Tomorrow is the Day of Ashura.',
-      });
-    } else if (h.month === 12 && h.day === 9) {
-      out.push({
-        date: new Date(cur),
-        idSuffix: `arafah-${ymd(cur)}`,
-        reasonKey: 'arafah',
-        reasonEn: 'Tomorrow is the Day of Arafah.',
-      });
-    } else if (h.day === 13 || h.day === 14 || h.day === 15) {
-      // White Days — every Hijri month (skipping during Ramadan since
-      // the whole month is fast).
-      if (h.month !== 9) {
-        out.push({
-          date: new Date(cur),
-          idSuffix: `white-${ymd(cur)}`,
-          reasonKey: 'whiteDays',
-          reasonEn: 'Tomorrow is one of the White Days.',
-        });
-      }
-    } else if (h.month === 10 && h.day >= 2 && h.day <= 7) {
-      out.push({
-        date: new Date(cur),
-        idSuffix: `shawwal-${ymd(cur)}`,
-        reasonKey: 'sixOfShawwal',
-        reasonEn: 'Tomorrow is one of the six days of Shawwal.',
       });
     }
     cur.setDate(cur.getDate() + 1);

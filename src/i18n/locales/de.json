@@ -3401,6 +3401,7 @@
     "scopeBoth": "Gebet und Fasten",
     "scopePrayer": "Nur Gebet",
     "scopeFast": "Nur Fasten",
+    "fastExcusedRow": "Fasten: entfällt",
     "scopeChange": "Befreit von: {{scope}}",
     "rowStart": "Einen Zeitraum ab {{prayer}} beginnen, in dem die Gebete entfallen",
     "rowOpen": "{{prayer}} liegt in einem Zeitraum, in dem die Gebete entfallen. Öffnen",

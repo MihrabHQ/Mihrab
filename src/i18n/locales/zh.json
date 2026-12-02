@@ -3401,6 +3401,7 @@
     "scopeBoth": "礼拜和斋戒",
     "scopePrayer": "仅礼拜",
     "scopeFast": "仅斋戒",
+    "fastExcusedRow": "斋戒：免除",
     "scopeChange": "免除：{{scope}}",
     "rowStart": "从{{prayer}}开始一个免除时段",
     "rowOpen": "{{prayer}}在一个免除时段内。打开",

@@ -3401,6 +3401,7 @@
     "scopeBoth": "نماز اور روزہ",
     "scopePrayer": "صرف نماز",
     "scopeFast": "صرف روزہ",
+    "fastExcusedRow": "روزہ: معاف",
     "scopeChange": "معافی: {{scope}}",
     "rowStart": "{{prayer}} سے معافی کی مدت شروع کریں",
     "rowOpen": "{{prayer}} معافی کی ایک مدت میں ہے۔ اسے کھولیں",

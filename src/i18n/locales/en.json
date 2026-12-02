@@ -3401,6 +3401,7 @@
     "scopeBoth": "Prayer and fasting",
     "scopePrayer": "Prayer only",
     "scopeFast": "Fasting only",
+    "fastExcusedRow": "The fast: excused",
     "scopeChange": "Excuses: {{scope}}",
     "rowStart": "Start an excused period at {{prayer}}",
     "rowOpen": "{{prayer}} is in an excused period. Open it",

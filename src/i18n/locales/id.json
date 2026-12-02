@@ -3401,6 +3401,7 @@
     "scopeBoth": "Salat dan puasa",
     "scopePrayer": "Hanya salat",
     "scopeFast": "Hanya puasa",
+    "fastExcusedRow": "Puasa: uzur",
     "scopeChange": "Uzur untuk: {{scope}}",
     "rowStart": "Mulai periode uzur pada {{prayer}}",
     "rowOpen": "{{prayer}} berada dalam periode uzur. Buka",

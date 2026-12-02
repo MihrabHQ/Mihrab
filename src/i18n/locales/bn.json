@@ -3401,6 +3401,7 @@
     "scopeBoth": "নামাজ ও রোজা",
     "scopePrayer": "শুধু নামাজ",
     "scopeFast": "শুধু রোজা",
+    "fastExcusedRow": "রোজা: অব্যাহতি",
     "scopeChange": "অব্যাহতি: {{scope}}",
     "rowStart": "{{prayer}} থেকে অব্যাহতির সময় শুরু করুন",
     "rowOpen": "{{prayer}} একটি অব্যাহতির সময়ের মধ্যে আছে। খুলুন",

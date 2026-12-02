@@ -3401,6 +3401,7 @@
     "scopeBoth": "Namaz ve oruç",
     "scopePrayer": "Yalnızca namaz",
     "scopeFast": "Yalnızca oruç",
+    "fastExcusedRow": "Oruç: muaf",
     "scopeChange": "Muafiyet: {{scope}}",
     "rowStart": "{{prayer}} vaktinde bir muafiyet dönemi başlat",
     "rowOpen": "{{prayer}} bir muafiyet dönemi içinde. Aç",

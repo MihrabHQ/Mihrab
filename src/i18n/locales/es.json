@@ -3402,6 +3402,7 @@
     "scopeBoth": "Oración y ayuno",
     "scopePrayer": "Solo la oración",
     "scopeFast": "Solo el ayuno",
+    "fastExcusedRow": "Ayuno: exenta",
     "scopeChange": "Exime de: {{scope}}",
     "rowStart": "Empezar un periodo de exención en {{prayer}}",
     "rowOpen": "{{prayer}} está en un periodo de exención. Abrirlo",
