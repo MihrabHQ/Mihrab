@@ -180,7 +180,9 @@ export function FastingScreen() {
   );
   // Mon/Thu encouragement copy applies to those weekdays specifically.
   const dow = now.getDay(); // 0=Sun … 6=Sat
-  const isMondayOrThursday = dow === 1 || dow === 4;
+  // …and not when that weekday is an Eid or a day of Tashriq (`isNoFastDay`,
+  // which `isRecommended` has already asked).
+  const isMondayOrThursday = (dow === 1 || dow === 4) && isRecommended;
 
   // Upcoming high-reward fasting days (Ashura, Arafah, Ramadan, 6 of
   // Shawwal, monthly White Days). Recompute when the date changes.
