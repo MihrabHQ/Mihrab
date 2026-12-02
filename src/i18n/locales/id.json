@@ -113,7 +113,7 @@
     "yesterday": "Kemarin",
     "startReading": "Mulai membaca",
     "startReadingHint": "Al-Fatihah, halaman 1",
-    "startKhatmahHint": "Seluruh Al-Qur'an, sesuai kecepatan Anda",
+    "startKhatmahHint": "Khatam sesuai tempo Anda",
     "trackExplainSun": "Lengkungan itu lintasan matahari di langit hari ini, sesuai skala di tempat Anda; garis lurus adalah cakrawala. Cincin menandai posisinya saat {{prayer}}, dan bagian yang tebal adalah waktu hingga saat itu.",
     "trackExplainMoon": "Lengkungan itu lintasan bulan di langit malam ini, sesuai skala di tempat Anda; garis lurus adalah cakrawala. Cincin menandai posisinya saat {{prayer}}, dan bagian yang tebal adalah waktu hingga saat itu.",
     "trackExplainA11y": "Arti garis ini",
