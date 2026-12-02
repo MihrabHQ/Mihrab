@@ -120,7 +120,12 @@ describe('what is said', () => {
 
   test('Today mounts the rows; the Ramadan row no longer carries the label', () => {
     expect(read('screens/HomeScreen.tsx')).toMatch(/<OddNightRows bare=\{bare\}/);
-    expect(read('screens/home/RamadanCountdownCard.tsx')).not.toMatch(/ramadan\.oddNight'/);
+    const CARD = read('screens/home/RamadanCountdownCard.tsx');
+    expect(CARD).not.toMatch(/ramadan\.oddNight'/);
+    // On the phone's page the night and Suhoor are one row, with the dua's door.
+    expect(CARD).toMatch(/if \(night != null\) \{/);
+    expect(CARD).toMatch(/category: 'forgiveness'/);
+    expect(ROWS).toMatch(/const night = bare \? null : oddNightNumber\(r\);/);
     expect(ROWS).toMatch(/inCalendar\(hijriVersion,/);
   });
 });
@@ -147,7 +152,9 @@ describe("Ramadan's rows are in Today's budget", () => {
     const two = ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1);
     const three = ramadanRowsHeight({ question: 1, countdown: true, night: true }, 1);
     expect(one).toBeGreaterThan(50);
-    expect(two).toBeGreaterThan(one + 60);
+    // The night shares the countdown's row: it costs the page nothing.
+    expect(two).toBe(one);
+    expect(ramadanRowsHeight({ question: 0, countdown: false, night: true }, 1)).toBe(one);
     expect(three - two).toBeGreaterThanOrEqual(44);
     expect(ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1.3)).toBeGreaterThan(two);
   });
@@ -158,7 +165,7 @@ describe("Ramadan's rows are in Today's budget", () => {
     let viewport = 500;
     while (pickHomeTier({ ...base, viewport, extra: 0 }) === 'compact') viewport += 1;
     expect(pickHomeTier({ ...base, viewport, extra: 0 })).toBe('comfortable');
-    const extra = ramadanRowsHeight({ question: 0, countdown: true, night: true }, 1);
+    const extra = ramadanRowsHeight({ question: 1, countdown: true, night: false }, 1);
     expect(pickHomeTier({ ...base, viewport, extra })).toBe('compact');
   });
 

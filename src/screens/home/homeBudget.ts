@@ -140,7 +140,8 @@ export const FOOT_GAP: Record<HomeTier, number> = { roomy: 0, comfortable: 0, co
  *  - `question`: "Has Ramadan been announced?" / "Eid, or the 30th day?",
  *    and the offer of the odd-nights reminder — one line, 44 at least;
  *  - `countdown`: Suhoor / Iftar — a name and a line under it;
- *  - `night`: an odd night — a name and two lines under it.
+ *  - `night`: an odd night — on this page it is the countdown's own row
+ *    under another name, so it adds nothing; alone, a name and a line.
  */
 export type RamadanRowsShown = { question: number; countdown: boolean; night: boolean };
 
@@ -152,9 +153,8 @@ export function ramadanRowsHeight(shown: RamadanRowsShown, fontScale: number): n
   const scale = Math.max(fontScale, 1);
   const question = Math.max(44, RAMADAN_ROW_PAD + NAME_LINE * scale);
   const countdown = RAMADAN_ROW_PAD + (NAME_LINE + SECOND_LINE) * scale;
-  const night = RAMADAN_ROW_PAD + (NAME_LINE + SECOND_LINE * 2) * scale;
   return Math.round(
-    shown.question * question + (shown.countdown ? countdown : 0) + (shown.night ? night : 0),
+    shown.question * question + (shown.countdown || shown.night ? countdown : 0),
   );
 }
 

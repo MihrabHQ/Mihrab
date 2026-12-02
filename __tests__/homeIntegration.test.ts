@@ -157,11 +157,12 @@ describe("Ramadan on the phone's Today is rows of the page, not a card on it", (
     }
   });
 
-  test('the bare row keeps the time tabular; the odd night has its own row over it', () => {
+  test('the bare row keeps the time tabular; on an odd night it is the night’s row too', () => {
     const bare = CARD.slice(CARD.indexOf('if (bare) {'), CARD.indexOf('return (\n    <View\n      accessibilityRole="text"\n      accessibilityLabel={a11yLabel}'));
     expect(bare).toMatch(/styles\.bareTime, tabularNumeralStyle/);
     expect(bare).toMatch(/maxFontSizeMultiplier=\{TABULAR_MAX_FONT_SCALE\}/);
-    expect(bare).not.toMatch(/ramadan\.oddNight/);
+    expect(bare).toMatch(/ramadan\.nightOf/);
+    expect(bare).not.toMatch(/ramadan\.oddNight'/);
     expect(HOME).toMatch(/<OddNightRows bare=\{bare\}/);
   });
 });

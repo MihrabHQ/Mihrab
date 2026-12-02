@@ -1,10 +1,12 @@
 import { memo, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { cardEdgeStyle } from '../../theme/chrome';
-import { CrescentIcon } from '../../theme/icons';
+import { CrescentIcon, EightPointStarIcon } from '../../theme/icons';
+import { oddNightNumber } from '../../ramadan/oddNights';
 import {
   TABULAR_MAX_FONT_SCALE,
   tabularNumeralStyle,
@@ -71,6 +73,7 @@ function RamadanCountdownCardImpl({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
+  const navigation = useNavigation();
   const active = useIsActive();
   const [now, setNow] = useState(() => new Date());
 
@@ -112,6 +115,12 @@ function RamadanCountdownCardImpl({
   );
 
   if (!shown || !event) return null;
+  const night = oddNightNumber(r);
+  const openDua = () =>
+    (navigation as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {
+      view: 'duas',
+      category: 'forgiveness',
+    });
 
   const remainingSeconds = Math.max(
     0,
@@ -129,6 +138,44 @@ function RamadanCountdownCardImpl({
     // it), the time at the row's end in the times' own numerals.
     // The odd night has its own row over this one (`OddNightRows`).
     const second = t(labelKey, { time: formatCountdown(remainingSeconds) });
+    // On an odd night the two are ONE row: the night is the row's name,
+    // under its star, with the door to its dua at the end; Suhoor and its
+    // countdown are the line under it. Two rows cost the page 77 points it
+    // took from the hero — and at a larger text size pushed the second
+    // under the tab bar. What is sought in these nights is said by the
+    // notice, the offer and the dua's page; here it is the spoken label.
+    if (night != null) {
+      const nightName = t('ramadan.nightOf', { night, defaultValue: 'Night {{night}} of Ramadan' });
+      return (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${nightName}. ${t(
+            'ramadan.oddNightSought',
+            'Laylat al-Qadr is sought in the odd nights of the last ten.',
+          )} ${t('ramadan.oddNightDua', 'Dua')}. ${a11yLabel}`}
+          onPress={openDua}
+          style={({ pressed }) => [
+            styles.bare,
+            {
+              borderTopColor: palette.border ?? palette.muted,
+              backgroundColor: pressed ? palette.controlBg : undefined,
+            },
+          ]}>
+          <View style={styles.checkColumn}>
+            <EightPointStarIcon color={palette.accentSolid} size={16} />
+          </View>
+          <View style={styles.bareBody}>
+            <Text style={[styles.bareName, tabularNumeralStyle, { color: palette.text }]} numberOfLines={1}>
+              {nightName}
+            </Text>
+            <Text style={[styles.bareSecond, tabularNumeralStyle, { color: palette.muted }]} numberOfLines={1}>
+              {`${t(eventNameKey)} ${clock.fromDate(event.at)} · ${formatCountdown(remainingSeconds)}`}
+            </Text>
+          </View>
+          <Text style={[styles.bareDoor, { color: palette.accent }]}>{`${t('ramadan.oddNightDua', 'Dua')} →`}</Text>
+        </Pressable>
+      );
+    }
     return (
       <View
         accessibilityRole="text"
@@ -233,6 +280,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   bareTime: { fontSize: TYPE.title3.fontSize, fontWeight: '400' },
+  bareDoor: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

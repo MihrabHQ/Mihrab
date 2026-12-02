@@ -84,7 +84,9 @@ function OddNightRowsImpl({ today, bare = false }: { today: TimingsMap | undefin
   }, []);
   const [open, setOpen] = useState(false);
 
-  const night = oddNightNumber(r);
+  // On the phone's page the night shares the Suhoor row (RamadanCountdownCard,
+  // `bare`): its own row is for the dashboard and the book.
+  const night = bare ? null : oddNightNumber(r);
   const askDue = asked != null && oddNightAskDue(r, settings.ramadanOddNightAlert, asked);
 
   const answer = (id: Answer) => {
