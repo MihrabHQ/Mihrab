@@ -753,6 +753,11 @@ export function LogScreen() {
     }
     void writeFasted(selected, 'voluntary');
   }, [selected, dayFastState, selectedRamadanDay, makeUp]);
+  /** "Fasted" on a day already marked not fasted: the other answer, in one tap. */
+  const markFastedInstead = useCallback(() => {
+    if (!hydratedRef.current) return;
+    void writeFasted(selected, 'ramadan');
+  }, [selected]);
   /** A Ramadan day not fasted: owed (`fasting/balance.ts`). */
   const markNotFasted = useCallback(() => {
     if (!hydratedRef.current) return;
@@ -1626,6 +1631,65 @@ export function LogScreen() {
           </View>
 
           <View style={styles.panelSection}>
+            {/* A Ramadan day's fast is the day's first row, in the prayers'
+                own grammar: its name and Iftar where a prayer has its name
+                and time, and two chips where a prayer has four. It was a
+                row at the foot of the panel with a three-line label
+                squeezed beside two buttons ("Ramadan · Day\n25", "Iftar
+                17:26 · All u…"), and on opening the Log it sat half under
+                the tab bar. Outside Ramadan the one-line row at the foot
+                stays: a voluntary fast is not the day's subject. */}
+            {ramadanDay != null ? (
+              <View style={styles.prayerRow}>
+                <View style={styles.prayerHead}>
+                  <Text style={[styles.prayerName, { color: palette.text }]}>
+                    {t('fasting.ramadanDayLabel', { day: ramadanDay })}
+                  </Text>
+                  {maghrib ? (
+                    <Text style={[styles.prayerTime, { color: palette.muted }]}>
+                      {t('log.iftarAt', { defaultValue: 'Iftar {{time}}', time: clock(maghrib) })}
+                    </Text>
+                  ) : null}
+                  <View style={styles.headSpacer} />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('log.allUpcoming', 'All upcoming')}
+                    onPress={() => navigation.navigate('Fasting' as never)}
+                    hitSlop={8}>
+                    <Text style={[styles.prayerTime, { color: palette.accent }]}>
+                      {`${t('log.allUpcoming', 'All upcoming')} →`}
+                    </Text>
+                  </Pressable>
+                </View>
+                {/* The night that begins at this day's Maghrib is one of
+                    the odd nights of the last ten — the evenings Today
+                    says it (`ODD_NIGHT_EVES`; it was the day after). */}
+                {ODD_NIGHT_EVES.includes(ramadanDay) ? (
+                  <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
+                    {t('ramadan.oddNight', 'An odd night of the last ten nights')}
+                  </Text>
+                ) : null}
+                {/* Two answers, like a prayer's four: a day not fasted is a
+                    fast owed. The chosen one, tapped again, takes it back. */}
+                <View style={styles.statusRow}>
+                  <Chip
+                    grow
+                    compact
+                    label={t('ramadan.fastCheckFasted', 'Fasted')}
+                    selected={dayFastState === 'fasted'}
+                    suggested={dayFastState === 'blank'}
+                    onPress={dayFastState === 'fasted' || dayFastState === 'blank' ? toggleFast : markFastedInstead}
+                  />
+                  <Chip
+                    grow
+                    compact
+                    label={t('ramadan.fastNotFasted', 'Not fasted')}
+                    selected={dayFastState === 'not-fasted'}
+                    onPress={dayFastState === 'not-fasted' ? toggleFast : markNotFasted}
+                  />
+                </View>
+              </View>
+            ) : null}
             {PRAYERS.map((prayer, index) => {
               const current = getEntryStatus(entries, selected, prayer);
               // Inside a period and not logged: said beside the time, and
@@ -1667,7 +1731,7 @@ export function LogScreen() {
                   key={prayer}
                   style={[
                     styles.prayerRow,
-                    index > 0 && {
+                    (index > 0 || ramadanDay != null) && {
                       borderTopWidth: StyleSheet.hairlineWidth,
                       borderTopColor: palette.border ?? palette.muted,
                     },
@@ -1863,6 +1927,7 @@ export function LogScreen() {
               the fasting page with every upcoming fast — and the one action
               on the right. The section title and the separate "All
               upcoming" row it had cost two lines the page no longer has. */}
+          {ramadanDay != null ? null : (
           <View
             style={[
               styles.panelSection,
@@ -1951,6 +2016,7 @@ export function LogScreen() {
               </Text>
             </Pressable>
           </View>
+          )}
           {/* Ramadan days still owed, every year together — one quiet line
               while there are any, and it opens the fasting page that says
               which. */}

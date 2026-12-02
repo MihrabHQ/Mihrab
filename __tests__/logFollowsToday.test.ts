@@ -75,3 +75,21 @@ describe('the odd nights, on the Log as on Today', () => {
     expect(marked).toEqual([...ODD_NIGHT_EVES]);
   });
 });
+
+describe("a Ramadan day's fast is the Log's first row, in the prayers' grammar", () => {
+  it('sits above the prayers, with two chips', () => {
+    const row = LOG.indexOf("label={t('ramadan.fastCheckFasted', 'Fasted')}");
+    expect(row).toBeGreaterThan(0);
+    expect(row).toBeLessThan(LOG.indexOf('{PRAYERS.map((prayer, index) => {'));
+    expect(LOG).toMatch(/label=\{t\('ramadan\.fastNotFasted', 'Not fasted'\)\}\s+selected=\{dayFastState === 'not-fasted'\}/);
+  });
+
+  it('the row at the foot is for days outside Ramadan only', () => {
+    expect(LOG).toMatch(/\{ramadanDay != null \? null : \(\s+<View\s+style=\{\[\s+styles\.panelSection,\s+styles\.panelDivider,\s+styles\.fastRow,/);
+  });
+
+  it('the chosen answer, tapped again, takes it back; the other answer is one tap', () => {
+    expect(LOG).toMatch(/onPress=\{dayFastState === 'not-fasted' \? toggleFast : markNotFasted\}/);
+    expect(LOG).toMatch(/dayFastState === 'fasted' \|\| dayFastState === 'blank' \? toggleFast : markFastedInstead/);
+  });
+});
