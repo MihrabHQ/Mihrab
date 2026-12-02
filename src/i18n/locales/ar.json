@@ -1296,6 +1296,9 @@
     "eid_taqabbal": {
       "title": "تهنئة العيد"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "دعاء ليلة القدر"
+    },
     "beforeQuran_taawwudh": {
       "title": "الاستعاذة قبل القراءة"
     },
@@ -1957,6 +1960,13 @@
     "fastAskDayTitle": "صيام {{date}}",
     "fastAskDayBody": "هل صُمتَ هذا اليوم؟",
     "oddNight": "ليلة وترية من العشر الأواخر",
+    "nightOf": "ليلة {{night}} من رمضان",
+    "oddNightSought": "تُلتمَس ليلة القدر في الليالي الوتر من العشر الأواخر.",
+    "oddNightDua": "الدعاء",
+    "oddAskTitle": "اقتربت العشر الأواخر",
+    "oddAskBody": "هل تريد تذكيرًا عند المغرب قبل كل ليلة وتر؟ ففيها تُلتمَس ليلة القدر.",
+    "oddAskYes": "نعم، ذكّرني",
+    "oddAskNo": "لا، شكرًا",
     "channelName": "رمضان",
     "notifTitle": "رمضان",
     "notifAskBody": "اضغط للإجابة.",

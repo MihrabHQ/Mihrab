@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "ঈদের শুভেচ্ছা"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "লাইলাতুল কদরের দোয়া"
+    },
     "beforeQuran_taawwudh": {
       "title": "তিলাওয়াতের আগে আশ্রয় প্রার্থনা"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "{{date}}-এর রোজা",
     "fastAskDayBody": "এই দিন কি রোজা রাখা হয়েছিল?",
     "oddNight": "শেষ দশ রাতের একটি বেজোড় রাত",
+    "nightOf": "রমজানের {{night}}তম রাত",
+    "oddNightSought": "শেষ দশকের বিজোড় রাতগুলোতে লাইলাতুল কদর তালাশ করা হয়।",
+    "oddNightDua": "দোয়া",
+    "oddAskTitle": "শেষ দশ রাত নিকটে",
+    "oddAskBody": "প্রতিটি বিজোড় রাতের আগে মাগরিবে কি একটি রিমাইন্ডার চান? এগুলোতেই লাইলাতুল কদর তালাশ করা হয়।",
+    "oddAskYes": "হ্যাঁ, মনে করিয়ে দিন",
+    "oddAskNo": "না, ধন্যবাদ",
     "channelName": "রমজান",
     "notifTitle": "রমজান",
     "notifAskBody": "উত্তর দিতে চাপুন।",

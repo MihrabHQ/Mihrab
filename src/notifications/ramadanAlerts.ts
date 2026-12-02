@@ -40,11 +40,11 @@ import { fastBalance } from '../fasting/balance';
 import { changeFasts } from '../fasting/fastWrites';
 import { flushRecordSync } from '../sync/recordChanged';
 import { civilDayKey } from '../hijri/islamicDay';
-import { ramadanRows, type RamadanOptions } from '../ramadan/ramadanSettings';
+import { currentRamadanOptions, ramadanRows, type RamadanOptions } from '../ramadan/ramadanSettings';
 import { hijriUserMonthStarts } from '../hijri/calendar';
 import { loadCachedAnnouncements, refreshAnnouncements } from '../hijri/announcements';
 import { announcedSentence } from '../ramadan/announcedSentence';
-import { daysBetween } from '../ramadan/ramadanYear';
+import { daysBetween, ramadanDayOfDate } from '../ramadan/ramadanYear';
 import { storedFastExcusedFn } from '../excused/excusedStore';
 import {
   ASK_END_AGAIN_AFTER,
@@ -168,12 +168,20 @@ function content(
         }),
         data: { route: ROUTE_TODAY },
       };
-    case 'odd-night':
+    case 'odd-night': {
+      // Fired at Maghrib on the eve: the night is the next day's. Named,
+      // with what is sought in it — never a claim about which night (D5).
+      // The tap lands on Today, where the night's row has the dua's door.
+      const eve = ramadanDayOfDate(a.date, currentRamadanOptions());
       return {
-        title: t('ramadan.notifTitle', 'Ramadan'),
-        body: t('ramadan.oddNight', 'An odd night of the last ten nights'),
+        title:
+          eve != null
+            ? t('ramadan.nightOf', { night: eve + 1, defaultValue: 'Night {{night}} of Ramadan' })
+            : t('ramadan.notifTitle', 'Ramadan'),
+        body: t('ramadan.oddNightSought', 'Laylat al-Qadr is sought in the odd nights of the last ten.'),
         data: { route: ROUTE_TODAY },
       };
+    }
     case 'make-up':
       return {
         title: t('ramadan.notifMakeUpTitle', 'Ramadan is 30 days away'),

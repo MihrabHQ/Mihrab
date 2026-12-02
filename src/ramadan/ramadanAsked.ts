@@ -18,9 +18,11 @@ export type RamadanAsked = {
   eidShownAt: Record<string, string>;
   /** Hijri year → ISO time the after-Eid summary was dismissed (T9). */
   summaryShownAt: Record<string, string>;
+  /** Hijri years in which the odd-nights reminder was offered and answered. */
+  oddAsked: number[];
 };
 
-const EMPTY: RamadanAsked = { imsakAsked: [], eidShownAt: {}, summaryShownAt: {} };
+const EMPTY: RamadanAsked = { imsakAsked: [], eidShownAt: {}, summaryShownAt: {}, oddAsked: [] };
 
 function isoMap(v: unknown): Record<string, string> {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
@@ -40,6 +42,9 @@ export function coerceRamadanAsked(v: unknown): RamadanAsked {
       : [],
     eidShownAt: isoMap(r.eidShownAt),
     summaryShownAt: isoMap(r.summaryShownAt),
+    oddAsked: Array.isArray(r.oddAsked)
+      ? r.oddAsked.filter((y): y is number => Number.isInteger(y)).slice(-10)
+      : [],
   };
 }
 

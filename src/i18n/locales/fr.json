@@ -1293,6 +1293,9 @@
     "eid_taqabbal": {
       "title": "Vœux de l’Aïd"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Doua de Laylat al-Qadr"
+    },
     "beforeQuran_taawwudh": {
       "title": "Demander refuge avant la récitation"
     },
@@ -1954,6 +1957,13 @@
     "fastAskDayTitle": "Le jeûne du {{date}}",
     "fastAskDayBody": "Ce jour a-t-il été jeûné ?",
     "oddNight": "Une nuit impaire des dix dernières nuits",
+    "nightOf": "{{night}}ᵉ nuit du Ramadan",
+    "oddNightSought": "Laylat al-Qadr est recherchée dans les nuits impaires des dix dernières.",
+    "oddNightDua": "Doua",
+    "oddAskTitle": "Les dix dernières nuits approchent",
+    "oddAskBody": "Souhaitez-vous un rappel au Maghrib avant chaque nuit impaire ? C’est en elles que Laylat al-Qadr est recherchée.",
+    "oddAskYes": "Oui, rappelez-le-moi",
+    "oddAskNo": "Non, merci",
     "channelName": "Ramadan",
     "notifTitle": "Ramadan",
     "notifAskBody": "Touchez pour répondre.",

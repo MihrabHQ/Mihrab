@@ -1140,6 +1140,17 @@ export const DUAS: ReadonlyArray<Dua> = [
       'I seek the forgiveness of Allah the Almighty, beside whom there is no god, the Ever-Living, the Sustainer, and I turn to Him in repentance.',
     source: 'Sunan Abi Dawud 1517, Jami at-Tirmidhi 3577',
   },
+  {
+    // What ʿĀʾishah was taught to say if she found Laylat al-Qadr. Without
+    // «كريم», which is not in the sound transmissions of the wording.
+    id: 'forgiveness_laylat_al_qadr',
+    category: 'forgiveness',
+    titleEn: 'Dua for Laylat al-Qadr',
+    arabic: 'ٱللَّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ ٱلْعَفْوَ فَٱعْفُ عَنِّي',
+    transliteration: 'Allāhumma innaka ʿafuwwun tuḥibbu-l-ʿafwa faʿfu ʿannī',
+    translation: 'O Allah, You are Pardoning and love to pardon, so pardon me.',
+    source: 'Jamiʿ at-Tirmidhi 3513; Sunan Ibn Majah 3850',
+  },
   // (Morning + evening adhkar live at the top of the file in their
   //  prescribed order — see the head of DUAS for the full lists.)
   // (After-prayer "Lā ilāha illa-llāh waḥdah" was reordered to live

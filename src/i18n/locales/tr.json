@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "Bayram tebriği"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Kadir Gecesi duası"
+    },
     "beforeQuran_taawwudh": {
       "title": "Tilavetten önce isti‘âze"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "{{date}} orucu",
     "fastAskDayBody": "Bu gün oruç tutuldu mu?",
     "oddNight": "Son on gecenin tek gecelerinden biri",
+    "nightOf": "Ramazan’ın {{night}}. gecesi",
+    "oddNightSought": "Kadir Gecesi, son on gecenin tek gecelerinde aranır.",
+    "oddNightDua": "Dua",
+    "oddAskTitle": "Son on gece yaklaşıyor",
+    "oddAskBody": "Her tek geceden önce akşam vaktinde hatırlatma ister misiniz? Kadir Gecesi bu gecelerde aranır.",
+    "oddAskYes": "Evet, hatırlat",
+    "oddAskNo": "Hayır, teşekkürler",
     "channelName": "Ramazan",
     "notifTitle": "Ramazan",
     "notifAskBody": "Yanıtlamak için dokunun.",

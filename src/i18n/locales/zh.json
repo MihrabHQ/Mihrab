@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "节日问候"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "盖德尔夜祈祷词"
+    },
     "beforeQuran_taawwudh": {
       "title": "诵读前求护"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "{{date}}的斋戒",
     "fastAskDayBody": "这一天斋戒了吗？",
     "oddNight": "最后十夜中的单数夜",
+    "nightOf": "斋月第{{night}}夜",
+    "oddNightSought": "盖德尔夜在最后十夜的单数夜中寻求。",
+    "oddNightDua": "祈祷词",
+    "oddAskTitle": "最后十夜将至",
+    "oddAskBody": "要在每个单数夜之前的昏礼时提醒你吗？盖德尔夜在这些夜晚中寻求。",
+    "oddAskYes": "好，提醒我",
+    "oddAskNo": "不用了，谢谢",
     "channelName": "斋月",
     "notifTitle": "斋月",
     "notifAskBody": "点按以回答。",

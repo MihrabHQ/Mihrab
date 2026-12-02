@@ -102,6 +102,7 @@ import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
 import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
+import { OddNightRows } from './home/OddNightRows';
 import { RamadanQuestionRow } from './home/RamadanQuestionRow';
 import { EidScreenHost } from './ramadan/EidScreen';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
@@ -2172,6 +2173,9 @@ export function HomeScreen() {
           // on the dashboard and the book.
           <>
             <RamadanQuestionRow bare={bare} today={phoneView?.today ?? state.today} />
+            {/* The odd nights: the offer of the reminder as the last ten
+                approach, and the night itself from its Maghrib. */}
+            <OddNightRows bare={bare} today={phoneView?.today ?? state.today} />
             <RamadanCountdownCard
               today={phoneView?.today ?? state.today}
               tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}

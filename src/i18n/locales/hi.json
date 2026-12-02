@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "ईद की मुबारकबाद"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "लैलतुल-क़द्र की दुआ"
+    },
     "beforeQuran_taawwudh": {
       "title": "तिलावत से पहले तअव्वुज़"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "{{date}} का रोज़ा",
     "fastAskDayBody": "क्या इस दिन रोज़ा रखा गया?",
     "oddNight": "आख़िरी दस रातों की एक ताक़ रात",
+    "nightOf": "रमज़ान की {{night}}वीं रात",
+    "oddNightSought": "आख़िरी दस की ताक़ रातों में लैलतुल-क़द्र तलाश की जाती है।",
+    "oddNightDua": "दुआ",
+    "oddAskTitle": "आख़िरी दस रातें क़रीब हैं",
+    "oddAskBody": "क्या आप हर ताक़ रात से पहले मग़रिब पर याददिहानी चाहते हैं? इन्हीं में लैलतुल-क़द्र तलाश की जाती है।",
+    "oddAskYes": "हाँ, याद दिलाएँ",
+    "oddAskNo": "नहीं, शुक्रिया",
     "channelName": "रमज़ान",
     "notifTitle": "रमज़ान",
     "notifAskBody": "जवाब देने के लिए टैप करें।",

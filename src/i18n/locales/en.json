@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "Eid greeting"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Dua for Laylat al-Qadr"
+    },
     "beforeQuran_taawwudh": {
       "title": "Seeking refuge before reciting"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "The fast of {{date}}",
     "fastAskDayBody": "Was this day fasted?",
     "oddNight": "An odd night of the last ten nights",
+    "nightOf": "Night {{night}} of Ramadan",
+    "oddNightSought": "Laylat al-Qadr is sought in the odd nights of the last ten.",
+    "oddNightDua": "Dua",
+    "oddAskTitle": "The last ten nights are near",
+    "oddAskBody": "Would you like a reminder at Maghrib before each odd night? Laylat al-Qadr is sought in them.",
+    "oddAskYes": "Yes, remind me",
+    "oddAskNo": "No, thanks",
     "channelName": "Ramadan",
     "notifTitle": "Ramadan",
     "notifAskBody": "Tap to answer.",

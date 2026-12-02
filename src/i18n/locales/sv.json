@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "Eid-hälsning"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Dua för Laylat al-Qadr"
+    },
     "beforeQuran_taawwudh": {
       "title": "Söka skydd innan recitation"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "Fastan {{date}}",
     "fastAskDayBody": "Fastades den här dagen?",
     "oddNight": "En udda natt bland de tio sista nätterna",
+    "nightOf": "Natt {{night}} i ramadan",
+    "oddNightSought": "Laylat al-Qadr söks under de udda nätterna av de tio sista.",
+    "oddNightDua": "Dua",
+    "oddAskTitle": "De tio sista nätterna närmar sig",
+    "oddAskBody": "Vill du ha en påminnelse vid maghrib före varje udda natt? Laylat al-Qadr söks under dem.",
+    "oddAskYes": "Ja, påminn mig",
+    "oddAskNo": "Nej tack",
     "channelName": "Ramadan",
     "notifTitle": "Ramadan",
     "notifAskBody": "Tryck för att svara.",

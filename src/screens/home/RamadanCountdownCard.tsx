@@ -127,16 +127,12 @@ function RamadanCountdownCardImpl({
     // One row: the crescent where the door has its dot, the meal's name,
     // the countdown as the quiet second line (and the odd-night label with
     // it), the time at the row's end in the times' own numerals.
-    const second = [
-      t(labelKey, { time: formatCountdown(remainingSeconds) }),
-      r.oddNight ? t('ramadan.oddNight', 'An odd night of the last ten nights') : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+    // The odd night has its own row over this one (`OddNightRows`).
+    const second = t(labelKey, { time: formatCountdown(remainingSeconds) });
     return (
       <View
         accessibilityRole="text"
-        accessibilityLabel={r.oddNight ? `${a11yLabel}. ${t('ramadan.oddNight', 'An odd night of the last ten nights')}` : a11yLabel}
+        accessibilityLabel={a11yLabel}
         style={[styles.bare, { borderTopColor: palette.border ?? palette.muted }]}>
         <View style={styles.checkColumn}>
           <CrescentIcon color={palette.accentSolid} size={16} />
@@ -176,14 +172,6 @@ function RamadanCountdownCardImpl({
         <Text style={[styles.label, { color: palette.muted }]}>
           {t('ramadan.title')}
         </Text>
-        {/* From Maghrib before each odd night of the last ten until its
-            Fajr. A plain label: which night is the one is not the app's to
-            say (docs/ramadan-excused-plan.md §4.9). */}
-        {r.oddNight ? (
-          <Text style={[styles.label, { color: palette.muted }]} numberOfLines={1}>
-            {`· ${t('ramadan.oddNight', 'An odd night of the last ten nights')}`}
-          </Text>
-        ) : null}
       </View>
       <View style={styles.row}>
         <Text

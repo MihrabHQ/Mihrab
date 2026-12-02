@@ -1304,6 +1304,9 @@
     "eid_taqabbal": {
       "title": "Поздравление с Идом"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Дуа в Ляйлят аль-Кадр"
+    },
     "beforeQuran_taawwudh": {
       "title": "Прибежище перед чтением"
     },
@@ -2020,6 +2023,13 @@
     "fastAskDayTitle": "Пост: {{date}}",
     "fastAskDayBody": "Был ли этот день постом?",
     "oddNight": "Нечётная ночь из последних десяти",
+    "nightOf": "{{night}}-я ночь Рамадана",
+    "oddNightSought": "Ляйлят аль-Кадр ищут в нечётные ночи последних десяти.",
+    "oddNightDua": "Дуа",
+    "oddAskTitle": "Близятся последние десять ночей",
+    "oddAskBody": "Напоминать на магрибе перед каждой нечётной ночью? В них ищут Ляйлят аль-Кадр.",
+    "oddAskYes": "Да, напоминать",
+    "oddAskNo": "Нет, спасибо",
     "channelName": "Рамадан",
     "notifTitle": "Рамадан",
     "notifAskBody": "Нажмите, чтобы ответить.",

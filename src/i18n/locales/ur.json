@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "عید کی مبارک باد"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "لیلۃ القدر کی دعا"
+    },
     "beforeQuran_taawwudh": {
       "title": "تلاوت سے پہلے تعوذ"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "{{date}} کا روزہ",
     "fastAskDayBody": "کیا اس دن روزہ رکھا گیا؟",
     "oddNight": "آخری دس راتوں کی ایک طاق رات",
+    "nightOf": "رمضان کی {{night}}ویں رات",
+    "oddNightSought": "آخری عشرے کی طاق راتوں میں لیلۃ القدر تلاش کی جاتی ہے۔",
+    "oddNightDua": "دعا",
+    "oddAskTitle": "آخری دس راتیں قریب ہیں",
+    "oddAskBody": "کیا آپ ہر طاق رات سے پہلے مغرب پر یاد دہانی چاہتے ہیں؟ انہی میں لیلۃ القدر تلاش کی جاتی ہے۔",
+    "oddAskYes": "جی ہاں، یاد دلائیں",
+    "oddAskNo": "نہیں، شکریہ",
     "channelName": "رمضان",
     "notifTitle": "رمضان",
     "notifAskBody": "جواب دینے کے لیے ٹیپ کریں۔",

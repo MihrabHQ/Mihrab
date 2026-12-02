@@ -1292,6 +1292,9 @@
     "eid_taqabbal": {
       "title": "Ucapan selamat Idul"
     },
+    "forgiveness_laylat_al_qadr": {
+      "title": "Doa Lailatul Qadar"
+    },
     "beforeQuran_taawwudh": {
       "title": "Berlindung sebelum membaca"
     },
@@ -1953,6 +1956,13 @@
     "fastAskDayTitle": "Puasa {{date}}",
     "fastAskDayBody": "Apakah hari ini dipuasakan?",
     "oddNight": "Malam ganjil sepuluh malam terakhir",
+    "nightOf": "Malam ke-{{night}} Ramadan",
+    "oddNightSought": "Lailatul Qadar dicari pada malam-malam ganjil di sepuluh malam terakhir.",
+    "oddNightDua": "Doa",
+    "oddAskTitle": "Sepuluh malam terakhir sudah dekat",
+    "oddAskBody": "Ingin diingatkan saat Magrib sebelum setiap malam ganjil? Pada malam-malam itulah Lailatul Qadar dicari.",
+    "oddAskYes": "Ya, ingatkan saya",
+    "oddAskNo": "Tidak, terima kasih",
     "channelName": "Ramadan",
     "notifTitle": "Ramadan",
     "notifAskBody": "Ketuk untuk menjawab.",
