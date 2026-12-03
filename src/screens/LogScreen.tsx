@@ -982,7 +982,17 @@ export function LogScreen() {
    * was recorded for the day before, which is kept and shows again when
    * the period no longer covers it.
    */
-  const dayFastExcused = useMemo(() => fastExcusedFn(excusedStore)(selected), [excusedStore, selected]);
+  //
+  // IN RAMADAN ONLY. Outside it no fast is owed, so there is none to
+  // excuse: a voluntary fast stays loggable through a period, which at
+  // that time of year is about the prayers. In Ramadan the period's own
+  // answer decides (`ExcusedScope`): "fasting" or "both" greys the fast
+  // out, "prayer only" leaves it to be logged — as "fasting only" leaves
+  // the prayers (`excusedFn` drops such a period).
+  const dayFastExcused = useMemo(
+    () => ramadanDay != null && fastExcusedFn(excusedStore)(selected),
+    [excusedStore, selected, ramadanDay],
+  );
   const [checkInOpen, setCheckInOpen] = useState(false);
   /**
    * Starting, ending, changing and removing a period, its pickers and
