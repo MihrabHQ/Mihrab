@@ -17,7 +17,7 @@
  */
 import { NO_TEXT_SELECTION } from '../noTextSelection';
 import { pressLocationX } from '../../components/pressLocation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { tajweedFontSet } from '../mushafFontStore';
@@ -105,6 +105,8 @@ export function TajweedAyahGlyphs({
   onWordPress,
   align = 'right',
   glyphs = 'tajweed',
+  fallback,
+  header,
 }: {
   surah: number;
   ayah: number;
@@ -118,6 +120,15 @@ export function TajweedAyahGlyphs({
    * the top follows the muṣḥaf: plain ink unless the colours are on.
    */
   glyphs?: AyahGlyphSet;
+  /**
+   * What to show when the āyah cannot be drawn in page fonts: a font that
+   * would not load (offline and never fetched, or no slot to hold it), or
+   * no words for it in the layout. Without one the lines stay empty, which
+   * a sheet opened on one āyah can afford and a list of them cannot.
+   */
+  fallback?: ReactNode;
+  /** Drawn above the lines, and not with the fallback (which is the whole āyah). */
+  header?: ReactNode;
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — findPageForAyah() (pageCache)
@@ -140,11 +151,16 @@ export function TajweedAyahGlyphs({
     [],
   );
 
+  if (fallback !== undefined && (words.length === 0 || fontA.failed || fontB.failed)) {
+    return <>{fallback}</>;
+  }
+
   const lineHeight = MUSHAF_LINE_HEIGHT_EM * fontSize;
   const lines = width > 0 ? wrapGlyphWords(words, width / fontSize) : [];
 
   return (
     <View onLayout={onLayout} style={styles.block}>
+      {header}
       {lines.map((line, i) => (
         <GlyphLine
           key={i}

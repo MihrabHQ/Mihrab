@@ -92,11 +92,12 @@ import { useReadingText } from '../../hooks/useReadingText';
 import { TextSizeStepper } from '../../components/ui';
 import { TabBackButton } from '../../navigation/TabBackButton';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { resolveRiwayah, riwayahTextFontFamily } from '../../quran/riwayat';
+import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../../quran/riwayat';
 import { useRiwayahAvailability } from '../../quran/riwayahData';
 import { riwayahRows, type RiwayahRow } from '../../quran/riwayahRows';
 import { riwayahLabel } from '../../quran/quranDownloadManager';
 import { tajweedColoursShown } from '../../quran/tajweed/tajweedSupport';
+import { TajweedAyahGlyphs } from '../../quran/tajweed/TajweedAyahGlyphs';
 import {
   loadWarshSurah,
   shapedRuns,
@@ -107,6 +108,11 @@ import { tajweedInk } from '../../quran/tajweed/rules';
 import { solidColor } from '../../theme/appPalette';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useConst } from '../../hooks/useConst';
+
+/** The page font's size for a coloured āyah, dp — the āyah sheet's. */
+const AYAH_GLYPH_SIZE = 30;
+/** How far Amiri Quran's ink can run under its last line, dp (`ayahArabic`). */
+const ARABIC_INK_BELOW = 14;
 
 type AyahRow = {
   ayah: number; // 1-based
@@ -229,6 +235,11 @@ export function TranslationSurahScreen({
     [reviewing, rowCount, shownRiwayah, surahNumber],
   );
   const ownFont = ownRows ? riwayahTextFontFamily(shownRiwayah) : null;
+  // Ḥafṣ's colours are in its page fonts (a `glyph` riwayah); Warsh's are
+  // spans over its own text, below.
+  const hafsColours =
+    riwayahById(shownRiwayah).render === 'glyph' &&
+    tajweedColoursShown(shownRiwayah, quran.prefs.tajweedColours);
   const warshColours =
     ownRows != null &&
     shownRiwayah === 'warsh' &&
@@ -803,6 +814,25 @@ export function TranslationSurahScreen({
         : null;
 
     const words = arabic.split(' ');
+    // The tajwīd colours, when the muṣḥaf is in them: the āyah is drawn
+    // from the page's own colour fonts, word for word, as the page and the
+    // āyah sheet draw it (`TajweedAyahGlyphs`) — the bundled text has no
+    // colours to give. A riwayah revised in its own text keeps that text.
+    const coloured = hafsColours && !ownText;
+    // The bundled text opens a surah's first āyah with the basmalah; the
+    // page fonts' first āyah is the āyah alone, with the basmalah a line
+    // of its own above it, in plain ink — as on the page.
+    const leadingBasmalah =
+      coloured && ayah === 1 && surahNumber !== 1 && surahNumber !== 9 && words.length > 4
+        ? words.slice(0, 4).join(' ')
+        : null;
+    const plainArabic = (
+      <Text
+        style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
+        accessibilityLabel={arabic}>
+        {arabic}
+      </Text>
+    );
     // The timing counts QPC's words; the text is Tanzil's. Map one onto
     // the other, or the lit word drifts by one past every pause mark and
     // the basmalah lights on every first ayah — see `countedWords.ts`.
@@ -914,6 +944,24 @@ export function TranslationSurahScreen({
             accessibilityLabel={shownArabic}>
             {shownArabic}
           </Text>
+        ) : coloured ? (
+          <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
+            <TajweedAyahGlyphs
+              surah={surahNumber}
+              ayah={ayah}
+              fontSize={AYAH_GLYPH_SIZE}
+              color={palette.textSolid}
+              glyphs="tajweed"
+              fallback={plainArabic}
+              header={
+                leadingBasmalah ? (
+                  <Text style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}>
+                    {leadingBasmalah}
+                  </Text>
+                ) : null
+              }
+            />
+          </View>
         ) : (
           <Text
             style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
@@ -1461,11 +1509,20 @@ const styles = StyleSheet.create({
     // Amiri Quran carries tall stacked diacritics — ~2.2× line height
     // keeps fatha/kasra clusters unclipped (see arabicTextStyle docs).
     lineHeight: 54,
+    // Room under the last line, taken back from the layout. The face's
+    // ink runs below the line it is set on — the tail of a final م with a
+    // kasra under it ("ٱلرَّحِيمِ", "ٱلْعَظِيمِ") — and a Text is cut at its own
+    // bottom edge, which is the last line's. The padding moves that edge
+    // down past the ink; the margin keeps what follows where it was.
+    paddingBottom: ARABIC_INK_BELOW,
+    marginBottom: -ARABIC_INK_BELOW,
     // textAlign is set where it is drawn: which word means the right edge
     // depends on the layout's direction (foreignText.ownSideAlign).
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
   },
+  // The page-font āyah lays itself out in lines; the air the text had.
+  ayahGlyphs: { paddingVertical: SPACING.xs },
   ayahTranslation: { fontSize: TYPE.callout.fontSize, lineHeight: 22 },
   // A prompt rather than a placeholder; and upright, since Arabic has no italic to slant into.
   maskedUpright: { fontStyle: 'normal' },
