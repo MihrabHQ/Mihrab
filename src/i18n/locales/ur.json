@@ -2241,6 +2241,9 @@
     "wordMeanings": "عربی الفاظ کے معنی",
     "wordMeaningsSub": "مشکل الفاظ کے معنی، QuranEnc.com سے",
     "wordMeaningsPart": "{{total}} میں سے {{done}} سورتیں",
+    "wordStudy": "الفاظ کے معانی اور قواعد",
+    "wordStudySub": "معانی، مادّے اور قواعد — Quranic Arabic Corpus سے",
+    "wordStudyUnfinished": "ابھی مکمل نہیں ہوا",
     "tafsirPart": "{{total}} میں سے {{done}} سورتیں",
     "tafsirWhole": "مکمل تفسیر",
     "translationWhole": "مکمل ترجمہ",
@@ -3412,5 +3415,8 @@
     "fastsBody": "اس مدت کے رمضان کے دن۔ جس دن پہلے سے اندراج ہو وہ ویسا ہی رہتا ہے جب تک آپ اسے نشان نہ لگائیں۔",
     "fastsSkip": "ابھی نہیں",
     "fastsAdd": "شامل کریں"
+  },
+  "wordStudy": {
+    "doneBody": "الفاظ کے معانی، مادّے اور قواعد اس آلے پر موجود ہیں۔"
   }
 }

@@ -2242,6 +2242,9 @@
     "wordMeanings": "Sens arabes des mots",
     "wordMeaningsSub": "Sens des mots difficiles, depuis QuranEnc.com",
     "wordMeaningsPart": "{{done}} sourates sur {{total}}",
+    "wordStudy": "Sens des mots et grammaire",
+    "wordStudySub": "Sens, racines et grammaire, du Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Pas encore terminé",
     "tafsirPart": "{{done}} sourates sur {{total}}",
     "tafsirWhole": "Tafsir complet",
     "translationWhole": "Traduction complète",
@@ -3413,5 +3416,8 @@
     "fastsBody": "Les jours de Ramadan de cette période. Un jour qui a déjà une entrée reste tel quel, sauf si vous le cochez.",
     "fastsSkip": "Pas maintenant",
     "fastsAdd": "Ajouter"
+  },
+  "wordStudy": {
+    "doneBody": "Le sens des mots, leurs racines et leur grammaire sont sur cet appareil."
   }
 }

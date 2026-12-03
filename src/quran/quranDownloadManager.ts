@@ -63,6 +63,13 @@ import { findReciter, isWholeSurah } from './audio/reciters';
 import { expectedSurahBytes } from './audio/surahRecitation';
 import { downloadWordMeanings, WORD_MEANINGS_SURAHS } from './wordMeanings';
 import {
+  downloadWordStudy,
+  hasWordStudy,
+  wordStudyStats,
+  WORD_STUDY_PROGRESS_TOTAL,
+  WORD_STUDY_SPACE_BYTES,
+} from './wordStudy/wordStudyStore';
+import {
   downloadTafsirEdition,
   findTafsirEdition,
   tafsirEditionStats,
@@ -120,6 +127,12 @@ export type QuranDownloadJob =
   | { kind: 'audio'; reciterId: string }
   /** QuranEnc's Arabic meanings of the harder words — the whole set, ~114 small files. */
   | { kind: 'wordMeanings' }
+  /**
+   * Word study: the Quranic Arabic Corpus's four files, pinned, and the
+   * index built from them (`wordStudy/wordStudyStore.ts`). Counted in
+   * hundredths; with the files on the device it only rebuilds the index.
+   */
+  | { kind: 'wordStudy' }
   /** One tafsir edition, whole — 114 surah files (`tafsir.ts`). */
   | { kind: 'tafsir'; editionId: string }
   /** One of the translations that are downloads, whole (`translations.ts`). */
@@ -416,6 +429,21 @@ function notificationText(job: QuranDownloadJob) {
       stoppedBody: () => i18n.t('quran.riwayahStoppedBody'),
     };
   }
+  if (job.kind === 'wordStudy') {
+    // One set, counted in hundredths, in the words a riwayah's download
+    // uses: a name, and what happened to it.
+    const name = i18n.t('downloads.wordStudy', 'Word meanings and grammar');
+    return {
+      label: i18n.t('quran.riwayahDownloading', { name }),
+      body: (done: number) => `${done}%`,
+      doneTitle: i18n.t('quran.riwayahDoneTitle', { name }),
+      doneBody: i18n.t('wordStudy.doneBody'),
+      incompleteTitle: i18n.t('quran.riwayahFailedTitle', { name }),
+      incompleteBody: () => i18n.t('quran.riwayahFailedBody'),
+      stoppedTitle: i18n.t('quran.downloadStoppedTitle'),
+      stoppedBody: () => i18n.t('quran.riwayahStoppedBody'),
+    };
+  }
   if (job.kind === 'wordMeanings') {
     return {
       label: i18n.t('quran.downloadingWordMeanings'),
@@ -467,6 +495,8 @@ export function jobDisplayName(job: QuranDownloadJob): string {
         : (findTranslationEdition(job.editionId)?.label ?? job.editionId);
     case 'wordMeanings':
       return i18n.t('downloads.wordMeanings', 'Arabic word meanings');
+    case 'wordStudy':
+      return i18n.t('downloads.wordStudy', 'Word meanings and grammar');
     case 'riwayah':
       return riwayahLabel(job.riwayahId);
     case 'hadith':
@@ -529,6 +559,7 @@ function begin(
   }
   if (job.kind === 'hadith') return beginHadithJob(job, onProgress);
   if (job.kind === 'wordMeanings') return downloadWordMeanings({ onProgress });
+  if (job.kind === 'wordStudy') return downloadWordStudy({ onProgress });
   if (job.kind === 'tafsir') return downloadTafsirEdition(job.editionId, { onProgress });
   if (job.kind === 'translation') {
     return downloadTranslationEdition(job.editionId, { onProgress });
@@ -554,7 +585,9 @@ function begin(
  * under the margin `spaceShortfall` keeps anyway.
  */
 function needsSpaceCheck(job: QuranDownloadJob): boolean {
-  return job.kind === 'audio' || job.kind === 'tafsir' || job.kind === 'translation';
+  return (
+    job.kind === 'audio' || job.kind === 'tafsir' || job.kind === 'translation' || job.kind === 'wordStudy'
+  );
 }
 
 async function bytesStillNeeded(job: QuranDownloadJob): Promise<number> {
@@ -571,6 +604,10 @@ async function bytesStillNeeded(job: QuranDownloadJob): Promise<number> {
     const whole = findTranslationEdition(job.editionId)?.approxBytes ?? 0;
     const have = (await translationEditionStats(job.editionId)).bytes;
     return Math.max(0, whole - have);
+  }
+  if (job.kind === 'wordStudy') {
+    const have = (await wordStudyStats()).bytes;
+    return Math.max(0, WORD_STUDY_SPACE_BYTES - have);
   }
   return 0;
 }
@@ -589,6 +626,7 @@ function initialProgress(job: QuranDownloadJob): MushafDownloadProgress {
   }
   if (job.kind === 'surah') return { done: 0, total: surahJobTotal(job), failed: 0 };
   if (job.kind === 'wordMeanings') return { done: 0, total: WORD_MEANINGS_SURAHS, failed: 0 };
+  if (job.kind === 'wordStudy') return { done: 0, total: WORD_STUDY_PROGRESS_TOTAL, failed: 0 };
   if (job.kind === 'tafsir') return { done: 0, total: TAFSIR_SURAHS, failed: 0 };
   if (job.kind === 'translation') return { done: 0, total: TRANSLATION_SURAHS, failed: 0 };
   if (job.kind === 'riwayah') return { done: 0, total: 1, failed: 0 };
@@ -701,6 +739,7 @@ function sameJob(a: QuranDownloadJob, b: QuranDownloadJob): boolean {
   if (a.kind === 'fonts' && b.kind === 'fonts') return fontSetOf(a) === fontSetOf(b);
   if (a.kind === 'audio' && b.kind === 'audio') return a.reciterId === b.reciterId;
   if (a.kind === 'wordMeanings' && b.kind === 'wordMeanings') return true;
+  if (a.kind === 'wordStudy' && b.kind === 'wordStudy') return true;
   if (a.kind === 'tafsir' && b.kind === 'tafsir') return a.editionId === b.editionId;
   if (a.kind === 'translation' && b.kind === 'translation') return a.editionId === b.editionId;
   if (a.kind === 'riwayah' && b.kind === 'riwayah') return a.riwayahId === b.riwayahId;
@@ -990,6 +1029,7 @@ function validJob(value: unknown): QuranDownloadJob | null {
       : { kind: 'fonts' };
   }
   if (job.kind === 'wordMeanings') return { kind: 'wordMeanings' };
+  if (job.kind === 'wordStudy') return { kind: 'wordStudy' };
   if (job.kind === 'hadith') return validHadithJob(job);
   if (job.kind === 'riwayah') {
     const def = RIWAYAT.find(r => r.id === job.riwayahId);
@@ -1056,6 +1096,10 @@ export async function hydrateResumableJob(): Promise<QuranDownloadJob | null> {
     if (!raw) return null;
     const job = validJob(JSON.parse(raw));
     if (!job) {
+      await forgetPendingJob();
+      return null;
+    }
+    if (job.kind === 'wordStudy' && (await hasWordStudy())) {
       await forgetPendingJob();
       return null;
     }

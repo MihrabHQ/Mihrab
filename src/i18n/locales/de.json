@@ -2241,6 +2241,9 @@
     "wordMeanings": "Arabische Wortbedeutungen",
     "wordMeaningsSub": "Bedeutungen der schwierigeren Wörter, von QuranEnc.com",
     "wordMeaningsPart": "{{done}} von {{total}} Suren",
+    "wordStudy": "Wortbedeutungen und Grammatik",
+    "wordStudySub": "Bedeutungen, Wurzeln und Grammatik, aus dem Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Noch nicht fertig",
     "tafsirPart": "{{done}} von {{total}} Suren",
     "tafsirWhole": "Vollständiger Tafsir",
     "translationWhole": "Vollständige Übersetzung",
@@ -3412,5 +3415,8 @@
     "fastsBody": "Die Ramadantage in diesem Zeitraum. Ein Tag mit einem Eintrag bleibt, wie er ist, außer du hakst ihn an.",
     "fastsSkip": "Nicht jetzt",
     "fastsAdd": "Hinzufügen"
+  },
+  "wordStudy": {
+    "doneBody": "Wortbedeutungen, Wurzeln und Grammatik sind auf diesem Gerät."
   }
 }

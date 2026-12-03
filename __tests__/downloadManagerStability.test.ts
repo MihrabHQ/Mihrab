@@ -76,6 +76,13 @@ jest.mock('../src/quran/riwayahDownload', () => ({
   downloadRiwayah: (id: string, _src: unknown, p?: (p: Progress) => void) =>
     mockMakeHandle(`riwayah:${id}`, p),
 }));
+jest.mock('../src/quran/wordStudy/wordStudyStore', () => ({
+  downloadWordStudy: (o?: { onProgress?: (p: Progress) => void }) => mockMakeHandle('wordStudy', o?.onProgress),
+  hasWordStudy: () => Promise.resolve(false),
+  wordStudyStats: () => Promise.resolve({ bytes: 0, files: 0, indexed: false }),
+  WORD_STUDY_PROGRESS_TOTAL: 100,
+  WORD_STUDY_SPACE_BYTES: 25 * 1024 * 1024,
+}));
 const mockShortfall = jest.fn(async (_need: number) => 0);
 jest.mock('../src/quran/downloadSpace', () => ({
   spaceShortfall: (need: number) => mockShortfall(need),
@@ -304,6 +311,7 @@ const JOBS: QuranDownloadJob[] = [
   { kind: 'audio', reciterId: 'alafasy' },
   { kind: 'surah', reciterId: 'husary', surah: 2 },
   { kind: 'wordMeanings' },
+  { kind: 'wordStudy' },
   { kind: 'tafsir', editionId: 'ar-tafsir-muyassar' },
   WARSH,
 ];

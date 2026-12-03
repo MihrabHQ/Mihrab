@@ -2241,6 +2241,9 @@
     "wordMeanings": "Arabiska ordbetydelser",
     "wordMeaningsSub": "Betydelser av de svårare orden, från QuranEnc.com",
     "wordMeaningsPart": "{{done}} av {{total}} suror",
+    "wordStudy": "Ordens betydelse och grammatik",
+    "wordStudySub": "Betydelser, rötter och grammatik, från Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Inte klar än",
     "tafsirPart": "{{done}} av {{total}} suror",
     "tafsirWhole": "Hela tafsiren",
     "translationWhole": "Fullständig översättning",
@@ -3412,5 +3415,8 @@
     "fastsBody": "Ramadandagarna i den här perioden. En dag som redan har en anteckning lämnas som den är om du inte bockar för den.",
     "fastsSkip": "Inte nu",
     "fastsAdd": "Lägg till"
+  },
+  "wordStudy": {
+    "doneBody": "Ordens betydelser, rötter och grammatik finns på den här enheten."
   }
 }

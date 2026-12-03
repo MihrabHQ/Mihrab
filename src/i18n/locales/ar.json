@@ -2245,6 +2245,9 @@
     "wordMeanings": "معاني الكلمات",
     "wordMeaningsSub": "معاني الكلمات الصعبة، من QuranEnc.com",
     "wordMeaningsPart": "{{done}} من {{total}} سورة",
+    "wordStudy": "صرف الكلمات وإعرابها",
+    "wordStudySub": "المعاني والجذور والإعراب، من Quranic Arabic Corpus",
+    "wordStudyUnfinished": "لم يكتمل بعد",
     "tafsirPart": "{{done}} من {{total}} سورة",
     "tafsirWhole": "التفسير كاملاً",
     "translationWhole": "ترجمة كاملة",
@@ -3462,5 +3465,8 @@
     "fastsBody": "أيام رمضان في هذه الفترة. اليوم الذي له تسجيل يُترك كما هو ما لم تحدِّده.",
     "fastsSkip": "ليس الآن",
     "fastsAdd": "إضافة"
+  },
+  "wordStudy": {
+    "doneBody": "معاني الكلمات وجذورها وإعرابها موجودة على هذا الجهاز."
   }
 }

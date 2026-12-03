@@ -277,8 +277,12 @@ jest.mock('react-native-blob-util', () => {
     appendFile: jest.fn(async (path, data) => {
       files.set(path, (files.get(path) ?? '') + String(data));
     }),
+    // A directory goes with everything under it, as `fs.unlink` does on
+    // the devices: the stores delete a set by removing its folder.
     unlink: jest.fn(async path => {
       files.delete(path);
+      const prefix = `${String(path).replace(/\/$/, '')}/`;
+      for (const key of [...files.keys()]) if (key.startsWith(prefix)) files.delete(key);
     }),
     mv: jest.fn(async (from, to) => {
       files.set(to, files.get(from) ?? '');

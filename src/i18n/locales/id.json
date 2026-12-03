@@ -2241,6 +2241,9 @@
     "wordMeanings": "Arti kata dalam bahasa Arab",
     "wordMeaningsSub": "Arti kata-kata sulit, dari QuranEnc.com",
     "wordMeaningsPart": "{{done}} dari {{total}} surah",
+    "wordStudy": "Makna kata dan tata bahasa",
+    "wordStudySub": "Makna, akar kata, dan tata bahasa, dari Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Belum selesai",
     "tafsirPart": "{{done}} dari {{total}} surah",
     "tafsirWhole": "Tafsir lengkap",
     "translationWhole": "Terjemahan lengkap",
@@ -3412,5 +3415,8 @@
     "fastsBody": "Hari-hari Ramadan dalam periode ini. Hari yang sudah ada catatannya dibiarkan, kecuali Anda mencentangnya.",
     "fastsSkip": "Nanti",
     "fastsAdd": "Tambahkan"
+  },
+  "wordStudy": {
+    "doneBody": "Makna kata, akar kata, dan tata bahasa sudah ada di perangkat ini."
   }
 }

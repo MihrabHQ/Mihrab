@@ -2241,6 +2241,9 @@
     "wordMeanings": "अरबी शब्दार्थ",
     "wordMeaningsSub": "कठिन शब्दों के अर्थ, QuranEnc.com से",
     "wordMeaningsPart": "{{total}} में से {{done}} सूरह",
+    "wordStudy": "शब्दों के अर्थ और व्याकरण",
+    "wordStudySub": "अर्थ, मूल धातु और व्याकरण — Quranic Arabic Corpus से",
+    "wordStudyUnfinished": "अभी पूरा नहीं हुआ",
     "tafsirPart": "{{total}} में से {{done}} सूरह",
     "tafsirWhole": "पूरी तफ़सीर",
     "translationWhole": "पूरा अनुवाद",
@@ -3412,5 +3415,8 @@
     "fastsBody": "इस अवधि के रमज़ान के दिन। जिस दिन पहले से प्रविष्टि है, वह वैसा ही रहेगा जब तक आप उसे चुनें नहीं।",
     "fastsSkip": "अभी नहीं",
     "fastsAdd": "जोड़ें"
+  },
+  "wordStudy": {
+    "doneBody": "शब्दों के अर्थ, मूल धातु और व्याकरण इस डिवाइस पर हैं।"
   }
 }

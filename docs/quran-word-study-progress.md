@@ -202,3 +202,102 @@ beside the excerpts is the corpus's.
 **For the maintainer to decide.** Nothing.
 
 **Strings needing native review.** None.
+
+---
+
+## T4 — Store, job and hook (2026-12-03)
+
+**What changed for the user.** Nothing they can reach yet: nothing in the
+app starts the download until the Words tab (T6). Once the set is on the
+device, Settings → Downloads lists it with its size and Delete (and
+Continue while it is unfinished), and the strip and notification name it.
+
+**Files.**
+- `src/quran/wordStudy/indexBuild.ts` (new) — `buildWordStudyIndex`:
+  pure. Walks the surahs with the muṣḥaf's per-āyah counts; refuses, before
+  handing out a surah, a total that is not 77,429, a file whose line count
+  differs, or a graph naming a word the muṣḥaf lacks. Per surah: each
+  āyah's word records `{ m, s, n? }` and the indices of the graphs it owns
+  words in (a graph kept once per surah file). `roots`: places in muṣḥaf
+  order with lemma indices. `totals` for the checks.
+- `src/quran/wordStudy/wordStudyStore.ts` (new) — the files under
+  `wordstudy/src`, the index under `wordstudy/idx/v1`, `meta.json` written
+  last and naming the version and the commit; `downloadWordStudy` (each
+  missing file to `.part` through `fetchPinned`, mirror once then the
+  original three times, moved into place; then the index, a surah at a
+  time with a pause between; progress in hundredths, files to 60);
+  `hasWordStudy`, `hasWordStudyFiles`, `wordStudySurah` (six kept in
+  memory), `wordStudyAyah`, `wordStudyRoots`, `wordStudyStats`,
+  `deleteWordStudy`, `subscribeWordStudy`. Unreachable hosts end the run as
+  interrupted, offered again; wrong bytes as a failure with the reason.
+- `src/quran/wordStudy/useWordStudy.ts` (new) — `useWordStudy(surah,
+  ayah)` → `{ state, words, graphs }`, re-read when the set changes;
+  `rebuildWordStudyIfNeeded`, once per launch, queues the job when the
+  four files are there and the index is not current (no download).
+- `src/quran/quranDownloadManager.ts` — `{ kind: 'wordStudy' }` through
+  the job type, the notification text (the riwayah wording: a name and
+  what happened to it), the display name, dispatch, the space check,
+  the first progress, identity, the resume note, and dropping that note
+  once the set is whole.
+- `src/quran/QuranDownloadStrip.tsx`, `src/screens/QuranDownloadsScreen.tsx`
+  — the strip's two names; the Downloads row beside the word meanings row.
+- `src/i18n/locales/*.json` — `downloads.wordStudy`, `downloads.wordStudySub`,
+  `downloads.wordStudyUnfinished`, `wordStudy.doneBody`, in all 13.
+- `scripts/word-study/check-index.js` (new) — fetches and checks the pinned
+  files (`make-fixtures.js`), then runs the two full-file suites.
+- `jest.setup.js` — the in-memory `fs.unlink` now removes a directory with
+  everything under it, as the platform's does; the stores delete by folder,
+  and the mock had made that untestable.
+- Tests: `wordStudyIndex.test.ts` (12, on the corpus's first 65 words —
+  `__tests__/fixtures/wordStudyExcerpt.ts`), `wordStudyStore.test.ts` (13:
+  mirror, original after wrong bytes, nothing kept when no host has the
+  file, unreachable = interrupted, resume with only the missing files and a
+  wrong one refetched, cancel, a short file stops the build, version and
+  commit changes rebuild without the network, once per launch, through the
+  manager, the resume note after a restart, delete),
+  `wordStudyIndexFull.test.ts` (whole files, gated);
+  `downloadManagerStability.test.ts` gains the job in its random runs.
+
+**Commands run and their result.**
+- `node scripts/word-study/check-index.js` — the fixtures rebuilt
+  byte-identical; 10 passed: 114 surahs, 77,429 words, 1,642 roots, 488
+  two-stem words, 7,373 graphs, 2,436 āyahs with graphs (none outside
+  surahs 1–9 and 59–114), 34,880 word lines with only 6:150:2 unexplained,
+  رحم at 339 places in 62 surahs. The index is **13.9 MB**.
+- `npx jest wordStudyStore wordStudyIndex downloadManagerStability` —
+  45 passed. (Two of my own expectations were wrong on the first run and
+  were corrected: هدي has three places in the excerpt, not four; and the
+  size check needed the mock to delete folders, above.)
+- `npx tsc --noEmit`, `npx eslint` on every changed file — clean.
+- `npm run preflight` — passed (11,796 tests; the F-Droid APK builds).
+
+**Checked on a device.** Not yet: nothing in the app starts the job
+before T6. T6 records the first run on the emulator and the iPhone
+simulator — the `mv` of each file, reading the 2.6 MB file, and how long
+the index takes to build on a phone.
+
+**Not verified.** The job on a device (above).
+
+**Differences from the plan and why.**
+- The index is 13.9 MB, not the plan's "about 15 MB" for files and index
+  together: with the files it is 19.3 MB on the device. The space check asks
+  for 25 MB (plan corrected). The offer's "About 5 MB" (§5.8) is the
+  download and stays true; the Downloads row shows what is on the device.
+- `WordRecord.n` is the treebank's own node count for the word, not the
+  rule's (the plan's wording read as the rule's, which would make the
+  comparison it exists for always agree). Segments are named when the two
+  are equal.
+- The notification reuses the riwayah download's sentences with the set's
+  name, and the strip the tafsir strip's; only four strings are new.
+- An index of an older version is rebuilt through the download manager,
+  so its progress shows in the strip and the shade like any other run; it
+  fetches nothing that is on the device.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** The four new strings in the eleven
+locales other than English and Swedish — `downloads.wordStudy` ("Word
+meanings and grammar"; Arabic "صرف الكلمات وإعرابها", chosen so it does
+not repeat "معاني الكلمات", the name of the QuranEnc set beside it),
+`downloads.wordStudySub`, `downloads.wordStudyUnfinished`,
+`wordStudy.doneBody`.

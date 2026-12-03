@@ -82,6 +82,7 @@ import {
   wordMeaningsStats,
   WORD_MEANINGS_SURAHS,
 } from '../quran/wordMeanings';
+import { deleteWordStudy, wordStudyStats } from '../quran/wordStudy/wordStudyStore';
 import { RiwayahDownloadSection } from '../quran/RiwayahDownloadSection';
 import { HadithDownloadsSection, hadithBytes } from '../hadith/HadithDownloadsSection';
 import { usePackStatuses } from '../hadith/packs';
@@ -126,6 +127,8 @@ export function QuranDownloadsContent() {
     Array<{ id: string; bytes: number; surahs: number }>
   >([]);
   const [wordMeanings, setWordMeanings] = useState({ bytes: 0, surahs: 0 });
+  /** Word study: the corpus's files and the index built from them. */
+  const [wordStudy, setWordStudy] = useState({ bytes: 0, files: 0, indexed: false });
   /** The tajwīd page fonts, one set per palette (`mushafFontStore`). */
   const [tajweed, setTajweed] = useState({
     light: { bytes: 0, pages: 0 },
@@ -153,7 +156,7 @@ export function QuranDownloadsContent() {
           0,
         ),
       );
-      const [fonts, light, dark, legacy, tafsir, translations, words] = await Promise.all([
+      const [fonts, light, dark, legacy, tafsir, translations, words, study] = await Promise.all([
         fontStoreStats(),
         fontStoreStats('tajweed-light'),
         fontStoreStats('tajweed-dark'),
@@ -172,6 +175,7 @@ export function QuranDownloadsContent() {
           })),
         ),
         wordMeaningsStats(),
+        wordStudyStats(),
       ]);
       setMushafBytes(fonts.bytes);
       setMushafPages(fonts.pages);
@@ -183,6 +187,7 @@ export function QuranDownloadsContent() {
       setTafsirRows(tafsir.filter(e => e.bytes > 0));
       setTranslationRows(translations.filter(e => e.bytes > 0));
       setWordMeanings(words);
+      setWordStudy(study);
       const base = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/quran/audio`;
       const out: ReciterUsage[] = [];
       if (await ReactNativeBlobUtil.fs.exists(base)) {
@@ -290,6 +295,7 @@ export function QuranDownloadsContent() {
     tafsirRows.reduce((s, e) => s + e.bytes, 0) +
     translationRows.reduce((s, e) => s + e.bytes, 0) +
     wordMeanings.bytes +
+    wordStudy.bytes +
     riwayahBytes +
     hadithBytes(hadithPacks) +
     audio.reduce((s, a) => s + a.bytes, 0);
@@ -542,6 +548,35 @@ export function QuranDownloadsContent() {
             ? undefined
             : () => {
                 startQuranDownload({ kind: 'wordMeanings' });
+              },
+        )}
+      />,
+    );
+  }
+
+  if (wordStudy.bytes > 0) {
+    // Whole once the index is built; before that (a run stopped, or the
+    // index is from an older version and has not been rebuilt) the same
+    // job finishes it, fetching only the files the device lacks.
+    const whole = wordStudy.indexed;
+    const title = t('downloads.wordStudy', 'Word meanings and grammar');
+    items.push(
+      <DownloadRow
+        key="word-study"
+        title={title}
+        sub={
+          whole
+            ? t('downloads.wordStudySub', 'Meanings, roots and grammar, from the Quranic Arabic Corpus')
+            : t('downloads.wordStudyUnfinished', 'Not finished yet')
+        }
+        bytes={wordStudy.bytes}
+        actions={itemActions(
+          title,
+          () => confirmDelete(title, deleteWordStudy),
+          whole || running?.kind === 'wordStudy'
+            ? undefined
+            : () => {
+                startQuranDownload({ kind: 'wordStudy' });
               },
         )}
       />,

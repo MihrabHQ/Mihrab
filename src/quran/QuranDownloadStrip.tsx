@@ -152,6 +152,12 @@ export function QuranDownloadStripView({
             defaultValue: 'Downloading word meanings · {{pct}}%',
             pct,
           })
+      : job.kind === 'wordStudy'
+        ? t('quran.tafsirDownloadStrip', {
+            defaultValue: 'Downloading {{name}} · {{pct}}%',
+            name: t('downloads.wordStudy', 'Word meanings and grammar'),
+            pct,
+          })
       : job.kind === 'riwayah'
         ? t('quran.riwayahDownloading', {
             defaultValue: 'Downloading {{name}}',
@@ -265,6 +271,8 @@ function StoppedStrip({
         ? findTranslationEdition(job.editionId)?.label ?? job.editionId
       : job.kind === 'wordMeanings'
         ? t('downloads.wordMeanings', 'Arabic word meanings')
+      : job.kind === 'wordStudy'
+        ? t('downloads.wordStudy', 'Word meanings and grammar')
       : job.kind === 'riwayah'
         ? riwayahLabel(job.riwayahId)
       : job.kind === 'hadith'

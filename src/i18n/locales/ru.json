@@ -2312,6 +2312,9 @@
     "wordMeanings": "Арабские значения слов",
     "wordMeaningsSub": "Значения трудных слов, с QuranEnc.com",
     "wordMeaningsPart": "{{done}} из {{total}} сур",
+    "wordStudy": "Значения слов и грамматика",
+    "wordStudySub": "Значения, корни и грамматика из Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Ещё не завершено",
     "tafsirPart": "{{done}} из {{total}} сур",
     "tafsirWhole": "Тафсир полностью",
     "translationWhole": "Полный перевод",
@@ -3517,5 +3520,8 @@
     "fastsBody": "Дни Рамадана в этом периоде. День, у которого уже есть запись, остаётся как есть, если вы его не отметите.",
     "fastsSkip": "Не сейчас",
     "fastsAdd": "Добавить"
+  },
+  "wordStudy": {
+    "doneBody": "Значения слов, корни и грамматика теперь на этом устройстве."
   }
 }

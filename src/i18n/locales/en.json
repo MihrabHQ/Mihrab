@@ -2241,6 +2241,9 @@
     "wordMeanings": "Arabic word meanings",
     "wordMeaningsSub": "Meanings of the harder words, from QuranEnc.com",
     "wordMeaningsPart": "{{done}} of {{total}} surahs",
+    "wordStudy": "Word meanings and grammar",
+    "wordStudySub": "Meanings, roots and grammar, from the Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Not finished yet",
     "tafsirPart": "{{done}} of {{total}} surahs",
     "tafsirWhole": "Complete tafsir",
     "translationWhole": "Complete translation",
@@ -3412,5 +3415,8 @@
     "fastsBody": "The Ramadan days in this period. A day that already has an entry is left as it is unless you tick it.",
     "fastsSkip": "Not now",
     "fastsAdd": "Add"
+  },
+  "wordStudy": {
+    "doneBody": "Word meanings, roots and grammar are on this device."
   }
 }

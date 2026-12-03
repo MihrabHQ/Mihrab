@@ -2242,6 +2242,9 @@
     "wordMeanings": "Significados árabes de las palabras",
     "wordMeaningsSub": "Significados de las palabras difíciles, de QuranEnc.com",
     "wordMeaningsPart": "{{done}} de {{total}} suras",
+    "wordStudy": "Significados de las palabras y gramática",
+    "wordStudySub": "Significados, raíces y gramática, del Quranic Arabic Corpus",
+    "wordStudyUnfinished": "Aún no ha terminado",
     "tafsirPart": "{{done}} de {{total}} suras",
     "tafsirWhole": "Tafsir completo",
     "translationWhole": "Traducción completa",
@@ -3413,5 +3416,8 @@
     "fastsBody": "Los días de Ramadán de este periodo. Un día que ya tiene una entrada se deja como está salvo que lo marques.",
     "fastsSkip": "Ahora no",
     "fastsAdd": "Añadir"
+  },
+  "wordStudy": {
+    "doneBody": "Los significados, las raíces y la gramática de las palabras están en este dispositivo."
   }
 }

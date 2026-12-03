@@ -335,7 +335,7 @@ original, tries: 3 }], path, signal)` (`pinnedDownload.ts`, §2.7) — not
     rebuilt from the stored files without a download.
   - `wordStudyStats()`, `deleteWordStudy()`, `hasWordStudy()`.
 - Space check before starting, as the other jobs do (`downloadSpace.ts`):
-  the files plus the index, about 15 MB to be safe.
+  the files plus the index: 5.4 MB and 13.9 MB measured (T4), so 25 MB.
 - **Not in the browser** (`IS_WEB_APP`): the job is never offered, and
   §5's switches and tab are not drawn. Windows/Linux get it as phones do.
 

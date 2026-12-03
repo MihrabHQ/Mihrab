@@ -2241,6 +2241,9 @@
     "wordMeanings": "阿拉伯语词义",
     "wordMeaningsSub": "难词释义，来自 QuranEnc.com",
     "wordMeaningsPart": "{{done}} / {{total}} 章",
+    "wordStudy": "词义与语法",
+    "wordStudySub": "词义、词根与语法，来自 Quranic Arabic Corpus",
+    "wordStudyUnfinished": "尚未完成",
     "tafsirPart": "{{done}} / {{total}} 章",
     "tafsirWhole": "完整经注",
     "translationWhole": "完整译本",
@@ -3412,5 +3415,8 @@
     "fastsBody": "此时段内的斋月日子。已有记录的日子保持不变，除非你勾选它。",
     "fastsSkip": "暂不",
     "fastsAdd": "添加"
+  },
+  "wordStudy": {
+    "doneBody": "词义、词根与语法已保存在此设备上。"
   }
 }

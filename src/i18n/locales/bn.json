@@ -2241,6 +2241,9 @@
     "wordMeanings": "আরবি শব্দার্থ",
     "wordMeaningsSub": "কঠিন শব্দের অর্থ, QuranEnc.com থেকে",
     "wordMeaningsPart": "{{total}}টির মধ্যে {{done}}টি সূরা",
+    "wordStudy": "শব্দের অর্থ ও ব্যাকরণ",
+    "wordStudySub": "অর্থ, মূল ধাতু ও ব্যাকরণ — Quranic Arabic Corpus থেকে",
+    "wordStudyUnfinished": "এখনও শেষ হয়নি",
     "tafsirPart": "{{total}}টির মধ্যে {{done}}টি সূরা",
     "tafsirWhole": "সম্পূর্ণ তাফসীর",
     "translationWhole": "সম্পূর্ণ অনুবাদ",
@@ -3412,5 +3415,8 @@
     "fastsBody": "এই সময়ের রমজানের দিনগুলো। যে দিনে আগে থেকেই এন্ট্রি আছে, আপনি টিক না দিলে তা যেমন আছে তেমনই থাকবে।",
     "fastsSkip": "এখন না",
     "fastsAdd": "যোগ করুন"
+  },
+  "wordStudy": {
+    "doneBody": "শব্দের অর্থ, মূল ধাতু ও ব্যাকরণ এই ডিভাইসে আছে।"
   }
 }

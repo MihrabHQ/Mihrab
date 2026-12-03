@@ -2241,6 +2241,9 @@
     "wordMeanings": "Arapça kelime anlamları",
     "wordMeaningsSub": "Zor kelimelerin anlamları, QuranEnc.com'dan",
     "wordMeaningsPart": "{{total}} sureden {{done}}",
+    "wordStudy": "Kelime anlamları ve dil bilgisi",
+    "wordStudySub": "Anlamlar, kökler ve dil bilgisi; Quranic Arabic Corpus’tan",
+    "wordStudyUnfinished": "Henüz tamamlanmadı",
     "tafsirPart": "{{total}} sureden {{done}}",
     "tafsirWhole": "Tefsirin tamamı",
     "translationWhole": "Tam meal",
@@ -3412,5 +3415,8 @@
     "fastsBody": "Bu dönemdeki Ramazan günleri. Zaten kaydı olan bir gün, işaretlemezseniz olduğu gibi kalır.",
     "fastsSkip": "Şimdi değil",
     "fastsAdd": "Ekle"
+  },
+  "wordStudy": {
+    "doneBody": "Kelime anlamları, kökler ve dil bilgisi bu cihazda."
   }
 }
