@@ -57,7 +57,7 @@ Corpus 2.0, by the corpus's author. Pinned commit
 |---|---|---|---|
 | `translation/word-by-word.txt` | 858,475 | `f732efe12ed56c36c2f94525ed28f4b4e9a4290bdf31a2640bc210d6a9e015d5` | One English gloss per word, 77,429 lines, none empty, longest 56 characters |
 | `morphology.txt` | 2,617,763 | `f1d3417be9aac22d54fff9ddc34db0818d7f490d836471a0d9163b3a2c11c065` | One line per word, 77,429 lines |
-| `lemmas.txt` | 38,598 | `631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04` | 1,595 verb lemmas with an English gloss (`lemma<TAB>gloss`), on 1,596 lines: `tabay~ana` has two |
+| `lemmas.txt` | 38,598 | `631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04` | 1,595 lemmas with an English gloss (`lemma<TAB>gloss`), on 1,596 lines: `tabay~ana` has two. 1,478 are verbs; the rest are names, nouns and a few particles. 15 lines (names and a few nouns) add a third column, a one-word English key (`{ll~ah<TAB>Allah<TAB>allah`), which the app does not use |
 | `syntax.txt` | 1,925,133 | `9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491` | The dependency treebank, 7,373 graphs |
 
 Total 5,439,969 bytes (about 945 KB gzipped).
@@ -96,9 +96,12 @@ prefixes (tokens ending `+`); then **one or more stems**, each starting at
 a `POS:` token and owning the `LEM:`, `ROOT:`, `SP:`, `MOOD:` and bare
 feature tokens up to the next `POS:`; then the energetic nūn `+n:EMPH`,
 the vocative `+VOC`, and the attached (object or possessive) pronoun
-`PRON:…`. **488 words have two stems** (مِمَّا = `min` + `maA`, إِنَّمَا =
-`<in~` + `maA`). No line breaks this order (checked: every line is
-prefixes, then `POS:`).
+`PRON:…` — twice in 11 words, a verb with two objects
+(فَسَيَكْفِيكَهُمُ, 2:137: `PRON:2MS PRON:3MP`). **488 words have two stems** (مِمَّا = `min` + `maA`, إِنَّمَا =
+`<in~` + `maA`). Two lines add one prefix at the end: فَمَالِ is `f:REM+
+POS:INTG LEM:maA l:P+` (4:78:30, 70:36:1), the لِ written joined to مَا;
+the treebank gives it a node in that place. No other line breaks this
+order (checked over the whole file, every token, in T2).
 
 - **Prefixes** end in `+` (24 kinds): `Al+ w:CONJ+ bi+ l:P+ f:REM+ w:REM+
   l:EMPH+ f:CONJ+ A:INTG+ f:RSLT+ ya+ l:PRP+ ka+ w:CIRC+ f:SUP+ sa+ f:CAUS+
@@ -365,7 +368,7 @@ Built once from the stored files; never downloaded.
   ```ts
   type Segment =
     | { k: 'pre'; t: string }            // the prefix token minus '+': 'Al', 'w:CONJ', 'bi'…
-    | { k: 'stem'; pos: string; lem: string; lemKey: string; g?: string;
+    | { k: 'stem'; pos: string; lem?: string; lemKey?: string; g?: string;
         root?: string; f: string[]; mood?: 'JUS' | 'SUBJ'; sp?: string }
     | { k: 'subj' }                      // derived, §2.4 — never in the file
     | { k: 'en' }                        // +n:EMPH
@@ -373,9 +376,11 @@ Built once from the stored files; never downloaded.
     | { k: 'pron'; v: string };          // PRON:3MP
   ```
 
-  `lem`, `root` and `sp` in Arabic script for showing; `lemKey` the raw
+  `lem`, `root` and `sp` in Arabic script for showing (a stem can have
+  no lemma — the disjoined letters `POS:INL`, a bare pronoun `POS:PRON
+  3MP` — and then has neither `lem` nor `lemKey`); `lemKey` the raw
   lemma (digit and all), which is what `lemmas.txt` is keyed by; `g` that
-  file's gloss where it has one (verbs only) — both glosses, joined with
+  file's gloss where it has one (mostly verbs, §2.1) — both glosses, joined with
   "; ", for the one lemma the file lists twice (`tabay~ana`). `n` is the number of
   treebank nodes the word has by the rule of §2.4, written only for words
   the treebank uses.
@@ -451,8 +456,9 @@ over a sheet is what makes a feature feel heavy.
   opens the root page (§5.5). The count comes from `roots.json`. A word
   with no root (a particle, a pronoun, some names) has no such row; a
   word with two rooted stems has two.
-- **Lemma** (the dictionary form), and for a verb the corpus's gloss of
-  it from `lemmas.txt` ("to come, to bring").
+- **Lemma** (the dictionary form), and the corpus's gloss of it from
+  `lemmas.txt` where it has one ("to come, to bring") — most verbs and
+  some names and nouns.
 
 **Layer 3 — in the same expansion, under a small "Grammar" heading:**
 
