@@ -117,7 +117,7 @@ type ColumnProps = {
   playing: AyahRef | null;
   finish: KhatmahFinish | null;
   onToggleFullscreen: () => void;
-  onWordPress: (ref: AyahRef, page: number) => void;
+  onWordPress: (ref: AyahRef, page: number, word?: number) => void;
   onOpenJump: () => void;
   /** The reading lock (#75) — see MushafPhoneReader's PageItemProps. */
   locked: boolean;
@@ -826,6 +826,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           surah={core.sheetSelected.surah}
           ayah={core.sheetSelected.ayah}
           page={core.sheetSelected.page}
+          word={core.sheetSelected.word}
           scrollToAudio={core.sheetAudio}
         />
       ) : null}

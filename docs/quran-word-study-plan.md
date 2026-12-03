@@ -515,8 +515,11 @@ Today a tap on a word of the page opens the āyah sheet for its āyah
   nothing that reads one changes. The image-page path
   (`onAyahLongPress`, no words) passes none.
 - `AyahActionSheet` gains the prop `word?: number`. When the set is
-  ready and `word` is given, the sheet opens with that word selected and
-  its card showing (layer 1 only, unless Arabic).
+  ready, `word` is given **and the kept tab is Words**, the sheet opens
+  with that word selected and its card showing (layer 1 only, unless
+  Arabic). With any other tab kept, or none, the sheet opens as it always
+  has: a tap on the page means the āyah, and the card is for a reader
+  already studying words (the maintainer's choice, 2026-12-03).
 - The long-press path (`onWordLongPress`, used when the word reader is
   off) does the same.
 - Opening the sheet any other way (the header button, a bookmark, the

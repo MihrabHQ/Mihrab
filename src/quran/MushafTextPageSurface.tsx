@@ -36,6 +36,7 @@ import {
   pageBlockEm,
   pageMeasureEm,
   type MushafPageLayout,
+  type MushafWord,
 } from './mushafLayout';
 import { DEFAULT_RIWAYAH, riwayahById, type RiwayahId } from './riwayat';
 import { toneIsDark, type MushafTone } from './mushafTone';
@@ -106,8 +107,13 @@ export type MushafTextPageSurfaceProps = {
    * `LineView`'s memo compared unequal and all fifteen lines rebuilt — on
    * every page turn and every fullscreen toggle.
    */
-  onWordPress?: (ref: AyahRef, page: number) => void;
-  onWordLongPress?: (ref: AyahRef, page: number) => void;
+  /**
+   * `word` is the tapped word's position in its āyah — the medallion has
+   * none — for the āyah sheet to open on it (word study). The image pages
+   * have no words and never pass one.
+   */
+  onWordPress?: (ref: AyahRef, page: number, word?: number) => void;
+  onWordLongPress?: (ref: AyahRef, page: number, word?: number) => void;
   /** Prefetch radius in pages; only the visible page should pass > 0. */
   prefetchRadius?: number;
 };
@@ -473,11 +479,17 @@ function GlyphPageSurface({
   // which runs on every reader render and would hand a new function down each
   // time.
   const handleWordPress = React.useCallback(
-    (ref: AyahRef) => onWordPress?.(ref, page),
+    (ref: AyahRef, w?: MushafWord) => {
+      const word = tappedWordPosition(w);
+      return word == null ? onWordPress?.(ref, page) : onWordPress?.(ref, page, word);
+    },
     [onWordPress, page],
   );
   const handleWordLongPress = React.useCallback(
-    (ref: AyahRef) => onWordLongPress?.(ref, page),
+    (ref: AyahRef, w?: MushafWord) => {
+      const word = tappedWordPosition(w);
+      return word == null ? onWordLongPress?.(ref, page) : onWordLongPress?.(ref, page, word);
+    },
     [onWordLongPress, page],
   );
 
@@ -889,3 +901,12 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
 });
+
+/**
+ * The tapped word's position in its āyah, for the sheet to open on (word
+ * study) — none for the medallion, which ends the āyah and is no word.
+ * Without one the handler is called as it always was, with two arguments.
+ */
+export function tappedWordPosition(w?: MushafWord): number | undefined {
+  return w && !w.isEnd ? w.position : undefined;
+}

@@ -163,6 +163,13 @@ type Props = {
   surah: number;
   ayah: number;
   page: number;
+  /**
+   * The word tapped on the page, by its position in the āyah. The sheet
+   * opens on it — its word card showing — only when the reader keeps the
+   * Words tab open: a tap on the page still means the āyah, and the card is
+   * for someone already studying words (docs/quran-word-study-plan.md §5.2).
+   */
+  word?: number;
   /** Open pre-scrolled to the recitation section (header button). */
   scrollToAudio?: boolean;
   /**
@@ -259,6 +266,7 @@ export function AyahActionSheet({
   surah: openedSurah,
   ayah: openedAyah,
   page: openedPage,
+  word: openedWord,
   scrollToAudio,
   showHideForReview = false,
 }: Props) {
@@ -537,6 +545,18 @@ export function AyahActionSheet({
       cancelled = true;
     };
   }, [visible, surah, ayah, state.prefs.riwayah]);
+  /**
+   * The word tapped on the page, selected — with the Words tab open only,
+   * and only on the āyah it belongs to: stepping to the next āyah does not
+   * carry its position over. After the reset below, which clears a word on
+   * every āyah and every opening; the set may answer a moment later, so
+   * readiness is a dependency too.
+   */
+  useEffect(() => {
+    if (!visible || openedWord == null || panel !== 'words' || !studyReady) return;
+    if (surah !== openedSurah || ayah !== openedAyah) return;
+    setStudyWord(openedWord);
+  }, [visible, openedWord, panel, studyReady, surah, ayah, openedSurah, openedAyah]);
 
   // The share card is a <Modal> NESTED inside this sheet's <Modal>. If the
   // sheet is hidden (or torn down) while the card is still flagged visible,

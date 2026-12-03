@@ -473,3 +473,58 @@ the grammar labels in the eleven locales other than English and Arabic
 especially — `wordStudy.pos.*`, `pre.*`, `f.*` (the verb forms are given by
 their patterns, "على وزن أَفْعَلَ"), `mood.*`, `sp.*`, `part.*`,
 `deriv.*` — and the Arabic name of the set's heading, "الصرف".
+
+---
+
+## T7 — The tapped word, from the muṣḥaf (2026-12-04)
+
+**What changed for the user.** With word study on the device and the
+Words tab the one the sheet keeps open, a tap (or, with the word reader
+off, a hold) on a word of the page opens the āyah sheet on that word: the
+word washed in the sheet's āyah and its card showing. With any other tab,
+or none, the sheet opens exactly as before. A tap inside the sheet selects
+a word in every tab, as in T6.
+
+**The decision.** The plan had every tap on a word open its card. The
+maintainer asked whether that would turn a tap meant for the āyah into
+word details; three ways were set out and he chose the second: only with
+the Words tab open. The plan (§5.2) now says so.
+
+**Files.**
+- `src/quran/MushafTextPageSurface.tsx` — the tap and the hold pass the
+  word's position (`tappedWordPosition`: none for the medallion); without
+  one the handler is called with two arguments, as it always was.
+- `src/quran/mushafReaderCore.tsx` — `AyahSelection` carries an optional
+  `word`; `openSelection(ref, page, word?)`.
+- `src/quran/MushafPhoneReader.tsx`, `MushafSpreadReader.tsx` — the page
+  prop's type, and `word={core.sheetSelected.word}` to the sheet.
+- `src/quran/mushaf/AyahActionSheet.tsx` — `word?: number`; an effect,
+  after the one that clears the word on each āyah and each opening, that
+  selects it when the sheet is open, the Words tab is the kept one, the set
+  is ready, and the āyah shown is the one tapped.
+- `__tests__/wordStudyFromPage.test.ts` (7).
+
+**Commands run and their result.**
+- `npx jest wordStudyFromPage mushafTapSelects mushafRenderChurn
+  mushafNativeLine wordStudySheet` — 65 passed (the render-churn test had
+  pinned the two-argument call; the handler keeps that call when there is
+  no word). `npx tsc --noEmit` — clean.
+- `npm run preflight` — passed (11,838 tests; the F-Droid APK builds).
+
+**Checked on a device.** Android emulator, "Mihrab test", Al-Fātiḥah:
+with the Words tab kept, a tap on نَعْبُدُ on the page opened the sheet on
+1:5 with "we worship," in the card (collapsed); Next ayah (1:6), no card;
+Previous ayah, back on 1:5, the tapped word's card again; the Translation
+tab kept, the sheet closed and the same word tapped: the sheet opened on
+1:5 with no card; a tap on the word inside that sheet still opened it.
+
+**Not verified.** The spread reader (a tablet or a wide window) on a
+device; its wiring is the phone reader's line for line and is in the test.
+
+**Differences from the plan and why.** Only with the Words tab kept (the
+maintainer's choice, above). Stepping back to the tapped āyah shows its
+word again; stepping anywhere else shows none.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** None.

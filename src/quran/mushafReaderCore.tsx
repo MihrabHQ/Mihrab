@@ -142,7 +142,8 @@ export type MushafReaderProps = {
   chromeCleared?: boolean;
 };
 
-export type AyahSelection = AyahRef & { page: number };
+/** `word`: the tapped word's position, when the tap was on a word (word study). */
+export type AyahSelection = AyahRef & { page: number; word?: number };
 
 /** First (surah, ayah) on a page, from the bundled page ranges — no
  *  dependency on the 2.6 MB image-geometry JSON the old reader loads. */
@@ -272,7 +273,7 @@ export type MushafReaderCore = {
   sheetShown: boolean;
   sheetAudio: boolean;
   sheetScrollAudio: boolean;
-  openSelection: (ref: AyahRef, page: number) => void;
+  openSelection: (ref: AyahRef, page: number, word?: number) => void;
   closeSheet: () => void;
   jumpVisible: boolean;
   openJump: () => void;
@@ -566,8 +567,8 @@ export function useMushafReaderCore({
   const [sheetVisible, setSheetVisible] = useState(false);
   const [sheetScrollAudio, setSheetScrollAudio] = useState(false);
 
-  const openSelection = useCallback((ref: AyahRef, page: number) => {
-    setSelected({ surah: ref.surah, ayah: ref.ayah, page });
+  const openSelection = useCallback((ref: AyahRef, page: number, word?: number) => {
+    setSelected(word != null ? { surah: ref.surah, ayah: ref.ayah, page, word } : { surah: ref.surah, ayah: ref.ayah, page });
     setSheetScrollAudio(false);
     setSheetVisible(true);
   }, []);
