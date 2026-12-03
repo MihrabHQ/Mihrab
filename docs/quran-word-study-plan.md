@@ -57,8 +57,8 @@ Corpus 2.0, by the corpus's author. Pinned commit
 |---|---|---|---|
 | `translation/word-by-word.txt` | 858,475 | `f732efe12ed56c36c2f94525ed28f4b4e9a4290bdf31a2640bc210d6a9e015d5` | One English gloss per word, 77,429 lines, none empty, longest 56 characters |
 | `morphology.txt` | 2,617,763 | `f1d3417be9aac22d54fff9ddc34db0818d7f490d836471a0d9163b3a2c11c065` | One line per word, 77,429 lines |
-| `lemmas.txt` | 38,598 | `631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04` | 1,595 verb lemmas with an English gloss (`lemma<TAB>gloss`) |
-| `syntax.txt` | 1,925,133 | `9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491` | The dependency treebank, 7,374 graphs |
+| `lemmas.txt` | 38,598 | `631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04` | 1,595 verb lemmas with an English gloss (`lemma<TAB>gloss`), on 1,596 lines: `tabay~ana` has two |
+| `syntax.txt` | 1,925,133 | `9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491` | The dependency treebank, 7,373 graphs |
 
 Total 5,439,969 bytes (about 945 KB gzipped).
 
@@ -375,7 +375,8 @@ Built once from the stored files; never downloaded.
 
   `lem`, `root` and `sp` in Arabic script for showing; `lemKey` the raw
   lemma (digit and all), which is what `lemmas.txt` is keyed by; `g` that
-  file's gloss where it has one (verbs only). `n` is the number of
+  file's gloss where it has one (verbs only) — both glosses, joined with
+  "; ", for the one lemma the file lists twice (`tabay~ana`). `n` is the number of
   treebank nodes the word has by the rule of §2.4, written only for words
   the treebank uses.
 - **The word's "main" stem** — what the card leads with — is its first
@@ -753,7 +754,7 @@ use on its own; stop after any of them and the app is whole.
   mirror-then-original, rebuild on a version bump; and a script
   (`scripts/word-study/check-index.js`) that builds the index from the
   real files and prints the totals of §2 (77,429 words, 1,642 roots,
-  488 two-stem words, 7,374 graphs over 2,436 āyahs, 34,879 of 34,880
+  488 two-stem words, 7,373 graphs over 2,436 āyahs, 34,879 of 34,880
   word nodes explained by the segment rule, root رحم 339 places in 62
   surahs) and fails if any differs.
 - **T5 — Privacy, sources, attribution** (§3.4).

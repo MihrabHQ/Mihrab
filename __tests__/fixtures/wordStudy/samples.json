@@ -1,0 +1,446 @@
+[
+ {
+  "loc": "1:1:1",
+  "line": 1,
+  "morphology": "bi+ POS:N LEM:{som ROOT:smw M GEN",
+  "meaning": "In (the) name"
+ },
+ {
+  "loc": "1:1:2",
+  "line": 2,
+  "morphology": "POS:PN LEM:{ll~ah ROOT:Alh GEN",
+  "meaning": "(of) Allah,"
+ },
+ {
+  "loc": "1:1:3",
+  "line": 3,
+  "morphology": "Al+ POS:ADJ LEM:r~aHoma`n ROOT:rHm MS GEN",
+  "meaning": "the Most Gracious,"
+ },
+ {
+  "loc": "1:1:4",
+  "line": 4,
+  "morphology": "Al+ POS:ADJ LEM:r~aHiym ROOT:rHm MS GEN",
+  "meaning": "the Most Merciful."
+ },
+ {
+  "loc": "1:2:1",
+  "line": 5,
+  "morphology": "Al+ POS:N LEM:Hamod ROOT:Hmd M NOM",
+  "meaning": "All praises and thanks"
+ },
+ {
+  "loc": "1:2:2",
+  "line": 6,
+  "morphology": "l:P+ POS:PN LEM:{ll~ah ROOT:Alh GEN",
+  "meaning": "(be) to Allah,"
+ },
+ {
+  "loc": "1:2:3",
+  "line": 7,
+  "morphology": "POS:N LEM:rab~ ROOT:rbb M GEN",
+  "meaning": "the Lord"
+ },
+ {
+  "loc": "1:2:4",
+  "line": 8,
+  "morphology": "Al+ POS:N LEM:Ea`lamiyn ROOT:Elm MP GEN",
+  "meaning": "of the universe"
+ },
+ {
+  "loc": "1:3:1",
+  "line": 9,
+  "morphology": "Al+ POS:ADJ LEM:r~aHoma`n ROOT:rHm MS GEN",
+  "meaning": "The Most Gracious,"
+ },
+ {
+  "loc": "1:3:2",
+  "line": 10,
+  "morphology": "Al+ POS:ADJ LEM:r~aHiym ROOT:rHm MS GEN",
+  "meaning": "the Most Merciful."
+ },
+ {
+  "loc": "1:4:1",
+  "line": 11,
+  "morphology": "POS:N ACT PCPL LEM:ma`lik ROOT:mlk M GEN",
+  "meaning": "(The) Master"
+ },
+ {
+  "loc": "1:4:2",
+  "line": 12,
+  "morphology": "POS:N LEM:yawom ROOT:ywm M GEN",
+  "meaning": "(of the) Day"
+ },
+ {
+  "loc": "1:4:3",
+  "line": 13,
+  "morphology": "Al+ POS:N LEM:diyn ROOT:dyn M GEN",
+  "meaning": "(of the) Judgment."
+ },
+ {
+  "loc": "1:5:1",
+  "line": 14,
+  "morphology": "POS:PRON LEM:<iy~aA 2MS",
+  "meaning": "You Alone"
+ },
+ {
+  "loc": "1:5:2",
+  "line": 15,
+  "morphology": "POS:V IMPF LEM:Eabada ROOT:Ebd 1P",
+  "meaning": "we worship,"
+ },
+ {
+  "loc": "1:5:3",
+  "line": 16,
+  "morphology": "w:CONJ+ POS:PRON LEM:<iy~aA 2MS",
+  "meaning": "and You Alone"
+ },
+ {
+  "loc": "1:5:4",
+  "line": 17,
+  "morphology": "POS:V IMPF (X) LEM:{sotaEiynu ROOT:Ewn 1P",
+  "meaning": "we ask for help."
+ },
+ {
+  "loc": "1:6:1",
+  "line": 18,
+  "morphology": "POS:V IMPV LEM:hadaY ROOT:hdy 2MS PRON:1P",
+  "meaning": "Guide us"
+ },
+ {
+  "loc": "1:6:2",
+  "line": 19,
+  "morphology": "Al+ POS:N LEM:Sira`T ROOT:SrT M ACC",
+  "meaning": "(to) the path,"
+ },
+ {
+  "loc": "1:6:3",
+  "line": 20,
+  "morphology": "Al+ POS:ADJ ACT PCPL (X) LEM:m~usotaqiym ROOT:qwm M ACC",
+  "meaning": "the straight."
+ },
+ {
+  "loc": "1:7:1",
+  "line": 21,
+  "morphology": "POS:N LEM:Sira`T ROOT:SrT M ACC",
+  "meaning": "(The) path"
+ },
+ {
+  "loc": "1:7:2",
+  "line": 22,
+  "morphology": "POS:REL LEM:{l~a*iY MP",
+  "meaning": "(of) those"
+ },
+ {
+  "loc": "1:7:3",
+  "line": 23,
+  "morphology": "POS:V PERF (IV) LEM:>anoEama ROOT:nEm 2MS",
+  "meaning": "You have bestowed (Your) Favors"
+ },
+ {
+  "loc": "1:7:4",
+  "line": 24,
+  "morphology": "POS:P LEM:EalaY` PRON:3MP",
+  "meaning": "on them,"
+ },
+ {
+  "loc": "1:7:5",
+  "line": 25,
+  "morphology": "POS:N LEM:gayor ROOT:gyr M GEN",
+  "meaning": "not (of)"
+ },
+ {
+  "loc": "1:7:6",
+  "line": 26,
+  "morphology": "Al+ POS:N PASS PCPL LEM:magoDuwb ROOT:gDb M GEN",
+  "meaning": "those who earned (Your) wrath"
+ },
+ {
+  "loc": "1:7:7",
+  "line": 27,
+  "morphology": "POS:P LEM:EalaY` PRON:3MP",
+  "meaning": "on themselves"
+ },
+ {
+  "loc": "1:7:8",
+  "line": 28,
+  "morphology": "w:CONJ+ POS:NEG LEM:laA",
+  "meaning": "and not"
+ },
+ {
+  "loc": "1:7:9",
+  "line": 29,
+  "morphology": "Al+ POS:N ACT PCPL LEM:DaA^l~ ROOT:Dll MP GEN",
+  "meaning": "(of) those who go astray."
+ },
+ {
+  "loc": "2:1:1",
+  "line": 30,
+  "morphology": "POS:INL",
+  "meaning": "alif lām mīm."
+ },
+ {
+  "loc": "2:2:1",
+  "line": 31,
+  "morphology": "POS:DEM LEM:*a`lik MS",
+  "meaning": "That"
+ },
+ {
+  "loc": "2:2:2",
+  "line": 32,
+  "morphology": "Al+ POS:N LEM:kita`b ROOT:ktb M NOM",
+  "meaning": "(is) the book"
+ },
+ {
+  "loc": "2:2:3",
+  "line": 33,
+  "morphology": "POS:NEG LEM:laA SP:<in~",
+  "meaning": "no"
+ },
+ {
+  "loc": "2:2:4",
+  "line": 34,
+  "morphology": "POS:N LEM:rayob ROOT:ryb M ACC",
+  "meaning": "doubt"
+ },
+ {
+  "loc": "2:2:5",
+  "line": 35,
+  "morphology": "POS:P LEM:fiY PRON:3MS",
+  "meaning": "in it,"
+ },
+ {
+  "loc": "2:2:6",
+  "line": 36,
+  "morphology": "POS:N LEM:hudFY ROOT:hdy M INDEF NOM",
+  "meaning": "a Guidance"
+ },
+ {
+  "loc": "2:2:7",
+  "line": 37,
+  "morphology": "l:P+ Al+ POS:N ACT PCPL (VIII) LEM:mut~aqiyn ROOT:wqy MP GEN",
+  "meaning": "for the God-conscious."
+ },
+ {
+  "loc": "2:3:1",
+  "line": 38,
+  "morphology": "POS:REL LEM:{l~a*iY MP",
+  "meaning": "Those who"
+ },
+ {
+  "loc": "2:3:2",
+  "line": 39,
+  "morphology": "POS:V IMPF (IV) LEM:'aAmana ROOT:Amn 3MP",
+  "meaning": "believe"
+ },
+ {
+  "loc": "2:3:3",
+  "line": 40,
+  "morphology": "bi+ Al+ POS:N LEM:gayob ROOT:gyb M GEN",
+  "meaning": "in the unseen,"
+ },
+ {
+  "loc": "2:3:4",
+  "line": 41,
+  "morphology": "w:CONJ+ POS:V IMPF (IV) LEM:>aqaAma ROOT:qwm 3MP",
+  "meaning": "and establish"
+ },
+ {
+  "loc": "2:3:5",
+  "line": 42,
+  "morphology": "Al+ POS:N LEM:Salaw`p ROOT:Slw F ACC",
+  "meaning": "the prayer,"
+ },
+ {
+  "loc": "2:3:6",
+  "line": 43,
+  "morphology": "w:REM+ POS:P LEM:min POS:REL LEM:maA",
+  "meaning": "and out of what"
+ },
+ {
+  "loc": "2:3:7",
+  "line": 44,
+  "morphology": "POS:V PERF LEM:razaqa ROOT:rzq 1P PRON:3MP",
+  "meaning": "We have provided them"
+ },
+ {
+  "loc": "2:3:8",
+  "line": 45,
+  "morphology": "POS:V IMPF (IV) LEM:>anfaqa ROOT:nfq 3MP",
+  "meaning": "they spend."
+ },
+ {
+  "loc": "2:4:1",
+  "line": 46,
+  "morphology": "w:CONJ+ POS:REL LEM:{l~a*iY MP",
+  "meaning": "And those who"
+ },
+ {
+  "loc": "2:4:2",
+  "line": 47,
+  "morphology": "POS:V IMPF (IV) LEM:'aAmana ROOT:Amn 3MP",
+  "meaning": "believe"
+ },
+ {
+  "loc": "2:4:3",
+  "line": 48,
+  "morphology": "bi+ POS:REL LEM:maA",
+  "meaning": "in what"
+ },
+ {
+  "loc": "2:4:4",
+  "line": 49,
+  "morphology": "POS:V PERF PASS (IV) LEM:>anzala ROOT:nzl 3MS",
+  "meaning": "(is) sent down"
+ },
+ {
+  "loc": "2:4:5",
+  "line": 50,
+  "morphology": "POS:P LEM:<ilaY` PRON:2MS",
+  "meaning": "to you"
+ },
+ {
+  "loc": "2:4:6",
+  "line": 51,
+  "morphology": "w:CONJ+ POS:REL LEM:maA",
+  "meaning": "and what"
+ },
+ {
+  "loc": "2:4:7",
+  "line": 52,
+  "morphology": "POS:V PERF PASS (IV) LEM:>anzala ROOT:nzl 3MS",
+  "meaning": "was sent down"
+ },
+ {
+  "loc": "2:4:8",
+  "line": 53,
+  "morphology": "POS:P LEM:min",
+  "meaning": "from"
+ },
+ {
+  "loc": "2:4:9",
+  "line": 54,
+  "morphology": "POS:N LEM:qabol ROOT:qbl GEN PRON:2MS",
+  "meaning": "before you"
+ },
+ {
+  "loc": "2:4:10",
+  "line": 55,
+  "morphology": "w:REM+ bi+ Al+ POS:N LEM:A^xir ROOT:Axr FS GEN",
+  "meaning": "and in the Hereafter"
+ },
+ {
+  "loc": "2:4:11",
+  "line": 56,
+  "morphology": "POS:PRON 3MP",
+  "meaning": "they"
+ },
+ {
+  "loc": "2:4:12",
+  "line": 57,
+  "morphology": "POS:V IMPF (IV) LEM:yuwqinu ROOT:yqn 3MP",
+  "meaning": "firmly believe."
+ },
+ {
+  "loc": "2:5:1",
+  "line": 58,
+  "morphology": "POS:DEM LEM:>uwla`^}ik P",
+  "meaning": "Those"
+ },
+ {
+  "loc": "2:5:2",
+  "line": 59,
+  "morphology": "POS:P LEM:EalaY`",
+  "meaning": "(are) on"
+ },
+ {
+  "loc": "2:5:3",
+  "line": 60,
+  "morphology": "POS:N LEM:hudFY ROOT:hdy M INDEF GEN",
+  "meaning": "Guidance"
+ },
+ {
+  "loc": "2:5:4",
+  "line": 61,
+  "morphology": "POS:P LEM:min",
+  "meaning": "from"
+ },
+ {
+  "loc": "2:5:5",
+  "line": 62,
+  "morphology": "POS:N LEM:rab~ ROOT:rbb M GEN PRON:3MP",
+  "meaning": "their Lord,"
+ },
+ {
+  "loc": "2:5:6",
+  "line": 63,
+  "morphology": "w:CONJ+ POS:DEM LEM:>uwla`^}ik P",
+  "meaning": "and those -"
+ },
+ {
+  "loc": "2:5:7",
+  "line": 64,
+  "morphology": "POS:PRON 3MP",
+  "meaning": "they"
+ },
+ {
+  "loc": "2:5:8",
+  "line": 65,
+  "morphology": "Al+ POS:N ACT PCPL (IV) LEM:mufoliHuwn ROOT:flH MP NOM",
+  "meaning": "(are) the successful ones."
+ },
+ {
+  "loc": "2:6:9",
+  "line": 74,
+  "morphology": "POS:V IMPF (IV) LEM:>an*ara ROOT:n*r 2MS MOOD:JUS PRON:3MP",
+  "meaning": "you warn them,"
+ },
+ {
+  "loc": "2:8:9",
+  "line": 97,
+  "morphology": "w:CIRC+ POS:NEG LEM:maA SP:kaAn",
+  "meaning": "but not"
+ },
+ {
+  "loc": "2:20:1",
+  "line": 235,
+  "morphology": "POS:V IMPF LEM:kaAda ROOT:kwd SP:kaAd 3MS",
+  "meaning": "Almost"
+ },
+ {
+  "loc": "2:24:5",
+  "line": 318,
+  "morphology": "POS:V IMPF LEM:faEala ROOT:fEl 2MP MOOD:SUBJ",
+  "meaning": "will you do,"
+ },
+ {
+  "loc": "2:38:6",
+  "line": 595,
+  "morphology": "POS:V IMPF LEM:>ataY ROOT:Aty 3MS +n:EMPH PRON:2MP",
+  "meaning": "comes to you"
+ },
+ {
+  "loc": "2:96:1",
+  "line": 1620,
+  "morphology": "w:REM+ l:EMPH+ POS:V IMPF LEM:wajada ROOT:wjd 2MS +n:EMPH PRON:3MP",
+  "meaning": "And surely you will find them"
+ },
+ {
+  "loc": "3:26:2",
+  "line": 6564,
+  "morphology": "POS:PN LEM:{ll~ahum~a ROOT:Alh ACC +VOC",
+  "meaning": "\"O Allah!"
+ },
+ {
+  "loc": "6:150:2",
+  "line": 18879,
+  "morphology": "ha+ POS:V IMPV LEM:lum~a ROOT:lmm 2MP",
+  "meaning": "\"Bring forward"
+ },
+ {
+  "loc": "37:130:3",
+  "line": 58038,
+  "morphology": "POS:PN LEM:<iloyaAs GEN",
+  "meaning": "Elijah.\""
+ }
+]

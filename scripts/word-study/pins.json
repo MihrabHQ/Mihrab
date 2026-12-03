@@ -1,0 +1,17 @@
+{
+  "repository": "kaisdukes/quranic-corpus-api",
+  "commit": "17a9062416eccc332111ef3e84f74072d709e187",
+  "dir": "src/main/resources/data",
+  "files": [
+    { "name": "word-by-word.txt", "path": "translation/word-by-word.txt", "bytes": 858475, "sha256": "f732efe12ed56c36c2f94525ed28f4b4e9a4290bdf31a2640bc210d6a9e015d5" },
+    { "name": "morphology.txt", "path": "morphology.txt", "bytes": 2617763, "sha256": "f1d3417be9aac22d54fff9ddc34db0818d7f490d836471a0d9163b3a2c11c065" },
+    { "name": "lemmas.txt", "path": "lemmas.txt", "bytes": 38598, "sha256": "631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04" },
+    { "name": "syntax.txt", "path": "syntax.txt", "bytes": 1925133, "sha256": "9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491" }
+  ],
+  "locatedReference": {
+    "about": "The corpus's located morphology v0.4 (Kais Dukes, GNU GPL), used only by make-fixtures.js to place the unlocated lines above. Never shipped.",
+    "url": "https://media.githubusercontent.com/media/AhmedSaadi0/quran-words/HEAD/data/quranic-corpus-morphology-0.4.txt",
+    "bytes": 6181227,
+    "sha256": "910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d"
+  }
+}

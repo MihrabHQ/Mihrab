@@ -653,7 +653,8 @@ export function HomeScreen() {
       !isDashboard && !desktopLayout && !bannerInFlow && insets.top > 0
         ? { scrollY, insetTop: insets.top }
         : null,
-    [isDashboard, desktopLayout, bannerInFlow, insets.top, scrollY],
+    // `desktopLayout` is a module constant: it never changes, so it is no input.
+    [isDashboard, bannerInFlow, insets.top, scrollY],
   );
   // Focus + foreground; see the watchdog effect below and useIsActive.
   const homeActive = useIsActive();

@@ -1,0 +1,27 @@
+Quranic Arabic Corpus
+Copyright (C) 2011 Kais Dukes
+License: GNU General Public License
+https://corpus.quran.com
+
+The Quranic Arabic Corpus includes syntactic and morphological annotation
+of the Quran, and builds on the verified Arabic text distributed by the
+Tanzil project.
+
+TERMS OF USE (as the corpus states them):
+
+- Permission is granted to copy and distribute verbatim copies of this
+  file, but CHANGING IT IS NOT ALLOWED.
+
+- This annotation can be used in any website or application, provided its
+  source (the Quranic Arabic Corpus) is clearly indicated, and a link is
+  made to http://corpus.quran.com to enable users to keep track of changes.
+
+- This copyright notice shall be included in all verbatim copies of the
+  text, and shall be reproduced appropriately in all works derived from or
+  containing substantial portion of this file.
+
+The files beside this notice are verbatim copies of
+word-by-word.txt, morphology.txt, lemmas.txt and syntax.txt from
+https://github.com/kaisdukes/quranic-corpus-api
+commit 17a9062416eccc332111ef3e84f74072d709e187
+(src/main/resources/data), the data of the Quranic Arabic Corpus 2.0.
