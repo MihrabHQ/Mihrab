@@ -33,6 +33,7 @@
  * ayah and the finish pill only when they are on it. Everything else on
  * the screen can re-render and the page does not notice.
  */
+import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   type ComponentRef,
   useCallback,
@@ -1271,6 +1272,9 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         />
       ) : null}
 
+      {/* The word reader's chip: the held word's meaning, a tap from its card. */}
+      <WordReaderChip riwayah={core.riwayah} hidden={core.sheetVisible} onOpen={core.openSelection} />
+
       {/* The deferred selection: the mark on the page is drawn first. */}
       {core.sheetSelected ? (
         <AyahActionSheet
@@ -1280,6 +1284,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           ayah={core.sheetSelected.ayah}
           page={core.sheetSelected.page}
           word={core.sheetSelected.word}
+          wordAsked={core.sheetSelected.wordAsked}
           scrollToAudio={core.sheetAudio}
         />
       ) : null}

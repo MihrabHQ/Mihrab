@@ -16,6 +16,7 @@
  * without losing the current page.
  */
 // tokens-ok: mushaf page surfaces per tone; not app chrome
+import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   useCallback,
   useEffect,
@@ -818,6 +819,9 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       </View>
       </View>
 
+      {/* The word reader's chip: the held word's meaning, a tap from its card. */}
+      <WordReaderChip riwayah={core.riwayah} hidden={core.sheetVisible} onOpen={core.openSelection} />
+
       {/* The deferred selection: the mark on the page is drawn first. */}
       {core.sheetSelected ? (
         <AyahActionSheet
@@ -827,6 +831,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           ayah={core.sheetSelected.ayah}
           page={core.sheetSelected.page}
           word={core.sheetSelected.word}
+          wordAsked={core.sheetSelected.wordAsked}
           scrollToAudio={core.sheetAudio}
         />
       ) : null}

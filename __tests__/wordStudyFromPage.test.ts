@@ -33,12 +33,13 @@ describe('the page', () => {
 describe('the readers', () => {
   it('keep the word with the selection', () => {
     const core = read('mushafReaderCore.tsx');
-    expect(core).toContain('export type AyahSelection = AyahRef & { page: number; word?: number };');
-    expect(core).toMatch(/openSelection = useCallback\(\(ref: AyahRef, page: number, word\?: number\)/);
+    expect(core).toContain('export type AyahSelection = AyahRef & { page: number; word?: number; wordAsked?: boolean };');
+    expect(core).toMatch(/openSelection = useCallback\(\(ref: AyahRef, page: number, word\?: number, wordAsked\?: boolean\)/);
   });
 
   it.each(['MushafPhoneReader.tsx', 'MushafSpreadReader.tsx'])('%s hands it to the sheet', file => {
     expect(read(file)).toContain('word={core.sheetSelected.word}');
+    expect(read(file)).toContain('wordAsked={core.sheetSelected.wordAsked}');
   });
 });
 
@@ -47,7 +48,7 @@ describe('the sheet', () => {
 
   it('opens on the word only with the Words tab open, the set here, on its own āyah', () => {
     expect(sheet).toContain(
-      "if (!visible || openedWord == null || panel !== 'words' || !studyReady) return;",
+      "if (!visible || openedWord == null || !(panel === 'words' || openedWordAsked) || !studyReady) return;",
     );
     expect(sheet).toContain('if (surah !== openedSurah || ayah !== openedAyah) return;');
     expect(sheet).toContain('setStudyWord(openedWord);');

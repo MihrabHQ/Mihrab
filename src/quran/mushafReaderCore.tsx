@@ -142,8 +142,12 @@ export type MushafReaderProps = {
   chromeCleared?: boolean;
 };
 
-/** `word`: the tapped word's position, when the tap was on a word (word study). */
-export type AyahSelection = AyahRef & { page: number; word?: number };
+/**
+ * `word`: the tapped word's position, when the tap was on a word (word
+ * study). `wordAsked`: the reader asked for that word itself (the word
+ * reader's chip), so the sheet opens on it whatever tab it keeps.
+ */
+export type AyahSelection = AyahRef & { page: number; word?: number; wordAsked?: boolean };
 
 /** First (surah, ayah) on a page, from the bundled page ranges — no
  *  dependency on the 2.6 MB image-geometry JSON the old reader loads. */
@@ -273,7 +277,7 @@ export type MushafReaderCore = {
   sheetShown: boolean;
   sheetAudio: boolean;
   sheetScrollAudio: boolean;
-  openSelection: (ref: AyahRef, page: number, word?: number) => void;
+  openSelection: (ref: AyahRef, page: number, word?: number, wordAsked?: boolean) => void;
   closeSheet: () => void;
   jumpVisible: boolean;
   openJump: () => void;
@@ -567,8 +571,12 @@ export function useMushafReaderCore({
   const [sheetVisible, setSheetVisible] = useState(false);
   const [sheetScrollAudio, setSheetScrollAudio] = useState(false);
 
-  const openSelection = useCallback((ref: AyahRef, page: number, word?: number) => {
-    setSelected(word != null ? { surah: ref.surah, ayah: ref.ayah, page, word } : { surah: ref.surah, ayah: ref.ayah, page });
+  const openSelection = useCallback((ref: AyahRef, page: number, word?: number, wordAsked?: boolean) => {
+    setSelected(
+      word != null
+        ? { surah: ref.surah, ayah: ref.ayah, page, word, ...(wordAsked ? { wordAsked } : {}) }
+        : { surah: ref.surah, ayah: ref.ayah, page },
+    );
     setSheetScrollAudio(false);
     setSheetVisible(true);
   }, []);

@@ -40,7 +40,8 @@ const CHIP_FONT_SIZE = 24;
 
 /** Read one word aloud, as a held-and-released word in the muṣḥaf is. */
 export function speakWord(surah: number, ayah: number, position: number): void {
-  hold({ text: '', surah, ayah, position, isEnd: false, advance: 0 });
+  // From the sheet: the page's word-study chip is for holds on the page.
+  hold({ text: '', surah, ayah, position, isEnd: false, advance: 0 }, 'sheet');
   void release();
 }
 

@@ -528,3 +528,69 @@ word again; stepping anywhere else shows none.
 **For the maintainer to decide.** Nothing.
 
 **Strings needing native review.** None.
+
+---
+
+## T8 — The word reader's chip (2026-12-04)
+
+**What changed for the user.** With the word reader on and word study on
+the device, a hold on a word of the page shows, as the finger lifts, a
+chip at the foot of the reader for four seconds: the word in the page's
+font and its meaning (in Arabic, its root), and ›. It shows whether or not
+the word played. A tap on it opens the āyah sheet on that word with its
+card, whatever tab the sheet keeps — the maintainer agreed (2026-12-04)
+that a word picked from the chip is a word asked for. It goes with its
+timer, the next hold, or the sheet opening. When a release plays nothing
+the word reader's notice says why first, and the chip follows it.
+
+**Files.**
+- `src/quran/audio/wordReader.ts` — `onWordReaderRead(fn)` (once per hold
+  on the page, when the finger lifts, with the word; returns its
+  unsubscribe), `subscribeWordReaderSilent(fn)` (beside the notice's own
+  slot), `hold(word, source)` with `source` `'page' | 'sheet'`; no UI and
+  no word-study import, as §5.3 asks.
+- `src/quran/tajweed/TajweedAyahSection.tsx` — `speakWord` holds with
+  `'sheet'`: a word the sheet reads must not put a chip on the page under
+  the sheet.
+- `src/quran/wordStudy/WordReaderChip.tsx` (new) — Ḥafṣ, not in the
+  browser; looks the word up through `wordStudyAyah`; waits out
+  `NOTICE_MS` after a silence; `CHIP_MS` 4,000. No new strings: the root
+  line and the hint are the card's.
+- `src/quran/MushafPhoneReader.tsx`, `MushafSpreadReader.tsx` — the chip,
+  beside the sheet, opening it through `core.openSelection`.
+- `src/quran/mushafReaderCore.tsx`, `mushaf/AyahActionSheet.tsx` —
+  `wordAsked` beside `word`: the sheet opens on an asked-for word whatever
+  its tab.
+- Tests: `wordReader.test.ts` (+4: told once per hold, even silent; never
+  for the sheet's word or a cancelled hold; silence beside the notice),
+  `wordStudyChip.test.tsx` (6), `wordStudyFromPage.test.ts` (the asked
+  word).
+
+**Commands run and their result.**
+- `npx jest wordReader wordStudyChip wordStudyFromPage` — all passed.
+  `npx tsc --noEmit` — clean; `npx eslint` — no new warnings.
+- `npm run preflight` — passed (11,848 tests; the F-Droid APK builds).
+
+**Checked on a device.** Android emulator, "Mihrab test": the word reader
+switched on in Settings › Quran (off again afterwards); a hold on
+ٱلرَّحِيمِ in 1:1 — the chip "ٱلرَّحِيمِ the Most Merciful. ›" at the foot,
+over the page bar; held again and the chip tapped — the sheet opened on
+1:1 with "the Most Merciful." in the card, with the Translation tab the
+kept one.
+- While finding the setting, a back key left the test app and two taps
+  reached the emulator's other Mihrab install (its Today card); nothing was
+  changed there.
+
+**Not verified.** The notice-then-chip order on a device (it needs a word
+with no timing or no audio and no connection); it is covered by the test.
+The spread reader on a device.
+
+**Differences from the plan and why.**
+- "Dismissed by a tap elsewhere": a tap on the page opens the sheet, which
+  hides the chip; a tap on the chrome does not. Its timer is four seconds.
+- The chip opens the word whatever the sheet's tab (`wordAsked`), as
+  agreed.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** None.

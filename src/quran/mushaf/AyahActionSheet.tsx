@@ -170,6 +170,8 @@ type Props = {
    * for someone already studying words (docs/quran-word-study-plan.md §5.2).
    */
   word?: number;
+  /** The reader picked `word` itself (the word reader's chip): open on it whatever the tab. */
+  wordAsked?: boolean;
   /** Open pre-scrolled to the recitation section (header button). */
   scrollToAudio?: boolean;
   /**
@@ -267,6 +269,7 @@ export function AyahActionSheet({
   ayah: openedAyah,
   page: openedPage,
   word: openedWord,
+  wordAsked: openedWordAsked = false,
   scrollToAudio,
   showHideForReview = false,
 }: Props) {
@@ -553,10 +556,10 @@ export function AyahActionSheet({
    * readiness is a dependency too.
    */
   useEffect(() => {
-    if (!visible || openedWord == null || panel !== 'words' || !studyReady) return;
+    if (!visible || openedWord == null || !(panel === 'words' || openedWordAsked) || !studyReady) return;
     if (surah !== openedSurah || ayah !== openedAyah) return;
     setStudyWord(openedWord);
-  }, [visible, openedWord, panel, studyReady, surah, ayah, openedSurah, openedAyah]);
+  }, [visible, openedWord, openedWordAsked, panel, studyReady, surah, ayah, openedSurah, openedAyah]);
 
   // The share card is a <Modal> NESTED inside this sheet's <Modal>. If the
   // sheet is hidden (or torn down) while the card is still flagged visible,

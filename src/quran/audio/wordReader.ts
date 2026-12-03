@@ -102,6 +102,8 @@ export function segmentForWord(
 type Held = {
   word: MushafWord;
   reciterId: string;
+  /** A hold on the page, or a word the āyah sheet reads (`speakWord`). */
+  source: WordReaderSource;
   /** Resolves to the ayah file on disk, or null when it cannot be had. */
   audio: Promise<string | null>;
 };
@@ -114,10 +116,43 @@ let pausedRecitation = false;
 /** Distinguishes the release in flight from one that was superseded. */
 let generation = 0;
 let onSilentListener: ((why: WordReaderSilence) => void) | null = null;
+const silentListeners = new Set<(why: WordReaderSilence) => void>();
+const readListeners = new Set<(word: MushafWord) => void>();
+
+export type WordReaderSource = 'page' | 'sheet';
 
 /** The reader surface's chance to say why nothing played. */
 export function onWordReaderSilent(fn: ((why: WordReaderSilence) => void) | null): void {
   onSilentListener = fn;
+}
+
+/**
+ * Told too when a release plays nothing, beside the notice: the word-study
+ * chip stands aside while the notice says why (`WordReaderChip`).
+ */
+export function subscribeWordReaderSilent(fn: (why: WordReaderSilence) => void): () => void {
+  silentListeners.add(fn);
+  return () => {
+    silentListeners.delete(fn);
+  };
+}
+
+/**
+ * Told once per hold on the page, when the finger lifts, with the word it
+ * was on — whether or not anything will play. Not for a word the āyah
+ * sheet reads. The listener looks the word up; this module stays free of
+ * UI and of the word-study store.
+ */
+export function onWordReaderRead(fn: (word: MushafWord) => void): () => void {
+  readListeners.add(fn);
+  return () => {
+    readListeners.delete(fn);
+  };
+}
+
+function silent(why: WordReaderSilence): void {
+  onSilentListener?.(why);
+  for (const l of [...silentListeners]) l(why);
 }
 
 function fetchAyah(reciterId: string, word: MushafWord): Promise<string | null> {
@@ -135,7 +170,7 @@ export function isWordReaderBusy(): boolean {
  * The finger is on `word` — landed there, or slid there. Idempotent for
  * the same word; a different word relights and, on a new ayah, refetches.
  */
-export function hold(word: MushafWord): void {
+export function hold(word: MushafWord, source: WordReaderSource = 'page'): void {
   if (word.isEnd) return;
   const reciterId = held?.reciterId ?? wordReaderReciterId();
   if (!held) {
@@ -147,13 +182,14 @@ export function hold(word: MushafWord): void {
       void pausePlayback();
     }
     void getTimings(reciterId);
-    held = { word, reciterId, audio: fetchAyah(reciterId, word) };
+    held = { word, reciterId, source, audio: fetchAyah(reciterId, word) };
   } else {
     const same = held.word.surah === word.surah && held.word.ayah === word.ayah;
     if (same && held.word.position === word.position) return;
     held = {
       word,
       reciterId,
+      source: held.source,
       audio: same ? held.audio : fetchAyah(reciterId, word),
     };
   }
@@ -175,17 +211,18 @@ export async function release(): Promise<void> {
   if (!current) return;
   const mine = ++generation;
   const { word, reciterId } = current;
+  if (current.source === 'page') for (const l of [...readListeners]) l(word);
   reading = true;
   try {
     const [path, timings] = await Promise.all([current.audio, getTimings(reciterId)]);
     if (mine !== generation) return; // a new hold took over meanwhile
     const segment = segmentForWord(timings?.[`${word.surah}:${word.ayah}`], word.position);
     if (!path) {
-      onSilentListener?.('offline');
+      silent('offline');
       return;
     }
     if (!segment) {
-      onSilentListener?.('no-timing');
+      silent('no-timing');
       return;
     }
     await WordPlayer.play(path, segment.startMs, segment.endMs);
@@ -213,4 +250,6 @@ export function _resetWordReaderForTests(): void {
   pausedRecitation = false;
   generation += 1;
   onSilentListener = null;
+  silentListeners.clear();
+  readListeners.clear();
 }

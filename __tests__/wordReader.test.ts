@@ -55,8 +55,10 @@ import {
   cancel,
   hold,
   isWordReaderBusy,
+  onWordReaderRead,
   onWordReaderSilent,
   release,
+  subscribeWordReaderSilent,
   segmentForWord,
   timedReciters,
   wordReaderReciterId,
@@ -230,6 +232,53 @@ describe('hold, slide, lift', () => {
     expect(getQuranState().prefs.wordReader).toBe(false);
     setQuranPrefs({ wordReader: true, wordReaderReciterId: 'sudais' });
     expect(getQuranState().prefs.wordReaderReciterId).toBe('sudais');
+  });
+});
+
+describe('what the word-study chip is told', () => {
+  it('the word of each hold on the page, once, when the finger lifts', async () => {
+    const read = jest.fn();
+    onWordReaderRead(read);
+    hold(word(3, 1));
+    hold(word(3, 2)); // slid on
+    expect(read).not.toHaveBeenCalled();
+    await release();
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledWith(word(3, 2));
+  });
+
+  it('even when nothing plays', async () => {
+    const read = jest.fn();
+    onWordReaderRead(read);
+    hold(word(4, 1)); // 2:4 has no timing
+    await release();
+    expect(read).toHaveBeenCalledWith(word(4, 1));
+  });
+
+  it('nothing for a word the āyah sheet reads, nor for a hold taken away', async () => {
+    const read = jest.fn();
+    onWordReaderRead(read);
+    hold(word(3, 2), 'sheet');
+    await release();
+    hold(word(3, 1));
+    cancel();
+    await release();
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('why nothing played, beside the notice, and the listener can go', async () => {
+    const notice = jest.fn();
+    const chip = jest.fn();
+    onWordReaderSilent(notice);
+    const off = subscribeWordReaderSilent(chip);
+    hold(word(4, 1));
+    await release();
+    expect(notice).toHaveBeenCalledWith('no-timing');
+    expect(chip).toHaveBeenCalledWith('no-timing');
+    off();
+    hold(word(4, 1));
+    await release();
+    expect(chip).toHaveBeenCalledTimes(1);
   });
 });
 
