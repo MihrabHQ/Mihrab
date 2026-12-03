@@ -26,8 +26,9 @@ export const LOG_CHECK_SIZE = 24;
  *   ○–  missed — the ring with a dash; recorded, and recorded as missed.
  *   ◌·  excused (docs/ramadan-excused-plan.md §4.6) — the open ring,
  *       dashed, with a dot: nothing was owed, so it is neither a gap nor a
- *       prayer. A tap still logs it; a prayer logged inside a period is
- *       simply logged.
+ *       prayer. It is drawn so whatever was logged for it before the
+ *       period (that is kept, and shows again when the period ends), and
+ *       a tap opens the period: to end it, change it or remove it.
  *   ◌   not yet — the ring at a whisper. There is nothing to record
  *       before the prayer's time, but the tap is taken and ANSWERED
  *       (TodayCard says so under the day): a control that does nothing
@@ -52,7 +53,7 @@ function LogCheckImpl({
   onPress,
 }: {
   status: LoggedStatus | null;
-  /** Unlogged and inside an excused period: its own quiet state. */
+  /** Inside an excused period, logged before or not: its own quiet state. */
   excused?: boolean;
   phase: QuickLogPhase;
   /** The journal has been read: false while it is being, or after it failed. */
@@ -63,9 +64,12 @@ function LogCheckImpl({
 }) {
   const { t } = useTranslation();
   const notYet = phase === 'not-yet' || !ready;
-  const logged = status != null;
-  const onTime = status === 'on-time';
-  const missed = status === 'missed';
+  // Excused wins: what was logged before the period is kept, not shown.
+  const isExcused = excused;
+  const shown = isExcused ? null : status;
+  const logged = shown != null;
+  const onTime = shown === 'on-time';
+  const missed = shown === 'missed';
 
   const fill = onTime ? palette.accentSolid : logged && !missed ? palette.accentBg : 'transparent';
   const ring = onTime
@@ -75,14 +79,13 @@ function LogCheckImpl({
       : palette.muted;
   const mark = onTime ? palette.onAccent : palette.accentSolid;
 
-  const isExcused = excused && !logged;
   const label = logged
     ? t('journal.quickLogLogged', {
         prayer: prayerLabel,
         status: t(`journal.statusShort.${status}`),
       })
     : isExcused
-      ? t('journal.quickLogExcused', { prayer: prayerLabel, defaultValue: '{{prayer}}: excused. Tap to log it.' })
+      ? t('excused.rowOpen', { prayer: prayerLabel, defaultValue: '{{prayer}} is in an excused period. Open it' })
       : notYet
       ? t('journal.quickLogNotYet', { prayer: prayerLabel })
       : t('journal.quickLogMark', { prayer: prayerLabel });

@@ -36,7 +36,8 @@ describe("the Log's Ramadan fast row", () => {
 
   it('says the fast is excused instead of offering Fasted / Not fasted', () => {
     expect(log).toContain("fastExcusedFn(excusedStore)(selected)");
-    expect(log).toMatch(/dayFastExcused && dayFastState === 'blank'/);
+    // Whatever was recorded for the day: excused wins, and the record is kept.
+    expect(log).toMatch(/\{dayFastExcused \? \(/);
   });
 
   it.each(LOCALES)('has the excused-fast line in %s', (l) => {

@@ -19,7 +19,7 @@
  * about what history there is.
  */
 import type { ExcusedPredicate, JournalEntry, JournalPrayer, JournalStatus } from '../journal/journal';
-import { isLogged } from '../journal/journal';
+import { isLogged, withoutExcused } from '../journal/journal';
 import { dayAt, sunnahFraction, type SunnahLog } from '../journal/sunnah';
 import { dayKey } from './practiceStore';
 
@@ -109,7 +109,8 @@ export function buildStrip(
   const span = Math.max(1, Math.floor(weeks));
   const start = mondayOf(today);
   start.setDate(start.getDate() - (span - 1) * 7);
-  const byDay = statusesByDay(entries);
+  // An excused prayer draws as excused, whatever was logged for it.
+  const byDay = statusesByDay(withoutExcused(entries, excused));
 
   const days: StripDay[] = [];
   for (let i = 0; i < span * 7; i++) {

@@ -1909,8 +1909,7 @@
     "quickLogNotYet": "{{prayer}} aún no ha llegado",
     "passedTitle": "Registrar {{prayer}} · {{day}}",
     "passedBody": "Su tiempo ya pasó. ¿Cómo se rezó?",
-    "passedFirstBody": "Su primer tiempo ya pasó y el segundo sigue abierto. ¿Se rezó en el primer tiempo o después?",
-    "quickLogExcused": "{{prayer}}: exenta. Toca para registrarla."
+    "passedFirstBody": "Su primer tiempo ya pasó y el segundo sigue abierto. ¿Se rezó en el primer tiempo o después?"
   },
   "events": {
     "islamicNewYear": "Año Nuevo islámico",

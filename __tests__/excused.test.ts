@@ -10,6 +10,7 @@ import {
   covers,
   editPeriod,
   EMPTY_EXCUSED,
+  excusedFn,
   isExcused,
   isOn,
   livePeriods,
@@ -22,7 +23,7 @@ import {
   type ExcusedPeriod,
   type Slot,
 } from '../src/excused/excused';
-import type { JournalEntry } from '../src/journal/journal';
+import { withoutExcused, type JournalEntry } from '../src/journal/journal';
 
 const realProcess = require('vm').runInThisContext('process') as NodeJS.Process;
 const ZONE_BEFORE = realProcess.env.TZ;
@@ -82,15 +83,24 @@ describe.each(['Europe/Stockholm', 'Pacific/Chatham'])('in %s', zone => {
       expect(covers({ ...p, deleted: true }, s('2026-12-01', 'Fajr'))).toBe(false);
     });
 
-    it('a prayer logged inside a period is not excused; a cleared entry does not count as logged', () => {
+    it('a prayer inside a period is excused whatever was logged for it, and the entry is kept', () => {
       const logged: JournalEntry[] = [
         { date: '2026-12-01', prayer: 'Dhuhr', status: 'on-time', loggedAt: T2 },
         { date: '2026-12-01', prayer: 'Asr', status: 'cleared', loggedAt: T2 },
+        { date: '2026-12-03', prayer: 'Fajr', status: 'late', loggedAt: T2 },
       ];
-      expect(isExcused([p], '2026-12-01', 'Dhuhr', logged)).toBe(false);
-      expect(isExcused([p], '2026-12-01', 'Asr', logged)).toBe(true);
+      expect(isExcused([p], '2026-12-01', 'Dhuhr')).toBe(true);
       expect(isExcused([p], '2026-12-01', 'Fajr')).toBe(true);
       expect(isExcused([p], '2026-12-03', 'Fajr')).toBe(false);
+      // What the record reads: without the excused ones. What is stored: all of it.
+      const shown = withoutExcused(logged, excusedFn([p]));
+      expect(shown).toEqual([logged[2]]);
+      expect(logged).toHaveLength(3);
+      // No period, or the period removed: the very same list, every entry back.
+      expect(withoutExcused(logged, excusedFn([]))).toBe(logged);
+      expect(withoutExcused(logged, excusedFn([{ ...p, deleted: true }]))).toBe(logged);
+      // A period that hides nothing hands the list back untouched too.
+      expect(withoutExcused([logged[2]], excusedFn([p]))).toEqual([logged[2]]);
     });
   });
 

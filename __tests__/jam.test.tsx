@@ -195,7 +195,7 @@ describe('the wiring', () => {
     expect(log).toMatch(/const phase = isToday && todayTimesForJam \? quickLogPhase\(prayer, todayTimesForJam, now\) : 'not-yet';/);
     expect(log).toMatch(/inOwnWindow: phase === 'in-window' \|\| phase === 'after-first',/);
     expect(log).toMatch(/partnerExcused: excused\(selected, partner\),/);
-    expect(log).toMatch(/jam\.offer && jam\.offer\.prayer === prayer && jam\.offer\.date === selected && !current \? \(\s*<JamButton/);
+    expect(log).toMatch(/jam\.offer && jam\.offer\.prayer === prayer && jam\.offer\.date === selected && !current && !prayerExcused \? \(\s*<JamButton/);
     expect(log).toMatch(/upsertEntry\(entries, selected, prayer, 'on-time'\)/);
     // Un-logging the first prayer takes the offer with it.
     expect(log).toMatch(/if \(jam\.offer\?\.with === prayer\) jam\.show\(null\);/);

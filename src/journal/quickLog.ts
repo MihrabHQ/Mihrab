@@ -242,8 +242,9 @@ export type QuickLog = {
   /** The recorded status of `prayer` on `day` (today by default), or null. */
   statusOf: (prayer: JournalPrayer, day?: Date) => LoggedStatus | null;
   /**
-   * Unlogged and inside an excused period (docs/ramadan-excused-plan.md
-   * §4.6): the check draws its own quiet state, and a tap still logs it.
+   * Inside an excused period (docs/ramadan-excused-plan.md §4.6), logged
+   * before or not: the check draws its own quiet state, and nothing is
+   * logged or un-logged for it until the period no longer covers it.
    */
   excusedOn: (prayer: JournalPrayer, day?: Date) => boolean;
   /**
@@ -293,9 +294,9 @@ export function useQuickLog(): QuickLog {
   const excusedOn = useCallback(
     (prayer: JournalPrayer, day?: Date): boolean => {
       const date = dayKey(day);
-      return getEntryStatus(store.journal, date, prayer) == null && excusedPredicate(date, prayer);
+      return excusedPredicate(date, prayer);
     },
-    [store.journal, excusedPredicate],
+    [excusedPredicate],
   );
 
   /** The one writer: publish first, persist, and put back on failure. */
@@ -330,6 +331,9 @@ export function useQuickLog(): QuickLog {
       const day = options.day ?? now;
       const prev = journalRef.current;
       const date = dayKey(day);
+      // Excused: nothing is logged or un-logged while the period covers it.
+      // What was logged before stays as it is, for when the period ends.
+      if (excusedRef.current(date, prayer)) return 'nothing';
       const current = prev.find(e => e.date === date && e.prayer === prayer);
       if (current && isLogged(current)) {
         await persist(clearEntry(prev, date, prayer), date);
@@ -375,6 +379,7 @@ export function useQuickLog(): QuickLog {
     async (prayer: JournalPrayer, day: Date, status: PassedPrayerAnswer) => {
       if (!hydratedRef.current) return;
       const date = dayKey(day);
+      if (excusedRef.current(date, prayer)) return;
       await persist(upsertEntry(journalRef.current, date, prayer, status), date);
     },
     [persist],

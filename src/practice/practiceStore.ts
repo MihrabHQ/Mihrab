@@ -320,13 +320,16 @@ export function usePracticeToday(): PracticeToday {
   // Not a tombstone: a fast taken off today is carried for sync, not kept.
   const fast = d.fasts.find(f => f.date === today && f.cleared !== true) ?? null;
   const isExcusedToday = excusedFnFor(d.excused);
-  const loggedToday = new Set(d.journal.filter(e => e.date === today && isLogged(e)).map(e => e.prayer));
+  // An excused prayer is excused, whatever was logged for it (`withoutExcused`).
+  const counted = d.journal.filter(
+    e => e.date === today && isLogged(e) && !isExcusedToday(today, e.prayer),
+  );
   return {
     hydrated: data != null,
     // Tombstones are not logged prayers — see `JournalStatus`. Counting one
     // would put a tick on the Home card for a prayer the user un-logged.
-    logged: d.journal.filter(e => e.date === today && isLogged(e)).length,
-    excused: EXCUSED_PRAYERS.filter(p => !loggedToday.has(p) && isExcusedToday(today, p)).length,
+    logged: counted.length,
+    excused: EXCUSED_PRAYERS.filter(p => isExcusedToday(today, p)).length,
     fasted: fast != null,
     fastType: fast?.type ?? null,
     dhikrSets: d.dhikr[today] ?? 0,

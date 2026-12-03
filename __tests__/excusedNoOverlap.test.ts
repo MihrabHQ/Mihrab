@@ -434,21 +434,23 @@ describe('ending a period at a prayer tapped inside it (endChoicesAt)', () => {
 });
 
 describe('the Log offers it from the chip', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8') as string;
+  const read = (f: string) => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8') as string;
+  // The Log's controls, and the flow they call into (shared with Today).
+  const src = read('../src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
 
   it('the chip opens its period with the prayer it was tapped on; the options sheet without one', () => {
-    expect(src).toContain('setEditingPeriod({ id: periodId, at: { date: selected, prayer } });');
-    expect(src).toContain('onEdit: id => setEditingPeriod({ id, at: null }),');
+    expect(src).toContain('if (periodId) excusedFlow.openPeriodSheet(periodId, slot);');
+    expect(src).toContain('onEdit: id => excusedFlow.openPeriodSheet(id, null),');
   });
 
   it('the sheet offers both ends first, says what each means, and ends an open period as "End" does', () => {
     expect(src).toContain('const ends = at ? endChoicesAt(p, at, pickLimit) : { after: null, before: null };');
     expect(src).toMatch(/answers: \[\s*\.\.\.\(ends\.after\s*\?\s*\[\{ id: 'endAfter'/);
-    expect(src).toContain("ends.after ? t('excused.endAfterHint'");
-    expect(src).toContain("ends.before ? t('excused.endBeforeHint'");
-    expect(src).toMatch(/if \(p\.to == null\) endExcused\(to\);\s*else void afterExcused\(editExcusedPeriod\(p\.id, \{ from: p\.from, to \}\), \(\) => \[p\.id\]\);/);
-    expect(src).toContain("if (id === 'endAfter' && ends.after) endAt(ends.after);");
-    expect(src).toContain("else if (id === 'endBefore' && ends.before) endAt(ends.before);");
+    expect(src).toMatch(/ends\.after\s*\? t\('excused\.endAfterHint'/);
+    expect(src).toMatch(/ends\.before\s*\? t\('excused\.endBeforeHint'/);
+    expect(src).toMatch(/if \(p\.to == null\) endAt\(to\);\s*else void afterChange\(editExcusedPeriod\(p\.id, \{ from: p\.from, to \}\), \(\) => \[p\.id\]\);/);
+    expect(src).toContain("if (id === 'endAfter' && ends.after) endHere(ends.after);");
+    expect(src).toContain("else if (id === 'endBefore' && ends.before) endHere(ends.before);");
   });
 
   it('is in every language', () => {

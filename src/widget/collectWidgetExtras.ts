@@ -15,6 +15,7 @@ import { excusedFnFor } from '../excused/excused';
 import {
   computeCurrentStreak,
   computeLongestStreak,
+  withoutExcused,
 } from '../journal/journal';
 import { loadPractice } from '../practice/practiceStore';
 import { fontStoreStats } from '../quran/mushafFontStore';
@@ -68,17 +69,20 @@ export async function collectWidgetExtras(input: {
 
   try {
     const practice = await loadPractice();
+    // An excused prayer is excused, whatever was logged for it: the widgets
+    // are handed the journal as the Log reads it (`withoutExcused`).
+    const shownJournal = withoutExcused(practice.journal, excusedFnFor(practice.excused));
     extras.practice = buildPracticeBlock({
-      journal: practice.journal,
+      journal: shownJournal,
       fasts: practice.fasts,
       sunnah: practice.sunnah,
       // Excused days (§4.6) neither count nor break, as on the Log.
-      streak: computeCurrentStreak(practice.journal, now, excusedFnFor(practice.excused)),
-      bestStreak: computeLongestStreak(practice.journal, excusedFnFor(practice.excused)),
+      streak: computeCurrentStreak(shownJournal, now, excusedFnFor(practice.excused)),
+      bestStreak: computeLongestStreak(shownJournal, excusedFnFor(practice.excused)),
       now,
     });
     extras.today = buildTodayBlock({
-      journal: practice.journal,
+      journal: shownJournal,
       timings: input.timings,
       now,
       // When logging is paused, from today on; never why (T16).

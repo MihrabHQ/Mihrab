@@ -98,6 +98,7 @@ import {
   type JournalEntry,
   type JournalPrayer,
   type JournalStatus,
+  withoutExcused,
 } from '../journal/journal';
 import {
   SUNNAH_UNITS,
@@ -112,25 +113,9 @@ import { upcomingPrayers } from '../journal/upcoming';
 import { onDeviceClock } from '../utils/prayerTimes';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
-import { compareSlots, covers, excusedFnFor, livePeriods, NEVER_EXCUSED, openPeriods, type ExcusedFn, type Slot } from '../excused/excused';
-import {
-  addExcusedPeriod,
-  editExcusedPeriod,
-  removeExcusedPeriod,
-  setExcusedPreferences,
-  setExcusedScope,
-  setExcusedThisDeviceOnly,
-  storedExcusedFn,
-  switchExcusedOff,
-  switchExcusedOn,
-} from '../excused/excusedStore';
-import { addEndInitial, currentSlot, endChoicesAt, slotConflict } from '../excused/excusedSlots';
-import { needsScope, periodInRamadan, ramadanDaysToOffer, worthOffering, type OfferedDay } from '../excused/excusedRamadan';
-import { addExcusedFasts, clearStaleExcusedFasts } from '../excused/excusedLink';
-import { ExcusedFastsSheet } from './log/ExcusedFastsSheet';
-import type { ExcusedScope, ExcusedStore } from '../excused/excused';
-import { periodLabel, scopeLabel, slotLabel } from './log/slotLabel';
-import { ExcusedSlotPicker } from './log/ExcusedSlotPicker';
+import { excusedFnFor, livePeriods, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
+import { setExcusedPreferences, setExcusedThisDeviceOnly, storedExcusedFn } from '../excused/excusedStore';
+import { useExcusedFlow } from './log/useExcusedFlow';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
 import { installedOnDay } from '../journal/installDate';
@@ -680,6 +665,8 @@ export function LogScreen() {
   const todayTimesForJam = todayOnPhoneClock;
   const onMark = useCallback(
     (prayer: JournalPrayer, status: JournalStatus) => {
+      // Excused: the chips are greyed out, and this is the second lock.
+      if (excused(selected, prayer)) return;
       // Tapping the selected status again clears it — the only way to undo
       // a mis-tap.
       if (getEntryStatus(entries, selected, prayer) === status) {
@@ -849,13 +836,14 @@ export function LogScreen() {
   const stats = useMemo(
     () =>
       computePracticeStats({
-        entries,
+        // Owed prayers too: one logged as missed and then excused is not owed.
+        entries: withoutExcused(entries, excused),
         fasts,
         sunnah,
         streak,
         bestStreak: longestStreak,
       }),
-    [entries, fasts, sunnah, streak, longestStreak],
+    [entries, excused, fasts, sunnah, streak, longestStreak],
   );
 
   /**
@@ -990,199 +978,42 @@ export function LogScreen() {
   /**
    * The selected day's fast is excused by a period (scope fast or both,
    * `excused/excusedRamadan.ts`): its row says so instead of offering
-   * "Fasted / Not fasted", as Today's check already stands down. A day
-   * recorded by hand keeps its answer on show.
+   * "Fasted / Not fasted", as Today's check already stands down — whatever
+   * was recorded for the day before, which is kept and shows again when
+   * the period no longer covers it.
    */
   const dayFastExcused = useMemo(() => fastExcusedFn(excusedStore)(selected), [excusedStore, selected]);
-  const openPeriod = useMemo(() => openPeriods(excusedStore.periods)[0] ?? null, [excusedStore]);
-  const todayTimes = todayOnPhoneClock;
-  /** The current prayer, or null without today's times (then the picker). */
-  const nowSlot = useMemo(
-    () => currentSlot(new Date(), todayTimes),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [todayTimes, minuteTick],
-  );
-  /** Nothing after this can be picked: the current prayer, or today's Isha without times. */
-  const pickLimit = useMemo<Slot>(() => nowSlot ?? { date: today, prayer: 'Isha' }, [nowSlot, today]);
-  type SlotPick = {
-    kind: 'start' | 'end';
-    purpose: 'on' | 'off' | 'edit' | 'add-start' | 'add-end';
-    initial: Slot;
-    other: Slot | null;
-    id?: string;
-  };
-  const [slotPick, setSlotPick] = useState<SlotPick | null>(null);
-  /**
-   * The period whose sheet is open — and, when it was opened from a
-   * prayer's Excused chip, that prayer: the sheet then offers to end the
-   * period there (`endChoicesAt`).
-   */
-  const [editingPeriod, setEditingPeriod] = useState<{ id: string; at: Slot | null } | null>(null);
   const [checkInOpen, setCheckInOpen] = useState(false);
-
   /**
-   * The link to Ramadan (§4.7, T14): after a period is switched off,
-   * edited, added or removed, the rows the link once added that nothing
-   * touches now are cleared, and the Ramadan days the changed period
-   * touches are offered as fasts to make up.
+   * Starting, ending, changing and removing a period, its pickers and
+   * sheets, the Ramadan question and the fasts to make up: one hook, which
+   * Today uses too (`log/useExcusedFlow.tsx`).
    */
-  const [offeredFasts, setOfferedFasts] = useState<OfferedDay[] | null>(null);
-  const ramadanOpts = useMemo(
-    () => ({ confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRows(settings.hijriUserMonthStarts) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [settings.ramadanConfirmEdges, settings.hijriUserMonthStarts, rowsVersion],
-  );
-  /**
-   * The Ramadan question (what a period excuses there: the prayer, the
-   * fast, or both — `ExcusedScope`). Asked once per period, when it reaches
-   * a Ramadan day: right after it is made or changed — BEFORE the fasts to
-   * make up are offered, so a prayer-only period offers none — or, for one
-   * that ran into Ramadan, the next time the Log is looked at. Dismissed,
-   * it counts as both and is not asked again this session; the period's
-   * sheet can still answer it. `scopeDismissed` holds every period handled
-   * this session, answered or not.
-   */
-  const [scopeAsk, setScopeAsk] = useState<string | null>(null);
-  const scopeDismissed = useRef(new Set<string>());
-  const offerAfterScope = useRef(new Set<string>());
-  const focused = useIsFocused();
-  /**
-   * Changes still being written and offered. The question waits for them:
-   * asked in between, it opened under the fasts sheet that followed the
-   * last answer — two sheets at once.
-   */
-  const [excusedBusy, setExcusedBusy] = useState(0);
-  const afterExcused = useCallback(
-    async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
-      setExcusedBusy(n => n + 1);
-      try {
-        await offerAfter(change, which);
-      } finally {
-        setExcusedBusy(n => n - 1);
-      }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store.fasts, ramadanOpts, today],
-  );
-  /** Write, clear what no period holds, then ask or offer. `afterExcused` is its only caller. */
-  const offerAfter = async (change: Promise<ExcusedStore | null>, which: (next: ExcusedStore) => string[]) => {
-    const next = await change;
-    if (!next) return;
-    const fastsNow = (await clearStaleExcusedFasts(next)) ?? store.fasts;
-    const ids = new Set(which(next));
-    const unasked = next.periods.some(
-      p => ids.has(p.id) && needsScope(p, ramadanOpts, today) && !scopeDismissed.current.has(p.id),
-    );
-    if (next.enabled && unasked) {
-      // The question first; its answer runs this again for these periods.
-      for (const id of ids) offerAfterScope.current.add(id);
-      return;
-    }
-    const seen = new Set<string>();
-    const offer: OfferedDay[] = [];
-    for (const p of next.periods) {
-      if (!ids.has(p.id) || p.deleted || p.to == null) continue;
-      for (const d of ramadanDaysToOffer(p, fastsNow, ramadanOpts, today)) {
-        if (!seen.has(d.date)) {
-          seen.add(d.date);
-          offer.push(d);
-        }
-      }
-    }
-    if (worthOffering(offer)) setOfferedFasts(offer.sort((a, b) => (a.date < b.date ? -1 : 1)));
-  };
-  // A period not yet asked that reaches Ramadan — just made, or one that
-  // ran into it — and nothing else open on the Log: ask.
-  useEffect(() => {
-    if (!focused || !excusedStore.enabled || scopeAsk || slotPick || editingPeriod || offeredFasts || excusedBusy) return;
-    const due = livePeriods(excusedStore.periods).find(
-      p => needsScope(p, ramadanOpts, today) && !scopeDismissed.current.has(p.id),
-    );
-    if (due) setScopeAsk(due.id);
-  }, [focused, excusedStore, ramadanOpts, today, scopeAsk, slotPick, editingPeriod, offeredFasts, excusedBusy]);
-  const answerScope = useCallback(
-    (id: string, scope: ExcusedScope | null) => {
-      // Handled for this session either way — before the sheet closes, so
-      // the check above cannot see the period unanswered again while the
-      // answer is still being written, and ask a second time.
-      scopeDismissed.current.add(id);
-      setScopeAsk(null);
-      const pending = [...offerAfterScope.current];
-      offerAfterScope.current.clear();
-      if (scope == null) {
-        // Not answered: counts as both, as before the question existed.
-        if (pending.length) void afterExcused(Promise.resolve(excusedStore), () => pending);
-        return;
-      }
-      void afterExcused(setExcusedScope(id, scope), () => [...new Set([...pending, id])]);
-    },
-    [afterExcused, excusedStore],
-  );
-  /** Switch off, then offer what the periods that were on touched. */
-  const endExcused = useCallback(
-    (slot: Slot) => {
-      const wasOpen = openPeriods(excusedStore.periods).map(p => p.id);
-      void afterExcused(switchExcusedOff(slot), () => wasOpen);
-    },
-    [excusedStore, afterExcused],
-  );
-
+  const excusedFlow = useExcusedFlow({
+    store: excusedStore,
+    fasts: store.fasts,
+    confirmEdges: settings.ramadanConfirmEdges,
+    userMonthStarts: settings.hijriUserMonthStarts,
+    today,
+    todayTimes: todayOnPhoneClock,
+    tick: minuteTick,
+    askWhenDue: useIsFocused(),
+  });
+  const openPeriod = excusedFlow.openPeriod;
   /**
    * The Excused chip on a prayer's row. Inside a period: that period, with
-   * ending it at this prayer among what its sheet offers.
-   * With a period after this prayer (the open one, or a past one): a past
-   * period starting here, whose end is asked next and may not reach it.
-   * Otherwise: the start picker, on this prayer, for a period that runs on.
+   * ending it at this prayer among what its sheet offers. Otherwise a
+   * period starting here.
    */
   const onExcusedChip = useCallback(
     (prayer: JournalPrayer, periodId: string | null) => {
-      if (periodId) {
-        setEditingPeriod({ id: periodId, at: { date: selected, prayer } });
-        return;
-      }
       const slot = { date: selected, prayer };
-      const later = livePeriods(excusedStore.periods).some(p => compareSlots(p.from, slot) > 0);
-      setSlotPick({
-        kind: 'start',
-        purpose: later ? 'add-start' : 'on',
-        initial: slot,
-        other: null,
-      });
+      if (periodId) excusedFlow.openPeriodSheet(periodId, slot);
+      else excusedFlow.startAt(slot);
     },
-    [selected, excusedStore],
+    [selected, excusedFlow],
   );
 
-  const onPickSlot = useCallback(
-    (slot: Slot) => {
-      const pick = slotPick;
-      setSlotPick(null);
-      if (!pick) return;
-      if (pick.purpose === 'on') void switchExcusedOn(slot);
-      else if (pick.purpose === 'off') endExcused(slot);
-      else if (pick.purpose === 'add-start') {
-        // Then the end, held against this start.
-        setSlotPick({
-          kind: 'end',
-          purpose: 'add-end',
-          initial: addEndInitial(excusedStore.periods, slot, pickLimit),
-          other: slot,
-        });
-      } else if (pick.purpose === 'add-end' && pick.other) {
-        const before = new Set(excusedStore.periods.map(p => p.id));
-        void afterExcused(addExcusedPeriod(pick.other, slot), next =>
-          next.periods.filter(p => !before.has(p.id)).map(p => p.id),
-        );
-      } else if (pick.purpose === 'edit' && pick.id) {
-        const p = excusedStore.periods.find(x => x.id === pick.id);
-        if (!p) return;
-        void afterExcused(
-          editExcusedPeriod(p.id, pick.kind === 'start' ? { from: slot, to: p.to } : { from: p.from, to: slot }),
-          () => [p.id],
-        );
-      }
-    },
-    [slotPick, excusedStore, pickLimit, endExcused, afterExcused],
-  );
 
 
   /**
@@ -1697,7 +1528,7 @@ export function LogScreen() {
                     {t('ramadan.oddNight', 'An odd night of the last ten nights')}
                   </Text>
                 ) : null}
-                {dayFastExcused && dayFastState === 'blank' ? (
+                {dayFastExcused ? (
                   <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
                     {t('excused.fastExcusedRow', 'The fast: excused')}
                   </Text>
@@ -1728,15 +1559,16 @@ export function LogScreen() {
             ) : null}
             {PRAYERS.map((prayer, index) => {
               const current = getEntryStatus(entries, selected, prayer);
-              // Inside a period and not logged: said beside the time, and
-              // no "on time" suggested — nothing was owed. The chips stay,
-              // so it can still be logged (§4.6).
-              const prayerExcused = excusedStore.enabled && !current && excused(selected, prayer);
-              // The live period this prayer falls in (logged or not): the
-              // header's Excused chip opens it rather than starting another.
-              const inPeriod = excusedStore.enabled
-                ? livePeriods(excusedStore.periods).find(p => covers(p, { date: selected, prayer })) ?? null
-                : null;
+              // Inside a period, logged before or not: excused. The row is
+              // greyed out — the statuses, the sunnah, joining, the night
+              // prayers — and takes nothing until the Excused chip is used
+              // to end or change the period. What was logged before is
+              // kept, shown dimmed, and counts again when the period goes.
+              const prayerExcused = excused(selected, prayer);
+              // The live period this prayer falls in: the header's Excused
+              // chip opens it rather than starting another. (A fasting-only
+              // period in Ramadan covers the prayer without excusing it.)
+              const inPeriod = excusedFlow.periodAt(selected, prayer);
               const draft = draftNotes[prayer] ?? '';
               const savedNote = entries.find(
                 e => e.date === selected && e.prayer === prayer,
@@ -1792,7 +1624,7 @@ export function LogScreen() {
                       </Text>
                     ) : null}
                     {/* Jamʿ: ten seconds after Ẓuhr / Maghrib is logged in its time. */}
-                    {jam.offer && jam.offer.prayer === prayer && jam.offer.date === selected && !current ? (
+                    {jam.offer && jam.offer.prayer === prayer && jam.offer.date === selected && !current && !prayerExcused ? (
                       <JamButton
                         prayer={prayer}
                         withPrayer={jam.offer.with}
@@ -1823,7 +1655,7 @@ export function LogScreen() {
                       prayer={prayer}
                       count={sunnahDone}
                       palette={palette}
-                      notYet={sunnahNotYet}
+                      notYet={sunnahNotYet || prayerExcused}
                       onPress={() => onSunnahTap(prayer)}
                     />
                     <Pressable
@@ -1874,7 +1706,7 @@ export function LogScreen() {
                           // The answer the app expects but has not been
                           // given: the light tint, not the fill.
                           suggested={!current && !prayerExcused && s === 'on-time'}
-                          disabled={notYet}
+                          disabled={notYet || prayerExcused}
                           onPress={() => onMark(prayer, s)}
                         />
                       ))}
@@ -1893,10 +1725,11 @@ export function LogScreen() {
                       // the same reason the chips do: a mis-tap has to be
                       // undoable even before the prayer's time arrives.
                       notYet={
-                        upcoming.has('Isha') &&
-                        !current &&
-                        !sunnahToday.witr &&
-                        sunnahToday.qiyam === 0
+                        prayerExcused ||
+                        (upcoming.has('Isha') &&
+                          !current &&
+                          !sunnahToday.witr &&
+                          sunnahToday.qiyam === 0)
                       }
                       onToggleWitr={onToggleWitr}
                       onAddQiyam={onAddQiyam}
@@ -2020,7 +1853,9 @@ export function LogScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('ramadan.fastNotFasted', 'Not fasted')}
                 onPress={markNotFasted}
-                style={[styles.fastCta, { backgroundColor: palette.controlBg }]}>
+                disabled={dayFastExcused}
+                accessibilityState={{ disabled: dayFastExcused }}
+                style={[styles.fastCta, { backgroundColor: palette.controlBg }, dayFastExcused && styles.fastCtaOff]}>
                 <Text style={[styles.fastCtaLabel, { color: palette.text }]}>
                   {t('ramadan.fastNotFasted', 'Not fasted')}
                 </Text>
@@ -2034,6 +1869,10 @@ export function LogScreen() {
                 dayFastState !== 'blank' ? t('log.unmarkFasted') : t('log.markFasted')
               }
               onPress={toggleFast}
+              // The day's fast is excused: greyed out with the rest of the
+              // day, until the period no longer covers it.
+              disabled={dayFastExcused}
+              accessibilityState={{ disabled: dayFastExcused }}
               style={[
                 styles.fastCta,
                 {
@@ -2041,6 +1880,7 @@ export function LogScreen() {
                     ? palette.controlBg
                     : palette.accentSolid,
                 },
+                dayFastExcused && styles.fastCtaOff,
               ]}
             >
               <Text
@@ -2117,143 +1957,23 @@ export function LogScreen() {
             periods: livePeriods(excusedStore.periods)
               .filter(p => p.id !== openPeriod?.id)
               .reverse(),
-            // A period already reaching the current prayer (ended later on
-            // another device, say): the picker says which, rather than a
-            // switch that silently does nothing.
-            onStartNow: () =>
-              nowSlot && !slotConflict(excusedStore.periods, { kind: 'start', purpose: 'on', other: null }, nowSlot)
-                ? void switchExcusedOn(nowSlot)
-                : setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
-            onStartEarlier: () => setSlotPick({ kind: 'start', purpose: 'on', initial: pickLimit, other: null }),
-            onEndNow: () =>
-              nowSlot
-                ? endExcused(nowSlot)
-                : setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null }),
-            onEndEarlier: () =>
-              setSlotPick({ kind: 'end', purpose: 'off', initial: pickLimit, other: openPeriod?.from ?? null }),
+            onStartNow: excusedFlow.startNow,
+            onStartEarlier: excusedFlow.startEarlier,
+            onEndNow: excusedFlow.endNow,
+            onEndEarlier: excusedFlow.endEarlier,
             onEnabled: v => void setExcusedPreferences({ enabled: v }),
             onThisDeviceOnly: v => void setExcusedThisDeviceOnly(v),
             // The alerts are written again after the change (`excusedStore.afterChange`).
             onPauseAlerts: v => void setExcusedPreferences({ pauseAlerts: v }),
             onCheckIn: () => setCheckInOpen(true),
-            onEdit: id => setEditingPeriod({ id, at: null }),
-            onAdd: () =>
-              setSlotPick({ kind: 'start', purpose: 'add-start', initial: pickLimit, other: null }),
+            onEdit: id => excusedFlow.openPeriodSheet(id, null),
+            onAdd: excusedFlow.addPast,
           }}
           reminderOn={settings.endOfDayLogReminderEnabled}
           onReminderChange={v => updateSettings({ endOfDayLogReminderEnabled: v })}
         />
 
-        {slotPick ? (
-          <ExcusedSlotPicker
-            visible
-            kind={slotPick.kind}
-            initial={slotPick.initial}
-            current={pickLimit}
-            other={slotPick.other}
-            onPick={onPickSlot}
-            onClose={() => setSlotPick(null)}
-            overlap={s => slotConflict(excusedStore.periods, slotPick, s)}
-          />
-        ) : null}
-        {editingPeriod
-          ? (() => {
-              const p = excusedStore.periods.find(x => x.id === editingPeriod.id);
-              if (!p) return null;
-              const from = slotLabel(p.from, t as never, i18n.language);
-              // Opened from a prayer inside it: end it there, after that prayer or before it.
-              const at = editingPeriod.at;
-              const ends = at ? endChoicesAt(p, at, pickLimit) : { after: null, before: null };
-              const atName = at ? t(`prayer.${at.prayer}`) : '';
-              const endAt = (to: Slot) => {
-                // Still on: ended as "End" ends it (every open period, its fasts then offered).
-                if (p.to == null) endExcused(to);
-                else void afterExcused(editExcusedPeriod(p.id, { from: p.from, to }), () => [p.id]);
-              };
-              return (
-                <RamadanChoiceSheet
-                  question={{
-                    title: p.to
-                      ? t('excused.periodRange', {
-                          from,
-                          to: slotLabel(p.to, t as never, i18n.language),
-                          defaultValue: '{{from}} – {{to}}',
-                        })
-                      : t('excused.periodOpen', { from, defaultValue: '{{from}} – now' }),
-                    body: [
-                      ends.after ? t('excused.endAfterHint', { prayer: atName, defaultValue: 'After: {{prayer}} counts as excused.' }) : null,
-                      ends.before ? t('excused.endBeforeHint', { prayer: atName, defaultValue: 'Before: {{prayer}} is to be logged.' }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join('\n'),
-                    answers: [
-                      ...(ends.after
-                        ? [{ id: 'endAfter', label: t('excused.endAfter', { prayer: atName, defaultValue: 'End after {{prayer}}' }) }]
-                        : []),
-                      ...(ends.before
-                        ? [{ id: 'endBefore', label: t('excused.endBefore', { prayer: atName, defaultValue: 'End before {{prayer}}' }) }]
-                        : []),
-                      { id: 'start', label: t('excused.changeStart', 'Change the start') },
-                      ...(p.to ? [{ id: 'end', label: t('excused.changeEnd', 'Change the end') }] : []),
-                      // In Ramadan: what it excuses there, to change.
-                      ...(periodInRamadan(p, ramadanOpts, today)
-                        ? [
-                            {
-                              id: 'scope',
-                              label: t('excused.scopeChange', {
-                                scope: scopeLabel(p.scope ?? 'both', t as never),
-                                defaultValue: 'Excuses: {{scope}}',
-                              }),
-                            },
-                          ]
-                        : []),
-                      { id: 'remove', label: t('excused.remove', 'Remove') },
-                    ],
-                  }}
-                  onAnswer={id => {
-                    setEditingPeriod(null);
-                    if (id === 'endAfter' && ends.after) endAt(ends.after);
-                    else if (id === 'endBefore' && ends.before) endAt(ends.before);
-                    else if (id === 'scope') setScopeAsk(p.id);
-                    else if (id === 'remove') void afterExcused(removeExcusedPeriod(p.id), () => []);
-                    else if (id === 'start')
-                      setSlotPick({ kind: 'start', purpose: 'edit', id: p.id, initial: p.from, other: p.to });
-                    else if (p.to)
-                      setSlotPick({ kind: 'end', purpose: 'edit', id: p.id, initial: p.to, other: p.from });
-                  }}
-                  onCancel={() => setEditingPeriod(null)}
-                />
-              );
-            })()
-          : null}
-        {scopeAsk
-          ? (() => {
-              const p = excusedStore.periods.find(x => x.id === scopeAsk);
-              if (!p || p.deleted) return null;
-              return (
-                <RamadanChoiceSheet<ExcusedScope>
-                  question={{
-                    title: t('excused.scopeTitle', 'What does it excuse in Ramadan?'),
-                    body: `${periodLabel(p, t as never, i18n.language)}\n${t(
-                      'excused.scopeBody',
-                      'Some reasons excuse the prayer and the fast, some only one of them. Only what it excuses is kept, never why.',
-                    )}`,
-                    answers: (['both', 'prayer', 'fast'] as const).map(id => ({ id, label: scopeLabel(id, t as never) })),
-                  }}
-                  onAnswer={scope => answerScope(p.id, scope)}
-                  onCancel={() => answerScope(p.id, null)}
-                />
-              );
-            })()
-          : null}
-        <ExcusedFastsSheet
-          days={offeredFasts}
-          onAdd={dates => {
-            setOfferedFasts(null);
-            void addExcusedFasts(dates);
-          }}
-          onClose={() => setOfferedFasts(null)}
-        />
+        {excusedFlow.sheets}
         {checkInOpen ? (
           <RamadanChoiceSheet
             question={{
@@ -2456,6 +2176,7 @@ const styles = StyleSheet.create({
   fastSection: { paddingVertical: SPACING.sm },
   fastState: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   fastMeta: { fontSize: TYPE.footnote.fontSize, marginTop: 2 },
+  fastCtaOff: { opacity: 0.4 },
   fastCta: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.md },
   fastCtaLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   /** The swipeable day page: one card surface holding the whole day. */

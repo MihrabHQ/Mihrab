@@ -286,7 +286,7 @@ describe('the minimal Today', () => {
     expect(card).toContain('onToggle: () => void toggleLog(key, dayTimings, offset),');
     expect(sheet).toContain('<LogCheck');
     // …and the question a passed prayer asks is rendered whatever the page.
-    expect(card).toMatch(/\)\}\n\s*\{\/\* The question a tap on a passed prayer opens/);
+    expect(card).toMatch(/\)\}\n\s*\{excusedSheets\}\n\s*\{\/\* The question a tap on a passed prayer opens/);
   });
 
   it('swipes the sheet’s days as the full page’s table is swiped', () => {

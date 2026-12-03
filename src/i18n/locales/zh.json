@@ -1908,8 +1908,7 @@
     "quickLogNotYet": "{{prayer}}时间尚未到",
     "passedTitle": "记录{{prayer}} · {{day}}",
     "passedBody": "时间已过。这次礼拜是怎么完成的？",
-    "passedFirstBody": "首选时段已过，必要时段仍在。这次礼拜是在首选时段内，还是之后？",
-    "quickLogExcused": "{{prayer}}：免除。点按以记录。"
+    "passedFirstBody": "首选时段已过，必要时段仍在。这次礼拜是在首选时段内，还是之后？"
   },
   "events": {
     "islamicNewYear": "伊斯兰新年",

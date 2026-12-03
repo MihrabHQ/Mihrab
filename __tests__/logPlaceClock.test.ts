@@ -46,7 +46,7 @@ describe('the Log reads a place’s times on the phone’s clock', () => {
   it('the Log uses those for every comparison with now, and shows the place’s own', () => {
     expect(LOG).toMatch(/onDeviceClock\(state\.today, state\.baseDate, state\.clock\)/);
     expect(LOG).toMatch(/upcomingPrayers\(PRAYERS, isToday \? todayOnPhoneClock : dayTimes, new Date\(\), isToday\)/);
-    expect(LOG).toMatch(/const todayTimes = todayOnPhoneClock;/);
+    expect(LOG).toMatch(/todayTimes: todayOnPhoneClock,/);
     expect(LOG).toMatch(/const todayTimesForJam = todayOnPhoneClock;/);
     expect(LOG).toMatch(/const time = dayTimes\?\.\[prayer\];/);
   });

@@ -75,7 +75,7 @@ import {
 } from '../../prayer/daruriTimes';
 import { lastTimeOfDay } from '../../prayer/dayRollover';
 import type { TimingsMap } from '../../types/prayer';
-import { addDays, eventAt, onClock, startOfLocalDay } from '../../utils/prayerTimes';
+import { addDays, eventAt, onClock, onDeviceClock, startOfLocalDay } from '../../utils/prayerTimes';
 import { isRtlLanguage } from '../../i18n/layoutDirection';
 import { desktopLayout } from '../../responsive/breakpoints';
 import {
@@ -87,7 +87,8 @@ import {
 import type { JournalPrayer } from '../../journal/journal';
 import { JAM_PARTNER, jamOfferAfter } from '../../journal/jam';
 import { useJamOffer } from '../../journal/useJamOffer';
-import { dayKey } from '../../practice/practiceStore';
+import { dayKey, usePracticeHistory } from '../../practice/practiceStore';
+import { useExcusedFlow } from '../log/useExcusedFlow';
 import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
 import { useFastCheck } from './useFastCheck';
@@ -1013,6 +1014,28 @@ function TodayCardImpl({
    */
   const quickLog = useQuickLog();
   /**
+   * Excused periods (docs/ramadan-excused-plan.md §4.6). A prayer inside
+   * one takes no log from this page: its check opens the period instead —
+   * to end it after or before that prayer, or at an earlier one, while it
+   * is still on; to change or remove it when it is a past one. The same
+   * sheets, and the same consequences, as on the Log (`useExcusedFlow`).
+   */
+  const practice = usePracticeHistory();
+  const todayOnPhoneClock = useMemo(
+    () => (timings ? onDeviceClock(timings, startOfLocalDay(new Date()), dayClock) : undefined),
+    [timings, dayClock],
+  );
+  const { periodAt: excusedPeriodAt, openPeriodSheet: openExcusedPeriod, sheets: excusedSheets } = useExcusedFlow({
+    store: practice.excused,
+    fasts: practice.fasts,
+    confirmEdges: settings.ramadanConfirmEdges,
+    userMonthStarts: settings.hijriUserMonthStarts,
+    today: dayKey(new Date(renderClock)),
+    todayTimes: todayOnPhoneClock,
+    tick: Math.floor(renderClock / 60000),
+    askWhenDue: false,
+  });
+  /**
    * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr or Maghrib is
    * ticked in its own time today, a greyed "+ Jamʿ" by ʿAṣr or ʿIshāʾ
    * ticks that one too.
@@ -1107,6 +1130,12 @@ function TodayCardImpl({
   const toggleLog = useCallback(
     async (prayer: JournalPrayer, dayTimings: TimingsMap, offset: number) => {
       const day = addDays(startOfLocalDay(new Date()), offset);
+      // Excused: the tap is about the period, not the prayer.
+      if (quickLog.excusedOn(prayer, day)) {
+        const period = excusedPeriodAt(dayKey(day), prayer);
+        if (period) openExcusedPeriod(period.id, { date: dayKey(day), prayer });
+        return;
+      }
       const options = { day, tomorrow: dayAt(offset + 1), clock: dayClock };
       const wasLogged = quickLog.statusOf(prayer, day) != null;
       const phaseBefore = quickLogPhase(prayer, dayTimings, new Date(), options.tomorrow, day, dayClock);
@@ -1142,7 +1171,7 @@ function TodayCardImpl({
       });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quickLog, dayAt, say, t, dayClock, offerJam, jam.offer, jam.show],
+    [quickLog, dayAt, say, t, dayClock, offerJam, jam.offer, jam.show, excusedPeriodAt, openExcusedPeriod],
   );
   const answerPassed = useCallback(
     (status: PassedPrayerAnswer) => {
@@ -2085,6 +2114,7 @@ function TodayCardImpl({
         </View>
       </View>
       )}
+      {excusedSheets}
       {/* The question a tap on a passed prayer opens — from the rows, or
           from the minimal sheet's checks. */}
       <LogPassedPrayerSheet

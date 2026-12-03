@@ -1908,8 +1908,7 @@
     "quickLogNotYet": "{{prayer}} vakti henüz girmedi",
     "passedTitle": "{{prayer}} kaydet · {{day}}",
     "passedBody": "Vakti geçti. Nasıl kılındı?",
-    "passedFirstBody": "İlk vakti geçti, ikinci vakti sürüyor. İlk vakitte mi kılındı, sonrasında mı?",
-    "quickLogExcused": "{{prayer}}: muaf. Kaydetmek için dokunun."
+    "passedFirstBody": "İlk vakti geçti, ikinci vakti sürüyor. İlk vakitte mi kılındı, sonrasında mı?"
   },
   "events": {
     "islamicNewYear": "Hicri yılbaşı",

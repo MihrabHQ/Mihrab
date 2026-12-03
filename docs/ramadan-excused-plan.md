@@ -107,6 +107,7 @@ turns out not to be buildable as written, stop and report.
 | D11 | Fidya | Never mentioned. The app counts days. |
 | D12 | Earlier years' owed fasts | Marked as days on the past Ramadan's own grid (five Hijri years back). No separate typed-in count, so no new store. |
 | D13 | Per-prayer "excused" chip | Not in this plan. A period has prayer-exact ends, and a prayer logged by hand inside a period wins. |
+| D13a | A prayer logged, then covered by a period (2026-12-03, the maintainer) | **Reverses the second half of D13.** Excused wins wherever the record is read; the stored entry is kept and shows again when the period no longer covers it. An excused prayer takes no log on the Log (greyed out) or on Today (the check opens the period). |
 | D14 | Notifications | Every Ramadan alert is opt-in except the two questions (start, end), which are on by default **only if** the app already holds notification permission, and never ask for it themselves. |
 | D15 | Whose announcement the app follows (T10a) | The one the user picks. The default, "Automatic", is the national authority of the location's country **where the app lists one**, and none anywhere else: the app never guesses whom someone outside those countries follows. |
 | D16 | A published announcement against the user's own answer | Own confirmed answer, then the announcement, then the user's "not announced yet" guess, then the calendar. An announced start counts as confirmed and its question is not asked. |
@@ -384,6 +385,13 @@ type ExcusedStore = {
 };
 ```
 
+- **Since 2026-12-03 (D13a): excused wins over logged.** The sentences
+  below that say "and the journal has no logged entry" and "a prayer she
+  logs by hand inside a period is simply logged" describe the first
+  version. Now every reader drops the entries of excused prayers from what
+  it reads (`withoutExcused`, `journal/journal.ts`) and no writer touches
+  them; the reader table further down reads the same with "unlogged and
+  excused" replaced by "excused".
 - **The stored journal never holds an "excused" status.** `JournalStatus`
   is not extended, so an older app can never meet a status it does not
   know. Excused is *derived*: a `(date, prayer)` is excused when a live

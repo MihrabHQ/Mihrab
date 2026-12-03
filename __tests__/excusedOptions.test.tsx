@@ -314,27 +314,31 @@ describe('the Excused chip on a prayer row', () => {
   });
 
   it('the Log shows it only while the feature is on, opens a period it falls in, and starts one on the row', () => {
-    const src: string = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
+    const read = (f: string): string => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8');
+    // The Log's controls, and the flow they call into (shared with Today).
+    const src = read('../src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
     expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \|\| !notYet\) \? \(\s*<ExcusedChip/);
     // …with the prayer it was tapped on, so its sheet can end the period there.
-    expect(src).toMatch(/if \(periodId\) \{\s*setEditingPeriod\(\{ id: periodId, at: \{ date: selected, prayer \} \}\);/);
+    expect(src).toMatch(/if \(periodId\) excusedFlow\.openPeriodSheet\(periodId, slot\);\s*else excusedFlow\.startAt\(slot\);/);
     // A period after this prayer: a past one starting here, its end asked next.
-    expect(src).toMatch(/const later = livePeriods\(excusedStore\.periods\)\.some\(p => compareSlots\(p\.from, slot\) > 0\);/);
+    expect(src).toMatch(/const later = livePeriods\(store\.periods\)\.some\(p => compareSlots\(p\.from, slot\) > 0\);/);
     expect(src).toMatch(/purpose: later \? 'add-start' : 'on',\s*initial: slot,/);
     // In Ramadan the question comes first: a changed period not yet asked
     // holds the fasts offer back until it is answered (or dismissed).
     expect(src).toMatch(/needsScope\(p, ramadanOpts, today\) && !scopeDismissed\.current\.has\(p\.id\),\s*\);\s*if \(next\.enabled && unasked\) \{\s*\/\/[^\n]*\n\s*for \(const id of ids\) offerAfterScope\.current\.add\(id\);\s*return;/);
     // Asked only on the focused Log, and never over another sheet.
-    expect(src).toMatch(/if \(!focused \|\| !excusedStore\.enabled \|\| scopeAsk \|\| slotPick \|\| editingPeriod \|\| offeredFasts \|\| excusedBusy\) return;/);
+    expect(src).toMatch(/if \(!store\.enabled \|\| scopeAsk \|\| slotPick \|\| editingPeriod \|\| offeredFasts \|\| busy\) return;/);
+    expect(src).toMatch(/\(input\.askWhenDue \|\| waiting\.has\(p\.id\)\) &&/);
+    expect(src).toMatch(/askWhenDue: useIsFocused\(\),/);
     // And not while a change is still being written and offered: every change counts itself in and out.
-    expect(src).toMatch(/setExcusedBusy\(n => n \+ 1\);\s*try \{\s*await offerAfter\(change, which\);\s*\} finally \{\s*setExcusedBusy\(n => n - 1\);/);
+    expect(src).toMatch(/setBusy\(n => n \+ 1\);\s*try \{\s*await offerAfter\(change, which\);\s*\} finally \{\s*setBusy\(n => n - 1\);/);
     // Handled before the sheet closes, so it is not asked twice while the answer is written.
     expect(src).toMatch(/\(id: string, scope: ExcusedScope \| null\) => \{(?:\s*\/\/[^\n]*)*\s*scopeDismissed\.current\.add\(id\);\s*setScopeAsk\(null\);/);
     // The answer is written, then the offer runs for the held periods and this one.
-    expect(src).toMatch(/void afterExcused\(setExcusedScope\(id, scope\), \(\) => \[\.\.\.new Set\(\[\.\.\.pending, id\]\)\]\);/);
+    expect(src).toMatch(/void afterChange\(setExcusedScope\(id, scope\), \(\) => \[\.\.\.new Set\(\[\.\.\.pending, id\]\)\]\);/);
     // The period's sheet can change the answer, only when it reaches Ramadan.
     expect(src).toMatch(/\.\.\.\(periodInRamadan\(p, ramadanOpts, today\)\s*\?\s*\[\s*\{\s*id: 'scope'/);
     // The picker is told what would overlap.
-    expect(src).toMatch(/overlap=\{s => slotConflict\(excusedStore\.periods, slotPick, s\)\}/);
+    expect(src).toMatch(/overlap=\{s => slotConflict\(store\.periods, slotPick, s\)\}/);
   });
 });

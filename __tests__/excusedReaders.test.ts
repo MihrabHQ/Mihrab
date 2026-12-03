@@ -128,10 +128,12 @@ describe.each(['Europe/Stockholm', 'America/Los_Angeles'])('in %s', zone => {
       expect(computeCurrentStreak(j, new Date(2026, 10, 5, 9), ex)).toBe(4);
     });
 
-    it('a late prayer inside a period still breaks (logged wins over excused)', () => {
+    it('a late prayer inside a period does not break: excused wins over what was logged', () => {
       const j = [...perfectDay(day(1)), { date: day(2), prayer: 'Fajr' as const, status: 'late' as const, loggedAt: AT }];
       const ex = excusedFn([period(day(2), 'Fajr', day(3))]);
-      expect(computeCurrentStreak(j, new Date(2026, 10, 3, 23), ex)).toBe(0);
+      expect(computeCurrentStreak(j, new Date(2026, 10, 3, 23), ex)).toBe(1);
+      // …and with the period gone it breaks again: nothing was taken out.
+      expect(computeCurrentStreak(j, new Date(2026, 10, 3, 23))).toBe(0);
     });
 
     it('a fully excused today is neither counted nor a reason to stop', () => {
@@ -224,19 +226,25 @@ describe.each(['Europe/Stockholm', 'America/Los_Angeles'])('in %s', zone => {
 describe('the check on Today and "N of 5"', () => {
   const read = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-  it('the check draws its own state for an excused prayer, and a tap still logs it', () => {
+  it('the check draws its own state for an excused prayer, logged before or not, and a tap opens its period', () => {
     const check = read('src/screens/home/LogCheck.tsx');
-    expect(check).toMatch(/const isExcused = excused && !logged;/);
+    expect(check).toMatch(/const isExcused = excused;\s*const shown = isExcused \? null : status;\s*const logged = shown != null;/);
     expect(check).toMatch(/isExcused && styles\.excused/);
     // Pressable stays enabled: only an unread journal disables it.
     expect(check).toMatch(/disabled=\{!ready\}/);
     const card = read('src/screens/home/TodayCard.tsx');
     expect(card.match(/excused: quickLog\.excusedOn\(key, day\),/g)).toHaveLength(2);
+    // The tap is about the period: nothing is logged or un-logged.
+    expect(card).toMatch(/if \(quickLog\.excusedOn\(prayer, day\)\) \{\s*const period = excusedPeriodAt\(dayKey\(day\), prayer\);\s*if \(period\) openExcusedPeriod\(period\.id, \{ date: dayKey\(day\), prayer \}\);\s*return;/);
+    const quick = read('src/journal/quickLog.ts');
+    expect(quick).toMatch(/if \(excusedRef\.current\(date, prayer\)\) return 'nothing';/);
+    expect(quick).toMatch(/if \(excusedRef\.current\(date, prayer\)\) return;/);
   });
 
   it('"N of 5" counts the prayers that are not excused', () => {
     const store = read('src/practice/practiceStore.ts');
-    expect(store).toMatch(/excused: EXCUSED_PRAYERS\.filter\(p => !loggedToday\.has\(p\) && isExcusedToday\(today, p\)\)\.length,/);
+    expect(store).toMatch(/excused: EXCUSED_PRAYERS\.filter\(p => isExcusedToday\(today, p\)\)\.length,/);
+    expect(store).toMatch(/isLogged\(e\) && !isExcusedToday\(today, e\.prayer\)/);
     const summary = read('src/screens/home/TodaySummary.tsx');
     expect(summary).toMatch(/const total = LOGGABLE_PRAYERS - excused;/);
   });

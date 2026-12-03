@@ -19,7 +19,7 @@
  * log's, so a removal on one phone reaches the other instead of coming
  * back from it.
  */
-import { isLogged, type JournalEntry, type JournalPrayer } from '../journal/journal';
+import type { JournalPrayer } from '../journal/journal';
 
 export const EXCUSED_PRAYERS: readonly JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
@@ -207,18 +207,14 @@ export function covers(period: ExcusedPeriod, slot: Slot): boolean {
 }
 
 /**
- * Is this prayer excused: covered by a live period, and not logged in the
- * journal (a prayer logged by hand inside a period is simply logged).
+ * Is this prayer excused: covered by a live period that excuses prayer.
+ * Whatever the journal holds for it — a prayer logged before the period
+ * was made is excused all the same, and its entry is kept for when the
+ * period no longer covers it (`withoutExcused`, journal/journal.ts).
  */
-export function isExcused(
-  periods: readonly ExcusedPeriod[],
-  date: string,
-  prayer: JournalPrayer,
-  journal: readonly JournalEntry[] = [],
-): boolean {
+export function isExcused(periods: readonly ExcusedPeriod[], date: string, prayer: JournalPrayer): boolean {
   const slot = { date, prayer };
-  if (!periods.some(p => excusesPrayer(p) && covers(p, slot))) return false;
-  return !journal.some(e => e.date === date && e.prayer === prayer && isLogged(e));
+  return periods.some(p => excusesPrayer(p) && covers(p, slot));
 }
 
 /** A stretch of prayers: `from` inclusive, `to` exclusive, null while still on. */
@@ -504,9 +500,10 @@ export function mergeExcused(local: ExcusedStore, incoming: ExcusedStore): Excus
 
 /**
  * "Is this prayer inside a live period" — the predicate every reader of the
- * journal is handed (docs/ramadan-excused-plan.md §4.6, T12). It does NOT
- * look at the journal: each reader checks its own entry first, because a
- * prayer logged inside a period is logged, not excused.
+ * journal is handed (docs/ramadan-excused-plan.md §4.6, T12). It does not
+ * look at the journal and does not need to: an excused prayer is excused
+ * whatever was logged for it, and the readers drop those entries from what
+ * they read (`withoutExcused`) without touching what is stored.
  */
 export type ExcusedFn = (date: string, prayer: JournalPrayer) => boolean;
 

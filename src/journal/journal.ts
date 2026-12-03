@@ -348,6 +348,35 @@ export type ExcusedPredicate = (date: string, prayer: JournalPrayer) => boolean;
 export const NO_EXCUSED: ExcusedPredicate = () => false;
 
 /**
+ * The journal as the record reads it: without what was logged for a prayer
+ * that is excused.
+ *
+ * AN EXCUSED PRAYER IS EXCUSED, WHATEVER WAS LOGGED FOR IT. It used to be
+ * the other way about — a prayer logged inside a period was "simply
+ * logged" — and a period switched on over days already logged left the
+ * graph saying two things at once. Now the period wins everywhere the
+ * record is READ: the graph, the streaks, the day's score, what is owed,
+ * the widgets. Nothing is taken out of the stored journal: this is a view,
+ * and ending or removing the period shows every entry again as it was.
+ *
+ * Writers never use it. They work on the stored journal, or the entries
+ * hidden here would be lost on the next save.
+ */
+export function withoutExcused<T extends { date: string; prayer: JournalPrayer }>(
+  entries: T[],
+  excused: ExcusedPredicate | undefined,
+): T[] {
+  if (!excused || excused === NO_EXCUSED) return entries;
+  let hidden = false;
+  const shown = entries.filter(e => {
+    const out = excused(e.date, e.prayer);
+    if (out) hidden = true;
+    return !out;
+  });
+  return hidden ? shown : entries;
+}
+
+/**
  * A day for the streaks:
  *   perfect — every prayer on time, or unlogged and excused (at least one on time)
  *   skip    — all five unlogged and excused: it neither counts nor breaks
@@ -413,7 +442,7 @@ export function computeLongestStreak(
    */
   excused: ExcusedPredicate = NO_EXCUSED,
 ): number {
-  const byDate = indexByDate(entries);
+  const byDate = indexByDate(withoutExcused(entries, excused));
   const kind = (date: string) => streakKind(byDate.get(date), date, excused);
 
   const perfect = new Set<string>();
@@ -504,7 +533,7 @@ export function computeCurrentStreak(
   /** Excused prayers (§4.6), as in `computeLongestStreak`. */
   excused: ExcusedPredicate = NO_EXCUSED,
 ): number {
-  const byDate = indexByDate(entries);
+  const byDate = indexByDate(withoutExcused(entries, excused));
   const kind = (d: Date) => streakKind(byDate.get(fmt(d)), fmt(d), excused);
 
   // Noon, so that adding and subtracting days never lands on an hour that
@@ -590,6 +619,8 @@ export function scoreByDay(
   /** Excused prayers (§4.6): counted on the days that have entries. */
   excused: ExcusedPredicate = NO_EXCUSED,
 ): Map<string, DayScore> {
+  // What was logged for an excused prayer is not part of the day's score.
+  entries = withoutExcused(entries, excused);
   const out = new Map<string, DayScore>();
   for (const e of entries) {
     if (!isLogged(e)) continue;
