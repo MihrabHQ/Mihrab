@@ -1930,6 +1930,7 @@
     "suhoor": "封斋饭",
     "iftar": "开斋",
     "suhoorIn": "封斋将于 {{time}} 后结束",
+    "suhoorEnds": "封斋结束",
     "iftarIn": "{{time}} 后开斋",
     "askStartTitle": "斋月已宣布了吗？",
     "askStartEveBody": "按历法，斋月第一天是明天（{{date}}）。您所在地宣布的是哪一天？",

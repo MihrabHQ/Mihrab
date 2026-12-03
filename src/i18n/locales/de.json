@@ -1930,6 +1930,7 @@
     "suhoor": "Suhur",
     "iftar": "Iftar",
     "suhoorIn": "Suhur endet in {{time}}",
+    "suhoorEnds": "Suhur endet",
     "iftarIn": "Iftar in {{time}}",
     "askStartTitle": "Wurde der Ramadan verkündet?",
     "askStartEveBody": "Laut Kalender ist morgen, {{date}}, der erste Tag des Ramadan. Was wurde bei dir verkündet?",

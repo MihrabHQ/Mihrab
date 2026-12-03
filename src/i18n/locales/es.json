@@ -1931,6 +1931,7 @@
     "suhoor": "Suhur",
     "iftar": "Iftar",
     "suhoorIn": "El suhur termina en {{time}}",
+    "suhoorEnds": "Fin del suhur",
     "iftarIn": "Iftar en {{time}}",
     "askStartTitle": "¿Se ha anunciado el Ramadán?",
     "askStartEveBody": "Según el calendario, el primer día de Ramadán es mañana, {{date}}. ¿Qué se ha anunciado donde vives?",

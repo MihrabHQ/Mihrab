@@ -1930,6 +1930,7 @@
     "suhoor": "Sahur",
     "iftar": "İftar",
     "suhoorIn": "Sahura {{time}} kaldı",
+    "suhoorEnds": "Sahur biter",
     "iftarIn": "İftara {{time}}",
     "askStartTitle": "Ramazan ilan edildi mi?",
     "askStartEveBody": "Takvime göre Ramazan’ın ilk günü yarın, {{date}}. Yaşadığınız yerde ne ilan edildi?",

@@ -1930,6 +1930,7 @@
     "suhoor": "Sahur",
     "iftar": "Berbuka",
     "suhoorIn": "Sahur berakhir dalam {{time}}",
+    "suhoorEnds": "Sahur berakhir",
     "iftarIn": "Berbuka dalam {{time}}",
     "askStartTitle": "Apakah Ramadan sudah diumumkan?",
     "askStartEveBody": "Menurut kalender, hari pertama Ramadan adalah besok, {{date}}. Apa yang diumumkan di tempat Anda?",

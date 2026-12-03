@@ -1930,6 +1930,7 @@
     "suhoor": "Suhoor",
     "iftar": "Iftar",
     "suhoorIn": "Suhoor slutar om {{time}}",
+    "suhoorEnds": "Suhoor slutar",
     "iftarIn": "Iftar om {{time}}",
     "askStartTitle": "Har ramadan utlysts?",
     "askStartEveBody": "Enligt kalendern är ramadans första dag i morgon, {{date}}. Vad har utlysts där du bor?",

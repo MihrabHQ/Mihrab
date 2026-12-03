@@ -346,6 +346,12 @@ export type TodayCardProps = {
   onOpenPlace?: () => void;
   /** Minimal: whose times these are, said once under the sheet's rows. */
   timesSource?: string;
+  /** Minimal: the footer takes a tap (a Ramadan question is on it). */
+  onFooterPress?: () => void;
+  /** Minimal, in Ramadan: "Iftar" / "Suhoor ends" before the prayer's name (HeroToday). */
+  captionLead?: Readonly<Record<string, string | undefined>>;
+  /** Minimal: rows under today's times in the sheet (Ramadan's); given the sheet's close. */
+  timesSheetExtra?: (close: () => void) => ReactNode;
 };
 
 /**
@@ -399,6 +405,9 @@ function TodayCardImpl({
   placeLabel,
   onOpenPlace,
   timesSource,
+  onFooterPress,
+  captionLead,
+  timesSheetExtra,
 }: TodayCardProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — currentFontScale() (PixelRatio.getFontScale); quickLogPhase() (new Date()); daruriRowState() (new Date())
@@ -1776,6 +1785,7 @@ function TodayCardImpl({
               topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
               minimal={minimal}
               footer={footer}
+              captionLead={captionLead}
               frozenAt={interval.fromAt}
               skyTheme={settings.appearance === 'sky'}
               skyVariant={settings.skyVariant}
@@ -1813,6 +1823,8 @@ function TodayCardImpl({
             minimal={minimal}
             recess={recess}
             footer={footer}
+            onFooterPress={onFooterPress}
+            captionLead={captionLead}
             onOpenTimes={minimal ? onOpenTimes : undefined}
             // Not on a roomy page: the hero is not under the status bar
             // there, so the bar takes the page's ink like every other tab.
@@ -2111,6 +2123,13 @@ function TodayCardImpl({
           qibla={qiblaBearing != null ? { bearing: qiblaBearing, onPress: onOpenQibla } : undefined}
           place={placeLabel ? { label: placeLabel, onPress: onOpenPlace } : undefined}
           source={timesSource}
+          // On the day the sheet opens on — today, or after Isha tomorrow,
+          // where Today has already gone: Ramadan's rows are about now.
+          extra={
+            sheetOffset === 0 || sheetOffset === landingRef.current
+              ? timesSheetExtra?.(onCloseTimes)
+              : undefined
+          }
         />
       ) : null}
       <ConfirmModal

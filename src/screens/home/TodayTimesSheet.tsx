@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 // The gesture handler's list, not React Native's: the sheet sits in a
 // gesture handler's detector (MinimalSheet's drag down), and inside one a
 // plain scroll view had its touch cancelled part way — the page stopped
@@ -125,6 +125,7 @@ function TodayTimesSheetImpl({
   qibla,
   place,
   source,
+  extra,
 }: {
   visible: boolean;
   /** The sheet's rise, 0..1 — the page's, so it recedes as the sheet comes up. */
@@ -160,6 +161,8 @@ function TodayTimesSheetImpl({
   place?: { label: string; onPress?: () => void };
   /** Whose times: the source, or the method the reader chose. */
   source?: string;
+  /** Under the rows, over the foot (today only): Ramadan's rows. */
+  extra?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
@@ -260,6 +263,8 @@ function TodayTimesSheetImpl({
         ) : (
           <DayRows rows={rows} />
         )}
+        {/* Ramadan's rows, under today's times: Minimal's page has none. */}
+        {extra ? <View style={styles.extra}>{extra}</View> : null}
         {/* The foot, one row: the place at the start, where the times come
             from in the middle — "Times source" over the provider, small, so
             the two doors keep their room either side — and the Qibla at the
@@ -673,6 +678,7 @@ const styles = StyleSheet.create({
   title: { textAlign: 'center' },
   subtitle: { fontSize: TYPE.footnote.fontSize, fontWeight: '400', textAlign: 'center', marginTop: 1 },
   rows: { gap: SPACING.xs, marginTop: SPACING.xs },
+  extra: { marginTop: SPACING.xs },
   // The sheet's card padding (MinimalSheet, SPACING.lg), undone and redone.
   // LEFT TO RIGHT WHATEVER THE LANGUAGE, as the full page's pager is
   // (`pagerPosition`): the pages are stored backwards in a right-to-left

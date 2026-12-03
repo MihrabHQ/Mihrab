@@ -263,6 +263,8 @@ export const HeroToday = memo(function HeroToday({
   minimal = false,
   recess,
   footer,
+  onFooterPress,
+  captionLead,
   onOpenTimes,
   layoutKey,
 }: {
@@ -308,6 +310,19 @@ export const HeroToday = memo(function HeroToday({
   recess?: Animated.WithAnimatedValue<ViewStyle> | null;
   /** Minimal: the line at the foot — where, which day, whose times. */
   footer?: string;
+  /**
+   * Minimal: the one time the footer takes a tap — when it is asking a
+   * Ramadan question ("Has Ramadan been announced? · Answer"), two or
+   * three evenings a year. Otherwise the footer is words.
+   */
+  onFooterPress?: () => void;
+  /**
+   * Minimal, in Ramadan: what the prayer counted to also is, by the
+   * prayer's key — "Iftar" before Maghrib, "Suhoor ends" before Fajr. Said
+   * before the prayer's name on the line under the figures; the name and
+   * its time stay.
+   */
+  captionLead?: Readonly<Record<string, string | undefined>>;
   /** What the countdown is aimed at: the next prayer, or the user's pick. */
   target: { name: string; at: Date };
   /** True when the user aimed it rather than it simply being next. */
@@ -1338,7 +1353,7 @@ export const HeroToday = memo(function HeroToday({
           {/* The time isolated (FSI…PDI): in Urdu the marker is Latin, and
               "آخری تہائی · 12:48 AM" was set as "AM 12:48 · آخری تہائی" — the
               marker before the time. Arabic's "ص" never showed it. */}
-          {`${targetLabel} · \u2068${targetClock}\u2069`}
+          {`${captionLead?.[target.name] ? `${captionLead[target.name]} · ` : ''}${targetLabel} · \u2068${targetClock}\u2069`}
         </Text>
       ) : null}
       {(rail || dayRail) && !railHidden ? (
@@ -1444,7 +1459,10 @@ export const HeroToday = memo(function HeroToday({
       {minimal && footer ? (
         <Text
           onLayout={onFooterLayout}
-          style={[styles.heroFooter, tabularNumeralStyle, { color: inkFooter.muted }]}
+          style={[styles.heroFooter, tabularNumeralStyle, { color: onFooterPress ? inkFooter.text : inkFooter.muted }]}
+          onPress={onFooterPress}
+          suppressHighlighting={!onFooterPress}
+          accessibilityRole={onFooterPress ? 'button' : undefined}
           numberOfLines={1}
           maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
           {footer}

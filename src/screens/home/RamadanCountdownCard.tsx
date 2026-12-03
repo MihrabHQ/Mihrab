@@ -63,12 +63,15 @@ type RamadanCountdownCardProps = {
    * dashboard and the book are pages of cards and keep the card.
    */
   bare?: boolean;
+  /** Before the Dua link leaves the page: Minimal's sheet closes itself. */
+  onNavigate?: () => void;
 };
 
 function RamadanCountdownCardImpl({
   today,
   tomorrow,
   bare = false,
+  onNavigate,
 }: RamadanCountdownCardProps) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -116,11 +119,13 @@ function RamadanCountdownCardImpl({
 
   if (!shown || !event) return null;
   const night = oddNightNumber(r);
-  const openDua = () =>
+  const openDua = () => {
+    onNavigate?.();
     (navigation as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {
       view: 'duas',
       category: 'forgiveness',
     });
+  };
 
   const remainingSeconds = Math.max(
     0,

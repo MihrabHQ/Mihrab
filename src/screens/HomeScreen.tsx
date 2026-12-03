@@ -71,6 +71,8 @@ import { filterOptionalTimes } from '../utils/nightTimes';
 import { DISPLAY_ORDER, displayRowsFor, groupDayRows, type TimingsMap } from '../types/prayer';
 import { FOOT_GAP, pickHomeTier, ramadanRowsHeight, type HomeTier } from './home/homeBudget';
 import { ramadanRowsOnToday } from '../ramadan/oddNights';
+import { minimalRamadan, NO_MINIMAL_RAMADAN } from '../ramadan/minimalRamadan';
+import { requestRamadanAsk } from '../ramadan/askRequest';
 import { ramadanToday } from '../ramadan/ramadanYear';
 import { combineLocalDateAndTime as ramadanClockAt, eventAt as ramadanEventAt, startOfLocalDay as ramadanDayStart } from '../utils/prayerTimes';
 import { ramadanRows as ramadanRowsInForce } from '../ramadan/ramadanSettings';
@@ -265,7 +267,8 @@ export function HomeScreen() {
   // explicit change would — the screens already follow it through the
   // store, and a widget still saying "17:31" beside a Today card saying
   // "5:31 PM" is the split this dependency exists to prevent.
-  const clockHour12 = useClockFormatter().hour12;
+  const clockFormatter = useClockFormatter();
+  const clockHour12 = clockFormatter.hour12;
   /**
    * Whether the Mālikī tags sit under the names instead of beside them.
    *
@@ -1948,6 +1951,56 @@ export function HomeScreen() {
       settings.ramadanOddNightAlert,
     );
   });
+  // Minimal has no Ramadan rows: the month changes the words already on
+  // the page (`ramadan/minimalRamadan.ts`). Through `inCalendar`, as above.
+  const ramadanOnMinimal = !minimal
+    ? NO_MINIMAL_RAMADAN
+    : inCalendar(hijriVersion, () => {
+        const at = new Date(clock);
+        const dayStart = ramadanDayStart(at);
+        const t0 = phoneView?.today ?? state.today;
+        return minimalRamadan(
+          ramadanToday(
+            at,
+            {
+              maghrib: t0?.Maghrib ? ramadanEventAt('Maghrib', t0, dayStart) : null,
+              fajr: t0?.Fajr ? ramadanClockAt(dayStart, t0.Fajr) : null,
+            },
+            { confirmEdges: settings.ramadanConfirmEdges, rows: ramadanRowsInForce(settings.hijriUserMonthStarts) },
+          ),
+          t0,
+          phoneView ? phoneView.tomorrow : state.tomorrow,
+          at,
+        );
+      });
+  let minimalCaptionLead: Record<string, string | undefined> | undefined;
+  let onMinimalFooterPress: (() => void) | undefined;
+  if (minimal) {
+    const { lead, night, question } = ramadanOnMinimal;
+    if (lead?.prayer === 'Maghrib') minimalCaptionLead = { Maghrib: t('ramadan.iftar', 'Iftar') };
+    else if (lead?.prayer === 'Fajr') {
+      const ends = t('ramadan.suhoorEnds', 'Suhoor ends');
+      // The time isolated, as the prayer's own is beside it.
+      minimalCaptionLead = { Fajr: lead.imsak ? `${ends} \u2068${clockFormatter(lead.imsak)}\u2069` : ends };
+    }
+    if (question) {
+      // The one evening the footer is a door: it asks, and a tap answers.
+      minimalFooter = `${
+        question === 'start'
+          ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
+          : t('ramadan.askEndTitle', 'Eid, or the 30th day?')
+      } · ${t('ramadan.rowAnswer', 'Answer')}`;
+      // Not the function itself: a press hands its event over as `now`.
+      onMinimalFooterPress = () => requestRamadanAsk();
+    } else if (night != null) {
+      minimalFooter = [
+        cityOf(locationLabel),
+        `★ ${t('ramadan.nightOf', { night, defaultValue: 'Night {{night}} of Ramadan' })}`,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    }
+  }
   const todayGroups = groupDayRows(displayRowsFor(todayMap));
   const budgetInput = {
     viewport,
@@ -2178,6 +2231,24 @@ export function HomeScreen() {
             onOpenSettings={handleOpenSettings}
             minimal={minimal}
             footer={minimalFooter}
+            onFooterPress={onMinimalFooterPress}
+            captionLead={minimalCaptionLead}
+            timesSheetExtra={
+              minimal
+                ? close => (
+                    <View style={styles.sheetRamadan}>
+                      <RamadanQuestionRow bare today={phoneView?.today ?? state.today} />
+                      <OddNightRows bare today={phoneView?.today ?? state.today} />
+                      <RamadanCountdownCard
+                        today={phoneView?.today ?? state.today}
+                        tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
+                        bare
+                        onNavigate={close}
+                      />
+                    </View>
+                  )
+                : undefined
+            }
             footInset={tabBarInset}
             placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
             timesSource={minimalSource}
@@ -2514,6 +2585,9 @@ const styles = StyleSheet.create({
   // the hero takes whatever the table and the shortcut leave, so the sky
   // ends where the tab bar begins rather than above a band of nothing.
   scrollContentBleed: { paddingTop: 0, paddingHorizontal: 0, flexGrow: 1 },
+  // Ramadan's rows in Minimal's times sheet: their own edge-to-edge margin
+  // was cut for the page's padding, and the sheet's is wider.
+  sheetRamadan: { marginHorizontal: HOME_SCREEN_PADDING - SPACING.lg },
   // Grow, never shrink under the content — see TodayCard's `cardBleed`.
   fillColumn: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' },
   belowHero: { paddingHorizontal: HOME_SCREEN_PADDING, gap: SPACING.md },
