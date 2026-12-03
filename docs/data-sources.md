@@ -24,6 +24,11 @@ What ships today:
   downloads (`src/quran/tafsir.ts`, `translations.ts`, `wordMeanings.ts`;
   a `data-tafsir-<edition>` or `data-translation-<edition>` tag each, and
   `data-wordmeanings-v1`), served through the content mirrors.
+- **Word study** — the Quranic Arabic Corpus's four data files (word
+  meanings, morphology, lemma glosses, the dependency treebank), a
+  download pinned to one commit in `src/quran/wordStudy/wordStudySource.ts`
+  and mirrored verbatim as `data-qac-v1` with the corpus's notice; the
+  phone builds its index from them. Section below.
 - **The muṣḥaf** — the King Fahd Complex's QPC page fonts (v2, v4 and the
   v4 tajweed pair, one font per page, downloaded on demand; manifests in
   `src/quran/data/`), the Warsh riwāyah (`data-riwayah-v1`), tajweed
@@ -1037,3 +1042,61 @@ where the word would be: Mihrab does not redistribute the Warsh text, so
 the files carry FNV-1a hashes of each word and the app colours only a
 word whose text on the device hashes the same.
 
+## Word study: the Quranic Arabic Corpus, issue #147, 2026-12-03
+
+The plan and its measurements are `docs/quran-word-study-plan.md`; this is
+the record of what is downloaded, on what terms, and what was left out.
+
+### What is downloaded
+
+`kaisdukes/quranic-corpus-api` on GitHub, the data of the Quranic Arabic
+Corpus 2.0, by the corpus's author, Kais Dukes. Pinned commit
+`17a9062416eccc332111ef3e84f74072d709e187` (2023-09-04), files under
+`src/main/resources/data/`:
+
+| File | Bytes | SHA-256 | What it is |
+|---|---|---|---|
+| `translation/word-by-word.txt` | 858,475 | `f732efe12ed56c36c2f94525ed28f4b4e9a4290bdf31a2640bc210d6a9e015d5` | One English meaning per word, 77,429 lines |
+| `morphology.txt` | 2,617,763 | `f1d3417be9aac22d54fff9ddc34db0818d7f490d836471a0d9163b3a2c11c065` | Segments, parts of speech, lemmas, roots and features, one line per word |
+| `lemmas.txt` | 38,598 | `631fd141d1a0d7b771b638bf8a30a73c97391e5086af98978b9260062cf1ee04` | English glosses of 1,595 lemmas, mostly verbs |
+| `syntax.txt` | 1,925,133 | `9a9037b23c2d8309838171af1b1d4d99528a4f07f8298e97a9d7fa04ce952491` | The dependency treebank: 7,373 graphs over 2,436 āyahs (surahs 1–9 and 59–114) |
+
+The files carry no locations: line *n* is the *n*-th word of the muṣḥaf,
+and the bundled layouts have the same 77,429 words with the same count in
+every āyah (`__tests__/wordStudyAlignment.test.ts`).
+
+Mirror first, original second, the same bytes checked against the same
+pins: the release `data-qac-v1` of this repository
+(`scripts/mirror/build-mirror.js`, `MIRROR_ONLY=qac`; not marked Latest),
+then `raw.githubusercontent.com` at the pinned commit. The four files,
+`NOTICE.txt` and `manifest.json` were downloaded back from the release and
+matched by SHA-256 when it was published. Not offered in the browser (no
+storage there).
+
+### Terms
+
+- The corpus states its licence as the GNU GPL
+  (<https://corpus.quran.com/license.jsp>), which this AGPL-3.0 app can
+  include. Its terms ask that the source be clearly named, that a link be
+  made to corpus.quran.com, that its copyright notice be kept with verbatim
+  copies, and that the file not be changed.
+- So the four files are hosted and stored byte for byte; everything the
+  app derives is built on the device; the credit and the link are in
+  Settings → Attributions (and, with the feature, under the words it
+  shows); `scripts/word-study/NOTICE.txt` carries the corpus's notice and
+  travels with the mirrored files and the test excerpts.
+- The GitHub repository itself has no licence file; the basis is the
+  corpus's own licence page. The corpus's located morphology v0.4 (6,181,227
+  bytes, SHA-256
+  `910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d`)
+  carries the same terms in its header. It is used only to make the test
+  fixtures and is never shipped.
+
+### Looked at and left out
+
+| What | Why | What would change it |
+|---|---|---|
+| `irab.tsv` in the same repository (Arabic iʿrāb prose, 12 MB) | It is the text of *al-Iʿrāb al-Mufaṣṣal*, a modern book by a third party; the corpus states no terms for it | Stated terms from the book's rights holder |
+| The ontology of concepts | Not in the repository; only on the website | A published data file |
+| Tarteel's library (QUL): word-by-word in ten more languages, mutashābihāt, themes, topics | Every resource page says "Licence: Not yet confirmed", and a download needs an account | A licence stated on the resource's page |
+| `mustafa0x/quran-morphology` (Arabic-script fork with fixes) | No licence on the fork | Useful as a reference for the Arabic terms only; do not ship its files |

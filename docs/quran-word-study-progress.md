@@ -301,3 +301,56 @@ meanings and grammar"; Arabic "صرف الكلمات وإعرابها", chosen s
 not repeat "معاني الكلمات", the name of the QuranEnc set beside it),
 `downloads.wordStudySub`, `downloads.wordStudyUnfinished`,
 `wordStudy.doneBody`.
+
+---
+
+## T5 — Privacy, sources, attribution (2026-12-03)
+
+**What changed for the user.** Settings → Attributions lists "Word
+meanings, roots and grammar (downloaded, not bundled)" — Quranic Arabic
+Corpus · © 2011 Kais Dukes · GNU GPL — linked to corpus.quran.com, beside
+the QuranEnc word meanings. The privacy policy and the store description
+name the download.
+
+**Files.**
+- `PRIVACY_POLICY.md` — English and Swedish: in "Quran content, on
+  request", the word study download, from Mihrab's own GitHub release or,
+  failing that, the corpus's repository on `raw.githubusercontent.com`.
+  Effective date 2026-12-03 in both.
+- `scripts/copy/store/full.en.txt` — "word grammar" in the list of what is
+  downloaded when asked; `node scripts/build-copy.js` rewrote
+  `fastlane/metadata/android/en-US/full_description.txt`,
+  `fastlane/metadata/ios/en-US/description.txt` and
+  `branding/store/mihrab-play-store-listing.csv`.
+- The site's privacy card already says "and the downloads you ask for"
+  without listing them; unchanged.
+- `docs/data-sources.md` — a line under "Where things stand", and a
+  section: the four files with sizes and hashes, mirror and original,
+  the terms, and what was looked at and left out (plan §2.1, §2.5, §2.6).
+- `src/screens/settings/pages/AttributionsSettingsScreen.tsx` and
+  `attributions.wordStudy` in all 13 locales.
+- `__tests__/networkHosts.test.ts` — `corpus.quran.com` as a link the app
+  opens and never fetches. No new fetched host: `github.com` and
+  `raw.githubusercontent.com` were already in the policy.
+
+**Commands run and their result.**
+- `node scripts/build-copy.js` — wrote the three store files; `--check`
+  runs in preflight.
+- `npx jest networkHosts` — 30 passed. `npx tsc --noEmit` — clean.
+- `npm run preflight` — passed (11,797 tests; the F-Droid APK builds).
+
+**Checked on a device.** Not yet; the Attributions row is checked with
+T6's device run.
+
+**Not verified.** The row on a device (above).
+
+**Differences from the plan and why.**
+- The credit at the foot of the Words tab and of the root page (§3.4)
+  comes with those surfaces, in T6/T11 and T10.
+- No `CHANGELOG.md` line yet: a credit for a feature nobody can reach is
+  not news. The feature's line, with the credit, comes with T6.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** `attributions.wordStudy` in the eleven
+locales other than English and Swedish.

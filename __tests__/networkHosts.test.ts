@@ -20,6 +20,7 @@ const LINK_ONLY: Record<string, string> = {
   'quranpedia.net': 'attribution link (the data comes from api.quranpedia.net)',
   'alquran.cloud': 'attribution link; the text it derives from is bundled',
   'qul.tarteel.ai': 'attribution link',
+  'corpus.quran.com': 'attribution link (the word-study files come from GitHub, pinned)',
   'api-docs.quran.com': 'attribution link',
   'mp3quran.net': 'attribution link (the audio comes from cdn.mp3quran.net)',
   'mihrab.elghamri.se': 'the website, opened from About',

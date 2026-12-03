@@ -2183,6 +2183,7 @@
     "recitation": "Audio de récitation (44 récitateurs) : EveryAyah.com · synchronisation des mots : quran-align (CC BY 4.0)",
     "tafsir": "Éditions de tafsir ({{n}}) : Ibn Kathir, Maarif-ul-Quran, al-Muyassar, al-Mukhtasar, as-Sa’di, Ahsanul Bayaan, Abu Bakr Zakaria, Bayan ul-Quran",
     "wordMeanings": "Sens arabes des mots difficiles",
+    "wordStudy": "Sens des mots, racines et grammaire (téléchargé, non inclus)",
     "surahHeaderFont": "Calligraphie des en-têtes de sourates",
     "recitationWholeSurah": "Récitations de sourates entières (15) : mp3quran.net · minutage des versets aligné sur l’audio par Mihrab",
     "transliteration": "Translittérations du Coran, générées à partir du texte arabe ; vérifiées verset par verset, {{n}} versets corrigés",

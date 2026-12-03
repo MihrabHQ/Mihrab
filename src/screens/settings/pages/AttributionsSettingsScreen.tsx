@@ -212,6 +212,15 @@ export function AttributionsSettingsScreen() {
       url: 'https://quranenc.com/ar/browse/arabic_seraj',
     },
     {
+      // The corpus asks that its source be clearly named and linked
+      // (scripts/word-study/NOTICE.txt); the files ship verbatim with it.
+      label: t('attributions.wordStudy', {
+        defaultValue: 'Word meanings, roots and grammar (downloaded, not bundled)',
+      }),
+      sub: 'Quranic Arabic Corpus · © 2011 Kais Dukes · GNU GPL',
+      url: 'https://corpus.quran.com',
+    },
+    {
       label: t('attributions.sahihIntl', {
         defaultValue: 'Sahih International (English)',
       }),
