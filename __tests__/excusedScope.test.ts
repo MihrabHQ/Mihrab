@@ -30,6 +30,7 @@ import {
 import {
   excusedRowsToClear,
   fastExcusedFn,
+  fastLocked,
   needsScope,
   periodInRamadan,
   ramadanDaysToOffer,
@@ -37,6 +38,7 @@ import {
 import { addSlotDays } from '../src/excused/excusedSlots';
 import { excusedPrint } from '../src/excused/useExcusedPrint';
 import type { FastEntry } from '../src/fasting/fasting';
+import { computeCurrentStreak, withoutExcused, type JournalEntry } from '../src/journal/journal';
 
 afterAll(() => setHijriUserMonthStarts([]));
 
@@ -278,3 +280,74 @@ function overl(a: ExcusedPeriod, b: ExcusedPeriod): boolean {
   const { rangesOverlap } = require('../src/excused/excused') as typeof import('../src/excused/excused');
   return rangesOverlap(a, b);
 }
+
+/**
+ * WHAT THE LOG AND TODAY LOCK. The whole table, in one place:
+ *
+ *                      | prayers            | the day's fast
+ *   outside Ramadan    | locked             | never (a voluntary fast is not owed)
+ *   Ramadan, both/none | locked             | locked
+ *   Ramadan, prayer    | locked             | to be logged
+ *   Ramadan, fasting   | to be logged       | locked
+ *
+ * "Locked" is `excusedFnFor` for a prayer (the Log's greyed row, Today's
+ * check, the writers' second lock) and `fastLocked` for the fast.
+ */
+describe('what is locked, by the time of year and by what the period excuses', () => {
+  const o = opts();
+  void o;
+  const winterDay = '2026-12-02';
+  const ramadanDay = '2027-02-11';
+  const winter = (scope?: ExcusedScope) => store([P('w', s('2026-12-01', 'Fajr'), s('2026-12-05', 'Fajr'), scope)]);
+  const ramadan = (scope?: ExcusedScope) => store([P('r', s('2027-02-10', 'Fajr'), s('2027-02-13', 'Fajr'), scope)]);
+
+  it('outside Ramadan the prayers are locked and the fast never is, whatever was answered', () => {
+    for (const scope of [undefined, 'both', 'prayer'] as const) {
+      for (const p of EXCUSED_PRAYERS) expect(excusedFnFor(winter(scope))(winterDay, p)).toBe(true);
+      expect(fastLocked(winter(scope), winterDay, false)).toBe(false);
+    }
+    // Even a period that does excuse fasts: there is no fast owed to excuse.
+    expect(fastExcusedFn(winter('both'))(winterDay)).toBe(true);
+    expect(fastLocked(winter('both'), winterDay, false)).toBe(false);
+    expect(fastLocked(winter('fast'), winterDay, false)).toBe(false);
+  });
+
+  it.each([
+    [undefined, true, true],
+    ['both', true, true],
+    ['prayer', true, false],
+    ['fast', false, true],
+  ] as const)('in Ramadan, answered %s: prayers locked %s, fast locked %s', (scope, prayers, fast) => {
+    for (const p of EXCUSED_PRAYERS) expect(excusedFnFor(ramadan(scope))(ramadanDay, p)).toBe(prayers);
+    expect(fastLocked(ramadan(scope), ramadanDay, true)).toBe(fast);
+  });
+
+  it('locks nothing on a day the period does not reach, or while the feature is off', () => {
+    for (const p of EXCUSED_PRAYERS) expect(excusedFnFor(ramadan('both'))('2027-02-14', p)).toBe(false);
+    expect(fastLocked(ramadan('both'), '2027-02-14', true)).toBe(false);
+    const off = store(ramadan('both').periods, false);
+    for (const p of EXCUSED_PRAYERS) expect(excusedFnFor(off)(ramadanDay, p)).toBe(false);
+    expect(fastLocked(off, ramadanDay, true)).toBe(false);
+  });
+
+  it('a fasting-only period hides no logged prayer; a prayer-only one hides them and gives them back', () => {
+    const at = '2027-02-11T12:00:00.000Z';
+    const journal: JournalEntry[] = EXCUSED_PRAYERS.map(prayer => ({
+      date: ramadanDay,
+      prayer,
+      status: 'on-time' as const,
+      loggedAt: at,
+    }));
+    const now = new Date(2027, 1, 11, 23);
+    // Fasting only: the prayers were owed, are logged, and count.
+    expect(withoutExcused(journal, excusedFnFor(ramadan('fast')))).toBe(journal);
+    expect(computeCurrentStreak(journal, now, excusedFnFor(ramadan('fast')))).toBe(1);
+    // Prayer only: excused, so the day is skipped — neither counted nor a break.
+    expect(withoutExcused(journal, excusedFnFor(ramadan('prayer')))).toEqual([]);
+    expect(computeCurrentStreak(journal, now, excusedFnFor(ramadan('prayer')))).toBe(0);
+    // The period removed: every entry is back, the same list, the day counts.
+    const removed = store([{ ...ramadan('prayer').periods[0], deleted: true }]);
+    expect(withoutExcused(journal, excusedFnFor(removed))).toBe(journal);
+    expect(computeCurrentStreak(journal, now, excusedFnFor(removed))).toBe(1);
+  });
+});

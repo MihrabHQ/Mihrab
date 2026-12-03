@@ -41,6 +41,21 @@ export function fastExcusedFn(store: ExcusedStore): (date: string) => boolean {
   return date => live.some(p => touchesDay(p, date));
 }
 
+/**
+ * Is the fast of `date` greyed out on the Log — excused, and so not to be
+ * logged until the period no longer covers it?
+ *
+ * ONLY ON A RAMADAN DAY. Outside Ramadan no fast is owed, so there is none
+ * to be excused from: a voluntary fast stays loggable through any period.
+ * In Ramadan the period's own answer decides (`ExcusedScope`):
+ *   fasting only → the fast is locked, the prayers are logged as usual;
+ *   prayer only  → the prayers are locked (`excusedFn`), the fast is logged;
+ *   both, or not asked yet → both are locked.
+ */
+export function fastLocked(store: ExcusedStore, date: string, isRamadanDay: boolean): boolean {
+  return isRamadanDay && fastExcusedFn(store)(date);
+}
+
 /** The civil days a period touches, up to `today` for one still on. Bounded at a year. */
 function daysTouched(period: ExcusedPeriod, today: string): string[] {
   const out: string[] = [];

@@ -135,7 +135,7 @@ import {
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
 import { fastBalance, makeUpCountsOn } from '../fasting/balance';
 import { ODD_NIGHT_EVES } from '../ramadan/ramadanYear';
-import { fastExcusedFn } from '../excused/excusedRamadan';
+import { fastLocked } from '../excused/excusedRamadan';
 import { followToday } from '../journal/followToday';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
@@ -990,7 +990,7 @@ export function LogScreen() {
   // out, "prayer only" leaves it to be logged — as "fasting only" leaves
   // the prayers (`excusedFn` drops such a period).
   const dayFastExcused = useMemo(
-    () => ramadanDay != null && fastExcusedFn(excusedStore)(selected),
+    () => fastLocked(excusedStore, selected, ramadanDay != null),
     [excusedStore, selected, ramadanDay],
   );
   const [checkInOpen, setCheckInOpen] = useState(false);
@@ -1863,9 +1863,7 @@ export function LogScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('ramadan.fastNotFasted', 'Not fasted')}
                 onPress={markNotFasted}
-                disabled={dayFastExcused}
-                accessibilityState={{ disabled: dayFastExcused }}
-                style={[styles.fastCta, { backgroundColor: palette.controlBg }, dayFastExcused && styles.fastCtaOff]}>
+                style={[styles.fastCta, { backgroundColor: palette.controlBg }]}>
                 <Text style={[styles.fastCtaLabel, { color: palette.text }]}>
                   {t('ramadan.fastNotFasted', 'Not fasted')}
                 </Text>
@@ -1878,11 +1876,10 @@ export function LogScreen() {
               accessibilityLabel={
                 dayFastState !== 'blank' ? t('log.unmarkFasted') : t('log.markFasted')
               }
+              // Never greyed out by an excused period: this row is the
+              // voluntary fast's (it is not drawn in Ramadan), and a fast
+              // that is not owed has nothing to be excused from.
               onPress={toggleFast}
-              // The day's fast is excused: greyed out with the rest of the
-              // day, until the period no longer covers it.
-              disabled={dayFastExcused}
-              accessibilityState={{ disabled: dayFastExcused }}
               style={[
                 styles.fastCta,
                 {
@@ -1890,7 +1887,6 @@ export function LogScreen() {
                     ? palette.controlBg
                     : palette.accentSolid,
                 },
-                dayFastExcused && styles.fastCtaOff,
               ]}
             >
               <Text
@@ -2186,7 +2182,6 @@ const styles = StyleSheet.create({
   fastSection: { paddingVertical: SPACING.sm },
   fastState: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   fastMeta: { fontSize: TYPE.footnote.fontSize, marginTop: 2 },
-  fastCtaOff: { opacity: 0.4 },
   fastCta: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.md },
   fastCtaLabel: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   /** The swipeable day page: one card surface holding the whole day. */

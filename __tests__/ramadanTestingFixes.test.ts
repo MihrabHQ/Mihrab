@@ -35,10 +35,10 @@ describe("the Log's Ramadan fast row", () => {
   });
 
   it('says the fast is excused instead of offering Fasted / Not fasted', () => {
-    expect(log).toContain("fastExcusedFn(excusedStore)(selected)");
-    // Only in Ramadan: a voluntary fast is not owed, so a period does not grey it out.
-    expect(log).toMatch(/\(\) => ramadanDay != null && fastExcusedFn\(excusedStore\)\(selected\),/);
-    expect(log.match(/disabled=\{dayFastExcused\}/g)).toHaveLength(2);
+    // Only on a Ramadan day (`fastLocked`): a voluntary fast is not owed,
+    // so a period never greys it out — the foot row takes no such state.
+    expect(log).toContain("fastLocked(excusedStore, selected, ramadanDay != null)");
+    expect(log).not.toMatch(/disabled=\{dayFastExcused\}/);
     // Whatever was recorded for the day: excused wins, and the record is kept.
     expect(log).toMatch(/\{dayFastExcused \? \(/);
   });
