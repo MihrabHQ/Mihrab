@@ -10,7 +10,8 @@ newest last. On `main`.
 **What changed for the user.** Nothing.
 
 **Files.**
-- `scripts/word-study/pins.json` (new): the repository, the commit, and the
+- `scripts/word-study/pins.json` (new; replaced in T3 by
+  `src/quran/wordStudy/wordStudySource.ts`): the repository, the commit, and the
   four files' paths, sizes and SHA-256s; and the located v0.4 file used
   only to make fixtures. The one place the pins are written; T4's
   `wordStudySource.ts` will be tested against it.
@@ -136,6 +137,67 @@ beside the excerpts is the corpus's.
 - **`lemmas.txt` is not verbs only**: 1,478 of its 1,595 lemmas are
   verbs, the rest names, nouns and a few particles; 15 lines add a third
   column, a one-word English key, which is not used.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** None.
+
+---
+
+## T3 — Mirror (2026-12-03)
+
+**What changed for the user.** Nothing in the app yet. The release
+`data-qac-v1` now exists on `MihrabHQ/Mihrab` (not Latest).
+
+**Files.**
+- `src/quran/wordStudy/wordStudySource.ts` (new) — the one place the pins
+  live (§3.3 placed it in T4; it came forward so the mirror and the
+  fixtures read the same pins): repository, commit, directory, the four
+  files' names, paths, sizes and SHA-256s; `wordStudyOriginalUrl`
+  (pinned commit), `wordStudyMirrorUrl`, `WORD_STUDY_DOWNLOAD_BYTES`.
+- `src/config/mirrors.ts` — `MIRROR_TAGS.qac = 'data-qac-v1'`.
+- `scripts/word-study/source.js` (new) — reads those pins out of the
+  TypeScript for the scripts.
+- `scripts/word-study/pins.json` — removed. `make-fixtures.js` reads the
+  pins through `source.js`; the v0.4 reference, used only there, is a
+  constant in that script. The fixtures rebuild byte-identical.
+- `scripts/mirror/build-mirror.js` — `mirrorQac()`: fetches each file at
+  the pinned commit, stops on any size or hash mismatch, writes the four
+  files, `NOTICE.txt` (`scripts/word-study/NOTICE.txt`, verbatim) and
+  `manifest.json` (`{ v, repository, commit, files: [{ name, bytes,
+  sha256 }] }`). `MIRROR_ONLY=qac` builds it alone; a full run includes
+  it. The publish commands are in the script's header, as §3.1 asks.
+- `__tests__/wordStudySource.test.ts` (new) — the scripts read exactly
+  the app's pins; the mirror URL; the original URL names the commit.
+
+**Commands run and their result.**
+- `gh release view -R MihrabHQ/Mihrab` before: Latest is `v2.41.0`;
+  `data-qac-v1` did not exist.
+- `MIRROR_ONLY=qac node scripts/mirror/build-mirror.js` — six files in
+  `/tmp/mihrab-mirror/data-qac-v1`; the four data files' SHA-256s equal
+  the pins; `NOTICE.txt` equals the repository's.
+- `gh release create data-qac-v1 -R MihrabHQ/Mihrab --latest=false --title
+  "Data mirror: data-qac-v1" --notes "…"` and `gh release upload
+  data-qac-v1 … /tmp/mihrab-mirror/data-qac-v1/*` — exit 0.
+  https://github.com/MihrabHQ/Mihrab/releases/tag/data-qac-v1
+- `gh release list` after: Latest is still `v2.41.0`; the new release is
+  not a draft or a prerelease and has 6 assets.
+- Every asset fetched back with `curl -L` from
+  `https://github.com/MihrabHQ/Mihrab/releases/download/data-qac-v1/<name>`
+  — all 200, all six SHA-256s equal to the built ones.
+- `npx jest wordStudySource` — 3 passed.
+- `npm run preflight` — passed (11,771 tests; the F-Droid APK builds).
+
+**Checked on a device.** Nothing to check.
+
+**Not verified.** Nothing outstanding for this task.
+
+**Differences from the plan and why.**
+- `wordStudySource.ts` was written here instead of in T4, and
+  `pins.json` was dropped, so the pins exist once.
+- `manifest.json` also names the repository, beside `v`, `commit` and
+  `files`. The app never reads it (§3.3); it is for a person looking at
+  the release.
 
 **For the maintainer to decide.** Nothing.
 

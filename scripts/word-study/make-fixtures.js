@@ -5,7 +5,8 @@
  *   node scripts/word-study/make-fixtures.js [cacheDir]   (default /tmp/mihrab-word-study)
  *
  * Fetches the four pinned files of the Quranic Arabic Corpus
- * (scripts/word-study/pins.json) and the corpus's located morphology v0.4,
+ * (pinned in src/quran/wordStudy/wordStudySource.ts) and the corpus's
+ * located morphology v0.4 (LOCATED_REFERENCE below),
  * checks every one against its size and SHA-256, and writes into
  * __tests__/fixtures/wordStudy/:
  *
@@ -27,7 +28,20 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..', '..');
-const pins = require('./pins.json');
+const { readWordStudySource } = require('./source');
+
+const source = readWordStudySource();
+/**
+ * The corpus's located morphology v0.4 (Kais Dukes, GNU GPL), used only
+ * here, to place the unlocated lines of the four files. Never shipped and
+ * never read by the app. The corpus offers it only through an e-mail form,
+ * so this is a copy on GitHub (Git LFS), pinned by its hash.
+ */
+const LOCATED_REFERENCE = {
+  url: 'https://media.githubusercontent.com/media/AhmedSaadi0/quran-words/HEAD/data/quranic-corpus-morphology-0.4.txt',
+  bytes: 6181227,
+  sha256: '910b721a8f04f4334ac5d4c62b19e858f5d720c525bb975f2e750ea2c6bb532d',
+};
 const cache = path.resolve(process.argv[2] || '/tmp/mihrab-word-study');
 const out = path.join(root, '__tests__', 'fixtures', 'wordStudy');
 
@@ -61,12 +75,11 @@ async function main() {
   fs.mkdirSync(cache, { recursive: true });
   fs.mkdirSync(out, { recursive: true });
 
-  const base = `https://raw.githubusercontent.com/${pins.repository}/${pins.commit}/${pins.dir}`;
   const files = {};
-  for (const f of pins.files) {
-    files[f.name] = await pinned(f.name, `${base}/${f.path}`, f.bytes, f.sha256);
+  for (const f of source.files) {
+    files[f.name] = await pinned(f.name, source.original(f), f.bytes, f.sha256);
   }
-  const ref = pins.locatedReference;
+  const ref = LOCATED_REFERENCE;
   const v04 = await pinned('morphology-0.4.txt', ref.url, ref.bytes, ref.sha256);
 
   // ── Locations, from v0.4: one entry per WORD, in muṣḥaf order ─────────

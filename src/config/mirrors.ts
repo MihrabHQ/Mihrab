@@ -32,6 +32,12 @@ export const MIRROR_TAGS = {
    * read by installed apps — a change that breaks it is a new tag.
    */
   hadith: 'data-hadith-v1',
+  /**
+   * The Quranic Arabic Corpus's four data files for word study, verbatim
+   * at the commit `src/quran/wordStudy/wordStudySource.ts` pins, with the
+   * corpus's notice and a manifest. A change to any file is a new tag.
+   */
+  qac: 'data-qac-v1',
 } as const;
 
 /**

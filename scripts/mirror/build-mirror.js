@@ -23,6 +23,20 @@
  *   data-wordmeanings-v1   <surah>.json                (QuranEnc arabic_seraj)
  *   data-riwayah-v1        <id>.json, each face, licence (Quranpedia / KFGQPC)
  *   data-indopak-v1        text, font and both licences (DigitalKhatt, pinned commit)
+ *   data-qac-v1            the Quranic Arabic Corpus's four data files, its
+ *                          NOTICE.txt and manifest.json (kaisdukes/quranic-corpus-api,
+ *                          pinned commit; GNU GPL, verbatim)
+ *
+ * The word-study mirror alone (it changes only with a new pin):
+ *
+ *   MIRROR_ONLY=qac node scripts/mirror/build-mirror.js
+ *   gh release create data-qac-v1 -R MihrabHQ/Mihrab --latest=false \
+ *     --title "Data mirror: data-qac-v1" \
+ *     --notes "Mirror of open data the app downloads (built by scripts/mirror/build-mirror.js). The app reads these first and falls back to the original host. Not an app release."
+ *   gh release upload data-qac-v1 -R MihrabHQ/Mihrab /tmp/mihrab-mirror/data-qac-v1/*
+ *
+ * then download every asset back and compare its SHA-256. --latest=false
+ * always: Obtainium installs whatever release is marked Latest.
  */
 const fs = require('fs');
 const path = require('path');
@@ -124,6 +138,12 @@ const INDOPAK_FILES = Object.fromEntries([
 ]);
 if (Object.keys(INDOPAK_FILES).length !== 3) throw new Error('indopakSource.ts: expected two files');
 
+// The Quranic Arabic Corpus, for word study: read from
+// `src/quran/wordStudy/wordStudySource.ts`, the one place the pins live.
+const { readWordStudySource } = require('../word-study/source');
+const QAC = readWordStudySource();
+const QAC_TAG = /qac: '([^']+)'/.exec(fs.readFileSync(path.join(root, 'src/config/mirrors.ts'), 'utf8'))[1];
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /**
@@ -184,9 +204,36 @@ function have(tag, name) {
   }
 }
 
+/**
+ * The four corpus files, byte for byte, each checked against its pin before
+ * it is written; the notice the corpus asks to travel with verbatim copies;
+ * and a manifest. Any mismatch stops the build with nothing half-written
+ * mattering: the release is uploaded only after the whole tag is built.
+ */
+async function mirrorQac() {
+  const crypto = require('crypto');
+  const manifest = { v: 1, repository: QAC.repo, commit: QAC.commit, files: [] };
+  for (const f of QAC.files) {
+    const buf = await get(QAC.original(f));
+    if (!buf) throw new Error('qac 404 ' + f.name);
+    const hash = crypto.createHash('sha256').update(buf).digest('hex');
+    if (buf.length !== f.bytes) throw new Error(`qac ${f.name}: ${buf.length} bytes, pinned ${f.bytes}`);
+    if (hash !== f.sha256) throw new Error(`qac ${f.name}: SHA-256 is not the pinned one`);
+    put(QAC_TAG, f.name, buf);
+    manifest.files.push({ name: f.name, bytes: f.bytes, sha256: f.sha256 });
+  }
+  put(QAC_TAG, 'NOTICE.txt', fs.readFileSync(path.join(__dirname, '..', 'word-study', 'NOTICE.txt')));
+  put(QAC_TAG, 'manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'));
+  return { tag: QAC_TAG, commit: QAC.commit, files: manifest.files.length + 2 };
+}
+
 (async () => {
   const surahs = Array.from({ length: 114 }, (_, i) => i + 1);
   const report = {};
+  if (ONLY === 'qac') {
+    console.log(JSON.stringify({ qac: await mirrorQac() }, null, 2));
+    return;
+  }
 
   // A surah upstream has no file for is simply absent (the app treats a
   // mirror 404 as "ask upstream"). A surah that answers but not with rows
@@ -278,5 +325,6 @@ function have(tag, name) {
   // The repo ships no OFL file; the font's own notice plus the OFL 1.1 text.
   put('data-indopak-v1', 'OFL-DigitalKhattIndoPak.txt', fs.readFileSync(path.join(__dirname, 'OFL-DigitalKhattIndoPak.txt')));
   report.indopak = { commit: INDOPAK_COMMIT, files: Object.keys(INDOPAK_FILES).length + 1 };
+  report.qac = await mirrorQac();
   console.log(JSON.stringify(report));
 })().catch(e => { console.error(e); process.exit(1); });
