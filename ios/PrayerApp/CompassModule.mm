@@ -11,7 +11,9 @@ RCT_EXPORT_MODULE(CompassModule)
 
 - (void)startUpdates:(double)latitude longitude:(double)longitude
 {
-  [self startUpdates];
+  // The coordinates are for magnetic declination: without a location fix
+  // CoreLocation has no true heading to give (CompassModule.swift).
+  [self beginWithLatitude:latitude longitude:longitude];
 }
 
 // Not on this platform (the contract is one for all of them): sensorsAccess, hasSystemCompass, openSystemCompass.

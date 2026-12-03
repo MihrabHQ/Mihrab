@@ -179,7 +179,7 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `PrayerWidget` | `PrayerWidgetModule.kt` | `PrayerWidget.mm` + `WidgetTimelineReloader.swift` | `src/native/PrayerWidget.ts` | Push JSON payload to home-screen widget; reload widget timeline |
 | `MihrabLiveActivity` | `MihrabLiveActivityModule.kt` | — | `src/native/MihrabLiveActivity.ts` | Post Android Live Activity ongoing notification with progress bar + chronometer + Android 16 chip metadata |
 | `PrayerLiveActivity` | — | `PrayerLiveActivity.swift` + `.mm` | `src/native/PrayerLiveActivity.ts` | Start/update/end iOS ActivityKit Live Activity (Lock Screen + Dynamic Island) |
-| `Compass` | `CompassModule.kt` | `CompassModule.swift` + `.mm` | `src/hooks/useQiblaCompass.ts` | Magnetometer stream for Qibla compass |
+| `Compass` | `CompassModule.kt` | `CompassModule.swift` + `.mm`, with `MagneticDeclination.swift` and `CompassReading.swift` (tested by `ios/CompassTests/run.sh`) | `src/native/CompassModule.ts`, read by `src/screens/compass/useCompassSensor.ts` | A steady stream of headings from TRUE north for the Qibla compass |
 | `PrayerBuildInfo` | `PrayerBuildInfoModule.kt` | `PrayerBuildInfo.mm` | `src/native/PrayerBuildInfo.ts` | Exposes the Android product flavor (`play` / `fdroid` / `github`) |
 | `AppVersion` | `AppVersionModule.kt` | `AppVersion.mm` | inline | Exposes versionName + versionCode |
 | `SystemTheme` | `SystemThemeModule.kt` | — | inline | Material You dynamic-color current accent |
