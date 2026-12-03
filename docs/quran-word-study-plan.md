@@ -16,18 +16,33 @@ on a device, what was not verified, differences from this plan and why.
 
 ## 1. What is being built
 
-For a reader on the Ḥafṣ muṣḥaf, in the āyah sheet:
+**The word is the way in.** A reader meets a word on the page and wants to
+know what it means; they should not have to know that word study lives in
+a tab somewhere. So there is one place a word is explained — the **word
+card**, part of the āyah sheet — and every surface where a word can be
+touched leads to it.
 
-1. A **Words** tab: each word of the āyah with its English meaning, its
-   root and lemma, and its grammar in the app's language.
-2. A **root page**: every other place a root appears, grouped by surah.
-3. A **Grammar** (iʿrāb) section on the āyahs the corpus has analysed: the
-   relations between the words, as a list. The drawn diagram is a later
-   task (T9) and not part of the first release.
+For a reader on the Ḥafṣ muṣḥaf:
+
+1. **The word card** (§5.1): the word, its meaning, its root and lemma, a
+   line of grammar, and a way to hear it. Three layers, the first always
+   shown, the others one tap away.
+2. **From the muṣḥaf** (§5.2): tapping a word opens the āyah sheet, as it
+   does today, with *that word's* card already showing.
+3. **From the word reader** (§5.3): a word that was held and heard also
+   shows its meaning for a few seconds.
+4. **Word by word in the verse view** (§5.4): each word with its meaning
+   (or its root) under it — what issue #147 asks for.
+5. **Roots** (§5.5): a page listing every place a root appears, reached
+   from the card and from the Qur'an search.
+6. **The āyah's words and grammar** (§5.6): the Words tab of the sheet —
+   all the words at once, and the iʿrāb relations where the corpus has
+   them. The drawn diagram is a later task.
 
 All of it is one optional download (about 5.4 MB), run by the Quran
 download manager, mirror first and the original second. Nothing is bundled
-and nothing is fetched until the reader asks.
+and nothing is fetched until the reader asks. Until it is downloaded the
+app looks exactly as it does now, except for one quiet tab and one switch.
 
 ## 2. Phase 0 — what was measured (2026-12-03)
 
@@ -225,9 +240,10 @@ Built once from the stored files; never downloaded.
   meta.json         { v, builtAt, sourceCommit }
 ```
 
-- **Word record**: `{ m: meaning, p: prefixes[], pos, lem, root?, f:
-  features[], pr?: suffixPronoun, sp?: special }`, with `lem` and `root`
-  already in Arabic script and `m` exactly as published.
+- **Word record**: `{ m: meaning, p: prefixes[], pos, lem, g?: lemmaGloss,
+  root?, f: features[], pr?: suffixPronoun, sp?: special }`, with `lem`
+  and `root` already in Arabic script, `m` exactly as published, and `g`
+  the verb lemma's gloss from `lemmas.txt` where it has one.
 - **Mapping lines to words**: walk the surahs with the per-āyah word
   counts from the bundled layout (`getPageLayoutIn(page, 'v2')`, medallions
   left out). Stop with an error, and write nothing, if the total is not
@@ -236,8 +252,12 @@ Built once from the stored files; never downloaded.
   corpus's extended table. Every character listed in §2.3 must map; an
   unmapped character fails the build of the index (and the test), never
   passes through as Latin.
-- **`roots.json`**: `{ [rootArabic]: [[surah, ayah, position], …] }`, in
-  muṣḥaf order. Read lazily, only by the root page.
+- **`roots.json`**: `{ [rootArabic]: { n, surahs, lemmas: [lemma, …],
+  at: [[surah, ayah, position, lemmaIndex], …] } }`, occurrences in muṣḥaf
+  order. It gives the card its count and the root page its list and its
+  forms without opening 114 surah files; the page reads a surah's file
+  only for the rows on screen (their meanings). About 1 MB: read lazily,
+  on the first card that needs a count, and kept in memory after.
 - **Graphs**: parse `syntax.txt` into `{ nodes, phrases, edges }` with word
   nodes as `[surah, ayah, position, segment]`; store each graph under every
   āyah one of its `word(...)` nodes belongs to (not `reference` nodes).
@@ -248,67 +268,296 @@ Built once from the stored files; never downloaded.
 
 ## 5. The interface
 
-Only where `resolveRiwayah(prefs.riwayah)` is Ḥafṣ: the positions are
-Ḥafṣ's words. Another riwayah does not see the tab.
+**Where it applies.** Only where `resolveRiwayah(prefs.riwayah)` is Ḥafṣ:
+the positions are Ḥafṣ's words. Under another riwayah none of §5 is shown
+— no tab, no switch, no card.
 
-### 5.1 The Words tab
+**One hook for the data.** `useWordStudy(surah, ayah)` in
+`src/quran/wordStudy/useWordStudy.ts` returns `{ state: 'absent' |
+'loading' | 'ready', words, graphs }` from the per-surah index file (kept
+in memory once read, as `wordMeanings.ts` keeps its files). Every surface
+below reads through it; none touches the file system or the network.
 
-- `AyahSheetPanel` gains `'words'` (`quranTypes.ts`; `coerceSheetPanel`
-  in `quranState.ts` — additive, an older app reads it as `none`). The tab
-  sits after Tajweed. It is offered whether or not the set is downloaded.
-- **Not downloaded**: one line saying what it is and its size, and a
-  button that starts the `wordStudy` job; progress shows in place. No
-  network request before the button.
-- **Downloaded**: one row per word, in reading order (right to left):
-  - the word, drawn as the sheet's āyah is (`TajweedWordGlyph`, or the
-    plain page font when the colours are off);
-  - its meaning in English — hidden when the app's language is Arabic;
-  - root and lemma; the root is a button to the root page; a word with no
-    root shows none;
-  - one line of grammar built from the tags, in the app's language:
-    "Noun · masculine · genitive", "Verb · imperfect · form X · 1st
-    person plural", with its prefixes named ("with the preposition بـ").
-- Tapping a word in the āyah at the top of the sheet scrolls to and
-  marks its row; the word audio keeps its present behaviour.
+### 5.1 The word card
+
+One component, `src/quran/wordStudy/WordCard.tsx`, drawn inside the āyah
+sheet directly under the āyah at its top (above the tabs). It shows the
+**selected word** of the sheet's āyah; with no word selected it is not
+drawn. It is never a second modal: the sheet is already open, and a sheet
+over a sheet is what makes a feature feel heavy.
+
+**Layer 1 — always shown (one row, the "word line"):**
+
+- the word, drawn as the sheet draws the āyah (`TajweedWordGlyph`, in the
+  tajwīd set when the colours are on and the plain page font when not —
+  the component needs the `glyphs` prop `TajweedAyahGlyphs` already has);
+- its meaning, exactly as the corpus writes it, brackets included ("(of)
+  Allah" — the brackets mark words the Arabic implies);
+- a play button that reads the word (`speakWord(surah, ayah, position)`,
+  as the Tajweed tab's tap does); absent when the word reader cannot read
+  this word;
+- a chevron: the row is a button that opens layers 2 and 3.
+
+**Layer 2 — on expanding:**
+
+- **Root**, spaced (ر ح م), as a button: "Root ر ح م · 339 places ›"
+  opens the root page (§5.5). The count comes from `roots.json`. A word
+  with no root (a particle, a pronoun, most names) has no such row.
+- **Lemma** (the dictionary form), and for a verb the corpus's gloss of
+  it from `lemmas.txt` ("to come, to bring").
+
+**Layer 3 — in the same expansion, under a small "Grammar" heading:**
+
+- One sentence built from the tags, in the app's language: "Noun ·
+  masculine · genitive"; "Verb · imperfect · form X · 1st person plural";
+  then its parts when it has any: "With: the conjunction وَ, the
+  preposition بِ"; "Attached pronoun: 3rd person masculine plural".
+- Never a raw tag. A tag with no label is a test failure (§5.7), not a
+  string on screen.
+
+**Whether it is expanded is remembered** for the sitting (component
+state in the sheet, not a stored preference): a reader studying grammar
+taps through several words and should not reopen it each time.
+
+**In Arabic** (`i18n.language === 'ar'`): layer 1 shows the root in place
+of the English meaning (the meaning line is hidden entirely — an Arabic
+reader gains nothing from an English gloss), and the card opens already
+expanded.
+
+**Selecting a word.** The āyah at the top of the sheet is already drawn
+by `TajweedAyahGlyphs` with `onWordPress`. A tap on a word there selects
+it: the card shows it, and the word is washed in `palette.accentBg`
+(through the same mark the recitation highlight uses, so there is one
+highlight, not two). Tapping the selected word again deselects it and the
+card goes. While the Tajweed tab is open a tap also reads the word, as it
+does today — that behaviour is kept, not replaced. The end-of-āyah
+medallion (`isEnd`) selects nothing.
+
+**Credit.** Under the expanded card, one muted line: "Quranic Arabic
+Corpus", linked to corpus.quran.com.
+
+**When the set is not downloaded** the card is simply not drawn, and
+taps on the sheet's words do what they do today. The way in is the Words
+tab (§5.6) and the switch (§5.4); the card never nags.
+
+### 5.2 From the muṣḥaf
+
+Today a tap on a word of the page opens the āyah sheet for its āyah
+(`MushafTextPage` → `onWordPress(ref, word)` → `MushafTextPageSurface` →
+`onWordPress(ref, page)` → `openSelection` in `MushafPhoneReader` /
+`MushafSpreadReader`), and the word is dropped on the way.
+
+- Carry it: the reader's selection gains the word's `position`
+  (`AyahRef` stays as it is; add an optional `position` beside it where
+  the selection is kept, so nothing that reads an `AyahRef` changes).
+- `AyahActionSheet` gains the prop `word?: number`. When the set is
+  ready and `word` is given, the sheet opens with that word selected and
+  its card showing (layer 1 only, unless Arabic).
+- The long-press path (`onWordLongPress`, used when the word reader is
+  off) does the same.
+- Opening the sheet any other way (the header button, a bookmark, the
+  verse view's card) passes no word, and no card is shown until a word
+  in the sheet is tapped.
+- The page's own selection wash stays on the whole āyah, as today. Do not
+  add a word-level wash on the page: the sheet covers most of it, and two
+  kinds of selection on one page is a new thing to explain.
+
+Nothing about the tap changes for a reader without the download.
+
+### 5.3 From the word reader
+
+With the word reader on, a hold picks a word and lifting reads it
+(`audio/wordReader.ts`: `hold`, `release`). Add, in the place
+`WordReaderNotice` already uses at the foot of `MushafReader`:
+
+- When a release has a word and the set is ready, show a chip for four
+  seconds: the word and its meaning ("ٱلرَّحِيمِ — the Most Merciful"), or
+  the word and its root in Arabic. Shown whether or not audio played, so
+  a word with no timing still answers the hold with something.
+- A tap on the chip opens the āyah sheet with that word selected (§5.2).
+  It is dismissed by its timer, by a tap elsewhere, or by the next hold.
+- The chip and `WordReaderNotice` never show together: the notice (a
+  reason there was silence) wins, and the chip follows it if both apply.
+- New module-level listener beside `onWordReaderSilent`:
+  `onWordReaderRead(fn: (word: MushafWord) => void)`, called from
+  `release` once per hold. Keep `wordReader.ts` free of UI and of the
+  word-study store: the listener hands over the word, the component
+  looks it up.
+
+### 5.4 Word by word in the verse view
+
+`TranslationSurahScreen` draws each āyah as a card: the Arabic, then the
+companion text. Add a mode in which the Arabic is drawn as **word
+blocks**, each word with one line under it.
+
+**The switch.** A new preference `wordByWord: boolean` (default false) in
+`QuranPrefs` (`quranTypes.ts`, its default and coercion in
+`quranState.ts`; additive). Its control sits in the header block of the
+list beside "Translation: … choose": a row "Word by word" with a switch.
+Turning it on when the set is absent opens a confirmation in the app's
+own sheet style (never a system alert): what it is, "about 5 MB", Download
+/ Not now. Download starts the `wordStudy` job and turns the mode on; the
+blocks appear as soon as the index is built (until then the āyahs draw as
+before, with the download strip showing progress). Not now leaves it off.
+
+**What is under each word.** `wordByWordLine: 'meaning' | 'root'`,
+default by language at first use — `'root'` when the app is in Arabic,
+`'meaning'` otherwise — and changeable in Settings → Quran, under the
+verse-by-verse group: "Under each word: Meaning · Root". A word with no
+root shows an empty line in root mode (the block keeps its height).
+
+**The block.**
+
+- Top: the word as one glyph, `TajweedWordGlyph` (tajwīd set when the
+  colours are on, plain page font otherwise), at the size the coloured
+  āyah uses (`AYAH_GLYPH_SIZE`, 30).
+- Bottom: the line under it, centred, `TYPE.caption` scaled by the
+  reading scale (`readingText.style`), `palette.muted`, at most two lines,
+  `maxWidth` 9 em of the caption size; the block is as wide as the wider
+  of its two parts plus `SPACING.xs` each side.
+- Blocks flow right to left and wrap: a container with `flexDirection:
+  'row'`, `flexWrap: 'wrap'`, `direction: 'rtl'`, `rowGap: SPACING.sm`.
+  **Check it in an LTR app language and in Arabic and Urdu, on both
+  platforms** — the direction of a wrapped row is the place this app has
+  been bitten before; the first word must be at the right in every one.
+- The āyah's end medallion is the last block, with nothing under it.
+- A surah's first āyah: the basmalah is a plain line above the blocks,
+  as the coloured āyah has it now (`leadingBasmalah`).
+- A block is a button: a tap opens the āyah sheet with that word
+  selected (§5.2). Accessibility label: the word's text and its meaning.
+  The card's own press (anywhere outside a block) is unchanged.
+
+**The word being recited** is washed in `palette.accentBg`, block and
+all, from `activeWord` — which also gives back the highlight the coloured
+āyah lost when it moved to page fonts.
+
+**Without page fonts** (the muṣḥaf fonts not on the device, or a font
+that failed — `TajweedAyahGlyphs`' `fallback` case): the blocks are drawn
+from the bundled text instead. Split the āyah's text on spaces and map
+tokens to counted words with `countedWordIndices(surah, ayah, words)`
+(`audio/countedWords.ts`): a pause-mark token joins the block before it,
+and the basmalah's four tokens are the line above. Each block's word is a
+`<Text>` in the Qur'an face with the bottom room `ayahArabic` now has.
+If the token count cannot be mapped to the corpus's word count for an
+āyah, that āyah is drawn as plain text with no blocks: never a meaning
+under the wrong word.
+
+**Where the mode is off, whatever the switch says:**
+
+- a hidden āyah (Hifz review, or "hide while reviewing"): the mask is
+  drawn as today. Once the āyah is revealed it draws as blocks only
+  outside a Hifz review — in a review the revealed āyah stays plain, since
+  the reader is checking their recitation against the text, not studying;
+- a riwayah other than Ḥafṣ, including a review in another riwayah's own
+  text (`ownText`);
+- an āyah whose set is not ready.
+
+**Cost.** One native view per word: 2:282 has 128. Memoise the row on
+`(surah, ayah, mode, colours, lit word, set state)`, keep the list's
+window as it is, and measure a scroll through Al-Baqarah on the emulator
+and a mid-range phone before calling it done; record the numbers. If it
+drops frames, draw a line of blocks' glyphs with one `GlyphLine` per
+visual row (the native view takes runs with gaps) and lay the captions
+out beneath by the same measured advances — but only if measurement says
+so.
+
+### 5.5 Roots
+
+**The page.** A screen `QuranRoot` in the root stack (route param: the
+root in Arabic letters, unspaced). Header: the root spaced (ر ح م). Then:
+
+- one line: "339 places in 62 surahs" (counts from `roots.json`);
+- the forms: the distinct lemmas this root appears as, each with its
+  count, most frequent first, as chips; tapping one filters the list to
+  it, tapping again clears the filter;
+- the occurrences, a virtualised section list grouped by surah (the
+  largest root has 2,851 entries): each row the reference (2:163), the
+  word, its meaning, and the āyah's text with the word marked. A row
+  opens the reader at that āyah (`QuranSurah` with `scrollToAyah`).
+
+The āyah text of a row is the bundled text; the word is marked through
+the same token mapping §5.4's fallback uses, and left unmarked where the
+mapping fails.
+
+**From search.** In the Qur'an tab's search (`QuranScreen`, `searchQuran`
+in `quran/search.ts`): when the set is ready and the query, after
+`normalizeArabic` and with spaces removed, is three or four Arabic
+letters that are a key of `roots.json` (keys compared after the same
+normalisation, so أ إ آ ا are one), show one row above the text results:
+"Root ر ح م · 339 places ›", opening the page. Typed in Latin, or with
+the set absent, nothing changes.
+
+**From the card:** §5.1, layer 2.
+
+### 5.6 The Words tab (the āyah's words, and its grammar)
+
+`AyahSheetPanel` gains `'words'` (`quranTypes.ts`; `coerceSheetPanel` in
+`quranState.ts` — additive, an older app reads it as `none`). The tab
+sits after Tajweed, and is there whether or not the set is downloaded —
+it is the one place a reader who has never heard of the feature can find
+it.
+
+- **Not downloaded:** two lines saying what it is ("The meaning, root
+  and grammar of every word, from the Quranic Arabic Corpus. About
+  5 MB.") and a button that starts the `wordStudy` job; progress shows in
+  place, then the content. No request before the button.
+- **Downloaded:** a compact list, one row per word in reading order: the
+  word, its meaning, its root. A tap on a row selects that word (the card
+  at the top shows it, and the sheet scrolls so the card is in view). The
+  selected word's row is marked. This is an overview: grammar lives in the
+  card, not in forty rows of tags.
+- **Grammar (iʿrāb)**, under the list, on an āyah that has graphs: one
+  line per relation, dependent first — the dependent's words, the
+  relation's name, the head's words. A hidden node is shown in brackets
+  with its kind ("(implied pronoun نَحْنُ)", "(implied verb)"). A phrase
+  node is shown as its span of words. A `reference` node carries its āyah
+  number. Tapping a line selects the dependent word. An āyah with no
+  graph shows no section and no apology.
+- The credit line, linked, at the foot.
 - "Harder words (in Arabic)" stays where it is, untouched.
 
-### 5.2 The root page
+### 5.7 Labels
 
-A screen `QuranRoot` (route param: the root). Title: the root, spaced
-(ر ح م). Then the count, and the occurrences grouped by surah: the āyah
-reference, the word, its English meaning, and the āyah's text with the
-word marked. A row opens the reader at that āyah. A long list is
-virtualised (the largest roots have thousands of entries).
-
-### 5.3 Grammar (iʿrāb) — list form
-
-In the Words tab, under the words, on an āyah that has graphs: a section
-"Grammar" with one line per edge, dependent first: the dependent's words,
-the relation's name, the head's words. Hidden nodes are shown in brackets
-with their kind ("(implied pronoun نَحْنُ)"). A phrase node is shown as its
-span of words. A `reference` node is shown with its āyah number. An āyah
-with no graph shows no section and says nothing.
-
-### 5.4 Labels
-
-- English and Arabic for every tag: 34 parts of speech, 24 prefixes, 47
-  features, 45 relations, the phrase and hidden-node kinds. Arabic uses the
-  traditional terms (اسم، فعل، حرف جر، فاعل، مفعول به، مضاف إليه، نعت…);
-  the corpus's documentation (corpus.quran.com/documentation) is the
-  reference for what each tag means; check each Arabic term against it.
+- English and Arabic for every tag the data contains: 34 parts of
+  speech, 24 prefixes, 47 features, 45 relations, the phrase and
+  hidden-node kinds. Arabic uses the traditional terms (اسم، فعل، حرف جر،
+  فاعل، مفعول به، مضاف إليه، نعت…); the corpus's documentation
+  (corpus.quran.com/documentation) is the reference for what each tag
+  means — check each Arabic term against it.
 - All 13 locales stay in parity. For the grammar terms the other eleven
   carry their own translation where the `locale-translator` subagent has
   an established term and the English otherwise; list every string that
   needs native review in the progress file.
-- Keys under `wordStudy.*`; a test asserts that every tag found in the
-  data has a label, so a tag can never render raw.
+- Keys under `wordStudy.*`. `__tests__/wordStudyLabels.test.ts` reads the
+  real tag inventory (§2.3, §2.4, held as a constant list in
+  `wordStudy/tags.ts`) and asserts every tag has a label in every locale,
+  and that the index builder rejects a tag that is not in the list.
+
+### 5.8 Being told it exists
+
+- `QuranFeaturesOffer` ("The mushaf can do more") gains a third feature,
+  `'wordStudy'`: "Word meanings and grammar — tap a word to see what it
+  means. About 5 MB." Turning it on starts the download. It is offered on
+  Ḥafṣ only, and only while the set is absent. The offer is asked once
+  per device (`OFFER_KEY`); do **not** bump the key to ask again —
+  existing readers find the feature through the tab, the switch, the
+  release notes and Settings.
+- Settings → Downloads: a row with the size on disk and Delete, beside
+  the word meanings row.
+- Settings → Quran: "Word by word" and "Under each word" in the
+  verse-by-verse group, shown only when that view is enabled.
+- The release notes (`release-notes/{en,ar,sv}`) say it in one sentence.
 
 ---
 
 ## 6. Tasks, in order
 
 Each is one commit or a few, ends with `npm run preflight` green, a
-`CHANGELOG.md` line when the user can see it, and a progress entry.
+`CHANGELOG.md` line when the user can see it, and a progress entry. The
+order is chosen so that every task after T5 ships something a reader can
+use on its own; stop after any of them and the app is whole.
+
+**Foundations (nothing visible)**
 
 - **T1 — Fixtures and the alignment test.** Small excerpts of the four
   files as test fixtures (keep the corpus's notice beside them).
@@ -316,32 +565,71 @@ Each is one commit or a few, ends with `npm run preflight` green, a
   words and the per-āyah counts the index builder will use; both layouts
   agree. No app change.
 - **T2 — Parsers.** `buckwalter.ts`, `parse.ts` (word line, lemma gloss,
-  graph). Tests: every form in §2.3 and §2.4; the character sets; known
-  pairs (`smw` → سمو, `rHm` → رحم, `{som` → ٱسْم); a malformed line is an
-  error, not a guess.
+  graph), `tags.ts` (the inventory). Tests: every form in §2.3 and §2.4;
+  the character sets; known pairs (`smw` → سمو, `rHm` → رحم, `{som` →
+  ٱسْم); a malformed line or an unknown tag is an error, not a guess.
 - **T3 — Mirror.** `build-mirror.js`, `MIRROR_TAGS`, `NOTICE.txt`,
   `manifest.json`; build the release directory, check the hashes, then
   create the release `data-qac-v1` and upload the six assets (the
   maintainer asked for the mirror to exist before anything reads it).
   Download each asset back and compare its SHA-256. Record the commands.
-- **T4 — Store and job.** `wordStudyStore.ts`, the job kind through the
-  manager, the Downloads screen row, delete, resume, the index build.
-  Tests: accept/reject by hash, resume, mirror-then-original, rebuild on a
-  version bump, a full build from the real files in a script
-  (`scripts/word-study/check-index.js`) that prints the totals of §2.
+- **T4 — Store, job and hook.** `wordStudyStore.ts`, the job kind through
+  the manager, the Downloads screen row, delete, resume, the index build,
+  `useWordStudy`. Tests: accept/reject by hash, resume,
+  mirror-then-original, rebuild on a version bump; and a script
+  (`scripts/word-study/check-index.js`) that builds the index from the
+  real files and prints the totals of §2 (77,429 words, 1,642 roots,
+  7,374 graphs over 2,436 āyahs, root رحم 339 places).
 - **T5 — Privacy, sources, attribution** (§3.4).
-- **T6 — Words tab** (§5.1) with English and Arabic labels.
-- **T7 — Root page** (§5.2).
-- **T8 — Grammar list** (§5.3), then the remaining locales (§5.4).
-- **T9 — The drawn diagram** (later, on request): the dependency graph as
-  the corpus draws it, right to left, arcs above the words. Not in the
-  first release.
 
-Device checks, recorded in the progress file: the download on the Android
-emulator (its NAT stalls long responses — these files are small, but note
-what happened), the tab on 1:1, 2:255 and 112:1, a root with thousands of
-occurrences, the sheet in Arabic and in one other RTL and one LTR locale,
-large text, and the iPhone simulator.
+**The word card and its ways in**
+
+- **T6 — The word card in the āyah sheet** (§5.1), with the English and
+  Arabic labels for parts of speech, prefixes and features (§5.7), and the
+  Words tab in its *not downloaded* state only (§5.6) so there is a way to
+  get the set. After this task: download from the tab, tap a word in the
+  sheet, read its card.
+- **T7 — The tapped word from the muṣḥaf** (§5.2): the selection carries
+  the position through both readers and the long-press path; the sheet
+  opens on that word. Tests: the position reaches the sheet from the phone
+  reader and the spread reader; no word, no card; nothing changes without
+  the set.
+- **T8 — The word reader's chip** (§5.3).
+- **T9 — Word by word in the verse view** (§5.4): the preference, the
+  switch and its confirmation, the blocks, the fallback from the bundled
+  text, the recited word, the places it stays off, and the measurements.
+  Tests: the token mapping for āyahs with pause marks and for every
+  surah's first āyah; an āyah that cannot be mapped draws plain; a Hifz
+  review never draws blocks; the first block is at the right in an LTR
+  and an RTL layout (a render test, and seen on a device).
+- **T10 — Roots** (§5.5): the page, the forms filter, the row from search.
+- **T11 — The Words tab's list and the grammar relations** (§5.6), with
+  the relation labels, then the remaining eleven locales for every
+  `wordStudy.*` key (§5.7).
+- **T12 — Being told it exists** (§5.8): the features offer, Settings,
+  release notes.
+- **T13 — The drawn diagram** (later, on request): the dependency graph
+  as the corpus draws it, right to left, arcs above the words, in the
+  Words tab above the relations list. Not in the first release.
+
+**Device checks**, recorded in the progress file. On the Android emulator
+and the iPhone simulator, in English, Arabic and Urdu, at the default and
+the largest text size:
+
+- the download (the emulator's NAT stalls long responses — these files
+  are small, but note what happened), delete, download again;
+- tapping a word on a page of Al-Fātiḥah, of 2:255 and of 112:1, and a
+  word that crosses a page turn's āyah;
+- the card for a noun, a verb with an attached pronoun, a particle with
+  no root, and a name;
+- the word reader's chip, with and without audio;
+- word by word on Al-Fātiḥah, on 2:282 (the longest āyah), on a surah's
+  first āyah, with the colours on and off, with and without the muṣḥaf
+  fonts on the device, during a recitation, and in a Hifz review;
+- a root with thousands of places (أله, قول) and one with a handful;
+- search for a root, and for a word that is not one;
+- an āyah with grammar relations (1:1) and one without (10:1);
+- Warsh: none of it appears.
 
 ## 7. Rules for this work
 
@@ -351,12 +639,24 @@ large text, and the iPhone simulator.
 - No request before the reader asks; no new host beyond §3.
 - A missing or unreadable set never breaks the sheet: the tab offers the
   download again.
+- A meaning is never shown under, beside or for a word it does not belong
+  to. Wherever words are matched by counting, a count that does not agree
+  means no meaning is shown for that āyah.
+- A hidden āyah (Hifz, "hide while reviewing") shows no meaning, root or
+  card until it is revealed: any of them is a prompt.
+- Existing gestures keep their meaning: a tap on a word of the page still
+  opens its āyah, a hold still reads it. Nothing is taken away to make
+  room for this.
 - The feature is described as a language aid. No wording that presents a
   grammatical analysis as a ruling or as the only reading.
 
 ## 8. For the maintainer to decide
 
-1. Whether Arabic-language users see the English meaning at all (the plan
-   hides it).
-2. Whether the Words tab is offered on Mihrab Web (the plan: yes, it reads
-   the original host there).
+1. Whether Arabic-language readers should be able to see the English
+   meaning at all (the plan hides it and shows the root instead).
+2. Whether the verse view's word by word should stay off in a Hifz review
+   after an āyah is revealed (the plan: yes, off).
+3. Whether the features offer should be asked again of readers who have
+   already answered it (the plan: no).
+4. Whether any of this is offered on Mihrab Web (the plan: yes; there
+   the files come from the original host, as `fetchMirrored` already does).
