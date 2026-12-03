@@ -104,6 +104,9 @@ import {
 } from '../tajweed/TajweedAyahSection';
 import { riwayahHasTajweed } from '../tajweed/rules';
 import { TajweedAyahGlyphs } from '../tajweed/TajweedAyahGlyphs';
+import { useWordStudy } from '../wordStudy/useWordStudy';
+import { WordCard } from '../wordStudy/WordCard';
+import { WordsPanel } from '../wordStudy/WordsPanel';
 import { adjacentAyah, findPageForAyah } from '../pages';
 import Svg, { Path } from 'react-native-svg';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
@@ -266,7 +269,7 @@ export function AyahActionSheet({
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const sides = useSheetSides();
   const readingText = useReadingText();
@@ -371,10 +374,29 @@ export function AyahActionSheet({
   };
   const tajweedOffered = riwayahHasTajweed(shownRiwayah);
   const ownFont = riwayahTextFontFamily(shownRiwayah);
+  /**
+   * WORD STUDY — Ḥafṣ in the page fonts only: the corpus's words are Ḥafṣ's
+   * words, counted as the Madinah layout counts them. Not in the browser
+   * (no storage for the set). docs/quran-word-study-plan.md §5.
+   */
+  const wordStudyOffered =
+    !IS_WEB_APP && shownRiwayah === 'hafs' && riwayahById(shownRiwayah).render === 'glyph';
   const panel =
-    state.prefs.ayahSheetPanel === 'tajweed' && !tajweedOffered
+    (state.prefs.ayahSheetPanel === 'tajweed' && !tajweedOffered) ||
+    (state.prefs.ayahSheetPanel === 'words' && !wordStudyOffered)
       ? 'none'
       : state.prefs.ayahSheetPanel;
+  const study = useWordStudy(surah, ayah);
+  const studyReady = wordStudyOffered && study.state === 'ready';
+  /** The word the card shows, by its position in the āyah; none until one is tapped. */
+  const [studyWord, setStudyWord] = useState<number | null>(null);
+  /**
+   * Whether the card is expanded — kept for the sitting, so a reader going
+   * through the words of a grammar does not reopen it each time. Arabic
+   * readers get it open: their first line is the root, not a meaning.
+   */
+  const [studyOpen, setStudyOpen] = useState(() => i18n.language === 'ar');
+  const studyRecord = studyReady && studyWord != null ? study.words[studyWord - 1] ?? null : null;
   const choosePanel = (next: AyahSheetPanel) =>
     setQuranPrefs({ ayahSheetPanel: panel === next ? 'none' : next });
   const tafsirOpen = panel === 'tafsir';
@@ -480,6 +502,8 @@ export function AyahActionSheet({
     setTafsirText(null);
     setTafsirExpanded(false);
     setTranslationExpanded(false);
+    // A selected word belongs to its āyah.
+    setStudyWord(null);
     /**
      * THE AYAH THIS READER IS LOOKING AT, IN THE RASM THEY ARE READING.
      *
@@ -934,13 +958,31 @@ export function AyahActionSheet({
                 color={palette.textSolid}
                 glyphs={tajweedColoursShown(shownRiwayah, state.prefs.tajweedColours) ? 'tajweed' : 'v2'}
                 onWordPress={
-                  panel === 'tajweed'
+                  panel === 'tajweed' || studyReady
                     ? w => {
-                        if (!w.isEnd) speakWord(surah, ayah, w.position);
+                        if (w.isEnd) return;
+                        // The Tajweed tab reads a tapped word, as it always has.
+                        if (panel === 'tajweed') speakWord(surah, ayah, w.position);
+                        // With word study on the device a tap selects the word; the
+                        // selected one again puts the card away.
+                        if (studyReady) setStudyWord(cur => (cur === w.position ? null : w.position));
                       }
                     : undefined
                 }
+                markedPosition={studyRecord ? studyWord ?? undefined : undefined}
+                markColor={`${palette.accentSolid}33`}
               />
+              {studyRecord && studyWord != null ? (
+                <WordCard
+                  surah={surah}
+                  ayah={ayah}
+                  position={studyWord}
+                  word={studyRecord}
+                  glyphs={tajweedColoursShown(shownRiwayah, state.prefs.tajweedColours) ? 'tajweed' : 'v2'}
+                  open={studyOpen}
+                  onToggle={() => setStudyOpen(o => !o)}
+                />
+              ) : null}
             </View>
           ) : arabic &&
             shownRiwayah === 'warsh' &&
@@ -1054,6 +1096,10 @@ export function AyahActionSheet({
                 ['tafsir', t('quran.tafsir', 'Tafsir')],
                 ...(tajweedOffered
                   ? [['tajweed', t('tajweed.sheetSection', 'Tajweed')] as const]
+                  : []),
+                // There whether or not the set is downloaded: the way to it.
+                ...(wordStudyOffered
+                  ? [['words', t('wordStudy.tab', 'Words')] as const]
                   : []),
               ] as const
             ).map(([key, label]) => {
@@ -1347,6 +1393,11 @@ export function AyahActionSheet({
               no rules data and no coloured faces. */}
           {panel === 'tajweed' ? (
             <TajweedAyahSection surah={surah} ayah={ayah} onClose={onClose} />
+          ) : null}
+          {panel === 'words' ? (
+            <View style={styles.tafsirBlock}>
+              <WordsPanel view={study} />
+            </View>
           ) : null}
           {panel !== 'none' ? (
             // The block's foot, edge to edge: a bar, not a link in the text.

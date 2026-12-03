@@ -238,7 +238,7 @@ function coerceBookmark(v: unknown): QuranBookmark | null {
 
 /** The āyah sheet's kept panel: a known one, else none. */
 function coerceSheetPanel(v: unknown): AyahSheetPanel {
-  return v === 'translation' || v === 'tafsir' || v === 'tajweed' ? v : 'none';
+  return v === 'translation' || v === 'tafsir' || v === 'tajweed' || v === 'words' ? v : 'none';
 }
 
 /**

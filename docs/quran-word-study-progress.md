@@ -354,3 +354,122 @@ T6's device run.
 
 **Strings needing native review.** `attributions.wordStudy` in the eleven
 locales other than English and Swedish.
+
+---
+
+## T6 — The word card in the āyah sheet (2026-12-03)
+
+**What changed for the user.** On Ḥafṣ, the āyah sheet has a fourth tab,
+**Words**. Before the set is on the device it says what it is ("The
+meaning, root and grammar of every word, from the Quranic Arabic Corpus.
+About 5 MB.") and has a Download button; the download's progress shows in
+place, and a failure says why with "Try again". Once it is here, a tap on a
+word of the āyah at the top of the sheet washes it and opens the word card
+under the āyah: the word in the page's font, its meaning as the corpus
+writes it, a button that reads it, and a chevron. Expanded: the root
+(spaced) and how many places it occurs, the lemma and its gloss, and the
+grammar in words. Tapping the word again, or moving to another āyah, puts
+the card away; the medallion selects nothing; in the Tajweed tab a tap
+still reads the word, and now also selects it. In Arabic the card shows
+the root where the meaning would be, no English at all, opens expanded,
+and uses the traditional terms. `CHANGELOG.md` has the line.
+
+**Files.**
+- `src/quran/wordStudy/labels.ts` (new) — `tagKey` (`w:CONJ` → `w_CONJ`,
+  `(IV)` → `IV`: a colon is i18next's namespace separator), `labelKeys`,
+  `stemLine` (part of speech, then aspect, mood, voice or a whole
+  participle, verbal noun, form, person, gender and number, case,
+  indefinite, SP group), `wordGrammar` (stems, prefixes, endings,
+  attached pronouns), `spacedRoot`, `wordRoots`, `isolate`.
+- `src/quran/wordStudy/WordCard.tsx` (new), `src/quran/wordStudy/WordsPanel.tsx`
+  (new: the tab's offer, progress, failure, and "tap a word" once here).
+- `src/quran/tajweed/TajweedAyahGlyphs.tsx` — `markedPosition` and
+  `markColor` wash one word, through the native run's `w` and, on the
+  `<Text>` path, a nested run (only when a word is marked; the line still
+  joins with its no-break space); `TajweedWordGlyph` takes `glyphs`, so
+  the card draws the word in plain ink when the page is plain.
+- `src/quran/mushaf/AyahActionSheet.tsx` — `wordStudyOffered` (not in the
+  browser, Ḥafṣ, page fonts), the tab, the selection (reset with the
+  āyah), the card under the āyah, the panel.
+- `src/quran/quranTypes.ts`, `quranState.ts` — `AyahSheetPanel` gains
+  `'words'`, coerced (an older app reads it as `none`).
+- Locales, all 13: `wordStudy.tab`, `offerBody`, `tapAWord`, `grammar`,
+  `with`, `ending`, `attached`, `root`, `rootPlaces` (with each locale's
+  plural forms), `lemma`, `listen`, `showMore`, `credit`; and the grammar
+  labels — 34 parts of speech, 24 prefixes, 47 features (persons reused
+  for attached pronouns), 2 moods, 3 SP groups, the nūn, the vocative,
+  the subject pronoun, the two participles — in English and Arabic, and
+  in English in the other eleven until T11.
+- Tests: `wordStudyLabels.test.ts` (21: every tag has a label in every
+  locale, every Arabic label is Arabic, the lines read in order, no raw tag
+  for any excerpt word), `wordStudySheet.test.tsx` (13: the card, Arabic,
+  no gloss in Arabic, the tab before, during and after a download and on
+  failure, the wash, the sheet's wiring); `ayahSheetPanel.test.ts` keeps
+  `words`.
+
+**Commands run and their result.**
+- `npx jest wordStudyLabels wordStudySheet ayahSheetPanel localeParity` —
+  all passed. `npx tsc --noEmit`, `npx eslint` on the changed files — clean
+  (three inline-style warnings in `AyahActionSheet.tsx` are older).
+- `npm run preflight` — passed (11,831 tests; the F-Droid APK builds).
+
+**Checked on a device.** Android emulator (`Medium_Phone_API_36.1`),
+"Mihrab test" (`com.prayer_times.t16`, `githubBeta`, arm64), installed for
+the main user; the muṣḥaf fonts copied in from the debug app's data rather
+than downloaded again. Screenshots in
+`~/Downloads/mihrab-ramadan-review/word-study/`.
+- The tab on 1:5 (the four tab labels fit); the offer; **the download**:
+  tap at 22:16:43, index written 22:16:53 — files and the whole index in
+  about ten seconds. On disk: the four files at their pinned sizes, 114
+  surah files, `meta.json` with the commit; 5.2 MB and 15 MB of disk
+  blocks (the index is 13.9 MB). Settings → Downloads: "Word meanings and
+  grammar · 19.1 MB". Delete: the folder gone, the row gone. Downloaded
+  again from the tab, in Arabic.
+- The card: إِيَّاكَ ("You Alone"; a pronoun, no root row; lemma; "Personal
+  pronoun · 2nd person masculine singular"); نَعْبُدُ ("Root ع ب د · 275
+  places", "Lemma عَبَدَ “to worship”", "Verb · imperfect · 1st person
+  plural"); 22:8 بِغَيْرِ ("Root غ ي ر · 154 places", "Noun · masculine ·
+  genitive", "With: the preposition بِ"). The wash on the tapped word;
+  tapped again, the card goes; the medallion, nothing; Next ayah, cleared.
+  The Tajweed tab: a tap played the word (a new MediaPlayer for the app in
+  `dumpsys audio`) and selected it.
+- Arabic: the offer and its button at the start of the line; the card
+  opened expanded, the root in place of the meaning, "فعل · مضارع · متكلّم
+  جمع", "الجذر ع ب د · 275 موضعًا".
+- Settings → Attributions: the row and its credit line.
+- **Found and fixed on the device:** (1) "Root ع ب د · 275 places" drew as
+  "Root 275 · ع ب د places" — the spaced letters took the number into
+  their run; the root and the lemma are now set in a first-strong isolate.
+  (2) In Arabic the lemma's English gloss still showed, its quotes turned
+  round; it is now hidden in Arabic, as the meaning is, and isolated
+  elsewhere.
+- The test app was put back in English. The emulator's clock was not
+  touched (`auto_time` 1).
+- iPhone 17 simulator (iOS, Debug build, Metro), the app in Arabic: the
+  features offer dismissed, the Words tab's offer, Download at 22:32:04,
+  ready at 22:32:18 (a Debug build's JS is slower); نَعْبُدُ in the sheet:
+  washed, the card open with "الجذر ع ب د · 275 موضعًا", "المدخل المعجمي
+  عَبَدَ" with no English gloss, "فعل · مضارع · متكلّم جمع", the credit.
+
+**Not verified.** Urdu, and the largest text size — with T9's device
+checks, where the verse view's blocks are the part that can overflow.
+
+**Differences from the plan and why.**
+- Until T5's root page exists (T10), the card's root row is text, not a
+  button.
+- The grammar labels are English in the eleven other locales for now
+  (§5.7 allows it; T11 translates them).
+- In Arabic the lemma's English gloss is hidden too, not only the meaning:
+  the same reason (§5.1).
+- The wash is the accent at 20% (`accentSolid` + `33`), not
+  `palette.accentBg`: that can be a platform colour object, which the native
+  line's run cannot take.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** Every new `wordStudy.*` string except
+the grammar labels in the eleven locales other than English and Arabic
+(those are English placeholders until T11): the Arabic grammar terms
+especially — `wordStudy.pos.*`, `pre.*`, `f.*` (the verb forms are given by
+their patterns, "على وزن أَفْعَلَ"), `mood.*`, `sp.*`, `part.*`,
+`deriv.*` — and the Arabic name of the set's heading, "الصرف".

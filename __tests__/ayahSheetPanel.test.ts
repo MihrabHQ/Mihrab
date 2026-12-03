@@ -31,8 +31,8 @@ describe('the kept choice', () => {
     ).toBe('none');
   });
 
-  it('keeps each of the three', () => {
-    for (const p of ['translation', 'tafsir', 'tajweed'] as const) {
+  it('keeps each of the four', () => {
+    for (const p of ['translation', 'tafsir', 'tajweed', 'words'] as const) {
       expect(
         coerceQuranState({ version: 1, prefs: { ayahSheetPanel: p } }).prefs
           .ayahSheetPanel,
@@ -60,7 +60,8 @@ describe('the sheet', () => {
       /\.\.\.\(\s*tajweedOffered\s*\?\s*\[\s*\[\s*'tajweed'/,
     );
     expect(sheet).toMatch(
-      /state\.prefs\.ayahSheetPanel === 'tajweed' && !tajweedOffered\s*\?\s*'none'/,
+      // A kept Tajweed (or Words) tab the muṣḥaf cannot show is none.
+      /\(state\.prefs\.ayahSheetPanel === 'tajweed' && !tajweedOffered\)\s*\|\|[\s\S]{0,120}\?\s*'none'/,
     );
   });
 });

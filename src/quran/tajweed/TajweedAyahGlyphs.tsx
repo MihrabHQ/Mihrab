@@ -18,7 +18,7 @@
 import { NO_TEXT_SELECTION } from '../noTextSelection';
 import { pressLocationX } from '../../components/pressLocation';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, processColor, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { tajweedFontSet } from '../mushafFontStore';
 import {
@@ -107,12 +107,20 @@ export function TajweedAyahGlyphs({
   glyphs = 'tajweed',
   fallback,
   header,
+  markedPosition,
+  markColor,
 }: {
   surah: number;
   ayah: number;
   fontSize: number;
   color: string;
   onWordPress?: (word: GlyphWord) => void;
+  /**
+   * The word (its `position` in the āyah) washed behind, in `markColor`:
+   * the word the sheet's word card is showing. The medallion is never one.
+   */
+  markedPosition?: number;
+  markColor?: string;
   /** Where the lines sit in the width: the page's right, or centred for a single word. */
   align?: 'right' | 'center';
   /**
@@ -172,6 +180,8 @@ export function TajweedAyahGlyphs({
           color={color}
           align={align}
           onWordPress={onWordPress}
+          markedPosition={markedPosition}
+          markColor={markColor}
         />
       ))}
     </View>
@@ -184,14 +194,17 @@ export function TajweedWordGlyph({
   fontSize,
   color,
   onPress,
+  glyphs = 'tajweed',
 }: {
   word: GlyphWord;
   fontSize: number;
   color: string;
   onPress?: () => void;
+  /** The set `word` was taken from (`ayahGlyphWords`): its glyph is that set's. */
+  glyphs?: AyahGlyphSet;
 }) {
   const { isDark } = useAppPalette();
-  const { family } = useMushafPageFont(word.page, true, 0, tajweedFontSet(isDark));
+  const { family } = useMushafPageFont(word.page, true, 0, glyphs === 'v2' ? 'v2' : tajweedFontSet(isDark));
   const line: Line = { page: word.page, words: [word], widthEm: word.advance };
   return (
     <GlyphLine
@@ -216,6 +229,8 @@ function GlyphLine({
   color,
   align,
   onWordPress,
+  markedPosition,
+  markColor,
 }: {
   line: Line;
   width: number;
@@ -225,7 +240,11 @@ function GlyphLine({
   color: string;
   align: 'right' | 'center';
   onWordPress?: (word: GlyphWord) => void;
+  markedPosition?: number;
+  markColor?: string;
 }) {
+  const marked = (w: GlyphWord) =>
+    markColor != null && markedPosition != null && !w.isEnd && w.position === markedPosition;
   const lineWidth = line.widthEm * fontSize;
   // The right edge of the first word, from the view's left.
   const right = align === 'center' ? (width + lineWidth) / 2 : width;
@@ -263,7 +282,17 @@ function GlyphLine({
               }
             : undefined
         }>
-        {line.words.map(w => w.text).join(' ')}
+        {/* A page font needs no shaping across words, so a nested run for
+            the marked word changes nothing but its ground. Joined by a
+            no-break space, as the line always was: it never breaks inside. */}
+        {line.words.some(marked)
+          ? line.words.map((w, i) => (
+              <Text key={i}>
+                {i > 0 ? ' ' : ''}
+                {marked(w) ? <Text style={{ backgroundColor: markColor }}>{w.text}</Text> : w.text}
+              </Text>
+            ))
+          : line.words.map(w => w.text).join(' ')}
       </Text>
     );
   }
@@ -276,7 +305,7 @@ function GlyphLine({
   const runs: MushafLineRun[] = [];
   line.words.forEach((w, i) => {
     if (i > 0) runs.push({ g: gap });
-    runs.push({ t: w.text });
+    runs.push(marked(w) ? { t: w.text, w: runColour(markColor as string) } : { t: w.text });
   });
   return (
     <Pressable
@@ -310,6 +339,12 @@ function GlyphLine({
       />
     </Pressable>
   );
+}
+
+/** A colour as a run inside the native view takes it (see `MushafTextPage`'s `rgba`). */
+function runColour(colour: string): number {
+  const value = processColor(colour);
+  return typeof value === 'number' ? value : 0;
 }
 
 const styles = StyleSheet.create({

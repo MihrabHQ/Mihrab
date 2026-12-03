@@ -646,4 +646,5 @@ export type Removal = { id: string; at: number };
 
 
 /** The text under the āyah in its sheet — see `QuranPrefs.ayahSheetPanel`. */
-export type AyahSheetPanel = 'none' | 'translation' | 'tafsir' | 'tajweed';
+/** `words`: word study (Ḥafṣ only), added after 2.41 — an older app reads it as `none`. */
+export type AyahSheetPanel = 'none' | 'translation' | 'tafsir' | 'tajweed' | 'words';
