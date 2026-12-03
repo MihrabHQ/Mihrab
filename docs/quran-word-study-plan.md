@@ -86,7 +86,19 @@ w:CONJ+ POS:PRON LEM:<iy~aA 2MS
 POS:V IMPF (X) LEM:{sotaEiynu ROOT:Ewn 1P
 POS:NEG LEM:laA SP:<in~
 POS:INL
+w:REM+ POS:P LEM:min POS:REL LEM:maA
+POS:V IMPF LEM:>ataY ROOT:Aty 3MS +n:EMPH PRON:2MP
+POS:PN LEM:{ll~ahum~a ROOT:Alh ACC +VOC
 ```
+
+**A word is a sequence of segments, not one tag set.** In order:
+prefixes (tokens ending `+`); then **one or more stems**, each starting at
+a `POS:` token and owning the `LEM:`, `ROOT:`, `SP:`, `MOOD:` and bare
+feature tokens up to the next `POS:`; then the energetic nūn `+n:EMPH`,
+the vocative `+VOC`, and the attached (object or possessive) pronoun
+`PRON:…`. **488 words have two stems** (مِمَّا = `min` + `maA`, إِنَّمَا =
+`<in~` + `maA`). No line breaks this order (checked: every line is
+prefixes, then `POS:`).
 
 - **Prefixes** end in `+` (24 kinds): `Al+ w:CONJ+ bi+ l:P+ f:REM+ w:REM+
   l:EMPH+ f:CONJ+ A:INTG+ f:RSLT+ ya+ l:PRP+ ka+ w:CIRC+ f:SUP+ sa+ f:CAUS+
@@ -98,14 +110,43 @@ POS:INL
   1,642 roots. 27,462 words have no root (particles, pronouns, names).
   A lemma may end in a digit (`2`) that tells two same-spelt lemmas apart:
   keep it in the key, drop it from what is shown.
-- **Features** (47): gender and number (`M F MS FS MD FD MP FP`), case
-  (`NOM ACC GEN`), `INDEF`, aspect (`PERF IMPF IMPV`), voice (`ACT PASS`),
-  `PCPL`, `VN`, verb form `(II)`…`(XII)` (no mark means form I), person
-  (`1S 1P 2MS 2FS 2D 2MD 2FD 2MP 2FP 3MS 3FS 3D 3MD 3FD 3MP 3FP`).
-- **Suffix pronoun** `PRON:3MP`; **`SP:`** names a special group (كان
-  and its sisters, إنّ and its sisters).
+- **Bare features** (47, plus `+VOC`): gender and number (`M F MS FS MD
+  FD MP FP`, and `P` — plural with no gender, 386 times, e.g. أُولَٰٓئِكَ),
+  case (`NOM ACC GEN`), `INDEF`, aspect (`PERF IMPF IMPV`), voice (`ACT
+  PASS`), `PCPL`, `VN`, verb form `(II)`…`(XII)` (no mark means form I),
+  person (`1S 1P 2MS 2FS 2D 2MD 2FD 2MP 2FP 3MS 3FS 3D 3MD 3FD 3MP 3FP`).
+- **Keyed features**: `MOOD:JUS` (1,422) and `MOOD:SUBJ` (1,324) — the
+  jussive and subjunctive (no mood on an imperfect means indicative);
+  `+n:EMPH` (243), the energetic nūn; `PRON:` with 14 values (`3MP 3MS
+  2MP 1P 2MS 3FS 1S 3FP 3D 2D 3MD 2FS 2FP 2MD`); `SP:` with 3 values —
+  `<in~` (إنّ and its sisters, 2,342), `kaAn` (كان and its sisters,
+  1,498), `kaAd` (كاد and its sisters, 32).
+- **37:130:3 is one word written with a space** (`<ilo yaAsiyna`,
+  إِلْ يَاسِينَ). The bundled text splits it into two tokens (§5.4).
 - Characters used in `ROOT:` values: ``$*ADEHSTZbdfghjklmnqrstvwxyz``. In
   `LEM:` values, all of: ``#$&'*,.2<>@ADEFHNSTYZ[^_`abdfghijklmnopqrstuvwxyz{}~``.
+- **The transliteration table is verified.** The corpus's extended
+  Buckwalter table, each ASCII character and the code point it stands for
+  (60 pairs; the space stays a space). Applied to the v0.4 file's word
+  forms it reproduces the Tanzil Uthmani text exactly for **all 6,236
+  āyahs** (pause marks aside). Write it in code as `\u` escapes.
+
+  ```
+  ' 0621  > 0623  & 0624  < 0625  } 0626  A 0627
+  b 0628  p 0629  t 062A  v 062B  j 062C  H 062D
+  x 062E  d 062F  * 0630  r 0631  z 0632  s 0633
+  $ 0634  S 0635  D 0636  T 0637  Z 0638  E 0639
+  g 063A  _ 0640  f 0641  q 0642  k 0643  l 0644
+  m 0645  n 0646  h 0647  w 0648  Y 0649  y 064A
+  F 064B  N 064C  K 064D  a 064E  u 064F  i 0650
+  ~ 0651  o 0652  ^ 0653  # 0654  ` 0670  { 0671
+  : 06DC  @ 06DF  " 06E0  [ 06E2  ; 06E3  , 06E5
+  . 06E6  ! 06E8  - 06EA  + 06EB  % 06EC  ] 06ED
+  ```
+
+- **A root's `A` is its hamza radical**: `Amn`, `Alh`, `Aty`. Shown as
+  أ (أ م ن), as the corpus shows it; every other letter by the table.
+  The `2` that ends some lemmas is dropped from what is shown (§2.3 above).
 
 ### 2.4 `syntax.txt`
 
@@ -127,15 +168,36 @@ poss(n4 - n3)
 ```
 
 - `word(s:a:w)` is a word of the Qur'an; several node names on one line
-  are its segments, in order. `reference(s:a:w)` is a word from an earlier
-  graph shown again. Anything else in `-- words` is a **hidden** node the
-  grammar implies: `V(*)`, `N(*)`, `PRON(نَحْنُ)`.
-- Phrase kinds: `PP VS NS SC CS S` and a few rare ones. An edge is
-  `label(dependent - head)`; 45 labels, the commonest `subj link gen obj
-  poss conj sub pred subjx predx adj neg cond circ rslt emph pass app voc`.
+  are its segments, in order (up to 5). `reference(s:a:w)` is a word from
+  an earlier graph shown again. Anything else in `-- words` is a
+  **hidden** node the grammar implies — exactly nine kinds: `PRON(…)` with
+  the pronoun written in Arabic (هُوَ أَنتَ نَحْنُ هِىَ أَنَا هُم أَنتُم), and
+  `N V ADJ VOC ACC SUB P T`, each as `(*)`.
+- **Phrase kinds: exactly six**, `PP VS NS SC CS S`. An edge is
+  `label(dependent - head)`; **45 labels**: `adj amd ans app avr caus cert
+  circ cog com cond conj cpnd emph eq exh exl exp fut gen impv imrs inc int
+  intg link neg obj pass poss pred predx prev pro prp res ret rslt spec sub
+  subj subjx sup sur voc`.
 - **Coverage: 2,436 of 6,236 āyahs (39%)** — surahs 1–9 and 59–114. An
-  āyah can have several graphs and a graph can span āyahs. No word
-  reference is out of range. The largest graph has 19 nodes.
+  āyah can have several graphs; **67 graphs span more than one āyah**. No
+  word reference is out of range. The largest graph has 19 nodes.
+- **Which segment a node is.** The treebank's segments are the word's
+  segments of §2.3 with three differences: the determiner `Al+` is **not**
+  a node; `+n:EMPH` and `+VOC` **are** nodes; and a verb's **subject
+  pronoun suffix** is a node of its own, placed right after the verb's
+  stem, when the verb carries one:
+  - perfect: every person except `3MS` and `3FS`;
+  - imperfect: `2D 2FD 2FP 2MD 2MP 3FD 3FP 3MD 3MP` — but with `+n:EMPH`
+    only `2D 2FD 2FP 2MD 3FD 3FP 3MD` (the nūn takes the place of the
+    plural's wāw);
+  - imperative: `2D 2FP 2FS 2MD 2MP 3FP 3MP`.
+
+  So a word's nodes are: its non-`Al` prefixes, then each stem (a verb
+  stem followed by its subject suffix when the rule says so), then
+  `+n:EMPH`, then `+VOC`, then `PRON:`. This predicts the node count of
+  **34,879 of the 34,880** `word`/`reference` lines; the one it misses is
+  6:150:2 (هَلُمَّ). Where the counts disagree the word is shown whole, with
+  no segment named (§5.6).
 
 ### 2.5 Terms
 
@@ -165,6 +227,45 @@ poss(n4 - n3)
 
 Do not add any of these. Word meanings are English only in this plan.
 
+### 2.7 What the code already has (checked 2026-12-03)
+
+- **Pinned downloads exist.** `src/quran/pinnedDownload.ts`:
+  `fetchPinned(file, hosts, path, signal)` downloads to disk, hashes with
+  the platform's SHA-256 (`ReactNativeBlobUtil.fs.hash`), tries each host
+  in turn, and falls back from the streaming transport to a plain fetch
+  (which is what gets past the emulator's NAT). The IndoPak download uses
+  it. **Use it; do not write another.**
+- **The bundled text matches the corpus**: `assets/quran/surahs/NNN.json`
+  (Tanzil Uthmani). With the basmalah of first āyahs (112 of them) and
+  pause-mark tokens set aside, its token count equals the corpus's word
+  count for **6,235 of 6,236 āyahs**; the one that differs is 37:130
+  (§2.3).
+- **Both readers share the selection.** `openSelection(ref, page)` lives
+  in `src/quran/mushafReaderCore.tsx` and stores an `AyahSelection`; the
+  phone and spread readers render `AyahActionSheet` from it. The tapped
+  word is known in `MushafTextPage` (`onWordPress(ref, word)`) and dropped
+  in `MushafTextPageSurface.handleWordPress`, which passes only the ref.
+- **The page line can wash one word.** `MushafLineNative` takes runs with
+  an optional wash `w` drawn behind the run (`native/MushafLineView.ts`).
+  `TajweedAyahGlyphs`' `GlyphLine` does not use it yet.
+- **The sheet's āyah takes taps only in the Tajweed tab today**:
+  `AyahActionSheet` passes `onWordPress` to `TajweedAyahGlyphs` only when
+  `panel === 'tajweed'` (it reads the word aloud with `speakWord`).
+- **Windows/Linux and the browser differ.** The desktop build's
+  `react-native-blob-util` shim (`desktop/web/shims/blob-util.js`) gives
+  files, downloads and `hash` through Electron's main process. In a plain
+  browser (`IS_WEB_APP`) every file call fails like a missing file. So
+  this feature works on Windows/Linux and is **not offered in the
+  browser** (no storage to put it in).
+- **Data releases are not "Latest".** The mirror releases are created
+  with `--latest=false`, titled "Data mirror: <tag>", with the body every
+  `data-*` release carries. GitHub Releases is what Obtainium installs the
+  app from: a data release marked Latest would hand Obtainium users a
+  release with no APK. The account in `gh` has admin on the repository.
+- No new network host: `github.com`, the release-asset hosts and
+  `raw.githubusercontent.com` are already in `PRIVACY_POLICY.md`
+  (`__tests__/networkHosts.test.ts` checks hosts, not paths).
+
 ---
 
 ## 3. Hosting and the download
@@ -185,17 +286,29 @@ NOTICE.txt         manifest.json
 - `manifest.json`: `{ v: 1, commit, files: [{ name, bytes, sha256 }] }`.
 - Add the tag to `MIRROR_TAGS` in `src/config/mirrors.ts` (`qac:
   'data-qac-v1'`) and the build to `scripts/mirror/build-mirror.js`, which
-  fetches from the pinned commit and verifies before writing. Document the
-  upload beside the others (`gh release create data-qac-v1 … && gh release
-  upload`). A change to a file's shape is a new tag, never an edit to this one.
+  fetches from the pinned commit and verifies before writing.
+- Publish it exactly so (and write the same lines into the mirror
+  script's header):
+
+  ```sh
+  gh release create data-qac-v1 -R MihrabHQ/Mihrab --latest=false \
+    --title "Data mirror: data-qac-v1" \
+    --notes "Mirror of open data the app downloads (built by scripts/mirror/build-mirror.js). The app reads these first and falls back to the original host. Not an app release."
+  gh release upload data-qac-v1 -R MihrabHQ/Mihrab /tmp/mihrab-mirror/data-qac-v1/*
+  ```
+
+  Then download every asset back and compare its SHA-256. **Never** let
+  it be marked Latest (§2.7). A change to a file's shape is a new tag,
+  never an edit to this one.
 
 ### 3.2 The original (backup)
 
 `https://raw.githubusercontent.com/kaisdukes/quranic-corpus-api/17a9062416eccc332111ef3e84f74072d709e187/src/main/resources/data/<path>`
 
 Pinned to the commit, so the backup can never answer with different bytes.
-Use `fetchMirrored(mirror, original, …)` as `wordMeanings.ts` does. On
-Mihrab Web `fetchMirrored` already goes to the original.
+Fetch each file with `fetchPinned(file, [{ url: mirror, tries: 1 }, { url:
+original, tries: 3 }], path, signal)` (`pinnedDownload.ts`, §2.7) — not
+`fetchMirrored`, which reads into memory and checks nothing.
 
 ### 3.3 The job
 
@@ -206,9 +319,13 @@ Mihrab Web `fetchMirrored` already goes to the original.
   `__tests__/downloadManagerStability.test.ts`).
 - New module `src/quran/wordStudy/wordStudyStore.ts`:
   - `<Documents>/quran/wordstudy/src/<name>` — the four files, verbatim.
-  - A file is accepted only at the manifest's size **and** SHA-256
-    (mirror or original alike); a wrong one is deleted and counted as a
-    failure. A run that stops resumes with the files it lacks.
+  - The four files' names, sizes and SHA-256s are constants in
+    `wordStudySource.ts` (as `indopakSource.ts` holds the IndoPak pins);
+    the app never trusts a downloaded manifest for them. A file is
+    accepted only at that size and hash (`pinMismatch`), mirror or
+    original alike; a wrong one is deleted and counted as a failure. A run
+    that stops resumes with the files it lacks: a file already on disk
+    that passes `pinMismatch` is not fetched again.
   - After the fourth file, **build the index** (§4) as the job's last
     step, with progress, in slices that yield to the UI. The job is done
     when the index is written. An index from an older `INDEX_VERSION` is
@@ -216,6 +333,8 @@ Mihrab Web `fetchMirrored` already goes to the original.
   - `wordStudyStats()`, `deleteWordStudy()`, `hasWordStudy()`.
 - Space check before starting, as the other jobs do (`downloadSpace.ts`):
   the files plus the index, about 15 MB to be safe.
+- **Not in the browser** (`IS_WEB_APP`): the job is never offered, and
+  §5's switches and tab are not drawn. Windows/Linux get it as phones do.
 
 ### 3.4 Privacy and attribution (AGENTS.md §4)
 
@@ -240,10 +359,27 @@ Built once from the stored files; never downloaded.
   meta.json         { v, builtAt, sourceCommit }
 ```
 
-- **Word record**: `{ m: meaning, p: prefixes[], pos, lem, g?: lemmaGloss,
-  root?, f: features[], pr?: suffixPronoun, sp?: special }`, with `lem`
-  and `root` already in Arabic script, `m` exactly as published, and `g`
-  the verb lemma's gloss from `lemmas.txt` where it has one.
+- **Word record**: `{ m: meaning, s: Segment[], n?: nodeCount }`, `m`
+  exactly as published, `s` the word's segments in order (§2.3):
+
+  ```ts
+  type Segment =
+    | { k: 'pre'; t: string }            // the prefix token minus '+': 'Al', 'w:CONJ', 'bi'…
+    | { k: 'stem'; pos: string; lem: string; lemKey: string; g?: string;
+        root?: string; f: string[]; mood?: 'JUS' | 'SUBJ'; sp?: string }
+    | { k: 'subj' }                      // derived, §2.4 — never in the file
+    | { k: 'en' }                        // +n:EMPH
+    | { k: 'voc' }                       // +VOC
+    | { k: 'pron'; v: string };          // PRON:3MP
+  ```
+
+  `lem`, `root` and `sp` in Arabic script for showing; `lemKey` the raw
+  lemma (digit and all), which is what `lemmas.txt` is keyed by; `g` that
+  file's gloss where it has one (verbs only). `n` is the number of
+  treebank nodes the word has by the rule of §2.4, written only for words
+  the treebank uses.
+- **The word's "main" stem** — what the card leads with — is its first
+  stem with a root, or else its first stem.
 - **Mapping lines to words**: walk the surahs with the per-āyah word
   counts from the bundled layout (`getPageLayoutIn(page, 'v2')`, medallions
   left out). Stop with an error, and write nothing, if the total is not
@@ -254,13 +390,22 @@ Built once from the stored files; never downloaded.
   passes through as Latin.
 - **`roots.json`**: `{ [rootArabic]: { n, surahs, lemmas: [lemma, …],
   at: [[surah, ayah, position, lemmaIndex], …] } }`, occurrences in muṣḥaf
-  order. It gives the card its count and the root page its list and its
+  order. A word with two rooted stems is listed under each root (rare; let
+  the check script count them). It gives the card its count and the root page its list and its
   forms without opening 114 surah files; the page reads a surah's file
   only for the rows on screen (their meanings). About 1 MB: read lazily,
   on the first card that needs a count, and kept in memory after.
-- **Graphs**: parse `syntax.txt` into `{ nodes, phrases, edges }` with word
-  nodes as `[surah, ayah, position, segment]`; store each graph under every
-  āyah one of its `word(...)` nodes belongs to (not `reference` nodes).
+- **Graphs**: parse `syntax.txt` into `{ nodes, phrases, edges }`. A word
+  node is `[surah, ayah, position, nodeIndex, isReference]`, where
+  `nodeIndex` counts that word's nodes from 0; a hidden node is `{ hidden:
+  kind, pronoun? }`; a phrase is `{ kind, from, to }` over node names.
+  Store each graph under every āyah one of its `word(...)` nodes belongs
+  to (not `reference` nodes) — so a graph spanning two āyahs is shown with
+  both.
+- **Naming a node's segment**: map `nodeIndex` onto the word's segments
+  with the rule of §2.4 (skip `Al`, insert `subj`). When the word's `n`
+  does not equal the rule's count, do not name segments for that word
+  (6:150:2 is the one case).
 - Pure parsing lives in `src/quran/wordStudy/parse.ts` (no file system),
   so it is unit-tested with fixtures.
 
@@ -293,25 +438,30 @@ over a sheet is what makes a feature feel heavy.
   the component needs the `glyphs` prop `TajweedAyahGlyphs` already has);
 - its meaning, exactly as the corpus writes it, brackets included ("(of)
   Allah" — the brackets mark words the Arabic implies);
-- a play button that reads the word (`speakWord(surah, ayah, position)`,
-  as the Tajweed tab's tap does); absent when the word reader cannot read
-  this word;
+- a play button that reads the word (`speakWord(surah, ayah, position)`
+  from `tajweed/TajweedAyahSection.tsx`, as the Tajweed tab's tap does).
+  Always shown; offline with nothing on disk it plays nothing, exactly as
+  the Tajweed tab's tap does today;
 - a chevron: the row is a button that opens layers 2 and 3.
 
 **Layer 2 — on expanding:**
 
 - **Root**, spaced (ر ح م), as a button: "Root ر ح م · 339 places ›"
   opens the root page (§5.5). The count comes from `roots.json`. A word
-  with no root (a particle, a pronoun, most names) has no such row.
+  with no root (a particle, a pronoun, some names) has no such row; a
+  word with two rooted stems has two.
 - **Lemma** (the dictionary form), and for a verb the corpus's gloss of
   it from `lemmas.txt` ("to come, to bring").
 
 **Layer 3 — in the same expansion, under a small "Grammar" heading:**
 
-- One sentence built from the tags, in the app's language: "Noun ·
-  masculine · genitive"; "Verb · imperfect · form X · 1st person plural";
-  then its parts when it has any: "With: the conjunction وَ, the
-  preposition بِ"; "Attached pronoun: 3rd person masculine plural".
+- One line per stem, built from its tags, in the app's language: "Noun ·
+  masculine · genitive"; "Verb · imperfect · jussive · form X · 1st person
+  plural"; "Particle of negation"; for `SP:` "(of the sisters of إنّ)".
+  Then the word's other parts when it has any: "With: the conjunction وَ,
+  the preposition بِ" (the prefixes; `Al` reads "the definite article");
+  "Ending: the energetic nūn" / "the vocative mīm"; "Attached pronoun: 3rd
+  person masculine plural". A two-stem word (مِمَّا) gets two stem lines.
 - Never a raw tag. A tag with no label is a test failure (§5.7), not a
   string on screen.
 
@@ -324,14 +474,18 @@ of the English meaning (the meaning line is hidden entirely — an Arabic
 reader gains nothing from an English gloss), and the card opens already
 expanded.
 
-**Selecting a word.** The āyah at the top of the sheet is already drawn
-by `TajweedAyahGlyphs` with `onWordPress`. A tap on a word there selects
-it: the card shows it, and the word is washed in `palette.accentBg`
-(through the same mark the recitation highlight uses, so there is one
-highlight, not two). Tapping the selected word again deselects it and the
-card goes. While the Tajweed tab is open a tap also reads the word, as it
-does today — that behaviour is kept, not replaced. The end-of-āyah
-medallion (`isEnd`) selects nothing.
+**Selecting a word.** The āyah at the top of the sheet is drawn by
+`TajweedAyahGlyphs`, which today takes taps only in the Tajweed tab
+(§2.7). Pass `onWordPress` whenever the set is ready (and in the Tajweed
+tab as now). A tap on a word selects it: the card shows it, and the word
+is washed in `palette.accentBg`. The wash is new: give
+`TajweedAyahGlyphs` (and `GlyphLine`) a `markedPosition?: number` prop
+and set the native run's `w` for that word (`processColor`), or, on the
+`<Text>` path, wrap that word in a nested `<Text>` with the background
+(safe there: a page font needs no shaping across words). Tapping the
+selected word again deselects it and the card goes. In the Tajweed tab a
+tap also reads the word, as it does today — kept, not replaced. The
+end-of-āyah medallion (`isEnd`) selects nothing.
 
 **Credit.** Under the expanded card, one muted line: "Quranic Arabic
 Corpus", linked to corpus.quran.com.
@@ -347,9 +501,12 @@ Today a tap on a word of the page opens the āyah sheet for its āyah
 `onWordPress(ref, page)` → `openSelection` in `MushafPhoneReader` /
 `MushafSpreadReader`), and the word is dropped on the way.
 
-- Carry it: the reader's selection gains the word's `position`
-  (`AyahRef` stays as it is; add an optional `position` beside it where
-  the selection is kept, so nothing that reads an `AyahRef` changes).
+- Carry it: `MushafTextPageSurface.handleWordPress` (and
+  `handleWordLongPress`) pass the word's `position` on, and
+  `openSelection(ref, page, word?)` in `mushafReaderCore.tsx` stores it
+  in `AyahSelection` as an optional `word`. `AyahRef` stays as it is, so
+  nothing that reads one changes. The image-page path
+  (`onAyahLongPress`, no words) passes none.
 - `AyahActionSheet` gains the prop `word?: number`. When the set is
   ready and `word` is given, the sheet opens with that word selected and
   its card showing (layer 1 only, unless Arabic).
@@ -400,11 +557,12 @@ own sheet style (never a system alert): what it is, "about 5 MB", Download
 blocks appear as soon as the index is built (until then the āyahs draw as
 before, with the download strip showing progress). Not now leaves it off.
 
-**What is under each word.** `wordByWordLine: 'meaning' | 'root'`,
-default by language at first use — `'root'` when the app is in Arabic,
-`'meaning'` otherwise — and changeable in Settings → Quran, under the
-verse-by-verse group: "Under each word: Meaning · Root". A word with no
-root shows an empty line in root mode (the block keeps its height).
+**What is under each word.** `wordByWordLine: 'auto' | 'meaning' |
+'root'`, default `'auto'`: root when the app is in Arabic, meaning
+otherwise. Changeable in Settings → Quran, in the "Reading a surah" group
+(`quran.readerTitle`): "Under each word: Automatic · Meaning · Root". A
+word with no root shows an empty line in root mode (the block keeps its
+height).
 
 **The block.**
 
@@ -423,9 +581,11 @@ root shows an empty line in root mode (the block keeps its height).
 - The āyah's end medallion is the last block, with nothing under it.
 - A surah's first āyah: the basmalah is a plain line above the blocks,
   as the coloured āyah has it now (`leadingBasmalah`).
-- A block is a button: a tap opens the āyah sheet with that word
-  selected (§5.2). Accessibility label: the word's text and its meaning.
-  The card's own press (anywhere outside a block) is unchanged.
+- A block is a button: a tap opens the verse view's own āyah sheet
+  (`selectedAyah` / `sheetVisible` in `TranslationSurahScreen`, which
+  gains a `selectedWord`) with that word selected. Accessibility label:
+  the word's text and its meaning. The card's own press (anywhere outside
+  a block) is unchanged.
 
 **The word being recited** is washed in `palette.accentBg`, block and
 all, from `activeWord` — which also gives back the highlight the coloured
@@ -436,11 +596,14 @@ that failed — `TajweedAyahGlyphs`' `fallback` case): the blocks are drawn
 from the bundled text instead. Split the āyah's text on spaces and map
 tokens to counted words with `countedWordIndices(surah, ayah, words)`
 (`audio/countedWords.ts`): a pause-mark token joins the block before it,
-and the basmalah's four tokens are the line above. Each block's word is a
-`<Text>` in the Qur'an face with the bottom room `ayahArabic` now has.
-If the token count cannot be mapped to the corpus's word count for an
-āyah, that āyah is drawn as plain text with no blocks: never a meaning
-under the wrong word.
+and the basmalah's four tokens are the line above. **37:130 is named in
+the mapping**: its tokens 3 and 4 (إِلْ يَاسِينَ) are one block, as the
+corpus has them one word (§2.3) — a table of such joins in
+`wordStudy/textWords.ts`, with this one entry, and a test that walks all
+6,236 āyahs and finds no other mismatch. Each block's word is a `<Text>`
+in the Qur'an face with the bottom room `ayahArabic` now has. If the
+token count still cannot be mapped for an āyah, that āyah is drawn as
+plain text with no blocks: never a meaning under the wrong word.
 
 **Where the mode is off, whatever the switch says:**
 
@@ -508,19 +671,25 @@ it.
   card, not in forty rows of tags.
 - **Grammar (iʿrāb)**, under the list, on an āyah that has graphs: one
   line per relation, dependent first — the dependent's words, the
-  relation's name, the head's words. A hidden node is shown in brackets
-  with its kind ("(implied pronoun نَحْنُ)", "(implied verb)"). A phrase
-  node is shown as its span of words. A `reference` node carries its āyah
-  number. Tapping a line selects the dependent word. An āyah with no
-  graph shows no section and no apology.
+  relation's name, the head's words. A word node is its word, and — when
+  the word has more than one node and the rule of §2.4 holds for it — the
+  segment in brackets ("أَنْعَمْتَ (subject pronoun)", "بِسْمِ
+  (preposition)"); where the rule does not hold, the word alone. A hidden
+  node is shown in brackets with its kind ("(implied pronoun نَحْنُ)",
+  "(implied verb)"). A phrase node is shown as the words of its span. A
+  `reference` node carries its āyah number. Tapping a line selects the
+  dependent word. An āyah with no graph shows no section and no apology.
 - The credit line, linked, at the foot.
 - "Harder words (in Arabic)" stays where it is, untouched.
 
 ### 5.7 Labels
 
 - English and Arabic for every tag the data contains: 34 parts of
-  speech, 24 prefixes, 47 features, 45 relations, the phrase and
-  hidden-node kinds. Arabic uses the traditional terms (اسم، فعل، حرف جر،
+  speech, 24 prefixes, 47 bare features, the two moods, the energetic nūn,
+  the vocative ending, the three `SP:` groups, the subject-pronoun
+  segment, 45 relations, the 6 phrase kinds and the 9 hidden-node kinds.
+  Persons are labelled once and reused for verbs, `PRON:` and hidden
+  pronouns. Arabic uses the traditional terms (اسم، فعل، حرف جر،
   فاعل، مفعول به، مضاف إليه، نعت…); the corpus's documentation
   (corpus.quran.com/documentation) is the reference for what each tag
   means — check each Arabic term against it.
@@ -565,21 +734,28 @@ use on its own; stop after any of them and the app is whole.
   words and the per-āyah counts the index builder will use; both layouts
   agree. No app change.
 - **T2 — Parsers.** `buckwalter.ts`, `parse.ts` (word line, lemma gloss,
-  graph), `tags.ts` (the inventory). Tests: every form in §2.3 and §2.4;
-  the character sets; known pairs (`smw` → سمو, `rHm` → رحم, `{som` →
-  ٱسْم); a malformed line or an unknown tag is an error, not a guess.
+  graph, the segment rule), `tags.ts` (the inventory). Tests: every form
+  in §2.3 and §2.4 — including a two-stem word, `+n:EMPH` with and without
+  a subject suffix, `+VOC`, `MOOD:`, `SP:`, 37:130 and 6:150:2; the
+  character sets; known pairs (`smw` → سمو, `rHm` → رحم, `Amn` → أمن,
+  `{som` → ٱسْم); a malformed line or an unknown tag is an error, not a
+  guess.
 - **T3 — Mirror.** `build-mirror.js`, `MIRROR_TAGS`, `NOTICE.txt`,
   `manifest.json`; build the release directory, check the hashes, then
-  create the release `data-qac-v1` and upload the six assets (the
-  maintainer asked for the mirror to exist before anything reads it).
-  Download each asset back and compare its SHA-256. Record the commands.
+  create the release `data-qac-v1` **with `--latest=false`** and upload
+  the six assets, exactly as §3.1 writes it (the maintainer asked for the
+  mirror to exist before anything reads it). Confirm the repository's
+  Latest release is unchanged afterwards. Download each asset back and
+  compare its SHA-256. Record the commands.
 - **T4 — Store, job and hook.** `wordStudyStore.ts`, the job kind through
   the manager, the Downloads screen row, delete, resume, the index build,
   `useWordStudy`. Tests: accept/reject by hash, resume,
   mirror-then-original, rebuild on a version bump; and a script
   (`scripts/word-study/check-index.js`) that builds the index from the
   real files and prints the totals of §2 (77,429 words, 1,642 roots,
-  7,374 graphs over 2,436 āyahs, root رحم 339 places).
+  488 two-stem words, 7,374 graphs over 2,436 āyahs, 34,879 of 34,880
+  word nodes explained by the segment rule, root رحم 339 places in 62
+  surahs) and fails if any differs.
 - **T5 — Privacy, sources, attribution** (§3.4).
 
 **The word card and its ways in**
@@ -658,5 +834,7 @@ the largest text size:
    after an āyah is revealed (the plan: yes, off).
 3. Whether the features offer should be asked again of readers who have
    already answered it (the plan: no).
-4. Whether any of this is offered on Mihrab Web (the plan: yes; there
-   the files come from the original host, as `fetchMirrored` already does).
+4. Whether the browser version should get it later. It has no file
+   storage today (§2.7); it would need the files served beside the site,
+   as the Hadith packs are, and kept in memory or IndexedDB. The plan
+   leaves it out; Windows/Linux have it.
