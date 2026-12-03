@@ -317,7 +317,11 @@ describe('the Excused chip on a prayer row', () => {
     const read = (f: string): string => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8');
     // The Log's controls, and the flow they call into (shared with Today).
     const src = read('../src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
-    expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \|\| !notYet\) \? \(\s*<ExcusedChip/);
+    // Not on a prayer inside a "fasting only" period: it does not excuse
+    // the prayer, and no other period can start there. Its fast's line opens it.
+    expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \? excusesPrayer\(inPeriod\) : !notYet\) \? \(\s*<ExcusedChip/);
+    expect(src).toMatch(/excusesFast\(p\) && touchesDay\(p, selected\)/);
+    expect(src).toMatch(/onPress=\{\(\) => dayFastPeriod && excusedFlow\.openPeriodSheet\(dayFastPeriod\.id, null\)\}/);
     // …with the prayer it was tapped on, so its sheet can end the period there.
     expect(src).toMatch(/if \(periodId\) excusedFlow\.openPeriodSheet\(periodId, slot\);\s*else excusedFlow\.startAt\(slot\);/);
     // A period after this prayer: a past one starting here, its end asked next.

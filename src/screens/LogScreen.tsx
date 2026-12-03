@@ -113,7 +113,7 @@ import { upcomingPrayers } from '../journal/upcoming';
 import { onDeviceClock } from '../utils/prayerTimes';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
-import { excusedFnFor, livePeriods, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
+import { excusedFnFor, excusesFast, excusesPrayer, livePeriods, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
 import { setExcusedPreferences, setExcusedThisDeviceOnly, storedExcusedFn } from '../excused/excusedStore';
 import { useExcusedFlow } from './log/useExcusedFlow';
 import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
@@ -135,7 +135,7 @@ import {
 import { writeFasted, writeFastCleared, writeNotFasted } from '../fasting/fastWrites';
 import { fastBalance, makeUpCountsOn } from '../fasting/balance';
 import { ODD_NIGHT_EVES } from '../ramadan/ramadanYear';
-import { fastLocked } from '../excused/excusedRamadan';
+import { fastLocked, touchesDay } from '../excused/excusedRamadan';
 import { followToday } from '../journal/followToday';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
@@ -993,6 +993,14 @@ export function LogScreen() {
     () => fastLocked(excusedStore, selected, ramadanDay != null),
     [excusedStore, selected, ramadanDay],
   );
+  /** The period that excuses the day's fast: its line opens it, as a prayer's chip does. */
+  const dayFastPeriod = useMemo(
+    () =>
+      dayFastExcused
+        ? livePeriods(excusedStore.periods).find(p => excusesFast(p) && touchesDay(p, selected)) ?? null
+        : null,
+    [dayFastExcused, excusedStore, selected],
+  );
   const [checkInOpen, setCheckInOpen] = useState(false);
   /**
    * Starting, ending, changing and removing a period, its pickers and
@@ -1539,9 +1547,19 @@ export function LogScreen() {
                   </Text>
                 ) : null}
                 {dayFastExcused ? (
-                  <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
-                    {t('excused.fastExcusedRow', 'The fast: excused')}
-                  </Text>
+                  // Opens the period that excuses it: in a "fasting only"
+                  // period this is the way to it from the day, since the
+                  // prayers' rows carry no chip for a period that does not
+                  // excuse them.
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={!dayFastPeriod}
+                    onPress={() => dayFastPeriod && excusedFlow.openPeriodSheet(dayFastPeriod.id, null)}
+                    hitSlop={8}>
+                    <Text style={[styles.notYet, { color: palette.muted }]} numberOfLines={1}>
+                      {t('excused.fastExcusedRow', 'The fast: excused')}
+                    </Text>
+                  </Pressable>
                 ) : (
                 <>
                 {/* Two answers, like a prayer's four: a day not fasted is a
@@ -1646,8 +1664,11 @@ export function LogScreen() {
                     {/* Excused days: filled when this prayer is excused
                         (it opens the period), outlined otherwise (it starts
                         one here). Only while the feature is on, and not on a
-                        prayer still to come that no period covers. */}
-                    {excusedStore.enabled && (inPeriod || !notYet) ? (
+                        prayer still to come that no period covers — nor on
+                        one inside a "fasting only" period, which does not
+                        excuse it and where no other period can start: that
+                        period is opened from the fast's line. */}
+                    {excusedStore.enabled && (inPeriod ? excusesPrayer(inPeriod) : !notYet) ? (
                       <ExcusedChip
                         prayer={prayer}
                         excused={prayerExcused}
