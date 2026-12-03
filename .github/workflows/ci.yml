@@ -82,6 +82,11 @@ jobs:
       - name: Swift readers against the fixtures
         run: scripts/contract-test-native.sh swift
 
+      # The iOS compass's arithmetic (magnetic declination, which heading to
+      # believe): two Foundation-only files, the same plain swiftc.
+      - name: Compass arithmetic
+        run: ios/CompassTests/run.sh
+
   contract-kotlin:
     runs-on: ubuntu-latest
     timeout-minutes: 15

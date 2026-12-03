@@ -29,6 +29,7 @@
 		33D4CD3C7FCC01FC84056305 /* WidgetPayloadV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDC072298C265946EC98634 /* WidgetPayloadV1.swift */; };
 		37D15FA5E74D21D28912B1F5 /* MihrabPdf.mm in Sources */ = {isa = PBXBuildFile; fileRef = 50389E90A42E0098E297B71D /* MihrabPdf.mm */; };
 		3B626775B5A7E2F8DC2273EF /* WidgetContract.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96544E1D56A76E31598DEF4D /* WidgetContract.generated.swift */; };
+		3C8A0B4CA7909A5ECA3892DD /* MagneticDeclination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349D19369E75B33792CF0776 /* MagneticDeclination.swift */; };
 		3E10B52B5B3701C8BFBF573C /* KeyCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B060F96DE10B3AF6B38D8B2 /* KeyCommands.swift */; };
 		41F54867DC3100970FA9932A /* NowPlayingState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A8F27786569D47911785CB /* NowPlayingState.swift */; };
 		437AD791C98039C8EE2B87EF /* adhan_egypt.caf in Resources */ = {isa = PBXBuildFile; fileRef = C27195F19393889CFB4B2553 /* adhan_egypt.caf */; };
@@ -94,6 +95,7 @@
 		B5C72EE49F32E58EDF1BC8CA /* adhan_abdul_basit.caf in Resources */ = {isa = PBXBuildFile; fileRef = D5FC0C5A1FDA3B8C9843426D /* adhan_abdul_basit.caf */; };
 		BBF3C3E5E6C4DE8AF0C2C7A6 /* CompassModule.mm in Sources */ = {isa = PBXBuildFile; fileRef = F4D4DB9CBD682D1BF5562CC3 /* CompassModule.mm */; };
 		C31D218C75169ED44531B2B0 /* BackgroundLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D41D529760013EDAEA7D081 /* BackgroundLocation.swift */; };
+		C8FC2A3CE2A6C3A49833210F /* CompassReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD70661967749F5CA0A9A631 /* CompassReading.swift */; };
 		C91FF31C28F220A6A5556B3E /* PrayerAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A651B99721F579DACF85F03 /* PrayerAlarms.swift */; };
 		CA37C7F81236A5CF8F759E97 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60668681401DD7256458E168 /* Haptics.swift */; };
 		CBD9732049104215D98E70EB /* MihrabPdfView.m in Sources */ = {isa = PBXBuildFile; fileRef = 70501A3EE6D0A37EFAC95E70 /* MihrabPdfView.m */; };
@@ -188,6 +190,7 @@
 		2A6B7C8D9E0F1A2B3C4D5E52 /* adhan_aqsa.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_aqsa.caf; path = PrayerApp/adhan_aqsa.caf; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = AppVersion.mm; path = PrayerApp/AppVersion.mm; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = SystemClock.mm; path = PrayerApp/SystemClock.mm; sourceTree = "<group>"; };
+		349D19369E75B33792CF0776 /* MagneticDeclination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MagneticDeclination.swift; path = PrayerApp/MagneticDeclination.swift; sourceTree = "<group>"; };
 		3677D65A9EE39814B1FF01A4 /* adhan_halab.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_halab.caf; path = PrayerApp/adhan_halab.caf; sourceTree = "<group>"; };
 		3724683D47039D24908609B2 /* MihrabRotationCover.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabRotationCover.mm; path = PrayerApp/MihrabRotationCover.mm; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-PrayerApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PrayerApp.debug.xcconfig"; path = "Target Support Files/Pods-PrayerApp/Pods-PrayerApp.debug.xcconfig"; sourceTree = "<group>"; };
@@ -268,6 +271,7 @@
 		D4E5F6A7B8C9D0E1F2A3B4C5 /* AudioRouteWatcher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AudioRouteWatcher.swift; path = PrayerApp/AudioRouteWatcher.swift; sourceTree = "<group>"; };
 		D5FC0C5A1FDA3B8C9843426D /* adhan_abdul_basit.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_abdul_basit.caf; path = PrayerApp/adhan_abdul_basit.caf; sourceTree = "<group>"; };
 		D9A8F27786569D47911785CB /* NowPlayingState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerApp/NowPlayingState.swift; sourceTree = "<group>"; };
+		DD70661967749F5CA0A9A631 /* CompassReading.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CompassReading.swift; path = PrayerApp/CompassReading.swift; sourceTree = "<group>"; };
 		E1D2C3B4A5968778695A4B3C1 /* PrayerWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PrayerWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E1D2C3B4A5968778695A4B3C2 /* PrayerWidgetExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerWidgetExtension.swift; sourceTree = "<group>"; };
 		E1D2C3B4A5968778695A4B3C3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -459,6 +463,8 @@
 				9D41D529760013EDAEA7D081 /* BackgroundLocation.swift */,
 				B072F561781122FB963897A1 /* BackgroundLocation.mm */,
 				50389E90A42E0098E297B71D /* MihrabPdf.mm */,
+				349D19369E75B33792CF0776 /* MagneticDeclination.swift */,
+				DD70661967749F5CA0A9A631 /* CompassReading.swift */,
 			);
 			name = PrayerApp;
 			sourceTree = "<group>";
@@ -884,6 +890,8 @@
 				C31D218C75169ED44531B2B0 /* BackgroundLocation.swift in Sources */,
 				61369F1718447D0860CF3973 /* BackgroundLocation.mm in Sources */,
 				37D15FA5E74D21D28912B1F5 /* MihrabPdf.mm in Sources */,
+				3C8A0B4CA7909A5ECA3892DD /* MagneticDeclination.swift in Sources */,
+				C8FC2A3CE2A6C3A49833210F /* CompassReading.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
