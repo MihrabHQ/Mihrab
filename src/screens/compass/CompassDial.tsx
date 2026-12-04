@@ -7,18 +7,29 @@ import type { CompassMode, SignalStrength } from './useCompassSensor';
 import { SPACING } from '../../theme/tokens';
 
 /**
- * The Qibla compass dial (docs/design/redesign-plan.md §4).
+ * The Qibla compass dial (docs/design/redesign-plan.md §4; issue #146).
  *
- * A compass is the single most visually iconic object in a prayer app, and
- * this one was a white circle with four letters, a 7dp green bar and a
- * black dot. It is now an instrument: a degree ring with a tick every 10°
- * and a numeral every 30°, a thin needle with the Kaaba at its tip, a
- * small centre pin, and the compass signal drawn as an arc around the
- * outside of the ring rather than as a full-width bar with a label above
- * it. Monochrome plus the accent; one SVG.
+ * An instrument: a degree ring with a tick every 10° and a numeral every
+ * 30°, the Kaaba on a thin line from the centre, a small centre pin, and
+ * the compass signal drawn as an arc around the outside of the ring.
+ * Monochrome plus the accent; one SVG.
  *
- * `needleDeg` is the rotation applied to the needle (Qibla bearing minus
- * current heading). A change here re-renders only this component.
+ * ── ONE THING FIXED, ONE THING MOVING ─────────────────────────────────
+ *
+ * The marker at twelve o'clock is fixed: it is the way the phone points.
+ * Everything else is the card, and the card turns with the phone, so N is
+ * real north and the Kaaba sits at its true bearing — the 148° in the
+ * heading above is 148 on the ring. The reader turns until the Kaaba
+ * comes under the marker.
+ *
+ * It used to be the other way round: the card was fixed with N at the top
+ * whichever way the phone pointed, and only the needle moved, so the
+ * numbers on the ring meant nothing; and the needle had a grey tail that
+ * read as a second hand pointing away from the Qibla ("the pointy needle
+ * that points the opposite way", #146). The line has one end now.
+ *
+ * The labels are turned back by the heading so they stay upright as the
+ * card goes round — a numeral read upside down is a numeral misread.
  *
  * Geography, not typography: the cardinals and ticks mark directions, so
  * nothing in here follows the writing direction. East stays east in
@@ -35,8 +46,14 @@ const KAABA = 16;
 
 type CompassDialProps = {
   mode: CompassMode;
-  /** 0-360. Rotation of the needle relative to "Phone front". */
-  needleDeg: number;
+  /** 0-360, from true north: the way the top of the phone points. */
+  heading: number;
+  /** 0-360, from true north: the Qibla from here. */
+  qiblaDeg: number;
+  /** The reader has arrived: the marker and the ring take the accent. */
+  facing: boolean;
+  /** "Turn right 32°" — what the dial says to a screen reader. */
+  turnLabel: string;
   /** 0–100, or the sentinel values the sensor hook uses. */
   signalStrength?: SignalStrength;
 };
@@ -47,13 +64,23 @@ function polar(r: number, deg: number): { x: number; y: number } {
   return { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
 }
 
-function CompassDialImpl({ mode, needleDeg, signalStrength = -1 }: CompassDialProps) {
+const TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
+const NUMERALS = [30, 60, 120, 150, 210, 240, 300, 330];
+
+function CompassDialImpl({
+  mode,
+  heading,
+  qiblaDeg,
+  facing,
+  turnLabel,
+  signalStrength = -1,
+}: CompassDialProps) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
 
   const a11yLabel =
     mode === 'live'
-      ? t('compass.a11yDialLive', { deg: Math.round(needleDeg) })
+      ? t('compass.a11yDialLive', { turn: turnLabel })
       : mode === 'checking'
       ? t('compass.a11yDialChecking')
       : t('compass.a11yDialUnavailable');
@@ -64,6 +91,12 @@ function CompassDialImpl({ mode, needleDeg, signalStrength = -1 }: CompassDialPr
   const accent = palette.accentSolid;
   const live = mode === 'live';
   const signal = live && signalStrength >= 0 ? signalStrength / 100 : 0;
+  const arrived = live && facing;
+
+  // Until there is a reading the card rests with north at the top.
+  const turn = live ? Math.round(heading * 10) / 10 : 0;
+  /** Undo the card's rotation about a label's own centre. */
+  const upright = (p: { x: number; y: number }) => `rotate(${turn} ${p.x} ${p.y})`;
 
   const cardinals: Array<[number, string]> = [
     [0, t('compass.north')],
@@ -73,7 +106,7 @@ function CompassDialImpl({ mode, needleDeg, signalStrength = -1 }: CompassDialPr
   ];
 
   // Inside the numeral ring (which sits at R − 24), so the Kaaba never
-  // covers the figure it happens to be pointing at.
+  // covers the figure it happens to be beside.
   const tip = polar(R - 48, 0);
 
   return (
@@ -101,79 +134,92 @@ function CompassDialImpl({ mode, needleDeg, signalStrength = -1 }: CompassDialPr
             />
           ) : null}
 
-          {/* The ring and its ticks. */}
-          <Circle cx={C} cy={C} r={R} stroke={quiet} strokeOpacity={0.45} strokeWidth={1} fill="none" />
-          {Array.from({ length: 36 }, (_, i) => i * 10).map(deg => {
-            const major = deg % 30 === 0;
-            const a = polar(R, deg);
-            const b = polar(R - (major ? 10 : 5), deg);
-            return (
-              <Line
-                key={deg}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                stroke={major ? ink : quiet}
-                strokeOpacity={major ? 0.8 : 0.5}
-                strokeWidth={major ? 1.5 : 1}
-                strokeLinecap="round"
-              />
-            );
-          })}
-          {/* Numerals at 30°, where there is no cardinal. */}
-          {[30, 60, 120, 150, 210, 240, 300, 330].map(deg => {
-            const p = polar(R - 24, deg);
-            return (
-              <SvgText
-                key={deg}
-                x={p.x}
-                y={p.y + 3.5}
-                fill={quiet}
-                fontSize={10}
-                fontWeight="400"
-                textAnchor="middle">
-                {deg}
-              </SvgText>
-            );
-          })}
-          {/* The cardinals. North is the one that matters, so it is the
-              one in ink and weight; the others are lighter. */}
-          {cardinals.map(([deg, label]) => {
-            const p = polar(R - 24, deg);
-            return (
-              <SvgText
-                key={deg}
-                x={p.x}
-                y={p.y + 5}
-                fill={deg === 0 ? ink : quiet}
-                fontSize={deg === 0 ? 15 : 13}
-                fontWeight={deg === 0 ? '500' : '400'}
-                textAnchor="middle">
-                {label}
-              </SvgText>
-            );
-          })}
+          {/* The card: everything in here turns with the phone. */}
+          <G transform={`rotate(${-turn} ${C} ${C})`}>
+            <Circle
+              cx={C}
+              cy={C}
+              r={R}
+              stroke={arrived ? accent : quiet}
+              strokeOpacity={arrived ? 1 : 0.45}
+              strokeWidth={arrived ? 2 : 1}
+              fill="none"
+            />
+            {TICKS.map(deg => {
+              const major = deg % 30 === 0;
+              const a = polar(R, deg);
+              const b = polar(R - (major ? 10 : 5), deg);
+              return (
+                <Line
+                  key={deg}
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke={major ? ink : quiet}
+                  strokeOpacity={major ? 0.8 : 0.5}
+                  strokeWidth={major ? 1.5 : 1}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+            {/* Numerals at 30°, where there is no cardinal. */}
+            {NUMERALS.map(deg => {
+              const p = polar(R - 24, deg);
+              return (
+                <SvgText
+                  key={deg}
+                  x={p.x}
+                  y={p.y + 3.5}
+                  fill={quiet}
+                  fontSize={10}
+                  fontWeight="400"
+                  textAnchor="middle"
+                  transform={upright(p)}>
+                  {deg}
+                </SvgText>
+              );
+            })}
+            {/* The cardinals. North is the one that matters, so it is the
+                one in ink and weight; the others are lighter. */}
+            {cardinals.map(([deg, label]) => {
+              const p = polar(R - 24, deg);
+              return (
+                <SvgText
+                  key={deg}
+                  x={p.x}
+                  y={p.y + 5}
+                  fill={deg === 0 ? ink : quiet}
+                  fontSize={deg === 0 ? 15 : 13}
+                  fontWeight={deg === 0 ? '500' : '400'}
+                  textAnchor="middle"
+                  transform={upright(p)}>
+                  {label}
+                </SvgText>
+              );
+            })}
 
-          {/* Phone front: a small filled marker just outside the ring at
-              twelve o'clock. The needle is read against it. */}
+            {/* The Qibla, at its bearing on the card. */}
+            {live ? (
+              <G transform={`rotate(${qiblaDeg} ${C} ${C})`}>
+                {/* Its mark on the ring, so the bearing can be read off. */}
+                <Line x1={C} y1={C - R} x2={C} y2={C - R + 12} stroke={accent} strokeWidth={3} strokeLinecap="round" />
+                {/* One line, one end: from the pin to the Kaaba. */}
+                <Line x1={C} y1={C} x2={tip.x} y2={tip.y + KAABA / 2 + 2} stroke={accent} strokeWidth={2.5} strokeLinecap="round" />
+                {/* The Kaaba: a cube with its band. */}
+                <Rect x={C - KAABA / 2} y={tip.y - KAABA / 2} width={KAABA} height={KAABA} rx={2} fill={accent} />
+                <Rect x={C - KAABA / 2} y={tip.y - KAABA / 2 + 4} width={KAABA} height={2.5} fill={palette.onAccent} opacity={0.9} />
+              </G>
+            ) : null}
+          </G>
+
+          {/* The way the phone points: the one thing on the dial that
+              never moves. In ink until the Kaaba is under it, then in the
+              accent with it. */}
           <Path
-            d={`M ${C - 6} ${C - R - 14} L ${C + 6} ${C - R - 14} L ${C} ${C - R - 4} Z`}
-            fill={accent}
+            d={`M ${C - 9} ${C - R - 17} L ${C + 9} ${C - R - 17} L ${C} ${C - R - 3} Z`}
+            fill={arrived ? accent : ink}
           />
-
-          {live ? (
-            <G transform={`rotate(${needleDeg} ${C} ${C})`}>
-              {/* Counterweight, so the needle reads as pivoting rather than
-                  sprouting from the centre. */}
-              <Line x1={C} y1={C} x2={C} y2={C + 26} stroke={quiet} strokeWidth={2.5} strokeLinecap="round" strokeOpacity={0.6} />
-              {/* The needle. */}
-              <Line x1={C} y1={C} x2={tip.x} y2={tip.y + KAABA / 2 + 2} stroke={accent} strokeWidth={2.5} strokeLinecap="round" />
-              {/* The Kaaba at its tip: a cube with its band. */}
-              <Rect x={C - KAABA / 2} y={tip.y - KAABA / 2} width={KAABA} height={KAABA} rx={2} fill={accent} />
-              <Rect x={C - KAABA / 2} y={tip.y - KAABA / 2 + 4} width={KAABA} height={2.5} fill={palette.onAccent} opacity={0.9} />
-            </G>
-          ) : null}
 
           {/* The pin. */}
           <Circle cx={C} cy={C} r={5} fill={live ? accent : quiet} />

@@ -22,8 +22,10 @@ describe('the Qibla is one instrument', () => {
 
   it('draws the dial as one SVG, not nested views', () => {
     expect(dial).toMatch(/<Svg /);
-    // Ticks, cardinals and the needle all live in the same picture.
-    expect(dial).toMatch(/rotate\(\$\{needleDeg\}/);
+    // Ticks, cardinals and the Kaaba all live in the same picture — on a
+    // card that turns with the phone since #146 (qiblaTurn.test.ts).
+    expect(dial).toMatch(/rotate\(\$\{-turn\}/);
+    expect(dial).toMatch(/rotate\(\$\{qiblaDeg\}/);
     expect(dial).toMatch(/strokeDasharray/); // the signal arc
     expect(dial).not.toMatch(/🕋/); // no emoji Kaaba
   });

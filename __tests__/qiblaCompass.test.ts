@@ -83,8 +83,10 @@ describe('the bearing the chip shows', () => {
     expect(Number.isFinite(qiblaBearingFrom(21.422487, 39.826206))).toBe(true);
   });
 
-  test('the needle is the bearing minus the heading, wrapped', () => {
-    // What CompassScreen draws. Facing the Qibla puts the needle at 0.
+  test('the Kaaba is drawn at the bearing minus the heading, wrapped', () => {
+    // Where it lands on screen: the card turns against the heading and the
+    // Kaaba sits on it at the bearing (__tests__/qiblaTurn.test.ts).
+    // Facing the Qibla puts it at 0, under the marker.
     const qibla = qiblaBearingFrom(59.3293, 18.0686);
     expect(normalizeHeadingDeg(qibla - qibla)).toBe(0);
     // Facing due north puts it at the bearing itself.

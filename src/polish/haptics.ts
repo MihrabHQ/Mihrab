@@ -115,6 +115,19 @@ export function hapticScrubTick(fast: boolean): void {
   }
 }
 
+/**
+ * Arrival — the compass has come round to the Qibla (issue #146). One
+ * definite knock, once: it marks a place, like a detent.
+ */
+export async function hapticArrive(): Promise<void> {
+  if (await isReduceMotionEnabled()) return;
+  if (Platform.OS === 'android') {
+    Vibration.vibrate(30);
+  } else {
+    TapticEngine?.impact?.('medium');
+  }
+}
+
 /** Adhan-impending — subtle pulse 1 minute before prayer (used by the
  *  HomeScreen hero card pulse, in concert with the visual scale animation). */
 export async function hapticPulse(): Promise<void> {

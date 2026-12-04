@@ -156,13 +156,18 @@ export function useCompassSensor(
           if (cancelled) return;
           clearStartupTimeout();
           lastSampleAt = Date.now();
+          const raw = data.heading;
           if (!gotSampleRef.current) {
             gotSampleRef.current = true;
             setMode('live');
             modeRef.current = 'live';
+            // Start AT the first reading. Blending toward it from the 0
+            // this ref is reset to swept the card round from north over
+            // the first second or two — through the Qibla, for anyone
+            // facing past it, which is an arrival that never happened.
+            smoothedRef.current = raw;
           }
 
-          const raw = data.heading;
           const prev = smoothedRef.current;
           const delta = shortestAngleDiff(prev, raw);
           const nextH = normalizeHeadingDeg(prev + delta * SMOOTH);

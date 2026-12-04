@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { Platform, StyleSheet, Text, View } from 'react-native';
@@ -6,11 +6,14 @@ import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useBreakpoint } from '../responsive/breakpoints';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
-import { normalizeHeadingDeg, qiblaBearingFrom } from '../utils/qibla';
+import { qiblaBearingFrom } from '../utils/qibla';
+import { hapticArrive } from '../polish/haptics';
 import { BearingHeader } from './compass/BearingHeader';
 import { CompassDial } from './compass/CompassDial';
 import { SignalIndicator } from './compass/SignalIndicator';
 import { StatusBanners } from './compass/StatusBanners';
+import { TurnLine } from './compass/TurnLine';
+import { isFacing, qiblaOffset, qiblaTurn, turnText } from './compass/turnGuide';
 import { useCompassAnnouncer } from './compass/useCompassAnnouncer';
 import { useCompassSensor } from './compass/useCompassSensor';
 import { useIsActive } from '../hooks/useIsActive';
@@ -21,14 +24,17 @@ import { useBottomInset } from '../navigation/pageBottom';
 /**
  * CompassScreen orchestrator — task #10 split.
  *
- * Owns the high-level Qibla math (bearing from settings coords + needle
- * rotation), delegates the entire sensor lifecycle to `useCompassSensor`,
+ * Owns the high-level Qibla math (bearing from settings coords, and which
+ * way to turn from the heading — issue #146), delegates the entire sensor lifecycle to `useCompassSensor`,
  * the screen-reader announcements to `useCompassAnnouncer`, and rendering
- * to four memoized children. The watchdog interval, AppState listener,
+ * to five memoized children. The watchdog interval, AppState listener,
  * platform-specific subscription branching, signal scoring, and stability
  * smoothing all live inside `useCompassSensor` — none of that touches this
  * file any more.
  */
+/** How long the reader must stay on the Qibla before the phone says so. */
+const ARRIVE_DWELL_MS = 350;
+
 export function CompassScreen() {
   // Runs to the bottom edge; the stack reserves nothing here (pageBottom.ts).
   const bottomInset = useBottomInset();
@@ -75,12 +81,35 @@ export function CompassScreen() {
     // declination, or the needle would be off by it everywhere.
     useCompassSensor(sensorEnabled, lat, lng);
 
-  const needleDeg = useMemo(
-    () => normalizeHeadingDeg(qibla - heading),
-    [qibla, heading],
+  // Which way to turn, and whether the reader has arrived (#146). `facing`
+  // is state because arriving and leaving happen at different angles
+  // (turnGuide.ts): it is derived from the reading and from what it was.
+  const live = mode === 'live';
+  const offset = qiblaOffset(heading, qibla);
+  const [facing, setFacing] = useState(false);
+  const facingNow = live && isFacing(facing, offset);
+  if (facingNow !== facing) setFacing(facingNow);
+  // By the whole degree: the words change that often, and no oftener.
+  const wholeOffset = Math.round(offset);
+  const turn = useMemo(
+    () => qiblaTurn(wholeOffset, facingNow),
+    [wholeOffset, facingNow],
   );
+  const turnLabel = turnText(t, turn);
 
-  useCompassAnnouncer({ mode, needleDeg, signalQuality });
+  // One short knock on arriving — after a moment, so that sweeping past the
+  // Qibla on the way round is not an arrival, and never on a reading the
+  // screen is already saying it does not trust.
+  const trusted = signalQuality !== 'very_weak';
+  useEffect(() => {
+    if (!facingNow || !trusted) return undefined;
+    const id = setTimeout(() => {
+      void hapticArrive();
+    }, ARRIVE_DWELL_MS);
+    return () => clearTimeout(id);
+  }, [facingNow, trusted]);
+
+  useCompassAnnouncer({ mode, turn, signalQuality });
 
   if (!hydrated) {
     return (
@@ -124,7 +153,16 @@ export function CompassScreen() {
       ]}>
       <BearingHeader qiblaDeg={qibla} />
 
-      <CompassDial mode={mode} needleDeg={needleDeg} signalStrength={signalStrength} />
+      <CompassDial
+        mode={mode}
+        heading={heading}
+        qiblaDeg={qibla}
+        facing={facingNow}
+        turnLabel={turnLabel}
+        signalStrength={signalStrength}
+      />
+
+      {live ? <TurnLine text={turnLabel} facing={facingNow} /> : null}
 
       <SignalIndicator mode={mode} signalStrength={signalStrength} />
 
@@ -144,7 +182,7 @@ export function CompassScreen() {
         </Text>
       ) : null}
 
-      {mode === 'live' ? (
+      {live ? (
         <Text style={[styles.hint, { color: palette.muted }]}>
           {t('compass.hint')}
         </Text>
