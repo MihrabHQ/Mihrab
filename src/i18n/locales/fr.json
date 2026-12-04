@@ -3563,6 +3563,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Mot à mot",
+    "downloadAndShow": "Télécharger et activer",
+    "underEachWord": "Sous chaque mot",
+    "lineAuto": "Automatique",
+    "lineAutoSub": "La racine si l’application est en arabe, sinon le sens",
+    "lineMeaning": "Sens",
+    "lineRoot": "Racine"
   }
 }

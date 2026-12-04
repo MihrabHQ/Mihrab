@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "शब्द-दर-शब्द",
+    "downloadAndShow": "डाउनलोड करें और चालू करें",
+    "underEachWord": "हर शब्द के नीचे",
+    "lineAuto": "स्वचालित",
+    "lineAutoSub": "ऐप अरबी में हो तो मूल धातु, नहीं तो अर्थ",
+    "lineMeaning": "अर्थ",
+    "lineRoot": "मूल धातु"
   }
 }

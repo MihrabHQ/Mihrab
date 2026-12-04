@@ -28,6 +28,7 @@ import {
   Platform,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -67,6 +68,7 @@ import { findPageForAyah } from '../../quran/pages';
 import { surahName } from '../../quran/surahName';
 import {
   useQuranState,
+  setQuranPrefs,
   BOOKMARK_COLORS,
   KHATMAH_COLOR,
   READING_COLOR,
@@ -98,6 +100,11 @@ import { riwayahRows, type RiwayahRow } from '../../quran/riwayahRows';
 import { riwayahLabel } from '../../quran/quranDownloadManager';
 import { tajweedColoursShown } from '../../quran/tajweed/tajweedSupport';
 import { TajweedAyahGlyphs } from '../../quran/tajweed/TajweedAyahGlyphs';
+import { AyahWordBlocks } from '../../quran/wordStudy/AyahWordBlocks';
+import { useWordStudy } from '../../quran/wordStudy/useWordStudy';
+import { wordStudySurah } from '../../quran/wordStudy/wordStudyStore';
+import { queueQuranDownload } from '../../quran/quranDownloadManager';
+import { IS_WEB_APP } from '../../config/webApp';
 import {
   loadWarshSurah,
   shapedRuns,
@@ -293,10 +300,38 @@ export function TranslationSurahScreen({
 
   // ── Selection / sheets ──────────────────────────────────────────────
   const [selectedAyah, setSelectedAyah] = useState<number | null>(null);
+  /** The word a block was tapped on: the sheet opens on it (word study). */
+  const [selectedWord, setSelectedWord] = useState<number | undefined>(undefined);
   const [sheetVisible, setSheetVisible] = useState(false);
   const [sheetScrollAudio, setSheetScrollAudio] = useState(false);
   const [editionPickerVisible, setEditionPickerVisible] = useState(false);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  /**
+   * WORD BY WORD (docs/quran-word-study-plan.md §5.4): Ḥafṣ in the page
+   * fonts, not in the browser. The switch is the reader's; whether an āyah
+   * is drawn as blocks also depends on the set being here (each row asks)
+   * and on the āyah not being hidden or under review.
+   */
+  const wordStudyOffered =
+    !IS_WEB_APP && shownRiwayah === 'hafs' && riwayahById(shownRiwayah).render === 'glyph';
+  const wordByWord = wordStudyOffered && quran.prefs.wordByWord;
+  const studyLine: 'meaning' | 'root' =
+    quran.prefs.wordByWordLine === 'auto' ? (isArabic ? 'root' : 'meaning') : quran.prefs.wordByWordLine;
+  // Whether the set is here, for the switch: the first āyah's answer stands for the surah.
+  const studyHere = useWordStudy(surahNumber, 1).state === 'ready';
+  const [wordByWordAsk, setWordByWordAsk] = useState(false);
+  // The surah's index read once, up front: the rows then draw their
+  // blocks on their first frame instead of growing into them.
+  useEffect(() => {
+    if (wordByWord) void wordStudySurah(surahNumber);
+  }, [wordByWord, surahNumber]);
+  const captionStyle = readingText.style({ fontSize: TYPE.caption.fontSize, lineHeight: TYPE.caption.lineHeight });
+  const openWord = useCallback((ayah: number, position: number) => {
+    setSelectedAyah(ayah);
+    setSelectedWord(position);
+    setSheetScrollAudio(false);
+    setSheetVisible(true);
+  }, []);
   /**
    * How each checked ayah went, as the reader marks it on its card (#138),
    * for this sitting only. The portion's grade is still the one choice at
@@ -843,6 +878,52 @@ export function TranslationSurahScreen({
         ? (countedWordIndices(surahNumber, ayah, words)[wordIdx] ?? -1)
         : -1;
 
+    // Word by word, where it can be: not over a hidden āyah, nor under a
+    // Hifz review even once revealed (the reader is checking a recitation,
+    // not studying), nor in another riwayah's text.
+    const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !inReview;
+    const arabicNode = coloured ? (
+      <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
+        <TajweedAyahGlyphs
+          surah={surahNumber}
+          ayah={ayah}
+          fontSize={AYAH_GLYPH_SIZE}
+          color={palette.textSolid}
+          glyphs="tajweed"
+          fallback={plainArabic}
+          header={
+            leadingBasmalah ? (
+              <Text style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}>
+                {leadingBasmalah}
+              </Text>
+            ) : null
+          }
+        />
+      </View>
+    ) : (
+      <Text
+        style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
+        accessibilityLabel={arabic}>
+        {litIndex >= 0
+          ? words.map((w, i) => (
+              <Text
+                key={i}
+                style={
+                  i === litIndex
+                    ? {
+                        color: palette.accentSolid,
+                        backgroundColor: palette.accentBg,
+                      }
+                    : undefined
+                }>
+                {w}
+                {i < words.length - 1 ? ' ' : ''}
+              </Text>
+            ))
+          : arabic}
+      </Text>
+    );
+
     return (
       <Pressable
         accessibilityRole="button"
@@ -862,6 +943,7 @@ export function TranslationSurahScreen({
             return;
           }
           setSelectedAyah(ayah);
+          setSelectedWord(undefined);
           setSheetScrollAudio(false);
           setSheetVisible(true);
         }}
@@ -944,46 +1026,22 @@ export function TranslationSurahScreen({
             accessibilityLabel={shownArabic}>
             {shownArabic}
           </Text>
-        ) : coloured ? (
-          <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
-            <TajweedAyahGlyphs
-              surah={surahNumber}
-              ayah={ayah}
-              fontSize={AYAH_GLYPH_SIZE}
-              color={palette.textSolid}
-              glyphs="tajweed"
-              fallback={plainArabic}
-              header={
-                leadingBasmalah ? (
-                  <Text style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}>
-                    {leadingBasmalah}
-                  </Text>
-                ) : null
-              }
-            />
-          </View>
+        ) : studyBlocks ? (
+          <AyahWordBlocks
+            surah={surahNumber}
+            ayah={ayah}
+            arabic={arabic}
+            glyphs={hafsColours ? 'tajweed' : 'v2'}
+            line={studyLine}
+            litWord={wordIdx}
+            onWord={openWord}
+            fallback={arabicNode}
+            arabicStyle={styles.ayahArabic}
+            captionSize={captionStyle.fontSize}
+            captionLineHeight={captionStyle.lineHeight ?? Math.round(captionStyle.fontSize * 1.3)}
+          />
         ) : (
-          <Text
-            style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
-            accessibilityLabel={arabic}>
-            {litIndex >= 0
-              ? words.map((w, i) => (
-                  <Text
-                    key={i}
-                    style={
-                      i === litIndex
-                        ? {
-                            color: palette.accentSolid,
-                            backgroundColor: palette.accentBg,
-                          }
-                        : undefined
-                    }>
-                    {w}
-                    {i < words.length - 1 ? ' ' : ''}
-                  </Text>
-                ))
-              : arabic}
-          </Text>
+          arabicNode
         )}
         {/* With the Arabic and hidden with it: a line that says the ayah
             is as much a prompt as the ayah. */}
@@ -1098,6 +1156,25 @@ export function TranslationSurahScreen({
           {t('quran.tapToPick', 'choose')}
         </Text>
       </Pressable>
+      {wordStudyOffered ? (
+        // Word by word: on at once when the set is here; otherwise asked
+        // first, in the app's own sheet — it is a download.
+        <View style={styles.wordByWordRow}>
+          <Text style={[styles.editionLabel, { color: palette.muted }]}>
+            {t('wordStudy.wordByWord', 'Word by word')}
+          </Text>
+          <Switch
+            accessibilityLabel={t('wordStudy.wordByWord', 'Word by word')}
+            value={wordByWord}
+            onValueChange={next => {
+              if (next && !studyHere) setWordByWordAsk(true);
+              else setQuranPrefs({ wordByWord: next });
+            }}
+            trackColor={{ true: palette.accentSolid, false: solidColor(palette, 'border') }}
+            thumbColor="#ffffff" // tokens-ok-line: a Switch thumb stays light in both states, as SettingsToggleRow's
+          />
+        </View>
+      ) : null}
       {hideMode !== 'none' && !hifzReview ? (
         <Text style={[styles.hideHint, { color: palette.accentSolid }]}>
           {t('quran.hideModeActive', {
@@ -1293,10 +1370,28 @@ export function TranslationSurahScreen({
           surah={surahNumber}
           ayah={selectedAyah}
           page={findPageForAyah(surahNumber, selectedAyah)}
+          word={selectedWord}
+          wordAsked={selectedWord != null}
           scrollToAudio={sheetScrollAudio}
           showHideForReview
         />
       ) : null}
+      <ChoiceSheet
+        visible={wordByWordAsk}
+        title={t('wordStudy.wordByWord', 'Word by word')}
+        subject={t('wordStudy.offerBody', 'The meaning, root and grammar of every word, from the Quranic Arabic Corpus. About 5 MB.')}
+        choices={[
+          {
+            id: 'download',
+            title: t('wordStudy.downloadAndShow', 'Download and turn on'),
+            onPress: () => {
+              setQuranPrefs({ wordByWord: true });
+              queueQuranDownload({ kind: 'wordStudy' });
+            },
+          },
+        ]}
+        onClose={() => setWordByWordAsk(false)}
+      />
 
       {/* App-wide companion-text picker (v2.7.40, replaces the
           translation-only picker from task #124): mode + edition, shared
@@ -1427,6 +1522,14 @@ const styles = StyleSheet.create({
   surahArabic: { fontSize: 32, lineHeight: 62, ...arabicTextStyle('body') }, // tokens-ok-line: display or Arabic scale, sized by hand
   surahRomanized: { fontSize: TYPE.title3.fontSize, fontWeight: '500' },
   surahMeta: { fontSize: TYPE.label.fontSize },
+  wordByWordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    // The row is as wide as its two parts, so space-between leaves them
+    // touching on iOS: the gap is what keeps the label off the switch.
+    gap: SPACING.md,
+    marginTop: SPACING.sm,
+  },
   editionRow: {
     flexDirection: 'row',
     alignItems: 'center',

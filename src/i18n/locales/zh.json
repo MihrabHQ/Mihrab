@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "逐词",
+    "downloadAndShow": "下载并开启",
+    "underEachWord": "每个词下方",
+    "lineAuto": "自动",
+    "lineAutoSub": "应用为阿拉伯语时显示词根，否则显示词义",
+    "lineMeaning": "词义",
+    "lineRoot": "词根"
   }
 }

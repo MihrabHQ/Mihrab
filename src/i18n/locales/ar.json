@@ -3615,6 +3615,13 @@
     "deriv": {
       "actPcpl": "اسم فاعل",
       "passPcpl": "اسم مفعول"
-    }
+    },
+    "wordByWord": "كلمة كلمة",
+    "downloadAndShow": "نزّل وفعّل",
+    "underEachWord": "تحت كل كلمة",
+    "lineAuto": "تلقائي",
+    "lineAutoSub": "الجذر حين يكون التطبيق بالعربية، والمعنى في غيرها",
+    "lineMeaning": "المعنى",
+    "lineRoot": "الجذر"
   }
 }

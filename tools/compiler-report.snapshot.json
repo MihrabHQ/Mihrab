@@ -106,6 +106,9 @@
     "src/quran/useVolumeKeyPaging.ts": {
       "'use no memo'": 1
     },
+    "src/quran/wordStudy/AyahWordBlocks.tsx": {
+      "'use no memo'": 1
+    },
     "src/screens/DuasScreen.tsx": {
       "Existing memoization could not be preserved": 1
     },

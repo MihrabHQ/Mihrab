@@ -205,6 +205,28 @@ export function TajweedWordGlyph({
 }) {
   const { isDark } = useAppPalette();
   const { family } = useMushafPageFont(word.page, true, 0, glyphs === 'v2' ? 'v2' : tajweedFontSet(isDark));
+  return <PageWordGlyph word={word} fontFamily={family} fontSize={fontSize} color={color} onPress={onPress} />;
+}
+
+/**
+ * One word at its own width, in a font family the caller already has —
+ * for many words of one page (the verse view's word blocks), which would
+ * otherwise each ask for the same font. Null family: the font is on its
+ * way, and the word's room is held.
+ */
+export function PageWordGlyph({
+  word,
+  fontFamily,
+  fontSize,
+  color,
+  onPress,
+}: {
+  word: GlyphWord;
+  fontFamily: string | null;
+  fontSize: number;
+  color: string;
+  onPress?: () => void;
+}) {
   const line: Line = { page: word.page, words: [word], widthEm: word.advance };
   return (
     <GlyphLine
@@ -212,7 +234,7 @@ export function TajweedWordGlyph({
       width={Math.ceil(word.advance * fontSize)}
       fontSize={fontSize}
       lineHeight={MUSHAF_LINE_HEIGHT_EM * fontSize}
-      fontFamily={family}
+      fontFamily={fontFamily}
       color={color}
       align="right"
       onWordPress={onPress ? () => onPress() : undefined}

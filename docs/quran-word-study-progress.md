@@ -594,3 +594,91 @@ The spread reader on a device.
 **For the maintainer to decide.** Nothing.
 
 **Strings needing native review.** None.
+
+## T9 — Word by word in the verse view (2026-12-04)
+
+**What changed for the user.** The verse view's header has a "Word by
+word" switch (Ḥafṣ, page-font riwayah, not in the browser). On, each āyah
+is drawn as blocks: the word in the page's own font, and under it its
+meaning or its root, flowing right to left and wrapping in every app
+language; the end medallion is the last block. The basmalah of a surah's
+first āyah stands on its own line above. A tap on a block opens the āyah
+sheet on that word, card open. The word being recited is washed. Turning
+it on without the set asks first, in the app's sheet ("Download and turn
+on"), and queues the download in the download manager. Settings › Quran,
+with verse by verse on, has "Under each word": Automatic (the root in
+Arabic, the meaning otherwise), Meaning, Root. Off whatever the switch
+says: a hidden or Hifz-review āyah, another riwayah's own text, an āyah
+whose set is not ready (drawn as before).
+
+**Files.**
+- `src/quran/wordStudy/textWords.ts` (new) — `textWords` cuts the bundled
+  text into the corpus's words (pause marks join the word before; 37:130's
+  join); null when the counts differ. `basmalahOf`.
+- `src/quran/wordStudy/AyahWordBlocks.tsx` (new) — the blocks; glyphs when
+  the page words match the corpus count and no font failed, otherwise the
+  text words, otherwise the āyah as before. Memoised on everything but
+  `fallback`.
+- `src/quran/tajweed/TajweedAyahGlyphs.tsx` — `PageWordGlyph`, shared with
+  `TajweedWordGlyph`.
+- `src/quran/wordStudy/wordStudyStore.ts`, `useWordStudy.ts` —
+  `wordStudyAyahCached`: a list row mounts with what is in memory, not a
+  frame of the plain āyah first.
+- `src/quran/quranTypes.ts`, `quranState.ts` — `wordByWord` (false),
+  `wordByWordLine` ('auto').
+- `src/screens/quran/TranslationSurahScreen.tsx` — the switch, the ask,
+  the blocks in `renderAyah`, the sheet opened on the word.
+- `src/screens/settings/QuranCard.tsx` — "Under each word".
+- 13 locales: `wordStudy.wordByWord`, `downloadAndShow`, `underEachWord`,
+  `lineAuto`, `lineAutoSub`, `lineMeaning`, `lineRoot`.
+- Tests: `wordStudyTextWords.test.ts` (5: every one of the 6,236 āyahs
+  cuts to the corpus's count), `wordStudyBlocks.test.tsx` (16).
+
+**Commands run and their result.**
+- `npx tsc --noEmit` — clean; `npx eslint` — no new warnings.
+- `node tools/compiler-report.js --update` — records `AyahWordBlocks`'s
+  `'use no memo'` (it reads `findPageForAyah`'s cache while rendering, as
+  `TajweedAyahGlyphs` does).
+- `npm run preflight` — passed (11,869 tests; the F-Droid APK builds).
+
+**Checked on a device.** Android emulator, "Mihrab test":
+- English: Al-Fatihah as blocks, the first word at the right, the meaning
+  under each word, ① last; a tap on ٱللَّهِ opened the sheet on 1:1 with
+  "(of) Allah," in the card.
+- Arabic: right to left, roots under the words (Automatic); a tap on
+  ٱلرَّحِيمِ opened the sheet on it, root ر ح م.
+- Urdu: right to left, English meanings (Automatic).
+- Afterwards verse by verse off again, the switch off, the language English.
+
+iPhone 17 simulator (Arabic): the blocks right to left with roots; a tap on
+a block opened the sheet on 1:1, root ر ح م. The switch's label touched the
+switch there (the row had no gap), fixed with `gap: SPACING.md` and seen
+again. Verse by verse and the switch off again afterwards.
+
+**Cost (§5.4).** Al-Baqarah, verse view, twelve 250 ms swipes, `dumpsys
+gfxinfo`, emulator (arm64, Apple Silicon):
+
+| | janky frames | 50th | 90th |
+|---|---|---|---|
+| blocks off (two runs) | 30.1 %, 33.1 % | 32–34 ms | 48 ms |
+| blocks on (three runs) | 40.6 %, 42.2 %, 46.6 % | 40–42 ms | 53–61 ms |
+
+The emulator drops frames with the blocks off too, so these numbers do not
+say whether a phone does. The blocks add about a third more janky frames
+and 8 ms at the median. The phone measurement is still to be made: the
+Pixel was not connected.
+
+**Not verified.**
+- The lit word during recitation on a device (covered by the tests).
+- The scroll on a phone (above).
+- The ask sheet on a device: the set was already on both devices.
+
+**Differences from the plan and why.**
+- None in behaviour. The `GlyphLine` path (§5.4) is not built: the plan
+  builds it only if a measurement says so, and the emulator alone cannot.
+
+**For the maintainer to decide.** Whether the phone measurement decides
+the `GlyphLine` path, or the emulator's relative cost is enough to build it.
+
+**Strings needing native review.** The seven new keys in the eleven
+languages other than English and Arabic.

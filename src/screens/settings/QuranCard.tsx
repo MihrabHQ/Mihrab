@@ -212,6 +212,26 @@ function QuranCardImpl() {
           }
         />
       </SettingsGroup>
+      {/* Word by word's line (docs/quran-word-study-plan.md §5.4): what is
+          under each word in the verse view. Only where that view is on. */}
+      {settings.quranVerseByVerseEnabled && !IS_WEB_APP ? (
+        <SettingsGroup
+          title={t('wordStudy.underEachWord', 'Under each word')}
+          footer={t('wordStudy.lineAutoSub', 'The root when the app is in Arabic, the meaning otherwise')}>
+          <SettingsBlock>
+            <SegmentedControl
+              accessibilityLabel={t('wordStudy.underEachWord', 'Under each word')}
+              segments={[
+                { key: 'auto', label: t('wordStudy.lineAuto', 'Automatic') },
+                { key: 'meaning', label: t('wordStudy.lineMeaning', 'Meaning') },
+                { key: 'root', label: t('wordStudy.lineRoot', 'Root') },
+              ]}
+              value={quran.prefs.wordByWordLine}
+              onChange={wordByWordLine => setQuranPrefs({ wordByWordLine })}
+            />
+          </SettingsBlock>
+        </SettingsGroup>
+      ) : null}
       {/* The word reader: its own page, because it is a switch AND a
           reciter, and the reciter list is nine rows nobody needs to
           scroll past on the way to anything else. */}

@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Kelime kelime",
+    "downloadAndShow": "İndir ve aç",
+    "underEachWord": "Her kelimenin altında",
+    "lineAuto": "Otomatik",
+    "lineAutoSub": "Uygulama Arapçaysa kök, değilse anlam",
+    "lineMeaning": "Anlam",
+    "lineRoot": "Kök"
   }
 }

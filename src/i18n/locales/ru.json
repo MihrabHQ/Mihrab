@@ -3668,6 +3668,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Пословно",
+    "downloadAndShow": "Скачать и включить",
+    "underEachWord": "Под каждым словом",
+    "lineAuto": "Автоматически",
+    "lineAutoSub": "Корень, если приложение на арабском, иначе значение",
+    "lineMeaning": "Значение",
+    "lineRoot": "Корень"
   }
 }

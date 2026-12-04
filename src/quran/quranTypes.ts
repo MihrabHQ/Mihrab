@@ -527,6 +527,15 @@ export type QuranPrefs = {
    */
   ayahSheetPanel: AyahSheetPanel;
   /**
+   * WORD BY WORD in the verse view (additive; docs/quran-word-study-plan.md
+   * §5.4): each āyah's Arabic as word blocks, a line under each word. Off by
+   * default; it needs the word-study set, and drawing an āyah a word at a
+   * time is a different way of reading, not a better default.
+   */
+  wordByWord: boolean;
+  /** The line under each block: the root in Arabic and the meaning otherwise, or one of them always. */
+  wordByWordLine: WordByWordLine;
+  /**
    * Is the verse of the day on the Qur'an tab at all? (additive)
    *
    * Off by default. The card was there for everyone, closed, as one more
@@ -646,5 +655,7 @@ export type Removal = { id: string; at: number };
 
 
 /** The text under the āyah in its sheet — see `QuranPrefs.ayahSheetPanel`. */
+export type WordByWordLine = 'auto' | 'meaning' | 'root';
+
 /** `words`: word study (Ḥafṣ only), added after 2.41 — an older app reads it as `none`. */
 export type AyahSheetPanel = 'none' | 'translation' | 'tafsir' | 'tajweed' | 'words';

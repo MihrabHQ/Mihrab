@@ -180,6 +180,8 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     recommendedOpen: false,
     practiseOpen: false,
     ayahSheetPanel: 'none',
+    wordByWord: false,
+    wordByWordLine: 'auto',
     verseOfDay: false,
     homeBookmarkId: '',
     bookmarkColourReuse: false,
@@ -652,6 +654,12 @@ function mergeStored(raw: unknown): QuranState {
       ayahSheetPanel: coerceSheetPanel(
         (r.prefs as { ayahSheetPanel?: unknown } | undefined)?.ayahSheetPanel,
       ),
+      // Off unless explicitly on; the line is automatic unless chosen.
+      wordByWord: (r.prefs as { wordByWord?: unknown } | undefined)?.wordByWord === true,
+      wordByWordLine: (() => {
+        const v = (r.prefs as { wordByWordLine?: unknown } | undefined)?.wordByWordLine;
+        return v === 'meaning' || v === 'root' ? v : 'auto';
+      })(),
       homeBookmarkId:
         typeof (r.prefs as { homeBookmarkId?: unknown } | undefined)?.homeBookmarkId ===
         'string'

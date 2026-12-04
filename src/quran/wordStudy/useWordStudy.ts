@@ -21,6 +21,7 @@ import {
   hasWordStudyFiles,
   subscribeWordStudy,
   wordStudyAyah,
+  wordStudyAyahCached,
 } from './wordStudyStore';
 import { quiet } from '../../utils/quiet';
 
@@ -56,15 +57,24 @@ export async function rebuildWordStudyIfNeeded(): Promise<boolean> {
   return true;
 }
 
+function fromCache(surah: number, ayah: number): WordStudyView {
+  const hit = wordStudyAyahCached(surah, ayah);
+  if (hit) return { state: 'ready', words: hit.words, graphs: hit.graphs };
+  return { state: hit === null ? 'absent' : 'loading', words: EMPTY, graphs: NO_GRAPHS };
+}
+
 export function useWordStudy(surah: number, ayah: number): WordStudyView {
-  const [view, setView] = useState<WordStudyView>({ state: 'loading', words: EMPTY, graphs: NO_GRAPHS });
+  // From memory where the surah is already read: a list row draws its
+  // blocks on its first frame instead of growing into them.
+  const [view, setView] = useState<WordStudyView>(() => fromCache(surah, ayah));
   const [generation, setGeneration] = useState(0);
 
   useEffect(() => subscribeWordStudy(() => setGeneration(g => g + 1)), []);
 
   useEffect(() => {
     let live = true;
-    setView(v => (v.state === 'ready' ? { state: 'loading', words: EMPTY, graphs: NO_GRAPHS } : v));
+    const cached = fromCache(surah, ayah);
+    setView(v => (cached.state !== 'loading' ? cached : v.state === 'ready' ? cached : v));
     (async () => {
       try {
         const entry = await wordStudyAyah(surah, ayah);

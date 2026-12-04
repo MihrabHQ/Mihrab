@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Ord för ord",
+    "downloadAndShow": "Ladda ner och slå på",
+    "underEachWord": "Under varje ord",
+    "lineAuto": "Automatiskt",
+    "lineAutoSub": "Roten när appen är på arabiska, annars betydelsen",
+    "lineMeaning": "Betydelse",
+    "lineRoot": "Rot"
   }
 }

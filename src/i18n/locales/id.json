@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Kata per kata",
+    "downloadAndShow": "Unduh dan aktifkan",
+    "underEachWord": "Di bawah setiap kata",
+    "lineAuto": "Otomatis",
+    "lineAutoSub": "Akar kata jika aplikasi berbahasa Arab, selain itu maknanya",
+    "lineMeaning": "Makna",
+    "lineRoot": "Akar kata"
   }
 }

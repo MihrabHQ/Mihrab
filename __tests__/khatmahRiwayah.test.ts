@@ -198,6 +198,8 @@ describe('two devices reading the same khatmah in different muṣḥafs', () => 
     homeBookmarkId: '',
     bookmarkColourReuse: false,
     ayahSheetPanel: 'none',
+    wordByWord: false,
+    wordByWordLine: 'auto',
   };
   const state = (ayahsRead: number, pagesRead: number): QuranState => ({
     ...base,

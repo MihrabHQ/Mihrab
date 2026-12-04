@@ -3563,6 +3563,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "Palabra por palabra",
+    "downloadAndShow": "Descargar y activar",
+    "underEachWord": "Bajo cada palabra",
+    "lineAuto": "Automático",
+    "lineAutoSub": "La raíz si la app está en árabe; si no, el significado",
+    "lineMeaning": "Significado",
+    "lineRoot": "Raíz"
   }
 }

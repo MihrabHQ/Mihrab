@@ -3561,6 +3561,13 @@
     "deriv": {
       "actPcpl": "active participle",
       "passPcpl": "passive participle"
-    }
+    },
+    "wordByWord": "لفظ بہ لفظ",
+    "downloadAndShow": "ڈاؤن لوڈ کریں اور آن کریں",
+    "underEachWord": "ہر لفظ کے نیچے",
+    "lineAuto": "خودکار",
+    "lineAutoSub": "ایپ عربی میں ہو تو مادّہ، ورنہ معنی",
+    "lineMeaning": "معنی",
+    "lineRoot": "مادّہ"
   }
 }

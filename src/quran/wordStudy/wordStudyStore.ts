@@ -174,6 +174,23 @@ export async function wordStudyAyah(
   return { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(Boolean) };
 }
 
+/**
+ * One āyah's words and graphs from memory, without waiting: the entry when
+ * its surah has been read, null when the set is known to be absent, and
+ * undefined when only the disk can say. For a list that should draw an
+ * āyah's blocks on its first frame rather than a frame after.
+ */
+export function wordStudyAyahCached(
+  surah: number,
+  ayah: number,
+): { words: SurahIndex['ayahs'][number]['w']; graphs: Graph[] } | null | undefined {
+  if (ready === false) return null;
+  const file = surahs.get(surah);
+  if (!file) return undefined;
+  const entry = file.ayahs[ayah - 1];
+  return entry ? { words: entry.w, graphs: entry.g.map(i => file.graphs[i]).filter(Boolean) } : null;
+}
+
 /** Every root's places — about a megabyte, read on first need and kept. */
 export async function wordStudyRoots(): Promise<RootsIndex | null> {
   if (roots) return roots;
