@@ -1488,4 +1488,4 @@ Changed the release cycle itself:
   - `.github/workflows/hijri-isbat-reminder.yml`
   - `docs/DISTRIBUTION.md`
 
-**Lesson:** _(unfilled)_
+**Lesson:** the morning's data jobs had left `main` red in CI — Morocco's correction list renewed without `npm run build-corrections-summaries` — and the native run beside it had lost its iOS job to the runner. The local tree was green after a merge, so only P10 caught it; the fix went to `main` as a data-only commit from a worktree off `origin/main` (Xcode Cloud skips those), and the cut waited about 45 minutes for the native builds. Before a cut, read the last CI and native runs on `main` first, not only local preflight; and `mihrab-methods` has to be pulled beside this repo, or `sync-methods --check` reports the bots' own work as a difference. New this release: the App Store is submitted through the API (`scripts/appstore-submit.py`), and Apple's What's New refuses ʿ and ʾ, which `forAppStore` now turns into apostrophes; Play took the same notes with them. iOS was built on this Mac (`IOS_LOCAL=1`), Xcode Cloud's workflow being paused, so the verifier's iOS line stays ⧗ until it is run with `IOS_LOCAL_UPLOAD=1`.

@@ -162,6 +162,8 @@ describe('the listing writer', () => {
     // Not Android alone: guideline 2.3.10 is any platform but Apple's.
     expect(forAppStore('• Windows: install with Scoop or winget.\n• Linux packages.\n• ويندوز: التثبيت.\n• Hadith.', 'x.txt')).toBe('• Hadith.');
     // A prayer's "time window" is not the platform.
+    // Apple refuses ʿ and ʾ in What's New (2.42.0); Play does not.
+    expect(forAppStore('• Excused days, and Jamʿ.\n• Qurʾan.', 'x.txt')).toBe('• Excused days, and Jam\u2019.\n• Qur\u2019an.');
     expect(forAppStore('• The preferred time window, shown.', 'x.txt')).toBe('• The preferred time window, shown.');
   });
 

@@ -101,6 +101,10 @@ export function forAppStore(notes: string, file: string): string {
     .split('\n')
     .filter(line => !OTHER_PLATFORM.test(line) && !NOT_APPLE.test(line))
     .join('\n')
+    // Apple refuses the transliteration's ʿayn and hamza in What's New
+    // ("can't contain the following character(s): ʿ", 2.42.0's "Jamʿ").
+    // Play takes them, so the file keeps them; Apple gets an apostrophe.
+    .replace(/[\u02BE\u02BF]/g, '\u2019')
     .trim();
   if (!kept) {
     throw new AscExit(

@@ -183,7 +183,9 @@ finishes:
 - **Play** — upload `app-play-release.aab`. The release notes for the new
   `versionCode` must already be in `fastlane/metadata/android/*/changelogs/`
   before you start; the script refuses to run without them.
-- **App Store** — the release script already started the build, on the
+- **App Store** — submit with `./scripts/appstore-submit.py X.Y.Z` once the
+  build is in App Store Connect (§4, "App Store submission"). The release
+  script already started the build, on the
   commit it tagged: it un-pauses the workflow, starts a run and pauses it
   again, all inside one step. Watch it with `./scripts/xcode-cloud.py runs
   3` and submit from App Store Connect once it succeeds.
@@ -657,7 +659,21 @@ Three tester pools, configured in App Store Connect → TestFlight:
 
 ### App Store submission
 
-After Xcode Cloud finishes the **Release** workflow:
+**Through the API (since 2.42.0).** Once the build is in App Store Connect:
+
+```sh
+node --experimental-strip-types --no-warnings scripts/release/main.ts appstore-metadata --create X.Y.Z
+./scripts/appstore-submit.py X.Y.Z --dry-run   # the build is VALID, What's New is set and names no other platform
+./scripts/appstore-submit.py X.Y.Z             # attach the build, create the review submission, submit
+```
+
+The first writes the listing and What's New (Play's notes for the versionCode,
+every line naming Android left out, and ʿ ʾ made apostrophes — Apple refuses
+them in What's New, Play does not). The script stops, changing nothing, until
+the build has finished processing. The release keeps `AFTER_APPROVAL`: the
+version goes on sale when Apple approves it.
+
+By hand, after Xcode Cloud finishes the **Release** workflow:
 
 1. Open App Store Connect → Mihrab → iOS App → App Store tab.
 2. Pick the new build (Xcode Cloud uploaded it automatically).
