@@ -3568,6 +3568,9 @@
     "lineAuto": "خودکار",
     "lineAutoSub": "ایپ عربی میں ہو تو مادّہ، ورنہ معنی",
     "lineMeaning": "معنی",
-    "lineRoot": "مادّہ"
+    "lineRoot": "مادّہ",
+    "rootSummary": "{{inSurahs}} {{places}}",
+    "rootInSurahs_one": "{{count}} سورت میں",
+    "rootInSurahs_other": "{{count}} سورتوں میں"
   }
 }

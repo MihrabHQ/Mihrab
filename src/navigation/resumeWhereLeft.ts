@@ -88,6 +88,7 @@ export const RESTORABLE: Readonly<Record<string, Readonly<Record<string, ParamKi
     sessionKhatmah: 'boolean',
   },
   QuranTajweed: {},
+  QuranRoot: { root: 'string' },
   QuranListen: {},
   Khatmah: {},
   Hifz: {},

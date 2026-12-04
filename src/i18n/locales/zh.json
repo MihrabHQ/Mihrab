@@ -3568,6 +3568,9 @@
     "lineAuto": "自动",
     "lineAutoSub": "应用为阿拉伯语时显示词根，否则显示词义",
     "lineMeaning": "词义",
-    "lineRoot": "词根"
+    "lineRoot": "词根",
+    "rootSummary": "{{places}}，{{inSurahs}}",
+    "rootInSurahs_one": "见于 {{count}} 章",
+    "rootInSurahs_other": "见于 {{count}} 章"
   }
 }

@@ -82,6 +82,8 @@ export type RootStackParamList = {
   };
   /** The tajwīd colours explained — the legend, rule by rule. */
   QuranTajweed: undefined;
+  /** A root's places (word study, #147): `root` in Arabic letters, unspaced, as the index keys it. */
+  QuranRoot: { root: string };
   /**
    * Tilāwah: the recitation as a player, not as part of the reader.
    *

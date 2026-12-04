@@ -3568,6 +3568,9 @@
     "lineAuto": "Automatic",
     "lineAutoSub": "The root when the app is in Arabic, the meaning otherwise",
     "lineMeaning": "Meaning",
-    "lineRoot": "Root"
+    "lineRoot": "Root",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "in {{count}} surah",
+    "rootInSurahs_other": "in {{count}} surahs"
   }
 }

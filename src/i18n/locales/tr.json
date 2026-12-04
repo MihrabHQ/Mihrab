@@ -3568,6 +3568,9 @@
     "lineAuto": "Otomatik",
     "lineAutoSub": "Uygulama Arapçaysa kök, değilse anlam",
     "lineMeaning": "Anlam",
-    "lineRoot": "Kök"
+    "lineRoot": "Kök",
+    "rootSummary": "{{inSurahs}} {{places}}",
+    "rootInSurahs_one": "{{count}} surede",
+    "rootInSurahs_other": "{{count}} surede"
   }
 }

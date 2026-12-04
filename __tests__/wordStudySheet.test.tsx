@@ -128,6 +128,21 @@ describe('the word card', () => {
     expect(onToggle).toHaveBeenCalled();
   });
 
+  it('its root line opens the root’s page when the sheet can navigate, and is text when it cannot', async () => {
+    const onRoot = jest.fn();
+    const r = await render(
+      <WordCard surah={1} ayah={1} position={1} word={BISMI} glyphs="v2" open onToggle={() => undefined} onRoot={onRoot} />,
+    );
+    const line = byLabel(r, 'Root ⁨س م و⁩ · 381 places');
+    expect(line).toBeDefined();
+    press(line);
+    expect(onRoot).toHaveBeenCalledWith('سمو');
+    const plain = await render(
+      <WordCard surah={1} ayah={1} position={1} word={BISMI} glyphs="v2" open onToggle={() => undefined} />,
+    );
+    expect(byLabel(plain, /^Root /)).toBeUndefined();
+  });
+
   it('in Arabic shows the root where the English meaning would be, and never the meaning', async () => {
     mockLanguage = 'ar';
     const r = await render(

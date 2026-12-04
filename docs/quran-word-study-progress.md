@@ -682,3 +682,92 @@ the `GlyphLine` path, or the emulator's relative cost is enough to build it.
 
 **Strings needing native review.** The seven new keys in the eleven
 languages other than English and Arabic.
+
+## T10 — Roots (2026-12-04)
+
+**What changed for the user.** Every root has a page, its letters spaced
+in the header (ر ح م). On it: "339 places in 62 surahs"; the root's forms
+as chips, most places first ("رَحِيم 116"), a tap showing only that form's
+places and a second tap all of them; then every place, grouped by surah
+("Al-Baqarah · 20 places"): the reference, the word, its meaning (not in
+Arabic, as the card does not show it there), and the āyah around the word
+with the word marked. A tap opens the reader at that āyah. Two ways in:
+the word card's root line ("Root ر ح م · 339 places ›", now a button that
+closes the sheet and opens the page), and the Qur'an tab's search — three
+or four Arabic letters that are a root give a row above the text results.
+Without the set the page says what it is and offers the download.
+
+**Files.**
+- `src/quran/wordStudy/rootPage.ts` (new) — `rootForQuery` (folded as
+  `normalizeArabic` folds, spaces dropped, 3–4 letters; two keys that fold
+  together keep the one with more places), `rootForms`, `rootSections`,
+  `excerptAround`, `bareWord`.
+- `src/screens/quran/QuranRootScreen.tsx` (new) — the page: a
+  `SectionList`, rows reading their surah's index and bundled text only
+  when drawn.
+- `src/navigation/types.ts`, `RootNavigator.tsx`, `resumeWhereLeft.ts` —
+  the route `QuranRoot { root }`, titled with the spaced root, restorable.
+- `src/quran/wordStudy/WordCard.tsx` — `onRoot`: the root line as a
+  button where the sheet can navigate.
+- `src/quran/mushaf/AyahActionSheet.tsx` — `onRoot` closes the sheet and
+  pushes the page (`StackActions.push`, see below).
+- `src/screens/QuranScreen.tsx` — the search row.
+- 13 locales: `wordStudy.rootSummary`, `wordStudy.rootInSurahs_*` (each
+  language's plural forms).
+- Tests: `wordStudyRootPage.test.tsx` (13), `wordStudySheet.test.tsx` (+1,
+  the root button), `compiledScreensTour.test.tsx` (the page).
+
+**Commands run and their result.**
+- `npx tsc --noEmit` — clean; `npx eslint` — no new warnings.
+- `npm run preflight` — passed (11,884 tests; the F-Droid APK builds). Its
+  first run failed on locale parity: Arabic's "one" form had no
+  `{{count}}` ("في سورة واحدة"); it is "في {{count}} سورة", as
+  `rootPlaces_one` is.
+
+**Checked on a device.**
+- iPhone 17 simulator, Arabic: رحم pasted into the search — the row
+  "الجذر ر ح م · 339 موضعًا" above the 50 text results; the page: "339
+  موضعًا في 62 سورة", nine chips, the rows with the word marked; the
+  رَحْمَة chip narrowed it to 2:64, 2:105…; 2:64 opened the muṣḥaf at
+  page 10; a tap on وَرَحْمَتُهُۥ there, then the card's root line, opened
+  the page again, and back returned to page 10. A tap on عَلَيْكُمْ showed
+  a card with no root line, as it should.
+- Android emulator, "Mihrab test", English: ٱللَّهِ in 1:1, the card's
+  root line "Root أ ل ه · 2851 places" opened its page — "2851 places in
+  86 surahs", three chips, Al-Fatihah · 2 places, Al-Baqarah · 289
+  places; thirty fast flings reached 3:4 with every row drawn. Twelve
+  250 ms swipes: 38 % janky frames, 40 ms at the median (the verse view
+  on the same emulator: 30–33 % with no blocks).
+- Afterwards the emulator's sheet tab back on Translation, which it was.
+
+Fixed while checking:
+- On iOS the list started under the see-through header:
+  `contentInsetAdjustmentBehavior="automatic"`, as the other pushed lists.
+- The surah heading read "4 · الفاتحة .1" in Arabic — a number and a full
+  stop move to the far end of a right-to-left line. It is now the name and
+  its count of places ("الفاتحة · 4 مواضع"), no number.
+- The word heading a row carried its pause mark ("وَرَحْمَةٌۭ ۖ"):
+  `bareWord` drops it there; the āyah below keeps it.
+- From a reader opened from a root's page, the card's root line went
+  back to that page and closed the reader (`navigate` returns to a route
+  already in the stack). It pushes now, and back returns to the reader.
+
+**Not verified.**
+- Urdu on a device (the summary orders the words differently there:
+  "62 سورتوں میں 339 مقامات"); the Arabic and English pages were seen.
+- The search row on Android: the emulator's input cannot type Arabic.
+- The page without the set, on a device (covered by the test).
+
+**Differences from the plan and why.**
+- A row shows a stretch of the āyah around the word (six words each side,
+  with …), not the whole āyah: 2:282 is 128 words, and the marked word
+  must be in view. Where the text cannot be cut into the corpus's words
+  the whole āyah is shown, unmarked, in three lines.
+- The surah heading carries the count of the root's places in it.
+- The search row needs Ḥafṣ as well as the set (§5: the positions are
+  Ḥafṣ's words).
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** `rootSummary` and `rootInSurahs` in
+the eleven languages other than English and Arabic.

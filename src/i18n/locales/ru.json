@@ -3675,6 +3675,11 @@
     "lineAuto": "Автоматически",
     "lineAutoSub": "Корень, если приложение на арабском, иначе значение",
     "lineMeaning": "Значение",
-    "lineRoot": "Корень"
+    "lineRoot": "Корень",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "в {{count}} суре",
+    "rootInSurahs_few": "в {{count}} сурах",
+    "rootInSurahs_many": "в {{count}} сурах",
+    "rootInSurahs_other": "в {{count}} сурах"
   }
 }

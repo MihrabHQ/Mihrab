@@ -75,6 +75,9 @@ import { useIslamicDay } from '../hijri/useIslamicDay';
 import { selectQuranCardState } from '../quran/quranCardState';
 import { ResumeDoors } from '../quran/ResumeDoors';
 import { searchQuran, type QuranSearchResult } from '../quran/search';
+import { isolate, spacedRoot } from '../quran/wordStudy/labels';
+import { rootForQuery } from '../quran/wordStudy/rootPage';
+import { wordStudyRoots } from '../quran/wordStudy/wordStudyStore';
 import { useVerseOfTheDay } from '../quran/useVerseOfTheDay';
 import { SyncHint } from './sync/SyncHint';
 import { cardEdgeStyle } from '../theme/chrome';
@@ -287,6 +290,33 @@ export function QuranScreen() {
       if (searchTimer.current) clearTimeout(searchTimer.current);
     };
   }, [query, edition]);
+
+  // A root typed as three or four Arabic letters (word study, #147): a row
+  // above the text results that opens its page. Only with the set on the
+  // device and the muṣḥaf in Ḥafṣ, whose words the set describes; Latin,
+  // or anything else, changes nothing.
+  const [rootHit, setRootHit] = useState<{ root: string; n: number } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const q = query.trim();
+    if (IS_WEB_APP || listRiwayah !== 'hafs' || !/[\u0621-\u064A]/.test(q)) {
+      setRootHit(null);
+      return;
+    }
+    void wordStudyRoots().then(
+      index => {
+        if (!live) return;
+        const root = index ? rootForQuery(q, index) : null;
+        setRootHit(root && index ? { root, n: index[root].n } : null);
+      },
+      () => {
+        if (live) setRootHit(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [query, listRiwayah]);
 
   // Verse of the day (QR-23). The hook re-reads the date at midnight and on
   // resume, so the card and the daily notification — which now schedules the
@@ -1011,6 +1041,26 @@ export function QuranScreen() {
           </Pressable>
         )}
       </View>
+
+      {rootHit && query.trim() !== '' ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('QuranRoot', { root: rootHit.root })}
+          style={({ pressed }) => [
+            styles.resultRow,
+            styles.rootRow,
+            { backgroundColor: palette.card, ...cardEdgeStyle(palette) },
+            pressed ? { opacity: 0.6 } : null,
+          ]}>
+          <Text style={[styles.rootRowLabel, { color: palette.accentSolid }]}>
+            {`${t('wordStudy.root', { root: isolate(spacedRoot(rootHit.root)), defaultValue: 'Root {{root}}' })} · ${t(
+              'wordStudy.rootPlaces',
+              { count: rootHit.n, defaultValue: '{{count}} places' },
+            )}`}
+          </Text>
+          <Text style={[styles.rootRowLabel, { color: palette.accentSolid }]}>›</Text>
+        </Pressable>
+      ) : null}
 
       {/* Full-text results */}
       {results != null ? (
@@ -1849,6 +1899,8 @@ const styles = StyleSheet.create({
   resultsLabel: { fontSize: TYPE.label.fontSize, fontWeight: '400', marginTop: 2 },
   resultRow: { padding: SPACING.md, borderRadius: RADIUS.md, gap: SPACING.xs },
   resultRef: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
+  rootRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rootRowLabel: { fontSize: TYPE.callout.fontSize, fontWeight: '500', flexShrink: 1 },
   resultArabic: {
     fontSize: TYPE.body.fontSize,
     lineHeight: 36,

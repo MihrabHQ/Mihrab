@@ -12,7 +12,8 @@
  *     opens this same sheet scrolled straight to this section.
  */
 import { NO_TEXT_SELECTION } from '../noTextSelection';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { NavigationContext, StackActions } from '@react-navigation/native';
 import {
   Modal,
   Pressable,
@@ -296,6 +297,9 @@ export function AyahActionSheet({
   const edition = useActiveEdition();
   const state = useQuranState();
   const rtl = useLayoutRtl();
+  // The navigator the sheet's reader is in; none where the sheet is drawn
+  // alone (a test), and then the card's root line is not a button.
+  const navigation = useContext(NavigationContext);
 
   /**
    * THE AYAH ON SHOW, which ‹ › can move away from the one the sheet was
@@ -1004,6 +1008,16 @@ export function AyahActionSheet({
                   glyphs={tajweedColoursShown(shownRiwayah, state.prefs.tajweedColours) ? 'tajweed' : 'v2'}
                   open={studyOpen}
                   onToggle={() => setStudyOpen(o => !o)}
+                  onRoot={
+                    navigation
+                      ? root => {
+                          onClose();
+                          // Pushed, never navigated to: a reader opened from a
+                          // root's page would otherwise be popped to reach it.
+                          navigation.dispatch(StackActions.push('QuranRoot', { root }));
+                        }
+                      : undefined
+                  }
                 />
               ) : null}
             </View>

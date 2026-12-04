@@ -3568,6 +3568,9 @@
     "lineAuto": "Otomatis",
     "lineAutoSub": "Akar kata jika aplikasi berbahasa Arab, selain itu maknanya",
     "lineMeaning": "Makna",
-    "lineRoot": "Akar kata"
+    "lineRoot": "Akar kata",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "di {{count}} surah",
+    "rootInSurahs_other": "di {{count}} surah"
   }
 }

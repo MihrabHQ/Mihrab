@@ -64,6 +64,7 @@ export function WordCard({
   glyphs,
   open,
   onToggle,
+  onRoot,
 }: {
   surah: number;
   ayah: number;
@@ -73,6 +74,8 @@ export function WordCard({
   glyphs: AyahGlyphSet;
   open: boolean;
   onToggle: () => void;
+  /** Open a root's page; without it the root line is text. */
+  onRoot?: (root: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
@@ -122,14 +125,28 @@ export function WordCard({
 
       {open ? (
         <View style={styles.more}>
-          {roots.map(r => (
-            <Text key={r} style={[styles.row, { color: palette.text }]}>
-              {t('wordStudy.root', { root: isolate(spacedRoot(r)), defaultValue: 'Root {{root}}' })}
-              {counts?.[r] != null
+          {roots.map(r => {
+            const line = `${t('wordStudy.root', { root: isolate(spacedRoot(r)), defaultValue: 'Root {{root}}' })}${
+              counts?.[r] != null
                 ? ` · ${t('wordStudy.rootPlaces', { count: counts[r], defaultValue: '{{count}} places' })}`
-                : ''}
-            </Text>
-          ))}
+                : ''
+            }`;
+            return onRoot ? (
+              <Pressable
+                key={r}
+                accessibilityRole="button"
+                accessibilityLabel={line}
+                onPress={() => onRoot(r)}
+                style={({ pressed }) => [styles.rootButton, pressed && styles.pressed]}>
+                <Text style={[styles.row, styles.rootLine, { color: palette.accentSolid }]}>{line}</Text>
+                <Text style={[styles.row, { color: palette.accentSolid }]}>›</Text>
+              </Pressable>
+            ) : (
+              <Text key={r} style={[styles.row, { color: palette.text }]}>
+                {line}
+              </Text>
+            );
+          })}
           {lemmas.map((s, i) => (
             <Text key={i} style={[styles.row, { color: palette.text }]}>
               {t('wordStudy.lemma', { lemma: isolate(s.lem ?? ''), defaultValue: 'Lemma {{lemma}}' })}
@@ -196,6 +213,9 @@ const styles = StyleSheet.create({
   more: { marginTop: SPACING.sm, gap: SPACING.xs },
   heading: { marginTop: SPACING.xs, fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   row: { fontSize: TYPE.footnote.fontSize, lineHeight: 19 },
+  // A button's height, for a line of footnote text.
+  rootButton: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, minHeight: 32 },
+  rootLine: { flexShrink: 1 },
   credit: { marginTop: SPACING.xs, fontSize: TYPE.caption.fontSize, textDecorationLine: 'underline' },
   pressed: { opacity: 0.6 },
 });

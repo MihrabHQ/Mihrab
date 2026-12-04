@@ -3622,6 +3622,13 @@
     "lineAuto": "تلقائي",
     "lineAutoSub": "الجذر حين يكون التطبيق بالعربية، والمعنى في غيرها",
     "lineMeaning": "المعنى",
-    "lineRoot": "الجذر"
+    "lineRoot": "الجذر",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_zero": "في {{count}} سورة",
+    "rootInSurahs_one": "في {{count}} سورة",
+    "rootInSurahs_two": "في سورتين",
+    "rootInSurahs_few": "في {{count}} سور",
+    "rootInSurahs_many": "في {{count}} سورة",
+    "rootInSurahs_other": "في {{count}} سورة"
   }
 }

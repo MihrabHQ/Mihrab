@@ -3570,6 +3570,10 @@
     "lineAuto": "Automatique",
     "lineAutoSub": "La racine si l’application est en arabe, sinon le sens",
     "lineMeaning": "Sens",
-    "lineRoot": "Racine"
+    "lineRoot": "Racine",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "dans {{count}} sourate",
+    "rootInSurahs_many": "dans {{count}} sourates",
+    "rootInSurahs_other": "dans {{count}} sourates"
   }
 }

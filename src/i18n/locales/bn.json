@@ -3568,6 +3568,9 @@
     "lineAuto": "স্বয়ংক্রিয়",
     "lineAutoSub": "অ্যাপ আরবিতে থাকলে মূল ধাতু, নইলে অর্থ",
     "lineMeaning": "অর্থ",
-    "lineRoot": "মূল ধাতু"
+    "lineRoot": "মূল ধাতু",
+    "rootSummary": "{{inSurahs}} {{places}}",
+    "rootInSurahs_one": "{{count}}টি সূরায়",
+    "rootInSurahs_other": "{{count}}টি সূরায়"
   }
 }

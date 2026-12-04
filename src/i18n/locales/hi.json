@@ -3568,6 +3568,9 @@
     "lineAuto": "स्वचालित",
     "lineAutoSub": "ऐप अरबी में हो तो मूल धातु, नहीं तो अर्थ",
     "lineMeaning": "अर्थ",
-    "lineRoot": "मूल धातु"
+    "lineRoot": "मूल धातु",
+    "rootSummary": "{{inSurahs}} {{places}}",
+    "rootInSurahs_one": "{{count}} सूरा में",
+    "rootInSurahs_other": "{{count}} सूरों में"
   }
 }

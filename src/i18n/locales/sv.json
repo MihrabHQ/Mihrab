@@ -3568,6 +3568,9 @@
     "lineAuto": "Automatiskt",
     "lineAutoSub": "Roten när appen är på arabiska, annars betydelsen",
     "lineMeaning": "Betydelse",
-    "lineRoot": "Rot"
+    "lineRoot": "Rot",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "i {{count}} sura",
+    "rootInSurahs_other": "i {{count}} suror"
   }
 }

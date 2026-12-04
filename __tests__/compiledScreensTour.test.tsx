@@ -132,6 +132,7 @@ const SCREENS: Screen[] = [
   { route: 'Hifz', get: () => require('../src/screens/quran/HifzScreen').HifzScreen },
   { route: 'Khatmah', get: () => require('../src/screens/quran/KhatmahScreen').KhatmahScreen },
   { route: 'QuranTajweed', get: () => require('../src/quran/tajweed/TajweedGuideScreen').TajweedGuideScreen },
+  { route: 'QuranRoot', get: () => require('../src/screens/quran/QuranRootScreen').QuranRootScreen, params: { root: 'رحم' } },
   { route: 'Onboarding', get: () => require('../src/screens/OnboardingScreen').OnboardingScreen },
   { route: 'Backup', get: () => require('../src/screens/BackupScreen').BackupScreen },
   { route: 'Fasting', get: () => require('../src/screens/FastingScreen').FastingScreen },

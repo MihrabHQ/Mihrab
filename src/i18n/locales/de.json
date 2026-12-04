@@ -3568,6 +3568,9 @@
     "lineAuto": "Automatisch",
     "lineAutoSub": "Die Wurzel, wenn die App auf Arabisch ist, sonst die Bedeutung",
     "lineMeaning": "Bedeutung",
-    "lineRoot": "Wurzel"
+    "lineRoot": "Wurzel",
+    "rootSummary": "{{places}} {{inSurahs}}",
+    "rootInSurahs_one": "in {{count}} Sure",
+    "rootInSurahs_other": "in {{count}} Suren"
   }
 }
