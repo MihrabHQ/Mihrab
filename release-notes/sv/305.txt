@@ -1,1 +1,12 @@
-• Ordstudier (Hafs): betydelse, rot och grammatik för varje ord i Koranen, från Quranic Arabic Corpus — tryck på ett ord i versfönstret, läs versvyn ord för ord, öppna en rot för att se alla ställen där den förekommer, och följ en vers iʿrāb. Ungefär 5 MB, laddas bara ner när du ber om det, från fliken Ord.
+• Ramadan efter datumen som tillkännages där du bor. Kvällen före Ramadan och den 29:e frågar Idag vad som har tillkännagetts — eller följer tillkännagivandet från Saudiarabien, Marocko, Algeriet eller Indonesien — och varje datum i appen följer det. Inställningar › Bönetider › Ramadan.
+• Under Ramadan: en bock för dagens fasta vid Maghrib, de udda nätterna av de tio sista markerade från Maghrib, och Imsak vid Fajr eller några minuter före om du vill. Nya aviseringar för suhur, dagens fasta och de udda nätterna är avstängda tills du slår på dem.
+• Fastor att ta igen: en dag i Ramadan kan markeras "Fastade inte", och loggen och den nya sidan Fasta räknar dagarna som återstår för varje år.
+• Eid Mubarak: en lugn skärm på Eids första dag, och din Ramadan sammanfattad efteråt.
+• Undantagna dagar (av som standard): markera en period då bönerna — och under Ramadan fastorna — varken räknas för eller emot dig.
+• Jamʿ: direkt efter att du loggat Dhuhr eller Maghrib i sin tid kan Asr eller Isha loggas tillsammans med den.
+• Ordstudier (Hafs): betydelse, rot och grammatik för varje ord i Koranen, från Quranic Arabic Corpus. Tryck på ett ord i versfönstret, läs versvyn ord för ord, eller öppna en rot för att se alla ställen där den förekommer. Ungefär 5 MB, laddas bara ner när du ber om det, från fliken Ord.
+• Flikarna Koranen och Dhikr kan visas på arabiska medan resten av appen är kvar på ditt språk: Inställningar › Utseende och språk › Sidor på arabiska.
+• Kiblakompassen säger åt vilket håll du ska vända dig — "Vrid åt höger 32°" — och när du är vänd mot kibla, och skivan vrider sig nu med telefonen.
+• Dagens hadith väljs bland hadither utvalda för den — korta och fullständiga för sig själva — och fliken Hadith är komplett innan något har laddats ner.
+• Versvyn öppnas på versen den ombads visa, och dess tajwidfärger kommer från mushafens egna typsnitt.
+• Hijrikalendern hoppar inte längre över en dag i slutet av Dhul-Hijja, och en fasta som ändrats på en enhet visas inte längre två gånger på en annan.

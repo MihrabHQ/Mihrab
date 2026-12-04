@@ -1,1 +1,12 @@
-• Word study (Ḥafṣ): the meaning, root and grammar of every word of the Qur’an, from the Quranic Arabic Corpus — tap a word in the āyah sheet, read the verse view word by word, open a root to see everywhere it occurs, and follow an āyah’s iʿrāb. About 5 MB, downloaded only when you ask, from the Words tab.
+• Ramadan by the dates announced where you live. The evening before Ramadan and on the 29th, Today asks what was announced — or follows the announcement of Saudi Arabia, Morocco, Algeria or Indonesia — and every date in the app follows it. Settings › Prayer times › Ramadan.
+• In Ramadan: a check for the day's fast beside Maghrib, the odd nights of the last ten marked from Maghrib, and Imsak at Fajr or a few minutes before it if you choose. New notifications for Suhoor, the day's fast and the odd nights are each off until you turn them on.
+• Fasts to make up: a Ramadan day can be marked "Not fasted", and the Log and the rebuilt Fasting page count the days owed for each year.
+• Eid Mubarak: a quiet screen on the first day of Eid, and your Ramadan's record after it.
+• Excused days (off by default): mark a period in which prayers — and in Ramadan, fasts — count neither for nor against your record.
+• Jamʿ: just after logging Dhuhr or Maghrib in its time, Asr or Isha can be logged with it.
+• Word study (Ḥafṣ): the meaning, root and grammar of every word of the Qur'an, from the Quranic Arabic Corpus. Tap a word in the āyah sheet, read the verse view word by word, or open a root to see everywhere it occurs. About 5 MB, downloaded only when you ask, from the Words tab.
+• The Quran and Dhikr tabs can be shown in Arabic while the rest of the app stays in your language: Settings › Appearance & language › Pages in Arabic.
+• The Qibla compass says which way to turn — "Turn right 32°" — and when you are facing the Qibla, and its dial now turns with the phone.
+• The hadith of the day is chosen from hadith picked for it — short and complete on their own — and the Hadith tab is complete before anything is downloaded.
+• The verse view opens on the āyah it was asked for, and its tajweed colours come from the muṣḥaf's own fonts.
+• The Hijri calendar no longer skips a day at the end of Dhul-Hijjah, and a fast changed on one device no longer shows twice on another.
