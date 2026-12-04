@@ -112,6 +112,7 @@ import { ListenAgainPanel } from './ListenAgainPanel';
 import { useKeepLatest } from '../../hooks/useLatest';
 import { useConst } from '../../hooks/useConst';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { withArabicUi } from '../../i18n/ArabicUiScope';
 
 /** Playback speeds, matching the reader's own chips. */
 const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -524,7 +525,7 @@ function OptionChip({
   );
 }
 
-export function TilawahScreen() {
+function TilawahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — findReciter() (decoded); ayahCountForRiwayah() (pageCache); resolveRiwayah() (pageCache); isListening() (listening); and 1 more
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -1669,3 +1670,6 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const TilawahScreen = withArabicUi(TilawahScreenPage, 'TilawahScreen', 'quran');

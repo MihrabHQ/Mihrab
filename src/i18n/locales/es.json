@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Mostrar ubicación",
     "language": "Idioma",
     "languageHelp": "Elige el idioma de la app. El árabe y el urdu utilizan un diseño de derecha a izquierda.",
+    "arabicPagesTitle": "Páginas en árabe",
+    "arabicPagesHelp": "Muestra esa pestaña y sus páginas en árabe, de derecha a izquierda, mientras el resto de la aplicación sigue en su idioma. Las traducciones que lee no cambian. Para los hadices, elija árabe en Ajustes › Hadiz › Idioma de los hadices.",
     "langEn": "Inglés",
     "langSv": "sueco",
     "langAr": "árabe",

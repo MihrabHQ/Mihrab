@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Show location",
     "language": "Language",
     "languageHelp": "Select the app language. Arabic and Urdu use right-to-left layout.",
+    "arabicPagesTitle": "Pages in Arabic",
+    "arabicPagesHelp": "Shows that tab and its pages in Arabic, right to left, while the rest of the app stays in your language. The translations you read are not changed. For Hadith, choose Arabic in Settings › Hadith › Hadith language.",
     "langEn": "English",
     "langSv": "Swedish",
     "langAr": "Arabic",

@@ -534,7 +534,7 @@ export function MushafSurahScreen({
       // The reader's page-derived surah wins once it has reported one.
       // Either way the NAME follows the app language — an Arabic UI over a
       // page of Arabic script should not be titled "Al-Fatihah".
-      title: readerTitle || surahName(surah),
+      title: readerTitle || surahName(surah, i18n.language),
       /**
        * A PULSING DOT BESIDE THE NAME, in the colour of whichever trail
        * is keeping this reading (issue #54) — a following bookmark, the
@@ -569,7 +569,7 @@ export function MushafSurahScreen({
                     fontWeight: '400',
                     writingDirection: isArabic ? 'rtl' : 'ltr',
                   }}>
-                  {readerTitle || surahName(surah)}
+                  {readerTitle || surahName(surah, i18n.language)}
                 </Text>
               </View>
             ),
@@ -819,7 +819,7 @@ export function MushafSurahScreen({
                 fontWeight: '400',
                 writingDirection: isArabic ? 'rtl' : 'ltr',
               }}>
-              {readerTitle || surahName(surah)}
+              {readerTitle || surahName(surah, i18n.language)}
             </Text>
           </View>
           <View

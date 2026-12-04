@@ -13,6 +13,7 @@ import { setActiveClockFormat } from '../utils/activeClock';
 import { setCrashContext } from '../crash/crashRecorder';
 import { crashSettingsSummary } from '../crash/settingsSummary';
 import { setHadithLanguage } from '../hadith/hadithLang';
+import { setArabicPages } from '../i18n/arabicPages';
 import { setWidgetSinceAdhanMinutes } from '../widget/sinceAdhanSetting';
 import { setFullScreenAlarmSkyTheme } from '../notifications/fullScreenAlarm';
 import { restoreSkyTheme, setSkyVariant } from '../theme/skyTheme';
@@ -86,6 +87,9 @@ export type AppearanceSlice = Pick<
   | 'clockFormat'
   // The language hadith are read in rides here too: it decides how a page reads.
   | 'hadithLanguage'
+  // …and so do the two switches that put a tab in Arabic (`i18n/ArabicUiScope.tsx`).
+  | 'quranInArabic'
+  | 'dhikrInArabic'
   // Not a colour, but it is the "what Home looks like" switch and it is
   // rendered by AppearanceCard, so it rides in this slice rather than
   // making the card subscribe to a second one.
@@ -289,6 +293,11 @@ export function PrayerSettingsProvider({
     setHadithLanguage(settings.hadithLanguage);
   }, [settings.hadithLanguage]);
 
+  // …and for the tabs asked to be in Arabic (`i18n/arabicPages.ts`).
+  useEffect(() => {
+    setArabicPages({ quran: settings.quranInArabic, dhikr: settings.dhikrInArabic });
+  }, [settings.quranInArabic, settings.dhikrInArabic]);
+
   // Issue #111: the widgets' "time since the adhan" travels in their
   // payload, so a change has to reach them now, not at the next prayer.
   // Mirrored for the payload builder like the clock above; the first
@@ -356,6 +365,8 @@ export function PrayerSettingsProvider({
       language: settings.language,
       clockFormat: settings.clockFormat,
       hadithLanguage: settings.hadithLanguage,
+      quranInArabic: settings.quranInArabic,
+      dhikrInArabic: settings.dhikrInArabic,
       appAccentId: settings.appAccentId,
       appAccentCustomHex: settings.appAccentCustomHex,
       tintedSurfaces: settings.tintedSurfaces,
@@ -374,6 +385,8 @@ export function PrayerSettingsProvider({
       settings.language,
       settings.clockFormat,
       settings.hadithLanguage,
+      settings.quranInArabic,
+      settings.dhikrInArabic,
       settings.appAccentId,
       settings.appAccentCustomHex,
       settings.tintedSurfaces,

@@ -34,6 +34,7 @@ import {
 import { speakWord } from './TajweedAyahSection';
 import { TajweedSwatch } from './TajweedText';
 import { solidColor } from '../../theme/appPalette';
+import { withArabicUi } from '../../i18n/ArabicUiScope';
 
 /** The legend's one line per colour: family, and for the reds, the length. */
 const LEGEND: ReadonlyArray<{ rule: TajweedRule['id']; family: TajweedFamilyId }> = [
@@ -47,7 +48,7 @@ const LEGEND: ReadonlyArray<{ rule: TajweedRule['id']; family: TajweedFamilyId }
   { rule: 'tafkheem', family: 'tafkheem' },
 ];
 
-export function TajweedGuideScreen() {
+function TajweedGuideScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -294,3 +295,6 @@ const styles = StyleSheet.create({
   actionLabel: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
   pressed: { opacity: 0.6 },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const TajweedGuideScreen = withArabicUi(TajweedGuideScreenPage, 'TajweedGuideScreen', 'quran');

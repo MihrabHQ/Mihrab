@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Konumu göster",
     "language": "Dil",
     "languageHelp": "Uygulama dilini seçin. Arapça ve Urduca sağdan sola düzeni kullanır.",
+    "arabicPagesTitle": "Arapça sayfalar",
+    "arabicPagesHelp": "O sekmeyi ve sayfalarını Arapça, sağdan sola gösterir; uygulamanın geri kalanı kendi dilinizde kalır. Okuduğunuz çeviriler değişmez. Hadis için Ayarlar › Hadis › Hadis dili bölümünden Arapçayı seçin.",
     "langEn": "İngilizce",
     "langSv": "İsveççe",
     "langAr": "Arapça",

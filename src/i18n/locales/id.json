@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Tampilkan lokasi",
     "language": "Bahasa",
     "languageHelp": "Pilih bahasa aplikasi. Bahasa Arab dan Urdu menggunakan tata letak kanan ke kiri.",
+    "arabicPagesTitle": "Halaman dalam bahasa Arab",
+    "arabicPagesHelp": "Menampilkan tab itu dan halamannya dalam bahasa Arab, dari kanan ke kiri, sementara bagian lain aplikasi tetap dalam bahasa Anda. Terjemahan yang Anda baca tidak berubah. Untuk Hadis, pilih bahasa Arab di Pengaturan › Hadis › Bahasa hadis.",
     "langEn": "Bahasa inggris",
     "langSv": "Swedia",
     "langAr": "Arab",

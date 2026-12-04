@@ -36,8 +36,9 @@ import { cardEdgeStyle } from '../../theme/chrome';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { useSheetSides } from '../../responsive/sheetSides';
+import { withArabicUi } from '../../i18n/ArabicUiScope';
 
-export function KhatmahScreen() {
+function KhatmahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — totalPagesForRiwayah() (pageCache)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -367,3 +368,6 @@ const styles = StyleSheet.create({
   menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
   menuCancel: { alignItems: 'center', paddingVertical: SPACING.sm },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const KhatmahScreen = withArabicUi(KhatmahScreenPage, 'KhatmahScreen', 'quran');

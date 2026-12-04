@@ -23,6 +23,7 @@ import type { DhikrView } from '../navigation/types';
 import { SPACING } from '../theme/tokens';
 import { DuasScreen } from './DuasScreen';
 import { TasbihScreen } from './TasbihScreen';
+import { withArabicUi } from '../i18n/ArabicUiScope';
 
 type Params = { view?: DhikrView; category?: string } | undefined;
 
@@ -41,7 +42,7 @@ export function dhikrViewOf(params: Params): DhikrView | null {
   return null;
 }
 
-export function DhikrScreen({ route, navigation }: Props = {}) {
+function DhikrScreenPage({ route, navigation }: Props = {}) {
   const { t } = useTranslation();
   const asked = dhikrViewOf(route?.params);
   const [view, setLocalView] = useState<DhikrView>(asked ?? 'tasbih');
@@ -99,3 +100,6 @@ const styles = StyleSheet.create({
   // underneath so the switcher reads as the page's top, not its first row.
   switcher: { paddingBottom: SPACING.xs },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Dhikr pages in Arabic. */
+export const DhikrScreen = withArabicUi(DhikrScreenPage, 'DhikrScreen', 'dhikr');

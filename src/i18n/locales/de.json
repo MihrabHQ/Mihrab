@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Standort anzeigen",
     "language": "Sprache",
     "languageHelp": "Wählen Sie die Sprache der App. Arabisch und Urdu verwenden das Layout von rechts nach links.",
+    "arabicPagesTitle": "Seiten auf Arabisch",
+    "arabicPagesHelp": "Zeigt diesen Tab und seine Seiten auf Arabisch, von rechts nach links, während der Rest der App in Ihrer Sprache bleibt. Die Übersetzungen, die Sie lesen, ändern sich nicht. Für Hadith wählen Sie Arabisch unter Einstellungen › Hadith › Hadith-Sprache.",
     "langEn": "Englisch",
     "langSv": "Schwedisch",
     "langAr": "Arabisch",

@@ -56,7 +56,7 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const quranPrefs = useQuranPrefs();
   const quranHifz = useQuranHifz();
@@ -89,7 +89,7 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
     </Pressable>
   );
 
-  const titleOf = (s: ListenSuggestion) => (s.titleKey ? t(s.titleKey, s.titleDefault ?? '') : hifzSurahName(s.surah));
+  const titleOf = (s: ListenSuggestion) => (s.titleKey ? t(s.titleKey, s.titleDefault ?? '') : hifzSurahName(s.surah, i18n.language));
 
   /** A heading that opens and closes its cards; closed, what is in it follows the label. */
   const heading = (
@@ -143,7 +143,7 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
           {heading(
             <HifzIcon color={ink} size={13} />,
             t('hifz.practiseAhead', "Practise before it's due"),
-            practise.map(p => hifzPortionName(p, t)).join(', '),
+            practise.map(p => hifzPortionName(p, t, i18n.language)).join(', '),
             practiseOpen,
             () => setQuranPrefs({ practiseOpen: !practiseOpen }),
             'practise-toggle',
@@ -153,7 +153,7 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
             {practise.map(p => {
               const due = hifzDueLabel(p, today, t);
               const sub = neededHelpLast(p) ? `${due} · ${t('hifz.neededHelpLast', 'needed help last time')}` : due;
-              return card(p.id, hifzPortionName(p, t), sub, () => onPractise(p), `practise-${p.id}`);
+              return card(p.id, hifzPortionName(p, t, i18n.language), sub, () => onPractise(p), `practise-${p.id}`);
             })}
           </View>
           ) : null}

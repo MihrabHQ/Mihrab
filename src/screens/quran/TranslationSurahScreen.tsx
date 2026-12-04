@@ -416,7 +416,7 @@ export function TranslationSurahScreen({
         writingDirection: isArabic ? 'rtl' : 'ltr',
       } as any,
       // The NAME follows the app language.
-      title: surahName(surah),
+      title: surahName(surah, i18n.language),
       /**
        * A PULSING DOT BESIDE THE NAME while something is keeping this
        * reading — the same signal the muṣḥaf's header carries, in the
@@ -445,7 +445,7 @@ export function TranslationSurahScreen({
                     fontWeight: '400',
                     writingDirection: isArabic ? 'rtl' : 'ltr',
                   }}>
-                  {surahName(surah)}
+                  {surahName(surah, i18n.language)}
                 </Text>
               </View>
             ),
@@ -570,6 +570,7 @@ export function TranslationSurahScreen({
   }, [
     navigation,
     surah,
+    i18n.language,
     surahNumber,
     isArabic,
     sessionColor,
@@ -815,10 +816,10 @@ export function TranslationSurahScreen({
   const hideMode = quran.prefs.hideMode;
   const reviewName = hifzReview
     ? hifzReview.from === 1 && hifzReview.to === surah.ayahCount
-      ? hifzSurahName(surahNumber)
+      ? hifzSurahName(surahNumber, i18n.language)
       : t('hifz.range', {
           defaultValue: '{{surah}} {{from}}–{{to}}',
-          surah: hifzSurahName(surahNumber),
+          surah: hifzSurahName(surahNumber, i18n.language),
           from: hifzReview.from,
           to: hifzReview.to,
         })

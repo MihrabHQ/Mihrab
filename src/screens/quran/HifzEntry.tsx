@@ -103,7 +103,7 @@ function DrillOffer() {
   // cannot see change — hifzSurahName() (i18n.language  [src/i18n/index.ts)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
   'use no memo';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const drill = useLastDrill();
   const hifz = useQuranHifz();
@@ -116,7 +116,7 @@ function DrillOffer() {
   if (!drill || kept) return null;
   const range = t('hifz.range', {
     defaultValue: '{{surah}} {{from}}–{{to}}',
-    surah: hifzSurahName(drill.surah),
+    surah: hifzSurahName(drill.surah, i18n.language),
     from: drill.from,
     to: drill.to,
   });
@@ -154,7 +154,7 @@ export function HifzEntry() {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const hifz = useQuranHifz() ?? EMPTY_HIFZ;
@@ -221,7 +221,7 @@ export function HifzEntry() {
         </View>
       </Pressable>
       {shown.map(p => {
-        const name = hifzPortionName(p, t);
+        const name = hifzPortionName(p, t, i18n.language);
         return (
           <View key={p.id} style={styles.portion}>
             <Pressable
@@ -264,7 +264,7 @@ export function HifzEntry() {
         onClose={() => setGrading(null)}
         title={t('hifz.gradeTitle', {
           defaultValue: 'How did {{name}} go?',
-          name: grading ? hifzPortionName(grading, t) : '',
+          name: grading ? hifzPortionName(grading, t, i18n.language) : '',
         })}
         choices={gradeChoices}
       />

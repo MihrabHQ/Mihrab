@@ -2,7 +2,7 @@ import { useNavigation, useTheme } from '@react-navigation/native';
 import { IS_WEB_APP } from '../config/webApp';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +16,7 @@ import { useVerticalBarInsets } from '../native/VerticalBar';
 import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
 import { spacedRoot } from '../quran/wordStudy/labels';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
+import { arabicI18n, arabicUiOver, useArabicUiAsked } from '../i18n/ArabicUiScope';
 import { isDesktop } from '../responsive/breakpoints';
 import { trailingBackOptions } from './trailingBackOptions';
 import { SETTINGS_STACK_PAGES } from '../screens/settings/subpages';
@@ -67,6 +68,12 @@ function TabsRoot() {
 
 export function RootNavigator() {
   const { t, i18n } = useTranslation();
+  // A Qur'an page's title is drawn here, outside the page: in Arabic when
+  // those pages are (`i18n/ArabicUiScope.tsx`).
+  const quranArabic = arabicUiOver(useArabicUiAsked('quran'), i18n.language);
+  // The Arabic instance is made once and never replaced: asked for inside
+  // the memo, which is the list the compiler keeps to.
+  const quranT = useMemo(() => (quranArabic ? arabicI18n().t : t), [quranArabic, t]);
   const theme = useTheme();
   // Bottom safe-area inset. RN 0.83 draws edge-to-edge on Android (targetSdk 36
   // can't opt out), so without this the screen content renders *under* the
@@ -273,7 +280,7 @@ export function RootNavigator() {
         name="QuranListen"
         getComponent={() => (require('../screens/quran/TilawahScreen') as typeof import('../screens/quran/TilawahScreen')).TilawahScreen}
         options={() => ({
-          title: t('quran.listenTitle', 'Tilawah'),
+          title: quranT('quran.listenTitle', 'Tilawah'),
           headerLargeTitle: false,
           // The list runs to the bottom edge and pads itself (see
           // TilawahScreen `listBottom`): the default reserve was a band of
@@ -286,7 +293,7 @@ export function RootNavigator() {
         name="Hifz"
         getComponent={() => (require('../screens/quran/HifzScreen') as typeof import('../screens/quran/HifzScreen')).HifzScreen}
         options={() => ({
-          title: t('hifz.title', 'Hifz'),
+          title: quranT('hifz.title', 'Hifz'),
           headerLargeTitle: false,
           contentStyle: edgeToEdge,
         })}
@@ -295,7 +302,7 @@ export function RootNavigator() {
         name="Khatmah"
         getComponent={() => (require('../screens/quran/KhatmahScreen') as typeof import('../screens/quran/KhatmahScreen')).KhatmahScreen}
         options={() => ({
-          title: t('quran.khatmah', 'Khatmah'),
+          title: quranT('quran.khatmah', 'Khatmah'),
           headerLargeTitle: false,
           // Same as Tilawah: the scroll view pads its own bottom
           // (tabBarInset), so the stack's reserve was a dead band.
@@ -317,7 +324,7 @@ export function RootNavigator() {
         name="QuranTajweed"
         getComponent={() => (require('../quran/tajweed/TajweedGuideScreen') as typeof import('../quran/tajweed/TajweedGuideScreen')).TajweedGuideScreen}
         options={() => ({
-          title: t('tajweed.guideTitle', 'Reading the colours'),
+          title: quranT('tajweed.guideTitle', 'Reading the colours'),
           headerLargeTitle: false,
           // Pads its own end (TajweedGuideScreen); the stack's reserve
           // was a band across the bottom the cards slid under.

@@ -15,8 +15,15 @@ import { SURAHS } from './quran';
 
 const ARABIC_SCRIPT_LANGUAGES = ['ar', 'ur', 'fa', 'ps', 'sd', 'ckb'];
 
-export function usesArabicScript(language?: string): boolean {
-  const lang = (language ?? i18n.language ?? '').slice(0, 2).toLowerCase();
+/**
+ * `language` is the PAGE's when the caller has one —
+ * `useTranslation().i18n.language`, which is Arabic on a Qur'an page shown
+ * in Arabic over an app in another language (`i18n/ArabicUiScope.tsx`).
+ * Left out, it is the app's: a default of the parameter, so a caller that
+ * passes one reads nothing that changes behind React's back.
+ */
+export function usesArabicScript(language: string | undefined = i18n.language): boolean {
+  const lang = (language ?? '').slice(0, 2).toLowerCase();
   return ARABIC_SCRIPT_LANGUAGES.includes(lang);
 }
 
@@ -32,7 +39,7 @@ export function usesArabicScript(language?: string): boolean {
  */
 export function mushafSurahName(
   meta: { number?: number; name: string; englishName: string },
-  language?: string,
+  language: string | undefined = i18n.language,
 ): string {
   if (usesArabicScript(language)) return meta.name;
   const own = meta.number == null ? undefined : SURAHS[meta.number - 1];
@@ -42,7 +49,7 @@ export function mushafSurahName(
 /** Name for a `SURAHS` entry (`quran.ts` shape). */
 export function surahName(
   meta: { arabic: string; romanized: string },
-  language?: string,
+  language: string | undefined = i18n.language,
 ): string {
   return usesArabicScript(language) ? meta.arabic : meta.romanized;
 }

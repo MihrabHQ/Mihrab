@@ -67,6 +67,7 @@ import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { recite, reviewPortion, useHifzGradeChoices } from './HifzEntry';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { withArabicUi } from '../../i18n/ArabicUiScope';
 
 const BUDGETS = [1, 2, 3, 5, 10] as const;
 
@@ -86,7 +87,7 @@ function CardHead({ label }: { label: string }) {
 /** The surahs that make up a juz' from its first surah on — only the two whole-surah juz' are offered. */
 const JUZ_SURAHS: Record<number, [number, number]> = { 30: [78, 114], 29: [67, 77] };
 
-export function HifzScreen() {
+function HifzScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); hifzSurahName() (i18n.language  [src/i18n/index.ts)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -94,7 +95,7 @@ export function HifzScreen() {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const wide = useBreakpoint() !== 'compact';
@@ -234,7 +235,7 @@ export function HifzScreen() {
             </Text>
           ) : (
             shown.map(p => {
-              const name = hifzPortionName(p, t);
+              const name = hifzPortionName(p, t, i18n.language);
               return (
                 <View key={p.id} style={styles.portion}>
                   <Pressable
@@ -278,7 +279,7 @@ export function HifzScreen() {
             {hifzStockLine(stock, t)}
           </Text>
           {listed.map(p => {
-            const name = hifzPortionName(p, t);
+            const name = hifzPortionName(p, t, i18n.language);
             return (
               <View key={p.id} style={styles.portion}>
                 <Pressable
@@ -402,7 +403,7 @@ export function HifzScreen() {
                 key={s.number}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
-                accessibilityLabel={`${s.number} ${hifzSurahName(s.number)}`}
+                accessibilityLabel={`${s.number} ${hifzSurahName(s.number, i18n.language)}`}
                 accessibilityHint={t('hifz.partHint', 'Hold to mark part of it')}
                 onPress={() => toggleSurah(s.number)}
                 onLongPress={() => openPart(s.number)}
@@ -426,7 +427,7 @@ export function HifzScreen() {
                 ) : null}
                 <Text style={[styles.cellNumber, on ? styles.onCell : { color: palette.muted }]}>{s.number}</Text>
                 <Text style={[styles.cellName, on ? styles.onCell : { color: palette.text }]} numberOfLines={1}>
-                  {hifzSurahName(s.number)}
+                  {hifzSurahName(s.number, i18n.language)}
                 </Text>
               </Pressable>
             );
@@ -503,7 +504,7 @@ export function HifzScreen() {
             <Text style={[styles.menuTitle, { color: palette.text }]}>
               {t('hifz.partTitle', {
                 defaultValue: '{{surah}} — the part by heart',
-                surah: hifzSurahName(part.surah),
+                surah: hifzSurahName(part.surah, i18n.language),
               })}
             </Text>
             <Text style={[styles.note, { color: palette.muted }]}>
@@ -563,7 +564,7 @@ export function HifzScreen() {
       <ChoiceSheet
         visible={grading !== null}
         onClose={() => setGrading(null)}
-        title={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name: grading ? hifzPortionName(grading, t) : '' })}
+        title={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name: grading ? hifzPortionName(grading, t, i18n.language) : '' })}
         choices={gradeChoices}
       />
     </ScrollView>
@@ -574,7 +575,7 @@ export function HifzScreen() {
           { backgroundColor: palette.card, bottom: tabBarInset + SPACING.md, ...cardEdgeStyle(palette) },
         ]}>
         <Text style={[styles.undoText, { color: palette.text }]} numberOfLines={1}>
-          {t('hifz.removed', { defaultValue: 'Removed {{name}}', name: hifzPortionName(undo, t) })}
+          {t('hifz.removed', { defaultValue: 'Removed {{name}}', name: hifzPortionName(undo, t, i18n.language) })}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -680,3 +681,6 @@ const styles = StyleSheet.create({
   juzNumber: { fontSize: TYPE.caption.fontSize, fontVariant: ['tabular-nums'], paddingBottom: 2 },
   pressed: { opacity: 0.6 },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const HifzScreen = withArabicUi(HifzScreenPage, 'HifzScreen', 'quran');

@@ -9,6 +9,10 @@
  * left, exactly as it is when the whole app is in Arabic; the tab bar and
  * the other tabs stay in the app's language.
  *
+ * The mechanism is `i18n/ArabicUiScope.tsx`, which the Qur'an and Dhikr
+ * tabs share (each behind a switch of its own); this file is the Hadith
+ * tab's condition for it — the hadith language.
+ *
  * HOW, AND WHY NOT A `t` PASSED DOWN. Everything under these pages asks
  * `useTranslation()` — for its words, and (`useLayoutRtl`, `foreignText`)
  * for which way the page runs. So the pages are given an i18n of their
@@ -22,40 +26,21 @@
  * they want the tab to change language.
  */
 import React, { useSyncExternalStore } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { I18nextProvider, useTranslation } from 'react-i18next';
-import type { i18n as I18n } from 'i18next';
-import baseI18n, { ensureLanguage } from '../i18n';
-import { isRtlLanguage } from '../i18n/layoutDirection';
+import { useTranslation } from 'react-i18next';
+import { ArabicUiScope, arabicI18n, arabicUiOver } from '../i18n/ArabicUiScope';
 import { chosenHadithLanguage, subscribeHadithLanguage } from './hadithLang';
 
-let arabic: I18n | null = null;
-/** The app's i18n, fixed to Arabic. Made once, on first use. */
-export function arabicI18n(): I18n {
-  if (!arabic) {
-    ensureLanguage('ar');
-    arabic = baseI18n.cloneInstance({ lng: 'ar' });
-    void arabic.changeLanguage('ar');
-  }
-  return arabic;
-}
+export { arabicI18n };
 
 /** Whether the Hadith pages are in Arabic over an app in `appLanguage`. */
 export function hadithUiIsArabic(chosen: string, appLanguage: string | null | undefined): boolean {
-  return chosen === 'ar' && (appLanguage || 'en').split('-')[0] !== 'ar';
+  return arabicUiOver(chosen === 'ar', appLanguage);
 }
 
 export function HadithUiScope({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
   const chosen = useSyncExternalStore(subscribeHadithLanguage, chosenHadithLanguage, chosenHadithLanguage);
-  if (!hadithUiIsArabic(chosen, i18n.language)) return <>{children}</>;
-  // Urdu is mirrored already: only the words change.
-  const mirrored = isRtlLanguage(i18n.language);
-  return (
-    <I18nextProvider i18n={arabicI18n()}>
-      <View style={mirrored ? styles.fill : styles.rtl}>{children}</View>
-    </I18nextProvider>
-  );
+  return <ArabicUiScope on={hadithUiIsArabic(chosen, i18n.language)}>{children}</ArabicUiScope>;
 }
 
 /** A Hadith screen, inside the scope. */
@@ -68,8 +53,3 @@ export function withHadithUi<P extends object>(Screen: React.ComponentType<P>, n
   Scoped.displayName = name;
   return Scoped;
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  rtl: { flex: 1, direction: 'rtl' },
-});

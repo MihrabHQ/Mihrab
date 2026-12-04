@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "显示位置",
     "language": "语言",
     "languageHelp": "选择应用语言。阿拉伯语和乌尔都语使用从右到左的布局。",
+    "arabicPagesTitle": "阿拉伯语页面",
+    "arabicPagesHelp": "以阿拉伯语、从右到左显示该标签页及其页面，应用的其余部分仍使用您的语言。您阅读的译文不会改变。圣训请在“设置 › 圣训 › 圣训语言”中选择阿拉伯语。",
     "langEn": "英语",
     "langSv": "瑞典",
     "langAr": "阿拉伯",

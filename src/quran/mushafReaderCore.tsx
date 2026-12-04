@@ -893,7 +893,7 @@ export function MushafPageHeader({
   // cannot see change — pageMetaIn() (pageCache); pagesForRiwayah() (pageCache); surahsForRiwayah() (pageCache); mushafSurahName() (i18n.language  [src/i18n/index.ts)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
   'use no memo';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sessionColor = useSessionColor();
   const exitBtn =
     isFullscreen && show === 'label' && onExitFullscreen ? (
@@ -1002,7 +1002,7 @@ export function MushafPageHeader({
                 const surah = surahsForRiwayah(riwayah).find(
                   s => s.number === meta.start.surah,
                 );
-                return surah ? mushafSurahName(surah) : '';
+                return surah ? mushafSurahName(surah, i18n.language) : '';
               })()
             : t('quran.juzLabel', {
                 defaultValue: 'Juz {{juz}}',

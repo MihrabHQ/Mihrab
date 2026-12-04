@@ -39,6 +39,7 @@ import { textWords } from '../../quran/wordStudy/textWords';
 import { useWordStudy } from '../../quran/wordStudy/useWordStudy';
 import { WORD_STUDY_CREDIT_URL } from '../../quran/wordStudy/WordCard';
 import { subscribeWordStudy, wordStudyRoots } from '../../quran/wordStudy/wordStudyStore';
+import { withArabicUi } from '../../i18n/ArabicUiScope';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -153,7 +154,7 @@ const PlaceRow = memo(function PlaceRowInner({
   );
 });
 
-export function QuranRootScreen() {
+function QuranRootScreenPage() {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation<Nav>();
@@ -301,3 +302,6 @@ const styles = StyleSheet.create({
   buttonLabel: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
   pressed: { opacity: 0.6 },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const QuranRootScreen = withArabicUi(QuranRootScreenPage, 'QuranRootScreen', 'quran');

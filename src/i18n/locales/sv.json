@@ -259,6 +259,8 @@
     "liveActivityShowLocationLabel": "Visa plats",
     "language": "Språk",
     "languageHelp": "Välj appens språk. Arabiska och urdu använder höger-till-vänster-layout.",
+    "arabicPagesTitle": "Sidor på arabiska",
+    "arabicPagesHelp": "Visar den fliken och dess sidor på arabiska, från höger till vänster, medan resten av appen är kvar på ditt språk. Översättningarna du läser ändras inte. För hadith väljer du arabiska i Inställningar › Hadith › Hadithspråk.",
     "langEn": "Engelska",
     "langSv": "Svenska",
     "langAr": "Arabiska",

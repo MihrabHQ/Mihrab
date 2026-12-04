@@ -108,6 +108,7 @@ import { solidColor } from '../theme/appPalette';
 import { useConst } from '../hooks/useConst';
 import { useKeepLatest } from '../hooks/useLatest';
 import { useRenderClock } from '../hooks/useRenderClock';
+import { withArabicUi } from '../i18n/ArabicUiScope';
 
 type Tab = 'surah' | 'juz' | 'bookmarks';
 const TABS: Tab[] = ['surah', 'juz', 'bookmarks'];
@@ -169,7 +170,7 @@ function RowLine({ palette }: { palette: AppPalette }) {
   );
 }
 
-export function QuranScreen() {
+function QuranScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); totalPagesForRiwayah() (pageCache)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -2085,3 +2086,6 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
   },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const QuranScreen = withArabicUi(QuranScreenPage, 'QuranScreen', 'quran');

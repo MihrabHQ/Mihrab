@@ -8,15 +8,23 @@ import { findSurah } from './quran';
 import { surahName as localName } from './surahName';
 import { daysBetween, portionSpan, type HifzPortion } from './hifz';
 
-/** The surah's name as the app writes it in the reader's language: Arabic script for Arabic, Urdu…, else transliterated. */
-export function hifzSurahName(n: number): string {
+/**
+ * The surah's name as the app writes it in the reader's language: Arabic
+ * script for Arabic, Urdu…, else transliterated.
+ *
+ * `language` is the PAGE's — `useTranslation().i18n.language` — which is
+ * Arabic on a Qur'an page shown in Arabic over an app in another language
+ * (`i18n/ArabicUiScope.tsx`). Asked of every caller, so none of them
+ * reads the app's language behind React's back.
+ */
+export function hifzSurahName(n: number, language: string): string {
   const meta = findSurah(n);
-  return meta ? localName(meta) : String(n);
+  return meta ? localName(meta, language) : String(n);
 }
-const surahName = hifzSurahName;
 
 /** "An-Naba", "An-Naba 1–20", or "Al-Mulk 1 – Al-Qalam 10". */
-export function hifzPortionName(p: HifzPortion, t: TFunction): string {
+export function hifzPortionName(p: HifzPortion, t: TFunction, language: string): string {
+  const surahName = (n: number) => hifzSurahName(n, language);
   const span = portionSpan(p);
   if (span.wholeSurah) return surahName(span.surah);
   if (span.surah === span.endSurah) {

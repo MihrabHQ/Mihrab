@@ -688,7 +688,7 @@ export function AyahActionSheet({
   const hifzHereLabel = hifzHere
     ? t('hifz.sheetKnown', {
         defaultValue: 'By heart · {{when}}',
-        when: `${hifzPortionName(hifzHere, t)} · ${hifzDueLabel(hifzHere, hifzToday, t)}`,
+        when: `${hifzPortionName(hifzHere, t, i18n.language)} · ${hifzDueLabel(hifzHere, hifzToday, t)}`,
       })
     : '';
   const drill = useLastDrill();
@@ -697,7 +697,7 @@ export function AyahActionSheet({
         defaultValue: 'Drilled {{range}} — memorised',
         range: t('hifz.range', {
           defaultValue: '{{surah}} {{from}}–{{to}}',
-          surah: hifzSurahName(drill.surah),
+          surah: hifzSurahName(drill.surah, i18n.language),
           from: drill.from,
           to: drill.to,
         }),

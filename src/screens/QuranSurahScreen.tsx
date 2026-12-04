@@ -45,8 +45,9 @@ import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import type { RootStackParamList } from '../navigation/types';
 import { MushafSurahScreen } from './quran/MushafSurahScreen';
 import { TranslationSurahScreen } from './quran/TranslationSurahScreen';
+import { withArabicUi } from '../i18n/ArabicUiScope';
 
-export function QuranSurahScreen() {
+function QuranSurahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahDataHydrated() (hydrated); resolveRiwayah() (pageCache)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
@@ -267,3 +268,6 @@ export function QuranSurahScreen() {
 const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });
+
+/** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */
+export const QuranSurahScreen = withArabicUi(QuranSurahScreenPage, 'QuranSurahScreen', 'quran');

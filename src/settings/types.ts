@@ -887,6 +887,14 @@ export type PrayerAppSettings = {
    */
   hadithLanguage: string;
   /**
+   * The Qur'an tab and its pages in Arabic, right to left, over an app in
+   * another language (`i18n/ArabicUiScope.tsx`). No effect when the app is
+   * Arabic already. The Hadith tab follows `hadithLanguage` instead.
+   */
+  quranInArabic: boolean;
+  /** The same for the Dhikr tab: tasbīḥ and the adhkār. */
+  dhikrInArabic: boolean;
+  /**
    * The two surahs with a time of their own — issue #36.
    *
    * Al-Kahf on Friday and Al-Mulk before sleeping are the two most
@@ -1077,6 +1085,8 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hadithPlanReminderHour: 20,
   hadithPlanReminderMinute: 0,
   hadithLanguage: 'auto',
+  quranInArabic: false,
+  dhikrInArabic: false,
   kahfReminderEnabled: false,
   kahfReminderHour: 9,
   kahfReminderMinute: 0,
