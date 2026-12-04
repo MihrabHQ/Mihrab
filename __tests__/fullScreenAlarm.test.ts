@@ -368,3 +368,41 @@ describe('the next prayer on the alarm screen', () => {
     expect(fullScreenAlarmData('Maghrib').fsNext).toBeUndefined();
   });
 });
+
+describe('the alarm screen and the system bars', () => {
+  // Play Console, 2.41.0: "the app uses deprecated APIs for edge-to-edge" —
+  // Window.setStatusBarColor / setNavigationBarColor from
+  // PrayerAlarmActivity.buildView. They paint the bars as the sky before
+  // Android 15 (issue #63) and do nothing from it, where the window is edge
+  // to edge already; so they are called only where they do something.
+  const fs = require('fs') as typeof import('fs');
+  const path = require('path') as typeof import('path');
+  const kt = fs.readFileSync(
+    path.join(__dirname, '..', 'android/app/src/main/java/com/prayer_times/PrayerAlarmActivity.kt'),
+    'utf-8',
+  );
+
+  it('colours the bars only before Android 15', () => {
+    const guard = kt.indexOf('if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {');
+    const status = kt.indexOf('window.statusBarColor = skyTop');
+    const nav = kt.indexOf('window.navigationBarColor = skyBottom');
+    expect(guard).toBeGreaterThan(-1);
+    expect(status).toBeGreaterThan(guard);
+    expect(nav).toBeGreaterThan(status);
+    // Nothing closes the guard between it and the two setters.
+    expect(kt.slice(guard, nav)).not.toMatch(/\n    \}\n/);
+    // And they are set nowhere else in the activity.
+    expect(kt.match(/window\.statusBarColor =/g)).toHaveLength(1);
+    expect(kt.match(/window\.navigationBarColor =/g)).toHaveLength(1);
+  });
+
+  it('the app’s own module has the same guard', () => {
+    const module = fs.readFileSync(
+      path.join(__dirname, '..', 'android/app/src/main/java/com/prayer_times/SystemThemeModule.kt'),
+      'utf-8',
+    );
+    const guard = module.indexOf('if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {');
+    expect(guard).toBeGreaterThan(-1);
+    expect(module.indexOf('window.navigationBarColor = Color.TRANSPARENT')).toBeGreaterThan(guard);
+  });
+});

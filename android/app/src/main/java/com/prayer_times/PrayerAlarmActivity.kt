@@ -237,10 +237,18 @@ class PrayerAlarmActivity : Activity() {
     // and the Material theme's are black — the status bar stayed a black strip
     // above the sky on an Android 12 phone (issue #63). Paint them as the
     // sky, so the screen reaches the top and bottom edge there too.
-    @Suppress("DEPRECATION")
-    run {
-      window.statusBarColor = skyTop
-      window.navigationBarColor = skyBottom
+    //
+    // ONLY before Android 15. From API 35 the window is edge to edge whether
+    // it asks or not: the bars are transparent, the sky below is already
+    // behind them, and these two setters do nothing — except put this
+    // activity on Play Console's list of "deprecated APIs for edge-to-edge"
+    // (2.41.0, December 2026). The same guard `SystemThemeModule` has.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+      @Suppress("DEPRECATION")
+      run {
+        window.statusBarColor = skyTop
+        window.navigationBarColor = skyBottom
+      }
     }
 
     val root = FrameLayout(this).apply {
