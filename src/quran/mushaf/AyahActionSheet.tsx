@@ -1433,7 +1433,22 @@ export function AyahActionSheet({
           ) : null}
           {panel === 'words' ? (
             <View style={styles.tafsirBlock}>
-              <WordsPanel view={study} />
+              <WordsPanel
+                view={study}
+                surah={surah}
+                ayah={ayah}
+                arabic={arabic}
+                selected={studyRecord ? studyWord : null}
+                onSelect={
+                  studyReady
+                    ? position => {
+                        setStudyWord(position);
+                        // The card is under the āyah at the top: bring it into view.
+                        scrollRef.current?.scrollTo({ y: 0, animated: true });
+                      }
+                    : undefined
+                }
+              />
             </View>
           ) : null}
           {panel !== 'none' ? (

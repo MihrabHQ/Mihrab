@@ -1,9 +1,10 @@
 /**
  * Every tag the corpus uses has a label, in every locale, and a word's
  * grammar never shows a raw tag (docs/quran-word-study-plan.md §5.1, §5.7).
- * English and Arabic are written for this feature; the other eleven
- * locales carry the English until they are translated (T11), which the
- * parity test allows.
+ * Every locale has its own words for them; English and Arabic follow the
+ * corpus's documentation, the other eleven await native review (the
+ * progress file lists them). The treebank's relations, phrase kinds and
+ * hidden nodes are labelled too.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,6 +18,9 @@ import {
   POS_TAGS,
   PREFIXES,
   SPECIAL_GROUPS,
+  EDGE_LABELS,
+  HIDDEN_KINDS,
+  PHRASE_KINDS,
 } from '../src/quran/wordStudy/tags';
 
 const LOCALES = ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ru', 'tr', 'ur', 'zh'];
@@ -38,6 +42,10 @@ const KEYS = [
   labelKeys.part('subj'),
   labelKeys.deriv('actPcpl'),
   labelKeys.deriv('passPcpl'),
+  ...EDGE_LABELS.map(labelKeys.rel),
+  ...PHRASE_KINDS.map(labelKeys.phrase),
+  ...HIDDEN_KINDS.map(labelKeys.hidden),
+  labelKeys.hidden('PRON'),
 ];
 
 /** A `t` over one locale file, with interpolation — enough to read the lines. */

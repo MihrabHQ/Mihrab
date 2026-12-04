@@ -40,6 +40,12 @@ export const labelKeys = {
   sp: (arabic: string) => `wordStudy.sp.${SP_KEYS[arabic] ?? arabic}`,
   part: (p: 'en' | 'voc' | 'subj') => `wordStudy.part.${p}`,
   deriv: (d: 'actPcpl' | 'passPcpl') => `wordStudy.deriv.${d}`,
+  /** A treebank relation (`EDGE_LABELS`). */
+  rel: (label: string) => `wordStudy.rel.${label}`,
+  /** A phrase kind (`PHRASE_KINDS`). */
+  phrase: (kind: string) => `wordStudy.phrase.${kind}`,
+  /** A hidden node's kind (`HIDDEN_KINDS`, and `PRON` with `{{pronoun}}`). */
+  hidden: (kind: string) => `wordStudy.hidden.${kind}`,
 };
 
 const SEP = ' · ';

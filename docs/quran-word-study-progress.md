@@ -771,3 +771,96 @@ Fixed while checking:
 
 **Strings needing native review.** `rootSummary` and `rootInSurahs` in
 the eleven languages other than English and Arabic.
+
+## T11 — The Words tab's list, the grammar relations, eleven languages (2026-12-04)
+
+**What changed for the user.** With the set on the device, the Words tab
+lists the āyah's words in reading order: the word as the text writes it,
+its meaning (not in Arabic) and its root, spaced. A tap selects the word
+for the card and scrolls the sheet up to it; the card's word's row is
+marked. Under the list, on an āyah the treebank covers, "Grammar (iʿrāb)"
+(الإعراب): one line per relation, dependent first — "ٱللَّهِ — possessive
+construction → بِسْمِ (noun)"; in Arabic "ٱللَّهِ — مضاف إليه ← بِسْمِ
+(اسم)". A word with several nodes names its segment in brackets where the
+treebank's count agrees with the rule of §2.4; a hidden node is its kind
+in brackets ("(implied verb)", "(ضمير مستتر تقديره نَحْنُ)"); a phrase is
+its words and its kind ("بِسْمِ (preposition phrase)"); a word from an
+earlier graph carries its āyah. A tap on a line selects its dependent's
+word in this āyah. An āyah with no graph shows no section. The credit
+closes the tab. The hint above the list now reads "Tap a word to see its
+meaning, root and grammar" (it said "of the āyah above"; the list takes
+taps too).
+
+Every `wordStudy.*` key is now in its own words in all thirteen languages
+— the tags (parts of speech, prefixes, features, moods, the SP groups,
+the parts and derivations: 115) and, new, the 45 relations, 6 phrase
+kinds and 9 hidden-node kinds.
+
+**Files.**
+- `src/quran/wordStudy/relations.ts` (new) — `relationLines`,
+  `nodeText`, `segmentLabel`.
+- `src/quran/wordStudy/WordsPanel.tsx` — the list, the relations, the
+  credit; the words of every āyah a graph reaches cut once
+  (`textWords`), any without text or words shown by their place.
+- `src/quran/wordStudy/labels.ts` — `labelKeys.rel`, `.phrase`, `.hidden`.
+- `src/quran/mushaf/AyahActionSheet.tsx` — the panel gets the āyah, its
+  text, the card's word and `onSelect`.
+- 13 locales: `wordStudy.rel.*`, `phrase.*`, `hidden.*`, `relations`,
+  `relationLine` (the arrow points left in Arabic and Urdu), `tapAWord`
+  changed; the eleven languages' tag labels.
+- Tests: `wordStudyRelations.test.tsx` (9: the corpus's graphs for 1:1
+  and 1:3 from the fixture, a reference, 6:150:2's disagreeing count, a
+  hidden pronoun, Arabic, the panel), `wordStudyLabels.test.ts` (the new
+  inventories in every locale).
+
+**Sources for the terms.** English and Arabic for the relations from the
+corpus's own table, corpus.quran.com/documentation/syntaxrelation.jsp;
+the phrase kinds from phrasetags.jsp; the hidden nodes after
+dependencygraph.jsp, which calls them ضمير مستتر and محذوف. Where the
+page drops a mark the app writes it: منادى (منادي), مستثنى (مستثني),
+إضراب (اضراب), كافّة (كاف, as the part of speech PREV already reads).
+English wording follows the corpus's names, a little shortened ("subject
+of a verb", "attached to" for "PP attachment").
+
+**Commands run and their result.**
+- `npx tsc --noEmit` — clean; `npx eslint` — no new warnings (a first
+  version cached the cut words lazily inside a memo, which the React
+  Compiler refuses; they are cut up front).
+- `npm run preflight` — passed (11,893 tests; the F-Droid APK builds).
+
+**Checked on a device.**
+- iPhone 17 simulator, Arabic: 1:1, Words tab — four rows with roots
+  (س م و، أ ل ه، ر ح م، ر ح م), ٱللَّهِ marked as the card's word, five
+  iʿrāb lines; a tap on "ٱلرَّحْمَٰنِ — صفة ← ٱللَّهِ" showed ٱلرَّحْمَٰنِ in
+  the card (lemma رَّحْمَٰن) with the sheet scrolled up to it.
+- Android emulator, "Mihrab test", English: the same āyah — the rows
+  with meanings, "Grammar (iʿrāb)", the lines as above. The sheet's kept
+  tab put back on Translation afterwards.
+
+**Not verified.**
+- An āyah with no graph (10:1) on a device; covered by the test.
+- A graph across two āyahs, and a reference, on a device; the reference
+  is covered by the test over the corpus's 1:3.
+- The eleven languages on a device.
+
+**Differences from the plan and why.**
+- A phrase node names its kind after its words, as the corpus's graphs
+  do; without it "بِسْمِ — attached to → (implied verb)" does not say the
+  whole phrase is attached.
+- The relation line is a template per language (`relationLine`), so a
+  right-to-left language points its arrow the way it reads.
+
+**For the maintainer to decide.** Nothing.
+
+**Strings needing native review.** All of `wordStudy.*` in the eleven
+languages other than English and Arabic — about 175 each, every one a
+term of Arabic grammar. Choices worth a native eye:
+- Indonesian and Turkish use the Arabic terms as their schools teach them
+  (isim, fi'il, huruf jar, mudhaf ilaih; fâil, mef'ûlün bih, câr-mecrûr);
+  Urdu the Arabic terms of its nahw books (فاعل، مفعول بہ، جار و مجرور);
+- Bengali and Hindi their own grammar words (বিশেষ্য, संज्ञा, कर्ताकारक…),
+  which a madrasa-trained reader may know by the Arabic terms instead;
+- German "Stamm II" and Russian "порода II" for the verb forms; French
+  "accompli/inaccompli" for perfect/imperfect, as French Arabic grammars
+  have them;
+- Chinese 伊阿拉布 for iʿrāb.
