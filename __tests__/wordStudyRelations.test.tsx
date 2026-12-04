@@ -161,6 +161,24 @@ describe('the Words tab', () => {
     expect(onSelect).toHaveBeenLastCalledWith(3);
   });
 
+  it('writes a word without the pause mark the text sets after it', async () => {
+    let r!: ReactTestRenderer;
+    await act(async () => {
+      r = create(
+        <WordsPanel
+          view={{ state: 'ready', words: [RECORDS['1:1:1'], RECORDS['1:1:2']], graphs: [] }}
+          surah={2}
+          ayah={255}
+          arabic={'بِسْمِ ٱللَّهِ ۚ'}
+          selected={null}
+          onSelect={() => undefined}
+        />,
+      );
+    });
+    const rows = pressables(r).filter(n => n.props.accessibilityState?.selected !== undefined);
+    expect(rows[1].props.accessibilityLabel.split(' — ')[0]).toBe('ٱللَّهِ');
+  });
+
   it('shows the grammar under the list, and no section at all for an āyah with no graph', async () => {
     const r = await panel();
     expect(texts(r)).toContain('Grammar (iʿrāb)');

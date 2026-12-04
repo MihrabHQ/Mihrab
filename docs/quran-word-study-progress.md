@@ -929,3 +929,123 @@ word study, or keep it as one line among the release's others.
 **Strings needing native review.** `wordStudy.offerFeature`,
 `wordStudy.wordByWordSub` and `quran.featuresOfferBody` in the eleven
 languages other than English and Arabic; the Swedish release note.
+
+## Complete test (2026-12-04)
+
+The plan's device checks (§6), run end to end after T12, with the
+automated checks against the real files. Four faults found and fixed in
+word study; one older fault found in the verse view and left for its own
+change (below).
+
+**Automated, on the real corpus.**
+- `node scripts/word-study/check-index.js` — the index built from the
+  four real files matches phase 0: 77,429 words, 6,236 āyahs, 7,373
+  graphs, the totals of T4. Passed.
+- Every word-study suite (`npx jest wordStudy quranFeaturesOffer
+  compiledScreensTour localeParity`): 345 passed, 2 skipped.
+- The mirror `data-qac-v1`: the four files downloaded back, each SHA-256
+  equal to the pin in `wordStudySource.ts`. The original at the pinned
+  commit on raw.githubusercontent.com: the same four hashes.
+
+**Download, delete, download again** (emulator, "Mihrab test").
+- Settings › Downloads listed "Word meanings and grammar · 19.1 MB".
+  Delete asked first, then removed it. With the set gone: a tap on a page
+  word opened the āyah with no card; the Words tab offered "About 5 MB"
+  and Download. Download → downloaded, checked and indexed in 13 s; the
+  tab filled in by itself. No stall from the emulator's NAT this time.
+- Seen: the offers say "About 5 MB" (the download) and the set takes
+  19.1 MB on the device (the index adds ~14 MB). Not changed — for the
+  maintainer.
+
+**Taps and cards** (emulator, English).
+- Al-Fātiḥah (1:1), 2:255 on page 42, 112:1 on page 604: a tap on a page
+  word opened the sheet on that word. The basmalah line above 112:1 opens
+  nothing (not part of the āyah).
+- No āyah crosses a page in either layout (`mushafLayoutV2/V4.json`:
+  0 of 6,236 on two pages), so "a word that crosses a page turn" does not
+  arise in this muṣḥaf.
+- Cards: a noun with a prefix and an attached pronoun (بِإِذْنِهِۦ: root
+  أ ذ ن · 102 places, lemma إِذْن "permission", "Noun · masculine ·
+  genitive", "With: the preposition بِ", "Attached pronoun: 3rd person
+  masculine singular"); a verb with its subject suffix (يُحِيطُونَ: root
+  ح و ط · 28, lemma أَحَاطَ "to surround, to encompass", "Verb · imperfect
+  · form IV · 3rd person masculine plural"); a two-stem particle with no
+  root (مِمَّا: lemmas مِن and مَا, "Preposition", "Relative pronoun", no
+  root line); a name (ٱللَّهِ, seen in T10/T11: "اسم علم · مجرور", root
+  أ ل ه).
+- Word reader chip: with audio, "(of) Allah, ›" at the foot as the word
+  played (a new MediaPlayer at each hold); with the network off, on page
+  300, the notice "That word is not on this device yet, and there is no
+  connection to fetch it." first, then the chip "and (as) warners.".
+  Network and the word reader put back afterwards.
+
+**Word by word** (emulator).
+- 2:1: the basmalah on its own line, الٓمٓ "alif lām mīm." and its
+  medallion. 2:282, 128 words: every word with its meaning.
+- Tajwīd colours on: Al-Fātiḥah's blocks in the colour font; 2:215 too,
+  its page's colour font fetched as the page was drawn. Colours off again.
+  Turning them on downloaded the whole light-page set (159 MB) within two
+  minutes; it was deleted again, as it was not on the test app before.
+- Recitation (Husary): **fault 1**, below. After the fix the recited
+  word's block is washed and its line in the accent, moving word to word.
+- Largest text size: **fault 2**, below.
+- Hifz review: not on a device — the test app has no portion, and making
+  one leaves review state behind. The rule is the test's
+  (`wordStudyBlocks`: a review never draws blocks).
+
+**Roots, search, grammar, Warsh.**
+- قول from the card of قُلْ (112:1): "1722 places in 84 surahs", قَالَ 1618
+  · قَوْل 92 · قَآئِل 5 · قِيل 4 · تَقَوَّلَ 2; the last chip narrowed the
+  list to 52:44 and 69:44. أله (2,851) was seen in T10.
+- Search (iPhone simulator, Arabic): "الرحمن" — 50 text results, no root
+  row; "قول" — "الجذر ق و ل · 1722 موضعًا" above them. (The emulator
+  cannot type Arabic.)
+- 10:1, outside the treebank: the words, then the credit; no grammar
+  section, nothing said about it. 1:1's relations were seen in T11.
+- Warsh, downloaded for the check (1.7 MB) and deleted after: the sheet
+  has Translation, Tafsir and Tajweed — no Words tab, no card.
+
+**iPhone simulator** (Arabic): the search above; word by word in
+Al-Fātiḥah with roots under the words, glyphs still drawn straight after
+a text-size step (iOS draws them its own way, and was not affected by
+fault 2). Verse by verse, word by word and the text size put back.
+
+**Faults found and fixed.**
+1. *The recited word was not visible in word by word.* The block was
+   washed in `palette.accentBg`, which in dark mode is the accent darkened
+   by 70% — the card's own colour, near enough. Now the sheet's wash for a
+   marked word (`accentSolid` at 20%) and the word's line in the accent,
+   as the plain āyah lights its word. `wordStudyBlocks` checks both.
+2. *After a text-size step the verse view's words went blank for
+   seconds* (Android). Every block re-rendered its glyph, and each glyph
+   is a native line view that repaints its bitmap off the UI thread when
+   handed props — dozens per āyah, all queued for nothing. The glyph is
+   now memoised (`BlockGlyph`); a step leaves the words drawn. A test
+   counts the glyph renders across a caption change, and fails without
+   the memo.
+3. *The Words tab wrote the pause mark after a word* ("ٱلْقَيُّومُ ۚ") in
+   its rows and relation lines. Dropped there, as on the root page; the
+   āyah above keeps it.
+4. *A block's spoken label carried the pause mark*, which a screen reader
+   reads as a symbol. Dropped from the label; the block still draws it.
+
+**Found, not fixed: the verse view lands 40 āyahs short.** Opening the
+verse view at an āyah — a link, a root page row, a search result —
+showed 2:242 for 2:282, and 2:215 for 2:255, with word by word off as
+well as on: it is the reader, not word study. The landing opens the list
+at the āyah; the first chunk of 40 āyahs above it arrives at once (the
+list is at its own top, inside `onStartReachedThreshold`), and
+`maintainVisibleContentPosition={{ minIndexForVisible: 1 }}` does not
+hold row 0 — the landed āyah — so the view ends on the chunk's first
+row. Setting it to 0 was tried: the list then opened on blank space until
+touched, the failure the comment there describes. Reverted. A fix needs
+the first chunk held back until the reader scrolls up, or a leading spacer
+row so the landed āyah is row 1; left for a change of its own. The
+restored-on-launch reader also showed blank until touched once.
+
+**Not verified.** Urdu on a device for the root page (the summary's word
+order differs: "62 سورتوں میں 339 مقامات"); the features offer on a
+device (both devices answered it long ago); the eleven languages beyond
+Arabic, Urdu and English.
+
+**Commands run and their result.** `npm run preflight` — passed (11,905 tests; the F-Droid APK builds).

@@ -13,11 +13,12 @@
  *   row sets its own direction, so the first word is at the right whether
  *   the layout around it is left-to-right or right-to-left.
  *
- *   The word being recited is washed, block and all.
+ *   The word being recited is washed, block and all, and its line is in
+ *   the accent: the plain āyah lights its word in the accent too.
  *
  * Until the set is ready for the āyah, `fallback` is drawn.
  */
-import React, { useMemo, type ReactNode } from 'react';
+import React, { memo, useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { SPACING } from '../../theme/tokens';
@@ -26,8 +27,17 @@ import { findPageForAyah } from '../pages';
 import { ayahGlyphWords, PageWordGlyph, type AyahGlyphSet } from '../tajweed/TajweedAyahGlyphs';
 import { useMushafPageFont } from '../useMushafPageFont';
 import { isolate, spacedRoot, wordRoots } from './labels';
+import { bareWord } from './rootPage';
 import { basmalahOf, textWords } from './textWords';
 import { useWordStudy } from './useWordStudy';
+
+/**
+ * A word's glyph, re-rendered only when the word, its font or its ink
+ * changes. Each is a native line view that repaints its bitmap off the UI
+ * thread whenever it is handed props, and an āyah of blocks is dozens of
+ * them: a caption's size changing re-rendered them all for nothing.
+ */
+const BlockGlyph = memo(PageWordGlyph);
 
 /** The word's size: the coloured āyah's, in the verse view and the sheet. */
 export const BLOCK_GLYPH_SIZE = 30;
@@ -107,15 +117,20 @@ function AyahWordBlocksInner({
             <Pressable
               key={position}
               accessibilityRole="button"
-              accessibilityLabel={[spoken, record.m].filter(Boolean).join(' — ')}
+              // Read out without the pause mark the text sets after it: a
+              // screen reader says ۖ as a symbol. The block still draws it.
+              accessibilityLabel={[bareWord(spoken), record.m].filter(Boolean).join(' — ')}
               onPress={() => onWord(ayah, position)}
               style={({ pressed }) => [
                 styles.block,
-                litWord === i ? { backgroundColor: palette.accentBg } : null,
+                // The sheet's own wash for a marked word: `accentBg` is the
+                // accent darkened to near the card's colour in dark mode, and
+                // a block washed with it showed nothing.
+                litWord === i ? { backgroundColor: `${palette.accentSolid}33` } : null,
                 pressed ? styles.pressed : null,
               ]}>
               {fromGlyphs ? (
-                <PageWordGlyph
+                <BlockGlyph
                   word={pageWords[i]}
                   fontFamily={familyOf(pageWords[i].page)}
                   fontSize={BLOCK_GLYPH_SIZE}
@@ -125,7 +140,9 @@ function AyahWordBlocksInner({
                 <Text style={[arabicStyle, styles.textWord, { color: palette.text }]}>{spoken}</Text>
               )}
               {/* Two lines at most; an empty line keeps the block's height. */}
-              <Text numberOfLines={2} style={[styles.caption, captionStyle, { color: palette.muted }]}>
+              <Text
+                numberOfLines={2}
+                style={[styles.caption, captionStyle, { color: litWord === i ? palette.accentSolid : palette.muted }]}>
                 {under || ' '}
               </Text>
             </Pressable>
@@ -133,7 +150,7 @@ function AyahWordBlocksInner({
         })}
         {fromGlyphs && medallion ? (
           <View style={styles.block}>
-            <PageWordGlyph word={medallion} fontFamily={familyOf(medallion.page)} fontSize={BLOCK_GLYPH_SIZE} color={ink} />
+            <BlockGlyph word={medallion} fontFamily={familyOf(medallion.page)} fontSize={BLOCK_GLYPH_SIZE} color={ink} />
           </View>
         ) : null}
       </View>

@@ -14,12 +14,23 @@ import { Text, View } from 'react-native';
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({
     isDark: false,
-    palette: { text: '#000', textSolid: '#000', muted: '#666', accentBg: '#efe' },
+    palette: { text: '#000', textSolid: '#000', muted: '#666', accentBg: '#efe', accentSolid: '#080' },
   }),
 }));
 let mockFont = { family: 'QCF_P001' as string | null, failed: false };
 jest.mock('../src/quran/useMushafPageFont', () => ({ useMushafPageFont: () => mockFont }));
 let mockStudy: { state: string; words: unknown[]; graphs: unknown[] } = { state: 'absent', words: [], graphs: [] };
+let mockGlyphRenders = 0;
+jest.mock('../src/quran/tajweed/TajweedAyahGlyphs', () => {
+  const actual = jest.requireActual('../src/quran/tajweed/TajweedAyahGlyphs');
+  return {
+    ...actual,
+    PageWordGlyph: (props: object) => {
+      mockGlyphRenders += 1;
+      return actual.PageWordGlyph(props);
+    },
+  };
+});
 jest.mock('../src/quran/wordStudy/useWordStudy', () => ({ useWordStudy: () => mockStudy }));
 
 import { AyahWordBlocks } from '../src/quran/wordStudy/AyahWordBlocks';
@@ -74,6 +85,33 @@ beforeEach(() => {
 });
 
 describe('the blocks', () => {
+  it('do not draw the glyphs again when only the line under them changes size', async () => {
+    const { r } = await render();
+    const first = mockGlyphRenders;
+    expect(first).toBeGreaterThan(0);
+    await act(async () => {
+      r.update(
+        <AyahWordBlocks
+          surah={1}
+          ayah={1}
+          arabic={FATIHAH_1}
+          glyphs="v2"
+          line="meaning"
+          litWord={-1}
+          onWord={jest.fn()}
+          fallback={<Text>{FATIHAH_1}</Text>}
+          arabicStyle={{ fontSize: 26 }}
+          captionSize={14}
+          captionLineHeight={18}
+        />,
+      );
+    });
+    // Each glyph is a native view that repaints off the UI thread when it is
+    // handed props: a text-size step left the verse view's words blank for
+    // seconds while dozens of them did, for nothing.
+    expect(mockGlyphRenders).toBe(first);
+  });
+
   it('draw each word with its meaning under it, and the medallion last with nothing under it', async () => {
     const { r } = await render();
     expect(buttons(r)).toHaveLength(4);
@@ -102,9 +140,13 @@ describe('the blocks', () => {
 
   it('wash the word being recited, and only it', async () => {
     const { r } = await render({ litWord: 2 });
-    const washed = buttons(r).filter(b => styleOf({ props: { style: b.props.style({ pressed: false }) } }).backgroundColor === '#efe');
+    // Not `accentBg`: in dark mode that is the accent darkened to near the
+    // card's colour, and the wash could not be seen on a device.
+    const washed = buttons(r).filter(b => styleOf({ props: { style: b.props.style({ pressed: false }) } }).backgroundColor === '#08033');
     expect(washed).toHaveLength(1);
     expect(washed[0].props.accessibilityLabel).toContain('the Most Gracious,');
+    const lit = r.root.findAllByType(Text).filter(n => n.props.numberOfLines === 2 && styleOf(n).color === '#080');
+    expect(lit.map(n => n.props.children)).toEqual(['the Most Gracious,']);
   });
 
   it('open the sheet on the tapped word, by āyah and position', async () => {
@@ -116,6 +158,11 @@ describe('the blocks', () => {
   it('name each word with its text and its meaning', async () => {
     const { r } = await render();
     expect(buttons(r)[0].props.accessibilityLabel).toBe('بِسْمِ — In (the) name');
+  });
+
+  it('name a word without the pause mark after it', async () => {
+    const { r } = await render({ arabic: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ۚ ٱلرَّحِيمِ' });
+    expect(buttons(r)[2].props.accessibilityLabel).toBe('ٱلرَّحْمَٰنِ — the Most Gracious,');
   });
 });
 

@@ -29,6 +29,7 @@ import {
 import type { WordRecord } from './indexBuild';
 import { isolate, labelKeys, spacedRoot, wordRoots } from './labels';
 import { nodeText, relationLines, type WordPlace } from './relations';
+import { bareWord } from './rootPage';
 import { textWords } from './textWords';
 import type { WordStudyView } from './useWordStudy';
 import { WORD_STUDY_CREDIT_URL } from './WordCard';
@@ -77,7 +78,8 @@ export function WordsPanel({
       const text = here ? arabic : bundledSurahArabic(s)?.[a - 1] ?? '';
       const count = here ? view.words.length : wordStudyAyahCached(s, a)?.words.length ?? 0;
       const words = text && count > 0 ? textWords(s, a, text, count) : null;
-      if (words) out.set(key, words.map(w => w.text));
+      // The word alone: a pause mark the text sets after it is the āyah's, not the word's.
+      if (words) out.set(key, words.map(w => bareWord(w.text)));
     }
     return out;
   }, [surah, ayah, arabic, view.words, view.graphs]);
