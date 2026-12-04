@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "builtAt": "2026-11-11T21:28:12.828Z",
+  "builtAt": "2026-12-03T04:47:14.509Z",
   "timezone": "Africa/Casablanca",
-  "minCoverageDays": 110,
+  "minCoverageDays": 119,
   "staleCities": 0,
   "serverStatus": "ok",
   "deadCities": [],
