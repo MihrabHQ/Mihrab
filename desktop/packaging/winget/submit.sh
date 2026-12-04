@@ -35,10 +35,21 @@ if ! gh api "repos/$fork" >/dev/null 2>&1; then
   gh api -X POST "repos/$upstream/forks" >/dev/null
   for _ in $(seq 1 30); do gh api "repos/$fork" >/dev/null 2>&1 && break; sleep 10; done
 fi
-gh api -X POST "repos/$fork/merge-upstream" -f branch=master >/dev/null
-base=$(gh api "repos/$fork/git/ref/heads/master" -q .object.sha)
+# The branch starts from upstream's master where it can, and from the fork's
+# own master where it cannot. Bringing the fork up to date is a courtesy,
+# not a need: the pull request adds three files in a folder of their own,
+# and merges onto any master. It is also refused whenever upstream has
+# changed one of its workflows since the last sync — GitHub will not let a
+# token without the `workflow` scope move a ref across such a change (HTTP
+# 422, 2.42.0) — and WINGET_TOKEN is public_repo only, as it should be.
+gh api -X POST "repos/$fork/merge-upstream" -f branch=master >/dev/null 2>&1 ||
+  echo "::notice::could not bring the fork up to date with $upstream (a workflow changed upstream); branching from what it has"
 gh api -X DELETE "repos/$fork/git/refs/heads/$branch" >/dev/null 2>&1 || true
-gh api -X POST "repos/$fork/git/refs" -f ref="refs/heads/$branch" -f sha="$base" >/dev/null
+upstream_head=$(gh api "repos/$upstream/git/ref/heads/master" -q .object.sha)
+if ! gh api -X POST "repos/$fork/git/refs" -f ref="refs/heads/$branch" -f sha="$upstream_head" >/dev/null 2>&1; then
+  base=$(gh api "repos/$fork/git/ref/heads/master" -q .object.sha)
+  gh api -X POST "repos/$fork/git/refs" -f ref="refs/heads/$branch" -f sha="$base" >/dev/null
+fi
 
 for f in "$out/$rel"/*.yaml; do
   name=$(basename "$f")

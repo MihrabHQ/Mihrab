@@ -1,0 +1,60 @@
+# A run that failed only because GitHub never gave a job a runner is run
+# again, once.
+#
+# WHY. On 2026-12-04 three runs on main went red without a line of the app
+# being at fault: CI's contract-swift (under a minute when it runs) and the
+# native iOS simulator job each sat fifteen minutes and were cancelled with
+# "The job was not acquired by Runner of type hosted even after multiple
+# attempts" — GitHub's macOS arm64 runners were out of capacity. A red run
+# on main is not only noise: the release cut refuses to start on one (P10,
+# scripts/release/preflight.ts), and the status board in mihrab-methods-data
+# opens an issue for it. Twice that day a red run was cleared by hand with
+# `gh run rerun --failed`; this does the same thing, the same way.
+#
+# WHAT IT RE-RUNS. Only a first attempt, and only when EVERY job that did
+# not succeed carries that annotation. A run with one real failure in it is
+# left exactly as it is, starved jobs included: re-running around a real
+# failure would only bury it under a second attempt.
+name: Runner retry
+
+on:
+  workflow_run:
+    workflows: [CI, Native builds, Desktop]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.run_attempt == 1 &&
+      (github.event.workflow_run.conclusion == 'failure' ||
+       github.event.workflow_run.conclusion == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run the jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          set -euo pipefail
+          bad=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/1/jobs" --paginate \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != null) | .id')
+          if [ -z "$bad" ]; then
+            echo "$NAME #$RUN: no job failed (cancelled as a whole, e.g. by a newer push) — nothing to do."
+            exit 0
+          fi
+          for job in $bad; do
+            if ! gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' |
+                 grep -q 'was not acquired by Runner'; then
+              echo "$NAME #$RUN: job $job failed on its own — left as it is."
+              exit 0
+            fi
+          done
+          echo "$NAME #$RUN: every failed job never got a runner — running them again."
+          gh run rerun "$RUN" --failed -R "$REPO"
