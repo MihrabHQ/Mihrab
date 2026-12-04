@@ -31,6 +31,8 @@ import {
   Switch,
   Text,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { useWindowSize } from '../../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
@@ -120,6 +122,18 @@ import { useConst } from '../../hooks/useConst';
 const AYAH_GLYPH_SIZE = 30;
 /** How far Amiri Quran's ink can run under its last line, dp (`ayahArabic`). */
 const ARABIC_INK_BELOW = 14;
+
+/** The list's `initialNumToRender`. */
+const LIST_FIRST_ROWS = 8;
+/**
+ * How many earlier rows a landing's window grows by. No more than the list
+ * always draws (`LIST_FIRST_ROWS`): its first rows are drawn whatever its
+ * window, so a chunk that size is on screen at its real height in the commit
+ * that adds it. A larger one (it was 40) is added as a spacer of GUESSED
+ * height, and the page drifts as the guess is replaced — the first pull
+ * above 2:282 jumped to 2:273.
+ */
+const LEAD_CHUNK = LIST_FIRST_ROWS;
 
 type AyahRow = {
   ayah: number; // 1-based
@@ -615,7 +629,7 @@ export function TranslationSurahScreen({
   // the surah that BEGINS at the ayah asked for, and opens at its top —
   // which is the ayah, with no scrolling, no measuring and no retries.
   // Reading backwards prepends the rows above a chunk at a time
-  // (`onStartReached`), and `maintainVisibleContentPosition` keeps the
+  // (`reachForEarlier`), and `maintainVisibleContentPosition` keeps the
   // page still while they arrive, so scrolling up costs what scrolling
   // down costs. Nothing is ever unreachable and nothing is ever walked.
   //
@@ -663,7 +677,6 @@ export function TranslationSurahScreen({
    * this is the whole surah, exactly as before.
    */
   const [leadRows, setLeadRows] = useState(0);
-  const LEAD_CHUNK = 40;
   const windowStart =
     landingIndex == null ? 0 : Math.max(0, landingIndex - leadRows);
   const windowed = useMemo(
@@ -674,10 +687,41 @@ export function TranslationSurahScreen({
     if (windowStart > 0) setLeadRows(n => n + LEAD_CHUNK);
   }, [windowStart]);
 
+  /**
+   * The rows above arrive when the READER goes up for them, never by
+   * themselves.
+   *
+   * They used to come through the list's `onStartReached`, and a list
+   * opened at a landing is at its own top: the first chunk arrived the
+   * moment the list had laid out, forty rows the list had never measured,
+   * and nothing held the page. Al-Baqarah opened at 282 showed 242 on
+   * Android — exactly one chunk short — and on iOS a blank stretch above
+   * 275, the offset moved by forty guessed heights. So: only once the
+   * reader has taken the list, and only on their way up — a scroll that
+   * moved toward the top and is within reach of it, or a drag let go at the
+   * very top (a pull there moves nothing to scroll by). Once per window:
+   * the next chunk waits for the window to have grown.
+   */
+  const lastOffset = useRef(0);
+  const earlierAskedAt = useRef(-1);
+  const START_REACH = 0.6;
+  const reachForEarlier = useCallback(
+    (offset: number, viewport: number, movedUp: boolean) => {
+      if (!readerScrolled.current || windowStart <= 0 || !movedUp) return;
+      if (offset > viewport * START_REACH) return;
+      if (earlierAskedAt.current === windowStart) return;
+      earlierAskedAt.current = windowStart;
+      readEarlier();
+    },
+    [windowStart, readEarlier],
+  );
+
   useEffect(() => {
     readerScrolled.current = false;
     landed.current = landingIndex == null;
     setLeadRows(0);
+    lastOffset.current = 0;
+    earlierAskedAt.current = -1;
     landingUntil.current =
       Date.now() + (landingIndex == null ? MOUNT_SETTLE_MS : LANDING_SETTLE_MS);
   }, [rows, landingIndex]);
@@ -686,10 +730,27 @@ export function TranslationSurahScreen({
     // Wherever the landing put them, the reader has taken over.
     landed.current = true;
   }, []);
-  const onScroll = useCallback(() => {
-    if (readerScrolled.current) return;
-    if (Date.now() > landingUntil.current) takeOver();
-  }, [takeOver]);
+  const onScroll = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = e.nativeEvent.contentOffset.y;
+      const movedUp = offset < lastOffset.current - 1;
+      lastOffset.current = offset;
+      if (!readerScrolled.current) {
+        if (Date.now() <= landingUntil.current) return;
+        takeOver();
+      }
+      reachForEarlier(offset, e.nativeEvent.layoutMeasurement.height, movedUp);
+    },
+    [takeOver, reachForEarlier],
+  );
+  const onScrollEndDrag = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = e.nativeEvent.contentOffset.y;
+      // Let go at the very top: they pulled for what is above.
+      if (offset <= 1) reachForEarlier(offset, e.nativeEvent.layoutMeasurement.height, true);
+    },
+    [reachForEarlier],
+  );
 
   // ── Last-read for translation mode (QR-10) ──────────────────────────
   // Made once: the list refuses a handler that changes under it.
@@ -1235,9 +1296,12 @@ export function TranslationSurahScreen({
           ListHeaderComponent={windowStart === 0 ? header : undefined}
           // Reading backwards: the rows above arrive a chunk at a time and
           // this is what stops them shoving the page down as they land.
-          maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
-          onStartReached={readEarlier}
-          onStartReachedThreshold={0.6}
+          // From row 0, which at a landing is the āyah asked for. Held from
+          // row 1, the page followed the SECOND row: the landed āyah's
+          // translation arrives after its Arabic, the row grows, and the
+          // list scrolled down by that much to keep the next āyah where it
+          // was — 2:282 opened 1,300 points into its own translation.
+          maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
           ListEmptyComponent={
             <View
               style={[
@@ -1256,7 +1320,7 @@ export function TranslationSurahScreen({
             { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) },
           ]}
           contentInsetAdjustmentBehavior="automatic"
-          initialNumToRender={8}
+          initialNumToRender={LIST_FIRST_ROWS}
           maxToRenderPerBatch={10}
           windowSize={9}
           onScrollToIndexFailed={info => {
@@ -1279,6 +1343,7 @@ export function TranslationSurahScreen({
           onViewableItemsChanged={onViewableItemsChanged}
           onScrollBeginDrag={takeOver}
           onScroll={onScroll}
+          onScrollEndDrag={onScrollEndDrag}
           scrollEventThrottle={200}
         />
       )}

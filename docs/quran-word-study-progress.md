@@ -1104,3 +1104,8 @@ again (as it was).
 
 **Still open.** The scrolling measurement on a phone: the Pixel was not
 connected this morning either.
+
+**The verse view's landing, fixed (2026-12-04).** The fault the complete
+test found — the verse view opening 40 āyahs short — is fixed in the
+reader, in its own commit; `CHANGELOG.md` (Fixed) has the account. A root
+page's row and a search result now open the verse view on their āyah.

@@ -233,8 +233,17 @@ describe('the readers', () => {
 
     // What a window costs is that everything above it has to be reachable
     // and has to arrive without shoving the page down.
-    expect(t).toContain('onStartReached={readEarlier}');
-    expect(t).toContain('maintainVisibleContentPosition={{ minIndexForVisible: 1 }}');
+    // The rows above come when the READER goes up for them — never through
+    // `onStartReached`, which fires the moment a list opened at its own top
+    // has laid out: al-Baqarah opened at 282 showed 242 on Android, one
+    // chunk short, and a blank stretch above 275 on iOS (2026-12-04).
+    expect(t).not.toContain('onStartReached=');
+    expect(t).toMatch(/if \(!readerScrolled\.current \|\| windowStart <= 0 \|\| !movedUp\) return;/);
+    expect(t).toMatch(/if \(earlierAskedAt\.current === windowStart\) return;/);
+    expect(t).toContain('onScrollEndDrag={onScrollEndDrag}');
+    // Held from row 0, the landed āyah. From row 1 the page followed the
+    // NEXT āyah, and scrolled down as the landed one's translation arrived.
+    expect(t).toContain('maintainVisibleContentPosition={{ minIndexForVisible: 0 }}');
     // The surah header belongs at the surah's start, not above ayah 250.
     expect(t).toContain('ListHeaderComponent={windowStart === 0 ? header : undefined}');
     // Recitation scrolls by the list's index, which is not the ayah's when
@@ -247,7 +256,7 @@ describe('the readers', () => {
     expect(t).toMatch(/if \(!readerScrolled\.current\) return;[\s\S]*?recordReading\(\{/);
     expect(t).toContain('onScrollBeginDrag={takeOver}');
     // A wheel on a Mac begins no drag: any scroll after the settle window is the reader's.
-    expect(t).toMatch(/const onScroll = useCallback\(\(\) => \{[\s\S]*?Date\.now\(\) > landingUntil\.current\) takeOver\(\);/);
+    expect(t).toMatch(/const onScroll = useCallback\(\s*\(e: [^)]*\) => \{[\s\S]*?if \(Date\.now\(\) <= landingUntil\.current\) return;\s*takeOver\(\);/);
     expect(t).not.toContain('setLastRead(');
   });
 
