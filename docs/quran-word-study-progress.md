@@ -1049,3 +1049,58 @@ device (both devices answered it long ago); the eleven languages beyond
 Arabic, Urdu and English.
 
 **Commands run and their result.** `npm run preflight` — passed (11,905 tests; the F-Droid APK builds).
+
+## The remaining checks (2026-12-04, morning)
+
+What the complete test left unverified, checked on the devices.
+
+**The features offer** (iPhone simulator, Arabic). The simulator had
+answered the offer long ago and its answer is in MMKV, which nothing
+outside the app can clear; so for this check only, `QuranFeaturesOffer`
+was served by Metro with the "already answered" test taken out (a local
+edit, reverted afterwards — `git checkout` of that file; nothing
+committed). The set was deleted in Settings › التنزيلات first, so the
+real "not on this device" path ran.
+- Al-Fātiḥah opened; the sheet "المصحف يستطيع أكثر", body "كلٌّ منها
+  متوقف حتى تطلبه، ويمكن تغييره لاحقًا من الإعدادات.", three rows:
+  ألوان التجويد, قارئ الكلمة, and the new "صرف الكلمات وإعرابها — في نافذة
+  الآية، اضغط كلمة لترى معناها وجذرها وصرفها. نحو 5 ميغابايت.", all
+  switched on, the colours' 170 MB note under them.
+- The first two switched off, تشغيل pressed: the word set downloaded
+  (its row back in Downloads with Delete); no colour pages were
+  downloaded and the word reader stayed off — a switch left off is a no.
+
+**A Hifz review with word by word on** (iPhone simulator). Verse by verse
+and word by word turned on; the plan's due review (الكوثر) opened in the
+verse view, three āyahs hidden; 108:1 revealed — drawn as plain text, no
+blocks, no meanings, the switch still on. Left without Done: Today still
+said 0 of 3 recited. Word by word and verse by verse off again.
+- Seen, not word study: after the review Today's "Continue reading" said
+  الكوثر 108:1 (it said الفاتحة 1:1). The verse view records the reading
+  place once the reader has "taken the list" — any scroll after the
+  landing's settle window — and revealing an āyah grows it and moves the
+  list. Whether a revision should move the reading place is for the
+  maintainer.
+
+**Urdu** (emulator). Al-Fātiḥah, ٱللَّهِ's card: "اسم علم · مجرور", "مادّہ
+أ ل ه · 2851 مقامات"; the Words tab's relations in Urdu, arrow pointing
+left ("بِسْمِ (اسم) — جار و مجرور ← بِسْمِ (حرف جر بِ)"); the root page:
+"86 سورتوں میں 2851 مقامات" — the order the Urdu template gives — the
+chips, the surah headings ("الفاتحة · 2 مقامات") and the word marked in
+each āyah. The header's back arrow sits on the left in Urdu on Android;
+so does every pushed page's (the reader's own "پیچھے" too) —
+`trailingBackOptions` moves it on iOS only. Not word study.
+
+**German** (emulator): "Eigenname · Genitiv", "Wurzel أ ل ه · 2851
+Stellen ›", "Lemma الله “Allah”"; relations "ٱللَّهِ — Genitivverbindung
+→ بِسْمِ (Nomen)", "بِسْمِ (Präpositionalphrase) — bezogen auf →
+(mitverstandenes Verb)". The meanings stay English: the corpus has no
+other.
+
+**Put back.** Emulator: English, the sheet's kept tab Translation.
+Simulator: word by word and verse by verse off, the text size reset from
+the sheet, the sheet's kept tab Words (as it was), the set downloaded
+again (as it was).
+
+**Still open.** The scrolling measurement on a phone: the Pixel was not
+connected this morning either.
