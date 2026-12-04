@@ -1,5 +1,5 @@
 /**
- * "The muṣḥaf can do two more things — want them on?"
+ * "The muṣḥaf can do more — want it on?"
  *
  * ── WHY ASK AT ALL ────────────────────────────────────────────────────
  *
@@ -9,6 +9,13 @@
  * Quran is a feature most readers never hear of. They were built to be
  * used, so the muṣḥaf asks — once, in its own idiom, with the switches
  * already on and one button.
+ *
+ * Word study (docs/quran-word-study-plan.md §5.8) is the third: offered
+ * while its set is not on the device, and "on" means its download is
+ * queued — there is no switch for it, the tab and the card appear once the
+ * set is here. Offered to those who have not answered yet only: the key is
+ * not bumped, and readers who answered before find it through the Words
+ * tab, the switch in the verse view, Settings and the release notes.
  *
  * ── WHEN, AND WHEN NOT ────────────────────────────────────────────────
  *
@@ -35,8 +42,10 @@ import { typeStyle } from '../theme/typography';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { resolveRiwayah, riwayahById } from './riwayat';
 import { solidColor } from '../theme/appPalette';
+import { queueQuranDownload, quranDownloadState } from './quranDownloadManager';
+import { hasWordStudyFiles } from './wordStudy/wordStudyStore';
 
-export type QuranFeature = 'tajweedColours' | 'wordReader';
+export type QuranFeature = 'tajweedColours' | 'wordReader' | 'wordStudy';
 
 /** Asked once per device; the answer is the asking. */
 export const OFFER_KEY = 'mihrab.quran.featuresOffer.v1';
@@ -50,11 +59,14 @@ export function offerableQuranFeatures(input: {
   wordReader: boolean;
   /** Whether this device draws the Ḥafṣ colour fonts (tajweed/tajweedSupport.ts). */
   colourFontsDrawn?: boolean;
+  /** Whether the word-study set is on the device; left out where it cannot be (the browser). */
+  wordStudyHere?: boolean;
 }): QuranFeature[] {
   const out: QuranFeature[] = [];
   const coloursHere = input.warsh || (input.hafs && input.colourFontsDrawn !== false);
   if (coloursHere && !input.tajweedColours) out.push('tajweedColours');
   if (input.hafs && !input.wordReader) out.push('wordReader');
+  if (input.hafs && input.wordStudyHere === false) out.push('wordStudy');
   return out;
 }
 
@@ -78,14 +90,20 @@ export function useQuranFeaturesOffer(ready: boolean): {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
     AsyncStorage.getItem(OFFER_KEY)
-      .then(seen => {
+      .then(async seen => {
         if (!live || seen) return;
+        // On the device, or on its way: either way not offered.
+        const wordStudyHere = IS_WEB_APP
+          ? undefined
+          : quranDownloadState().running?.kind === 'wordStudy' || (await hasWordStudyFiles());
+        if (!live) return;
         const offer = offerableQuranFeatures({
           hafs: riwayahById(resolveRiwayah(prefs.riwayah)).render === 'glyph',
           warsh: resolveRiwayah(prefs.riwayah) === 'warsh',
           tajweedColours: prefs.tajweedColours,
           wordReader: prefs.wordReader,
           colourFontsDrawn: COLOUR_FONTS_DRAWN,
+          wordStudyHere,
         });
         if (offer.length === 0) return;
         timer = setTimeout(() => {
@@ -133,11 +151,17 @@ export function QuranFeaturesOfferSheet({
   const [picked, setPicked] = useState<Record<QuranFeature, boolean>>({
     tajweedColours: true,
     wordReader: true,
+    wordStudy: true,
   });
 
   const turnOn = () => {
-    const next: Partial<Record<QuranFeature, boolean>> = {};
-    for (const f of features) if (picked[f]) next[f] = true;
+    const next: { tajweedColours?: boolean; wordReader?: boolean } = {};
+    for (const f of features) {
+      if (!picked[f]) continue;
+      // Word study is a download, not a switch: queued behind anything running.
+      if (f === 'wordStudy') queueQuranDownload({ kind: 'wordStudy' });
+      else next[f] = true;
+    }
     if (Object.keys(next).length > 0) setQuranPrefs(next);
     onClose();
   };
@@ -151,10 +175,18 @@ export function QuranFeaturesOfferSheet({
             'Tint the letters by their rule, and learn what each colour asks of you',
           ),
         }
-      : {
-          title: t('quran.wordReaderTitle', 'Word reader'),
-          subtitle: t('quran.wordReaderBlurb', 'Hold a word in the mushaf to hear it on its own'),
-        };
+      : f === 'wordReader'
+        ? {
+            title: t('quran.wordReaderTitle', 'Word reader'),
+            subtitle: t('quran.wordReaderBlurb', 'Hold a word in the mushaf to hear it on its own'),
+          }
+        : {
+            title: t('downloads.wordStudy', 'Word meanings and grammar'),
+            subtitle: t(
+              'wordStudy.offerFeature',
+              'In the āyah sheet, tap a word to see its meaning, root and grammar. About 5 MB.',
+            ),
+          };
 
   return (
     <ResponsiveModal visible={visible} onClose={onClose} closeLabel={t('common.close', 'Close')}>
@@ -165,8 +197,7 @@ export function QuranFeaturesOfferSheet({
           </Text>
           <Text style={[typeStyle('footnote'), { color: palette.muted }]}>
             {t('quran.featuresOfferBody', {
-              defaultValue:
-                'Two things are off until you ask for them. Both can be changed later in Settings → Quran.',
+              defaultValue: 'Each is off until you ask for it, and can be changed later in Settings.',
             })}
           </Text>
         </View>

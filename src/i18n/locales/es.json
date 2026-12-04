@@ -1764,7 +1764,7 @@
     "wordReaderOffline": "Esa palabra aún no está en este dispositivo y no hay conexión para descargarla.",
     "wordReaderNoTiming": "No se conoce el tiempo de esa palabra, así que no se puede leer sola.",
     "featuresOfferTitle": "El mushaf puede hacer más",
-    "featuresOfferBody": "Dos funciones están desactivadas hasta que las pidas. Ambas se pueden cambiar después en Ajustes → Corán.",
+    "featuresOfferBody": "Cada una está desactivada hasta que la pidas, y puede cambiarse luego en Ajustes.",
     "featuresOfferTajweedNote": "Las páginas coloreadas se descargan en segundo plano por Wi‑Fi, unos 170 MB.",
     "featuresOfferTurnOn": "Activar",
     "verseOfDaySettingHelp": "Muestra un versículo en la parte superior de la página del Corán, con su traducción o tafsir, que cambia cada día. La notificación de la aleya del día es aparte — ver Notificaciones.",
@@ -3642,6 +3642,8 @@
       "T": "adverbio de tiempo implícito"
     },
     "relations": "Gramática (iʿrāb)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "En la hoja de la aleya, toca una palabra para ver su significado, su raíz y su gramática. Unos 5 MB.",
+    "wordByWordSub": "En la vista por aleyas, cada aleya palabra por palabra, con su significado o su raíz debajo. Solo Hafs. Al activarlo se descarga el estudio de palabras (unos 5 MB) si no está en el dispositivo."
   }
 }

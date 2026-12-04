@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "Bu kelime henüz bu cihazda yok ve indirmek için bağlantı yok.",
     "wordReaderNoTiming": "Bu kelimenin zamanlaması bilinmiyor, bu yüzden tek başına okunamıyor.",
     "featuresOfferTitle": "Mushaf daha fazlasını yapabilir",
-    "featuresOfferBody": "İki özellik sen isteyene kadar kapalı. İkisi de daha sonra Ayarlar → Kur'an'dan değiştirilebilir.",
+    "featuresOfferBody": "Her biri siz isteyene kadar kapalıdır ve daha sonra Ayarlar’dan değiştirilebilir.",
     "featuresOfferTajweedNote": "Renkli sayfalar arka planda Wi‑Fi üzerinden indirilir, yaklaşık 170 MB.",
     "featuresOfferTurnOn": "Aç",
     "verseOfDaySettingHelp": "Kur'an sayfasının üstünde, her gün değişen bir ayeti meali veya tefsiriyle gösterir. Günün ayeti bildirimi ayrıdır — bkz. Bildirimler.",
@@ -3639,6 +3639,8 @@
       "T": "hazfedilmiş zaman zarfı"
     },
     "relations": "Dil bilgisi (i'râb)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "Ayet sayfasında bir kelimeye dokunarak anlamını, kökünü ve dil bilgisini görün. Yaklaşık 5 MB.",
+    "wordByWordSub": "Ayet görünümünde her ayet kelime kelime, her kelimenin altında anlamı ya da kökü ile. Yalnızca Hafs. Açıldığında, cihazda yoksa kelime verileri (yaklaşık 5 MB) indirilir."
   }
 }

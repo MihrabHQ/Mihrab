@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "That word is not on this device yet, and there is no connection to fetch it.",
     "wordReaderNoTiming": "No timing is known for that word, so it cannot be read on its own.",
     "featuresOfferTitle": "The mushaf can do more",
-    "featuresOfferBody": "Two things are off until you ask for them. Both can be changed later in Settings → Quran.",
+    "featuresOfferBody": "Each is off until you ask for it, and can be changed later in Settings.",
     "featuresOfferTajweedNote": "The coloured pages download in the background over Wi‑Fi, about 170 MB.",
     "featuresOfferTurnOn": "Turn on",
     "verseOfDaySettingHelp": "Shows a verse at the top of the Quran page, with its translation or tafsir, changing each day. The daily-ayah notification is separate — see Notifications.",
@@ -3639,6 +3639,8 @@
       "T": "implied time adverb"
     },
     "relations": "Grammar (iʿrāb)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "In the āyah sheet, tap a word to see its meaning, root and grammar. About 5 MB.",
+    "wordByWordSub": "In the verse view, each āyah word by word, with its meaning or root under each word. Ḥafṣ only. Turning it on downloads word study (about 5 MB) if it is not on this device."
   }
 }

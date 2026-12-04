@@ -8,6 +8,8 @@ import {
 } from '../../quran/CompanionTextControls';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { setQuranPrefs, useQuranState } from '../../quran/quranState';
+import { queueQuranDownload, quranDownloadState } from '../../quran/quranDownloadManager';
+import { hasWordStudyFiles } from '../../quran/wordStudy/wordStudyStore';
 import { volumeKeysAvailable } from '../../native/volumeKeys';
 import { activeKhatmah, khatmahUnreadPages } from '../../quran/khatmahProgress';
 import { khatmahDeadline } from '../../quran/khatmahSchedule';
@@ -212,8 +214,34 @@ function QuranCardImpl() {
           }
         />
       </SettingsGroup>
-      {/* Word by word's line (docs/quran-word-study-plan.md §5.4): what is
-          under each word in the verse view. Only where that view is on. */}
+      {/* Word by word (docs/quran-word-study-plan.md §5.4, §5.8): the verse
+          view's switch, here too, and what is under each word. Only where
+          that view is on. Turning it on without the set queues its
+          download, as the footer says — the verse view's own switch asks
+          first, this one has said it already. */}
+      {settings.quranVerseByVerseEnabled && !IS_WEB_APP ? (
+        <SettingsGroup
+          footer={t('wordStudy.wordByWordSub', {
+            defaultValue:
+              'In the verse view, each āyah word by word, with its meaning or root under each word. Ḥafṣ only. Turning it on downloads word study (about 5 MB) if it is not on this device.',
+          })}>
+          <SettingsToggleRow
+            testID="settings-word-by-word"
+            title={t('wordStudy.wordByWord', 'Word by word')}
+            value={quran.prefs.wordByWord}
+            onValueChange={next => {
+              setQuranPrefs({ wordByWord: next });
+              if (next) {
+                void hasWordStudyFiles().then(here => {
+                  if (!here && quranDownloadState().running?.kind !== 'wordStudy') {
+                    queueQuranDownload({ kind: 'wordStudy' });
+                  }
+                });
+              }
+            }}
+          />
+        </SettingsGroup>
+      ) : null}
       {settings.quranVerseByVerseEnabled && !IS_WEB_APP ? (
         <SettingsGroup
           title={t('wordStudy.underEachWord', 'Under each word')}

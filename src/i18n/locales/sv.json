@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "Det ordet finns inte på enheten än, och det finns ingen anslutning att hämta det med.",
     "wordReaderNoTiming": "Ingen tid är känd för det ordet, så det kan inte läsas ensamt.",
     "featuresOfferTitle": "Mushafen kan mer",
-    "featuresOfferBody": "Två saker är avstängda tills du ber om dem. Båda kan ändras senare under Inställningar → Koranen.",
+    "featuresOfferBody": "Var och en är avstängd tills du ber om den, och kan ändras senare i Inställningar.",
     "featuresOfferTajweedNote": "De färgade sidorna laddas ner i bakgrunden över Wi‑Fi, ungefär 170 MB.",
     "featuresOfferTurnOn": "Slå på",
     "verseOfDaySettingHelp": "Visar en vers överst på Koransidan, med översättning eller tafsir, som byts varje dag. Den dagliga ayah-aviseringen är separat — se Aviseringar.",
@@ -3639,6 +3639,8 @@
       "T": "underförstått tidsadverb"
     },
     "relations": "Grammatik (iʿrāb)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "I versfönstret trycker du på ett ord för att se dess betydelse, rot och grammatik. Ungefär 5 MB.",
+    "wordByWordSub": "I versvyn visas varje vers ord för ord, med betydelsen eller roten under varje ord. Endast Hafs. Att slå på det laddar ner ordstudier (ungefär 5 MB) om de inte finns på enheten."
   }
 }

@@ -864,3 +864,68 @@ term of Arabic grammar. Choices worth a native eye:
   "accompli/inaccompli" for perfect/imperfect, as French Arabic grammars
   have them;
 - Chinese 伊阿拉布 for iʿrāb.
+
+## T12 — Being told it exists (2026-12-04)
+
+**What changed for the user.**
+- The muṣḥaf's one-time "The mushaf can do more" offer has a third row,
+  "Word meanings and grammar — In the āyah sheet, tap a word to see its
+  meaning, root and grammar. About 5 MB.", offered on Ḥafṣ while the set
+  is neither on the device nor downloading, never in the browser. Left on,
+  "Turn on" queues its download behind anything running; there is no
+  switch to set — the tab and the card appear once the set is here. The
+  offer is still asked once per device (`OFFER_KEY` not bumped): readers
+  who answered it before find word study through the Words tab, the verse
+  view's switch, Settings and the release notes.
+- The offer's body said "Two things are off until you ask for them. Both
+  can be changed later in Settings → Quran." — already wrong whenever one
+  was offered, and word study is changed in Settings › Downloads. It is
+  now "Each is off until you ask for it, and can be changed later in
+  Settings." in all thirteen languages.
+- Settings › Quran, with the verse view on: a "Word by word" switch above
+  "Under each word". Its footer says it downloads word study (about 5 MB)
+  if it is not here, and turning it on does exactly that — the verse
+  view's own switch asks first; this one has said it already.
+- Release notes for 305 (`release-notes/{en,ar,sv}/305.txt`), one sentence
+  each. They are the first lines of 305's notes; the release's other
+  changes still need theirs, and Play's changelogs (≤ 500 characters) are
+  not written yet.
+- Settings › Downloads already listed the set, with its size and Delete
+  (T4).
+
+**Files.**
+- `src/quran/QuranFeaturesOffer.tsx` — `'wordStudy'`, `wordStudyHere`.
+- `src/screens/settings/QuranCard.tsx` — the switch.
+- 13 locales: `wordStudy.offerFeature`, `wordStudy.wordByWordSub`;
+  `quran.featuresOfferBody` changed.
+- `release-notes/{en,ar,sv}/305.txt` (new).
+- Tests: `quranFeaturesOffer.test.tsx` (+5: offered while the set is not
+  here, on Ḥafṣ only, not in the browser; asked of someone with both other
+  features on; "Turn on" queues the download and sets nothing; a switch
+  turned off queues nothing), `wordStudyToldItExists.test.ts` (3).
+
+**Commands run and their result.**
+- `npx tsc --noEmit` — clean; `npx eslint` — no warnings in either file.
+- `npm run preflight` — passed (11,902 tests; the F-Droid APK builds).
+
+**Checked on a device.** iPhone 17 simulator, Arabic: Settings › القرآن
+with عرض آية بآية on — "كلمة كلمة" below it, "تحت كل كلمة" under that;
+turned off again afterwards, and the two rows went.
+
+**Not verified.**
+- The offer on a device: both devices answered it long ago and have the
+  set; showing it means clearing the answer and deleting the set. Covered
+  by the tests.
+- The Settings switch's download on a device (the set was already here).
+
+**Differences from the plan and why.**
+- The Settings switch queues the download where the verse view's asks
+  first: Settings states it in the footer, and a confirmation under a
+  footer that already said it is a second question for one answer.
+
+**For the maintainer to decide.** Whether 305's notes should lead with
+word study, or keep it as one line among the release's others.
+
+**Strings needing native review.** `wordStudy.offerFeature`,
+`wordStudy.wordByWordSub` and `quran.featuresOfferBody` in the eleven
+languages other than English and Arabic; the Swedish release note.

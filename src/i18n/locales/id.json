@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "Kata itu belum ada di perangkat ini dan tidak ada koneksi untuk mengambilnya.",
     "wordReaderNoTiming": "Pewaktuan kata itu tidak diketahui, jadi tidak dapat dibaca sendiri.",
     "featuresOfferTitle": "Mushaf bisa lebih banyak",
-    "featuresOfferBody": "Dua fitur mati sampai kamu memintanya. Keduanya bisa diubah nanti di Pengaturan → Al-Qur'an.",
+    "featuresOfferBody": "Masing-masing mati sampai Anda memintanya, dan dapat diubah nanti di Pengaturan.",
     "featuresOfferTajweedNote": "Halaman berwarna diunduh di latar belakang lewat Wi‑Fi, sekitar 170 MB.",
     "featuresOfferTurnOn": "Nyalakan",
     "verseOfDaySettingHelp": "Menampilkan satu ayat di bagian atas halaman Al-Qur'an, dengan terjemahan atau tafsirnya, yang berganti setiap hari. Notifikasi ayat harian terpisah — lihat Notifikasi.",
@@ -3639,6 +3639,8 @@
       "T": "zharaf zaman yang dibuang"
     },
     "relations": "Tata bahasa (i'rab)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "Di lembar ayat, ketuk sebuah kata untuk melihat makna, akar kata, dan tata bahasanya. Sekitar 5 MB.",
+    "wordByWordSub": "Di tampilan per ayat, setiap ayat kata per kata, dengan makna atau akar kata di bawah tiap kata. Hanya Hafs. Menyalakannya akan mengunduh data kata (sekitar 5 MB) jika belum ada di perangkat ini."
   }
 }

@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "Dieses Wort ist noch nicht auf dem Gerät, und es gibt keine Verbindung, um es zu laden.",
     "wordReaderNoTiming": "Für dieses Wort ist keine Zeit bekannt, daher kann es nicht allein gelesen werden.",
     "featuresOfferTitle": "Der Mushaf kann mehr",
-    "featuresOfferBody": "Zwei Dinge sind aus, bis du sie einschaltest. Beides lässt sich später unter Einstellungen → Koran ändern.",
+    "featuresOfferBody": "Jede Funktion ist aus, bis du sie anforderst, und kann später in den Einstellungen geändert werden.",
     "featuresOfferTajweedNote": "Die farbigen Seiten werden im Hintergrund über WLAN geladen, etwa 170 MB.",
     "featuresOfferTurnOn": "Einschalten",
     "verseOfDaySettingHelp": "Zeigt oben auf der Koranseite einen Vers mit Übersetzung oder Tafsir, der täglich wechselt. Die tägliche Ayah-Benachrichtigung ist davon getrennt — siehe Benachrichtigungen.",
@@ -3639,6 +3639,8 @@
       "T": "mitverstandenes Zeitadverb"
     },
     "relations": "Grammatik (iʿrāb)",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "Tippe im Vers-Fenster auf ein Wort, um seine Bedeutung, Wurzel und Grammatik zu sehen. Etwa 5 MB.",
+    "wordByWordSub": "In der Versansicht jeder Vers Wort für Wort, mit Bedeutung oder Wurzel unter jedem Wort. Nur Hafs. Beim Einschalten werden die Wortstudien (etwa 5 MB) heruntergeladen, falls sie nicht auf dem Gerät sind."
   }
 }

@@ -1763,7 +1763,7 @@
     "wordReaderOffline": "该词尚未下载到本设备，且没有网络连接可供获取。",
     "wordReaderNoTiming": "该词没有已知的时间轴，无法单独朗读。",
     "featuresOfferTitle": "这本穆斯哈夫还能做更多",
-    "featuresOfferBody": "有两项功能默认关闭，直到你需要它们。之后都可在“设置 → 古兰经”中更改。",
+    "featuresOfferBody": "每项在你开启之前都是关闭的，之后可在设置中更改。",
     "featuresOfferTajweedNote": "着色页面会在 Wi‑Fi 下于后台下载，约 170 MB。",
     "featuresOfferTurnOn": "开启",
     "verseOfDaySettingHelp": "在古兰经页面顶部显示一节经文及其译文或注释，每天更换。每日经文通知是单独的设置，见“通知”。",
@@ -3639,6 +3639,8 @@
       "T": "省略的时间副词"
     },
     "relations": "语法（伊阿拉布）",
-    "relationLine": "{{dep}} — {{rel}} → {{head}}"
+    "relationLine": "{{dep}} — {{rel}} → {{head}}",
+    "offerFeature": "在经文面板中点按一个词，查看它的词义、词根和语法。约 5 MB。",
+    "wordByWordSub": "在逐节视图中，每节经文逐词显示，每个词下方显示词义或词根。仅限哈夫斯传本。开启时，如本设备尚无词汇资料，将下载（约 5 MB）。"
   }
 }

@@ -1,9 +1,10 @@
 /**
- * The muṣḥaf's one-time offer of its two off-by-default features.
+ * The muṣḥaf's one-time offer of its off-by-default features.
  *
  * What has to hold: it offers only what is off, only on Ḥafṣ, only once;
  * "Turn on" flips exactly the switches left on; and "Not now" is an
- * answer that is not asked again.
+ * answer that is not asked again. Word study (#147) is offered while its
+ * set is not on the device, and "on" queues its download.
  */
 import * as React from 'react';
 import { act } from 'react';
@@ -47,6 +48,17 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
+const mockQueue = jest.fn();
+jest.mock('../src/quran/quranDownloadManager', () => ({
+  ...jest.requireActual('../src/quran/quranDownloadManager'),
+  queueQuranDownload: (job: unknown) => mockQueue(job),
+}));
+let mockStudyHere = true;
+jest.mock('../src/quran/wordStudy/wordStudyStore', () => ({
+  ...jest.requireActual('../src/quran/wordStudy/wordStudyStore'),
+  hasWordStudyFiles: () => Promise.resolve(mockStudyHere),
+}));
+
 import {
   OFFER_DELAY_MS,
   OFFER_KEY,
@@ -65,6 +77,8 @@ afterEach(async () => {
 beforeEach(async () => {
   await AsyncStorage.clear();
   __resetQuranStateForTests();
+  mockQueue.mockClear();
+  mockStudyHere = true;
 });
 
 describe('what is offered', () => {
@@ -82,6 +96,13 @@ describe('what is offered', () => {
     expect(
       offerableQuranFeatures({ hafs: false, warsh: true, tajweedColours: false, wordReader: false }),
     ).toEqual(['tajweedColours']);
+  });
+  it('is word study while its set is not on the device, on Ḥafṣ only, and never in the browser', () => {
+    const on = { tajweedColours: true, wordReader: true };
+    expect(offerableQuranFeatures({ hafs: true, ...on, wordStudyHere: false })).toEqual(['wordStudy']);
+    expect(offerableQuranFeatures({ hafs: true, ...on, wordStudyHere: true })).toEqual([]);
+    expect(offerableQuranFeatures({ hafs: true, ...on })).toEqual([]);
+    expect(offerableQuranFeatures({ hafs: false, warsh: true, ...on, wordStudyHere: false })).toEqual([]);
   });
   it('is nothing on a riwayah with neither', () => {
     expect(offerableQuranFeatures({ hafs: false, tajweedColours: false, wordReader: false })).toEqual([]);
@@ -140,6 +161,25 @@ describe('when it is asked', () => {
     jest.useRealTimers();
   });
 
+  it('asks someone with both on whose word study is not on the device', async () => {
+    jest.useFakeTimers();
+    setQuranPrefs({ tajweedColours: true, wordReader: true });
+    mockStudyHere = false;
+    const seen = jest.fn();
+    await act(async () => {
+      mounted.push(create(<Probe ready seen={seen} />));
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(OFFER_DELAY_MS + 1);
+    });
+    expect(seen).toHaveBeenLastCalledWith(true);
+    jest.useRealTimers();
+  });
+
   it('does not ask someone who already has both on', async () => {
     jest.useFakeTimers();
     setQuranPrefs({ tajweedColours: true, wordReader: true });
@@ -189,6 +229,32 @@ describe('the answer', () => {
     });
     await press(r, 'quran-offer-turn-on');
     expect(getQuranState().prefs.tajweedColours).toBe(false);
+    expect(getQuranState().prefs.wordReader).toBe(true);
+  });
+
+  it('"Turn on" queues word study’s download, and sets no switch for it', async () => {
+    let r!: ReactTestRenderer;
+    await act(async () => {
+      r = create(<QuranFeaturesOfferSheet visible features={['wordStudy']} onClose={() => {}} />);
+      mounted.push(r);
+    });
+    expect(r.root.findAllByProps({ testID: 'quran-offer-wordStudy' }).length).toBeGreaterThan(0);
+    await press(r, 'quran-offer-turn-on');
+    expect(mockQueue).toHaveBeenCalledWith({ kind: 'wordStudy' });
+    expect(getQuranState().prefs.wordReader).toBe(false);
+  });
+
+  it('does not queue it when its switch was turned off', async () => {
+    let r!: ReactTestRenderer;
+    await act(async () => {
+      r = create(<QuranFeaturesOfferSheet visible features={['wordReader', 'wordStudy']} onClose={() => {}} />);
+      mounted.push(r);
+    });
+    await act(async () => {
+      r.root.findByProps({ testID: 'quran-offer-switch-wordStudy' }).props.onValueChange(false);
+    });
+    await press(r, 'quran-offer-turn-on');
+    expect(mockQueue).not.toHaveBeenCalled();
     expect(getQuranState().prefs.wordReader).toBe(true);
   });
 
