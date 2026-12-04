@@ -1109,3 +1109,19 @@ connected this morning either.
 test found — the verse view opening 40 āyahs short — is fixed in the
 reader, in its own commit; `CHANGELOG.md` (Fixed) has the account. A root
 page's row and a search result now open the verse view on their āyah.
+
+**Scrolling on a phone (2026-12-04).** Pixel 10 Pro (120 Hz), "Mihrab
+test" installed beside the real app; the word set fetched by the Settings
+switch on that fresh install (19.1 MB, the T12 path, on a phone). The
+verse view, al-Baqarah from āyah 1, after a warm-up pass so the pages'
+fonts were on the phone; twelve 250 ms swipes per run, `dumpsys gfxinfo`:
+
+| | janky frames | 50th | 90th | 95th | 99th |
+|---|---|---|---|---|---|
+| word by word on (3 runs) | 0.75 %, 0.68 %, 0.36 % | 5 ms | 6–10 ms | 9–13 ms | 13–27 ms |
+| word by word off (3 runs) | 0.06 %, 0.18 %, 0.06 % | 5 ms | 5 ms | 5 ms | 9 ms |
+
+About 1,600 frames a run; the blocks add five to ten slow frames per run,
+the median is the same. Smooth on the phone: the emulator's numbers (T9)
+were the emulator. So the `GlyphLine` path of §5.4 is not built — the
+measurement does not call for it.
