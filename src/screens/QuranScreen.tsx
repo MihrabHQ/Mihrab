@@ -1058,7 +1058,7 @@ export function QuranScreen() {
               { count: rootHit.n, defaultValue: '{{count}} places' },
             )}`}
           </Text>
-          <Text style={[styles.rootRowLabel, { color: palette.accentSolid }]}>›</Text>
+          <Text style={[styles.rootRowLabel, { color: palette.accentSolid }]}>{layoutRtl ? '‹' : '›'}</Text>
         </Pressable>
       ) : null}
 

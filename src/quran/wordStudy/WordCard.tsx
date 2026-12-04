@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { PlayIcon } from '../audio/PlaybackIcons';
@@ -79,6 +80,7 @@ export function WordCard({
 }) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
+  const rtl = useLayoutRtl();
   const arabic = i18n.language === 'ar';
   const glyph = useMemo(
     () => ayahGlyphWords(surah, ayah, glyphs).find(w => !w.isEnd && w.position === position) ?? null,
@@ -139,7 +141,8 @@ export function WordCard({
                 onPress={() => onRoot(r)}
                 style={({ pressed }) => [styles.rootButton, pressed && styles.pressed]}>
                 <Text style={[styles.row, styles.rootLine, { color: palette.accentSolid }]}>{line}</Text>
-                <Text style={[styles.row, { color: palette.accentSolid }]}>›</Text>
+                {/* Onward, which is leftward in a right-to-left layout. */}
+                <Text style={[styles.row, { color: palette.accentSolid }]}>{rtl ? '‹' : '›'}</Text>
               </Pressable>
             ) : (
               <Text key={r} style={[styles.row, { color: palette.text }]}>

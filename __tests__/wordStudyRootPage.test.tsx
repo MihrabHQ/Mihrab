@@ -198,6 +198,16 @@ describe('the page', () => {
     ]);
   });
 
+  it('names the corpus at its foot, linked', async () => {
+    // Plan §3.4: the credit under the card, the Words tab and this page.
+    const r = await render();
+    const credit = r.root.findAll(
+      n => n.type === Text && n.props.accessibilityRole === 'link' && typeof n.props.onPress === 'function',
+    );
+    expect(credit).toHaveLength(1);
+    expect([credit[0].props.children].flat().join('')).toBe('Quranic Arabic Corpus');
+  });
+
   it('marks the word in its āyah', async () => {
     const r = await render();
     const marked = r.root

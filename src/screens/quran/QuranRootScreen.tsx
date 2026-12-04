@@ -17,7 +17,7 @@
  * on screen); no request. Without the set, it says what it is and offers it.
  */
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Platform, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -37,6 +37,7 @@ import { isolate } from '../../quran/wordStudy/labels';
 import { bareWord, excerptAround, rootForms, rootSections, type RootPlace } from '../../quran/wordStudy/rootPage';
 import { textWords } from '../../quran/wordStudy/textWords';
 import { useWordStudy } from '../../quran/wordStudy/useWordStudy';
+import { WORD_STUDY_CREDIT_URL } from '../../quran/wordStudy/WordCard';
 import { subscribeWordStudy, wordStudyRoots } from '../../quran/wordStudy/wordStudyStore';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -235,6 +236,16 @@ export function QuranRootScreen() {
       sections={sections}
       keyExtractor={p => `${p.surah}:${p.ayah}:${p.position}`}
       ListHeaderComponent={header}
+      // The source, named and linked where its words are listed, as under
+      // the card and the Words tab (plan §3.4).
+      ListFooterComponent={
+        <Text
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL(WORD_STUDY_CREDIT_URL)}
+          style={[styles.credit, { color: palette.muted }]}>
+          {t('wordStudy.credit', 'Quranic Arabic Corpus')}
+        </Text>
+      }
       stickySectionHeadersEnabled={false}
       initialNumToRender={12}
       windowSize={7}
@@ -285,6 +296,7 @@ const styles = StyleSheet.create({
   word: { fontSize: TYPE.title3.fontSize, lineHeight: 44, ...arabicTextStyle('quran') },
   meaning: { flexShrink: 1, fontSize: TYPE.footnote.fontSize },
   ayah: { fontSize: TYPE.body.fontSize, lineHeight: 38, paddingBottom: SPACING.xs, writingDirection: 'rtl', ...arabicTextStyle('quran') },
+  credit: { marginTop: SPACING.md, fontSize: TYPE.caption.fontSize, textDecorationLine: 'underline' },
   button: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
   buttonLabel: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
   pressed: { opacity: 0.6 },

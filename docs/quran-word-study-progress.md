@@ -1125,3 +1125,71 @@ About 1,600 frames a run; the blocks add five to ten slow frames per run,
 the median is the same. Smooth on the phone: the emulator's numbers (T9)
 were the emulator. So the `GlyphLine` path of §5.4 is not built — the
 measurement does not call for it.
+
+## Recheck against the plan (2026-12-04, midday)
+
+The whole implementation read again beside `docs/quran-word-study-plan.md`,
+section by section, at the maintainer's request.
+
+**What was checked.**
+- The data: `node scripts/word-study/check-index.js` over the real files —
+  77,429 words, 6,236 āyahs, 7,373 graphs, the index 13.9 MB; "the index
+  matches phase 0". The fixtures it rewrites came out byte-identical.
+- The mirror: `data-qac-v1` holds the six assets; each of the four data
+  files downloaded back matches its pin, and so does each file at the
+  corpus's repository at the pinned commit. The repository's Latest
+  release is still an app release (v2.41.0).
+- The code against §3–§5 and the rules of §7: the store and the job, the
+  hook, the card, the sheet, the page-to-sheet path, the chip, the verse
+  view's blocks and where they stay off, the root page and the search
+  row, the Words tab and the relations, the offer, Settings, Downloads,
+  the privacy policy (English and Swedish), `docs/data-sources.md`,
+  Attributions, the release notes. No `Left`/`Right` style and no raw
+  colour in the feature's files; every `wordStudy.*` key is in all
+  thirteen languages (204 keys in English).
+- On the Android emulator: a word tapped on Al-Fātiḥah's page, the Words
+  tab (four rows, five relations for 1:5, the credit), the card expanded
+  ("Root ع و ن · 11 places", the lemma and its gloss, "Verb · imperfect ·
+  form X · 1st person plural"), the root's page (11 places in 8 surahs,
+  five forms) down to its foot.
+
+**Three faults found, and fixed.**
+- **The root page had no credit.** §3.4 asks for the corpus's name,
+  linked, at the foot of the Words tab *and of the root page*; T5 left it
+  for T10 and T10 did not add it. It is the list's footer now. Seen on the
+  emulator under 25:4, the last of عون's places.
+- **Settings › Quran showed "Word by word" and "Under each word" under
+  any riwayah.** §5: under another riwayah there is no switch. Under
+  Warsh the switch would have downloaded a set nothing could show. Both
+  groups are now drawn only on Ḥafṣ.
+- **The "›" that leads on pointed backward in Arabic and Urdu** — on the
+  card's root line and on the search's root row. Both follow the layout
+  now, as the word reader's chip already did.
+
+**Left as they are, for the maintainer.**
+- *The switch can be on with nothing to show.* Delete the set in
+  Downloads with "Word by word" on, and the verse view's switch stays on
+  over plain āyahs until it is turned off and on again (which asks).
+- *The Words tab's Download button is dimmed while any other download
+  runs*, with no word of why; it could queue behind it instead, as the
+  offer and Settings do.
+- *In Arabic a word with no root has an empty first line on its card*
+  (the root stands where the meaning would be, §5.1); the card is open,
+  so its grammar is under it.
+- *The offers say "About 5 MB"* — the download — and the set is 19.3 MB
+  on the device once the index is built (T4).
+
+**Files.** `src/screens/quran/QuranRootScreen.tsx`,
+`src/quran/wordStudy/WordCard.tsx`, `src/screens/QuranScreen.tsx`,
+`src/screens/settings/QuranCard.tsx`;
+`__tests__/wordStudyRootPage.test.tsx`,
+`__tests__/wordStudyToldItExists.test.ts`.
+
+**Commands run and their result.** `npx tsc --noEmit` — clean. `npx
+eslint` on the changed files — no errors. `npx jest` — 819 suites,
+11,925 tests passed.
+
+**Not verified.** The two chevrons in Arabic on a device (the test pins
+them). Settings under Warsh on a device (the test pins the gate). iOS.
+
+**Put back.** Emulator: the sheet's kept tab Translation.

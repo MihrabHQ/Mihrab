@@ -216,10 +216,11 @@ function QuranCardImpl() {
       </SettingsGroup>
       {/* Word by word (docs/quran-word-study-plan.md §5.4, §5.8): the verse
           view's switch, here too, and what is under each word. Only where
-          that view is on. Turning it on without the set queues its
+          that view is on, and only on Ḥafṣ, whose words the set describes
+          (§5: no switch under another riwayah). Turning it on without the set queues its
           download, as the footer says — the verse view's own switch asks
           first, this one has said it already. */}
-      {settings.quranVerseByVerseEnabled && !IS_WEB_APP ? (
+      {settings.quranVerseByVerseEnabled && !IS_WEB_APP && riwayah === 'hafs' ? (
         <SettingsGroup
           footer={t('wordStudy.wordByWordSub', {
             defaultValue:
@@ -242,7 +243,7 @@ function QuranCardImpl() {
           />
         </SettingsGroup>
       ) : null}
-      {settings.quranVerseByVerseEnabled && !IS_WEB_APP ? (
+      {settings.quranVerseByVerseEnabled && !IS_WEB_APP && riwayah === 'hafs' ? (
         <SettingsGroup
           title={t('wordStudy.underEachWord', 'Under each word')}
           footer={t('wordStudy.lineAutoSub', 'The root when the app is in Arabic, the meaning otherwise')}>
