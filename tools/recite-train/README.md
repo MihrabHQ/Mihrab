@@ -30,7 +30,7 @@ meets: ordinary people on phone microphones.
 | `mihrab.yaml` | The author's `full.yaml`, changed: no Warsh, fp32 (half precision is slower on this card), 200 s batches and āyahs up to 4 min (6 GB), lr 1e-4, 3 epochs, `tlog_shards: 351` (every usable shard; the 60 test shards are never trained on) |
 | `tg.sh` | One Telegram message through the server's own update bot (`~/.server-update-bot.env`; the chat is read from `notify-failure.sh`) |
 | `stage.sh` | `stage.sh download\|prepare\|train\|export`: one stage, logged, a Telegram line at its start and end |
-| `progress.sh` + `recite-progress.timer` | Hourly Telegram line while `recite-train.service` runs: step, hours of audio, letter error, GPU temperature |
+| `progress.sh` + `recite-progress.timer` | Hourly Telegram line: during preparation, the step and its progress; during training, step, hours of audio, letter error, GPU temperature |
 | `recite-train.service` | The run: `systemctl --user start recite-train`; `stop` pauses it (SIGINT, it saves); `start` again resumes |
 | `heat-guard.sh` + `recite-heat.timer` | Only guards the shutdown: three readings at 102 °C pause the run (it saves), at 90 °C it starts again. The card holds 95–96 °C under load and slows itself at 99 °C, which is fine (maintainer's decision, 2026-12-05). One of its two fans reads 0 RPM |
 | `start-when-ready.sh` | Waits for the chain to end and starts `recite-train` if the trial was clean; Telegram either way |

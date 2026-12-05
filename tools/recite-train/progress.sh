@@ -1,7 +1,15 @@
 #!/bin/bash
 # Recite training: one Telegram line on where the run is. Run hourly by recite-progress.timer
 # while recite-train.service is active.
-systemctl --user is-active --quiet recite-train.service || exit 0
+if ! systemctl --user is-active --quiet recite-train.service; then
+  # Before training: the preparation step that is running, and its last progress line.
+  systemctl --user is-active --quiet recite-after-download.service || exit 0
+  S=$(pgrep -af "python (download|prepare|prepare_retasy|align|train).py" | grep -o "[a-z_]*\.py" | head -1)
+  L=$(tail -c 400 ~/recite-train/${S%.py}.log 2>/dev/null | tr "\r" "\n" | grep -v "^\s*$" | tail -1 | cut -c1-160)
+  G=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader 2>/dev/null | head -1)
+  ~/recite-train/tg.sh "preparing, step ${S%.py}: ${L} GPU ${G}."
+  exit 0
+fi
 M=$(~/recite-bench/venv/bin/python - <<"PY"
 import json, os, time
 p = os.path.expanduser("~/recite-train/code/runs/mihrab/status.json")
