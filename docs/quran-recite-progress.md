@@ -4,12 +4,14 @@ One entry per task of `docs/quran-recite-plan.md`.
 
 ---
 
-## T0 — Measure (2026-12-05, in progress)
+## T0 — Measure (2026-12-05)
 
-**Status.** The model, the decoder and the follower are measured on studio
-recitation by two reciters the model never saw. **Still to do:** speed on a
-phone (the Pixel was not connected), and accuracy on the maintainer's own
-recitation. The gate is decided only after those.
+**Status.** Measured: studio recitation by two reciters the model never
+saw, the maintainer's own recitation (four phone recordings, 5.5 minutes),
+and speed on the Pixel 10 Pro. **Gate: passed at an ordinary pace on a
+current phone; not passed for fast recitation or for a phone with only
+small cores** — see "The gate" below. Not done: a quiet recording, a second
+voice, a real slower phone, battery.
 
 ### The engines, read at the source
 
@@ -102,18 +104,111 @@ typically a few MB, but has to be built from source — and F-Droid builds
 from source, close to its one-hour limit already. **For the maintainer**
 (plan §8).
 
+### The maintainer's own recitation (`tools/recite-t0/own_follow.py`)
+
+Four recordings from the phone's recorder in a room, 48 kHz AAC → 16 kHz
+mono; the page in each file's name gave the range. The expected text is the
+canonical text of the range; what was actually said is known only from the
+model's own whole-file transcript (nobody listened), so "not said" below is
+an inference. The recordings were deleted after the run (Mac, phone temp
+folder, workspace); only these numbers and the missed words are kept.
+
+| Recording | Words | Pace | Heard | Not heard | Delay (median / 90 %) | Unsaid word heard |
+|---|---|---|---|---|---|---|
+| Known well — 103, 104, 105 | 70 | 63 /min | **100 %** | — | 1.0 s / 1.8 s | 0 of 3 |
+| Read from the page — 7:1–11 | 109 | 60 /min | **98.2 %** | من (7:4); فلنسألن (7:6), said with a hesitation | 0.9 s / 4.4 s | 1 of 3 |
+| Half known — 80:1–42 | 133 | 62 /min | **88.7 %** of the text; **95.9 %** of the 123 words said | 80:20–22 (10 words) **not recited**; then كلا لما يقض ما (80:23) and وحدائق (80:30) | 1.0 s / 2.5 s | 0 of 3 |
+| Fast — 99:1–8 | 36 | 80 /min | **88.9 %** | زلزلت الأرض زلزالها (99:1), أثقالها (99:2) | 0.9 s / 1.7 s | 0 of 3 |
+| **All** | 348 | | **94.0 %** of the text; **96.7 %** of the 338 said | | **1.0 s / 2.6 s** | **1 of 12** |
+
+What the four showed:
+
+- **A skipped stretch lost the follower for good.** In the half-known
+  surah 80:20–22 were dropped. The first follower sat at 80:20 for the
+  remaining 65 s (44.4 % heard, "stuck" fifteen times): the place said
+  next was beyond its 12-word window. Rule 7 below fixes it — found again
+  3 s later, at 80:23's last word. The four words of 80:23 it landed past
+  are the cost.
+- **Fast recitation is the model's limit, not the follower's.** زلزلت
+  comes out as "ست" in a whole decode too, at any gain (×1–×8). 80 words
+  a minute is not yet real ḥadr.
+- **The delay on a real voice is about twice the studio's** (1.0 s against
+  0.45 s). The 90 % figure is inflated by hesitations: a word's "end" is
+  estimated from a whole decode, and is wrong where a word was restarted.
+- **Silence is not empty to the model**: it writes a few letters on room
+  noise ("المم"). None became a heard word here; the app must not decode
+  a window with no speech in it (T3: an energy gate before the model).
+- **The istiʿādhah and basmalah, said quickly, counted as "stuck"** before
+  the first word (rule 5 amended: saying them is progress).
+
+Rules added to the follower, and the studio set re-run after them
+(unchanged: 99.4 % heard, 9.4 % unsaid heard, delay 0.45 s / 1.2 s; "stuck"
+6 → 4):
+
+7. **Lost and found.** Nothing at the cursor for 2.4 s of speech → the
+   window is searched over the whole passage; a run of three clearly heard
+   words, found in two hops running, moves the cursor there (ahead, or more
+   than eight words back). Everything passed over is skipped.
+
+These four recordings are also what rule 7 was written against: 348 words,
+one voice, one phone, one room. The figures after it are a fit, not a test.
+
+### Speed on a phone (`bench.c`, Pixel 10 Pro, over adb)
+
+sherpa-onnx's arm64 library, the int8 model, 234 s of studio audio; one
+"hop" is the last 5 s decoded, every 0.4 s.
+
+| Cores | Threads | Load | Whole-file RTF | One hop (mean / max) | Busy |
+|---|---|---|---|---|---|
+| All | 1 | 0.32 s | 0.031 | 0.075 s / 0.19 s | 19 % |
+| All | 4 | 0.51 s | 0.029 | 0.059 s / 0.07 s | 15 % |
+| One middle core | 1 | 0.30 s | 0.058 | 0.13 s / 0.15 s | 33 % |
+| The two small cores only | 2 | 1.09 s | 0.107 | 0.31 s / 0.45 s | 77 % |
+| The two small cores only | 1 | 1.10 s | 0.156 | 0.42 s / 0.68 s | 104 % |
+
+- **The Pixel: comfortable.** One thread is enough; more threads buy little.
+- **Small cores only — the stand-in for a cheap phone — cannot keep the
+  0.4 s hop** (a hop takes as long as the hop). With a 0.8 s hop the
+  maintainer's recordings give 89.4 % heard and a 1.7 s median delay: the
+  delay gate fails. So plan §5's "slow phone" row needs its per-pause mode
+  or the feature is not offered there. The app should time one hop when
+  Recite is first opened, not guess from the model name.
+- **Memory:** peak 150 MB resident for clips of ≤ 16 s (the app decodes
+  5 s). A 173 s clip decoded whole peaks at 1.4 GB — the app must never
+  hand the model more than its window.
+- **Battery: not measured.** 15–19 % of one core is the only evidence.
+
+### The gate
+
+| Gate (plan §7) | Studio | Own voice | |
+|---|---|---|---|
+| Words heard ≥ 97 % | 99.4 % | 100 % and 98.2 % at an ordinary pace; 95.9 % of the words said in the half-known surah; 88.9 % fast | **Pass at an ordinary pace. Fail fast.** |
+| Unsaid word heard ≤ 25 % | 9.4 % | 1 of 12 | Pass |
+| Delay ≤ 1.5 s | 0.45 s median | 1.0 s median; 90 % within 2.6 s | Pass on the median |
+| Faster than real time on the slower phone | — | Small cores: yes whole-file (RTF 0.11–0.16), no for following live | **Fail for live following** |
+| F-Droid builds | Not tried; the stock runtime is a Maven Central FLOSS prebuilt, minSdk 24 | | Open (T2) |
+
+**Verdict for the maintainer to confirm:** go on to T1 with this model, for
+phones that pass a one-hop timing, with fast recitation named as a known
+limit and re-measured once there is a build that more people can try.
+
 ### Not verified
 
-- Anything on a phone: speed, memory, battery, load time.
-- Real voices: the maintainer's, a whisper, fast recitation, an ordinary
-  phone microphone in an ordinary room. Studio reciters are the easy case;
-  the model's own card gives ~6 % letter error on real phone recordings
-  against ~0.5 % on studio.
-- iOS: the runtime's size there (`onnxruntime-c` / `-objc`).
+- A quiet (night) recitation — not recorded. A second voice, a woman's or a
+  child's voice, another phone's microphone, a noisy room.
+- Real ḥadr. Deliberate restarts of an āyah (going back is in rule 7 but no
+  recording exercised it).
+- A real slower phone; battery; the app's own decoder (`plain_ort.py`) on
+  the phone — the bench used sherpa-onnx's library.
+- iOS: the runtime's size there (`onnxruntime-c` / `-objc`), and speed.
 
 ### Commands run and their result
 
 - `eval_tiny.py`, `stream_sim.py`, `plain_ort.py`, `inspect_sim.py` as above.
 - `onnxruntime-android-1.32.0.aar` read from Maven Central (metadata, sizes).
 - `bench.c` built with NDK 27.1 against sherpa-onnx v2.0.3's arm64 C
-  library; not yet run (no phone connected).
+  library; run on the Pixel 10 Pro from `/data/local/tmp/recite` (all
+  cores at 1, 2, 4 threads; `taskset 3`; `taskset 4`), the folder removed
+  afterwards. Nothing was installed.
+- `own_follow.py` on the four recordings, before and after rule 7, and
+  with a 0.8 s hop; `stream_sim.py` re-run on the studio set after rule 7.

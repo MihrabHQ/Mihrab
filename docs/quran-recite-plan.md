@@ -183,7 +183,14 @@ keeps other speech from being shown as Qur'an.
   the skeleton (او would be a lone و); a jump over unheard words needs two
   heard words in a row after them; a repair needs 80 % of the word's letters
   and the word after it; the istiʿādhah and basmalah are optional words
-  before the first.
+  before the first, and saying them counts as having begun.
+- **Lost and found** (T0, the maintainer's own recitation): with nothing
+  at the cursor for 2.4 s of speech, the window is searched over the whole
+  portion, and the cursor moves to a run of three clearly heard words
+  (80 % of their letters, ten letters between them) found in two hops
+  running — ahead of the cursor, or more than eight words behind it. The
+  words passed over are `skipped`. Without it a reciter who drops three
+  āyahs is never followed again.
 - **Output**: events `heard(position)`, `skipped(position)` (the cursor
   passed it), `stuck` (speech, but nothing aligning for a few seconds),
   `ayahDone`, `portionDone`.
@@ -323,7 +330,7 @@ progress file says which.
 | A surah's own first-āyah basmalah (al-Fātiḥah 1) | It is the āyah: expected |
 | Stopping mid-āyah for breath and going back a few words | The cursor may step back up to 3 words (§4.3); repeated words stay heard |
 | Repeating an āyah to fix it | Going back to the āyah's first word within its own āyah is followed; the earlier skip marks on it are cleared if it is now clean |
-| Jumping ahead (skipping an āyah) | Followed only within the window (~12 words). Further than that is "stuck" → Hint. The skipped words are marked |
+| Jumping ahead (skipping an āyah or several) | Within the window (~12 words) it is followed at once. Further than that, the follower finds the place again within the portion after about 3 s (§4.3, lost and found) and marks everything passed over as skipped — the mistake a half-known surah most often has, shown rather than hidden. Only when nothing in the portion matches is it "stuck" → Hint |
 | A similar āyah elsewhere (mutashābihāt) | The cursor cannot leave the portion; the wrong continuation simply does not align, and the reader gets a Hint. Never a jump to another surah |
 | The disjoined letters (الٓمٓ, حمٓ, كٓهيعٓصٓ …) | Said as letter names. A fixed table of the 14 openings maps each to what the model writes; T4 tests all 29 surahs |
 | One-word and very short āyahs (55:1, 55:64, 89:1 …) | Too little to align strictly: accepted on any speech of plausible length that does not align better to the next āyah |

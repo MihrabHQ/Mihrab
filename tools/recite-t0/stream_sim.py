@@ -40,6 +40,13 @@ MATCH, MISMATCH = 2.0, -1.0
 REPAIR_TH = 0.8
 STOP_LOG = []
 CONFIRM = 2         # heard words in a row needed to jump over unheard ones
+# Lost: nothing at the cursor for RELOCATE_AFTER seconds of speech. The window is
+# then searched over the whole passage, and the cursor moves to a run of RUN
+# clearly heard words found there in two hops running — the reciter skipped
+# some āyahs, or went back to an earlier one.
+RELOCATE_AFTER = 2.4
+RUN, RUN_LETTERS, BACK_MIN = 3, 10, 8
+RELOC_LOG = []
 
 
 def anchored_align(hyp, exp_words, lo, cursor):
@@ -128,6 +135,7 @@ def follow(wave, exp0):
     cursor, last_progress, stops = pre, 0.0, 0
     best_partial = 0
     prev_ok = set()
+    reloc_prev = None
     t = HOP
     total = len(wave) / 16000
     while t <= total + HOP:
@@ -167,6 +175,32 @@ def follow(wave, exp0):
         # Progress is any letter of the word being said, not only a finished word:
         # a six-count madd is a word that takes a long time, not a stall.
         partial = matched.get(cursor, 0)
+        # The istiʿādhah and the basmalah are progress too: the reciter has
+        # begun, only not yet with the first word.
+        if cursor == pre and any(k < pre for k in now_ok):
+            last_progress = t
+        if newest < cursor and partial <= best_partial and t - last_progress > RELOCATE_AFTER \
+                and speaking(wave, t - RELOCATE_AFTER, t):
+            wide = anchored_align(text, exp[pre:], pre, len(exp) + 1)
+            clear = sorted(k for k, n in wide.items() if n / sizes[k] >= REPAIR_TH)
+            best_run, run = [], []
+            for k in clear:
+                run = run + [k] if run and k == run[-1] + 1 else [k]
+                if len(run) > len(best_run):
+                    best_run = list(run)
+            ahead = best_run and best_run[0] > cursor
+            back = best_run and best_run[-1] < cursor - BACK_MIN
+            cand = best_run[0] if (len(best_run) >= RUN and sum(sizes[r] for r in best_run) >= RUN_LETTERS
+                                   and (ahead or back)) else None
+            if cand is not None and reloc_prev is not None and abs(cand - reloc_prev) <= 1:
+                RELOC_LOG.append((round(t, 1), cursor - pre, best_run[0] - pre))
+                for r in best_run:
+                    heard_at[r] = heard_at[r] or t
+                newest = best_run[-1]
+                cursor = 0  # so the branch below takes the jump, forward or back
+            reloc_prev = cand
+        else:
+            reloc_prev = None
         if newest >= cursor:
             cursor = newest + 1
             last_progress = t
