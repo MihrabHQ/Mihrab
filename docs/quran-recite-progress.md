@@ -345,8 +345,27 @@ data serves Recite, the training set never published.
   with the published model and drops those that do not match, as the
   author did. The 60 shards of `eval_tlog.py`'s test set are never
   trained on.
-- **Not written yet:** RetaSy as a training source, 5-second-window
-  training, noise-as-silence.
+- **Training on what the app feeds the model** (`tools/recite-train/src`):
+  - *Windows cut mid-word.* Every training clip's letters are placed in
+    time by the published model (CTC forced alignment); a window of 2.5–6 s
+    is cut between two letters and labelled with only the letters inside.
+    Where to cut was measured on 134 windows: 0.16 s after a letter's
+    mark agrees best with what the model hears in the window (the mark
+    comes late in a letter's sound). The disagreements left are mostly the
+    endings it invents — "ولا الضالين", "أحد", "تخسرون" — which is what
+    the windows are there to teach away. 0.6 h of windows per hour of
+    audio.
+  - *Clips of only the room, labelled with nothing*: a phone recording's
+    quiet before its first letter (0.4 s short of the model's mark), or
+    synthetic noise and mains hum at −70 to −30 dB. 0.03 h per hour.
+  - *RetaSy* split by speaker: a quarter of the known speakers and all
+    unknown ones are a test set, never trained on; the rest train when
+    the published model's transcript is near the āyah.
+  - Ordinary people raised from 25 % to 40 % of each epoch's audio.
+  - A smoke run of the changed training loop passed on the server
+    (windows, noise clips with empty labels, CTC).
+- The maintainer's four recordings are kept on his Mac as a private test
+  set (`~/recite-t0/own`), never committed, never trained on.
 - The real run has not been started.
 
 ### Not verified

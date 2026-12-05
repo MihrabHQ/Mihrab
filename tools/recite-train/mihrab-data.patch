@@ -1,0 +1,58 @@
+--- upstream/code/quran_asr/data.py	2026-12-05 18:56:40.318000919 +0100
++++ code/quran_asr/data.py	2026-12-05 19:22:27.265565429 +0100
+@@ -6,7 +6,7 @@
+ import torch
+ from torch.utils.data import Dataset, Sampler
+ 
+-from . import audio, features, text
++from . import audio, features, mihrab, text
+ 
+ 
+ def read_manifest(path):
+@@ -24,6 +24,7 @@
+         self.seed = seed
+         self.epoch = 0
+         self.augment_on = True  # off for the first steps of training (see train.py)
++        self.mihrab_cfg = None  # Mihrab: the config's `mihrab` section, for crop windows
+ 
+     def __len__(self):
+         return len(self.entries)
+@@ -44,21 +45,28 @@
+ 
+     def _item(self, i):
+         e = self.entries[i]
+-        if self.augment_cfg is not None and self.augment_on:
+-            rng = audio.rng_for((self.seed, self.epoch, i))
+-            speed = audio.pick_speed(self.augment_cfg, rng)
++        label = e["text"]
++        aug = self.augment_cfg is not None and self.augment_on
++        # Mihrab: crop windows and noise clips (quran_asr/mihrab.py) have their own randomness,
++        # drawn even before augmentation starts.
++        rng = audio.rng_for((self.seed, self.epoch, i)) if (aug or e.get("crop") or e.get("noise")) else None
++        speed = audio.pick_speed(self.augment_cfg, rng) if aug else 1.0
++        if e.get("noise"):
++            wave, label = mihrab.noise_wave(e, rng, speed), ""
++        else:
+             wave = audio.load(e["path"], speed=speed)
++            if e.get("crop"):
++                wave, label = mihrab.crop(wave, e, rng, speed, self.mihrab_cfg)
++        if aug:
+             # Faster/slower recitation at the same pitch, e.g. a quick review (hadr) or a slow tartil.
+-            letters = len(e["text"].replace(" ", ""))
+-            wave = audio.time_stretch(wave, audio.pick_tempo(self.augment_cfg, rng, e["duration"] / speed, letters))
++            letters = len(label.replace(" ", ""))
++            wave = audio.time_stretch(wave, audio.pick_tempo(self.augment_cfg, rng, len(wave) / audio.SAMPLE_RATE,
++                                                             max(1, letters)))
+             wave = audio.augment(wave, self.augment_cfg, rng)
+-        else:
+-            rng = None
+-            wave = audio.load(e["path"])
+         feats = features.fbank(torch.from_numpy(wave))
+-        if self.spec_cfg is not None and rng is not None:
++        if self.spec_cfg is not None and aug:
+             feats = spec_augment(feats, self.spec_cfg, rng)
+-        return feats, torch.tensor(text.encode(e["text"]), dtype=torch.long), i
++        return feats, torch.tensor(text.encode(label), dtype=torch.long), i
+ 
+ 
+ def spec_augment(feats, cfg, rng):

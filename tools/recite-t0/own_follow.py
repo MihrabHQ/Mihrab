@@ -7,7 +7,8 @@ Each clip in $RECITE_T0/own is a recitation of the ranges below, in order. The
 canonical text of the ranges is the expected text; the follower runs over the
 clip as it would live. Reported per clip: words heard, the words not heard,
 delay, stops, and an unsaid word put into the text at three places.
-Only text and numbers are printed; the audio is deleted after the run.
+Only text and numbers are printed. The recordings stay on the maintainer's Mac as a private
+test set (his decision, 2026-12-05): never committed, never trained on.
 """
 import json
 import os

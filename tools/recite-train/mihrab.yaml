@@ -64,14 +64,14 @@ data:
   tlog_shards: 351               # + tarteel-ai/tlog: phone recordings by ordinary people (shards of ~970 clips; 351 usable)
   tlog_max_error: 0.35           # keep a tlog clip only if what the model hears is this close (skeleton letter error)
                                  # to its ayah (or a neighbouring one); higher keeps more clips but more wrong labels
-  ordinary_share: 0.25            # ordinary people (Iqra'Eval + tlog) = this share of each epoch's audio,
+  ordinary_share: 0.4             # ordinary people (Iqra'Eval + tlog) = this share of each epoch's audio,
                                  # professional reciters the rest (each side sampled more or less often to get there)
   basmala_detection: auto
   download_workers: 16           # parallel connections (each reuses its connection)
   prepare_workers: 10
 
 augment:
-  start_after_steps: 3000       # clean audio first: the model learns which sounds are which letters
+  start_after_steps: 0          # Mihrab: from trained weights, no clean-only start
   speeds: [0.9, 1.0, 1.1]
   speed_prob: 0.6
   tempo_prob: 0.5                # same pitch, different tempo: fast review (hadr) to slow tartil
@@ -123,3 +123,14 @@ export:
   average_last: 6
   quantize: int8
   parity_clips: 60
+
+mihrab:                          # Mihrab: training on what Recite feeds the model (quran_asr/mihrab.py)
+  crop_share: 0.6                # windows cut mid-word: hours per hour of the training audio
+  crop_seconds: [2.5, 6.0]       # the app decodes 5 s; a slow phone 3 s
+  noise_share: 0.03              # clips of only the room, labelled with nothing
+  noise_seconds: [0.8, 5.0]
+  min_align_score: 0.5           # a lower mean letter probability means a wrong label: no windows
+  align_model: ../upstream/model.pt
+  align_max_seconds: 60
+  retasy_dir: ../data-retasy
+  retasy_test_share: 0.25        # a quarter of the known speakers (and all unknown) never trained on

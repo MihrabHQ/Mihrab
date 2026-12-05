@@ -1,6 +1,42 @@
 --- upstream/code/train.py	2026-12-05 18:56:40.650010146 +0100
-+++ code/train.py	2026-12-05 18:58:33.793238461 +0100
-@@ -305,11 +305,20 @@
++++ code/train.py	2026-12-05 19:22:27.293566210 +0100
+@@ -30,7 +30,7 @@
+ from torch.utils.data import DataLoader
+ 
+ from quran_asr import config as config_mod
+-from quran_asr import data, model as model_mod, text
++from quran_asr import data, mihrab, model as model_mod, text
+ 
+ LOG_COLUMNS = ["step", "epoch", "loss", "lr", "valid_cer", "valid_wer", "hours_seen", "elapsed_min",
+                "grad_norm", "gpu_peak_gb", "audio_h_per_h", "valid_skeleton", "valid_hafs_cer", "valid_warsh_cer"]
+@@ -201,6 +201,9 @@
+     valid_entries = data.read_manifest(os.path.join(mdir, "valid.jsonl"))
+     print(f"train {len(train_entries)} clips ({data.hours(train_entries):.1f} h), "
+           f"valid {len(valid_entries)} clips ({data.hours(valid_entries):.1f} h)")
++    # Mihrab: windows cut mid-word and clips of only the room, as the app feeds the model.
++    train_entries, mihrab_line = mihrab.add_crops_and_noise(train_entries, cfg)
++    print(mihrab_line)
+ 
+     os.makedirs(cfg.paths.run_dir, exist_ok=True)
+     shutil.copy(cfg.config_path, os.path.join(cfg.paths.run_dir, "config.yaml"))
+@@ -217,7 +220,7 @@
+ 
+     # Ordinary people (Iqra'Eval, tlog) are sampled more or less often so that they make up
+     # `ordinary_share` of each epoch's audio, the professional reciters the rest.
+-    ordinary = ("iqraeval", "tlog")
++    ordinary = ("iqraeval", "tlog", "retasy")  # Mihrab: + RetaSy's learners
+     source_weights = {}
+     share = getattr(cfg.data, "ordinary_share", None)
+     if share is None:  # older configs: only Iqra'Eval
+@@ -234,6 +237,7 @@
+                                         source_weights)
+     batches = EpochBatches(sampler, getattr(cfg.augment, "start_after_steps", 0) or 0)
+     train_ds = EpochDataset(train_entries, cfg.augment, cfg.spec_augment, seed=t.seed)
++    train_ds.mihrab_cfg = getattr(cfg, "mihrab", None)
+     loader = DataLoader(train_ds, batch_sampler=batches, collate_fn=data.collate, num_workers=t.num_workers,
+                         persistent_workers=t.num_workers > 0, pin_memory=device.type == "cuda",
+                         worker_init_fn=worker_init, prefetch_factor=4 if t.num_workers > 0 else None)
+@@ -305,11 +309,20 @@
          print(f"resumed at step {step} (epoch {epoch + 1}/{t.epochs}, batch {batches.skip}); "
                f"{total_steps} steps in total")
      else:
