@@ -1,8 +1,9 @@
 #!/bin/bash
-# Recite training: the GTX 1060 is a laptop chip (slowdown 99 C, shutdown 104 C). Every minute:
+# Recite training: the GTX 1060 is a laptop chip (it slows itself at 99 C, shuts down at 104 C).
+# Slowing down is fine (the maintainer's call); this only guards the shutdown. Every minute:
 # three readings in a row at HOT or above pause the training run (it saves on SIGINT); when the
 # card has cooled to COOL, the run is started again (it resumes from its checkpoint).
-HOT=97; COOL=80
+HOT=102; COOL=90
 S=/run/user/$(id -u)/recite-heat; mkdir -p "$S"
 t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | head -1)
 [ -n "$t" ] || exit 0

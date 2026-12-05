@@ -32,7 +32,7 @@ meets: ordinary people on phone microphones.
 | `stage.sh` | `stage.sh download\|prepare\|train\|export`: one stage, logged, a Telegram line at its start and end |
 | `progress.sh` + `recite-progress.timer` | Hourly Telegram line while `recite-train.service` runs: step, hours of audio, letter error, GPU temperature |
 | `recite-train.service` | The run: `systemctl --user start recite-train`; `stop` pauses it (SIGINT, it saves); `start` again resumes |
-| `heat-guard.sh` + `recite-heat.timer` | Every minute: three readings at 97 °C or more pause the run (it saves); at 80 °C it starts again. The card sat at 95 °C during prepare's transcription (slowdown 99, shutdown 104) |
+| `heat-guard.sh` + `recite-heat.timer` | Only guards the shutdown: three readings at 102 °C pause the run (it saves), at 90 °C it starts again. The card holds 95–96 °C under load and slows itself at 99 °C, which is fine (maintainer's decision, 2026-12-05). One of its two fans reads 0 RPM |
 | `after-download.sh` | download → prepare → prepare_retasy → align → a three-minute trial in another run folder, each reported on Telegram |
 
 Start: `systemctl --user start recite-train`. Watch: `tail -f ~/recite-train/train.log`.
