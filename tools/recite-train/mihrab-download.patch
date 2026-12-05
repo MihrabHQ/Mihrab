@@ -1,6 +1,44 @@
 --- upstream/code/download.py	2026-12-05 18:56:39.981991580 +0100
-+++ code/download.py	2026-12-05 18:57:08.926801017 +0100
-@@ -321,7 +321,8 @@
++++ code/download.py	2026-12-05 19:56:28.958774368 +0100
+@@ -137,6 +137,10 @@
+                 if time.time() - last > 5:
+                     print(f"    {done / 2**20:.0f} / {total / 2**20:.0f} MB", flush=True)
+                     last = time.time()
++    if total and done < total:
++        # Mihrab: the connection ended early without an error; keep the .part and resume next time
++        # rather than saving a cut-off file (a cut-off parquet stopped the whole download).
++        raise IOError(f"{os.path.basename(path)}: {done} of {total} bytes")
+     os.replace(part, path)
+ 
+ 
+@@ -276,10 +280,22 @@
+         # Face's downloader starts over).
+         name = f"clean-{shard:05d}-of-00411.parquet"
+         local = os.path.join(parquet_dir, name)
+-        if not os.path.exists(local):
+-            _fetch_large(f"https://huggingface.co/datasets/tarteel-ai/tlog/resolve/main/data/{name}", local,
+-                         {"Authorization": f"Bearer {token}"} if token else {})
+-        return shard, local
++        import pyarrow.parquet as pq
++        for attempt in range(4):  # Mihrab: a cut connection or a damaged file is fetched again
++            try:
++                if not os.path.exists(local):
++                    _fetch_large(f"https://huggingface.co/datasets/tarteel-ai/tlog/resolve/main/data/{name}", local,
++                                 {"Authorization": f"Bearer {token}"} if token else {})
++                pq.ParquetFile(local)
++                return shard, local
++            except KeyboardInterrupt:
++                raise
++            except Exception as err:  # noqa: BLE001
++                print(f"  shard {shard}: {type(err).__name__} {err}; fetching again", flush=True)
++                if os.path.exists(local):
++                    os.remove(local)
++                time.sleep(10 * (attempt + 1))
++        raise IOError(f"shard {shard}: could not be downloaded whole")
+ 
+     started, kept_total = time.time(), 0
+     with ThreadPoolExecutor(getattr(cfg.data, "tlog_download_workers", 4)) as pool:
+@@ -321,7 +337,8 @@
  def download_everyayah(cfg):
      counts = quran.ayah_counts(quran.load_hafs(cfg.paths.data_dir))
      warsh_counts = {}
