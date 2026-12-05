@@ -311,6 +311,19 @@ audio is a night or two. CTC runs on the Apple GPU. Not measured: real
 batches with the loader's augmentation, long āyahs, heat over hours.
 `train.py` picks CUDA or CPU only and needs a small change for MPS.
 
+**And the home server** (Debian 13, i7-8750H, GTX 1060 Max-Q 6 GB, 31 GB
+RAM, 763 GB free; torch 2.6.0+cu124 in `~/recite-bench`, the same step):
+
+| Precision | 16 × 5 s | 32 × 5 s | 64 × 5 s | 14 × 30 s |
+|---|---|---|---|---|
+| fp32 | 320 h/h | 344 h/h | **358 h/h** | 264 h/h |
+| fp16 autocast | 185 h/h | 210 h/h | 221 h/h | 90 h/h |
+
+About 1.4 × the Mac, half the author's laptop; half precision is slower on
+this card, so the config's `precision` goes to fp32. It runs the training
+code unchanged (CUDA), is always on, and has the disk for tlog. The card
+reached 76 °C in a hundred seconds: hours of it are unmeasured.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a
