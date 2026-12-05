@@ -184,6 +184,20 @@ keeps other speech from being shown as Qur'an.
   heard words in a row after them; a repair needs 80 % of the word's letters
   and the word after it; the istiʿādhah and basmalah are optional words
   before the first, and saying them counts as having begun.
+- **The expected words are scored, not a transcript compared** (T0, second
+  round; `tools/recite-t0/forced.py`). The model's letter probabilities for
+  the window are kept, and the expected words are laid along them by a
+  Viterbi pass. Before each word sits a filler that takes audio which is
+  not the expected words (a hesitation, another word, what came before the
+  window) at a fixed cost per frame, and chains to the next filler: a word
+  not said. A letter is present when the model gives it 10 % at one of its
+  frames — its second choice counts — and 50 % in a word of one or two
+  letters. A word is heard at 60 % of its letters, in two hops running, as
+  before. This is what hears a fast or slurred word the model would have
+  written wrongly, and it is also what stopped the false hears: an unsaid
+  word goes to the filler instead of borrowing a neighbour's letters.
+  When most of the recent speech went to fillers, the reciter is somewhere
+  else and the search below starts at once.
 - **Lost and found** (T0, the maintainer's own recitation): with nothing
   at the cursor for 2.4 s of speech, the window is searched over the whole
   portion, and the cursor moves to a run of three clearly heard words

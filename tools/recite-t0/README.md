@@ -26,6 +26,7 @@ for f in ~/recite-t0/audio/*/*.mp3; do …ffmpeg -ac 1 -ar 16000… ~/recite-t0/
 | `eval_tiny.py` | Decodes each āyah, aligns the letters to the bundled text (`assets/quran/surahs`) with the model's own reduction, counts words heard; cuts words out and counts those still heard; phone-like degraded copies |
 | `stream_sim.py` | The follower of plan §4.3, simulated: the last 5 s decoded every 0.4 s, aligned at the cursor; heard share, delay from a word's end, unsaid words wrongly heard, stops |
 | `plain_ort.py` | The model without sherpa-onnx — the model card's Kaldi filterbank in numpy, onnxruntime, greedy CTC — against sherpa-onnx's letters |
+| `forced.py` | The expected words laid along the model's letter probabilities (Viterbi, a filler before each word): which letters are present. `stream_sim.py` uses it unless `RECITE_FORCED=0` |
 | `own_follow.py` | The same follower on a person's own recordings in `$RECITE_T0/own` (ranges named in the script); the audio is deleted after the run |
 | `inspect_sim.py` | Where the follower stops, and which words it wrongly hears |
 | `bench.c` | Speed on a phone: load time, real-time factor, the cost of one live hop. Built with the NDK against sherpa-onnx's Android C library, run over adb from `/data/local/tmp` |

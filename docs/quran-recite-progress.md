@@ -192,6 +192,46 @@ sherpa-onnx's arm64 library, the int8 model, 234 s of studio audio; one
 phones that pass a one-hop timing, with fast recitation named as a known
 limit and re-measured once there is a build that more people can try.
 
+*(Superseded by the second round below for the first three rows.)*
+
+### Second round: scoring the expected words (`forced.py`)
+
+The same model, the same audio; only how its output is read changed. The
+first follower let the model write letters and compared them with the
+text. Now the model's probabilities for each letter at each 40 ms are
+kept, and the expected words are laid along them (plan §4.3). Also fixed:
+a heard word standing alone before a confirmed jump was dropped (الأرض in
+99:1, between a missed زلزلت and a flickering زلزالها).
+
+| | Studio (708 words, 32 unsaid) | Own voice (348 words, 12 unsaid) |
+|---|---|---|
+| First round | 99.4 % heard · 9.4 % unsaid heard · 0.45 s / 1.2 s | 96.7 % of the words said · 1 of 12 · 1.0 s / 2.6 s |
+| **Scored (now the default)** | **99.6 %** · **0 %** · 0.41 s / 1.16 s | **98.2 %** of the words said · **0 of 12** · 1.0 s / 2.5 s |
+| Scored, and a word 0.5 s inside the window taken at once | 99.3 % · 6.2 % · 0.40 s / 0.84 s | 97.9 % · 1 of 12 · **0.72 s** / 2.0 s |
+| Scored, 3 s window (40 % cheaper) | not run | 95.6 % · 2 of 12 · 0.64 s / 1.8 s |
+
+Own voice, scored, by recording: known well 100 %; read from the page
+98.2 % (من 7:4, ومن 7:9); half known 97.6 % of the 123 words said (كلا لما
+يقض of 80:23, at the jump); fast **97.2 %** (زلزلت only — the model gives
+its letters under 3 %, so nothing reads it out of this model).
+
+What it did not fix:
+
+- **The delay on a real voice** stays at 1.0 s unless a word well inside
+  the window is taken without waiting for the next hop, which brings back
+  some false hears (third row). For the maintainer.
+- **Slow phones.** The model run is the cost, and it is unchanged. A 3 s
+  window is cheaper and loses too much.
+- **"Stuck" while reading 7:1–11, three times**: after المص (the disjoined
+  letters — the openings table, as planned), and at two real hesitations.
+
+The letter threshold (10 %) was chosen on the four recordings; the studio
+set, which it was not chosen on, improved with it.
+
+**The gate after the second round:** words heard passes on all four
+recordings and on studio; unsaid words pass; delay passes on the median;
+the slower phone still fails for live following.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a
@@ -212,3 +252,8 @@ limit and re-measured once there is a build that more people can try.
   afterwards. Nothing was installed.
 - `own_follow.py` on the four recordings, before and after rule 7, and
   with a 0.8 s hop; `stream_sim.py` re-run on the studio set after rule 7.
+- Second round: the four recordings copied again with the maintainer's
+  leave, and deleted again. `own_follow.py` and `stream_sim.py` with
+  `RECITE_FORCED=1` at `RECITE_TAU` 0.2, 0.15, 0.1; with `RECITE_SETTLE=0.5`;
+  with `RECITE_WINDOW=3` (own voice only). `RECITE_FORCED=0` is the first
+  round's follower.

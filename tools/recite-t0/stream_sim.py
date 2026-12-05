@@ -47,6 +47,35 @@ CONFIRM = 2         # heard words in a row needed to jump over unheard ones
 RELOCATE_AFTER = 2.4
 RUN, RUN_LETTERS, BACK_MIN = 3, 10, 8
 RELOC_LOG = []
+# FORCED: the expected words are scored against the model's letter
+# probabilities (forced.py) instead of against the letters it writes. A word
+# whose last letter lies SETTLE seconds before the window's end is taken at
+# once; nearer the end it waits for the next hop, as every word does otherwise.
+FORCED = os.environ.get("RECITE_FORCED", "1") == "1"
+SETTLE = float(os.environ.get("RECITE_SETTLE", "99"))
+ELSEWHERE = float(os.environ.get("RECITE_ELSEWHERE", "0.5"))
+HOP = float(os.environ.get("RECITE_HOP", HOP))
+WINDOW = float(os.environ.get("RECITE_WINDOW", WINDOW))
+FRAME = 0.04
+if FORCED:
+    import forced
+    import plain_ort as po
+    forced.TAU = float(os.environ.get("RECITE_TAU", forced.TAU))
+    forced.DELTA = float(os.environ.get("RECITE_DELTA", forced.DELTA))
+    TOK = {t: i for i, t in enumerate(po.TOKENS)}
+
+
+def letters(seg):
+    """Plain onnxruntime: the log-probabilities and the greedy letters."""
+    x = po.fbank(seg)[None]
+    lp, ln = po.SESSION.run(None, {"x": x, "x_lens": np.array([x.shape[1]], dtype=np.int64)})
+    lp = lp[0, : int(ln[0])]
+    out, prev = [], -1
+    for i in lp.argmax(axis=1):
+        if i != prev and i != 0:
+            out.append(po.TOKENS[i])
+        prev = i
+    return lp, "".join(" " if c == "▁" else c for c in out).strip()
 
 
 def anchored_align(hyp, exp_words, lo, cursor):
@@ -140,15 +169,23 @@ def follow(wave, exp0):
     total = len(wave) / 16000
     while t <= total + HOP:
         a = max(0.0, t - WINDOW)
-        text, _, _ = ev.decode(wave[int(a * 16000): int(min(t, total) * 16000)])
+        seg = wave[int(a * 16000): int(min(t, total) * 16000)]
         lo = 0 if cursor <= pre + 1 else max(0, cursor - BEHIND)
         hi = min(len(exp), cursor + AHEAD)
-        matched = anchored_align(text, exp[lo:hi], lo, cursor)
+        settled, elsewhere = set(), 0.0
+        if FORCED:
+            lp, text = letters(seg)
+            rel, _, last, elsewhere = forced.force(lp, exp[lo:hi], TOK, cursor - lo)
+            matched = {lo + k: n for k, n in rel.items()}
+            settled = {lo + k for k, f in last.items() if (lp.shape[0] - 1 - f) * FRAME >= SETTLE}
+        else:
+            text, _, _ = ev.decode(seg)
+            matched = anchored_align(text, exp[lo:hi], lo, cursor)
         now_ok = {k for k, n in matched.items() if n / sizes[k] >= TH}
         # Stable: matched in this hop and the one before. The end of a window is
         # a word cut short, and a Qur'an-trained model completes it with what
         # usually follows — the end of al-Fātiḥah, heard before it was said.
-        ok = sorted(now_ok & prev_ok)
+        ok = sorted((now_ok & prev_ok) | (now_ok & settled))
         prev_ok = now_ok
         # Advance through heard words; jump over unheard ones only when CONFIRM
         # heard words in a row follow the gap.
@@ -164,13 +201,22 @@ def follow(wave, exp0):
                 newest = k
                 heard_at[k] = heard_at[k] or t
             else:
-                run = [k]
-                while run[-1] + 1 in ok:
-                    run.append(run[-1] + 1)
-                if len(run) >= CONFIRM:
-                    for r in run:
-                        heard_at[r] = heard_at[r] or t
-                    newest = run[-1]
+                # Ahead of an unheard word: the first run of CONFIRM heard words
+                # takes the cursor there. A lone heard word before that run was
+                # said too (the reciter is now known to be past it).
+                ahead = [x for x in ok if x >= k]
+                lone, i = [], 0
+                while i < len(ahead):
+                    run = [ahead[i]]
+                    while run[-1] + 1 in ok:
+                        run.append(run[-1] + 1)
+                    if len(run) >= CONFIRM:
+                        for r in lone + run:
+                            heard_at[r] = heard_at[r] or t
+                        newest = run[-1]
+                        break
+                    lone += run
+                    i += len(run)
                 break
         # Progress is any letter of the word being said, not only a finished word:
         # a six-count madd is a word that takes a long time, not a stall.
@@ -179,8 +225,11 @@ def follow(wave, exp0):
         # begun, only not yet with the first word.
         if cursor == pre and any(k < pre for k in now_ok):
             last_progress = t
-        if newest < cursor and partial <= best_partial and t - last_progress > RELOCATE_AFTER \
-                and speaking(wave, t - RELOCATE_AFTER, t):
+        stalled = newest < cursor and partial <= best_partial and t - last_progress > RELOCATE_AFTER \
+            and speaking(wave, t - RELOCATE_AFTER, t)
+        # Forced: most of what was just said is not the expected words, even if
+        # a short word among them happened to fit.
+        if stalled or elsewhere >= ELSEWHERE:
             wide = anchored_align(text, exp[pre:], pre, len(exp) + 1)
             clear = sorted(k for k, n in wide.items() if n / sizes[k] >= REPAIR_TH)
             best_run, run = [], []
