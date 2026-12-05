@@ -232,6 +232,65 @@ set, which it was not chosen on, improved with it.
 recordings and on studio; unsaid words pass; delay passes on the median;
 the slower phone still fails for live following.
 
+### Third round: more data, and what it found
+
+**What exists, read at each source (2026-12-05):**
+
+| Data | What it is | Terms | Status |
+|---|---|---|---|
+| `RetaSy/quranic_audio_dataset` (arXiv:2405.02675) | 6,828 single āyahs recited into a phone app by 1,289 learners in non-Arabic-speaking countries; half women, some under 14; 1,228 labelled by annotators (correct, vowel mistake, incomplete, another āyah, not Qur'an) | **No licence stated** on the card or the project page; public, not gated | **Used**, for measurement only: on the Mac outside the repository, nothing redistributed |
+| `tarteel-ai/tlog` | 720k phone recordings by Tarteel's users, 336 GB | CC-BY-4.0; gated: a Hugging Face account that accepts its terms | Not used: needs the maintainer's account. The model trained on 73 of its 411 shards, so the rest is unseen. Labels come from file names and are unchecked (the model's author dropped 40 % as wrong) |
+| `Quran-Lab/quranic-asr-benchmark` | 600 held-out clips, 200 of them tlog phone recordings | `quran-lab-npl-1.2`, research and evaluation only, manual approval | Not used: needs an account and approval. 13 of its phone clips were in this model's early training |
+| `FaisaI/tadabur` | 1,400 h, 600+ reciters, per āyah with word times; 938 GB | CC BY-NC 4.0 | Not used. Published reciters, not ordinary people; a source of more voices and paces, measurement only |
+| IqraEval `QuranMB` | 98 verses read with labelled mistakes | Registration with the organisers | Not used. `Iqra_train` is in the model's training |
+| EveryAyah | The two reciters the model never saw | — | Already used (first round); every other reciter there is in its training |
+| mp3quran.net | Whole surahs by 230+ reciters, ḥadr among them | No terms found stated | Not fetched. The only source of fast recitation found, and it is studio |
+
+**RetaSy, measured** (`tools/recite-t0/retasy_eval.py`): each clip matched
+to its āyah in the bundled text and followed as a live recitation of that
+āyah. All 1,015 usable labelled clips and the first 800 unlabelled; 446
+skipped (adhān, duʿāʾ, parts of an āyah, several āyahs).
+
+| Annotators' label | Clips | Words | Heard, scored (default) | Heard, transcript (round 1) | Should be |
+|---|---|---|---|---|---|
+| **Correct** | 373 | 1,401 | **99.0 %** (97.1 % of clips whole) | 95.5 % | high |
+| — women / men | 98 / 84 | 364 / 303 | 98.1 % / 98.7 % | 95.6 % / 94.4 % | |
+| — expert-labelled | 10 | 46 | 100 % | 95.7 % | |
+| Vowel mistake | 471 | 2,053 | 91.1 % | 82.5 % | high: the model has no vowels |
+| Incomplete | 22 | 103 | 49.5 % | 35.9 % | partial |
+| **Another āyah** | 52 | 219 | **16.0 %** | 14.2 % | low |
+| **Not Qur'an, or noise** | 97 | 446 | **7.0 %** | 4.9 % | low |
+| Unlabelled | 800 | 3,318 | 80.0 % | 74.3 % | unknown |
+
+This is the first test the follower was not tuned on by anyone's voice
+it had already heard: 99.0 % of the words of a correct recitation, from
+hundreds of learners with accents, on phone microphones. The labels are a
+crowd's (the paper gives them 0.77 accuracy), so the "should be low" rows
+carry clips that are in fact the āyah. Scoring hears a little more of what
+is not there than the transcript did (7.0 % against 4.9 %).
+
+**What it found, each fixed before the numbers above** (the first run
+gave 91.1 % with a tenth of correct clips not heard at all):
+
+- **"الرحمن الرحيم" (1:3) was never heard**: the words are the end of the
+  optional basmalah, and were taken as that. Plan §4.3, the optional
+  opening.
+- **The guessed ending**: "صراط الذين أنعمت عليهم" then a jump to "ولا
+  الضالين", two words never heard. Plan §4.3, a guessed ending is not a
+  jump.
+- **The simulation ended with the audio**, so a clip's last word had one
+  hop to be heard in. The microphone stays open: a second of the room's
+  noise now follows every recording, for the studio set and the
+  maintainer's as well.
+
+Re-run after these: studio unchanged (99.6 % heard, no unsaid word heard,
+0.41 s / 1.16 s); the maintainer's four recordings unchanged, word for
+word (copied a third time for this, and deleted).
+
+**Still nobody's data:** fast recitation by ordinary people; a long
+recitation with restarts (RetaSy is one āyah at a time); a whisper. tlog
+is where the first two are, behind an account.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a
@@ -257,3 +316,7 @@ the slower phone still fails for live following.
   `RECITE_FORCED=1` at `RECITE_TAU` 0.2, 0.15, 0.1; with `RECITE_SETTLE=0.5`;
   with `RECITE_WINDOW=3` (own voice only). `RECITE_FORCED=0` is the first
   round's follower.
+- Third round: `hf download RetaSy/quranic_audio_dataset --repo-type
+  dataset` (1.2 GB, in `~/recite-t0/data/retasy`); `retasy_eval.py 800`
+  scored and with `RECITE_FORCED=0`, before and after the three fixes;
+  `stream_sim.py` and `own_follow.py` after them.

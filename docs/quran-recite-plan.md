@@ -198,6 +198,18 @@ keeps other speech from being shown as Qur'an.
   word goes to the filler instead of borrowing a neighbour's letters.
   When most of the recent speech went to fillers, the reciter is somewhere
   else and the search below starts at once.
+- **A guessed ending is not a jump** (T0, learners' recordings). The model
+  finishes a familiar phrase before it is said and writes it at the end of
+  the window: "ولا الضالين" for five hops while a learner was still on "غير
+  المغضوب", which took the cursor past two words never heard. What is real
+  moves back from the window's end; what is guessed stays there. A run may
+  carry the cursor over unheard words only when it began 0.8 s before the
+  window's end. The last word's own time is not usable: the model often
+  writes a recitation's final letters at the end of whatever it is given.
+- **The optional opening gives way to the portion.** When the portion
+  itself begins inside the basmalah or the istiʿādhah (al-Fātiḥah 1 and 3),
+  those words are expected, not optional: as optional they were taken for
+  free and the āyah was never heard.
 - **Lost and found** (T0, the maintainer's own recitation): with nothing
   at the cursor for 2.4 s of speech, the window is searched over the whole
   portion, and the cursor moves to a run of three clearly heard words

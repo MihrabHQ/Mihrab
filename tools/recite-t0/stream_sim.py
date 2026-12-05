@@ -54,6 +54,16 @@ RELOC_LOG = []
 FORCED = os.environ.get("RECITE_FORCED", "1") == "1"
 SETTLE = float(os.environ.get("RECITE_SETTLE", "99"))
 ELSEWHERE = float(os.environ.get("RECITE_ELSEWHERE", "0.5"))
+# The model finishes a familiar phrase before it is said, and writes it into
+# the last moments of the window ("ولا الضالين" for five hops while a learner
+# was still on "غير المغضوب"). What is real moves back from the window's end as
+# the audio goes on; what is guessed stays at the end. So a run of heard words
+# may carry the cursor over unheard ones only when it began EDGE_JUMP before
+# the window's end. (The last word's own time cannot be asked for: the model
+# often writes a recitation's final letters at the end of whatever it is given.)
+EDGE_SEQ = float(os.environ.get("RECITE_EDGE_SEQ", "0"))
+EDGE_JUMP = float(os.environ.get("RECITE_EDGE_JUMP", "0.8"))
+TAIL = 1.0   # the microphone stays open after the last word
 HOP = float(os.environ.get("RECITE_HOP", HOP))
 WINDOW = float(os.environ.get("RECITE_WINDOW", WINDOW))
 FRAME = 0.04
@@ -157,8 +167,16 @@ OPTIONAL = ["اعوذ", "بالله", "من", "الشيطن", "الرجيم", "�
 
 def follow(wave, exp0):
     """Run the follower; returns (heard_at[time or None], skipped set, stops) for exp0."""
-    pre = len(OPTIONAL)
-    exp = OPTIONAL + list(exp0)
+    # The portion may itself begin inside the basmalah or the istiʿādhah
+    # (al-Fātiḥah 1 and 3, a session of the istiʿādhah alone): those words
+    # are then expected, not optional, or they would be taken for free.
+    optional = list(OPTIONAL)
+    head = list(exp0[:2])
+    for cut in (0, 5):
+        if any(optional[i:i + len(head)] == head for i in range(cut, len(optional))):
+            optional = optional[:cut]
+    pre = len(optional)
+    exp = optional + list(exp0)
     sizes = [max(1, len(w)) for w in exp]
     heard_at = [None] * len(exp)
     cursor, last_progress, stops = pre, 0.0, 0
@@ -166,18 +184,25 @@ def follow(wave, exp0):
     prev_ok = set()
     reloc_prev = None
     t = HOP
+    # ... with the room's noise, not digital silence, which no microphone gives
+    # (and on which the model holds its last letter).
+    floor = max(1e-4, 0.5 * float(np.sqrt(np.percentile(wave[: len(wave) // 1600 * 1600].reshape(-1, 1600).__pow__(2).mean(axis=1), 5))))
+    tail = np.random.default_rng(0).normal(0.0, floor, int(TAIL * 16000)).astype(np.float32)
+    wave = np.concatenate([wave, tail])
     total = len(wave) / 16000
     while t <= total + HOP:
         a = max(0.0, t - WINDOW)
         seg = wave[int(a * 16000): int(min(t, total) * 16000)]
         lo = 0 if cursor <= pre + 1 else max(0, cursor - BEHIND)
         hi = min(len(exp), cursor + AHEAD)
-        settled, elsewhere = set(), 0.0
+        settled, elsewhere, margin = set(), 0.0, {}
         if FORCED:
             lp, text = letters(seg)
             rel, _, last, elsewhere = forced.force(lp, exp[lo:hi], TOK, cursor - lo)
             matched = {lo + k: n for k, n in rel.items()}
-            settled = {lo + k for k, f in last.items() if (lp.shape[0] - 1 - f) * FRAME >= SETTLE}
+            margin = {lo + k: (lp.shape[0] - 1 - f) * FRAME for k, f in last.items()}
+            settled = {k for k, m in margin.items() if m >= SETTLE}
+            matched = {k: n for k, n in matched.items() if margin.get(k, 0.0) >= EDGE_SEQ}
         else:
             text, _, _ = ev.decode(seg)
             matched = anchored_align(text, exp[lo:hi], lo, cursor)
@@ -210,7 +235,7 @@ def follow(wave, exp0):
                     run = [ahead[i]]
                     while run[-1] + 1 in ok:
                         run.append(run[-1] + 1)
-                    if len(run) >= CONFIRM:
+                    if len(run) >= CONFIRM and margin.get(run[0], 9.0) >= EDGE_JUMP:
                         for r in lone + run:
                             heard_at[r] = heard_at[r] or t
                         newest = run[-1]
