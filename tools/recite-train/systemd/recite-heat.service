@@ -1,0 +1,6 @@
+[Unit]
+Description=Recite: pause training when the GPU runs too hot
+
+[Service]
+Type=oneshot
+ExecStart=%h/recite-train/heat-guard.sh

@@ -1,0 +1,9 @@
+[Unit]
+Description=Recite: pause training when the GPU runs too hot
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
