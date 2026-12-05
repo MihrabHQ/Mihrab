@@ -1,0 +1,14 @@
+--- upstream/code/prepare.py	2026-12-05 18:56:40.169996805 +0100
++++ code/prepare.py	2026-12-05 18:57:08.926801017 +0100
+@@ -320,8 +320,9 @@
+     d = cfg.data
+     hafs = quran.load_hafs(cfg.paths.data_dir)
+     counts = quran.ayah_counts(hafs)
+-    warsh = quran.load_warsh(cfg.paths.warsh_text)
+-    hafs_mapped = quran.warsh_for_hafs(hafs, warsh)  # Warsh text cut at Hafs ayah boundaries
++    # Mihrab: Recite is Hafs only for now; with no Warsh reciters the Warsh text is not needed.
++    warsh = quran.load_warsh(cfg.paths.warsh_text) if d.warsh_reciters else []
++    hafs_mapped = quran.warsh_for_hafs(hafs, warsh) if warsh else {}  # Warsh text cut at Hafs ayah boundaries
+     native = quran.warsh_by_ayah(warsh)  # Warsh text by the Warsh ayah numbers
+     warsh_counts = {}
+     for s, a in native:

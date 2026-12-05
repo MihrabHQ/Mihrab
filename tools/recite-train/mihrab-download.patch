@@ -1,0 +1,12 @@
+--- upstream/code/download.py	2026-12-05 18:56:39.981991580 +0100
++++ code/download.py	2026-12-05 18:57:08.926801017 +0100
+@@ -321,7 +321,8 @@
+ def download_everyayah(cfg):
+     counts = quran.ayah_counts(quran.load_hafs(cfg.paths.data_dir))
+     warsh_counts = {}
+-    for s, a, _words in quran.load_warsh(cfg.paths.warsh_text):
++    # Mihrab: Recite is Hafs only for now; with no Warsh reciters the Warsh text is not needed.
++    for s, a, _words in (quran.load_warsh(cfg.paths.warsh_text) if cfg.data.warsh_reciters else []):
+         warsh_counts[s] = max(warsh_counts.get(s, 0), a)
+ 
+     # Recordings everyayah doesn't have (404) are remembered, so a resumed run doesn't ask again.

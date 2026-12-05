@@ -1,0 +1,6 @@
+[Unit]
+Description=Recite: hourly Telegram line on the training run
+
+[Service]
+Type=oneshot
+ExecStart=%h/recite-train/progress.sh

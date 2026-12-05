@@ -324,6 +324,26 @@ this card, so the config's `precision` goes to fp32. It runs the training
 code unchanged (CUDA), is always on, and has the disk for tlog. The card
 reached 76 °C in a hundred seconds: hours of it are unmeasured.
 
+### Training set-up on the home server (2026-12-05, `tools/recite-train/`)
+
+The maintainer's decision: train our own model from this one, on whatever
+data serves Recite, the training set never published.
+
+- The author's pipeline runs on the Dell unchanged but for three small
+  patches (start from `model.pt`; no Warsh text needed without Warsh
+  reciters). **Smoke test passed end to end**: download, prepare, train,
+  export, and sherpa-onnx = PyTorch on 10 of 10 clips.
+- `config/mihrab.yaml`: Ḥafṣ only, fp32, batches of 200 s, lr 1e-4, 3
+  epochs, starting from the published weights.
+- EveryAyah (38 reciters, 255,559 files) and Iqra'Eval are downloading;
+  prepare and a three-minute trial follow by themselves.
+- Progress goes to Telegram through the server's own update bot: each
+  stage's start and end, and an hourly line during training.
+- **Not ready:** tlog — the browser has no Hugging Face session, and a
+  login and its token are the maintainer's to make. RetaSy as a training
+  source, 5-second-window training and noise-as-silence are not written.
+- The real run has not been started.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a

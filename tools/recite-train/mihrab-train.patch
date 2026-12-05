@@ -1,0 +1,28 @@
+--- upstream/code/train.py	2026-12-05 18:56:40.650010146 +0100
++++ code/train.py	2026-12-05 18:58:33.793238461 +0100
+@@ -305,11 +305,20 @@
+         print(f"resumed at step {step} (epoch {epoch + 1}/{t.epochs}, batch {batches.skip}); "
+               f"{total_steps} steps in total")
+     else:
+-        publish(phase="preparing")
+-        print("computing feature statistics...")
+-        mean, std = feature_stats(train_entries)
+-        model.feat_mean.copy_(mean.to(device))
+-        model.feat_std.copy_(std.to(device))
++        init_from = getattr(t, "init_from", None)
++        if init_from:
++            # Mihrab: start from published weights (their feature statistics included), with a
++            # fresh optimizer and the usual warm-up, instead of from nothing.
++            init = torch.load(init_from, map_location=device, weights_only=False)
++            model.load_state_dict(init["model"])
++            print(f"starting from {init_from} (its step {init.get('step')}, valid letter error "
++                  f"{100 * init.get('valid_cer', float('nan')):.2f}%)")
++        else:
++            publish(phase="preparing")
++            print("computing feature statistics...")
++            mean, std = feature_stats(train_entries)
++            model.feat_mean.copy_(mean.to(device))
++            model.feat_std.copy_(std.to(device))
+ 
+     session_start = time.time()
+ 

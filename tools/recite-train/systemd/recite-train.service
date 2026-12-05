@@ -1,0 +1,10 @@
+[Unit]
+Description=Recite: train the recitation model (resumable; stop with systemctl --user stop recite-train)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/recite-train
+ExecStart=%h/recite-train/stage.sh train
+KillSignal=SIGINT
+TimeoutStopSec=120
+Nice=5

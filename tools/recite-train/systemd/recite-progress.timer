@@ -1,0 +1,9 @@
+[Unit]
+Description=Recite: hourly Telegram line on the training run
+
+[Timer]
+OnCalendar=hourly
+Persistent=false
+
+[Install]
+WantedBy=timers.target
