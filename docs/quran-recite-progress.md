@@ -364,6 +364,15 @@ data serves Recite, the training set never published.
   - Ordinary people raised from 25 % to 40 % of each epoch's audio.
   - A smoke run of the changed training loop passed on the server
     (windows, noise clips with empty labels, CTC).
+- **The data (prepare, 2026-12-05):** 447,962 training clips, 1,675 h —
+  38 studio reciters, Iqra'Eval 15,422 clips, tlog 201,104 clips (472 h;
+  122,739 dropped because the audio did not match the text around its
+  label, 29,089 relabelled to a neighbouring āyah or with a basmala),
+  RetaSy 2,513 clips (2.7 h; 848 dropped). RetaSy's test set: 1,904 clips
+  of speakers never trained on. Validation 2,839 clips, 9.5 h.
+- The GPU holds 95–96 °C under load and slows itself at 99 °C; the
+  maintainer's call is to let it. One of the laptop's two fans reads
+  0 RPM.
 - The maintainer's four recordings are kept on his Mac as a private test
   set (`~/recite-t0/own`), never committed, never trained on.
 - The real run has not been started.

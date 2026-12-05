@@ -88,7 +88,7 @@ def main():
                 dur = sf.info(path).duration
                 rid = r["reciter_id"] or "Unknown"
                 test = rid == "Unknown" or zlib.crc32(rid.encode()) % 100 < 100 * m.retasy_test_share
-                rows.append(dict(path=path, duration=round(dur, 3), label=label, golden=bool(r["golden"]),
+                rows.append(dict(path=path, duration=round(dur, 3), label=label, golden=bool(r["golden"]), riwaya="hafs",
                                  speaker=rid, gender=r["reciter_gender"], age=r["reciter_age"],
                                  sura=hit[0] if hit else -1, aya=hit[1] if hit else -1,
                                  text=hit[2] if hit else "", test=test))

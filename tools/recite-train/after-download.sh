@@ -6,10 +6,12 @@
 #   align           every training clip's letters placed in time (for windows and quiet)
 #   trial           three minutes of the real config under another run folder: speed and heat
 cd /home/hassan/recite-train || exit 1
-./stage.sh download || exit 1
-./stage.sh prepare || exit 1
-./stage.sh prepare_retasy || exit 1
-./stage.sh align || exit 1
+# FROM=prepare_retasy after-download.sh: start at that step (the ones before it are done)
+FROM=${FROM:-download}; go=0
+for s in download prepare prepare_retasy align; do
+  [ "$s" = "$FROM" ] && go=1
+  [ $go = 1 ] && { ./stage.sh $s || exit 1; }
+done
 cd code && sed -e "s#runs/mihrab#runs/mihrab-trial#g" config/mihrab.yaml > config/mihrab-trial.yaml
 /home/hassan/recite-bench/venv/bin/python train.py --config config/mihrab-trial.yaml --stop-after 0.05 > ../trial.log 2>&1
 rc=$?
