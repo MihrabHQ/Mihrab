@@ -291,6 +291,26 @@ word (copied a third time for this, and deleted).
 recitation with restarts (RetaSy is one āyah at a time); a whisper. tlog
 is where the first two are, behind an account.
 
+### Can the maintainer's Mac train it? (`tools/recite-t0/mac_train_bench.py`)
+
+The model's author published the whole training pipeline and `model.pt`
+(MIT), written for an NVIDIA card. One training step of that code (forward,
+CTC loss, backward, AdamW; random input shaped as 5 s windows) on the M2
+Pro, torch 2.15:
+
+| Device | Batch | Per step | Audio trained per hour |
+|---|---|---|---|
+| Apple GPU (MPS) | 16–32 × 5 s | 0.33–0.65 s | **~245 h** |
+| Apple GPU (MPS) | 84 × 5 s, 14 × 30 s | fails: macOS stops a GPU job that holds the screen up ("Impacting Interactivity") | — |
+| CPU | 84 × 5 s | 6.6 s | 63 h |
+
+The author's run saw ~24,000 h of audio in ~1.5 days (~670 h per hour) on
+an RTX 5070 Ti Laptop: the Mac is about a third of that. From scratch that
+is four days; continuing from `model.pt` with a few thousand hours of
+audio is a night or two. CTC runs on the Apple GPU. Not measured: real
+batches with the loader's augmentation, long āyahs, heat over hours.
+`train.py` picks CUDA or CPU only and needs a small change for MPS.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a
