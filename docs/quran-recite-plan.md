@@ -62,16 +62,18 @@ of them, the rule wins.
 
 | Engine | Size | Terms | Notes |
 |---|---|---|---|
-| FastConformer (Tilawa's second engine; from `Cyberistic/offline-quran-validation`) | 88 MB ONNX | MIT / NVIDIA CC-BY-4.0, as Tilawa's README states | Not streaming by design; can be fed in windows |
-| `Abdou/quran-asr-tiny` | 19 MB int8 ONNX | MIT, code and weights | Offline CTC, letters only; its own card gives ~18% word error on phone recordings |
-| Tilawa's Zipformer (its default) | 66 MB | NPL-1.2: non-commercial, share-alike | **Not usable** under AGPL-3.0 and F-Droid. Do not ship it, do not test with it |
+| `Abdou/quran-asr-tiny` | 19 MB int8 ONNX | MIT, code and weights | Offline CTC, letters only; its own card gives ~18% word error, ~6% letter error, on phone recordings. **T0's engine** |
+| NVIDIA `stt_ar_fastconformer_hybrid_large_pcd_v1.0` | ~115M params | CC-BY-4.0, commercial use allowed | General Arabic with vowels, EveryAyah in training; needs a NeMo → ONNX export. Fallback |
+| `tarteel-ai/whisper-base-ar-quran` | ~74M params | Apache-2.0 | Whisper: costlier to run live. Second fallback |
+| FastConformer (Tilawa's second engine, from `Cyberistic/offline-quran-validation`) | 88 MB | Tilawa says "MIT / NVIDIA CC-BY-4.0"; its source states **no licence** and no training data | **Out** until its author states a licence (T0) |
+| Tilawa's Zipformer; Quran-Lab's models | — | NPL: non-commercial / no-profit | **Not usable** under AGPL-3.0 and F-Droid. Do not ship it, do not test with it |
 
 Tilawa's package code (MIT) already matches a transcript to the Qur'an and
 reports word-level progress and likely mistakes. Read it before writing
 §4.3; reuse what fits, with credit.
 
-**Not verified by this plan, and T0's job:** every figure above is the
-projects' own; none was measured here. The exact licence text of each
+T0's measurements are in `docs/quran-recite-progress.md`. **Not verified
+by this plan, and T0's job:** every figure above is the projects' own. The exact licence text of each
 weight file and of its training data must be read at the file, as §2.5 of
 the word-study plan did for the corpus.
 
@@ -134,6 +136,12 @@ and the proguard rules.
 
 ### 4.2 Recognition
 
+No sherpa-onnx: the model card's Kaldi filterbank (80 bins; a few dozen
+lines), `onnxruntime`, and greedy CTC. T0 checked that this gives
+sherpa-onnx's letters (84 of 89 āyahs exactly, the rest within a letter or
+two); T3 matches it exactly against test vectors.
+
+
 The engine T0 picks, behind one interface so it can be replaced:
 
 ```ts
@@ -167,6 +175,15 @@ keeps other speech from being shown as Qur'an.
 - **A word is heard** when its letters align within a tolerance scaled to
   its length. Two short words merged by the model (idghām, a breathless
   join) are accepted as both.
+- **Rules found in T0** (`docs/quran-recite-progress.md`), each needed:
+  the alignment is anchored at the cursor (words behind it may be absent
+  for free, skipping words ahead of it costs); a word moves the cursor only
+  when matched in two hops in a row (the model completes a word cut by the
+  window's end with what usually follows); full letters are compared, not
+  the skeleton (او would be a lone و); a jump over unheard words needs two
+  heard words in a row after them; a repair needs 80 % of the word's letters
+  and the word after it; the istiʿādhah and basmalah are optional words
+  before the first.
 - **Output**: events `heard(position)`, `skipped(position)` (the cursor
   passed it), `stuck` (speech, but nothing aligning for a few seconds),
   `ayahDone`, `portionDone`.
@@ -409,16 +426,21 @@ and the app is whole.
 ## 8. For the maintainer to decide
 
 1. **T0's gate numbers**, once the first measurements exist.
-2. **Whether the text is hidden by default outside a review.** The plan:
+2. **The runtime's size.** The stock `onnxruntime-android` adds ~13 MB to
+   the download and ~35 MB installed per phone (arm64), for everyone; ~25 MB
+   on the GitHub APK with both ABIs. A runtime with only this model's
+   operators is a few MB but is built from source, in F-Droid's build too.
+   Accept the size, build the small runtime (and its F-Droid cost), or wait.
+3. **Whether the text is hidden by default outside a review.** The plan:
    shown; the eye hides it.
-3. **Whether Memorise's Listen step is on by default.** The plan: on.
-4. **Whether a slower, per-pause mode is acceptable** on old phones, or
+4. **Whether Memorise's Listen step is on by default.** The plan: on.
+5. **Whether a slower, per-pause mode is acceptable** on old phones, or
    the feature should simply not be offered there.
-5. **The muṣḥaf page** (as well as the verse view): later, once the verse
+6. **The muṣḥaf page** (as well as the verse view): later, once the verse
    view has been lived with. The page would need a word wash on the page
    itself, which the word-study plan chose not to add.
-6. **Warsh and the other riwāyāt, the IndoPak muṣḥaf, the Mac and the
+7. **Warsh and the other riwāyāt, the IndoPak muṣḥaf, the Mac and the
    desktop apps**: after the first release of it, each by its own
    measurement.
-7. **Voice search** ("recite a phrase, find the āyah"): the same engine
+8. **Voice search** ("recite a phrase, find the āyah"): the same engine
    could do it. Not in this plan.

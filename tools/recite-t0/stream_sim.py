@@ -1,0 +1,288 @@
+"""
+T0: following a recitation live, simulated (docs/quran-recite-plan.md §4.3).
+
+A passage's āyahs are joined with a short pause, as one recitation. Every HOP
+seconds the last WINDOW seconds are decoded, and the letters are aligned
+locally against the expected words around the cursor. A word is heard when
+enough of its letters are matched; the cursor moves past the last heard word,
+and words it passes without hearing them are "skipped".
+
+Measured:
+  heard       share of words heard (clean recitation)
+  delay       from the word's end (its last letter in a whole-passage decode)
+              to the hop that first hears it: median and 90th percentile
+  false       a word cut out of the audio, then followed: share still heard
+  stops       times the follower stops following on a clean recitation
+              (nothing aligning for STUCK seconds while speech goes on)
+
+  venv/bin/python -I scripts/stream_sim.py
+"""
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eval_tiny as ev  # noqa: E402  (the model, the reduction, decode)
+
+ROOT = ev.ROOT
+HOP, WINDOW, PAUSE, BEHIND, AHEAD = 0.4, 5.0, 0.6, 3, 12
+TH = 0.6
+STUCK = 4.0
+PASSAGES = [(1, 2, 7), (67, 1, 10), (2, 255, 255), (2, 282, 282), (55, 2, 13), (112, 1, 4), (36, 2, 5)]
+
+
+GAP = -1.0          # a letter missing on either side
+MATCH, MISMATCH = 2.0, -1.0
+REPAIR_TH = 0.8
+STOP_LOG = []
+CONFIRM = 2         # heard words in a row needed to jump over unheard ones
+
+
+def anchored_align(hyp, exp_words, lo, cursor):
+    """
+    The window's letters against the expected letters from `lo`, anchored at the
+    cursor: expected words before the cursor may be absent from the window for
+    free (they were said before it began), words from the cursor on cost a gap
+    per letter when skipped, the window's leading letters are free (a word cut
+    by the window's start) and so are its trailing ones up to a word's length
+    (the word being said). Returns {word index: matched letters}.
+    """
+    ref, owner, free = [], [], []
+    for i, w in enumerate(exp_words):
+        for c in w:
+            ref.append(c)
+            owner.append(lo + i)
+            free.append(lo + i < cursor)
+    h = hyp.replace(" ", "")
+    n, m = len(h), len(ref)
+    if n == 0 or m == 0:
+        return {}
+    NEG = -1e9
+    D = np.full((n + 1, m + 1), NEG)
+    B = np.zeros((n + 1, m + 1), dtype=np.int8)  # 1 diag, 2 up (hyp extra), 3 left (ref skipped)
+    D[:, 0] = 0.0  # any leading hyp letters are free
+    for j in range(1, m + 1):
+        D[0, j] = D[0, j - 1] + (0.0 if free[j - 1] else GAP)
+        B[0, j] = 3
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            d = D[i - 1, j - 1] + (MATCH if h[i - 1] == ref[j - 1] else MISMATCH)
+            u = D[i - 1, j] + GAP
+            l = D[i, j - 1] + (0.0 if free[j - 1] else GAP)
+            if d >= u and d >= l:
+                D[i, j], B[i, j] = d, 1
+            elif u >= l:
+                D[i, j], B[i, j] = u, 2
+            else:
+                D[i, j], B[i, j] = l, 3
+    # End anywhere in the expected text (the rest is not said yet); trailing hyp
+    # letters cost a little (the word being said, not yet complete).
+    best, bi, bj = NEG, n, 0
+    for i in range(n + 1):
+        tail = (n - i) * -0.5
+        j = int(np.argmax(D[i]))
+        if D[i, j] + tail > best:
+            best, bi, bj = D[i, j] + tail, i, j
+    matched = {}
+    i, j = bi, bj
+    while i > 0 and j > 0:
+        b = B[i, j]
+        if b == 1:
+            if h[i - 1] == ref[j - 1]:
+                matched[owner[j - 1]] = matched.get(owner[j - 1], 0) + 1
+            i, j = i - 1, j - 1
+        elif b == 2:
+            i -= 1
+        else:
+            j -= 1
+    return matched
+
+
+def speaking(wave, a, b):
+    """Speech over most of [a, b]: 100 ms frames above a tenth of the clip's loudest."""
+    seg = wave[int(max(0, a) * 16000): int(b * 16000)]
+    if len(seg) < 1600:
+        return False
+    frames = seg[: len(seg) // 1600 * 1600].reshape(-1, 1600)
+    e = np.sqrt((frames ** 2).mean(axis=1))
+    ref = np.sqrt(np.percentile(wave.reshape(-1)[: len(wave) // 1600 * 1600].reshape(-1, 1600).__pow__(2).mean(axis=1), 95))
+    return float((e > 0.1 * ref).mean()) > 0.6
+
+
+# What may be said before the first expected word: the istiʿādhah and the
+# basmalah. Put in front of the words as if already passed, so they align for
+# free when said and cost nothing when not.
+OPTIONAL = ["اعوذ", "بالله", "من", "الشيطن", "الرجيم", "بسم", "الله", "الرحمن", "الرحيم"]
+
+
+def follow(wave, exp0):
+    """Run the follower; returns (heard_at[time or None], skipped set, stops) for exp0."""
+    pre = len(OPTIONAL)
+    exp = OPTIONAL + list(exp0)
+    sizes = [max(1, len(w)) for w in exp]
+    heard_at = [None] * len(exp)
+    cursor, last_progress, stops = pre, 0.0, 0
+    best_partial = 0
+    prev_ok = set()
+    t = HOP
+    total = len(wave) / 16000
+    while t <= total + HOP:
+        a = max(0.0, t - WINDOW)
+        text, _, _ = ev.decode(wave[int(a * 16000): int(min(t, total) * 16000)])
+        lo = 0 if cursor <= pre + 1 else max(0, cursor - BEHIND)
+        hi = min(len(exp), cursor + AHEAD)
+        matched = anchored_align(text, exp[lo:hi], lo, cursor)
+        now_ok = {k for k, n in matched.items() if n / sizes[k] >= TH}
+        # Stable: matched in this hop and the one before. The end of a window is
+        # a word cut short, and a Qur'an-trained model completes it with what
+        # usually follows — the end of al-Fātiḥah, heard before it was said.
+        ok = sorted(now_ok & prev_ok)
+        prev_ok = now_ok
+        # Advance through heard words; jump over unheard ones only when CONFIRM
+        # heard words in a row follow the gap.
+        newest = cursor - 1
+        for k in ok:
+            if k < cursor:
+                # A word behind, repaired: only when said clearly and followed
+                # by the word after it in the same breath.
+                if heard_at[k] is None and matched[k] / sizes[k] >= REPAIR_TH and k + 1 in ok:
+                    heard_at[k] = t
+                continue
+            if k == newest + 1:
+                newest = k
+                heard_at[k] = heard_at[k] or t
+            else:
+                run = [k]
+                while run[-1] + 1 in ok:
+                    run.append(run[-1] + 1)
+                if len(run) >= CONFIRM:
+                    for r in run:
+                        heard_at[r] = heard_at[r] or t
+                    newest = run[-1]
+                break
+        # Progress is any letter of the word being said, not only a finished word:
+        # a six-count madd is a word that takes a long time, not a stall.
+        partial = matched.get(cursor, 0)
+        if newest >= cursor:
+            cursor = newest + 1
+            last_progress = t
+            best_partial = 0
+        elif partial > best_partial:
+            best_partial = partial
+            last_progress = t
+        elif t - last_progress > STUCK and cursor < len(exp) and speaking(wave, t - STUCK, t):
+            stops += 1
+            STOP_LOG.append((round(t, 1), cursor - pre, exp[cursor] if cursor < len(exp) else ''))
+            last_progress = t  # one "stuck" per stall
+        t += HOP
+    skipped = {k - pre for k in range(pre, cursor) if heard_at[k] is None}
+    return heard_at[pre:], skipped, stops
+
+
+def word_ends(wave, exp):
+    """Each expected word's end in the audio: its last matched letter in a whole decode."""
+    _, tokens, stamps = ev.decode(wave)
+    letters = [(t, s) for t, s in zip(tokens, stamps) if t not in (" ", "▁")]
+    hyp = "".join(t for t, _ in letters)
+    ref, owner = [], []
+    for i, w in enumerate(exp):
+        for c in w:
+            ref.append(c)
+            owner.append(i)
+    n, m = len(hyp), len(ref)
+    d = np.zeros((n + 1, m + 1), dtype=np.int32)
+    d[:, 0] = np.arange(n + 1)
+    d[0, :] = np.arange(m + 1)
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            d[i, j] = min(d[i - 1, j] + 1, d[i, j - 1] + 1, d[i - 1, j - 1] + (hyp[i - 1] != ref[j - 1]))
+    end = [None] * len(exp)
+    i, j = n, m
+    while i > 0 and j > 0:
+        if d[i, j] == d[i - 1, j - 1] + (hyp[i - 1] != ref[j - 1]):
+            w = owner[j - 1]
+            if end[w] is None:
+                end[w] = letters[i - 1][1] + 0.08  # a letter's frame, and a little of its sound
+            i, j = i - 1, j - 1
+        elif d[i, j] == d[i - 1, j] + 1:
+            i -= 1
+        else:
+            j -= 1
+    # A word with no matched letter takes the next word's end.
+    for k in range(len(exp) - 1, -1, -1):
+        if end[k] is None:
+            end[k] = end[k + 1] if k + 1 < len(exp) and end[k + 1] is not None else len(wave) / 16000
+    return end
+
+
+def passage(reciter, surah, a0, a1):
+    waves, exp, ends, offset = [], [], [], 0.0
+    gap = np.zeros(int(PAUSE * 16000), dtype=np.float32)
+    for a in range(a0, a1 + 1):
+        p = os.path.join(ROOT, "wav", reciter, f"{surah:03d}{a:03d}.wav")
+        if not os.path.exists(p):
+            return None
+        w, _ = sf.read(p, dtype="float32")
+        words = ev.expected_words(surah, a)
+        ends += [offset + e for e in word_ends(w, words)]
+        exp += words
+        waves += [w, gap]
+        offset += (len(w) + len(gap)) / 16000
+    return np.concatenate(waves), exp, ends
+
+
+def main():
+    out = {"hop": HOP, "window": WINDOW, "threshold": TH}
+    delays, heard, total, stops, false, cuts = [], 0, 0, 0, 0, 0
+    t_cpu = t_audio = 0.0
+    for reciter in ("Hani_Rifai_64kbps", "Menshawi_32kbps"):
+        for surah, a0, a1 in PASSAGES:
+            p = passage(reciter, surah, a0, a1)
+            if p is None:
+                continue
+            wave, exp, ends = p
+            t0 = time.perf_counter()
+            heard_at, skipped, s = follow(wave, exp)
+            t_cpu += time.perf_counter() - t0
+            t_audio += len(wave) / 16000
+            stops += s
+            total += len(exp)
+            heard += sum(h is not None for h in heard_at)
+            delays += [h - e for h, e in zip(heard_at, ends) if h is not None]
+            # A word the reciter did not say: one put into the expected text, at
+            # three places, taken from elsewhere in the passage (the same
+            # vocabulary) and not equal to any word within three of it.
+            for k in (len(exp) // 3, len(exp) // 2, 2 * len(exp) // 3):
+                if k <= 0 or k >= len(exp) - 1:
+                    continue
+                near = set(exp[max(0, k - 3): k + 3])
+                pool = [w for j, w in enumerate(exp) if abs(j - k) > 6 and w not in near and len(w) >= 2]
+                if not pool:
+                    continue
+                x = pool[(k * 7) % len(pool)]
+                exp2 = exp[:k] + [x] + exp[k:]
+                h2, _, _ = follow(wave, exp2)
+                cuts += 1
+                false += h2[k] is not None
+                if h2[k] is not None:
+                    print(f"  FALSE {reciter[:5]} {surah}:{a0} put '{x}' before '{exp[k]}' heard at {h2[k]:.1f}", file=sys.stderr)
+    d = np.array(delays)
+    out.update({
+        "words": total,
+        "heard": f"{100 * heard / total:.1f}%",
+        "delay_median_s": round(float(np.median(d)), 2),
+        "delay_p90_s": round(float(np.percentile(d, 90)), 2),
+        "delay_max_s": round(float(d.max()), 2),
+        "false_heard_unsaid_word": f"{100 * false / max(1, cuts):.1f}% of {cuts}",
+        "stops_on_clean": stops,
+        "cpu_per_audio_second_mac": round(t_cpu / t_audio, 3),
+    })
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
