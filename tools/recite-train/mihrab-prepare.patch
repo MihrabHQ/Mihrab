@@ -1,6 +1,30 @@
 --- upstream/code/prepare.py	2026-12-05 18:56:40.169996805 +0100
-+++ code/prepare.py	2026-12-05 18:57:08.926801017 +0100
-@@ -320,8 +320,9 @@
++++ code/prepare.py	2026-12-05 19:14:07.563598432 +0100
+@@ -246,7 +246,13 @@
+     if not todo:
+         return cache
+     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+-    state, model_config = export.load_averaged(cfg.paths.run_dir, cfg.export.average_last)
++    init_from = getattr(cfg.train, "init_from", None)
++    if init_from and not os.path.exists(os.path.join(cfg.paths.run_dir, "best.pt")):
++        # Mihrab: no run yet; check the labels with the published model we start from.
++        init = torch.load(init_from, map_location="cpu", weights_only=False)
++        state, model_config = init["model"], init["model_config"]
++    else:
++        state, model_config = export.load_averaged(cfg.paths.run_dir, cfg.export.average_last)
+     model = model_mod.build(config_mod._wrap(model_config), len(text.VOCAB))
+     model.load_state_dict(state)
+     model.to(device).eval()
+@@ -254,7 +260,7 @@
+                         collate_fn=data.collate, num_workers=cfg.data.prepare_workers)
+     started, done = time.time(), 0
+     try:
+-        with torch.no_grad(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
++        with torch.no_grad(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda" and torch.cuda.get_device_capability()[0] >= 8):
+             for x, lens, _t, _tl, idx in loader:
+                 log_probs, out_lens = model(x.to(device), lens.to(device))
+                 for ids, i in zip(model_mod.greedy_decode(log_probs, out_lens), idx):
+@@ -320,8 +326,9 @@
      d = cfg.data
      hafs = quran.load_hafs(cfg.paths.data_dir)
      counts = quran.ayah_counts(hafs)

@@ -61,7 +61,7 @@ data:
   valid_fraction: 0.005
   warsh_weight: 4.0
   iqraeval: true                 # + Iqra'Eval: Quranic sentences read by ordinary people (download.py)
-  tlog_shards: 0                 # + tarteel-ai/tlog: phone recordings by ordinary people (shards of ~970 clips; 351 usable)
+  tlog_shards: 351               # + tarteel-ai/tlog: phone recordings by ordinary people (shards of ~970 clips; 351 usable)
   tlog_max_error: 0.35           # keep a tlog clip only if what the model hears is this close (skeleton letter error)
                                  # to its ayah (or a neighbouring one); higher keeps more clips but more wrong labels
   ordinary_share: 0.25            # ordinary people (Iqra'Eval + tlog) = this share of each epoch's audio,

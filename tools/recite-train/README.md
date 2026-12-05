@@ -20,8 +20,8 @@ meets: ordinary people on phone microphones.
 | File | What it does |
 |---|---|
 | `mihrab-train.patch` | `train.init_from`: start from published weights with a fresh optimizer |
-| `mihrab-prepare.patch`, `mihrab-download.patch` | No Warsh reciters → the Warsh text (an asset of the author's app) is not needed. Recite is Ḥafṣ only for now |
-| `mihrab.yaml` | The author's `full.yaml`, changed: no Warsh, fp32 (half precision is slower on this card), 200 s batches and āyahs up to 4 min (6 GB), lr 1e-4, 3 epochs, `tlog_shards: 0` until there is a Hugging Face login |
+| `mihrab-prepare.patch` | Checks tlog labels with the published model when there is no run yet; no bf16 on a card without it. With `mihrab-download.patch`: no Warsh reciters → the Warsh text (an asset of the author's app) is not needed. Recite is Ḥafṣ only for now |
+| `mihrab.yaml` | The author's `full.yaml`, changed: no Warsh, fp32 (half precision is slower on this card), 200 s batches and āyahs up to 4 min (6 GB), lr 1e-4, 3 epochs, `tlog_shards: 351` (every usable shard; the 60 test shards are never trained on) |
 | `tg.sh` | One Telegram message through the server's own update bot (`~/.server-update-bot.env`; the chat is read from `notify-failure.sh`) |
 | `stage.sh` | `stage.sh download\|prepare\|train\|export`: one stage, logged, a Telegram line at its start and end |
 | `progress.sh` + `recite-progress.timer` | Hourly Telegram line while `recite-train.service` runs: step, hours of audio, letter error, GPU temperature |
@@ -30,6 +30,6 @@ meets: ordinary people on phone microphones.
 
 Start: `systemctl --user start recite-train`. Watch: `tail -f ~/recite-train/train.log`.
 
-Not done yet: tlog (needs `hf auth login` on the server and its terms accepted),
+Not done yet:
 RetaSy as a training source (split by speaker; the test half never trained on),
 training on 5-second windows cut mid-word, noise-only clips as silence.

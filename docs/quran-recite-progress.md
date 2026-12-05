@@ -339,9 +339,14 @@ data serves Recite, the training set never published.
   prepare and a three-minute trial follow by themselves.
 - Progress goes to Telegram through the server's own update bot: each
   stage's start and end, and an hourly line during training.
-- **Not ready:** tlog — the browser has no Hugging Face session, and a
-  login and its token are the maintainer's to make. RetaSy as a training
-  source, 5-second-window training and noise-as-silence are not written.
+- tlog: the maintainer logged in on the server and its terms are
+  accepted. All 351 usable shards (~340k phone recordings, ~58 GB) are
+  queued after the studio download; prepare checks every clip's label
+  with the published model and drops those that do not match, as the
+  author did. The 60 shards of `eval_tlog.py`'s test set are never
+  trained on.
+- **Not written yet:** RetaSy as a training source, 5-second-window
+  training, noise-as-silence.
 - The real run has not been started.
 
 ### Not verified
