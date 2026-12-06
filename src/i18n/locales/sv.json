@@ -3005,7 +3005,8 @@
     "resumeRebuildSub": "I ordning från i morgon, en del om dagen; det som går bra återgår till den långa cykeln",
     "reviewNext": "Nästa",
     "countIt": "Räkna det som reciterat",
-    "countItShort": "Räkna det"
+    "countItShort": "Räkna det",
+    "showAgain": "Visa texten igen"
   },
   "hadith": {
     "learn": "Lär dig",

@@ -3055,7 +3055,8 @@
     "resumeRebuildSub": "بالترتيب ابتداءً من الغد، حصة كل يوم؛ وما ثبت يعود إلى الدورة الطويلة",
     "reviewNext": "التالي",
     "countIt": "احتسبها مراجعة",
-    "countItShort": "احتسبها"
+    "countItShort": "احتسبها",
+    "showAgain": "أظهر النص من جديد"
   },
   "hadith": {
     "learn": "تعلّم",

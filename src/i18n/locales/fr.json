@@ -3006,7 +3006,8 @@
     "resumeRebuildSub": "Dans l’ordre à partir de demain, une part par jour ; ce qui va bien retourne au cycle long",
     "reviewNext": "Suivant",
     "countIt": "Le compter comme récité",
-    "countItShort": "Compter"
+    "countItShort": "Compter",
+    "showAgain": "Réafficher le texte"
   },
   "hadith": {
     "learn": "Apprendre",

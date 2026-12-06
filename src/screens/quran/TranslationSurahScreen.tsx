@@ -143,7 +143,7 @@ type AyahRow = {
 };
 
 /** Room the review bar takes at the foot of the list (#121). */
-const REVIEW_BAR_ROOM = 88;
+const REVIEW_BAR_ROOM = 112;
 
 type Props = {
   surah: SurahIndex;
@@ -1478,6 +1478,19 @@ export function TranslationSurahScreen({
                     total: hifzReview.to - hifzReview.from + 1,
                   })}
                 </Text>
+                {/* The way back to the read-over: stuck, or hidden too soon,
+                    the reader could only leave and come in again. Nothing is
+                    recorded by looking; "Hide and recite" starts afresh. */}
+                <Pressable
+                  testID="hifz-show-again"
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={() => setReciting(false)}
+                  style={({ pressed }) => [styles.reviewShow, pressed && { opacity: 0.6 }]}>
+                  <Text style={[styles.reviewShowText, { color: hifzInk(Boolean(palette.isDark)) }]} numberOfLines={1}>
+                    {t('hifz.showAgain', 'Show the text again')}
+                  </Text>
+                </Pressable>
               </View>
               {missed.length > 0 ? (
                 <Pressable
@@ -1747,6 +1760,8 @@ const styles = StyleSheet.create({
   reviewText: { flex: 1, minWidth: 0 },
   reviewTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
   reviewSub: { fontSize: TYPE.footnote.fontSize, marginTop: 1 },
+  reviewShow: { alignSelf: 'flex-start', marginTop: SPACING.xs },
+  reviewShowText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   reviewDone: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
   markRow: {
     flexDirection: 'row',

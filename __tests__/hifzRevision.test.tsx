@@ -220,6 +220,19 @@ describe('Hifz revision', () => {
     expect(texts(root)).toContain('Praise be to Allah');
   });
 
+  it('hidden, the text can be brought back without leaving: the read-over again, and nothing recorded', async () => {
+    const root = await open();
+    await check(root, 2);
+    expect(texts(root)).not.toContain(HAFS_FATIHA[3]);
+    await act(async () => root.root.findAll((n: any) => n.props.testID === 'hifz-show-again' && n.props.onPress)[0].props.onPress());
+    const shown = texts(root);
+    for (const ayah of HAFS_FATIHA) expect(shown).toContain(ayah);
+    expect(shown).toContain('Hide and recite');
+    // And hidden again, it starts afresh.
+    await act(async () => root.root.findAll((n: any) => n.props.testID === 'hifz-start-reciting' && n.props.onPress)[0].props.onPress());
+    for (const ayah of HAFS_FATIHA) expect(texts(root)).not.toContain(ayah);
+  });
+
   it('practice records nothing on Done; "Count it" grades it as a recitation', async () => {
     const root = await open({ id: 'p1', from: 1, to: 7, practice: true } as any);
     const count = root.root.findAll((n: any) => n.props.testID === 'hifz-count-practice' && n.props.onPress)[0];

@@ -3005,7 +3005,8 @@
     "resumeRebuildSub": "Ab morgen der Reihe nach, ein Teil pro Tag; was gut geht, kehrt in den langen Zyklus zurück",
     "reviewNext": "Weiter",
     "countIt": "Als rezitiert zählen",
-    "countItShort": "Zählen"
+    "countItShort": "Zählen",
+    "showAgain": "Text wieder anzeigen"
   },
   "hadith": {
     "learn": "Lernen",
