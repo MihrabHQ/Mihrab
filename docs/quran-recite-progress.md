@@ -386,6 +386,23 @@ data serves Recite, the training set never published.
   batches 150 s; the third trial had 2 skipped batches in 500 steps and
   recovered from both. Crop windows now decode only the window. A few
   tlog files are unreadable and are skipped.
+- **The first run stopped at step 13,600 (08:18)**: an item with almost
+  no audio gave CTC an input length of −1 (`apply_mihrab_short.py`).
+  **And it was making the model worse.** The published model and ours
+  (best of 13 validations) on the same validation set, letter error:
+
+  | | Published | After 13,600 steps at lr 1e-4 |
+  |---|---|---|
+  | All (2,839 clips) | 2.88 % | 3.25 % |
+  | Studio (1,156) | 0.22 % | 0.42 % |
+  | Iqra'Eval (658) | 2.89 % | 3.20 % |
+  | tlog (1,025) | 7.29 % | 7.99 % |
+
+  The published run ended at lr 8e-6 (cosine to 2 % of 4e-4); 1e-4 threw
+  it out of its minimum. Restarted 11:50 from the published weights at
+  **lr 2e-5, 2 epochs**. The first run is kept in
+  `runs/mihrab-lr1e-4-stopped`. The validation is whole clips: it cannot
+  show what the windows teach; the Mac's follower tests do.
 - The GPU holds 95–96 °C under load and slows itself at 99 °C; the
   maintainer's call is to let it. One of the laptop's two fans reads
   0 RPM.

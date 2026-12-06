@@ -1,6 +1,10 @@
 --- upstream/code/quran_asr/data.py	2026-12-05 18:56:40.318000919 +0100
-+++ code/quran_asr/data.py	2026-12-06 03:36:48.215965094 +0100
-@@ -6,7 +6,10 @@
++++ code/quran_asr/data.py	2026-12-06 11:40:49.684395289 +0100
+@@ -3,10 +3,16 @@
+ import os
+ import random
+ 
++import numpy as np
  import torch
  from torch.utils.data import Dataset, Sampler
  
@@ -9,10 +13,12 @@
 +
 +# Mihrab: no training clip longer than this after speed and tempo changes.
 +MAX_SECONDS = 240.0
++# Mihrab: no training item shorter than this (an empty one stopped the run with CTC length -1).
++MIN_SAMPLES = audio.SAMPLE_RATE // 2
  
  
  def read_manifest(path):
-@@ -24,6 +27,7 @@
+@@ -24,6 +30,7 @@
          self.seed = seed
          self.epoch = 0
          self.augment_on = True  # off for the first steps of training (see train.py)
@@ -20,7 +26,7 @@
  
      def __len__(self):
          return len(self.entries)
-@@ -44,21 +48,34 @@
+@@ -44,21 +51,38 @@
  
      def _item(self, i):
          e = self.entries[i]
@@ -43,6 +49,8 @@
 +            if plan:  # only the window is decoded: a 5 s window of a 4-minute ayah reads 5 s
 +                start, end, label = plan
 +                wave = mihrab.load_window(e["path"], start, end, speed)
++                if len(wave) < MIN_SAMPLES:  # Mihrab: a window that read (almost) nothing
++                    wave, label = audio.load(e["path"], speed=speed), e["text"]
 +            else:
 +                wave = audio.load(e["path"], speed=speed)
 +        if aug:
@@ -57,6 +65,8 @@
 -        else:
 -            rng = None
 -            wave = audio.load(e["path"])
++        if len(wave) < MIN_SAMPLES:  # Mihrab: CTC needs some frames; silence after the words is not a word
++            wave = np.pad(wave, (0, MIN_SAMPLES - len(wave)))
          feats = features.fbank(torch.from_numpy(wave))
 -        if self.spec_cfg is not None and rng is not None:
 +        if self.spec_cfg is not None and aug:
