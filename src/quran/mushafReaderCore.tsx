@@ -221,6 +221,8 @@ export type AyahMarkProps = {
   readingPosition: { surah: number; ayah: number } | null;
   khatmahPosition: { surah: number; ayah: number } | null;
   khatmahTarget: { surah: number; ayah: number } | null;
+  /** The range being drilled from the ayah sheet, washed on the page. */
+  playingRange: { surah: number; from: number; to: number } | null;
 };
 
 /**
@@ -691,6 +693,10 @@ export function useMushafReaderCore({
   // seeing yesterday's end — the pill naming one day while pressing it
   // finished another — until something else changed.
   const islamicDay = useIslamicDay();
+  // Keyed on its ends, not on the status object: the round counter moves
+  // inside the same range and must not re-tint the page.
+  const drilled = playback.range;
+  const rangeKey = drilled ? `${drilled.surah}:${drilled.from}:${drilled.to}` : '';
   const marks = useMemo<AyahMarkProps>(
     () => ({
       bookmarks: quran.bookmarks,
@@ -702,9 +708,16 @@ export function useMushafReaderCore({
       // The finish line for the portion in hand. Null with no plan, and
       // null once the book is read — there is nothing left to aim at.
       khatmahTarget: plan ? khatmahMarkerAyah(plan) : null,
+      playingRange: rangeKey
+        ? {
+            surah: Number(rangeKey.split(':')[0]),
+            from: Number(rangeKey.split(':')[1]),
+            to: Number(rangeKey.split(':')[2]),
+          }
+        : null,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quran.bookmarks, plan, readingKey, anchorBookmarkId, islamicDay],
+    [quran.bookmarks, plan, readingKey, anchorBookmarkId, islamicDay, rangeKey],
   );
 
   /**

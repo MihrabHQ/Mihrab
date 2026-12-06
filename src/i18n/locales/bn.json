@@ -1862,7 +1862,9 @@
     "playSurahN": "{{surah}} চালান",
     "repeatThisAyah": "এই আয়াত পুনরাবৃত্তি",
     "repeatSurah": "সূরা পুনরাবৃত্তি",
-    "rangeThisPage": "এই পৃষ্ঠা ({{from}}–{{to}})"
+    "rangeThisPage": "এই পৃষ্ঠা ({{from}}–{{to}})",
+    "rangePickOnPage": "পৃষ্ঠা থেকে শেষ বেছে নিন",
+    "rangePickHint": "যে আয়াতে পরিসর শেষ হবে সেটিতে চাপুন (আয়াত {{ayah}} থেকে)"
   },
   "reading": {
     "textSize": "লেখার আকার",

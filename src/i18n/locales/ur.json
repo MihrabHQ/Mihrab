@@ -1862,7 +1862,9 @@
     "playSurahN": "{{surah}} چلائیں",
     "repeatThisAyah": "یہ آیت دہرائیں",
     "repeatSurah": "سورت دہرائیں",
-    "rangeThisPage": "یہ صفحہ ({{from}}–{{to}})"
+    "rangeThisPage": "یہ صفحہ ({{from}}–{{to}})",
+    "rangePickOnPage": "صفحے پر اختتام چنیں",
+    "rangePickHint": "اس آیت پر ٹیپ کریں جہاں حصہ ختم ہوتا ہے (آیت {{ayah}} سے)"
   },
   "reading": {
     "textSize": "متن کا سائز",

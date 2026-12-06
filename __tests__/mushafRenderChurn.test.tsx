@@ -326,7 +326,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
     // a plan paced to a date is the day's own, and without it the marker
     // stayed on yesterday's end until something else changed.
     expect(core).toMatch(
-      /\[quran\.bookmarks, plan, readingKey, anchorBookmarkId, islamicDay\],?\s*\n\s*\);/,
+      /\[quran\.bookmarks, plan, readingKey, anchorBookmarkId, islamicDay, rangeKey\],?\s*\n\s*\);/,
     );
     expect(core).not.toMatch(/\}, \[quran\]\);/);
     expect(core).not.toMatch(/\[quran\.bookmarks, plan, quran\.lastRead\]/);

@@ -64,6 +64,8 @@ const ALPHA = {
   target: [0.22, 0.34],
   selected: [0.18, 0.3],
   playing: [0.22, 0.35],
+  /** The drilled range: the faintest wash there is, a ground and not a mark. */
+  range: [0.07, 0.14],
 } as const;
 
 /** `#rrggbb` at an opacity, as the colour string both renderers take. */
@@ -90,6 +92,8 @@ export type AyahMarkSources = {
   selected?: AyahRefLike | null;
   /** The ayah being recited. */
   playing?: AyahRefLike | null;
+  /** The range being drilled, first ayah to last — where the recitation will stop or turn back. */
+  playingRange?: { surah: number; from: number; to: number } | null;
   /** Every bookmark the reader has; only the ones on the page can match. */
   bookmarks?: readonly QuranBookmark[];
   /** The reading marker — where "Continue reading" leads (#41). */
@@ -126,6 +130,7 @@ const key = (surah: number, ayah: number) => `${surah}:${ayah}`;
 export function ayahTint({
   selected,
   playing,
+  playingRange,
   bookmarks,
   readingPosition,
   khatmahPosition,
@@ -145,6 +150,13 @@ export function ayahTint({
     marks.set(key(ref.surah, ref.ayah), withAlpha(color, alpha[night]));
   };
 
+  // Under everything: the range being drilled. Any real mark on one of its
+  // ayahs is drawn instead, and the ayah being recited stands out of it.
+  if (playingRange && playingRange.to - playingRange.from < 300) {
+    for (let a = playingRange.from; a <= playingRange.to; a++) {
+      put({ surah: playingRange.surah, ayah: a }, accentColor, ALPHA.range);
+    }
+  }
   // Weakest of all as a wash, because it has a second voice: on an ayah
   // that also carries a bookmark or a khatmah mark this colour yields to
   // theirs — a bookmark IS its colour, and would be lost under another —

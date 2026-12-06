@@ -1862,7 +1862,9 @@
     "playSurahN": "Putar {{surah}}",
     "repeatThisAyah": "Ulangi ayat ini",
     "repeatSurah": "Ulangi surah",
-    "rangeThisPage": "Halaman ini ({{from}}–{{to}})"
+    "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
+    "rangePickOnPage": "Pilih akhir di halaman",
+    "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})"
   },
   "reading": {
     "textSize": "Ukuran teks",

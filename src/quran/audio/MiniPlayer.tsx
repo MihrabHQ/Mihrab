@@ -58,7 +58,7 @@ export function MiniPlayer({
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { active, playing, loading, reciterId, gap, looping, needsDownload } =
+  const { active, playing, loading, reciterId, gap, looping, needsDownload, range } =
     usePlaybackStatus();
   const prefs = useQuranPrefs();
   // Only while someone is looking — see the hook. Listening from the
@@ -205,6 +205,16 @@ export function MiniPlayer({
                 style={[styles.stateChip, { backgroundColor: palette.controlBg }]}>
                 <Text style={[styles.stateChipLabel, { color: palette.text }]}>
                   {'↻ ∞'}
+                </Text>
+              </View>
+            ) : range && range.rounds > 1 ? (
+              // Which time round the drill is on: how much is left of it.
+              <View
+                testID="mini-player-round"
+                accessibilityLabel={`${t('quran.repeatRange', 'Repeat the range')} ${range.round}/${range.rounds}`}
+                style={[styles.stateChip, { backgroundColor: palette.controlBg }]}>
+                <Text style={[styles.stateChipLabel, { color: palette.text }]}>
+                  {`↻ ${range.round}/${range.rounds}`}
                 </Text>
               </View>
             ) : prefs.repeat.eachAyah > 1 ? (

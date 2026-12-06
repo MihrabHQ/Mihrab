@@ -1862,7 +1862,9 @@
     "playSurahN": "Spela {{surah}}",
     "repeatThisAyah": "Upprepa den här versen",
     "repeatSurah": "Upprepa suran",
-    "rangeThisPage": "Den här sidan ({{from}}–{{to}})"
+    "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
+    "rangePickOnPage": "Välj slutet på sidan",
+    "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})"
   },
   "reading": {
     "textSize": "Textstorlek",

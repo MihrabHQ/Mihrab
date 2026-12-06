@@ -96,6 +96,8 @@ export type MushafTextPageSurfaceProps = {
   khatmahPosition?: AyahRefLike | null;
   /** The ayah the khatmah portion in hand ends on. */
   khatmahTarget?: AyahRefLike | null;
+  /** The range being drilled (ayahMarks). */
+  playingRange?: { surah: number; from: number; to: number } | null;
   /** Called once when this page's font cannot be loaded. Glyph pages only —
    *  a bundled riwayah has no font to fail to fetch. */
   onUnavailable?: (page: number) => void;
@@ -451,6 +453,7 @@ function GlyphPageSurface({
   readingPosition,
   khatmahPosition,
   khatmahTarget,
+  playingRange,
   onUnavailable,
   onWordPress,
   onWordLongPress,
@@ -508,6 +511,7 @@ function GlyphPageSurface({
         readingPosition,
         khatmahPosition,
         khatmahTarget,
+        playingRange,
         accentColor,
         nightMode,
       }),
@@ -519,6 +523,7 @@ function GlyphPageSurface({
       readingPosition,
       khatmahPosition,
       khatmahTarget,
+      playingRange,
       accentColor,
       nightMode,
     ],
@@ -641,6 +646,7 @@ function UnicodePageSurface({
   readingPosition,
   khatmahPosition,
   khatmahTarget,
+  playingRange,
   onWordPress,
   onWordLongPress,
   tight = false,
@@ -669,6 +675,7 @@ function UnicodePageSurface({
         readingPosition,
         khatmahPosition,
         khatmahTarget,
+        playingRange,
         accentColor,
         nightMode,
       }),
@@ -680,6 +687,7 @@ function UnicodePageSurface({
       readingPosition,
       khatmahPosition,
       khatmahTarget,
+      playingRange,
       accentColor,
       nightMode,
     ],

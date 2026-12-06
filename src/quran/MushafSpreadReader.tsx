@@ -54,6 +54,7 @@ import {
   type KhatmahFinish,
   type MushafReaderProps,
 } from './mushafReaderCore';
+import { RangePickBanner } from './audio/RangePickBanner';
 import { AyahActionSheet } from './mushaf/AyahActionSheet';
 import {
   MushafIndexSidebar,
@@ -822,6 +823,8 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       {/* The word reader's chip: the held word's meaning, a tap from its card. */}
       <WordReaderChip riwayah={core.riwayah} hidden={core.sheetVisible} onOpen={core.openSelection} />
 
+      {/* While a range's end is being picked on the page (rangePick.ts). */}
+      <RangePickBanner />
       {/* The deferred selection: the mark on the page is drawn first. */}
       {core.sheetSelected ? (
         <AyahActionSheet

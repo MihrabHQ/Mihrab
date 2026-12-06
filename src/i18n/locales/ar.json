@@ -1866,7 +1866,9 @@
     "playSurahN": "تشغيل {{surah}}",
     "repeatThisAyah": "تكرار هذه الآية",
     "repeatSurah": "تكرار السورة",
-    "rangeThisPage": "هذه الصفحة ({{from}}–{{to}})"
+    "rangeThisPage": "هذه الصفحة ({{from}}–{{to}})",
+    "rangePickOnPage": "اختر النهاية من الصفحة",
+    "rangePickHint": "اضغط على الآية التي ينتهي عندها النطاق (من الآية {{ayah}})"
   },
   "reading": {
     "textSize": "حجم النص",

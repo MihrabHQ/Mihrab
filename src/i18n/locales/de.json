@@ -1862,7 +1862,9 @@
     "playSurahN": "{{surah}} abspielen",
     "repeatThisAyah": "Diese Ayah wiederholen",
     "repeatSurah": "Sure wiederholen",
-    "rangeThisPage": "Diese Seite ({{from}}–{{to}})"
+    "rangeThisPage": "Diese Seite ({{from}}–{{to}})",
+    "rangePickOnPage": "Ende auf der Seite wählen",
+    "rangePickHint": "Tippe auf die Ayah, mit der der Bereich endet (ab Ayah {{ayah}})"
   },
   "reading": {
     "textSize": "Schriftgröße",

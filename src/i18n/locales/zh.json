@@ -1862,7 +1862,9 @@
     "playSurahN": "播放 {{surah}}",
     "repeatThisAyah": "重复本节",
     "repeatSurah": "重复本章",
-    "rangeThisPage": "本页（{{from}}–{{to}}）"
+    "rangeThisPage": "本页（{{from}}–{{to}}）",
+    "rangePickOnPage": "在页面上选择结束处",
+    "rangePickHint": "点按范围结束的那一节（从第 {{ayah}} 节起）"
   },
   "reading": {
     "textSize": "文字大小",

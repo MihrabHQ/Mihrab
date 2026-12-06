@@ -1862,7 +1862,9 @@
     "playSurahN": "Play {{surah}}",
     "repeatThisAyah": "Repeat this ayah",
     "repeatSurah": "Repeat the surah",
-    "rangeThisPage": "This page ({{from}}–{{to}})"
+    "rangeThisPage": "This page ({{from}}–{{to}})",
+    "rangePickOnPage": "Pick the end on the page",
+    "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})"
   },
   "reading": {
     "textSize": "Text size",

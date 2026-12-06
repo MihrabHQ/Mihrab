@@ -126,6 +126,13 @@ export type PlaybackStatus = {
    * the surah file's (useProgressWhileActive, seekTo).
    */
   clip?: { start: number; end: number } | null;
+  /**
+   * The range being drilled from the ayah sheet (`playRange` with its
+   * repeats), and which time round it is on. The page washes these ayahs
+   * so it is plain where the recitation will stop or turn back, and the
+   * player says "2/3". `rounds` 0 is until stopped. Null for a listen.
+   */
+  range?: { surah: number; from: number; to: number; round: number; rounds: number } | null;
 };
 
 const IDLE: PlaybackStatus = {
@@ -138,6 +145,7 @@ const IDLE: PlaybackStatus = {
   looping: false,
   needsDownload: null,
   clip: null,
+  range: null,
 };
 
 let status: PlaybackStatus = IDLE;
@@ -152,7 +160,26 @@ const listeners = new Set<() => void>();
  */
 let currentDrill: { surah: number; from: number; to: number } | null = null;
 
+/** The last ayah of the drilled range that began playing — see `noteRangeTrack`. */
+let lastRangeAyah: number | null = null;
+
+/**
+ * A track of the drilled range began. A new round is the range's last
+ * ayah giving way to its first; a one-ayah range counts every start.
+ */
+function noteRangeTrack(ref: AyahRef): void {
+  const r = status.range;
+  if (!r || ref.surah !== r.surah) return;
+  const prev = lastRangeAyah;
+  lastRangeAyah = ref.ayah;
+  const turned = r.to > r.from ? prev === r.to && ref.ayah === r.from : prev != null;
+  if (!turned) return;
+  const round = r.rounds > 0 ? Math.min(r.rounds, r.round + 1) : r.round + 1;
+  if (round !== r.round) setStatus({ range: { ...r, round } });
+}
+
 function drillEndedAt(active: AyahRef | null): void {
+  if (status.range) setStatus({ range: null });
   const d = currentDrill;
   currentDrill = null;
   if (!d || !active) return;
@@ -330,6 +357,7 @@ async function ensureSetup(): Promise<void> {
       const ref = e.track && !resting ? parseTrackId(String(e.track.id)) : null;
       if (resting) setStatus({ resting: true });
       else setStatus({ active: ref, resting: false, clip: clipOf(e.track) });
+      if (ref && !resting) noteRangeTrack(ref);
       if (ref && !resting) {
         lastActiveId = String(e.track!.id);
         void checkClipFile(e.track, ref);
@@ -1503,6 +1531,7 @@ async function setLoop(on: boolean): Promise<void> {
  */
 export async function playAyahOnRepeat(surah: number, ayah: number): Promise<void> {
   currentDrill = null;
+  if (status.range) setStatus({ range: null });
   if (!findSurah(surah)) return;
   await ensureSetup();
   endListening();
@@ -1554,7 +1583,7 @@ export async function playRange(
   // A choice that can no longer be played answers with the default voice.
   const reciterId = findReciter(opts.reciterId ?? prefs.reciterId).id;
   queueRiwayah = resolveRiwayah(prefs.riwayah);
-  setStatus({ reciterId, loading: true, gap: null, needsDownload: null });
+  setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
   let refs = expandRange(from, to);
   if (
     await blockedByDownload(reciterId, refs, () => playRange(from, to, opts))
@@ -1564,8 +1593,18 @@ export async function playRange(
   let repeating = false;
   let restFactor = 0;
   currentDrill = null;
+  lastRangeAyah = null;
+  let drilled: PlaybackStatus['range'] = null;
   if (opts.useRepeats !== false) {
     const { eachAyah, range, pauseFactor } = opts.repeat ?? prefs.repeat;
+    if (from.surah === to.surah) {
+      const single = from.ayah === to.ayah;
+      // One ayah has no rounds of its own: each repeat of it is one.
+      const rounds = opts.loop ? 0 : Math.max(1, Math.floor(range)) * (single ? Math.max(1, Math.floor(eachAyah)) : 1);
+      if (!single || rounds !== 1) {
+        drilled = { surah: from.surah, from: from.ayah, to: to.ayah, round: 1, rounds };
+      }
+    }
     refs = applyRepeats(refs, eachAyah, range);
     repeating = eachAyah > 1;
     // Only a drill rests: a range heard once is a listen.
@@ -1587,7 +1626,7 @@ export async function playRange(
   await addAtStart(tracks);
   await TrackPlayer.setRate(prefs.playbackRate);
   await TrackPlayer.play();
-  setStatus({ active: from, playing: true, resting: false });
+  setStatus({ active: from, playing: true, resting: false, range: drilled });
 }
 
 /**
@@ -1657,7 +1696,7 @@ export async function listenFrom(
   queueRiwayah = resolveRiwayah(prefs.riwayah);
   // A new listen: whatever the last one stopped short of is not this one's.
   listenStopsAt = null;
-  setStatus({ reciterId, loading: true, gap: null, needsDownload: null });
+  setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
   const start = { surah, ayah: Math.max(1, Math.min(ayahsIn(surah), ayah)) };
   if (
     await blockedByDownload(reciterId, [start], () => listenFrom(surah, ayah))
@@ -1736,7 +1775,7 @@ export async function stopPlayback(): Promise<void> {
   if (!setupPromise) return; // never started — nothing to stop
   await TrackPlayer.reset();
   await setLoop(false);
-  setStatus({ active: null, playing: false, loading: false });
+  setStatus({ active: null, playing: false, loading: false, range: null });
 }
 
 /**

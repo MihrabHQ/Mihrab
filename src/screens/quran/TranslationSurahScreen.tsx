@@ -85,6 +85,7 @@ import {
 import { usePlaybackStatus } from '../../quran/audio/playback';
 import { useActiveWordIndex } from '../../quran/audio/useWordTiming';
 import { countedWordIndices } from '../../quran/audio/countedWords';
+import { RangePickBanner } from '../../quran/audio/RangePickBanner';
 import { AyahActionSheet } from '../../quran/mushaf/AyahActionSheet';
 import { MiniPlayer } from '../../quran/audio/MiniPlayer';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
@@ -1429,6 +1430,8 @@ export function TranslationSurahScreen({
         />
       ) : null}
 
+      {/* While a range's end is being picked on the page (rangePick.ts). */}
+      <RangePickBanner />
       {selectedAyah != null ? (
         <AyahActionSheet
           visible={sheetVisible}

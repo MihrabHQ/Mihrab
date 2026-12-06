@@ -1863,7 +1863,9 @@
     "playSurahN": "Reproducir {{surah}}",
     "repeatThisAyah": "Repetir esta aleya",
     "repeatSurah": "Repetir la sura",
-    "rangeThisPage": "Esta página ({{from}}–{{to}})"
+    "rangeThisPage": "Esta página ({{from}}–{{to}})",
+    "rangePickOnPage": "Elegir el final en la página",
+    "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})"
   },
   "reading": {
     "textSize": "Tamaño del texto",

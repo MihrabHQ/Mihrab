@@ -1862,7 +1862,9 @@
     "playSurahN": "{{surah}} oynat",
     "repeatThisAyah": "Bu ayeti tekrarla",
     "repeatSurah": "Sureyi tekrarla",
-    "rangeThisPage": "Bu sayfa ({{from}}–{{to}})"
+    "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
+    "rangePickOnPage": "Bitişi sayfadan seç",
+    "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)"
   },
   "reading": {
     "textSize": "Metin boyutu",

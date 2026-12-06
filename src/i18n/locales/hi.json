@@ -1862,7 +1862,9 @@
     "playSurahN": "{{surah}} चलाएँ",
     "repeatThisAyah": "यह आयत दोहराएँ",
     "repeatSurah": "सूरह दोहराएँ",
-    "rangeThisPage": "यह पृष्ठ ({{from}}–{{to}})"
+    "rangeThisPage": "यह पृष्ठ ({{from}}–{{to}})",
+    "rangePickOnPage": "पृष्ठ पर अंत चुनें",
+    "rangePickHint": "उस आयत पर टैप करें जहाँ सीमा समाप्त होती है (आयत {{ayah}} से)"
   },
   "reading": {
     "textSize": "पाठ का आकार",

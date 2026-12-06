@@ -1863,7 +1863,9 @@
     "playSurahN": "Lire {{surah}}",
     "repeatThisAyah": "Répéter ce verset",
     "repeatSurah": "Répéter la sourate",
-    "rangeThisPage": "Cette page ({{from}}–{{to}})"
+    "rangeThisPage": "Cette page ({{from}}–{{to}})",
+    "rangePickOnPage": "Choisir la fin sur la page",
+    "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})"
   },
   "reading": {
     "textSize": "Taille du texte",

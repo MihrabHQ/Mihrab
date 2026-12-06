@@ -12,6 +12,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { findSurah } from '../quran';
 import { ayahCountForRiwayah, findPageForAyah, pageMetaIn } from '../pages';
 import { hydratePlayChoices, playChoiceFor, rememberPlayChoice } from './playChoice';
+import { startRangePick } from './rangePick';
 import { resolveRiwayah } from '../riwayat';
 import { surahName } from '../surahName';
 import { findReciter, isWholeSurah } from './reciters';
@@ -50,6 +51,11 @@ type Props = {
   ayah?: number;
   /** Called right before playback starts (to dismiss the host sheet). */
   onStartPlayback?: () => void;
+  /**
+   * A range whose two ends were tapped on the page (rangePick.ts): the
+   * sheet opens on Range with it filled in.
+   */
+  presetRange?: AyahRange | null;
   /** Offer "Hide while reviewing" — only where it does something (the translation view). */
   showHideForReview?: boolean;
 };
@@ -85,6 +91,7 @@ export function RecitationControls({
   surahNumber,
   ayah,
   onStartPlayback,
+  presetRange,
   showHideForReview = false,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -246,6 +253,18 @@ export function RecitationControls({
       cancelled = true;
     };
   }, [surahNumber, defaultFrom, defaultTo, tapped, ayahs]);
+
+  // Both ends were tapped on the page: that is the range, whatever was
+  // remembered. After the reset above, so it is what is left standing.
+  const presetFrom = presetRange?.from ?? 0;
+  const presetTo = presetRange?.to ?? 0;
+  useEffect(() => {
+    if (!presetFrom || !presetTo) return;
+    touched.current = true;
+    setMode('range');
+    setFromText(String(Math.max(1, Math.min(ayahs, presetFrom))));
+    setToText(String(Math.max(1, Math.min(ayahs, presetTo))));
+  }, [presetFrom, presetTo, ayahs, surahNumber]);
 
   const rangeBox = (field: 'from' | 'to') => {
     const value = field === 'from' ? fromText : toText;
@@ -470,6 +489,24 @@ export function RecitationControls({
               offhand that al-Baqarah has 286 ayahs. Each shows only while
               the boxes say something else. */}
           <View style={styles.quickRow}>
+            {/* The end by pointing at it: the sheet closes, the next ayah
+                tapped in this surah is the other end, and the sheet comes
+                back with the range filled in (rangePick.ts). */}
+            <Pressable
+              testID="recitation-range-pick"
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => {
+                setEditing(null);
+                Keyboard.dismiss();
+                startRangePick(surahNumber, range.from);
+                onStartPlayback?.();
+              }}
+              style={styles.toLast}>
+              <Text style={[styles.toLastText, { color: palette.accentSolid }]}>
+                {t('quran.rangePickOnPage', 'Pick the end on the page')}
+              </Text>
+            </Pressable>
             {pageSpan && (range.from !== pageSpan.from || range.to !== pageSpan.to) ? (
               <Pressable
                 testID="recitation-range-this-page"

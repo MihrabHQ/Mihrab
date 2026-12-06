@@ -94,7 +94,8 @@ import {
   queueQuranDownload,
   subscribeQuranDownload,
 } from '../quranDownloadManager';
-import { RecitationControls } from '../audio/RecitationControls';
+import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
+import { takeRangePick } from '../audio/rangePick';
 import { ShareAyahModal } from './ShareAyahModal';
 import { ShareAyahRangeSheet } from './ShareAyahRangeSheet';
 import {
@@ -580,14 +581,26 @@ export function AyahActionSheet({
     }
   }, [visible]);
 
+  // A range's end was being picked on the page (rangePick.ts) and this is
+  // the ayah tapped: the sheet opens on Play with the range filled in.
+  const [pickedRange, setPickedRange] = useState<AyahRange | null>(null);
+  useEffect(() => {
+    if (!visible) {
+      setPickedRange(null);
+      return;
+    }
+    const picked = takeRangePick(openedSurah, openedAyah);
+    if (picked) setPickedRange(picked);
+  }, [visible, openedSurah, openedAyah]);
+
   // Scroll to the recitation section when opened from the header button.
   useEffect(() => {
-    if (!visible || !scrollToAudio) return;
+    if (!visible || !(scrollToAudio || pickedRange)) return;
     const timer = setTimeout(() => {
       scrollRef.current?.scrollTo({ y: audioSectionY.current, animated: true });
     }, 250);
     return () => clearTimeout(timer);
-  }, [visible, scrollToAudio]);
+  }, [visible, scrollToAudio, pickedRange]);
 
   useEffect(() => {
     if (!visible || !tafsirOpen) return;
@@ -1873,6 +1886,7 @@ export function AyahActionSheet({
               surahNumber={surah}
               ayah={ayah}
               onStartPlayback={onClose}
+              presetRange={pickedRange}
               showHideForReview={showHideForReview}
             />
           </View>
