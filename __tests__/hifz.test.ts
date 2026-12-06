@@ -18,6 +18,7 @@ import {
   resumeHifz,
   weekAhead,
   EMPTY_HIFZ,
+  HIFZ_REV,
   hifzStock,
   markRange,
   markSurah,
@@ -621,6 +622,119 @@ describe('away, weak, forgotten', () => {
     expect(juz30().laid).toBe(2);
     // Marking more onto stock that was never re-laid does it, and owes the word.
     expect(markSurah(scattered, 77, TODAY, NOW + 3, 'known').laid).toBe(1);
+  });
+});
+
+describe('taking stock away, and a device on an older build', () => {
+  const juz30 = () => markRange(EMPTY_HIFZ, ayahIndexOf(78, 1), ayahIndexOf(114, 6), TODAY, NOW, 'known');
+  const layout = (s: HifzState) =>
+    [...s.portions].sort((a, b) => a.start - b.start).map(p => `${portionSpan(p).surah}:${daysBetween(TODAY, p.due)}`);
+  /** The longest run of days in the cycle with nothing due. */
+  const longestGap = (s: HifzState) => {
+    const days = [...new Set(s.portions.map(p => daysBetween(TODAY, p.due)))].sort((a, b) => a - b);
+    return Math.max(...days.map((d, k) => (k === 0 ? d - 1 : d - days[k - 1] - 1)));
+  };
+
+  it('a mark that is undone is undone: no hole where the surahs were, the rest where it was', () => {
+    // What happened on the phone on 6 December: two surahs before Juz' 30
+    // marked and unmarked. It left five empty days and moved every share.
+    const s = juz30();
+    let slip = markSurah(s, 64, TODAY, NOW + 1, 'known');
+    slip = markSurah(slip, 65, TODAY, NOW + 2, 'known');
+    expect(longestGap(unmarkSurah(unmarkSurah(slip, 64, NOW + 3), 65, NOW + 4))).toBeLessThanOrEqual(2);
+    slip = unmarkSurah(unmarkSurah(slip, 64, NOW + 3), 65, NOW + 4);
+    expect(slip.portions.map(p => p.id)).toEqual(s.portions.map(p => p.id));
+    expect(layout(slip)).toEqual(layout(s));
+    // The same through the Remove button, and its Undo.
+    const one = s.portions.find(p => portionSpan(p).surah === 90)!;
+    const without = removePortion(s, one.id, NOW + 5);
+    expect(longestGap(without)).toBeLessThanOrEqual(2);
+    const back = restorePortion(without, one, TODAY, NOW + 6);
+    expect(layout(back)).toEqual(layout(s));
+    // What is being learned comes and goes without touching the rota.
+    const lesson = markSurah(s, 67, TODAY, NOW + 7);
+    expect(layout(unmarkSurah(lesson, 67, NOW + 8))).toEqual(layout(s));
+  });
+
+  /**
+   * What 2.42.0 writes back after reading a blob: the fields it knows, no
+   * more (its `coerceHifz` and `mergeHifz`, v2.42.0:src/quran/hifz.ts).
+   * It does not cut or join portions; it rebuilds the preferences.
+   */
+  const through242 = (s: HifzState, change?: Partial<HifzState>): HifzState => {
+    const cap = s.cap === 7 || s.cap === 14 || s.cap === 30 ? s.cap : undefined;
+    const budget = s.budget === undefined ? undefined : Math.max(1, Math.min(20, Math.round(s.budget)));
+    return {
+      portions: s.portions.map(({ missed: _m, ...p }) => ({ ...p, interval: Math.min(30, p.interval) })),
+      ...(s.removed ? { removed: s.removed } : {}),
+      ...(cap !== undefined ? { cap } : {}),
+      ...(budget !== undefined ? { budget } : {}),
+      ...(s.prefsUpdatedAt ? { prefsUpdatedAt: s.prefsUpdatedAt } : {}),
+      ...change,
+    };
+  };
+
+  it('a round trip through an older build loses nothing here', () => {
+    let s: HifzState = { ...juz30(), rev: HIFZ_REV };
+    s = setDays(s, [1, 3, 5], TODAY, NOW + 1);
+    s = setCap(s, 20, TODAY, NOW + 2);
+    s = setBudget(s, 1.5, NOW + 3);
+    s = pauseHifz(s, TODAY, NOW + 4);
+    s = { ...s, portions: s.portions.map((p, k) => (k === 0 ? { ...p, missed: [p.start] } : p)) };
+    const old = through242(s);
+    expect(old.days).toBeUndefined();
+    // Either way round, it is still what it was.
+    expect(mergeHifz(s, old)).toEqual(s);
+    expect(mergeHifz(old, s)).toEqual(s);
+  });
+
+  it('a cycle changed on the older device arrives; the days and the pause it never knew of stay', () => {
+    let s: HifzState = { ...juz30(), rev: HIFZ_REV };
+    s = pauseHifz(setDays(s, [1, 3, 5], TODAY, NOW + 1), TODAY, NOW + 2);
+    const old = through242(s, { cap: 14, prefsUpdatedAt: NOW + 50 });
+    for (const m of [mergeHifz(s, old)!, mergeHifz(old, s)!]) {
+      expect(m.cap).toBe(14);
+      expect(m.days).toEqual([1, 3, 5]);
+      expect(m.pausedAt).toBe(TODAY);
+      expect(m.rev).toBe(HIFZ_REV);
+      // Nothing waits longer than the cycle that arrived.
+      expect(m.portions.every(p => p.interval <= 14)).toBe(true);
+    }
+    // Between two builds that both know them, the newer preferences are simply the newer.
+    const cleared = { ...setDays(resumeHifz(s, TODAY, NOW + 60), null, TODAY, NOW + 61), rev: HIFZ_REV };
+    expect(mergeHifz(s, cleared)!.days).toBeUndefined();
+    expect(mergeHifz(s, cleared)!.pausedAt).toBeUndefined();
+  });
+
+  it('what the older device marks or joins is cut to the grid here, the same on every device', () => {
+    const s: HifzState = { ...markSurah(EMPTY_HIFZ, 67, TODAY, NOW, 'known'), rev: HIFZ_REV };
+    expect(s.portions).toHaveLength(2);
+    // 2.42.0 marks a whole surah as one portion…
+    const whole: HifzPortion = {
+      id: 'k',
+      start: ayahIndexOf(68, 1),
+      end: ayahIndexOf(68, 52),
+      interval: 30,
+      due: addDays(TODAY, 9),
+      reviews: [],
+      memorisedAt: NOW + 5,
+      updatedAt: NOW + 5,
+    };
+    // …and "memorised up to here" there joins this build's two portions of
+    // al-Mulk into one, with a tombstone for the other.
+    const [a, b] = s.portions;
+    const joined: HifzPortion = { ...a, end: b.end, updatedAt: NOW + 6 };
+    const old = through242({ portions: [joined, whole], removed: [{ id: b.id, at: NOW + 6 }], prefsUpdatedAt: s.prefsUpdatedAt });
+    const m1 = mergeHifz(s, old)!;
+    const m2 = mergeHifz(old, s)!;
+    expect(m1).toEqual(m2);
+    // Al-Mulk is two portions again (a new id for the second: the old one was removed there)…
+    const mulk = m1.portions.filter(p => portionSpan(p).surah === 67);
+    expect(mulk.map(p => p.id)).toEqual([a.id, `${a.id}.1`]);
+    // …al-Qalam is cut by the page, and it all stays put on the next round.
+    expect(m1.portions.filter(p => portionSpan(p).surah === 68).length).toBeGreaterThan(1);
+    expect(mergeHifz(m1, through242(m1))).toEqual(m1);
+    expect(mergeHifz(m1, old)).toEqual(m1);
   });
 });
 

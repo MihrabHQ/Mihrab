@@ -91,7 +91,17 @@ export type HifzState = {
   pausedAt?: string;
   /** When cap or budget last changed, for the merge. */
   prefsUpdatedAt?: number;
+  /**
+   * Written by a build that knows `days` and `pausedAt` (2). A copy
+   * without it came through a build that does not: that build drops the
+   * two fields from whatever it writes, so their absence there says
+   * nothing — see `mergeHifz`.
+   */
+  rev?: number;
 };
+
+/** The revision this build writes (`HifzState.rev`). */
+export const HIFZ_REV = 2;
 
 export const HIFZ_INTERVALS = [1, 3, 7, 14, 30] as const;
 export const HIFZ_DEFAULT_CAP: HifzCap = 30;
@@ -771,10 +781,29 @@ export function unmarkRange(state: HifzState, start: number, end: number, now: n
     }
   }
   const kept = new Set(pieces.map(p => p.id));
-  return {
+  const out: HifzState = {
     ...next,
     portions: [...next.portions.filter(p => !kept.has(p.id)), ...pieces].sort((a, b) => a.start - b.start),
   };
+  return closeRota(state, out, inside, now);
+}
+
+/**
+ * OLD STOCK TAKEN AWAY CLOSES THE GAP IT LEAVES.
+ *
+ * The rota gives each day a share of what is held. Take two surahs out
+ * and their days used to stay empty, with every other day still carrying
+ * the larger share it was given when they were in: on the maintainer's
+ * phone, two surahs marked and unmarked by a slip of the hand left five
+ * empty days in the middle of the cycle and moved the rest for good. A
+ * mark that is undone has to be undone. So when what goes was in the old
+ * strand, the rota is laid again — the same rule as when stock is added,
+ * moving what stays as little as it can.
+ */
+function closeRota(before: HifzState, after: HifzState, gone: readonly HifzPortion[], now: number): HifzState {
+  const cap = capOf(before);
+  if (!gone.some(p => strandOf(p, cap) === 'old')) return after;
+  return relayOld(after, dayOf(now), now);
 }
 
 /** Take a surah out of the stock: every portion in it, and the parts of portions that reach into it. */
@@ -803,11 +832,14 @@ export function restorePortion(state: HifzState, p: HifzPortion, today: string, 
   if (state.portions.some(q => q.start <= p.end && q.end >= p.start)) {
     return markRange(state, p.start, p.end, today, now);
   }
-  return { ...state, portions: [...state.portions, { ...p, updatedAt: now }].sort((a, b) => a.start - b.start) };
+  const back: HifzState = { ...state, portions: [...state.portions, { ...p, updatedAt: now }].sort((a, b) => a.start - b.start) };
+  // Back in the rota at its place, as when it was first marked.
+  return strandOf(p, capOf(state)) === 'old' ? relayOld(back, today, now, new Set([p.id])) : back;
 }
 
 export function removePortion(state: HifzState, id: string, now: number): HifzState {
-  return remove(state, [id], now);
+  const gone = state.portions.filter(p => p.id === id);
+  return closeRota(state, remove(state, [id], now), gone, now);
 }
 
 /**
@@ -1055,6 +1087,7 @@ export function coerceHifz(raw: unknown): HifzState | null {
     typeof r.cap === 'number' && Number.isInteger(r.cap) && r.cap >= HIFZ_MIN_CAP && r.cap <= HIFZ_MAX_CAP ? r.cap : undefined;
   const laid = r.laid === 1 || r.laid === 2 ? r.laid : undefined;
   const pausedAt = typeof r.pausedAt === 'string' && DAY_RE.test(r.pausedAt) ? r.pausedAt : undefined;
+  const rev = r.rev === HIFZ_REV ? HIFZ_REV : undefined;
   const dayList = Array.isArray(r.days)
     ? [...new Set(r.days.filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
     : [];
@@ -1074,6 +1107,7 @@ export function coerceHifz(raw: unknown): HifzState | null {
     ...(pausedAt !== undefined ? { pausedAt } : {}),
     ...(laid !== undefined ? { laid } : {}),
     ...(prefsUpdatedAt !== undefined ? { prefsUpdatedAt } : {}),
+    ...(rev !== undefined ? { rev } : {}),
   };
 }
 
@@ -1086,26 +1120,48 @@ export function coerceHifz(raw: unknown): HifzState | null {
 export function mergeHifz(local: HifzState | undefined, incoming: HifzState | undefined): HifzState | undefined {
   if (!local) return incoming;
   if (!incoming) return local;
+  // A tie keeps the local copy — unless only the incoming one was written
+  // by a build that knows everything this one does: then it is the fuller
+  // of two copies of the same moment (the other has been through an older
+  // build, which drops what it does not know).
+  const theirsFuller = incoming.rev === HIFZ_REV && local.rev !== HIFZ_REV;
   const byId = new Map(local.portions.map(p => [p.id, p]));
   for (const p of incoming.portions) {
     const mine = byId.get(p.id);
-    if (!mine || p.updatedAt > mine.updatedAt) byId.set(p.id, p);
+    if (!mine || p.updatedAt > mine.updatedAt || (theirsFuller && p.updatedAt === mine.updatedAt)) byId.set(p.id, p);
   }
   const scaled = pageScaled([...byId.values()], mergeRemovals(local.removed ?? [], incoming.removed ?? []));
-  const portions = scaled.portions;
   const removed = scaled.removed;
-  const theirsNewer = (incoming.prefsUpdatedAt ?? 0) > (local.prefsUpdatedAt ?? 0);
+  // A build before the 10- and 20-day cycles schedules to 30 days whatever
+  // the cycle is: what it recited comes back within the cycle here.
+  const theirsNewer =
+    (incoming.prefsUpdatedAt ?? 0) > (local.prefsUpdatedAt ?? 0) ||
+    (theirsFuller && (incoming.prefsUpdatedAt ?? 0) === (local.prefsUpdatedAt ?? 0));
+  const cycle = (theirsNewer ? incoming.cap : local.cap) ?? HIFZ_DEFAULT_CAP;
+  const portions = scaled.portions.map(p => (p.interval > cycle ? { ...p, interval: cycle } : p));
   const prefs = theirsNewer ? incoming : local;
+  /**
+   * `days` and `pausedAt` from a copy that could have written them. A
+   * build before them rebuilds the preferences from the fields it knows,
+   * so a cycle changed on such a device arrives newer and WITHOUT them —
+   * which used to read as "every day" and "not paused": a pause ended in
+   * silence, with everything behind. When the newer side lacks the mark
+   * (`rev`) and the other has it, the two fields are the other side's.
+   */
+  const other = theirsNewer ? local : incoming;
+  const knows = prefs.rev === HIFZ_REV || other.rev !== HIFZ_REV ? prefs : other;
+  const rev = local.rev === HIFZ_REV || incoming.rev === HIFZ_REV ? HIFZ_REV : undefined;
   const prefsUpdatedAt = Math.max(local.prefsUpdatedAt ?? 0, incoming.prefsUpdatedAt ?? 0);
   return {
     portions,
     ...(removed.length > 0 ? { removed } : {}),
     ...(prefs.cap !== undefined ? { cap: prefs.cap } : {}),
     ...(prefs.budget !== undefined ? { budget: prefs.budget } : {}),
-    ...(prefs.days !== undefined ? { days: prefs.days } : {}),
-    ...(prefs.pausedAt !== undefined ? { pausedAt: prefs.pausedAt } : {}),
+    ...(knows.days !== undefined ? { days: knows.days } : {}),
+    ...(knows.pausedAt !== undefined ? { pausedAt: knows.pausedAt } : {}),
     // Laid out once is laid out, and told once is told: the further of the two.
     ...(Math.max(local.laid ?? 0, incoming.laid ?? 0) >= 1 ? { laid: Math.max(local.laid ?? 0, incoming.laid ?? 0) } : {}),
     ...(prefsUpdatedAt > 0 ? { prefsUpdatedAt } : {}),
+    ...(rev !== undefined ? { rev } : {}),
   };
 }

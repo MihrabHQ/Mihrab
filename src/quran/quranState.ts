@@ -46,7 +46,7 @@ import {
   resetKhatmahGapMemo,
 } from './khatmahProgress';
 import { KHATMAH_MARK_LIMIT } from './khatmahEdits';
-import { coerceHifz, type HifzState } from './hifz';
+import { coerceHifz, HIFZ_REV, type HifzState } from './hifz';
 
 /** The Quran blob's key. Exported so the snapshot layer names it once. */
 export const QURAN_STORAGE_KEY = 'mihrab.quran.v1';
@@ -806,14 +806,17 @@ export function updateQuranState(
 /** Change the reader's Hifz (`hifz.ts`); a result with nothing in it drops the key. */
 export function updateHifz(updater: (prev: HifzState) => HifzState): void {
   updateQuranState(prev => {
-    const next = updater(prev.hifz ?? { portions: [] });
+    const before = prev.hifz ?? { portions: [] };
+    const next = updater(before);
     const kept = coerceHifz(next);
     if (!kept) {
       const rest = { ...prev };
       delete rest.hifz;
       return rest;
     }
-    return { ...prev, hifz: kept };
+    // Whatever this build writes carries its mark (`HifzState.rev`), so a
+    // merge can tell this copy from one an older build rewrote.
+    return { ...prev, hifz: next === before ? kept : { ...kept, rev: HIFZ_REV } };
   });
 }
 

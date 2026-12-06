@@ -106,3 +106,41 @@ from a review.
 **Still not done:** R6 as one list across surahs (a run goes surah by
 surah, each on the reader's screen in turn) with a per-page grade sheet;
 ḥizb chips (above); R11, by ear, which waits for Recite.
+
+## The rota that moved on the phone, and older builds (2026-12-06, night)
+
+**What happened.** Between 22:41 and 22:59 the maintainer's rota changed:
+tomorrow's share went from al-Qāriʿah – al-ʿAṣr to al-Humazah – Quraysh,
+and days 5–9 of the cycle were empty. Reproduced exactly in a test: two
+adjacent surahs before Juz' 30 (64–65, 65–66 or 60–61 all give it) marked
+as known and unmarked again. The marks were the agent's scripted swipes on
+the surah grid landing as taps. Nothing was lost; but the rota had been
+re-laid for 27 pages and stayed that way for 23.
+
+**The fault it showed.** Taking old stock away did not re-lay the rota.
+Fixed (`closeRota`): unmarking, Remove and its Undo lay it again by the
+same rule as adding. A mark that is undone now leaves the layout exactly
+as it was (`hifz.test.ts`, "a mark that is undone is undone").
+
+**Lesson for testing on the phone:** no flings. Scroll with slow drags
+from the screen's edge, where nothing is pressable; tap by test id.
+
+**Older builds (2.42.0) on the same account.** Read from the tag: that
+build neither cuts nor joins portions, so there is no tug-of-war over
+the grid — what it marks or joins is cut here, once, the same on every
+device. What it does do is rebuild the preferences from the fields it
+knows, dropping `days` and `pausedAt`, and schedule to 30 days whatever
+the cycle. So:
+
+- `rev: 2` marks a copy this build wrote (`updateHifz`). In `mergeHifz`,
+  `days` and `pausedAt` come from the side that has the mark when the
+  newer side lacks it, and a tie goes to the marked copy.
+- intervals longer than the cycle are brought down to it on merge.
+
+Tested with a function that writes what 2.42.0 writes (`through242`):
+a round trip loses nothing; a cycle changed on the old device arrives and
+the days and the pause stay; what the old device marks whole or joins is
+cut to the grid identically on both sides and stays put.
+
+**Not tested:** two real devices on two builds. The above is the old
+build's code read and replayed, not the old build run.
