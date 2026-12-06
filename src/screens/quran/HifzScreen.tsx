@@ -183,7 +183,10 @@ function HifzScreenPage() {
       scrollY.current = y;
       scroller.current?.scrollTo({ y, animated: false });
     });
-  }, [hifz]);
+    // Every render, not only when the stock changes: "Show all" changes the
+    // height too, and a stale height made the next tap in the grid jump by
+    // the whole length of the list (seen on the phone).
+  });
 
   const toggleSurah = (n: number) => {
     picking();
