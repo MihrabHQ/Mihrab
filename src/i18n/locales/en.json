@@ -2979,7 +2979,7 @@
     "suggested": "Suggested",
     "budgetAuto": "Automatic",
     "pagesN": "{{pages}} pages",
-    "paceLine": "What you hold needs about {{pages}} pages a day to come round every {{days}} days.",
+    "paceLine": "Your revision needs about {{pages}} pages a day as it stands; everything comes round at least every {{days}} days.",
     "paceLow": "At {{amount}} a day it will fall behind. Choose more, a longer cycle, or Automatic.",
     "daysTitle": "Days you recite",
     "behind": "You are {{pages}} pages behind.",

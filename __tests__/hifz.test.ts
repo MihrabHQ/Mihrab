@@ -49,6 +49,7 @@ import {
   type HifzState,
 } from '../src/quran/hifz';
 import { hifzPagesOf, sameHifzCell } from '../src/quran/hifzPages';
+import { hifzRunName } from '../src/quran/hifzLabels';
 import { ayahIndexOf } from '../src/quran/ayahIndex';
 import { mergeQuran } from '../src/sync/merge';
 import { coerceQuranState, DEFAULT_QURAN_STATE } from '../src/quran/quranState';
@@ -735,6 +736,25 @@ describe('taking stock away, and a device on an older build', () => {
     expect(m1.portions.filter(p => portionSpan(p).surah === 68).length).toBeGreaterThan(1);
     expect(mergeHifz(m1, through242(m1))).toEqual(m1);
     expect(mergeHifz(m1, old)).toEqual(m1);
+  });
+});
+
+describe('a row’s name', () => {
+  // The default strings, filled in: enough to read the names by.
+  const t = ((_k: string, o: Record<string, unknown>) =>
+    String(o.defaultValue).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o[k]))) as never;
+  const run = (from: [number, number], to: [number, number]) => ({
+    portions: [{ id: 'a' }, { id: 'b' }] as never,
+    start: ayahIndexOf(...from),
+    end: ayahIndexOf(...to),
+    pages: 1,
+  });
+  it('names each end by itself: a whole surah without its last ayah’s number', () => {
+    expect(hifzRunName(run([72, 14], [73, 20]), t, 'en')).toBe('Al-Jinn 14 – Al-Muzzammil');
+    expect(hifzRunName(run([112, 1], [114, 6]), t, 'en')).toBe('Al-Ikhlas – An-Nas');
+    expect(hifzRunName(run([74, 1], [74, 18]), t, 'en')).toBe('Al-Muddaththir 1–18');
+    expect(hifzRunName(run([72, 1], [73, 10]), t, 'en')).toBe('Al-Jinn – Al-Muzzammil 10');
+    expect(hifzRunName(run([78, 1], [114, 6]), t, 'en')).toBe("Juz' 30");
   });
 });
 

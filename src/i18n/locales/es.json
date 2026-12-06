@@ -2980,7 +2980,7 @@
     "suggested": "Sugerido",
     "budgetAuto": "Automático",
     "pagesN": "{{pages}} páginas",
-    "paceLine": "Lo que sabes necesita unas {{pages}} páginas al día para repasarse cada {{days}} días.",
+    "paceLine": "Tu repaso necesita ahora unas {{pages}} páginas al día; todo se repasa al menos cada {{days}} días.",
     "paceLow": "Con {{amount}} al día te retrasarás. Elige más, un ciclo más largo o Automático.",
     "daysTitle": "Días en que recitas",
     "behind": "Llevas {{pages}} páginas de retraso.",

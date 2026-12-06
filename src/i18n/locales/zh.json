@@ -2979,7 +2979,7 @@
     "suggested": "建议",
     "budgetAuto": "自动",
     "pagesN": "{{pages}} 页",
-    "paceLine": "要让已背内容每 {{days}} 天复习一遍，每天约需 {{pages}} 页。",
+    "paceLine": "目前复习每天约需 {{pages}} 页；所有内容至少每 {{days}} 天复习一遍。",
     "paceLow": "每天 {{amount}} 会落后。请增加数量、延长周期或选择“自动”。",
     "daysTitle": "复习日",
     "behind": "您落后了 {{pages}} 页。",

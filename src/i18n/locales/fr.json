@@ -2980,7 +2980,7 @@
     "suggested": "Suggéré",
     "budgetAuto": "Automatique",
     "pagesN": "{{pages}} pages",
-    "paceLine": "Ce que vous savez demande environ {{pages}} pages par jour pour revenir tous les {{days}} jours.",
+    "paceLine": "Votre révision demande actuellement environ {{pages}} pages par jour ; tout revient au moins tous les {{days}} jours.",
     "paceLow": "Avec {{amount}} par jour, vous prendrez du retard. Choisissez plus, un cycle plus long ou Automatique.",
     "daysTitle": "Jours où vous récitez",
     "behind": "Vous avez {{pages}} pages de retard.",

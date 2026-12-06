@@ -2979,7 +2979,7 @@
     "suggested": "Disarankan",
     "budgetAuto": "Otomatis",
     "pagesN": "{{pages}} halaman",
-    "paceLine": "Hafalan Anda memerlukan sekitar {{pages}} halaman sehari agar terulang setiap {{days}} hari.",
+    "paceLine": "Murajaah Anda saat ini memerlukan sekitar {{pages}} halaman sehari; semuanya terulang setidaknya setiap {{days}} hari.",
     "paceLow": "Dengan {{amount}} sehari Anda akan tertinggal. Pilih lebih banyak, siklus lebih panjang, atau Otomatis.",
     "daysTitle": "Hari Anda murajaah",
     "behind": "Anda tertinggal {{pages}} halaman.",

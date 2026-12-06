@@ -276,6 +276,10 @@ function HifzScreenPage() {
   for (const p of hifz.portions) byDay.set(p.due, [...(byDay.get(p.due) ?? []), p]);
   const byDue: HifzRun[] = [...byDay.keys()].sort().flatMap(day => runsOf(byDay.get(day)!.sort((a, b) => a.start - b.start)));
   const STOCK_ROWS = 5;
+  // While paused, the dates are read as of the day it was paused: that is
+  // what they will say once it resumes (every date moves on by the days
+  // away), and a paused stock is never "34 days overdue".
+  const labelDay = hifz.pausedAt ?? today;
   const week = weekAhead(hifz, today);
   const weekMost = Math.max(budget, ...week.map(w => w.pages), 0.5);
   const pace = hifzPace(hifz);
@@ -448,7 +452,7 @@ function HifzScreenPage() {
                     {name}
                   </Text>
                   <Text style={[styles.note, { color: palette.muted }]} numberOfLines={1}>
-                    {`${hifzDueLabel(soonest, today, t)} · ${
+                    {`${hifzDueLabel(soonest, labelDay, t)} · ${
                       every <= 1
                         ? t('hifz.holdsDaily', 'recited daily')
                         : t('hifz.holdsEvery', { defaultValue: 'every {{count}} days', count: every })
@@ -648,7 +652,7 @@ function HifzScreenPage() {
         {hifz.portions.length > 0 ? (
           <Text testID="hifz-pace" style={[styles.note, { color: palette.muted }]}>
             {t('hifz.paceLine', {
-              defaultValue: 'What you hold needs about {{pages}} pages a day to come round every {{days}} days.',
+              defaultValue: 'Your revision needs about {{pages}} pages a day as it stands; everything comes round at least every {{days}} days.',
               pages: onePlace((pace * 7) / days.length),
               days: cap,
             })}

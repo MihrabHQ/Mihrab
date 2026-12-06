@@ -54,15 +54,18 @@ export function hifzRunName(run: HifzRun, t: TFunction, language: string): strin
   if (juz != null) return t('hifz.juz', { defaultValue: "Juz' {{number}}", number: juz });
   const a = ayahAtIndex(run.start);
   const b = ayahAtIndex(run.end);
-  const whole = a.ayah === 1 && b.ayah === ayahCount(b.surah);
+  const fromStart = a.ayah === 1;
+  const toEnd = b.ayah === ayahCount(b.surah);
   if (a.surah === b.surah) {
-    if (whole) return hifzSurahName(a.surah, language);
+    if (fromStart && toEnd) return hifzSurahName(a.surah, language);
     return t('hifz.range', { defaultValue: '{{surah}} {{from}}–{{to}}', surah: hifzSurahName(a.surah, language), from: a.ayah, to: b.ayah });
   }
+  // Each end by itself: "Al-Jinn 14 – Al-Muzzammil", not "… Al-Muzzammil 20"
+  // when al-Muzzammil is there whole.
   return t('hifz.rangeAcross', {
     defaultValue: '{{from}} – {{to}}',
-    from: whole ? hifzSurahName(a.surah, language) : `${hifzSurahName(a.surah, language)} ${a.ayah}`,
-    to: whole ? hifzSurahName(b.surah, language) : `${hifzSurahName(b.surah, language)} ${b.ayah}`,
+    from: fromStart ? hifzSurahName(a.surah, language) : `${hifzSurahName(a.surah, language)} ${a.ayah}`,
+    to: toEnd ? hifzSurahName(b.surah, language) : `${hifzSurahName(b.surah, language)} ${b.ayah}`,
   });
 }
 

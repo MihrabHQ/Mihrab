@@ -249,6 +249,12 @@ describe('the page', () => {
     });
     expect(getQuranState().hifz!.pausedAt).toBe(dayOf(now));
     expect(texts(tree.root)).toContain('Revision is paused. Nothing is asked for, and nothing falls behind.');
+    // Weeks later, still paused: nothing in the stock is "overdue".
+    const later = Date.now() + 40 * 864e5;
+    jest.spyOn(Date, 'now').mockReturnValue(later);
+    const paused = render(<HifzScreen />);
+    expect(texts(paused.root).some(x => /overdue/.test(x))).toBe(false);
+    (Date.now as jest.Mock).mockRestore();
     act(() => {
       byId('hifz-resume').props.onPress();
     });

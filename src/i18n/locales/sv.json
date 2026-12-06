@@ -2979,7 +2979,7 @@
     "suggested": "Föreslås",
     "budgetAuto": "Automatiskt",
     "pagesN": "{{pages}} sidor",
-    "paceLine": "Det du kan behöver ungefär {{pages}} sidor om dagen för att komma runt var {{days}}:e dag.",
+    "paceLine": "Din repetition behöver i nuläget ungefär {{pages}} sidor om dagen; allt kommer runt minst var {{days}}:e dag.",
     "paceLow": "Med {{amount}} om dagen hamnar du efter. Välj mer, en längre cykel eller Automatiskt.",
     "daysTitle": "Dagar du reciterar",
     "behind": "Du ligger {{pages}} sidor efter.",

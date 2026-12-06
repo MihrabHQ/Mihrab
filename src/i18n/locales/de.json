@@ -2979,7 +2979,7 @@
     "suggested": "Vorschlag",
     "budgetAuto": "Automatisch",
     "pagesN": "{{pages}} Seiten",
-    "paceLine": "Dein Bestand braucht etwa {{pages}} Seiten am Tag, um alle {{days}} Tage dranzukommen.",
+    "paceLine": "Deine Wiederholung braucht derzeit etwa {{pages}} Seiten am Tag; alles kommt mindestens alle {{days}} Tage dran.",
     "paceLow": "Mit {{amount}} am Tag gerätst du in Rückstand. Wähle mehr, einen längeren Zyklus oder Automatisch.",
     "daysTitle": "Tage, an denen du rezitierst",
     "behind": "Du bist {{pages}} Seiten im Rückstand.",

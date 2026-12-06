@@ -2979,7 +2979,7 @@
     "suggested": "Önerilen",
     "budgetAuto": "Otomatik",
     "pagesN": "{{pages}} sayfa",
-    "paceLine": "Ezberinizin her {{days}} günde bir tekrarlanması için günde yaklaşık {{pages}} sayfa gerekir.",
+    "paceLine": "Tekrarınız şu anda günde yaklaşık {{pages}} sayfa gerektiriyor; her şey en az {{days}} günde bir tekrarlanır.",
     "paceLow": "Günde {{amount}} ile geride kalırsınız. Daha fazlasını, daha uzun bir döngüyü veya Otomatik’i seçin.",
     "daysTitle": "Tekrar günleriniz",
     "behind": "{{pages}} sayfa geridesiniz.",
