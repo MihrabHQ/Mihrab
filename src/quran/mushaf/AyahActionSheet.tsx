@@ -94,8 +94,7 @@ import {
   queueQuranDownload,
   subscribeQuranDownload,
 } from '../quranDownloadManager';
-import { playAyahOnRepeat, playFromAyah, playRange } from '../audio/playback';
-import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
+import { RecitationControls } from '../audio/RecitationControls';
 import { ShareAyahModal } from './ShareAyahModal';
 import { ShareAyahRangeSheet } from './ShareAyahRangeSheet';
 import {
@@ -128,7 +127,7 @@ import {
   tafsirShareText,
 } from '../../share/shareText';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
-import { RowAction, SectionHead } from '../../components/controls';
+import { SectionHead } from '../../components/controls';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { MODAL_ORIENTATIONS } from '../../components/modalOrientations';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -509,8 +508,6 @@ export function AyahActionSheet({
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const audioSectionY = useRef(0);
-  /** The range typed into the range player, once there is one (RecitationControls). */
-  const [setRange, setSetRange] = useState<AyahRange | null>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -1870,71 +1867,12 @@ export function AyahActionSheet({
             }}
           >
             <SectionHead label={t('quran.playSection', 'Play')} tight />
-            {/* Three ways to hear it, in the order they are reached for:
-                on from here (the one that keeps reading), this ayah once,
-                this ayah until stopped. "Repeat this ayah" used to be the
-                memorisation drill in disguise — it played the ayah the
-                number of times the repeat setting said, which with the
-                setting at 1 was once, and nobody could tell from the label
-                which it would be. */}
-            <View style={styles.actionsRow}>
-              {/* Once a range has been typed below, this is that range's
-                  button too, and says so: the reader who wrote "5 to 12"
-                  and reached for the big Play meant 5 to 12. */}
-              <RowAction
-                label={
-                  setRange
-                    ? `${t('quran.playRange', 'Play range')} · ${setRange.from}–${setRange.to}`
-                    : t('quran.playFromHere', 'Play from here')
-                }
-                glyph="▶"
-                emphasized
-                compact
-                grow
-                onPress={() => {
-                  onClose();
-                  if (setRange) {
-                    void playRange(
-                      { surah, ayah: setRange.from },
-                      { surah, ayah: setRange.to },
-                    );
-                    return;
-                  }
-                  void playFromAyah(surah, ayah);
-                }}
-              />
-            </View>
-            <View style={[styles.actionsRow, styles.actionsRowBelow]}>
-              <RowAction
-                label={t('quran.playThisAyah', 'Play this ayah')}
-                glyph="▶"
-                compact
-                grow
-                onPress={() => {
-                  onClose();
-                  void playRange(
-                    { surah, ayah },
-                    { surah, ayah },
-                    { useRepeats: false },
-                  );
-                }}
-              />
-              <RowAction
-                label={t('quran.playOnRepeat', 'Play on repeat')}
-                glyph="↻"
-                compact
-                grow
-                onPress={() => {
-                  onClose();
-                  void playAyahOnRepeat(surah, ayah);
-                }}
-              />
-            </View>
+            {/* One choice of what to play and one Play button, inside the
+                controls: from here, this ayah, a range, the whole surah. */}
             <RecitationControls
               surahNumber={surah}
               ayah={ayah}
               onStartPlayback={onClose}
-              onRangeChange={setSetRange}
               showHideForReview={showHideForReview}
             />
           </View>
@@ -2259,10 +2197,4 @@ const styles = StyleSheet.create({
   pinActionText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   // The emerald button takes the row's full width; repeat and share share
   // the line below it, so the ranking is visible before it is read.
-  // Play and repeat side by side, equal halves.
-  actionsRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  actionsRowBelow: { marginTop: SPACING.sm },
 });

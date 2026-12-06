@@ -1851,7 +1851,17 @@
     "transliterationGet": "Read online for now. Download for offline · {{size}}",
     "transliterationDoneBody": "Every ayah’s transliteration is on this device. It reads without a connection now.",
     "transliterationStyle": "Spelling",
-    "rangeToLastAyah": "To the last ayah ({{ayah}})"
+    "rangeToLastAyah": "To the last ayah ({{ayah}})",
+    "playModeHere": "From here",
+    "playModeAyah": "This ayah",
+    "playModeRange": "Range",
+    "playModeSurah": "Whole surah",
+    "playFromAyahN": "Play from ayah {{ayah}}",
+    "playAyahN": "Play ayah {{ayah}}",
+    "playRangeN": "Play {{from}}–{{to}}",
+    "playSurahN": "Play {{surah}}",
+    "repeatThisAyah": "Repeat this ayah",
+    "repeatSurah": "Repeat the surah"
   },
   "reading": {
     "textSize": "Text size",

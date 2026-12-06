@@ -1851,7 +1851,17 @@
     "transliterationGet": "目前在线读取。下载以便离线阅读 · {{size}}",
     "transliterationDoneBody": "每节经文的音译已在此设备上，现在无需联网即可阅读。",
     "transliterationStyle": "拼写方式",
-    "rangeToLastAyah": "到最后一节（{{ayah}}）"
+    "rangeToLastAyah": "到最后一节（{{ayah}}）",
+    "playModeHere": "从这里",
+    "playModeAyah": "本节",
+    "playModeRange": "范围",
+    "playModeSurah": "整章",
+    "playFromAyahN": "从第 {{ayah}} 节开始播放",
+    "playAyahN": "播放第 {{ayah}} 节",
+    "playRangeN": "播放 {{from}}–{{to}}",
+    "playSurahN": "播放 {{surah}}",
+    "repeatThisAyah": "重复本节",
+    "repeatSurah": "重复本章"
   },
   "reading": {
     "textSize": "文字大小",

@@ -1851,7 +1851,17 @@
     "transliterationGet": "अभी ऑनलाइन पढ़ा जा रहा है। ऑफ़लाइन के लिए डाउनलोड करें · {{size}}",
     "transliterationDoneBody": "हर आयत का लिप्यंतरण अब इस डिवाइस पर है। अब यह बिना कनेक्शन के पढ़ा जा सकता है।",
     "transliterationStyle": "वर्तनी",
-    "rangeToLastAyah": "आख़िरी आयत तक ({{ayah}})"
+    "rangeToLastAyah": "आख़िरी आयत तक ({{ayah}})",
+    "playModeHere": "यहाँ से",
+    "playModeAyah": "यह आयत",
+    "playModeRange": "सीमा",
+    "playModeSurah": "पूरी सूरह",
+    "playFromAyahN": "आयत {{ayah}} से चलाएँ",
+    "playAyahN": "आयत {{ayah}} चलाएँ",
+    "playRangeN": "{{from}}–{{to}} चलाएँ",
+    "playSurahN": "{{surah}} चलाएँ",
+    "repeatThisAyah": "यह आयत दोहराएँ",
+    "repeatSurah": "सूरह दोहराएँ"
   },
   "reading": {
     "textSize": "पाठ का आकार",

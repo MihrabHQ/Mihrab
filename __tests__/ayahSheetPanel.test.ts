@@ -72,13 +72,13 @@ describe('the play section', () => {
     'utf8',
   );
 
-  it('puts the reciter last, after speed, memorisation and the range', () => {
+  it('puts the reciter last, after the play choice, its button and the speed', () => {
     const at = (s: string) => controls.indexOf(s);
-    expect(
-      at("<SectionHead label={t('quran.speed', 'Speed')} first tight />"),
-    ).toBeGreaterThan(-1);
+    expect(at("<SectionHead label={t('quran.speed', 'Speed')} tight />")).toBeGreaterThan(
+      at('testID="recitation-play"'),
+    );
     expect(at("label={t('quran.reciter', 'Reciter')}")).toBeGreaterThan(
-      at("defaultValue: 'Play a range of {{surah}}'"),
+      at("<SectionHead label={t('quran.speed', 'Speed')} tight />"),
     );
     expect(at("label={t('quran.reciter', 'Reciter')}")).toBeLessThan(
       at('<ReciterPickerSheet'),
@@ -97,9 +97,7 @@ describe('the play section', () => {
     );
     expect(controls).not.toMatch(/<Chip\b/);
     expect(controls).toMatch(/atMax=\{value >= max\}\s*compact/);
-    expect(sheet).toMatch(
-      /: t\('quran\.playFromHere', 'Play from here'\)\s*\}\s*glyph="▶"\s*emphasized\s*compact\s*grow/,
-    );
+    expect(controls).toContain('<RowAction label={playLabel} emphasized grow glyph="▶" onPress={play} />');
   });
 });
 

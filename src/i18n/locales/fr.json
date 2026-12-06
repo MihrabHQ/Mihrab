@@ -1852,7 +1852,17 @@
     "transliterationGet": "Lue en ligne pour l’instant. Télécharger pour le hors-ligne · {{size}}",
     "transliterationDoneBody": "La translittération de chaque verset est sur cet appareil. Elle se lit désormais sans connexion.",
     "transliterationStyle": "Graphie",
-    "rangeToLastAyah": "Jusqu’au dernier verset ({{ayah}})"
+    "rangeToLastAyah": "Jusqu’au dernier verset ({{ayah}})",
+    "playModeHere": "À partir d’ici",
+    "playModeAyah": "Ce verset",
+    "playModeRange": "Plage",
+    "playModeSurah": "Sourate entière",
+    "playFromAyahN": "Lire à partir du verset {{ayah}}",
+    "playAyahN": "Lire le verset {{ayah}}",
+    "playRangeN": "Lire {{from}}–{{to}}",
+    "playSurahN": "Lire {{surah}}",
+    "repeatThisAyah": "Répéter ce verset",
+    "repeatSurah": "Répéter la sourate"
   },
   "reading": {
     "textSize": "Taille du texte",

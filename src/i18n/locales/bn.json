@@ -1851,7 +1851,17 @@
     "transliterationGet": "আপাতত অনলাইনে পড়া হচ্ছে। অফলাইনের জন্য ডাউনলোড করুন · {{size}}",
     "transliterationDoneBody": "প্রতিটি আয়াতের প্রতিবর্ণীকরণ এখন এই ডিভাইসে আছে। এখন সংযোগ ছাড়াই পড়া যাবে।",
     "transliterationStyle": "বানানরীতি",
-    "rangeToLastAyah": "শেষ আয়াত পর্যন্ত ({{ayah}})"
+    "rangeToLastAyah": "শেষ আয়াত পর্যন্ত ({{ayah}})",
+    "playModeHere": "এখান থেকে",
+    "playModeAyah": "এই আয়াত",
+    "playModeRange": "পরিসর",
+    "playModeSurah": "পুরো সূরা",
+    "playFromAyahN": "আয়াত {{ayah}} থেকে চালান",
+    "playAyahN": "আয়াত {{ayah}} চালান",
+    "playRangeN": "{{from}}–{{to}} চালান",
+    "playSurahN": "{{surah}} চালান",
+    "repeatThisAyah": "এই আয়াত পুনরাবৃত্তি",
+    "repeatSurah": "সূরা পুনরাবৃত্তি"
   },
   "reading": {
     "textSize": "লেখার আকার",

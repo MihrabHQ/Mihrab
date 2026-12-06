@@ -1852,7 +1852,17 @@
     "transliterationGet": "Por ahora se lee en línea. Descargar para leer sin conexión · {{size}}",
     "transliterationDoneBody": "La transliteración de cada aleya está en este dispositivo. Ahora se lee sin conexión.",
     "transliterationStyle": "Grafía",
-    "rangeToLastAyah": "Hasta la última aleya ({{ayah}})"
+    "rangeToLastAyah": "Hasta la última aleya ({{ayah}})",
+    "playModeHere": "Desde aquí",
+    "playModeAyah": "Esta aleya",
+    "playModeRange": "Rango",
+    "playModeSurah": "Sura entera",
+    "playFromAyahN": "Reproducir desde la aleya {{ayah}}",
+    "playAyahN": "Reproducir la aleya {{ayah}}",
+    "playRangeN": "Reproducir {{from}}–{{to}}",
+    "playSurahN": "Reproducir {{surah}}",
+    "repeatThisAyah": "Repetir esta aleya",
+    "repeatSurah": "Repetir la sura"
   },
   "reading": {
     "textSize": "Tamaño del texto",

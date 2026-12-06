@@ -1851,7 +1851,17 @@
     "transliterationGet": "Şimdilik çevrimiçi okunuyor. Çevrimdışı için indir · {{size}}",
     "transliterationDoneBody": "Her ayetin okunuşu artık bu cihazda. Bağlantı olmadan okunur.",
     "transliterationStyle": "Yazım",
-    "rangeToLastAyah": "Son ayete kadar ({{ayah}})"
+    "rangeToLastAyah": "Son ayete kadar ({{ayah}})",
+    "playModeHere": "Buradan",
+    "playModeAyah": "Bu ayet",
+    "playModeRange": "Aralık",
+    "playModeSurah": "Tüm sure",
+    "playFromAyahN": "{{ayah}}. ayetten oynat",
+    "playAyahN": "{{ayah}}. ayeti oynat",
+    "playRangeN": "{{from}}–{{to}} oynat",
+    "playSurahN": "{{surah}} oynat",
+    "repeatThisAyah": "Bu ayeti tekrarla",
+    "repeatSurah": "Sureyi tekrarla"
   },
   "reading": {
     "textSize": "Metin boyutu",

@@ -1851,7 +1851,17 @@
     "transliterationGet": "Untuk saat ini dibaca secara online. Unduh untuk offline · {{size}}",
     "transliterationDoneBody": "Transliterasi setiap ayat ada di perangkat ini. Sekarang bisa dibaca tanpa koneksi.",
     "transliterationStyle": "Ejaan",
-    "rangeToLastAyah": "Sampai ayat terakhir ({{ayah}})"
+    "rangeToLastAyah": "Sampai ayat terakhir ({{ayah}})",
+    "playModeHere": "Dari sini",
+    "playModeAyah": "Ayat ini",
+    "playModeRange": "Rentang",
+    "playModeSurah": "Seluruh surah",
+    "playFromAyahN": "Putar dari ayat {{ayah}}",
+    "playAyahN": "Putar ayat {{ayah}}",
+    "playRangeN": "Putar {{from}}–{{to}}",
+    "playSurahN": "Putar {{surah}}",
+    "repeatThisAyah": "Ulangi ayat ini",
+    "repeatSurah": "Ulangi surah"
   },
   "reading": {
     "textSize": "Ukuran teks",

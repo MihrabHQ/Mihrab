@@ -1536,6 +1536,12 @@ export async function playRange(
     useRepeats?: boolean;
     /** A voice other than the chosen one, without choosing it (a preview). */
     reciterId?: string;
+    /**
+     * Repeats for this play only, in place of the saved ones: "this ayah,
+     * three times" is asked of one ayah and should not rewrite how the
+     * next range repeats.
+     */
+    repeat?: { eachAyah: number; range: number; pauseFactor: number };
   } = {},
 ): Promise<void> {
   await ensureSetup();
@@ -1557,7 +1563,7 @@ export async function playRange(
   let restFactor = 0;
   currentDrill = null;
   if (opts.useRepeats !== false) {
-    const { eachAyah, range, pauseFactor } = prefs.repeat;
+    const { eachAyah, range, pauseFactor } = opts.repeat ?? prefs.repeat;
     refs = applyRepeats(refs, eachAyah, range);
     repeating = eachAyah > 1;
     // Only a drill rests: a range heard once is a listen.

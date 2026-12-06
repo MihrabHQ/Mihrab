@@ -1851,7 +1851,17 @@
     "transliterationGet": "Wird vorerst online gelesen. Für offline laden · {{size}}",
     "transliterationDoneBody": "Die Umschrift jeder Aya ist jetzt auf diesem Gerät und ohne Verbindung lesbar.",
     "transliterationStyle": "Schreibweise",
-    "rangeToLastAyah": "Bis zur letzten Ayah ({{ayah}})"
+    "rangeToLastAyah": "Bis zur letzten Ayah ({{ayah}})",
+    "playModeHere": "Ab hier",
+    "playModeAyah": "Diese Ayah",
+    "playModeRange": "Bereich",
+    "playModeSurah": "Ganze Sure",
+    "playFromAyahN": "Ab Ayah {{ayah}} abspielen",
+    "playAyahN": "Ayah {{ayah}} abspielen",
+    "playRangeN": "{{from}}–{{to}} abspielen",
+    "playSurahN": "{{surah}} abspielen",
+    "repeatThisAyah": "Diese Ayah wiederholen",
+    "repeatSurah": "Sure wiederholen"
   },
   "reading": {
     "textSize": "Schriftgröße",

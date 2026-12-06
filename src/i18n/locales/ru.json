@@ -1914,7 +1914,17 @@
     "transliterationGet": "Пока читается онлайн. Скачать для чтения без сети · {{size}}",
     "transliterationDoneBody": "Транслитерация каждого аята теперь на этом устройстве и читается без подключения.",
     "transliterationStyle": "Написание",
-    "rangeToLastAyah": "До последнего аята ({{ayah}})"
+    "rangeToLastAyah": "До последнего аята ({{ayah}})",
+    "playModeHere": "Отсюда",
+    "playModeAyah": "Этот аят",
+    "playModeRange": "Диапазон",
+    "playModeSurah": "Вся сура",
+    "playFromAyahN": "Слушать с аята {{ayah}}",
+    "playAyahN": "Слушать аят {{ayah}}",
+    "playRangeN": "Слушать {{from}}–{{to}}",
+    "playSurahN": "Слушать {{surah}}",
+    "repeatThisAyah": "Повторять этот аят",
+    "repeatSurah": "Повторять суру"
   },
   "reading": {
     "textSize": "Размер текста",

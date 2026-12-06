@@ -1855,7 +1855,17 @@
     "transliterationGet": "تُقرأ الآن عبر الإنترنت. تنزيل للقراءة بلا اتصال · {{size}}",
     "transliterationDoneBody": "نطق كل آية بالحروف اللاتينية على هذا الجهاز الآن، ويُقرأ دون اتصال.",
     "transliterationStyle": "طريقة الكتابة",
-    "rangeToLastAyah": "إلى آخر آية ({{ayah}})"
+    "rangeToLastAyah": "إلى آخر آية ({{ayah}})",
+    "playModeHere": "من هنا",
+    "playModeAyah": "هذه الآية",
+    "playModeRange": "نطاق",
+    "playModeSurah": "السورة كاملة",
+    "playFromAyahN": "تشغيل من الآية {{ayah}}",
+    "playAyahN": "تشغيل الآية {{ayah}}",
+    "playRangeN": "تشغيل {{from}}–{{to}}",
+    "playSurahN": "تشغيل {{surah}}",
+    "repeatThisAyah": "تكرار هذه الآية",
+    "repeatSurah": "تكرار السورة"
   },
   "reading": {
     "textSize": "حجم النص",

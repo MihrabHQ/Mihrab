@@ -1851,7 +1851,17 @@
     "transliterationGet": "Läses online tills vidare. Ladda ner för offline · {{size}}",
     "transliterationDoneBody": "Translittereringen av varje vers finns på den här enheten. Den läses utan uppkoppling nu.",
     "transliterationStyle": "Stavning",
-    "rangeToLastAyah": "Till sista versen ({{ayah}})"
+    "rangeToLastAyah": "Till sista versen ({{ayah}})",
+    "playModeHere": "Härifrån",
+    "playModeAyah": "Den här versen",
+    "playModeRange": "Intervall",
+    "playModeSurah": "Hela suran",
+    "playFromAyahN": "Spela från vers {{ayah}}",
+    "playAyahN": "Spela vers {{ayah}}",
+    "playRangeN": "Spela {{from}}–{{to}}",
+    "playSurahN": "Spela {{surah}}",
+    "repeatThisAyah": "Upprepa den här versen",
+    "repeatSurah": "Upprepa suran"
   },
   "reading": {
     "textSize": "Textstorlek",

@@ -1851,7 +1851,17 @@
     "transliterationGet": "فی الحال آن لائن پڑھا جا رہا ہے۔ آف لائن کے لیے ڈاؤن لوڈ کریں · {{size}}",
     "transliterationDoneBody": "ہر آیت کا رومن تلفظ اب اس آلے پر ہے۔ یہ بغیر کنکشن کے پڑھا جا سکتا ہے۔",
     "transliterationStyle": "ہجے",
-    "rangeToLastAyah": "آخری آیت تک ({{ayah}})"
+    "rangeToLastAyah": "آخری آیت تک ({{ayah}})",
+    "playModeHere": "یہاں سے",
+    "playModeAyah": "یہ آیت",
+    "playModeRange": "حصہ",
+    "playModeSurah": "پوری سورت",
+    "playFromAyahN": "آیت {{ayah}} سے چلائیں",
+    "playAyahN": "آیت {{ayah}} چلائیں",
+    "playRangeN": "{{from}}–{{to}} چلائیں",
+    "playSurahN": "{{surah}} چلائیں",
+    "repeatThisAyah": "یہ آیت دہرائیں",
+    "repeatSurah": "سورت دہرائیں"
   },
   "reading": {
     "textSize": "متن کا سائز",

@@ -30,7 +30,7 @@ import {
   subscribeQuranDownload,
   type QuranDownloadState,
 } from '../quranDownloadManager';
-import { playRange, setPlaybackRate } from './playback';
+import { playAyahOnRepeat, playFromAyah, playRange, setPlaybackRate } from './playback';
 import { setQuranPrefs, useQuranPrefs } from '../quranState';
 import { RowAction, SectionHead, Segments, Stepper } from '../../components/controls';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -49,14 +49,6 @@ type Props = {
   ayah?: number;
   /** Called right before playback starts (to dismiss the host sheet). */
   onStartPlayback?: () => void;
-  /**
-   * The range, once the reader has set one — null until they type in
-   * either box, and again when the sheet moves to another ayah. The host's
-   * own play button plays it: someone who has just written "5 to 12" and
-   * presses the big Play above means 5 to 12, not "from the ayah I
-   * happened to open the sheet on".
-   */
-  onRangeChange?: (range: AyahRange | null) => void;
   /** Offer "Hide while reviewing" — only where it does something (the translation view). */
   showHideForReview?: boolean;
 };
@@ -74,14 +66,24 @@ export function parseAyahRange(fromText: string, toText: string, ayahs: number):
   return { from, to };
 }
 
+/**
+ * What Play plays. One choice and one button, where there were four
+ * buttons that each played something different and settings that applied
+ * to only some of them.
+ */
+export type PlayMode = 'here' | 'ayah' | 'range' | 'surah';
+/** "This ayah", how many times. 0 is until stopped. */
+const AYAH_REPEATS = [1, 2, 3, 5, 0];
+
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const PAUSE_FACTORS = [0, 0.5, 1, 2];
+const PLAY_MODES: PlayMode[] = ['here', 'ayah', 'range', 'surah'];
+const PLAY_MODES_NO_AYAH: PlayMode[] = ['range', 'surah'];
 
 export function RecitationControls({
   surahNumber,
   ayah,
   onStartPlayback,
-  onRangeChange,
   showHideForReview = false,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -155,8 +157,14 @@ export function RecitationControls({
   const rangeEnd = ayah != null && ayah >= 1 ? Math.min(ayah, ayahs) : ayahs;
   const [fromText, setFromText] = useState('1');
   const [toText, setToText] = useState(String(rangeEnd));
-  /** Has the reader typed a range of their own? Only then does the host's Play follow it. */
-  const [rangeSet, setRangeSet] = useState(false);
+  // Opened on an ayah, the sheet offers what a reader most often wants of
+  // it — carry on from here. Opened on a surah alone, only the two that
+  // need no ayah are offered.
+  const hasAyah = ayah != null && ayah >= 1;
+  const [mode, setMode] = useState<PlayMode>(hasAyah ? 'here' : 'surah');
+  const shownMode: PlayMode = !hasAyah && (mode === 'here' || mode === 'ayah') ? 'surah' : mode;
+  /** "This ayah", how many times — for this sheet only; the saved repeats are the range's. */
+  const [ayahRepeat, setAyahRepeat] = useState(1);
   /**
    * Which box is being typed in, and what it held before. Pressing a box
    * empties it — nobody wants to delete "286" before typing "12" — and
@@ -196,16 +204,7 @@ export function RecitationControls({
   useEffect(() => {
     setToText(String(rangeEnd));
     setFromText('1');
-    setRangeSet(false);
   }, [surahNumber, rangeEnd]);
-
-  const reportRange = useRef(onRangeChange);
-  useEffect(() => {
-    reportRange.current = onRangeChange;
-  }, [onRangeChange]);
-  useEffect(() => {
-    reportRange.current?.(rangeSet ? parseAyahRange(fromText, toText, ayahs) : null);
-  }, [rangeSet, fromText, toText, ayahs]);
 
   const rangeBox = (field: 'from' | 'to') => {
     const value = field === 'from' ? fromText : toText;
@@ -222,7 +221,6 @@ export function RecitationControls({
           value={value}
           onChangeText={text => {
             setValue(text.replace(/[^0-9]/g, ''));
-            setRangeSet(true);
           }}
           onFocus={() => {
             setEditing({ field, before: value });
@@ -336,93 +334,145 @@ export function RecitationControls({
     </View>
   );
 
+  const range = parseAyahRange(fromText, toText, ayahs);
+  const rangeRepeats = prefs.repeat.range > 1 || prefs.repeat.eachAyah > 1;
+  const pauseApplies =
+    shownMode === 'ayah' ? ayahRepeat > 1 : shownMode !== 'here' && rangeRepeats;
+  const times = (n: number) => (n === 0 ? ' · ∞' : n > 1 ? ` · ${n}×` : '');
+  const playLabel =
+    shownMode === 'here'
+      ? t('quran.playFromAyahN', { defaultValue: 'Play from ayah {{ayah}}', ayah })
+      : shownMode === 'ayah'
+        ? t('quran.playAyahN', { defaultValue: 'Play ayah {{ayah}}', ayah }) + times(ayahRepeat)
+        : shownMode === 'range'
+          ? t('quran.playRangeN', {
+              defaultValue: 'Play {{from}}–{{to}}',
+              from: range.from,
+              to: range.to,
+            }) + times(prefs.repeat.range)
+          : t('quran.playSurahN', { defaultValue: 'Play {{surah}}', surah: surahLabel }) +
+            times(prefs.repeat.range);
+  const play = () => {
+    onStartPlayback?.();
+    if (shownMode === 'here' && ayah != null) {
+      void playFromAyah(surahNumber, ayah);
+      return;
+    }
+    if (shownMode === 'ayah' && ayah != null) {
+      const ref = { surah: surahNumber, ayah };
+      if (ayahRepeat === 0) void playAyahOnRepeat(surahNumber, ayah);
+      else if (ayahRepeat === 1) void playRange(ref, ref, { useRepeats: false });
+      else {
+        void playRange(ref, ref, {
+          repeat: { eachAyah: ayahRepeat, range: 1, pauseFactor: prefs.repeat.pauseFactor },
+        });
+      }
+      return;
+    }
+    const { from, to } = shownMode === 'surah' ? { from: 1, to: ayahs } : range;
+    void playRange({ surah: surahNumber, ayah: from }, { surah: surahNumber, ayah: to });
+  };
+
   return (
     <View>
-      {/* Speed */}
-      <SectionHead label={t('quran.speed', 'Speed')} first tight />
-      {chipRow(RATES, prefs.playbackRate, v => {
-        setQuranPrefs({ playbackRate: v });
-        void setPlaybackRate(v);
-      }, v => `${v}×`)}
-
-      {/* Range player, right under the speed: the range and how it repeats
-          are one decision — what to hear and how many times — so the
-          repeats sit under the range they apply to, the range's own
-          count first and each ayah's under it. The memorisation header
-          that used to stand between them separated a control from what
-          it controls. */}
-      <SectionHead
-        tight
-        label={t('quran.playRangeTitle', {
-          defaultValue: 'Play a range of {{surah}}',
-          surah: surahLabel,
-        })}
-      />
-      <View style={styles.rangeRow}>
-        {rangeBox('from')}
-        <Text style={[styles.rangeDash, { color: palette.muted }]}>–</Text>
-        {rangeBox('to')}
-        <View style={styles.playRangeWrap}>
-          <RowAction
-            label={t('quran.playRange', 'Play range')}
-            emphasized
-            compact
-            glyph="▶"
-            onPress={() => {
-              const { from, to } = parseAyahRange(fromText, toText, ayahs);
-              onStartPlayback?.();
-              void playRange(
-                { surah: surahNumber, ayah: from },
-                { surah: surahNumber, ayah: to },
-              );
-            }}
-          />
-        </View>
+      {/* What to play: one choice, then one button. */}
+      <View style={styles.chips}>
+        <Segments
+          values={hasAyah ? PLAY_MODES : PLAY_MODES_NO_AYAH}
+          selected={shownMode}
+          onSelect={setMode}
+          accessibilityLabel={t('quran.playSection', 'Play')}
+          format={m =>
+            m === 'here'
+              ? t('quran.playModeHere', 'From here')
+              : m === 'ayah'
+                ? t('quran.playModeAyah', 'This ayah')
+                : m === 'range'
+                  ? t('quran.playModeRange', 'Range')
+                  : t('quran.playModeSurah', 'Whole surah')
+          }
+        />
       </View>
 
-      {/* The end most often wanted is the surah's own, and nobody knows
-          offhand that al-Baqarah has 286 ayahs. One press, shown only
-          while the end is somewhere else. */}
-      {parseAyahRange(fromText, toText, ayahs).to !== ayahs || editing?.field === 'to' ? (
-        <Pressable
-          testID="recitation-range-to-last"
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => {
-            setEditing(null);
-            Keyboard.dismiss();
-            setToText(String(ayahs));
-            setRangeSet(true);
-          }}
-          style={styles.toLast}>
-          <Text style={[styles.toLastText, { color: palette.accentSolid }]}>
-            {t('quran.rangeToLastAyah', {
-              defaultValue: 'To the last ayah ({{ayah}})',
-              ayah: ayahs,
-            })}
-          </Text>
-        </Pressable>
+      {shownMode === 'range' ? (
+        <>
+          <View style={styles.rangeRow}>
+            {rangeBox('from')}
+            <Text style={[styles.rangeDash, { color: palette.muted }]}>–</Text>
+            {rangeBox('to')}
+          </View>
+          {/* The end most often wanted is the surah's own, and nobody knows
+              offhand that al-Baqarah has 286 ayahs. One press, shown only
+              while the end is somewhere else. */}
+          {range.to !== ayahs || editing?.field === 'to' ? (
+            <Pressable
+              testID="recitation-range-to-last"
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => {
+                setEditing(null);
+                Keyboard.dismiss();
+                setToText(String(ayahs));
+              }}
+              style={styles.toLast}>
+              <Text style={[styles.toLastText, { color: palette.accentSolid }]}>
+                {t('quran.rangeToLastAyah', {
+                  defaultValue: 'To the last ayah ({{ayah}})',
+                  ayah: ayahs,
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
+        </>
       ) : null}
 
-      {stepper(
-        t('quran.repeatRange', 'Repeat the range'),
-        prefs.repeat.range,
-        v => setQuranPrefs({ repeat: { ...prefs.repeat, range: v } }),
-      )}
-      {stepper(
-        t('quran.repeatEachAyah', 'Repeat each ayah'),
-        prefs.repeat.eachAyah,
-        v => setQuranPrefs({ repeat: { ...prefs.repeat, eachAyah: v } }),
-      )}
-      <View style={styles.row}>
-        <Text style={[styles.rowLabel, { color: palette.text }]}>
-          {t('quran.pauseBetween', 'Pause between repeats')}
-        </Text>
+      {/* Repeats sit under what they repeat, and only there: "from here"
+          is a listen and repeats nothing, so it shows none. */}
+      {shownMode === 'ayah' ? (
+        <>
+          <View style={styles.row}>
+            <Text style={[styles.rowLabel, { color: palette.text }]}>
+              {t('quran.repeatThisAyah', 'Repeat this ayah')}
+            </Text>
+          </View>
+          {chipRow(AYAH_REPEATS, ayahRepeat, setAyahRepeat, v => (v === 0 ? '∞' : `${v}×`))}
+        </>
+      ) : null}
+      {shownMode === 'range' || shownMode === 'surah' ? (
+        <>
+          {stepper(
+            shownMode === 'surah'
+              ? t('quran.repeatSurah', 'Repeat the surah')
+              : t('quran.repeatRange', 'Repeat the range'),
+            prefs.repeat.range,
+            v => setQuranPrefs({ repeat: { ...prefs.repeat, range: v } }),
+          )}
+          {stepper(
+            t('quran.repeatEachAyah', 'Repeat each ayah'),
+            prefs.repeat.eachAyah,
+            v => setQuranPrefs({ repeat: { ...prefs.repeat, eachAyah: v } }),
+          )}
+        </>
+      ) : null}
+      {/* The rest between repeats matters only when something repeats. */}
+      {pauseApplies ? (
+        <>
+          <View style={styles.row}>
+            <Text style={[styles.rowLabel, { color: palette.text }]}>
+              {t('quran.pauseBetween', 'Pause between repeats')}
+            </Text>
+          </View>
+          {chipRow(PAUSE_FACTORS, prefs.repeat.pauseFactor, v =>
+            setQuranPrefs({ repeat: { ...prefs.repeat, pauseFactor: v } }),
+            v => (v === 0 ? t('quran.none', 'None') : `${v}×`),
+          )}
+        </>
+      ) : null}
+
+      {/* The one Play button. Its label is what it will do. */}
+      <View testID="recitation-play" style={styles.playWrap}>
+        <RowAction label={playLabel} emphasized grow glyph="▶" onPress={play} />
       </View>
-      {chipRow(PAUSE_FACTORS, prefs.repeat.pauseFactor, v =>
-        setQuranPrefs({ repeat: { ...prefs.repeat, pauseFactor: v } }),
-        v => (v === 0 ? t('quran.none', 'None') : `${v}×`),
-      )}
 
       {showHideForReview ? (
         <>
@@ -449,6 +499,12 @@ export function RecitationControls({
           where speed and repetition are touched on every session. A
           compact row; tap opens the searchable picker. Its download and
           delete rows follow it. */}
+      <SectionHead label={t('quran.speed', 'Speed')} tight />
+      {chipRow(RATES, prefs.playbackRate, v => {
+        setQuranPrefs({ playbackRate: v });
+        void setPlaybackRate(v);
+      }, v => `${v}×`)}
+
       <SectionHead label={t('quran.reciter', 'Reciter')} tight />
       <Pressable
         accessibilityRole="button"
@@ -616,7 +672,7 @@ const styles = StyleSheet.create({
   chips: { marginTop: SPACING.xs },
   // Download, cancel and delete share one row: apart, not touching.
   dlWrap: { flexDirection: 'row', marginTop: SPACING.sm, gap: SPACING.sm },
-  playRangeWrap: { marginStart: 'auto' },
+  playWrap: { flexDirection: 'row', marginTop: SPACING.md },
   chip: {
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
