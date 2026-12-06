@@ -326,7 +326,8 @@ function randomQuran(r: () => number): QuranState {
   // shape as the bookmarks' — and absent entirely on some states, as on
   // every blob from before it.
   const hifzIds = ['h1', 'h2', 'h3'];
-  const spans = [[5242, 5271], [6222, 6225], [6226, 6230]] as const;
+  // Each within a page of one surah: the scale portions are kept on (hifzPages.ts).
+  const spans = [[5242, 5253], [6222, 6225], [6226, 6230]] as const;
   const hifzRemoved = hifzIds
     .filter(() => r() < 0.4)
     .map(id => ({ id, at: NOW - Math.floor(r() * 100_000) }));

@@ -37,7 +37,8 @@ jest.mock('@react-navigation/native', () => ({
 import { HifzEntry } from '../src/screens/quran/HifzEntry';
 import { ResumeDoors } from '../src/quran/ResumeDoors';
 import { selectQuranCardState } from '../src/quran/quranCardState';
-import { dayOf, markSurah, reviewPortion, type HifzState } from '../src/quran/hifz';
+import { dayOf, markSurah, portionPages, portionSpan, reviewPortion, todaysRevision, type HifzState } from '../src/quran/hifz';
+import { hifzSurahName } from '../src/quran/hifzLabels';
 import { __resetDrillForTests, noteDrillFinished, lastDrill } from '../src/quran/hifzDrill';
 import { juzCoverage } from '../src/quran/hifzProgress';
 import { hifzReminderDue, hifzReminderVerdict } from '../src/notifications/hifzReminder';
@@ -182,15 +183,24 @@ describe('the day’s budget', () => {
       for (let n = 105; n <= 114; n++) updateHifz(prev => markSurah(prev, n, today, now));
       updateHifz(prev => ({ ...prev, portions: prev.portions.map(p => ({ ...p, due: today })) }));
     });
+    // A day is a number of PAGES. These ten surahs are 47 ayahs over four
+    // pages, a little over two and a half pages' worth: one page a day is
+    // the first four of them (15 + 15 + 13 ayahs' pages fill at al-Maun…).
+    act(() => {
+      updateHifz(prev => ({ ...prev, budget: 1 }));
+    });
     const tree = render(<HifzEntry />);
-    for (const name of ['Al-Fil', 'Quraysh', 'Al-Maun']) {
+    const asked = todaysRevision(getQuranState().hifz!, today).shown.map(p => hifzSurahName(portionSpan(p).surah, 'en'));
+    expect(asked.length).toBeGreaterThan(1);
+    expect(asked.length).toBeLessThan(10);
+    for (const name of asked) {
       act(() => {
         byLabel(tree.root, `Recited ${name}`).props.onPress();
       });
     }
     const shown = texts(tree.root);
     expect(shown).toContain("Today's revision done");
-    expect(shown).toContain('7 more tomorrow');
+    expect(shown).toContain(`${10 - asked.length} more tomorrow`);
     expect(hifzReminderDue(getQuranState(), now)).toBe(0);
   });
 });
@@ -201,9 +211,11 @@ describe('known surahs join the long cycle', () => {
     const today = dayOf(now);
     let s: HifzState = { portions: [] };
     for (let n = 78; n <= 114; n++) s = markSurah(s, n, today, now, 'known');
+    // By pages: Juz' 30 is twenty-three of them, so no day of the thirty
+    // carries much more than one.
     const perDay = new Map<string, number>();
-    for (const p of s.portions) perDay.set(p.due, (perDay.get(p.due) ?? 0) + 1);
-    expect(Math.max(...perDay.values())).toBe(2); // 37 over 30 days
+    for (const p of s.portions) perDay.set(p.due, (perDay.get(p.due) ?? 0) + portionPages(p));
+    expect(Math.max(...perDay.values())).toBeLessThan(1.6);
     expect(perDay.size).toBe(30);
     expect(s.portions.every(p => p.interval === 30)).toBe(true);
     // Learning, by contrast, starts tomorrow and daily.

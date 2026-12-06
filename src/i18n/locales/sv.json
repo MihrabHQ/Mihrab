@@ -2910,7 +2910,8 @@
     "capTitle": "Recitera allt minst var",
     "capDays": "{{count}} dagar",
     "budgetTitle": "En dags repetition",
-    "budgetPortions": "{{count}} avsnitt",
+    "budgetPages": "{{count}} sidor",
+    "budgetPages_one": "{{count}} sida",
     "dueToday": "I dag",
     "dueTomorrow": "I morgon",
     "overdue": "{{count}} dagar försenad",
@@ -2957,7 +2958,6 @@
     "stockSurahs_one": "{{count}} sura",
     "stockAyahs": "{{count}} ayat utantill",
     "stockAyahs_one": "{{count}} ayah utantill",
-    "budgetPortions_one": "{{count}} avsnitt",
     "portions_one": "{{count}} avsnitt",
     "reminderBody_one": "{{count}} avsnitt att recitera ur minnet i dag.",
     "removed": "{{name}} borttagen",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} missade",
     "missedAgain_one": "↺ {{count}} missad",
     "reciteMissedAgain": "Recitera de {{count}} missade verserna igen",
-    "reciteMissedAgain_one": "Recitera den missade versen igen"
+    "reciteMissedAgain_one": "Recitera den missade versen igen",
+    "preparing": "Läs igenom {{name}}",
+    "prepareSub": "När du är redo, dölj texten och recitera utantill.",
+    "startReciting": "Dölj och recitera"
   },
   "hadith": {
     "learn": "Lär dig",

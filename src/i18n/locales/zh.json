@@ -2910,7 +2910,8 @@
     "capTitle": "全部经文至少每隔多久诵读一遍",
     "capDays": "{{count}} 天",
     "budgetTitle": "每日复习量",
-    "budgetPortions": "{{count}} 段",
+    "budgetPages": "{{count}} 页",
+    "budgetPages_one": "{{count}} 页",
     "dueToday": "今天",
     "dueTomorrow": "明天",
     "overdue": "已逾期 {{count}} 天",
@@ -2954,7 +2955,6 @@
     "reviewTapToCheck": "先背诵，再点按核对",
     "stockSurahs": "{{count}} 章",
     "stockAyahs": "{{count}} 节已熟记",
-    "budgetPortions_one": "{{count}} 段",
     "portions_one": "{{count}} 段",
     "overdue_one": "已逾期 {{count}} 天",
     "reminderBody_one": "今天有 {{count}} 段需要背诵。",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} 处出错",
     "missedAgain_one": "↺ {{count}} 处出错",
     "reciteMissedAgain": "重新背诵出错的 {{count}} 节",
-    "reciteMissedAgain_one": "重新背诵出错的那一节"
+    "reciteMissedAgain_one": "重新背诵出错的那一节",
+    "preparing": "先看一遍{{name}}",
+    "prepareSub": "准备好后，隐藏经文并背诵。",
+    "startReciting": "隐藏并背诵"
   },
   "hadith": {
     "learn": "学习",

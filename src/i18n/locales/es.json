@@ -2911,7 +2911,8 @@
     "capTitle": "Recitar todo al menos cada",
     "capDays": "{{count}} días",
     "budgetTitle": "Repaso de un día",
-    "budgetPortions": "{{count}} porciones",
+    "budgetPages": "{{count}} páginas",
+    "budgetPages_one": "{{count}} página",
     "dueToday": "Toca hoy",
     "dueTomorrow": "Mañana",
     "overdue": "{{count}} días de retraso",
@@ -2953,7 +2954,6 @@
     "showAll": "Mostrar las {{count}}",
     "showFewer": "Mostrar menos",
     "reviewTapToCheck": "Recítala y toca para comprobar",
-    "budgetPortions_one": "{{count}} porción",
     "portions_one": "{{count}} porción",
     "overdue_one": "{{count}} día de retraso",
     "reminderBody_one": "{{count}} pasaje para recitar de memoria hoy.",
@@ -2974,7 +2974,10 @@
     "missedAgain": "↺ {{count}} falladas",
     "missedAgain_one": "↺ {{count}} fallada",
     "reciteMissedAgain": "Recitar de nuevo las {{count}} aleyas falladas",
-    "reciteMissedAgain_one": "Recitar de nuevo la aleya fallada"
+    "reciteMissedAgain_one": "Recitar de nuevo la aleya fallada",
+    "preparing": "Repasa {{name}}",
+    "prepareSub": "Cuando estés listo, ocúltalo y recita de memoria.",
+    "startReciting": "Ocultar y recitar"
   },
   "hadith": {
     "learn": "Aprender",

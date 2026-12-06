@@ -322,6 +322,13 @@ export function TranslationSurahScreen({
   const [editionPickerVisible, setEditionPickerVisible] = useState(false);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   /**
+   * A review opens OPEN. The portion is on screen to be read over first —
+   * someone sent here from "revise today" expects the surah, not a wall of
+   * hidden ayahs — and it is hidden when the reader says they are ready
+   * ("Hide and recite"). Until then nothing is masked and nothing counted.
+   */
+  const [reciting, setReciting] = useState(false);
+  /**
    * WORD BY WORD (docs/quran-word-study-plan.md §5.4): Ḥafṣ in the page
    * fonts, not in the browser. The switch is the reader's; whether an āyah
    * is drawn as blocks also depends on the set being here (each row asks)
@@ -371,6 +378,9 @@ export function TranslationSurahScreen({
     setRevealed(new Set());
     setMarks(new Map());
   }, [quran.prefs.hideMode, surahNumber, hifzReview?.id]);
+  useEffect(() => {
+    setReciting(false);
+  }, [surahNumber, hifzReview?.id]);
 
   const toggleMushaf = useCallback(() => {
     // The toggle swaps the ENTIRE screen (translation list ⇄ mushaf
@@ -894,7 +904,7 @@ export function TranslationSurahScreen({
     // Under review, the portion's ayahs hide everything: the translation
     // would be a prompt, and reciting from memory is reciting without one.
     const inReview =
-      hifzReview != null && ayah >= hifzReview.from && ayah <= hifzReview.to;
+      hifzReview != null && reciting && ayah >= hifzReview.from && ayah <= hifzReview.to;
     const maskArabic = (inReview || hideMode === 'arabic') && !isRevealed;
     const maskTranslation = (inReview || hideMode === 'translation') && !isRevealed;
     // Under a review: what sits under the ayah once it is checked — nothing,
@@ -1364,61 +1374,92 @@ export function TranslationSurahScreen({
               paddingBottom: insets.bottom + SPACING.sm,
             },
           ]}>
-          <View style={styles.reviewText}>
-            <Text style={[styles.reviewTitle, { color: palette.text }]} numberOfLines={1}>
-              {hifzReview.practice
-                ? t('hifz.practising', {
-                    defaultValue: 'Practising {{name}} from memory',
-                    name: reviewName,
-                  })
-                : t('hifz.reviewing', {
-                    defaultValue: 'Reciting {{name}} from memory',
-                    name: reviewName,
+          {!reciting ? (
+            <>
+              <View style={styles.reviewText}>
+                <Text style={[styles.reviewTitle, { color: palette.text }]} numberOfLines={1}>
+                  {t('hifz.preparing', { defaultValue: 'Read {{name}} over', name: reviewName })}
+                </Text>
+                <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={2}>
+                  {t('hifz.prepareSub', 'When you are ready, hide it and recite from memory.')}
+                </Text>
+              </View>
+              <Pressable
+                testID="hifz-start-reciting"
+                accessibilityRole="button"
+                accessibilityLabel={t('hifz.startReciting', 'Hide and recite')}
+                onPress={() => {
+                  setRevealed(new Set());
+                  setMarks(new Map());
+                  setReciting(true);
+                }}
+                style={({ pressed }) => [
+                  styles.reviewDone,
+                  { backgroundColor: HIFZ_COLOR },
+                  pressed && { opacity: 0.7 },
+                ]}>
+                <Text style={styles.reviewDoneText}>{t('hifz.startReciting', 'Hide and recite')}</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <View style={styles.reviewText}>
+                <Text style={[styles.reviewTitle, { color: palette.text }]} numberOfLines={1}>
+                  {hifzReview.practice
+                    ? t('hifz.practising', {
+                        defaultValue: 'Practising {{name}} from memory',
+                        name: reviewName,
+                      })
+                    : t('hifz.reviewing', {
+                        defaultValue: 'Reciting {{name}} from memory',
+                        name: reviewName,
+                      })}
+                </Text>
+                <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={1}>
+                  {t('hifz.reviewChecked', {
+                    defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
+                    done: reviewChecked,
+                    total: hifzReview.to - hifzReview.from + 1,
                   })}
-            </Text>
-            <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={1}>
-              {t('hifz.reviewChecked', {
-                defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
-                done: reviewChecked,
-                total: hifzReview.to - hifzReview.from + 1,
-              })}
-            </Text>
-          </View>
-          {missed.length > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('hifz.reciteMissedAgain', {
-                defaultValue: 'Recite the {{count}} missed again',
-                count: missed.length,
-              })}
-              onPress={reciteMissedAgain}
-              style={({ pressed }) => [
-                styles.missedAgain,
-                { borderColor: palette.danger },
-                pressed && { opacity: 0.7 },
-              ]}>
-              <Text style={[styles.missedAgainText, { color: palette.danger }]} numberOfLines={1}>
-                {t('hifz.missedAgain', { defaultValue: '↺ {{count}} missed', count: missed.length })}
-              </Text>
-            </Pressable>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('hifz.reviewDone', 'Done')}
-            onPress={() => {
-              // Practice (ahead of the portion's day) records nothing: Done
-              // is only the way back.
-              if (hifzReview.practice) {
-                if (navigation.canGoBack()) navigation.goBack();
-              } else setReviewGrading(true);
-            }}
-            style={({ pressed }) => [
-              styles.reviewDone,
-              { backgroundColor: HIFZ_COLOR },
-              pressed && { opacity: 0.7 },
-            ]}>
-            <Text style={styles.reviewDoneText}>{t('hifz.reviewDone', 'Done')}</Text>
-          </Pressable>
+                </Text>
+              </View>
+              {missed.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hifz.reciteMissedAgain', {
+                    defaultValue: 'Recite the {{count}} missed again',
+                    count: missed.length,
+                  })}
+                  onPress={reciteMissedAgain}
+                  style={({ pressed }) => [
+                    styles.missedAgain,
+                    { borderColor: palette.danger },
+                    pressed && { opacity: 0.7 },
+                  ]}>
+                  <Text style={[styles.missedAgainText, { color: palette.danger }]} numberOfLines={1}>
+                    {t('hifz.missedAgain', { defaultValue: '↺ {{count}} missed', count: missed.length })}
+                  </Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('hifz.reviewDone', 'Done')}
+                onPress={() => {
+                  // Practice (ahead of the portion's day) records nothing: Done
+                  // is only the way back.
+                  if (hifzReview.practice) {
+                    if (navigation.canGoBack()) navigation.goBack();
+                  } else setReviewGrading(true);
+                }}
+                style={({ pressed }) => [
+                  styles.reviewDone,
+                  { backgroundColor: HIFZ_COLOR },
+                  pressed && { opacity: 0.7 },
+                ]}>
+                <Text style={styles.reviewDoneText}>{t('hifz.reviewDone', 'Done')}</Text>
+              </Pressable>
+            </>
+          )}
         </View>
       ) : null}
       {hifzReview ? (

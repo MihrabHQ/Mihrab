@@ -2910,7 +2910,8 @@
     "capTitle": "Baca semuanya setidaknya setiap",
     "capDays": "{{count}} hari",
     "budgetTitle": "Murajaah sehari",
-    "budgetPortions": "{{count}} bagian",
+    "budgetPages": "{{count}} halaman",
+    "budgetPages_one": "{{count}} halaman",
     "dueToday": "Hari ini",
     "dueTomorrow": "Besok",
     "overdue": "Terlambat {{count}} hari",
@@ -2954,7 +2955,6 @@
     "reviewTapToCheck": "Bacalah, lalu ketuk untuk memeriksa",
     "stockSurahs": "{{count}} surah",
     "stockAyahs": "{{count}} ayat dihafal",
-    "budgetPortions_one": "{{count}} bagian",
     "portions_one": "{{count}} bagian",
     "overdue_one": "Terlambat {{count}} hari",
     "reminderBody_one": "{{count}} bagian untuk dibaca dari hafalan hari ini.",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} keliru",
     "missedAgain_one": "↺ {{count}} keliru",
     "reciteMissedAgain": "Baca lagi {{count}} ayat yang keliru",
-    "reciteMissedAgain_one": "Baca lagi ayat yang keliru"
+    "reciteMissedAgain_one": "Baca lagi ayat yang keliru",
+    "preparing": "Baca ulang {{name}}",
+    "prepareSub": "Jika sudah siap, sembunyikan dan bacalah dari hafalan.",
+    "startReciting": "Sembunyikan dan baca"
   },
   "hadith": {
     "learn": "Belajar",

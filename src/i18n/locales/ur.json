@@ -2910,7 +2910,8 @@
     "capTitle": "سب کچھ کم از کم اتنے دن میں سنائیں",
     "capDays": "{{count}} دن",
     "budgetTitle": "ایک دن کی منزل",
-    "budgetPortions": "{{count}} حصے",
+    "budgetPages": "{{count}} صفحات",
+    "budgetPages_one": "{{count}} صفحہ",
     "dueToday": "آج",
     "dueTomorrow": "کل",
     "overdue": "{{count}} دن تاخیر",
@@ -2952,7 +2953,6 @@
     "showAll": "سب دکھائیں ({{count}})",
     "showFewer": "کم دکھائیں",
     "reviewTapToCheck": "سنائیں، پھر جانچنے کے لیے ٹیپ کریں",
-    "budgetPortions_one": "{{count}} حصہ",
     "portions_one": "{{count}} حصہ",
     "reminderBody_one": "آج زبانی سنانے کے لیے {{count}} حصہ۔",
     "stockSurahs": "{{count}} سورتیں",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} میں غلطی",
     "missedAgain_one": "↺ {{count}} میں غلطی",
     "reciteMissedAgain": "غلطی والی {{count}} آیات دوبارہ سنائیں",
-    "reciteMissedAgain_one": "غلطی والی آیت دوبارہ سنائیں"
+    "reciteMissedAgain_one": "غلطی والی آیت دوبارہ سنائیں",
+    "preparing": "{{name}} ایک بار دیکھ کر پڑھ لیں",
+    "prepareSub": "جب تیار ہوں تو اسے چھپا کر حفظ سے پڑھیں۔",
+    "startReciting": "چھپائیں اور پڑھیں"
   },
   "hadith": {
     "learn": "سیکھیں",

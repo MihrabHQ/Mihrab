@@ -2911,7 +2911,8 @@
     "capTitle": "Tout réciter au moins tous les",
     "capDays": "{{count}} jours",
     "budgetTitle": "Révision d'une journée",
-    "budgetPortions": "{{count}} portions",
+    "budgetPages": "{{count}} pages",
+    "budgetPages_one": "{{count}} page",
     "dueToday": "À réviser aujourd'hui",
     "dueTomorrow": "Demain",
     "overdue": "{{count}} jours de retard",
@@ -2953,7 +2954,6 @@
     "showAll": "Tout afficher ({{count}})",
     "showFewer": "Afficher moins",
     "reviewTapToCheck": "Récitez-le, puis touchez pour vérifier",
-    "budgetPortions_one": "{{count}} portion",
     "portions_one": "{{count}} portion",
     "overdue_one": "{{count}} jour de retard",
     "reminderBody_one": "{{count}} passage à réciter de mémoire aujourd’hui.",
@@ -2974,7 +2974,10 @@
     "missedAgain": "↺ {{count}} ratés",
     "missedAgain_one": "↺ {{count}} raté",
     "reciteMissedAgain": "Réciter à nouveau les {{count}} versets ratés",
-    "reciteMissedAgain_one": "Réciter à nouveau le verset raté"
+    "reciteMissedAgain_one": "Réciter à nouveau le verset raté",
+    "preparing": "Relisez {{name}}",
+    "prepareSub": "Quand vous êtes prêt, masquez-le et récitez de mémoire.",
+    "startReciting": "Masquer et réciter"
   },
   "hadith": {
     "learn": "Apprendre",

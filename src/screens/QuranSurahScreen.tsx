@@ -15,7 +15,7 @@
  * muṣḥaf concern was a branch inside something the translation reader also
  * ran, and each platform edge case landed here as another one.
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { beginReadingSession, endReadingSession } from '../quran/readingSession';
 import { useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -38,7 +38,7 @@ import { getQuranState, hydrateQuranState, useQuranHydrated, useQuranPrefs } fro
 import { portionSpan } from '../quran/hifz';
 import { ayahCount } from '../quran/ayahIndex';
 import { coerceRiwayahId, DEFAULT_RIWAYAH, resolveRiwayah } from '../quran/riwayat';
-import { resolveOpenPage } from '../quran/pages';
+import { findPageForAyah, resolveOpenPage } from '../quran/pages';
 import { activeReaderMode } from '../quran/readerMode';
 import { playFromAyah as startReciting } from '../quran/audio/playback';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
@@ -192,12 +192,25 @@ function QuranSurahScreenPage() {
       practice: hifzPractice === true,
     };
   }, [hifzReview, hifzPractice, surahNumber]);
-  const isMushaf = activeReaderMode(settings) === 'mushaf' && !review;
+  /**
+   * …but the muṣḥaf is where a portion is prepared, so the header's
+   * control still leads to it during a review — for this visit only. It
+   * used to do nothing here: it wrote the reading habit, and the review
+   * ignored the habit. Now it turns this screen and leaves the habit
+   * alone, and the same control on the page comes back to the review.
+   */
+  const [reviewOnPage, setReviewOnPage] = useState(false);
+  const isMushaf = review ? reviewOnPage : activeReaderMode(settings) === 'mushaf';
+  const inReview = review != null;
   const toggleMode = useCallback(() => {
+    if (inReview) {
+      setReviewOnPage(v => !v);
+      return;
+    }
     updateSettings({
       quranReadingMode: isMushaf ? 'withTranslation' : 'mushaf',
     });
-  }, [isMushaf, updateSettings]);
+  }, [inReview, isMushaf, updateSettings]);
 
   /**
    * THE MUṢḤAF IS KNOWN BEFORE THE FIRST PAGE IS CHOSEN.
@@ -248,10 +261,12 @@ function QuranSurahScreenPage() {
     <MushafSurahScreen
       surah={surah}
       surahNumber={surahNumber}
-      initialPage={openPage}
+      // A review's page is its portion's first ayah, wherever the visit began.
+      initialPage={review ? findPageForAyah(surahNumber, review.from, riwayah) : openPage}
       // Undefined, not a no-op: the muṣḥaf header draws the control only
-      // when there is somewhere for it to go.
-      onToggleMode={verseByVerse ? toggleMode : undefined}
+      // when there is somewhere for it to go — and from a review's page
+      // there always is: back to the review.
+      onToggleMode={verseByVerse || review ? toggleMode : undefined}
       onBackAnswer={leaveFullscreen}
     />
   ) : (

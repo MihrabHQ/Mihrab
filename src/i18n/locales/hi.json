@@ -2910,7 +2910,8 @@
     "capTitle": "सब कुछ कम से कम हर",
     "capDays": "{{count}} दिन में",
     "budgetTitle": "एक दिन का दोहराव",
-    "budgetPortions": "{{count}} हिस्से",
+    "budgetPages": "{{count}} पृष्ठ",
+    "budgetPages_one": "{{count}} पृष्ठ",
     "dueToday": "आज",
     "dueTomorrow": "कल",
     "overdue": "{{count}} दिन देर",
@@ -2952,7 +2953,6 @@
     "showAll": "सभी दिखाएँ ({{count}})",
     "showFewer": "कम दिखाएँ",
     "reviewTapToCheck": "सुनाएँ, फिर जाँचने के लिए टैप करें",
-    "budgetPortions_one": "{{count}} हिस्सा",
     "portions_one": "{{count}} हिस्सा",
     "reminderBody_one": "आज ज़बानी सुनाने के लिए {{count}} हिस्सा।",
     "stockSurahs": "{{count}} सूरतें",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} में चूक",
     "missedAgain_one": "↺ {{count}} में चूक",
     "reciteMissedAgain": "चूकी हुई {{count}} आयतें फिर से सुनाएँ",
-    "reciteMissedAgain_one": "चूकी हुई आयत फिर से सुनाएँ"
+    "reciteMissedAgain_one": "चूकी हुई आयत फिर से सुनाएँ",
+    "preparing": "{{name}} एक बार पढ़ लें",
+    "prepareSub": "तैयार होने पर इसे छिपाएँ और याद से पढ़ें।",
+    "startReciting": "छिपाएँ और पढ़ें"
   },
   "hadith": {
     "learn": "सीखें",

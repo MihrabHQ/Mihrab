@@ -2910,7 +2910,8 @@
     "capTitle": "Her şeyi en az şu sıklıkla oku",
     "capDays": "{{count}} gün",
     "budgetTitle": "Bir günün tekrarı",
-    "budgetPortions": "{{count}} bölüm",
+    "budgetPages": "{{count}} sayfa",
+    "budgetPages_one": "{{count}} sayfa",
     "dueToday": "Bugün",
     "dueTomorrow": "Yarın",
     "overdue": "{{count}} gün gecikti",
@@ -2954,7 +2955,6 @@
     "reviewTapToCheck": "Okuyun, sonra kontrol için dokunun",
     "stockSurahs": "{{count}} sure",
     "stockAyahs": "{{count}} ayet ezberde",
-    "budgetPortions_one": "{{count}} bölüm",
     "portions_one": "{{count}} bölüm",
     "overdue_one": "{{count}} gün gecikti",
     "reminderBody_one": "Bugün ezberden okunacak {{count}} bölüm.",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} hatalı",
     "missedAgain_one": "↺ {{count}} hatalı",
     "reciteMissedAgain": "{{count}} hatalı ayeti yeniden okuyun",
-    "reciteMissedAgain_one": "Hatalı ayeti yeniden okuyun"
+    "reciteMissedAgain_one": "Hatalı ayeti yeniden okuyun",
+    "preparing": "{{name}} üzerinden geçin",
+    "prepareSub": "Hazır olduğunuzda gizleyin ve ezberden okuyun.",
+    "startReciting": "Gizle ve oku"
   },
   "hadith": {
     "learn": "Öğren",

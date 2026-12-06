@@ -2910,7 +2910,8 @@
     "capTitle": "Alles mindestens rezitieren alle",
     "capDays": "{{count}} Tage",
     "budgetTitle": "Wiederholung pro Tag",
-    "budgetPortions": "{{count}} Abschnitte",
+    "budgetPages": "{{count}} Seiten",
+    "budgetPages_one": "{{count}} Seite",
     "dueToday": "Heute fällig",
     "dueTomorrow": "Morgen",
     "overdue": "{{count}} Tage überfällig",
@@ -2952,7 +2953,6 @@
     "showAll": "Alle {{count}} anzeigen",
     "showFewer": "Weniger anzeigen",
     "reviewTapToCheck": "Aufsagen, dann zum Prüfen tippen",
-    "budgetPortions_one": "{{count}} Abschnitt",
     "portions_one": "{{count}} Abschnitt",
     "overdue_one": "{{count}} Tag überfällig",
     "reminderBody_one": "{{count}} Abschnitt heute auswendig aufzusagen.",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} nicht gewusst",
     "missedAgain_one": "↺ {{count}} nicht gewusst",
     "reciteMissedAgain": "Die {{count}} nicht gewussten Verse noch einmal aufsagen",
-    "reciteMissedAgain_one": "Den nicht gewussten Vers noch einmal aufsagen"
+    "reciteMissedAgain_one": "Den nicht gewussten Vers noch einmal aufsagen",
+    "preparing": "{{name}} durchlesen",
+    "prepareSub": "Wenn du bereit bist, blende den Text aus und rezitiere auswendig.",
+    "startReciting": "Ausblenden und rezitieren"
   },
   "hadith": {
     "learn": "Lernen",

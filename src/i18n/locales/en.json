@@ -2910,7 +2910,8 @@
     "capTitle": "Recite everything at least every",
     "capDays": "{{count}} days",
     "budgetTitle": "A day's revision",
-    "budgetPortions": "{{count}} portions",
+    "budgetPages": "{{count}} pages",
+    "budgetPages_one": "{{count}} page",
     "dueToday": "Due today",
     "dueTomorrow": "Tomorrow",
     "overdue": "{{count}} days overdue",
@@ -2952,7 +2953,6 @@
     "showAll": "Show all {{count}}",
     "showFewer": "Show fewer",
     "reviewTapToCheck": "Recite it, then tap to check",
-    "budgetPortions_one": "{{count}} portion",
     "portions_one": "{{count}} portion",
     "overdue_one": "{{count}} day overdue",
     "reminderBody_one": "{{count}} portion to recite from memory today.",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}} missed",
     "missedAgain_one": "↺ {{count}} missed",
     "reciteMissedAgain": "Recite the {{count}} missed ayahs again",
-    "reciteMissedAgain_one": "Recite the missed ayah again"
+    "reciteMissedAgain_one": "Recite the missed ayah again",
+    "preparing": "Read {{name}} over",
+    "prepareSub": "When you are ready, hide it and recite from memory.",
+    "startReciting": "Hide and recite"
   },
   "hadith": {
     "learn": "Learn",

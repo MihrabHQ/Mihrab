@@ -14,7 +14,7 @@
  * ("Memorised up to here" in the ayah sheet); the grid is whole surahs
  * only, because a grid of 6,236 ayahs is not a thing to tap.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -69,7 +69,8 @@ import { recite, reviewPortion, useHifzGradeChoices } from './HifzEntry';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
 
-const BUDGETS = [1, 2, 3, 5, 10] as const;
+/** Pages a day (`hifzPages.ts`). Twenty is a juz'. */
+const BUDGETS = [1, 2, 3, 5, 10, 20] as const;
 
 /** The 114 surahs, four to a row. */
 const SURAH_ROWS = Array.from({ length: Math.ceil(SURAHS.length / 4) }, (_, i) => SURAHS.slice(i * 4, i * 4 + 4));
@@ -150,11 +151,47 @@ function HifzScreenPage() {
   /** The stock, next due first; all of it only on request — Juz' 30 alone is 37 rows. */
   const [allShown, setAllShown] = useState(false);
 
+  /**
+   * THE GRID STAYS UNDER THE FINGER.
+   *
+   * The cards above the grid are made of what the grid marks: the first
+   * surah tapped swaps the introduction for "Revise today", "By heart" and
+   * "Progress", and each one after adds a row. All of that is above the
+   * grid, so the surah just tapped slid down the screen and the next tap
+   * landed on a different one. When what is above changes height because
+   * of a tap in the grid, the page is scrolled by the same amount, so the
+   * grid does not move.
+   */
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const above = useRef<ComponentRef<typeof View>>(null);
+  const scrollY = useRef(0);
+  const aboveHeight = useRef<number | null>(null);
+  const pickedAt = useRef(0);
+  const picking = () => {
+    pickedAt.current = Date.now();
+  };
+  useLayoutEffect(() => {
+    // Synchronous on the new architecture: measured and corrected before
+    // the frame is shown.
+    above.current?.measure?.((_x, _y, _w, h) => {
+      if (typeof h !== 'number') return;
+      const before = aboveHeight.current;
+      aboveHeight.current = h;
+      if (before == null || h === before) return;
+      if (Date.now() - pickedAt.current > 1500) return;
+      const y = Math.max(0, scrollY.current + (h - before));
+      scrollY.current = y;
+      scroller.current?.scrollTo({ y, animated: false });
+    });
+  }, [hifz]);
+
   const toggleSurah = (n: number) => {
+    picking();
     const now = Date.now();
     updateHifz(prev => (surahMemorised(prev, n) ? unmarkSurah(prev, n, now) : markSurah(prev, n, dayOf(now), now, 'known')));
   };
   const toggleJuz = (juz: number) => {
+    picking();
     const [from, to] = JUZ_SURAHS[juz];
     const all = Array.from({ length: to - from + 1 }, (_, i) => from + i);
     const every = all.every(n => known.has(n));
@@ -180,6 +217,7 @@ function HifzScreenPage() {
     const max = ayahCount(n);
     const from = Math.max(1, Math.min(max, Number(part.from) || 1));
     const to = Math.max(from, Math.min(max, Number(part.to) || max));
+    picking();
     const now = Date.now();
     updateHifz(prev => {
       let next = prev;
@@ -210,6 +248,11 @@ function HifzScreenPage() {
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
     <ScrollView
+      ref={scroller}
+      onScroll={e => {
+        scrollY.current = e.nativeEvent.contentOffset.y;
+      }}
+      scrollEventThrottle={16}
       style={{ backgroundColor: palette.bg }}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[
@@ -217,6 +260,7 @@ function HifzScreenPage() {
         { paddingBottom: tabBarInset + SPACING.xl },
         wide ? styles.contentWide : null,
       ]}>
+      <View ref={above} collapsable={false} style={styles.above}>
       {hifz.portions.length === 0 ? (
         <Text style={[styles.intro, { color: palette.text }]}>
           {t(
@@ -364,6 +408,7 @@ function HifzScreenPage() {
           </View>
         </View>
       ) : null}
+      </View>
 
       <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
         <CardHead
@@ -468,7 +513,7 @@ function HifzScreenPage() {
               onPress={() => updateHifz(prev => setBudget(prev, b, Date.now()))}
               style={({ pressed }) => [...chip(b === budget), pressed && styles.pressed]}>
               <Text style={chipText(b === budget)}>
-                {t('hifz.budgetPortions', { defaultValue: '{{count}} portions', count: b })}
+                {t('hifz.budgetPages', { defaultValue: '{{count}} pages', count: b })}
               </Text>
             </Pressable>
           ))}
@@ -614,6 +659,7 @@ const styles = StyleSheet.create({
   undoAction: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
   content: { padding: SPACING.lg, gap: SPACING.md },
   contentWide: { maxWidth: 640, alignSelf: 'center', width: '100%' },
+  above: { gap: SPACING.md },
   intro: { fontSize: TYPE.body.fontSize, lineHeight: 22 },
   card: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
   note: { fontSize: TYPE.footnote.fontSize, lineHeight: 18 },

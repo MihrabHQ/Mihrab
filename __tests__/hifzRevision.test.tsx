@@ -122,13 +122,17 @@ import { TranslationSurahScreen } from '../src/screens/quran/TranslationSurahScr
 
 const FATIHA = { id: 1, arabic: 'الفاتحة', english: 'The Opening', romanized: 'Al-Fatiha', ayahCount: 7, revelation: 'Meccan' };
 
-async function open(review = { id: 'p1', from: 1, to: 7 }) {
+/** Opened and, unless `prepare`, past "Hide and recite": the portion hidden. */
+async function open(review = { id: 'p1', from: 1, to: 7 }, prepare = false) {
   let root: any;
   await act(async () => {
     root = create(
       <TranslationSurahScreen surah={FATIHA as any} surahNumber={1} onToggleMode={() => {}} hifzReview={review} />,
     );
   });
+  if (!prepare) {
+    await act(async () => root.root.findAll((n: any) => n.props.testID === 'hifz-start-reciting' && n.props.onPress)[0].props.onPress());
+  }
   return root;
 }
 const texts = (root: any): string[] =>
@@ -141,6 +145,20 @@ async function check(root: any, ayah: number) {
 
 describe('Hifz revision', () => {
   beforeEach(() => __resetQuranStateForTests());
+
+  it('opens with the portion on the page, to be read over; hidden only when the reader says so', async () => {
+    const root = await open(undefined, true);
+    const before = texts(root);
+    for (const ayah of HAFS_FATIHA) expect(before).toContain(ayah);
+    expect(before).toContain('Praise be to Allah');
+    expect(before).not.toContain('Recite it, then tap to check');
+    expect(before).toContain('Hide and recite');
+    await act(async () => root.root.findAll((n: any) => n.props.testID === 'hifz-start-reciting' && n.props.onPress)[0].props.onPress());
+    const after = texts(root);
+    for (const ayah of HAFS_FATIHA) expect(after).not.toContain(ayah);
+    expect(after).not.toContain('Hide and recite');
+    expect(after).toContain('Done');
+  });
 
   it('Ḥafṣ reader: the bundled text, and a mark for each checked ayah', async () => {
     const root = await open();

@@ -57,7 +57,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import { HifzEntry } from '../src/screens/quran/HifzEntry';
 import { HifzScreen } from '../src/screens/quran/HifzScreen';
-import { dayOf, markSurah } from '../src/quran/hifz';
+import { dayOf, hifzStock, markSurah } from '../src/quran/hifz';
 import { ayahIndexOf } from '../src/quran/ayahIndex';
 import {
   __resetQuranStateForTests,
@@ -159,9 +159,11 @@ describe('the page', () => {
     act(() => {
       byLabel(tree.root, 'Mark').props.onPress();
     });
+    // A portion a page, the hundred ayahs between them.
     const p = getQuranState().hifz!.portions;
-    expect(p).toHaveLength(1);
-    expect([p[0].start, p[0].end]).toEqual([ayahIndexOf(2, 1), ayahIndexOf(2, 100)]);
+    expect(p.length).toBeGreaterThan(10);
+    expect([p[0].start, p[p.length - 1].end]).toEqual([ayahIndexOf(2, 1), ayahIndexOf(2, 100)]);
+    expect(p.every((x, i) => i === 0 || x.start === p[i - 1].end + 1)).toBe(true);
     // Opened again, it says what is held — and cutting it keeps the head.
     act(() => {
       byLabel(tree.root, '2 Al-Baqarah').props.onLongPress();
@@ -176,9 +178,9 @@ describe('the page', () => {
       byLabel(tree.root, 'Mark').props.onPress();
     });
     const q = getQuranState().hifz!.portions;
-    expect(q).toHaveLength(1);
+    expect(q.length).toBeLessThan(p.length);
     expect(q[0].id).toBe(p[0].id);
-    expect(q[0].end).toBe(ayahIndexOf(2, 80));
+    expect(q[q.length - 1].end).toBe(ayahIndexOf(2, 80));
   });
 
   it("marks all of Juz' 30 in one tap", () => {
@@ -186,6 +188,9 @@ describe('the page', () => {
     act(() => {
       byLabel(tree.root, "Juz' 30").props.onPress();
     });
-    expect(getQuranState().hifz?.portions).toHaveLength(37);
+    // Thirty-seven surahs; the long ones are a portion a page.
+    const held = getQuranState().hifz!;
+    expect(held.portions.length).toBeGreaterThan(37);
+    expect(hifzStock(held).surahs).toBe(37);
   });
 });

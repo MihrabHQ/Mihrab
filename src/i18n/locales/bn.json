@@ -2910,7 +2910,8 @@
     "capTitle": "সবকিছু অন্তত প্রতি",
     "capDays": "{{count}} দিনে",
     "budgetTitle": "এক দিনের পুনরাবৃত্তি",
-    "budgetPortions": "{{count}}টি অংশ",
+    "budgetPages": "{{count}} পৃষ্ঠা",
+    "budgetPages_one": "{{count}} পৃষ্ঠা",
     "dueToday": "আজ",
     "dueTomorrow": "আগামীকাল",
     "overdue": "{{count}} দিন বাকি পড়েছে",
@@ -2954,7 +2955,6 @@
     "reviewTapToCheck": "তিলাওয়াত করুন, তারপর যাচাই করতে ট্যাপ করুন",
     "stockSurahs": "{{count}}টি সূরা",
     "stockAyahs": "{{count}}টি আয়াত মুখস্থ",
-    "budgetPortions_one": "{{count}}টি অংশ",
     "portions_one": "{{count}}টি অংশ",
     "overdue_one": "{{count}} দিন বাকি পড়েছে",
     "reminderBody_one": "আজ মুখস্থ থেকে পড়ার জন্য {{count}}টি অংশ।",
@@ -2973,7 +2973,10 @@
     "missedAgain": "↺ {{count}}টিতে ভুল",
     "missedAgain_one": "↺ {{count}}টিতে ভুল",
     "reciteMissedAgain": "ভুল হওয়া {{count}}টি আয়াত আবার তিলাওয়াত করুন",
-    "reciteMissedAgain_one": "ভুল হওয়া আয়াতটি আবার তিলাওয়াত করুন"
+    "reciteMissedAgain_one": "ভুল হওয়া আয়াতটি আবার তিলাওয়াত করুন",
+    "preparing": "{{name}} একবার পড়ে নিন",
+    "prepareSub": "প্রস্তুত হলে লুকিয়ে মুখস্থ থেকে তিলাওয়াত করুন।",
+    "startReciting": "লুকিয়ে তিলাওয়াত"
   },
   "hadith": {
     "learn": "শিখুন",
