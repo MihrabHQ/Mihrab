@@ -1,0 +1,6 @@
+[Unit]
+Description=Recite: keep the training run's weights every 6 hours
+
+[Service]
+Type=oneshot
+ExecStart=%h/recite-train/snapshot.sh

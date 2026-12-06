@@ -15,7 +15,7 @@ if [ -f "$S/paused" ]; then
   fi
   exit 0
 fi
-systemctl --user is-active --quiet recite-train || { rm -f "$S/count"; exit 0; }
+systemctl --user show -p ActiveState --value recite-train | grep -qE "^(active|activating)$" || { rm -f "$S/count"; exit 0; }
 if [ "$t" -ge "$HOT" ]; then
   n=$(( $(cat "$S/count" 2>/dev/null || echo 0) + 1 )); echo $n > "$S/count"
   if [ "$n" -ge 3 ]; then

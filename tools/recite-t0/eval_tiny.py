@@ -25,7 +25,7 @@ import soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Models, audio and results live outside the repository (never committed).
 ROOT = os.environ.get("RECITE_T0", os.path.expanduser("~/recite-t0"))
-MODEL = os.path.join(ROOT, "models", "quran-asr-tiny")
+MODEL = os.environ.get("RECITE_MODEL") or os.path.join(ROOT, "models", "quran-asr-tiny")
 MIHRAB = os.path.expanduser("~/git/Mihrab/assets/quran/surahs")
 THRESHOLDS = (0.5, 0.6, 0.75)
 

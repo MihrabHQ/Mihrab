@@ -36,6 +36,8 @@ meets: ordinary people on phone microphones.
 | `recite-train.service` | The run: `systemctl --user start recite-train`; `stop` pauses it (SIGINT, it saves); `start` again resumes |
 | `heat-guard.sh` + `recite-heat.timer` | Only guards the shutdown: three readings at 102 °C pause the run (it saves), at 90 °C it starts again. The card holds 95–96 °C under load and slows itself at 99 °C, which is fine (maintainer's decision, 2026-12-05). One of its two fans reads 0 RPM |
 | `start-when-ready.sh` | Waits for the chain to end and starts `recite-train` if the trial was clean; Telegram either way |
+| `snapshot.sh` + `recite-snapshot.timer` | Every 6 h the run's weights go to `runs/mihrab-snapshots/step_N.pt`: the checkpoint is chosen on the fair tests afterwards, not by `best.pt` |
+| `src/diagnose.py` | Validation letter error per source, split into wrong, missing and added letters, for the published model and the run (and with the published BatchNorm statistics) |
 | `after-download.sh` | download → prepare → prepare_retasy → align → a three-minute trial in another run folder, each reported on Telegram |
 
 Start: `systemctl --user start recite-train`. Watch: `tail -f ~/recite-train/train.log`.

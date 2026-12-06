@@ -403,6 +403,40 @@ data serves Recite, the training set never published.
   **lr 2e-5, 2 epochs**. The first run is kept in
   `runs/mihrab-lr1e-4-stopped`. The validation is whole clips: it cannot
   show what the windows teach; the Mac's follower tests do.
+- **The validation set is not a fair judge.** At lr 2e-5 it still read
+  3.15–3.27 % against the published 2.88 %, so the errors were split
+  (`diagnose.py`, a third of validation, on the CPU): ours has fewer
+  *wrong* letters (tlog 1.55 % against 2.29 %) and is better on
+  Iqra'Eval (2.59 % against 2.78 %), but *misses and adds* more on tlog
+  (4.59 / 1.67 % against 3.54 / 1.13 %). Putting the published BatchNorm
+  statistics back changes nothing. tlog's labels were chosen by matching
+  the published model's own transcripts (which āyah, whether a basmala
+  was said), so that set favours it.
+- **The fair tests, step 3,514 (1.5 h into the restarted run) against
+  the published model** (`cmp_runner.py`: word ends from the published
+  model for both):
+
+  | | Published | Step 3,514 |
+  |---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | **0.32 / 0.84 s** |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | **95.7 %** |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** |
+  | Maintainer fast (99) | 97.2 % | 94.4 % (يره, 99:7) |
+  | RetaSy held-out, *correct* (229 clips) | 99.4 % | 99.0 % |
+  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | 77.5 % | 74.2 % |
+
+  The windows did what they were for: words light up a third sooner, on
+  studio and on the maintainer's voice. On learners it hears a little
+  less of everything, of what was said and of what was not. Early: 2 %
+  of the run, the learning rate just warmed up.
+- Fixed on the way: the hourly progress line never ran (a quoting fault,
+  and systemd calls a running oneshot service "activating", not
+  "active"); the heat guard had the same blind spot.
 - The GPU holds 95–96 °C under load and slows itself at 99 °C; the
   maintainer's call is to let it. One of the laptop's two fans reads
   0 RPM.

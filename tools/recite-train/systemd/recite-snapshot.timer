@@ -1,0 +1,9 @@
+[Unit]
+Description=Recite: keep the training run's weights every 6 hours
+
+[Timer]
+OnActiveSec=1min
+OnUnitActiveSec=6h
+
+[Install]
+WantedBy=timers.target

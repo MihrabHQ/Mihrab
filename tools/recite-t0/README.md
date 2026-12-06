@@ -29,6 +29,7 @@ for f in ~/recite-t0/audio/*/*.mp3; do …ffmpeg -ac 1 -ar 16000… ~/recite-t0/
 | `forced.py` | The expected words laid along the model's letter probabilities (Viterbi, a filler before each word): which letters are present. `stream_sim.py` uses it unless `RECITE_FORCED=0` |
 | `own_follow.py` | The same follower on a person's own recordings in `$RECITE_T0/own` (ranges named in the script); the audio is deleted after the run |
 | `retasy_eval.py` | The follower on RetaSy's learners' recordings, by the annotators' label: what should be heard, and what should not. The dataset states no licence — measurement only |
+| `cmp_runner.py` | Runs `own_follow`, `stream_sim` or `retasy_eval` with a new model's follower, word ends still from the published model, so both are timed against the same ends. `RECITE_MODEL=<dir>` points the other scripts at a model; `RETASY_ONLY=<retasy_test.jsonl>` keeps RetaSy to held-out speakers |
 | `inspect_sim.py` | Where the follower stops, and which words it wrongly hears |
 | `bench.c` | Speed on a phone: load time, real-time factor, the cost of one live hop. Built with the NDK against sherpa-onnx's Android C library, run over adb from `/data/local/tmp` |
 

@@ -82,10 +82,17 @@ def main():
     cap = int(sys.argv[1]) if len(sys.argv) > 1 else 800
     stat = collections.defaultdict(lambda: collections.Counter())
     unlabelled = skipped = 0
+    # RETASY_ONLY=<retasy_test.jsonl>: only the clips of speakers held out of training
+    only = None
+    if os.environ.get("RETASY_ONLY"):
+        only = {os.path.splitext(os.path.basename(json.loads(l)["path"]))[0]
+                for l in open(os.environ["RETASY_ONLY"], encoding="utf-8") if l.strip()}
     for f in sorted(glob.glob(os.path.join(ev.ROOT, "data", "retasy", "data", "*.parquet"))):
         pf = pq.ParquetFile(f)
         for batch in pf.iter_batches(batch_size=64):
             for r in batch.to_pylist():
+                if only is not None and os.path.splitext(os.path.basename(r["audio"]["path"]))[0] not in only:
+                    continue
                 label = r["final_label"] or "unlabelled"
                 if label == "unlabelled":
                     if unlabelled >= cap:
