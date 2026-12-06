@@ -6,7 +6,7 @@
  * explicit range player.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { findSurah } from '../quran';
@@ -235,17 +235,33 @@ export function RecitationControls({
             // Left empty: the number that was there comes back. Otherwise
             // what was typed is shown as it will be played (0 is 1, 999 is
             // the last ayah).
-            setValue(current => {
-              if (current.trim() === '') return was.before;
-              const n = Math.max(1, Math.min(ayahs, Number(current) || 1));
-              return String(n);
-            });
+            const typed = value.trim();
+            if (typed === '') {
+              setValue(was.before);
+              return;
+            }
+            // The end cannot come before the start: an end typed below it
+            // becomes the start's ayah, and a start typed past the end
+            // takes the end with it.
+            const n = Math.max(1, Math.min(ayahs, Number(typed) || 1));
+            if (field === 'to') {
+              setToText(String(Math.max(n, parseAyahRange(fromText, '', ayahs).from)));
+            } else {
+              setFromText(String(n));
+              if ((Number(toText) || ayahs) < n) setToText(String(n));
+            }
           }}
           keyboardType="number-pad"
           inputMode="numeric"
           returnKeyType="done"
           maxLength={3}
-          placeholder={editing?.field === field ? editing.before : undefined}
+          // While typing, the box shows what it will take: the start is
+          // anywhere in the surah, the end anywhere from the start on.
+          placeholder={
+            editing?.field === field
+              ? `${field === 'to' ? parseAyahRange(fromText, '', ayahs).from : 1}–${ayahs}`
+              : undefined
+          }
           placeholderTextColor={palette.muted}
           accessibilityLabel={label}
           style={[
@@ -363,6 +379,30 @@ export function RecitationControls({
           />
         </View>
       </View>
+
+      {/* The end most often wanted is the surah's own, and nobody knows
+          offhand that al-Baqarah has 286 ayahs. One press, shown only
+          while the end is somewhere else. */}
+      {parseAyahRange(fromText, toText, ayahs).to !== ayahs || editing?.field === 'to' ? (
+        <Pressable
+          testID="recitation-range-to-last"
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => {
+            setEditing(null);
+            Keyboard.dismiss();
+            setToText(String(ayahs));
+            setRangeSet(true);
+          }}
+          style={styles.toLast}>
+          <Text style={[styles.toLastText, { color: palette.accentSolid }]}>
+            {t('quran.rangeToLastAyah', {
+              defaultValue: 'To the last ayah ({{ayah}})',
+              ayah: ayahs,
+            })}
+          </Text>
+        </Pressable>
+      ) : null}
 
       {stepper(
         t('quran.repeatRange', 'Repeat the range'),
@@ -594,6 +634,8 @@ const styles = StyleSheet.create({
   rangeBox: { alignItems: 'flex-start', gap: SPACING.xs },
   rangeLabel: { fontSize: TYPE.label.fontSize },
   rangeDash: { paddingBottom: SPACING.sm },
+  toLast: { alignSelf: 'flex-start', paddingVertical: SPACING.sm },
+  toLastText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   rangeInput: {
     borderWidth: 1,
     borderRadius: RADIUS.md,

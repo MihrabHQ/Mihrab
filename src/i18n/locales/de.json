@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "Wird geladen · {{pct}} %",
     "transliterationGet": "Wird vorerst online gelesen. Für offline laden · {{size}}",
     "transliterationDoneBody": "Die Umschrift jeder Aya ist jetzt auf diesem Gerät und ohne Verbindung lesbar.",
-    "transliterationStyle": "Schreibweise"
+    "transliterationStyle": "Schreibweise",
+    "rangeToLastAyah": "Bis zur letzten Ayah ({{ayah}})"
   },
   "reading": {
     "textSize": "Schriftgröße",

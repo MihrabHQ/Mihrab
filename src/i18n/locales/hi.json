@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "डाउनलोड हो रहा है · {{pct}}%",
     "transliterationGet": "अभी ऑनलाइन पढ़ा जा रहा है। ऑफ़लाइन के लिए डाउनलोड करें · {{size}}",
     "transliterationDoneBody": "हर आयत का लिप्यंतरण अब इस डिवाइस पर है। अब यह बिना कनेक्शन के पढ़ा जा सकता है।",
-    "transliterationStyle": "वर्तनी"
+    "transliterationStyle": "वर्तनी",
+    "rangeToLastAyah": "आख़िरी आयत तक ({{ayah}})"
   },
   "reading": {
     "textSize": "पाठ का आकार",

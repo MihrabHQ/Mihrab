@@ -1851,7 +1851,8 @@
     "transliterationDownloading": "Téléchargement · {{pct}} %",
     "transliterationGet": "Lue en ligne pour l’instant. Télécharger pour le hors-ligne · {{size}}",
     "transliterationDoneBody": "La translittération de chaque verset est sur cet appareil. Elle se lit désormais sans connexion.",
-    "transliterationStyle": "Graphie"
+    "transliterationStyle": "Graphie",
+    "rangeToLastAyah": "Jusqu’au dernier verset ({{ayah}})"
   },
   "reading": {
     "textSize": "Taille du texte",

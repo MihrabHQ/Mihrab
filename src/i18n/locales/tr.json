@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "İndiriliyor · %{{pct}}",
     "transliterationGet": "Şimdilik çevrimiçi okunuyor. Çevrimdışı için indir · {{size}}",
     "transliterationDoneBody": "Her ayetin okunuşu artık bu cihazda. Bağlantı olmadan okunur.",
-    "transliterationStyle": "Yazım"
+    "transliterationStyle": "Yazım",
+    "rangeToLastAyah": "Son ayete kadar ({{ayah}})"
   },
   "reading": {
     "textSize": "Metin boyutu",

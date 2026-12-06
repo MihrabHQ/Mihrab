@@ -1854,7 +1854,8 @@
     "transliterationDownloading": "جارٍ التنزيل · {{pct}}٪",
     "transliterationGet": "تُقرأ الآن عبر الإنترنت. تنزيل للقراءة بلا اتصال · {{size}}",
     "transliterationDoneBody": "نطق كل آية بالحروف اللاتينية على هذا الجهاز الآن، ويُقرأ دون اتصال.",
-    "transliterationStyle": "طريقة الكتابة"
+    "transliterationStyle": "طريقة الكتابة",
+    "rangeToLastAyah": "إلى آخر آية ({{ayah}})"
   },
   "reading": {
     "textSize": "حجم النص",

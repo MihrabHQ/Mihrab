@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "Laddar ner · {{pct}} %",
     "transliterationGet": "Läses online tills vidare. Ladda ner för offline · {{size}}",
     "transliterationDoneBody": "Translittereringen av varje vers finns på den här enheten. Den läses utan uppkoppling nu.",
-    "transliterationStyle": "Stavning"
+    "transliterationStyle": "Stavning",
+    "rangeToLastAyah": "Till sista versen ({{ayah}})"
   },
   "reading": {
     "textSize": "Textstorlek",

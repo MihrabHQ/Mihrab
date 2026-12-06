@@ -1913,7 +1913,8 @@
     "transliterationDownloading": "Загрузка · {{pct}} %",
     "transliterationGet": "Пока читается онлайн. Скачать для чтения без сети · {{size}}",
     "transliterationDoneBody": "Транслитерация каждого аята теперь на этом устройстве и читается без подключения.",
-    "transliterationStyle": "Написание"
+    "transliterationStyle": "Написание",
+    "rangeToLastAyah": "До последнего аята ({{ayah}})"
   },
   "reading": {
     "textSize": "Размер текста",

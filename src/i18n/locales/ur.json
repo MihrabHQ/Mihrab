@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "ڈاؤن لوڈ ہو رہا ہے · {{pct}}٪",
     "transliterationGet": "فی الحال آن لائن پڑھا جا رہا ہے۔ آف لائن کے لیے ڈاؤن لوڈ کریں · {{size}}",
     "transliterationDoneBody": "ہر آیت کا رومن تلفظ اب اس آلے پر ہے۔ یہ بغیر کنکشن کے پڑھا جا سکتا ہے۔",
-    "transliterationStyle": "ہجے"
+    "transliterationStyle": "ہجے",
+    "rangeToLastAyah": "آخری آیت تک ({{ayah}})"
   },
   "reading": {
     "textSize": "متن کا سائز",

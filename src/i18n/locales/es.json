@@ -1851,7 +1851,8 @@
     "transliterationDownloading": "Descargando · {{pct}} %",
     "transliterationGet": "Por ahora se lee en línea. Descargar para leer sin conexión · {{size}}",
     "transliterationDoneBody": "La transliteración de cada aleya está en este dispositivo. Ahora se lee sin conexión.",
-    "transliterationStyle": "Grafía"
+    "transliterationStyle": "Grafía",
+    "rangeToLastAyah": "Hasta la última aleya ({{ayah}})"
   },
   "reading": {
     "textSize": "Tamaño del texto",

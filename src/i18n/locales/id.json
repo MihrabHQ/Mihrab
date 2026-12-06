@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "Mengunduh · {{pct}}%",
     "transliterationGet": "Untuk saat ini dibaca secara online. Unduh untuk offline · {{size}}",
     "transliterationDoneBody": "Transliterasi setiap ayat ada di perangkat ini. Sekarang bisa dibaca tanpa koneksi.",
-    "transliterationStyle": "Ejaan"
+    "transliterationStyle": "Ejaan",
+    "rangeToLastAyah": "Sampai ayat terakhir ({{ayah}})"
   },
   "reading": {
     "textSize": "Ukuran teks",

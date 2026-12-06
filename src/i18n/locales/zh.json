@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "正在下载 · {{pct}}%",
     "transliterationGet": "目前在线读取。下载以便离线阅读 · {{size}}",
     "transliterationDoneBody": "每节经文的音译已在此设备上，现在无需联网即可阅读。",
-    "transliterationStyle": "拼写方式"
+    "transliterationStyle": "拼写方式",
+    "rangeToLastAyah": "到最后一节（{{ayah}}）"
   },
   "reading": {
     "textSize": "文字大小",

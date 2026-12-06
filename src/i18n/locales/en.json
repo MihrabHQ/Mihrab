@@ -1850,7 +1850,8 @@
     "transliterationDownloading": "Downloading · {{pct}}%",
     "transliterationGet": "Read online for now. Download for offline · {{size}}",
     "transliterationDoneBody": "Every ayah’s transliteration is on this device. It reads without a connection now.",
-    "transliterationStyle": "Spelling"
+    "transliterationStyle": "Spelling",
+    "rangeToLastAyah": "To the last ayah ({{ayah}})"
   },
   "reading": {
     "textSize": "Text size",

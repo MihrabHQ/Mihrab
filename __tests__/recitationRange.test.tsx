@@ -92,6 +92,35 @@ describe('the range boxes', () => {
     expect(onRangeChange).toHaveBeenLastCalledWith({ from: 5, to: 12 });
   });
 
+  it('keep the end inside the range: never before the start, never past the surah', () => {
+    act(() => box('from').props.onFocus());
+    act(() => box('from').props.onChangeText('40'));
+    act(() => box('from').props.onBlur());
+    // The start moved past the end (20): the end goes with it.
+    expect(box('to').props.value).toBe('40');
+    act(() => box('to').props.onFocus());
+    // While typing the end, the box says what it will take.
+    expect(box('to').props.placeholder).toBe('40–286');
+    act(() => box('to').props.onChangeText('7'));
+    act(() => box('to').props.onBlur());
+    expect(box('to').props.value).toBe('40');
+    act(() => box('to').props.onFocus());
+    act(() => box('to').props.onChangeText('999'));
+    act(() => box('to').props.onBlur());
+    expect(box('to').props.value).toBe('286');
+    expect(onRangeChange).toHaveBeenLastCalledWith({ from: 40, to: 286 });
+  });
+
+  it('offer the last ayah of the surah in one press, until the end is already there', () => {
+    const last = () => tree.root.findAll(n => n.props.testID === 'recitation-range-to-last' && typeof n.type !== 'string');
+    expect(last().length).toBeGreaterThan(0);
+    expect(JSON.stringify(tree.toJSON())).toContain('To the last ayah (286)');
+    act(() => last()[0].props.onPress());
+    expect(box('to').props.value).toBe('286');
+    expect(onRangeChange).toHaveBeenLastCalledWith({ from: 1, to: 286 });
+    expect(last().length).toBe(0);
+  });
+
   it('forget the range when the sheet moves to another ayah', async () => {
     act(() => box('from').props.onFocus());
     act(() => box('from').props.onChangeText('5'));
