@@ -82,3 +82,27 @@ Returner's longest wait is the month away plus a cycle.
 R8's pause and rebuild; R9 (thirty juz' chips, ḥizb, "weakly", "forgot
 this"); R10 (the week ahead); D5's note; "continue reading" still moves
 when the muṣḥaf is opened from a review (P11).
+
+## R8–R10, P11, D5 (2026-12-06, later)
+
+- **R8** — `pauseHifz` / `resumeHifz` (`pausedAt`: every date moves on by
+  the days away); back after more than a cycle the page asks "I still
+  hold it" or "I need to rebuild it" (`rebuildStock`: in order from
+  tomorrow, a step below the cycle).
+- **R9** — thirty juz' chips by their own bounds (`juzSpan`); a stock row
+  held offers "It has weakened" and "I have forgotten it"
+  (`demotePortions`). **No ḥizb**: the repo has no ḥizb table, and one
+  has to be sourced and attributed before it is used.
+- **R10** — `weekAhead`, seven bars on the Today card.
+- **P11** — a review is its own kind of visit (`ReadingOwner` `hifz`):
+  it moves neither "continue reading" nor the khatmah.
+- **D5** — `laid` 1 → the note, once; 2 when dismissed or never owed.
+- "Done" reads "Next" while the run has another surah to come.
+
+Seen on the Pixel: the note, the week's bars, the held row's sheet, pause
+and resume, and "continue reading" unchanged after opening the muṣḥaf
+from a review.
+
+**Still not done:** R6 as one list across surahs (a run goes surah by
+surah, each on the reader's screen in turn) with a per-page grade sheet;
+ḥizb chips (above); R11, by ear, which waits for Recite.
