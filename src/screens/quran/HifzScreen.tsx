@@ -37,6 +37,7 @@ import {
   hifzStock,
   markRange,
   markSurah,
+  overdueBy,
   portionsOfSurah,
   portionSpan,
   recitedToday,
@@ -56,11 +57,9 @@ import { ayahCount, ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzDueLabel, hifzPortionName, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
 import { juzCoverage } from '../../quran/hifzProgress';
 import { TOTAL_AYAHS } from '../../quran/ayahIndex';
-import { findPageForAyah } from '../../quran/pages';
 import { SURAHS } from '../../quran/quran';
 import { setQuranPrefs, updateHifz, useQuranPrefs, useQuranHifz } from '../../quran/quranState';
 import { SettingsToggleRow } from '../settings/SettingsGroup';
-import { resolveRiwayah } from '../../quran/riwayat';
 import { CheckIcon } from '../../theme/icons';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { TYPE } from '../../theme/typography';
@@ -104,7 +103,6 @@ function HifzScreenPage() {
   const quranPrefs = useQuranPrefs();
   const quranHifz = useQuranHifz();
   const hifz = quranHifz ?? EMPTY_HIFZ;
-  const riwayah = resolveRiwayah(quranPrefs.riwayah);
   const today = dayOf(clock);
   const { shown, more } = todaysRevision(hifz, today);
   const done = recitedToday(hifz, today).length;
@@ -230,12 +228,25 @@ function HifzScreenPage() {
     });
     setPart(null);
   };
+  /**
+   * A row of the stock opens what the same portion opens from the Qur'an
+   * page: the portion to read over, then hide and recite. Due today, that
+   * is its revision; before its day it is practice, which records nothing.
+   * It used to open the surah as an ordinary visit — one portion, two
+   * different screens depending on which list it was tapped in.
+   */
+  const isDue = (p: HifzPortion) => overdueBy(p, today) >= 0;
   const open = (p: HifzPortion) => {
+    if (isDue(p)) {
+      reviewPortion(navigation, p);
+      return;
+    }
     const span = portionSpan(p);
     navigation.navigate('QuranSurah', {
       surahNumber: span.surah,
       scrollToAyah: span.from,
-      initialPage: findPageForAyah(span.surah, span.from, riwayah),
+      hifzReview: p.id,
+      hifzPractice: true,
     });
   };
 
@@ -331,7 +342,11 @@ function HifzScreenPage() {
               <View key={p.id} style={styles.portion}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`${name} — ${t('hifz.openReader', 'Open in the reader')}`}
+                  accessibilityLabel={`${name} — ${
+                    isDue(p)
+                      ? t('hifz.reciteFromMemory', 'Recite from memory')
+                      : t('hifz.practiseAhead', "Practise before it's due")
+                  }`}
                   onPress={() => open(p)}
                   style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
                   <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>

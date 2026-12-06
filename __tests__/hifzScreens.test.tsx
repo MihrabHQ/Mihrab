@@ -183,6 +183,36 @@ describe('the page', () => {
     expect(q[q.length - 1].end).toBe(ayahIndexOf(2, 80));
   });
 
+  it('a row of the stock opens the portion as the Qur’an page does: practice before its day, its revision on it', () => {
+    const now = Date.now();
+    act(() => {
+      updateHifz(prev => markSurah(prev, 112, dayOf(now), now)); // due tomorrow
+    });
+    const tree = render(<HifzScreen />);
+    const id = getQuranState().hifz!.portions[0].id;
+    mockNavigate.mockClear();
+    act(() => {
+      byLabel(tree.root, "Al-Ikhlas — Practise before it's due").props.onPress();
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('QuranSurah', {
+      surahNumber: 112,
+      scrollToAyah: 1,
+      hifzReview: id,
+      hifzPractice: true,
+    });
+    act(() => {
+      updateHifz(prev => ({ ...prev, portions: prev.portions.map(p => ({ ...p, due: dayOf(now) })) }));
+    });
+    mockNavigate.mockClear();
+    // Due: it is in "Revise today" and in the stock, and both open its revision.
+    const rows = tree.root.findAll(n => n.props.accessibilityLabel === 'Al-Ikhlas — Recite from memory' && typeof n.props.onPress === 'function');
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    act(() => {
+      rows[rows.length - 1].props.onPress();
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('QuranSurah', { surahNumber: 112, scrollToAyah: 1, hifzReview: id });
+  });
+
   it("marks all of Juz' 30 in one tap", () => {
     const tree = render(<HifzScreen />);
     act(() => {
