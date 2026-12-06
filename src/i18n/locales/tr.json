@@ -1861,7 +1861,8 @@
     "playRangeN": "{{from}}–{{to}} oynat",
     "playSurahN": "{{surah}} oynat",
     "repeatThisAyah": "Bu ayeti tekrarla",
-    "repeatSurah": "Sureyi tekrarla"
+    "repeatSurah": "Sureyi tekrarla",
+    "rangeThisPage": "Bu sayfa ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Metin boyutu",

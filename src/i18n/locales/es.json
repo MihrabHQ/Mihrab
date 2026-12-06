@@ -1862,7 +1862,8 @@
     "playRangeN": "Reproducir {{from}}–{{to}}",
     "playSurahN": "Reproducir {{surah}}",
     "repeatThisAyah": "Repetir esta aleya",
-    "repeatSurah": "Repetir la sura"
+    "repeatSurah": "Repetir la sura",
+    "rangeThisPage": "Esta página ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Tamaño del texto",

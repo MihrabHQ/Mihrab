@@ -12,6 +12,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { TextInput } from 'react-native';
+import AsyncStorage from '../src/storage/appStorage';
 
 jest.mock('../src/quran/audio/playback', () => ({
   playRange: jest.fn(async () => undefined),
@@ -36,6 +37,7 @@ jest.mock('../src/quran/audio/WholeSurahNotice', () => ({ WholeSurahSurahRow: ()
 import { parseAyahRange, RecitationControls } from '../src/quran/audio/RecitationControls';
 import { playAyahOnRepeat, playFromAyah, playRange } from '../src/quran/audio/playback';
 import { setQuranPrefs } from '../src/quran/quranState';
+import { _resetPlayChoicesForTests, rememberPlayChoice } from '../src/quran/audio/playChoice';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
@@ -69,6 +71,8 @@ describe('the Play section', () => {
   beforeEach(async () => {
     for (const f of [playRange, playFromAyah, playAyahOnRepeat]) (f as jest.Mock).mockClear();
     act(() => setQuranPrefs({ repeat: { eachAyah: 1, range: 1, pauseFactor: 0 } }));
+    await AsyncStorage.removeItem('mihrab.quran.playChoice.v1');
+    _resetPlayChoicesForTests();
     await act(async () => {
       tree = create(<RecitationControls surahNumber={2} ayah={20} />);
     });
@@ -113,15 +117,16 @@ describe('the Play section', () => {
     expect(box('from')).toBeUndefined();
     expect(text()).toContain('Repeat the surah');
     act(() => playButton().props.onPress());
-    expect(playRange).toHaveBeenLastCalledWith({ surah: 2, ayah: 1 }, { surah: 2, ayah: 286 });
+    expect(playRange).toHaveBeenLastCalledWith({ surah: 2, ayah: 1 }, { surah: 2, ayah: 286 }, undefined);
   });
 
   describe('"Range"', () => {
     beforeEach(() => choose('Range'));
 
-    it('shows two named, numeric boxes: 1 to the ayah the sheet opened on', () => {
-      expect(box('from')!.props.value).toBe('1');
-      expect(box('to')!.props.value).toBe('20');
+    it('shows two named, numeric boxes: from the tapped ayah to the foot of its page', () => {
+      // 2:20 is on page 4 of the Madinah muṣḥaf, which ends at 2:24.
+      expect(box('from')!.props.value).toBe('20');
+      expect(box('to')!.props.value).toBe('24');
       for (const f of ['from', 'to'] as const) {
         expect(box(f)!.props.keyboardType).toBe('number-pad');
         expect(box(f)!.props.inputMode).toBe('numeric');
@@ -129,14 +134,14 @@ describe('the Play section', () => {
       expect(text()).toContain('From ayah');
       expect(text()).toContain('To ayah');
       expect(text()).toContain('Repeat the range');
-      expect(playButton().props.accessibilityLabel).toBe('Play 1–20');
+      expect(playButton().props.accessibilityLabel).toBe('Play 20–24');
     });
 
     it('a box empties when pressed, and takes the old number back when left empty', () => {
       act(() => box('to')!.props.onFocus());
       expect(box('to')!.props.value).toBe('');
       act(() => box('to')!.props.onBlur());
-      expect(box('to')!.props.value).toBe('20');
+      expect(box('to')!.props.value).toBe('24');
     });
 
     it('plays what was typed, digits only, with the saved repeats in the label', () => {
@@ -150,14 +155,14 @@ describe('the Play section', () => {
       act(() => setQuranPrefs({ repeat: { eachAyah: 1, range: 3, pauseFactor: 0 } }));
       expect(playButton().props.accessibilityLabel).toBe('Play 5–12 · 3×');
       act(() => playButton().props.onPress());
-      expect(playRange).toHaveBeenLastCalledWith({ surah: 2, ayah: 5 }, { surah: 2, ayah: 12 });
+      expect(playRange).toHaveBeenLastCalledWith({ surah: 2, ayah: 5 }, { surah: 2, ayah: 12 }, undefined);
     });
 
     it('keeps the end inside the range: never before the start, never past the surah', () => {
       act(() => box('from')!.props.onFocus());
       act(() => box('from')!.props.onChangeText('40'));
       act(() => box('from')!.props.onBlur());
-      // The start moved past the end (20): the end goes with it.
+      // The start moved past the end (24): the end goes with it.
       expect(box('to')!.props.value).toBe('40');
       act(() => box('to')!.props.onFocus());
       // While typing the end, the box says what it will take.
@@ -180,16 +185,73 @@ describe('the Play section', () => {
       expect(last().length).toBe(0);
     });
 
-    it('starts again at 1 to the new ayah when the sheet moves', async () => {
+    it('offers the page the reader is on, in one press', () => {
+      const page = () =>
+        tree.root.findAll(n => n.props.testID === 'recitation-range-this-page' && typeof n.type !== 'string');
+      // Page 4 holds 2:17–2:24.
+      expect(text()).toContain('This page (17–24)');
+      act(() => page()[0].props.onPress());
+      expect(box('from')!.props.value).toBe('17');
+      expect(box('to')!.props.value).toBe('24');
+      expect(page().length).toBe(0);
+    });
+
+    it('one step past ten times is until stopped', () => {
+      act(() => setQuranPrefs({ repeat: { eachAyah: 2, range: 10, pauseFactor: 1 } }));
+      const plus = pressables('button').find(n => n.props.accessibilityLabel === 'Repeat the range +')!;
+      act(() => plus.props.onPress());
+      expect(playButton().props.accessibilityLabel).toBe('Play 20–24 · ∞');
+      act(() => playButton().props.onPress());
+      expect(playRange).toHaveBeenLastCalledWith(
+        { surah: 2, ayah: 20 }, { surah: 2, ayah: 24 },
+        { loop: true, repeat: { eachAyah: 2, range: 1, pauseFactor: 1 } });
+      const minus = pressables('button').find(n => n.props.accessibilityLabel === 'Repeat the range −')!;
+      act(() => minus.props.onPress());
+      expect(playButton().props.accessibilityLabel).toBe('Play 20–24 · 10×');
+    });
+
+    it('starts again from the new ayah when the sheet moves', async () => {
       act(() => box('from')!.props.onFocus());
       act(() => box('from')!.props.onChangeText('5'));
       act(() => box('from')!.props.onBlur());
       await act(async () => {
         tree.update(<RecitationControls surahNumber={2} ayah={30} />);
       });
-      expect(box('from')!.props.value).toBe('1');
-      expect(box('to')!.props.value).toBe('30');
+      // 2:30 is on page 6, which ends at 2:37.
+      expect(box('from')!.props.value).toBe('30');
+      expect(box('to')!.props.value).toBe('37');
     });
+  });
+
+  it('brings back the range last played in this surah, when opened inside it', async () => {
+    choose('Range');
+    for (const [f, v] of [['from', '5'], ['to', '25']] as const) {
+      act(() => box(f)!.props.onFocus());
+      act(() => box(f)!.props.onChangeText(v));
+      act(() => box(f)!.props.onBlur());
+    }
+    act(() => playButton().props.onPress());
+    // Reopened on an ayah inside 5–25: Range, already filled in.
+    act(() => tree.unmount());
+    await act(async () => {
+      tree = create(<RecitationControls surahNumber={2} ayah={9} />);
+    });
+    expect(radio('Range').props.accessibilityState).toEqual({ selected: true });
+    expect(box('from')!.props.value).toBe('5');
+    expect(box('to')!.props.value).toBe('25');
+    // Opened elsewhere in the surah, it is a new question.
+    act(() => tree.unmount());
+    await act(async () => {
+      tree = create(<RecitationControls surahNumber={2} ayah={40} />);
+    });
+    expect(radio('From here').props.accessibilityState).toEqual({ selected: true });
+    // Another surah has its own memory.
+    rememberPlayChoice(67, { mode: 'range', from: 1, to: 5 });
+    act(() => tree.unmount());
+    await act(async () => {
+      tree = create(<RecitationControls surahNumber={67} ayah={3} />);
+    });
+    expect(box('to')!.props.value).toBe('5');
   });
 
   it('opened on a surah alone, offers only what needs no ayah', async () => {

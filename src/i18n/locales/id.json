@@ -1861,7 +1861,8 @@
     "playRangeN": "Putar {{from}}–{{to}}",
     "playSurahN": "Putar {{surah}}",
     "repeatThisAyah": "Ulangi ayat ini",
-    "repeatSurah": "Ulangi surah"
+    "repeatSurah": "Ulangi surah",
+    "rangeThisPage": "Halaman ini ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Ukuran teks",

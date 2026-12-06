@@ -1861,7 +1861,8 @@
     "playRangeN": "播放 {{from}}–{{to}}",
     "playSurahN": "播放 {{surah}}",
     "repeatThisAyah": "重复本节",
-    "repeatSurah": "重复本章"
+    "repeatSurah": "重复本章",
+    "rangeThisPage": "本页（{{from}}–{{to}}）"
   },
   "reading": {
     "textSize": "文字大小",

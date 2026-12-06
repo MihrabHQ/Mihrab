@@ -1861,7 +1861,8 @@
     "playRangeN": "{{from}}–{{to}} चलाएँ",
     "playSurahN": "{{surah}} चलाएँ",
     "repeatThisAyah": "यह आयत दोहराएँ",
-    "repeatSurah": "सूरह दोहराएँ"
+    "repeatSurah": "सूरह दोहराएँ",
+    "rangeThisPage": "यह पृष्ठ ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "पाठ का आकार",

@@ -1924,7 +1924,8 @@
     "playRangeN": "Слушать {{from}}–{{to}}",
     "playSurahN": "Слушать {{surah}}",
     "repeatThisAyah": "Повторять этот аят",
-    "repeatSurah": "Повторять суру"
+    "repeatSurah": "Повторять суру",
+    "rangeThisPage": "Эта страница ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Размер текста",

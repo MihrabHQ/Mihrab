@@ -1861,7 +1861,8 @@
     "playRangeN": "Play {{from}}–{{to}}",
     "playSurahN": "Play {{surah}}",
     "repeatThisAyah": "Repeat this ayah",
-    "repeatSurah": "Repeat the surah"
+    "repeatSurah": "Repeat the surah",
+    "rangeThisPage": "This page ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Text size",

@@ -1861,7 +1861,8 @@
     "playRangeN": "Spela {{from}}–{{to}}",
     "playSurahN": "Spela {{surah}}",
     "repeatThisAyah": "Upprepa den här versen",
-    "repeatSurah": "Upprepa suran"
+    "repeatSurah": "Upprepa suran",
+    "rangeThisPage": "Den här sidan ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "Textstorlek",

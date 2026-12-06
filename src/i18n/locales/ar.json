@@ -1865,7 +1865,8 @@
     "playRangeN": "تشغيل {{from}}–{{to}}",
     "playSurahN": "تشغيل {{surah}}",
     "repeatThisAyah": "تكرار هذه الآية",
-    "repeatSurah": "تكرار السورة"
+    "repeatSurah": "تكرار السورة",
+    "rangeThisPage": "هذه الصفحة ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "حجم النص",

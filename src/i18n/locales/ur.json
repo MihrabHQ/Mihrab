@@ -1861,7 +1861,8 @@
     "playRangeN": "{{from}}–{{to}} چلائیں",
     "playSurahN": "{{surah}} چلائیں",
     "repeatThisAyah": "یہ آیت دہرائیں",
-    "repeatSurah": "سورت دہرائیں"
+    "repeatSurah": "سورت دہرائیں",
+    "rangeThisPage": "یہ صفحہ ({{from}}–{{to}})"
   },
   "reading": {
     "textSize": "متن کا سائز",

@@ -1542,6 +1542,8 @@ export async function playRange(
      * next range repeats.
      */
     repeat?: { eachAyah: number; range: number; pauseFactor: number };
+    /** Go round the range until stopped, as `playAyahOnRepeat` does one ayah. */
+    loop?: boolean;
   } = {},
 ): Promise<void> {
   await ensureSetup();
@@ -1567,7 +1569,7 @@ export async function playRange(
     refs = applyRepeats(refs, eachAyah, range);
     repeating = eachAyah > 1;
     // Only a drill rests: a range heard once is a listen.
-    if (eachAyah > 1 || range > 1) {
+    if (eachAyah > 1 || range > 1 || opts.loop) {
       restFactor = Math.max(0, pauseFactor || 0);
       if (from.surah === to.surah) currentDrill = { surah: from.surah, from: from.ayah, to: to.ayah };
     }
@@ -1581,7 +1583,7 @@ export async function playRange(
     restFactor,
   );
   await TrackPlayer.reset();
-  await setLoop(false);
+  await setLoop(opts.loop === true);
   await addAtStart(tracks);
   await TrackPlayer.setRate(prefs.playbackRate);
   await TrackPlayer.play();
