@@ -69,7 +69,10 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
   const suggestions = readSuggestions(now, todaysMaghrib());
   const today = dayOf(now.getTime());
   // Cards are runs: what follows on in the muṣḥaf is practised as one stretch.
-  const practise = runsOf(practiseAhead(hifz, today));
+  // …of one day: tomorrow's share and the day after's are two cards even
+  // when the one leads into the other, as they are two rows on the Hifz page.
+  const ahead = practiseAhead(hifz, today);
+  const practise = [...new Set(ahead.map(p => p.due))].flatMap(day => runsOf(ahead.filter(p => p.due === day)));
   const ink = hifzInk(Boolean(palette.isDark));
   const tile = [styles.tile, { backgroundColor: palette.card, borderColor: palette.border ?? palette.muted }];
 
