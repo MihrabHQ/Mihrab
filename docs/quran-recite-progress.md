@@ -416,24 +416,36 @@ data serves Recite, the training set never published.
   the published model** (`cmp_runner.py`: word ends from the published
   model for both):
 
-  | | Published | Step 3,514 |
-  |---|---|---|
-  | Studio, words heard (708) | 99.6 % | **100.0 %** |
-  | Studio, delay median / 90 % | 0.41 / 1.16 s | **0.32 / 0.84 s** |
-  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** |
-  | Maintainer, words heard (348) | 95.4 % | **95.7 %** |
-  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** |
-  | Maintainer fast (99) | 97.2 % | 94.4 % (يره, 99:7) |
-  | RetaSy held-out, *correct* (229 clips) | 99.4 % | 99.0 % |
-  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % |
-  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** |
-  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** |
-  | RetaSy held-out, unlabelled (1,215) | 77.5 % | 74.2 % |
+  | | Published | Step 3,514 | Step 15,000 |
+  |---|---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | **0.30 / 0.76 s** |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** | 0.68 / 2.1 s |
+  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** |
+  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % |
+  | RetaSy held-out, *vowel mistakes* (252) | **91.3 %** | 89.1 % | 91.0 % |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** | 12.1 % |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % |
 
   The windows did what they were for: words light up a third sooner, on
   studio and on the maintainer's voice. On learners it hears a little
   less of everything, of what was said and of what was not. Early: 2 %
   of the run, the learning rate just warmed up.
+- **Step 15,000** (2026-12-07, 9 % of the run; exported on the server's
+  CPU, int8 parity 8/8): what step 3,514 lost on learners and on fast
+  recitation has come back — the fast surah is level with the published
+  model, the correct and vowel-mistake clips within 0.3 points — and it
+  keeps the speed: words light up 0.1 s sooner on studio audio and a
+  third sooner on the maintainer's voice, with no stops on clean audio.
+  Not yet better than the published model everywhere: learners' correct
+  clips 99.3 % against 99.4 %, and "not Qur'an" heard at 12.1 % against
+  12.5 % is level rather than lower. The run is at step 22,200 of
+  170,490, ETA about 82 h: the trainer's own estimate implies 30 steps
+  a minute, against 40 at the start. Why is not yet known; it logs a
+  batch skipped for GPU memory now and then.
 - Fixed on the way: the hourly progress line never ran (a quoting fault,
   and systemd calls a running oneshot service "activating", not
   "active"); the heat guard had the same blind spot.
