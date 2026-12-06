@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "Carry on where the cycle stopped",
     "resumeRebuild": "I need to rebuild it",
     "resumeRebuildSub": "In order from tomorrow, a share a day; what goes well returns to the long cycle",
-    "reviewNext": "Next",
     "countIt": "Count it as recited",
     "countItShort": "Count it",
-    "showAgain": "Show the text again"
+    "showAgain": "Show the text",
+    "skipTo": "On to {{name}} ›",
+    "doneThen": "Done, then {{name}} ›"
   },
   "hadith": {
     "learn": "Learn",

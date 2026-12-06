@@ -143,7 +143,7 @@ type AyahRow = {
 };
 
 /** Room the review bar takes at the foot of the list (#121). */
-const REVIEW_BAR_ROOM = 112;
+const REVIEW_BAR_ROOM = 136;
 
 type Props = {
   surah: SurahIndex;
@@ -878,6 +878,18 @@ export function TranslationSurahScreen({
           to: hifzReview.to,
         })
     : '';
+  const reviewInk = hifzInk(Boolean(palette.isDark));
+  // Where the way out of a sitting leads: the run's next surah, by name,
+  // when it has one.
+  const nextInRun = hifzReview?.rest?.length ? quran.hifz?.portions.find(x => x.id === hifzReview.rest![0]) : undefined;
+  const nextName = nextInRun ? hifzSurahName(portionSpan(nextInRun).surah, i18n.language) : null;
+  const leaveLabel = hifzReview?.practice
+    ? nextName
+      ? t('hifz.skipTo', { defaultValue: 'On to {{name}} ›', name: nextName })
+      : t('hifz.reviewDone', 'Done')
+    : nextName
+      ? t('hifz.doneThen', { defaultValue: 'Done, then {{name}} ›', name: nextName })
+      : t('hifz.reviewDone', 'Done');
   /** The rows of a merge that belong to the riwayah ayah on row `a`. */
   const joinedTo = (a: number): number[] => {
     const out: number[] = [];
@@ -1458,97 +1470,101 @@ export function TranslationSurahScreen({
               </Pressable>
             </>
           ) : (
-            <>
-              <View style={styles.reviewText}>
-                <Text style={[styles.reviewTitle, { color: palette.text }]} numberOfLines={1}>
-                  {hifzReview.practice
-                    ? t('hifz.practising', {
-                        defaultValue: 'Practising {{name}} from memory',
-                        name: reviewName,
-                      })
-                    : t('hifz.reviewing', {
-                        defaultValue: 'Reciting {{name}} from memory',
-                        name: reviewName,
-                      })}
-                </Text>
-                <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={1}>
-                  {t('hifz.reviewChecked', {
-                    defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
-                    done: reviewChecked,
-                    total: hifzReview.to - hifzReview.from + 1,
-                  })}
-                </Text>
-                {/* The way back to the read-over: stuck, or hidden too soon,
-                    the reader could only leave and come in again. Nothing is
-                    recorded by looking; "Hide and recite" starts afresh. */}
+            // RECITING. Two lines: what is going on, then what can be done
+            // about it — and the one thing a reader in the middle of a
+            // recitation reaches for is the text, so that is the button.
+            // Leaving (or going on) is beside it and quieter: it used to be
+            // the loudest thing on the screen, and in practice it does the
+            // least — it records nothing.
+            <View style={styles.reviewText}>
+              <Text style={[styles.reviewTitle, { color: palette.text }]} numberOfLines={1}>
+                {hifzReview.practice
+                  ? t('hifz.practising', {
+                      defaultValue: 'Practising {{name}} from memory',
+                      name: reviewName,
+                    })
+                  : t('hifz.reviewing', {
+                      defaultValue: 'Reciting {{name}} from memory',
+                      name: reviewName,
+                    })}
+              </Text>
+              <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={1}>
+                {t('hifz.reviewChecked', {
+                  defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
+                  done: reviewChecked,
+                  total: hifzReview.to - hifzReview.from + 1,
+                })}
+              </Text>
+              <View style={styles.reviewActions}>
+                {/* Back to the read-over. Nothing is recorded by looking;
+                    "Hide and recite" starts the checks afresh. */}
                 <Pressable
                   testID="hifz-show-again"
                   accessibilityRole="button"
-                  hitSlop={8}
                   onPress={() => setReciting(false)}
-                  style={({ pressed }) => [styles.reviewShow, pressed && { opacity: 0.6 }]}>
-                  <Text style={[styles.reviewShowText, { color: hifzInk(Boolean(palette.isDark)) }]} numberOfLines={1}>
-                    {t('hifz.showAgain', 'Show the text again')}
+                  style={({ pressed }) => [
+                    styles.reviewDone,
+                    { backgroundColor: HIFZ_COLOR },
+                    pressed && { opacity: 0.7 },
+                  ]}>
+                  <Text style={styles.reviewDoneText} numberOfLines={1}>
+                    {t('hifz.showAgain', 'Show the text')}
+                  </Text>
+                </Pressable>
+                {missed.length > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('hifz.reciteMissedAgain', {
+                      defaultValue: 'Recite the {{count}} missed again',
+                      count: missed.length,
+                    })}
+                    onPress={reciteMissedAgain}
+                    style={({ pressed }) => [
+                      styles.missedAgain,
+                      { borderColor: palette.danger },
+                      pressed && { opacity: 0.7 },
+                    ]}>
+                    <Text style={[styles.missedAgainText, { color: palette.danger }]} numberOfLines={1}>
+                      {t('hifz.missedAgain', { defaultValue: '↺ {{count}} missed', count: missed.length })}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {/* Practised ahead of its day and it went as a recitation
+                    should: the reader may say so, and it is graded like
+                    one. */}
+                {hifzReview.practice ? (
+                  <Pressable
+                    testID="hifz-count-practice"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('hifz.countIt', 'Count it as recited')}
+                    onPress={() => setReviewGrading(true)}
+                    style={({ pressed }) => [styles.missedAgain, { borderColor: reviewInk }, pressed && { opacity: 0.7 }]}>
+                    <Text style={[styles.missedAgainText, { color: reviewInk }]} numberOfLines={1}>
+                      {t('hifz.countItShort', 'Count it')}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                <View style={styles.reviewSpring} />
+                {/* The way out, saying where it leads: on its day, "Done"
+                    asks how it went; in practice it records nothing; and
+                    with more of the run to come it names the surah it
+                    goes on to. */}
+                <Pressable
+                  testID="hifz-review-leave"
+                  accessibilityRole="button"
+                  accessibilityLabel={leaveLabel}
+                  hitSlop={8}
+                  onPress={() => {
+                    if (hifzReview.practice) afterSitting();
+                    else setReviewGrading(true);
+                  }}
+                  style={({ pressed }) => [styles.reviewLeave, pressed && { opacity: 0.6 }]}>
+                  <Text style={[styles.reviewLeaveText, { color: reviewInk }]} numberOfLines={1}>
+                    {leaveLabel}
                   </Text>
                 </Pressable>
               </View>
-              {missed.length > 0 ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('hifz.reciteMissedAgain', {
-                    defaultValue: 'Recite the {{count}} missed again',
-                    count: missed.length,
-                  })}
-                  onPress={reciteMissedAgain}
-                  style={({ pressed }) => [
-                    styles.missedAgain,
-                    { borderColor: palette.danger },
-                    pressed && { opacity: 0.7 },
-                  ]}>
-                  <Text style={[styles.missedAgainText, { color: palette.danger }]} numberOfLines={1}>
-                    {t('hifz.missedAgain', { defaultValue: '↺ {{count}} missed', count: missed.length })}
-                  </Text>
-                </Pressable>
-              ) : null}
-              {/* Practised ahead of its day and it went as a recitation should:
-                  the reader may say so, and it is graded like one. Plain
-                  Done still records nothing. */}
-              {hifzReview.practice ? (
-                <Pressable
-                  testID="hifz-count-practice"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('hifz.countIt', 'Count it as recited')}
-                  onPress={() => setReviewGrading(true)}
-                  style={({ pressed }) => [
-                    styles.missedAgain,
-                    { borderColor: hifzInk(Boolean(palette.isDark)) },
-                    pressed && { opacity: 0.7 },
-                  ]}>
-                  <Text style={[styles.missedAgainText, { color: hifzInk(Boolean(palette.isDark)) }]} numberOfLines={1}>
-                    {t('hifz.countItShort', 'Count it')}
-                  </Text>
-                </Pressable>
-              ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('hifz.reviewDone', 'Done')}
-                onPress={() => {
-                  // Practice (ahead of the portion's day) records nothing: Done
-                  // is only the way back.
-                  if (hifzReview.practice) afterSitting();
-                  else setReviewGrading(true);
-                }}
-                style={({ pressed }) => [
-                  styles.reviewDone,
-                  { backgroundColor: HIFZ_COLOR },
-                  pressed && { opacity: 0.7 },
-                ]}>
-                {/* More of the run to come, in the next surah: Done leads on to it. */}
-                <Text style={styles.reviewDoneText}>
-                  {(hifzReview.rest?.length ?? 0) > 0 ? t('hifz.reviewNext', 'Next') : t('hifz.reviewDone', 'Done')}
-                </Text>
-              </Pressable>
-            </>
+            </View>
           )}
         </View>
       ) : null}
@@ -1760,8 +1776,10 @@ const styles = StyleSheet.create({
   reviewText: { flex: 1, minWidth: 0 },
   reviewTitle: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
   reviewSub: { fontSize: TYPE.footnote.fontSize, marginTop: 1 },
-  reviewShow: { alignSelf: 'flex-start', marginTop: SPACING.xs },
-  reviewShowText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
+  reviewActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: SPACING.sm, marginTop: SPACING.sm },
+  reviewSpring: { flex: 1 },
+  reviewLeave: { minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.xs },
+  reviewLeaveText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   reviewDone: { paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, borderRadius: RADIUS.full },
   markRow: {
     flexDirection: 'row',

@@ -3053,10 +3053,11 @@
     "resumeHoldSub": "أكمل من حيث توقفت الدورة",
     "resumeRebuild": "أحتاج إلى استعادته",
     "resumeRebuildSub": "بالترتيب ابتداءً من الغد، حصة كل يوم؛ وما ثبت يعود إلى الدورة الطويلة",
-    "reviewNext": "التالي",
     "countIt": "احتسبها مراجعة",
     "countItShort": "احتسبها",
-    "showAgain": "أظهر النص من جديد"
+    "showAgain": "أظهر النص",
+    "skipTo": "إلى {{name}} ‹",
+    "doneThen": "تم، ثم {{name}} ‹"
   },
   "hadith": {
     "learn": "تعلّم",

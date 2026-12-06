@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "从周期停下的地方继续",
     "resumeRebuild": "我需要重新巩固",
     "resumeRebuildSub": "从明天起按顺序每天一份；背得好的回到长周期",
-    "reviewNext": "下一个",
     "countIt": "算作已背诵",
     "countItShort": "计入",
-    "showAgain": "重新显示经文"
+    "showAgain": "显示经文",
+    "skipTo": "继续：{{name}} ›",
+    "doneThen": "完成，然后 {{name}} ›"
   },
   "hadith": {
     "learn": "学习",

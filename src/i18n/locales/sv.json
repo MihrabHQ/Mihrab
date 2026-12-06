@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "Fortsätt där cykeln stannade",
     "resumeRebuild": "Jag behöver bygga upp det igen",
     "resumeRebuildSub": "I ordning från i morgon, en del om dagen; det som går bra återgår till den långa cykeln",
-    "reviewNext": "Nästa",
     "countIt": "Räkna det som reciterat",
     "countItShort": "Räkna det",
-    "showAgain": "Visa texten igen"
+    "showAgain": "Visa texten",
+    "skipTo": "Vidare till {{name}} ›",
+    "doneThen": "Klar, sedan {{name}} ›"
   },
   "hadith": {
     "learn": "Lär dig",

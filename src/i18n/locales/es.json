@@ -3004,10 +3004,11 @@
     "resumeHoldSub": "Sigue donde se detuvo el ciclo",
     "resumeRebuild": "Necesito reconstruirlo",
     "resumeRebuildSub": "En orden desde mañana, una parte al día; lo que va bien vuelve al ciclo largo",
-    "reviewNext": "Siguiente",
     "countIt": "Contarlo como recitado",
     "countItShort": "Contarlo",
-    "showAgain": "Mostrar el texto de nuevo"
+    "showAgain": "Mostrar el texto",
+    "skipTo": "Seguir con {{name}} ›",
+    "doneThen": "Hecho, luego {{name}} ›"
   },
   "hadith": {
     "learn": "Aprender",

@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "जहाँ चक्र रुका था वहीं से जारी रखें",
     "resumeRebuild": "मुझे इसे फिर से पक्का करना है",
     "resumeRebuildSub": "कल से क्रम में, रोज़ एक हिस्सा; जो ठीक रहे वह लंबे चक्र में लौट जाता है",
-    "reviewNext": "अगला",
     "countIt": "इसे पढ़ा हुआ गिनें",
     "countItShort": "गिनें",
-    "showAgain": "पाठ फिर दिखाएँ"
+    "showAgain": "पाठ दिखाएँ",
+    "skipTo": "{{name}} पर जाएँ ›",
+    "doneThen": "हो गया, फिर {{name}} ›"
   },
   "hadith": {
     "learn": "सीखें",

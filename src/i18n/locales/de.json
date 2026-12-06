@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "Dort weitermachen, wo der Zyklus stehen blieb",
     "resumeRebuild": "Ich muss es wieder aufbauen",
     "resumeRebuildSub": "Ab morgen der Reihe nach, ein Teil pro Tag; was gut geht, kehrt in den langen Zyklus zurück",
-    "reviewNext": "Weiter",
     "countIt": "Als rezitiert zählen",
     "countItShort": "Zählen",
-    "showAgain": "Text wieder anzeigen"
+    "showAgain": "Text anzeigen",
+    "skipTo": "Weiter zu {{name}} ›",
+    "doneThen": "Fertig, dann {{name}} ›"
   },
   "hadith": {
     "learn": "Lernen",

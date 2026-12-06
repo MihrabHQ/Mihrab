@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "Döngünün durduğu yerden devam edin",
     "resumeRebuild": "Yeniden sağlamlaştırmam gerek",
     "resumeRebuildSub": "Yarından itibaren sırayla, günde bir pay; iyi gidenler uzun döngüye döner",
-    "reviewNext": "Sonraki",
     "countIt": "Okunmuş say",
     "countItShort": "Say",
-    "showAgain": "Metni yeniden göster"
+    "showAgain": "Metni göster",
+    "skipTo": "{{name}} suresine geç ›",
+    "doneThen": "Tamam, sonra {{name}} ›"
   },
   "hadith": {
     "learn": "Öğren",

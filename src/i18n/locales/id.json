@@ -3003,10 +3003,11 @@
     "resumeHoldSub": "Lanjutkan dari tempat siklus berhenti",
     "resumeRebuild": "Saya perlu membangunnya kembali",
     "resumeRebuildSub": "Berurutan mulai besok, satu bagian sehari; yang lancar kembali ke siklus panjang",
-    "reviewNext": "Berikutnya",
     "countIt": "Hitung sebagai sudah dibaca",
     "countItShort": "Hitung",
-    "showAgain": "Tampilkan teks lagi"
+    "showAgain": "Tampilkan teks",
+    "skipTo": "Lanjut ke {{name}} ›",
+    "doneThen": "Selesai, lalu {{name}} ›"
   },
   "hadith": {
     "learn": "Belajar",
