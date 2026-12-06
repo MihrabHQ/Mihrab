@@ -1,0 +1,5 @@
+• Hifz-repetitionen i mushafens ordning, ett stycke om dagen, räknat i sidor.
+• Ett pass per stycke: läs igenom, dölj, recitera, gå vidare till nästa sura.
+• Paus, repetitionsdagar, veckan framåt och övning som kan räknas.
+• "Behövde hjälp" tar tillbaka en sida om en vecka; missade verser visas nästa gång.
+• Versbladet: välj vad som ska spelas, sedan en Spela-knapp. Ett intervall kan upprepas tills du stoppar.
