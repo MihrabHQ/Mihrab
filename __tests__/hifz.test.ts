@@ -3,11 +3,20 @@
  * the sync depends on.
  */
 import {
+  ackLaid,
   addDays,
   autoBudget,
   coerceHifz,
   daysBetween,
   dayOf,
+  demotePortions,
+  ensureLaid,
+  hifzBehind,
+  pauseHifz,
+  practiseAhead,
+  rebuildStock,
+  resumeHifz,
+  weekAhead,
   EMPTY_HIFZ,
   hifzStock,
   markRange,
@@ -377,7 +386,7 @@ describe('the rota', () => {
     const inOrder = [...once.portions].sort((a, b) => a.start - b.start).map(p => p.due);
     expect(inOrder).toEqual([...inOrder].sort());
     expect(inOrder[0]).toBe(addDays(TODAY, 1));
-    expect(s.laid).toBe(1);
+    expect(s.laid).toBe(2);
     // A day's share is one stretch: one row.
     for (const day of new Set(dues)) expect(runsOf(s.portions.filter(p => p.due === day))).toHaveLength(1);
   });
@@ -512,6 +521,93 @@ describe('runs, the amount, and the days', () => {
     // Three recitations are kept, no more.
     for (let k = 0; k < 6; k++) s = reviewPortion(s, id, 'fine', TODAY, NOW + 10 + k);
     expect(s.portions[0].reviews).toHaveLength(3);
+  });
+});
+
+describe('away, weak, forgotten', () => {
+  const juz30 = () => markRange(EMPTY_HIFZ, ayahIndexOf(78, 1), ayahIndexOf(114, 6), TODAY, NOW, 'known');
+
+  it('paused: nothing is asked for, and resuming moves every date on by the days away', () => {
+    const s = juz30();
+    const paused = pauseHifz(s, TODAY, NOW + 1);
+    const later = addDays(TODAY, 40);
+    expect(todaysRevision(paused, later).due).toHaveLength(0);
+    expect(practiseAhead(paused, later)).toHaveLength(0);
+    expect(hifzBehind(paused, later)).toBe(0);
+    expect(weekAhead(paused, later).every(w => w.pages === 0)).toBe(true);
+    // It travels.
+    expect(coerceHifz(JSON.parse(JSON.stringify(paused)))).toEqual(paused);
+    expect(mergeHifz(s, paused)!.pausedAt).toBe(TODAY);
+    const back = resumeHifz(paused, later, NOW + 2);
+    expect(back.pausedAt).toBeUndefined();
+    const before = new Map(s.portions.map(p => [p.id, p.due]));
+    for (const p of back.portions) expect(p.due).toBe(addDays(before.get(p.id)!, 40));
+    // The same order, the same stretches; and not behind for having been away.
+    expect(hifzBehind(back, later)).toBe(0);
+    expect(resumeHifz(s, later, NOW)).toBe(s);
+  });
+
+  it('"it has weakened" and "I have forgotten it" send a portion down the ladder; its history stays', () => {
+    let s = juz30();
+    const p = s.portions[0];
+    s = reviewPortion(s, p.id, 'fine', TODAY, NOW + 1);
+    const weak = demotePortions(s, [p.id], 'recent', TODAY, NOW + 2);
+    expect(weak.portions[0]).toMatchObject({ interval: 7, due: addDays(TODAY, 1) });
+    expect(weak.portions[0].reviews).toHaveLength(1);
+    expect(strandOf(weak.portions[0], 30)).toBe('recent');
+    const forgot = demotePortions(s, [p.id], 'new', TODAY, NOW + 2);
+    expect(forgot.portions[0]).toMatchObject({ interval: 1, due: addDays(TODAY, 1) });
+    expect(strandOf(forgot.portions[0], 30)).toBe('new');
+    expect(forgot.portions.slice(1)).toEqual(s.portions.slice(1));
+  });
+
+  it('rebuild: in order from tomorrow, a step below the cycle, so each share is re-earned', () => {
+    const s = juz30();
+    const late = addDays(TODAY, 200);
+    const r = rebuildStock(s, late, NOW + 5);
+    expect(r.portions.every(p => p.interval === 14)).toBe(true);
+    const dues = [...r.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    expect(dues).toEqual([...dues].sort());
+    expect(dues[0]).toBe(addDays(late, 1));
+    expect(todaysRevision(r, late).due).toHaveLength(0);
+    // What goes well is back in the long cycle.
+    const first = [...r.portions].sort((a, b) => a.start - b.start)[0];
+    expect(reviewPortion(r, first.id, 'fine', addDays(late, 1), NOW + 6).portions.find(p => p.id === first.id)!.interval).toBe(30);
+  });
+
+  it('the week ahead: today is what is still to recite, then each day’s share', () => {
+    const s = juz30();
+    const w = weekAhead(s, TODAY);
+    expect(w).toHaveLength(7);
+    expect(w[0]).toEqual({ day: TODAY, pages: 0 });
+    expect(w[1].pages).toBeGreaterThan(0.4);
+    expect(w.reduce((n, x) => n + x.pages, 0)).toBeGreaterThan(3);
+    // Left a day, yesterday's share is today's too.
+    const late = weekAhead(s, addDays(TODAY, 2));
+    expect(late[0].pages).toBeCloseTo(w[1].pages + w[2].pages, 6);
+  });
+
+  it('stock laid out the old way is re-laid once, and the reader is told once', () => {
+    // As the page scale left it: every page on a day of its own, anywhere.
+    const scattered: HifzState = {
+      portions: juz30().portions.map((p, k) => ({ ...p, due: addDays(TODAY, 1 + ((k * 7) % 30)) })),
+    };
+    expect(scattered.laid).toBeUndefined();
+    const laid = ensureLaid(scattered, TODAY, NOW + 1);
+    expect(laid.laid).toBe(1);
+    const dues = [...laid.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    expect(dues.filter((d, k) => k > 0 && d < dues[k - 1]).length).toBeLessThanOrEqual(1);
+    expect(ensureLaid(laid, TODAY, NOW + 2)).toBe(laid);
+    const told = ackLaid(laid);
+    expect(told.laid).toBe(2);
+    // Told on one device is told on both; and it survives storage.
+    expect(mergeHifz(laid, told)!.laid).toBe(2);
+    expect(mergeHifz(told, laid)!.laid).toBe(2);
+    expect(coerceHifz(JSON.parse(JSON.stringify(told)))!.laid).toBe(2);
+    // A first marking was in order from the start: nothing to tell.
+    expect(juz30().laid).toBe(2);
+    // Marking more onto stock that was never re-laid does it, and owes the word.
+    expect(markSurah(scattered, 77, TODAY, NOW + 3, 'known').laid).toBe(1);
   });
 });
 

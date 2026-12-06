@@ -236,6 +236,34 @@ describe('the page', () => {
     expect(mockNavigate).toHaveBeenCalledWith('QuranSurah', { surahNumber: 112, scrollToAyah: 1, hifzReview: id });
   });
 
+  it('pauses and resumes; a row held says it has weakened; the week ahead is drawn', () => {
+    const now = Date.now();
+    act(() => {
+      for (const n of [110, 113]) updateHifz(prev => markSurah(prev, n, dayOf(now), now, 'known'));
+    });
+    const tree = render(<HifzScreen />);
+    const byId = (id: string) => tree.root.findAll(n => n.props.testID === id && (typeof n.props.onPress === 'function' || n.props.accessibilityLabel != null))[0];
+    expect(byId('hifz-week')).toBeTruthy();
+    act(() => {
+      byId('hifz-pause').props.onPress();
+    });
+    expect(getQuranState().hifz!.pausedAt).toBe(dayOf(now));
+    expect(texts(tree.root)).toContain('Revision is paused. Nothing is asked for, and nothing falls behind.');
+    act(() => {
+      byId('hifz-resume').props.onPress();
+    });
+    expect(getQuranState().hifz!.pausedAt).toBeUndefined();
+    // Held, a row of the stock offers the two things a grade cannot say.
+    const row = tree.root.findAll(n => /^An-Nasr — /.test(n.props.accessibilityLabel ?? '') && typeof n.props.onLongPress === 'function')[0];
+    act(() => {
+      row.props.onLongPress();
+    });
+    act(() => {
+      tree.root.findAll(n => n.props.accessibilityLabel === 'It has weakened' || n.props.title === 'It has weakened')[0].props.onPress();
+    });
+    expect(getQuranState().hifz!.portions[0].interval).toBe(7);
+  });
+
   it("marks all of Juz' 30 in one tap", () => {
     const tree = render(<HifzScreen />);
     act(() => {

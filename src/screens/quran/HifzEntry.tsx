@@ -267,8 +267,9 @@ export function HifzEntry() {
   const more = runsOf(revision.due.filter(p => !waiting.has(p.id))).length;
   const done = runsOf(recitedToday(hifz, today)).length;
   const stock = hifzStock(hifz);
-  const subtitle =
-    shown.length === 0
+  const subtitle = hifz.pausedAt
+    ? t('hifz.pausedShort', 'Paused')
+    : shown.length === 0
       ? done > 0
         ? t('hifz.allDone', "Today's revision done")
         : t('hifz.nothingDue', 'Nothing to revise today')

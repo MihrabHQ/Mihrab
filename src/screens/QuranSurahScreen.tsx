@@ -85,10 +85,12 @@ function QuranSurahScreenPage() {
         ? { kind: 'bookmark', id: sessionBookmarkId }
         : sessionKhatmah
           ? { kind: 'khatmah' }
-          : null,
+          : hifzReview
+            ? { kind: 'hifz' }
+            : null,
     );
     return () => endReadingSession();
-  }, [sessionBookmarkId, sessionKhatmah]);
+  }, [sessionBookmarkId, sessionKhatmah, hifzReview]);
 
   /**
    * BACK LEAVES FULLSCREEN BEFORE IT LEAVES THE READER.

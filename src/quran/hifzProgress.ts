@@ -44,3 +44,9 @@ export function juzExactly(start: number, end: number): number | null {
   const hit = juzSpans().find(j => j.start === start && j.end === end);
   return hit ? hit.juz : null;
 }
+
+/** A juz' as absolute ayah indices, both inclusive. */
+export function juzSpan(juz: number): { start: number; end: number } | null {
+  const hit = juzSpans().find(j => j.juz === juz);
+  return hit ? { start: hit.start, end: hit.end } : null;
+}

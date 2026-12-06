@@ -60,7 +60,14 @@
 export type ReadingOwner =
   | { kind: 'bookmark'; id: string }
   | { kind: 'khatmah' }
-  | { kind: 'reading' };
+  | { kind: 'reading' }
+  /**
+   * A hifz review (#121). The reader is looking a portion over, or
+   * reciting it — not reading on from where they were — so nothing this
+   * visit turns to moves the marker: "continue reading" used to jump to
+   * the revised surah the moment its page was opened.
+   */
+  | { kind: 'hifz' };
 
 /** What a visit belongs to when nothing claimed it. */
 const MARKER: ReadingOwner = { kind: 'reading' };

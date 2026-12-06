@@ -99,6 +99,8 @@ export function recordReading(
 ): void {
   const prev = getQuranState();
   const owner = readingSessionOwner();
+  // A hifz review is not a reading: it keeps no place (`readingSession`).
+  if (owner?.kind === 'hifz') return;
 
   /**
    * ── A BOOKMARK VISIT IS NOT THE MARKER'S TO RECORD ────────────────

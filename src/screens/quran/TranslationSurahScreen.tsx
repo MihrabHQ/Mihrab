@@ -1503,7 +1503,10 @@ export function TranslationSurahScreen({
                   { backgroundColor: HIFZ_COLOR },
                   pressed && { opacity: 0.7 },
                 ]}>
-                <Text style={styles.reviewDoneText}>{t('hifz.reviewDone', 'Done')}</Text>
+                {/* More of the run to come, in the next surah: Done leads on to it. */}
+                <Text style={styles.reviewDoneText}>
+                  {(hifzReview.rest?.length ?? 0) > 0 ? t('hifz.reviewNext', 'Next') : t('hifz.reviewDone', 'Done')}
+                </Text>
               </Pressable>
             </>
           )}

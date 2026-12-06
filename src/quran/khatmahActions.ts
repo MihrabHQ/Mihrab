@@ -550,6 +550,8 @@ export function recordKhatmahPageTurn(
   if (!khatmahTracksPage(prevPage, riwayah)) return;
   if (newPage <= prevPage) return;
   const owner = readingSessionOwner();
+  // Looking a portion over to revise it is not reading the day's khatmah.
+  if (owner?.kind === 'hifz') return;
   if (owner && owner.kind !== 'khatmah') {
     const plan = activeKhatmah(getQuranState());
     const first = firstAyahOfPage(prevPage, riwayah);

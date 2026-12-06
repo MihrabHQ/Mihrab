@@ -28,8 +28,15 @@ import { useTabBarInset } from '../../navigation/tabBarInset';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { SectionHead } from '../../components/controls';
 import {
+  ackLaid,
   autoBudget,
   budgetOf,
+  daysBetween,
+  demotePortions,
+  pauseHifz,
+  rebuildStock,
+  resumeHifz,
+  weekAhead,
   capOf,
   dayOf,
   hifzBehind,
@@ -63,7 +70,7 @@ import {
 } from '../../quran/hifz';
 import { ayahCount, ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
-import { juzCoverage } from '../../quran/hifzProgress';
+import { juzCoverage, juzSpan } from '../../quran/hifzProgress';
 import { TOTAL_AYAHS } from '../../quran/ayahIndex';
 import { SURAHS } from '../../quran/quran';
 import { setQuranPrefs, updateHifz, useQuranPrefs, useQuranHifz } from '../../quran/quranState';
@@ -93,7 +100,8 @@ function CardHead({ label }: { label: string }) {
 }
 
 /** The surahs that make up a juz' from its first surah on — only the two whole-surah juz' are offered. */
-const JUZ_SURAHS: Record<number, [number, number]> = { 30: [78, 114], 29: [67, 77] };
+/** The thirty ajzāʾ, the last first: that is the order they are learned in. */
+const JUZ_CHIPS = Array.from({ length: 30 }, (_, i) => 30 - i);
 
 function HifzScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
@@ -204,16 +212,22 @@ function HifzScreenPage() {
     const now = Date.now();
     updateHifz(prev => (surahMemorised(prev, n) ? unmarkSurah(prev, n, now) : markSurah(prev, n, dayOf(now), now, 'known')));
   };
+  /** A whole juz' by its own bounds (they rarely fall on a surah's): all of it, or — when all is held — none. */
   const toggleJuz = (juz: number) => {
+    const span = juzSpan(juz);
+    if (!span) return;
     picking();
-    const [from, to] = JUZ_SURAHS[juz];
-    const all = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-    const every = all.every(n => known.has(n));
+    const full = coverage.find(c => c.juz === juz);
+    const every = full != null && full.memorised === full.total;
     const now = Date.now();
     updateHifz(prev =>
-      all.reduce((s, n) => (every ? unmarkSurah(s, n, now) : surahMemorised(s, n) ? s : markSurah(s, n, dayOf(now), now, 'known')), prev),
+      every ? unmarkRange(prev, span.start, span.end, now) : markRange(prev, span.start, span.end, dayOf(now), now, 'known'),
     );
   };
+  /** A row of the stock, held: what else can be said of it than "recite". */
+  const [acting, setActing] = useState<HifzRun | null>(null);
+  /** Resuming after longer than a cycle away asks how the stock stands. */
+  const [resuming, setResuming] = useState(false);
   const openPart = (n: number) => {
     const held = portionsOfSurah(hifz, n);
     const first = held[0] ? portionSpan(held[0]) : null;
@@ -262,6 +276,8 @@ function HifzScreenPage() {
   for (const p of hifz.portions) byDay.set(p.due, [...(byDay.get(p.due) ?? []), p]);
   const byDue: HifzRun[] = [...byDay.keys()].sort().flatMap(day => runsOf(byDay.get(day)!.sort((a, b) => a.start - b.start)));
   const STOCK_ROWS = 5;
+  const week = weekAhead(hifz, today);
+  const weekMost = Math.max(budget, ...week.map(w => w.pages), 0.5);
   const pace = hifzPace(hifz);
   const behind = hifzBehind(hifz, today);
   const days = recitationDays(hifz);
@@ -298,7 +314,25 @@ function HifzScreenPage() {
       {hifz.portions.length > 0 ? (
         <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
           <CardHead label={t('hifz.today', 'Revise today')} />
-          {shown.length === 0 ? (
+          {hifz.pausedAt ? (
+            <View style={styles.behind}>
+              <Text testID="hifz-paused" style={[styles.note, { color: palette.text }]}>
+                {t('hifz.paused', 'Revision is paused. Nothing is asked for, and nothing falls behind.')}
+              </Text>
+              <Pressable
+                testID="hifz-resume"
+                accessibilityRole="button"
+                onPress={() => {
+                  const now = Date.now();
+                  // Longer than a cycle away: ask how the stock stands first.
+                  if (daysBetween(hifz.pausedAt!, dayOf(now)) > cap) setResuming(true);
+                  else updateHifz(prev => resumeHifz(prev, dayOf(now), now));
+                }}
+                style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+                <Text style={[styles.showAllText, { color: ink }]}>{t('hifz.resume', 'Resume')}</Text>
+              </Pressable>
+            </View>
+          ) : shown.length === 0 ? (
             <Text style={[styles.note, { color: palette.muted }]}>
               {done > 0 ? t('hifz.allDone', "Today's revision done") : t('hifz.nothingDue', 'Nothing to revise today')}
             </Text>
@@ -338,6 +372,36 @@ function HifzScreenPage() {
               {t('hifz.more', { defaultValue: '{{count}} more tomorrow', count: more })}
             </Text>
           ) : null}
+          {/* The week ahead: seven days' pages, so the plan can be seen. */}
+          {!hifz.pausedAt ? (
+            <View
+              testID="hifz-week"
+              style={styles.week}
+              accessibilityLabel={t('hifz.weekAhead', 'The week ahead')}>
+              {week.map((w, k) => {
+                // 1 January 2023 was a Sunday.
+                const weekday = new Date(`${w.day}T12:00:00`).getDay();
+                const name = new Date(2023, 0, 1 + weekday).toLocaleDateString(i18n.language, { weekday: 'narrow' });
+                const off = !days.includes(weekday);
+                return (
+                  <View
+                    key={w.day}
+                    style={styles.weekDay}
+                    accessibilityLabel={`${new Date(2023, 0, 1 + weekday).toLocaleDateString(i18n.language, { weekday: 'long' })}: ${pagesText(Math.round(w.pages * 10) / 10)}`}>
+                    <View style={[styles.weekTrack, { borderColor: palette.border }]}>
+                      <View
+                        style={[
+                          styles.weekFill,
+                          { backgroundColor: k === 0 ? HIFZ_COLOR : ink, opacity: k === 0 ? 1 : 0.55, height: `${Math.round((w.pages / weekMost) * 100)}%` },
+                        ]}
+                      />
+                    </View>
+                    <Text style={[styles.weekName, { color: off ? palette.border : palette.muted }]}>{name}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
         </View>
       ) : null}
 
@@ -347,6 +411,22 @@ function HifzScreenPage() {
           <Text style={[styles.note, { color: palette.muted }]}>
             {hifzStockLine(stock, t)}
           </Text>
+          {/* Said once: the dates in this list have just changed, and why. */}
+          {hifz.laid === 1 ? (
+            <Pressable
+              testID="hifz-laid-note"
+              accessibilityRole="button"
+              accessibilityHint={t('common.close', 'Close')}
+              onPress={() => updateHifz(prev => ackLaid(prev))}
+              style={[styles.laidNote, { borderColor: ink }]}>
+              <Text style={[styles.note, { color: palette.text }]}>
+                {t(
+                  'hifz.laidNote',
+                  'Your revision now goes through what you hold in the order of the muṣḥaf, a stretch a day, instead of pages from all over it. The days below have changed to fit. Tap to dismiss.',
+                )}
+              </Text>
+            </Pressable>
+          ) : null}
           {listed.map(run => {
             const name = hifzRunName(run, t, i18n.language);
             const soonest = hifzRunSoonest(run);
@@ -361,6 +441,8 @@ function HifzScreenPage() {
                       : t('hifz.practiseAhead', "Practise before it's due")
                   }`}
                   onPress={() => open(run)}
+                  onLongPress={() => setActing(run)}
+                  accessibilityHint={t('hifz.rowHint', 'Hold for more')}
                   style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
                   <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>
                     {name}
@@ -451,10 +533,11 @@ function HifzScreenPage() {
             'Tap the surahs you know by heart. Hold one to mark part of it — or, in the reader, any ayah has "Memorised up to here".',
           )}
         </Text>
+        <SectionHead label={t('hifz.byJuz', "By juz'")} tight />
         <View style={styles.chips}>
-          {[30, 29].map(juz => {
-            const [from, to] = JUZ_SURAHS[juz];
-            const on = Array.from({ length: to - from + 1 }, (_, i) => from + i).every(n => known.has(n));
+          {JUZ_CHIPS.map(juz => {
+            const c = coverage.find(x => x.juz === juz);
+            const on = c != null && c.memorised === c.total;
             return (
               <Pressable
                 key={juz}
@@ -462,8 +545,8 @@ function HifzScreenPage() {
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={t('hifz.juz', { defaultValue: "Juz' {{number}}", number: juz })}
                 onPress={() => toggleJuz(juz)}
-                style={({ pressed }) => [...chip(on), pressed && styles.pressed]}>
-                <Text style={chipText(on)}>{t('hifz.juz', { defaultValue: "Juz' {{number}}", number: juz })}</Text>
+                style={({ pressed }) => [...chip(on), styles.juzChip, pressed && styles.pressed]}>
+                <Text style={chipText(on)}>{juz}</Text>
               </Pressable>
             );
           })}
@@ -628,6 +711,19 @@ function HifzScreenPage() {
             </Pressable>
           </View>
         ) : null}
+        {hifz.portions.length > 0 && !hifz.pausedAt ? (
+          <Pressable
+            testID="hifz-pause"
+            accessibilityRole="button"
+            accessibilityHint={t('hifz.pauseHelp', 'For travel or illness: nothing is asked for and nothing falls behind until you resume.')}
+            onPress={() => {
+              const now = Date.now();
+              updateHifz(prev => pauseHifz(prev, dayOf(now), now));
+            }}
+            style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+            <Text style={[styles.showAllText, { color: ink }]}>{t('hifz.pause', 'Pause revision')}</Text>
+          </Pressable>
+        ) : null}
         {/* What a checked ayah shows while revising: the translation and
             tafsir under it are a prompt the reader may not want (#138). */}
         <SettingsToggleRow
@@ -717,6 +813,62 @@ function HifzScreenPage() {
       </Modal>
 
       <ChoiceSheet
+        visible={acting !== null}
+        onClose={() => setActing(null)}
+        title={acting ? hifzRunName(acting, t, i18n.language) : ''}
+        choices={[
+          {
+            id: 'weak',
+            title: t('hifz.actWeak', 'It has weakened'),
+            subtitle: t('hifz.actWeakSub', 'Recite it tomorrow, and often until it holds again'),
+            onPress: () => {
+              const run = acting;
+              const now = Date.now();
+              if (run) updateHifz(prev => demotePortions(prev, run.portions.map(p => p.id), 'recent', dayOf(now), now));
+              setActing(null);
+            },
+          },
+          {
+            id: 'forgot',
+            title: t('hifz.actForgot', 'I have forgotten it'),
+            subtitle: t('hifz.actForgotSub', 'Learn it again: daily from tomorrow'),
+            onPress: () => {
+              const run = acting;
+              const now = Date.now();
+              if (run) updateHifz(prev => demotePortions(prev, run.portions.map(p => p.id), 'new', dayOf(now), now));
+              setActing(null);
+            },
+          },
+        ]}
+      />
+      <ChoiceSheet
+        visible={resuming}
+        onClose={() => setResuming(false)}
+        title={t('hifz.resumeTitle', 'After the time away')}
+        choices={[
+          {
+            id: 'hold',
+            title: t('hifz.resumeHold', 'I still hold it'),
+            subtitle: t('hifz.resumeHoldSub', 'Carry on where the cycle stopped'),
+            onPress: () => {
+              const now = Date.now();
+              updateHifz(prev => resumeHifz(prev, dayOf(now), now));
+              setResuming(false);
+            },
+          },
+          {
+            id: 'rebuild',
+            title: t('hifz.resumeRebuild', 'I need to rebuild it'),
+            subtitle: t('hifz.resumeRebuildSub', 'In order from tomorrow, a share a day; what goes well returns to the long cycle'),
+            onPress: () => {
+              const now = Date.now();
+              updateHifz(prev => rebuildStock(resumeHifz(prev, dayOf(now), now), dayOf(now), now));
+              setResuming(false);
+            },
+          },
+        ]}
+      />
+      <ChoiceSheet
         visible={grading !== null}
         onClose={() => setGrading(null)}
         title={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name: grading ? hifzRunName(grading, t, i18n.language) : '' })}
@@ -771,6 +923,13 @@ const styles = StyleSheet.create({
   contentWide: { maxWidth: 640, alignSelf: 'center', width: '100%' },
   above: { gap: SPACING.md },
   behind: { gap: SPACING.xs },
+  juzChip: { minWidth: 44, alignItems: 'center', paddingHorizontal: SPACING.sm },
+  laidNote: { borderStartWidth: 2, paddingStart: SPACING.sm, paddingVertical: SPACING.xs },
+  week: { flexDirection: 'row', gap: SPACING.sm, marginTop: SPACING.xs },
+  weekDay: { flex: 1, alignItems: 'center', gap: 2 },
+  weekTrack: { width: '100%', height: 28, borderBottomWidth: 1, justifyContent: 'flex-end' },
+  weekFill: { width: '100%', borderTopStartRadius: 2, borderTopEndRadius: 2 },
+  weekName: { fontSize: TYPE.caption.fontSize },
   intro: { fontSize: TYPE.body.fontSize, lineHeight: 22 },
   card: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
   note: { fontSize: TYPE.footnote.fontSize, lineHeight: 18 },

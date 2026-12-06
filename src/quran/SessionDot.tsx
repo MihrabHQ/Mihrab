@@ -106,6 +106,8 @@ export function sessionColorOf(
     return reader === 'mushaf' ? KHATMAH_COLOR : null;
   }
   if (owner.kind === 'reading') return READING_COLOR;
+  // A hifz review keeps no place, so there is no trail to show.
+  if (owner.kind === 'hifz') return null;
   // A bookmark that has stopped following owns nothing: the switch is
   // the whole of the feature, and turning it off has to turn this off.
   const b = bookmarks.find(x => x.id === owner.id);

@@ -79,9 +79,16 @@ export type HifzState = {
   days?: number[];
   /**
    * Which lay-out of the old stock this state has had (`ensureLaid`): 1
-   * once it has been put in the order of the muṣḥaf.
+   * once stock laid out the old way has been put in the order of the
+   * muṣḥaf — and the reader has yet to be told; 2 when there is nothing
+   * to tell (they were told, or it was in order from the start).
    */
   laid?: number;
+  /**
+   * Revision paused since this day: nothing is asked for, nothing falls
+   * behind, and on resuming every date moves on by the days away.
+   */
+  pausedAt?: string;
   /** When cap or budget last changed, for the merge. */
   prefsUpdatedAt?: number;
 };
@@ -281,6 +288,7 @@ export function budgetOf(state: HifzState): number {
  * `due` never holds one recited today.
  */
 export function todaysRevision(state: HifzState, today: string): { due: HifzPortion[]; shown: HifzPortion[]; more: number } {
+  if (state.pausedAt) return { due: [], shown: [], more: 0 };
   const cap = capOf(state);
   const rank = (p: HifzPortion) => (strandOf(p, cap) === 'recent' ? 0 : 1);
   const all = state.portions.filter(p => overdueBy(p, today) >= 0);
@@ -353,6 +361,7 @@ export const PRACTISE_WITHIN = 2;
  * a portion done or moves the schedule.
  */
 export function practiseAhead(state: HifzState, today: string, max = 4): HifzPortion[] {
+  if (state.pausedAt) return [];
   const recited = new Set(recitedToday(state, today).map(p => p.id));
   const open = state.portions.filter(p => !recited.has(p.id));
   const dueNow = open
@@ -695,7 +704,11 @@ export function markRange(
   const had = new Set(base.portions.map(p => p.id));
   const fresh = new Set(next.portions.filter(p => !had.has(p.id)).map(p => p.id));
   const laid = fresh.size > 0 ? relayOld(next, today, now, fresh) : next;
-  return (laid.laid ?? 0) >= 1 ? laid : { ...laid, laid: 1 };
+  if ((laid.laid ?? 0) >= 1) return laid;
+  // Stock that was there before, laid out the old way, has just been moved:
+  // the reader is owed a word (1). A first marking has nothing to explain (2).
+  const hadOld = base.portions.some(p => strandOf(p, capOf(base)) === 'old');
+  return { ...laid, laid: hadOld ? 1 : 2 };
 }
 
 /** One piece, within one page of one surah. */
@@ -881,8 +894,89 @@ export function restartCycle(state: HifzState, today: string, now: number): Hifz
   return relayOld(state, today, now, fresh);
 }
 
+/** The reader has been told the stock is in the muṣḥaf's order now. */
+export function ackLaid(state: HifzState): HifzState {
+  return state.laid === 1 ? { ...state, laid: 2 } : state;
+}
+
+/**
+ * The week ahead: the pages each of the next `days` days will ask for,
+ * today first (today is what is still to recite, overdue included).
+ */
+export function weekAhead(state: HifzState, today: string, days = 7): Array<{ day: string; pages: number }> {
+  const out: Array<{ day: string; pages: number }> = [];
+  for (let d = 0; d < days; d++) {
+    const day = addDays(today, d);
+    const pages = state.pausedAt
+      ? 0
+      : state.portions.filter(p => (d === 0 ? p.due <= day : p.due === day)).reduce((n, p) => n + portionPages(p), 0);
+    out.push({ day, pages });
+  }
+  return out;
+}
+
+/** Pause revision from `today` (`pausedAt`). */
+export function pauseHifz(state: HifzState, today: string, now: number): HifzState {
+  return state.pausedAt ? state : { ...state, pausedAt: today, prefsUpdatedAt: now };
+}
+
+/** Resume: every date moves on by the days away, so nothing is behind for having been paused. */
+export function resumeHifz(state: HifzState, today: string, now: number): HifzState {
+  if (!state.pausedAt) return state;
+  const away = Math.max(0, daysBetween(state.pausedAt, today));
+  const { pausedAt: _was, ...rest } = state;
+  return {
+    ...rest,
+    prefsUpdatedAt: now,
+    portions: away === 0 ? state.portions : state.portions.map(p => ({ ...p, due: addDays(p.due, away), updatedAt: now })),
+  };
+}
+
+/**
+ * Send portions back down the ladder, by the reader's own word rather
+ * than a grade: `recent` — "it has weakened", a week's interval, due
+ * tomorrow; `new` — "I have forgotten it", daily again. Their history
+ * stays.
+ */
+export function demotePortions(
+  state: HifzState,
+  ids: readonly string[],
+  to: 'recent' | 'new',
+  today: string,
+  now: number,
+): HifzState {
+  const cap = capOf(state);
+  const steps = intervalSteps(cap);
+  const interval = to === 'new' ? 1 : steps[Math.max(0, Math.min(steps.length - 2, 2))];
+  const set = new Set(ids);
+  return {
+    ...state,
+    portions: state.portions.map(p => (set.has(p.id) ? { ...p, interval, due: addDays(today, 1), updatedAt: now } : p)),
+  };
+}
+
+/**
+ * REBUILD: for a reader back after a long while who no longer holds the
+ * stock as they did. It is laid out in order from tomorrow, a share a
+ * day, as a restart is — but one step below the cycle, so each share is
+ * recited, and only what goes well returns to the long cycle; what does
+ * not comes back sooner. The stock is re-earned in order rather than
+ * faced at once.
+ */
+export function rebuildStock(state: HifzState, today: string, now: number): HifzState {
+  const cap = capOf(state);
+  const steps = intervalSteps(cap);
+  const below = steps[Math.max(0, steps.length - 2)];
+  const laid = restartCycle(state, today, now);
+  return {
+    ...laid,
+    portions: laid.portions.map(p => (strandOf(p, cap) === 'old' ? { ...p, interval: below, updatedAt: now } : p)),
+  };
+}
+
 /** Pages due and not recited that were due before `today`: how far behind the reader is. */
 export function hifzBehind(state: HifzState, today: string): number {
+  if (state.pausedAt) return 0;
   return state.portions.filter(p => overdueBy(p, today) > 0).reduce((n, p) => n + portionPages(p), 0);
 }
 
@@ -952,7 +1046,8 @@ export function coerceHifz(raw: unknown): HifzState | null {
   const removed = scaled.removed;
   const cap =
     typeof r.cap === 'number' && Number.isInteger(r.cap) && r.cap >= HIFZ_MIN_CAP && r.cap <= HIFZ_MAX_CAP ? r.cap : undefined;
-  const laid = r.laid === 1 ? 1 : undefined;
+  const laid = r.laid === 1 || r.laid === 2 ? r.laid : undefined;
+  const pausedAt = typeof r.pausedAt === 'string' && DAY_RE.test(r.pausedAt) ? r.pausedAt : undefined;
   const dayList = Array.isArray(r.days)
     ? [...new Set(r.days.filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
     : [];
@@ -962,13 +1057,14 @@ export function coerceHifz(raw: unknown): HifzState | null {
       ? Math.max(0.5, Math.min(HIFZ_MAX_BUDGET, Math.round(r.budget * 2) / 2))
       : undefined;
   const prefsUpdatedAt = typeof r.prefsUpdatedAt === 'number' && r.prefsUpdatedAt > 0 ? r.prefsUpdatedAt : undefined;
-  if (live.length === 0 && removed.length === 0 && cap === undefined && budget === undefined && laid === undefined && days === undefined) return null;
+  if (live.length === 0 && removed.length === 0 && cap === undefined && budget === undefined && laid === undefined && days === undefined && pausedAt === undefined) return null;
   return {
     portions: live,
     ...(removed.length > 0 ? { removed } : {}),
     ...(cap !== undefined ? { cap } : {}),
     ...(budget !== undefined ? { budget } : {}),
     ...(days !== undefined ? { days } : {}),
+    ...(pausedAt !== undefined ? { pausedAt } : {}),
     ...(laid !== undefined ? { laid } : {}),
     ...(prefsUpdatedAt !== undefined ? { prefsUpdatedAt } : {}),
   };
@@ -1000,8 +1096,9 @@ export function mergeHifz(local: HifzState | undefined, incoming: HifzState | un
     ...(prefs.cap !== undefined ? { cap: prefs.cap } : {}),
     ...(prefs.budget !== undefined ? { budget: prefs.budget } : {}),
     ...(prefs.days !== undefined ? { days: prefs.days } : {}),
-    // Laid out once is laid out: either device having done it is enough.
-    ...((local.laid ?? 0) >= 1 || (incoming.laid ?? 0) >= 1 ? { laid: 1 } : {}),
+    ...(prefs.pausedAt !== undefined ? { pausedAt: prefs.pausedAt } : {}),
+    // Laid out once is laid out, and told once is told: the further of the two.
+    ...(Math.max(local.laid ?? 0, incoming.laid ?? 0) >= 1 ? { laid: Math.max(local.laid ?? 0, incoming.laid ?? 0) } : {}),
     ...(prefsUpdatedAt > 0 ? { prefsUpdatedAt } : {}),
   };
 }
