@@ -2976,7 +2976,16 @@
     "reciteMissedAgain_one": "Recitar de nuevo la aleya fallada",
     "preparing": "Repasa {{name}}",
     "prepareSub": "Cuando estés listo, ocúltalo y recita de memoria.",
-    "startReciting": "Ocultar y recitar"
+    "startReciting": "Ocultar y recitar",
+    "suggested": "Sugerido",
+    "budgetAuto": "Automático",
+    "pagesN": "{{pages}} páginas",
+    "paceLine": "Lo que sabes necesita unas {{pages}} páginas al día para repasarse cada {{days}} días.",
+    "paceLow": "Con {{amount}} al día te retrasarás. Elige más, un ciclo más largo o Automático.",
+    "daysTitle": "Días en que recitas",
+    "behind": "Llevas {{pages}} páginas de retraso.",
+    "restartHelp": "Reiniciar el ciclo lo ordena todo desde mañana. Nada se marca como recitado.",
+    "restart": "Reiniciar el ciclo"
   },
   "hadith": {
     "learn": "Aprender",

@@ -19,9 +19,10 @@ import { NO_TEXT_SELECTION } from '../../quran/noTextSelection';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
-import { HIFZ_COLOR, hifzInk } from '../../quran/hifz';
+import { HIFZ_COLOR, hifzInk, portionSpan } from '../../quran/hifz';
+import { ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzSurahName } from '../../quran/hifzLabels';
-import { recite, useHifzGradeChoices } from './HifzEntry';
+import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   FlatList,
@@ -158,7 +159,18 @@ type Props = {
    * is done. The grade is recorded on the portion and the reader goes
    * back to where it came from.
    */
-  hifzReview?: { id: string; from: number; to: number; practice?: boolean };
+  hifzReview?: {
+    id: string;
+    /** Every portion of this sitting (they follow on within the surah); `id` alone when absent. */
+    ids?: string[];
+    /** The run's portions after this surah: where "Done" goes on to. */
+    rest?: string[];
+    from: number;
+    to: number;
+    practice?: boolean;
+    /** Ayahs of this surah the last sitting missed: marked in the read-over. */
+    missed?: number[];
+  };
 };
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
@@ -364,13 +376,44 @@ export function TranslationSurahScreen({
   const [marks, setMarks] = useState<ReadonlyMap<number, 'missed' | 'knew'>>(new Map());
   /** The review's grade sheet, open once the reader says they are done. */
   const [reviewGrading, setReviewGrading] = useState(false);
+  /**
+   * After a sitting: on to the run's next surah, if it has one — the same
+   * screen in place of this one, so a juz' is one sitting and Back still
+   * leads out — and otherwise back where the reader came from.
+   */
+  const afterSitting = () => {
+    const rest = hifzReview?.rest ?? [];
+    const next = rest.length > 0 ? quran.hifz?.portions.find(p => p.id === rest[0]) : undefined;
+    if (next) {
+      const span = portionSpan(next);
+      navigation.replace('QuranSurah', {
+        surahNumber: span.surah,
+        scrollToAyah: span.from,
+        hifzReview: next.id,
+        ...(rest.length > 1 ? { hifzReviewIds: rest } : {}),
+        ...(hifzReview?.practice ? { hifzPractice: true } : {}),
+      });
+      return;
+    }
+    if (navigation.canGoBack()) navigation.goBack();
+  };
+  const marksMissed = [...marks].filter(([, m]) => m === 'missed').length;
   const reviewChoices = useHifzGradeChoices(
     grade => {
-      if (hifzReview) recite(hifzReview.id, grade);
+      if (hifzReview) {
+        // What the sitting marked, as the schedule keeps it; nothing when
+        // it marked no ayah either way.
+        const missedNow =
+          marks.size > 0
+            ? [...marks].filter(([, m]) => m === 'missed').map(([a]) => ayahIndexOf(surahNumber, a))
+            : undefined;
+        reciteAll(hifzReview.ids ?? [hifzReview.id], grade, missedNow);
+      }
       setReviewGrading(false);
-      if (navigation.canGoBack()) navigation.goBack();
+      afterSitting();
     },
     hifzReview ? quran.hifz?.portions.find(p => p.id === hifzReview.id) : null,
+    suggestedGrade(marksMissed, marks.size),
   );
 
   useEffect(() => {
@@ -1055,8 +1098,13 @@ export function TranslationSurahScreen({
           {starred ? (
             <Text style={{ color: palette.accentSolid, fontSize: TYPE.footnote.fontSize }}>★</Text>
           ) : null}
-          <Text style={[styles.ayahNumber, { color: palette.accent }]}>
-            {ayah}
+          <Text
+            style={[
+              styles.ayahNumber,
+              // Missed in the last sitting: the read-over points at it.
+              { color: hifzReview?.missed?.includes(ayah) && !reciting ? palette.danger : palette.accent },
+            ]}>
+            {hifzReview?.missed?.includes(ayah) && !reciting ? `${ayah} ↺` : ayah}
           </Text>
         </View>
         {joinedInto != null ? (
@@ -1447,9 +1495,8 @@ export function TranslationSurahScreen({
                 onPress={() => {
                   // Practice (ahead of the portion's day) records nothing: Done
                   // is only the way back.
-                  if (hifzReview.practice) {
-                    if (navigation.canGoBack()) navigation.goBack();
-                  } else setReviewGrading(true);
+                  if (hifzReview.practice) afterSitting();
+                  else setReviewGrading(true);
                 }}
                 style={({ pressed }) => [
                   styles.reviewDone,

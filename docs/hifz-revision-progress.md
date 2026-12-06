@@ -23,3 +23,62 @@ the page scale with the fewest-pages placement:
 What it says: the pages asked for on a day almost never sit together
 (contiguity 1–37%), a full ḥāfiẓ is given 26 separate rows, there are
 crumbs everywhere, and the blob is 400 KB at 604 pages.
+
+## R1–R5, R7 (days, the 03:00 day), part of R6 and R8 (2026-12-06)
+
+One sitting's work, in the model (`src/quran/hifz.ts`, `hifzPages.ts`) and
+the three screens that show it.
+
+- **R1 no crumbs** — the grid joins a surah's piece of a page under a third
+  of a page to its neighbour (`CELL_STARTS`). Portions cut at the bare page
+  are joined on load and on merge, deterministically (`joinWithinCells`):
+  the first keeps its id, the others are tombstoned at their own stamp.
+- **R2 rows are runs** — `runsOf`; the Qur'an tab's card, the Hifz page
+  (today and the stock), the practise cards, Home's door and the reminder
+  all count and show runs. A row opens the whole run; a tick grades it.
+- **R3 the rota** — `relayOld`: the old strand in the muṣḥaf's order, a
+  share a recitation day, the rotation that moves the least. Run on a
+  known mark, a change of cycle or of days, "Start the cycle again", and
+  once for stock laid out the old way (`ensureLaid`, `laid: 1`). A page
+  that climbs back to the cycle length rejoins its neighbour's day.
+  Strands (`strandOf`) order the day: the lesson, then the most overdue,
+  recent before old, weak before sound.
+- **R4 grades** — `again` is two steps down (30 → 7), daily only on a
+  second one running; the sitting's missed ayahs are kept on the portion
+  (`missed`), shown in the read-over, and suggest the grade; three
+  recitations kept, not thirty.
+- **R5 pace** — `hifzPace`, `autoBudget` (the default when no amount is
+  set), the pace line and the too-low warning; cycles of 7, 10, 14, 20, 30.
+- **R7** — recitation days (`days`), and the Hifz day turns at 03:00.
+- **R6, in part** — a run is one sitting within a surah, and "Done" goes
+  on to the run's next surah in place; the muṣḥaf is one tap away. The
+  verse list still holds one surah at a time.
+- **R8, in part** — "N pages behind" with "Start the cycle again". No
+  pause, no "rebuild" path yet.
+
+Decisions taken as the plan's defaults (D1 two steps down, D2 automatic,
+D3 03:00). D5: the stock is re-laid without a note — not built.
+
+After:
+
+| Reader | Pages | Portions | Crumbs | Longest wait | Mean day | Max day | Contiguity | Max rows | Backlog | Bytes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Beginner | 3.29 | 10 | 0 | 31 | 0.12 | 0.76 | 1 | 2 | 0 | 2580 |
+| Juz' Amma | 23 | 41 | 0 | 31 | 0.82 | 1.9 | 1 | 3 | 0 | 10519 |
+| Learner | 63 | 84 | 0 | 33 | 2.27 | 7.05 | 0.93 | 5 | 0 | 21501 |
+| Half hafiz | 292.64 | 297 | 0 | 31 | 10.47 | 13 | 1 | 5 | 0 | 75676 |
+| Full hafiz | 604 | 640 | 0 | 31 | 21.82 | 26 | 1 | 7 | 0 | 163495 |
+| Full, weekly | 604 | 640 | 0 | 9 | 93.29 | 100.6 | 1 | 15 | 0 | 162835 |
+| Returner | 102.5 | 127 | 0 | 61 | 3.74 | 5.64 | 0.97 | 6 | 0 | 32494 |
+| Irregular | 43 | 63 | 0 | 33 | 2.7 | 4.58 | 1 | 4 | 0 | 16201 |
+| Scattered | 17.45 | 20 | 0 | 32 | 0.63 | 2 | 0.88 | 2 | 0 | 5120 |
+
+Against the targets: contiguity and crumbs met; rows 7 or 8 for the full
+ḥāfiẓ (the day's stretch plus weak pages returning alone; it varies by a
+row between runs); the blob is 163 KB at 604 pages, against 150; the
+Returner's longest wait is the month away plus a cycle.
+
+**Not done:** R6's single list across surahs and per-page grade sheet;
+R8's pause and rebuild; R9 (thirty juz' chips, ḥizb, "weakly", "forgot
+this"); R10 (the week ahead); D5's note; "continue reading" still moves
+when the muṣḥaf is opened from a review (P11).

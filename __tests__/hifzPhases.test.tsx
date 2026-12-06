@@ -38,7 +38,6 @@ import { HifzEntry } from '../src/screens/quran/HifzEntry';
 import { ResumeDoors } from '../src/quran/ResumeDoors';
 import { selectQuranCardState } from '../src/quran/quranCardState';
 import { dayOf, markSurah, portionPages, portionSpan, reviewPortion, todaysRevision, type HifzState } from '../src/quran/hifz';
-import { hifzSurahName } from '../src/quran/hifzLabels';
 import { __resetDrillForTests, noteDrillFinished, lastDrill } from '../src/quran/hifzDrill';
 import { juzCoverage } from '../src/quran/hifzProgress';
 import { hifzReminderDue, hifzReminderVerdict } from '../src/notifications/hifzReminder';
@@ -157,7 +156,8 @@ describe('the reminder', () => {
     const now = Date.now();
     expect(hifzReminderVerdict(getQuranState(), now)).toBe('none');
     act(() => {
-      updateHifz(prev => markSurah(markSurah(prev, 112, dayOf(now), now), 113, dayOf(now), now));
+      // Two surahs apart in the muṣḥaf: two rows, two things to recite.
+      updateHifz(prev => markSurah(markSurah(prev, 110, dayOf(now), now), 113, dayOf(now), now));
     });
     // Just memorised: due tomorrow, not today.
     expect(hifzReminderDue(getQuranState(), now)).toBe(0);
@@ -183,24 +183,26 @@ describe('the day’s budget', () => {
       for (let n = 105; n <= 114; n++) updateHifz(prev => markSurah(prev, n, today, now));
       updateHifz(prev => ({ ...prev, portions: prev.portions.map(p => ({ ...p, due: today })) }));
     });
-    // A day is a number of PAGES. These ten surahs are 47 ayahs over four
-    // pages, a little over two and a half pages' worth: one page a day is
-    // the first four of them (15 + 15 + 13 ayahs' pages fill at al-Maun…).
+    // A day is a number of PAGES: at one page a day, these ten short
+    // surahs are more than a day's — and what is ticked counts, so the
+    // day ends when the page is recited, not three rows later.
     act(() => {
       updateHifz(prev => ({ ...prev, budget: 1 }));
     });
     const tree = render(<HifzEntry />);
-    const asked = todaysRevision(getQuranState().hifz!, today).shown.map(p => hifzSurahName(portionSpan(p).surah, 'en'));
-    expect(asked.length).toBeGreaterThan(1);
-    expect(asked.length).toBeLessThan(10);
-    for (const name of asked) {
-      act(() => {
-        byLabel(tree.root, `Recited ${name}`).props.onPress();
-      });
-    }
+    const before = todaysRevision(getQuranState().hifz!, today);
+    expect(before.shown.length).toBeGreaterThan(1);
+    expect(before.shown.length).toBeLessThan(10);
+    expect(before.shown.reduce((n, p) => n + portionPages(p), 0)).toBeLessThan(2);
+    // They follow on from one another: one row, one tick.
+    const rows = tree.root.findAll(n => /^Recited /.test(n.props.accessibilityLabel ?? '') && typeof n.props.onPress === 'function');
+    expect(rows).toHaveLength(1);
+    act(() => {
+      rows[0].props.onPress();
+    });
     const shown = texts(tree.root);
     expect(shown).toContain("Today's revision done");
-    expect(shown).toContain(`${10 - asked.length} more tomorrow`);
+    expect(shown.some(x => / more tomorrow$/.test(x))).toBe(true);
     expect(hifzReminderDue(getQuranState(), now)).toBe(0);
   });
 });
@@ -215,8 +217,17 @@ describe('known surahs join the long cycle', () => {
     // carries much more than one.
     const perDay = new Map<string, number>();
     for (const p of s.portions) perDay.set(p.due, (perDay.get(p.due) ?? 0) + portionPages(p));
-    expect(Math.max(...perDay.values())).toBeLessThan(1.6);
-    expect(perDay.size).toBe(30);
+    expect(Math.max(...perDay.values())).toBeLessThan(2);
+    expect(perDay.size).toBeGreaterThanOrEqual(20);
+    // And in the muṣḥaf's order: a later page is never due before an earlier one.
+    // (Round the cycle: the day goes back once at most, where it starts over.)
+    const inOrder = [...s.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    expect(inOrder.filter((d, k) => k > 0 && d < inOrder[k - 1]).length).toBeLessThanOrEqual(1);
+    // No surah of under two pages is split between days.
+    for (let n = 78; n <= 114; n++) {
+      const mine = s.portions.filter(p => portionSpan(p).surah === n);
+      if (mine.reduce((x, p) => x + portionPages(p), 0) < 2) expect(new Set(mine.map(p => p.due)).size).toBe(1);
+    }
     expect(s.portions.every(p => p.interval === 30)).toBe(true);
     // Learning, by contrast, starts tomorrow and daily.
     const l = markSurah({ portions: [] }, 1, today, now);

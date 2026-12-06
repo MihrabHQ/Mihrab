@@ -74,6 +74,13 @@ export type RootStackParamList = {
      */
     hifzReview?: string;
     /**
+     * With `hifzReview`: the whole RUN to recite, in order — `hifzReview`
+     * first, then the portions that follow it in the muṣḥaf. The reader
+     * takes those in the surah it opens on as one sitting, and goes on to
+     * the next surah's when that is graded.
+     */
+    hifzReviewIds?: string[];
+    /**
      * With `hifzReview`: practise the portion ahead of its day rather than
      * revise it — the same hidden ayahs, and a Done that goes back without
      * asking how it went, so nothing is recorded and the schedule stands.

@@ -103,25 +103,48 @@ describe('the row on the Qur\'an tab', () => {
   it('shows the day\'s portions, and a tick records a recitation', () => {
     const now = Date.now();
     act(() => {
-      updateHifz(prev => markSurah(markSurah(prev, 112, dayOf(now), now), 113, dayOf(now), now));
+      // Two surahs that do not follow one another: two rows.
+      updateHifz(prev => markSurah(markSurah(prev, 110, dayOf(now), now), 113, dayOf(now), now));
       // Just memorised: due tomorrow. Pull both to today.
       updateHifz(prev => ({ ...prev, portions: prev.portions.map(p => ({ ...p, due: dayOf(now) })) }));
     });
     const tree = render(<HifzEntry />);
     const shown = texts(tree.root);
     expect(shown).toContain('Revise today');
-    expect(shown).toContain('Al-Ikhlas');
+    expect(shown).toContain('An-Nasr');
     expect(shown).toContain('Al-Falaq');
     act(() => {
-      byLabel(tree.root, 'Recited Al-Ikhlas').props.onPress();
+      byLabel(tree.root, 'Recited An-Nasr').props.onPress();
     });
-    const ikhlas = getQuranState().hifz!.portions.find(p => p.start === 6222)!;
-    expect(ikhlas.reviews).toHaveLength(1);
-    expect(ikhlas.due > dayOf(now)).toBe(true);
+    const nasr = getQuranState().hifz!.portions[0];
+    expect(nasr.reviews).toHaveLength(1);
+    expect(nasr.due > dayOf(now)).toBe(true);
     // Done with one, the other is still the day's.
     const after = texts(tree.root);
-    expect(after).not.toContain('Al-Ikhlas');
+    expect(after).not.toContain('An-Nasr');
     expect(after).toContain('Al-Falaq');
+  });
+
+  it('what follows on in the muṣḥaf is one row, recited and ticked as one', () => {
+    const now = Date.now();
+    act(() => {
+      for (const n of [112, 113, 114]) updateHifz(prev => markSurah(prev, n, dayOf(now), now));
+      updateHifz(prev => ({ ...prev, portions: prev.portions.map(p => ({ ...p, due: dayOf(now) })) }));
+    });
+    const tree = render(<HifzEntry />);
+    expect(texts(tree.root)).toContain('Al-Ikhlas – An-Nas');
+    expect(texts(tree.root)).toContain('0 of 1 recited');
+    const ids = getQuranState().hifz!.portions.map(p => p.id);
+    mockNavigate.mockClear();
+    act(() => {
+      byLabel(tree.root, 'Al-Ikhlas – An-Nas — Recite from memory').props.onPress();
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('QuranSurah', { surahNumber: 112, scrollToAyah: 1, hifzReview: ids[0], hifzReviewIds: ids });
+    act(() => {
+      byLabel(tree.root, 'Recited Al-Ikhlas – An-Nas').props.onPress();
+    });
+    expect(getQuranState().hifz!.portions.every(p => p.reviews.length === 1 && p.due > dayOf(now))).toBe(true);
+    expect(texts(tree.root)).toContain("Today's revision done");
   });
 });
 

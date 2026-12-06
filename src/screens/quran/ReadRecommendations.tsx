@@ -32,8 +32,8 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { todaysMaghrib } from '../../hijri/islamicDay';
 import { SparkIcon } from '../../quran/audio/PlaybackIcons';
 import type { ListenSuggestion } from '../../quran/audio/listenSuggestions';
-import { dayOf, EMPTY_HIFZ, hifzInk, neededHelpLast, practiseAhead, type HifzPortion } from '../../quran/hifz';
-import { hifzDueLabel, hifzPortionName, hifzSurahName } from '../../quran/hifzLabels';
+import { dayOf, EMPTY_HIFZ, hifzInk, isWeak, practiseAhead, runsOf, type HifzRun } from '../../quran/hifz';
+import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzSurahName } from '../../quran/hifzLabels';
 import { setQuranPrefs, useQuranPrefs, useQuranHifz } from '../../quran/quranState';
 import { readSuggestions } from '../../quran/readSuggestions';
 import { HifzIcon } from '../../theme/icons';
@@ -44,8 +44,8 @@ import { useRenderClock } from '../../hooks/useRenderClock';
 type Props = {
   /** Open the reader at a surah and ayah. */
   onRead: (surah: number, ayah: number) => void;
-  /** Open a hifz portion to practise from memory. */
-  onPractise: (p: HifzPortion) => void;
+  /** Open a run of hifz portions to practise from memory. */
+  onPractise: (run: HifzRun) => void;
 };
 
 function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
@@ -68,7 +68,8 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
   const now = new Date(clock);
   const suggestions = readSuggestions(now, todaysMaghrib());
   const today = dayOf(now.getTime());
-  const practise = practiseAhead(hifz, today);
+  // Cards are runs: what follows on in the muṣḥaf is practised as one stretch.
+  const practise = runsOf(practiseAhead(hifz, today));
   const ink = hifzInk(Boolean(palette.isDark));
   const tile = [styles.tile, { backgroundColor: palette.card, borderColor: palette.border ?? palette.muted }];
 
@@ -143,17 +144,18 @@ function ReadRecommendationsImpl({ onRead, onPractise }: Props) {
           {heading(
             <HifzIcon color={ink} size={13} />,
             t('hifz.practiseAhead', "Practise before it's due"),
-            practise.map(p => hifzPortionName(p, t, i18n.language)).join(', '),
+            practise.map(run => hifzRunName(run, t, i18n.language)).join(', '),
             practiseOpen,
             () => setQuranPrefs({ practiseOpen: !practiseOpen }),
             'practise-toggle',
           )}
           {practiseOpen ? (
           <View style={styles.grid}>
-            {practise.map(p => {
-              const due = hifzDueLabel(p, today, t);
-              const sub = neededHelpLast(p) ? `${due} · ${t('hifz.neededHelpLast', 'needed help last time')}` : due;
-              return card(p.id, hifzPortionName(p, t, i18n.language), sub, () => onPractise(p), `practise-${p.id}`);
+            {practise.map(run => {
+              const due = hifzDueLabel(hifzRunSoonest(run), today, t);
+              const sub = run.portions.some(isWeak) ? `${due} · ${t('hifz.neededHelpLast', 'needed help last time')}` : due;
+              const id = run.portions[0].id;
+              return card(id, hifzRunName(run, t, i18n.language), sub, () => onPractise(run), `practise-${id}`);
             })}
           </View>
           ) : null}

@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "Baca lagi ayat yang keliru",
     "preparing": "Baca ulang {{name}}",
     "prepareSub": "Jika sudah siap, sembunyikan dan bacalah dari hafalan.",
-    "startReciting": "Sembunyikan dan baca"
+    "startReciting": "Sembunyikan dan baca",
+    "suggested": "Disarankan",
+    "budgetAuto": "Otomatis",
+    "pagesN": "{{pages}} halaman",
+    "paceLine": "Hafalan Anda memerlukan sekitar {{pages}} halaman sehari agar terulang setiap {{days}} hari.",
+    "paceLow": "Dengan {{amount}} sehari Anda akan tertinggal. Pilih lebih banyak, siklus lebih panjang, atau Otomatis.",
+    "daysTitle": "Hari Anda murajaah",
+    "behind": "Anda tertinggal {{pages}} halaman.",
+    "restartHelp": "Memulai ulang siklus menyusun semuanya berurutan mulai besok. Tidak ada yang ditandai sudah dibaca.",
+    "restart": "Mulai ulang siklus"
   },
   "hadith": {
     "learn": "Belajar",

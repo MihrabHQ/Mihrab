@@ -28,9 +28,16 @@ import { useTabBarInset } from '../../navigation/tabBarInset';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { SectionHead } from '../../components/controls';
 import {
+  autoBudget,
   budgetOf,
   capOf,
   dayOf,
+  hifzBehind,
+  hifzPace,
+  recitationDays,
+  restartCycle,
+  runsOf,
+  setDays,
   EMPTY_HIFZ,
   HIFZ_CAPS,
   HIFZ_COLOR,
@@ -52,9 +59,10 @@ import {
   unmarkRange,
   unmarkSurah,
   type HifzPortion,
+  type HifzRun,
 } from '../../quran/hifz';
 import { ayahCount, ayahIndexOf } from '../../quran/ayahIndex';
-import { hifzDueLabel, hifzPortionName, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
+import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
 import { juzCoverage } from '../../quran/hifzProgress';
 import { TOTAL_AYAHS } from '../../quran/ayahIndex';
 import { SURAHS } from '../../quran/quran';
@@ -64,7 +72,7 @@ import { CheckIcon } from '../../theme/icons';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { recite, reviewPortion, useHifzGradeChoices } from './HifzEntry';
+import { reciteAll, reviewPortions, useHifzGradeChoices, useHifzLaid } from './HifzEntry';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
 
@@ -104,8 +112,13 @@ function HifzScreenPage() {
   const quranHifz = useQuranHifz();
   const hifz = quranHifz ?? EMPTY_HIFZ;
   const today = dayOf(clock);
-  const { shown, more } = todaysRevision(hifz, today);
-  const done = recitedToday(hifz, today).length;
+  const revision = todaysRevision(hifz, today);
+  // Rows are runs: what follows on in the muṣḥaf is one stretch, one row.
+  const shown = runsOf(revision.shown);
+  const asked = new Set(revision.shown.map(p => p.id));
+  const more = runsOf(revision.due.filter(p => !asked.has(p.id))).length;
+  const done = runsOf(recitedToday(hifz, today)).length;
+  useHifzLaid();
   const stock = hifzStock(hifz);
   const cap = capOf(hifz);
   const budget = budgetOf(hifz);
@@ -115,7 +128,7 @@ function HifzScreenPage() {
     [hifz],
   );
   const known = useMemo(() => new Set(SURAHS.filter(s => surahMemorised(hifz, s.number)).map(s => s.number)), [hifz]);
-  const [grading, setGrading] = useState<HifzPortion | null>(null);
+  const [grading, setGrading] = useState<HifzRun | null>(null);
   /**
    * Part of a surah (held on the grid): which surah, and the two fields.
    * Opened on what is already held of it, so "1–100" can be grown to
@@ -125,17 +138,17 @@ function HifzScreenPage() {
   const keyboardInset = useKeyboardInset();
   const sheetEdges = useSheetSides();
   const gradeChoices = useHifzGradeChoices(grade => {
-    if (grading) recite(grading.id, grade);
+    if (grading) reciteAll(grading.portions.map(p => p.id), grade);
     setGrading(null);
-  }, grading);
+  }, grading?.portions[0]);
   const ink = hifzInk(Boolean(palette.isDark));
   /**
    * The portion just removed, for a few seconds: Remove is one tap and a
    * portion carries weeks of schedule, so the tap can be taken back.
    */
-  const [undo, setUndo] = useState<HifzPortion | null>(null);
+  const [undo, setUndo] = useState<HifzRun | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const offerUndo = (p: HifzPortion) => {
+  const offerUndo = (p: HifzRun) => {
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndo(p);
     undoTimer.current = setTimeout(() => setUndo(null), 6000);
@@ -235,28 +248,26 @@ function HifzScreenPage() {
    * It used to open the surah as an ordinary visit — one portion, two
    * different screens depending on which list it was tapped in.
    */
-  const isDue = (p: HifzPortion) => overdueBy(p, today) >= 0;
-  const open = (p: HifzPortion) => {
-    if (isDue(p)) {
-      reviewPortion(navigation, p);
-      return;
-    }
-    const span = portionSpan(p);
-    navigation.navigate('QuranSurah', {
-      surahNumber: span.surah,
-      scrollToAyah: span.from,
-      hifzReview: p.id,
-      hifzPractice: true,
-    });
-  };
+  const isDue = (run: HifzRun) => run.portions.some(p => overdueBy(p, today) >= 0);
+  const open = (run: HifzRun) => reviewPortions(navigation, run.portions, !isDue(run));
 
   const chip = (on: boolean) => [
     styles.chip,
     on ? { backgroundColor: HIFZ_COLOR, borderColor: HIFZ_COLOR } : { borderColor: palette.border },
   ];
   const chipText = (on: boolean) => [styles.chipText, { color: on ? '#fff' : palette.text }];
-  const byDue = [...hifz.portions].sort((a, b) => a.due.localeCompare(b.due) || a.start - b.start);
+  // The stock as rows: what is due on one day and follows on in the muṣḥaf
+  // is one row — "Al-Mutaffifin", "Juz' 30" — the soonest day first.
+  const byDay = new Map<string, HifzPortion[]>();
+  for (const p of hifz.portions) byDay.set(p.due, [...(byDay.get(p.due) ?? []), p]);
+  const byDue: HifzRun[] = [...byDay.keys()].sort().flatMap(day => runsOf(byDay.get(day)!.sort((a, b) => a.start - b.start)));
   const STOCK_ROWS = 5;
+  const pace = hifzPace(hifz);
+  const behind = hifzBehind(hifz, today);
+  const days = recitationDays(hifz);
+  const onePlace = (n: number) => (Math.round(n * 10) / 10).toLocaleString(i18n.language);
+  const pagesText = (n: number) =>
+    Number.isInteger(n) ? t('hifz.budgetPages', { defaultValue: '{{count}} pages', count: n }) : t('hifz.pagesN', { defaultValue: '{{pages}} pages', pages: onePlace(n) });
   const listed = allShown ? byDue : byDue.slice(0, STOCK_ROWS);
 
   return (
@@ -292,20 +303,20 @@ function HifzScreenPage() {
               {done > 0 ? t('hifz.allDone', "Today's revision done") : t('hifz.nothingDue', 'Nothing to revise today')}
             </Text>
           ) : (
-            shown.map(p => {
-              const name = hifzPortionName(p, t, i18n.language);
+            shown.map(run => {
+              const name = hifzRunName(run, t, i18n.language);
               return (
-                <View key={p.id} style={styles.portion}>
+                <View key={run.portions[0].id} style={styles.portion}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}
-                    onPress={() => reviewPortion(navigation, p)}
+                    onPress={() => reviewPortions(navigation, run.portions)}
                     style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
                     <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>
                       {name}
                     </Text>
                     <Text style={[styles.note, { color: palette.muted }]} numberOfLines={1}>
-                      {hifzDueLabel(p, today, t)}
+                      {`${hifzDueLabel(hifzRunSoonest(run), today, t)} · ${pagesText(Math.round(run.pages * 10) / 10)}`}
                     </Text>
                   </Pressable>
                   <Pressable
@@ -313,8 +324,8 @@ function HifzScreenPage() {
                     accessibilityLabel={t('hifz.recitedA11y', { defaultValue: 'Recited {{name}}', name })}
                     accessibilityHint={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name })}
                     hitSlop={8}
-                    onPress={() => recite(p.id, 'fine')}
-                    onLongPress={() => setGrading(p)}
+                    onPress={() => reciteAll(run.portions.map(p => p.id), 'fine')}
+                    onLongPress={() => setGrading(run)}
                     style={({ pressed }) => [styles.tick, { borderColor: ink }, pressed && styles.pressed]}>
                     <CheckIcon color={ink} size={18} />
                   </Pressable>
@@ -336,27 +347,29 @@ function HifzScreenPage() {
           <Text style={[styles.note, { color: palette.muted }]}>
             {hifzStockLine(stock, t)}
           </Text>
-          {listed.map(p => {
-            const name = hifzPortionName(p, t, i18n.language);
+          {listed.map(run => {
+            const name = hifzRunName(run, t, i18n.language);
+            const soonest = hifzRunSoonest(run);
+            const every = Math.min(...run.portions.map(p => p.interval));
             return (
-              <View key={p.id} style={styles.portion}>
+              <View key={run.portions[0].id} style={styles.portion}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`${name} — ${
-                    isDue(p)
+                    isDue(run)
                       ? t('hifz.reciteFromMemory', 'Recite from memory')
                       : t('hifz.practiseAhead', "Practise before it's due")
                   }`}
-                  onPress={() => open(p)}
+                  onPress={() => open(run)}
                   style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
                   <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>
                     {name}
                   </Text>
                   <Text style={[styles.note, { color: palette.muted }]} numberOfLines={1}>
-                    {`${hifzDueLabel(p, today, t)} · ${
-                      p.interval <= 1
+                    {`${hifzDueLabel(soonest, today, t)} · ${
+                      every <= 1
                         ? t('hifz.holdsDaily', 'recited daily')
-                        : t('hifz.holdsEvery', { defaultValue: 'every {{count}} days', count: p.interval })
+                        : t('hifz.holdsEvery', { defaultValue: 'every {{count}} days', count: every })
                     }`}
                   </Text>
                 </Pressable>
@@ -365,8 +378,9 @@ function HifzScreenPage() {
                   accessibilityLabel={`${t('hifz.remove', 'Remove')} — ${name}`}
                   hitSlop={8}
                   onPress={() => {
-                    updateHifz(prev => removePortion(prev, p.id, Date.now()));
-                    offerUndo(p);
+                    const now = Date.now();
+                    updateHifz(prev => run.portions.reduce((st, p) => removePortion(st, p.id, now), prev));
+                    offerUndo(run);
                   }}
                   style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
                   <Text style={[styles.removeText, { color: palette.danger }]}>{t('hifz.remove', 'Remove')}</Text>
@@ -523,19 +537,97 @@ function HifzScreenPage() {
         </View>
         <SectionHead label={t('hifz.budgetTitle', "A day's revision")} tight />
         <View style={styles.chips}>
+          <Pressable
+            testID="hifz-budget-auto"
+            accessibilityRole="button"
+            accessibilityState={{ selected: hifz.budget == null }}
+            onPress={() => updateHifz(prev => setBudget(prev, null, Date.now()))}
+            style={({ pressed }) => [...chip(hifz.budget == null), pressed && styles.pressed]}>
+            <Text style={chipText(hifz.budget == null)}>
+              {hifz.budget == null && hifz.portions.length > 0
+                ? `${t('hifz.budgetAuto', 'Automatic')} · ${pagesText(autoBudget(hifz))}`
+                : t('hifz.budgetAuto', 'Automatic')}
+            </Text>
+          </Pressable>
           {BUDGETS.map(b => (
             <Pressable
               key={b}
               accessibilityRole="button"
-              accessibilityState={{ selected: b === budget }}
+              accessibilityState={{ selected: b === hifz.budget }}
               onPress={() => updateHifz(prev => setBudget(prev, b, Date.now()))}
-              style={({ pressed }) => [...chip(b === budget), pressed && styles.pressed]}>
-              <Text style={chipText(b === budget)}>
+              style={({ pressed }) => [...chip(b === hifz.budget), pressed && styles.pressed]}>
+              <Text style={chipText(b === hifz.budget)}>
                 {t('hifz.budgetPages', { defaultValue: '{{count}} pages', count: b })}
               </Text>
             </Pressable>
           ))}
         </View>
+        {hifz.portions.length > 0 ? (
+          <Text testID="hifz-pace" style={[styles.note, { color: palette.muted }]}>
+            {t('hifz.paceLine', {
+              defaultValue: 'What you hold needs about {{pages}} pages a day to come round every {{days}} days.',
+              pages: onePlace((pace * 7) / days.length),
+              days: cap,
+            })}
+          </Text>
+        ) : null}
+        {/* Too little for the stock: said now, not after the backlog exists. */}
+        {hifz.budget != null && hifz.budget + 1e-6 < (pace * 7) / days.length ? (
+          <Text testID="hifz-pace-low" style={[styles.note, { color: palette.danger }]}>
+            {t('hifz.paceLow', {
+              defaultValue: 'At {{amount}} a day it will fall behind. Choose more, a longer cycle, or Automatic.',
+              amount: pagesText(hifz.budget),
+            })}
+          </Text>
+        ) : null}
+        <SectionHead label={t('hifz.daysTitle', 'Days you recite')} tight />
+        <View style={styles.chips}>
+          {[1, 2, 3, 4, 5, 6, 0].map(d => {
+            const on = days.includes(d);
+            // 1 January 2023 was a Sunday.
+            const name = new Date(2023, 0, 1 + d).toLocaleDateString(i18n.language, { weekday: 'short' });
+            return (
+              <Pressable
+                key={d}
+                testID={`hifz-day-${d}`}
+                accessibilityRole="button"
+                accessibilityLabel={new Date(2023, 0, 1 + d).toLocaleDateString(i18n.language, { weekday: 'long' })}
+                accessibilityState={{ selected: on }}
+                onPress={() => {
+                  const next = on ? days.filter(x => x !== d) : [...days, d];
+                  // At least one day: a week with none is not a schedule.
+                  if (next.length === 0) return;
+                  const now = Date.now();
+                  updateHifz(prev => setDays(prev, next, dayOf(now), now));
+                }}
+                style={({ pressed }) => [...chip(on), pressed && styles.pressed]}>
+                <Text style={chipText(on)}>{name}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {/* Far behind: not a wall to climb. One tap lays the cycle out again. */}
+        {behind > Math.max(2, budget * 2) ? (
+          <View style={styles.behind}>
+            <Text testID="hifz-behind" style={[styles.note, { color: palette.text }]}>
+              {t('hifz.behind', { defaultValue: 'You are {{pages}} pages behind.', pages: onePlace(behind) })}{' '}
+              {t(
+                'hifz.restartHelp',
+                'Starting the cycle again lays everything out in order from tomorrow. Nothing is marked as recited.',
+              )}
+            </Text>
+            <Pressable
+              testID="hifz-restart"
+              accessibilityRole="button"
+              onPress={() => {
+                const now = Date.now();
+                updateHifz(prev => restartCycle(prev, dayOf(now), now));
+              }}
+              style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+              <Text style={[styles.showAllText, { color: ink }]}>{t('hifz.restart', 'Start the cycle again')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
         {/* What a checked ayah shows while revising: the translation and
             tafsir under it are a prompt the reader may not want (#138). */}
         <SettingsToggleRow
@@ -627,7 +719,7 @@ function HifzScreenPage() {
       <ChoiceSheet
         visible={grading !== null}
         onClose={() => setGrading(null)}
-        title={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name: grading ? hifzPortionName(grading, t, i18n.language) : '' })}
+        title={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name: grading ? hifzRunName(grading, t, i18n.language) : '' })}
         choices={gradeChoices}
       />
     </ScrollView>
@@ -638,7 +730,7 @@ function HifzScreenPage() {
           { backgroundColor: palette.card, bottom: tabBarInset + SPACING.md, ...cardEdgeStyle(palette) },
         ]}>
         <Text style={[styles.undoText, { color: palette.text }]} numberOfLines={1}>
-          {t('hifz.removed', { defaultValue: 'Removed {{name}}', name: hifzPortionName(undo, t, i18n.language) })}
+          {t('hifz.removed', { defaultValue: 'Removed {{name}}', name: hifzRunName(undo, t, i18n.language) })}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -646,7 +738,7 @@ function HifzScreenPage() {
           onPress={() => {
             const now = Date.now();
             const p = undo;
-            updateHifz(prev => restorePortion(prev, p, dayOf(now), now));
+            updateHifz(prev => p.portions.reduce((st, q) => restorePortion(st, q, dayOf(now), now), prev));
             setUndo(null);
           }}
           style={({ pressed }) => [styles.undoButton, pressed && styles.pressed]}>
@@ -678,6 +770,7 @@ const styles = StyleSheet.create({
   content: { padding: SPACING.lg, gap: SPACING.md },
   contentWide: { maxWidth: 640, alignSelf: 'center', width: '100%' },
   above: { gap: SPACING.md },
+  behind: { gap: SPACING.xs },
   intro: { fontSize: TYPE.body.fontSize, lineHeight: 22 },
   card: { padding: SPACING.lg, borderRadius: RADIUS.md, gap: SPACING.sm },
   note: { fontSize: TYPE.footnote.fontSize, lineHeight: 18 },

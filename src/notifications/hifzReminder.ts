@@ -17,7 +17,7 @@ import i18n from '../i18n';
 import { ROUTE_HIFZ } from './notificationRoute';
 import { getQuranState, hydrateQuranState } from '../quran/quranState';
 import type { QuranState } from '../quran/quranTypes';
-import { budgetOf, dayOf, todaysRevision } from '../quran/hifz';
+import { dayOf, isRecitationDay, runsOf, todaysRevision } from '../quran/hifz';
 import { quiet } from '../utils/quiet';
 import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
@@ -39,15 +39,16 @@ export async function cancelAllHifzReminders(): Promise<void> {
 }
 
 /**
- * What the day at `at` will ask for: today, what is left of today's
- * revision (`todaysRevision`, which counts what has been recited); a later
- * day, as many as are due by then, up to the day's budget.
+ * What the day at `at` will ask for: what is left of that day's revision
+ * (`todaysRevision`, which counts what has been recited), in rows.
  */
 export function hifzReminderDue(state: QuranState, at: number): number {
   if (!state.hifz || state.hifz.portions.length === 0) return 0;
   const day = dayOf(at);
-  if (day === dayOf(Date.now())) return todaysRevision(state.hifz, day).shown.length;
-  return Math.min(budgetOf(state.hifz), todaysRevision(state.hifz, day).due.length);
+  // A day the reader does not recite on is not a day to be reminded.
+  if (!isRecitationDay(state.hifz, day)) return 0;
+  // Counted as the Hifz card draws it: a stretch of the muṣḥaf is one.
+  return runsOf(todaysRevision(state.hifz, day).shown).length;
 }
 
 export async function rescheduleHifzReminder(opts: {

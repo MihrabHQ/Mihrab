@@ -6,7 +6,9 @@
 import type { TFunction } from 'i18next';
 import { findSurah } from './quran';
 import { surahName as localName } from './surahName';
-import { daysBetween, portionSpan, type HifzPortion } from './hifz';
+import { daysBetween, portionSpan, type HifzPortion, type HifzRun } from './hifz';
+import { juzExactly } from './hifzProgress';
+import { ayahAtIndex, ayahCount } from './ayahIndex';
 
 /**
  * The surah's name as the app writes it in the reader's language: Arabic
@@ -40,6 +42,33 @@ export function hifzPortionName(p: HifzPortion, t: TFunction, language: string):
     from: `${surahName(span.surah)} ${span.from}`,
     to: `${surahName(span.endSurah)} ${span.to}`,
   });
+}
+
+/**
+ * A run's name, by what it covers: "Al-Mulk", "Al-Baqarah 142–176",
+ * "Al-Ikhlas – An-Nas" (whole surahs), "Juz' 30" when it is exactly one.
+ */
+export function hifzRunName(run: HifzRun, t: TFunction, language: string): string {
+  if (run.portions.length === 1) return hifzPortionName(run.portions[0], t, language);
+  const juz = juzExactly(run.start, run.end);
+  if (juz != null) return t('hifz.juz', { defaultValue: "Juz' {{number}}", number: juz });
+  const a = ayahAtIndex(run.start);
+  const b = ayahAtIndex(run.end);
+  const whole = a.ayah === 1 && b.ayah === ayahCount(b.surah);
+  if (a.surah === b.surah) {
+    if (whole) return hifzSurahName(a.surah, language);
+    return t('hifz.range', { defaultValue: '{{surah}} {{from}}–{{to}}', surah: hifzSurahName(a.surah, language), from: a.ayah, to: b.ayah });
+  }
+  return t('hifz.rangeAcross', {
+    defaultValue: '{{from}} – {{to}}',
+    from: whole ? hifzSurahName(a.surah, language) : `${hifzSurahName(a.surah, language)} ${a.ayah}`,
+    to: whole ? hifzSurahName(b.surah, language) : `${hifzSurahName(b.surah, language)} ${b.ayah}`,
+  });
+}
+
+/** The portion of a run that is due soonest: what the row says about when. */
+export function hifzRunSoonest(run: HifzRun): HifzPortion {
+  return run.portions.reduce((x, p) => (p.due < x.due ? p : x), run.portions[0]);
 }
 
 /** When the portion is next due, as a short note: today, tomorrow, in N days, N days overdue. */

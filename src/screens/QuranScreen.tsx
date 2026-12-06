@@ -15,7 +15,6 @@
  * each verse is chosen in Settings → Quran and on any āyah.
  */
 import { ReadRecommendations } from './quran/ReadRecommendations';
-import { portionSpan } from '../quran/hifz';
 import { NO_TEXT_SELECTION } from '../quran/noTextSelection';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation, useScrollToTop } from '@react-navigation/native';
@@ -98,7 +97,7 @@ import { stripShowsRun } from '../quran/quranDownloadManager';
 import { SyncHeaderButton } from './sync/SyncHeaderButton';
 import { TilawahRow } from './quran/TilawahRow';
 import { KhatmahEntry } from './quran/KhatmahEntry';
-import { HifzEntry } from './quran/HifzEntry';
+import { HifzEntry, reviewPortions } from './quran/HifzEntry';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { tajweedColoursShown } from '../quran/tajweed/tajweedSupport';
@@ -969,15 +968,7 @@ function QuranScreenPage() {
       {pageTab === 'surah' && !query.trim() && results == null ? (
         <ReadRecommendations
           onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
-          onPractise={p => {
-            const span = portionSpan(p);
-            navigation.navigate('QuranSurah', {
-              surahNumber: span.surah,
-              scrollToAyah: span.from,
-              hifzReview: p.id,
-              hifzPractice: true,
-            });
-          }}
+          onPractise={run => reviewPortions(navigation, run.portions, true)}
         />
       ) : null}
 

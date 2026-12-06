@@ -13,7 +13,7 @@
  * khatmah card does, so a recitation marked on another device arrives
  * here with the next sync.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -27,8 +27,10 @@ import {
   capOf,
   dayOf,
   EMPTY_HIFZ,
+  ensureLaid,
   HIFZ_COLOR,
   hifzInk,
+  neededHelpLast,
   nextInterval,
   hifzStock,
   markRange,
@@ -36,11 +38,13 @@ import {
   portionSpan,
   recitedToday,
   reviewPortion as recordReview,
+  runsOf,
   todaysRevision,
   type HifzGrade,
   type HifzPortion,
+  type HifzRun,
 } from '../../quran/hifz';
-import { hifzDueLabel, hifzPortionName, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
+import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
 import { CheckIcon, HifzIcon } from '../../theme/icons';
 import { cardEdgeStyle } from '../../theme/chrome';
@@ -54,22 +58,38 @@ import { useRenderClock } from '../../hooks/useRenderClock';
  * "Again tomorrow" — so a grade is a choice about the schedule, not a
  * mood.
  */
-export function useHifzGradeChoices(onGrade: (grade: HifzGrade) => void, portion?: HifzPortion | null) {
+export function useHifzGradeChoices(
+  onGrade: (grade: HifzGrade) => void,
+  portion?: HifzPortion | null,
+  /** The grade the sitting's own marks point to, if it had any: offered first. */
+  suggested?: HifzGrade | null,
+) {
   const { t } = useTranslation();
   const hifz = useQuranHifz();
   const cap = capOf(hifz ?? EMPTY_HIFZ);
   const after = (grade: HifzGrade) => {
     if (!portion) return undefined;
-    const days = nextInterval(portion.interval, grade, cap);
-    return days <= 1
-      ? t('hifz.nextTomorrow', 'Again tomorrow')
-      : t('hifz.nextIn', { defaultValue: 'Next in {{count}} days', count: days });
+    const days = nextInterval(portion.interval, grade, cap, neededHelpLast(portion));
+    const when =
+      days <= 1 ? t('hifz.nextTomorrow', 'Again tomorrow') : t('hifz.nextIn', { defaultValue: 'Next in {{count}} days', count: days });
+    return grade === suggested ? `${t('hifz.suggested', 'Suggested')} · ${when}` : when;
   };
-  return [
+  const choices = [
     { id: 'fluent', title: t('hifz.gradeFluent', 'Fluent'), subtitle: after('fluent'), onPress: () => onGrade('fluent') },
     { id: 'fine', title: t('hifz.gradeFine', 'Fine'), subtitle: after('fine'), onPress: () => onGrade('fine') },
     { id: 'again', title: t('hifz.gradeAgain', 'Needed help'), subtitle: after('again'), onPress: () => onGrade('again') },
   ];
+  return suggested ? [...choices].sort((a, b) => Number(b.id === suggested) - Number(a.id === suggested)) : choices;
+}
+
+/**
+ * The grade a sitting's marks point to: nothing missed is at least fine;
+ * up to one ayah in ten missed is still fine; more needed help. Null when
+ * the sitting marked nothing — then there is nothing to go by.
+ */
+export function suggestedGrade(missed: number, checked: number): HifzGrade | null {
+  if (checked <= 0) return null;
+  return missed / checked > 0.1 ? 'again' : 'fine';
 }
 
 /**
@@ -80,18 +100,66 @@ export function reviewPortion(
   navigation: NativeStackNavigationProp<RootStackParamList>,
   p: HifzPortion,
 ) {
-  const span = portionSpan(p);
+  reviewPortions(navigation, [p]);
+}
+
+/**
+ * Open a RUN — portions that follow one another — as one sitting: the
+ * reader takes the ones in the first surah together and goes on to the
+ * next surah's when they are graded. `practice` (before its day) records
+ * nothing.
+ */
+export function reviewPortions(
+  navigation: NativeStackNavigationProp<RootStackParamList>,
+  portions: readonly HifzPortion[],
+  practice = false,
+) {
+  const first = portions[0];
+  if (!first) return;
+  const span = portionSpan(first);
   navigation.navigate('QuranSurah', {
     surahNumber: span.surah,
     scrollToAyah: span.from,
-    hifzReview: p.id,
+    hifzReview: first.id,
+    ...(portions.length > 1 ? { hifzReviewIds: portions.map(p => p.id) } : {}),
+    ...(practice ? { hifzPractice: true } : {}),
   });
 }
 
 /** Record a recitation of `id` with `grade`, dated now. */
 export function recite(id: string, grade: HifzGrade) {
+  reciteAll([id], grade);
+}
+
+/**
+ * Record a sitting: every portion of it recited now. With `missed` (the
+ * ayahs the sitting marked, as absolute indices; empty when it marked
+ * some and missed none), each portion remembers its own — and when the
+ * sitting needed help, only the pages that had a miss are sent back: a
+ * juz' is not relearned for one page of it.
+ */
+export function reciteAll(ids: readonly string[], grade: HifzGrade, missed?: readonly number[]) {
   const now = Date.now();
-  updateHifz(prev => recordReview(prev, id, grade, dayOf(now), now));
+  updateHifz(prev =>
+    ids.reduce((s, id, k) => {
+      const p = s.portions.find(x => x.id === id);
+      if (!p) return s;
+      const mine = missed?.filter(i => i >= p.start && i <= p.end);
+      const own: HifzGrade = grade === 'again' && ids.length > 1 && mine && mine.length === 0 ? 'fine' : grade;
+      return recordReview(s, id, own, dayOf(now), now + k, mine);
+    }, prev),
+  );
+}
+
+/** The stock put in the muṣḥaf's order, once (`ensureLaid`), wherever Hifz is first seen after the update. */
+export function useHifzLaid() {
+  const hifz = useQuranHifz();
+  const pending = hifz != null && (hifz.laid ?? 0) < 1 && hifz.portions.length > 0;
+  useEffect(() => {
+    if (!pending) return;
+    const now = Date.now();
+    updateHifz(prev => ensureLaid(prev, dayOf(now), now));
+  }, [pending]);
 }
 
 /**
@@ -159,11 +227,12 @@ export function HifzEntry() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const hifz = useQuranHifz() ?? EMPTY_HIFZ;
   const ink = hifzInk(Boolean(palette.isDark));
-  const [grading, setGrading] = useState<HifzPortion | null>(null);
+  const [grading, setGrading] = useState<HifzRun | null>(null);
   const gradeChoices = useHifzGradeChoices(grade => {
-    if (grading) recite(grading.id, grade);
+    if (grading) reciteAll(grading.portions.map(p => p.id), grade);
     setGrading(null);
-  }, grading);
+  }, grading?.portions[0]);
+  useHifzLaid();
 
   if (hifz.portions.length === 0) {
     return (
@@ -191,8 +260,12 @@ export function HifzEntry() {
   }
 
   const today = dayOf(clock);
-  const { shown, more } = todaysRevision(hifz, today);
-  const done = recitedToday(hifz, today).length;
+  const revision = todaysRevision(hifz, today);
+  // Rows are runs: what follows on in the muṣḥaf is one stretch, one row.
+  const shown = runsOf(revision.shown);
+  const waiting = new Set(revision.shown.map(p => p.id));
+  const more = runsOf(revision.due.filter(p => !waiting.has(p.id))).length;
+  const done = runsOf(recitedToday(hifz, today)).length;
   const stock = hifzStock(hifz);
   const subtitle =
     shown.length === 0
@@ -220,20 +293,20 @@ export function HifzEntry() {
           </Text>
         </View>
       </Pressable>
-      {shown.map(p => {
-        const name = hifzPortionName(p, t, i18n.language);
+      {shown.map(run => {
+        const name = hifzRunName(run, t, i18n.language);
         return (
-          <View key={p.id} style={styles.portion}>
+          <View key={run.portions[0].id} style={styles.portion}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}
-              onPress={() => reviewPortion(navigation, p)}
+              onPress={() => reviewPortions(navigation, run.portions)}
               style={({ pressed }) => [styles.portionBody, pressed && styles.pressed]}>
               <Text style={[styles.portionName, { color: palette.text }]} numberOfLines={1}>
                 {name}
               </Text>
               <Text style={[styles.sub, { color: palette.muted }]} numberOfLines={1}>
-                {hifzDueLabel(p, today, t)}
+                {hifzDueLabel(hifzRunSoonest(run), today, t)}
               </Text>
             </Pressable>
             <Pressable
@@ -241,8 +314,8 @@ export function HifzEntry() {
               accessibilityLabel={t('hifz.recitedA11y', { defaultValue: 'Recited {{name}}', name })}
               accessibilityHint={t('hifz.gradeTitle', { defaultValue: 'How did {{name}} go?', name })}
               hitSlop={8}
-              onPress={() => recite(p.id, 'fine')}
-              onLongPress={() => setGrading(p)}
+              onPress={() => reciteAll(run.portions.map(p => p.id), 'fine')}
+              onLongPress={() => setGrading(run)}
               style={({ pressed }) => [
                 styles.tick,
                 { borderColor: ink },
@@ -264,7 +337,7 @@ export function HifzEntry() {
         onClose={() => setGrading(null)}
         title={t('hifz.gradeTitle', {
           defaultValue: 'How did {{name}} go?',
-          name: grading ? hifzPortionName(grading, t, i18n.language) : '',
+          name: grading ? hifzRunName(grading, t, i18n.language) : '',
         })}
         choices={gradeChoices}
       />

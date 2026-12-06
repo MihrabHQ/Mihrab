@@ -2922,7 +2922,7 @@
     "sheetKnown": "حفظ · {{when}}",
     "sheetNotKnown": "حفظ نہیں",
     "sheetMark": "نشان زد کریں",
-    "range": "{{surah}} {{from}}–{{to}}",
+    "range": "{{surah}} ⁦{{from}}–{{to}}⁩",
     "rangeAcross": "{{from}} – {{to}}",
     "whichSurahs": "کون سی سورتیں آپ کو حفظ ہیں؟",
     "portions": "{{count}} حصے",
@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "غلطی والی آیت دوبارہ سنائیں",
     "preparing": "{{name}} ایک بار دیکھ کر پڑھ لیں",
     "prepareSub": "جب تیار ہوں تو اسے چھپا کر حفظ سے پڑھیں۔",
-    "startReciting": "چھپائیں اور پڑھیں"
+    "startReciting": "چھپائیں اور پڑھیں",
+    "suggested": "تجویز",
+    "budgetAuto": "خودکار",
+    "pagesN": "{{pages}} صفحات",
+    "paceLine": "آپ کے حفظ کو ہر {{days}} دن میں دہرانے کے لیے روزانہ تقریباً {{pages}} صفحات درکار ہیں۔",
+    "paceLow": "روزانہ {{amount}} سے آپ پیچھے رہ جائیں گے۔ زیادہ، لمبا دور یا خودکار منتخب کریں۔",
+    "daysTitle": "مراجعے کے دن",
+    "behind": "آپ {{pages}} صفحات پیچھے ہیں۔",
+    "restartHelp": "دور دوبارہ شروع کرنے سے کل سے سب کچھ ترتیب سے لگ جائے گا۔ کچھ بھی پڑھا ہوا شمار نہیں ہوگا۔",
+    "restart": "دور دوبارہ شروع کریں"
   },
   "hadith": {
     "learn": "سیکھیں",

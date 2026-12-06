@@ -4,22 +4,32 @@
  */
 import {
   addDays,
+  autoBudget,
   coerceHifz,
+  daysBetween,
+  dayOf,
   EMPTY_HIFZ,
   hifzStock,
   markRange,
   markSurah,
   markUpTo,
   mergeHifz,
+  hifzPace,
   nextInterval,
   portionAt,
   portionPages,
   portionSpan,
   recitedToday,
   removePortion,
+  relayOld,
+  restartCycle,
   restorePortion,
   reviewPortion,
+  runsOf,
+  setBudget,
   setCap,
+  setDays,
+  strandOf,
   surahMemorised,
   todaysRevision,
   unmarkFrom,
@@ -37,14 +47,23 @@ const TODAY = '2026-11-04';
 const NOW = new Date(2026, 10, 4, 12).getTime();
 
 describe('the schedule', () => {
-  it('steps 1 → 3 → 7 → 14 → 30, fluent skips a step, again is back to daily', () => {
+  it('steps 1 → 3 → 7 → 14 → 30, fluent skips a step; a slip is two steps down, a second one daily', () => {
     expect(nextInterval(1, 'fine', 30)).toBe(3);
     expect(nextInterval(3, 'fine', 30)).toBe(7);
     expect(nextInterval(14, 'fine', 30)).toBe(30);
     expect(nextInterval(30, 'fine', 30)).toBe(30);
     expect(nextInterval(1, 'fluent', 30)).toBe(7);
     expect(nextInterval(14, 'fluent', 30)).toBe(30);
-    expect(nextInterval(30, 'again', 30)).toBe(1);
+    // One slip on a page held for a month: back in a week, not every day.
+    expect(nextInterval(30, 'again', 30)).toBe(7);
+    expect(nextInterval(14, 'again', 30)).toBe(3);
+    expect(nextInterval(7, 'again', 30)).toBe(1);
+    expect(nextInterval(3, 'again', 30)).toBe(1);
+    // Twice running is not a slip.
+    expect(nextInterval(7, 'again', 30, true)).toBe(1);
+    // A cycle that is not on the ladder is its own top step.
+    expect(nextInterval(14, 'fine', 20)).toBe(20);
+    expect(nextInterval(7, 'fine', 10)).toBe(10);
   });
 
   it('never waits past the cap', () => {
@@ -69,26 +88,58 @@ describe('the schedule', () => {
 
   it("today's revision: the most overdue first, the day's budget shown, the rest counted", () => {
     let s: HifzState = { ...EMPTY_HIFZ, budget: 2 };
-    for (const surah of [112, 113, 114, 67]) s = markSurah(s, surah, TODAY, NOW);
-    const later = addDays(TODAY, 5);
-    // All four due; one fell further behind.
-    s = { ...s, portions: s.portions.map(p => (portionSpan(p).surah === 114 ? { ...p, due: addDays(TODAY, -3) } : p)) };
+    for (const surah of [112, 113, 114, 67]) s = markSurah(s, surah, TODAY, NOW, 'known');
+    const later = addDays(TODAY, 40);
+    // All of it due; one fell further behind.
+    s = { ...s, portions: s.portions.map(p => ({ ...p, due: portionSpan(p).surah === 114 ? addDays(TODAY, -3) : TODAY })) };
     const r = todaysRevision(s, later);
-    // Al-Mulk is a portion a page (three of them); the last three surahs share one page.
-    expect(r.due).toHaveLength(6);
+    // Al-Mulk is two portions (its last four ayahs go with the page before); the last three surahs one each.
+    expect(r.due).toHaveLength(5);
     expect(portionSpan(r.due[0]).surah).toBe(114);
-    // Two PAGES a day: an-Nas (6/15 of a page) and two pages of al-Mulk
-    // fill it; the rest wait.
+    // Two PAGES a day: an-Nas (6/15 of a page) and the two portions of
+    // al-Mulk fill it; the rest wait.
     expect(r.shown.map(x => portionSpan(x).surah)).toEqual([114, 67, 67]);
-    expect(r.more).toBe(3);
+    expect(r.more).toBe(2);
+  });
+
+  it("the lesson comes first, then the most overdue; the recent before the old, the weak before the sound", () => {
+    let s: HifzState = { ...EMPTY_HIFZ, budget: 20 };
+    for (const surah of [110, 112, 114]) s = markSurah(s, surah, TODAY, NOW, 'known');
+    s = markSurah(s, 103, TODAY, NOW); // being learned: daily
+    s = markSurah(s, 108, TODAY, NOW);
+    const day = addDays(TODAY, 1);
+    const of = (n: number) => s.portions.find(p => portionSpan(p).surah === n)!;
+    s = {
+      ...s,
+      portions: s.portions.map(p => {
+        const n = portionSpan(p).surah;
+        if (n === 108) return { ...p, interval: 7, due: day }; // recent
+        if (n === 112) return { ...p, due: day, missed: [p.start] }; // old, weak
+        if (n === 110 || n === 114) return { ...p, due: n === 114 ? addDays(day, -2) : day };
+        return p;
+      }),
+    };
+    expect(strandOf(of(103), 30)).toBe('new');
+    expect(strandOf(of(108), 30)).toBe('recent');
+    expect(strandOf(of(110), 30)).toBe('old');
+    expect(todaysRevision(s, day).shown.map(p => portionSpan(p).surah)).toEqual([103, 114, 108, 112, 110]);
   });
 
   it('a shorter cap brings the far-off portions in', () => {
     let s = markSurah(EMPTY_HIFZ, 112, TODAY, NOW);
     s = { ...s, portions: [{ ...s.portions[0], interval: 30, due: addDays(TODAY, 25) }] };
     s = setCap(s, 7, TODAY, NOW);
-    expect(s.portions[0].due).toBe(TODAY);
     expect(s.portions[0].interval).toBe(7);
+    // Within the new cycle — and not "all of it today", which is what a
+    // shorter cycle used to do to a whole stock.
+    expect(daysBetween(TODAY, s.portions[0].due)).toBeGreaterThanOrEqual(1);
+    expect(daysBetween(TODAY, s.portions[0].due)).toBeLessThanOrEqual(7);
+    let all: HifzState = EMPTY_HIFZ;
+    for (let n = 78; n <= 114; n++) all = markSurah(all, n, TODAY, NOW, 'known');
+    all = setCap(all, 7, TODAY, NOW + 1);
+    const days = new Set(all.portions.map(p => p.due));
+    expect(days.size).toBe(7);
+    expect(all.portions.every(p => p.interval === 7)).toBe(true);
   });
 });
 
@@ -237,8 +288,11 @@ describe('the page scale', () => {
     const a = coerceHifz({ portions: [legacy] })!;
     const b = coerceHifz({ portions: [legacy] })!;
     expect(a).toEqual(b);
-    expect(a.portions.map(p => p.id)).toEqual(['old', 'old.1', 'old.2']);
-    expect(a.portions.map(p => p.due)).toEqual([addDays(TODAY, 4), addDays(TODAY, 5), addDays(TODAY, 6)]);
+    // Two portions, not three: its last four ayahs, alone at the head of a
+    // third page, go with the page before them.
+    expect(a.portions.map(p => p.id)).toEqual(['old', 'old.1']);
+    expect(a.portions.map(p => [portionSpan(p).from, portionSpan(p).to])).toEqual([[1, 12], [13, 30]]);
+    expect(a.portions.map(p => p.due)).toEqual([addDays(TODAY, 4), addDays(TODAY, 5)]);
     expect(a.portions.every(p => p.interval === 30 && p.reviews.length === 1)).toBe(true);
     expect(surahMemorised(a, 67)).toBe(true);
     // A device still holding the uncut copy changes nothing, either way round.
@@ -247,13 +301,217 @@ describe('the page scale', () => {
     expect(mergeHifz(uncut, a)).toEqual(a);
     // And a page recited or removed after the cut stays so.
     const recited = reviewPortion(a, 'old.1', 'again', TODAY, NOW + 10);
-    expect(mergeHifz(recited, uncut)!.portions.find(p => p.id === 'old.1')!.interval).toBe(1);
-    const gone = removePortion(a, 'old.2', NOW + 10);
-    expect(mergeHifz(uncut, gone)!.portions.map(p => p.id)).toEqual(['old', 'old.1']);
+    expect(mergeHifz(recited, uncut)!.portions.find(p => p.id === 'old.1')!.interval).toBe(7);
+    const gone = removePortion(a, 'old.1', NOW + 10);
+    expect(mergeHifz(uncut, gone)!.portions.map(p => p.id)).toEqual(['old']);
     // Removed whole before it was ever cut: its pages do not come back.
     const removedWhole = removePortion(uncut, 'old', NOW + 10);
     expect(mergeHifz(removedWhole, uncut)!.portions).toHaveLength(0);
     expect(coerceHifz(JSON.parse(JSON.stringify(removedWhole)))!.portions).toHaveLength(0);
+  });
+});
+
+describe('the grid: no crumbs', () => {
+  it('a few ayahs spilling over a page go with their neighbour; a short surah stays whole', () => {
+    // Al-Mutaffifin: 1–4 at the foot of one page, 34–36 at the head of a third.
+    const s = markSurah(EMPTY_HIFZ, 83, TODAY, NOW, 'known');
+    expect(s.portions).toHaveLength(1);
+    expect(portionSpan(s.portions[0]).wholeSurah).toBe(true);
+    // The whole muṣḥaf: nothing under a third of a page but whole surahs.
+    let all: HifzState = EMPTY_HIFZ;
+    for (let n = 1; n <= 114; n++) all = markSurah(all, n, TODAY, NOW, 'known');
+    const crumbs = all.portions.filter(p => portionPages(p) < 1 / 3 - 1e-9 && !portionSpan(p).wholeSurah);
+    expect(crumbs).toEqual([]);
+    expect(Math.max(...all.portions.map(portionPages))).toBeLessThan(1.7);
+    expect(all.portions.reduce((n, p) => n + portionPages(p), 0)).toBeCloseTo(604, 6);
+  });
+
+  it('portions that were cut at the bare page are joined the same way on every device', () => {
+    const at = (id: string, from: number, to: number, due: string, interval: number, stamp: number): HifzPortion => ({
+      id,
+      start: ayahIndexOf(83, from),
+      end: ayahIndexOf(83, to),
+      interval,
+      due,
+      reviews: [],
+      memorisedAt: NOW,
+      updatedAt: stamp,
+    });
+    const paged = { portions: [at('m', 1, 4, addDays(TODAY, 9), 30, NOW), at('m.1', 5, 33, addDays(TODAY, 3), 14, NOW + 5), at('m.2', 34, 36, addDays(TODAY, 20), 30, NOW)] };
+    const a = coerceHifz(paged)!;
+    const b = coerceHifz(JSON.parse(JSON.stringify(paged)))!;
+    expect(a).toEqual(b);
+    expect(a.portions).toHaveLength(1);
+    // The first keeps its id; the sooner day and the shorter interval are kept.
+    expect(a.portions[0]).toMatchObject({ id: 'm', due: addDays(TODAY, 3), interval: 14 });
+    expect(portionSpan(a.portions[0]).wholeSurah).toBe(true);
+    expect((a.removed ?? []).map(r => r.id).sort()).toEqual(['m.1', 'm.2']);
+    // A device that has not joined them merges cleanly, either way round, and it stays put.
+    expect(mergeHifz(a, paged)).toEqual(a);
+    expect(mergeHifz(paged, a)).toEqual(a);
+    expect(coerceHifz(JSON.parse(JSON.stringify(a)))).toEqual(a);
+    // One of the pieces recited on the other device since: what it learned is kept.
+    const later = { portions: [{ ...paged.portions[1], interval: 3, due: addDays(TODAY, 1), updatedAt: NOW + 99 }] };
+    const m = mergeHifz(a, later)!;
+    expect(m.portions).toHaveLength(1);
+    expect(m.portions[0]).toMatchObject({ id: 'm', interval: 3, due: addDays(TODAY, 1) });
+  });
+});
+
+describe('the rota', () => {
+  const juz30 = () => {
+    let s: HifzState = EMPTY_HIFZ;
+    for (let n = 78; n <= 114; n++) s = markSurah(s, n, TODAY, NOW, 'known');
+    return s;
+  };
+
+  it('known stock is laid over the cycle in the muṣḥaf’s order, a share a day', () => {
+    const s = juz30();
+    // In order, round the cycle: reading through the muṣḥaf the day only
+    // goes back once, where the cycle starts over.
+    const dues = [...s.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    expect(dues.filter((d, k) => k > 0 && d < dues[k - 1]).length).toBeLessThanOrEqual(1);
+    expect(dues.every(d => daysBetween(TODAY, d) >= 1 && daysBetween(TODAY, d) <= 30)).toBe(true);
+    // Marked in one go, it starts at the beginning, tomorrow.
+    const once = markRange(EMPTY_HIFZ, ayahIndexOf(78, 1), ayahIndexOf(114, 6), TODAY, NOW, 'known');
+    const inOrder = [...once.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    expect(inOrder).toEqual([...inOrder].sort());
+    expect(inOrder[0]).toBe(addDays(TODAY, 1));
+    expect(s.laid).toBe(1);
+    // A day's share is one stretch: one row.
+    for (const day of new Set(dues)) expect(runsOf(s.portions.filter(p => p.due === day))).toHaveLength(1);
+  });
+
+  it('holds itself: recited as asked for a year, each day is still one stretch', () => {
+    let s = juz30();
+    let rows = 0;
+    let most = 0;
+    for (let d = 1; d <= 365; d++) {
+      const day = addDays(TODAY, d);
+      const shown = todaysRevision(s, day).shown;
+      if (d > 300 && shown.length > 0) {
+        rows += runsOf(shown).length;
+        most = Math.max(most, runsOf(shown).length);
+      }
+      shown.forEach((p, k) => {
+        s = reviewPortion(s, p.id, 'fine', day, NOW + d * 864e5 + k);
+      });
+    }
+    expect(most).toBe(1);
+    expect(rows).toBeGreaterThan(20);
+    expect(todaysRevision(s, addDays(TODAY, 365)).due).toHaveLength(0);
+  });
+
+  it('adding a surah moves what is already scheduled as little as it can', () => {
+    let s = juz30();
+    const before = new Map(s.portions.map(p => [p.id, p.due]));
+    s = markSurah(s, 77, TODAY, NOW + 1, 'known');
+    const moved = s.portions.filter(p => before.has(p.id)).map(p => Math.abs(daysBetween(before.get(p.id)!, p.due)));
+    expect(Math.max(...moved)).toBeLessThanOrEqual(3);
+    // And the newcomer is at its place: before an-Naba, not after an-Nas.
+    const dues = [...s.portions].sort((a, b) => a.start - b.start).map(p => p.due);
+    const turn = dues.filter((d, k) => k > 0 && d < dues[k - 1]).length;
+    expect(turn).toBeLessThanOrEqual(1); // the cycle wraps once at most
+  });
+
+  it('a page that slipped rejoins its neighbours when it is back', () => {
+    let s = juz30();
+    const naba = s.portions.filter(p => portionSpan(p).surah === 78);
+    expect(naba).toHaveLength(2);
+    const day = naba[0].due;
+    // The first page needed help; the second was fine.
+    s = reviewPortion(s, naba[0].id, 'again', day, NOW + 1);
+    s = reviewPortion(s, naba[1].id, 'fine', day, NOW + 2);
+    expect(s.portions.find(p => p.id === naba[0].id)!.interval).toBe(7);
+    expect(s.portions.find(p => p.id === naba[1].id)!.due).toBe(addDays(day, 30));
+    // 7, then 14, then it is back at the cycle length — on its neighbour's day.
+    const d1 = addDays(day, 7);
+    s = reviewPortion(s, naba[0].id, 'fine', d1, NOW + 3);
+    const d2 = addDays(d1, 14);
+    s = reviewPortion(s, naba[0].id, 'fine', d2, NOW + 4);
+    const back = s.portions.find(p => p.id === naba[0].id)!;
+    expect(back.interval).toBe(30);
+    expect(back.due).toBe(s.portions.find(p => p.id === naba[1].id)!.due);
+  });
+
+  it('restarting the cycle lays an overdue stock out from tomorrow; nothing is marked recited', () => {
+    const s = juz30();
+    const late = addDays(TODAY, 90);
+    expect(todaysRevision(s, late).due.length).toBe(s.portions.length);
+    const again = restartCycle(s, late, NOW + 9);
+    expect(todaysRevision(again, late).due).toHaveLength(0);
+    expect(again.portions.every(p => p.reviews.length === 0)).toBe(true);
+    expect([...again.portions].sort((a, b) => a.start - b.start)[0].due).toBe(addDays(late, 1));
+    expect(relayOld(again, late, NOW + 10)).toBe(again);
+  });
+});
+
+describe('runs, the amount, and the days', () => {
+  it('portions that follow on are one run, in the order asked for', () => {
+    let s: HifzState = EMPTY_HIFZ;
+    for (const n of [112, 113, 114, 78, 36]) s = markSurah(s, n, TODAY, NOW);
+    const by = (n: number) => s.portions.filter(p => portionSpan(p).surah === n);
+    const runs = runsOf([...by(113), ...by(36), ...by(112), ...by(78), ...by(114)]);
+    expect(runs.map(r => [portionSpan(r.portions[0]).surah, r.portions.length])).toEqual([
+      [112, 3],
+      [36, by(36).length],
+      [78, 2],
+    ]);
+    expect(runs[0].pages).toBeCloseTo(1, 6);
+  });
+
+  it('the amount follows the stock unless the reader sets one', () => {
+    let s: HifzState = EMPTY_HIFZ;
+    for (let n = 78; n <= 114; n++) s = markSurah(s, n, TODAY, NOW, 'known');
+    expect(hifzPace(s)).toBeCloseTo(23 / 30, 2);
+    expect(autoBudget(s)).toBe(1);
+    expect(todaysRevision(s, addDays(TODAY, 1)).shown.length).toBeGreaterThan(0);
+    const fixed = setBudget(s, 5, NOW + 1);
+    expect(fixed.budget).toBe(5);
+    expect(setBudget(fixed, null, NOW + 2).budget).toBeUndefined();
+    // What is being learned daily counts in full.
+    const learner = markSurah(s, 67, TODAY, NOW + 3);
+    expect(hifzPace(learner)).toBeGreaterThan(hifzPace(s) + 2);
+  });
+
+  it('recitation days: the shares fall on them, and the amount is sized for them', () => {
+    let s: HifzState = EMPTY_HIFZ;
+    for (let n = 78; n <= 114; n++) s = markSurah(s, n, TODAY, NOW, 'known');
+    const all = autoBudget(s);
+    s = setDays(s, [6, 0], TODAY, NOW + 1); // Saturday and Sunday
+    expect(s.days).toEqual([0, 6]);
+    for (const p of s.portions) expect([0, 6]).toContain(new Date(`${p.due}T12:00:00`).getDay());
+    expect(autoBudget(s)).toBeGreaterThan(all * 2);
+    // Every day again: the field goes.
+    expect(setDays(s, [0, 1, 2, 3, 4, 5, 6], TODAY, NOW + 2).days).toBeUndefined();
+    // It travels: coerced and merged as a preference.
+    expect(coerceHifz(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(mergeHifz({ portions: [], prefsUpdatedAt: 1 }, s)!.days).toEqual([0, 6]);
+  });
+
+  it('the day turns at three in the morning', () => {
+    expect(dayOf(new Date(2026, 10, 5, 0, 30).getTime())).toBe('2026-11-04');
+    expect(dayOf(new Date(2026, 10, 5, 2, 59).getTime())).toBe('2026-11-04');
+    expect(dayOf(new Date(2026, 10, 5, 3, 0).getTime())).toBe('2026-11-05');
+    expect(addDays('2026-11-04', 1)).toBe('2026-11-05');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('a sitting remembers what it missed, and forgets it after a clean one', () => {
+    let s = markSurah(EMPTY_HIFZ, 112, TODAY, NOW);
+    const id = s.portions[0].id;
+    const first = s.portions[0].start;
+    s = reviewPortion(s, id, 'fine', TODAY, NOW + 1, [first + 1, 9999]);
+    expect(s.portions[0].missed).toEqual([first + 1]);
+    expect(coerceHifz(JSON.parse(JSON.stringify(s)))!.portions[0].missed).toEqual([first + 1]);
+    // No marks given: what is remembered stands.
+    s = reviewPortion(s, id, 'fine', TODAY, NOW + 2);
+    expect(s.portions[0].missed).toEqual([first + 1]);
+    s = reviewPortion(s, id, 'fine', TODAY, NOW + 3, []);
+    expect(s.portions[0].missed).toBeUndefined();
+    // Three recitations are kept, no more.
+    for (let k = 0; k < 6; k++) s = reviewPortion(s, id, 'fine', TODAY, NOW + 10 + k);
+    expect(s.portions[0].reviews).toHaveLength(3);
   });
 });
 

@@ -65,6 +65,7 @@ function QuranSurahScreenPage() {
     sessionBookmarkId,
     sessionKhatmah,
     hifzReview,
+    hifzReviewIds,
     hifzPractice,
   } = route.params;
 
@@ -179,19 +180,40 @@ function QuranSurahScreenPage() {
   // a page cannot hide one ayah and show the next, a list of cards can.
   // The portion is looked up by id, so a review of one removed meanwhile
   // (on another device, say) opens as an ordinary visit.
+  // The run as one string: a route's array is a new one on every render.
+  const runKey = hifzReviewIds?.join(',') ?? '';
   const review = useMemo(() => {
     if (!hifzReview) return undefined;
-    const p = getQuranState().hifz?.portions.find(x => x.id === hifzReview);
-    if (!p) return undefined;
-    const span = portionSpan(p);
+    // The run: the portions asked for, as they still stand. This sitting
+    // is the ones at its head that lie in this surah and follow on from
+    // one another; `rest` is what comes after, for the reader to go on to.
+    const held = getQuranState().hifz?.portions ?? [];
+    const asked = runKey ? runKey.split(',') : [];
+    const run = (asked[0] === hifzReview ? asked : [hifzReview])
+      .map(id => held.find(x => x.id === id))
+      .filter((x): x is NonNullable<typeof x> => x != null);
+    const first = run[0];
+    if (!first || first.id !== hifzReview) return undefined;
+    const span = portionSpan(first);
     if (span.surah !== surahNumber) return undefined;
+    const here = [first];
+    for (const p of run.slice(1)) {
+      const last = here[here.length - 1];
+      if (p.start !== last.end + 1 || portionSpan(p).surah !== surahNumber) break;
+      here.push(p);
+    }
+    const lastSpan = portionSpan(here[here.length - 1]);
     return {
-      id: p.id,
+      id: first.id,
+      ids: here.map(p => p.id),
+      rest: run.slice(here.length).map(p => p.id),
       from: span.from,
-      to: span.endSurah === surahNumber ? span.to : ayahCount(surahNumber),
+      to: lastSpan.endSurah === surahNumber ? lastSpan.to : ayahCount(surahNumber),
       practice: hifzPractice === true,
+      // What the last sitting missed here, to be seen in the read-over.
+      missed: here.flatMap(p => (p.missed ?? []).map(i => i - p.start + portionSpan(p).from)),
     };
-  }, [hifzReview, hifzPractice, surahNumber]);
+  }, [hifzReview, runKey, hifzPractice, surahNumber]);
   /**
    * …but the muṣḥaf is where a portion is prepared, so the header's
    * control still leads to it during a review — for this visit only. It

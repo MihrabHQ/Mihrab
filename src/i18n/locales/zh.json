@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "重新背诵出错的那一节",
     "preparing": "先看一遍{{name}}",
     "prepareSub": "准备好后，隐藏经文并背诵。",
-    "startReciting": "隐藏并背诵"
+    "startReciting": "隐藏并背诵",
+    "suggested": "建议",
+    "budgetAuto": "自动",
+    "pagesN": "{{pages}} 页",
+    "paceLine": "要让已背内容每 {{days}} 天复习一遍，每天约需 {{pages}} 页。",
+    "paceLow": "每天 {{amount}} 会落后。请增加数量、延长周期或选择“自动”。",
+    "daysTitle": "复习日",
+    "behind": "您落后了 {{pages}} 页。",
+    "restartHelp": "重新开始周期会从明天起按顺序重新安排，不会标记任何内容为已复习。",
+    "restart": "重新开始周期"
   },
   "hadith": {
     "learn": "学习",

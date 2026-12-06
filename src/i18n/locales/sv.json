@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "Recitera den missade versen igen",
     "preparing": "Läs igenom {{name}}",
     "prepareSub": "När du är redo, dölj texten och recitera utantill.",
-    "startReciting": "Dölj och recitera"
+    "startReciting": "Dölj och recitera",
+    "suggested": "Föreslås",
+    "budgetAuto": "Automatiskt",
+    "pagesN": "{{pages}} sidor",
+    "paceLine": "Det du kan behöver ungefär {{pages}} sidor om dagen för att komma runt var {{days}}:e dag.",
+    "paceLow": "Med {{amount}} om dagen hamnar du efter. Välj mer, en längre cykel eller Automatiskt.",
+    "daysTitle": "Dagar du reciterar",
+    "behind": "Du ligger {{pages}} sidor efter.",
+    "restartHelp": "Att börja om cykeln lägger ut allt i ordning från i morgon. Inget markeras som reciterat.",
+    "restart": "Börja om cykeln"
   },
   "hadith": {
     "learn": "Lär dig",

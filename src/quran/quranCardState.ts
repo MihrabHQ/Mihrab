@@ -45,7 +45,7 @@ import {
 import { planDays, khatmahGap } from './khatmahSchedule';
 import { khatmahDay, khatmahDaysLeft, khatmahPages } from './khatmahStatus';
 import { readingContinueTarget } from './readerMarks';
-import { dayOf, todaysRevision } from './hifz';
+import { dayOf, runsOf, todaysRevision } from './hifz';
 
 export type QuranCardKhatmah = {
   /** 1-based day within the plan. */
@@ -204,6 +204,7 @@ export function selectQuranCardState(
     reading: readingContinueTarget(state, state.prefs.riwayah),
     shortcuts,
     homeBookmark,
-    hifzDue: state.hifz ? todaysRevision(state.hifz, dayOf(now)).due.length : 0,
+    // Rows, as the Hifz card draws them: a stretch of the muṣḥaf is one.
+    hifzDue: state.hifz ? runsOf(todaysRevision(state.hifz, dayOf(now)).shown).length : 0,
   };
 }

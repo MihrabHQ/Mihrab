@@ -2976,7 +2976,16 @@
     "reciteMissedAgain_one": "Réciter à nouveau le verset raté",
     "preparing": "Relisez {{name}}",
     "prepareSub": "Quand vous êtes prêt, masquez-le et récitez de mémoire.",
-    "startReciting": "Masquer et réciter"
+    "startReciting": "Masquer et réciter",
+    "suggested": "Suggéré",
+    "budgetAuto": "Automatique",
+    "pagesN": "{{pages}} pages",
+    "paceLine": "Ce que vous savez demande environ {{pages}} pages par jour pour revenir tous les {{days}} jours.",
+    "paceLow": "Avec {{amount}} par jour, vous prendrez du retard. Choisissez plus, un cycle plus long ou Automatique.",
+    "daysTitle": "Jours où vous récitez",
+    "behind": "Vous avez {{pages}} pages de retard.",
+    "restartHelp": "Recommencer le cycle remet tout dans l’ordre à partir de demain. Rien n’est marqué comme récité.",
+    "restart": "Recommencer le cycle"
   },
   "hadith": {
     "learn": "Apprendre",

@@ -108,9 +108,12 @@ describe('wiring', () => {
     const screen = read('src/screens/QuranScreen.tsx');
     expect(screen).not.toContain('OFTEN_READ');
     expect(screen).toContain('<ReadRecommendations');
-    expect(screen).toMatch(/hifzReview: p\.id,\s*hifzPractice: true,/);
+    // A run of portions, opened as practice (the third argument).
+    expect(screen).toContain('onPractise={run => reviewPortions(navigation, run.portions, true)}');
+    expect(read('src/screens/quran/HifzEntry.tsx')).toContain('...(practice ? { hifzPractice: true } : {}),');
     const reader = read('src/screens/quran/TranslationSurahScreen.tsx');
-    expect(reader).toMatch(/if \(hifzReview\.practice\) \{\s*if \(navigation\.canGoBack\(\)\) navigation\.goBack\(\);\s*\} else setReviewGrading\(true\);/);
+    // Practice goes on (or back) without the grade sheet: nothing is recorded.
+    expect(reader).toMatch(/if \(hifzReview\.practice\) afterSitting\(\);\s*else setReviewGrading\(true\);/);
     expect(read('src/screens/QuranSurahScreen.tsx')).toContain('practice: hifzPractice === true,');
   });
 });

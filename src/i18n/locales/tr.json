@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "Hatalı ayeti yeniden okuyun",
     "preparing": "{{name}} üzerinden geçin",
     "prepareSub": "Hazır olduğunuzda gizleyin ve ezberden okuyun.",
-    "startReciting": "Gizle ve oku"
+    "startReciting": "Gizle ve oku",
+    "suggested": "Önerilen",
+    "budgetAuto": "Otomatik",
+    "pagesN": "{{pages}} sayfa",
+    "paceLine": "Ezberinizin her {{days}} günde bir tekrarlanması için günde yaklaşık {{pages}} sayfa gerekir.",
+    "paceLow": "Günde {{amount}} ile geride kalırsınız. Daha fazlasını, daha uzun bir döngüyü veya Otomatik’i seçin.",
+    "daysTitle": "Tekrar günleriniz",
+    "behind": "{{pages}} sayfa geridesiniz.",
+    "restartHelp": "Döngüyü yeniden başlatmak her şeyi yarından itibaren sırayla dizer. Hiçbir şey okunmuş sayılmaz.",
+    "restart": "Döngüyü yeniden başlat"
   },
   "hadith": {
     "learn": "Öğren",

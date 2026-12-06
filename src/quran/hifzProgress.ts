@@ -12,17 +12,18 @@ import type { HifzState } from './hifz';
 
 export type JuzCoverage = { juz: number; memorised: number; total: number };
 
-let anchorsMemo: Array<{ juz: number; start: number; end: number }> | null = null;
-
-/** Each juz' as absolute ayah indices, both inclusive. */
+/**
+ * Each juz' as absolute ayah indices, both inclusive. Worked out once, as
+ * the module loads — a constant, not a cache filled on first use, so a
+ * component may read it while rendering.
+ */
+const JUZ_SPANS: ReadonlyArray<{ juz: number; start: number; end: number }> = juzAnchors(pagesForRiwayah()).map(a => ({
+  juz: a.juz,
+  start: ayahIndexOf(a.first.surah, a.first.ayah),
+  end: ayahIndexOf(a.last.surah, a.last.ayah),
+}));
 function juzSpans() {
-  if (anchorsMemo) return anchorsMemo;
-  anchorsMemo = juzAnchors(pagesForRiwayah()).map(a => ({
-    juz: a.juz,
-    start: ayahIndexOf(a.first.surah, a.first.ayah),
-    end: ayahIndexOf(a.last.surah, a.last.ayah),
-  }));
-  return anchorsMemo;
+  return JUZ_SPANS;
 }
 
 /** Ayahs by heart in each of the thirty ajzāʾ. */
@@ -36,4 +37,10 @@ export function juzCoverage(state: HifzState | undefined): JuzCoverage[] {
     }
     return { juz, memorised, total: end - start + 1 };
   });
+}
+
+/** The juz' that `start`–`end` is exactly, if it is one. */
+export function juzExactly(start: number, end: number): number | null {
+  const hit = juzSpans().find(j => j.start === start && j.end === end);
+  return hit ? hit.juz : null;
 }

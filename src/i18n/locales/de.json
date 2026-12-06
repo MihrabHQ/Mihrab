@@ -2975,7 +2975,16 @@
     "reciteMissedAgain_one": "Den nicht gewussten Vers noch einmal aufsagen",
     "preparing": "{{name}} durchlesen",
     "prepareSub": "Wenn du bereit bist, blende den Text aus und rezitiere auswendig.",
-    "startReciting": "Ausblenden und rezitieren"
+    "startReciting": "Ausblenden und rezitieren",
+    "suggested": "Vorschlag",
+    "budgetAuto": "Automatisch",
+    "pagesN": "{{pages}} Seiten",
+    "paceLine": "Dein Bestand braucht etwa {{pages}} Seiten am Tag, um alle {{days}} Tage dranzukommen.",
+    "paceLow": "Mit {{amount}} am Tag gerätst du in Rückstand. Wähle mehr, einen längeren Zyklus oder Automatisch.",
+    "daysTitle": "Tage, an denen du rezitierst",
+    "behind": "Du bist {{pages}} Seiten im Rückstand.",
+    "restartHelp": "Ein Neustart des Zyklus ordnet ab morgen alles der Reihe nach an. Nichts wird als rezitiert markiert.",
+    "restart": "Zyklus neu beginnen"
   },
   "hadith": {
     "learn": "Lernen",

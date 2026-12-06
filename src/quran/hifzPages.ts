@@ -8,7 +8,13 @@
  * counted in, so that is the scale here:
  *
  *   - a portion never crosses a page or a surah (`hifzPieces`): marking
- *     al-Baqarah makes one portion a page, each with its own day;
+ *     al-Baqarah makes one portion a page, each with its own day — except
+ *     that a page turn does not leave CRUMBS: the two or three ayahs of a
+ *     surah that spill onto the next page (or start at the foot of the one
+ *     before) are not a portion anybody recites alone, so a piece under a
+ *     third of a page belongs with its neighbour in the same surah
+ *     (`CELL_STARTS`). A portion is a third of a page to about a page and
+ *     a third; a whole surah shorter than that stays whole;
  *   - a portion WEIGHS the share of a page it covers (`hifzPagesOf`), and
  *     a day's revision is so many pages, not so many portions — so several
  *     short surahs fill a day the way one page of a long surah does.
@@ -47,19 +53,76 @@ function pageBounds(slot: number): { first: number; last: number } {
   return { first, last };
 }
 
-/** The last index that is on the same page and in the same surah as `index`. */
+/** Under this share of a page, a surah's piece of a page joins its neighbour. */
+const CRUMB = 1 / 3;
+
+function rawPages(start: number, end: number): number {
+  let pages = 0;
+  for (let slot = pageSlot(start); slot < PAGE_STARTS.length; slot++) {
+    const { first, last } = pageBounds(slot);
+    if (first > end) break;
+    const lo = Math.max(start, first);
+    const hi = Math.min(end, last);
+    if (hi >= lo) pages += (hi - lo + 1) / (last - first + 1);
+  }
+  return pages;
+}
+
+/**
+ * THE GRID: where a portion may begin, for the whole muṣḥaf — every surah
+ * cut at its page turns, crumbs joined to the larger neighbour in the same
+ * surah (the earlier one when they are equal). Fixed, and the same on
+ * every device: it depends on nothing the reader has done.
+ */
+const CELL_STARTS: number[] = (() => {
+  const starts: number[] = [];
+  for (let surah = 1; surah <= 114; surah++) {
+    const surahEnd = ayahIndexOf(surah, ayahCount(surah));
+    const cells: Array<{ start: number; end: number; w: number }> = [];
+    for (let at = ayahIndexOf(surah, 1); at <= surahEnd; ) {
+      const end = Math.min(surahEnd, pageBounds(pageSlot(at)).last);
+      cells.push({ start: at, end, w: rawPages(at, end) });
+      at = end + 1;
+    }
+    for (;;) {
+      if (cells.length <= 1) break;
+      const k = cells.findIndex(c => c.w < CRUMB - 1e-9);
+      if (k < 0) break;
+      const prev = cells[k - 1];
+      const next = cells[k + 1];
+      const into = prev && (!next || prev.w >= next.w) ? k - 1 : k + 1;
+      const a = Math.min(k, into);
+      cells.splice(a, 2, { start: cells[a].start, end: cells[a + 1].end, w: cells[a].w + cells[a + 1].w });
+    }
+    for (const c of cells) starts.push(c.start);
+  }
+  return starts;
+})();
+
+/** Position in CELL_STARTS of the cell holding `index`. */
+export function hifzCellOf(index: number): number {
+  let lo = 0;
+  let hi = CELL_STARTS.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (CELL_STARTS[mid] <= index) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+/** The last index of the cell holding `index`. */
 function cellEnd(index: number): number {
-  const { surah } = ayahAtIndex(index);
-  const surahEnd = ayahIndexOf(surah, ayahCount(surah));
-  return Math.min(surahEnd, pageBounds(pageSlot(index)).last);
+  const slot = hifzCellOf(index);
+  return slot + 1 < CELL_STARTS.length ? CELL_STARTS[slot + 1] - 1 : TOTAL_AYAHS;
 }
 
-/** Whether two indices are on one page and in one surah. */
+/** Whether two indices belong to one portion's worth: one cell of the grid. */
 export function sameHifzCell(a: number, b: number): boolean {
-  return pageSlot(a) === pageSlot(b) && ayahAtIndex(a).surah === ayahAtIndex(b).surah;
+  return hifzCellOf(a) === hifzCellOf(b);
 }
 
-/** `start`–`end` cut wherever a page or a surah ends: the portions it is kept as. */
+/** `start`–`end` cut along the grid: the portions it is kept as. */
 export function hifzPieces(start: number, end: number): Array<{ start: number; end: number }> {
   const out: Array<{ start: number; end: number }> = [];
   let at = start;
@@ -73,14 +136,5 @@ export function hifzPieces(start: number, end: number): Array<{ start: number; e
 
 /** How many pages `start`–`end` covers, counting a part of a page by its share of the page's ayahs. */
 export function hifzPagesOf(start: number, end: number): number {
-  let pages = 0;
-  let slot = pageSlot(start);
-  for (; slot < PAGE_STARTS.length; slot++) {
-    const { first, last } = pageBounds(slot);
-    if (first > end) break;
-    const lo = Math.max(start, first);
-    const hi = Math.min(end, last);
-    if (hi >= lo) pages += (hi - lo + 1) / (last - first + 1);
-  }
-  return pages;
+  return rawPages(start, end);
 }

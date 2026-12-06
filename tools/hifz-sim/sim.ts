@@ -16,11 +16,13 @@ import {
   addDays,
   daysBetween,
   EMPTY_HIFZ,
+  isRecitationDay,
   markRange,
   markSurah,
   portionPages,
   portionSpan,
   reviewPortion,
+  setDays,
   todaysRevision,
   type HifzGrade,
   type HifzState,
@@ -37,6 +39,8 @@ export type Persona = {
   cap?: number;
   /** Pages a day; undefined leaves the app's default. */
   budget?: number;
+  /** The weekdays the reader recites on, as told to the app. */
+  weekdays?: number[];
   /** Whether the reader recites on day `d` (0-based). Default: every day. */
   attends?: (d: number) => boolean;
   /** Chance a page goes badly / very well. */
@@ -55,7 +59,7 @@ export type Report = {
   longestWait: number;
   meanDay: number;
   maxDay: number;
-  /** Page-weighted share of a day's recitation that sat next to more of the same day's. */
+  /** Page-weighted share of a day's OLD-stock recitation that sat next to more of the same day's. */
   contiguity: number;
   /** Most separate runs asked for in one day. */
   maxRows: number;
@@ -80,6 +84,7 @@ export function simulate(p: Persona, hooks?: { prepare?: (s: HifzState, day: str
   const days = p.days ?? 365;
   const r = rng(p.name.length * 7919 + 17);
   let s: HifzState = { ...EMPTY_HIFZ, ...(p.cap ? { cap: p.cap as never } : {}), ...(p.budget ? { budget: p.budget } : {}) };
+  if (p.weekdays) s = setDays(s, p.weekdays, DAY0, NOW0);
   for (const n of p.surahs ?? []) s = markSurah(s, n, DAY0, NOW0, 'known');
   for (const [n, a, b] of p.ranges ?? []) s = markRange(s, ayahIndexOf(n, a), ayahIndexOf(n, b), DAY0, NOW0, 'known');
   if (hooks?.prepare) s = hooks.prepare(s, DAY0, NOW0);
@@ -102,8 +107,9 @@ export function simulate(p: Persona, hooks?: { prepare?: (s: HifzState, day: str
       s = markSurah(s, queue.shift()!, day, now, 'learning');
     }
     if (p.attends && !p.attends(d)) continue;
+    if (p.weekdays && !isRecitationDay(s, day)) continue;
     attended++;
-    const done: Array<{ start: number; end: number; pages: number }> = [];
+    const done: Array<{ start: number; end: number; pages: number; old: boolean }> = [];
     for (let guard = 0; guard < 2000; guard++) {
       const next = todaysRevision(s, day).shown[0];
       if (!next) break;
@@ -112,7 +118,7 @@ export function simulate(p: Persona, hooks?: { prepare?: (s: HifzState, day: str
       const before = last.get(next.id);
       if (before && d > cap + 5) longestWait = Math.max(longestWait, daysBetween(before, day));
       last.set(next.id, day);
-      done.push({ start: next.start, end: next.end, pages: portionPages(next) });
+      done.push({ start: next.start, end: next.end, pages: portionPages(next), old: next.interval >= cap });
       s = reviewPortion(s, next.id, grade, day, now + guard);
     }
     const pages = done.reduce((n, x) => n + x.pages, 0);
@@ -126,7 +132,9 @@ export function simulate(p: Persona, hooks?: { prepare?: (s: HifzState, day: str
       const joinsPrev = prev != null && prev.end + 1 === x.start;
       const joinsNext = nextOne != null && x.end + 1 === nextOne.start;
       if (!joinsPrev) rows++;
-      if (done.length > 1) {
+      // The old stock is what is meant to come as a stretch; a weak page
+      // on its way back is meant to come alone.
+      if (x.old && done.filter(y => y.old).length > 1) {
         contigOf += x.pages;
         if (joinsPrev || joinsNext) contig += x.pages;
       }
@@ -173,19 +181,18 @@ const span = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) 
 
 /** The readers of docs/hifz-revision-plan.md §2 that a schedule alone can be played for. */
 export const PERSONAS: Persona[] = [
-  { name: 'Beginner', surahs: span(105, 114), budget: 1 },
+  { name: 'Beginner', surahs: span(105, 114) },
   { name: "Juz' Amma", surahs: span(78, 114), budget: 1 },
-  { name: 'Learner', surahs: span(67, 114), learning: { surahs: [66, 65, 64, 63, 62, 61, 60, 59, 58], every: 14 }, budget: 3 },
-  { name: 'Half hafiz', surahs: span(1, 17), budget: 10 },
-  { name: 'Full hafiz', surahs: span(1, 114), budget: 20 },
-  { name: 'Full, weekly', surahs: span(1, 114), budget: 20, cap: 7, days: 120 },
-  { name: 'Returner', surahs: span(46, 114), budget: 5, attends: d => d < 60 || d > 90 },
-  { name: 'Irregular', surahs: span(67, 114), budget: 3, attends: d => [1, 3, 5, 0].includes(d % 7) },
+  { name: 'Learner', surahs: span(67, 114), learning: { surahs: [66, 65, 64, 63, 62, 61, 60, 59, 58], every: 14 } },
+  { name: 'Half hafiz', surahs: span(1, 17) },
+  { name: 'Full hafiz', surahs: span(1, 114) },
+  { name: 'Full, weekly', surahs: span(1, 114), cap: 7, days: 120 },
+  { name: 'Returner', surahs: span(46, 114), attends: d => d < 60 || d > 90 },
+  { name: 'Irregular', surahs: span(67, 114), weekdays: [0, 2, 4, 6] },
   {
     name: 'Scattered',
     surahs: [36, 67],
     ranges: [[2, 1, 20], [2, 255, 257], [18, 1, 50]],
-    budget: 1,
   },
 ];
 
