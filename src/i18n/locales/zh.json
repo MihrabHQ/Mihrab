@@ -2968,7 +2968,7 @@
     "markKnew": "记住了",
     "joinedAbove": "在{{riwayah}}中，这是上方第 {{ayah}} 节的一部分",
     "hideCompanion": "复习时只显示阿拉伯文",
-    "hideCompanionHelp": "核对后的经文下方不显示译文或经注，让复习专注于背诵。",
+    "hideCompanionHelp": "正在复习的段落，其经文下方在核对前后都不显示译文或注释，让复习专注于诵读。",
     "missedAgain": "↺ {{count}} 处出错",
     "missedAgain_one": "↺ {{count}} 处出错",
     "reciteMissedAgain": "重新背诵出错的 {{count}} 节",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "从周期停下的地方继续",
     "resumeRebuild": "我需要重新巩固",
     "resumeRebuildSub": "从明天起按顺序每天一份；背得好的回到长周期",
-    "reviewNext": "下一个"
+    "reviewNext": "下一个",
+    "countIt": "算作已背诵",
+    "countItShort": "计入"
   },
   "hadith": {
     "learn": "学习",

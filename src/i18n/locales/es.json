@@ -2969,7 +2969,7 @@
     "markKnew": "La sabía",
     "joinedAbove": "En {{riwayah}} esto forma parte de la aleya {{ayah}}, arriba",
     "hideCompanion": "Solo árabe al repasar",
-    "hideCompanionHelp": "Una aleya comprobada no muestra traducción ni tafsir debajo, para que el repaso se quede en la recitación.",
+    "hideCompanionHelp": "Un pasaje en repaso no muestra traducción ni tafsir bajo sus aleyas, ni antes ni después de comprobarlas, para que el repaso se quede en la recitación.",
     "missedAgain": "↺ {{count}} falladas",
     "missedAgain_one": "↺ {{count}} fallada",
     "reciteMissedAgain": "Recitar de nuevo las {{count}} aleyas falladas",
@@ -3004,7 +3004,9 @@
     "resumeHoldSub": "Sigue donde se detuvo el ciclo",
     "resumeRebuild": "Necesito reconstruirlo",
     "resumeRebuildSub": "En orden desde mañana, una parte al día; lo que va bien vuelve al ciclo largo",
-    "reviewNext": "Siguiente"
+    "reviewNext": "Siguiente",
+    "countIt": "Contarlo como recitado",
+    "countItShort": "Contarlo"
   },
   "hadith": {
     "learn": "Aprender",

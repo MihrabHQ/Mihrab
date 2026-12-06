@@ -836,6 +836,13 @@ export function reviewPortion(
     const { missed: _old, ...rest } = next;
     next = mine.length > 0 ? { ...rest, missed: mine } : rest;
   }
+  // An old portion recited a day or two before its day — practised the
+  // evening before, and counted — keeps its day in the rota: due a cycle
+  // from when it WAS due, with its neighbours, not a cycle from tonight.
+  const early = daysBetween(today, p.due);
+  if (next.interval >= cap && p.interval >= cap && early > 0 && early <= 2) {
+    next = { ...next, due: addDays(p.due, cap) };
+  }
   if (next.interval >= cap && p.interval < cap) {
     // Its neighbour's day, this cycle — or, when that is upon us, the next:
     // a page just recited is not recited again the day after.

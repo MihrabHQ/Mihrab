@@ -443,6 +443,19 @@ describe('the rota', () => {
     expect(back.due).toBe(s.portions.find(p => p.id === naba[1].id)!.due);
   });
 
+  it('recited the evening before its day, an old portion keeps its day in the rota', () => {
+    const s = juz30();
+    const first = [...s.portions].sort((x, y) => x.due.localeCompare(y.due) || x.start - y.start)[0];
+    expect(first.due).toBe(addDays(TODAY, 1));
+    // Practised today, and counted.
+    const early = reviewPortion(s, first.id, 'fine', TODAY, NOW + 1).portions.find(p => p.id === first.id)!;
+    expect(early.due).toBe(addDays(first.due, 30));
+    expect(early.reviews).toHaveLength(1);
+    // Three weeks early is a recitation like any other: a cycle from today.
+    const far = [...s.portions].sort((x, y) => y.due.localeCompare(x.due))[0];
+    expect(reviewPortion(s, far.id, 'fine', TODAY, NOW + 1).portions.find(p => p.id === far.id)!.due).toBe(addDays(TODAY, 30));
+  });
+
   it('restarting the cycle lays an overdue stock out from tomorrow; nothing is marked recited', () => {
     const s = juz30();
     const late = addDays(TODAY, 90);

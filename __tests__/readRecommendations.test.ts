@@ -109,7 +109,7 @@ describe('wiring', () => {
     expect(screen).not.toContain('OFTEN_READ');
     expect(screen).toContain('<ReadRecommendations');
     // A run of portions, opened as practice (the third argument).
-    expect(screen).toContain('onPractise={run => reviewPortions(navigation, run.portions, true)}');
+    expect(screen).toContain('reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));');
     expect(read('src/screens/quran/HifzEntry.tsx')).toContain('...(practice ? { hifzPractice: true } : {}),');
     const reader = read('src/screens/quran/TranslationSurahScreen.tsx');
     // Practice goes on (or back) without the grade sheet: nothing is recorded.

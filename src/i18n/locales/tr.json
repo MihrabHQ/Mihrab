@@ -2968,7 +2968,7 @@
     "markKnew": "Bildim",
     "joinedAbove": "{{riwayah}} rivayetinde bu, yukarıdaki {{ayah}}. ayetin parçasıdır",
     "hideCompanion": "Tekrarda yalnızca Arapça",
-    "hideCompanionHelp": "Kontrol edilen ayetin altında meal veya tefsir gösterilmez; tekrar okumaya odaklı kalır.",
+    "hideCompanionHelp": "Tekrar edilen bölümün ayetlerinin altında, kontrol edilmeden önce de sonra da meal veya tefsir gösterilmez; böylece tekrar tilavetle kalır.",
     "missedAgain": "↺ {{count}} hatalı",
     "missedAgain_one": "↺ {{count}} hatalı",
     "reciteMissedAgain": "{{count}} hatalı ayeti yeniden okuyun",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "Döngünün durduğu yerden devam edin",
     "resumeRebuild": "Yeniden sağlamlaştırmam gerek",
     "resumeRebuildSub": "Yarından itibaren sırayla, günde bir pay; iyi gidenler uzun döngüye döner",
-    "reviewNext": "Sonraki"
+    "reviewNext": "Sonraki",
+    "countIt": "Okunmuş say",
+    "countItShort": "Say"
   },
   "hadith": {
     "learn": "Öğren",

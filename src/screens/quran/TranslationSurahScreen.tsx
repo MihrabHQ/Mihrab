@@ -952,7 +952,13 @@ export function TranslationSurahScreen({
     const maskTranslation = (inReview || hideMode === 'translation') && !isRevealed;
     // Under a review: what sits under the ayah once it is checked — nothing,
     // if the reader asked for the Arabic alone while revising.
-    const hideCompanion = inReview && (!isRevealed || quran.prefs.hifzReviewHideCompanion === true);
+    // The portion under revision is the Arabic alone when the reader asked
+    // for that ("Arabic only while revising") — in the read-over as much
+    // as once hidden and checked: commentary under every ayah is not what
+    // a page is memorised from. Hidden and unchecked, it is hidden anyway.
+    const inPortion = hifzReview != null && ayah >= hifzReview.from && ayah <= hifzReview.to;
+    const hideCompanion =
+      (inReview && !isRevealed) || (inPortion && quran.prefs.hifzReviewHideCompanion !== false);
 
     // The reader's riwayah, when revising in one (`ownRows`).
     const own = ownRows?.[ayah - 1];
@@ -997,7 +1003,9 @@ export function TranslationSurahScreen({
     // Word by word, where it can be: not over a hidden āyah, nor under a
     // Hifz review even once revealed (the reader is checking a recitation,
     // not studying), nor in another riwayah's text.
-    const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !inReview;
+    // Never in a hifz view: roots and meanings under each word are for
+    // studying a passage, and this is the page it is recited from.
+    const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview;
     const arabicNode = coloured ? (
       <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
         <TajweedAyahGlyphs
@@ -1277,7 +1285,7 @@ export function TranslationSurahScreen({
           {t('quran.tapToPick', 'choose')}
         </Text>
       </Pressable>
-      {wordStudyOffered ? (
+      {wordStudyOffered && !hifzReview ? (
         // Word by word: on at once when the set is here; otherwise asked
         // first, in the app's own sheet — it is a download.
         <View style={styles.wordByWordRow}>
@@ -1486,6 +1494,25 @@ export function TranslationSurahScreen({
                   ]}>
                   <Text style={[styles.missedAgainText, { color: palette.danger }]} numberOfLines={1}>
                     {t('hifz.missedAgain', { defaultValue: '↺ {{count}} missed', count: missed.length })}
+                  </Text>
+                </Pressable>
+              ) : null}
+              {/* Practised ahead of its day and it went as a recitation should:
+                  the reader may say so, and it is graded like one. Plain
+                  Done still records nothing. */}
+              {hifzReview.practice ? (
+                <Pressable
+                  testID="hifz-count-practice"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('hifz.countIt', 'Count it as recited')}
+                  onPress={() => setReviewGrading(true)}
+                  style={({ pressed }) => [
+                    styles.missedAgain,
+                    { borderColor: hifzInk(Boolean(palette.isDark)) },
+                    pressed && { opacity: 0.7 },
+                  ]}>
+                  <Text style={[styles.missedAgainText, { color: hifzInk(Boolean(palette.isDark)) }]} numberOfLines={1}>
+                    {t('hifz.countItShort', 'Count it')}
                   </Text>
                 </Pressable>
               ) : null}

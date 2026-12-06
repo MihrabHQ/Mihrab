@@ -2968,7 +2968,7 @@
     "markKnew": "Knew it",
     "joinedAbove": "In {{riwayah}} this is part of ayah {{ayah}}, above",
     "hideCompanion": "Arabic only while revising",
-    "hideCompanionHelp": "A checked ayah shows no translation or tafsir under it, so the revision stays with the recitation.",
+    "hideCompanionHelp": "A portion being revised shows no translation or tafsir under its ayahs, before or after they are checked, so the revision stays with the recitation.",
     "missedAgain": "↺ {{count}} missed",
     "missedAgain_one": "↺ {{count}} missed",
     "reciteMissedAgain": "Recite the {{count}} missed ayahs again",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "Carry on where the cycle stopped",
     "resumeRebuild": "I need to rebuild it",
     "resumeRebuildSub": "In order from tomorrow, a share a day; what goes well returns to the long cycle",
-    "reviewNext": "Next"
+    "reviewNext": "Next",
+    "countIt": "Count it as recited",
+    "countItShort": "Count it"
   },
   "hadith": {
     "learn": "Learn",

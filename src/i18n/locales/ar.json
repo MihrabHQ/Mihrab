@@ -3012,7 +3012,7 @@
     "markKnew": "حفظتُها",
     "joinedAbove": "في {{riwayah}} هذه جزء من الآية {{ayah}} أعلاه",
     "hideCompanion": "العربية وحدها عند المراجعة",
-    "hideCompanionHelp": "لا تظهر تحت الآية بعد التحقق منها ترجمة ولا تفسير، لتبقى المراجعة مع التلاوة.",
+    "hideCompanionHelp": "لا تظهر ترجمة ولا تفسير تحت آيات المقطع الذي تراجعه، قبل التحقق منها وبعده، لتبقى المراجعة مع التلاوة.",
     "missedAgain": "↺ {{count}} أخطاء",
     "missedAgain_one": "↺ {{count}} خطأ",
     "missedAgain_two": "↺ {{count}} خطآن",
@@ -3053,7 +3053,9 @@
     "resumeHoldSub": "أكمل من حيث توقفت الدورة",
     "resumeRebuild": "أحتاج إلى استعادته",
     "resumeRebuildSub": "بالترتيب ابتداءً من الغد، حصة كل يوم؛ وما ثبت يعود إلى الدورة الطويلة",
-    "reviewNext": "التالي"
+    "reviewNext": "التالي",
+    "countIt": "احتسبها مراجعة",
+    "countItShort": "احتسبها"
   },
   "hadith": {
     "learn": "تعلّم",

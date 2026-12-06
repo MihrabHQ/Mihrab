@@ -168,7 +168,8 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     touchLock: false,
     touchLockFreeze: false,
     lockButton: false,
-    hifzReviewHideCompanion: false,
+    // On unless turned off: a page being memorised from is the Arabic alone.
+    hifzReviewHideCompanion: true,
     transliteration: false,
     transliterationStyle: '',
     hideMode: 'none',
@@ -642,7 +643,7 @@ function mergeStored(raw: unknown): QuranState {
       verseOfDay:
         (r.prefs as { verseOfDay?: unknown } | undefined)?.verseOfDay === true,
       hifzReviewHideCompanion:
-        (r.prefs as { hifzReviewHideCompanion?: unknown } | undefined)?.hifzReviewHideCompanion === true,
+        (r.prefs as { hifzReviewHideCompanion?: unknown } | undefined)?.hifzReviewHideCompanion !== false,
       transliteration:
         (r.prefs as { transliteration?: unknown } | undefined)?.transliteration === true,
       transliterationStyle:

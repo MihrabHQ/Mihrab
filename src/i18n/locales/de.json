@@ -2968,7 +2968,7 @@
     "markKnew": "Gewusst",
     "joinedAbove": "In {{riwayah}} gehört dies zu Vers {{ayah}} darüber",
     "hideCompanion": "Beim Wiederholen nur Arabisch",
-    "hideCompanionHelp": "Ein geprüfter Vers zeigt keine Übersetzung und keinen Tafsir darunter, damit die Wiederholung bei der Rezitation bleibt.",
+    "hideCompanionHelp": "Ein Abschnitt, der wiederholt wird, zeigt unter seinen Versen weder Übersetzung noch Tafsir, vor wie nach dem Prüfen, damit die Wiederholung bei der Rezitation bleibt.",
     "missedAgain": "↺ {{count}} nicht gewusst",
     "missedAgain_one": "↺ {{count}} nicht gewusst",
     "reciteMissedAgain": "Die {{count}} nicht gewussten Verse noch einmal aufsagen",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "Dort weitermachen, wo der Zyklus stehen blieb",
     "resumeRebuild": "Ich muss es wieder aufbauen",
     "resumeRebuildSub": "Ab morgen der Reihe nach, ein Teil pro Tag; was gut geht, kehrt in den langen Zyklus zurück",
-    "reviewNext": "Weiter"
+    "reviewNext": "Weiter",
+    "countIt": "Als rezitiert zählen",
+    "countItShort": "Zählen"
   },
   "hadith": {
     "learn": "Lernen",

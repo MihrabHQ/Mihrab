@@ -2969,7 +2969,7 @@
     "markKnew": "Su",
     "joinedAbove": "En {{riwayah}}, ceci fait partie du verset {{ayah}}, au-dessus",
     "hideCompanion": "Arabe seul pendant la révision",
-    "hideCompanionHelp": "Un verset vérifié n’affiche ni traduction ni tafsir en dessous, pour que la révision reste sur la récitation.",
+    "hideCompanionHelp": "Un passage en révision n’affiche ni traduction ni tafsir sous ses versets, avant comme après vérification, pour que la révision reste sur la récitation.",
     "missedAgain": "↺ {{count}} ratés",
     "missedAgain_one": "↺ {{count}} raté",
     "reciteMissedAgain": "Réciter à nouveau les {{count}} versets ratés",
@@ -3004,7 +3004,9 @@
     "resumeHoldSub": "Reprendre là où le cycle s’est arrêté",
     "resumeRebuild": "Je dois le reconstruire",
     "resumeRebuildSub": "Dans l’ordre à partir de demain, une part par jour ; ce qui va bien retourne au cycle long",
-    "reviewNext": "Suivant"
+    "reviewNext": "Suivant",
+    "countIt": "Le compter comme récité",
+    "countItShort": "Compter"
   },
   "hadith": {
     "learn": "Apprendre",

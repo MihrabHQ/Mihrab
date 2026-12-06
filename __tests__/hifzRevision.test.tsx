@@ -150,7 +150,10 @@ describe('Hifz revision', () => {
     const root = await open(undefined, true);
     const before = texts(root);
     for (const ayah of HAFS_FATIHA) expect(before).toContain(ayah);
-    expect(before).toContain('Praise be to Allah');
+    // The Arabic alone (the default): no translation under what is being
+    // memorised from, and no word-by-word switch in a hifz view.
+    expect(before).not.toContain('Praise be to Allah');
+    expect(before).not.toContain('Word by word');
     expect(before).not.toContain('Recite it, then tap to check');
     expect(before).toContain('Hide and recite');
     await act(async () => root.root.findAll((n: any) => n.props.testID === 'hifz-start-reciting' && n.props.onPress)[0].props.onPress());
@@ -207,9 +210,29 @@ describe('Hifz revision', () => {
     expect(texts(root)).not.toContain('Praise be to Allah');
   });
 
-  it('and with it off, the translation comes with the check', async () => {
+  it('and with it off, the translation is there in the read-over and comes back with the check', async () => {
+    setQuranPrefs({ hifzReviewHideCompanion: false });
+    const over = await open(undefined, true);
+    expect(texts(over)).toContain('Praise be to Allah');
     const root = await open();
+    expect(texts(root)).not.toContain('Praise be to Allah');
     await check(root, 2);
     expect(texts(root)).toContain('Praise be to Allah');
+  });
+
+  it('practice records nothing on Done; "Count it" grades it as a recitation', async () => {
+    const root = await open({ id: 'p1', from: 1, to: 7, practice: true } as any);
+    const count = root.root.findAll((n: any) => n.props.testID === 'hifz-count-practice' && n.props.onPress)[0];
+    expect(count).toBeTruthy();
+    expect(texts(root)).not.toContain('Fine');
+    await act(async () => count.props.onPress());
+    // The grade sheet, as for a revision on its day.
+    expect(texts(root)).toContain('Fine');
+    expect(texts(root)).toContain('Needed help');
+  });
+
+  it('a revision on its day has no "Count it": Done is the count', async () => {
+    const root = await open();
+    expect(root.root.findAll((n: any) => n.props.testID === 'hifz-count-practice')).toHaveLength(0);
   });
 });

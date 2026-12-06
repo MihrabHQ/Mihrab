@@ -731,9 +731,9 @@ function HifzScreenPage() {
           title={t('hifz.hideCompanion', 'Arabic only while revising')}
           help={t(
             'hifz.hideCompanionHelp',
-            'A checked ayah shows no translation or tafsir under it, so the revision stays with the recitation.',
+            'A portion being revised shows no translation or tafsir under its ayahs, before or after they are checked, so the revision stays with the recitation.',
           )}
-          value={quranPrefs.hifzReviewHideCompanion === true}
+          value={quranPrefs.hifzReviewHideCompanion !== false}
           onValueChange={next => setQuranPrefs({ hifzReviewHideCompanion: next })}
         />
       </View>

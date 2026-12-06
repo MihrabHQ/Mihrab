@@ -98,6 +98,7 @@ import { SyncHeaderButton } from './sync/SyncHeaderButton';
 import { TilawahRow } from './quran/TilawahRow';
 import { KhatmahEntry } from './quran/KhatmahEntry';
 import { HifzEntry, reviewPortions } from './quran/HifzEntry';
+import { dayOf as hifzDayOf, overdueBy } from '../quran/hifz';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { tajweedColoursShown } from '../quran/tajweed/tajweedSupport';
@@ -968,7 +969,12 @@ function QuranScreenPage() {
       {pageTab === 'surah' && !query.trim() && results == null ? (
         <ReadRecommendations
           onRead={(surah, ayah) => openSurah(surah, ayah > 1 ? ayah : undefined)}
-          onPractise={run => reviewPortions(navigation, run.portions, true)}
+          // What is due today is its revision, from this door as from any:
+          // only what is still ahead of its day is practice.
+          onPractise={run => {
+            const today = hifzDayOf(Date.now());
+            reviewPortions(navigation, run.portions, !run.portions.some(p => overdueBy(p, today) >= 0));
+          }}
         />
       ) : null}
 

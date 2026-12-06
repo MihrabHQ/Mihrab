@@ -2968,7 +2968,7 @@
     "markKnew": "Hafal",
     "joinedAbove": "Dalam {{riwayah}}, ini bagian dari ayat {{ayah}} di atas",
     "hideCompanion": "Hanya teks Arab saat murajaah",
-    "hideCompanionHelp": "Ayat yang sudah diperiksa tidak menampilkan terjemahan atau tafsir di bawahnya, agar murajaah tetap pada bacaan.",
+    "hideCompanionHelp": "Bagian yang sedang dimurajaah tidak menampilkan terjemahan atau tafsir di bawah ayat-ayatnya, sebelum maupun sesudah diperiksa, agar murajaah tetap pada bacaan.",
     "missedAgain": "↺ {{count}} keliru",
     "missedAgain_one": "↺ {{count}} keliru",
     "reciteMissedAgain": "Baca lagi {{count}} ayat yang keliru",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "Lanjutkan dari tempat siklus berhenti",
     "resumeRebuild": "Saya perlu membangunnya kembali",
     "resumeRebuildSub": "Berurutan mulai besok, satu bagian sehari; yang lancar kembali ke siklus panjang",
-    "reviewNext": "Berikutnya"
+    "reviewNext": "Berikutnya",
+    "countIt": "Hitung sebagai sudah dibaca",
+    "countItShort": "Hitung"
   },
   "hadith": {
     "learn": "Belajar",

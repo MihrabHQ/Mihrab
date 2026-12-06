@@ -2968,7 +2968,7 @@
     "markKnew": "Kunde den",
     "joinedAbove": "I {{riwayah}} är detta en del av vers {{ayah}} ovanför",
     "hideCompanion": "Bara arabiska vid repetition",
-    "hideCompanionHelp": "En kontrollerad vers visar ingen översättning eller tafsir under sig, så att repetitionen stannar vid reciteringen.",
+    "hideCompanionHelp": "Ett avsnitt som repeteras visar ingen översättning eller tafsir under sina verser, varken före eller efter att de kontrollerats, så att repetitionen stannar vid recitationen.",
     "missedAgain": "↺ {{count}} missade",
     "missedAgain_one": "↺ {{count}} missad",
     "reciteMissedAgain": "Recitera de {{count}} missade verserna igen",
@@ -3003,7 +3003,9 @@
     "resumeHoldSub": "Fortsätt där cykeln stannade",
     "resumeRebuild": "Jag behöver bygga upp det igen",
     "resumeRebuildSub": "I ordning från i morgon, en del om dagen; det som går bra återgår till den långa cykeln",
-    "reviewNext": "Nästa"
+    "reviewNext": "Nästa",
+    "countIt": "Räkna det som reciterat",
+    "countItShort": "Räkna det"
   },
   "hadith": {
     "learn": "Lär dig",
