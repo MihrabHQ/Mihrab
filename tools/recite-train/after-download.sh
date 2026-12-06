@@ -13,7 +13,7 @@ for s in download prepare prepare_retasy align; do
   [ $go = 1 ] && { ./stage.sh $s || exit 1; }
 done
 cd code && sed -e "s#runs/mihrab#runs/mihrab-trial#g" config/mihrab.yaml > config/mihrab-trial.yaml
-/home/hassan/recite-bench/venv/bin/python train.py --config config/mihrab-trial.yaml --stop-after 0.05 > ../trial.log 2>&1
+/home/hassan/recite-bench/venv/bin/python train.py --config config/mihrab-trial.yaml --stop-after 0.12 > ../trial.log 2>&1
 rc=$?
 T=$(grep -E "^step|starting from|^train [0-9]|^mihrab|ordinary people|skipped" ../trial.log | tail -n 6 | cut -c1-260)
 G=$(nvidia-smi --query-gpu=temperature.gpu,memory.used --format=csv,noheader | head -1)

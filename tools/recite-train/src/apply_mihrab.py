@@ -49,9 +49,12 @@ patch("quran_asr/data.py", [(
         if e.get("noise"):
             wave, label = mihrab.noise_wave(e, rng, speed), ""
         else:
-            wave = audio.load(e["path"], speed=speed)
-            if e.get("crop"):
-                wave, label = mihrab.crop(wave, e, rng, speed, self.mihrab_cfg)
+            plan = mihrab.crop_plan(e, rng, self.mihrab_cfg) if e.get("crop") and self.mihrab_cfg else None
+            if plan:  # only the window is decoded: a 5 s window of a 4-minute ayah reads 5 s
+                start, end, label = plan
+                wave = mihrab.load_window(e["path"], start, end, speed)
+            else:
+                wave = audio.load(e["path"], speed=speed)
         if aug:
             # Faster/slower recitation at the same pitch, e.g. a quick review (hadr) or a slow tartil.
             letters = len(label.replace(" ", ""))

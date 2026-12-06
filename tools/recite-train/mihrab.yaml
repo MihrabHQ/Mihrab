@@ -104,7 +104,7 @@ model:                           # ~16M parameters (~16 MB int8). Deeper (16 lay
 
 train:
   epochs: 3
-  max_batch_seconds: 200         # audio seconds per batch (padded); 420 keeps the 40M model under ~10 GB
+  max_batch_seconds: 150         # audio seconds per batch (padded); 420 keeps the 40M model under ~10 GB
   lr: 1.0e-4
   warmup_steps: 500
   min_lr_ratio: 0.02

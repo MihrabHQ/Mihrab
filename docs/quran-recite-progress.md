@@ -370,6 +370,22 @@ data serves Recite, the training set never published.
   label, 29,089 relabelled to a neighbouring āyah or with a basmala),
   RetaSy 2,513 clips (2.7 h; 848 dropped). RetaSy's test set: 1,904 clips
   of speakers never trained on. Validation 2,839 clips, 9.5 h.
+- **Training started 2026-12-06 ~03:50** on the Dell, from the published
+  weights. Per epoch ~3,100 h of audio: 1,678 h of clips (ordinary people
+  40 %), 897,137 windows cut mid-word from 420,914 aligned clips, 62,498
+  clips of only the room (49,918 of them a phone recording's real quiet).
+  All 443,779 clips aligned; none failed. 3 epochs, 255,735 steps;
+  **ETA ~58 h** (~165 h of audio per hour: the card holds 95 °C and runs
+  at ~1.1 GHz of its 1.67). Loss per letter 0.8–1.0 in the first
+  hundreds of steps.
+- Two trials before it: the first ran out of memory on 2 batches at
+  200 s batches; the second failed every batch after the first failure.
+  Causes: tempo augmentation slowed 4-minute āyahs to 5 minutes, and the
+  author's out-of-memory handler freed memory inside the except block,
+  where the traceback still held the batch. Fixed (`apply_mihrab_oom.py`),
+  batches 150 s; the third trial had 2 skipped batches in 500 steps and
+  recovered from both. Crop windows now decode only the window. A few
+  tlog files are unreadable and are skipped.
 - The GPU holds 95–96 °C under load and slows itself at 99 °C; the
   maintainer's call is to let it. One of the laptop's two fans reads
   0 RPM.

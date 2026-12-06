@@ -67,7 +67,7 @@ def add_crops_and_noise(entries, cfg):
         per = m.crop_share * base / (mean_len * len(cands))
         for e, a in cands:
             for _ in range(int(per) + (rnd.random() < per - int(per))):
-                out.append(dict(e, crop=True, duration=round(min(hi, e["duration"]), 3),
+                out.append(dict(e, crop=True, duration=round(min(hi, e["duration"]), 3), full_duration=e["duration"],
                                 mid=np.asarray(a["mid"], dtype=np.uint16).tobytes()))
                 crops += 1
 
@@ -90,15 +90,16 @@ def add_crops_and_noise(entries, cfg):
                  f"{noise} noise clips ({len(quiet)} real quiet stretches); +{added:.0f} h")
 
 
-def crop(wave, e, rng, speed, cfg):
-    """A window of the clip and the letters whose (aligned) sound lies inside it."""
-    if cfg is None:  # a dataset that is not the training set (feature statistics): the whole clip
-        return wave, e["text"]
+def crop_plan(e, rng, cfg):
+    """
+    A window of the clip, on its own timeline, and the letters whose (aligned) sound lies inside:
+    (start s, end s, label). Chosen before anything is decoded, so only the window is read.
+    """
     lo, hi = cfg.crop_seconds
-    total = len(wave) / SR
+    total = e.get("full_duration", e["duration"])
     if total < lo + 0.3:
-        return wave, e["text"]
-    mids = np.frombuffer(e["mid"], dtype=np.uint16).astype(np.float64) * FRAME / speed
+        return None
+    mids = np.frombuffer(e["mid"], dtype=np.uint16).astype(np.float64) * FRAME
     tokens = text.encode(e["text"])
     length = rng.uniform(lo, min(hi, total))
     start = rng.uniform(0.0, total - length)
@@ -107,14 +108,29 @@ def crop(wave, e, rng, speed, cfg):
     # and half out. The model marks a letter late, near the end of its sound, so a cut goes
     # CUT_AFTER past a letter's mark (measured: 0.16 s agrees best with what the model hears in
     # the window, short of the ends it invents).
-    cuts = np.concatenate([[0.0], mids[:-1] + CUT_AFTER / speed, [total]])
+    cuts = np.concatenate([[0.0], mids[:-1] + CUT_AFTER, [total]])
     start = float(cuts[np.abs(cuts - start).argmin()])
     end = float(cuts[np.abs(cuts - end).argmin()])
     if end - start < lo * 0.6:
         end = min(total, start + length)
     word = text.TOKEN_ID[text.WORD]
     kept = "".join(" " if t == word else text.VOCAB[t] for t, m in zip(tokens, mids) if start <= m < end)
-    return wave[int(start * SR): int(end * SR)], " ".join(kept.split())
+    return start, end, " ".join(kept.split())
+
+
+def load_window(path, start, end, speed=1.0):
+    """Only [start, end) seconds of a recording, mono, at 16 kHz / speed."""
+    import soundfile as sf
+    import soxr
+    with audio.quiet_decoder(), sf.SoundFile(path) as f:
+        sr = f.samplerate
+        f.seek(min(int(start * sr), max(0, f.frames - 1)))
+        wave = f.read(int((end - start) * sr), dtype="float32", always_2d=True)
+    wave = audio.to_mono(wave)
+    target = SR / speed
+    if abs(sr - target) > 1e-3:
+        wave = soxr.resample(wave, sr, target, quality="HQ")
+    return np.ascontiguousarray(wave, dtype=np.float32)
 
 
 def noise_wave(e, rng, speed):

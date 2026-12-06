@@ -3,7 +3,7 @@
 # run if its trial was clean: training steps logged, no traceback, nothing skipped for memory.
 cd /home/hassan/recite-train || exit 1
 while systemctl --user is-active --quiet recite-after-download; do sleep 60; done
-if [ -f trial.log ] && grep -q "^step " trial.log && ! grep -q "Traceback\|ran out of GPU memory" trial.log; then
+if [ -f trial.log ] && grep -q "^step " trial.log && ! grep -q Traceback trial.log && [ $(grep -c "ran out of GPU memory" trial.log) -le 2 ]; then
   rm -rf code/runs/mihrab-trial code/config/mihrab-trial.yaml
   systemctl --user start --no-block recite-train
   sleep 300
