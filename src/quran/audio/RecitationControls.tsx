@@ -49,9 +49,30 @@ type Props = {
   ayah?: number;
   /** Called right before playback starts (to dismiss the host sheet). */
   onStartPlayback?: () => void;
+  /**
+   * The range, once the reader has set one — null until they type in
+   * either box, and again when the sheet moves to another ayah. The host's
+   * own play button plays it: someone who has just written "5 to 12" and
+   * presses the big Play above means 5 to 12, not "from the ayah I
+   * happened to open the sheet on".
+   */
+  onRangeChange?: (range: AyahRange | null) => void;
   /** Offer "Hide while reviewing" — only where it does something (the translation view). */
   showHideForReview?: boolean;
 };
+
+export type AyahRange = { from: number; to: number };
+
+/**
+ * What the two boxes mean: clamped to the surah, an empty or unreadable
+ * "from" is 1, an empty "to" is the surah's end, and "to" never comes
+ * before "from".
+ */
+export function parseAyahRange(fromText: string, toText: string, ayahs: number): AyahRange {
+  const from = Math.max(1, Math.min(ayahs, Number(fromText) || 1));
+  const to = Math.max(from, Math.min(ayahs, Number(toText) || ayahs));
+  return { from, to };
+}
 
 const RATES = [0.75, 1, 1.25, 1.5, 2];
 const PAUSE_FACTORS = [0, 0.5, 1, 2];
@@ -60,6 +81,7 @@ export function RecitationControls({
   surahNumber,
   ayah,
   onStartPlayback,
+  onRangeChange,
   showHideForReview = false,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -133,6 +155,14 @@ export function RecitationControls({
   const rangeEnd = ayah != null && ayah >= 1 ? Math.min(ayah, ayahs) : ayahs;
   const [fromText, setFromText] = useState('1');
   const [toText, setToText] = useState(String(rangeEnd));
+  /** Has the reader typed a range of their own? Only then does the host's Play follow it. */
+  const [rangeSet, setRangeSet] = useState(false);
+  /**
+   * Which box is being typed in, and what it held before. Pressing a box
+   * empties it — nobody wants to delete "286" before typing "12" — and
+   * leaving it empty puts the old number back.
+   */
+  const [editing, setEditing] = useState<{ field: 'from' | 'to'; before: string } | null>(null);
 
   const refreshStatus = useRef<() => void>(() => undefined);
   useEffect(() => {
@@ -166,7 +196,69 @@ export function RecitationControls({
   useEffect(() => {
     setToText(String(rangeEnd));
     setFromText('1');
+    setRangeSet(false);
   }, [surahNumber, rangeEnd]);
+
+  const reportRange = useRef(onRangeChange);
+  useEffect(() => {
+    reportRange.current = onRangeChange;
+  }, [onRangeChange]);
+  useEffect(() => {
+    reportRange.current?.(rangeSet ? parseAyahRange(fromText, toText, ayahs) : null);
+  }, [rangeSet, fromText, toText, ayahs]);
+
+  const rangeBox = (field: 'from' | 'to') => {
+    const value = field === 'from' ? fromText : toText;
+    const setValue = field === 'from' ? setFromText : setToText;
+    const label =
+      field === 'from' ? t('quran.fromAyah', 'From ayah') : t('quran.toAyah', 'To ayah');
+    return (
+      <View style={styles.rangeBox}>
+        <Text style={[styles.rangeLabel, { color: palette.muted }]} numberOfLines={1}>
+          {label}
+        </Text>
+        <TextInput
+          testID={`recitation-range-${field}`}
+          value={value}
+          onChangeText={text => {
+            setValue(text.replace(/[^0-9]/g, ''));
+            setRangeSet(true);
+          }}
+          onFocus={() => {
+            setEditing({ field, before: value });
+            setValue('');
+          }}
+          onBlur={() => {
+            const was = editing;
+            setEditing(null);
+            if (was?.field !== field) return;
+            // Left empty: the number that was there comes back. Otherwise
+            // what was typed is shown as it will be played (0 is 1, 999 is
+            // the last ayah).
+            setValue(current => {
+              if (current.trim() === '') return was.before;
+              const n = Math.max(1, Math.min(ayahs, Number(current) || 1));
+              return String(n);
+            });
+          }}
+          keyboardType="number-pad"
+          inputMode="numeric"
+          returnKeyType="done"
+          maxLength={3}
+          placeholder={editing?.field === field ? editing.before : undefined}
+          placeholderTextColor={palette.muted}
+          accessibilityLabel={label}
+          style={[
+            styles.rangeInput,
+            {
+              color: palette.text,
+              borderColor: editing?.field === field ? palette.accentSolid : palette.border,
+            },
+          ]}
+        />
+      </View>
+    );
+  };
 
   /**
    * Download what is missing — which on a fresh surah is all of it, and
@@ -251,23 +343,9 @@ export function RecitationControls({
         })}
       />
       <View style={styles.rangeRow}>
-        <TextInput
-          value={fromText}
-          onChangeText={setFromText}
-          keyboardType="number-pad"
-          maxLength={3}
-          accessibilityLabel={t('quran.fromAyah', 'From ayah')}
-          style={[styles.rangeInput, { color: palette.text, borderColor: palette.border }]}
-        />
-        <Text style={{ color: palette.muted }}>–</Text>
-        <TextInput
-          value={toText}
-          onChangeText={setToText}
-          keyboardType="number-pad"
-          maxLength={3}
-          accessibilityLabel={t('quran.toAyah', 'To ayah')}
-          style={[styles.rangeInput, { color: palette.text, borderColor: palette.border }]}
-        />
+        {rangeBox('from')}
+        <Text style={[styles.rangeDash, { color: palette.muted }]}>–</Text>
+        {rangeBox('to')}
         <View style={styles.playRangeWrap}>
           <RowAction
             label={t('quran.playRange', 'Play range')}
@@ -275,9 +353,7 @@ export function RecitationControls({
             compact
             glyph="▶"
             onPress={() => {
-              const max = ayahs;
-              const from = Math.max(1, Math.min(max, Number(fromText) || 1));
-              const to = Math.max(from, Math.min(max, Number(toText) || max));
+              const { from, to } = parseAyahRange(fromText, toText, ayahs);
               onStartPlayback?.();
               void playRange(
                 { surah: surahNumber, ayah: from },
@@ -509,17 +585,22 @@ const styles = StyleSheet.create({
   },
   rangeRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     gap: SPACING.sm,
     marginTop: SPACING.xs,
   },
+  // Each box under its own name: two bare numbers side by side did not say
+  // which was the start (and in a right-to-left layout they swap sides).
+  rangeBox: { alignItems: 'flex-start', gap: SPACING.xs },
+  rangeLabel: { fontSize: TYPE.label.fontSize },
+  rangeDash: { paddingBottom: SPACING.sm },
   rangeInput: {
     borderWidth: 1,
     borderRadius: RADIUS.md,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     fontSize: TYPE.footnote.fontSize,
-    minWidth: 48,
+    minWidth: 64,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },

@@ -95,7 +95,7 @@ import {
   subscribeQuranDownload,
 } from '../quranDownloadManager';
 import { playAyahOnRepeat, playFromAyah, playRange } from '../audio/playback';
-import { RecitationControls } from '../audio/RecitationControls';
+import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
 import { ShareAyahModal } from './ShareAyahModal';
 import { ShareAyahRangeSheet } from './ShareAyahRangeSheet';
 import {
@@ -509,6 +509,8 @@ export function AyahActionSheet({
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const audioSectionY = useRef(0);
+  /** The range typed into the range player, once there is one (RecitationControls). */
+  const [setRange, setSetRange] = useState<AyahRange | null>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -1876,14 +1878,28 @@ export function AyahActionSheet({
                 setting at 1 was once, and nobody could tell from the label
                 which it would be. */}
             <View style={styles.actionsRow}>
+              {/* Once a range has been typed below, this is that range's
+                  button too, and says so: the reader who wrote "5 to 12"
+                  and reached for the big Play meant 5 to 12. */}
               <RowAction
-                label={t('quran.playFromHere', 'Play from here')}
+                label={
+                  setRange
+                    ? `${t('quran.playRange', 'Play range')} · ${setRange.from}–${setRange.to}`
+                    : t('quran.playFromHere', 'Play from here')
+                }
                 glyph="▶"
                 emphasized
                 compact
                 grow
                 onPress={() => {
                   onClose();
+                  if (setRange) {
+                    void playRange(
+                      { surah, ayah: setRange.from },
+                      { surah, ayah: setRange.to },
+                    );
+                    return;
+                  }
                   void playFromAyah(surah, ayah);
                 }}
               />
@@ -1918,6 +1934,7 @@ export function AyahActionSheet({
               surahNumber={surah}
               ayah={ayah}
               onStartPlayback={onClose}
+              onRangeChange={setSetRange}
               showHideForReview={showHideForReview}
             />
           </View>

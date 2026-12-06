@@ -98,7 +98,7 @@ describe('the play section', () => {
     expect(controls).not.toMatch(/<Chip\b/);
     expect(controls).toMatch(/atMax=\{value >= max\}\s*compact/);
     expect(sheet).toMatch(
-      /label=\{t\('quran\.playFromHere', 'Play from here'\)\}\s*glyph="▶"\s*emphasized\s*compact\s*grow/,
+      /: t\('quran\.playFromHere', 'Play from here'\)\s*\}\s*glyph="▶"\s*emphasized\s*compact\s*grow/,
     );
   });
 });
