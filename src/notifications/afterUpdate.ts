@@ -188,6 +188,9 @@ export async function resyncPrayerAlertsFromStorage(
     daruriAlertMinutes: settings.malikiSecondTimeAlertMinutes,
     daruriEndAlerts: settings.malikiSecondTimeEndAlerts,
     daruriSilent: settings.malikiSecondTimeAlertsSilent,
+    iqamahMinutes:
+      settings.iqamahEnabled && settings.iqamahAlertsEnabled ? settings.iqamahMinutes : undefined,
+    iqamahAlertLeadMinutes: settings.iqamahAlertLeadMinutes,
     alertModes: settings.prayerAlertModes,
     journalLogActionEnabled: settings.journalNotificationActionsEnabled,
     // Set from the settings by the widget's republish, which runs first.

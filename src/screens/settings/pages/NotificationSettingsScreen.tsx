@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import { MalikiAlertsCard } from '../MalikiAlertsCard';
+import { IqamahCard } from '../IqamahCard';
 import { RamadanAlertsGroup } from '../RamadanAlertsGroup';
 import { NestedPageRows } from '../NestedPageRows';
 import { NotificationsCard } from '../NotificationsCard';
@@ -134,6 +135,9 @@ export function NotificationSettingsScreen() {
             warning — the part of that feature that fires. It lived inside
             the Calculation card on Prayer times until #23. */}
         <MalikiAlertsCard onOpenDaruriLeadPicker={openDaruriLead} />
+        {/* The wait between an adhan and the iqamah (issue #149): off
+            until switched on, with the minutes and its alert under it. */}
+        <IqamahCard />
         {/* Silence the phone is a page under this one (Android), the Live
             Activity is with the widgets, and what the Log counts is on
             Settings → Log: this page had seven families in one scroll. */}

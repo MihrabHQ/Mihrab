@@ -52,6 +52,10 @@ export type TodayAlertsSettings = Pick<
   | 'malikiSecondTimeAlertMinutes'
   | 'malikiSecondTimeEndAlerts'
   | 'malikiSecondTimeAlertsSilent'
+  | 'iqamahEnabled'
+  | 'iqamahMinutes'
+  | 'iqamahAlertsEnabled'
+  | 'iqamahAlertLeadMinutes'
   | 'prayerAlertModes'
   | 'journalNotificationActionsEnabled'
   | 'tintedSurfaces'
@@ -116,6 +120,9 @@ export function todayAlertsJob(
     daruriAlertMinutes: s.malikiSecondTimeAlertMinutes,
     daruriEndAlerts: s.malikiSecondTimeEndAlerts,
     daruriSilent: s.malikiSecondTimeAlertsSilent,
+    // #149: only with the feature on AND its own alert switch.
+    iqamahMinutes: s.iqamahEnabled && s.iqamahAlertsEnabled ? s.iqamahMinutes : undefined,
+    iqamahAlertLeadMinutes: s.iqamahAlertLeadMinutes,
     alertModes: s.prayerAlertModes,
     journalLogActionEnabled: s.journalNotificationActionsEnabled,
     hour12: i.hour12,
@@ -144,6 +151,10 @@ export function todayAlertsJob(
     String(s.malikiSecondTimeEndAlerts),
     // Which channel they are scheduled against.
     String(s.malikiSecondTimeAlertsSilent),
+    // The iqamah alerts: whether, how long after each adhan, how far ahead.
+    s.iqamahEnabled && s.iqamahAlertsEnabled
+      ? `${JSON.stringify(s.iqamahMinutes)}/${s.iqamahAlertLeadMinutes}`
+      : '',
     // Which prayers speak, and how.
     JSON.stringify(s.prayerAlertModes),
     String(s.journalNotificationActionsEnabled),

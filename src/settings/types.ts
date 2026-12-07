@@ -1,4 +1,5 @@
 // tokens-ok: default accent hexes for stored settings
+import { DEFAULT_IQAMAH_ALERT_LEAD, DEFAULT_IQAMAH_MINUTES, type IqamahMinutes } from '../prayer/iqamah';
 import type { FastCheckUntil } from '../ramadan/fastCheck';
 import type { AuthoritySetting } from '../hijri/authorities';
 import type { SkyVariant } from '../theme/skyMoods';
@@ -821,6 +822,21 @@ export type PrayerAppSettings = {
    */
   malikiSecondTimeAlertMinutes: PrePrayerReminderMinutes;
   /**
+   * Iqamah — issue #149. Off by default.
+   *
+   * On, Today counts down from each adhan to the iqamah: the prayer's time
+   * plus the reader's own minutes for the mosque they pray at
+   * (`src/prayer/iqamah.ts`). Nothing is computed and nothing is fetched;
+   * a prayer set to 0 has no iqamah, and Friday's Dhuhr never has one.
+   */
+  iqamahEnabled: boolean;
+  /** Minutes from each adhan to its iqamah, 0–90. */
+  iqamahMinutes: IqamahMinutes;
+  /** A notification for each iqamah. Its own switch: a countdown and an interruption are separate asks. */
+  iqamahAlertsEnabled: boolean;
+  /** How long before the iqamah that notification comes; 0 is at the iqamah. */
+  iqamahAlertLeadMinutes: number;
+  /**
    * The user's own dhikr reminders — issue #29. Empty by default.
    *
    * The first notifications in this app that are not derived from
@@ -1061,6 +1077,11 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   libraryLanguages: [],
   malikiSecondTimeAlertsSilent: false,
   malikiSecondTimeEndAlerts: false,
+  // #149. Off, and the minutes are the request's own defaults for when it is turned on.
+  iqamahEnabled: false,
+  iqamahMinutes: { ...DEFAULT_IQAMAH_MINUTES },
+  iqamahAlertsEnabled: false,
+  iqamahAlertLeadMinutes: DEFAULT_IQAMAH_ALERT_LEAD,
   // Ayah of the day: off by default (no surprise notifications); 9:00 AM
   // when enabled — a quiet mid-morning moment.
   // Adhkār reminders: off by default, like every other notification the

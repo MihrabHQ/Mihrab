@@ -19,6 +19,7 @@ import {
   type DaruriKey,
   type LoggedByDate,
 } from '../prayer/daruriTimes';
+import { buildIqamahAlertEvents, type IqamahMinutes } from '../prayer/iqamah';
 import i18n from '../i18n';
 import { APP_ACCENT_SWATCHES } from '../settings/widgetAccent';
 import {
@@ -107,6 +108,13 @@ function daruriDatesFrom(base: Date): string[] {
  * background handler that has no prayer times and no schedule in front of
  * it. Everything it needs is the instant and the keys, and both are here.
  */
+/** An iqamah alert's id: under the prayer prefix, so the keep/cancel diff manages it with the rest. */
+export function iqamahAlertId(ms: number, name: string): string {
+  return `${PRAYER_NOTIFICATION_ID_PREFIX}iqamah-${ms}-${name}`;
+}
+/** How long an iqamah alert stays in the shade after the iqamah, minutes. */
+const IQAMAH_ALERT_STAYS_MIN = 10;
+
 export function daruriEndId(ms: number, keys: readonly DaruriKey[]): string {
   return `${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-${ms}-${keys.join('+')}`;
 }
@@ -690,6 +698,14 @@ async function syncPrayerNotificationsNow(params: {
   /** The second times' notifications arrive silently (`daruriDelivery`). */
   daruriSilent?: boolean;
   /**
+   * Iqamah alerts (issue #149): the minutes from each adhan to its iqamah,
+   * or absent for none — the caller passes them only with the feature and
+   * its alert switch both on. See `buildIqamahAlertEvents`.
+   */
+  iqamahMinutes?: IqamahMinutes;
+  /** Minutes before the iqamah its alert comes; 0 is at the iqamah. */
+  iqamahAlertLeadMinutes?: number;
+  /**
    * Which prayers are already recorded, by local date — issue #23.
    *
    * A boundary alert for a prayer the journal already holds is the app
@@ -917,6 +933,23 @@ async function syncPrayerNotificationsNow(params: {
       )
     : [];
 
+  // The iqamah of each prayer still ahead — and of the one whose adhan has
+  // just been called, which is why these are built from the days and not
+  // from `audibleEvents` (issue #149). A prayer that is silent, or paused
+  // for an excused day, takes its iqamah with it.
+  const iqamahEvents = params.iqamahMinutes
+    ? buildIqamahAlertEvents(
+        leadDays,
+        leadBase,
+        params.iqamahMinutes,
+        params.iqamahAlertLeadMinutes ?? 0,
+        now,
+        (name, atMs) =>
+          prayerSpeaksAt(name, atMs) &&
+          !alertsPaused(ymdLocal(new Date(atMs)), name as JournalPrayer),
+      )
+    : [];
+
   // Nothing schedulable — the data is entirely in the past (e.g. a sync
   // fired with state fetched 2+ days ago, before the refetch landed).
   // Keep whatever is already scheduled rather than wiping the pending
@@ -926,7 +959,8 @@ async function syncPrayerNotificationsNow(params: {
     audibleEvents.length === 0 &&
     reminderEvents.length === 0 &&
     daruriEvents.length === 0 &&
-    daruriEndEvents.length === 0
+    daruriEndEvents.length === 0 &&
+    iqamahEvents.length === 0
   ) {
     return {
       status: 'scheduled',
@@ -957,6 +991,9 @@ async function syncPrayerNotificationsNow(params: {
   }
   for (const e of daruriEndEvents) {
     desiredIds.add(daruriEndId(e.at.getTime(), e.keys));
+  }
+  for (const e of iqamahEvents) {
+    desiredIds.add(iqamahAlertId(e.at.getTime(), e.name));
   }
   await cancelOwnedPrayerNotifications([...desiredIds]);
   // Sweep up any previously-delivered prayer/reminder alerts that are now stale
@@ -1235,6 +1272,41 @@ async function syncPrayerNotificationsNow(params: {
     );
   }
 
+  // ── Iqamah (issue #149) ─────────────────────────────────────────────
+  //
+  // The reminder's sound, never the adhan: the adhan has just been called.
+  // No actions — there is nothing to log or snooze about a congregation
+  // standing — and it leaves the shade a few minutes after the iqamah.
+  for (const e of iqamahEvents) {
+    const iqamahBody =
+      e.lead > 0
+        ? i18n.t('alertCopy.iqamahIn', { count: e.lead })
+        : i18n.t('alertCopy.iqamahNow');
+    await notifee.createTriggerNotification(
+      {
+        id: iqamahAlertId(e.at.getTime(), e.name),
+        title: i18n.t('iqamah.rowName', {
+          prayer: i18n.t(`prayer.${e.name}`, { defaultValue: e.name }),
+        }),
+        subtitle: clock.fromDate(e.iqamahAt),
+        body: iqamahBody,
+        ios: { sound: reminderSound.iosSound },
+        android: {
+          style: { type: AndroidStyle.BIGTEXT, text: iqamahBody },
+          channelId: reminderSound.androidChannelId,
+          smallIcon: 'ic_stat_prayer',
+          color: accent,
+          colorized,
+          visibility: AndroidVisibility.PUBLIC,
+          category: AndroidCategory.REMINDER,
+          pressAction: { id: 'default' },
+          timeoutAfter: (e.lead + IQAMAH_ALERT_STAYS_MIN) * 60_000,
+        },
+      },
+      buildTimestampTrigger(e.at.getTime(), exactAlarms),
+    );
+  }
+
   // ── The Mālikī second times ─────────────────────────────────────────
   //
   // Never the adhan, never a log action, never a snooze: a boundary is
@@ -1393,7 +1465,8 @@ async function syncPrayerNotificationsNow(params: {
       audibleEvents.length +
       reminderEvents.length +
       daruriEvents.length +
-      daruriEndEvents.length,
+      daruriEndEvents.length +
+      iqamahEvents.length,
     exactAlarms,
     reminderMinutes,
   };

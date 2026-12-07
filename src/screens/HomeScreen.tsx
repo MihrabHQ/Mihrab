@@ -108,6 +108,7 @@ import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
 import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
+import { IqamahRow } from './home/IqamahRow';
 import { OddNightRows } from './home/OddNightRows';
 import { RamadanQuestionRow } from './home/RamadanQuestionRow';
 import { EidScreenHost } from './ramadan/EidScreen';
@@ -892,6 +893,10 @@ export function HomeScreen() {
       malikiSecondTimeAlertMinutes: settings.malikiSecondTimeAlertMinutes,
       malikiSecondTimeEndAlerts: settings.malikiSecondTimeEndAlerts,
       malikiSecondTimeAlertsSilent: settings.malikiSecondTimeAlertsSilent,
+      iqamahEnabled: settings.iqamahEnabled,
+      iqamahMinutes: settings.iqamahMinutes,
+      iqamahAlertsEnabled: settings.iqamahAlertsEnabled,
+      iqamahAlertLeadMinutes: settings.iqamahAlertLeadMinutes,
       prayerAlertModes: settings.prayerAlertModes,
       journalNotificationActionsEnabled: settings.journalNotificationActionsEnabled,
       tintedSurfaces: settings.tintedSurfaces,
@@ -907,6 +912,10 @@ export function HomeScreen() {
       settings.malikiSecondTimeAlertMinutes,
       settings.malikiSecondTimeEndAlerts,
       settings.malikiSecondTimeAlertsSilent,
+      settings.iqamahEnabled,
+      settings.iqamahMinutes,
+      settings.iqamahAlertsEnabled,
+      settings.iqamahAlertLeadMinutes,
       settings.prayerAlertModes,
       settings.journalNotificationActionsEnabled,
       settings.tintedSurfaces,
@@ -2238,6 +2247,15 @@ export function HomeScreen() {
               minimal
                 ? close => (
                     <View style={styles.sheetRamadan}>
+                      {/* The wait for the iqamah (issue #149): Minimal has no page under the hero, so it is here. */}
+                      <IqamahRow
+                        bare
+                        today={phoneView?.table.today ?? state.today}
+                        tomorrow={phoneView ? phoneView.table.tomorrow : state.tomorrow}
+                        yesterday={phoneView?.alertYesterday}
+                        baseDate={state.baseDate}
+                        dayClock={state.clock}
+                      />
                       <RamadanQuestionRow bare today={phoneView?.today ?? state.today} />
                       <OddNightRows bare today={phoneView?.today ?? state.today} />
                       <RamadanCountdownCard
@@ -2292,6 +2310,16 @@ export function HomeScreen() {
           // `bare`: rows of the phone's page, like the Quran door; cards
           // on the dashboard and the book.
           <>
+            {/* The wait for the iqamah, from an adhan to its iqamah and at no
+                other time; off unless switched on (issue #149, IqamahRow). */}
+            <IqamahRow
+              bare={bare}
+              today={phoneView?.table.today ?? state.today}
+              tomorrow={phoneView ? phoneView.table.tomorrow : state.tomorrow}
+              yesterday={phoneView?.alertYesterday}
+              baseDate={state.baseDate}
+              dayClock={state.clock}
+            />
             <RamadanQuestionRow bare={bare} today={phoneView?.today ?? state.today} />
             {/* The odd nights: the offer of the reminder as the last ten
                 approach, and the night itself from its Maghrib. */}

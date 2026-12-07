@@ -8,6 +8,7 @@ import { coerceSavedAccents } from './accentColors';
 import { coerceClockFormat } from '../utils/clockFormat';
 import { coerceDhikrReminders } from '../dhikr/dhikrReminders';
 import { coerceDaruriAlerts } from '../prayer/daruriTimes';
+import { coerceIqamahAlertLead, coerceIqamahMinutes } from '../prayer/iqamah';
 import {
   coerceLiveActivityShowBeforeMinutes,
   coercePrePrayerReminderMinutes,
@@ -679,6 +680,12 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     ? [...new Set(parsed.libraryLanguages.filter((l: unknown): l is string => typeof l === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(l)))].slice(0, 30)
     : [];
   merged.malikiSecondTimeAlertsSilent = parsed.malikiSecondTimeAlertsSilent === true;
+  // #149. Typed guards: these put a row on Today and schedule notifications,
+  // and a truthy non-boolean or a NaN minute must do neither.
+  merged.iqamahEnabled = parsed.iqamahEnabled === true;
+  merged.iqamahAlertsEnabled = parsed.iqamahAlertsEnabled === true;
+  merged.iqamahMinutes = coerceIqamahMinutes(parsed.iqamahMinutes);
+  merged.iqamahAlertLeadMinutes = coerceIqamahAlertLead(parsed.iqamahAlertLeadMinutes);
   merged.malikiSecondTimeAlertMinutes = coercePrePrayerReminderMinutes(
     parsed.malikiSecondTimeAlertMinutes ??
       DEFAULT_SETTINGS.malikiSecondTimeAlertMinutes,
