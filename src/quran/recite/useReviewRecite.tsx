@@ -226,9 +226,15 @@ export function useReviewRecite(opts: {
   }, [absFrom, absTo]);
 
   /** A tap showed a hidden āyah, or hid it again: looked at, if it was not yet recited. */
+  // The session as it is now, not as the caller's render saw it (see
+  // tapAyahsReciteAt): a card's closure can be from before listening began.
   const tapShown = useCallback((ayah: number) => {
-    if (active) appReciteSession()?.toggleAyahShown(surah, ayah);
-  }, [active, surah]);
+    const session = appReciteSession();
+    const s = session?.getSnapshot();
+    if (session && s?.where?.kind === 'review' && (s.phase === 'finding' || s.phase === 'listening' || s.phase === 'paused')) {
+      session.toggleAyahShown(surah, ayah);
+    }
+  }, [surah]);
   return { available, active, snap: mine ? snap : null, start, stop, peek, tapShown, firstSheet, setFirstSheet, resumeAt, resume };
 }
 

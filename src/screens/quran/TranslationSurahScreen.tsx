@@ -35,6 +35,7 @@ import {
   ReciteAyahsBar,
   ReciteFollowChip,
   ReciteHeaderButton,
+  tapAyahsReciteAt,
   reciteWordStyle,
   useAyahsRecite,
 } from '../../quran/recite/ayahsRecite';
@@ -1364,10 +1365,7 @@ export function TranslationSurahScreen({
           // While the list listens, a tap is the hand on the recitation (the
           // āyah being recited from memory shown or hidden again; any other,
           // "I am here"), not the āyah's sheet — which closes the microphone.
-          if (reciteOn && recite.kind === 'ayahs' && recite.active) {
-            recite.tapAyah(ayah);
-            return;
-          }
+          if (reciteOn && tapAyahsReciteAt(surahNumber, ayah)) return;
           setSelectedAyah(ayah);
           setSelectedWord(undefined);
           setSheetScrollAudio(false);

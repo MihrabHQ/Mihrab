@@ -109,7 +109,9 @@ describe('the āyah being recited, tapped, in each view', () => {
 
   it('the verse list: the same hand, in place of the sheet while it listens', () => {
     expect(hand).toMatch(/if \(here && s\.where\.hidden\) session\.toggleAyahShown\(surah, ayah\);\s*else session\.placeAt\(surah, ayah\);/);
-    expect(list).toMatch(/if \(reciteOn && recite\.kind === 'ayahs' && recite\.active\) \{\s*recite\.tapAyah\(ayah\);\s*return;/);
+    // The session as it is now: a card's closure can be from before listening began.
+    expect(hand).toMatch(/export function tapAyahsReciteAt[\s\S]*?const s = session\?\.getSnapshot\(\);/);
+    expect(list).toContain('if (reciteOn && tapAyahsReciteAt(surahNumber, ayah)) return;');
   });
 
   it('a Hifz review in the list: shown, and tapped again, hidden again', () => {

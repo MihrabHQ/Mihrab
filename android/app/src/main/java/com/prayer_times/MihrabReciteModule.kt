@@ -29,6 +29,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.io.DataInputStream
+import java.io.File
 import java.util.Random
 
 /**
@@ -203,11 +205,21 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
     val chunk = FloatArray(SR / 50) // 20 ms
     var sinceLevel = 0
     var levelSum = 0.0
+    val feed = debugFeed()
+    val hiss = Random(7)
     while (running) {
       val n = rec.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
       if (n <= 0) {
         if (n == AudioRecord.ERROR_DEAD_OBJECT) interrupted("system")
         continue
+      }
+      // Debug builds only: the microphone's samples replaced by a file's,
+      // at the microphone's own pace (see debugFeed).
+      if (feed != null) {
+        // After the file, a room's faint hiss rather than digital zero: a
+        // real microphone never gives exact zeros, and they read as "no
+        // sound is coming from the microphone".
+        for (i in 0 until n) chunk[i] = try { java.lang.Float.intBitsToFloat(Integer.reverseBytes(feed.readInt())) } catch (_: Throwable) { (hiss.nextFloat() - 0.5f) * 4e-4f }
       }
       var allZero = true
       synchronized(lock) {
@@ -234,6 +246,26 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
         }
       } else zeroSince = -1
     }
+  }
+
+  /**
+   * DEBUG BUILDS ONLY: a recitation to listen to in place of the microphone.
+   *
+   * An emulator has no voice in front of it, so nothing past "Finding your
+   * place" could be tried on one — following, the page from memory, a
+   * Hifz review. A file of raw 16 kHz mono float32 samples (little-endian)
+   * at `<external files>/recite-feed.f32` is read instead of what the
+   * microphone hears, 20 ms at a time as the microphone delivers them, then
+   * silence once it runs out. Each session starts it from the beginning.
+   * `adb push feed.f32 /sdcard/Android/data/com.prayer_times.debug/files/`.
+   * A release build never looks for the file.
+   */
+  private fun debugFeed(): DataInputStream? {
+    if (!BuildConfig.DEBUG) return null
+    val f = File(reactContext.getExternalFilesDir(null), "recite-feed.f32")
+    if (!f.isFile) return null
+    Log.d(NAME, "debug feed: ${f.length() / 4 / SR} s")
+    return DataInputStream(f.inputStream().buffered())
   }
 
   private fun hop(h: Handler, hopMs: Long, perPause: Boolean) {

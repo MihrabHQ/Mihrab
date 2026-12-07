@@ -66,20 +66,6 @@ export function useAyahsRecite(surah: number) {
     if (session && where?.kind === 'ayahs') void session.moveSpan({ ...where, hidden: !where.hidden });
   }, []);
 
-  /**
-   * A tap on an āyah's card while it listens — the same hand as on the
-   * muṣḥaf: from memory, the āyah being recited is shown (and hidden again
-   * by a second tap); any other āyah listened to is "I am here".
-   */
-  const tapAyah = useCallback((ayah: number) => {
-    const session = appReciteSession();
-    const s = session?.getSnapshot();
-    if (!session || s?.where?.kind !== 'ayahs') return;
-    const here = s.cursor?.surah === surah && s.cursor.ayah === ayah;
-    if (here && s.where.hidden) session.toggleAyahShown(surah, ayah);
-    else session.placeAt(surah, ayah);
-  }, [surah]);
-
   /** "I said it" (plan E6): a word drawn as not heard, tapped, is heard. */
   const saidIt = useCallback((ayah: number, position: number) => {
     appReciteSession()?.saidItAt(surah, ayah, position);
@@ -125,7 +111,6 @@ export function useAyahsRecite(surah: number) {
     start,
     stop,
     toggleHidden,
-    tapAyah,
     saidIt,
     resumeAyah,
     firstSheet,
@@ -136,6 +121,28 @@ export function useAyahsRecite(surah: number) {
 /** Take up the sitting on offer, or turn the offer down. */
 export const continueRecite = () => void appReciteSession()?.continueRecite();
 export const dismissContinue = () => appReciteSession()?.dismissResumable();
+
+/**
+ * A tap on an āyah's card in the verse list while it listens — the same
+ * hand as on the muṣḥaf: from memory, the āyah being recited is shown (and
+ * hidden again by a second tap); any other āyah listened to is "I am here".
+ *
+ * Reads the session as it is NOW, never what a card was rendered with: the
+ * list's cells are not re-rendered for every change of the session, and a
+ * card's own idea of "listening" was found to be the one from before it
+ * began — so the tap opened the āyah's sheet over the sitting instead.
+ * Answers whether the tap was taken.
+ */
+export function tapAyahsReciteAt(surah: number, ayah: number): boolean {
+  const session = appReciteSession();
+  const s = session?.getSnapshot();
+  if (!session || !s || s.where?.kind !== 'ayahs' || s.where.surah !== surah) return false;
+  if (s.phase !== 'finding' && s.phase !== 'listening' && s.phase !== 'paused') return false;
+  const here = s.phase !== 'finding' && s.cursor?.surah === surah && s.cursor.ayah === ayah;
+  if (here && s.where.hidden) session.toggleAyahShown(surah, ayah);
+  else session.placeAt(surah, ayah);
+  return true;
+}
 
 /**
  * A tap on an āyah of the muṣḥaf while it listens: "I am here" — the place

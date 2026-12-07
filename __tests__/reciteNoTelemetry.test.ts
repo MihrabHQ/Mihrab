@@ -28,3 +28,15 @@ test('nothing asks the runtime for the network: no telemetry provider or permiss
   const manifest = read('android/app/src/main/AndroidManifest.xml');
   expect(manifest).not.toContain('onnxruntime');
 });
+
+/**
+ * The debug feed (a file in place of the microphone, for trying listening on
+ * an emulator) exists in debug builds only.
+ */
+test('a release build never reads a recitation from a file', () => {
+  const src = require('fs').readFileSync(
+    require('path').join(__dirname, '..', 'android/app/src/main/java/com/prayer_times/MihrabReciteModule.kt'),
+    'utf8',
+  );
+  expect(src).toMatch(/private fun debugFeed\(\): DataInputStream\? \{\s*if \(!BuildConfig\.DEBUG\) return null/);
+});
