@@ -3716,6 +3716,15 @@
     "noSound": "No llega sonido del micrófono.",
     "confirmRecitation": "Confirmar la recitación de hoy",
     "confirmTitle": "¿Cómo te fue?",
-    "confirmNote": "Mihrab la escuchó, y saliste antes de decir cómo te fue."
+    "confirmNote": "Mihrab la escuchó, y saliste antes de decir cómo te fue.",
+    "following": "Siguiendo tu recitación",
+    "finding": "Buscando por dónde vas…",
+    "paused": "En pausa",
+    "barA11y": "Escucha de la recitación",
+    "eyeShow": "Mostrar el texto",
+    "eyeHide": "Ocultar lo que falta",
+    "eyeShowShort": "Mostrar",
+    "eyeHideShort": "Ocultar",
+    "stop": "Detener"
   }
 }

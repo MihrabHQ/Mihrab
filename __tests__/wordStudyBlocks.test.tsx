@@ -227,7 +227,7 @@ describe('the verse view', () => {
 
   it('never over a hidden āyah, in another riwayah’s text, or under a Hifz review even revealed', () => {
     expect(screen).toContain(
-      'const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview;',
+      'const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview && !reciteStates;',
     );
   });
 

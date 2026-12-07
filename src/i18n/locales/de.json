@@ -3713,6 +3713,15 @@
     "noSound": "Vom Mikrofon kommt kein Ton.",
     "confirmRecitation": "Heutige Rezitation bestätigen",
     "confirmTitle": "Wie ist es gelaufen?",
-    "confirmNote": "Mihrab hat sie gehört, und du bist gegangen, bevor du gesagt hast, wie es lief."
+    "confirmNote": "Mihrab hat sie gehört, und du bist gegangen, bevor du gesagt hast, wie es lief.",
+    "following": "Folgt deiner Rezitation",
+    "finding": "Sucht deine Stelle…",
+    "paused": "Pausiert",
+    "barA11y": "Rezitation mithören",
+    "eyeShow": "Text anzeigen",
+    "eyeHide": "Ausblenden, was noch kommt",
+    "eyeShowShort": "Zeigen",
+    "eyeHideShort": "Ausblenden",
+    "stop": "Stopp"
   }
 }

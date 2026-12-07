@@ -3713,6 +3713,15 @@
     "noSound": "Mikrofondan ses gelmiyor.",
     "confirmRecitation": "Bugünkü okuyuşu onaylayın",
     "confirmTitle": "Nasıl geçti?",
-    "confirmNote": "Mihrab onu duydu ve siz nasıl geçtiğini söylemeden çıktınız."
+    "confirmNote": "Mihrab onu duydu ve siz nasıl geçtiğini söylemeden çıktınız.",
+    "following": "Okuyuşunuzu takip ediyor",
+    "finding": "Yerinizi arıyor…",
+    "paused": "Duraklatıldı",
+    "barA11y": "Okuyuşu dinleme",
+    "eyeShow": "Metni göster",
+    "eyeHide": "Gelecek kısmı gizle",
+    "eyeShowShort": "Göster",
+    "eyeHideShort": "Gizle",
+    "stop": "Durdur"
   }
 }

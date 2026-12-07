@@ -23,12 +23,19 @@ import { HIFZ_COLOR, hifzInk, portionSpan } from '../../quran/hifz';
 import { ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzSurahName } from '../../quran/hifzLabels';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
+import { appReciteSession } from '../../quran/recite/nativeEngine';
 import {
   ReciteFirstSheet,
   ReciteMicButton,
   useReciteLine,
   useReviewRecite,
 } from '../../quran/recite/useReviewRecite';
+import {
+  ReciteAyahsBar,
+  ReciteHeaderButton,
+  reciteWordStyle,
+  useAyahsRecite,
+} from '../../quran/recite/ayahsRecite';
 import {
   addRunSitting,
   joinSittings,
@@ -157,6 +164,8 @@ type AyahRow = {
 
 /** Room the review bar takes at the foot of the list (#121). */
 const REVIEW_BAR_ROOM = 136;
+/** Room under the list for the listening bar (ayahsRecite.tsx). */
+const RECITE_BAR_ROOM = 72;
 
 type Props = {
   surah: SurahIndex;
@@ -353,6 +362,10 @@ export function TranslationSurahScreen({
    * ("Hide and recite"). Until then nothing is masked and nothing counted.
    */
   const [reciting, setReciting] = useState(false);
+  // Āyah by āyah (§4.2): listening from the header, outside a review, in Ḥafṣ.
+  const recite = useAyahsRecite(surahNumber);
+  const reciteOn = recite.available && !hifzReview && shownRiwayah === 'hafs';
+  const { active: reciteActive, start: reciteStart, stop: reciteStop } = recite;
   /**
    * WORD BY WORD (docs/quran-word-study-plan.md §5.4): Ḥafṣ in the page
    * fonts, not in the browser. The switch is the reader's; whether an āyah
@@ -613,6 +626,13 @@ export function TranslationSurahScreen({
             gap: desktopSize(14),
             alignItems: 'center',
           }}>
+          {reciteOn ? (
+            <ReciteHeaderButton
+              active={reciteActive}
+              size={desktopSize(22)}
+              onPress={() => (reciteActive ? reciteStop() : void reciteStart(topAyahRef.current ?? 1))}
+            />
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('quran.playbackSettings', 'Recitation')}
@@ -677,6 +697,10 @@ export function TranslationSurahScreen({
     insets.bottom,
     t,
     toggleMushaf,
+    reciteOn,
+    reciteActive,
+    reciteStart,
+    reciteStop,
     headerW,
     headerH,
   ]);
@@ -733,6 +757,10 @@ export function TranslationSurahScreen({
   // and a landing is a jump, which moves nothing (see `recordReading`).
   // Reading does.
   const listRef = useRef<FlatList<AyahRow>>(null);
+  /** The āyah at the top of the screen: where listening starts from. */
+  const topAyahRef = useRef<number | null>(null);
+  /** When the reader last moved the list by hand: following gives way for a while. */
+  const handMovedAt = useRef(0);
   /** The absolute row index the reader asked for, or undefined for the top. */
   const landingIndex =
     rows && scrollToAyah && scrollToAyah > 1 && scrollToAyah <= rows.length
@@ -822,6 +850,7 @@ export function TranslationSurahScreen({
   }, [rows, landingIndex]);
   const takeOver = useCallback(() => {
     readerScrolled.current = true;
+    handMovedAt.current = Date.now();
     // Wherever the landing put them, the reader has taken over.
     landed.current = true;
   }, []);
@@ -854,6 +883,8 @@ export function TranslationSurahScreen({
       const visible = info.viewableItems.filter(v => v.isViewable);
       const first = visible[0];
       if (!first) return;
+      const top = (first.item as AyahRow)?.ayah;
+      if (typeof top === 'number') topAyahRef.current = top;
       if (!landed.current) {
         // Still on the way to the ayah asked for: this is the list passing
         // rows on the way there, not the reader reading them.
@@ -1025,6 +1056,23 @@ export function TranslationSurahScreen({
     [],
   );
   const listenLine = useReciteLine(listen.snap);
+  // Following: the āyah being recited is kept a third of the way down,
+  // unless the reader moved the list in the last five seconds.
+  const reciteAyah = recite.cursor?.ayah ?? null;
+  useEffect(() => {
+    if (reciteAyah == null || Date.now() - handMovedAt.current < 5000) return;
+    const row = reciteAyah - 1 - windowStart;
+    if (row < 0) return;
+    listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
+  }, [reciteAyah, windowStart]);
+  // The āyah sheet open: the microphone closes while it is, and comes back after.
+  useEffect(() => {
+    const session = appReciteSession();
+    const snap = session?.getSnapshot();
+    if (!session || snap?.where?.kind !== 'ayahs') return;
+    if (sheetVisible && (snap.phase === 'listening' || snap.phase === 'finding')) session.pauseRecite();
+    else if (!sheetVisible && snap.phase === 'paused') void session.resumeRecite();
+  }, [sheetVisible]);
   const reviewChecked = hifzReview
     ? [...revealed].filter(a => a >= hifzReview.from && a <= hifzReview.to).length
     : 0;
@@ -1069,7 +1117,9 @@ export function TranslationSurahScreen({
     const inReview =
       hifzReview != null && reciting && ayah >= hifzReview.from && ayah <= hifzReview.to;
     const maskArabic = (inReview || hideMode === 'arabic') && !isRevealed;
-    const maskTranslation = (inReview || hideMode === 'translation') && !isRevealed;
+    const maskTranslation =
+      ((inReview || hideMode === 'translation') && !isRevealed) ||
+      (reciteOn && recite.hidden && recite.cursor != null && ayah >= recite.cursor.ayah);
     // Under a review: what sits under the ayah once it is checked — nothing,
     // if the reader asked for the Arabic alone while revising.
     // The portion under revision is the Arabic alone when the reader asked
@@ -1095,7 +1145,9 @@ export function TranslationSurahScreen({
     // from the page's own colour fonts, word for word, as the page and the
     // āyah sheet draw it (`TajweedAyahGlyphs`) — the bundled text has no
     // colours to give. A riwayah revised in its own text keeps that text.
-    const coloured = hafsColours && !ownText;
+    // While listening the text is drawn word by word so heard words can be lit.
+    const reciteStates = reciteOn ? recite.states.get(ayah) : undefined;
+    const coloured = hafsColours && !ownText && !reciteStates;
     // The bundled text opens a surah's first āyah with the basmalah; the
     // page fonts' first āyah is the āyah alone, with the basmalah a line
     // of its own above it, in plain ink — as on the page.
@@ -1125,7 +1177,7 @@ export function TranslationSurahScreen({
     // not studying), nor in another riwayah's text.
     // Never in a hifz view: roots and meanings under each word are for
     // studying a passage, and this is the page it is recited from.
-    const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview;
+    const studyBlocks = wordByWord && !ownText && joinedInto == null && !maskArabic && !hifzReview && !reciteStates;
     const arabicNode = coloured ? (
       <View accessible accessibilityLabel={arabic} style={styles.ayahGlyphs}>
         <TajweedAyahGlyphs
@@ -1148,7 +1200,23 @@ export function TranslationSurahScreen({
       <Text
         style={[styles.ayahArabic, { color: palette.text, textAlign: arabicAlign }]}
         accessibilityLabel={arabic}>
-        {litIndex >= 0
+        {reciteStates && !ownText
+          ? (() => {
+              // Each token's counted word (pause marks ride with the word before).
+              const counted = countedWordIndices(surahNumber, ayah, words);
+              return words.map((w, i) => {
+                let pos = 0;
+                for (let c = 0; c < counted.length && counted[c] <= i; c++) pos = c + 1;
+                const isCursor = recite.cursor?.ayah === ayah && recite.cursor.position === pos;
+                return (
+                  <Text key={i} style={pos > 0 ? reciteWordStyle(reciteStates.get(pos), isCursor, recite.hidden, palette) : undefined}>
+                    {w}
+                    {i < words.length - 1 ? ' ' : ''}
+                  </Text>
+                );
+              });
+            })()
+          : litIndex >= 0
           ? words.map((w, i) => (
               <Text
                 key={i}
@@ -1519,7 +1587,7 @@ export function TranslationSurahScreen({
             styles.scroll,
             // Under review the bar sits over the foot of the list; the last
             // ayah of the portion has to be able to scroll clear of it.
-            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) },
+            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active ? RECITE_BAR_ROOM : 0) },
           ]}
           contentInsetAdjustmentBehavior="automatic"
           initialNumToRender={LIST_FIRST_ROWS}
@@ -1550,6 +1618,8 @@ export function TranslationSurahScreen({
         />
       )}
       <MiniPlayer />
+      {reciteOn ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
 
       {/* The review bar (#121): what is being recited, how much of it has
           been checked, and Done — which asks how it went. At the foot, so

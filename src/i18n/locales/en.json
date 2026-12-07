@@ -3713,6 +3713,15 @@
     "noSound": "No sound is coming from the microphone.",
     "confirmRecitation": "Confirm today's recitation",
     "confirmTitle": "How did it go?",
-    "confirmNote": "Mihrab heard it, and you left before saying how it went."
+    "confirmNote": "Mihrab heard it, and you left before saying how it went.",
+    "following": "Following your recitation",
+    "finding": "Finding your place…",
+    "paused": "Paused",
+    "barA11y": "Recitation listening",
+    "eyeShow": "Show the text",
+    "eyeHide": "Hide what is still to come",
+    "eyeShowShort": "Show",
+    "eyeHideShort": "Hide",
+    "stop": "Stop"
   }
 }

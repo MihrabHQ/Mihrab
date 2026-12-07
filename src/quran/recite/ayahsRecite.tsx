@@ -1,0 +1,214 @@
+/**
+ * Āyah by āyah, by ear (docs/quran-recite-build.md §4.2; uses-plan §4.2).
+ *
+ * The header's microphone starts listening from the āyah at the top of the
+ * screen. Words are lit as they are heard, the way the recited word is lit
+ * when Mihrab plays a recitation; with the text shown nothing is ever marked
+ * wrong. The eye hides what has not been said yet — each word keeps its
+ * place on the line, so the āyah does not reflow as it comes back — and then
+ * words not heard show faint where the reciter passed them.
+ *
+ * The session pauses while the āyah sheet is open and ends when the screen is
+ * left; the bar at the foot says what it is doing and stops it.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { useAppPalette } from '../../hooks/useAppPalette';
+import { TYPE } from '../../theme/typography';
+import { RADIUS, SPACING } from '../../theme/tokens';
+import type { WordState } from './marks';
+import { appReciteSession } from './nativeEngine';
+import { hasReciteModel } from './reciteStore';
+import { useReciteSnapshot } from './sessionStore';
+import { reciteAvailable, useReciteLine } from './useReviewRecite';
+
+export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
+
+const ACTIVE = new Set(['preparing', 'finding', 'listening', 'paused']);
+
+export function useAyahsRecite(surah: number) {
+  const snap = useReciteSnapshot();
+  const mine = snap.where?.kind === 'ayahs' && snap.where.surah === surah;
+  const active = mine && ACTIVE.has(snap.phase);
+  const hidden = mine && snap.where?.kind === 'ayahs' && snap.where.hidden;
+  const [firstSheet, setFirstSheet] = useState(false);
+
+  /** From the āyah at the top of the screen. Stable: reads the session when pressed. */
+  const start = useCallback(async (fromAyah: number) => {
+    const session = appReciteSession();
+    if (!session) return;
+    if (!(await hasReciteModel())) {
+      setFirstSheet(true);
+      return;
+    }
+    void session.startRecite({ kind: 'ayahs', surah, from: Math.max(1, fromAyah), hidden: false });
+  }, [surah]);
+
+  const stop = useCallback(() => appReciteSession()?.stopRecite('stop'), []);
+
+  /** The eye: hide what has not been said yet, or show it all again. */
+  const toggleHidden = useCallback(() => {
+    const session = appReciteSession();
+    const where = session?.getSnapshot().where;
+    if (session && where?.kind === 'ayahs') void session.moveSpan({ ...where, hidden: !where.hidden });
+  }, []);
+
+  // Each āyah's words, by counted position: what to draw lit, faint or blank.
+  const states = useMemo<AyahWordStates>(() => {
+    const out = new Map<number, Map<number, WordState>>();
+    if (!active) return out;
+    for (const w of snap.words) {
+      if (w.surah !== surah) continue;
+      let m = out.get(w.ayah);
+      if (!m) out.set(w.ayah, (m = new Map()));
+      m.set(w.position, w.state);
+      for (const p of w.also ?? []) m.set(p, w.state);
+    }
+    return out;
+  }, [active, snap.words, surah]);
+
+  // Leaving the screen ends it.
+  useEffect(
+    () => () => {
+      const s = appReciteSession();
+      const w = s?.getSnapshot().where;
+      if (w?.kind === 'ayahs' && w.surah === surah) s?.stopRecite('leave');
+    },
+    [surah],
+  );
+
+  return {
+    available: reciteAvailable(),
+    active,
+    hidden,
+    states,
+    cursor: active && snap.cursor?.surah === surah ? snap.cursor : null,
+    snap: mine ? snap : null,
+    start,
+    stop,
+    toggleHidden,
+    firstSheet,
+    setFirstSheet,
+  };
+}
+
+/**
+ * How one word of a card is drawn while listening: lit when heard, the
+ * cursor's word marked; with the eye, blank until said (the same advance, so
+ * nothing moves), faint where it was passed unheard.
+ */
+export function reciteWordStyle(
+  state: WordState | undefined,
+  isCursor: boolean,
+  hidden: boolean,
+  palette: { accentSolid: unknown; accentBg: unknown; muted: unknown },
+): object | undefined {
+  if (hidden) {
+    if (state === 'heard' || state === 'taken' || state === 'peeked') return undefined;
+    if (state === 'muted') return { color: palette.muted };
+    return { color: 'transparent', ...(isCursor ? { backgroundColor: palette.accentBg } : null) };
+  }
+  if (isCursor) return { backgroundColor: palette.accentBg };
+  if (state === 'heard') return { color: palette.accentSolid };
+  return undefined;
+}
+
+/** The header's microphone. */
+export function ReciteHeaderButton(props: { active: boolean; onPress: () => void; size: number }) {
+  const { t } = useTranslation();
+  const { palette } = useAppPalette();
+  const ink = String(palette.accentSolid);
+  const s = props.size;
+  return (
+    <Pressable
+      testID="recite-header-mic"
+      accessibilityRole="button"
+      accessibilityState={{ selected: props.active }}
+      accessibilityLabel={props.active ? t('recite.micOff', 'Stop listening') : t('recite.micOn', 'Listen while I recite')}
+      onPress={props.onPress}
+      hitSlop={10}
+      style={styles.headerHit}>
+      <View
+        style={[
+          styles.headerCapsule,
+          { width: s * 0.45, height: s * 0.7, borderRadius: s * 0.25, borderColor: ink },
+          props.active && { backgroundColor: ink },
+        ]}
+      />
+      <View style={[styles.headerStem, { width: s * 0.1, height: s * 0.2, backgroundColor: ink }]} />
+    </Pressable>
+  );
+}
+
+/** The bar at the foot while listening: what it is doing, the eye, Stop. */
+export function ReciteAyahsBar(props: {
+  recite: ReturnType<typeof useAyahsRecite>;
+  bottom: number;
+}) {
+  const { t } = useTranslation();
+  const { palette } = useAppPalette();
+  const { recite } = props;
+  const line = useReciteLine(recite.snap, { fromMemory: recite.hidden }) ?? t('recite.following', 'Following your recitation');
+  if (!recite.active && !recite.snap?.reason) return null;
+  const level = recite.snap?.level ?? 0;
+  return (
+    <View
+      testID="recite-bar"
+      accessibilityLabel={t('recite.barA11y', 'Recitation listening')}
+      style={[
+        styles.bar,
+        { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
+      ]}>
+      <View style={[styles.dot, { backgroundColor: palette.accentSolid, transform: [{ scale: 0.6 + 0.8 * Math.min(1, level) }] }]} />
+      <Text style={[styles.line, { color: palette.text }]} numberOfLines={2}>
+        {line}
+      </Text>
+      {recite.active ? (
+        <Pressable
+          testID="recite-eye"
+          accessibilityRole="button"
+          accessibilityState={{ selected: recite.hidden }}
+          accessibilityLabel={recite.hidden ? t('recite.eyeShow', 'Show the text') : t('recite.eyeHide', 'Hide what is still to come')}
+          onPress={recite.toggleHidden}
+          hitSlop={8}
+          style={({ pressed }) => [styles.action, { borderColor: palette.accentSolid }, recite.hidden && { backgroundColor: palette.accentSolid }, pressed && styles.pressed]}>
+          <Text style={[styles.actionText, { color: recite.hidden ? palette.onAccent : palette.accentSolid }]}>
+            {recite.hidden ? t('recite.eyeShowShort', 'Show') : t('recite.eyeHideShort', 'Hide')}
+          </Text>
+        </Pressable>
+      ) : null}
+      <Pressable
+        testID="recite-stop"
+        accessibilityRole="button"
+        onPress={recite.stop}
+        hitSlop={8}
+        style={({ pressed }) => [styles.action, { borderColor: palette.accentSolid }, pressed && styles.pressed]}>
+        <Text style={[styles.actionText, { color: palette.accentSolid }]}>{t('recite.stop', 'Stop')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  headerHit: { paddingHorizontal: SPACING.xs, alignItems: 'center', justifyContent: 'center' },
+  headerCapsule: { borderWidth: 2 },
+  headerStem: { marginTop: 1, borderRadius: 1 },
+  bar: {
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    paddingTop: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  dot: { width: 8, height: 8, borderRadius: RADIUS.full },
+  line: { flex: 1, fontSize: TYPE.callout.fontSize },
+  action: { borderWidth: 1.5, borderRadius: RADIUS.full, paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs },
+  actionText: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
+  pressed: { opacity: 0.7 },
+});

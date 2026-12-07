@@ -3713,6 +3713,15 @@
     "noSound": "Tidak ada suara dari mikrofon.",
     "confirmRecitation": "Konfirmasi bacaan hari ini",
     "confirmTitle": "Bagaimana hasilnya?",
-    "confirmNote": "Mihrab mendengarnya, dan Anda pergi sebelum mengatakan bagaimana hasilnya."
+    "confirmNote": "Mihrab mendengarnya, dan Anda pergi sebelum mengatakan bagaimana hasilnya.",
+    "following": "Mengikuti bacaan Anda",
+    "finding": "Mencari posisi Anda…",
+    "paused": "Dijeda",
+    "barA11y": "Mendengarkan bacaan",
+    "eyeShow": "Tampilkan teks",
+    "eyeHide": "Sembunyikan yang belum dibaca",
+    "eyeShowShort": "Tampilkan",
+    "eyeHideShort": "Sembunyikan",
+    "stop": "Berhenti"
   }
 }

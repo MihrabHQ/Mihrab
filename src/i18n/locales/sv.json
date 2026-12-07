@@ -3713,6 +3713,15 @@
     "noSound": "Inget ljud kommer från mikrofonen.",
     "confirmRecitation": "Bekräfta dagens recitation",
     "confirmTitle": "Hur gick det?",
-    "confirmNote": "Mihrab hörde den, och du gick innan du sa hur det gick."
+    "confirmNote": "Mihrab hörde den, och du gick innan du sa hur det gick.",
+    "following": "Följer din recitation",
+    "finding": "Letar efter var du är…",
+    "paused": "Pausad",
+    "barA11y": "Lyssning på recitation",
+    "eyeShow": "Visa texten",
+    "eyeHide": "Dölj det som återstår",
+    "eyeShowShort": "Visa",
+    "eyeHideShort": "Dölj",
+    "stop": "Stoppa"
   }
 }

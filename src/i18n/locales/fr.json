@@ -3716,6 +3716,15 @@
     "noSound": "Aucun son ne vient du micro.",
     "confirmRecitation": "Confirmer la récitation du jour",
     "confirmTitle": "Comment cela s’est-il passé ?",
-    "confirmNote": "Mihrab l’a entendue, et vous êtes parti avant de dire comment cela s’est passé."
+    "confirmNote": "Mihrab l’a entendue, et vous êtes parti avant de dire comment cela s’est passé.",
+    "following": "Suit votre récitation",
+    "finding": "Recherche de l’endroit où vous êtes…",
+    "paused": "En pause",
+    "barA11y": "Écoute de la récitation",
+    "eyeShow": "Afficher le texte",
+    "eyeHide": "Masquer la suite",
+    "eyeShowShort": "Afficher",
+    "eyeHideShort": "Masquer",
+    "stop": "Arrêter"
   }
 }

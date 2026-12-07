@@ -3713,6 +3713,15 @@
     "noSound": "麦克风没有传来声音。",
     "confirmRecitation": "确认今天的诵读",
     "confirmTitle": "诵读得怎么样？",
-    "confirmNote": "Mihrab 已经听到了，但你在说明情况之前就离开了。"
+    "confirmNote": "Mihrab 已经听到了，但你在说明情况之前就离开了。",
+    "following": "正在跟随你的诵读",
+    "finding": "正在寻找你的位置…",
+    "paused": "已暂停",
+    "barA11y": "诵读聆听",
+    "eyeShow": "显示经文",
+    "eyeHide": "隐藏后面的内容",
+    "eyeShowShort": "显示",
+    "eyeHideShort": "隐藏",
+    "stop": "停止"
   }
 }
