@@ -3770,5 +3770,25 @@
     "continueOnPage": "在第 {{page}} 页继续",
     "followingAyah": "正在跟随第 {{ayah}} 节",
     "followingPage": "正在跟随第 {{page}} 页"
+  },
+  "appIcon": {
+    "title": "应用图标",
+    "blurb": "主屏幕上的图标",
+    "sectionSystem": "与你的手机风格一致",
+    "sectionMore": "更多图标",
+    "forThisPhone": "适合这部手机",
+    "note": "主屏幕可能需要几秒钟才显示新图标。如果它从主屏幕消失，可在应用列表中找到。",
+    "failed": "无法更改图标。",
+    "defaultA11y": "Mihrab 自己的图标",
+    "optionA11y": "{{name}}，颜色 {{n}}/{{count}}",
+    "design": {
+      "glossy": "光泽",
+      "hilal": "新月",
+      "kaaba": "天房",
+      "dome": "金色圆顶",
+      "fanous": "灯笼",
+      "tasbih": "念珠",
+      "quran": "古兰经"
+    }
   }
 }

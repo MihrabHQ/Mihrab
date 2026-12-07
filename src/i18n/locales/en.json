@@ -3770,5 +3770,25 @@
     "continueOnPage": "Continue on page {{page}}",
     "followingAyah": "Following ayah {{ayah}}",
     "followingPage": "Following on page {{page}}"
+  },
+  "appIcon": {
+    "title": "App icon",
+    "blurb": "The icon on your home screen",
+    "sectionSystem": "In your phone's style",
+    "sectionMore": "More icons",
+    "forThisPhone": "For this phone",
+    "note": "Your home screen can take a few seconds to show the new icon. If it leaves the home screen, it is in the app list.",
+    "failed": "The icon could not be changed.",
+    "defaultA11y": "Mihrab's own icon",
+    "optionA11y": "{{name}}, colour {{n}} of {{count}}",
+    "design": {
+      "glossy": "Glossy",
+      "hilal": "Hilal",
+      "kaaba": "Kaaba",
+      "dome": "Golden dome",
+      "fanous": "Lantern",
+      "tasbih": "Tasbih",
+      "quran": "Qur'an"
+    }
   }
 }

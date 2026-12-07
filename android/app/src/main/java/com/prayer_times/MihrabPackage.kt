@@ -54,6 +54,7 @@ class MihrabPackage : BaseReactPackage() {
         "DisplayCutout" -> DisplayCutoutModule(reactContext)
         "FullScreenAlarm" -> FullScreenAlarmModule(reactContext)
         "GarminWatch" -> GarminWatchModule(reactContext)
+        "MihrabAppIcon" -> AppIconModule(reactContext)
         "MihrabClipboard" -> MihrabClipboardModule(reactContext)
         "MihrabFoldPosture" -> FoldPostureModule(reactContext)
         "MihrabLaunchSnapshot" -> LaunchSnapshotModule(reactContext)
@@ -100,6 +101,7 @@ class MihrabPackage : BaseReactPackage() {
             "DisplayCutout" to DisplayCutoutModule::class.java,
             "FullScreenAlarm" to FullScreenAlarmModule::class.java,
             "GarminWatch" to GarminWatchModule::class.java,
+            "MihrabAppIcon" to AppIconModule::class.java,
             "MihrabClipboard" to MihrabClipboardModule::class.java,
             "MihrabFoldPosture" to FoldPostureModule::class.java,
             "MihrabLaunchSnapshot" to LaunchSnapshotModule::class.java,

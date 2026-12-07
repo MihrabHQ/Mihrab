@@ -12,7 +12,12 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.modules.appearance.AppearanceModule
 import com.google.android.material.color.DynamicColors
 
-class MainActivity : ReactActivity() {
+/**
+ * The app's screen. Declared in the manifest through its subclass
+ * [AppActivity]; `.MainActivity` there is the default launcher alias (see the
+ * manifest for why).
+ */
+open class MainActivity : ReactActivity() {
 
   override fun getMainComponentName(): String = "PrayerApp"
 

@@ -3770,5 +3770,25 @@
     "continueOnPage": "Weiter auf Seite {{page}}",
     "followingAyah": "Folgt Aya {{ayah}}",
     "followingPage": "Folgt auf Seite {{page}}"
+  },
+  "appIcon": {
+    "title": "App-Symbol",
+    "blurb": "Das Symbol auf deinem Startbildschirm",
+    "sectionSystem": "Im Stil deines Telefons",
+    "sectionMore": "Weitere Symbole",
+    "forThisPhone": "Für dieses Telefon",
+    "note": "Der Startbildschirm braucht manchmal ein paar Sekunden, bis er das neue Symbol zeigt. Verschwindet es dort, steht es in der App-Liste.",
+    "failed": "Das Symbol konnte nicht geändert werden.",
+    "defaultA11y": "Mihrabs eigenes Symbol",
+    "optionA11y": "{{name}}, Farbe {{n}} von {{count}}",
+    "design": {
+      "glossy": "Glänzend",
+      "hilal": "Hilal",
+      "kaaba": "Kaaba",
+      "dome": "Goldene Kuppel",
+      "fanous": "Laterne",
+      "tasbih": "Tasbih",
+      "quran": "Koran"
+    }
   }
 }

@@ -3770,5 +3770,25 @@
     "continueOnPage": "Lanjutkan di halaman {{page}}",
     "followingAyah": "Mengikuti ayat {{ayah}}",
     "followingPage": "Mengikuti di halaman {{page}}"
+  },
+  "appIcon": {
+    "title": "Ikon aplikasi",
+    "blurb": "Ikon di layar utama Anda",
+    "sectionSystem": "Bergaya ponsel Anda",
+    "sectionMore": "Ikon lainnya",
+    "forThisPhone": "Untuk ponsel ini",
+    "note": "Layar utama mungkin perlu beberapa detik untuk menampilkan ikon baru. Jika hilang dari layar utama, ikon ada di daftar aplikasi.",
+    "failed": "Ikon tidak dapat diubah.",
+    "defaultA11y": "Ikon asli Mihrab",
+    "optionA11y": "{{name}}, warna {{n}} dari {{count}}",
+    "design": {
+      "glossy": "Mengilap",
+      "hilal": "Hilal",
+      "kaaba": "Ka'bah",
+      "dome": "Kubah emas",
+      "fanous": "Lentera",
+      "tasbih": "Tasbih",
+      "quran": "Al-Qur'an"
+    }
   }
 }

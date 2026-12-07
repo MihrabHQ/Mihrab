@@ -142,6 +142,7 @@ export type RootStackParamList = {
    * navigator would have meant drawing all of that by hand.
    */
   SettingsAppearance: undefined;
+  SettingsAppIcon: undefined;
   SettingsPrayerTimes: undefined;
   /** `highlight` flashes the saved-locations card after a deep link from Home. */
   SettingsLocation:

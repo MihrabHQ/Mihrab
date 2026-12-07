@@ -469,7 +469,7 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
      *    the Android string resource (device locale) if absent. */
     @JvmStatic
     fun buildFgsNotification(ctx: Context, fgsText: String? = null): Notification {
-      val tap = Intent(ctx, MainActivity::class.java).apply {
+      val tap = Intent(ctx, AppActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
       }
       val pi = PendingIntent.getActivity(
@@ -580,7 +580,7 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
       // just the label if the title field is absent.
       val title = p.optString("title", nextLabel)
 
-      val tap = Intent(ctx, MainActivity::class.java).apply {
+      val tap = Intent(ctx, AppActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
       }
       val pi = PendingIntent.getActivity(

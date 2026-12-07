@@ -135,6 +135,16 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
     blurbKey: 'settings.sectionAppearanceBlurb',
     Icon: AppearanceIcon,
     getComponent: () => (require('./pages/AppearanceSettingsScreen') as typeof import('./pages/AppearanceSettingsScreen')).AppearanceSettingsScreen,
+    children: [
+      {
+        // Reached from the Appearance page only where the icon can be
+        // changed (Android, native/MihrabAppIcon.ts).
+        route: 'SettingsAppIcon',
+        titleKey: 'appIcon.title',
+        blurbKey: 'appIcon.blurb',
+        getComponent: () => (require('./pages/AppIconSettingsScreen') as typeof import('./pages/AppIconSettingsScreen')).AppIconSettingsScreen,
+      },
+    ],
   },
   {
     /**

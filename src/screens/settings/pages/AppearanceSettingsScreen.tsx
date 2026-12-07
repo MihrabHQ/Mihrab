@@ -22,6 +22,8 @@ import { AppearanceCard } from '../AppearanceCard';
 import { LanguageCard } from '../LanguageCard';
 import { LanguageModal } from '../LanguageModal';
 import { SettingsPage } from '../SettingsPage';
+import { NestedPageRows } from '../NestedPageRows';
+import { MihrabAppIcon } from '../../../native/MihrabAppIcon';
 import { useKeepLatest } from '../../../hooks/useLatest';
 
 export function AppearanceSettingsScreen() {
@@ -39,6 +41,8 @@ export function AppearanceSettingsScreen() {
       <SettingsPage deferBackRef={deferBack}>
         <AppearanceCard />
         <LanguageCard onOpenLanguagePicker={open} />
+        {/* The app's icon, where it can be changed (Android). */}
+        {MihrabAppIcon ? <NestedPageRows parent="SettingsAppearance" /> : null}
       </SettingsPage>
       <LanguageModal
         visible={languageModal}

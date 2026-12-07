@@ -3773,5 +3773,25 @@
     "continueOnPage": "Continuar en la página {{page}}",
     "followingAyah": "Siguiendo la aleya {{ayah}}",
     "followingPage": "Siguiendo en la página {{page}}"
+  },
+  "appIcon": {
+    "title": "Icono de la app",
+    "blurb": "El icono de tu pantalla de inicio",
+    "sectionSystem": "Al estilo de tu teléfono",
+    "sectionMore": "Más iconos",
+    "forThisPhone": "Para este teléfono",
+    "note": "La pantalla de inicio puede tardar unos segundos en mostrar el icono nuevo. Si desaparece de ella, está en la lista de aplicaciones.",
+    "failed": "No se pudo cambiar el icono.",
+    "defaultA11y": "El icono propio de Mihrab",
+    "optionA11y": "{{name}}, color {{n}} de {{count}}",
+    "design": {
+      "glossy": "Brillante",
+      "hilal": "Hilal",
+      "kaaba": "Kaaba",
+      "dome": "Cúpula dorada",
+      "fanous": "Farol",
+      "tasbih": "Tasbih",
+      "quran": "Corán"
+    }
   }
 }

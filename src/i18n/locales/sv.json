@@ -3770,5 +3770,25 @@
     "continueOnPage": "Fortsätt på sidan {{page}}",
     "followingAyah": "Följer vers {{ayah}}",
     "followingPage": "Följer på sidan {{page}}"
+  },
+  "appIcon": {
+    "title": "Appikon",
+    "blurb": "Ikonen på din hemskärm",
+    "sectionSystem": "I din telefons stil",
+    "sectionMore": "Fler ikoner",
+    "forThisPhone": "För den här telefonen",
+    "note": "Det kan ta några sekunder innan hemskärmen visar den nya ikonen. Om den försvinner från hemskärmen finns den i applistan.",
+    "failed": "Ikonen kunde inte ändras.",
+    "defaultA11y": "Mihrabs egen ikon",
+    "optionA11y": "{{name}}, färg {{n}} av {{count}}",
+    "design": {
+      "glossy": "Blank",
+      "hilal": "Hilal",
+      "kaaba": "Kaba",
+      "dome": "Gyllene kupol",
+      "fanous": "Lykta",
+      "tasbih": "Tasbih",
+      "quran": "Koranen"
+    }
   }
 }

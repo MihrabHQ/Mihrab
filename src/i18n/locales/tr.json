@@ -3770,5 +3770,25 @@
     "continueOnPage": "{{page}}. sayfada devam et",
     "followingAyah": "{{ayah}}. ayet takip ediliyor",
     "followingPage": "{{page}}. sayfada takip ediliyor"
+  },
+  "appIcon": {
+    "title": "Uygulama simgesi",
+    "blurb": "Ana ekranınızdaki simge",
+    "sectionSystem": "Telefonunuzun tarzında",
+    "sectionMore": "Diğer simgeler",
+    "forThisPhone": "Bu telefon için",
+    "note": "Ana ekranın yeni simgeyi göstermesi birkaç saniye sürebilir. Ana ekrandan kaybolursa uygulama listesindedir.",
+    "failed": "Simge değiştirilemedi.",
+    "defaultA11y": "Mihrab'ın kendi simgesi",
+    "optionA11y": "{{name}}, renk {{n}}/{{count}}",
+    "design": {
+      "glossy": "Parlak",
+      "hilal": "Hilal",
+      "kaaba": "Kâbe",
+      "dome": "Altın kubbe",
+      "fanous": "Fener",
+      "tasbih": "Tesbih",
+      "quran": "Kur'an"
+    }
   }
 }

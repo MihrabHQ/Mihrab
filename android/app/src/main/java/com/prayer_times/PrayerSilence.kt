@@ -238,6 +238,27 @@ object PrayerSilence {
     nm.cancel(NOTIFICATION_ID)
   }
 
+  /**
+   * A rule made before the app's icon was a choice names `.MainActivity` as
+   * the activity that configures it. That is now an alias, and it is
+   * switched off when another icon is picked — so before that happens
+   * (AppIconModule) the rule is pointed at the real activity. Nothing else
+   * about the rule changes. Quiet when there is no rule or no access.
+   */
+  fun pointRuleAtApp(ctx: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+    try {
+      val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+      val id = prefs(ctx).getString(KEY_RULE_ID, null) ?: return
+      val rule = nm.getAutomaticZenRule(id) ?: return
+      val want = ComponentName(ctx, AppActivity::class.java)
+      if (rule.configurationActivity == want) return
+      rule.configurationActivity = want
+      nm.updateAutomaticZenRule(id, rule)
+    } catch (_: Throwable) {
+    }
+  }
+
   /** The app's rule, created on first use and re-created if the person deleted it. */
   private fun ensureRule(ctx: Context, nm: NotificationManager): String {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IllegalStateException("no rules below Q")
@@ -246,7 +267,9 @@ object PrayerSilence {
     val rule = AutomaticZenRule(
       RULE_NAME,
       null,
-      ComponentName(ctx, MainActivity::class.java),
+      // The real activity, never `.MainActivity`: that name is the default
+      // launcher alias, switched off while another icon is chosen.
+      ComponentName(ctx, AppActivity::class.java),
       CONDITION_ID,
       null,
       NotificationManager.INTERRUPTION_FILTER_PRIORITY,

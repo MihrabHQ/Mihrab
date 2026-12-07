@@ -244,6 +244,9 @@ android {
         // want anyway — AGP's own defaults (.git, .DS_Store, thumbs.db…)
         // are already in this collection and should stay.
         ignoreAssetsPatterns.addAll([
+            // The icon picker's previews: `require`d from JS
+            // (appIcon/appIcons.generated.ts), so Metro ships them in res/.
+            "!app-icons",
             "!app-icon-square.png",
             // The drill's silent rests: `require`d from JS (rest.ts), so
             // Metro ships them in res/raw. A directory, ignored by name.

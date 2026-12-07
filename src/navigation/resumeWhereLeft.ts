@@ -99,6 +99,7 @@ export const RESTORABLE: Readonly<Record<string, Readonly<Record<string, ParamKi
   LibraryBook: { id: 'string', chapter: 'number' },
   Settings: {},
   SettingsAppearance: {},
+  SettingsAppIcon: {},
   SettingsPrayerTimes: {},
   SettingsLocation: {},
   SettingsNotifications: {},

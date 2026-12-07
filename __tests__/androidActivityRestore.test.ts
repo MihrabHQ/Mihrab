@@ -47,7 +47,9 @@ describe('MainActivity', () => {
       path.join(REPO, 'android/app/src/main/AndroidManifest.xml'),
       'utf-8',
     );
-    const activity = manifest.slice(manifest.indexOf('android:name=".MainActivity"'));
+    // The activity the manifest declares is `.AppActivity` (MainActivity's
+    // subclass); `.MainActivity` there is the default launcher alias.
+    const activity = manifest.slice(manifest.indexOf('android:name=".AppActivity"'));
     expect(activity.slice(0, 600)).toMatch(/android:configChanges="[^"]*uiMode/);
   });
 });

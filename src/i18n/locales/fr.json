@@ -3773,5 +3773,25 @@
     "continueOnPage": "Continuer à la page {{page}}",
     "followingAyah": "Suivi du verset {{ayah}}",
     "followingPage": "Suivi à la page {{page}}"
+  },
+  "appIcon": {
+    "title": "Icône de l'app",
+    "blurb": "L'icône sur votre écran d'accueil",
+    "sectionSystem": "Dans le style de votre téléphone",
+    "sectionMore": "Autres icônes",
+    "forThisPhone": "Pour ce téléphone",
+    "note": "L'écran d'accueil peut mettre quelques secondes à afficher la nouvelle icône. Si elle en disparaît, elle se trouve dans la liste des applications.",
+    "failed": "L'icône n'a pas pu être changée.",
+    "defaultA11y": "L'icône d'origine de Mihrab",
+    "optionA11y": "{{name}}, couleur {{n}} sur {{count}}",
+    "design": {
+      "glossy": "Brillante",
+      "hilal": "Hilal",
+      "kaaba": "Kaaba",
+      "dome": "Dôme doré",
+      "fanous": "Lanterne",
+      "tasbih": "Tasbih",
+      "quran": "Coran"
+    }
   }
 }
