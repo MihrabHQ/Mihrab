@@ -67,6 +67,7 @@ function QuranSurahScreenPage() {
     hifzReview,
     hifzReviewIds,
     hifzPractice,
+    hifzDay,
   } = route.params;
 
   /**
@@ -212,10 +213,11 @@ function QuranSurahScreenPage() {
       from: span.from,
       to: lastSpan.endSurah === surahNumber ? lastSpan.to : ayahCount(surahNumber),
       practice: hifzPractice === true,
+      day: hifzDay === true,
       // What the last sitting missed here, to be seen in the read-over.
       missed: here.flatMap(p => (p.missed ?? []).map(i => i - p.start + portionSpan(p).from)),
     };
-  }, [hifzReview, runKey, hifzPractice, surahNumber]);
+  }, [hifzReview, runKey, hifzPractice, hifzDay, surahNumber]);
   /**
    * …but the muṣḥaf is where a portion is prepared, so the header's
    * control still leads to it during a review — for this visit only. It

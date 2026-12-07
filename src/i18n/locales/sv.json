@@ -3722,6 +3722,20 @@
     "eyeHide": "Dölj det som återstår",
     "eyeShowShort": "Visa",
     "eyeHideShort": "Dölj",
-    "stop": "Stoppa"
+    "stop": "Stoppa",
+    "reciteToday": "Recitera dagens repetition",
+    "testMe": "Förhör mig",
+    "testNone": "Markera mer av det du kan för att bli förhörd på det.",
+    "testCarriedOn": "{{n}} av {{of}} fortsatte rätt.",
+    "bringBackSooner": "Ta tillbaka {{name}} tidigare?",
+    "broughtBack": "{{name}} kommer tillbaka tidigare.",
+    "testProgress": "{{n}} av {{of}}",
+    "testCarryFrom": "Fortsätt från {{name}} {{ayah}}",
+    "testNotHeard": "Så här går den.",
+    "testShow": "Visa",
+    "testNext": "Nästa",
+    "hiddenAyah": "Dold ayah",
+    "summaryAll": "{{count}} ayat hördes.",
+    "summarySome": "{{count}} ayat hördes, {{n}} att titta på: {{list}}."
   }
 }

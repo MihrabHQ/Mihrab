@@ -9,8 +9,9 @@
  * sheet). Leaving the screen, or going back to the read-over, stops it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, AppState, Linking, Pressable, StyleSheet, Vibration, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { MihrabRecite } from '../../native/mihrabRecite';
@@ -65,8 +66,23 @@ function watchAppState() {
   });
 }
 
+/**
+ * Hands-free (§4.8): a short buzz for an āyah heard, two for one with words to
+ * look at. Never speech while reciting — the microphone would hear it.
+ */
+function feel(mark: 'knew' | 'missed') {
+  if (mark === 'knew') Vibration.vibrate(15);
+  else Vibration.vibrate([0, 25, 90, 25]);
+}
+
+let screenReader = false;
+AccessibilityInfo.isScreenReaderEnabled?.().then(on => { screenReader = on; }).catch(() => undefined);
+AccessibilityInfo.addEventListener?.('screenReaderChanged', on => { screenReader = on; });
+
 export function useReviewRecite(opts: {
   reciting: boolean;
+  /** The whole day by ear (§4.1.4): starts by itself, and is hands-free. */
+  day?: boolean;
   surah: number;
   from: number;
   to: number;
@@ -75,7 +91,7 @@ export function useReviewRecite(opts: {
   /** The span was recited to its end; the session's own marks, which state may not have caught up with. */
   onDone: (ayahs: ReadonlyMap<string, AyahMark>) => void;
 }) {
-  const { reciting, surah, from, to, handMarked, onMark, onDone } = opts;
+  const { reciting, surah, from, to, handMarked, onMark, onDone, day = false } = opts;
   const snap = useReciteSnapshot();
   const absFrom = ayahIndexOf(surah, from);
   const absTo = ayahIndexOf(surah, to);
@@ -118,7 +134,7 @@ export function useReviewRecite(opts: {
     let live = true;
     void loadReviewMic().then(on => {
       const phase = appReciteSession()?.getSnapshot().phase;
-      if (live && on && (phase === 'idle' || phase === 'ended')) void start(true);
+      if (live && (on || day) && (phase === 'idle' || phase === 'ended')) void start(true);
     });
     return () => { live = false; };
     // Once per hiding, not on every change of `start`.
@@ -140,15 +156,31 @@ export function useReviewRecite(opts: {
       if (applied.current.get(a) === mark) continue;
       applied.current.set(a, mark);
       onMark(a, mark);
+      if (day || screenReader) feel(mark);
     }
-  }, [mine, snap.ayahs, surah, from, to, handMarked, onMark]);
+  }, [mine, snap.ayahs, surah, from, to, handMarked, onMark, day]);
 
   useEffect(() => {
     if (mine && snap.phase === 'ended' && snap.endedWhy === 'end' && !done.current) {
       done.current = true;
+      if (screenReader) {
+        // One line at the end, never during: the microphone is closed now.
+        const marks = [...snap.ayahs].filter(([k]) => k.startsWith(`${surah}:`));
+        const missed = marks.filter(([, m]) => m === 'missed').map(([k]) => k.split(':')[1]);
+        AccessibilityInfo.announceForAccessibility(
+          missed.length === 0
+            ? i18n.t('recite.summaryAll', { defaultValue: '{{count}} ayahs heard.', count: marks.length })
+            : i18n.t('recite.summarySome', {
+                defaultValue: '{{count}} ayahs heard, {{n}} to look at: {{list}}.',
+                count: marks.length,
+                n: missed.length,
+                list: missed.join(', '),
+              }),
+        );
+      }
       onDone(snap.ayahs);
     }
-  }, [mine, snap.phase, snap.endedWhy, snap.ayahs, onDone]);
+  }, [mine, snap.phase, snap.endedWhy, snap.ayahs, onDone, surah]);
 
   // Back to the read-over: the text is shown, so the microphone has nothing to check.
   useEffect(() => {

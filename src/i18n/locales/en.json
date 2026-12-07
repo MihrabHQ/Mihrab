@@ -3722,6 +3722,20 @@
     "eyeHide": "Hide what is still to come",
     "eyeShowShort": "Show",
     "eyeHideShort": "Hide",
-    "stop": "Stop"
+    "stop": "Stop",
+    "reciteToday": "Recite today's revision",
+    "testMe": "Test me",
+    "testNone": "Mark more of what you hold to be tested on it.",
+    "testCarriedOn": "{{n}} of {{of}} carried on.",
+    "bringBackSooner": "Bring {{name}} back sooner?",
+    "broughtBack": "{{name}} comes back sooner.",
+    "testProgress": "{{n}} of {{of}}",
+    "testCarryFrom": "Carry on from {{name}} {{ayah}}",
+    "testNotHeard": "Here is how it goes.",
+    "testShow": "Show",
+    "testNext": "Next",
+    "hiddenAyah": "Hidden ayah",
+    "summaryAll": "{{count}} ayahs heard.",
+    "summarySome": "{{count}} ayahs heard, {{n}} to look at: {{list}}."
   }
 }

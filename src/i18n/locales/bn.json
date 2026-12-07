@@ -3722,6 +3722,20 @@
     "eyeHide": "বাকি অংশ লুকান",
     "eyeShowShort": "দেখান",
     "eyeHideShort": "লুকান",
-    "stop": "থামান"
+    "stop": "থামান",
+    "reciteToday": "আজকের রিভিশন তিলাওয়াত করুন",
+    "testMe": "আমাকে পরীক্ষা করুন",
+    "testNone": "পরীক্ষা দিতে আপনার মুখস্থ অংশ থেকে আরও চিহ্নিত করুন।",
+    "testCarriedOn": "{{of}}টির মধ্যে {{n}}টি চালিয়ে যেতে পেরেছেন।",
+    "bringBackSooner": "{{name}} আরও আগে ফিরিয়ে আনবেন?",
+    "broughtBack": "{{name}} আরও আগে ফিরে আসবে।",
+    "testProgress": "{{of}}টির মধ্যে {{n}}",
+    "testCarryFrom": "{{name}} {{ayah}} থেকে চালিয়ে যান",
+    "testNotHeard": "এটি এভাবে যায়।",
+    "testShow": "দেখান",
+    "testNext": "পরবর্তী",
+    "hiddenAyah": "লুকানো আয়াত",
+    "summaryAll": "{{count}}টি আয়াত শোনা হয়েছে।",
+    "summarySome": "{{count}}টি আয়াত শোনা হয়েছে, {{n}}টি দেখার মতো: {{list}}।"
   }
 }

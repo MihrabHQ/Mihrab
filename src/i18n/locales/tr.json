@@ -3722,6 +3722,20 @@
     "eyeHide": "Gelecek kısmı gizle",
     "eyeShowShort": "Göster",
     "eyeHideShort": "Gizle",
-    "stop": "Durdur"
+    "stop": "Durdur",
+    "reciteToday": "Bugünkü tekrarı okuyun",
+    "testMe": "Beni sına",
+    "testNone": "Sınanmak için ezberinizden daha fazlasını işaretleyin.",
+    "testCarriedOn": "{{of}} yerden {{n}} tanesi devam ettirildi.",
+    "bringBackSooner": "{{name}} daha erken geri gelsin mi?",
+    "broughtBack": "{{name}} daha erken geri gelecek.",
+    "testProgress": "{{of}} içinden {{n}}",
+    "testCarryFrom": "{{name}} {{ayah}} ayetinden devam edin",
+    "testNotHeard": "Böyle devam ediyor.",
+    "testShow": "Göster",
+    "testNext": "Sonraki",
+    "hiddenAyah": "Gizli ayet",
+    "summaryAll": "{{count}} ayet duyuldu.",
+    "summarySome": "{{count}} ayet duyuldu, bakılacak {{n}} ayet: {{list}}."
   }
 }

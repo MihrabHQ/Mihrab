@@ -290,6 +290,15 @@ export function RootNavigator() {
         })}
       />
       <Stack.Screen
+        name="HifzTest"
+        getComponent={() => (require('../screens/quran/HifzTestScreen') as typeof import('../screens/quran/HifzTestScreen')).HifzTestScreen}
+        options={() => ({
+          title: quranT('recite.testMe', 'Test me'),
+          headerLargeTitle: false,
+          contentStyle: edgeToEdge,
+        })}
+      />
+      <Stack.Screen
         name="Hifz"
         getComponent={() => (require('../screens/quran/HifzScreen') as typeof import('../screens/quran/HifzScreen')).HifzScreen}
         options={() => ({

@@ -81,6 +81,7 @@ import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { reciteAll, reviewPortions, suggestedGrade, useHifzGradeChoices, useHifzLaid } from './HifzEntry';
 import { clearUnconfirmed, joinSittings, useUnconfirmed } from '../../quran/recite/hifzSittings';
+import { reciteAvailable } from '../../quran/recite/useReviewRecite';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
 
@@ -403,6 +404,40 @@ function HifzScreenPage() {
             <Text style={[styles.note, { color: palette.muted }]}>
               {t('hifz.more', { defaultValue: '{{count}} more tomorrow', count: more })}
             </Text>
+          ) : null}
+          {/* By ear (recitation listening, §4.1.4–5): the whole day without a
+              tap between rows, and being tested from anywhere. */}
+          {reciteAvailable() && !hifz.pausedAt ? (
+            <View style={styles.listenRow}>
+              {shown.length > 0 ? (
+                <Pressable
+                  testID="hifz-recite-today"
+                  accessibilityRole="button"
+                  onPress={() => {
+                    const all = shown.flatMap(run => run.portions);
+                    const first = all[0];
+                    if (!first) return;
+                    const span = portionSpan(first);
+                    navigation.navigate('QuranSurah', {
+                      surahNumber: span.surah,
+                      scrollToAyah: span.from,
+                      hifzReview: first.id,
+                      ...(all.length > 1 ? { hifzReviewIds: all.map(p => p.id) } : {}),
+                      hifzDay: true,
+                    });
+                  }}
+                  style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+                  <Text style={[styles.showAllText, { color: ink }]}>{t('recite.reciteToday', "Recite today's revision")}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                testID="hifz-test-me"
+                accessibilityRole="button"
+                onPress={() => navigation.navigate('HifzTest')}
+                style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+                <Text style={[styles.showAllText, { color: ink }]}>{t('recite.testMe', 'Test me')}</Text>
+              </Pressable>
+            </View>
           ) : null}
           {/* The week ahead: seven days' pages, so the plan can be seen. */}
           {!hifz.pausedAt ? (
@@ -1035,6 +1070,7 @@ const styles = StyleSheet.create({
   juzFill: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   juzNumber: { fontSize: TYPE.caption.fontSize, fontVariant: ['tabular-nums'], paddingBottom: 2 },
   pressed: { opacity: 0.6 },
+  listenRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.md },
 });
 
 /** Inside `ArabicUiScope`: Arabic and mirrored when Settings › Appearance asks for the Qur'an pages in Arabic. */

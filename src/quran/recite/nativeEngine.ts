@@ -100,6 +100,8 @@ export async function wordsForPlace(where: ReciteWhere): Promise<ExpectedWord[]>
       const first = ayahIndexOf(where.surah, where.from);
       return expectedWords(await ayahTexts(first, ayahIndexOf(where.surah, ayahCount(where.surah))));
     }
+    case 'test':
+      return expectedWords(await ayahTexts(where.place, where.place + 2));
     case 'mushaf': {
       // The pages on screen and the next: their āyahs' words, kept to the
       // words those pages show.

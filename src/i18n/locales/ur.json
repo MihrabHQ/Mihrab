@@ -3722,6 +3722,20 @@
     "eyeHide": "آگے کا حصہ چھپائیں",
     "eyeShowShort": "دکھائیں",
     "eyeHideShort": "چھپائیں",
-    "stop": "روکیں"
+    "stop": "روکیں",
+    "reciteToday": "آج کی دہرائی کی تلاوت کریں",
+    "testMe": "میرا امتحان لیں",
+    "testNone": "امتحان کے لیے اپنے حفظ میں سے مزید نشان لگائیں۔",
+    "testCarriedOn": "{{of}} میں سے {{n}} آگے بڑھائے۔",
+    "bringBackSooner": "{{name}} کو جلد واپس لائیں؟",
+    "broughtBack": "{{name}} جلد واپس آئے گا۔",
+    "testProgress": "{{of}} میں سے {{n}}",
+    "testCarryFrom": "{{name}} {{ayah}} سے آگے پڑھیں",
+    "testNotHeard": "یہ یوں آگے چلتی ہے۔",
+    "testShow": "دکھائیں",
+    "testNext": "اگلا",
+    "hiddenAyah": "چھپی ہوئی آیت",
+    "summaryAll": "{{count}} آیات سنی گئیں۔",
+    "summarySome": "{{count}} آیات سنی گئیں، {{n}} دیکھنے کے لیے: {{list}}۔"
   }
 }

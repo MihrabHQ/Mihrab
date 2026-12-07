@@ -3725,6 +3725,20 @@
     "eyeHide": "Masquer la suite",
     "eyeShowShort": "Afficher",
     "eyeHideShort": "Masquer",
-    "stop": "Arrêter"
+    "stop": "Arrêter",
+    "reciteToday": "Réciter la révision du jour",
+    "testMe": "Interrogez-moi",
+    "testNone": "Marquez davantage de ce que vous savez pour être interrogé dessus.",
+    "testCarriedOn": "{{n}} sur {{of}} poursuivis.",
+    "bringBackSooner": "Faire revenir {{name}} plus tôt ?",
+    "broughtBack": "{{name}} reviendra plus tôt.",
+    "testProgress": "{{n}} sur {{of}}",
+    "testCarryFrom": "Poursuivez à partir de {{name}} {{ayah}}",
+    "testNotHeard": "Voici la suite.",
+    "testShow": "Afficher",
+    "testNext": "Suivant",
+    "hiddenAyah": "Verset masqué",
+    "summaryAll": "{{count}} versets entendus.",
+    "summarySome": "{{count}} versets entendus, {{n}} à revoir : {{list}}."
   }
 }

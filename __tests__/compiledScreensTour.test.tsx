@@ -130,6 +130,7 @@ const SCREENS: Screen[] = [
   { route: 'QuranSurah', get: () => require('../src/screens/QuranSurahScreen').QuranSurahScreen, params: { surahNumber: 1 } },
   { route: 'QuranListen', get: () => require('../src/screens/quran/TilawahScreen').TilawahScreen },
   { route: 'Hifz', get: () => require('../src/screens/quran/HifzScreen').HifzScreen },
+  { route: 'HifzTest', get: () => require('../src/screens/quran/HifzTestScreen').HifzTestScreen },
   { route: 'Khatmah', get: () => require('../src/screens/quran/KhatmahScreen').KhatmahScreen },
   { route: 'QuranTajweed', get: () => require('../src/quran/tajweed/TajweedGuideScreen').TajweedGuideScreen },
   { route: 'QuranRoot', get: () => require('../src/screens/quran/QuranRootScreen').QuranRootScreen, params: { root: 'رحم' } },

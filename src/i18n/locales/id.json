@@ -3722,6 +3722,20 @@
     "eyeHide": "Sembunyikan yang belum dibaca",
     "eyeShowShort": "Tampilkan",
     "eyeHideShort": "Sembunyikan",
-    "stop": "Berhenti"
+    "stop": "Berhenti",
+    "reciteToday": "Bacakan murajaah hari ini",
+    "testMe": "Uji saya",
+    "testNone": "Tandai lebih banyak hafalan Anda untuk diuji.",
+    "testCarriedOn": "{{n}} dari {{of}} dilanjutkan.",
+    "bringBackSooner": "Kembalikan {{name}} lebih cepat?",
+    "broughtBack": "{{name}} akan kembali lebih cepat.",
+    "testProgress": "{{n}} dari {{of}}",
+    "testCarryFrom": "Lanjutkan dari {{name}} {{ayah}}",
+    "testNotHeard": "Begini lanjutannya.",
+    "testShow": "Tampilkan",
+    "testNext": "Berikutnya",
+    "hiddenAyah": "Ayat tersembunyi",
+    "summaryAll": "{{count}} ayat terdengar.",
+    "summarySome": "{{count}} ayat terdengar, {{n}} perlu dilihat: {{list}}."
   }
 }

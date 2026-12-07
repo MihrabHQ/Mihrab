@@ -3831,6 +3831,20 @@
     "eyeHide": "Скрыть то, что впереди",
     "eyeShowShort": "Показать",
     "eyeHideShort": "Скрыть",
-    "stop": "Стоп"
+    "stop": "Стоп",
+    "reciteToday": "Прочитать сегодняшнее повторение",
+    "testMe": "Проверь меня",
+    "testNone": "Отметьте больше выученного, чтобы по нему проверять.",
+    "testCarriedOn": "Продолжено {{n}} из {{of}}.",
+    "bringBackSooner": "Вернуть {{name}} раньше?",
+    "broughtBack": "{{name}} вернётся раньше.",
+    "testProgress": "{{n}} из {{of}}",
+    "testCarryFrom": "Продолжите с {{name}} {{ayah}}",
+    "testNotHeard": "Вот как дальше.",
+    "testShow": "Показать",
+    "testNext": "Далее",
+    "hiddenAyah": "Скрытый аят",
+    "summaryAll": "Услышано аятов: {{count}}.",
+    "summarySome": "Услышано аятов: {{count}}, посмотреть {{n}}: {{list}}."
   }
 }

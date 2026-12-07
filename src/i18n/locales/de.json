@@ -3722,6 +3722,20 @@
     "eyeHide": "Ausblenden, was noch kommt",
     "eyeShowShort": "Zeigen",
     "eyeHideShort": "Ausblenden",
-    "stop": "Stopp"
+    "stop": "Stopp",
+    "reciteToday": "Heutige Wiederholung rezitieren",
+    "testMe": "Prüf mich",
+    "testNone": "Markiere mehr von dem, was du auswendig kannst, um darin geprüft zu werden.",
+    "testCarriedOn": "{{n}} von {{of}} fortgesetzt.",
+    "bringBackSooner": "{{name}} früher wiederholen?",
+    "broughtBack": "{{name}} kommt früher wieder.",
+    "testProgress": "{{n}} von {{of}}",
+    "testCarryFrom": "Mach weiter ab {{name}} {{ayah}}",
+    "testNotHeard": "So geht es weiter.",
+    "testShow": "Zeigen",
+    "testNext": "Weiter",
+    "hiddenAyah": "Verborgene Aya",
+    "summaryAll": "{{count}} Ayas gehört.",
+    "summarySome": "{{count}} Ayas gehört, {{n}} zum Ansehen: {{list}}."
   }
 }

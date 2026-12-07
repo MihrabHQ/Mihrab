@@ -3722,6 +3722,20 @@
     "eyeHide": "隐藏后面的内容",
     "eyeShowShort": "显示",
     "eyeHideShort": "隐藏",
-    "stop": "停止"
+    "stop": "停止",
+    "reciteToday": "诵读今天的复习",
+    "testMe": "测试我",
+    "testNone": "请多标记一些已背诵的内容，以便进行测试。",
+    "testCarriedOn": "{{of}} 处中接续了 {{n}} 处。",
+    "bringBackSooner": "让 {{name}} 更早回来复习？",
+    "broughtBack": "{{name}} 会更早回来复习。",
+    "testProgress": "第 {{n}} / {{of}}",
+    "testCarryFrom": "从 {{name}} {{ayah}} 接着诵读",
+    "testNotHeard": "接下来是这样的。",
+    "testShow": "显示",
+    "testNext": "下一处",
+    "hiddenAyah": "隐藏的经文",
+    "summaryAll": "听到了 {{count}} 节经文。",
+    "summarySome": "听到了 {{count}} 节经文，{{n}} 节需要再看：{{list}}。"
   }
 }

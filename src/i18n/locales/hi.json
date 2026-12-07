@@ -3722,6 +3722,20 @@
     "eyeHide": "आगे का हिस्सा छिपाएँ",
     "eyeShowShort": "दिखाएँ",
     "eyeHideShort": "छिपाएँ",
-    "stop": "रोकें"
+    "stop": "रोकें",
+    "reciteToday": "आज का रिवीज़न तिलावत करें",
+    "testMe": "मेरा टेस्ट लें",
+    "testNone": "टेस्ट के लिए अपने याद किए हुए हिस्से में से और चिह्नित करें।",
+    "testCarriedOn": "{{of}} में से {{n}} आगे बढ़ाए।",
+    "bringBackSooner": "{{name}} को जल्दी वापस लाएँ?",
+    "broughtBack": "{{name}} जल्दी वापस आएगा।",
+    "testProgress": "{{of}} में से {{n}}",
+    "testCarryFrom": "{{name}} {{ayah}} से आगे बढ़ें",
+    "testNotHeard": "यह ऐसे चलती है।",
+    "testShow": "दिखाएँ",
+    "testNext": "अगला",
+    "hiddenAyah": "छिपी आयत",
+    "summaryAll": "{{count}} आयतें सुनी गईं।",
+    "summarySome": "{{count}} आयतें सुनी गईं, {{n}} देखने लायक: {{list}}।"
   }
 }

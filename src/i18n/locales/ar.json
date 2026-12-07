@@ -3780,6 +3780,20 @@
     "eyeHide": "أخفِ ما بقي",
     "eyeShowShort": "أظهر",
     "eyeHideShort": "أخفِ",
-    "stop": "إيقاف"
+    "stop": "إيقاف",
+    "reciteToday": "اتلُ مراجعة اليوم",
+    "testMe": "اختبرني",
+    "testNone": "حدّد المزيد مما تحفظه لتُختبر فيه.",
+    "testCarriedOn": "أكملتَ {{n}} من {{of}}.",
+    "bringBackSooner": "أتعيد {{name}} أبكر؟",
+    "broughtBack": "ستعود {{name}} أبكر.",
+    "testProgress": "{{n}} من {{of}}",
+    "testCarryFrom": "أكمل من {{name}} {{ayah}}",
+    "testNotHeard": "هكذا تكون.",
+    "testShow": "أظهر",
+    "testNext": "التالي",
+    "hiddenAyah": "آية مخفية",
+    "summaryAll": "سُمعت {{count}} آيات.",
+    "summarySome": "سُمعت {{count}} آيات، و{{n}} للمراجعة: {{list}}."
   }
 }

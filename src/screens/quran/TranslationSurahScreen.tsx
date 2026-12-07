@@ -190,6 +190,8 @@ type Props = {
     from: number;
     to: number;
     practice?: boolean;
+    /** The whole day by ear: opens hidden and listening (§4.1.4). */
+    day?: boolean;
     /** Ayahs of this surah the last sitting missed: marked in the read-over. */
     missed?: number[];
   };
@@ -430,6 +432,7 @@ export function TranslationSurahScreen({
         hifzReview: next.id,
         ...(rest.length > 1 ? { hifzReviewIds: rest } : {}),
         ...(hifzReview?.practice ? { hifzPractice: true } : {}),
+        ...(hifzReview?.day ? { hifzDay: true } : {}),
       });
       return;
     }
@@ -475,8 +478,9 @@ export function TranslationSurahScreen({
     setHandMarked(new Set());
   }, [quran.prefs.hideMode, surahNumber, hifzReview?.id]);
   useEffect(() => {
-    setReciting(false);
-  }, [surahNumber, hifzReview?.id]);
+    // The whole day by ear opens each surah already hidden and listening.
+    setReciting(hifzReview?.day === true);
+  }, [surahNumber, hifzReview?.id, hifzReview?.day]);
 
   const toggleMushaf = useCallback(() => {
     // The toggle swaps the ENTIRE screen (translation list ⇄ mushaf
@@ -998,6 +1002,7 @@ export function TranslationSurahScreen({
   // reader marked is left alone.
   const listen = useReviewRecite({
     reciting: reciting && Boolean(hifzReview),
+    day: hifzReview?.day === true,
     surah: surahNumber,
     from: hifzReview?.from ?? 1,
     to: hifzReview?.to ?? 1,

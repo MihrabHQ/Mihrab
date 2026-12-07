@@ -3725,6 +3725,20 @@
     "eyeHide": "Ocultar lo que falta",
     "eyeShowShort": "Mostrar",
     "eyeHideShort": "Ocultar",
-    "stop": "Detener"
+    "stop": "Detener",
+    "reciteToday": "Recitar el repaso de hoy",
+    "testMe": "Ponme a prueba",
+    "testNone": "Marca más de lo que sabes de memoria para que te examine.",
+    "testCarriedOn": "Continuaste {{n}} de {{of}}.",
+    "bringBackSooner": "¿Traer {{name}} antes?",
+    "broughtBack": "{{name}} volverá antes.",
+    "testProgress": "{{n}} de {{of}}",
+    "testCarryFrom": "Continúa desde {{name}} {{ayah}}",
+    "testNotHeard": "Así sigue.",
+    "testShow": "Mostrar",
+    "testNext": "Siguiente",
+    "hiddenAyah": "Aleya oculta",
+    "summaryAll": "{{count}} aleyas oídas.",
+    "summarySome": "{{count}} aleyas oídas, {{n}} para revisar: {{list}}."
   }
 }

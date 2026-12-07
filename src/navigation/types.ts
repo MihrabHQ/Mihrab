@@ -86,6 +86,12 @@ export type RootStackParamList = {
      * asking how it went, so nothing is recorded and the schedule stands.
      */
     hifzPractice?: boolean;
+    /**
+     * With `hifzReview`: the whole day by ear (recitation listening, §4.1.4)
+     * — each surah opens hidden and listening, and one sheet at the end
+     * grades the day.
+     */
+    hifzDay?: boolean;
   };
   /** The tajwīd colours explained — the legend, rule by rule. */
   QuranTajweed: undefined;
@@ -108,6 +114,8 @@ export type RootStackParamList = {
   Khatmah: undefined;
   /** What is known by heart and its revision (#121); the row on the Qur'an tab leads here. */
   Hifz: undefined;
+  /** "Test me" (recitation listening, §4.1.5): carry on from five places in what is held. */
+  HifzTest: undefined;
   Onboarding: undefined;
   Backup: undefined;
   Fasting: undefined;
