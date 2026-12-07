@@ -3696,6 +3696,20 @@
   },
   "recite": {
     "downloadDone": "Listening to recitation is on this device. Your voice never leaves it.",
-    "newerModel": "This recitation model is for a newer Mihrab. Update the app to use it."
+    "newerModel": "This recitation model is for a newer Mihrab. Update the app to use it.",
+    "micOn": "Listen while I recite",
+    "micOff": "Stop listening",
+    "listening": "Listening — recite from memory",
+    "preparing": "Getting ready to listen…",
+    "stuck": "Take your time — tap the ayah to see it.",
+    "needsMic": "Mihrab needs the microphone to listen.",
+    "micBusy": "Another app is using the microphone.",
+    "couldNotStart": "Listening could not start.",
+    "firstTitle": "Recite aloud and Mihrab follows you",
+    "firstPrivate": "Your voice never leaves this phone, and nothing is recorded.",
+    "firstLimits": "It hears words, not vowels or tajwīd, and it hears whoever is nearest.",
+    "download": "Download",
+    "firstSize": "{{mb}} MB, once",
+    "noSound": "No sound is coming from the microphone."
   }
 }

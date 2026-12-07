@@ -3695,7 +3695,21 @@
     "wordByWordSub": "Ayet görünümünde her ayet kelime kelime, her kelimenin altında anlamı ya da kökü ile. Yalnızca Hafs. Açıldığında, cihazda yoksa kelime verileri (yaklaşık 5 MB) indirilir."
   },
   "recite": {
-    "downloadDone": "Okuyuşu dinleme bu cihazda. Sesin hiçbir zaman buradan çıkmaz.",
-    "newerModel": "Bu okuyuş modeli Mihrab'ın daha yeni bir sürümü için. Kullanmak için uygulamayı güncelle."
+    "downloadDone": "Okuyuşu dinleme bu cihazda. Sesiniz hiçbir zaman buradan çıkmaz.",
+    "newerModel": "Bu okuyuş modeli Mihrab'ın daha yeni bir sürümü için. Kullanmak için uygulamayı güncelleyin.",
+    "micOn": "Ben okurken dinle",
+    "micOff": "Dinlemeyi durdur",
+    "listening": "Dinliyor — ezberden okuyun",
+    "preparing": "Dinlemeye hazırlanıyor…",
+    "stuck": "Acele etmeyin — görmek için ayete dokunun.",
+    "needsMic": "Mihrab'ın dinlemek için mikrofona ihtiyacı var.",
+    "micBusy": "Mikrofonu başka bir uygulama kullanıyor.",
+    "couldNotStart": "Dinleme başlatılamadı.",
+    "firstTitle": "Sesli okuyun, Mihrab sizi takip etsin",
+    "firstPrivate": "Sesiniz bu telefondan hiç çıkmaz ve hiçbir şey kaydedilmez.",
+    "firstLimits": "Kelimeleri duyar; harekeleri ya da tecvidi duymaz ve en yakındaki kişiyi duyar.",
+    "download": "İndir",
+    "firstSize": "{{mb}} MB, bir kez",
+    "noSound": "Mikrofondan ses gelmiyor."
   }
 }

@@ -49,6 +49,8 @@ export type SessionSnapshot = {
   stuck: boolean;
   stepAside: boolean;
   stillReciting: boolean;
+  /** The microphone has sent exact silence for ten seconds (muted at the system level). */
+  silentInput: boolean;
   resumable: { where: ReciteWhere; cursor: WordKey | null; at: number } | null;
   reason: SessionReason | null;
   endedWhy: StopWhy | null;
@@ -76,6 +78,7 @@ export type ReciteEngine = {
   onWindow(cb: (w: ReciteWindow) => void): () => void;
   onLevel(cb: (level: number) => void): () => void;
   onInterrupted(cb: () => void): () => void;
+  onSilentInput?(cb: () => void): () => void;
 };
 
 export type ReciteClock = {
@@ -97,7 +100,7 @@ export type SessionDeps = {
 
 const IDLE: SessionSnapshot = {
   phase: 'idle', where: null, level: 0, words: [], ayahs: new Map(), cursor: null,
-  stuck: false, stepAside: false, stillReciting: false, resumable: null, reason: null, endedWhy: null,
+  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, endedWhy: null,
 };
 
 /** Unload the model this long after a session ends. */
@@ -209,7 +212,10 @@ export function createSession(deps: SessionDeps) {
     });
     if (frames.length > 6000) frames = frames.slice(-6000);
     refNow = reference();
-    if (speaking(t - HOP_S * 2, t)) lastSpeechT = t;
+    if (speaking(t - HOP_S * 2, t)) {
+      lastSpeechT = t;
+      if (snap.silentInput) set({ silentInput: false });
+    }
 
     const events = step(follower, { logp: w.logp, T: w.T, end: t }, {
       relocate: speaking(t - RELOCATE_AFTER_S, t),
@@ -224,7 +230,9 @@ export function createSession(deps: SessionDeps) {
     }
     // With the text hidden, silence is being stuck too (plan E4).
     const hidden = snap.where?.kind === 'review' || snap.where?.kind === 'test' || (snap.where?.kind === 'ayahs' && snap.where.hidden);
-    if (hidden && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {
+    // Not before the reciter has begun: silence then is someone getting ready.
+    const begun = lastHeardT > 0 || lastSpeechT > 0;
+    if (hidden && begun && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {
       stuck = true;
       stucks += 1;
       stuckIn.add(cursorOf(follower));
@@ -310,6 +318,7 @@ export function createSession(deps: SessionDeps) {
       engine.onWindow(onWindow),
       engine.onLevel(level => set({ level })),
       engine.onInterrupted(() => end('interrupted')),
+      ...(engine.onSilentInput ? [engine.onSilentInput(() => set({ silentInput: true }))] : []),
     ];
     try {
       await engine.start();

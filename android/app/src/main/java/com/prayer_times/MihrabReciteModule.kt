@@ -50,7 +50,14 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
 
   override fun getName(): String = NAME
 
-  private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
+  /**
+   * ONNX Runtime carries Microsoft's 1DS telemetry on Android. It cannot send
+   * from here (its HTTP client is never set up), and it is switched off
+   * anyway, before the first session: no telemetry, ever (AGENTS.md).
+   */
+  private val env: OrtEnvironment by lazy {
+    OrtEnvironment.getEnvironment().also { it.setTelemetry(false) }
+  }
   @Volatile private var session: OrtSession? = null
 
   private val ring = FloatArray(SR * RING_S)
@@ -262,6 +269,7 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
       Log.w(NAME, "hop failed: ${e.javaClass.simpleName}")
     }
     val spent = SystemClock.elapsedRealtime() - t0
+    if (BuildConfig.DEBUG) Log.d(NAME, "hop: samples=$written scored=$lastScored ms=$spent")
     if (running) h.postDelayed({ hop(h, hopMs, perPause) }, maxOf(10L, hopMs - spent))
   }
 

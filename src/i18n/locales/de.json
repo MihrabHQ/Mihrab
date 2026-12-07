@@ -3696,6 +3696,20 @@
   },
   "recite": {
     "downloadDone": "Das Mithören der Rezitation ist auf diesem Gerät. Deine Stimme verlässt es nie.",
-    "newerModel": "Dieses Rezitationsmodell ist für ein neueres Mihrab. Aktualisiere die App, um es zu nutzen."
+    "newerModel": "Dieses Rezitationsmodell ist für ein neueres Mihrab. Aktualisiere die App, um es zu nutzen.",
+    "micOn": "Zuhören, während ich rezitiere",
+    "micOff": "Zuhören beenden",
+    "listening": "Hört zu — rezitiere aus dem Gedächtnis",
+    "preparing": "Zuhören wird vorbereitet…",
+    "stuck": "Lass dir Zeit — tippe auf die Aya, um sie zu sehen.",
+    "needsMic": "Mihrab braucht das Mikrofon, um zuzuhören.",
+    "micBusy": "Eine andere App verwendet das Mikrofon.",
+    "couldNotStart": "Das Zuhören konnte nicht starten.",
+    "firstTitle": "Rezitiere laut, und Mihrab folgt dir",
+    "firstPrivate": "Deine Stimme verlässt dieses Telefon nie, und nichts wird aufgenommen.",
+    "firstLimits": "Es hört Wörter, keine Vokale oder Tajwīd, und es hört, wer am nächsten ist.",
+    "download": "Herunterladen",
+    "firstSize": "{{mb}} MB, einmalig",
+    "noSound": "Vom Mikrofon kommt kein Ton."
   }
 }

@@ -3696,6 +3696,20 @@
   },
   "recite": {
     "downloadDone": "Fitur mendengarkan bacaan sudah ada di perangkat ini. Suara Anda tidak pernah keluar darinya.",
-    "newerModel": "Model bacaan ini untuk Mihrab versi yang lebih baru. Perbarui aplikasi untuk menggunakannya."
+    "newerModel": "Model bacaan ini untuk Mihrab versi yang lebih baru. Perbarui aplikasi untuk menggunakannya.",
+    "micOn": "Dengarkan saat saya membaca",
+    "micOff": "Berhenti mendengarkan",
+    "listening": "Mendengarkan — bacalah dari hafalan",
+    "preparing": "Bersiap mendengarkan…",
+    "stuck": "Santai saja — ketuk ayat untuk melihatnya.",
+    "needsMic": "Mihrab memerlukan mikrofon untuk mendengarkan.",
+    "micBusy": "Aplikasi lain sedang memakai mikrofon.",
+    "couldNotStart": "Tidak dapat mulai mendengarkan.",
+    "firstTitle": "Bacalah dengan suara keras dan Mihrab mengikuti Anda",
+    "firstPrivate": "Suara Anda tidak pernah keluar dari ponsel ini, dan tidak ada yang direkam.",
+    "firstLimits": "Ia mendengar kata, bukan harakat atau tajwid, dan mendengar siapa pun yang paling dekat.",
+    "download": "Unduh",
+    "firstSize": "{{mb}} MB, sekali saja",
+    "noSound": "Tidak ada suara dari mikrofon."
   }
 }

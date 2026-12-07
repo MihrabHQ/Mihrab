@@ -23,6 +23,12 @@ import { HIFZ_COLOR, hifzInk, portionSpan } from '../../quran/hifz';
 import { ayahIndexOf } from '../../quran/ayahIndex';
 import { hifzSurahName } from '../../quran/hifzLabels';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
+import {
+  ReciteFirstSheet,
+  ReciteMicButton,
+  useReciteLine,
+  useReviewRecite,
+} from '../../quran/recite/useReviewRecite';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   FlatList,
@@ -374,6 +380,8 @@ export function TranslationSurahScreen({
    * again and recited once more before it is.
    */
   const [marks, setMarks] = useState<ReadonlyMap<number, 'missed' | 'knew'>>(new Map());
+  /** Āyahs the reader marked by hand this sitting: listening never changes these. */
+  const [handMarked, setHandMarked] = useState<ReadonlySet<number>>(new Set());
   /** The review's grade sheet, open once the reader says they are done. */
   const [reviewGrading, setReviewGrading] = useState(false);
   /**
@@ -420,6 +428,7 @@ export function TranslationSurahScreen({
     // Reset per-surah reveal state when hide mode or surah changes.
     setRevealed(new Set());
     setMarks(new Map());
+    setHandMarked(new Set());
   }, [quran.prefs.hideMode, surahNumber, hifzReview?.id]);
   useEffect(() => {
     setReciting(false);
@@ -906,8 +915,10 @@ export function TranslationSurahScreen({
         .filter(([a, m]) => m === 'missed' && a >= hifzReview.from && a <= hifzReview.to)
         .map(([a]) => a)
     : [];
-  const markAyah = (a: number, m: 'missed' | 'knew') =>
+  const markAyah = (a: number, m: 'missed' | 'knew') => {
     setMarks(prev => new Map(prev).set(a, m));
+    setHandMarked(prev => new Set(prev).add(a));
+  };
   const reciteMissedAgain = () =>
     // Hidden again, to be recited once more; the mark stays until the
     // reader marks the ayah anew.
@@ -919,6 +930,28 @@ export function TranslationSurahScreen({
       }
       return next;
     });
+  // Listening (docs/quran-recite-build.md §4.3): a second hand on the same
+  // marks. An āyah it decides is revealed and marked as a tap would; one the
+  // reader marked is left alone.
+  const listen = useReviewRecite({
+    reciting: reciting && Boolean(hifzReview),
+    surah: surahNumber,
+    from: hifzReview?.from ?? 1,
+    to: hifzReview?.to ?? 1,
+    handMarked,
+    onMark: (a, m) => {
+      setMarks(prev => new Map(prev).set(a, m));
+      setRevealed(prev => {
+        const next = new Set(prev).add(a);
+        for (const j of joinedTo(a)) next.add(j);
+        return next;
+      });
+    },
+    onDone: () => {
+      if (hifzReview && !hifzReview.practice) setReviewGrading(true);
+    },
+  });
+  const listenLine = useReciteLine(listen.snap);
   const reviewChecked = hifzReview
     ? [...revealed].filter(a => a >= hifzReview.from && a <= hifzReview.to).length
     : 0;
@@ -1489,11 +1522,12 @@ export function TranslationSurahScreen({
                     })}
               </Text>
               <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={1}>
-                {t('hifz.reviewChecked', {
-                  defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
-                  done: reviewChecked,
-                  total: hifzReview.to - hifzReview.from + 1,
-                })}
+                {listenLine ??
+                  t('hifz.reviewChecked', {
+                    defaultValue: '{{done}} of {{total}} checked — tap an ayah to check it',
+                    done: reviewChecked,
+                    total: hifzReview.to - hifzReview.from + 1,
+                  })}
               </Text>
               <View style={styles.reviewActions}>
                 {/* Back to the read-over. Nothing is recorded by looking;
@@ -1511,6 +1545,13 @@ export function TranslationSurahScreen({
                     {t('hifz.showAgain', 'Show the text')}
                   </Text>
                 </Pressable>
+                {listen.available ? (
+                  <ReciteMicButton
+                    active={listen.active}
+                    level={listen.snap?.level ?? 0}
+                    onPress={() => (listen.active ? listen.stop() : void listen.start())}
+                  />
+                ) : null}
                 {missed.length > 0 ? (
                   <Pressable
                     accessibilityRole="button"
@@ -1567,6 +1608,9 @@ export function TranslationSurahScreen({
             </View>
           )}
         </View>
+      ) : null}
+      {listen.available ? (
+        <ReciteFirstSheet visible={listen.firstSheet} onClose={() => listen.setFirstSheet(false)} />
       ) : null}
       {hifzReview ? (
         <ChoiceSheet

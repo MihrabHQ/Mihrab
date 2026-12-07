@@ -3699,6 +3699,20 @@
   },
   "recite": {
     "downloadDone": "La escucha de la recitación está en este dispositivo. Tu voz nunca sale de él.",
-    "newerModel": "Este modelo de recitación es para un Mihrab más reciente. Actualiza la app para usarlo."
+    "newerModel": "Este modelo de recitación es para un Mihrab más reciente. Actualiza la app para usarlo.",
+    "micOn": "Escucha mientras recito",
+    "micOff": "Dejar de escuchar",
+    "listening": "Escuchando — recita de memoria",
+    "preparing": "Preparándose para escuchar…",
+    "stuck": "Tómate tu tiempo — toca la aleya para verla.",
+    "needsMic": "Mihrab necesita el micrófono para escuchar.",
+    "micBusy": "Otra app está usando el micrófono.",
+    "couldNotStart": "No se pudo empezar a escuchar.",
+    "firstTitle": "Recita en voz alta y Mihrab te sigue",
+    "firstPrivate": "Tu voz nunca sale de este teléfono y no se graba nada.",
+    "firstLimits": "Oye palabras, no vocales ni tajwīd, y oye a quien esté más cerca.",
+    "download": "Descargar",
+    "firstSize": "{{mb}} MB, una vez",
+    "noSound": "No llega sonido del micrófono."
   }
 }

@@ -9,6 +9,7 @@ import { MihrabRecite, onReciteEvent } from '../../native/mihrabRecite';
 import { ayahAtIndex, ayahCount, ayahIndexOf } from '../ayahIndex';
 import { loadSurah } from '../quran';
 import { HOP_S } from './constants';
+import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
 import { reciteDir, reciteModelPresent } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
@@ -20,6 +21,9 @@ function decode(b64: string, T: number): Float32Array {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length / 4));
 }
+
+/** Debug builds: each window's letters in the log (`adb logcat -s ReactNativeJS`). */
+const RECITE_DEBUG = __DEV__;
 
 let loaded = false;
 let perPause = false;
@@ -55,11 +59,17 @@ export function nativeReciteEngine(): ReciteEngine | null {
     start: () => m.start(HOP_S * 1000, perPause),
     stop: () => m.stop(),
     onWindow: cb =>
-      onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w =>
-        cb({ logp: decode(w.logp, w.T), T: w.T, speech: w.speech }),
-      ),
+      onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w => {
+        const logp = decode(w.logp, w.T);
+        if (RECITE_DEBUG) {
+          // What the model writes on its own, and how loud the window was: text only, never audio.
+          console.log(`[recite] T=${w.T} loud=${Math.max(0, ...w.speech).toFixed(3)} ${greedyLetters(logp, w.T).join('')}`);
+        }
+        cb({ logp, T: w.T, speech: w.speech });
+      }),
     onLevel: cb => onReciteEvent<{ level: number }>('reciteLevel', e => cb(e.level)),
     onInterrupted: cb => onReciteEvent('reciteInterrupted', () => cb()),
+    onSilentInput: cb => onReciteEvent('reciteSilentInput', () => cb()),
   };
 }
 

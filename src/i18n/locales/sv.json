@@ -3696,6 +3696,20 @@
   },
   "recite": {
     "downloadDone": "Lyssningen på recitation finns på den här enheten. Din röst lämnar den aldrig.",
-    "newerModel": "Den här recitationsmodellen är för en nyare Mihrab. Uppdatera appen för att använda den."
+    "newerModel": "Den här recitationsmodellen är för en nyare Mihrab. Uppdatera appen för att använda den.",
+    "micOn": "Lyssna medan jag reciterar",
+    "micOff": "Sluta lyssna",
+    "listening": "Lyssnar — recitera utantill",
+    "preparing": "Gör redo för att lyssna…",
+    "stuck": "Ta den tid du behöver — tryck på ayahn för att se den.",
+    "needsMic": "Mihrab behöver mikrofonen för att lyssna.",
+    "micBusy": "En annan app använder mikrofonen.",
+    "couldNotStart": "Lyssningen kunde inte starta.",
+    "firstTitle": "Recitera högt så följer Mihrab dig",
+    "firstPrivate": "Din röst lämnar aldrig telefonen, och inget spelas in.",
+    "firstLimits": "Den hör ord, inte vokaler eller tajwīd, och den hör den som är närmast.",
+    "download": "Ladda ner",
+    "firstSize": "{{mb}} MB, en gång",
+    "noSound": "Inget ljud kommer från mikrofonen."
   }
 }

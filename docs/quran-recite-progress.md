@@ -601,3 +601,42 @@ the mirror release does not exist — the maintainer publishes it (M1). Until
 then a download answers "could not reach".
 
 Full suite: 12,093 passed.
+
+### T2 + T3 (Android) and the first of T6 — 2026-12-07 — on branch `recite`
+
+`MihrabReciteModule.kt` (microphone: `VOICE_RECOGNITION`, 16 kHz float,
+a 6 s ring; a hop every 0.4 s: features, ONNX Runtime, the
+log-probabilities and the window's loudness per 100 ms to JavaScript; per
+pause on a slow phone; audio focus lost → interrupted; 10 s of exact
+silence → said so). `recite/ReciteFbank.kt` matches `plain_ort.fbank` to
+under 1e-3 on every value (contract-tests/kotlin, `ReciteFbankTest`).
+`RECORD_AUDIO` in a debug-only manifest; release builds get it in T14.
+`onnxruntime-android` 1.32.0.
+
+Hifz review: a microphone beside "Show the text" (debug builds only,
+`reciteAvailable()`); the āyahs the session decides are revealed and
+marked as a tap would mark them, never one the reader marked by hand; the
+portion's last word opens the grade sheet. Strings in all 13 locales.
+
+On the emulator (arm64, Apple Silicon): the module loads the 18.9 MB model,
+a window arrives every 0.4 s, **a 5 s window takes 30–40 ms** (features and
+model). The emulator's microphone gives exact digital silence even with
+host audio on, so no recitation reached it: **a real-voice test is still
+to do, on the Pixel.** What the silent run did show, fixed:
+
+- silence before the reciter has begun no longer counts as stuck (it had
+  marked āyah 1 missed);
+- ten seconds of exact silence shows "No sound is coming from the
+  microphone."
+
+**Telemetry.** ONNX Runtime's Android build carries Microsoft's 1DS
+telemetry. Creating its environment logs "Android telemetry is unavailable
+because the 1DS Java HttpClient was not initialized" — the app never
+initialises that client, so nothing can be sent — and the module then
+calls `setTelemetry(false)`. To be confirmed on the phone with a network
+capture before T14.
+
+Debug builds log each window's letters and loudness
+(`adb logcat -s ReactNativeJS | grep recite`) — text only, never audio.
+
+Full suite: 12,095 passed.

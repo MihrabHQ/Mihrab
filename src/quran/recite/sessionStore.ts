@@ -9,7 +9,7 @@ import type { ReciteSession, SessionSnapshot } from './session';
 
 const IDLE_SNAPSHOT: SessionSnapshot = {
   phase: 'idle', where: null, level: 0, words: [], ayahs: new Map(), cursor: null,
-  stuck: false, stepAside: false, stillReciting: false, resumable: null, reason: null, endedWhy: null,
+  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, endedWhy: null,
 };
 
 let current: ReciteSession | null = null;

@@ -3696,6 +3696,20 @@
   },
   "recite": {
     "downloadDone": "诵读聆听已保存在此设备上。你的声音永远不会离开它。",
-    "newerModel": "此诵读模型适用于更新版本的 Mihrab。请更新应用后使用。"
+    "newerModel": "此诵读模型适用于更新版本的 Mihrab。请更新应用后使用。",
+    "micOn": "我诵读时聆听",
+    "micOff": "停止聆听",
+    "listening": "正在聆听 — 请凭记忆诵读",
+    "preparing": "正在准备聆听…",
+    "stuck": "不必着急 — 点按经文即可查看。",
+    "needsMic": "Mihrab 需要麦克风才能聆听。",
+    "micBusy": "另一个应用正在使用麦克风。",
+    "couldNotStart": "无法开始聆听。",
+    "firstTitle": "大声诵读，Mihrab 会跟随你",
+    "firstPrivate": "你的声音永远不会离开这部手机，也不会录下任何内容。",
+    "firstLimits": "它听的是词语，不是元音符号或泰吉威德，而且会听最近的人的声音。",
+    "download": "下载",
+    "firstSize": "{{mb}} MB，仅一次",
+    "noSound": "麦克风没有传来声音。"
   }
 }

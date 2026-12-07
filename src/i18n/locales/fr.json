@@ -3698,7 +3698,21 @@
     "wordByWordSub": "Dans la vue par versets, chaque verset mot à mot, avec son sens ou sa racine sous chaque mot. Hafs seulement. L’activer télécharge l’étude des mots (environ 5 Mo) si elle n’est pas sur l’appareil."
   },
   "recite": {
-    "downloadDone": "L’écoute de la récitation est sur cet appareil. Ta voix ne le quitte jamais.",
-    "newerModel": "Ce modèle de récitation est prévu pour un Mihrab plus récent. Mets l’application à jour pour l’utiliser."
+    "downloadDone": "L’écoute de la récitation est sur cet appareil. Votre voix ne le quitte jamais.",
+    "newerModel": "Ce modèle de récitation est prévu pour un Mihrab plus récent. Mettez l’application à jour pour l’utiliser.",
+    "micOn": "Écouter pendant que je récite",
+    "micOff": "Arrêter d’écouter",
+    "listening": "À l’écoute — récitez de mémoire",
+    "preparing": "Préparation de l’écoute…",
+    "stuck": "Prenez votre temps — touchez le verset pour le voir.",
+    "needsMic": "Mihrab a besoin du micro pour écouter.",
+    "micBusy": "Une autre application utilise le micro.",
+    "couldNotStart": "L’écoute n’a pas pu démarrer.",
+    "firstTitle": "Récitez à voix haute et Mihrab vous suit",
+    "firstPrivate": "Votre voix ne quitte jamais ce téléphone, et rien n’est enregistré.",
+    "firstLimits": "Il entend les mots, pas les voyelles ni le tajwīd, et il entend la personne la plus proche.",
+    "download": "Télécharger",
+    "firstSize": "{{mb}} Mo, une seule fois",
+    "noSound": "Aucun son ne vient du micro."
   }
 }

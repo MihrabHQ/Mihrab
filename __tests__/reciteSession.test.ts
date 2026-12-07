@@ -226,18 +226,28 @@ describe('silence and absence', () => {
     speech: [0.001, 0.001, 0.001, 0.001],
   };
 
-  test('six seconds of silence with the text hidden is stuck', async () => {
+  test('silence before the reciter has begun is not stuck, and marks nothing', async () => {
     const t = setup(IKHLAS_WORDS);
     await t.s.startRecite(REVIEW);
+    t.play(Array(40).fill(quiet));
+    expect(t.s.getSnapshot().stuck).toBe(false);
+    expect([...t.s.getSnapshot().ayahs.values()].every(m => m === 'unchecked')).toBe(true);
+  });
+
+  test('six seconds of silence after beginning, with the text hidden, is stuck', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 12));
     t.play(Array(14).fill(quiet));
     expect(t.s.getSnapshot().stuck).toBe(false);
-    t.play(Array(3).fill(quiet));
+    t.play(Array(4).fill(quiet));
     expect(t.s.getSnapshot().stuck).toBe(true);
   });
 
   test('with the text shown, silence is only silence', async () => {
     const t = setup(IKHLAS_WORDS);
     await t.s.startRecite({ kind: 'ayahs', surah: 112, from: 1, hidden: false });
+    t.play(windowsOf(IKHLAS).slice(0, 12));
     t.play(Array(20).fill(quiet));
     expect(t.s.getSnapshot().stuck).toBe(false);
   });
