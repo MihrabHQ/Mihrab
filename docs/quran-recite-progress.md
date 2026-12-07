@@ -416,19 +416,19 @@ data serves Recite, the training set never published.
   the published model** (`cmp_runner.py`: word ends from the published
   model for both):
 
-  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 |
-  |---|---|---|---|---|---|
-  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** |
-  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28 / 0.68 s** |
-  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
-  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % |
-  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** | 0.68 / 2.1 s | **0.64 / 2.1 s** | **0.64 / 2.1 s** |
-  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) |
-  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % |
-  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | **92.1 %** | 91.4 % |
-  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** | 12.1 % | 11.6 % | 13.4 % |
-  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** |
-  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % | 76.0 % |
+  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 | Step 45,641 | Step 56,306 |
+  |---|---|---|---|---|---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28 / 0.68 s** | **0.28 / 0.72 s** | **0.28 / 0.64 s** |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | 0.64 / 2.1 s | 0.68 / 2.1 s | 0.64 / 2.1 s | 0.64 / 2.1 s | 0.66 / 2.2 s | **0.60 / 2.1 s** |
+  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) | **97.2 %** | **97.2 %** |
+  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % | 99.3 % | 99.1 % |
+  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | **92.1 %** | 91.4 % | 91.8 % | 91.9 % |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | 10.3 % | 12.1 % | 11.6 % | 13.4 % | 12.9 % | **9.5 %** |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % | 76.0 % | 77.0 % | 76.6 % |
 
   The windows did what they were for: words light up a third sooner, on
   studio and on the maintainer's voice. On learners it hears a little
@@ -470,6 +470,16 @@ data serves Recite, the training set never published.
   recitation drops back to 94.4 % (99:1 زلزلت and 99:7 يره unheard), learners'
   correct clips to 99.1 %, and "not Qur'an" heard rises to 13.4 %. Run at
   step 39,500 of 170,490, ETA about 75 h; GPU at 95 °C and 100 %.
+- **Steps 45,641 and 56,306** (2026-12-07, 27 % and 33 % of the run; int8
+  parity 8/8 each): neither replaces 25,301. Both hear all of the studio
+  set and the maintainer's fast surah again. 56,306 is the fastest yet —
+  0.60 s median on the maintainer's voice, 0.64 s at the 90th percentile on
+  studio — and hears "not Qur'an" least (9.5 %, the published model 12.5 %),
+  but learners' correct clips fall to 99.1 % against 99.4 %, which is under
+  the published model and so outside the shipping rule. 45,641 sits between.
+  Validation letter error has drifted to 2.88–3.06 % (the published model
+  2.88 % on a set that favours it). Run at step 57,400 of 170,490, ETA about
+  65 h.
 
 ### Not verified
 
