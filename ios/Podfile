@@ -65,6 +65,13 @@ target 'PrayerApp' do
   # The alerts' engine (notifee, in our tree): ios/Alerts/MihrabAlerts.podspec.
   pod 'MihrabAlerts', :path => './Alerts'
 
+  # Recitation listening (docs/quran-recite-build.md §3.5): Microsoft's ONNX
+  # Runtime, MIT. Modular headers so Swift can `import onnxruntime_objc`.
+  # MIHRAB_NO_ORT=1 builds without it (MihrabRecite.swift then offers no
+  # listening): for when download.onnxruntime.ai, where the pod's archive
+  # lives, is down — it has been, on and off (2026-12-07: a wrong certificate).
+  pod 'onnxruntime-objc', '1.30.0', :modular_headers => true unless ENV['MIHRAB_NO_ORT'] == '1'
+
   post_install do |installer|
     # Mac Catalyst (Path B, v2.7.38) is OPT-IN via MIHRAB_CATALYST=1 —
     # scripts/build-catalyst.sh sets it before its own `pod install`.
