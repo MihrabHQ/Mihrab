@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "builtAt": "2026-11-30T11:58:02.682Z",
+  "builtAt": "2026-12-07T11:51:02.451Z",
   "timezone": "Asia/Yekaterinburg",
   "source": "https://dumrb.com/namaz",
   "serverStatus": "ok",
-  "firstDate": "2026-11-23",
+  "firstDate": "2026-11-30",
   "lastDate": "2026-12-31",
-  "minCoverageDays": 31,
+  "minCoverageDays": 24,
   "deadCities": [],
   "cities": [
     {
