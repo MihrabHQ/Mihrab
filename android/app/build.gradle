@@ -565,8 +565,16 @@ dependencies {
     implementation("androidx.pdf:pdf-document-service:1.0.0-beta01")
     // Recitation listening (docs/quran-recite-build.md §3.5): Microsoft's ONNX
     // Runtime, MIT, from Maven Central (F-Droid's policy allows FLOSS prebuilt
-    // libraries from there; minSdk 24). ~13 MB of the arm64 download.
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    // libraries from there; minSdk 24).
+    //
+    // 1.28.0 AND NO NEWER, UNTIL LOOKED AT. From 1.29.0 the official builds
+    // carry Microsoft's 1DS telemetry, ON by default on Android and iOS: an
+    // auto-started ContentProvider (ai.onnxruntime.TelemetryInitializer), the
+    // INTERNET and ACCESS_NETWORK_STATE permissions, the platform device id,
+    // and an uploader to mobile.events.data.microsoft.com (the package's own
+    // Privacy.md). 1.28.0 is the last without any of that code.
+    // __tests__/reciteNoTelemetry.test.ts holds this line and the iOS pin.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 }
 
 /*

@@ -10,6 +10,15 @@
 # Corporation and countersigned by NuGet.org; its SHA-512 matches NuGet's
 # catalog (checked 2026-12-07). The SHA-256 below pins every byte.
 #
+# 1.28.0 AND NO NEWER, UNTIL LOOKED AT. From 1.29.0 Microsoft's official
+# Android and iOS builds carry its 1DS telemetry, on by default (the
+# package's Privacy.md): an uploader to mobile.events.data.microsoft.com with
+# the platform's device id. Mihrab ships no telemetry, so it ships the last
+# version that has none of that code — the same version as Android
+# (android/app/build.gradle). __tests__/reciteNoTelemetry.test.ts holds both.
+# A newer version is taken only after its binaries are searched for
+# "OneCollector" and found without it.
+#
 # The Objective-C wrapper the old pod brought is replaced by a few lines of
 # Objective-C++ over the C++ API (ios/PrayerApp/MihrabRecite.mm).
 #
@@ -17,15 +26,15 @@
 # its signature and catalog hash as above, and pin its SHA-256 here.
 Pod::Spec.new do |s|
   s.name = 'MihrabOnnxRuntime'
-  s.version = '1.32.0'
-  s.summary = 'ONNX Runtime 1.32.0 (Microsoft, MIT) for Mihrab, from NuGet.'
+  s.version = '1.28.0'
+  s.summary = 'ONNX Runtime 1.28.0 (Microsoft, MIT) for Mihrab, from NuGet.'
   s.homepage = 'https://onnxruntime.ai'
   s.license = { :type => 'MIT', :file => 'LICENSE' }
   s.authors = { 'ONNX Runtime' => 'onnxruntime@microsoft.com' }
   s.source = {
-    :http => 'https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.32.0/microsoft.ml.onnxruntime.1.32.0.nupkg',
+    :http => 'https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.28.0/microsoft.ml.onnxruntime.1.28.0.nupkg',
     :type => :zip,
-    :sha256 => 'a9150bc2992cbbb6722070da9910e1ffa989a8bfc67bdd5bb8e745ca755641db',
+    :sha256 => '769d1d3ea8ab6cd69f737c9dd4d4462aa4ad0ccfa106eaf506efc40d7bead5db',
   }
   # Keep the xcframework, the licence and the notices; drop the rest (Windows,
   # Linux, Android and .NET files) so the pod is the size of what is used.
@@ -39,7 +48,5 @@ Pod::Spec.new do |s|
   s.preserve_paths = ['LICENSE', 'ThirdPartyNotices.txt']
   s.weak_frameworks = 'CoreML'
   s.frameworks = 'CoreFoundation', 'Foundation', 'Network', 'Security', 'SystemConfiguration', 'UIKit'
-  # This build of the runtime carries the Core ML provider's own model
-  # format code, which needs SQLite and zlib from the system as well.
-  s.libraries = 'c++', 'sqlite3', 'z'
+  s.libraries = 'c++'
 end

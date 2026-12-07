@@ -743,7 +743,7 @@ served a certificate for `*.azureedge.net` and 404s behind it since about
 2026-11-20, and github.com/microsoft/onnxruntime has answered 404 since
 2026-11-17 — Microsoft's iOS pod archives are gone, not just badly served.
 Microsoft still publishes the runtime on NuGet, and
-`Microsoft.ML.OnnxRuntime` 1.32.0 (the version Android uses) carries the iOS
+`Microsoft.ML.OnnxRuntime` (1.28.0 — see "Rechecked against the plan" below) carries the iOS
 xcframework (device, simulator, Mac Catalyst). `ios/MihrabOnnxRuntime.podspec`
 takes it from api.nuget.org pinned by SHA-256; the package is signed by
 Microsoft Corporation and countersigned by NuGet.org, and its SHA-512 matches
@@ -751,12 +751,12 @@ NuGet's catalog (checked by hand). The Objective-C wrapper the old pod
 brought is ~60 lines of Objective-C++ over the C++ API (`ReciteOrt` in
 `MihrabRecite.mm`), which the Swift module finds by name through the
 `ReciteScorer` protocol — so `MIHRAB_NO_ORT=1` still builds, without
-listening. The runtime also needs `-lsqlite3 -lz` (its Core ML provider).
+listening. 
 
 Checked: the simulator build links and builds; the same C++ calls, run on
 the iPhone 17 simulator over random features of 300 frames, give
 log-probabilities **identical** (max difference 0.0, T = 74) to Python's ONNX
-Runtime 1.32.0 on the Mac. *Not verified:* the app listening on an iPhone,
+Runtime of the same version on the Mac (1.32.0, and again on 1.28.0). *Not verified:* the app listening on an iPhone,
 and the Catalyst build. Microphone permission asked via `requestPermission`
 (iOS only); `NSMicrophoneUsageDescription` in Info.plist.
 
@@ -771,5 +771,98 @@ Attributions credits it; the privacy policy (en + sv) has a Microphone
 section; CHANGELOG Unreleased; `docs/DISTRIBUTION.md` has what each store is
 told. **Published 2026-12-07:** `data-recite-v1` (the four files,
 downloaded back and matching their pins). F-Droid was not asked about the
-prebuilt ONNX Runtime from Maven Central: CalibRAW and SDAI FOSS ship the
-same artifact there, and their scanner's list does not name it.
+prebuilt ONNX Runtime from Maven Central: CalibRAW (1.24.2) and SDAI FOSS
+(1.15.1) ship the same artifact there, and their scanner's list does not
+name it. *Corrected the same day:* both are versions from before the
+runtime's telemetry; 1.32.0 would not have been the same thing (below).
+
+### Rechecked against the plan — 2026-12-07
+
+Every section of `quran-recite-build.md` and of the uses plan §4 read again
+beside the code on `recite`.
+
+**Found and fixed: the runtime's own telemetry.** `onnxruntime-android`
+1.32.0, as the plan named it, merges into the app an auto-started
+ContentProvider (`ai.onnxruntime.TelemetryInitializer`), the `INTERNET` and
+`ACCESS_NETWORK_STATE` permissions and Microsoft's 1DS uploader to
+`mobile.events.data.microsoft.com`; the package's `Privacy.md` says telemetry
+is **on by default on Android and iOS** from this line of releases, with the
+platform's device id, and that the API (`setTelemetry(false)`, what the
+module called) stops only "non-essential" events. It was in the merged
+manifest of the debug build made earlier today, and in the iOS framework from NuGet,
+where nothing turned it off at all. Maven Central's AARs were read version by
+version: the provider and "OneCollector" are in 1.29.0–1.32.0 and in nothing
+up to **1.28.0**; NuGet's 1.28.0 iOS framework has neither. Both platforms
+now take 1.28.0 (`android/app/build.gradle`, `ios/MihrabOnnxRuntime.podspec`,
+pinned; `__tests__/reciteNoTelemetry.test.ts`). After: no provider in the
+merged manifest, no "OneCollector" in the APK's `libonnxruntime.so` or in the
+iOS app's binary.
+
+Measured again on 1.28.0 (its int8 kernels differ from 1.32.0's by up to 0.09
+in a log-probability; every argmax the same on the check input):
+
+| | 1.32.0 | 1.28.0 |
+|---|---|---|
+| Studio words heard (708) / median delay | 99.9 % / 0.30 s | 99.9 % / 0.31 s |
+| Unsaid words heard / stops on clean | 0 of 32 / 0 | 0 of 32 / 0 |
+| E1: clean āyahs missed (130) / p585's four | 0 / all | 0 / all (3 words taken, was 2) |
+| Page turns on time / early | 5 of 6 / 0 | 5 of 6 / 0 |
+| Start anywhere right in 4 s / wrong | 8 of 10 / 0 | 8 of 10 / 0 |
+| iOS simulator against Python, same input | identical | identical |
+
+**Also fixed:** R8 keep rules for `ai.onnxruntime.**` (the AAR ships none; the
+plan's §1.2 asked for them); the `MihrabRecite` row in ARCHITECTURE.md §5; a
+Swift check of `ReciteFbank` against the Python's features
+(`scripts/contract-test-native.sh swift`, largest difference 0.00013) — the
+iOS entry above said it had been checked when only the Kotlin had.
+
+**In the plan, not built** (the session has the state for the first five;
+no screen shows it):
+
+| Plan | What is missing |
+|---|---|
+| E6 | "I said it": a tap on a muted or faint word |
+| E7 | "Listening isn't working well here — check by tapping instead" |
+| E9 | The moon (eyes closed: dark screen); the vibrations exist for the day by ear and screen readers |
+| E10 | "Continue from āyah 7 / on page 587" after a call or leaving the app |
+| §4.5.6 | "Still reciting?" is never shown (the session still ends a minute after it would have asked, unless it hears speech) |
+| §4.5.6 | Recitation playback and listening are not kept apart: starting one does not stop the other (except in Memorise) |
+| §4.5.3, §4.2 | The chip "Following on page … / āyah …" when the hand has moved away |
+| §4.5.3 | The fullscreen pill; the bar over the slider's place (it is drawn above the page's foot) |
+| §4.5.3 | The screen kept awake by the session (today: only if the reader's own keep-awake is on) |
+| §4.5.1, §4.2 | "Recite from here" in the āyah sheet |
+| §4.5.2, §4.1.1 | The two coach marks |
+| E4/E5 | The pulse on the next hidden word when stuck (a line of text on the bar instead); hint as a held word |
+| E8 | The download card on the Hifz page; "Needs a one-time download" when offline |
+| §4.1.3 | "2 pages to come back sooner" on a run's sheet; "Go on: … ›" |
+| §4.1.4 | The day's one summary with "Confirm all" (today: one grade sheet at the run's end) |
+| §4.1.5 | A tap on the shown āyah playing it |
+| §4.3 | The "to which āyah" question (always ten, or the surah's end); a long āyah in phrases; "Memorise" on the Hifz card; going on into the next surah |
+| §4.5.7 | One line in Settings saying listening is for the Ḥafṣ text muṣḥaf / why it is absent |
+| §4.2 | The āyah view carrying on into the next surah |
+| §4.6, V0, T10 | Find by voice and the similar āyah named — not measured, not built |
+
+**Differs from the plan, on purpose or not:**
+- The muṣḥaf washes the **āyah** being recited, not the line (D5) — written
+  down at T7a.
+- The review on the page: "Hold to see" on the bar, no hand marks — written
+  down above.
+- **The Mac is offered listening** (the module is in the Catalyst build and
+  `mihrabRecite.ts` asks only for iOS); the plan's §8 and build §4.6 say not
+  the Mac. Not tried there.
+- iOS opens the audio session as `.playAndRecord` with Bluetooth allowed in
+  every use; the plan said `.record`, `.playAndRecord` only in Memorise's
+  listen step, and no Bluetooth route in the first release.
+- Route changes are not reported on either platform (`reciteInterrupted`
+  comes for a lost audio focus on Android and an interruption on iOS).
+- No dev switch `mihrab.recite.enabled.v1` ever existed (it was `__DEV__`,
+  then on); no `mihrab.recite.coach.v1`.
+- One bar component for three hosts became three bars (`ReciteAyahsBar`, the
+  review's bars, `MemoriseBar`); `ReciteButton`/`ReciteFirstSheet`/`useRecite`
+  live in `ayahsRecite.tsx` and `useReviewRecite.tsx`.
+- Tests the plan names that do not exist: `reciteForced.test.ts` (the scorer
+  is only tested through the follower's fixtures), `reciteReview.test.tsx`
+  and `reciteAyahs.test.tsx` as rendered tests (there are pure-logic tests).
+  The 8 ms-a-hop budget of §3.2 was never measured on a phone.
+- T12 (TalkBack/VoiceOver, largest text) and T13 (the device rows) are not
+  done; they are device work.

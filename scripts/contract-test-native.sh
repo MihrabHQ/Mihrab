@@ -22,6 +22,12 @@ if [[ "$which" == all || "$which" == swift ]]; then
     contract-tests/swift/Registry.generated.swift \
     contract-tests/swift/main.swift
   "$out/contract-test" contract-tests/fixtures.json
+  # The recitation model's features (ios/PrayerApp/ReciteFbank.swift) against
+  # the Python's, as contract-tests/kotlin checks the Kotlin.
+  swiftc -O -o "$out/recite-fbank-test" \
+    ios/PrayerApp/ReciteFbank.swift \
+    contract-tests/swift-recite/main.swift
+  "$out/recite-fbank-test" __tests__/fixtures/recite/fbank.json
 fi
 
 if [[ "$which" == all || "$which" == kotlin ]]; then

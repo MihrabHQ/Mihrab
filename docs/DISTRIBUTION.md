@@ -710,8 +710,10 @@ off it, recorded or stored; nothing is collected.
   Info.plist.
 - **F-Droid:** `RECORD_AUDIO` appears in the permissions; no anti-feature
   (nothing is sent). ONNX Runtime comes prebuilt from Maven Central (MIT).
+  **1.28.0 and no newer** without reading the new AAR: from 1.29.0 it
+  carries Microsoft's telemetry (`__tests__/reciteNoTelemetry.test.ts`).
 - **iOS builds** (Xcode Cloud included) download ONNX Runtime from
-  api.nuget.org during `pod install` (~180 MB, pinned by SHA-256:
+  api.nuget.org during `pod install` (~140 MB, pinned by SHA-256:
   `ios/MihrabOnnxRuntime.podspec`).
 - **The model** is a download of its own: `data-recite-v1` release assets
   (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from

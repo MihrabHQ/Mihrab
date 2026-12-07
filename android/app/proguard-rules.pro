@@ -69,3 +69,9 @@
 -keep class androidx.work.ArrayCreatingInputMerger { *; }
 -keep class androidx.glance.session.** { *; }
 -keep class androidx.glance.appwidget.** extends androidx.work.ListenableWorker { *; }
+
+# ONNX Runtime (recitation listening, MihrabReciteModule.kt). Its native
+# library finds these classes, their fields and constructors by name over
+# JNI (OrtException, OnnxTensor, TensorInfo, …), which R8 cannot see; the AAR
+# ships no rules of its own.
+-keep class ai.onnxruntime.** { *; }

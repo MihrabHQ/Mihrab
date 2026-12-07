@@ -87,11 +87,11 @@ T1's download is tested against a local file server.
 | `src/screens/quran/HifzEntry.tsx`, `HifzScreen.tsx` | "Recite today's revision", "Test me", the download card, the unconfirmed line | T6, T9 |
 | `src/quran/hifz.ts` | Nothing: `reviewPortion(…, missed)`, `demotePortions` exist | — |
 | `__tests__/syncCompleteness.test.ts` | The keys of §6 in `STAYS` | T1, T5 |
-| `android/app/build.gradle` | `implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'` | T3 |
+| `android/app/build.gradle` | `implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.28.0'` (not newer: telemetry from 1.29.0) | T3 |
 | `android/app/src/main/AndroidManifest.xml` | `RECORD_AUDIO` — **in T14 only** | T14 |
 | `android/app/proguard-rules.pro` | keep `ai.onnxruntime.**`, `com.prayer_times.recite.**` | T3 |
 | `android/…/MainApplication.kt` | `MihrabRecitePackage` in `packageList` | T2 |
-| `ios/Podfile` | `pod 'onnxruntime-objc', '1.32.0'` | T3 |
+| `ios/Podfile` | `ios/MihrabOnnxRuntime.podspec` (1.28.0 from NuGet; the pod's host is gone) | T3 |
 | `ios/PrayerApp/Info.plist`, `*.lproj/InfoPlist.strings` | `NSMicrophoneUsageDescription` — **T14 only** | T14 |
 | `ARCHITECTURE.md` §5 | `MihrabRecite` row | T2 |
 | `src/i18n/locales/*.json` | §5's keys | each UI task |
