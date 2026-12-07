@@ -549,3 +549,12 @@ is covered through it (a scorer that differed would change a decision).
 Speed: 126 hops in 0.46 s under Node on the Mac (≈ 3.7 ms a hop with the
 fixture decoding). The budget is 8 ms a hop on the phone under Hermes;
 that is measured in T3, in the app's release build.
+
+### T4c — the marks — 2026-12-07 — done
+
+`src/quran/recite/marks.ts`: rule E1 as measured by `marks_gate.py` —
+heard / taken / muted / hidden / peeked per word, knew / missed /
+unchecked per āyah; a jump over silence is never taken; start anywhere
+leaves the words before the first heard one unbegun. On the fixtures: clean
+al-Fātiḥah has no muted word; with 67:3 left out exactly its 18 words are
+muted. `__tests__/reciteMarks.test.ts`.
