@@ -90,6 +90,21 @@ export async function keepUnconfirmed(rows: readonly Sitting[], now = Date.now()
   await appStorage.setItem(UNCONFIRMED_KEY, JSON.stringify(unconfirmed)).catch(e => quiet('quran/recite/hifzSittings', e));
 }
 
+/**
+ * A sitting kept as unconfirmed is being continued: it is no longer waiting
+ * for a grade of its own (it will be graded, or kept again, when this ends).
+ */
+export async function dropUnconfirmed(ids: readonly string[]): Promise<void> {
+  await load();
+  if (!unconfirmed) return;
+  const rows = unconfirmed.rows.filter(r => !r.ids.some(id => ids.includes(id)));
+  if (rows.length === unconfirmed.rows.length) return;
+  if (rows.length === 0) return clearUnconfirmed();
+  unconfirmed = { day: unconfirmed.day, rows };
+  changed();
+  await appStorage.setItem(UNCONFIRMED_KEY, JSON.stringify(unconfirmed)).catch(e => quiet('quran/recite/hifzSittings', e));
+}
+
 export async function clearUnconfirmed(): Promise<void> {
   unconfirmed = null;
   changed();

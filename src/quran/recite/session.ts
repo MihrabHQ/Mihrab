@@ -138,6 +138,19 @@ export function createSession(deps: SessionDeps) {
   let lastFrameT = -Infinity;
   let lastSpeechT = 0, lastTouchMs = 0, lastHeardT = 0;
   let stillTimer: unknown = null, endedTimer: unknown = null, unloadTimer: unknown = null;
+  // A sitting ended unasked (a call, the app left, the screen left), kept for
+  // the hour so "Continue from…" can take it up where it was (plan E10).
+  type Saved = {
+    where: ReciteWhere; words: ExpectedWord[]; heard: boolean[]; cursor: number; anywhere: boolean;
+    ayahs: Map<string, AyahMark>; peeked: number[]; hinted: number[]; stuckIn: number[]; silentPassed: number[];
+  };
+  let saved: Saved | null = null;
+  let resumeTimer: unknown = null;
+  const forget = () => {
+    saved = null;
+    if (resumeTimer !== null) clock.clearTimeout(resumeTimer);
+    resumeTimer = null;
+  };
 
   const elapsed = () => (clock.now() - startedAt) / 1000;
   const active = () => snap.phase === 'preparing' || snap.phase === 'finding' || snap.phase === 'listening' || snap.phase === 'paused';
@@ -215,6 +228,11 @@ export function createSession(deps: SessionDeps) {
     if (speaking(t - HOP_S * 2, t)) {
       lastSpeechT = t;
       if (snap.silentInput) set({ silentInput: false });
+      // A voice answers "Still reciting?" as a tap does (§4.5.6).
+      if (snap.stillReciting) {
+        set({ stillReciting: false });
+        armStill();
+      }
     }
 
     const events = step(follower, { logp: w.logp, T: w.T, end: t }, {
@@ -270,7 +288,24 @@ export function createSession(deps: SessionDeps) {
     generation += 1;
     release();
     clearTimers();
-    const unasked = why === 'leave' || why === 'background' || why === 'interrupted';
+    const kind = snap.where?.kind;
+    const unasked =
+      (why === 'leave' || why === 'background' || why === 'interrupted') &&
+      snap.phase !== 'preparing' && follower !== null &&
+      (kind === 'review' || kind === 'ayahs' || kind === 'mushaf');
+    if (unasked && follower && snap.where) {
+      forget();
+      saved = {
+        where: snap.where, words, heard: heardOf(follower).map(h => h !== null), cursor: cursorOf(follower), anywhere,
+        ayahs: new Map(ayahs), peeked: [...peeked], hinted: [...hinted], stuckIn: [...stuckIn], silentPassed: [...silentPassed],
+      };
+      // The offer goes by itself after the hour: no screen has to read a clock.
+      resumeTimer = clock.setTimeout(() => {
+        resumeTimer = null;
+        saved = null;
+        if (snap.resumable) set({ resumable: null });
+      }, RESUME_WITHIN_S * 1000);
+    }
     set({
       phase: 'ended',
       endedWhy: why,
@@ -297,11 +332,14 @@ export function createSession(deps: SessionDeps) {
     lastSpeechT = 0; lastHeardT = 0;
   }
 
-  async function startRecite(where: ReciteWhere): Promise<void> {
+  async function startRecite(where: ReciteWhere, restore?: Saved): Promise<void> {
     if (active()) end('stop');
     clearTimers();
     const gen = ++generation;
-    set({ ...IDLE, phase: 'preparing', where, resumable: null });
+    // A new sitting forgets the one that could be continued; continuing keeps
+    // the offer until listening has really begun again.
+    if (!restore) forget();
+    set({ ...IDLE, phase: 'preparing', where, resumable: restore ? snap.resumable : null });
     const fail = (reason: SessionReason) => {
       if (gen === generation) set({ ...IDLE, reason, resumable: snap.resumable });
     };
@@ -316,9 +354,23 @@ export function createSession(deps: SessionDeps) {
       return fail(String((e as Error)?.message ?? e).includes('unsupported') ? 'unsupported' : 'load-failed');
     }
     if (unloadTimer !== null) { clock.clearTimeout(unloadTimer); unloadTimer = null; }
-    const w = await deps.wordsFor(where);
+    const w = restore ? restore.words : await deps.wordsFor(where);
     if (gen !== generation) return;
     reset(where, w);
+    if (restore) {
+      // Where it was: the same words, what was heard, the same marks.
+      anywhere = restore.anywhere;
+      follower = createFollower(w.map(x => x.letters), { startAnywhere: false });
+      follower.cursor = follower.pre + restore.cursor;
+      restore.heard.forEach((h, i) => {
+        if (h) follower!.heardAt[follower!.pre + i] = 0.001;
+      });
+      restore.peeked.forEach(i => peeked.add(i));
+      restore.hinted.forEach(i => hinted.add(i));
+      restore.stuckIn.forEach(i => stuckIn.add(i));
+      restore.silentPassed.forEach(i => silentPassed.add(i));
+      ayahs = new Map(restore.ayahs);
+    }
     subs = [
       engine.onWindow(onWindow),
       engine.onLevel(level => set({ level })),
@@ -336,7 +388,19 @@ export function createSession(deps: SessionDeps) {
     startedAt = clock.now();
     lastTouchMs = startedAt;
     armStill();
-    set({ phase: anywhere ? 'finding' : 'listening' });
+    if (restore) forget();
+    set({ phase: restore ? 'listening' : anywhere ? 'finding' : 'listening', resumable: null });
+    publish();
+  }
+
+  function saidItIndex(index: number) {
+    if (!follower || index < 0) return;
+    followerSaidIt(follower, index, elapsed());
+    saidItTaps += 1;
+    if (saidItTaps >= LOOSEN_AFTER) follower.th = LOOSE_TH;
+    stuckIn.delete(index);
+    silentPassed.delete(index);
+    set({ stuck: false });
     publish();
   }
 
@@ -410,14 +474,22 @@ export function createSession(deps: SessionDeps) {
       publish();
     },
     /** "I said it" (plan E6). */
-    saidIt(index: number) {
-      if (!follower) return;
-      followerSaidIt(follower, index, elapsed());
-      saidItTaps += 1;
-      if (saidItTaps >= LOOSEN_AFTER) follower.th = LOOSE_TH;
-      stuckIn.delete(index);
-      set({ stuck: false });
-      publish();
+    saidIt: saidItIndex,
+    /** The same, by the word's place: what a screen knows of the word it drew. */
+    saidItAt(surah: number, ayah: number, position: number) {
+      saidItIndex(
+        words.findIndex(w => w.surah === surah && w.ayah === ayah && (w.position === position || (w.also ?? []).includes(position))),
+      );
+    },
+    /** "Continue from…": the sitting that ended unasked, taken up where it was. */
+    async continueRecite(): Promise<void> {
+      if (!snap.resumable || !saved) return;
+      await startRecite(saved.where, saved);
+    },
+    /** The offer was turned down. */
+    dismissResumable() {
+      forget();
+      if (snap.resumable) set({ resumable: null });
     },
     /** E7: the hand takes over; the session ends and the screen goes back to tapping. */
     stepAside() {

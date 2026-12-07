@@ -3763,6 +3763,15 @@
     "unavailableDevice": "Cet appareil est trop lent pour écouter pendant que vous récitez.",
     "holdToSee": "Maintenir pour voir",
     "holdToSeeA11y": "Maintenez pour voir la page. Le verset où vous êtes compte comme manqué.",
-    "pageReviewSub": "{{done}} sur {{total}} entendus — la page montre ce que vous avez dit"
+    "pageReviewSub": "{{done}} sur {{total}} entendus — la page montre ce que vous avez dit",
+    "stillReciting": "Vous récitez toujours ?",
+    "stillYes": "Oui",
+    "notWorkingHere": "L'écoute ne fonctionne pas bien ici.",
+    "checkByTapping": "Vérifier en touchant à la place",
+    "saidIt": "Je l'ai dit",
+    "continueFromAyah": "Continuer à partir du verset {{ayah}}",
+    "continueOnPage": "Continuer à la page {{page}}",
+    "followingAyah": "Suivi du verset {{ayah}}",
+    "followingPage": "Suivi à la page {{page}}"
   }
 }

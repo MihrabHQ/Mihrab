@@ -3760,6 +3760,15 @@
     "unavailableDevice": "Perangkat ini terlalu lambat untuk mendengarkan saat Anda membaca.",
     "holdToSee": "Tahan untuk melihat",
     "holdToSeeA11y": "Tahan untuk melihat halaman. Ayat tempat Anda berada dihitung terlewat.",
-    "pageReviewSub": "{{done}} dari {{total}} terdengar — halaman menampilkan yang sudah Anda baca"
+    "pageReviewSub": "{{done}} dari {{total}} terdengar — halaman menampilkan yang sudah Anda baca",
+    "stillReciting": "Masih membaca?",
+    "stillYes": "Ya",
+    "notWorkingHere": "Mendengarkan tidak berjalan baik di sini.",
+    "checkByTapping": "Periksa dengan mengetuk saja",
+    "saidIt": "Saya sudah membacanya",
+    "continueFromAyah": "Lanjutkan dari ayat {{ayah}}",
+    "continueOnPage": "Lanjutkan di halaman {{page}}",
+    "followingAyah": "Mengikuti ayat {{ayah}}",
+    "followingPage": "Mengikuti di halaman {{page}}"
   }
 }

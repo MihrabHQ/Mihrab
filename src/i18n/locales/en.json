@@ -3760,6 +3760,15 @@
     "unavailableDevice": "This device is too slow to listen while you recite.",
     "holdToSee": "Hold to see",
     "holdToSeeA11y": "Hold to see the page. The ayah you are on counts as missed.",
-    "pageReviewSub": "{{done}} of {{total}} heard — the page shows what you have said"
+    "pageReviewSub": "{{done}} of {{total}} heard — the page shows what you have said",
+    "stillReciting": "Still reciting?",
+    "stillYes": "Yes",
+    "notWorkingHere": "Listening isn't working well here.",
+    "checkByTapping": "Check by tapping instead",
+    "saidIt": "I said it",
+    "continueFromAyah": "Continue from ayah {{ayah}}",
+    "continueOnPage": "Continue on page {{page}}",
+    "followingAyah": "Following ayah {{ayah}}",
+    "followingPage": "Following on page {{page}}"
   }
 }

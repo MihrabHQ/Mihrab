@@ -313,3 +313,87 @@ describe('the hand', () => {
     expect(t.s.getSnapshot().phase).toBe('listening');
   });
 });
+
+describe('continuing a sitting that ended unasked (plan E10)', () => {
+  test('taken up where it was: the same place, what was heard still heard, the marks kept', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    const all = windowsOf(IKHLAS);
+    const half = Math.floor(all.length / 2);
+    t.play(all.slice(0, half));
+    const before = t.s.getSnapshot();
+    const heardBefore = before.words.filter(w => w.state === 'heard').length;
+    expect(heardBefore).toBeGreaterThan(0);
+    t.eng.interrupt();
+    t.clock.advance(60_000);
+    expect(t.s.getSnapshot().phase).toBe('idle');
+    expect(t.s.getSnapshot().resumable?.cursor).toEqual(before.cursor);
+
+    await t.s.continueRecite();
+    const after = t.s.getSnapshot();
+    expect(after.phase).toBe('listening');
+    expect(after.resumable).toBeNull();
+    expect(after.cursor).toEqual(before.cursor);
+    expect(after.words.filter(w => w.state === 'heard').length).toBe(heardBefore);
+    for (const [k, m] of before.ayahs) if (m !== 'unchecked') expect(after.ayahs.get(k)).toBe(m);
+    // Nothing behind the place became a miss by being continued.
+    expect([...after.ayahs.values()].filter(m => m === 'missed')).toEqual([...before.ayahs.values()].filter(m => m === 'missed'));
+  });
+
+  test('the offer goes after the hour, when turned down, and when a new sitting begins', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 10));
+    t.s.stopRecite('leave');
+    expect(t.s.getSnapshot().resumable).not.toBeNull();
+    t.clock.advance(3_600_000 + 1);
+    expect(t.s.getSnapshot().resumable).toBeNull();
+    await t.s.continueRecite();
+    expect(t.s.getSnapshot().phase).toBe('idle');
+
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 10));
+    t.s.stopRecite('leave');
+    t.s.dismissResumable();
+    expect(t.s.getSnapshot().resumable).toBeNull();
+
+    await t.s.startRecite(REVIEW);
+    t.s.stopRecite('leave');
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot().resumable).toBeNull();
+  });
+
+  test('Stop, the end and silence leave nothing to continue', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 10));
+    t.s.stopRecite('stop');
+    expect(t.s.getSnapshot().resumable).toBeNull();
+  });
+});
+
+describe('"Still reciting?" and "I said it" by place', () => {
+  test('a voice answers as a tap does', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.clock.advance(1_800_000);
+    expect(t.s.getSnapshot().stillReciting).toBe(true);
+    t.play(windowsOf(IKHLAS).slice(0, 6));
+    expect(t.s.getSnapshot().stillReciting).toBe(false);
+    // Asked about again only after another half hour, not a minute later.
+    t.clock.advance(120_000);
+    expect(t.s.getSnapshot().phase).not.toBe('ended');
+  });
+
+  test('a word is found by its surah, āyah and position', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    const w = IKHLAS_WORDS[2];
+    t.s.saidItAt(w.surah, w.ayah, w.position);
+    expect(t.s.getSnapshot().words[2].state).toBe('heard');
+    // A word that is not in the span changes nothing.
+    const before = t.s.getSnapshot().cursor;
+    t.s.saidItAt(2, 255, 1);
+    expect(t.s.getSnapshot().cursor).toEqual(before);
+  });
+});

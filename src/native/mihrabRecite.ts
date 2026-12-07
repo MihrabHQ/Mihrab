@@ -3,12 +3,14 @@
  * docs/quran-recite-build.md §3.5). Only src/quran/recite/nativeEngine.ts
  * uses this; no screen touches it.
  *
- * Android, iPhone, iPad and Mac. Absent (web) → null, and nothing offers
- * to listen.
+ * Android, iPhone and iPad. Not the Mac (the plan's §8: nothing there has
+ * been measured or tried) and not the web: there it is null, and nothing
+ * offers to listen.
  */
 import { NativeEventEmitter, Platform } from 'react-native';
 import NativeMihrabRecite from './specs/NativeMihrabRecite';
 import { nativeModule } from './nativeModule';
+import { isMacCatalyst } from '../responsive/breakpoints';
 
 export type NativeRecite = {
   permission(): Promise<string>;
@@ -24,7 +26,7 @@ export type NativeRecite = {
 };
 
 export const MihrabRecite: NativeRecite | null =
-  Platform.OS === 'android' || Platform.OS === 'ios'
+  Platform.OS === 'android' || (Platform.OS === 'ios' && !isMacCatalyst)
     ? ((nativeModule(NativeMihrabRecite, 'MihrabRecite') as NativeRecite | undefined) ?? null)
     : null;
 

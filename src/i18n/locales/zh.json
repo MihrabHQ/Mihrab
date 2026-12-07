@@ -3760,6 +3760,15 @@
     "unavailableDevice": "此设备太慢，无法在你诵读时聆听。",
     "holdToSee": "按住查看",
     "holdToSeeA11y": "按住查看本页。你正在背诵的经文记为遗漏。",
-    "pageReviewSub": "已听到 {{done}} / {{total}} — 页面显示你已背诵的内容"
+    "pageReviewSub": "已听到 {{done}} / {{total}} — 页面显示你已背诵的内容",
+    "stillReciting": "还在诵读吗？",
+    "stillYes": "是",
+    "notWorkingHere": "这里的聆听效果不佳。",
+    "checkByTapping": "改为点按核对",
+    "saidIt": "我读过了",
+    "continueFromAyah": "从第 {{ayah}} 节继续",
+    "continueOnPage": "在第 {{page}} 页继续",
+    "followingAyah": "正在跟随第 {{ayah}} 节",
+    "followingPage": "正在跟随第 {{page}} 页"
   }
 }

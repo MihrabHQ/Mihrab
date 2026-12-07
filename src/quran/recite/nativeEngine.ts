@@ -4,6 +4,9 @@
  * each place. `installAppReciteSession()` makes the app's one session once,
  * on first use, and only where the module exists.
  */
+import { getPlaybackStatus, stopPlayback, subscribePlayback } from '../audio/playback';
+import { acquireKeepAwake } from '../keepAwakeLock';
+import { installSessionGuards } from './sessionGuards';
 import { PermissionsAndroid, Platform } from 'react-native';
 import { MihrabRecite, onReciteEvent } from '../../native/mihrabRecite';
 import { ayahAtIndex, ayahCount, ayahIndexOf } from '../ayahIndex';
@@ -151,6 +154,12 @@ export function appReciteSession(): ReciteSession | null {
     },
     wordsFor: wordsForPlace,
     startAnywhere: where => where.kind === 'mushaf',
+  });
+  installSessionGuards(session, {
+    playing: () => getPlaybackStatus().playing,
+    stopPlayback,
+    subscribePlayback,
+    acquireKeepAwake,
   });
   installReciteSession(session);
   return session;

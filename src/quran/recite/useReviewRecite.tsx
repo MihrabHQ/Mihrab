@@ -9,7 +9,7 @@
  * sheet). Leaving the screen, or going back to the read-over, stops it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Linking, Pressable, StyleSheet, Vibration, View } from 'react-native';
+import { AccessibilityInfo, AppState, Linking, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
@@ -27,6 +27,8 @@ import { useReciteSnapshot } from './sessionStore';
 import appStorage from '../../storage/appStorage';
 import { quiet } from '../../utils/quiet';
 import type { AyahMark } from './marks';
+import { dropUnconfirmed } from './hifzSittings';
+import { TYPE } from '../../theme/typography';
 
 /**
  * Whether this reader last checked a review with the microphone on: if so,
@@ -130,6 +132,26 @@ export function useReviewRecite(opts: {
     void session.startRecite(where);
   }, [absFrom, absTo, snap.reason]);
 
+  /**
+   * "Continue from āyah 7" (plan E10): the sitting a call or leaving ended,
+   * taken up where it was — its marks come back through `onMark`.
+   */
+  const resumeAt =
+    snap.resumable?.where.kind === 'review' && snap.resumable.where.from === absFrom && snap.resumable.where.to === absTo
+      ? (snap.resumable.cursor?.ayah ?? from)
+      : null;
+  const resume = useCallback((ids: readonly string[]) => {
+    const session = appReciteSession();
+    if (!session) return;
+    watchAppState();
+    asked.current = true;
+    applied.current = new Map();
+    done.current = false;
+    // It is no longer waiting on the Hifz page for a grade of its own.
+    void dropUnconfirmed(ids);
+    void session.continueRecite();
+  }, []);
+
   /** The reader turned it off: next time "Hide and recite" stays quiet. */
   const stop = useCallback(() => {
     rememberReviewMic(false);
@@ -202,7 +224,38 @@ export function useReviewRecite(opts: {
     if (w?.kind === 'review' && w.from === absFrom && w.to === absTo) s?.stopRecite('leave');
   }, [absFrom, absTo]);
 
-  return { available, active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet };
+  return { available, active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet, resumeAt, resume };
+}
+
+/**
+ * What a bar offers beside its line when the session asks something:
+ * "Still reciting?" → Yes; "Listening isn't working well here" → check by
+ * tapping instead (plan E7), where tapping can check (`onStepAside`).
+ */
+export function ReciteNoticeButton(props: {
+  snap: ReturnType<typeof useReviewRecite>['snap'];
+  onStepAside?: () => void;
+  ink: string;
+}) {
+  const { t } = useTranslation();
+  const { snap } = props;
+  if (!snap || (snap.phase !== 'listening' && snap.phase !== 'finding')) return null;
+  const still = snap.stillReciting;
+  if (!still && !(snap.stepAside && props.onStepAside)) return null;
+  const label = still ? t('recite.stillYes', 'Yes') : t('recite.checkByTapping', 'Check by tapping instead');
+  return (
+    <Pressable
+      testID={still ? 'recite-still-yes' : 'recite-step-aside'}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      onPress={() => (still ? appReciteSession()?.touch() : props.onStepAside?.())}
+      style={({ pressed }) => [styles.notice, { borderColor: props.ink }, pressed && { opacity: 0.7 }]}>
+      <Text style={[styles.noticeText, { color: props.ink }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
 }
 
 /** The microphone on the reciting bar: off, or listening with the level. */
@@ -252,7 +305,9 @@ export function useReciteLine(
   if (snap.silentInput) return t('recite.noSound', 'No sound is coming from the microphone.');
   if (snap.phase === 'preparing') return t('recite.preparing', 'Getting ready to listen…');
   if (snap.phase === 'paused') return t('recite.paused', 'Paused');
+  if ((snap.phase === 'finding' || snap.phase === 'listening') && snap.stillReciting) return t('recite.stillReciting', 'Still reciting?');
   if (snap.phase === 'finding') return t('recite.finding', 'Finding your place…');
+  if (snap.phase === 'listening' && snap.stepAside) return t('recite.notWorkingHere', "Listening isn't working well here.");
   if (snap.phase === 'listening') {
     if (opts.fromMemory === false) return snap.stuck ? t('recite.finding', 'Finding your place…') : t('recite.following', 'Following your recitation');
     return snap.stuck ? t('recite.stuck', 'Take your time — tap the ayah to see it.') : t('recite.listening', 'Listening — recite from memory');
@@ -305,4 +360,13 @@ const styles = StyleSheet.create({
   capsule: { width: 10, height: 15, borderRadius: 5, borderWidth: 2 },
   stem: { width: 2, height: 4, borderRadius: 1 },
   level: { position: 'absolute', bottom: 5, width: 18, height: 2, borderRadius: 1 },
+  notice: {
+    minHeight: 40,
+    borderRadius: RADIUS.full,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    paddingHorizontal: SPACING.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noticeText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
 });

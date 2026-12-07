@@ -3760,6 +3760,15 @@
     "unavailableDevice": "یہ آلہ آپ کی تلاوت کے دوران سننے کے لیے بہت سست ہے۔",
     "holdToSee": "دیکھنے کے لیے دبائے رکھیں",
     "holdToSeeA11y": "صفحہ دیکھنے کے لیے دبائے رکھیں۔ جس آیت پر آپ ہیں وہ چھوٹی ہوئی شمار ہوگی۔",
-    "pageReviewSub": "{{total}} میں سے {{done}} سنی گئیں — صفحہ وہی دکھاتا ہے جو آپ پڑھ چکے"
+    "pageReviewSub": "{{total}} میں سے {{done}} سنی گئیں — صفحہ وہی دکھاتا ہے جو آپ پڑھ چکے",
+    "stillReciting": "کیا آپ اب بھی تلاوت کر رہے ہیں؟",
+    "stillYes": "جی ہاں",
+    "notWorkingHere": "یہاں سننا ٹھیک کام نہیں کر رہا۔",
+    "checkByTapping": "اس کے بجائے چھو کر جانچیں",
+    "saidIt": "میں نے یہ پڑھا تھا",
+    "continueFromAyah": "آیت {{ayah}} سے جاری رکھیں",
+    "continueOnPage": "صفحہ {{page}} پر جاری رکھیں",
+    "followingAyah": "آیت {{ayah}} کے ساتھ",
+    "followingPage": "صفحہ {{page}} پر ساتھ"
   }
 }

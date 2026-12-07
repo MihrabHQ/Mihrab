@@ -3760,6 +3760,15 @@
     "unavailableDevice": "Den här enheten är för långsam för att lyssna medan du reciterar.",
     "holdToSee": "Håll för att se",
     "holdToSeeA11y": "Håll för att se sidan. Versen du är på räknas som missad.",
-    "pageReviewSub": "{{done}} av {{total}} hörda — sidan visar det du har sagt"
+    "pageReviewSub": "{{done}} av {{total}} hörda — sidan visar det du har sagt",
+    "stillReciting": "Reciterar du fortfarande?",
+    "stillYes": "Ja",
+    "notWorkingHere": "Lyssnandet fungerar inte bra här.",
+    "checkByTapping": "Bocka av genom att trycka i stället",
+    "saidIt": "Jag sa det",
+    "continueFromAyah": "Fortsätt från vers {{ayah}}",
+    "continueOnPage": "Fortsätt på sidan {{page}}",
+    "followingAyah": "Följer vers {{ayah}}",
+    "followingPage": "Följer på sidan {{page}}"
   }
 }

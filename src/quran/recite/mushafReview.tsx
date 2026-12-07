@@ -36,7 +36,7 @@ import { getQuranState, useQuranHifz } from '../quranState';
 import { addRunSitting, joinSittings, keepUnconfirmed, runSittings, takeRunSittings } from './hifzSittings';
 import { appReciteSession } from './nativeEngine';
 import { setPageReviewHold } from './pageReviewHold';
-import { ReciteFirstSheet, ReciteMicButton, useReciteLine, useReviewRecite } from './useReviewRecite';
+import { ReciteFirstSheet, ReciteMicButton, ReciteNoticeButton, useReciteLine, useReviewRecite } from './useReviewRecite';
 
 export type PageReview = {
   id: string;
@@ -133,7 +133,13 @@ export function useMushafReview(review: PageReview | undefined, surah: number) {
       }
     },
   });
-  const { start: listenStart } = listen;
+  const { start: listenStart, resume: listenResume } = listen;
+  /** "Continue from āyah 7": the sitting a call or leaving ended, on where it was. */
+  const carryOn = useCallback(() => {
+    if (!review) return;
+    setReciting(true);
+    listenResume(review.ids ?? [review.id]);
+  }, [review, listenResume]);
 
   // "Hide and recite" is the eye with the microphone on: it starts listening
   // whether or not the cards' review last had it on.
@@ -172,7 +178,7 @@ export function useMushafReview(review: PageReview | undefined, surah: number) {
     [listen.snap?.cursor, listen.active],
   );
 
-  return { review, reciting, setReciting, hide, marks, grading, setGrading, choices, afterSitting, listen, hold };
+  return { review, reciting, setReciting, hide, carryOn, marks, grading, setGrading, choices, afterSitting, listen, hold };
 }
 
 /** The review's bar at the foot of the page, its grade sheet and the model's first sheet. */
@@ -222,6 +228,17 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
                 {t('hifz.prepareSub', 'When you are ready, hide it and recite from memory.')}
               </Text>
             </View>
+            {listen.available && listen.resumeAt != null ? (
+              <Pressable
+                testID="hifz-continue-reciting"
+                accessibilityRole="button"
+                onPress={sitting.carryOn}
+                style={({ pressed }) => [styles.outline, { borderColor: ink }, pressed && styles.pressed]}>
+                <Text style={[styles.outlineText, { color: ink }]} numberOfLines={1}>
+                  {t('recite.continueFromAyah', { defaultValue: 'Continue from ayah {{ayah}}', ayah: listen.resumeAt })}
+                </Text>
+              </Pressable>
+            ) : null}
             <Pressable
               testID="hifz-start-reciting"
               accessibilityRole="button"
@@ -262,6 +279,7 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
                   onPress={() => (listen.active ? listen.stop() : void listen.start())}
                 />
               ) : null}
+              <ReciteNoticeButton snap={listen.snap} ink={ink} />
               {listen.active ? (
                 <Pressable
                   testID="hifz-page-hold"

@@ -3763,6 +3763,15 @@
     "unavailableDevice": "Este dispositivo es demasiado lento para escuchar mientras recitas.",
     "holdToSee": "Mantén para ver",
     "holdToSeeA11y": "Mantén pulsado para ver la página. La aleya en la que estás cuenta como fallada.",
-    "pageReviewSub": "{{done}} de {{total}} oídas — la página muestra lo que has dicho"
+    "pageReviewSub": "{{done}} de {{total}} oídas — la página muestra lo que has dicho",
+    "stillReciting": "¿Sigues recitando?",
+    "stillYes": "Sí",
+    "notWorkingHere": "La escucha no funciona bien aquí.",
+    "checkByTapping": "Comprobar tocando en su lugar",
+    "saidIt": "Lo dije",
+    "continueFromAyah": "Continuar desde la aleya {{ayah}}",
+    "continueOnPage": "Continuar en la página {{page}}",
+    "followingAyah": "Siguiendo la aleya {{ayah}}",
+    "followingPage": "Siguiendo en la página {{page}}"
   }
 }

@@ -27,11 +27,13 @@ import { appReciteSession } from '../../quran/recite/nativeEngine';
 import {
   ReciteFirstSheet,
   ReciteMicButton,
+  ReciteNoticeButton,
   useReciteLine,
   useReviewRecite,
 } from '../../quran/recite/useReviewRecite';
 import {
   ReciteAyahsBar,
+  ReciteFollowChip,
   ReciteHeaderButton,
   reciteWordStyle,
   useAyahsRecite,
@@ -768,6 +770,8 @@ export function TranslationSurahScreen({
   const topAyahRef = useRef<number | null>(null);
   /** When the reader last moved the list by hand: following gives way for a while. */
   const handMovedAt = useRef(0);
+  /** The hand moved the list while a recitation is followed: the chip's state. */
+  const [handAway, setHandAway] = useState(false);
   /** The absolute row index the reader asked for, or undefined for the top. */
   const landingIndex =
     rows && scrollToAyah && scrollToAyah > 1 && scrollToAyah <= rows.length
@@ -858,6 +862,7 @@ export function TranslationSurahScreen({
   const takeOver = useCallback(() => {
     readerScrolled.current = true;
     handMovedAt.current = Date.now();
+    setHandAway(true);
     // Wherever the landing put them, the reader has taken over.
     landed.current = true;
   }, []);
@@ -1067,8 +1072,21 @@ export function TranslationSurahScreen({
   // Following: the āyah being recited is kept a third of the way down,
   // unless the reader moved the list in the last five seconds.
   const reciteAyah = recite.cursor?.ayah ?? null;
+  // While the hand holds the list, a chip says where the reciter is; a tap goes there.
+  const followNow = useCallback(() => {
+    handMovedAt.current = 0;
+    setHandAway(false);
+    if (reciteAyah == null) return;
+    const row = reciteAyah - 1 - windowStart;
+    if (row >= 0) listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
+  }, [reciteAyah, windowStart]);
   useEffect(() => {
-    if (reciteAyah == null || Date.now() - handMovedAt.current < 5000) return;
+    if (reciteAyah == null) {
+      setHandAway(false);
+      return;
+    }
+    if (Date.now() - handMovedAt.current < 5000) return;
+    setHandAway(false);
     const row = reciteAyah - 1 - windowStart;
     if (row < 0) return;
     listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
@@ -1216,8 +1234,14 @@ export function TranslationSurahScreen({
                 let pos = 0;
                 for (let c = 0; c < counted.length && counted[c] <= i; c++) pos = c + 1;
                 const isCursor = recite.cursor?.ayah === ayah && recite.cursor.position === pos;
+                // "I said it" (plan E6): a word shown as not heard, tapped, is heard.
+                const notHeard = recite.hidden && pos > 0 && reciteStates.get(pos) === 'muted';
                 return (
-                  <Text key={i} style={pos > 0 ? reciteWordStyle(reciteStates.get(pos), isCursor, recite.hidden, palette) : undefined}>
+                  <Text
+                    key={i}
+                    onPress={notHeard ? () => recite.saidIt(ayah, pos) : undefined}
+                    accessibilityHint={notHeard ? t('recite.saidIt', 'I said it') : undefined}
+                    style={pos > 0 ? reciteWordStyle(reciteStates.get(pos), isCursor, recite.hidden, palette) : undefined}>
                     {w}
                     {i < words.length - 1 ? ' ' : ''}
                   </Text>
@@ -1595,7 +1619,7 @@ export function TranslationSurahScreen({
             styles.scroll,
             // Under review the bar sits over the foot of the list; the last
             // ayah of the portion has to be able to scroll clear of it.
-            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active || memorise.place ? RECITE_BAR_ROOM : 0) },
+            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active || recite.resumeAyah != null || memorise.place ? RECITE_BAR_ROOM : 0) },
           ]}
           contentInsetAdjustmentBehavior="automatic"
           initialNumToRender={LIST_FIRST_ROWS}
@@ -1626,7 +1650,24 @@ export function TranslationSurahScreen({
         />
       )}
       <MiniPlayer />
-      {reciteOn && recite.kind !== 'memorise' && !memorise.place ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {reciteOn && recite.kind !== 'memorise' && !memorise.place ? (
+        <ReciteAyahsBar
+          recite={recite}
+          bottom={insets.bottom}
+          resume={
+            recite.resumeAyah != null
+              ? t('recite.continueFromAyah', { defaultValue: 'Continue from ayah {{ayah}}', ayah: recite.resumeAyah })
+              : null
+          }
+        />
+      ) : null}
+      {reciteOn && recite.kind === 'ayahs' && handAway && reciteAyah != null ? (
+        <ReciteFollowChip
+          label={t('recite.followingAyah', { defaultValue: 'Following ayah {{ayah}}', ayah: reciteAyah })}
+          onPress={followNow}
+          bottom={insets.bottom + RECITE_BAR_ROOM}
+        />
+      ) : null}
       {reciteOn ? <MemoriseBar m={memorise} bottom={insets.bottom} /> : null}
       {reciteOn ? <ReciteFirstSheet visible={memorise.firstSheet} onClose={() => memorise.setFirstSheet(false)} /> : null}
       {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
@@ -1654,6 +1695,21 @@ export function TranslationSurahScreen({
                   {t('hifz.prepareSub', 'When you are ready, hide it and recite from memory.')}
                 </Text>
               </View>
+              {listen.available && listen.resumeAt != null ? (
+                // A sitting a call or leaving ended (plan E10): on where it was, its marks back.
+                <Pressable
+                  testID="hifz-continue-reciting"
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setReciting(true);
+                    listen.resume(hifzReview.ids ?? [hifzReview.id]);
+                  }}
+                  style={({ pressed }) => [styles.missedAgain, { borderColor: reviewInk }, pressed && { opacity: 0.7 }]}>
+                  <Text style={[styles.missedAgainText, { color: reviewInk }]} numberOfLines={1}>
+                    {t('recite.continueFromAyah', { defaultValue: 'Continue from ayah {{ayah}}', ayah: listen.resumeAt })}
+                  </Text>
+                </Pressable>
+              ) : null}
               <Pressable
                 testID="hifz-start-reciting"
                 accessibilityRole="button"
@@ -1721,6 +1777,7 @@ export function TranslationSurahScreen({
                     onPress={() => (listen.active ? listen.stop() : void listen.start())}
                   />
                 ) : null}
+                <ReciteNoticeButton snap={listen.snap} ink={reviewInk} onStepAside={listen.stop} />
                 {missed.length > 0 ? (
                   <Pressable
                     accessibilityRole="button"

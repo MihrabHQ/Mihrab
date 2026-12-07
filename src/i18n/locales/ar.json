@@ -3818,6 +3818,15 @@
     "unavailableDevice": "هذا الجهاز أبطأ من أن يستمع وأنت تتلو.",
     "holdToSee": "اضغط مطولًا للرؤية",
     "holdToSeeA11y": "اضغط مطولًا لرؤية الصفحة. تُحسب الآية التي أنت فيها فائتة.",
-    "pageReviewSub": "سُمعت {{done}} من {{total}} — تُظهر الصفحة ما قرأته"
+    "pageReviewSub": "سُمعت {{done}} من {{total}} — تُظهر الصفحة ما قرأته",
+    "stillReciting": "ما زلت تتلو؟",
+    "stillYes": "نعم",
+    "notWorkingHere": "الاستماع لا يعمل جيدًا هنا.",
+    "checkByTapping": "راجع باللمس بدلًا من ذلك",
+    "saidIt": "قلتُها",
+    "continueFromAyah": "تابع من الآية {{ayah}}",
+    "continueOnPage": "تابع في الصفحة {{page}}",
+    "followingAyah": "متابعة الآية {{ayah}}",
+    "followingPage": "المتابعة في الصفحة {{page}}"
   }
 }

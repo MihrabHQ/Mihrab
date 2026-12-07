@@ -571,15 +571,23 @@ export function useMushafReaderCore({
   const reciteFollows = reciteSnap.where?.kind === 'mushaf' || reciteSnap.where?.kind === 'review';
   const reciteCursor = reciteFollows && reciteSnap.phase === 'listening' ? reciteSnap.cursor : null;
   const [recitingPage, setRecitingPage] = useState(0);
+  // The page the reciter was on at the last word: a turn is made only from
+  // the page on screen (or its facing page) to the next — a reader who went
+  // elsewhere by hand is not pulled back; the chip offers the way (§4.5.3).
+  const reciteWasOn = useRef(0);
   useEffect(() => {
     if (!reciteCursor) {
       setRecitingPage(0);
+      reciteWasOn.current = 0;
       return;
     }
     const prev = currentPageRef.current;
     const page = pageOfWord(reciteCursor, prev);
+    const was = reciteWasOn.current;
+    reciteWasOn.current = page;
     setRecitingPage(page);
     if (followSuspended || page <= prev) return;
+    if (was !== prev && was !== prev + 1) return;
     recordPageReading(page, prev);
     currentPageRef.current = page;
     setCurrentPage(page);

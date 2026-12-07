@@ -816,20 +816,13 @@ Swift check of `ReciteFbank` against the Python's features
 (`scripts/contract-test-native.sh swift`, largest difference 0.00013) — the
 iOS entry above said it had been checked when only the Kotlin had.
 
-**In the plan, not built** (the session has the state for the first five;
-no screen shows it):
+**In the plan, not built** (nine of the rows first written here were built
+the same day — the next entry):
 
 | Plan | What is missing |
 |---|---|
-| E6 | "I said it": a tap on a muted or faint word |
-| E7 | "Listening isn't working well here — check by tapping instead" |
 | E9 | The moon (eyes closed: dark screen); the vibrations exist for the day by ear and screen readers |
-| E10 | "Continue from āyah 7 / on page 587" after a call or leaving the app |
-| §4.5.6 | "Still reciting?" is never shown (the session still ends a minute after it would have asked, unless it hears speech) |
-| §4.5.6 | Recitation playback and listening are not kept apart: starting one does not stop the other (except in Memorise) |
-| §4.5.3, §4.2 | The chip "Following on page … / āyah …" when the hand has moved away |
 | §4.5.3 | The fullscreen pill; the bar over the slider's place (it is drawn above the page's foot) |
-| §4.5.3 | The screen kept awake by the session (today: only if the reader's own keep-awake is on) |
 | §4.5.1, §4.2 | "Recite from here" in the āyah sheet |
 | §4.5.2, §4.1.1 | The two coach marks |
 | E4/E5 | The pulse on the next hidden word when stuck (a line of text on the bar instead); hint as a held word |
@@ -847,12 +840,6 @@ no screen shows it):
   down at T7a.
 - The review on the page: "Hold to see" on the bar, no hand marks — written
   down above.
-- **The Mac is offered listening** (the module is in the Catalyst build and
-  `mihrabRecite.ts` asks only for iOS); the plan's §8 and build §4.6 say not
-  the Mac. Not tried there.
-- iOS opens the audio session as `.playAndRecord` with Bluetooth allowed in
-  every use; the plan said `.record`, `.playAndRecord` only in Memorise's
-  listen step, and no Bluetooth route in the first release.
 - Route changes are not reported on either platform (`reciteInterrupted`
   comes for a lost audio focus on Android and an interruption on iOS).
 - No dev switch `mihrab.recite.enabled.v1` ever existed (it was `__DEV__`,
@@ -866,3 +853,42 @@ no screen shows it):
   The 8 ms-a-hop budget of §3.2 was never measured on a phone.
 - T12 (TalkBack/VoiceOver, largest text) and T13 (the device rows) are not
   done; they are device work.
+
+### Nine of the plan's missing pieces — 2026-12-07 — built, not on a device
+
+1. **The app never listens to itself** (`recite/sessionGuards.ts`): starting
+   to listen stops a recitation that is playing; a recitation started while
+   listening (or paused under the sheet) ends the session. Memorise, which
+   does both in turns, is left alone.
+2. **Not the Mac**: `mihrabRecite.ts` is null under Catalyst.
+3. **iOS records only**: `.record`, `.measurement`, no options (no Bluetooth
+   call mode); the audio session as it was is put back on stop.
+4. **The screen stays awake** while a session is up, whatever the reader's
+   own setting (the same guard).
+5. **"I said it"** (E6): with the eye on in the āyah view, a tap on a word
+   shown faint as not heard makes it heard (`saidItAt`). *Not on the page*
+   (a tap there opens the āyah) and not in the review's cards, which do not
+   draw single words — there the āyah's mark is changed by hand, as before.
+6. **"Continue from āyah 7 / on page 587"** (E10): a sitting ended by a call,
+   the app leaving the foreground or the screen being left is kept for an
+   hour — its words heard, its place, its marks — and offered on the bar (the
+   āyah view, the muṣḥaf on that page or the one before) or beside "Hide and
+   recite" (a review, cards or page). One tap, never by itself; "Not now"
+   turns it down; a new sitting forgets it. A review continued is no longer
+   waiting on the Hifz page as unconfirmed.
+7. **"Listening isn't working well here"** (E7) on every bar; in the cards'
+   review, "Check by tapping instead" closes the microphone and remembers it
+   off.
+8. **"Still reciting?"** after thirty minutes, with Yes; a voice answers it
+   too (it used to end a minute later whatever was said).
+9. **"Following on page … / āyah …"**: on the muṣḥaf a page turned by hand
+   keeps the reciter's page listened to beside the new one, the page is
+   turned for the reciter only from the page on screen (never pulled back
+   after the reader's own 30 s), and the chip goes there on a tap; in the
+   āyah view the chip shows while the hand holds the list.
+
+Tests: `reciteSession` (continue, the offer's three ends, a voice answering,
+a word by its place), `reciteSessionGuards` (playback apart both ways,
+Memorise exempt, the screen's hold, the Mac, iOS's category).
+*Not verified:* any of it on a device; the chip's place over the bar at the
+largest text size; `.record` beside the reciter's playback on a real iPhone.

@@ -3760,6 +3760,15 @@
     "unavailableDevice": "Bu cihaz, siz okurken dinlemek için çok yavaş.",
     "holdToSee": "Görmek için basılı tutun",
     "holdToSeeA11y": "Sayfayı görmek için basılı tutun. Bulunduğunuz ayet atlanmış sayılır.",
-    "pageReviewSub": "{{total}} ayetten {{done}} duyuldu — sayfa okuduklarınızı gösteriyor"
+    "pageReviewSub": "{{total}} ayetten {{done}} duyuldu — sayfa okuduklarınızı gösteriyor",
+    "stillReciting": "Hâlâ okuyor musunuz?",
+    "stillYes": "Evet",
+    "notWorkingHere": "Dinleme burada iyi çalışmıyor.",
+    "checkByTapping": "Bunun yerine dokunarak işaretleyin",
+    "saidIt": "Okudum",
+    "continueFromAyah": "{{ayah}}. ayetten devam et",
+    "continueOnPage": "{{page}}. sayfada devam et",
+    "followingAyah": "{{ayah}}. ayet takip ediliyor",
+    "followingPage": "{{page}}. sayfada takip ediliyor"
   }
 }

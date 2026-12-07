@@ -22,7 +22,9 @@ import { ayahAtIndex } from '../ayahIndex';
 import { appReciteSession } from './nativeEngine';
 import { hasReciteModel } from './reciteStore';
 import { useReciteSnapshot } from './sessionStore';
-import { useReciteAvailable, useReciteLine } from './useReviewRecite';
+import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useReviewRecite';
+import { pageOfWord } from './mushafRecite';
+import type { SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
 
@@ -61,6 +63,15 @@ export function useAyahsRecite(surah: number) {
     if (session && where?.kind === 'ayahs') void session.moveSpan({ ...where, hidden: !where.hidden });
   }, []);
 
+  /** "I said it" (plan E6): a word drawn as not heard, tapped, is heard. */
+  const saidIt = useCallback((ayah: number, position: number) => {
+    appReciteSession()?.saidItAt(surah, ayah, position);
+  }, [surah]);
+
+  /** "Continue from āyah 7" (plan E10), while a sitting in this surah can be taken up. */
+  const r = snap.resumable;
+  const resumeAyah = !active && r?.where.kind === 'ayahs' && r.where.surah === surah ? (r.cursor?.ayah ?? r.where.from) : null;
+
   // Each āyah's words, by counted position: what to draw lit, faint or blank.
   const states = useMemo<AyahWordStates>(() => {
     const out = new Map<number, Map<number, WordState>>();
@@ -97,9 +108,26 @@ export function useAyahsRecite(surah: number) {
     start,
     stop,
     toggleHidden,
+    saidIt,
+    resumeAyah,
     firstSheet,
     setFirstSheet,
   };
+}
+
+/** Take up the sitting on offer, or turn the offer down. */
+export const continueRecite = () => void appReciteSession()?.continueRecite();
+export const dismissContinue = () => appReciteSession()?.dismissResumable();
+
+/** The page a sitting on the muṣḥaf can be continued on: where the voice last was. */
+export function mushafResumePage(r: SessionSnapshot['resumable']): number | null {
+  if (r?.where.kind !== 'mushaf') return null;
+  return r.cursor ? pageOfWord(r.cursor, r.where.pages[0]) : r.where.pages[0];
+}
+
+/** The page a session's word is on while it listens, or 0. */
+export function reciteCursorPage(snap: SessionSnapshot | null, near: number): number {
+  return snap && snap.phase === 'listening' && snap.cursor ? pageOfWord(snap.cursor, near) : 0;
 }
 
 /**
@@ -131,10 +159,19 @@ export function useMushafRecite() {
   const onPage = useCallback((page: number) => {
     const session = appReciteSession();
     const where = session?.getSnapshot().where;
-    if (session && where?.kind === 'mushaf' && where.pages[0] !== page && ACTIVE.has(session.getSnapshot().phase)) {
-      void session.moveSpan({ kind: 'mushaf', pages: [page, page + 1], hidden: where.hidden });
-    }
+    if (!session || where?.kind !== 'mushaf' || !ACTIVE.has(session.getSnapshot().phase)) return;
+    // The page the reciter is on stays listened to when the hand goes
+    // elsewhere (§4.5.3: the page is not pulled back, and reciting on is
+    // still followed); the page now open is listened to as well.
+    const at = reciteCursorPage(session.getSnapshot(), where.pages[0]);
+    const pages = [...new Set([...(at && at !== page ? [at, at + 1] : []), page, page + 1])].sort((a, b) => a - b);
+    if (pages.length === where.pages.length && pages.every((p, i) => p === where.pages[i])) return;
+    void session.moveSpan({ kind: 'mushaf', pages, hidden: where.hidden });
   }, []);
+
+  /** "Continue on page 587" (plan E10): the page the voice was last on. */
+  const r = snap.resumable;
+  const resumable = !active && r?.where.kind === 'mushaf' ? r : null;
 
   /** The eye (§4.5.4): the page from the next word on, blank in its places. */
   const toggleHidden = useCallback(() => {
@@ -152,7 +189,7 @@ export function useMushafRecite() {
     [],
   );
 
-  return { available, active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
+  return { available, active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, resumable, firstSheet, setFirstSheet };
 }
 
 /**
@@ -213,13 +250,45 @@ export function ReciteAyahsBar(props: {
     /** The eye, where the view has one. */
     toggleHidden?: () => void;
   };
+  /** "Continue from āyah 7" / "Continue on page 587", when a sitting can be taken up here. */
+  resume?: string | null;
   bottom: number;
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { recite } = props;
   const line = useReciteLine(recite.snap, { fromMemory: recite.hidden }) ?? t('recite.following', 'Following your recitation');
-  if (!recite.active && !recite.snap?.reason) return null;
+  if (!recite.active && !recite.snap?.reason) {
+    if (!props.resume) return null;
+    // Nothing is listening: the offer to go on, one tap, never by itself.
+    return (
+      <View
+        testID="recite-continue-bar"
+        style={[
+          styles.bar,
+          { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
+        ]}>
+        <Pressable
+          testID="recite-continue"
+          accessibilityRole="button"
+          onPress={continueRecite}
+          style={({ pressed }) => [styles.grow, pressed && styles.pressed]}>
+          <Text style={[styles.line, { color: palette.accentSolid, fontWeight: '600' }]} numberOfLines={2}>
+            {props.resume}
+          </Text>
+        </Pressable>
+        <Pressable
+          testID="recite-continue-dismiss"
+          accessibilityRole="button"
+          accessibilityLabel={t('recite.notNow', 'Not now')}
+          onPress={dismissContinue}
+          hitSlop={8}
+          style={({ pressed }) => [styles.action, { borderColor: palette.muted }, pressed && styles.pressed]}>
+          <Text style={[styles.actionText, { color: palette.muted }]}>{t('recite.notNow', 'Not now')}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   const level = recite.snap?.level ?? 0;
   return (
     <View
@@ -233,6 +302,7 @@ export function ReciteAyahsBar(props: {
       <Text style={[styles.line, { color: palette.text }]} numberOfLines={2}>
         {line}
       </Text>
+      <ReciteNoticeButton snap={recite.snap} ink={String(palette.accentSolid)} />
       {recite.active && recite.toggleHidden ? (
         <Pressable
           testID="recite-eye"
@@ -259,6 +329,28 @@ export function ReciteAyahsBar(props: {
   );
 }
 
+/**
+ * "Following on page 587" / "Following āyah 12" (§4.5.3, §4.1.2): the hand
+ * went elsewhere and the reciter is still being followed there. A tap goes
+ * back; it is never done for the reader.
+ */
+export function ReciteFollowChip(props: { label: string; onPress: () => void; bottom: number }) {
+  const { palette } = useAppPalette();
+  return (
+    <Pressable
+      testID="recite-follow-chip"
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      onPress={props.onPress}
+      hitSlop={8}
+      style={({ pressed }) => [styles.chip, { bottom: props.bottom, backgroundColor: palette.accentSolid }, pressed && styles.pressed]}>
+      <Text style={[styles.chipText, { color: palette.onAccent }]} numberOfLines={1}>
+        {props.label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   headerHit: { paddingHorizontal: SPACING.xs, alignItems: 'center', justifyContent: 'center' },
   headerCapsule: { borderWidth: 2 },
@@ -277,6 +369,15 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: RADIUS.full },
   line: { flex: 1, fontSize: TYPE.callout.fontSize },
+  grow: { flex: 1, minHeight: 40, justifyContent: 'center' },
+  chip: {
+    position: 'absolute',
+    alignSelf: 'center',
+    borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+  },
+  chipText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   action: { borderWidth: 1.5, borderRadius: RADIUS.full, paddingHorizontal: SPACING.md, paddingVertical: SPACING.xs },
   actionText: { fontSize: TYPE.callout.fontSize, fontWeight: '600' },
   pressed: { opacity: 0.7 },

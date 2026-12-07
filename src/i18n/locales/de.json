@@ -3760,6 +3760,15 @@
     "unavailableDevice": "Dieses Gerät ist zu langsam, um beim Rezitieren zuzuhören.",
     "holdToSee": "Halten zum Ansehen",
     "holdToSeeA11y": "Halten, um die Seite zu sehen. Die Aya, bei der du bist, zählt als verpasst.",
-    "pageReviewSub": "{{done}} von {{total}} gehört — die Seite zeigt, was du gesagt hast"
+    "pageReviewSub": "{{done}} von {{total}} gehört — die Seite zeigt, was du gesagt hast",
+    "stillReciting": "Rezitierst du noch?",
+    "stillYes": "Ja",
+    "notWorkingHere": "Das Zuhören funktioniert hier nicht gut.",
+    "checkByTapping": "Stattdessen durch Tippen abhaken",
+    "saidIt": "Ich habe es gesagt",
+    "continueFromAyah": "Weiter ab Aya {{ayah}}",
+    "continueOnPage": "Weiter auf Seite {{page}}",
+    "followingAyah": "Folgt Aya {{ayah}}",
+    "followingPage": "Folgt auf Seite {{page}}"
   }
 }

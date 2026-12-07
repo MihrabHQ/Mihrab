@@ -52,6 +52,7 @@ class MihrabRecite: RCTEventEmitter {
   private var running = false
   private var hasListeners = false
   private var interruption: NSObjectProtocol?
+  private var before: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
 
   @objc override static func requiresMainQueueSetup() -> Bool { false }
 
@@ -165,7 +166,12 @@ class MihrabRecite: RCTEventEmitter {
     if AVAudioSession.sharedInstance().recordPermission != .granted { reject("no-permission", "no-permission", nil); return }
     do {
       let audio = AVAudioSession.sharedInstance()
-      try audio.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .allowBluetooth])
+      // Record only: nothing plays while listening (the session ends a
+      // recitation that is playing), and no Bluetooth option, so a headset is
+      // not switched into its call mode — the system's own route is used.
+      // What the session was is put back on stop, for the reciter's playback.
+      before = (audio.category, audio.mode, audio.categoryOptions)
+      try audio.setCategory(.record, mode: .measurement, options: [])
       try audio.setActive(true, options: [])
       let engine = AVAudioEngine()
       let input = engine.inputNode
@@ -296,6 +302,10 @@ class MihrabRecite: RCTEventEmitter {
       interruption = nil
     }
     try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+    if let b = before {
+      try? AVAudioSession.sharedInstance().setCategory(b.0, mode: b.1, options: b.2)
+      before = nil
+    }
     lock.lock()
     for i in 0..<ring.count { ring[i] = 0 }
     lock.unlock()

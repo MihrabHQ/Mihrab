@@ -209,6 +209,14 @@ export function getPlaybackStatus(): PlaybackStatus {
   return status;
 }
 
+/** For what is not a component (recite/sessionGuards.ts): told of every change of the status. */
+export function subscribePlayback(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function usePlaybackStatus(): PlaybackStatus {
   return useSyncExternalStore(
     l => {

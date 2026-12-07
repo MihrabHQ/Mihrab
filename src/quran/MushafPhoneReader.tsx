@@ -33,6 +33,7 @@
  * ayah and the finish pill only when they are on it. Everything else on
  * the screen can re-render and the page does not notice.
  */
+import { ReciteFollowChip } from './recite/ayahsRecite';
 import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   type ComponentRef,
@@ -1320,6 +1321,18 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         onJump={core.jumpToPage}
         totalPages={totalPages}
       />
+      {/* The reciter is being followed on a page the hand has left (§4.5.3):
+          the page is not pulled back; a tap goes there. Above the bar. */}
+      {core.recitingPage > 0 && core.recitingPage !== currentPage ? (
+        <ReciteFollowChip
+          label={t('recite.followingPage', { defaultValue: 'Following on page {{page}}', page: core.recitingPage })}
+          onPress={() => {
+            core.resumeFollow();
+            core.jumpToPage(core.recitingPage);
+          }}
+          bottom={insets.bottom + 72}
+        />
+      ) : null}
     </View>
   );
 });

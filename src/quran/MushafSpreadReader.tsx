@@ -16,6 +16,7 @@
  * without losing the current page.
  */
 // tokens-ok: mushaf page surfaces per tone; not app chrome
+import { ReciteFollowChip } from './recite/ayahsRecite';
 import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   useCallback,
@@ -865,6 +866,21 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
         onJump={core.jumpToPage}
         totalPages={totalPages}
       />
+      {/* The reciter is being followed on a page the hand has left (§4.5.3):
+          the page is not pulled back; a tap goes there. Above the bar. */}
+      {core.recitingPage > 0 &&
+      (paired
+        ? spreadForPage(core.recitingPage, totalPages).index !== spreadForPage(currentPage, totalPages).index
+        : core.recitingPage !== currentPage) ? (
+        <ReciteFollowChip
+          label={t('recite.followingPage', { defaultValue: 'Following on page {{page}}', page: core.recitingPage })}
+          onPress={() => {
+            core.resumeFollow();
+            core.jumpToPage(core.recitingPage);
+          }}
+          bottom={insets.bottom + 72}
+        />
+      ) : null}
     </View>
   );
 });
