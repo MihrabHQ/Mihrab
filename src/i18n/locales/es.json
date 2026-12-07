@@ -3739,6 +3739,24 @@
     "testNext": "Siguiente",
     "hiddenAyah": "Aleya oculta",
     "summaryAll": "{{count}} aleyas oídas.",
-    "summarySome": "{{count}} aleyas oídas, {{n}} para revisar: {{list}}."
+    "summarySome": "{{count}} aleyas oídas, {{n}} para revisar: {{list}}.",
+    "memoriseFromHere": "Memorizar desde aquí",
+    "memoriseStart": "Empezar",
+    "memoriseDone": "Aleyas {{from}}–{{to}} hechas.",
+    "memoriseDonePractice": "{{from}}–{{to}} recitadas de memoria.",
+    "memoriseClose": "Hecho",
+    "memoriseMark": "Marcar {{from}}–{{to}} como en memorización",
+    "notNow": "Ahora no",
+    "memoriseContinue": "Seguir memorizando desde la aleya {{ayah}}",
+    "continue": "Seguir",
+    "stepListen": "Escucha la aleya {{ayah}}",
+    "stepRead": "Lee la aleya {{ayah}} en voz alta",
+    "stepCover": "Aleya {{ayah}} de memoria",
+    "stepJoin": "Une {{from}}–{{to}} de memoria",
+    "stepMissed": "{{step}} — ¿otra vez o seguimos?",
+    "again": "Otra vez",
+    "moveOn": "Seguir",
+    "listenOn": "Escuchar: sí",
+    "listenOff": "Escuchar: no"
   }
 }

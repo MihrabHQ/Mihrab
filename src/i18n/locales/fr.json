@@ -3739,6 +3739,24 @@
     "testNext": "Suivant",
     "hiddenAyah": "Verset masqué",
     "summaryAll": "{{count}} versets entendus.",
-    "summarySome": "{{count}} versets entendus, {{n}} à revoir : {{list}}."
+    "summarySome": "{{count}} versets entendus, {{n}} à revoir : {{list}}.",
+    "memoriseFromHere": "Mémoriser à partir d’ici",
+    "memoriseStart": "Commencer",
+    "memoriseDone": "Versets {{from}}–{{to}} terminés.",
+    "memoriseDonePractice": "{{from}}–{{to}} récités de mémoire.",
+    "memoriseClose": "Terminé",
+    "memoriseMark": "Marquer {{from}}–{{to}} comme en cours de mémorisation",
+    "notNow": "Pas maintenant",
+    "memoriseContinue": "Reprendre la mémorisation au verset {{ayah}}",
+    "continue": "Reprendre",
+    "stepListen": "Écoutez le verset {{ayah}}",
+    "stepRead": "Lisez le verset {{ayah}} à voix haute",
+    "stepCover": "Verset {{ayah}} de mémoire",
+    "stepJoin": "Enchaînez {{from}}–{{to}} de mémoire",
+    "stepMissed": "{{step}} — encore une fois, ou continuer ?",
+    "again": "Encore",
+    "moveOn": "Continuer",
+    "listenOn": "Écoute : activée",
+    "listenOff": "Écoute : désactivée"
   }
 }

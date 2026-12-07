@@ -3736,6 +3736,24 @@
     "testNext": "اگلا",
     "hiddenAyah": "چھپی ہوئی آیت",
     "summaryAll": "{{count}} آیات سنی گئیں۔",
-    "summarySome": "{{count}} آیات سنی گئیں، {{n}} دیکھنے کے لیے: {{list}}۔"
+    "summarySome": "{{count}} آیات سنی گئیں، {{n}} دیکھنے کے لیے: {{list}}۔",
+    "memoriseFromHere": "یہاں سے حفظ کریں",
+    "memoriseStart": "شروع کریں",
+    "memoriseDone": "آیات {{from}}–{{to}} مکمل۔",
+    "memoriseDonePractice": "{{from}}–{{to}} زبانی تلاوت ہوئیں۔",
+    "memoriseClose": "ہو گیا",
+    "memoriseMark": "{{from}}–{{to}} کو زیرِ حفظ نشان لگائیں",
+    "notNow": "ابھی نہیں",
+    "memoriseContinue": "آیت {{ayah}} سے حفظ جاری رکھیں",
+    "continue": "جاری رکھیں",
+    "stepListen": "آیت {{ayah}} سنیں",
+    "stepRead": "آیت {{ayah}} بلند آواز سے پڑھیں",
+    "stepCover": "آیت {{ayah}} زبانی",
+    "stepJoin": "{{from}}–{{to}} زبانی جوڑیں",
+    "stepMissed": "{{step}} — ایک بار اور، یا آگے؟",
+    "again": "دوبارہ",
+    "moveOn": "آگے بڑھیں",
+    "listenOn": "سننا: آن",
+    "listenOff": "سننا: آف"
   }
 }

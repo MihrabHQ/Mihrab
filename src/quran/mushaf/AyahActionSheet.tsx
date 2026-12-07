@@ -159,6 +159,11 @@ const LONG_TRANSLATION = 260;
 const LONG_TAFSIR = 420;
 
 type Props = {
+  /**
+   * Memorise from this āyah, by ear (recite/memorise.tsx): offered where the
+   * reader can drive it — the āyah-by-āyah view, with listening available.
+   */
+  onMemorise?: (surah: number, ayah: number) => void;
   visible: boolean;
   onClose: () => void;
   surah: number;
@@ -264,6 +269,7 @@ function StepChevron({ color, back }: { color: ColorValue; back: boolean }) {
 }
 
 export function AyahActionSheet({
+  onMemorise,
   visible,
   onClose,
   surah: openedSurah,
@@ -1864,6 +1870,31 @@ export function AyahActionSheet({
                     active={false}
                     label={t('hifz.sheetUpTo', 'Memorised up to here')}
                     action={t('hifz.sheetMark', 'Mark')}
+                  />
+                </Pressable>
+              ) : null}
+              {onMemorise ? (
+                <Pressable
+                  testID="sheet-memorise"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('recite.memoriseFromHere', 'Memorise from here')}
+                  onPress={() => {
+                    onMemorise(surah, ayah);
+                    onClose();
+                  }}
+                  style={({ pressed }) => [
+                    styles.pinButton,
+                    { backgroundColor: `${HIFZ_COLOR}1F` },
+                    pressed && styles.pinPressed,
+                  ]}
+                >
+                  <PinFace
+                    color={HIFZ_COLOR}
+                    icon="hifz"
+                    textColor={palette.text}
+                    active={false}
+                    label={t('recite.memoriseFromHere', 'Memorise from here')}
+                    action={t('recite.memoriseStart', 'Start')}
                   />
                 </Pressable>
               ) : null}

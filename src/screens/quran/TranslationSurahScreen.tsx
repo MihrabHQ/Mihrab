@@ -36,6 +36,7 @@ import {
   reciteWordStyle,
   useAyahsRecite,
 } from '../../quran/recite/ayahsRecite';
+import { MemoriseBar, useMemorise } from '../../quran/recite/memorise';
 import {
   addRunSitting,
   joinSittings,
@@ -368,6 +369,8 @@ export function TranslationSurahScreen({
   const recite = useAyahsRecite(surahNumber);
   const reciteOn = recite.available && !hifzReview && shownRiwayah === 'hafs';
   const { active: reciteActive, start: reciteStart, stop: reciteStop } = recite;
+  /** Memorising, by ear (§4.3): from the āyah sheet; its own bar. */
+  const memorise = useMemorise(surahNumber);
   /**
    * WORD BY WORD (docs/quran-word-study-plan.md §5.4): Ḥafṣ in the page
    * fonts, not in the browser. The switch is the reader's; whether an āyah
@@ -1592,7 +1595,7 @@ export function TranslationSurahScreen({
             styles.scroll,
             // Under review the bar sits over the foot of the list; the last
             // ayah of the portion has to be able to scroll clear of it.
-            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active ? RECITE_BAR_ROOM : 0) },
+            { paddingBottom: insets.bottom + 24 + (hifzReview ? REVIEW_BAR_ROOM : 0) + (recite.active || memorise.place ? RECITE_BAR_ROOM : 0) },
           ]}
           contentInsetAdjustmentBehavior="automatic"
           initialNumToRender={LIST_FIRST_ROWS}
@@ -1623,7 +1626,9 @@ export function TranslationSurahScreen({
         />
       )}
       <MiniPlayer />
-      {reciteOn ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {reciteOn && recite.kind !== 'memorise' && !memorise.place ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {reciteOn ? <MemoriseBar m={memorise} bottom={insets.bottom} /> : null}
+      {reciteOn ? <ReciteFirstSheet visible={memorise.firstSheet} onClose={() => memorise.setFirstSheet(false)} /> : null}
       {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
 
       {/* The review bar (#121): what is being recited, how much of it has
@@ -1798,6 +1803,7 @@ export function TranslationSurahScreen({
           wordAsked={selectedWord != null}
           scrollToAudio={sheetScrollAudio}
           showHideForReview
+          onMemorise={reciteOn ? (_s, a) => void memorise.start(a) : undefined}
         />
       ) : null}
       <ChoiceSheet

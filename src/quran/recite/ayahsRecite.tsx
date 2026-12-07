@@ -18,6 +18,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import type { WordState } from './marks';
+import { ayahAtIndex } from '../ayahIndex';
 import { appReciteSession } from './nativeEngine';
 import { hasReciteModel } from './reciteStore';
 import { useReciteSnapshot } from './sessionStore';
@@ -29,9 +30,14 @@ const ACTIVE = new Set(['preparing', 'finding', 'listening', 'paused']);
 
 export function useAyahsRecite(surah: number) {
   const snap = useReciteSnapshot();
-  const mine = snap.where?.kind === 'ayahs' && snap.where.surah === surah;
+  // Listening from the header, or a memorising step (memorise.tsx) in this surah.
+  const where = snap.where;
+  const mine =
+    (where?.kind === 'ayahs' && where.surah === surah) ||
+    (where?.kind === 'memorise' && ayahAtIndex(where.from).surah === surah);
   const active = mine && ACTIVE.has(snap.phase);
-  const hidden = mine && snap.where?.kind === 'ayahs' && snap.where.hidden;
+  const hidden =
+    mine && ((where?.kind === 'ayahs' && where.hidden) || (where?.kind === 'memorise' && where.step !== 'read'));
   const [firstSheet, setFirstSheet] = useState(false);
 
   /** From the āyah at the top of the screen. Stable: reads the session when pressed. */
@@ -81,6 +87,8 @@ export function useAyahsRecite(surah: number) {
   return {
     available: reciteAvailable(),
     active,
+    /** Which: the header's listening (with its bar), or a memorising step (its own bar). */
+    kind: mine ? where?.kind : undefined,
     hidden,
     states,
     cursor: active && snap.cursor?.surah === surah ? snap.cursor : null,

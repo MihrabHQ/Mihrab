@@ -3736,6 +3736,24 @@
     "testNext": "Nästa",
     "hiddenAyah": "Dold ayah",
     "summaryAll": "{{count}} ayat hördes.",
-    "summarySome": "{{count}} ayat hördes, {{n}} att titta på: {{list}}."
+    "summarySome": "{{count}} ayat hördes, {{n}} att titta på: {{list}}.",
+    "memoriseFromHere": "Memorera härifrån",
+    "memoriseStart": "Börja",
+    "memoriseDone": "Ayat {{from}}–{{to}} klara.",
+    "memoriseDonePractice": "{{from}}–{{to}} reciterade utantill.",
+    "memoriseClose": "Klar",
+    "memoriseMark": "Markera {{from}}–{{to}} som under memorering",
+    "notNow": "Inte nu",
+    "memoriseContinue": "Fortsätt memorera från ayah {{ayah}}",
+    "continue": "Fortsätt",
+    "stepListen": "Lyssna på ayah {{ayah}}",
+    "stepRead": "Läs ayah {{ayah}} högt",
+    "stepCover": "Ayah {{ayah}} utantill",
+    "stepJoin": "Sätt ihop {{from}}–{{to}} utantill",
+    "stepMissed": "{{step}} — en gång till, eller gå vidare?",
+    "again": "Igen",
+    "moveOn": "Gå vidare",
+    "listenOn": "Lyssna: på",
+    "listenOff": "Lyssna: av"
   }
 }

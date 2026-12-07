@@ -3736,6 +3736,24 @@
     "testNext": "Berikutnya",
     "hiddenAyah": "Ayat tersembunyi",
     "summaryAll": "{{count}} ayat terdengar.",
-    "summarySome": "{{count}} ayat terdengar, {{n}} perlu dilihat: {{list}}."
+    "summarySome": "{{count}} ayat terdengar, {{n}} perlu dilihat: {{list}}.",
+    "memoriseFromHere": "Hafalkan dari sini",
+    "memoriseStart": "Mulai",
+    "memoriseDone": "Ayat {{from}}–{{to}} selesai.",
+    "memoriseDonePractice": "{{from}}–{{to}} dibaca dari hafalan.",
+    "memoriseClose": "Selesai",
+    "memoriseMark": "Tandai {{from}}–{{to}} sedang dihafal",
+    "notNow": "Nanti",
+    "memoriseContinue": "Lanjutkan menghafal dari ayat {{ayah}}",
+    "continue": "Lanjutkan",
+    "stepListen": "Dengarkan ayat {{ayah}}",
+    "stepRead": "Baca ayat {{ayah}} dengan suara",
+    "stepCover": "Ayat {{ayah}} dari hafalan",
+    "stepJoin": "Gabungkan {{from}}–{{to}} dari hafalan",
+    "stepMissed": "{{step}} — sekali lagi, atau lanjut?",
+    "again": "Lagi",
+    "moveOn": "Lanjut",
+    "listenOn": "Dengarkan: aktif",
+    "listenOff": "Dengarkan: mati"
   }
 }

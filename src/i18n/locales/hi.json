@@ -3736,6 +3736,24 @@
     "testNext": "अगला",
     "hiddenAyah": "छिपी आयत",
     "summaryAll": "{{count}} आयतें सुनी गईं।",
-    "summarySome": "{{count}} आयतें सुनी गईं, {{n}} देखने लायक: {{list}}।"
+    "summarySome": "{{count}} आयतें सुनी गईं, {{n}} देखने लायक: {{list}}।",
+    "memoriseFromHere": "यहाँ से याद करें",
+    "memoriseStart": "शुरू करें",
+    "memoriseDone": "आयतें {{from}}–{{to}} पूरी।",
+    "memoriseDonePractice": "{{from}}–{{to}} याद से तिलावत हुईं।",
+    "memoriseClose": "हो गया",
+    "memoriseMark": "{{from}}–{{to}} को याद किया जा रहा चिह्नित करें",
+    "notNow": "अभी नहीं",
+    "memoriseContinue": "आयत {{ayah}} से याद करना जारी रखें",
+    "continue": "जारी रखें",
+    "stepListen": "आयत {{ayah}} सुनें",
+    "stepRead": "आयत {{ayah}} ज़ोर से पढ़ें",
+    "stepCover": "आयत {{ayah}} याद से",
+    "stepJoin": "{{from}}–{{to}} याद से जोड़ें",
+    "stepMissed": "{{step}} — एक बार और, या आगे बढ़ें?",
+    "again": "फिर से",
+    "moveOn": "आगे बढ़ें",
+    "listenOn": "सुनना: चालू",
+    "listenOff": "सुनना: बंद"
   }
 }

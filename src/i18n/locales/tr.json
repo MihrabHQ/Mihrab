@@ -3736,6 +3736,24 @@
     "testNext": "Sonraki",
     "hiddenAyah": "Gizli ayet",
     "summaryAll": "{{count}} ayet duyuldu.",
-    "summarySome": "{{count}} ayet duyuldu, bakılacak {{n}} ayet: {{list}}."
+    "summarySome": "{{count}} ayet duyuldu, bakılacak {{n}} ayet: {{list}}.",
+    "memoriseFromHere": "Buradan ezberle",
+    "memoriseStart": "Başla",
+    "memoriseDone": "{{from}}–{{to}}. ayetler tamam.",
+    "memoriseDonePractice": "{{from}}–{{to}} ezberden okundu.",
+    "memoriseClose": "Bitti",
+    "memoriseMark": "{{from}}–{{to}} ezberleniyor olarak işaretle",
+    "notNow": "Şimdi değil",
+    "memoriseContinue": "{{ayah}}. ayetten ezberlemeye devam edin",
+    "continue": "Devam",
+    "stepListen": "{{ayah}}. ayeti dinleyin",
+    "stepRead": "{{ayah}}. ayeti sesli okuyun",
+    "stepCover": "{{ayah}}. ayet ezberden",
+    "stepJoin": "{{from}}–{{to}} ezberden birleştirin",
+    "stepMissed": "{{step}} — bir kez daha mı, devam mı?",
+    "again": "Tekrar",
+    "moveOn": "Devam et",
+    "listenOn": "Dinle: açık",
+    "listenOff": "Dinle: kapalı"
   }
 }

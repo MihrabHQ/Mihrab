@@ -3736,6 +3736,24 @@
     "testNext": "Weiter",
     "hiddenAyah": "Verborgene Aya",
     "summaryAll": "{{count}} Ayas gehört.",
-    "summarySome": "{{count}} Ayas gehört, {{n}} zum Ansehen: {{list}}."
+    "summarySome": "{{count}} Ayas gehört, {{n}} zum Ansehen: {{list}}.",
+    "memoriseFromHere": "Ab hier auswendig lernen",
+    "memoriseStart": "Starten",
+    "memoriseDone": "Ayas {{from}}–{{to}} geschafft.",
+    "memoriseDonePractice": "{{from}}–{{to}} aus dem Gedächtnis rezitiert.",
+    "memoriseClose": "Fertig",
+    "memoriseMark": "{{from}}–{{to}} als in Arbeit markieren",
+    "notNow": "Nicht jetzt",
+    "memoriseContinue": "Weiter auswendig lernen ab Aya {{ayah}}",
+    "continue": "Weiter",
+    "stepListen": "Aya {{ayah}} anhören",
+    "stepRead": "Aya {{ayah}} laut lesen",
+    "stepCover": "Aya {{ayah}} aus dem Gedächtnis",
+    "stepJoin": "{{from}}–{{to}} aus dem Gedächtnis verbinden",
+    "stepMissed": "{{step}} — noch einmal oder weiter?",
+    "again": "Noch einmal",
+    "moveOn": "Weiter",
+    "listenOn": "Anhören: an",
+    "listenOff": "Anhören: aus"
   }
 }

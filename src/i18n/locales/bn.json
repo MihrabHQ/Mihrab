@@ -3736,6 +3736,24 @@
     "testNext": "পরবর্তী",
     "hiddenAyah": "লুকানো আয়াত",
     "summaryAll": "{{count}}টি আয়াত শোনা হয়েছে।",
-    "summarySome": "{{count}}টি আয়াত শোনা হয়েছে, {{n}}টি দেখার মতো: {{list}}।"
+    "summarySome": "{{count}}টি আয়াত শোনা হয়েছে, {{n}}টি দেখার মতো: {{list}}।",
+    "memoriseFromHere": "এখান থেকে মুখস্থ করুন",
+    "memoriseStart": "শুরু",
+    "memoriseDone": "আয়াত {{from}}–{{to}} সম্পন্ন।",
+    "memoriseDonePractice": "{{from}}–{{to}} মুখস্থ থেকে তিলাওয়াত হয়েছে।",
+    "memoriseClose": "সম্পন্ন",
+    "memoriseMark": "{{from}}–{{to}} মুখস্থ চলছে বলে চিহ্নিত করুন",
+    "notNow": "এখন নয়",
+    "memoriseContinue": "আয়াত {{ayah}} থেকে মুখস্থ চালিয়ে যান",
+    "continue": "চালিয়ে যান",
+    "stepListen": "আয়াত {{ayah}} শুনুন",
+    "stepRead": "আয়াত {{ayah}} জোরে পড়ুন",
+    "stepCover": "আয়াত {{ayah}} মুখস্থ থেকে",
+    "stepJoin": "{{from}}–{{to}} মুখস্থ থেকে জুড়ুন",
+    "stepMissed": "{{step}} — আরেকবার, নাকি এগিয়ে যাবেন?",
+    "again": "আবার",
+    "moveOn": "এগিয়ে যান",
+    "listenOn": "শোনা: চালু",
+    "listenOff": "শোনা: বন্ধ"
   }
 }

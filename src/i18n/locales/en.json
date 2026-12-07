@@ -3736,6 +3736,24 @@
     "testNext": "Next",
     "hiddenAyah": "Hidden ayah",
     "summaryAll": "{{count}} ayahs heard.",
-    "summarySome": "{{count}} ayahs heard, {{n}} to look at: {{list}}."
+    "summarySome": "{{count}} ayahs heard, {{n}} to look at: {{list}}.",
+    "memoriseFromHere": "Memorise from here",
+    "memoriseStart": "Start",
+    "memoriseDone": "Ayahs {{from}}–{{to}} done.",
+    "memoriseDonePractice": "{{from}}–{{to}} recited from memory.",
+    "memoriseClose": "Done",
+    "memoriseMark": "Mark {{from}}–{{to}} as being memorised",
+    "notNow": "Not now",
+    "memoriseContinue": "Continue memorising from ayah {{ayah}}",
+    "continue": "Continue",
+    "stepListen": "Listen to ayah {{ayah}}",
+    "stepRead": "Read ayah {{ayah}} aloud",
+    "stepCover": "Ayah {{ayah}} from memory",
+    "stepJoin": "Join {{from}}–{{to}} from memory",
+    "stepMissed": "{{step}} — once more, or move on?",
+    "again": "Again",
+    "moveOn": "Move on",
+    "listenOn": "Listen: on",
+    "listenOff": "Listen: off"
   }
 }

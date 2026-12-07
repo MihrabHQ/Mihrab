@@ -3794,6 +3794,24 @@
     "testNext": "التالي",
     "hiddenAyah": "آية مخفية",
     "summaryAll": "سُمعت {{count}} آيات.",
-    "summarySome": "سُمعت {{count}} آيات، و{{n}} للمراجعة: {{list}}."
+    "summarySome": "سُمعت {{count}} آيات، و{{n}} للمراجعة: {{list}}.",
+    "memoriseFromHere": "احفظ من هنا",
+    "memoriseStart": "ابدأ",
+    "memoriseDone": "تمّت الآيات {{from}}–{{to}}.",
+    "memoriseDonePractice": "تُليت {{from}}–{{to}} من الحفظ.",
+    "memoriseClose": "تم",
+    "memoriseMark": "علّم {{from}}–{{to}} قيد الحفظ",
+    "notNow": "ليس الآن",
+    "memoriseContinue": "تابع الحفظ من الآية {{ayah}}",
+    "continue": "تابع",
+    "stepListen": "استمع إلى الآية {{ayah}}",
+    "stepRead": "اقرأ الآية {{ayah}} بصوت مسموع",
+    "stepCover": "الآية {{ayah}} من الحفظ",
+    "stepJoin": "اربط {{from}}–{{to}} من الحفظ",
+    "stepMissed": "{{step}} — مرة أخرى أم المتابعة؟",
+    "again": "مرة أخرى",
+    "moveOn": "تابع",
+    "listenOn": "الاستماع: مفعّل",
+    "listenOff": "الاستماع: متوقف"
   }
 }

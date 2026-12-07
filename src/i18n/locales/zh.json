@@ -3736,6 +3736,24 @@
     "testNext": "下一处",
     "hiddenAyah": "隐藏的经文",
     "summaryAll": "听到了 {{count}} 节经文。",
-    "summarySome": "听到了 {{count}} 节经文，{{n}} 节需要再看：{{list}}。"
+    "summarySome": "听到了 {{count}} 节经文，{{n}} 节需要再看：{{list}}。",
+    "memoriseFromHere": "从这里开始背诵",
+    "memoriseStart": "开始",
+    "memoriseDone": "第 {{from}}–{{to}} 节已完成。",
+    "memoriseDonePractice": "已凭记忆诵读 {{from}}–{{to}}。",
+    "memoriseClose": "完成",
+    "memoriseMark": "将 {{from}}–{{to}} 标记为正在背诵",
+    "notNow": "以后再说",
+    "memoriseContinue": "从第 {{ayah}} 节继续背诵",
+    "continue": "继续",
+    "stepListen": "听第 {{ayah}} 节",
+    "stepRead": "大声读第 {{ayah}} 节",
+    "stepCover": "凭记忆诵读第 {{ayah}} 节",
+    "stepJoin": "凭记忆连起 {{from}}–{{to}}",
+    "stepMissed": "{{step}} — 再来一次，还是继续？",
+    "again": "再来",
+    "moveOn": "继续",
+    "listenOn": "聆听：开",
+    "listenOff": "聆听：关"
   }
 }

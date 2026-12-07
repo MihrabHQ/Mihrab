@@ -229,7 +229,11 @@ export function createSession(deps: SessionDeps) {
       if (e.kind === 'stuck') { stuck = true; stucks += 1; stuckIn.add(e.index); }
     }
     // With the text hidden, silence is being stuck too (plan E4).
-    const hidden = snap.where?.kind === 'review' || snap.where?.kind === 'test' || (snap.where?.kind === 'ayahs' && snap.where.hidden);
+    const hidden =
+      snap.where?.kind === 'review' ||
+      snap.where?.kind === 'test' ||
+      (snap.where?.kind === 'ayahs' && snap.where.hidden) ||
+      (snap.where?.kind === 'memorise' && snap.where.step !== 'read');
     // Not before the reciter has begun: silence then is someone getting ready.
     const begun = lastHeardT > 0 || lastSpeechT > 0;
     if (hidden && begun && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {

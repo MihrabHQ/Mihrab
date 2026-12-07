@@ -3845,6 +3845,24 @@
     "testNext": "Далее",
     "hiddenAyah": "Скрытый аят",
     "summaryAll": "Услышано аятов: {{count}}.",
-    "summarySome": "Услышано аятов: {{count}}, посмотреть {{n}}: {{list}}."
+    "summarySome": "Услышано аятов: {{count}}, посмотреть {{n}}: {{list}}.",
+    "memoriseFromHere": "Учить отсюда",
+    "memoriseStart": "Начать",
+    "memoriseDone": "Аяты {{from}}–{{to}} готовы.",
+    "memoriseDonePractice": "{{from}}–{{to}} прочитаны по памяти.",
+    "memoriseClose": "Готово",
+    "memoriseMark": "Отметить {{from}}–{{to}} как изучаемые",
+    "notNow": "Не сейчас",
+    "memoriseContinue": "Продолжить заучивание с аята {{ayah}}",
+    "continue": "Продолжить",
+    "stepListen": "Послушайте аят {{ayah}}",
+    "stepRead": "Прочитайте аят {{ayah}} вслух",
+    "stepCover": "Аят {{ayah}} по памяти",
+    "stepJoin": "Соедините {{from}}–{{to}} по памяти",
+    "stepMissed": "{{step}} — ещё раз или дальше?",
+    "again": "Ещё раз",
+    "moveOn": "Дальше",
+    "listenOn": "Слушать: вкл.",
+    "listenOff": "Слушать: выкл."
   }
 }
