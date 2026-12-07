@@ -197,10 +197,24 @@ on Android for everyone. One session, two threads, big cores preferred.
 
 ---
 
-## 4. Every use, and what is decided about each
+## 4. Three places, one microphone
 
-Ordered by how much a reader gains for what it costs to build and to
-get wrong.
+**Scope (the maintainer, 2026-12-07): the Qur'an only.** Listening exists
+in three places — the muṣḥaf, the āyah-by-āyah view, and Hifz — and
+nowhere else in the app. Not the adhkār, not the tasbīḥ, not the hadith,
+not prayer.
+
+| Place | What listening does there | Section |
+|---|---|---|
+| **The muṣḥaf** | Follows the recitation on the page: the line being recited is tinted, the page turns itself, the reading place and the khatmah follow the voice. From memory on the page, words appearing where they stand, if the spike of §4.5 shows the page can hide them | §4.5 |
+| **Āyah by āyah** | Words light as they are said; with the text hidden they appear as they are said. Where a new portion is memorised | §4.2, §4.3 |
+| **Hifz** | The day's revision checked by ear, a run at a time; "Test me"; the similar āyah named | §4.1, §4.4 |
+| *(the Qur'an tab's search)* | Recite a few words, find the āyah — the one use outside the three, because it leads into them | §4.6 |
+
+One microphone, one bar, one set of rules (§4.12) in all three: a reader
+who has used it in one place has nothing to learn in the next.
+
+The sections below keep their numbers; the order of building is §6's.
 
 ### 4.1 Hifz review by ear — **build first**
 
@@ -268,22 +282,46 @@ hold, and you carry on.*
   thing a listener can tell a ḥāfiẓ. Needs §4.6's index; without it the
   test still works, and only says "not heard".
 
-### 4.5 Follow on the muṣḥaf page — **build fifth, after a decision (D5)**
+### 4.5 On the muṣḥaf — **build with the first release of it**
 
-*Recite from the page; the page turns itself, and the place is kept.*
+*Recite from the page; the page follows, turns itself, and keeps the
+place. For a ḥāfiẓ: recite from memory with the page in front of you as
+you learned it.*
 
-- The session's cursor drives the page: at a page's last word the reader
-  turns (as recitation playback already turns it). No word wash on the
-  page by default — the word-study plan chose not to draw on the muṣḥaf —
-  but the *line* being recited may carry the reading tint already used
-  for the playing range, if D5 says so.
-- **The reading marker** follows the voice as it follows a page turn.
-  This is the one place a record moves without a tap, and it is the
-  same record a swipe moves today, by the same rule (`recordReading`,
-  the session's owner). In a khatmah visit the pages recited count as
-  pages read, as turned pages do.
-- Text hidden is not offered on the page: the verse view is where a
-  page can hide one āyah and show the next.
+A ḥāfiẓ remembers the page — where on it an āyah sits — so the page, not
+a list of cards, is where revision is most natural. Two steps:
+
+**(a) Following, text shown.** The microphone in the muṣḥaf's header and
+in the āyah sheet's Play section ("Recite").
+
+- The **line** being recited carries the tint the playing range already
+  uses; the word itself is not washed (the word-study plan's choice for
+  the page stands). At a page's last word the page turns, as playback
+  turns it. On the tablet's two-page spread, the turn is at the second
+  page's end.
+- **The reading place follows the voice**, by the rule a page turn
+  follows (`recordReading`, whoever owns the visit); in a khatmah visit
+  the pages recited count as read. This is the one record that moves
+  without a tap, and it is the record a swipe moves today.
+- Start anywhere on the open page (E3): the search is over the page and
+  the one after it. A swipe by hand while listening moves the search
+  with it.
+
+**(b) From memory, on the page — after a spike (S1).** The page drawn
+with its words hidden *in place* — every line where it is, each word a
+blank of its own width — and each word appearing where it stands as it
+is said; skipped words in the muted colour. This is what makes Mihrab's
+review a ḥāfiẓ's review. `QuranSurahScreen` sends a review to the card
+list today because "a page cannot hide one āyah and show the next";
+S1 finds out whether `MushafTextPageSurface` can draw a word as a blank
+of the same advance (the page fonts give each word's width). If it can:
+a Hifz review opens **on the page** when the reader's habit is the
+muṣḥaf, with the same bar, marks and grade; the card list stays for the
+reader whose habit it is, and for other riwāyāt' own text. If it
+cannot, (b) is not built and the review stays in the cards.
+
+Ḥafṣ, page-font muṣḥaf only; the image pages and the IndoPak muṣḥaf
+have no words to hide or lines to tint.
 
 ### 4.6 Find by voice — **measure first (V0), then build**
 
@@ -305,7 +343,7 @@ search field, a microphone.
 - The same index is what names the similar āyah in §4.4 and tells a
   reader in §4.1 "you went to another place" instead of only "stuck".
 
-### 4.7 Talqīn: repeat after the reciter — **build with §4.3, as its first step made a mode**
+### 4.7 Talqīn: repeat after the reciter — **later, if asked for** (it is §4.3's first step made a mode)
 
 For children and beginners who cannot read the script yet: the reciter
 reads an āyah (or a phrase, cut at the waqf marks the timing files
@@ -328,20 +366,11 @@ phone while a child recites; the marks are the parent's to correct. Said
 in the Hifz page's help, once. A separate "students" record is out of
 scope (Hifz plan D7).
 
-### 4.10 Counting adhkār by voice — **measure first (V1); probably not**
-
-The model was trained on Qur'an only. "Subḥān Allāh" 33 times is
-letters it knows, against an expected text we know, so the follower
-*could* count repetitions for the tasbīḥ. V1: record the maintainer
-saying the three post-prayer adhkār 33 times each at a natural, fast
-pace; the count must be within ±1 in all three, with a television on in
-one of them. Fast dhikr is exactly what the model is weakest at; if it
-fails, it is not built and not mentioned.
-
 ### 4.11 Decided against
 
 | Idea | Why not |
 |---|---|
+| Anything outside the Qur'an: counting adhkār or tasbīḥ by voice, hadith, voice commands | Out of scope by the maintainer's decision (2026-12-07). The model is the Qur'an's, and so is the feature |
 | Listening during ṣalāh, or anything that follows a prayer | A phone that listens in prayer is the wrong thing to build, and a wrong "not heard" there is worse than none |
 | Tajwīd or pronunciation feedback | The model cannot hear it (§2). Never implied |
 | Automatic grades, streaks or scores from recitation | R1. A wrong "not heard" must cost the reader nothing but a tap |
@@ -474,20 +503,22 @@ being asked.
 | T5 | The session (first plan §4.4, §5.4), owned by the run, surviving a screen swap; fake engine and clock in tests | main | T4b |
 | E1 | **Measure the missed-āyah rule** (§4.12 E1) on the Mac with the staged model; adjust the rule until the gate passes, or report that it does not | tools | — |
 | **T6** | **Hifz review by ear** (§4.1, §4.8, §4.12), the bar, the first-time sheet, privacy text, attribution; English, Arabic, Swedish | recite | T2–T5, E1 |
-| T7 | Recite along (§4.2) | recite | T6 |
-| T8 | Memorise and talqīn (§4.3, §4.7) | recite | T7 |
+| S1 | Spike: can the page draw a word as a blank of its own width (§4.5 b)? An afternoon; the answer decides T7b | recite | — |
+| T7 | Āyah by āyah: recite along, text shown or hidden (§4.2) | recite | T6 |
+| T7a | The muṣḥaf: following, the line tinted, the page turning, the place kept (§4.5 a) | recite | T6 |
+| T7b | The muṣḥaf from memory, and the Hifz review on the page (§4.5 b) | recite | S1 says yes |
+| T8 | Memorise a new portion (§4.3) | recite | T7 |
 | T9 | Test me (§4.4), without the similar-āyah naming | recite | T6 |
 | V0 | Measure find-by-voice (§4.6) on the Mac | tools | — |
 | T10 | Find by voice, and the similar-āyah naming in T6 and T9 | recite | V0 passes |
-| T11 | Follow on the page (§4.5) | recite | D5 |
-| V1 | Measure dhikr counting (§4.10) | tools | the maintainer's recording |
 | T12 | The other ten languages, the largest text size, VoiceOver and TalkBack | recite | — |
 | T13 | Device checks: every row of the first plan's §6.1–§6.3, on the Pixel, the S21 (the slow-phone row), the emulator, an iPhone (the simulator's microphone is the Mac's) | recite | — |
 | T14 | Merge, switch on by default, permission strings, PRIVACY_POLICY (en, sv), Play's Data safety form, the store paragraph | main | T13, **the maintainer** |
 | M2 | The final model, when training ends, by §1.2's rule → `data-recite-v2` | — | the run |
 
-What a reader can use, and when: T6 (review by ear) is the first; the
-app is whole after any task from T6 on.
+What a reader can use, and when: T6 (review by ear) is the first, then
+the two readers (T7, T7a) so that all three places have it in the first
+release that turns it on; the app is whole after any task from T6 on.
 
 ---
 
@@ -501,7 +532,8 @@ Defaults are what is built if nothing is said.
 | D2 | Runtime: stock (≈ +13 MB download for everyone) or a build with only this model's operators (a few MB, built from source in every channel) | Stock for the first release; measure the small build after |
 | D3 | Ship a mid-training snapshot now, or wait for the final model | Ship the newest that passes §1.2; replace by the same rule |
 | D4 | First use a reader meets: review by ear (this plan) or recite along (the first plan) | Review by ear |
-| D5 | On the muṣḥaf page: follow with page turns only, or also tint the line being recited | Page turns only |
+| D5 | On the muṣḥaf page: tint the line being recited, or page turns only | Tint the line |
+| D10 | A Hifz review opens on the page when the habit is the muṣḥaf (if S1 allows) | Yes |
 | D6 | Does the reading marker follow the voice on the page (§4.5)? | Yes: it is the same rule a page turn follows |
 | D7 | "Test me" may propose bringing a weak page back sooner | Yes, on a tap |
 | D8 | Publishing the mirror release (M1) | Not done until said |
