@@ -18,6 +18,7 @@ import { MihrabRecite } from '../../native/mihrabRecite';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { ayahIndexOf } from '../ayahIndex';
 import { HIFZ_COLOR, hifzInk } from '../hifz';
+import { MicIcon } from '../audio/PlaybackIcons';
 import { startQuranDownload } from '../quranDownloadManager';
 import { appReciteSession } from './nativeEngine';
 import { RECITE_DOWNLOAD_BYTES } from './reciteSource';
@@ -282,8 +283,7 @@ export function ReciteMicButton(props: {
         { borderColor: green, backgroundColor: props.active ? HIFZ_COLOR : 'transparent' },
         pressed && { opacity: 0.7 },
       ]}>
-      <View style={[styles.capsule, { borderColor: ink }]} />
-      <View style={[styles.stem, { backgroundColor: ink }]} />
+      <MicIcon color={ink} size={20} filled={props.active} />
       {props.active ? (
         <View style={[styles.level, { backgroundColor: ink, transform: [{ scaleX: 0.3 + 0.7 * Math.min(1, props.level) }] }]} />
       ) : null}
@@ -359,9 +359,7 @@ const styles = StyleSheet.create({
     gap: 2,
     marginStart: SPACING.xs,
   },
-  capsule: { width: 10, height: 15, borderRadius: 5, borderWidth: 2 },
-  stem: { width: 2, height: 4, borderRadius: 1 },
-  level: { position: 'absolute', bottom: 5, width: 18, height: 2, borderRadius: 1 },
+  level: { position: 'absolute', bottom: 4, width: 18, height: 2, borderRadius: 1 },
   notice: {
     minHeight: 40,
     borderRadius: RADIUS.full,

@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- Recite: the listening button is a microphone with its cradle and stand (it read as a SIM-tray pin), outlined when off and filled while listening.
 - Recite, verse by verse: "Hide" now blanks the words on Android (they stayed readable), and the list no longer shows "Following āyah…" or holds its follow off for five seconds because of its own scrolling.
 - Hifz review with listening: the list follows the recitation to the next āyah.
 - Recite on the muṣḥaf from memory: āyah numbers are hidden with their words. They show for the āyah you are on and the ones before it, not scattered over the blank space still to come.

@@ -26,6 +26,7 @@ import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useRevi
 import { pageOfWord } from './mushafRecite';
 import { setReciteBarHeight } from './barRoom';
 import { BLANK_INK } from './blankInk';
+import { MicIcon } from '../audio/PlaybackIcons';
 import type { SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
@@ -252,14 +253,7 @@ export function ReciteHeaderButton(props: {
       onPress={props.onPress}
       hitSlop={10}
       style={styles.headerHit}>
-      <View
-        style={[
-          styles.headerCapsule,
-          { width: s * 0.45, height: s * 0.7, borderRadius: s * 0.25, borderColor: ink },
-          props.active && { backgroundColor: ink },
-        ]}
-      />
-      <View style={[styles.headerStem, { width: s * 0.1, height: s * 0.2, backgroundColor: ink }]} />
+      <MicIcon color={ink} size={s} filled={props.active} />
     </Pressable>
   );
 }
@@ -388,8 +382,6 @@ export function ReciteFollowChip(props: { label: string; onPress: () => void; bo
 
 const styles = StyleSheet.create({
   headerHit: { paddingHorizontal: SPACING.xs, alignItems: 'center', justifyContent: 'center' },
-  headerCapsule: { borderWidth: 2 },
-  headerStem: { marginTop: 1, borderRadius: 1 },
   bar: {
     position: 'absolute',
     start: 0,

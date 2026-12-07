@@ -89,6 +89,49 @@ export function TilawahIcon({
   );
 }
 
+/**
+ * A microphone — "listen while I recite".
+ *
+ * The whole instrument: the capsule, the cradle under it, the stand and its
+ * foot. The capsule and a stem alone, which is what this was, read as a pin
+ * for a SIM tray; it is the cradle and the foot that say microphone at
+ * header size. `filled` is the capsule while it is listening.
+ */
+export function MicIcon({
+  color,
+  size = 18,
+  filled = false,
+}: {
+  color: string;
+  size?: number;
+  filled?: boolean;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {/* The capsule. */}
+      <Rect
+        x={8.75}
+        y={2.5}
+        width={6.5}
+        height={11.5}
+        rx={3.25}
+        stroke={color}
+        strokeWidth={1.9}
+        fill={filled ? color : 'none'}
+      />
+      {/* The cradle. */}
+      <Path
+        d="M5.25 11.25v.5a6.75 6.75 0 0 0 13.5 0v-.5"
+        stroke={color}
+        strokeWidth={1.9}
+        strokeLinecap="round"
+      />
+      {/* The stand and its foot. */}
+      <Path d="M12 18.5v3M8.5 21.5h7" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 /** An open book — the muṣḥaf, as opposed to the player. */
 export function ReaderIcon({
   color,
