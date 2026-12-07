@@ -2210,7 +2210,8 @@
     "openHadithData": "Los libros de hadices, texto árabe",
     "hadithGrades": "Clasificaciones de los hadices de los cuatro Sunan y del Muwatta",
     "hadithPolicy": "Qué hadices se muestran y cuáles se dejan fuera",
-    "hadithPolicySub": "Solo lo que un sabio nombrado califica de sahih o hasan, y ninguno de débil"
+    "hadithPolicySub": "Solo lo que un sabio nombrado califica de sahih o hasan, y ninguno de débil",
+    "recite": "Modelo de escucha de la recitación (descargado, no incluido)"
   },
   "liveActivity": {
     "title": "Próxima oración",
@@ -2301,7 +2302,8 @@
     "groupOnDevice": "En este dispositivo",
     "transliterationWhole": "Transliteración completa",
     "transliterationSub": "Líneas de transliteración guardadas",
-    "recite": "Escucha de la recitación"
+    "recite": "Escucha de la recitación",
+    "reciteSub": "Sigue tu recitación en este dispositivo"
   },
   "dataStats": {
     "title": "Estadísticas de datos",
@@ -3757,6 +3759,7 @@
     "again": "Otra vez",
     "moveOn": "Seguir",
     "listenOn": "Escuchar: sí",
-    "listenOff": "Escuchar: no"
+    "listenOff": "Escuchar: no",
+    "unavailableDevice": "Este dispositivo es demasiado lento para escuchar mientras recitas."
   }
 }

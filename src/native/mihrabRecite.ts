@@ -3,8 +3,8 @@
  * docs/quran-recite-build.md §3.5). Only src/quran/recite/nativeEngine.ts
  * uses this; no screen touches it.
  *
- * Android only for now: on iOS `MihrabRecite` is null and the session is
- * never installed, so nothing offers to listen.
+ * Android, iPhone, iPad and Mac. Absent (web) → null, and nothing offers
+ * to listen.
  */
 import { NativeEventEmitter, Platform } from 'react-native';
 import NativeMihrabRecite from './specs/NativeMihrabRecite';
@@ -12,6 +12,8 @@ import { nativeModule } from './nativeModule';
 
 export type NativeRecite = {
   permission(): Promise<string>;
+  /** iOS only: Android asks through PermissionsAndroid. */
+  requestPermission?: () => Promise<string>;
   load(dir: string): Promise<number>;
   unload(): void;
   benchmark(): Promise<number>;
@@ -22,7 +24,7 @@ export type NativeRecite = {
 };
 
 export const MihrabRecite: NativeRecite | null =
-  Platform.OS === 'android'
+  Platform.OS === 'android' || Platform.OS === 'ios'
     ? ((nativeModule(NativeMihrabRecite, 'MihrabRecite') as NativeRecite | undefined) ?? null)
     : null;
 

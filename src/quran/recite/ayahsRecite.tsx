@@ -22,13 +22,14 @@ import { ayahAtIndex } from '../ayahIndex';
 import { appReciteSession } from './nativeEngine';
 import { hasReciteModel } from './reciteStore';
 import { useReciteSnapshot } from './sessionStore';
-import { reciteAvailable, useReciteLine } from './useReviewRecite';
+import { useReciteAvailable, useReciteLine } from './useReviewRecite';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
 
 const ACTIVE = new Set(['preparing', 'finding', 'listening', 'paused']);
 
 export function useAyahsRecite(surah: number) {
+  const available = useReciteAvailable();
   const snap = useReciteSnapshot();
   // Listening from the header, or a memorising step (memorise.tsx) in this surah.
   const where = snap.where;
@@ -85,7 +86,7 @@ export function useAyahsRecite(surah: number) {
   );
 
   return {
-    available: reciteAvailable(),
+    available,
     active,
     /** Which: the header's listening (with its bar), or a memorising step (its own bar). */
     kind: mine ? where?.kind : undefined,
@@ -108,6 +109,7 @@ export function useAyahsRecite(surah: number) {
  * (mushafReaderCore).
  */
 export function useMushafRecite() {
+  const available = useReciteAvailable();
   const snap = useReciteSnapshot();
   const mine = snap.where?.kind === 'mushaf';
   const active = mine && ACTIVE.has(snap.phase);
@@ -150,7 +152,7 @@ export function useMushafRecite() {
     [],
   );
 
-  return { available: reciteAvailable(), active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
+  return { available, active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
 }
 
 /**

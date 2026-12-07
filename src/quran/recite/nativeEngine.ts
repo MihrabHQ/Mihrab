@@ -12,7 +12,8 @@ import { HOP_S } from './constants';
 import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
 import { ayahsOnPage, keepOnPages } from './mushafRecite';
-import { reciteDir, reciteModelPresent } from './reciteStore';
+import { AppVersionModule } from '../../native/AppVersion';
+import { reciteDir, reciteModelPresent, setMeasuredCapability, storeCapability, storedCapability } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
 import { installReciteSession, reciteSession } from './sessionStore';
 
@@ -40,9 +41,14 @@ export function nativeReciteEngine(): ReciteEngine | null {
   return {
     modelPresent: reciteModelPresent,
     async permission(): Promise<Permission> {
-      return (await m.permission()) === 'granted' ? 'granted' : 'undetermined';
+      const p = await m.permission();
+      return p === 'granted' || p === 'blocked' ? p : 'undetermined';
     },
     async requestPermission(): Promise<Permission> {
+      if (Platform.OS === 'ios') {
+        const r = await m.requestPermission?.();
+        return r === 'granted' ? 'granted' : 'blocked';
+      }
       if (Platform.OS !== 'android') return 'denied';
       const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
       return r === PermissionsAndroid.RESULTS.GRANTED ? 'granted'
@@ -52,6 +58,19 @@ export function nativeReciteEngine(): ReciteEngine | null {
     async load() {
       await m.load(reciteDir());
       loaded = true;
+      // Once per app version: how fast this phone runs the model (§3.6).
+      const version = AppVersionModule?.versionName ?? 'unknown';
+      let c = await storedCapability(version);
+      if (c === 'unknown') {
+        try {
+          c = await storeCapability(version, await m.benchmark());
+        } catch {
+          c = 'live';
+        }
+      }
+      setMeasuredCapability(c);
+      setRecitePerPause(c === 'per-pause');
+      if (c === 'no') throw new Error('unsupported');
     },
     unload() {
       m.unload();

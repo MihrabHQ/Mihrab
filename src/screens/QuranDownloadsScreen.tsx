@@ -83,6 +83,7 @@ import {
   WORD_MEANINGS_SURAHS,
 } from '../quran/wordMeanings';
 import { deleteWordStudy, wordStudyStats } from '../quran/wordStudy/wordStudyStore';
+import { deleteReciteModel, reciteModelStats } from '../quran/recite/reciteStore';
 import { RiwayahDownloadSection } from '../quran/RiwayahDownloadSection';
 import { HadithDownloadsSection, hadithBytes } from '../hadith/HadithDownloadsSection';
 import { usePackStatuses } from '../hadith/packs';
@@ -129,6 +130,8 @@ export function QuranDownloadsContent() {
   const [wordMeanings, setWordMeanings] = useState({ bytes: 0, surahs: 0 });
   /** Word study: the corpus's files and the index built from them. */
   const [wordStudy, setWordStudy] = useState({ bytes: 0, files: 0, indexed: false });
+  /** The recitation model (recite/reciteStore.ts). */
+  const [reciteBytes, setReciteBytes] = useState(0);
   /** The tajwīd page fonts, one set per palette (`mushafFontStore`). */
   const [tajweed, setTajweed] = useState({
     light: { bytes: 0, pages: 0 },
@@ -188,6 +191,7 @@ export function QuranDownloadsContent() {
       setTranslationRows(translations.filter(e => e.bytes > 0));
       setWordMeanings(words);
       setWordStudy(study);
+      setReciteBytes((await reciteModelStats()).bytes);
       const base = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/quran/audio`;
       const out: ReciterUsage[] = [];
       if (await ReactNativeBlobUtil.fs.exists(base)) {
@@ -296,6 +300,7 @@ export function QuranDownloadsContent() {
     translationRows.reduce((s, e) => s + e.bytes, 0) +
     wordMeanings.bytes +
     wordStudy.bytes +
+    reciteBytes +
     riwayahBytes +
     hadithBytes(hadithPacks) +
     audio.reduce((s, a) => s + a.bytes, 0);
@@ -550,6 +555,19 @@ export function QuranDownloadsContent() {
                 startQuranDownload({ kind: 'wordMeanings' });
               },
         )}
+      />,
+    );
+  }
+
+  if (reciteBytes > 0) {
+    const title = t('downloads.recite', 'Recitation listening');
+    items.push(
+      <DownloadRow
+        key="recite"
+        title={title}
+        sub={t('downloads.reciteSub', 'Follows your recitation on this device')}
+        bytes={reciteBytes}
+        actions={itemActions(title, () => confirmDelete(title, deleteReciteModel))}
       />,
     );
   }

@@ -2209,7 +2209,8 @@
     "openHadithData": "Kitab-kitab hadis, teks Arab",
     "hadithGrades": "Derajat hadis-hadis dalam empat kitab Sunan dan al-Muwaththa",
     "hadithPolicy": "Hadis mana yang ditampilkan, dan mana yang tidak",
-    "hadithPolicySub": "Hanya yang dinilai sahih atau hasan oleh ahli hadis yang disebut namanya, dan tidak ada yang menilainya lemah"
+    "hadithPolicySub": "Hanya yang dinilai sahih atau hasan oleh ahli hadis yang disebut namanya, dan tidak ada yang menilainya lemah",
+    "recite": "Model mendengarkan bacaan (diunduh, tidak disertakan)"
   },
   "liveActivity": {
     "title": "Salat berikutnya",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "Di perangkat ini",
     "transliterationWhole": "Transliterasi lengkap",
     "transliterationSub": "Baris transliterasi tersimpan",
-    "recite": "Mendengarkan bacaan"
+    "recite": "Mendengarkan bacaan",
+    "reciteSub": "Mengikuti bacaan Anda di perangkat ini"
   },
   "dataStats": {
     "title": "Statistik data",
@@ -3754,6 +3756,7 @@
     "again": "Lagi",
     "moveOn": "Lanjut",
     "listenOn": "Dengarkan: aktif",
-    "listenOff": "Dengarkan: mati"
+    "listenOff": "Dengarkan: mati",
+    "unavailableDevice": "Perangkat ini terlalu lambat untuk mendengarkan saat Anda membaca."
   }
 }

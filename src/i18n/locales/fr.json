@@ -2210,7 +2210,8 @@
     "openHadithData": "Les livres de hadiths, texte arabe",
     "hadithGrades": "Degrés des hadiths des quatre Sunan et du Muwatta",
     "hadithPolicy": "Quels hadiths sont proposés, et lesquels sont écartés",
-    "hadithPolicySub": "Seulement ce qu’un savant nommé juge sahih ou hasan, et qu’aucun ne juge faible"
+    "hadithPolicySub": "Seulement ce qu’un savant nommé juge sahih ou hasan, et qu’aucun ne juge faible",
+    "recite": "Modèle d’écoute de la récitation (téléchargé, non inclus)"
   },
   "liveActivity": {
     "title": "Prochaine prière",
@@ -2301,7 +2302,8 @@
     "groupOnDevice": "Sur cet appareil",
     "transliterationWhole": "Translittération complète",
     "transliterationSub": "Lignes de translittération en cache",
-    "recite": "Écoute de la récitation"
+    "recite": "Écoute de la récitation",
+    "reciteSub": "Suit votre récitation sur cet appareil"
   },
   "dataStats": {
     "title": "Statistiques des données",
@@ -3757,6 +3759,7 @@
     "again": "Encore",
     "moveOn": "Continuer",
     "listenOn": "Écoute : activée",
-    "listenOff": "Écoute : désactivée"
+    "listenOff": "Écoute : désactivée",
+    "unavailableDevice": "Cet appareil est trop lent pour écouter pendant que vous récitez."
   }
 }

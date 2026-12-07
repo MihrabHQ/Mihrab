@@ -221,6 +221,13 @@ export function AttributionsSettingsScreen() {
       url: 'https://corpus.quran.com',
     },
     {
+      label: t('attributions.recite', {
+        defaultValue: 'Recitation listening model (downloaded, not bundled)',
+      }),
+      sub: 'Fine-tuned from quran-asr-tiny · © 2026 Abdou · MIT · trained with Tarteel tlog (CC BY 4.0), RetaSy and EveryAyah recordings; runs with ONNX Runtime (Microsoft, MIT)',
+      url: 'https://huggingface.co/Abdou/quran-asr-tiny',
+    },
+    {
       label: t('attributions.sahihIntl', {
         defaultValue: 'Sahih International (English)',
       }),

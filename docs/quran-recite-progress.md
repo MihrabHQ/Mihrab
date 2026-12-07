@@ -710,3 +710,45 @@ page — 34 of 34 heard, no wrong jump):
   3 / 10 as before.
 On the studio set and the maintainer's recordings nothing changed: 99.9 % /
 0.30 s and 96.0 % / 0.64 s, the same stops, exactly as before.
+
+### T9, T8, S1/T7b — 2026-12-07 — committed on `recite`
+
+**Test me (T9)** — `HifzTest` screen: an āyah from the held stock is read
+out, the next three are listened for; a weak result offers to bring the page
+back sooner. **The whole day by ear (T8)** — "Recite today's revision" on the
+Hifz page opens the day's stretch with listening already on, a buzz per āyah
+(two for one to look at), announced to a screen reader at the end.
+**Memorise (S1)** — "Memorise from here" in the āyah sheet: listen, read,
+from memory, join in fives, one retry then Again / Move on; the place is
+kept (`mihrab.recite.memorise.v1`, STAYS). **The muṣḥaf from memory (T7b)**
+— the eye blanks the page from the next word on, each word in its place
+(per-word ink through to both native line views). *Not built:* the Hifz
+review shown on the muṣḥaf page itself (D10) — a review still opens in the
+verse view.
+
+### iOS — 2026-12-07 — written and building, ONNX Runtime not fetched
+
+`ios/PrayerApp/MihrabRecite.swift` + `.mm` + `ReciteFbank.swift` (the same
+fbank as Kotlin, checked against the same vectors). The runtime is the
+`onnxruntime-objc` pod 1.30.0; its archive host, `download.onnxruntime.ai`,
+served a certificate for `*.azureedge.net` on every try today (curl 60), and
+TLS checking was not turned off. So the Swift guards on
+`canImport(onnxruntime_objc)` — without the pod, `load` rejects with
+`load-failed:no-runtime` and the app reports listening unavailable — and
+`MIHRAB_NO_ORT=1 pod install` builds the simulator cleanly. **Podfile.lock
+is from that install**: run a plain `pod install` once the host is fixed and
+commit the lock it writes. Microphone permission asked via
+`requestPermission` (iOS only); `NSMicrophoneUsageDescription` in Info.plist.
+
+### T14 — the switch — 2026-12-07 — done, nothing published
+
+`RECORD_AUDIO` moved from the debug manifest to the main one (debug manifest
+deleted); `reciteAvailable()` no longer needs `__DEV__`. A capability check
+runs once per app version after the first load: too slow → listening is not
+offered ("This device is too slow to follow a recitation"), borderline →
+heard per pause. Settings › Downloads lists and deletes the model;
+Attributions credits it; the privacy policy (en + sv) has a Microphone
+section; CHANGELOG Unreleased; `docs/DISTRIBUTION.md` has what each store is
+told. **Open:** the `data-recite-v1` assets are not published, so the
+download has nowhere to come from yet; F-Droid has not been asked about the
+prebuilt ONNX Runtime from Maven Central.

@@ -2209,7 +2209,8 @@
     "openHadithData": "Hadis kitapları, Arapça metin",
     "hadithGrades": "Dört Sünen ve Muvatta’daki hadislerin dereceleri",
     "hadithPolicy": "Hangi hadisler sunulur, hangileri dışarıda bırakılır",
-    "hadithPolicySub": "Yalnızca adı verilen bir muhaddisin sahih veya hasen dediği ve hiçbirinin zayıf demediği hadisler"
+    "hadithPolicySub": "Yalnızca adı verilen bir muhaddisin sahih veya hasen dediği ve hiçbirinin zayıf demediği hadisler",
+    "recite": "Okuyuşu dinleme modeli (indirilir, uygulamayla gelmez)"
   },
   "liveActivity": {
     "title": "Sıradaki namaz",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "Bu cihazda",
     "transliterationWhole": "Tam okunuş",
     "transliterationSub": "Önbelleğe alınmış okunuş satırları",
-    "recite": "Okuyuşu dinleme"
+    "recite": "Okuyuşu dinleme",
+    "reciteSub": "Okuyuşunuzu bu cihazda takip eder"
   },
   "dataStats": {
     "title": "Veri istatistikleri",
@@ -3754,6 +3756,7 @@
     "again": "Tekrar",
     "moveOn": "Devam et",
     "listenOn": "Dinle: açık",
-    "listenOff": "Dinle: kapalı"
+    "listenOff": "Dinle: kapalı",
+    "unavailableDevice": "Bu cihaz, siz okurken dinlemek için çok yavaş."
   }
 }

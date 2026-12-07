@@ -23,6 +23,7 @@ const LINK_ONLY: Record<string, string> = {
   'corpus.quran.com': 'attribution link (the word-study files come from GitHub, pinned)',
   'api-docs.quran.com': 'attribution link',
   'mp3quran.net': 'attribution link (the audio comes from cdn.mp3quran.net)',
+  'huggingface.co': 'attribution link (the Recite model comes from GitHub, pinned)',
   'mihrab.elghamri.se': 'the website, opened from About',
   'play.google.com': 'Rate, opens the store',
   'apps.apple.com': 'Rate, opens the store',

@@ -312,8 +312,8 @@ export function createSession(deps: SessionDeps) {
     if (perm !== 'granted') return fail(perm === 'blocked' ? 'blocked' : 'no-permission');
     try {
       if (!engine.isLoaded()) await engine.load();
-    } catch {
-      return fail('load-failed');
+    } catch (e) {
+      return fail(String((e as Error)?.message ?? e).includes('unsupported') ? 'unsupported' : 'load-failed');
     }
     if (unloadTimer !== null) { clock.clearTimeout(unloadTimer); unloadTimer = null; }
     const w = await deps.wordsFor(where);

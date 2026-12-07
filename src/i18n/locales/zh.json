@@ -2209,7 +2209,8 @@
     "openHadithData": "圣训典籍，阿拉伯文原文",
     "hadithGrades": "四部《苏南》与《穆宛塔》中圣训的等级",
     "hadithPolicy": "收录哪些圣训，不收录哪些",
-    "hadithPolicySub": "只收录有具名评定者评为健全（萨希赫）或良好（哈桑）、且无人评为羸弱的圣训"
+    "hadithPolicySub": "只收录有具名评定者评为健全（萨希赫）或良好（哈桑）、且无人评为羸弱的圣训",
+    "recite": "诵读聆听模型（需下载，不随应用附带）"
   },
   "liveActivity": {
     "title": "下一次礼拜",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "本设备上",
     "transliterationWhole": "完整音译",
     "transliterationSub": "已缓存的音译",
-    "recite": "诵读聆听"
+    "recite": "诵读聆听",
+    "reciteSub": "在此设备上跟随你的诵读"
   },
   "dataStats": {
     "title": "数据统计",
@@ -3754,6 +3756,7 @@
     "again": "再来",
     "moveOn": "继续",
     "listenOn": "聆听：开",
-    "listenOff": "聆听：关"
+    "listenOff": "聆听：关",
+    "unavailableDevice": "此设备太慢，无法在你诵读时聆听。"
   }
 }

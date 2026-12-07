@@ -2209,7 +2209,8 @@
     "openHadithData": "Hadithböckerna, arabisk text",
     "hadithGrades": "Graderingar av haditherna i de fyra Sunan-samlingarna och Muwatta",
     "hadithPolicy": "Vilka hadither som visas och vilka som utelämnas",
-    "hadithPolicySub": "Bara det som en namngiven bedömare kallar sahih eller hasan, och ingen kallar svagt"
+    "hadithPolicySub": "Bara det som en namngiven bedömare kallar sahih eller hasan, och ingen kallar svagt",
+    "recite": "Modell för lyssning på recitation (nedladdad, ingår inte)"
   },
   "liveActivity": {
     "title": "Nästa bön",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "På den här enheten",
     "transliterationWhole": "Fullständig translitterering",
     "transliterationSub": "Cachade translittereringsrader",
-    "recite": "Lyssning på recitation"
+    "recite": "Lyssning på recitation",
+    "reciteSub": "Följer din recitation på den här enheten"
   },
   "dataStats": {
     "title": "Datastatistik",
@@ -3754,6 +3756,7 @@
     "again": "Igen",
     "moveOn": "Gå vidare",
     "listenOn": "Lyssna: på",
-    "listenOff": "Lyssna: av"
+    "listenOff": "Lyssna: av",
+    "unavailableDevice": "Den här enheten är för långsam för att lyssna medan du reciterar."
   }
 }

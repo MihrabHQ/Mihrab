@@ -2209,7 +2209,8 @@
     "openHadithData": "Die Hadith-Bücher, arabischer Text",
     "hadithGrades": "Einstufungen der Hadithe in den vier Sunan und im Muwatta",
     "hadithPolicy": "Welche Hadithe gezeigt werden und welche nicht",
-    "hadithPolicySub": "Nur was ein namentlich genannter Gelehrter als sahih oder hasan einstuft und keiner als schwach"
+    "hadithPolicySub": "Nur was ein namentlich genannter Gelehrter als sahih oder hasan einstuft und keiner als schwach",
+    "recite": "Modell zum Mithören der Rezitation (heruntergeladen, nicht enthalten)"
   },
   "liveActivity": {
     "title": "Nächstes Gebet",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "Auf diesem Gerät",
     "transliterationWhole": "Vollständige Umschrift",
     "transliterationSub": "Zwischengespeicherte Umschriftzeilen",
-    "recite": "Rezitation mithören"
+    "recite": "Rezitation mithören",
+    "reciteSub": "Folgt deiner Rezitation auf diesem Gerät"
   },
   "dataStats": {
     "title": "Datenstatistik",
@@ -3754,6 +3756,7 @@
     "again": "Noch einmal",
     "moveOn": "Weiter",
     "listenOn": "Anhören: an",
-    "listenOff": "Anhören: aus"
+    "listenOff": "Anhören: aus",
+    "unavailableDevice": "Dieses Gerät ist zu langsam, um beim Rezitieren zuzuhören."
   }
 }

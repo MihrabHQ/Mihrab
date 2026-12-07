@@ -21,7 +21,7 @@ import { HIFZ_COLOR, hifzInk } from '../hifz';
 import { startQuranDownload } from '../quranDownloadManager';
 import { appReciteSession } from './nativeEngine';
 import { RECITE_DOWNLOAD_BYTES } from './reciteSource';
-import { hasReciteModel } from './reciteStore';
+import { hasReciteModel, reciteTooSlow, useReciteTooSlow } from './reciteStore';
 import type { ReciteWhere } from './session';
 import { useReciteSnapshot } from './sessionStore';
 import appStorage from '../../storage/appStorage';
@@ -50,11 +50,18 @@ function rememberReviewMic(on: boolean) {
 }
 
 /**
- * Whether this build offers listening at all. Debug builds of Android only,
- * until T14 adds the permission to release builds and switches it on.
+ * Whether this phone offers listening at all: where the native module is
+ * (Android, iPhone, iPad, Mac — not the web) and the phone is fast enough
+ * (capability `no` takes it away, recite/reciteStore.ts).
  */
 export function reciteAvailable(): boolean {
-  return __DEV__ && MihrabRecite != null;
+  return MihrabRecite != null && !reciteTooSlow();
+}
+
+/** reciteAvailable() while rendering: follows the capability measurement. */
+export function useReciteAvailable(): boolean {
+  const tooSlow = useReciteTooSlow();
+  return MihrabRecite != null && !tooSlow;
 }
 
 let appStateWatched = false;
@@ -91,6 +98,7 @@ export function useReviewRecite(opts: {
   /** The span was recited to its end; the session's own marks, which state may not have caught up with. */
   onDone: (ayahs: ReadonlyMap<string, AyahMark>) => void;
 }) {
+  const available = useReciteAvailable();
   const { reciting, surah, from, to, handMarked, onMark, onDone, day = false } = opts;
   const snap = useReciteSnapshot();
   const absFrom = ayahIndexOf(surah, from);
@@ -194,7 +202,7 @@ export function useReviewRecite(opts: {
     if (w?.kind === 'review' && w.from === absFrom && w.to === absTo) s?.stopRecite('leave');
   }, [absFrom, absTo]);
 
-  return { available: reciteAvailable(), active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet };
+  return { available, active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet };
 }
 
 /** The microphone on the reciting bar: off, or listening with the level. */
@@ -239,6 +247,7 @@ export function useReciteLine(
   if (!snap) return null;
   if (snap.reason === 'no-permission' || snap.reason === 'blocked') return t('recite.needsMic', 'Mihrab needs the microphone to listen.');
   if (snap.reason === 'busy') return t('recite.micBusy', 'Another app is using the microphone.');
+  if (snap.reason === 'unsupported') return t('recite.unavailableDevice', 'This device is too slow to listen while you recite.');
   if (snap.reason) return t('recite.couldNotStart', 'Listening could not start.');
   if (snap.silentInput) return t('recite.noSound', 'No sound is coming from the microphone.');
   if (snap.phase === 'preparing') return t('recite.preparing', 'Getting ready to listen…');

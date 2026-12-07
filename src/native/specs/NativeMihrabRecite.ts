@@ -1,7 +1,7 @@
 /**
  * `MihrabRecite` as JavaScript sees it — the microphone and the recitation
- * model (docs/quran-recite-build.md §3.5). Android only. (iOS follows in T3;
- * until then the session is not installed there.)
+ * model (docs/quran-recite-build.md §3.5). Android: MihrabReciteModule.kt;
+ * iPhone, iPad and Mac: MihrabRecite.swift.
  *
  * Only src/quran/recite/nativeEngine.ts imports it. Nothing of the audio
  * leaves the module: it sends the model's log-probabilities and the
@@ -17,8 +17,10 @@ import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
-  /** 'granted' | 'denied' — Android asks through PermissionsAndroid. */
+  /** 'granted' | 'denied' | 'blocked' | 'undetermined'. */
   permission(): Promise<string>;
+  /** iOS asks the system here; Android asks through PermissionsAndroid. */
+  requestPermission?: () => Promise<string>;
   /** Loads model.int8.onnx from `dir`; resolves with the vocabulary size. */
   load(dir: string): Promise<number>;
   unload(): void;

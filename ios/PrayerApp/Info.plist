@@ -68,6 +68,8 @@
 	<string>Optional. If you turn on “Update my location in the background” in Mihrab’s settings, “Always” lets Mihrab notice that you have travelled while the app is closed, so your prayer alerts and widgets move to the place you are in. It is used only for prayer times and Qibla, never for advertising, and Mihrab works without it.</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>If you turn on full-screen prayer alerts, Mihrab uses alarms so each prayer rings like an alarm clock, even when the phone is silent or in a Focus. Nothing else is scheduled.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mihrab listens while you recite the Qur'an, to follow you and mark what you recited from memory. Your voice stays on this device and nothing is recorded.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Motion is used to show the Qibla compass direction.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -44,6 +44,10 @@
          else. Optional hardware: a tablet without a camera still pairs by
          typing the code, and must not be filtered out of the store. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Recitation listening (docs/quran-recite-build.md): the microphone, asked for
+         only when the reader turns listening on; the audio never leaves the
+         device and is never written to a file. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Listing the phone's paired devices, so the Garmin watch's address
          is picked rather than typed (GarminWatch.kt). Asked only from that
          setting; no scanning, no connecting, nothing sent. -->

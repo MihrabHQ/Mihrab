@@ -175,6 +175,29 @@ export function downloadReciteModel(opts: {
 
 export type ReciteCapability = 'unknown' | 'live' | 'per-pause' | 'no';
 
+let measured: ReciteCapability = 'unknown';
+/** The phone was measured too slow to listen: nothing offers it (until an update measures again). */
+export function reciteTooSlow(): boolean {
+  return measured === 'no';
+}
+const capabilityListeners = new Set<() => void>();
+export function setMeasuredCapability(c: ReciteCapability): void {
+  if (c === measured) return;
+  measured = c;
+  capabilityListeners.forEach(l => l());
+}
+/** reciteTooSlow() for a component: re-renders when a measurement lands. */
+export function useReciteTooSlow(): boolean {
+  return useSyncExternalStore(
+    l => {
+      capabilityListeners.add(l);
+      return () => { capabilityListeners.delete(l); };
+    },
+    () => measured === 'no',
+    () => measured === 'no',
+  );
+}
+
 /** A benchmark (seconds for one 2 s window) as a capability. */
 export function capabilityOf(seconds: number): Exclude<ReciteCapability, 'unknown'> {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'no';
@@ -202,4 +225,6 @@ export async function storeCapability(appVersion: string, seconds: number): Prom
 export function _resetReciteStoreForTests(): void {
   state = 'unknown';
   listeners.clear();
+  measured = 'unknown';
+  capabilityListeners.clear();
 }

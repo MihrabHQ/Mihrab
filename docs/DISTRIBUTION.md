@@ -691,6 +691,30 @@ The app sends nothing by itself. When it crashes it writes a report on the devic
 - **Reading one:** save the email's text and run `node scripts/symbolicate-crash.js report.txt` (or `pbpaste | node scripts/symbolicate-crash.js -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
 - **iOS:** the bundle is built by Xcode Cloud and its map is not kept here; a report still names the functions, the screen and what led up to the crash. Native iOS crashes arrive through Xcode's Organizer, not through this.
 
+## Recitation listening — what the stores are told
+
+From the release that switches listening on (docs/quran-recite-build.md
+T14). The microphone's audio is processed on the device and is never sent
+off it, recorded or stored; nothing is collected.
+
+- **Play Console › App content › Data safety:** no data collected or shared.
+  Audio processed only on the device is not "collected" under Play's
+  definition; say so in the form's notes if asked: *"Microphone audio is
+  processed on the device by a speech model to follow a Qur'an recitation;
+  it is never transmitted, recorded or stored."* Permissions list now shows
+  `RECORD_AUDIO`.
+- **App Store Connect › App Privacy:** Data Not Collected stays true. The
+  review notes for the first build with it: *"The microphone is used only
+  when the user turns on listening while reciting; audio is processed on the
+  device and never leaves it."* `NSMicrophoneUsageDescription` is in
+  Info.plist.
+- **F-Droid:** `RECORD_AUDIO` appears in the permissions; no anti-feature
+  (nothing is sent). ONNX Runtime comes prebuilt from Maven Central (MIT).
+- **The model** is a download of its own: `data-recite-v1` release assets
+  (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from
+  `release-maps/recite-v1/`), published before the release that offers it —
+  the app pins every byte (`src/quran/recite/reciteSource.ts`).
+
 ## 5. GitHub releases (sideload + binary archive)
 
 Every tag gets a GitHub release with the `github`-flavor APK attached as `Mihrab-vX.Y.Z.apk` (the F-Droid APK up to 2.25.0), so:

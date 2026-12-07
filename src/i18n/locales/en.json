@@ -2209,7 +2209,8 @@
     "openHadithData": "Books of hadith, Arabic text",
     "hadithGrades": "Grades of the hadith in the four Sunan and the Muwatta",
     "hadithPolicy": "Which hadith are served, and which are left out",
-    "hadithPolicySub": "Only what a named grader calls sahih or hasan, and none calls weak"
+    "hadithPolicySub": "Only what a named grader calls sahih or hasan, and none calls weak",
+    "recite": "Recitation listening model (downloaded, not bundled)"
   },
   "liveActivity": {
     "title": "Next prayer",
@@ -2300,7 +2301,8 @@
     "groupOnDevice": "On this device",
     "transliterationWhole": "Complete transliteration",
     "transliterationSub": "Cached transliteration lines",
-    "recite": "Recitation listening"
+    "recite": "Recitation listening",
+    "reciteSub": "Follows your recitation on this device"
   },
   "dataStats": {
     "title": "Data statistics",
@@ -3754,6 +3756,7 @@
     "again": "Again",
     "moveOn": "Move on",
     "listenOn": "Listen: on",
-    "listenOff": "Listen: off"
+    "listenOff": "Listen: off",
+    "unavailableDevice": "This device is too slow to listen while you recite."
   }
 }
