@@ -433,7 +433,11 @@ export function createSession(deps: SessionDeps) {
      */
     async moveSpan(where: ReciteWhere) {
       if (!active() || !follower) return;
-      const at = cursorKey();
+      // Still finding the place: there is no place to carry over. The
+      // cursor rests on the span's first word until the voice is found, and
+      // carrying that over fixed the sitting to the top of the page — Hide
+      // pressed, or a page turned, before the first word was heard.
+      const at = follower.finding ? null : cursorKey();
       const heardBefore = new Map<string, number>();
       heardOf(follower).forEach((h, i) => {
         if (h !== null) heardBefore.set(`${words[i].surah}:${words[i].ayah}:${words[i].position}`, h);

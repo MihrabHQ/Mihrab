@@ -312,6 +312,15 @@ describe('the hand', () => {
     expect(t.s.getSnapshot().cursor).toEqual(at);
     expect(t.s.getSnapshot().phase).toBe('listening');
   });
+
+  test('Hide (or a page turned) before the place is found does not fix it to the top of the page', async () => {
+    const t = setup(IKHLAS_WORDS, {}, true);
+    await t.s.startRecite({ kind: 'mushaf', pages: [604] });
+    expect(t.s.getSnapshot().phase).toBe('finding');
+    await t.s.moveSpan({ kind: 'mushaf', pages: [604], hidden: true });
+    expect(t.s.getSnapshot().phase).toBe('finding');
+    expect(t.s.getSnapshot().where).toMatchObject({ hidden: true });
+  });
 });
 
 describe('continuing a sitting that ended unasked (plan E10)', () => {
