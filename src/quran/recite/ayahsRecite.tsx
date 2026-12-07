@@ -24,6 +24,7 @@ import { hasReciteModel } from './reciteStore';
 import { useReciteSnapshot } from './sessionStore';
 import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useReviewRecite';
 import { pageOfWord } from './mushafRecite';
+import { setReciteBarHeight } from './barRoom';
 import type { SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
@@ -264,12 +265,20 @@ export function ReciteAyahsBar(props: {
   const { palette } = useAppPalette();
   const { recite } = props;
   const line = useReciteLine(recite.snap, { fromMemory: recite.hidden }) ?? t('recite.following', 'Following your recitation');
+  // The room this bar takes is the reader's to give (barRoom.ts): none when
+  // nothing is drawn, and none once the bar is gone.
+  const drawn = recite.active || Boolean(recite.snap?.reason) || Boolean(props.resume);
+  useEffect(() => {
+    if (!drawn) setReciteBarHeight(0);
+    return () => setReciteBarHeight(0);
+  }, [drawn]);
   if (!recite.active && !recite.snap?.reason) {
     if (!props.resume) return null;
     // Nothing is listening: the offer to go on, one tap, never by itself.
     return (
       <View
         testID="recite-continue-bar"
+        onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
         style={[
           styles.bar,
           { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
@@ -299,6 +308,7 @@ export function ReciteAyahsBar(props: {
   return (
     <View
       testID="recite-bar"
+      onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
       accessibilityLabel={t('recite.barA11y', 'Recitation listening')}
       style={[
         styles.bar,

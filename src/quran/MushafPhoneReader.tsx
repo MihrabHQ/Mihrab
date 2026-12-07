@@ -34,6 +34,7 @@
  * the screen can re-render and the page does not notice.
  */
 import { ReciteFollowChip } from './recite/ayahsRecite';
+import { useReciteBarHeight } from './recite/barRoom';
 import { WordReaderChip } from './wordStudy/WordReaderChip';
 import React, {
   type ComponentRef,
@@ -710,6 +711,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * has room for both and keeps both.
    */
   const railYieldsToPlayer = width > height && playback.active != null;
+  /** The height of a listening bar drawn over the foot of this reader, or 0. */
+  const reciteBarRoom = useReciteBarHeight();
   // Every input that decides a page's box, folded into one value and
   // published once it has stopped moving — see phonePageGeometry.ts for the
   // three layouts per rotation this replaces.
@@ -1204,7 +1207,15 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           Landscape with the player up is the other exception: there the
           window is short, the player is the thing being used, and getting
           to a distant page is not what anyone is doing mid-recitation. */}
-      {!railYieldsToPlayer && !isFullscreen ? (
+      {/* A LISTENING BAR TAKES THE SLIDER'S PLACE (recite/barRoom.ts). The
+          bar is drawn by the screen, over this reader; this is its room,
+          in fullscreen too, so the page ends above it — in landscape the
+          bar lay over the last lines of a page that could not be scrolled
+          clear of it. The container's own bottom inset is already under it. */}
+      {reciteBarRoom > 0 ? (
+        <View style={{ height: Math.max(0, reciteBarRoom - (vbar ? 0 : insets.bottom)) }} />
+      ) : null}
+      {!railYieldsToPlayer && !isFullscreen && reciteBarRoom === 0 ? (
         <MushafPageScrubber
           // Its views were seen kept at the other orientation's place —
           // the rail across the middle of a portrait page, the ⛶ off the

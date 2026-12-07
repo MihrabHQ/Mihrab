@@ -36,6 +36,7 @@ import { getQuranState, useQuranHifz } from '../quranState';
 import { addRunSitting, joinSittings, keepUnconfirmed, runSittings, takeRunSittings } from './hifzSittings';
 import { appReciteSession } from './nativeEngine';
 import { setPageReviewHold } from './pageReviewHold';
+import { setReciteBarHeight } from './barRoom';
 import { ReciteFirstSheet, ReciteMicButton, ReciteNoticeButton, useReciteLine, useReviewRecite } from './useReviewRecite';
 
 export type PageReview = {
@@ -189,6 +190,8 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
   const { review, reciting, listen } = sitting;
   const line = useReciteLine(listen.snap);
   const hifz = useQuranHifz();
+  // The room this bar takes is the reader's to give (barRoom.ts).
+  useEffect(() => () => setReciteBarHeight(0), []);
   if (!review) return null;
   const ink = hifzInk(Boolean(palette.isDark));
   const name =
@@ -214,6 +217,7 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
     <>
       <View
         testID="hifz-page-review-bar"
+        onLayout={e => setReciteBarHeight(e.nativeEvent.layout.height)}
         style={[
           styles.bar,
           { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
