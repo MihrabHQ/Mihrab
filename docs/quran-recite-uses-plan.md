@@ -284,44 +284,175 @@ hold, and you carry on.*
 
 ### 4.5 On the muṣḥaf — **build with the first release of it**
 
-*Recite from the page; the page follows, turns itself, and keeps the
-place. For a ḥāfiẓ: recite from memory with the page in front of you as
-you learned it.*
+*Open the page and recite. The page follows you, turns itself and keeps
+your place. Nothing to set up, nothing to learn, nothing it can get
+wrong that you have to fix.*
 
 A ḥāfiẓ remembers the page — where on it an āyah sits — so the page, not
-a list of cards, is where revision is most natural. Two steps:
+a list of cards, is where reading and revision are most natural.
 
-**(a) Following, text shown.** The microphone in the muṣḥaf's header and
-in the āyah sheet's Play section ("Recite").
+#### 4.5.1 The whole interface
 
-- The **line** being recited carries the tint the playing range already
-  uses; the word itself is not washed (the word-study plan's choice for
-  the page stands). At a page's last word the page turns, as playback
-  turns it. On the tablet's two-page spread, the turn is at the second
-  page's end.
+- **One button**: a microphone in the muṣḥaf's header, beside the
+  headphones. (Also "Recite from here" in the āyah sheet's Play section,
+  which starts at that āyah.) Drawn only when listening can work here
+  (§4.5.7); otherwise it is absent, not greyed.
+- **One bar**: it takes the place of the page slider at the foot — it
+  never lies over a line of the page — and holds a level dot that moves
+  with the voice, one word of state, the eye (4.5.4) and Stop. The
+  mini-player and the bar never show together.
+- **Three states, each one word**: *Listening* · *Finding your place…* ·
+  *Paused*. No error text ever appears over the page.
+- **The bar is the microphone.** Bar up: on. Bar gone: off. There is no
+  other state to wonder about.
+
+#### 4.5.2 Starting
+
+- Tap the microphone and recite **from anywhere on the page in front of
+  you** — the top, the middle, the āyah you stopped at yesterday. The
+  search is over the visible page (both pages of a spread) and the next;
+  the reader is found within about three seconds and the tint appears
+  there. Nothing has to be tapped first.
+- The istiʿādhah and the basmalah may be said or not, at the start and
+  at every surah head on the page.
+- The first time: the sheet of the first plan's §5.5 (download if
+  needed, the system's permission), then listening begins without a
+  second tap. A one-line coach mark under the bar, once: "Recite from
+  anywhere on the page."
+
+#### 4.5.3 Following, text shown
+
+- **The line being recited is tinted** with the tint the playing range
+  uses (D5). The word is not washed; a line is what the eye holds on a
+  page, and a tint that jumps word by word half a second late is worse
+  than none.
+- **Nothing is ever marked on a shown page.** No "not heard", no muted
+  words, no count. Reading from the page is not a test; a word the model
+  missed simply does not matter here. This removes every false alarm
+  from the most common use.
+- **The page turns when its last word is heard**, with the reader's own
+  turn animation (none under Reduce Motion). On a spread, at the end of
+  the second page.
+- **The reader's hand always wins.**
+  - Swipe ahead before the turn: the app does not turn again; it follows
+    on the new page.
+  - Swipe back, or go to another page by the slider, while reciting on:
+    the page is **not** pulled back. A small chip, "Following on page
+    587", returns there on a tap; it goes away when the reader recites
+    from the page now open.
+  - The app turns at most one page at a time, only forward, only from
+    the page the cursor is on, and only when that page is the one on
+    screen.
+- **Where the phone's page scrolls** (large text, landscape): the tinted
+  line is kept a third from the top; a scroll by hand holds the app's
+  scrolling off for five seconds.
+- **Across surahs and pages without end**: on the muṣḥaf the session does
+  not stop at a surah's end. It stops on Stop, on silence (4.5.6) and at
+  an-Nās.
+- **Fullscreen**: the bar becomes a pill — the dot and Stop — in the
+  corner the page number uses; a tap on a margin brings the header back
+  as today. Entering or leaving fullscreen does not interrupt listening.
+- **The screen stays awake** while the bar is up.
+
+#### 4.5.4 From memory, on the page (after the spike S1)
+
+- **The eye** on the bar hides the text **from the reciter's place
+  onward**: every line stays where it is, each word a blank of its own
+  width; āyah numbers, surah headers, the page number and juz' stay
+  drawn — they are how a ḥāfiẓ finds a page in the mind, not prompts.
+  Each word appears where it stands as it is said.
+- **Not heard**, by the rule of §4.12 E1 only: one unheard word between
+  heard ones appears like any other; two or more in a row, or a jump,
+  appear in the muted colour once passed.
+- **A peek**: press and hold anywhere on the page — the page shows while
+  held and hides on release. In a Hifz review a peek marks the āyah
+  under the reciter's place missed; outside one it marks nothing.
+- **Stuck** (silence for 6 s, or speech that fits nothing for 4 s): the
+  next blank pulses once. That is the whole prompt; the hold shows it.
+- **The page turns hidden** and arrives hidden.
+- **The eye again** shows everything; nothing recorded either way.
+- **A Hifz review on the page** (D10): for a reader whose habit is the
+  muṣḥaf, the review opens here — the run's first page, read over
+  uncovered; "Hide and recite" is the eye with the microphone on; the
+  āyahs of the portion are marked as the cards mark them; the grade
+  sheet opens at the portion's last word. Words outside the portion on
+  the same page stay shown and dimmed.
+- If S1 says the page cannot draw blanks, none of 4.5.4 is built, the
+  eye is not on the muṣḥaf's bar, and reviews stay in the cards.
+
+#### 4.5.5 The record
+
 - **The reading place follows the voice**, by the rule a page turn
-  follows (`recordReading`, whoever owns the visit); in a khatmah visit
-  the pages recited count as read. This is the one record that moves
-  without a tap, and it is the record a swipe moves today.
-- Start anywhere on the open page (E3): the search is over the page and
-  the one after it. A swipe by hand while listening moves the search
-  with it.
+  follows today (`recordReading`, whoever owns the visit: the marker, a
+  following bookmark, the khatmah). In a khatmah visit the pages recited
+  count as read, exactly as pages turned do.
+- That is the only thing listening changes by itself, and it is what a
+  swipe already changes. Everything else — a grade, a mark — is a tap.
+- In a Hifz review the visit keeps no place (the rule of 2026-12-06).
+- **Leaving and coming back**: Stop, or leaving the reader, and the
+  place is where the voice last was — "Continue reading" opens there.
 
-**(b) From memory, on the page — after a spike (S1).** The page drawn
-with its words hidden *in place* — every line where it is, each word a
-blank of its own width — and each word appearing where it stands as it
-is said; skipped words in the muted colour. This is what makes Mihrab's
-review a ḥāfiẓ's review. `QuranSurahScreen` sends a review to the card
-list today because "a page cannot hide one āyah and show the next";
-S1 finds out whether `MushafTextPageSurface` can draw a word as a blank
-of the same advance (the page fonts give each word's width). If it can:
-a Hifz review opens **on the page** when the reader's habit is the
-muṣḥaf, with the same bar, marks and grade; the card list stays for the
-reader whose habit it is, and for other riwāyāt' own text. If it
-cannot, (b) is not built and the review stays in the cards.
+#### 4.5.6 Stopping, pausing, interruptions
 
-Ḥafṣ, page-font muṣḥaf only; the image pages and the IndoPak muṣḥaf
-have no words to hide or lines to tint.
+- **Silence does not stop it.** A pause to breathe, to reflect, for a
+  sajdah of recitation, to answer a child: the bar stays up and says
+  *Listening*. After **two minutes** without speech the session ends
+  quietly (a silent room costs almost nothing: an energy gate runs, the
+  model does not). One rule for shown and hidden text; it replaces the
+  first plan's 8-second pause.
+- **The āyah sheet** (a tap on a word, as always): listening pauses
+  while the sheet is open and goes on when it closes. A tap keeps its
+  meaning; nothing new to learn.
+- **Playing a recitation** (headphones, or Play in the sheet) ends the
+  session; starting to listen stops playback. The app never listens to
+  itself. Holding a word to hear it is off while listening.
+- **A call, an alarm, Mihrab's own adhan, the screen locking, the app
+  leaving the foreground**: the session ends. On return within the
+  hour, the bar offers "Continue on page 587" — one tap, never by
+  itself.
+- **Thirty minutes without a touch**: it asks, "Still reciting?" on the
+  bar, and ends after a minute without an answer or a voice. Speech
+  alone answers it.
+
+#### 4.5.7 What a reader can stumble on, each decided
+
+| Case | What happens |
+|---|---|
+| The muṣḥaf is another riwāyah, the IndoPak muṣḥaf, or page images | No microphone. One line in Settings › Quran says listening is for the Ḥafṣ text muṣḥaf |
+| The phone is too slow to follow live | The tint moves a breath at a time (per-pause mode); page turns still happen. Too slow even for that: no microphone |
+| Reciting faster than it follows | The tint falls behind and catches up; it never jumps the page ahead of the voice. Nothing is marked (4.5.3) |
+| Reciting something that is not on these pages (from memory, the muṣḥaf open elsewhere) | *Finding your place…* for ten seconds, then the bar offers "Find where I am": the search of §4.6 over the whole Qur'an, and the page opens there on a tap. Without §4.6 built, it stays *Finding your place…* and nothing moves |
+| A similar āyah on the same or the next page | The search prefers the place nearest the last one heard; two hops must agree before the tint moves |
+| Repeating an āyah, or going back a line | Followed back within the page. The page never turns backward by itself |
+| Skipping ahead on the page | Found within about three seconds; the tint moves there |
+| Stopping mid-āyah and resuming later | Start anywhere (4.5.2) |
+| The disjoined letters, very short āyahs, sajdah āyahs, the basmalah of al-Fātiḥah, at-Tawbah's missing one | As the first plan's §6.2 |
+| "Āmīn", a takbīr, "ṣadaqa Allāh", a duʿāʾ between surahs | Ignored; never *Finding your place…* for under four seconds of it |
+| Someone else reciting or talking nearby; a recitation playing on another device | It may follow them. The first-time sheet says "It hears whoever is nearest". A second voice never changes a record except the reading place, which a tap on "Continue reading" elsewhere already overwrites |
+| Reading with a child on the lap who taps the screen | A tap opens the sheet and pauses; closing it resumes. Nothing is lost |
+| The reader turns two pages by mistake | The chip "Following on page …" returns; or they recite from the new page and are followed there |
+| Rotating, unfolding a foldable, split-screen resize, changing text size | The session goes on; the bar re-lays out; the tint is redrawn on the new layout |
+| Split-screen loses focus, picture-in-picture, another app takes the microphone | The session ends, as a call ends it |
+| The page being recited is not downloaded (fonts for that page missing) | The reader's existing behaviour for a missing page; the session goes on and the tint appears when the page does |
+| The last page (an-Nās) | The session ends at its last word; the bar goes after four seconds |
+| A khatmah whose day's portion ends mid-page | Nothing special while reciting; the khatmah's own done-mark appears as it does when the page is turned |
+| A following bookmark owns the visit | It moves with the voice as it moves with a turn; reciting far away from it (the chip case) does not drag it |
+| Bluetooth headset, earbuds with a microphone | The system's route is used; if the first second is silent, the phone's own microphone |
+| Microphone refused, or switched off system-wide (GrapheneOS) | The bar says "Mihrab needs the microphone to listen" with Open Settings; or, when only silence arrives, "No sound is reaching Mihrab" after ten seconds |
+| VoiceOver / TalkBack | No speech while listening. A short vibration at each page turn; "Listening on page 587" announced once at the start |
+| Night, dark theme, pure black | The tint and the blanks come from the palette; checked against each theme's page colour for contrast |
+| Low battery or battery saver | Nothing special; the two-minute and thirty-minute rules bound it |
+
+#### 4.5.8 What must be measured before it ships
+
+- Page turns: on the studio set and the maintainer's recordings laid over
+  real pages, the turn happens within 1 s of the page's last word in
+  ≥ 95 % of turns, and never before it.
+- Start anywhere: from 200 random starting words on random pages, found
+  on the right line within 4 s in ≥ 95 %, and never on a wrong page.
+- The chip rule and "the hand wins": tests with a fake engine.
+- A device check of every row above, on the phone, the tablet spread
+  and the iPhone.
 
 ### 4.6 Find by voice — **measure first (V0), then build**
 
@@ -408,11 +539,11 @@ search over the portion, not at a chosen āyah: the reader starts
 reciting from wherever they like and is found within about three
 seconds. What lies before the place they started is not marked.
 
-**E4. Silence is recall, not stopping.** With the text hidden the
-microphone stays on through silence for up to **two minutes** (the first
-plan paused at 8 s). "Hint" appears on the bar after 6 s of silence or
-4 s of speech that does not align. With the text shown, the first plan's
-8 s pause stands. The 30-minute limit stands for both.
+**E4. Silence is recall, not stopping.** In every place, text shown or
+hidden, the microphone stays on through silence for up to **two
+minutes** (the first plan paused at 8 s; §4.5.6). "Hint" appears on the bar after 6 s of silence or
+4 s of speech that does not align, with the text hidden only. The
+30-minute limit stands.
 
 **E5. Hint is a peek.** Press and hold: the next word shows; held a
 second longer, the rest of the āyah. Release: hidden again. Any peek
@@ -503,10 +634,10 @@ being asked.
 | T5 | The session (first plan §4.4, §5.4), owned by the run, surviving a screen swap; fake engine and clock in tests | main | T4b |
 | E1 | **Measure the missed-āyah rule** (§4.12 E1) on the Mac with the staged model; adjust the rule until the gate passes, or report that it does not | tools | — |
 | **T6** | **Hifz review by ear** (§4.1, §4.8, §4.12), the bar, the first-time sheet, privacy text, attribution; English, Arabic, Swedish | recite | T2–T5, E1 |
-| S1 | Spike: can the page draw a word as a blank of its own width (§4.5 b)? An afternoon; the answer decides T7b | recite | — |
+| S1 | Spike: can the page draw a word as a blank of its own width (§4.5.4)? An afternoon; the answer decides T7b | recite | — |
 | T7 | Āyah by āyah: recite along, text shown or hidden (§4.2) | recite | T6 |
-| T7a | The muṣḥaf: following, the line tinted, the page turning, the place kept (§4.5 a) | recite | T6 |
-| T7b | The muṣḥaf from memory, and the Hifz review on the page (§4.5 b) | recite | S1 says yes |
+| T7a | The muṣḥaf: following (§4.5.1–4.5.3, 4.5.5–4.5.7), with §4.5.8's measurements | recite | T6 |
+| T7b | The muṣḥaf from memory, and the Hifz review on the page (§4.5.4) | recite | S1 says yes |
 | T8 | Memorise a new portion (§4.3) | recite | T7 |
 | T9 | Test me (§4.4), without the similar-āyah naming | recite | T6 |
 | V0 | Measure find-by-voice (§4.6) on the Mac | tools | — |
