@@ -1864,7 +1864,8 @@
     "repeatSurah": "Ulangi surah",
     "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
     "rangePickOnPage": "Pilih akhir di halaman",
-    "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})"
+    "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})",
+    "pageColour": "Warna halaman"
   },
   "reading": {
     "textSize": "Ukuran teks",

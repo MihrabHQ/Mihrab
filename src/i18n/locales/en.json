@@ -1864,7 +1864,8 @@
     "repeatSurah": "Repeat the surah",
     "rangeThisPage": "This page ({{from}}–{{to}})",
     "rangePickOnPage": "Pick the end on the page",
-    "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})"
+    "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})",
+    "pageColour": "Page colour"
   },
   "reading": {
     "textSize": "Text size",

@@ -1864,7 +1864,8 @@
     "repeatSurah": "सूरह दोहराएँ",
     "rangeThisPage": "यह पृष्ठ ({{from}}–{{to}})",
     "rangePickOnPage": "पृष्ठ पर अंत चुनें",
-    "rangePickHint": "उस आयत पर टैप करें जहाँ सीमा समाप्त होती है (आयत {{ayah}} से)"
+    "rangePickHint": "उस आयत पर टैप करें जहाँ सीमा समाप्त होती है (आयत {{ayah}} से)",
+    "pageColour": "पृष्ठ का रंग"
   },
   "reading": {
     "textSize": "पाठ का आकार",

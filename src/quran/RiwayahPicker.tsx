@@ -29,6 +29,11 @@ import {
 import { MODAL_ORIENTATIONS } from '../components/modalOrientations';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { useBookPaneInset } from '../native/FoldPosture';
+import { ToneIcon } from './ToneIcons';
+import { mushafToneChoice, prefsForTone, type MushafToneChoice } from './mushafTone';
+import { setQuranPrefs, useQuranPrefs } from './quranState';
+
+const TONES: readonly MushafToneChoice[] = ['paper', 'sepia', 'night', 'auto'];
 
 export function RiwayahPicker({
   visible,
@@ -51,6 +56,15 @@ export function RiwayahPicker({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const bookInset = useBookPaneInset(SPACING.xl);
+  const toneChoice = mushafToneChoice(useQuranPrefs());
+  const toneName = (tone: MushafToneChoice) =>
+    tone === 'sepia'
+      ? t('quran.sepiaShort', 'Sepia')
+      : tone === 'night'
+        ? t('quran.nightShort', 'Night')
+        : tone === 'auto'
+          ? t('quran.autoShort', 'Auto')
+          : t('quran.lightShort', 'Light');
 
   // Not `visible={false}` on a mounted <Modal>: the picker is rendered
   // beside the reader for the whole life of the screen, and on Mac
@@ -155,6 +169,36 @@ export function RiwayahPicker({
               </Pressable>
             );
           })}
+          {/* The page's colour, with the muṣḥaf it colours: on a phone this
+              is where it is chosen (the header keeps to what is used every
+              sitting). All four at once, not a cycle. */}
+          <Text style={[styles.title, styles.toneTitle, { color: palette.text }]}>
+            {t('quran.pageColour', 'Page colour')}
+          </Text>
+          <View style={styles.tones} accessibilityRole="radiogroup">
+            {TONES.map(tone => {
+              const on = tone === toneChoice;
+              return (
+                <Pressable
+                  key={tone}
+                  testID={`page-colour-${tone}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={toneName(tone)}
+                  onPress={() => setQuranPrefs(prefsForTone(tone))}
+                  style={[
+                    styles.tone,
+                    { borderColor: on ? palette.accentSolid : palette.border },
+                    on && { backgroundColor: palette.accentBg },
+                  ]}>
+                  <ToneIcon tone={tone} color={String(on ? palette.accentSolid : palette.textSolid)} size={20} />
+                  <Text style={[styles.toneName, { color: on ? palette.accentSolid : palette.text }]} numberOfLines={1}>
+                    {toneName(tone)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
           <Pressable
             accessibilityRole="button"
             onPress={onClose}
@@ -194,5 +238,18 @@ const styles = StyleSheet.create({
   arabic: { ...arabicTextStyle('body'), fontSize: TYPE.title3.fontSize, fontWeight: '500' },
   tick: { width: 16, alignItems: 'center' },
   tickMark: { fontSize: TYPE.callout.fontSize, fontWeight: '500' },
+  toneTitle: { marginTop: SPACING.sm },
+  tones: { flexDirection: 'row', gap: SPACING.sm },
+  tone: {
+    flex: 1,
+    minHeight: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    paddingVertical: SPACING.sm,
+  },
+  toneName: { fontSize: TYPE.label.fontSize, fontWeight: '500' },
   cancel: { alignSelf: 'center', paddingVertical: SPACING.md, paddingHorizontal: SPACING.lg },
 });

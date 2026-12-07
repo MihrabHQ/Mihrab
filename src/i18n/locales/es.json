@@ -1865,7 +1865,8 @@
     "repeatSurah": "Repetir la sura",
     "rangeThisPage": "Esta página ({{from}}–{{to}})",
     "rangePickOnPage": "Elegir el final en la página",
-    "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})"
+    "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})",
+    "pageColour": "Color de página"
   },
   "reading": {
     "textSize": "Tamaño del texto",

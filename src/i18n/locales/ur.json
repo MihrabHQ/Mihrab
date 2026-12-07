@@ -1864,7 +1864,8 @@
     "repeatSurah": "سورت دہرائیں",
     "rangeThisPage": "یہ صفحہ ({{from}}–{{to}})",
     "rangePickOnPage": "صفحے پر اختتام چنیں",
-    "rangePickHint": "اس آیت پر ٹیپ کریں جہاں حصہ ختم ہوتا ہے (آیت {{ayah}} سے)"
+    "rangePickHint": "اس آیت پر ٹیپ کریں جہاں حصہ ختم ہوتا ہے (آیت {{ayah}} سے)",
+    "pageColour": "صفحے کا رنگ"
   },
   "reading": {
     "textSize": "متن کا سائز",

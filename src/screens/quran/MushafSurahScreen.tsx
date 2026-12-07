@@ -534,6 +534,23 @@ export function MushafSurahScreen({
         <RiwayahIcon color={ink} size={desktopSize(22)} />
       </Pressable>
     );
+    // The other reader (verse by verse), beside the riwayah: both say WHAT
+    // is on the page — which muṣḥaf, which view — and sit together by the
+    // arrow, leaving the right side to what the page can DO (listen, play).
+    //
+    // Only when the verse-by-verse reader is switched on in Settings →
+    // Quran (or the visit is a Hifz review): a header control for a reader
+    // that is not there would be a button that does nothing.
+    const viewChip = onToggleMode ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('quran.switchToTranslation', 'Switch to translation view')}
+        onPress={onToggleMode}
+        hitSlop={10}
+        style={({ pressed }) => [{ paddingHorizontal: SPACING.xs }, pressed && riwayahPill.pressed]}>
+        <TranslationIcon color={ink} size={desktopSize(22)} />
+      </Pressable>
+    ) : null;
     navigation.setOptions({
       // Beside a vertical bar the screen draws its own title and column.
       headerShown: !columnChrome,
@@ -615,6 +632,7 @@ export function MushafSurahScreen({
               <View style={{ width: Math.max(0, SIDEBAR_WIDTH - WEB_RIWAYAH_PAST_INDEX) }} />
             ) : null}
             {riwayahChip}
+            {viewChip}
           </View>
         ) : (
         <View
@@ -626,6 +644,7 @@ export function MushafSurahScreen({
           ]}>
           {backButton}
           {riwayahChip}
+          {viewChip}
         </View>
       ),
       /**
@@ -658,7 +677,12 @@ export function MushafSurahScreen({
               {
                 type: 'custom' as const,
                 hidesSharedBackground: true,
-                element: <View key={`riwayah-${headerW}x${headerH}`}>{riwayahChip}</View>,
+                element: (
+                  <View key={`riwayah-${headerW}x${headerH}`} style={headerSide.row}>
+                    {riwayahChip}
+                    {viewChip}
+                  </View>
+                ),
               },
             ]
           : undefined,
@@ -678,27 +702,12 @@ export function MushafSurahScreen({
             // One capsule for the page's controls, as the iPad groups them.
             webSpread ? [webGlass.capsule, webGlass.group] : null,
           ]}>
-          {onToggleMode ? (
-            // Only when the verse-by-verse reader is switched on in
-            // Settings → Quran. A header control for a reader that is not
-            // there would be a button that does nothing, and the muṣḥaf
-            // header has room for exactly the controls the page needs.
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(
-                'quran.switchToTranslation',
-                'Switch to translation view',
-              )}
-              onPress={onToggleMode}
-              hitSlop={10}
-              style={{ paddingHorizontal: SPACING.xs }}>
-              <TranslationIcon color={ink} size={desktopSize(22)} />
-            </Pressable>
-          ) : null}
           {reciteOn ? (
             <ReciteHeaderButton
               active={reciteActive}
               size={desktopSize(22)}
+              // One ink across the bar, like the marks beside it.
+              color={ink}
               onPress={() => (reciteActive ? reciteStop() : void reciteStart(markPage))}
             />
           ) : null}
@@ -726,7 +735,12 @@ export function MushafSurahScreen({
           {deviceClass !== 'phone' ? (
             <MushafLockHeaderButton color={ink} size={desktopSize(18)} />
           ) : null}
-          <MushafToneHeaderButton color={ink} size={desktopSize(18)} />
+          {/* The page's colour: here on the spread reader, which has the
+              room. On a phone it is in the muṣḥaf picker (RiwayahPicker),
+              one tap behind the riwayah's button — it is changed a few
+              times a year, and the phone's bar is for what is used every
+              sitting. */}
+          {deviceClass !== 'phone' ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}
           {/* Fullscreen, on the spread reader: the phone's sits in its
               page bar, and the iPad and the Mac had no button for it at
               all — only the page's margins and header strip. */}

@@ -1864,7 +1864,8 @@
     "repeatSurah": "Sure wiederholen",
     "rangeThisPage": "Diese Seite ({{from}}–{{to}})",
     "rangePickOnPage": "Ende auf der Seite wählen",
-    "rangePickHint": "Tippe auf die Ayah, mit der der Bereich endet (ab Ayah {{ayah}})"
+    "rangePickHint": "Tippe auf die Ayah, mit der der Bereich endet (ab Ayah {{ayah}})",
+    "pageColour": "Seitenfarbe"
   },
   "reading": {
     "textSize": "Schriftgröße",

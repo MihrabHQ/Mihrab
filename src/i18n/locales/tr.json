@@ -1864,7 +1864,8 @@
     "repeatSurah": "Sureyi tekrarla",
     "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
     "rangePickOnPage": "Bitişi sayfadan seç",
-    "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)"
+    "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)",
+    "pageColour": "Sayfa rengi"
   },
   "reading": {
     "textSize": "Metin boyutu",

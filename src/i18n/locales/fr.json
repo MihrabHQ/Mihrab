@@ -1865,7 +1865,8 @@
     "repeatSurah": "Répéter la sourate",
     "rangeThisPage": "Cette page ({{from}}–{{to}})",
     "rangePickOnPage": "Choisir la fin sur la page",
-    "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})"
+    "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})",
+    "pageColour": "Couleur de la page"
   },
   "reading": {
     "textSize": "Taille du texte",

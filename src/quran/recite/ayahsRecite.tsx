@@ -214,10 +214,16 @@ export function reciteWordStyle(
 }
 
 /** The header's microphone. */
-export function ReciteHeaderButton(props: { active: boolean; onPress: () => void; size: number }) {
+export function ReciteHeaderButton(props: {
+  active: boolean;
+  onPress: () => void;
+  size: number;
+  /** The header's own ink, where its other marks are drawn in one (the muṣḥaf's page ink). Default: the accent. */
+  color?: string;
+}) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const ink = String(palette.accentSolid);
+  const ink = props.color ?? String(palette.accentSolid);
   const s = props.size;
   return (
     <Pressable

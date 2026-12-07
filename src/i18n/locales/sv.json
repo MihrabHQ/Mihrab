@@ -1864,7 +1864,8 @@
     "repeatSurah": "Upprepa suran",
     "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
     "rangePickOnPage": "Välj slutet på sidan",
-    "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})"
+    "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})",
+    "pageColour": "Sidfärg"
   },
   "reading": {
     "textSize": "Textstorlek",

@@ -192,8 +192,11 @@ describe('the muṣḥaf header', () => {
   );
 
   it('draws the switch only when there is one to draw', () => {
+    // In the header the switch is a chip made once, beside the riwayah's
+    // (`const viewChip = onToggleMode ? (`); in the vertical bar's column it
+    // is drawn in place (`{onToggleMode ? (`). The same guard either way.
     const icon = source.indexOf('<TranslationIcon');
-    const guard = source.indexOf('{onToggleMode ? (');
+    const guard = source.indexOf('const viewChip = onToggleMode ? (');
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(icon);
     expect(source.slice(guard, icon)).toContain('onPress={onToggleMode}');
@@ -207,7 +210,10 @@ describe('the muṣḥaf header', () => {
     const at = [...source.matchAll(/<TranslationIcon/g)].map(m => m.index ?? 0);
     expect(at.length).toBeGreaterThan(0);
     for (const i of at) {
-      const guard = source.lastIndexOf('{onToggleMode ? (', i);
+      const guard = Math.max(
+        source.lastIndexOf('{onToggleMode ? (', i),
+        source.lastIndexOf('const viewChip = onToggleMode ? (', i),
+      );
       expect(guard).toBeGreaterThan(-1);
       expect(source.slice(guard, i)).toContain('onPress={onToggleMode}');
       expect(i - guard).toBeLessThan(800);

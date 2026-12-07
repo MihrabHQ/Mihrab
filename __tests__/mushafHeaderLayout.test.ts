@@ -27,7 +27,23 @@ describe('the muṣḥaf header', () => {
     // edge: the arrow, a fixed space the index's width, then the pill.
     expect(left).toMatch(/unstable_headerLeftItems:\s*Platform\.OS === 'ios' && sidebarUp && riwayahChip/);
     expect(left).toContain('SIDEBAR_WIDTH - RIWAYAH_PAST_INDEX');
-    expect(left.indexOf('{backButton}</View>')).toBeLessThan(left.indexOf('{riwayahChip}</View>'));
+    expect(left.indexOf('{backButton}</View>')).toBeLessThan(left.indexOf('{riwayahChip}'));
+  });
+
+  it('puts the other reader beside the riwayah, in every form of the header, and not on the right', () => {
+    // Which muṣḥaf and which view sit together by the arrow; the right side
+    // is for what the page can do.
+    expect(src).toContain('const viewChip = onToggleMode ? (');
+    expect(left.match(/\{riwayahChip\}\s*\{viewChip\}/g)).toHaveLength(3);
+    expect(right.slice(0, right.indexOf('useEffect(() => {'))).not.toContain('<TranslationIcon color={ink}');
+    expect(right).not.toContain('viewChip');
+  });
+
+  it('keeps the page colour off the phone’s header: it is in the muṣḥaf picker there', () => {
+    expect(right).toContain("{deviceClass !== 'phone' ? <MushafToneHeaderButton color={ink} size={desktopSize(18)} /> : null}");
+    const picker = readFileSync(path.join(__dirname, '..', 'src', 'quran', 'RiwayahPicker.tsx'), 'utf8');
+    expect(picker).toContain("const TONES: readonly MushafToneChoice[] = ['paper', 'sepia', 'night', 'auto'];");
+    expect(picker).toContain('onPress={() => setQuranPrefs(prefsForTone(tone))}');
   });
 
   it('keeps audio on the right, where the riwayah was, before the page tone and fullscreen', () => {
