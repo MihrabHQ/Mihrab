@@ -551,7 +551,9 @@ const LineView = React.memo(function LineView({
         !w.isEnd &&
         activeWord === wordCode(w.surah, w.ayah, w.position);
       const colour = lit ? colors.word : tintAt(piece.index);
-      const medallion = w.isEnd ? inkAt(piece.index) : null;
+      // A word's own ink too (the muṣḥaf from memory blanks words in
+      // their places) — `inkOf` answers for a medallion and a word alike.
+      const medallion = inkAt(piece.index);
       const run: { t: string; w?: number; i?: number } = { t: piece.text };
       if (colour != null) run.w = rgba(colour);
       if (medallion != null) run.i = rgba(medallion);
@@ -633,7 +635,9 @@ const LineView = React.memo(function LineView({
     const colour = lit ? colors.word : tintAt(piece.index);
     // The reading marker's medallion — ink over the wash, never instead
     // of it, so an ayah that is also bookmarked or the khatmah's shows both.
-    const medallion = w.isEnd ? inkAt(piece.index) : null;
+    // …and a word's own ink (the muṣḥaf from memory), which `inkOf` answers
+    // through the same channel.
+    const medallion = inkAt(piece.index);
     nodes.push(
       colour != null || medallion != null ? (
         <Text

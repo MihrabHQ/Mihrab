@@ -38,3 +38,16 @@ describe('the listening bar has its own room', () => {
     });
   });
 });
+
+/**
+ * "Hide" on the muṣḥaf did nothing: the page worked out each word's ink and
+ * the line then drew ink for the āyah medallions only.
+ */
+describe('the muṣḥaf from memory blanks words, not only medallions', () => {
+  const page = read('src/quran/MushafTextPage.tsx');
+
+  it('no line renderer keeps ink for the medallion alone', () => {
+    expect(page).not.toContain('w.isEnd ? inkAt(piece.index) : null');
+    expect(page.split('const medallion = inkAt(piece.index);').length - 1).toBe(2);
+  });
+});
