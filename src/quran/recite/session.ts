@@ -24,7 +24,7 @@ import { ayahKey, marksOf, type AyahMark, type WordState } from './marks';
 export type MemoriseStep = 'listen' | 'read' | 'cover' | 'recite';
 
 export type ReciteWhere =
-  | { kind: 'mushaf'; pages: number[] }
+  | { kind: 'mushaf'; pages: number[]; hidden?: boolean }
   | { kind: 'ayahs'; surah: number; from: number; hidden: boolean }
   | { kind: 'review'; portionIds: string[]; from: number; to: number; practice: boolean }
   | { kind: 'memorise'; from: number; to: number; step: MemoriseStep }
@@ -233,7 +233,8 @@ export function createSession(deps: SessionDeps) {
       snap.where?.kind === 'review' ||
       snap.where?.kind === 'test' ||
       (snap.where?.kind === 'ayahs' && snap.where.hidden) ||
-      (snap.where?.kind === 'memorise' && snap.where.step !== 'read');
+      (snap.where?.kind === 'memorise' && snap.where.step !== 'read') ||
+      (snap.where?.kind === 'mushaf' && snap.where.hidden === true);
     // Not before the reciter has begun: silence then is someone getting ready.
     const begun = lastHeardT > 0 || lastSpeechT > 0;
     if (hidden && begun && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {

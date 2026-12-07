@@ -130,9 +130,17 @@ export function useMushafRecite() {
     const session = appReciteSession();
     const where = session?.getSnapshot().where;
     if (session && where?.kind === 'mushaf' && where.pages[0] !== page && ACTIVE.has(session.getSnapshot().phase)) {
-      void session.moveSpan({ kind: 'mushaf', pages: [page, page + 1] });
+      void session.moveSpan({ kind: 'mushaf', pages: [page, page + 1], hidden: where.hidden });
     }
   }, []);
+
+  /** The eye (§4.5.4): the page from the next word on, blank in its places. */
+  const toggleHidden = useCallback(() => {
+    const session = appReciteSession();
+    const where = session?.getSnapshot().where;
+    if (session && where?.kind === 'mushaf') void session.moveSpan({ ...where, hidden: !where.hidden });
+  }, []);
+  const hidden = mine && snap.where?.kind === 'mushaf' && snap.where.hidden === true;
 
   useEffect(
     () => () => {
@@ -142,7 +150,7 @@ export function useMushafRecite() {
     [],
   );
 
-  return { available: reciteAvailable(), active, hidden: false, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
+  return { available: reciteAvailable(), active, hidden, toggleHidden, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
 }
 
 /**

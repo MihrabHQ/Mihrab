@@ -44,6 +44,7 @@ import { finishKhatmahPortion } from './khatmahActions';
 import { useRotationFade } from './rotationFade';
 import MushafTextPageSurface from './MushafTextPageSurface';
 import type { AyahRef } from './MushafTextPage';
+import type { WordInk } from './ayahMarks';
 import { spreadCount, spreadForPage } from './mushafSpread';
 import {
   MushafJumpModal,
@@ -117,6 +118,8 @@ type ColumnProps = {
   /** Only ever set on the page they are on — see MushafPhoneReader. */
   selected: AyahRef | null;
   playing: AyahRef | null;
+  /** Each word's own ink: the muṣḥaf from memory (recite/), on the pages it listens over. */
+  wordInk: WordInk | null;
   finish: KhatmahFinish | null;
   onToggleFullscreen: () => void;
   onWordPress: (ref: AyahRef, page: number, word?: number) => void;
@@ -150,6 +153,7 @@ const SpreadColumn = React.memo(function SpreadColumn({
   marks,
   selected,
   playing,
+  wordInk,
   finish,
   onToggleFullscreen,
   onWordPress,
@@ -220,6 +224,7 @@ const SpreadColumn = React.memo(function SpreadColumn({
               {...marks}
               selected={selected}
               playing={playing}
+              wordInk={wordInk}
               // A TAP ON A WORD OPENS ITS AYAH — tafsir, "play from here",
               // bookmark, share. It used to toggle fullscreen, on the
               // reasoning that reading is the common act and a panel the
@@ -550,6 +555,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           marks={marks}
           selected={selectedPage === page ? selected : null}
           playing={playingPage === page ? playingRef : null}
+          wordInk={core.wordInkPages.includes(page) ? core.wordInk : null}
           finish={finishPage === page ? finish : null}
           onToggleFullscreen={onToggleFullscreen}
           onWordPress={openSelection}
@@ -561,6 +567,8 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       );
     },
     [
+      core.wordInk,
+      core.wordInkPages,
       locked,
       wordsLive,
       lockBadge,

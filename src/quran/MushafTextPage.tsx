@@ -78,7 +78,7 @@ import {
   type MushafLine,
   type MushafWord,
 } from './mushafLayout';
-import type { AyahEndInk, AyahTint } from './ayahMarks';
+import type { AyahEndInk, AyahTint, WordInk } from './ayahMarks';
 import { useActiveWordOn, wordCode } from './audio/activeWordStore';
 import { BasmalahRow, SurahBandRow } from './mushafOrnaments';
 import { FONTS } from '../theme/typography';
@@ -158,6 +158,8 @@ export type MushafTextPageProps = {
    * whatever the ayah is washed in.
    */
   endInk?: AyahEndInk;
+  /** Each word's own ink (the muṣḥaf from memory): see `WordInk`. */
+  wordInk?: WordInk | null;
   onWordPress?: (ref: AyahRef, word: MushafWord) => void;
   onWordLongPress?: (ref: AyahRef, word: MushafWord) => void;
   /**
@@ -190,6 +192,7 @@ function MushafTextPage({
   playing,
   tint,
   endInk,
+  wordInk,
   onWordPress,
   onWordLongPress,
   wordReader = false,
@@ -251,7 +254,7 @@ function MushafTextPage({
   // Only the medallion carries ink; every other word answers null, so a
   // line with no marker on it keeps an empty marks string.
   const inkOf = (w: MushafWord): string | null =>
-    endInk && w.isEnd ? endInk(w.surah, w.ayah) : null;
+    endInk && w.isEnd ? endInk(w.surah, w.ayah) : !w.isEnd && wordInk ? wordInk(w.surah, w.ayah, w.position) : null;
 
   // The plates are set by their own rules — see `lineSpaceEm`.
   const framed = isFramedPage(page);

@@ -7,8 +7,9 @@
  * one hook plus three small components here, with no layout opinions. The
  * legacy `MushafReader` keeps its own copies until image mode retires.
  */
+import type { WordInk } from './ayahMarks';
 import { useReciteSnapshot } from './recite/sessionStore';
-import { pageOfWord } from './recite/mushafRecite';
+import { makeWordInk, pageOfWord } from './recite/mushafRecite';
 import React, {
   useDeferredValue,
   useCallback,
@@ -278,6 +279,9 @@ export type MushafReaderCore = {
   recitingAt: { surah: number; ayah: number } | null;
   /** The page that word is on, or 0. */
   recitingPage: number;
+  /** From memory on the page: each word's ink, on the pages listened over. */
+  wordInk: WordInk | null;
+  wordInkPages: readonly number[];
   suspendFollow: () => void;
   /** Cancel a suspension: the user did something that means "follow again". */
   resumeFollow: () => void;
@@ -301,6 +305,8 @@ export type MushafReaderCore = {
    */
   peekPage: (page: number) => void;
 };
+
+const NO_PAGES: readonly number[] = [];
 
 export function useMushafReaderCore({
   surahNumber,
@@ -578,6 +584,28 @@ export function useMushafReaderCore({
   }, [reciteCursor?.surah, reciteCursor?.ayah, reciteCursor?.position, followSuspended]);
   const recitingSurah = reciteCursor?.surah ?? 0;
   const recitingAyah = reciteCursor?.ayah ?? 0;
+  // From memory on the page (§4.5.4): each word's ink — heard words in the
+  // page's own, words passed unheard faint, and from the next word on blank
+  // in their places (the line is set as before; nothing moves). Before the
+  // place is found, the whole page is blank.
+  const { palette: appPalette } = useAppPalette();
+  const reciteWhere = reciteSnap.where;
+  const reciteHidden =
+    reciteWhere?.kind === 'mushaf' && reciteWhere.hidden === true &&
+    (reciteSnap.phase === 'listening' || reciteSnap.phase === 'finding' || reciteSnap.phase === 'paused');
+  const wordInkPages = useMemo(
+    () => (reciteHidden && reciteWhere?.kind === 'mushaf' ? reciteWhere.pages : NO_PAGES),
+    [reciteHidden, reciteWhere],
+  );
+  const mutedInk = appPalette.mutedSolid;
+  const wordInk = useMemo<WordInk | null>(
+    () =>
+      reciteHidden
+        ? makeWordInk(reciteSnap.words, reciteSnap.phase === 'finding' ? null : reciteSnap.cursor, mutedInk)
+        : null,
+    [reciteHidden, reciteSnap.words, reciteSnap.cursor, reciteSnap.phase, mutedInk],
+  );
+
   const recitingAt = useMemo(
     () => (recitingSurah ? { surah: recitingSurah, ayah: recitingAyah } : null),
     [recitingSurah, recitingAyah],
@@ -813,6 +841,8 @@ export function useMushafReaderCore({
     commitPageTurn,
     recitingAt,
     recitingPage,
+    wordInk,
+    wordInkPages,
     suspendFollow,
     resumeFollow,
     selected,

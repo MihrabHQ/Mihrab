@@ -18,6 +18,7 @@
  * everything after that is this file's problem.
  */
 // tokens-ok: the page paper of the mushaf print, per tone; not app chrome
+import type { WordInk } from './ayahMarks';
 import React, { useEffect, useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import MushafTextPage, {
@@ -98,6 +99,8 @@ export type MushafTextPageSurfaceProps = {
   khatmahTarget?: AyahRefLike | null;
   /** The range being drilled (ayahMarks). */
   playingRange?: { surah: number; from: number; to: number } | null;
+  /** Each word's own ink: the muṣḥaf from memory (recite/), glyph pages only. */
+  wordInk?: WordInk | null;
   /** Called once when this page's font cannot be loaded. Glyph pages only —
    *  a bundled riwayah has no font to fail to fetch. */
   onUnavailable?: (page: number) => void;
@@ -441,6 +444,7 @@ function FramedPlate({
 
 /** The glyph pipeline: one downloaded font per page, exact printed lines. */
 function GlyphPageSurface({
+  wordInk,
   page,
   width,
   height,
@@ -571,6 +575,7 @@ function GlyphPageSurface({
       playing={playing}
       tint={tint}
       endInk={endInk}
+      wordInk={wordInk}
       // Absent stays absent (#75): the page only knows the words are
       // inert if no handler reaches it, and a bound wrapper around nothing
       // is still a handler.

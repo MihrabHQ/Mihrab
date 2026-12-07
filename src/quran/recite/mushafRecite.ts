@@ -14,7 +14,9 @@
  */
 import { findPageForAyah } from '../pages';
 import { getPageLayout } from '../mushafLayout';
+import type { WordInk } from '../ayahMarks';
 import type { ExpectedWord } from './expected';
+import type { WordState } from './marks';
 
 export type WordKey = { surah: number; ayah: number; position: number };
 const keyOf = (w: WordKey) => `${w.surah}:${w.ayah}:${w.position}`;
@@ -61,4 +63,30 @@ export function pageOfWord(w: WordKey, near: number): number {
     if (p >= 1 && wordsOnPage(p).has(k)) return p;
   }
   return findPageForAyah(w.surah, w.ayah);
+}
+
+/**
+ * The muṣḥaf from memory (§4.5.4): each word's ink. Heard words keep the
+ * page's ink, words passed unheard are faint, and from the word to be said
+ * next on they are blank in their places; with no place yet (`cursor`
+ * null), the whole page is blank.
+ */
+export function makeWordInk(
+  words: readonly (ExpectedWord & { state: WordState })[],
+  cursor: WordKey | null,
+  mutedInk: string,
+): WordInk {
+  const states = new Map<string, WordState>();
+  for (const w of words) {
+    states.set(keyOf(w), w.state);
+    for (const p of w.also ?? []) states.set(keyOf({ ...w, position: p }), w.state);
+  }
+  const ahead = (s: number, a: number, p: number) =>
+    cursor == null || s > cursor.surah || (s === cursor.surah && (a > cursor.ayah || (a === cursor.ayah && p >= cursor.position)));
+  return (s, a, p) => {
+    const st = states.get(`${s}:${a}:${p}`);
+    if (st === 'heard' || st === 'taken' || st === 'peeked') return null;
+    if (st === 'muted') return mutedInk;
+    return ahead(s, a, p) ? 'transparent' : null;
+  };
 }

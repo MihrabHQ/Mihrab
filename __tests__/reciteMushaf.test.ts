@@ -3,7 +3,7 @@
  * from the layout the reader draws — an āyah that runs over a page turns it
  * at its word, not at its end.
  */
-import { ayahsOnPage, keepOnPages, pageOfWord, wordsOnPage } from '../src/quran/recite/mushafRecite';
+import { ayahsOnPage, keepOnPages, makeWordInk, pageOfWord, wordsOnPage } from '../src/quran/recite/mushafRecite';
 import type { ExpectedWord } from '../src/quran/recite/expected';
 
 test("a page's words are its counted words, without the medallions", () => {
@@ -41,4 +41,25 @@ test('the words kept are the words the pages show', () => {
   ];
   expect(keepOnPages(words, [562]).map(w => w.ayah)).toEqual([12]);
   expect(keepOnPages(words, [562, 563]).map(w => w.ayah)).toEqual([12, 13]);
+});
+
+describe('from memory on the page', () => {
+  const w = (ayah: number, position: number, state: 'heard' | 'muted' | 'hidden' | 'taken') =>
+    ({ surah: 67, ayah, position, letters: 'x', state });
+  const words = [w(1, 1, 'heard'), w(1, 2, 'taken'), w(1, 3, 'muted'), w(1, 4, 'hidden'), w(2, 1, 'hidden')];
+
+  test('heard and taken in the page ink, passed faint, the rest blank in place', () => {
+    const ink = makeWordInk(words, { surah: 67, ayah: 1, position: 4 }, 'MUTED');
+    expect(ink(67, 1, 1)).toBeNull();
+    expect(ink(67, 1, 2)).toBeNull();
+    expect(ink(67, 1, 3)).toBe('MUTED');
+    expect(ink(67, 1, 4)).toBe('transparent');
+    expect(ink(67, 2, 1)).toBe('transparent');
+  });
+
+  test('before the place is found, all of it blank; words before the place found, shown', () => {
+    expect(makeWordInk(words, null, 'MUTED')(67, 1, 4)).toBe('transparent');
+    const found = makeWordInk([w(2, 1, 'heard')], { surah: 67, ayah: 2, position: 2 }, 'MUTED');
+    expect(found(67, 1, 4)).toBeNull();
+  });
 });

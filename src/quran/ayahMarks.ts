@@ -27,6 +27,13 @@ export type AyahRefLike = { surah: number; ayah: number };
 /** The background an ayah is drawn on, or null for the page's own ground. */
 export type AyahTint = (surah: number, ayah: number) => string | null;
 
+/**
+ * A word's own ink, or null for the page's (recite/mushafRecite.ts: the
+ * muṣḥaf from memory). 'transparent' leaves the word's place blank — the
+ * line is set as before, so nothing moves.
+ */
+export type WordInk = (surah: number, ayah: number, position: number) => string | null;
+
 export const NO_AYAH_TINT: AyahTint = () => null;
 
 /**

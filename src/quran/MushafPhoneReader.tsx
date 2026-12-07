@@ -66,6 +66,7 @@ import MushafTextPageSurface, {
   portraitPageScrolls,
 } from './MushafTextPageSurface';
 import type { AyahRef } from './MushafTextPage';
+import type { WordInk } from './ayahMarks';
 import {
   MushafJumpModal,
   MushafPageFooter,
@@ -227,6 +228,8 @@ type PageItemProps = {
    *  happening somewhere else. */
   selected: AyahRef | null;
   playing: AyahRef | null;
+  /** Each word's own ink: the muṣḥaf from memory (recite/), on the pages it listens over. */
+  wordInk: WordInk | null;
   finish: KhatmahFinish | null;
   onToggleFullscreen: () => void;
   onWordPress: (ref: AyahRef, page: number, word?: number) => void;
@@ -259,6 +262,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
   marks,
   selected,
   playing,
+  wordInk,
   finish,
   onToggleFullscreen,
   onWordPress,
@@ -478,6 +482,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
               {...marks}
               selected={selected}
               playing={playing}
+              wordInk={wordInk}
               // A TAP ON A WORD OPENS ITS AYAH; the margins, the header
               // strip and the ⛶ in the navigation bar are where fullscreen
               // lives — see the same line in MushafSpreadReader for why
@@ -978,6 +983,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         marks={marks}
         selected={selectedPage === page ? selected : null}
         playing={playingPage === page ? playingRef : null}
+        wordInk={core.wordInkPages.includes(page) ? core.wordInk : null}
         finish={finishPage === page ? finish : null}
         onToggleFullscreen={onToggleFullscreen}
         onWordPress={openSelection}
@@ -989,6 +995,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
       />
     ),
     [
+      core.wordInk,
+      core.wordInkPages,
       listH,
       pageWidth,
       geometry,
