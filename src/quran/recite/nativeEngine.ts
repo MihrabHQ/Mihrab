@@ -11,6 +11,7 @@ import { loadSurah } from '../quran';
 import { HOP_S } from './constants';
 import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
+import { ayahsOnPage, keepOnPages } from './mushafRecite';
 import { reciteDir, reciteModelPresent } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
 import { installReciteSession, reciteSession } from './sessionStore';
@@ -98,6 +99,16 @@ export async function wordsForPlace(where: ReciteWhere): Promise<ExpectedWord[]>
     case 'ayahs': {
       const first = ayahIndexOf(where.surah, where.from);
       return expectedWords(await ayahTexts(first, ayahIndexOf(where.surah, ayahCount(where.surah))));
+    }
+    case 'mushaf': {
+      // The pages on screen and the next: their āyahs' words, kept to the
+      // words those pages show.
+      const ayahs = where.pages.flatMap(ayahsOnPage);
+      if (ayahs.length === 0) return [];
+      const first = ayahs[0];
+      const last = ayahs[ayahs.length - 1];
+      const all = expectedWords(await ayahTexts(ayahIndexOf(first.surah, first.ayah), ayahIndexOf(last.surah, last.ayah)));
+      return keepOnPages(all, where.pages);
     }
     default:
       return [];

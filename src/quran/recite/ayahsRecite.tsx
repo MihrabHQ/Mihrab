@@ -94,6 +94,50 @@ export function useAyahsRecite(surah: number) {
 }
 
 /**
+ * The muṣḥaf, by ear (§4.4): listening over the page on screen and the next,
+ * from wherever the reciter begins on it. A page turned by hand moves the
+ * listening with it; the reader's own follow turns the page for the reciter
+ * (mushafReaderCore).
+ */
+export function useMushafRecite() {
+  const snap = useReciteSnapshot();
+  const mine = snap.where?.kind === 'mushaf';
+  const active = mine && ACTIVE.has(snap.phase);
+  const [firstSheet, setFirstSheet] = useState(false);
+
+  const start = useCallback(async (page: number) => {
+    const session = appReciteSession();
+    if (!session) return;
+    if (!(await hasReciteModel())) {
+      setFirstSheet(true);
+      return;
+    }
+    void session.startRecite({ kind: 'mushaf', pages: [page, page + 1] });
+  }, []);
+
+  const stop = useCallback(() => appReciteSession()?.stopRecite('stop'), []);
+
+  /** The page on screen changed: listen there (and on the next). */
+  const onPage = useCallback((page: number) => {
+    const session = appReciteSession();
+    const where = session?.getSnapshot().where;
+    if (session && where?.kind === 'mushaf' && where.pages[0] !== page && ACTIVE.has(session.getSnapshot().phase)) {
+      void session.moveSpan({ kind: 'mushaf', pages: [page, page + 1] });
+    }
+  }, []);
+
+  useEffect(
+    () => () => {
+      const s = appReciteSession();
+      if (s?.getSnapshot().where?.kind === 'mushaf') s.stopRecite('leave');
+    },
+    [],
+  );
+
+  return { available: reciteAvailable(), active, hidden: false, snap: mine ? snap : null, start, stop, onPage, firstSheet, setFirstSheet };
+}
+
+/**
  * How one word of a card is drawn while listening: lit when heard, the
  * cursor's word marked; with the eye, blank until said (the same advance, so
  * nothing moves), faint where it was passed unheard.
@@ -143,7 +187,14 @@ export function ReciteHeaderButton(props: { active: boolean; onPress: () => void
 
 /** The bar at the foot while listening: what it is doing, the eye, Stop. */
 export function ReciteAyahsBar(props: {
-  recite: ReturnType<typeof useAyahsRecite>;
+  recite: {
+    active: boolean;
+    hidden: boolean;
+    snap: ReturnType<typeof useAyahsRecite>['snap'];
+    stop: () => void;
+    /** The eye, where the view has one. */
+    toggleHidden?: () => void;
+  };
   bottom: number;
 }) {
   const { t } = useTranslation();
@@ -164,7 +215,7 @@ export function ReciteAyahsBar(props: {
       <Text style={[styles.line, { color: palette.text }]} numberOfLines={2}>
         {line}
       </Text>
-      {recite.active ? (
+      {recite.active && recite.toggleHidden ? (
         <Pressable
           testID="recite-eye"
           accessibilityRole="button"

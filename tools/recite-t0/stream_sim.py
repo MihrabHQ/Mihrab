@@ -46,6 +46,10 @@ CONFIRM = 2         # heard words in a row needed to jump over unheard ones
 # some āyahs, or went back to an earlier one.
 RELOCATE_AFTER = 2.4
 RUN, RUN_LETTERS, BACK_MIN = 3, 10, 8
+# Starting anywhere on a page, before the first word: a shorter run finds the
+# place sooner (two hops must still agree on it).
+FIND_RUN = int(os.environ.get("RECITE_FIND_RUN", "2"))
+FIND_RUN_LETTERS = int(os.environ.get("RECITE_FIND_LETTERS", "8"))
 RELOC_LOG = []
 # FORCED: the expected words are scored against the model's letter
 # probabilities (forced.py) instead of against the letters it writes. A word
@@ -191,6 +195,30 @@ def follow(wave, exp0, start_anywhere=False):
     reloc_prev = None
     finding = start_anywhere
     t = HOP
+
+    def echo(run):
+        # A refrain (al-Raḥmān's, al-Mursalāt's): the words of a run ahead
+        # are the very words just recited behind the cursor. In the window
+        # those are still sounding, and they are not a reason to jump.
+        text = exp[run[0]: run[-1] + 1]
+        recent = exp[max(pre, cursor - len(text) - BEHIND): cursor]
+        return any(recent[i: i + len(text)] == text for i in range(len(recent) - len(text) + 1))
+
+    def nearest_copy(run):
+        # The same words more than once in the portion: the copy nearest the
+        # cursor is the one being said — measured to its nearer end, so the
+        # copy just recited behind the cursor is nearer than the next one
+        # ahead, and the search then has nowhere to move to.
+        if not run:
+            return run
+        text = exp[run[0]: run[-1] + 1]
+        n = len(text)
+        copies = [i for i in range(pre, len(exp) - n + 1) if exp[i: i + n] == text]
+        if len(copies) < 2:
+            return run
+        start = min(copies, key=lambda i: (i - cursor if i >= cursor else cursor - (i + n), i >= cursor))
+        return list(range(start, start + n))
+
     # ... with the room's noise, not digital silence, which no microphone gives
     # (and on which the model holds its last letter).
     floor = max(1e-4, 0.5 * float(np.sqrt(np.percentile(wave[: len(wave) // 1600 * 1600].reshape(-1, 1600).__pow__(2).mean(axis=1), 5))))
@@ -242,7 +270,7 @@ def follow(wave, exp0, start_anywhere=False):
                     run = [ahead[i]]
                     while run[-1] + 1 in ok:
                         run.append(run[-1] + 1)
-                    if len(run) >= CONFIRM and margin.get(run[0], 9.0) >= EDGE_JUMP:
+                    if len(run) >= CONFIRM and margin.get(run[0], 9.0) >= EDGE_JUMP and not echo(run):
                         for r in lone + run:
                             heard_at[r] = heard_at[r] or t
                         newest = run[-1]
@@ -269,9 +297,11 @@ def follow(wave, exp0, start_anywhere=False):
                 run = run + [k] if run and k == run[-1] + 1 else [k]
                 if len(run) > len(best_run):
                     best_run = list(run)
+            best_run = nearest_copy(best_run)
             ahead = best_run and best_run[0] > cursor
             back = best_run and best_run[-1] < cursor - BACK_MIN
-            cand = best_run[0] if (len(best_run) >= RUN and sum(sizes[r] for r in best_run) >= RUN_LETTERS
+            need, need_letters = (FIND_RUN, FIND_RUN_LETTERS) if finding else (RUN, RUN_LETTERS)
+            cand = best_run[0] if (len(best_run) >= need and sum(sizes[r] for r in best_run) >= need_letters
                                    and (ahead or back)) else None
             if cand is not None and reloc_prev is not None and abs(cand - reloc_prev) <= 1:
                 RELOC_LOG.append((round(t, 1), cursor - pre, best_run[0] - pre))

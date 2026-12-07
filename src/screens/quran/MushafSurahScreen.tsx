@@ -41,6 +41,8 @@ import { useDeviceClass } from '../../responsive/deviceClass';
 import { useLandscapeFullscreen } from '../../quran/landscapeFullscreen';
 import type { SurahIndex } from '../../quran/quran';
 import { MushafReader } from '../../quran/MushafReader';
+import { ReciteAyahsBar, ReciteHeaderButton, useMushafRecite } from '../../quran/recite/ayahsRecite';
+import { ReciteFirstSheet } from '../../quran/recite/useReviewRecite';
 import { SIDEBAR_WIDTH, sidebarShown } from '../../quran/MushafIndexSidebar';
 import { resolveRiwayah, riwayahById } from '../../quran/riwayat';
 import { useRiwayahAvailability } from '../../quran/riwayahData';
@@ -201,9 +203,15 @@ export function MushafSurahScreen({
    * no other way to know which page that name belongs to.
    */
   const [markPage, setMarkPage] = useState(initialPage ?? 1);
+  /** Listening on the page (recite/ayahsRecite.tsx): Ḥafṣ only. */
+  const recite = useMushafRecite();
+  const reciteOn = recite.available && riwayah === 'hafs';
+  const { active: reciteActive, start: reciteStart, stop: reciteStop, onPage: reciteOnPage } = recite;
   const handleReaderPageChange = useCallback((page: number) => {
     setMarkPage(page);
-  }, []);
+    // Listening goes where the page goes, by hand or by the reciter.
+    reciteOnPage(page);
+  }, [reciteOnPage]);
   const pageProgress = usePageProgress(markPage, riwayah);
   const [readerTitle, setReaderTitle] = useState<string | null>(null);
   const handleReaderTitleChange = useCallback((title: string) => {
@@ -680,6 +688,13 @@ export function MushafSurahScreen({
               <TranslationIcon color={ink} size={desktopSize(22)} />
             </Pressable>
           ) : null}
+          {reciteOn ? (
+            <ReciteHeaderButton
+              active={reciteActive}
+              size={desktopSize(22)}
+              onPress={() => (reciteActive ? reciteStop() : void reciteStart(markPage))}
+            />
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('quran.playbackSettings', 'Recitation')}
@@ -745,6 +760,10 @@ export function MushafSurahScreen({
     // leaving UIKit holding a subview RN laid out for a different width.
     columnChrome,
     deviceClass,
+    reciteOn,
+    reciteActive,
+    reciteStart,
+    reciteStop,
     headerW,
     headerH,
   ]);
@@ -790,6 +809,8 @@ export function MushafSurahScreen({
         onTitleChange={handleReaderTitleChange}
         onPageChange={handleReaderPageChange}
       />
+      {reciteOn ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
       {columnChrome && vbar && quranHydrated ? (
         <>
           <View

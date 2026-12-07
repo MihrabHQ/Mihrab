@@ -90,7 +90,8 @@ describe('the page that follows the recitation', () => {
     ]) {
       const src = read(reader);
       expect(src).toMatch(/const uiActive = useIsActive\(\);/);
-      expect(src).toMatch(/const playingRef = uiActive \? playback\.active : null;/);
+      // Away, nothing is followed — a recitation played aloud or one heard (recite/).
+      expect(src).toMatch(/const playingRef = uiActive \? \(core\.recitingAt \?\? playback\.active\) : null;/);
     }
     // …but the reader core still turns the page.
     const core = read('src/quran/mushafReaderCore.tsx');

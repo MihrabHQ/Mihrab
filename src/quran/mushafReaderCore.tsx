@@ -7,6 +7,8 @@
  * one hook plus three small components here, with no layout opinions. The
  * legacy `MushafReader` keeps its own copies until image mode retires.
  */
+import { useReciteSnapshot } from './recite/sessionStore';
+import { pageOfWord } from './recite/mushafRecite';
 import React, {
   useDeferredValue,
   useCallback,
@@ -269,6 +271,13 @@ export type MushafReaderCore = {
    *  forward turn — step 1 on phones, step 2 across a spread). */
   commitPageTurn: (newPage: number, prevPage: number) => void;
   /** Manual navigation takes over from recitation follow for 30 s. */
+  /**
+   * The word a recitation by ear is at (recite/session), as an āyah — drawn
+   * and followed where a recitation played aloud is (`mushafRecite.ts`).
+   */
+  recitingAt: { surah: number; ayah: number } | null;
+  /** The page that word is on, or 0. */
+  recitingPage: number;
   suspendFollow: () => void;
   /** Cancel a suspension: the user did something that means "follow again". */
   resumeFollow: () => void;
@@ -544,6 +553,36 @@ export function useMushafReaderCore({
     wasPlaying.current = nowPlaying;
   }, [playback.active, playback.playing, resumeFollow, followSuspended, riwayah]);
 
+  // ── A recitation by ear (recite/mushafRecite.ts) ─────────────────────
+  // The word to be said next stands where the playing āyah does: the page
+  // turns once the last word of the page on screen has been heard — never
+  // before, and never backward on its own — and a swipe steps it aside as
+  // it does playback.
+  const reciteSnap = useReciteSnapshot();
+  const reciteCursor =
+    reciteSnap.where?.kind === 'mushaf' && reciteSnap.phase === 'listening' ? reciteSnap.cursor : null;
+  const [recitingPage, setRecitingPage] = useState(0);
+  useEffect(() => {
+    if (!reciteCursor) {
+      setRecitingPage(0);
+      return;
+    }
+    const prev = currentPageRef.current;
+    const page = pageOfWord(reciteCursor, prev);
+    setRecitingPage(page);
+    if (followSuspended || page <= prev) return;
+    recordPageReading(page, prev);
+    currentPageRef.current = page;
+    setCurrentPage(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reciteCursor?.surah, reciteCursor?.ayah, reciteCursor?.position, followSuspended]);
+  const recitingSurah = reciteCursor?.surah ?? 0;
+  const recitingAyah = reciteCursor?.ayah ?? 0;
+  const recitingAt = useMemo(
+    () => (recitingSurah ? { surah: recitingSurah, ayah: recitingAyah } : null),
+    [recitingSurah, recitingAyah],
+  );
+
   useEffect(() => {
     if (!playback.active || !playback.playing || followSuspended) return;
     const page = findPageForAyah(
@@ -772,6 +811,8 @@ export function useMushafReaderCore({
     currentPage,
     setCurrentPage,
     commitPageTurn,
+    recitingAt,
+    recitingPage,
     suspendFollow,
     resumeFollow,
     selected,

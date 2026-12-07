@@ -67,6 +67,9 @@ CASES = {
     "ikhlas-again": (lambda: join([ayah_wave(112, a) for a in (1, 2, 3, 4, 1, 2, 3, 4)]), lambda: words(112, 1, 4), False),
     # A page begun at 67:3: found there; 67:1–2 neither heard nor passed.
     "mulk-anywhere": (lambda: join([ayah_wave(67, a) for a in (3, 4, 5)]), lambda: words(67, 1, 5), True),
+    # al-Raḥmān's refrain three times on one page: the follower must not take
+    # the refrain it has just heard for the next one (nearest_copy).
+    "rahman-refrain": (lambda: join([ayah_wave(55, a) for a in range(13, 21)]), lambda: words(55, 13, 20), False),
 }
 
 

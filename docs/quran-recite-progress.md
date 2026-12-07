@@ -646,3 +646,67 @@ Debug builds log each window's letters and loudness
 (`adb logcat -s ReactNativeJS | grep recite`) — text only, never audio.
 
 Full suite: 12,095 passed.
+
+### T6 rest, T7, T7a — 2026-12-07 — built on `recite`, device test at the end
+
+**Hifz review (T6).** One grade sheet for a run heard by ear: a surah heard
+to its end goes straight on to the run's next, and the sheet at the run's
+end grades every sitting (`recite/hifzSittings.ts`). Hold a hidden āyah to
+see it while held; with listening on it counts as missed. The microphone is
+remembered (`mihrab.recite.reviewMic.v1`, STAYS): "Hide and recite" starts
+it by itself. A run left before its sheet keeps what was heard as today's
+unconfirmed recitation (`mihrab.hifz.unconfirmed.v1`, STAYS); the Hifz page
+shows "Confirm today's recitation" (`hifz-confirm`) and grades it.
+
+**Āyah by āyah (T7).** The header's microphone (`recite-header-mic`) listens
+from the āyah at the top of the screen; heard words are lit as the recited
+word is lit in playback, the word to say next is marked, and nothing is
+drawn wrong while the text is shown. The eye (`recite-eye`) hides what is
+still to come — each word keeps its place on the line, blank, so nothing
+reflows — and words passed unheard show faint. The list keeps the āyah being
+recited a third of the way down, and gives way for five seconds to a hand.
+The āyah sheet pauses the microphone. Bar `recite-bar`, Stop `recite-stop`.
+
+**Muṣḥaf (T7a).** The header's microphone listens over the page on screen
+and the next, from wherever the reciter begins. The reader's own follow
+(mushafReaderCore) carries the word to be said next where a recitation
+played aloud carries its āyah: the page turns when the page's last word is
+heard, never backward on its own, a swipe steps it aside for 30 s as it
+does playback, and the āyah being recited is washed in playback's tint.
+*Differs from the plan:* the wash is the āyah, not the line — the existing
+layer, no change to the page surface. Every page of this muṣḥaf ends at an
+āyah's end (a test now says so), so a turn never splits an āyah. A page
+turned by hand moves the listening to it (start anywhere there).
+
+**The gate (`tools/recite-t0/page_gate.py`, step 25,301).** Six page turns
+(67:12→13, 55:18→19, 36:12→13; Hani ar-Rifai and Menshawi) and ten
+start-anywhere cases. Word ends are aligned āyah by āyah — aligned over a
+whole passage they lost their place and made every delay meaningless.
+
+| | First run | After the two follower changes |
+|---|---|---|
+| Turns within 1 s | 4 of 6 | **5 of 6** |
+| Turns early | **1 (12.7 s, al-Raḥmān's refrain)** | **0** |
+| Started anywhere: right and within 4 s | 7 of 10 | **8 of 10** (most in 2.4–2.8 s) |
+| Started anywhere: wrong place | 0 | 0 |
+
+Gate as written (95 %): **not met** — the one late turn is 3.3 s
+(Menshawi's long final madd on مبين; late is harmless, early is not) and the
+two slow finds are 67:7 for both reciters (4.8 and 6.4 s, both right). Six
+turns and ten starts are too few to call 95 % either way; more page-crossing
+audio is the next measurement.
+
+**Two follower changes, in the Python first and then ported** (fixtures
+regenerated; a sixth fixture, al-Raḥmān 55:13–20, three refrains on one
+page — 34 of 34 heard, no wrong jump):
+- *Nearest copy.* When the search finds words that occur more than once in
+  the portion, the copy nearest the cursor is taken, measured to its nearer
+  end — the refrain just recited, not the next one ahead. This was the
+  12.7 s early turn.
+- *No echo jump.* A run ahead whose words are the words just recited behind
+  the cursor does not carry it over unheard words.
+- *A shorter first find.* Starting anywhere, before the first word, a run of
+  2 words / 8 letters is enough (two hops must still agree); after that,
+  3 / 10 as before.
+On the studio set and the maintainer's recordings nothing changed: 99.9 % /
+0.30 s and 96.0 % / 0.64 s, the same stops, exactly as before.

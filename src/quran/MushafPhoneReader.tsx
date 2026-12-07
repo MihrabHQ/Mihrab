@@ -898,10 +898,12 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
     core.sheetVisible && core.selected ? core.selected.page : 0;
   const playingPage = useMemo(
     () =>
-      playback.active && playback.playing
-        ? findPageForAyah(playback.active.surah, playback.active.ayah, riwayah)
-        : 0,
-    [playback.active, playback.playing, riwayah],
+      core.recitingPage
+        ? core.recitingPage
+        : playback.active && playback.playing
+          ? findPageForAyah(playback.active.surah, playback.active.ayah, riwayah)
+          : 0,
+    [core.recitingPage, playback.active, playback.playing, riwayah],
   );
   const finishPage = core.finish?.page ?? 0;
 
@@ -947,7 +949,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * ayah, and naming it is cheap.
    */
   const uiActive = useIsActive();
-  const playingRef = uiActive ? playback.active : null;
+  // A recitation by ear is drawn and followed where one played aloud is.
+  const playingRef = uiActive ? (core.recitingAt ?? playback.active) : null;
   // A turn of the phone: the platform covers the window at the turn, and
   // once the geometry fits again the page fades back in rather than
   // cutting in — see `rotationFade.ts`.

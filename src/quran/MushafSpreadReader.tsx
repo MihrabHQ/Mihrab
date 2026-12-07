@@ -461,10 +461,12 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
     core.sheetVisible && core.selected ? core.selected.page : 0;
   const playingPage = useMemo(
     () =>
-      playback.active && playback.playing
-        ? findPageForAyah(playback.active.surah, playback.active.ayah, riwayah)
-        : 0,
-    [playback.active, playback.playing, riwayah],
+      core.recitingPage
+        ? core.recitingPage
+        : playback.active && playback.playing
+          ? findPageForAyah(playback.active.surah, playback.active.ayah, riwayah)
+          : 0,
+    [core.recitingPage, playback.active, playback.playing, riwayah],
   );
   const finishPage = core.finish?.page ?? 0;
 
@@ -509,7 +511,8 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
    * ayah, and naming it is cheap.
    */
   const uiActive = useIsActive();
-  const playingRef = uiActive ? playback.active : null;
+  // A recitation by ear is drawn and followed where one played aloud is.
+  const playingRef = uiActive ? (core.recitingAt ?? playback.active) : null;
   // A turn of the iPad: the platform covers the window at the turn, and
   // once the geometry fits again the pages fade back in — see
   // `rotationFade.ts`. (A Mac window being resized gets the React sheet.)

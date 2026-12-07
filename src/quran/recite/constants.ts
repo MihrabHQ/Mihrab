@@ -35,6 +35,9 @@ export const RELOCATE_AFTER_S = 2.4;
 export const RUN = 3;
 export const RUN_LETTERS = 10;
 export const BACK_MIN = 8;
+/** Starting anywhere, before the first word: a shorter run finds the place sooner. `FIND_RUN` */
+export const FIND_RUN = 2;
+export const FIND_RUN_LETTERS = 8;
 /** Share of recent speech in fillers that sends the follower searching. `ELSEWHERE` */
 export const ELSEWHERE = 0.5;
 

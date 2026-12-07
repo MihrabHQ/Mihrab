@@ -19,8 +19,8 @@
  * whether the reciter was speaking over the spans the follower may ask about.
  */
 import {
-  AHEAD, BACK_MIN, BEHIND, CONFIRM, EDGE_JUMP_S, ELSEWHERE, FRAME_S, RELOCATE_AFTER_S,
-  REPAIR_TH, RUN, RUN_LETTERS, STUCK_SPEECH_S, WORD_TH,
+  AHEAD, BACK_MIN, BEHIND, CONFIRM, EDGE_JUMP_S, ELSEWHERE, FIND_RUN, FIND_RUN_LETTERS, FRAME_S,
+  RELOCATE_AFTER_S, REPAIR_TH, RUN, RUN_LETTERS, STUCK_SPEECH_S, WORD_TH,
 } from './constants';
 import { force, greedyLetters } from './forced';
 import { OPTIONAL_OPENING } from './letters';
@@ -153,6 +153,43 @@ export function anchoredAlign(
   return matched;
 }
 
+const sameWords = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/**
+ * A refrain (al-Raḥmān's, al-Mursalāt's): the words of a run ahead are the
+ * very words just recited behind the cursor, still sounding in the window —
+ * not a reason to jump. `stream_sim.follow.echo`.
+ */
+function echo(s: FollowState, run: readonly number[]): boolean {
+  const text = s.exp.slice(run[0], run[run.length - 1] + 1);
+  const recent = s.exp.slice(Math.max(s.pre, s.cursor - text.length - BEHIND), s.cursor);
+  for (let i = 0; i + text.length <= recent.length; i++) if (sameWords(recent.slice(i, i + text.length), text)) return true;
+  return false;
+}
+
+/**
+ * The same words more than once in the portion: the copy nearest the cursor
+ * is the one being said, measured to its nearer end, so the copy just
+ * recited behind the cursor is nearer than the next one ahead.
+ * `stream_sim.follow.nearest_copy`.
+ */
+function nearestCopy(s: FollowState, run: number[]): number[] {
+  if (run.length === 0) return run;
+  const text = s.exp.slice(run[0], run[run.length - 1] + 1);
+  const n = text.length;
+  const copies: number[] = [];
+  for (let i = s.pre; i + n <= s.exp.length; i++) if (sameWords(s.exp.slice(i, i + n), text)) copies.push(i);
+  if (copies.length < 2) return run;
+  const key = (i: number): [number, number] => [i >= s.cursor ? i - s.cursor : s.cursor - (i + n), i >= s.cursor ? 1 : 0];
+  let start = copies[0];
+  for (const i of copies.slice(1)) {
+    const [a, b] = key(i);
+    const [c, d] = key(start);
+    if (a < c || (a === c && b < d)) start = i;
+  }
+  return Array.from({ length: n }, (_, j) => start + j);
+}
+
 /** One hop. Returns what changed, with indices into the expected words (not the opening). */
 export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[] {
   const t = hop.end;
@@ -196,7 +233,7 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
       while (i < ahead.length) {
         const run = [ahead[i]];
         while (okSet.has(run[run.length - 1] + 1)) run.push(run[run.length - 1] + 1);
-        if (run.length >= CONFIRM && (margin.get(run[0]) ?? 9.0) >= EDGE_JUMP_S) {
+        if (run.length >= CONFIRM && (margin.get(run[0]) ?? 9.0) >= EDGE_JUMP_S && !echo(s, run)) {
           for (const r of [...lone, ...run]) heardAt[r] = heardAt[r] ?? t;
           newest = run[run.length - 1];
           break;
@@ -223,10 +260,12 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
       run = run.length > 0 && k === run[run.length - 1] + 1 ? [...run, k] : [k];
       if (run.length > bestRun.length) bestRun = [...run];
     }
+    bestRun = nearestCopy(s, bestRun);
     const isAhead = bestRun.length > 0 && bestRun[0] > s.cursor;
     const isBack = bestRun.length > 0 && bestRun[bestRun.length - 1] < s.cursor - BACK_MIN;
     const letters = bestRun.reduce((a, r) => a + sizes[r], 0);
-    const cand = bestRun.length >= RUN && letters >= RUN_LETTERS && (isAhead || isBack) ? bestRun[0] : null;
+    const [need, needLetters] = s.finding ? [FIND_RUN, FIND_RUN_LETTERS] : [RUN, RUN_LETTERS];
+    const cand = bestRun.length >= need && letters >= needLetters && (isAhead || isBack) ? bestRun[0] : null;
     if (cand !== null && s.relocPrev !== null && Math.abs(cand - s.relocPrev) <= 1) {
       found = { from: s.cursor, to: bestRun[0] };
       for (const r of bestRun) heardAt[r] = heardAt[r] ?? t;

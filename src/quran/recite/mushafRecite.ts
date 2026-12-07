@@ -1,0 +1,64 @@
+/**
+ * The muṣḥaf, by ear (docs/quran-recite-build.md §3.8, §4.4).
+ *
+ * The session listens over the page on screen and the next one, so a page
+ * can turn without a gap. Which page a word is on comes from the page layout
+ * the muṣḥaf itself draws (`mushafLayout.ts`), not from the āyah's first
+ * page: an āyah that runs over a page turns the page at its word, not at its
+ * end.
+ *
+ * The turn itself is the reader's own follow (mushafReaderCore): the word
+ * the reciter is to say next stands where the playing āyah stands during a
+ * recitation played aloud, so the same code turns the page, steps aside for
+ * a hand that swipes, and washes the āyah.
+ */
+import { findPageForAyah } from '../pages';
+import { getPageLayout } from '../mushafLayout';
+import type { ExpectedWord } from './expected';
+
+export type WordKey = { surah: number; ayah: number; position: number };
+const keyOf = (w: WordKey) => `${w.surah}:${w.ayah}:${w.position}`;
+
+/** Every counted word on a page (the āyah-end medallions left out), as keys. */
+export function wordsOnPage(page: number): Set<string> {
+  const out = new Set<string>();
+  const layout = getPageLayout(page);
+  for (const line of layout?.lines ?? []) {
+    if (line.kind !== 'ayah') continue;
+    for (const w of line.words) if (!w.isEnd) out.add(keyOf(w));
+  }
+  return out;
+}
+
+/** The āyahs a page holds any word of, in order. */
+export function ayahsOnPage(page: number): { surah: number; ayah: number }[] {
+  const out: { surah: number; ayah: number }[] = [];
+  const layout = getPageLayout(page);
+  for (const line of layout?.lines ?? []) {
+    if (line.kind !== 'ayah') continue;
+    for (const w of line.words) {
+      const last = out[out.length - 1];
+      if (!last || last.surah !== w.surah || last.ayah !== w.ayah) out.push({ surah: w.surah, ayah: w.ayah });
+    }
+  }
+  return out;
+}
+
+/** The words of these pages, from the expected words of the āyahs on them. */
+export function keepOnPages(words: readonly ExpectedWord[], pages: readonly number[]): ExpectedWord[] {
+  const on = new Set<string>();
+  for (const p of pages) for (const k of wordsOnPage(p)) on.add(k);
+  return words.filter(w => on.has(keyOf(w)) || (w.also ?? []).some(p => on.has(keyOf({ ...w, position: p }))));
+}
+
+/**
+ * The page a word is on: looked for from `near` (the page on screen) a page
+ * either way first, then by its āyah.
+ */
+export function pageOfWord(w: WordKey, near: number): number {
+  const k = keyOf(w);
+  for (const p of [near, near + 1, near - 1, near + 2]) {
+    if (p >= 1 && wordsOnPage(p).has(k)) return p;
+  }
+  return findPageForAyah(w.surah, w.ayah);
+}
