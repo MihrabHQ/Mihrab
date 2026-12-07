@@ -369,7 +369,7 @@ export function ReciteAyahsBar(props: {
         { backgroundColor: palette.card, borderTopColor: palette.border ?? palette.muted, paddingBottom: props.bottom + SPACING.sm },
       ]}>
       <View style={[styles.dot, { backgroundColor: palette.accentSolid, transform: [{ scale: 0.6 + 0.8 * Math.min(1, level) }] }]} />
-      <Text style={[styles.line, { color: palette.text }]} numberOfLines={2}>
+      <Text style={[styles.line, { color: palette.text }]} numberOfLines={3}>
         {line}
       </Text>
       <ReciteNoticeButton snap={recite.snap} ink={String(palette.accentSolid)} />

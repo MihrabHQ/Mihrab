@@ -86,7 +86,7 @@ describe('the reader follows only where a column scrolls', () => {
   });
 });
 
-import { activeWordLineIndex, windowOffset } from '../src/quran/mushafFollowScroll';
+import { activeWordLineIndex, phoneFollowOffset, windowOffset } from '../src/quran/mushafFollowScroll';
 import { getPageLayout } from '../src/quran/mushafLayout';
 
 describe('word-highlighted follow', () => {
@@ -105,5 +105,16 @@ describe('word-highlighted follow', () => {
       activeWordLineIndex(1, { surah: w.surah, ayah: w.ayah, wordIndex: w.position - 1 }),
     ).toBe(i);
     expect(activeWordLineIndex(1, null)).toBe(-1);
+  });
+});
+
+describe('the phone column follows by the window it has', () => {
+  test('four lines: the recited line at the top', () => {
+    expect(phoneFollowOffset({ y: 300, lineHeight: 60 }, 240, 2000)).toBe(windowOffset({ y: 300, lineHeight: 60 }, 240, 2000));
+  });
+  test('a dozen lines (portrait under a tall bar): a third of the way down, with what came before in view', () => {
+    const box = { y: 900, lineHeight: 60 };
+    expect(phoneFollowOffset(box, 720, 2000)).toBe(followOffset(box, 720, 2000));
+    expect(phoneFollowOffset(box, 720, 2000)).toBeLessThan(box.y);
   });
 });

@@ -113,6 +113,27 @@ export function windowOffset(
 }
 
 /**
+ * The phone column's follow: `windowOffset` for a short window, and
+ * `followOffset` once the window holds more than six lines.
+ *
+ * The column scrolls in two cases: landscape, where the window is four
+ * lines and the recited one belongs at the top of it; and portrait with a
+ * tall bar under the page (a Hifz review on the page, about a quarter of
+ * the screen), where the page no longer fits and a dozen lines are still
+ * on screen. There the line at the very top left nothing of what came
+ * before it in view — the last line recited cut in half at the edge.
+ */
+export function phoneFollowOffset(
+  box: AyahLineBox,
+  viewportH: number,
+  contentH: number,
+): number {
+  return viewportH > box.lineHeight * 6
+    ? followOffset(box, viewportH, contentH)
+    : windowOffset(box, viewportH, contentH);
+}
+
+/**
  * Which printed line first carries this āyah, or null when the page has
  * no glyph layout or the āyah is not on it.
  *

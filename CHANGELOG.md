@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- Hifz review on the muṣḥaf page: with the review's bar under it the page scrolls in portrait, and following now keeps the recited line a third of the way down with the line before it in view, instead of at the very top edge. The listening bar's line can take three lines at the largest text size.
 - Recite, verse by verse: a tap on the āyah being recited from memory now shows it, and a second tap hides it again. The cards were acting on how listening stood when they were last drawn, so the tap opened the āyah's sheet instead.
 - Settings, reorganised: Notifications now holds only what announces — the Live Activity moved to "Widgets & live activity", Silence the phone became a page of its own under Notifications, and the Log has its own section (late logs, excused days, the end-of-day reminder). The Hijri date and Ramadan's dates are on "Calendar & Ramadan" under Prayer times. The Quran page is split: "While you read" (screen on, page turning, reading lock) and "Khatmah & bookmarks" are pages under it. Backup is with sync, in "Sync & backup"; Set up again and Reset app data moved under Data & privacy in About.
 - Quran reader: switching between the muṣḥaf and the verse-by-verse view keeps your place. After moving to another surah with the page slider, the verse view opened on the surah you started in; it now opens on the page you are on, and switching back opens the page of the āyah at the top of the list.

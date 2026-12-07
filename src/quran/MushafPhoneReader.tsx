@@ -99,7 +99,7 @@ import {
   activeWordLineIndex,
   ayahLineBox,
   mushafLineHeight,
-  windowOffset,
+  phoneFollowOffset,
 } from './mushafFollowScroll';
 import { useActiveWordSelect } from './audio/activeWordStore';
 import { riwayahById, type RiwayahId } from './riwayat';
@@ -358,7 +358,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
     // on a foldable, every fold mid-recitation.
     const frame = requestAnimationFrame(() =>
       columnRef.current?.scrollTo({
-        y: windowOffset(
+        y: phoneFollowOffset(
           { y: wordLine * lineHeight, lineHeight },
           geometry.viewportH,
           pageBoxH,
@@ -377,7 +377,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
     if (!box) return;
     const t = setTimeout(() => {
       columnRef.current?.scrollTo({
-        y: windowOffset(box, geometry.viewportH, pageBoxH),
+        y: phoneFollowOffset(box, geometry.viewportH, pageBoxH),
         animated: true,
       });
     }, 700);
