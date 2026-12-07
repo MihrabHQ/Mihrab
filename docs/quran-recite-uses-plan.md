@@ -1,0 +1,436 @@
+# Recite, with our own model: what it is for, and how it goes into the app
+
+Asked for by the maintainer on 2026-12-07: "use the latest model we have
+and add it to the app; plan how this can be utilized inside the app in
+the best ways possible."
+
+This document sits **on top of** `docs/quran-recite-plan.md` (the first
+plan, 2026-12-05). That plan's §4 (capture, recognition, following, the
+session), §5 (the three interfaces) and §6 (every edge case) stand as
+written and are not repeated. This one changes four things and adds one:
+
+1. the engine is **Mihrab's own model** now (§1), not a published one;
+2. the follower is the one T0 arrived at — the expected words **scored
+   against the model's probabilities** — so the engine's interface changes
+   (§3);
+3. the order of work puts **the Hifz review by ear** first among what a
+   reader can use, because the review it plugs into was rebuilt on
+   2026-12-06 and is where the feature pays most (§4, §6);
+4. the feature stays **behind a switch and on a branch** until its device
+   checks are done, so `main` can be released at any time (§5);
+5. new: **everything else the model can be used for** (§4), each with a
+   decision — build, measure first, or never.
+
+Progress goes in `docs/quran-recite-progress.md`, as before.
+
+---
+
+## 1. The model
+
+### 1.1 What it is
+
+A Conformer-CTC (6 layers, width 320; 19 MB as int8 ONNX; letters only),
+fine-tuned from `Abdou/quran-asr-tiny` (MIT, code and weights) on the
+maintainer's server (`tools/recite-train`), on phone recordings as well as
+studio recitation, with windows cut mid-word so that it behaves on the
+5-second windows the follower feeds it. Training is still running
+(170,490 steps, due about 10 December); snapshots are tested every ten
+hours on three fair tests (studio; the maintainer's own four recordings,
+never trained on; RetaSy's held-out learners).
+
+### 1.2 Which file ships
+
+**The newest snapshot that passes the rule below**, replaced when a later
+one passes it. On 2026-12-07 that is decided by the table in the progress
+file (step 15,000 passes; step 25,301 is being tested as this is written).
+
+**The rule for a model to ship, and for one to replace another:**
+
+| Test | Must be |
+|---|---|
+| Studio, words heard | ≥ 99.5 % and ≥ the model it replaces |
+| Studio, an unsaid word heard | 0 of 32 |
+| Studio, stops on clean audio | 0 |
+| Maintainer's recordings, words heard | ≥ the model it replaces, each recording within 1 point |
+| Maintainer's fast surah | ≥ 97 % |
+| Delay, median, both | ≤ the model it replaces + 0.05 s |
+| RetaSy held-out, correct clips | ≥ 99.0 % |
+| RetaSy held-out, "not Qur'an" heard | ≤ 13 % |
+| int8 against fp32 on the export's parity clips | identical letters |
+
+A model that fails one line does not ship, however good the rest.
+
+### 1.3 Identity, hosting, replacement
+
+- **A manifest beside the weights**, `recite-model.json`: `id`
+  (`mihrab-recite`), `version` (1, 2 …), `step`, `sha256` and size of
+  `model.int8.onnx` and `tokens.txt`, `follower` (the version of the
+  follower's constants it was measured with: window 5 s, hop 0.4 s,
+  threshold 0.6, δ 1.0, skip −4, τ 0.1 / 0.5, edge 0.8 s), and the three
+  test results. The app refuses a model whose `follower` it does not know.
+- **Mirror**: release tag `data-recite-v1` on Mihrab's GitHub, created
+  `--latest=false`; there is no "original" host for our own model, so the
+  mirror is the only source and the pins are the protection. A second
+  model is `data-recite-v2`: the app downloads the new one, verifies it,
+  and only then deletes the old.
+- **Not bundled.** 19 MB in every APK and IPA for a feature most readers
+  will not use is the wrong trade; it downloads on first use (first plan
+  §5.5), as word study does.
+- **When a new version is out**, a reader who has the old one gets it
+  silently on Wi-Fi the next time Recite is opened (the bar works with
+  the old one meanwhile); never mid-session.
+
+### 1.4 Credit and terms
+
+- **Attributions** and a `NOTICE` on the mirror: "Mihrab's recitation
+  model, fine-tuned from *quran-asr-tiny* by Abdou (MIT). Trained with
+  recordings from Tarteel's *tlog* (CC-BY-4.0) and RetaSy's *Quranic
+  audio dataset*, and recitations from EveryAyah." The training data is
+  not distributed, by us or in the model.
+- **The weights' own licence** is the maintainer's to choose (§7, D1).
+  The app is AGPL-3.0 and F-Droid needs the weights to be free to
+  redistribute: MIT (as the model it came from) is the default here.
+- **Not verified:** RetaSy's licence text and EveryAyah's terms as read
+  at the source for *training* use. The maintainer has said the training
+  set is private and the model is ours; the credit above is given
+  regardless. If the weights are ever published outside the app, read
+  both first.
+
+---
+
+## 2. What it can and cannot do — the facts every use below rests on
+
+From T0 and the fair tests (figures in the progress file):
+
+| It can | How well |
+|---|---|
+| Follow a known text word by word | 96–100 % of words at an ordinary pace; a word lights 0.3–0.7 s after it is said |
+| Tell a word that was skipped | 0 of 32 unsaid words heard on studio audio |
+| Find the place again after a jump inside the portion | Within about 3 s |
+| Ignore talk that is not the expected text | About 12 % of words in non-Qur'an clips still "heard" — so a single lit word proves little; a run of them does |
+| Run on a phone | 0.06–0.08 s of work per 0.4 s hop on the Pixel 10 Pro's big cores; 150 MB of memory |
+
+| It cannot | So |
+|---|---|
+| Hear vowels (ḥarakāt) or tajwīd | Never claimed, never shown as checked (first plan §1.1) |
+| Tell مَلِكِ from مَالِكِ, or any two words with the same letters | A wrong word with the right letters is "heard" |
+| Follow live on small cores | Per-pause mode there (first plan §6.1); decided per device by a 2-second benchmark at first use (§3.4) |
+| Be trusted on whispering, a child under ten, heavy ḥadr | Not measured, or measured weak: said in "Not verified", and the first-time sheet says "at an ordinary pace and voice" |
+| Recognise free speech | It writes letters; it is only useful against text we expect, or a text we search (§4.4) |
+
+Two consequences are rules for everything in §4:
+
+- **R1. The model proposes; the reader disposes.** Nothing it hears
+  changes the record — a grade, a mark, a khatmah, the reading place —
+  without a tap. It may *suggest* (the grade sheet already does).
+- **R2. "Not heard" is the strongest thing it may say.** Never "wrong",
+  never a score. An āyah with a word not heard is one to look at again.
+
+---
+
+## 3. What changes in how it works
+
+First plan §4 stands, with these corrections from T0.
+
+### 3.1 The engine gives probabilities, not letters
+
+```ts
+interface RecitationEngine {
+  load(): Promise<{ frameSeconds: number; tokens: string[] }>;
+  /** 16 kHz mono; any chunk size. */
+  feed(pcm: Float32Array): void;
+  /**
+   * Every hop (0.4 s): the last 5 s as log-probabilities, frames × tokens,
+   * as one Float32Array, with the time of its first frame.
+   */
+  onWindow(cb: (logp: Float32Array, frames: number, startSeconds: number) => void): void;
+  reset(): void;
+  unload(): void;
+}
+```
+
+Feature extraction (Kaldi fbank, 80 bins), the ONNX session and the
+5-second ring buffer are **native** (Kotlin / Swift, one small C++ file
+shared for the fbank so both platforms compute the same numbers); the
+window crosses to JS once per hop as a single buffer over JSI. A noise
+tail of 1 s is appended natively, as T0 found necessary.
+
+### 3.2 The follower is `forced.py`, in TypeScript
+
+`src/quran/recite/follow.ts` is a port of `tools/recite-t0/forced.py` and
+`stream_sim.py`'s state: Viterbi over expected words and fillers; the
+two-hop rule; lost-and-found; the edge rule; the optional opening. **The
+Python is the reference.** `tools/recite-t0/export_vectors.py` (new)
+writes, for a dozen recordings' worth of windows, the log-probabilities
+and the follower's state after each hop to a fixture; the TypeScript must
+reproduce every state exactly. The fixtures hold probabilities, not
+audio, and none from the maintainer's recordings.
+
+Cost: a window is ~125 frames × ~15 words × ~6 letters — a few
+thousand cells per hop. On the JS thread unless T4 measures more than
+8 ms a hop on the slow phone; then it moves to a worklet, same code.
+
+### 3.3 The letter table
+
+One table, `src/quran/recite/letters.ts`, from the Uthmani text to the
+model's 31 tokens (`tokens.txt`), **generated from the training code's
+own normaliser** (the upstream `quran-asr` text module the labels were
+made with, on the server in `~/recite-train/upstream`) and checked
+against its output over all 6,236 āyahs in a test (the expected
+spellings are exported once to a fixture): the app and the model must
+agree on what every word is spelled as, or words go unheard for no
+reason anyone can see.
+
+### 3.4 Live, or per pause — decided by the phone
+
+At the first session on a device: run the model on 2 s of silence, three
+times. Under 0.25 s each → live. Under 1.0 s → per pause (the window is
+scored when the voice stops for 0.5 s; words appear after each breath).
+Slower → the button is not drawn on this device, and the first-time
+sheet is never shown. The answer is kept on the device (a `STAYS` key).
+
+### 3.5 Runtime
+
+`onnxruntime-android` 1.32.0 (MIT, Maven Central) and `onnxruntime-objc`
+on iOS: stock, for the first release (§7, D2). ~13 MB more to download
+on Android for everyone. One session, two threads, big cores preferred.
+
+---
+
+## 4. Every use, and what is decided about each
+
+Ordered by how much a reader gains for what it costs to build and to
+get wrong.
+
+### 4.1 Hifz review by ear — **build first**
+
+*The reader recites the day's portion with the phone face-up; the app
+ticks what it heard, flags what it did not, and proposes the grade.*
+
+This is the review of 2026-12-06 with one more way to check an āyah.
+
+- **Where**: the review bar, while reciting ("Hide and recite" pressed).
+  A microphone joins "Show the text". Not in the read-over.
+- **Heard**: an āyah whose words were all heard is `revealed` and marked
+  *knew*, exactly as a tap and "Knew it" do. An āyah with a word not
+  heard, or one the cursor jumped over, is revealed with those words in
+  the muted colour and marked *missed*. The reader can change either
+  mark by hand at any time (R1).
+- **Stuck**: after 4 s of speech with nothing aligning, "Hint" on the
+  bar; a hint marks that āyah missed (first plan §5.2).
+- **The end**: at the portion's last word the grade sheet opens by
+  itself, with the suggestion the marks already produce
+  (`suggestedGrade`), and the missed āyahs go to `reviewPortion`'s
+  `missed` — the ↺ in the next read-over. One tap confirms.
+- **A run across surahs** ("Al-Humazah – Quraysh") goes on to the next
+  surah after the grade, microphone still on, without a tap: the
+  follower is given the next surah's words while the screen changes.
+  This is the one thing that makes a juz' a single sitting, and it needs
+  the session to outlive the screen swap (`navigation.replace`): the
+  session belongs to the run, not to the screen.
+- **Practice** (before the day): the same, and at the end "Count it" is
+  offered first when nothing was missed.
+- **What it does not do**: it does not mark anything on a portion the
+  reader did not open; it does not shorten an interval by itself.
+
+### 4.2 Recite along, text shown — **build second** (first plan §5.1)
+
+The simplest surface, and the one that teaches the reader what the
+feature is. The microphone on the verse view's āyah card and in the āyah
+sheet's Play section as a fifth choice, "Recite". Nothing recorded.
+
+### 4.3 Memorise a new portion — **build third** (first plan §5.3)
+
+Listen → read → from memory → join, per āyah. Ends in the existing
+offer, `markRange(…, 'learning')`: the lesson enters the *new* strand
+and is asked for first every day (2026-12-06's order). Its Listen step
+uses the range player built on 2026-12-05 (`playRange`, the reader's own
+reciter, speed and repeat choices).
+
+### 4.4 "Test me" — **build fourth; new**
+
+*The classic test: the teacher reads an āyah from anywhere in what you
+hold, and you carry on.*
+
+- **Where**: a "Test me" button on the Hifz page, under Revise today.
+- **How**: the app picks a place in the stock — weighted to weak pages
+  (`isWeak`), to pages due soonest, and never the first āyah of a surah
+  (too easy) — shows the *preceding* āyah (or plays it, the reader's
+  choice), hides what follows, and listens for the next three āyahs.
+  Heard clean → "Next"; not → the āyahs are shown, with what was not
+  heard muted.
+- **Record**: nothing by default (it is practice). After five places the
+  bar offers "These went badly: Al-Mulk 13–15 — bring the page back
+  sooner?", which is `demotePortions(…, 'recent')` on a tap (R1).
+- **Mutashābihāt**: when the reader carries on with the continuation of a
+  *similar* āyah elsewhere in the stock, the wider search of §4.6 names
+  it — "That is how Al-Aʿrāf 161 continues" — the single most useful
+  thing a listener can tell a ḥāfiẓ. Needs §4.6's index; without it the
+  test still works, and only says "not heard".
+
+### 4.5 Follow on the muṣḥaf page — **build fifth, after a decision (D5)**
+
+*Recite from the page; the page turns itself, and the place is kept.*
+
+- The session's cursor drives the page: at a page's last word the reader
+  turns (as recitation playback already turns it). No word wash on the
+  page by default — the word-study plan chose not to draw on the muṣḥaf —
+  but the *line* being recited may carry the reading tint already used
+  for the playing range, if D5 says so.
+- **The reading marker** follows the voice as it follows a page turn.
+  This is the one place a record moves without a tap, and it is the
+  same record a swipe moves today, by the same rule (`recordReading`,
+  the session's owner). In a khatmah visit the pages recited count as
+  pages read, as turned pages do.
+- Text hidden is not offered on the page: the verse view is where a
+  page can hide one āyah and show the next.
+
+### 4.6 Find by voice — **measure first (V0), then build**
+
+*Recite a few words; the app finds the āyah.* In the Qur'an tab's
+search field, a microphone.
+
+- **How**: 4–6 s of speech → the model's letters (greedy) → a search of
+  a letter-trigram index over the whole Qur'an (built on the device from
+  the bundled text at first use, ~3 MB in memory, never stored) → the
+  top candidates rescored by the forced scorer of §3.2 against the same
+  audio → a list of up to five āyahs, best first, each opening the
+  reader. More than one good match is the normal case (mutashābihāt) and
+  is shown as a list, not guessed.
+- **V0, before building**: on the three test sets, take 5-second cuts
+  from random places; the right āyah must be first in ≥ 85 % and in the
+  top five in ≥ 97 % of cuts on studio and the maintainer's voice, and
+  the top match must be "no match" for ≥ 90 % of the non-Qur'an clips.
+  If it fails, it is not built.
+- The same index is what names the similar āyah in §4.4 and tells a
+  reader in §4.1 "you went to another place" instead of only "stuck".
+
+### 4.7 Talqīn: repeat after the reciter — **build with §4.3, as its first step made a mode**
+
+For children and beginners who cannot read the script yet: the reciter
+reads an āyah (or a phrase, cut at the waqf marks the timing files
+have), the learner repeats, the app waits until it has heard it, then
+reads the next. No text needed on screen at all — the Tilāwah screen's
+large display. Uses `playRange` and the session, nothing new.
+
+### 4.8 Hands-free, and for readers who cannot see the screen — **part of §4.1's task**
+
+With VoiceOver or TalkBack on, or "hands-free" chosen on the bar: a
+short haptic at each āyah heard, a double one at an āyah with words not
+heard, and one spoken line at the end ("12 āyahs heard, 2 to look at:
+āyah 5 and āyah 9"). No speech during recitation: the microphone would
+hear it (first plan §6.3).
+
+### 4.9 A teacher listening to a student, or a parent to a child — **no extra work; say so**
+
+The session does not know whose voice it hears. A parent can hold the
+phone while a child recites; the marks are the parent's to correct. Said
+in the Hifz page's help, once. A separate "students" record is out of
+scope (Hifz plan D7).
+
+### 4.10 Counting adhkār by voice — **measure first (V1); probably not**
+
+The model was trained on Qur'an only. "Subḥān Allāh" 33 times is
+letters it knows, against an expected text we know, so the follower
+*could* count repetitions for the tasbīḥ. V1: record the maintainer
+saying the three post-prayer adhkār 33 times each at a natural, fast
+pace; the count must be within ±1 in all three, with a television on in
+one of them. Fast dhikr is exactly what the model is weakest at; if it
+fails, it is not built and not mentioned.
+
+### 4.11 Decided against
+
+| Idea | Why not |
+|---|---|
+| Listening during ṣalāh, or anything that follows a prayer | A phone that listens in prayer is the wrong thing to build, and a wrong "not heard" there is worse than none |
+| Tajwīd or pronunciation feedback | The model cannot hear it (§2). Never implied |
+| Automatic grades, streaks or scores from recitation | R1. A wrong "not heard" must cost the reader nothing but a tap |
+| Keeping recordings "to listen back" | Nothing is recorded (first plan §6.4). If ever wanted, it is its own feature with its own consent, not a side effect |
+| Recitation by a voice assistant ("Hey Mihrab") or any always-on listening | The microphone is on only while the bar is up |
+| Sending audio anywhere to do better | On the device only |
+| Other riwāyāt | Ḥafṣ only until a model is trained and measured for each |
+
+---
+
+## 5. Keeping `main` releasable
+
+- **A branch**, `recite`, for everything native (the runtime, the
+  microphone permission, the new modules). `main` gets only what is
+  inert without them: this plan, the letter table and the follower with
+  their tests, the mirror pins.
+- **A switch**, `reciteEnabled` (a dev setting, off, not synced, not in
+  any Settings screen): every button of §4 is drawn only when it is on,
+  the model is on the device and the riwayah is Ḥafṣ. The first release
+  that carries the code ships with it off; it is turned on by default in
+  the release after the device checks of T10 are written down.
+- **The manifest permission** (`RECORD_AUDIO`,
+  `NSMicrophoneUsageDescription`) lands in the same release that turns
+  the switch on, not before: a permission in a store listing with
+  nothing behind it is a question nobody wants to answer.
+- **F-Droid**: `scripts/fdroid-check.sh` green on the branch before it
+  merges; the recipe's prebuild gains nothing (Maven Central is allowed)
+  — to be confirmed by a real `fdroid build` of the branch (T2).
+
+---
+
+## 6. Tasks, in order
+
+Each ends with tsc and the full jest run, a progress entry, and — from
+T6 — a device check on the emulator, then the phone, then the iOS
+simulator. One commit per task. Nothing is pushed or published without
+being asked.
+
+| # | Task | Where | Needs |
+|---|---|---|---|
+| **M0** | **Pick the model** by §1.2's rule from the newest snapshots; write `recite-model.json`; stage the three files and `NOTICE` in `release-maps/recite-v1/` (untracked) | main | — |
+| **M1** | **Publish the mirror** `data-recite-v1` (`gh release create … --latest=false`) | GitHub | **the maintainer's go-ahead** (it is public) |
+| T1 | Pins and the download job (`reciteSource.ts`, the `recite` job, Downloads row, delete, manifest check) | main | M0 (pins); M1 to test a real download |
+| T4a | The letter table (§3.3) and its 6,236-āyah test | main | — |
+| T4b | The follower, ported, against the Python's fixtures (§3.2) | main | `export_vectors.py` |
+| T2 | `RecitationMic`, both platforms; permission; interruptions | recite | — |
+| T3 | The engine (§3.1): fbank in C++, ONNX session, window over JSI; the benchmark of §3.4; parity with `sherpa-onnx` on the export's eight clips | recite | T1 |
+| T5 | The session (first plan §4.4, §5.4), owned by the run, surviving a screen swap; fake engine and clock in tests | main | T4b |
+| **T6** | **Hifz review by ear** (§4.1, §4.8), the bar, the first-time sheet, privacy text, attribution; English, Arabic, Swedish | recite | T2–T5 |
+| T7 | Recite along (§4.2) | recite | T6 |
+| T8 | Memorise and talqīn (§4.3, §4.7) | recite | T7 |
+| T9 | Test me (§4.4), without the similar-āyah naming | recite | T6 |
+| V0 | Measure find-by-voice (§4.6) on the Mac | tools | — |
+| T10 | Find by voice, and the similar-āyah naming in T6 and T9 | recite | V0 passes |
+| T11 | Follow on the page (§4.5) | recite | D5 |
+| V1 | Measure dhikr counting (§4.10) | tools | the maintainer's recording |
+| T12 | The other ten languages, the largest text size, VoiceOver and TalkBack | recite | — |
+| T13 | Device checks: every row of the first plan's §6.1–§6.3, on the Pixel, the S21 (the slow-phone row), the emulator, an iPhone (the simulator's microphone is the Mac's) | recite | — |
+| T14 | Merge, switch on by default, permission strings, PRIVACY_POLICY (en, sv), Play's Data safety form, the store paragraph | main | T13, **the maintainer** |
+| M2 | The final model, when training ends, by §1.2's rule → `data-recite-v2` | — | the run |
+
+What a reader can use, and when: T6 (review by ear) is the first; the
+app is whole after any task from T6 on.
+
+---
+
+## 7. For the maintainer to decide
+
+Defaults are what is built if nothing is said.
+
+| # | Question | Default |
+|---|---|---|
+| D1 | The licence of our weights | MIT, as the model they come from |
+| D2 | Runtime: stock (≈ +13 MB download for everyone) or a build with only this model's operators (a few MB, built from source in every channel) | Stock for the first release; measure the small build after |
+| D3 | Ship a mid-training snapshot now, or wait for the final model | Ship the newest that passes §1.2; replace by the same rule |
+| D4 | First use a reader meets: review by ear (this plan) or recite along (the first plan) | Review by ear |
+| D5 | On the muṣḥaf page: follow with page turns only, or also tint the line being recited | Page turns only |
+| D6 | Does the reading marker follow the voice on the page (§4.5)? | Yes: it is the same rule a page turn follows |
+| D7 | "Test me" may propose bringing a weak page back sooner | Yes, on a tap |
+| D8 | Publishing the mirror release (M1) | Not done until said |
+| D9 | The first plan's open items: text shown by default outside a review (yes); Memorise's Listen step on (yes); per-pause mode on slow phones rather than no feature (yes) | As in brackets |
+
+---
+
+## 8. Not in this plan
+
+- Other riwāyāt and the IndoPak muṣḥaf; the Mac, Windows, Linux and web
+  apps (the web has no microphone path this plan trusts).
+- A larger model. If the final one fails a reader this one serves, the
+  answer is more of that reader's kind of audio in training, measured on
+  a held-out set, before a bigger network.
+- Anything that needs the model to be *right* about a single word.
