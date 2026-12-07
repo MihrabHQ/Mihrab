@@ -55,3 +55,38 @@ describe('the muṣḥaf from memory blanks words, not only medallions', () => {
     expect(page).toContain('wordInk?.(w.surah, w.ayah, MEDALLION) ?? (endInk ? endInk(w.surah, w.ayah) : null)');
   });
 });
+
+/**
+ * Hide did nothing in the āyah-by-āyah view on Android: a word given
+ * `color: 'transparent'` is drawn in the ink around it, because the
+ * platform's text reads colour 0 as "no colour set".
+ */
+describe('a blank word is blank on Android too', () => {
+  it('the blank ink is a colour, not transparent', () => {
+    const { BLANK_INK } = require('../src/quran/recite/blankInk');
+    expect(BLANK_INK).not.toBe('transparent');
+    expect(BLANK_INK).toMatch(/^#[0-9a-f]{6}01$/i);
+  });
+
+  it.each(['src/quran/recite/ayahsRecite.tsx', 'src/screens/quran/HifzTestScreen.tsx'])('%s draws hidden text in it', file => {
+    const src = read(file);
+    expect(src).toContain('color: BLANK_INK');
+    expect(src).not.toMatch(/color: 'transparent'/);
+  });
+});
+
+describe('the āyah list follows a recitation', () => {
+  const screen = read('src/screens/quran/TranslationSurahScreen.tsx');
+
+  it('a Hifz review that listens is followed as the header listening is', () => {
+    expect(screen).toContain('const reciteAyah = recite.cursor?.ayah ?? listenAyah;');
+    expect(screen).toMatch(/listen\.active && listen\.snap\?\.phase === 'listening' && listen\.snap\.cursor\?\.surah === surahNumber/);
+  });
+
+  it("the list's own scroll is not taken for the hand", () => {
+    expect(screen).toContain('takeOver(Date.now() - followScrolledAt.current > FOLLOW_SCROLL_MS);');
+    expect(screen.split('followScrolledAt.current = Date.now();').length - 1).toBe(2);
+    expect(screen).toContain('onScrollBeginDrag={onDragBegin}');
+    expect(screen).not.toContain('onScrollBeginDrag={takeOver}');
+  });
+});

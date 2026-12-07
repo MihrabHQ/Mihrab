@@ -20,6 +20,7 @@ import { loadSurah } from '../../quran/quran';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
 import { expectedWordsOfAyah } from '../../quran/recite/expected';
 import { appReciteSession } from '../../quran/recite/nativeEngine';
+import { BLANK_INK } from '../../quran/recite/blankInk';
 import { hasReciteModel } from '../../quran/recite/reciteStore';
 import { useReciteSnapshot } from '../../quran/recite/sessionStore';
 import { pickPlaces, type TestPlace } from '../../quran/recite/testMe';
@@ -153,7 +154,7 @@ export function HifzTestScreen() {
       );
     }
     return (
-      <Text style={[styles.arabic, arabicTextStyle('quran'), { color: 'transparent' }]} accessibilityLabel={t('recite.hiddenAyah', 'Hidden ayah')}>
+      <Text style={[styles.arabic, arabicTextStyle('quran'), { color: BLANK_INK }]} accessibilityLabel={t('recite.hiddenAyah', 'Hidden ayah')}>
         {text}
       </Text>
     );

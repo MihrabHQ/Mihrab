@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- Recite, verse by verse: "Hide" now blanks the words on Android (they stayed readable), and the list no longer shows "Following āyah…" or holds its follow off for five seconds because of its own scrolling.
+- Hifz review with listening: the list follows the recitation to the next āyah.
 - Recite on the muṣḥaf from memory: āyah numbers are hidden with their words. They show for the āyah you are on and the ones before it, not scattered over the blank space still to come.
 - Recite on the muṣḥaf: tap an āyah while it listens to put the place there. Before your voice is found it begins from that āyah; tapped ahead, what you stepped over is not counted as missed; tapped behind, it is a retake from there. The bar says so while it is finding your place.
 - Recite on the muṣḥaf: pressing "Hide" or turning the page before the first word is heard no longer fixes the sitting to the top of the page. It goes on finding where you begin.

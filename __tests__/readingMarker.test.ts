@@ -254,9 +254,9 @@ describe('the readers', () => {
     // and the settling all move rows into view, and none of them is reading.
     expect(t).toMatch(/if \(!landed\.current\) \{[\s\S]*?landed\.current = true;[\s\S]*?return;/);
     expect(t).toMatch(/if \(!readerScrolled\.current\) return;[\s\S]*?recordReading\(\{/);
-    expect(t).toContain('onScrollBeginDrag={takeOver}');
+    expect(t).toContain('onScrollBeginDrag={onDragBegin}');
     // A wheel on a Mac begins no drag: any scroll after the settle window is the reader's.
-    expect(t).toMatch(/const onScroll = useCallback\(\s*\(e: [^)]*\) => \{[\s\S]*?if \(Date\.now\(\) <= landingUntil\.current\) return;\s*takeOver\(\);/);
+    expect(t).toMatch(/const onScroll = useCallback\(\s*\(e: [^)]*\) => \{[\s\S]*?if \(Date\.now\(\) <= landingUntil\.current\) return;[\s\S]*?takeOver\(Date\.now\(\) - followScrolledAt\.current > FOLLOW_SCROLL_MS\);/);
     expect(t).not.toContain('setLastRead(');
   });
 

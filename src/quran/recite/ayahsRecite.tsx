@@ -25,6 +25,7 @@ import { useReciteSnapshot } from './sessionStore';
 import { ReciteNoticeButton, useReciteAvailable, useReciteLine } from './useReviewRecite';
 import { pageOfWord } from './mushafRecite';
 import { setReciteBarHeight } from './barRoom';
+import { BLANK_INK } from './blankInk';
 import type { SessionSnapshot } from './session';
 
 export type AyahWordStates = ReadonlyMap<number, ReadonlyMap<number, WordState>>;
@@ -223,7 +224,7 @@ export function reciteWordStyle(
   if (hidden) {
     if (state === 'heard' || state === 'taken' || state === 'peeked') return undefined;
     if (state === 'muted') return { color: palette.muted };
-    return { color: 'transparent', ...(isCursor ? { backgroundColor: palette.accentBg } : null) };
+    return { color: BLANK_INK, ...(isCursor ? { backgroundColor: palette.accentBg } : null) };
   }
   if (isCursor) return { backgroundColor: palette.accentBg };
   if (state === 'heard') return { color: palette.accentSolid };

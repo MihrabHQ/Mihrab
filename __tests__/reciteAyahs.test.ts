@@ -25,8 +25,8 @@ describe('the eye', () => {
   test('heard and taken words show; the rest are blank in their places', () => {
     expect(reciteWordStyle('heard', false, true, P)).toBeUndefined();
     expect(reciteWordStyle('taken', false, true, P)).toBeUndefined();
-    expect(reciteWordStyle('hidden', false, true, P)).toEqual({ color: 'transparent' });
-    expect(reciteWordStyle(undefined, false, true, P)).toEqual({ color: 'transparent' });
+    expect(reciteWordStyle('hidden', false, true, P)).toEqual({ color: '#00000001' });
+    expect(reciteWordStyle(undefined, false, true, P)).toEqual({ color: '#00000001' });
   });
 
   test('a word passed unheard shows faint', () => {
@@ -34,6 +34,6 @@ describe('the eye', () => {
   });
 
   test('the word to say next is blank but marked', () => {
-    expect(reciteWordStyle('hidden', true, true, P)).toEqual({ color: 'transparent', backgroundColor: 'ACCENT_BG' });
+    expect(reciteWordStyle('hidden', true, true, P)).toEqual({ color: '#00000001', backgroundColor: 'ACCENT_BG' });
   });
 });

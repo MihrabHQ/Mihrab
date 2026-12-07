@@ -169,6 +169,8 @@ type AyahRow = {
 const REVIEW_BAR_ROOM = 136;
 /** Room under the list for the listening bar (ayahsRecite.tsx). */
 const RECITE_BAR_ROOM = 72;
+/** A scroll this soon after the list followed a recitation is that follow, not a hand. */
+const FOLLOW_SCROLL_MS = 1200;
 
 type Props = {
   surah: SurahIndex;
@@ -859,13 +861,27 @@ export function TranslationSurahScreen({
     landingUntil.current =
       Date.now() + (landingIndex == null ? MOUNT_SETTLE_MS : LANDING_SETTLE_MS);
   }, [rows, landingIndex]);
-  const takeOver = useCallback(() => {
+  /**
+   * The list has moved from where the landing put it.
+   *
+   * `byHand` is a drag. The other caller is the first scroll event after the
+   * landing, and that one is as likely the list following a recitation as a
+   * finger: counted as the hand, it put up "Following āyah 1" over a list
+   * that WAS following, and held the follow off for the five seconds a hand
+   * is given.
+   */
+  const takeOver = useCallback((byHand: boolean) => {
     readerScrolled.current = true;
-    handMovedAt.current = Date.now();
-    setHandAway(true);
+    if (byHand) {
+      handMovedAt.current = Date.now();
+      setHandAway(true);
+    }
     // Wherever the landing put them, the reader has taken over.
     landed.current = true;
   }, []);
+  const onDragBegin = useCallback(() => takeOver(true), [takeOver]);
+  /** When the list last scrolled itself to the āyah being recited. */
+  const followScrolledAt = useRef(0);
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       const offset = e.nativeEvent.contentOffset.y;
@@ -873,7 +889,9 @@ export function TranslationSurahScreen({
       lastOffset.current = offset;
       if (!readerScrolled.current) {
         if (Date.now() <= landingUntil.current) return;
-        takeOver();
+        // …unless it is the list following a recitation (a wheel on a Mac
+        // begins no drag, so a scroll with no follow behind it is the hand).
+        takeOver(Date.now() - followScrolledAt.current > FOLLOW_SCROLL_MS);
       }
       reachForEarlier(offset, e.nativeEvent.layoutMeasurement.height, movedUp);
     },
@@ -1071,14 +1089,24 @@ export function TranslationSurahScreen({
   const listenLine = useReciteLine(listen.snap);
   // Following: the āyah being recited is kept a third of the way down,
   // unless the reader moved the list in the last five seconds.
-  const reciteAyah = recite.cursor?.ayah ?? null;
+  // A Hifz review that listens is followed the same way: its place is the
+  // session's too, and it was left out — the list stayed where it was while
+  // the recitation went on down the portion.
+  const listenAyah =
+    listen.active && listen.snap?.phase === 'listening' && listen.snap.cursor?.surah === surahNumber
+      ? listen.snap.cursor.ayah
+      : null;
+  const reciteAyah = recite.cursor?.ayah ?? listenAyah;
   // While the hand holds the list, a chip says where the reciter is; a tap goes there.
   const followNow = useCallback(() => {
     handMovedAt.current = 0;
     setHandAway(false);
     if (reciteAyah == null) return;
     const row = reciteAyah - 1 - windowStart;
-    if (row >= 0) listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
+    if (row >= 0) {
+      followScrolledAt.current = Date.now();
+      listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
+    }
   }, [reciteAyah, windowStart]);
   useEffect(() => {
     if (reciteAyah == null) {
@@ -1089,6 +1117,7 @@ export function TranslationSurahScreen({
     setHandAway(false);
     const row = reciteAyah - 1 - windowStart;
     if (row < 0) return;
+    followScrolledAt.current = Date.now();
     listRef.current?.scrollToIndex({ index: row, viewPosition: 0.33, animated: true });
   }, [reciteAyah, windowStart]);
   // The āyah sheet open: the microphone closes while it is, and comes back after.
@@ -1643,7 +1672,7 @@ export function TranslationSurahScreen({
           }}
           viewabilityConfig={VIEWABILITY}
           onViewableItemsChanged={onViewableItemsChanged}
-          onScrollBeginDrag={takeOver}
+          onScrollBeginDrag={onDragBegin}
           onScroll={onScroll}
           onScrollEndDrag={onScrollEndDrag}
           scrollEventThrottle={200}
@@ -1661,7 +1690,7 @@ export function TranslationSurahScreen({
           }
         />
       ) : null}
-      {reciteOn && recite.kind === 'ayahs' && handAway && reciteAyah != null ? (
+      {((reciteOn && recite.kind === 'ayahs') || listenAyah != null) && handAway && reciteAyah != null ? (
         <ReciteFollowChip
           label={t('recite.followingAyah', { defaultValue: 'Following ayah {{ayah}}', ayah: reciteAyah })}
           onPress={followNow}
