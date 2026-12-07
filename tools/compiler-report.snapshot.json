@@ -91,6 +91,9 @@
     "src/quran/mushafReaderCore.tsx": {
       "'use no memo'": 2
     },
+    "src/quran/recite/mushafReview.tsx": {
+      "'use no memo'": 1
+    },
     "src/quran/tajweed/TajweedAyahGlyphs.tsx": {
       "'use no memo'": 1
     },

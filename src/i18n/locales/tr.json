@@ -3757,6 +3757,9 @@
     "moveOn": "Devam et",
     "listenOn": "Dinle: açık",
     "listenOff": "Dinle: kapalı",
-    "unavailableDevice": "Bu cihaz, siz okurken dinlemek için çok yavaş."
+    "unavailableDevice": "Bu cihaz, siz okurken dinlemek için çok yavaş.",
+    "holdToSee": "Görmek için basılı tutun",
+    "holdToSeeA11y": "Sayfayı görmek için basılı tutun. Bulunduğunuz ayet atlanmış sayılır.",
+    "pageReviewSub": "{{total}} ayetten {{done}} duyuldu — sayfa okuduklarınızı gösteriyor"
   }
 }

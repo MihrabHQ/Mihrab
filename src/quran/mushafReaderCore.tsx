@@ -9,7 +9,8 @@
  */
 import type { WordInk } from './ayahMarks';
 import { useReciteSnapshot } from './recite/sessionStore';
-import { makeWordInk, pageOfWord } from './recite/mushafRecite';
+import { makeWordInk, pageOfWord, pagesOfWords } from './recite/mushafRecite';
+import { usePageReviewHold } from './recite/pageReviewHold';
 import React, {
   useDeferredValue,
   useCallback,
@@ -565,8 +566,10 @@ export function useMushafReaderCore({
   // before, and never backward on its own — and a swipe steps it aside as
   // it does playback.
   const reciteSnap = useReciteSnapshot();
-  const reciteCursor =
-    reciteSnap.where?.kind === 'mushaf' && reciteSnap.phase === 'listening' ? reciteSnap.cursor : null;
+  // A Hifz review is on the page only when its screen put it there (D10):
+  // the cards' review unmounts this reader, so a review session here is the page's.
+  const reciteFollows = reciteSnap.where?.kind === 'mushaf' || reciteSnap.where?.kind === 'review';
+  const reciteCursor = reciteFollows && reciteSnap.phase === 'listening' ? reciteSnap.cursor : null;
   const [recitingPage, setRecitingPage] = useState(0);
   useEffect(() => {
     if (!reciteCursor) {
@@ -590,20 +593,35 @@ export function useMushafReaderCore({
   // place is found, the whole page is blank.
   const { palette: appPalette } = useAppPalette();
   const reciteWhere = reciteSnap.where;
+  const reciteLive =
+    reciteSnap.phase === 'listening' || reciteSnap.phase === 'finding' || reciteSnap.phase === 'paused';
+  // A review on the page (D10) is hidden while it listens, except while
+  // "Hold to see" is held; the words outside its portion stay shown, faint.
+  const reviewHold = usePageReviewHold();
+  const reviewHidden = reciteWhere?.kind === 'review' && reciteLive && !reviewHold;
   const reciteHidden =
-    reciteWhere?.kind === 'mushaf' && reciteWhere.hidden === true &&
-    (reciteSnap.phase === 'listening' || reciteSnap.phase === 'finding' || reciteSnap.phase === 'paused');
+    (reciteWhere?.kind === 'mushaf' && reciteWhere.hidden === true && reciteLive) || reviewHidden;
   const wordInkPages = useMemo(
-    () => (reciteHidden && reciteWhere?.kind === 'mushaf' ? reciteWhere.pages : NO_PAGES),
-    [reciteHidden, reciteWhere],
+    () =>
+      !reciteHidden
+        ? NO_PAGES
+        : reciteWhere?.kind === 'mushaf'
+          ? reciteWhere.pages
+          : pagesOfWords(reciteSnap.words),
+    [reciteHidden, reciteWhere, reciteSnap.words],
   );
   const mutedInk = appPalette.mutedSolid;
   const wordInk = useMemo<WordInk | null>(
     () =>
       reciteHidden
-        ? makeWordInk(reciteSnap.words, reciteSnap.phase === 'finding' ? null : reciteSnap.cursor, mutedInk)
+        ? makeWordInk(
+            reciteSnap.words,
+            reciteSnap.phase === 'finding' ? null : reciteSnap.cursor,
+            mutedInk,
+            reviewHidden ? 'faint' : undefined,
+          )
         : null,
-    [reciteHidden, reciteSnap.words, reciteSnap.cursor, reciteSnap.phase, mutedInk],
+    [reciteHidden, reviewHidden, reciteSnap.words, reciteSnap.cursor, reciteSnap.phase, mutedInk],
   );
 
   const recitingAt = useMemo(

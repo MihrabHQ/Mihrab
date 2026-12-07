@@ -3757,6 +3757,9 @@
     "moveOn": "Gå vidare",
     "listenOn": "Lyssna: på",
     "listenOff": "Lyssna: av",
-    "unavailableDevice": "Den här enheten är för långsam för att lyssna medan du reciterar."
+    "unavailableDevice": "Den här enheten är för långsam för att lyssna medan du reciterar.",
+    "holdToSee": "Håll för att se",
+    "holdToSeeA11y": "Håll för att se sidan. Versen du är på räknas som missad.",
+    "pageReviewSub": "{{done}} av {{total}} hörda — sidan visar det du har sagt"
   }
 }

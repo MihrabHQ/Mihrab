@@ -722,9 +722,17 @@ Hifz page opens the day's stretch with listening already on, a buzz per āyah
 from memory, join in fives, one retry then Again / Move on; the place is
 kept (`mihrab.recite.memorise.v1`, STAYS). **The muṣḥaf from memory (T7b)**
 — the eye blanks the page from the next word on, each word in its place
-(per-word ink through to both native line views). *Not built:* the Hifz
-review shown on the muṣḥaf page itself (D10) — a review still opens in the
-verse view.
+(per-word ink through to both native line views). **The review on the page
+(D10)** — for a reader whose habit is the muṣḥaf, in Ḥafṣ, with listening on
+the phone, a review opens on its first page (`recite/mushafReview.tsx`): read
+over uncovered; "Hide and recite" is the eye with the microphone on (the
+portion blank from the next word, the rest of the page faint); āyahs marked
+by ear; the grade sheet at the portion's last word; runs, practice, the day
+by ear and an unconfirmed sitting as in the cards. The header control goes
+to the cards (the sitting starts afresh there). *Differs from the plan:* the
+look is "Hold to see" on the bar, not a hold anywhere on the page (a hold
+on a word already shows its meaning), and there are no hand marks on the
+page — no cards to tap.
 
 ### iOS — 2026-12-07 — written and building, ONNX Runtime not fetched
 

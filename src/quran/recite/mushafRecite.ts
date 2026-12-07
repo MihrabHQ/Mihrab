@@ -75,6 +75,11 @@ export function makeWordInk(
   words: readonly (ExpectedWord & { state: WordState })[],
   cursor: WordKey | null,
   mutedInk: string,
+  /**
+   * A Hifz review on the page (D10): only the portion is recited, so a word
+   * of the page outside it is not blanked but shown faint.
+   */
+  outside?: 'faint',
 ): WordInk {
   const states = new Map<string, WordState>();
   for (const w of words) {
@@ -85,8 +90,21 @@ export function makeWordInk(
     cursor == null || s > cursor.surah || (s === cursor.surah && (a > cursor.ayah || (a === cursor.ayah && p >= cursor.position)));
   return (s, a, p) => {
     const st = states.get(`${s}:${a}:${p}`);
+    if (st === undefined && outside === 'faint') return mutedInk;
     if (st === 'heard' || st === 'taken' || st === 'peeked') return null;
     if (st === 'muted') return mutedInk;
     return ahead(s, a, p) ? 'transparent' : null;
   };
+}
+
+/** The pages a portion's words lie on, first to last. */
+export function pagesOfWords(words: readonly WordKey[]): number[] {
+  if (words.length === 0) return [];
+  const first = words[0];
+  const last = words[words.length - 1];
+  const a = findPageForAyah(first.surah, first.ayah);
+  const b = Math.max(a, pageOfWord(last, findPageForAyah(last.surah, last.ayah)));
+  const out: number[] = [];
+  for (let p = a; p <= b; p++) out.push(p);
+  return out;
 }

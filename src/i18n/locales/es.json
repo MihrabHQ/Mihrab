@@ -3760,6 +3760,9 @@
     "moveOn": "Seguir",
     "listenOn": "Escuchar: sí",
     "listenOff": "Escuchar: no",
-    "unavailableDevice": "Este dispositivo es demasiado lento para escuchar mientras recitas."
+    "unavailableDevice": "Este dispositivo es demasiado lento para escuchar mientras recitas.",
+    "holdToSee": "Mantén para ver",
+    "holdToSeeA11y": "Mantén pulsado para ver la página. La aleya en la que estás cuenta como fallada.",
+    "pageReviewSub": "{{done}} de {{total}} oídas — la página muestra lo que has dicho"
   }
 }

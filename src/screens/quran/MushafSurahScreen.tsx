@@ -43,6 +43,7 @@ import type { SurahIndex } from '../../quran/quran';
 import { MushafReader } from '../../quran/MushafReader';
 import { ReciteAyahsBar, ReciteHeaderButton, useMushafRecite } from '../../quran/recite/ayahsRecite';
 import { ReciteFirstSheet } from '../../quran/recite/useReviewRecite';
+import { MushafReviewBar, useMushafReview, type PageReview } from '../../quran/recite/mushafReview';
 import { SIDEBAR_WIDTH, sidebarShown } from '../../quran/MushafIndexSidebar';
 import { resolveRiwayah, riwayahById } from '../../quran/riwayat';
 import { useRiwayahAvailability } from '../../quran/riwayahData';
@@ -90,6 +91,8 @@ type Props = {
    * long note at its other end, in QuranSurahScreen.
    */
   onBackAnswer?: BackInterceptRef;
+  /** A Hifz review recited on the page (D10, QuranSurahScreen decides). */
+  hifzReview?: PageReview;
 };
 
 export function MushafSurahScreen({
@@ -98,6 +101,7 @@ export function MushafSurahScreen({
   initialPage,
   onToggleMode,
   onBackAnswer,
+  hifzReview,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); surahName() (i18n.language  [src/i18n/index.ts)
@@ -205,7 +209,9 @@ export function MushafSurahScreen({
   const [markPage, setMarkPage] = useState(initialPage ?? 1);
   /** Listening on the page (recite/ayahsRecite.tsx): Ḥafṣ only. */
   const recite = useMushafRecite();
-  const reciteOn = recite.available && riwayah === 'hafs';
+  /** A Hifz review on the page (D10): its own bar, and no header microphone beside it. */
+  const pageSitting = useMushafReview(hifzReview, surahNumber);
+  const reciteOn = recite.available && riwayah === 'hafs' && hifzReview == null;
   const { active: reciteActive, start: reciteStart, stop: reciteStop, onPage: reciteOnPage } = recite;
   const handleReaderPageChange = useCallback((page: number) => {
     setMarkPage(page);
@@ -810,6 +816,7 @@ export function MushafSurahScreen({
         onPageChange={handleReaderPageChange}
       />
       {reciteOn ? <ReciteAyahsBar recite={recite} bottom={insets.bottom} /> : null}
+      {hifzReview ? <MushafReviewBar sitting={pageSitting} surah={surahNumber} bottom={insets.bottom} /> : null}
       {reciteOn ? <ReciteFirstSheet visible={recite.firstSheet} onClose={() => recite.setFirstSheet(false)} /> : null}
       {columnChrome && vbar && quranHydrated ? (
         <>

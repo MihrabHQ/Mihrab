@@ -40,6 +40,7 @@ import { ayahCount } from '../quran/ayahIndex';
 import { coerceRiwayahId, DEFAULT_RIWAYAH, resolveRiwayah } from '../quran/riwayat';
 import { findPageForAyah, resolveOpenPage } from '../quran/pages';
 import { activeReaderMode } from '../quran/readerMode';
+import { useReciteAvailable } from '../quran/recite/useReviewRecite';
 import { playFromAyah as startReciting } from '../quran/audio/playback';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import type { RootStackParamList } from '../navigation/types';
@@ -179,6 +180,7 @@ function QuranSurahScreenPage() {
    * its own — there is no state to keep in step.
    */
   const verseByVerse = settings.quranVerseByVerseEnabled;
+  const quranPrefs = useQuranPrefs();
   // A hifz review (#121) is the verse-by-verse reader whatever the habit:
   // a page cannot hide one ayah and show the next, a list of cards can.
   // The portion is looked up by id, so a review of one removed meanwhile
@@ -225,12 +227,25 @@ function QuranSurahScreenPage() {
    * ignored the habit. Now it turns this screen and leaves the habit
    * alone, and the same control on the page comes back to the review.
    */
-  const [reviewOnPage, setReviewOnPage] = useState(false);
-  const isMushaf = review ? reviewOnPage : activeReaderMode(settings) === 'mushaf';
+  /**
+   * A REVIEW ON THE PAGE (D10, docs/quran-recite-uses-plan.md §4.5.4): for a
+   * reader whose habit is the muṣḥaf, and where the page can be recited
+   * from memory — Ḥafṣ, with listening on this phone — the review opens on
+   * the page (recite/mushafReview.tsx), and the header's control leads to
+   * the cards. Anyone else gets the cards, and the page as before.
+   */
+  const reciteHere = useReciteAvailable();
+  const pageReview =
+    review != null &&
+    activeReaderMode(settings) === 'mushaf' &&
+    reciteHere &&
+    resolveRiwayah(quranPrefs.riwayah) === 'hafs';
+  const [reviewOnPage, setReviewOnPage] = useState<boolean | null>(null);
+  const isMushaf = review ? (reviewOnPage ?? pageReview) : activeReaderMode(settings) === 'mushaf';
   const inReview = review != null;
   const toggleMode = useCallback(() => {
     if (inReview) {
-      setReviewOnPage(v => !v);
+      setReviewOnPage(!isMushaf);
       return;
     }
     updateSettings({
@@ -251,7 +266,6 @@ function QuranSurahScreenPage() {
    * both are read; it is a few milliseconds of an empty screen against a
    * page of the wrong muṣḥaf.
    */
-  const quranPrefs = useQuranPrefs();
   const quranReady = useQuranHydrated();
   useRiwayahAvailability();
   const storedRiwayah = coerceRiwayahId(quranPrefs.riwayah);
@@ -294,6 +308,7 @@ function QuranSurahScreenPage() {
       // there always is: back to the review.
       onToggleMode={verseByVerse || review ? toggleMode : undefined}
       onBackAnswer={leaveFullscreen}
+      hifzReview={pageReview ? review : undefined}
     />
   ) : (
     <TranslationSurahScreen

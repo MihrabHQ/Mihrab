@@ -3757,6 +3757,9 @@
     "moveOn": "Lanjut",
     "listenOn": "Dengarkan: aktif",
     "listenOff": "Dengarkan: mati",
-    "unavailableDevice": "Perangkat ini terlalu lambat untuk mendengarkan saat Anda membaca."
+    "unavailableDevice": "Perangkat ini terlalu lambat untuk mendengarkan saat Anda membaca.",
+    "holdToSee": "Tahan untuk melihat",
+    "holdToSeeA11y": "Tahan untuk melihat halaman. Ayat tempat Anda berada dihitung terlewat.",
+    "pageReviewSub": "{{done}} dari {{total}} terdengar — halaman menampilkan yang sudah Anda baca"
   }
 }

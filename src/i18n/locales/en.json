@@ -3757,6 +3757,9 @@
     "moveOn": "Move on",
     "listenOn": "Listen: on",
     "listenOff": "Listen: off",
-    "unavailableDevice": "This device is too slow to listen while you recite."
+    "unavailableDevice": "This device is too slow to listen while you recite.",
+    "holdToSee": "Hold to see",
+    "holdToSeeA11y": "Hold to see the page. The ayah you are on counts as missed.",
+    "pageReviewSub": "{{done}} of {{total}} heard — the page shows what you have said"
   }
 }

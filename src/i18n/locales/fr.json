@@ -3760,6 +3760,9 @@
     "moveOn": "Continuer",
     "listenOn": "Écoute : activée",
     "listenOff": "Écoute : désactivée",
-    "unavailableDevice": "Cet appareil est trop lent pour écouter pendant que vous récitez."
+    "unavailableDevice": "Cet appareil est trop lent pour écouter pendant que vous récitez.",
+    "holdToSee": "Maintenir pour voir",
+    "holdToSeeA11y": "Maintenez pour voir la page. Le verset où vous êtes compte comme manqué.",
+    "pageReviewSub": "{{done}} sur {{total}} entendus — la page montre ce que vous avez dit"
   }
 }

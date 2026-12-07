@@ -3757,6 +3757,9 @@
     "moveOn": "Weiter",
     "listenOn": "Anhören: an",
     "listenOff": "Anhören: aus",
-    "unavailableDevice": "Dieses Gerät ist zu langsam, um beim Rezitieren zuzuhören."
+    "unavailableDevice": "Dieses Gerät ist zu langsam, um beim Rezitieren zuzuhören.",
+    "holdToSee": "Halten zum Ansehen",
+    "holdToSeeA11y": "Halten, um die Seite zu sehen. Die Aya, bei der du bist, zählt als verpasst.",
+    "pageReviewSub": "{{done}} von {{total}} gehört — die Seite zeigt, was du gesagt hast"
   }
 }

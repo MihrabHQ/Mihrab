@@ -3757,6 +3757,9 @@
     "moveOn": "继续",
     "listenOn": "聆听：开",
     "listenOff": "聆听：关",
-    "unavailableDevice": "此设备太慢，无法在你诵读时聆听。"
+    "unavailableDevice": "此设备太慢，无法在你诵读时聆听。",
+    "holdToSee": "按住查看",
+    "holdToSeeA11y": "按住查看本页。你正在背诵的经文记为遗漏。",
+    "pageReviewSub": "已听到 {{done}} / {{total}} — 页面显示你已背诵的内容"
   }
 }
