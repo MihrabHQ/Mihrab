@@ -563,6 +563,10 @@ dependencies {
      */
     implementation("androidx.pdf:pdf-viewer:1.0.0-beta01")
     implementation("androidx.pdf:pdf-document-service:1.0.0-beta01")
+    // Recitation listening (docs/quran-recite-build.md §3.5): Microsoft's ONNX
+    // Runtime, MIT, from Maven Central (F-Droid's policy allows FLOSS prebuilt
+    // libraries from there; minSdk 24). ~13 MB of the arm64 download.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 }
 
 /*

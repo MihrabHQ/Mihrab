@@ -24,6 +24,9 @@ sourceSets {
     // exactly this reason: a Glance composable cannot be run off a device,
     // so the spending is kept Android-free and swept here instead.
     kotlin.srcDir("../../android/app/src/main/java/com/prayer_times/cardfit")
+    // The recitation model's features (ReciteFbank): Android-free for the same
+    // reason, checked against plain_ort.fbank's output for a fixed signal.
+    kotlin.srcDir("../../android/app/src/main/java/com/prayer_times/recite")
   }
 }
 
@@ -33,6 +36,8 @@ tasks.test {
   // green that hid a deliberately broken fixture the first time round.
   inputs.file("../fixtures.json")
   systemProperty("contract.fixtures", file("../fixtures.json").absolutePath)
+  inputs.file("../../__tests__/fixtures/recite/fbank.json")
+  systemProperty("recite.fbank", file("../../__tests__/fixtures/recite/fbank.json").absolutePath)
   testLogging {
     events("failed")
     exceptionFormat = TestExceptionFormat.FULL

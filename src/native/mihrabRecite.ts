@@ -1,0 +1,37 @@
+/**
+ * The microphone and the recitation model (`MihrabRecite`,
+ * docs/quran-recite-build.md §3.5). Only src/quran/recite/nativeEngine.ts
+ * uses this; no screen touches it.
+ *
+ * Android only for now: on iOS `MihrabRecite` is null and the session is
+ * never installed, so nothing offers to listen.
+ */
+import { NativeEventEmitter, Platform } from 'react-native';
+import NativeMihrabRecite from './specs/NativeMihrabRecite';
+import { nativeModule } from './nativeModule';
+
+export type NativeRecite = {
+  permission(): Promise<string>;
+  load(dir: string): Promise<number>;
+  unload(): void;
+  benchmark(): Promise<number>;
+  start(hopMs: number, perPause: boolean): Promise<void>;
+  stop(): void;
+  addListener(eventName: string): void;
+  removeListeners(count: number): void;
+};
+
+export const MihrabRecite: NativeRecite | null =
+  Platform.OS === 'android'
+    ? ((nativeModule(NativeMihrabRecite, 'MihrabRecite') as NativeRecite | undefined) ?? null)
+    : null;
+
+let emitter: NativeEventEmitter | null = null;
+
+/** The module's own events; a no-op where there is no module. */
+export function onReciteEvent<T>(event: string, cb: (body: T) => void): () => void {
+  if (!MihrabRecite) return () => {};
+  emitter ??= new NativeEventEmitter(MihrabRecite as never);
+  const sub = emitter.addListener(event, cb as (b: unknown) => void);
+  return () => sub.remove();
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only: the microphone, for building recitation listening
+  (docs/quran-recite-build.md). Release builds get RECORD_AUDIO in T14,
+  with its store wording, when the feature is switched on.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+</manifest>

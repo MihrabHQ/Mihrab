@@ -1,0 +1,115 @@
+/**
+ * The session's engine on a phone (docs/quran-recite-build.md §3.5, §3.7):
+ * the native module, the model's folder, the permission, and the words of
+ * each place. `installAppReciteSession()` makes the app's one session once,
+ * on first use, and only where the module exists.
+ */
+import { PermissionsAndroid, Platform } from 'react-native';
+import { MihrabRecite, onReciteEvent } from '../../native/mihrabRecite';
+import { ayahAtIndex, ayahCount, ayahIndexOf } from '../ayahIndex';
+import { loadSurah } from '../quran';
+import { HOP_S } from './constants';
+import { expectedWords, type AyahText, type ExpectedWord } from './expected';
+import { reciteDir, reciteModelPresent } from './reciteStore';
+import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
+import { installReciteSession, reciteSession } from './sessionStore';
+
+function decode(b64: string, T: number): Float32Array {
+  const bin = globalThis.atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length / 4));
+}
+
+let loaded = false;
+let perPause = false;
+
+/** Live, or once per pause on a slower phone (the capability, §3.6). */
+export function setRecitePerPause(on: boolean): void {
+  perPause = on;
+}
+
+export function nativeReciteEngine(): ReciteEngine | null {
+  const m = MihrabRecite;
+  if (!m) return null;
+  return {
+    modelPresent: reciteModelPresent,
+    async permission(): Promise<Permission> {
+      return (await m.permission()) === 'granted' ? 'granted' : 'undetermined';
+    },
+    async requestPermission(): Promise<Permission> {
+      if (Platform.OS !== 'android') return 'denied';
+      const r = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+      return r === PermissionsAndroid.RESULTS.GRANTED ? 'granted'
+        : r === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN ? 'blocked' : 'denied';
+    },
+    isLoaded: () => loaded,
+    async load() {
+      await m.load(reciteDir());
+      loaded = true;
+    },
+    unload() {
+      m.unload();
+      loaded = false;
+    },
+    start: () => m.start(HOP_S * 1000, perPause),
+    stop: () => m.stop(),
+    onWindow: cb =>
+      onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w =>
+        cb({ logp: decode(w.logp, w.T), T: w.T, speech: w.speech }),
+      ),
+    onLevel: cb => onReciteEvent<{ level: number }>('reciteLevel', e => cb(e.level)),
+    onInterrupted: cb => onReciteEvent('reciteInterrupted', () => cb()),
+  };
+}
+
+async function ayahTexts(from: number, to: number): Promise<AyahText[]> {
+  const out: AyahText[] = [];
+  const texts = new Map<number, readonly string[]>();
+  for (let i = from; i <= to; i++) {
+    const { surah, ayah } = ayahAtIndex(i);
+    let arabic = texts.get(surah);
+    if (!arabic) {
+      arabic = (await loadSurah(surah))?.arabic ?? [];
+      texts.set(surah, arabic);
+    }
+    const text = arabic[ayah - 1];
+    if (text) out.push({ surah, ayah, text });
+  }
+  return out;
+}
+
+/** The words each place asks for. The muṣḥaf's pages come with T7a. */
+export async function wordsForPlace(where: ReciteWhere): Promise<ExpectedWord[]> {
+  switch (where.kind) {
+    case 'review':
+    case 'memorise':
+      return expectedWords(await ayahTexts(where.from, where.to));
+    case 'ayahs': {
+      const first = ayahIndexOf(where.surah, where.from);
+      return expectedWords(await ayahTexts(first, ayahIndexOf(where.surah, ayahCount(where.surah))));
+    }
+    default:
+      return [];
+  }
+}
+
+/** The app's session, made on first use; null where there is no engine. */
+export function appReciteSession(): ReciteSession | null {
+  const existing = reciteSession();
+  if (existing) return existing;
+  const engine = nativeReciteEngine();
+  if (!engine) return null;
+  const session = createSession({
+    engine,
+    clock: {
+      now: () => Date.now(),
+      setTimeout: (fn, ms) => setTimeout(fn, ms),
+      clearTimeout: h => clearTimeout(h as ReturnType<typeof setTimeout>),
+    },
+    wordsFor: wordsForPlace,
+    startAnywhere: where => where.kind === 'mushaf',
+  });
+  installReciteSession(session);
+  return session;
+}
