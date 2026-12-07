@@ -23,6 +23,30 @@ import { RECITE_DOWNLOAD_BYTES } from './reciteSource';
 import { hasReciteModel } from './reciteStore';
 import type { ReciteWhere } from './session';
 import { useReciteSnapshot } from './sessionStore';
+import appStorage from '../../storage/appStorage';
+import { quiet } from '../../utils/quiet';
+import type { AyahMark } from './marks';
+
+/**
+ * Whether this reader last checked a review with the microphone on: if so,
+ * "Hide and recite" starts listening by itself. This phone's habit, not a
+ * setting that travels.
+ */
+export const REVIEW_MIC_KEY = 'mihrab.recite.reviewMic.v1';
+let reviewMic: boolean | null = null;
+async function loadReviewMic(): Promise<boolean> {
+  if (reviewMic !== null) return reviewMic;
+  try {
+    reviewMic = (await appStorage.getItem(REVIEW_MIC_KEY)) === '1';
+  } catch {
+    reviewMic = false;
+  }
+  return reviewMic;
+}
+function rememberReviewMic(on: boolean) {
+  reviewMic = on;
+  appStorage.setItem(REVIEW_MIC_KEY, on ? '1' : '0').catch(e => quiet('quran/recite/useReviewRecite', e));
+}
 
 /**
  * Whether this build offers listening at all. Debug builds of Android only,
@@ -48,7 +72,8 @@ export function useReviewRecite(opts: {
   to: number;
   handMarked: ReadonlySet<number>;
   onMark: (ayah: number, mark: 'knew' | 'missed') => void;
-  onDone: () => void;
+  /** The span was recited to its end; the session's own marks, which state may not have caught up with. */
+  onDone: (ayahs: ReadonlyMap<string, AyahMark>) => void;
 }) {
   const { reciting, surah, from, to, handMarked, onMark, onDone } = opts;
   const snap = useReciteSnapshot();
@@ -61,18 +86,19 @@ export function useReviewRecite(opts: {
   const applied = useRef(new Map<number, string>());
   const done = useRef(false);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (auto = false) => {
     const session = appReciteSession();
     if (!session) return;
     watchAppState();
     if (snap.reason === 'blocked') {
-      void Linking.openSettings();
+      if (!auto) void Linking.openSettings();
       return;
     }
     if (!(await hasReciteModel())) {
-      setFirstSheet(true);
+      if (!auto) setFirstSheet(true);
       return;
     }
+    if (!auto) rememberReviewMic(true);
     asked.current = true;
     applied.current = new Map();
     done.current = false;
@@ -80,7 +106,29 @@ export function useReviewRecite(opts: {
     void session.startRecite(where);
   }, [absFrom, absTo, snap.reason]);
 
-  const stop = useCallback(() => appReciteSession()?.stopRecite('stop'), []);
+  /** The reader turned it off: next time "Hide and recite" stays quiet. */
+  const stop = useCallback(() => {
+    rememberReviewMic(false);
+    appReciteSession()?.stopRecite('stop');
+  }, []);
+
+  // "Hide and recite" with the microphone remembered on: it starts by itself.
+  useEffect(() => {
+    if (!reciting || !reciteAvailable()) return;
+    let live = true;
+    void loadReviewMic().then(on => {
+      const phase = appReciteSession()?.getSnapshot().phase;
+      if (live && on && (phase === 'idle' || phase === 'ended')) void start(true);
+    });
+    return () => { live = false; };
+    // Once per hiding, not on every change of `start`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reciting]);
+
+  /** Held on a hidden āyah: shown while held, and missed if listening. */
+  const peek = useCallback((ayah: number) => {
+    if (active) appReciteSession()?.peekAyah(surah, ayah);
+  }, [active, surah]);
 
   // Each āyah the session decides, once, unless the hand got there first.
   useEffect(() => {
@@ -98,9 +146,9 @@ export function useReviewRecite(opts: {
   useEffect(() => {
     if (mine && snap.phase === 'ended' && snap.endedWhy === 'end' && !done.current) {
       done.current = true;
-      onDone();
+      onDone(snap.ayahs);
     }
-  }, [mine, snap.phase, snap.endedWhy, onDone]);
+  }, [mine, snap.phase, snap.endedWhy, snap.ayahs, onDone]);
 
   // Back to the read-over: the text is shown, so the microphone has nothing to check.
   useEffect(() => {
@@ -114,7 +162,7 @@ export function useReviewRecite(opts: {
     if (w?.kind === 'review' && w.from === absFrom && w.to === absTo) s?.stopRecite('leave');
   }, [absFrom, absTo]);
 
-  return { available: reciteAvailable(), active, snap: mine ? snap : null, start, stop, firstSheet, setFirstSheet };
+  return { available: reciteAvailable(), active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet };
 }
 
 /** The microphone on the reciting bar: off, or listening with the level. */

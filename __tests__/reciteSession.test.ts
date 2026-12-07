@@ -293,6 +293,16 @@ describe('the hand', () => {
     expect(t.s.getSnapshot().ayahs.get('112:1')).toBe('knew');
   });
 
+  test('holding an āyah misses it, and only it', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.peekAyah(112, 3);
+    t.play(windowsOf(IKHLAS));
+    const a = t.s.getSnapshot().ayahs;
+    expect(a.get('112:3')).toBe('missed');
+    expect(['112:1', '112:2', '112:4'].map(k => a.get(k))).toEqual(['knew', 'knew', 'knew']);
+  });
+
   test('the place moved under the session: it carries on from its word', async () => {
     const t = setup(IKHLAS_WORDS);
     await t.s.startRecite(REVIEW);

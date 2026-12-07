@@ -3713,6 +3713,9 @@
     "firstLimits": "Oye palabras, no vocales ni tajwīd, y oye a quien esté más cerca.",
     "download": "Descargar",
     "firstSize": "{{mb}} MB, una vez",
-    "noSound": "No llega sonido del micrófono."
+    "noSound": "No llega sonido del micrófono.",
+    "confirmRecitation": "Confirmar la recitación de hoy",
+    "confirmTitle": "¿Cómo te fue?",
+    "confirmNote": "Mihrab la escuchó, y saliste antes de decir cómo te fue."
   }
 }

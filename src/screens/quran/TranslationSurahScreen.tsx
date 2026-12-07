@@ -29,6 +29,13 @@ import {
   useReciteLine,
   useReviewRecite,
 } from '../../quran/recite/useReviewRecite';
+import {
+  addRunSitting,
+  joinSittings,
+  keepUnconfirmed,
+  runSittings,
+  takeRunSittings,
+} from '../../quran/recite/hifzSittings';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   FlatList,
@@ -382,6 +389,16 @@ export function TranslationSurahScreen({
   const [marks, setMarks] = useState<ReadonlyMap<number, 'missed' | 'knew'>>(new Map());
   /** Āyahs the reader marked by hand this sitting: listening never changes these. */
   const [handMarked, setHandMarked] = useState<ReadonlySet<number>>(new Set());
+  /**
+   * Leaving a run before its sheet keeps what was heard as today's
+   * unconfirmed recitation: the Hifz page asks for its grade. Read at
+   * unmount, so kept in a ref the render does not read.
+   */
+  const sittingSettled = useRef(false);
+  /** Settled: graded, or carried on to the run's next surah — nothing to keep on leaving. */
+  const settleSitting = () => {
+    sittingSettled.current = true;
+  };
   /** The review's grade sheet, open once the reader says they are done. */
   const [reviewGrading, setReviewGrading] = useState(false);
   /**
@@ -415,13 +432,27 @@ export function TranslationSurahScreen({
           marks.size > 0
             ? [...marks].filter(([, m]) => m === 'missed').map(([a]) => ayahIndexOf(surahNumber, a))
             : undefined;
-        reciteAll(hifzReview.ids ?? [hifzReview.id], grade, missedNow);
+        // The run's earlier surahs, heard to their ends, are graded with this one.
+        const earlier = takeRunSittings();
+        if (earlier.length > 0) {
+          const all = joinSittings([
+            ...earlier,
+            { ids: hifzReview.ids ?? [hifzReview.id], missed: missedNow ?? [], checked: marks.size },
+          ]);
+          reciteAll(all.ids, grade, all.missed);
+        } else {
+          reciteAll(hifzReview.ids ?? [hifzReview.id], grade, missedNow);
+        }
       }
+      settleSitting();
       setReviewGrading(false);
       afterSitting();
     },
     hifzReview ? quran.hifz?.portions.find(p => p.id === hifzReview.id) : null,
-    suggestedGrade(marksMissed, marks.size),
+    suggestedGrade(
+      marksMissed + runSittings().reduce((n, r) => n + r.missed.length, 0),
+      marks.size + runSittings().reduce((n, r) => n + r.checked, 0),
+    ),
   );
 
   useEffect(() => {
@@ -930,6 +961,7 @@ export function TranslationSurahScreen({
       }
       return next;
     });
+  const [peekAyah, setPeekAyah] = useState<number | null>(null);
   // Listening (docs/quran-recite-build.md §4.3): a second hand on the same
   // marks. An āyah it decides is revealed and marked as a tap would; one the
   // reader marked is left alone.
@@ -947,10 +979,51 @@ export function TranslationSurahScreen({
         return next;
       });
     },
-    onDone: () => {
-      if (hifzReview && !hifzReview.practice) setReviewGrading(true);
+    onDone: heard => {
+      if (!hifzReview || hifzReview.practice) return;
+      // This sitting's marks: the hand's where it marked, the session's elsewhere.
+      const all = new Map<number, 'knew' | 'missed'>();
+      for (const [key, m] of heard) {
+        const [s, a] = key.split(':').map(Number);
+        if (s === surahNumber && a >= hifzReview.from && a <= hifzReview.to && m !== 'unchecked') all.set(a, m);
+      }
+      for (const [a, m] of marks) if (handMarked.has(a)) all.set(a, m);
+      if ((hifzReview.rest ?? []).length > 0) {
+        // More of the run: straight on, one sheet at its end.
+        addRunSitting({
+          ids: hifzReview.ids ?? [hifzReview.id],
+          missed: [...all].filter(([, m]) => m === 'missed').map(([a]) => ayahIndexOf(surahNumber, a)),
+          checked: all.size,
+        });
+        settleSitting();
+        afterSitting();
+      } else {
+        setReviewGrading(true);
+      }
     },
   });
+  const leaving = useRef<{ ids: string[]; missed: number[]; checked: number; heard: boolean; practice: boolean } | null>(null);
+  useEffect(() => {
+    leaving.current = hifzReview
+      ? {
+          ids: hifzReview.ids ?? [hifzReview.id],
+          missed: [...marks].filter(([, m]) => m === 'missed').map(([a]) => ayahIndexOf(surahNumber, a)),
+          checked: marks.size,
+          heard: marks.size > handMarked.size,
+          practice: hifzReview.practice === true,
+        }
+      : null;
+  });
+  useEffect(
+    () => () => {
+      const l = leaving.current;
+      if (!l || l.practice || sittingSettled.current) return;
+      const kept = takeRunSittings();
+      if (l.heard) kept.push({ ids: l.ids, missed: l.missed, checked: l.checked });
+      void keepUnconfirmed(kept);
+    },
+    [],
+  );
   const listenLine = useReciteLine(listen.snap);
   const reviewChecked = hifzReview
     ? [...revealed].filter(a => a >= hifzReview.from && a <= hifzReview.to).length
@@ -988,7 +1061,9 @@ export function TranslationSurahScreen({
         ? activeWord.wordIndex
         : -1;
     const translation = translations?.[ayah - 1] ?? '';
-    const isRevealed = revealed.has(ayah);
+    // Held to peek: the āyah and any row joined to it, while the finger stays.
+    const peeking = peekAyah != null && (peekAyah === ayah || joinedTo(peekAyah).includes(ayah));
+    const isRevealed = revealed.has(ayah) || peeking;
     // Under review, the portion's ayahs hide everything: the translation
     // would be a prompt, and reciting from memory is reciting without one.
     const inReview =
@@ -1100,6 +1175,20 @@ export function TranslationSurahScreen({
           defaultValue: 'Ayah {{ayah}} — tap for actions',
           ayah,
         })}
+        onLongPress={
+          inReview && !revealed.has(ayah)
+            ? () => {
+                // Held: shown while held, hidden again on release. Listening
+                // counts it as looked at (missed); without it nothing is marked.
+                const head = joinedInto ?? ayah;
+                setPeekAyah(head);
+                listen.peek(head);
+              }
+            : undefined
+        }
+        onPressOut={() => {
+          if (peekAyah != null) setPeekAyah(null);
+        }}
         onPress={() => {
           if ((inReview || hideMode !== 'none') && !isRevealed) {
             // A row joined to the ayah above is checked with it, both ways.

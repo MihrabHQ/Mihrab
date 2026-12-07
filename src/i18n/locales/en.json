@@ -3710,6 +3710,9 @@
     "firstLimits": "It hears words, not vowels or tajwīd, and it hears whoever is nearest.",
     "download": "Download",
     "firstSize": "{{mb}} MB, once",
-    "noSound": "No sound is coming from the microphone."
+    "noSound": "No sound is coming from the microphone.",
+    "confirmRecitation": "Confirm today's recitation",
+    "confirmTitle": "How did it go?",
+    "confirmNote": "Mihrab heard it, and you left before saying how it went."
   }
 }

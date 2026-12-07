@@ -77,6 +77,10 @@ const TRAVELS = new Set([
  * thing; "too large" means it is content, not record, and re-downloadable.
  */
 const STAYS: Record<string, string> = {
+  'mihrab.recite.reviewMic.v1':
+    'whether this reader last checked a review with the microphone on, on this phone — a habit of this device, like where a hand was (quran/recite/useReviewRecite.tsx)',
+  'mihrab.hifz.unconfirmed.v1':
+    'a recitation heard today and not yet graded, kept until its reader says how it went; confirming it writes the Hifz record, which travels (quran/recite/hifzSittings.ts)',
   'mihrab.recite.capability.v1':
     'how fast this phone runs the recitation model, measured once per app version — it describes this phone, not the reader (quran/recite/reciteStore.ts)',
   'mihrab.quran.playChoice.v1':

@@ -3710,6 +3710,9 @@
     "firstLimits": "Es hört Wörter, keine Vokale oder Tajwīd, und es hört, wer am nächsten ist.",
     "download": "Herunterladen",
     "firstSize": "{{mb}} MB, einmalig",
-    "noSound": "Vom Mikrofon kommt kein Ton."
+    "noSound": "Vom Mikrofon kommt kein Ton.",
+    "confirmRecitation": "Heutige Rezitation bestätigen",
+    "confirmTitle": "Wie ist es gelaufen?",
+    "confirmNote": "Mihrab hat sie gehört, und du bist gegangen, bevor du gesagt hast, wie es lief."
   }
 }

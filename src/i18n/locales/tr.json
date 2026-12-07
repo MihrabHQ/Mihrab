@@ -3710,6 +3710,9 @@
     "firstLimits": "Kelimeleri duyar; harekeleri ya da tecvidi duymaz ve en yakındaki kişiyi duyar.",
     "download": "İndir",
     "firstSize": "{{mb}} MB, bir kez",
-    "noSound": "Mikrofondan ses gelmiyor."
+    "noSound": "Mikrofondan ses gelmiyor.",
+    "confirmRecitation": "Bugünkü okuyuşu onaylayın",
+    "confirmTitle": "Nasıl geçti?",
+    "confirmNote": "Mihrab onu duydu ve siz nasıl geçtiğini söylemeden çıktınız."
   }
 }

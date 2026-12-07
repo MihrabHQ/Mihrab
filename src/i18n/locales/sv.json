@@ -3710,6 +3710,9 @@
     "firstLimits": "Den hör ord, inte vokaler eller tajwīd, och den hör den som är närmast.",
     "download": "Ladda ner",
     "firstSize": "{{mb}} MB, en gång",
-    "noSound": "Inget ljud kommer från mikrofonen."
+    "noSound": "Inget ljud kommer från mikrofonen.",
+    "confirmRecitation": "Bekräfta dagens recitation",
+    "confirmTitle": "Hur gick det?",
+    "confirmNote": "Mihrab hörde den, och du gick innan du sa hur det gick."
   }
 }

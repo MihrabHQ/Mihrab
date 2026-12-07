@@ -3710,6 +3710,9 @@
     "firstLimits": "Ia mendengar kata, bukan harakat atau tajwid, dan mendengar siapa pun yang paling dekat.",
     "download": "Unduh",
     "firstSize": "{{mb}} MB, sekali saja",
-    "noSound": "Tidak ada suara dari mikrofon."
+    "noSound": "Tidak ada suara dari mikrofon.",
+    "confirmRecitation": "Konfirmasi bacaan hari ini",
+    "confirmTitle": "Bagaimana hasilnya?",
+    "confirmNote": "Mihrab mendengarnya, dan Anda pergi sebelum mengatakan bagaimana hasilnya."
   }
 }

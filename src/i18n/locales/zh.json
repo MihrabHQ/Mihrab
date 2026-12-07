@@ -3710,6 +3710,9 @@
     "firstLimits": "它听的是词语，不是元音符号或泰吉威德，而且会听最近的人的声音。",
     "download": "下载",
     "firstSize": "{{mb}} MB，仅一次",
-    "noSound": "麦克风没有传来声音。"
+    "noSound": "麦克风没有传来声音。",
+    "confirmRecitation": "确认今天的诵读",
+    "confirmTitle": "诵读得怎么样？",
+    "confirmNote": "Mihrab 已经听到了，但你在说明情况之前就离开了。"
   }
 }

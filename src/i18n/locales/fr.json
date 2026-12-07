@@ -3713,6 +3713,9 @@
     "firstLimits": "Il entend les mots, pas les voyelles ni le tajwīd, et il entend la personne la plus proche.",
     "download": "Télécharger",
     "firstSize": "{{mb}} Mo, une seule fois",
-    "noSound": "Aucun son ne vient du micro."
+    "noSound": "Aucun son ne vient du micro.",
+    "confirmRecitation": "Confirmer la récitation du jour",
+    "confirmTitle": "Comment cela s’est-il passé ?",
+    "confirmNote": "Mihrab l’a entendue, et vous êtes parti avant de dire comment cela s’est passé."
   }
 }

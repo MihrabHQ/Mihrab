@@ -393,6 +393,13 @@ export function createSession(deps: SessionDeps) {
       peeked.add(index);
       publish();
     },
+    /** Hold on a hidden āyah: every word of it counts as peeked. */
+    peekAyah(surah: number, ayah: number) {
+      words.forEach((w, i) => {
+        if (w.surah === surah && w.ayah === ayah) peeked.add(i);
+      });
+      publish();
+    },
     hint(index: number) {
       hinted.add(index);
       publish();

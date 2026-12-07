@@ -79,7 +79,8 @@ import { CheckIcon } from '../../theme/icons';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { TYPE } from '../../theme/typography';
 import { RADIUS, SPACING } from '../../theme/tokens';
-import { reciteAll, reviewPortions, useHifzGradeChoices, useHifzLaid } from './HifzEntry';
+import { reciteAll, reviewPortions, suggestedGrade, useHifzGradeChoices, useHifzLaid } from './HifzEntry';
+import { clearUnconfirmed, joinSittings, useUnconfirmed } from '../../quran/recite/hifzSittings';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
 
@@ -228,6 +229,22 @@ function HifzScreenPage() {
   const [acting, setActing] = useState<HifzRun | null>(null);
   /** Resuming after longer than a cycle away asks how the stock stands. */
   const [resuming, setResuming] = useState(false);
+  /**
+   * A recitation heard today and not yet graded (the reader left before the
+   * sheet): one line asks for its grade (recite/hifzSittings.ts).
+   */
+  const unconfirmed = useUnconfirmed(today);
+  const [confirming, setConfirming] = useState(false);
+  const unconfirmedJoined = unconfirmed ? joinSittings(unconfirmed) : null;
+  const confirmChoices = useHifzGradeChoices(
+    grade => {
+      if (unconfirmedJoined) reciteAll(unconfirmedJoined.ids, grade, unconfirmedJoined.missed);
+      void clearUnconfirmed();
+      setConfirming(false);
+    },
+    null,
+    unconfirmedJoined ? suggestedGrade(unconfirmedJoined.missed.length, unconfirmedJoined.checked) : null,
+  );
   const openPart = (n: number) => {
     const held = portionsOfSurah(hifz, n);
     const first = held[0] ? portionSpan(held[0]) : null;
@@ -318,6 +335,17 @@ function HifzScreenPage() {
       {hifz.portions.length > 0 ? (
         <View style={[styles.card, { backgroundColor: palette.card, ...cardEdgeStyle(palette) }]}>
           <CardHead label={t('hifz.today', 'Revise today')} />
+          {unconfirmed ? (
+            <Pressable
+              testID="hifz-confirm"
+              accessibilityRole="button"
+              onPress={() => setConfirming(true)}
+              style={({ pressed }) => [styles.showAll, pressed && styles.pressed]}>
+              <Text style={[styles.showAllText, { color: ink }]}>
+                {t('recite.confirmRecitation', "Confirm today's recitation")}
+              </Text>
+            </Pressable>
+          ) : null}
           {hifz.pausedAt ? (
             <View style={styles.behind}>
               <Text testID="hifz-paused" style={[styles.note, { color: palette.text }]}>
@@ -816,6 +844,13 @@ function HifzScreenPage() {
         ) : null}
       </Modal>
 
+      <ChoiceSheet
+        visible={confirming}
+        onClose={() => setConfirming(false)}
+        title={t('recite.confirmTitle', 'How did it go?')}
+        note={t('recite.confirmNote', 'Mihrab heard it, and you left before saying how it went.')}
+        choices={confirmChoices}
+      />
       <ChoiceSheet
         visible={acting !== null}
         onClose={() => setActing(null)}
