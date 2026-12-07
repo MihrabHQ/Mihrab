@@ -17,7 +17,7 @@ import { countedWordIndices } from '../audio/countedWords';
  * āyah: the counted index (0-based, before joining) of the first token.
  * 37:130:3 إِلْ يَاسِينَ is one word in the corpus (§2.3).
  */
-const JOINS: Readonly<Record<string, readonly number[]>> = {
+export const TEXT_WORD_JOINS: Readonly<Record<string, readonly number[]>> = {
   '37:130': [2],
 };
 
@@ -42,7 +42,7 @@ export function textWords(surah: number, ayah: number, text: string, count: numb
     const end = ci + 1 < counted.length ? counted[ci + 1] : tokens.length;
     words.push({ text: tokens.slice(ti, end).join(' ') });
   });
-  const joins = JOINS[`${surah}:${ayah}`] ?? [];
+  const joins = TEXT_WORD_JOINS[`${surah}:${ayah}`] ?? [];
   // Right to left through the table, so an earlier join's index still holds.
   for (const at of [...joins].sort((a, b) => b - a)) {
     if (at + 1 >= words.length) return null;

@@ -1,0 +1,79 @@
+/**
+ * Every number the recitation follower runs on (docs/quran-recite-build.md
+ * §2). Each was measured in tools/recite-t0; the Python name is in the
+ * comment. Change one only with a new measurement in
+ * docs/quran-recite-progress.md — the follower's fixtures were made with
+ * these values and fail with any other.
+ */
+
+/** Hz, mono, float. */
+export const SAMPLE_RATE = 16000;
+/** The model runs every hop (s). `HOP` */
+export const HOP_S = 0.4;
+/** Audio scored each hop (s). `WINDOW` */
+export const WINDOW_S = 5.0;
+/** One model frame (s). `FRAME` */
+export const FRAME_S = 0.04;
+/** Room noise appended after Stop, so the last word is scored (s). `TAIL` */
+export const TAIL_S = 1.0;
+
+/** Expected words kept behind the cursor. `BEHIND` */
+export const BEHIND = 3;
+/** Expected words ahead of the cursor. `AHEAD` */
+export const AHEAD = 12;
+/** Share of a word's letters present for "heard". `TH` */
+export const WORD_TH = 0.6;
+/** To repair a word behind, and for a lost-and-found run. `REPAIR_TH` */
+export const REPAIR_TH = 0.8;
+/** Heard words in a row needed to jump over unheard ones. `CONFIRM` */
+export const CONFIRM = 2;
+/** A jump's first word must end this long before the window's end (s). `EDGE_JUMP` */
+export const EDGE_JUMP_S = 0.8;
+/** Speech without progress before the portion is searched (s). `RELOCATE_AFTER` */
+export const RELOCATE_AFTER_S = 2.4;
+/** A lost-and-found run: words, letters; how far back counts as going back. */
+export const RUN = 3;
+export const RUN_LETTERS = 10;
+export const BACK_MIN = 8;
+/** Share of recent speech in fillers that sends the follower searching. `ELSEWHERE` */
+export const ELSEWHERE = 0.5;
+
+/** forced.py: filler cost per frame below the best letter. `DELTA` */
+export const DELTA = 1.0;
+/** forced.py: a word not said. `SKIP` */
+export const SKIP = -4.0;
+/** forced.py: a letter is present at this probability; ≤ 2-letter words need SHORT_TAU. */
+export const TAU = 0.1;
+export const SHORT_TAU = 0.5;
+/** forced.py: frames looked at for ELSEWHERE (2.4 s). `RECENT` */
+export const RECENT_FRAMES = 60;
+
+/** Speech that fits nothing for this long → stuck (s). `STUCK` */
+export const STUCK_SPEECH_S = 4.0;
+/** Silence with the text hidden → stuck (s). Plan E4. */
+export const STUCK_SILENCE_S = 6.0;
+/** Silence that ends a session (s). Plan E4. */
+export const END_SILENCE_S = 120;
+/** No touch and no speech this long → "Still reciting?" (s). */
+export const NO_TOUCH_S = 1800;
+/** A session that ended unasked can be continued for this long (s). Plan E10. */
+export const RESUME_WITHIN_S = 3600;
+
+/** speaking(): 100 ms frames above a tenth of the loud reference, over 60 % of the span. */
+export const SPEECH_FRAME_S = 0.1;
+export const SPEECH_REL = 0.1;
+export const SPEECH_SHARE = 0.6;
+
+/** "I said it" taps in a sitting before WORD_TH loosens to LOOSE_TH. Plan E6. */
+export const LOOSEN_AFTER = 3;
+export const LOOSE_TH = 0.5;
+/** E7: stucks, or share of words heard, past which "check by tapping" is offered. */
+export const STEP_ASIDE_STUCK = 3;
+export const STEP_ASIDE_SHARE = 0.2;
+
+/** The device benchmark (s per 2 s window): live under the first, per pause under the second. */
+export const LIVE_MAX_S = 0.25;
+export const PAUSE_MAX_S = 1.0;
+
+/** The follower these constants describe; the model's manifest must name it. */
+export const FOLLOWER_VERSION = 1;

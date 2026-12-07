@@ -494,3 +494,29 @@ data serves Recite, the training set never published.
   dataset` (1.2 GB, in `~/recite-t0/data/retasy`); `retasy_eval.py 800`
   scored and with `RECITE_FORCED=0`, before and after the three fixes;
   `stream_sim.py` and `own_follow.py` after them.
+
+## Build (docs/quran-recite-build.md)
+
+### E1 — the missed-āyah rule — 2026-12-07 — pass
+
+`tools/recite-t0/marks_gate.py` with the published model (step 25,301):
+the follower of `stream_sim.py` on the studio passages (two reciters) and
+the maintainer's four recordings, each word heard or not, then each āyah
+marked by two rules.
+
+| | Clean āyahs | Marked missed | |
+|---|---|---|---|
+| Old rule (any unheard word) | 130 | 2 | 1.5 % |
+| E1 (a lone unheard word between heard ones is taken) | 130 | **0** | **0.0 %** |
+
+p585 (80:20–23 skipped on purpose): all four marked missed under both
+rules. Gate (< 2 % clean, every skip marked): **pass**. Two words were
+"taken" in all of it.
+
+### T4a — letters and expected words — 2026-12-07 — done
+
+`src/quran/recite/{constants,letters,expected}.ts`. Every surah's expected
+words hash-equal to `eval_tiny.expected_words`
+(`tools/recite-t0/export_letters.py` → `__tests__/fixtures/recite/letters.json`);
+each expected word carries its counted-word position (37:130's two-token
+word is one position). `textWords.ts` exports its joins table for this.
