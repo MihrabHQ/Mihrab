@@ -1,7 +1,7 @@
 {
   "sweden": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 108,
     "checks": [
       {
@@ -38,7 +38,7 @@
   },
   "diyanet": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 8318,
     "checks": [
       {
@@ -61,7 +61,7 @@
   },
   "morocco": {
     "certified": true,
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "places": 164,
     "checks": [
       {
@@ -84,7 +84,7 @@
   },
   "algeria": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 68,
     "checks": [
       {
@@ -107,30 +107,30 @@
   },
   "indonesia": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 517,
     "checks": [
       {
         "tables": "Indonesia — Kemenag",
         "places": 517,
-        "times": 362934,
+        "times": 449790,
         "off": 0,
-        "offWithoutCorrections": 234,
+        "offWithoutCorrections": 284,
         "from": "2026-10-07",
-        "to": "2027-01-31"
+        "to": "2027-02-28"
       }
     ],
     "corrections": {
       "from": "2026-10-07",
-      "to": "2027-01-31",
-      "entries": 234,
-      "sha256": "a3f1c30576ddddbfda6cadabe442e1bcf3fb476b018b269d7d4783edd4e39d03"
+      "to": "2027-02-28",
+      "entries": 284,
+      "sha256": "78aafa030117ae7043610b6551cbc3d9115b5cac592ba2e3a54fd1b3dea96197"
     },
     "revision": 2
   },
   "turkiyetakvimi": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 821,
     "checks": [
       {
@@ -153,7 +153,7 @@
   },
   "kazakhstan": {
     "certified": true,
-    "checkedAt": "2026-12-04",
+    "checkedAt": "2026-12-07",
     "places": 84,
     "checks": [
       {
@@ -176,7 +176,7 @@
   },
   "egypt": {
     "certified": true,
-    "checkedAt": "2026-12-05",
+    "checkedAt": "2026-12-07",
     "places": 77,
     "checks": [
       {
@@ -199,7 +199,7 @@
   },
   "brunei": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 4,
     "checks": [
       {
@@ -245,7 +245,7 @@
   },
   "kuwait": {
     "certified": true,
-    "checkedAt": "2026-12-04",
+    "checkedAt": "2026-12-07",
     "places": 46,
     "checks": [
       {
@@ -268,7 +268,7 @@
   },
   "jordan": {
     "certified": true,
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "places": 17,
     "checks": [
       {
@@ -291,7 +291,7 @@
   },
   "tatarstan": {
     "certified": true,
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "places": 44,
     "checks": [
       {
@@ -314,7 +314,7 @@
   },
   "cdum": {
     "certified": true,
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "places": 18,
     "checks": [
       {
@@ -337,7 +337,7 @@
   },
   "albania": {
     "certified": true,
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "places": 22,
     "checks": [
       {
@@ -360,7 +360,7 @@
   },
   "bulgaria": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 48,
     "checks": [
       {
@@ -383,7 +383,7 @@
   },
   "banuri": {
     "certified": true,
-    "checkedAt": "2026-12-04",
+    "checkedAt": "2026-12-07",
     "places": 100,
     "checks": [
       {
@@ -406,7 +406,7 @@
   },
   "uae": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 41,
     "checks": [
       {
@@ -429,7 +429,7 @@
   },
   "tehran": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 31,
     "checks": [
       {
@@ -452,7 +452,7 @@
   },
   "wifaq": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 81,
     "checks": [
       {
@@ -475,7 +475,7 @@
   },
   "tunisia": {
     "certified": true,
-    "checkedAt": "2026-12-03",
+    "checkedAt": "2026-12-07",
     "places": 26,
     "checks": [
       {
