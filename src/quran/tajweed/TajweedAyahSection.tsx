@@ -30,7 +30,7 @@ import {
   warshAyahWords,
   type WarshTajweedWord,
 } from './warshTajweed';
-import { tajweedInk, type TajweedRule } from './rules';
+import { ruleCounts, ruleHelpKey, tajweedInk, type TajweedRule } from './rules';
 import { TajweedSwatch } from './TajweedText';
 import { ayahGlyphWords, TajweedAyahGlyphs, TajweedWordGlyph } from './TajweedAyahGlyphs';
 
@@ -298,15 +298,15 @@ function WarshTajweedBody({
                   <TajweedSwatch rule={rule} />
                   <Text style={[styles.ruleName, readingText.style({ fontSize: TYPE.callout.fontSize }), { color: palette.text }]}>
                     {t(`tajweed.rule.${rule.id}.name`)}
-                    {rule.counts ? (
+                    {ruleCounts(rule, 'warsh') ? (
                       <Text style={{ color: palette.muted, fontWeight: '400' }}>
-                        {`  ·  ${t('tajweed.counts', { counts: rule.counts })}`}
+                        {`  ·  ${t('tajweed.counts', { counts: ruleCounts(rule, 'warsh') })}`}
                       </Text>
                     ) : null}
                   </Text>
                 </View>
                 <Text style={[styles.ruleHelp, readingText.style({ fontSize: TYPE.footnote.fontSize, lineHeight: 18 }), { color: palette.muted }]}>
-                  {t(`tajweed.rule.${rule.id}.help`)}
+                  {t(ruleHelpKey(rule, 'warsh'))}
                 </Text>
                 <View style={styles.chips}>
                   {words

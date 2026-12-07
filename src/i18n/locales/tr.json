@@ -908,6 +908,8 @@
   "alertCopy": {
     "atPrayer": "Namaz vakti",
     "prePrayer": "{{count}} dk. içinde başlıyor",
+    "iqamahIn": "Kamete {{count}} dk",
+    "iqamahNow": "Kamet şimdi",
     "adhanStopAction": "Ezanı durdur",
     "adhanDisableAction": "Ezan'ı devre dışı bırak",
     "snoozeAction": "Ertele",
@@ -2810,11 +2812,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "Med-i muttasıl",
-        "help": "Aynı kelimede hemzeden önceki uzun sesli: dört ya da beş elif miktarı tut."
+        "help": "Aynı kelimede hemzeden önceki uzun sesli: dört ya da beş elif miktarı tut.",
+        "helpWarsh": "Aynı kelimede hemzeden önceki uzun sesli. Verş, el-Ezrak tarikiyle onu altı elif miktarı tutar."
       },
       "madda_obligatory_monfasel": {
         "name": "Med-i munfasıl",
-        "help": "Kelime sonundaki uzun sesli, sonraki kelimeyi açan hemzeden önce: dört ya da beş elif miktarı, hızlı okuyuşta iki."
+        "help": "Kelime sonundaki uzun sesli, sonraki kelimeyi açan hemzeden önce: dört ya da beş elif miktarı, hızlı okuyuşta iki.",
+        "helpWarsh": "Kelime sonundaki uzun sesli, sonraki kelimeyi açan hemzeden önce. Verş, el-Ezrak tarikiyle onu altı elif miktarı tutar."
       },
       "madda_necessary": {
         "name": "Med-i lazım",
@@ -3805,5 +3809,20 @@
       "tasbih": "Tesbih",
       "quran": "Kur'an"
     }
+  },
+  "iqamah": {
+    "title": "Kamet",
+    "enable": "Kamete geri sayım",
+    "enableHelp": "Her ezandan sonra Bugün, camiinizdeki kamete kadar geri sayar. Her namaz için ezandan sonra ne kadar beklendiğini ayarlayın. Cuma günü öğle için geri sayım yoktur; cumanın kendi vakti vardır.",
+    "minutesLabel": "Ezandan sonraki dakika",
+    "minutesValue": "{{count}} dk",
+    "off": "Kapalı",
+    "alert": "Kameti bildir",
+    "alertHelp": "Her kamet için bir bildirim. Sessize alınan namaz sessiz kalır.",
+    "atIqamah": "Kamet vaktinde",
+    "more": "{{prayer}} için daha fazla dakika",
+    "fewer": "{{prayer}} için daha az dakika",
+    "rowName": "{{prayer}} kameti",
+    "in": "{{time}} sonra"
   }
 }

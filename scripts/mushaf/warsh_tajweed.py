@@ -245,13 +245,24 @@ def rule_word(w: Word, prev_word: Word | None, next_word: Word | None, first_in_
             if is_wasl_alef(w, k):
                 w.mark("ham_wasl", L)
                 continue
-            if L.sukun and prev and prev.base == "و":
-                w.mark("slnt", L)  # كَفَرُواْ
+            if L.sukun:
+                # The sukūn on an alif is the text's sign for a letter that is
+                # written and not read: كَفَرُواْ, اَ۬لْمَلَؤُاْ, مِاْيـَٔةَ, لِشَاْےْءٍ.
+                w.mark("slnt", L)
                 continue
             if prev and prev.base == "ل" and prev.vowel and naql_in_article(w, k - 1):
                 continue  # coloured with its lām below
-        if L.base == "و" and L.sukun and k == 1 and Ls[0].base in "أا" and nxt and nxt.base == "ل":
-            w.mark("slnt", L)  # أُوْلَٰٓئِكَ, أُوْلُواْ
+        # The same sign on a wāw after its ḍamma or a yāʾ after its kasra: the
+        # letter is extra in the rasm and silent (issue #150). Every one in the
+        # text is of this kind — أُوْلَٰٓئِكَ and its family with or without a
+        # prefix (وَأُوْلَٰٓئِكَ, فَأُوْلَٰٓئِكَ, لِأُوْلِے), سَأُوْرِيكُمْ; أَفَإِيْن,
+        # وَمَلَإِيْهِۦ, تِلْقَآءِےْ, نَّبَإِےْ. A real madd letter is written bare.
+        # They used to be read as a madd after a hamza, and so as badal.
+        if L.base == "و" and L.sukun and prev is not None and prev.vowel == DAMMA:
+            w.mark("slnt", L)
+            continue
+        if L.base in ("ي", YEH_BARREE) and L.sukun and prev is not None and prev.vowel == KASRA:
+            w.mark("slnt", L)
             continue
 
         # ── The article's lām, and the lām of naql ────────────────────
@@ -391,8 +402,8 @@ def _madd(w: Word, k: int, L: Letter, prev: Letter | None, nxt: Letter | None, n
     carries_small = L.has(SUP_ALEF) or L.has(SMALL_WAW) or L.has(SMALL_YEH)
     natural = (
         (L.base == "ا" and L.marks in ("", MADDAH) and prev is not None and prev.vowel == FATHA and not (nxt is not None and (nxt.sukun or nxt.bare) and L.marks == ""))
-        or (L.base == "و" and L.marks in ("", SUKUN, MADDAH, SUKUN + MADDAH) and prev is not None and prev.vowel == DAMMA and not (k == 1 and w.letters[0].base in "أا" and nxt is not None and nxt.base == "ل"))
-        or (L.base in ("ي", YEH_BARREE) and L.marks in ("", SUKUN, MADDAH, SUKUN + MADDAH) and prev is not None and prev.vowel == KASRA)
+        or (L.base == "و" and L.marks in ("", MADDAH) and prev is not None and prev.vowel == DAMMA)
+        or (L.base in ("ي", YEH_BARREE) and L.marks in ("", MADDAH) and prev is not None and prev.vowel == KASRA)
         or (L.base == "ى" and (L.has(SUP_ALEF) or (L.marks == "" and prev is not None and prev.vowel == FATHA)))
         or carries_small
     )
@@ -413,12 +424,31 @@ def _madd(w: Word, k: int, L: Letter, prev: Letter | None, nxt: Letter | None, n
     if not natural:
         return
     has_maddah = L.has(MADDAH)
+    # The hamza itself carries the small madd letter: سَوْءَٰتِهِمَا,
+    # خَطِيٓـَٰٔتُهُۥ, دُعَآءِۦ. The same badal as ءَا written out (issue #150:
+    # these were coloured as a natural madd). قُرْءَٰناً, after a sākin ṣaḥīḥ,
+    # is one al-Azraq reads short: a small alif, marked as any small one is.
+    if L.is_hamza and carries_small and not has_maddah:
+        w.mark("madda_normal" if _badal_short(w, k + 1) else "madd_badal", L)
+        return
     # قَالُوٓاْ — the alif after the wāw is written and silent: what the madd
     # meets is what comes after it.
     if nxt is not None and nxt.base == "ا" and nxt.marks == SUKUN and L.base == "و":
         nxt = w.letters[k + 2] if k + 2 < n else None
     # ءَا, إِي, أُو — badal, Warsh's own count. Q13.
-    if prev is not None and prev.is_hamza and not has_maddah:
+    # BADAL IS A HAMZA AND THE MADD LETTER RIGHT AFTER IT, AND NOTHING ELSE
+    # (issue #150). The madd must be a letter of madd itself — ا و ي ى — taking
+    # the hamza's own vowel. A consonant after the hamza that carries a small
+    # madd is that consonant's natural madd: إِلَٰهَكَ (the lām's), وَرَآءَهُۥ (the
+    # hāʾ's ṣilah), أَصَٰبِعَهُمْ, لَأٓيَٰتٖ (the yāʾ's, after a badal of its own),
+    # جِيـْٔنَٰهُم. These were all coloured as badal — 240 words — because the
+    # test was only "the letter before is a hamza".
+    fits = {"ا": FATHA, "ى": FATHA, "و": DAMMA, "ي": KASRA, YEH_BARREE: KASRA}.get(L.base)
+    # ر۪أ۪ىٰ: the hamza's fatḥa is written as the low dot of its taqlīl.
+    hamza_vowel = prev.vowel if prev is not None else None
+    if prev is not None and hamza_vowel is None and prev.has(LOW_DOT) and L.base in "اى":
+        hamza_vowel = FATHA
+    if prev is not None and prev.is_hamza and not has_maddah and fits is not None and hamza_vowel == fits:
         if not _badal_short(w, k):
             w.mark("madd_badal", prev, L)
         return

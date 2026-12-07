@@ -25,6 +25,8 @@ import { TYPE, arabicTextStyle } from '../../theme/typography';
 import { findPageForAyah } from '../pages';
 import { setQuranPrefs, useQuranPrefs } from '../quranState';
 import {
+  ruleCounts,
+  ruleHelpKey,
   rulesOfFamily,
   tajweedInk,
   type TajweedFamilyId,
@@ -137,9 +139,9 @@ function TajweedGuideScreenPage() {
                 <TajweedSwatch rule={rule} size={14} />
                 <Text style={[styles.legendName, { color: palette.text }]}>
                   {t(`tajweed.family.${family}.name`)}
-                  {rule.counts ? (
+                  {ruleCounts(rule, riwayah) ? (
                     <Text style={{ color: palette.muted, fontWeight: '400' }}>
-                      {`  ·  ${t('tajweed.counts', { counts: rule.counts })}`}
+                      {`  ·  ${t('tajweed.counts', { counts: ruleCounts(rule, riwayah) })}`}
                     </Text>
                   ) : null}
                 </Text>
@@ -184,15 +186,15 @@ function TajweedGuideScreenPage() {
                     {rules.length > 1 ? <TajweedSwatch rule={rule} /> : null}
                     <Text style={[styles.ruleName, { color: palette.text }]}>
                       {t(`tajweed.rule.${rule.id}.name`)}
-                      {rule.counts ? (
+                      {ruleCounts(rule, riwayah) ? (
                         <Text style={{ color: palette.muted, fontWeight: '400' }}>
-                          {`  ·  ${t('tajweed.counts', { counts: rule.counts })}`}
+                          {`  ·  ${t('tajweed.counts', { counts: ruleCounts(rule, riwayah) })}`}
                         </Text>
                       ) : null}
                     </Text>
                   </View>
                   <Text style={[styles.ruleHelp, { color: palette.text }]}>
-                    {t(`tajweed.rule.${rule.id}.help`)}
+                    {t(ruleHelpKey(rule, riwayah))}
                   </Text>
                   <View style={styles.exampleRow}>
                     <Text style={[styles.exampleLabel, { color: palette.muted }]}>

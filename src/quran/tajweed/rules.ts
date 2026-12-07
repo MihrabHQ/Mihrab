@@ -177,6 +177,27 @@ export function riwayahHasTajweed(riwayah: string): boolean {
   return riwayah === 'hafs' || riwayah === 'warsh';
 }
 
+/**
+ * Where a riwayah holds a shared rule for a different length (issue #150).
+ * Warsh by the way of al-Azraq — the one the Warsh muṣḥaf here is — reads
+ * the madd before a hamza at full length, six counts, in the same word and
+ * across two; Ḥafṣ reads both four or five.
+ */
+const RIWAYAH_COUNTS: Record<string, Partial<Record<TajweedRuleId, string>>> = {
+  warsh: { madda_obligatory_mottasel: '6', madda_obligatory_monfasel: '6' },
+};
+
+/** The rule's counts as this riwayah reads it. */
+export function ruleCounts(rule: TajweedRule, riwayah?: string): string | undefined {
+  return (riwayah && RIWAYAH_COUNTS[riwayah]?.[rule.id]) || rule.counts;
+}
+
+/** The i18n key of the rule's explanation for this riwayah. */
+export function ruleHelpKey(rule: TajweedRule, riwayah?: string): string {
+  const own = riwayah === 'warsh' && RIWAYAH_COUNTS.warsh[rule.id] != null;
+  return `tajweed.rule.${rule.id}.${own ? 'helpWarsh' : 'help'}`;
+}
+
 /** The rule's page ink for the tone the page is in. */
 export function tajweedInk(rule: TajweedRule, nightMode: boolean): string {
   return nightMode ? rule.dark : rule.light;

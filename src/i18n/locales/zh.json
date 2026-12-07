@@ -908,6 +908,8 @@
   "alertCopy": {
     "atPrayer": "祈祷时间",
     "prePrayer": "{{count}} 分钟后开始",
+    "iqamahIn": "{{count}} 分钟后伊卡麦",
+    "iqamahNow": "现在伊卡麦",
     "adhanStopAction": "停止宣礼",
     "adhanDisableAction": "禁用宣礼",
     "snoozeAction": "稍后提醒",
@@ -2810,11 +2812,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "必须连接长音",
-        "help": "同一个词内 hamzah 之前的长元音：保持四或五拍。"
+        "help": "同一个词内 hamzah 之前的长元音：保持四或五拍。",
+        "helpWarsh": "同一个词内 hamzah 之前的长元音。沃尔什按艾兹拉格传述保持六拍。"
       },
       "madda_obligatory_monfasel": {
         "name": "分离长音",
-        "help": "词尾的长元音，其后一个词以 hamzah 开头：四或五拍，快读时两拍。"
+        "help": "词尾的长元音，其后一个词以 hamzah 开头：四或五拍，快读时两拍。",
+        "helpWarsh": "词尾的长元音，其后一个词以 hamzah 开头。沃尔什按艾兹拉格传述保持六拍。"
       },
       "madda_necessary": {
         "name": "必然长音",
@@ -3805,5 +3809,20 @@
       "tasbih": "念珠",
       "quran": "古兰经"
     }
+  },
+  "iqamah": {
+    "title": "伊卡麦",
+    "enable": "伊卡麦倒计时",
+    "enableHelp": "每次宣礼后，“今天”页会倒数至您所在清真寺的伊卡麦。请为每番礼拜设置宣礼后等待的时间。周五的晌礼不显示倒计时，因为聚礼有自己的时间。",
+    "minutesLabel": "宣礼后的分钟数",
+    "minutesValue": "{{count}} 分钟",
+    "off": "关闭",
+    "alert": "提醒我伊卡麦",
+    "alertHelp": "每次伊卡麦一条通知。设为静音的礼拜保持静音。",
+    "atIqamah": "伊卡麦时",
+    "more": "增加{{prayer}}的分钟数",
+    "fewer": "减少{{prayer}}的分钟数",
+    "rowName": "{{prayer}}伊卡麦",
+    "in": "{{time}}后"
   }
 }

@@ -909,6 +909,8 @@
   "alertCopy": {
     "atPrayer": "tiempo de oración",
     "prePrayer": "Comienza en {{count}} minutos",
+    "iqamahIn": "Iqama en {{count}} min",
+    "iqamahNow": "Iqama ahora",
     "adhanStopAction": "detener adhan",
     "adhanDisableAction": "Desactivar adhan",
     "snoozeAction": "Posponer",
@@ -2811,11 +2813,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "Madd obligatorio unido",
-        "help": "Una vocal larga ante una hamza en la misma palabra: sostenla cuatro o cinco tiempos."
+        "help": "Una vocal larga ante una hamza en la misma palabra: sostenla cuatro o cinco tiempos.",
+        "helpWarsh": "Una vocal larga ante una hamza en la misma palabra. Warsh, por la vía de al-Azraq, la sostiene seis tiempos."
       },
       "madda_obligatory_monfasel": {
         "name": "Madd separado",
-        "help": "Una vocal larga al final de una palabra ante una hamza que abre la siguiente: cuatro o cinco tiempos, dos al leer rápido."
+        "help": "Una vocal larga al final de una palabra ante una hamza que abre la siguiente: cuatro o cinco tiempos, dos al leer rápido.",
+        "helpWarsh": "Una vocal larga al final de una palabra ante una hamza que abre la siguiente. Warsh, por la vía de al-Azraq, la sostiene seis tiempos."
       },
       "madda_necessary": {
         "name": "Madd necesario",
@@ -3808,5 +3812,20 @@
       "tasbih": "Tasbih",
       "quran": "Corán"
     }
+  },
+  "iqamah": {
+    "title": "Iqama",
+    "enable": "Cuenta atrás para la iqama",
+    "enableHelp": "Tras cada adhan, Hoy cuenta atrás hasta la iqama de tu mezquita. Indica cuánto espera tras el adhan en cada oración. No hay cuenta atrás para el Dhuhr del viernes, porque el Yumu'a tiene su propia hora.",
+    "minutesLabel": "Minutos tras el adhan",
+    "minutesValue": "{{count}} min",
+    "off": "Desactivado",
+    "alert": "Avisarme de la iqama",
+    "alertHelp": "Una notificación por cada iqama. Una oración en silencio sigue en silencio.",
+    "atIqamah": "En la iqama",
+    "more": "Más minutos para {{prayer}}",
+    "fewer": "Menos minutos para {{prayer}}",
+    "rowName": "Iqama de {{prayer}}",
+    "in": "en {{time}}"
   }
 }

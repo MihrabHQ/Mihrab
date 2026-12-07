@@ -908,6 +908,8 @@
   "alertCopy": {
     "atPrayer": "Prayer time",
     "prePrayer": "Starts in {{count}} min",
+    "iqamahIn": "Iqamah in {{count}} min",
+    "iqamahNow": "Iqamah now",
     "adhanStopAction": "Stop adhan",
     "adhanDisableAction": "Disable adhan",
     "snoozeAction": "Snooze",
@@ -2802,11 +2804,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "Obligatory connected madd",
-        "help": "A long vowel before a hamzah in the same word: hold it four or five counts."
+        "help": "A long vowel before a hamzah in the same word: hold it four or five counts.",
+        "helpWarsh": "A long vowel before a hamzah in the same word. Warsh, by the way of al-Azraq, holds it six counts."
       },
       "madda_obligatory_monfasel": {
         "name": "Separated madd",
-        "help": "A long vowel at the end of a word before a hamzah starting the next: four or five counts, two when reading fast."
+        "help": "A long vowel at the end of a word before a hamzah starting the next: four or five counts, two when reading fast.",
+        "helpWarsh": "A long vowel at the end of a word before a hamzah starting the next. Warsh, by the way of al-Azraq, holds it six counts."
       },
       "madda_necessary": {
         "name": "Necessary madd",
@@ -3805,5 +3809,20 @@
       "tasbih": "Tasbih",
       "quran": "Qur'an"
     }
+  },
+  "iqamah": {
+    "title": "Iqamah",
+    "enable": "Iqamah countdown",
+    "enableHelp": "After each adhan, Today counts down to the iqamah at your mosque. Set how long it waits after the adhan for each prayer. There is no countdown for Dhuhr on Fridays, when Jumuʿah has its own time.",
+    "minutesLabel": "Minutes after the adhan",
+    "minutesValue": "{{count}} min",
+    "off": "Off",
+    "alert": "Notify me of the iqamah",
+    "alertHelp": "One notification for each iqamah. A prayer set to silent stays silent.",
+    "atIqamah": "At the iqamah",
+    "more": "More minutes for {{prayer}}",
+    "fewer": "Fewer minutes for {{prayer}}",
+    "rowName": "{{prayer}} iqamah",
+    "in": "in {{time}}"
   }
 }

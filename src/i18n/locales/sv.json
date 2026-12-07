@@ -908,6 +908,8 @@
   "alertCopy": {
     "atPrayer": "Bönetid",
     "prePrayer": "Börjar om {{count}} min",
+    "iqamahIn": "Iqamah om {{count}} min",
+    "iqamahNow": "Iqamah nu",
     "adhanStopAction": "Stoppa adhan",
     "adhanDisableAction": "Inaktivera adhan",
     "snoozeAction": "Snooza",
@@ -2810,11 +2812,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "Obligatorisk sammanhängande madd",
-        "help": "En lång vokal före en hamza i samma ord: håll den fyra eller fem slag."
+        "help": "En lång vokal före en hamza i samma ord: håll den fyra eller fem slag.",
+        "helpWarsh": "En lång vokal före en hamza i samma ord. Warsh, enligt al-Azraqs väg, håller den sex slag."
       },
       "madda_obligatory_monfasel": {
         "name": "Åtskild madd",
-        "help": "En lång vokal i slutet av ett ord före en hamza som inleder nästa: fyra eller fem slag, två vid snabb läsning."
+        "help": "En lång vokal i slutet av ett ord före en hamza som inleder nästa: fyra eller fem slag, två vid snabb läsning.",
+        "helpWarsh": "En lång vokal i slutet av ett ord före en hamza som inleder nästa. Warsh, enligt al-Azraqs väg, håller den sex slag."
       },
       "madda_necessary": {
         "name": "Nödvändig madd",
@@ -3805,5 +3809,20 @@
       "tasbih": "Tasbih",
       "quran": "Koranen"
     }
+  },
+  "iqamah": {
+    "title": "Iqamah",
+    "enable": "Nedräkning till iqamah",
+    "enableHelp": "Efter varje adhan räknar Idag ner till iqamah i din moské. Ange hur länge den väntar efter adhan för varje bön. Ingen nedräkning visas för Dhuhr på fredagar, då Jumu'ah har sin egen tid.",
+    "minutesLabel": "Minuter efter adhan",
+    "minutesValue": "{{count}} min",
+    "off": "Av",
+    "alert": "Meddela mig om iqamah",
+    "alertHelp": "En avisering för varje iqamah. En bön som är satt till tyst förblir tyst.",
+    "atIqamah": "Vid iqamah",
+    "more": "Fler minuter för {{prayer}}",
+    "fewer": "Färre minuter för {{prayer}}",
+    "rowName": "Iqamah för {{prayer}}",
+    "in": "om {{time}}"
   }
 }

@@ -908,6 +908,8 @@
   "alertCopy": {
     "atPrayer": "Waktunya sholat",
     "prePrayer": "Dimulai dalam {{count}} menit",
+    "iqamahIn": "Iqamah dalam {{count}} menit",
+    "iqamahNow": "Iqamah sekarang",
     "adhanStopAction": "Hentikan adzan",
     "adhanDisableAction": "Nonaktifkan adzan",
     "snoozeAction": "Tunda",
@@ -2810,11 +2812,13 @@
       },
       "madda_obligatory_mottasel": {
         "name": "Mad wajib muttasil",
-        "help": "Vokal panjang sebelum hamzah dalam kata yang sama: tahan empat atau lima harakat."
+        "help": "Vokal panjang sebelum hamzah dalam kata yang sama: tahan empat atau lima harakat.",
+        "helpWarsh": "Vokal panjang sebelum hamzah dalam kata yang sama. Warsh, menurut jalur al-Azraq, menahannya enam harakat."
       },
       "madda_obligatory_monfasel": {
         "name": "Mad jaiz munfasil",
-        "help": "Vokal panjang di akhir kata sebelum hamzah yang mengawali kata berikutnya: empat atau lima harakat, dua saat membaca cepat."
+        "help": "Vokal panjang di akhir kata sebelum hamzah yang mengawali kata berikutnya: empat atau lima harakat, dua saat membaca cepat.",
+        "helpWarsh": "Vokal panjang di akhir kata sebelum hamzah yang mengawali kata berikutnya. Warsh, menurut jalur al-Azraq, menahannya enam harakat."
       },
       "madda_necessary": {
         "name": "Mad lazim",
@@ -3805,5 +3809,20 @@
       "tasbih": "Tasbih",
       "quran": "Al-Qur'an"
     }
+  },
+  "iqamah": {
+    "title": "Iqamah",
+    "enable": "Hitung mundur iqamah",
+    "enableHelp": "Setelah setiap azan, Hari ini menghitung mundur hingga iqamah di masjid Anda. Atur berapa lama jeda setelah azan untuk tiap salat. Tidak ada hitung mundur untuk Dhuhur pada hari Jumat, karena salat Jumat punya waktunya sendiri.",
+    "minutesLabel": "Menit setelah azan",
+    "minutesValue": "{{count}} menit",
+    "off": "Mati",
+    "alert": "Beri tahu saya soal iqamah",
+    "alertHelp": "Satu notifikasi untuk tiap iqamah. Salat yang disenyapkan tetap senyap.",
+    "atIqamah": "Saat iqamah",
+    "more": "Tambah menit untuk {{prayer}}",
+    "fewer": "Kurangi menit untuk {{prayer}}",
+    "rowName": "Iqamah {{prayer}}",
+    "in": "dalam {{time}}"
   }
 }

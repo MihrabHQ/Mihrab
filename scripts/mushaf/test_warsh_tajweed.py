@@ -289,6 +289,33 @@ def main() -> int:
     # ذ/ظ must not be dropped to fix the two above.
     where, w = find_pair("إذ", "ظلموا", 4)
     expect("W136-idh-zalamu", where, w, "ذ", has=["idgham_mutajanisayn"])
+    # ── Issue #150: badal is a hamza and the madd letter right after it ──
+    # A consonant after a hamza that carries a small madd is that consonant's
+    # natural madd, not badal: the lām of إِلَٰه, the hāʾ's ṣilah, the yāʾ of
+    # لَأٓيَٰتٖ (whose hamza keeps its own badal).
+    case("W150-ilah-lam", "إلهك", "ل", has=["madda_normal"], lacks=["madd_badal"], surah=2)
+    case("W150-ilah-hamza", "إلهك", "إ", lacks=["madd_badal"], surah=2)
+    case("W150-silah", "وراءه", "ه", has=["madda_normal"], lacks=["madd_badal"], surah=2)
+    case("W150-silah-hamza", "وراءه", "ء", lacks=["madd_badal"], surah=2)
+    case("W150-ayat-yaa", "لأيت", "ي", has=["madda_normal"], lacks=["madd_badal"], surah=2)
+    case("W150-ayat-hamza", "لأيت", "أ", has=["madd_badal"], surah=2)
+    case("W150-asabi", "أصبعهم", "ص", lacks=["madd_badal"], surah=2)
+    # The sukūn on a wāw after ḍamma or a yāʾ after kasra marks a letter that
+    # is written and silent — never a madd, so never badal.
+    case("W150-ulaika-waw", "وأولئك", "و", has=["slnt"], lacks=["madd_badal"], nth=2, surah=2)
+    case("W150-ulaika-hamza", "وأولئك", "أ", lacks=["madd_badal"], surah=2)
+    case("W150-afain", "أفإين", "ي", has=["slnt"], lacks=["madd_badal"], surah=3)
+    case("W150-malaihi", "وملإيه", "ي", has=["slnt"], lacks=["madd_badal"], surah=7)
+    case("W150-tilqai", "تلقاءے", "ے", has=["slnt"], lacks=["madd_badal"], surah=10)
+    case("W150-mia", "مايـة".replace("ـ", ""), "ا", has=["slnt"], surah=2)
+    # …while a yāʾ that is read after its hamza is still badal (19:4).
+    case("W150-warai", "وراءے", "ے", has=["madd_badal"], surah=19)
+    case("W150-fuad", "فؤادك", "ا", has=["madd_badal"], surah=11)
+    # The hamza carrying the small alif itself: badal, except after a sākin ṣaḥīḥ.
+    case("W150-sawat", "سوءتهما", "ء", has=["madd_badal"], surah=7)
+    case("W150-khatiat", "خطيته", "ـ", has=["madd_badal"], nth=2, surah=2)
+    case("W150-quranan", "قرءنا", "ء", has=["madda_normal"], lacks=["madd_badal"], surah=12)
+
     RHYME_SURAHS = {20, 53, 70, 75, 79, 80, 87, 91, 92, 93, 96}
     ends = []
     for si, s_ in enumerate(data()["surahs"], start=1):
