@@ -29,10 +29,19 @@ const T = await token();
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}`;
 const UP = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}`;
 async function call(method, url, body, type) {
-  const r = await fetch(url, { method, headers: { authorization: `Bearer ${T}`, ...(type ? { 'content-type': type } : body ? { 'content-type': 'application/json' } : {}) }, body: body && !type ? JSON.stringify(body) : body });
-  const text = await r.text();
-  if (!r.ok) throw new Error(`${method} ${url.replace(API, '').replace(UP, '')} -> ${r.status} ${text.slice(0, 300)}`);
-  return text ? JSON.parse(text) : {};
+  // Play answers a 5xx now and then in a run of a few hundred requests
+  // (a 503 on the 30th listing, 2.43.0): the same request a little later
+  // goes through, so it is tried up to five times before the run gives up.
+  for (let attempt = 1; ; attempt++) {
+    const r = await fetch(url, { method, headers: { authorization: `Bearer ${T}`, ...(type ? { 'content-type': type } : body ? { 'content-type': 'application/json' } : {}) }, body: body && !type ? JSON.stringify(body) : body });
+    const text = await r.text();
+    if (r.status >= 500 && attempt < 5) {
+      await new Promise(res => setTimeout(res, 2000 * attempt));
+      continue;
+    }
+    if (!r.ok) throw new Error(`${method} ${url.replace(API, '').replace(UP, '')} -> ${r.status} ${text.slice(0, 300)}`);
+    return text ? JSON.parse(text) : {};
+  }
 }
 
 const mode = process.argv[2];
