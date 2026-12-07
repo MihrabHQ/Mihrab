@@ -19,7 +19,7 @@
  * whether the reciter was speaking over the spans the follower may ask about.
  */
 import {
-  AHEAD, BACK_MIN, BEHIND, CONFIRM, EDGE_JUMP_S, ELSEWHERE, FIND_RUN, FIND_RUN_LETTERS, FRAME_S,
+  AHEAD, BACK_MIN, BEHIND, CONFIRM, EDGE_JUMP_S, ELSEWHERE, FIND_RUN, FIND_RUN_LETTERS, FRAME_S, PAUSE_FIND_SLACK, PAUSE_HOP_S, PAUSE_WORDS_PER_S,
   RELOCATE_AFTER_S, REPAIR_TH, RUN, RUN_LETTERS, STUCK_SPEECH_S, WORD_TH,
 } from './constants';
 import { force, greedyLetters } from './forced';
@@ -44,6 +44,11 @@ export type FollowState = {
   bestPartial: number;
   prevOk: Set<number>;
   relocPrev: number | null;
+  /** The last candidate's final word, and when it was seen (per-pause hops). */
+  relocPrevEnd: number;
+  relocPrevAt: number;
+  /** The previous hop's end (s): hops PAUSE_HOP_S apart are per-pause. */
+  lastHop: number;
   /** Start anywhere: still looking for the first word. */
   finding: boolean;
   /** Share of letters for heard: WORD_TH, loosened by "I said it" (session). */
@@ -91,6 +96,9 @@ export function createFollower(words: readonly string[], opts: { startAnywhere?:
     bestPartial: 0,
     prevOk: new Set(),
     relocPrev: null,
+    relocPrevEnd: 0,
+    relocPrevAt: 0,
+    lastHop: 0,
     finding: opts.startAnywhere === true,
     th: WORD_TH,
   };
@@ -193,6 +201,9 @@ function nearestCopy(s: FollowState, run: number[]): number[] {
 /** One hop. Returns what changed, with indices into the expected words (not the opening). */
 export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[] {
   const t = hop.end;
+  const gap = s.lastHop > 0 ? t - s.lastHop : 0;
+  const perPause = gap > PAUSE_HOP_S;
+  s.lastHop = t;
   const { exp, sizes, pre, heardAt } = s;
   const before = heardAt.slice();
   const cursorBefore = s.cursor;
@@ -266,14 +277,22 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
     const letters = bestRun.reduce((a, r) => a + sizes[r], 0);
     const [need, needLetters] = s.finding ? [FIND_RUN, FIND_RUN_LETTERS] : [RUN, RUN_LETTERS];
     const cand = bestRun.length >= need && letters >= needLetters && (isAhead || isBack) ? bestRun[0] : null;
-    if (cand !== null && s.relocPrev !== null && Math.abs(cand - s.relocPrev) <= 1) {
+    const agrees = cand !== null && s.relocPrev !== null && (
+      Math.abs(cand - s.relocPrev) <= 1 ||
+      (perPause && cand >= s.relocPrev - 1 &&
+        cand <= s.relocPrevEnd + PAUSE_FIND_SLACK + (t - s.relocPrevAt) * PAUSE_WORDS_PER_S));
+    if (agrees && cand !== null) {
       found = { from: s.cursor, to: bestRun[0] };
       for (const r of bestRun) heardAt[r] = heardAt[r] ?? t;
       newest = bestRun[bestRun.length - 1];
       s.cursor = 0; // so the branch below takes the jump, forward or back
       s.finding = false;
     }
-    s.relocPrev = cand;
+    if (cand !== null || !perPause) {
+      s.relocPrev = cand;
+      s.relocPrevEnd = cand !== null ? bestRun[bestRun.length - 1] : 0;
+      s.relocPrevAt = t;
+    }
   } else {
     s.relocPrev = null;
   }
@@ -287,7 +306,11 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
   } else if (partial > s.bestPartial) {
     s.bestPartial = partial;
     s.lastProgress = t;
-  } else if (t - s.lastProgress > STUCK_SPEECH_S && s.cursor < exp.length && speech.stuck) {
+  } else if (
+    // Per pause, one window without progress may just have ended mid-āyah:
+    // stuck takes two. Still looking for the place is not being stuck.
+    t - s.lastProgress > (perPause ? Math.max(STUCK_SPEECH_S, 1.5 * gap) : STUCK_SPEECH_S) &&
+    s.cursor < exp.length && speech.stuck && !(perPause && s.finding)) {
     stuck = true;
     s.lastProgress = t; // one "stuck" per stall
   }

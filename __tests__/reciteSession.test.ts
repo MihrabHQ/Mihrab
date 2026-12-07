@@ -184,6 +184,29 @@ describe('start anywhere', () => {
     expect(a.get('67:1')).toBe('unchecked');
     expect(a.get('67:3')).toBe('knew');
   });
+
+  test('a slower phone, one window per pause, still finds the place', async () => {
+    // Per-pause phones (§3.6) score once at each pause, seconds apart: the
+    // windows cover successive stretches, never the same words twice. The
+    // two-hop agreement that finds the place in live mode must accept a
+    // window that continues the last one.
+    const fx = load('mulk-anywhere.json.gz');
+    const words = placed(fx, 67, [1, 2, 3, 4, 5]);
+    const t = setup(words, {}, true);
+    await t.s.startRecite({ kind: 'mushaf', pages: [562] });
+    const every = 15;
+    windowsOf(fx).filter((_, i) => i % every === every - 1).forEach(w => {
+      t.clock.advance(400 * every);
+      t.eng.send(w);
+    });
+    const snap = t.s.getSnapshot();
+    expect(snap.phase).not.toBe('finding');
+    // Begun at 67:3: what came before was not recited, so not missed, and no
+    // "stuck" while the place was still being looked for.
+    expect(snap.ayahs.get('67:1')).toBe('unchecked');
+    expect(snap.ayahs.get('67:2')).toBe('unchecked');
+    expect(snap.cursor?.ayah ?? 0).toBeGreaterThanOrEqual(5);
+  });
 });
 
 describe('pausing, ending unasked, continuing', () => {

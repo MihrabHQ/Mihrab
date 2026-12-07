@@ -38,6 +38,17 @@ export const BACK_MIN = 8;
 /** Starting anywhere, before the first word: a shorter run finds the place sooner. `FIND_RUN` */
 export const FIND_RUN = 2;
 export const FIND_RUN_LETTERS = 8;
+/**
+ * Hops further apart than this are a slower phone's, one per pause (§3.6),
+ * not live ones: the two windows that confirm a place then cover successive
+ * stretches, so the second may begin anywhere from the first's start to a
+ * reciter's pace (PAUSE_WORDS_PER_S, plus PAUSE_FIND_SLACK) past its end, and
+ * a window too unclear to name a place does not undo the one before it.
+ * Not in the Python: it scores live only.
+ */
+export const PAUSE_HOP_S = 1.5;
+export const PAUSE_WORDS_PER_S = 3;
+export const PAUSE_FIND_SLACK = 5;
 /** Share of recent speech in fillers that sends the follower searching. `ELSEWHERE` */
 export const ELSEWHERE = 0.5;
 
