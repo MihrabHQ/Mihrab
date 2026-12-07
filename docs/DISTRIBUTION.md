@@ -496,6 +496,45 @@ Overwrite in place; never rename. (Seen 2026-09-11: four July captures
 under old names — `2_quran`, `3_duas`, `4_tasbih`, `5_fasting` — were still
 on the listing beside the current seven.)
 
+**The file names are the order.** fdroidserver lists a folder with Python's
+`sorted()` on the path (`update.py`, `ingest_screenshots_from_repo_dir`), and
+the index, the website and every client show that order. Nothing else — not
+the fastlane order, not the date — has a say. So:
+
+- A name says where a picture stands, not what is in it. `publish.py` writes
+  panel *i* under the *i*-th name of the sorted list (`FDROID_NAMES`,
+  `FDROID_EN_NAMES`); to reorder the listing, reorder the **panels** in the
+  set, never the names.
+- **en-US has thirteen phone names, every other language nine.** The four
+  old names above were never removed (the request in fdroid/admin#377 was
+  withdrawn on 2026-12-07): they carry current panels instead.
+  `sets/fdroid-en.mjs` is the English set — thirteen panels, in listing
+  order — and the names it lands on are, in order: `1_home`, `2_mushaf`,
+  `2_quran`, `3_duas`, `3_month`, `4_duas`, `4_tasbih`, `5_fasting`,
+  `5_tasbih`, `6_journal`, `7_qibla`, `8_qibla`, `9_hifz`. Other languages
+  get Play's eight and the devices panel under the nine.
+- **The count is fixed too.** Thirteen English panels and nine elsewhere, no
+  fewer: a name left without a panel keeps showing its old picture.
+  `publish.py` stops when the numbers differ.
+- A new name is for good, and is added only where it sorts after the last
+  one. `10_x` sorts before `2_x`: one digit, or a letter after it. Add it to
+  `FDROID_NAMES` and to `__tests__/fdroidScreenshotNames.test.ts`.
+
+**When a release changes the previews** (after `build.mjs`, with
+`build.mjs fdroid-en` among the sets):
+
+```sh
+python3 branding/tools/panels/publish.py
+python3 branding/tools/fdroid_served.py   # what F-Droid serves now, against these folders: no STALE line
+python3 branding/tools/verify_store.py    # ALL STORE ASSETS PASS — it compares each picture with its panel, in F-Droid's order
+```
+
+`fdroid_served.py` reads F-Droid's public index and lists, per language, the
+names it shows in the order it shows them; a name it serves that these
+folders lack is a picture that would stay on the listing. Nothing is sent to
+F-Droid: the next tagged build copies the folders, and the listing changes
+when that build is published — a few days after the tag.
+
 ### Flavor specifics
 
 - **`play` flavor**: Google Play Services for location. The `PrayerBuildInfo` native module still exposes the flavor to JS, now only so `rateApp` knows whether there is a Play Store to open.

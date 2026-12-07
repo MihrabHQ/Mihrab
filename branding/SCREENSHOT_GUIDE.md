@@ -56,9 +56,18 @@ F-Droid's en-US phone listing serves thirteen names, not nine: `2_quran`,
 `3_duas`, `4_tasbih` and `5_fasting` from before 2.36 were never deleted.
 Rather than ask an admin to remove them, `sets/fdroid-en.mjs` builds
 thirteen English panels and `publish.py` writes them under those thirteen
-names in F-Droid's (alphabetical) order, so every picture F-Droid shows is
-a current one. Build it with `node branding/tools/panels/build.mjs fdroid-en`
-before `publish.py`; the other languages keep their nine.
+names, so every picture F-Droid shows is a current one. Build it with
+`node branding/tools/panels/build.mjs fdroid-en` before `publish.py`; the
+other languages keep their nine.
+
+**F-Droid's order is the file names' order** (fdroidserver sorts the
+paths), so the order of the panels in a set is the order on the listing and
+the names are only slots. To move a picture, move its panel in
+`sets/fdroid-en.mjs` (English) or `sets/play-phone.mjs` (the rest); never
+rename a file. After `publish.py`, `python3 branding/tools/fdroid_served.py`
+shows what F-Droid serves now against the folders, and `verify_store.py`
+compares every published picture with the panel of its position. The rules
+are in `docs/DISTRIBUTION.md` §3, "Listing copy".
 
 **What 2.40.0 made stale** was every capture showing Today or the tab bar
 (five tabs with Hadith; Settings behind a cog): `home-sunset`, `home-night`,

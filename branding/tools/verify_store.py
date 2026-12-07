@@ -132,6 +132,55 @@ folder("fastlane/metadata/android/en-US/images/phoneScreenshots", (1080, 1920), 
 play_ratio("fastlane/metadata/android/en-US/images/phoneScreenshots", 2.0)
 folder("fastlane/metadata/android/en-US/images/tenInchScreenshots", (2560, 1440), mode=("RGB", "P"), count=(2, 8), exts=(".png",))
 
+
+
+def fdroid_order():
+    """F-Droid shows a folder's pictures sorted by file name (fdroidserver
+    update.py sorts the paths). Sorted that way, each published picture must
+    be the panel of the same position — compared by what is in it, since the
+    names say nothing about the content any more."""
+    global checked
+    import glob
+    from PIL import ImageChops, ImageStat
+
+    panels = os.path.join(ROOT, "branding/store-panels")
+    locales = {
+        "en": "en-US", "sv": "sv-SE", "ar": "ar", "tr": "tr-TR", "ur": "ur", "id": "id", "de": "de-DE",
+        "fr": "fr-FR", "es": "es-ES", "ru": "ru-RU", "bn": "bn-BD", "hi": "hi-IN", "zh": "zh-CN",
+    }
+    small = {}
+
+    def thumb(f):
+        if f not in small:
+            small[f] = Image.open(f).convert("RGB").resize((135, 240))
+        return small[f]
+
+    def apart(a, b):
+        return sum(ImageStat.Stat(ImageChops.difference(thumb(a), thumb(b))).mean) / 3
+
+    def built(set_, lang, pattern="*.png"):
+        return sorted(glob.glob(os.path.join(panels, set_, lang, pattern)))
+
+    for lang, locale in locales.items():
+        phone = built("fdroid-en", "en") if lang == "en" else built("play-phone", lang) + built("fdroid-phone", lang, "*_devices.png")[:1]
+        for slot, want in (("phoneScreenshots", phone), ("tenInchScreenshots", built("play-tablet", lang))):
+            rel = "fastlane/metadata/android/%s/images/%s" % (locale, slot)
+            have = sorted(glob.glob(os.path.join(ROOT, rel, "*.png")))
+            if not want or not have:
+                continue  # a language whose panels are not built here
+            if len(have) != len(want):
+                problems.append("%s holds %d pictures for %d panels" % (rel, len(have), len(want)))
+                continue
+            for h, w in zip(have, want):
+                checked += 1
+                nearest = min(want, key=lambda x: apart(h, x))
+                if nearest != w:
+                    problems.append("%s/%s shows %s where F-Droid's order wants %s" % (
+                        rel, os.path.basename(h), os.path.basename(nearest), os.path.basename(w)))
+
+
+fdroid_order()
+
 if problems:
     print("%d problem(s) across %d files:\n" % (len(problems), checked))
     for p in problems:

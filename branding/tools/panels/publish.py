@@ -53,8 +53,16 @@ def clear(d, pattern='*'):
 # order, as PNG; a set longer than the names adds new ones after them.
 FDROID_NAMES = {
     'phoneScreenshots': ['1_home', '2_mushaf', '3_month', '4_duas', '5_tasbih', '6_journal', '7_qibla', '8_qibla', '9_hifz'],
-    'tenInchScreenshots': ['1_home', '2_spread', '3_month', '4_duas', '5_journal', '6_month'],
+    'tenInchScreenshots': ['1_home', '2_spread', '3_month', '4_duas', '5_journal', '6_month', '7_devices'],
 }
+# THE ORDER ON THE LISTING IS THE NAMES' ORDER. fdroidserver lists a folder
+# with Python's sorted() on the path (update.py, ingest_screenshots_from_repo_dir)
+# and the index, the website and every client show that order. So panel i goes
+# out under the i-th name of the sorted list, and a name is only ever added
+# where it sorts after the last one ('10_x' sorts before '2_x': keep to one
+# digit, or a letter after it).
+for _names in FDROID_NAMES.values():
+    assert _names == sorted(_names), 'F-Droid shows screenshots in sorted order: keep this list sorted'
 
 
 # en-US alone holds four more names, left from before 2.36 and never deleted
@@ -90,9 +98,18 @@ def android():
                 assert len(en13) == len(FDROID_EN_NAMES), 'fdroid-en must have one panel per en-US name'
                 assert FDROID_EN_NAMES == sorted(FDROID_EN_NAMES)
                 files, names = en13, FDROID_EN_NAMES
+            if len(files) > len(names):
+                # A new name is on the listing for good and decides where the
+                # picture is shown: it is chosen, not made up here.
+                raise SystemExit('%s %s: %d panels for %d names. Add a name to FDROID_NAMES that sorts after %r, '
+                                 'and to __tests__/fdroidScreenshotNames.test.ts.' % (lang, slot, len(files), len(names), names[-1]))
+            if len(files) < len(names) and files:
+                # Fewer panels than names would leave an old picture under the
+                # unused names, where F-Droid keeps showing it.
+                raise SystemExit('%s %s: %d panels for %d names. F-Droid keeps every name it has served: '
+                                 'each one needs a panel.' % (lang, slot, len(files), len(names)))
             for i, f in enumerate(files):
-                stem = names[i] if i < len(names) else '%d_%s' % (i + 1, os.path.basename(f)[3:-4])
-                png_small(f, os.path.join(base, slot, stem + '.png'))
+                png_small(f, os.path.join(base, slot, names[i] + '.png'))
         feat = os.path.join(P, 'play-feature', lang, '01_feature.png')
         if os.path.exists(feat):
             Image.open(feat).convert('RGB').save(os.path.join(base, 'featureGraphic.png'))
