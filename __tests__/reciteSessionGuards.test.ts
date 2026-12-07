@@ -2,6 +2,8 @@
  * The app never listens to itself, and the screen stays awake while it
  * listens (recite/sessionGuards.ts; uses-plan §4.5.3, §4.5.6).
  */
+import { readFileSync } from 'fs';
+import path from 'path';
 import { installSessionGuards } from '../src/quran/recite/sessionGuards';
 import type { SessionSnapshot } from '../src/quran/recite/session';
 
@@ -85,8 +87,7 @@ test('the screen is held awake from the first moment to the end, once', () => {
 });
 
 describe('where and how the microphone is opened', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const read = (p: string) => require('fs').readFileSync(require('path').join(__dirname, '..', p), 'utf8') as string;
+  const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
   test('not on the Mac: nothing there has been measured (plan §8)', () => {
     expect(read('src/native/mihrabRecite.ts')).toContain("Platform.OS === 'ios' && !isMacCatalyst");
