@@ -39,6 +39,19 @@ show the Play phone panels by position (`PHONE_PANELS` in
 `scripts/build-site.js`, the alt text in `README.md`): change both when the
 order changes, and bump `SHOT_V`.
 
+**The recite retake (2026-12-07).** A `recite` panel in `_phone.mjs`
+(`listen-memory` in front of `listen-mushaf`), fourth on Play and the App
+Store, where `remember` made room on both (Play takes eight, Apple ten).
+Retaken on both phones: `mushaf` (tajweed colours on, a recitation playing
+so a word is lit: `mihrab://read/67?initialPage=562&playFromAyah=3`),
+`hifz` and `quran-recommended`; new: `listen-mushaf`, `listen-memory`,
+`listen-verses`, `verse-by-verse`, `word-by-word` (the last three are in
+no panel yet). Listening was driven by the debug feed (a recitation file
+in place of the microphone, with 0.9 s between ayahs), on debug builds
+with `LogBox.ignoreAllLogs(true)` put at the top of `index.js` for the
+session and taken out again. `appstore-header` and `appstore-search` show
+`hifz` and were rebuilt.
+
 **What 2.40.0 made stale** was every capture showing Today or the tab bar
 (five tabs with Hadith; Settings behind a cog): `home-sunset`, `home-night`,
 `minimal-dawn`, `log`, `tasbih`, `quran-recommended` on the phones, `home`
