@@ -52,6 +52,14 @@ with `LogBox.ignoreAllLogs(true)` put at the top of `index.js` for the
 session and taken out again. `appstore-header` and `appstore-search` show
 `hifz` and were rebuilt.
 
+F-Droid's en-US phone listing serves thirteen names, not nine: `2_quran`,
+`3_duas`, `4_tasbih` and `5_fasting` from before 2.36 were never deleted.
+Rather than ask an admin to remove them, `sets/fdroid-en.mjs` builds
+thirteen English panels and `publish.py` writes them under those thirteen
+names in F-Droid's (alphabetical) order, so every picture F-Droid shows is
+a current one. Build it with `node branding/tools/panels/build.mjs fdroid-en`
+before `publish.py`; the other languages keep their nine.
+
 **What 2.40.0 made stale** was every capture showing Today or the tab bar
 (five tabs with Hadith; Settings behind a cog): `home-sunset`, `home-night`,
 `minimal-dawn`, `log`, `tasbih`, `quran-recommended` on the phones, `home`

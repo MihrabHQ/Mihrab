@@ -57,6 +57,16 @@ FDROID_NAMES = {
 }
 
 
+# en-US alone holds four more names, left from before 2.36 and never deleted
+# by F-Droid: sorted as F-Droid lists them, each carrying the panel of the
+# same position in sets/fdroid-en.mjs, so no stale picture is left and no
+# cleanup request is needed.
+FDROID_EN_NAMES = [
+    '1_home', '2_mushaf', '2_quran', '3_duas', '3_month', '4_duas', '4_tasbih',
+    '5_fasting', '5_tasbih', '6_journal', '7_qibla', '8_qibla', '9_hifz',
+]
+
+
 def png_small(src, dst):
     """A PNG, quantised (pngquant) to keep the repository light."""
     os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -75,6 +85,11 @@ def android():
                 extra = sorted(glob.glob(os.path.join(P, 'fdroid-phone', lang, '*_devices.png')))
                 files += extra[:1]
             names = FDROID_NAMES[slot]
+            en13 = sorted(glob.glob(os.path.join(P, 'fdroid-en', 'en', '*.png')))
+            if slot == 'phoneScreenshots' and lang == 'en' and en13:
+                assert len(en13) == len(FDROID_EN_NAMES), 'fdroid-en must have one panel per en-US name'
+                assert FDROID_EN_NAMES == sorted(FDROID_EN_NAMES)
+                files, names = en13, FDROID_EN_NAMES
             for i, f in enumerate(files):
                 stem = names[i] if i < len(names) else '%d_%s' % (i + 1, os.path.basename(f)[3:-4])
                 png_small(f, os.path.join(base, slot, stem + '.png'))

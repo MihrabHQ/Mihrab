@@ -111,6 +111,28 @@ export function phonePanels({ kind, raw, extra = {}, tabletKind = 'ipad', tablet
         </div>
       `,
     },
+    // The verse view: the translation under each āyah, and word by word.
+    verses: {
+      id: 'verses',
+      html: ({ u, t }) => `
+        ${words(u, { limit: 56, eyebrow: t('verses.eyebrow'), title: t('verses.title'), sub: t('verses.sub') })}
+        <div class="lower">
+        ${device({ kind, img: s('word-by-word'), x: u * 48, y: u * 64, w: u * 48, rot: 6, z: 1 })}
+        ${device({ kind, img: s('verse-by-verse'), x: u * 5, y: u * 58, w: u * 52, rot: -4, z: 2 })}
+        </div>
+      `,
+    },
+    // The month to print or share, beside the log.
+    month: {
+      id: 'month',
+      html: ({ u, t }) => `
+        ${words(u, { limit: 56, eyebrow: t('month.eyebrow'), title: t('month.title'), sub: t('month.sub') })}
+        <div class="lower">
+        ${device({ kind, img: s('log'), x: u * 48, y: u * 64, w: u * 48, rot: 6, z: 1 })}
+        ${device({ kind, img: s('month'), x: u * 5, y: u * 58, w: u * 52, rot: -4, z: 2 })}
+        </div>
+      `,
+    },
     tilawah: {
       id: 'tilawah',
       html: ({ u, t }) => `

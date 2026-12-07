@@ -126,7 +126,9 @@ for rel, size, mode in (
 # The panel sizes, not the raw capture sizes. F-Droid has no cap of eight,
 # so the phone folder carries a ninth (the every-device panel). Names in
 # these folders must stay stable — see the note in panels/publish.py.
-folder("fastlane/metadata/android/en-US/images/phoneScreenshots", (1080, 1920), mode=("RGB", "P"), count=(2, 9), exts=(".png",))
+# en-US carries thirteen: four names F-Droid still serves from before 2.36,
+# each given a current panel (FDROID_EN_NAMES). Play reads store-panels.
+folder("fastlane/metadata/android/en-US/images/phoneScreenshots", (1080, 1920), mode=("RGB", "P"), count=(2, 13), exts=(".png",))
 play_ratio("fastlane/metadata/android/en-US/images/phoneScreenshots", 2.0)
 folder("fastlane/metadata/android/en-US/images/tenInchScreenshots", (2560, 1440), mode=("RGB", "P"), count=(2, 8), exts=(".png",))
 
