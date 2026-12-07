@@ -120,6 +120,22 @@ export function useAyahsRecite(surah: number) {
 export const continueRecite = () => void appReciteSession()?.continueRecite();
 export const dismissContinue = () => appReciteSession()?.dismissResumable();
 
+/**
+ * A tap on an āyah of the muṣḥaf while it listens: "I am here" — the place
+ * goes to the start of that āyah (session.placeAt). Answers whether the tap
+ * was taken, so the reader knows not to open the āyah's sheet as well.
+ */
+export function placeMushafReciteAt(surah: number, ayah: number): boolean {
+  const session = appReciteSession();
+  const snap = session?.getSnapshot();
+  if (!session || snap?.where?.kind !== 'mushaf') return false;
+  if (snap.phase !== 'finding' && snap.phase !== 'listening' && snap.phase !== 'paused') return false;
+  // Taken even when the āyah is outside the pages listened to: a sheet
+  // opening over a sitting is never what the tap meant.
+  session.placeAt(surah, ayah);
+  return true;
+}
+
 /** The page a sitting on the muṣḥaf can be continued on: where the voice last was. */
 export function mushafResumePage(r: SessionSnapshot['resumable']): number | null {
   if (r?.where.kind !== 'mushaf') return null;
@@ -259,12 +275,14 @@ export function ReciteAyahsBar(props: {
   };
   /** "Continue from āyah 7" / "Continue on page 587", when a sitting can be taken up here. */
   resume?: string | null;
+  /** A tap on an āyah sets the place here (the muṣḥaf): the bar says so while it is finding. */
+  canPlace?: boolean;
   bottom: number;
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const { recite } = props;
-  const line = useReciteLine(recite.snap, { fromMemory: recite.hidden }) ?? t('recite.following', 'Following your recitation');
+  const line = useReciteLine(recite.snap, { fromMemory: recite.hidden, canPlace: props.canPlace }) ?? t('recite.following', 'Following your recitation');
   // The room this bar takes is the reader's to give (barRoom.ts): none when
   // nothing is drawn, and none once the bar is gone.
   const drawn = recite.active || Boolean(recite.snap?.reason) || Boolean(props.resume);

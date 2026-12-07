@@ -833,6 +833,7 @@ export function MushafSurahScreen({
       {reciteOn ? (
         <ReciteAyahsBar
           recite={recite}
+          canPlace
           bottom={insets.bottom}
           // Offered on the page the voice was last on, or the one before it.
           resume={

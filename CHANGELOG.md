@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- Recite on the muṣḥaf: tap an āyah while it listens to put the place there. Before your voice is found it begins from that āyah; tapped ahead, what you stepped over is not counted as missed; tapped behind, it is a retake from there. The bar says so while it is finding your place.
 - Recite on the muṣḥaf: pressing "Hide" or turning the page before the first word is heard no longer fixes the sitting to the top of the page. It goes on finding where you begin.
 - Recite on the muṣḥaf: "Hide" now blanks the words still to come. It changed the bar and nothing on the page.
 - Muṣḥaf: the listening bar no longer covers the last lines of the page in landscape or fullscreen. The page now ends above the bar, which takes the page slider's place while it is up.

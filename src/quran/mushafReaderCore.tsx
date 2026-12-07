@@ -11,6 +11,7 @@ import type { WordInk } from './ayahMarks';
 import { useReciteSnapshot } from './recite/sessionStore';
 import { makeWordInk, pageOfWord, pagesOfWords } from './recite/mushafRecite';
 import { usePageReviewHold } from './recite/pageReviewHold';
+import { placeMushafReciteAt } from './recite/ayahsRecite';
 import React, {
   useDeferredValue,
   useCallback,
@@ -667,6 +668,9 @@ export function useMushafReaderCore({
   const [sheetScrollAudio, setSheetScrollAudio] = useState(false);
 
   const openSelection = useCallback((ref: AyahRef, page: number, word?: number, wordAsked?: boolean) => {
+    // WHILE THE MUṢḤAF LISTENS, A TAP ON AN ĀYAH IS "I AM HERE": the place
+    // goes to the start of that āyah and no sheet opens over the sitting.
+    if (!wordAsked && placeMushafReciteAt(ref.surah, ref.ayah)) return;
     setSelected(
       word != null
         ? { surah: ref.surah, ayah: ref.ayah, page, word, ...(wordAsked ? { wordAsked } : {}) }

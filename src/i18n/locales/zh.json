@@ -3719,6 +3719,7 @@
     "confirmNote": "Mihrab 已经听到了，但你在说明情况之前就离开了。",
     "following": "正在跟随你的诵读",
     "finding": "正在寻找你的位置…",
+    "findingTap": "开始诵读，或轻点某一节从那里开始",
     "paused": "已暂停",
     "barA11y": "诵读聆听",
     "eyeShow": "显示经文",

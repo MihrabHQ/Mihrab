@@ -27,6 +27,11 @@ export type MarkExtras = {
   stuckIn?: ReadonlySet<number>;
   /** Words passed while the reciter was silent: a jump over a gap, never "taken". */
   silentPassed?: ReadonlySet<number>;
+  /**
+   * Words the hand stepped over (a tap on a later āyah: "I am here"). They
+   * were not attempted, so they are neither faint nor a miss.
+   */
+  skipped?: ReadonlySet<number>;
   /** Start anywhere: words before the first heard one were not begun. */
   startAnywhere?: boolean;
   /** Everything was recited (the span's end was reached or the reciter stopped there). */
@@ -68,6 +73,9 @@ export function marksOf(
     for (let i = k; i < j; i++) state[i] = lone ? 'taken' : 'muted';
     k = j;
   }
+  extra.skipped?.forEach(i => {
+    if (i >= 0 && i < n && (state[i] === 'muted' || state[i] === 'taken')) state[i] = 'hidden';
+  });
   extra.peeked?.forEach(i => {
     if (i >= 0 && i < n && state[i] !== 'heard') state[i] = 'peeked';
   });

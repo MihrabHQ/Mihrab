@@ -323,6 +323,52 @@ describe('the hand', () => {
   });
 });
 
+describe('the hand sets the place ("I am here")', () => {
+  const MUSHAF: ReciteWhere = { kind: 'mushaf', pages: [604] };
+  const at = (t: ReturnType<typeof setup>) => t.s.getSnapshot().cursor;
+
+  test('before the voice is found: listening from the āyah tapped, nothing before it marked', async () => {
+    const t = setup(IKHLAS_WORDS, {}, true);
+    await t.s.startRecite(MUSHAF);
+    expect(t.s.placeAt(112, 3)).toBe(true);
+    expect(t.s.getSnapshot().phase).toBe('listening');
+    expect(at(t)).toMatchObject({ surah: 112, ayah: 3, position: 1 });
+    const a = t.s.getSnapshot().ayahs;
+    expect([a.get('112:1'), a.get('112:2')]).toEqual(['unchecked', 'unchecked']);
+  });
+
+  test('forward: the words stepped over are not a miss', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.placeAt(112, 4);
+    expect(at(t)).toMatchObject({ ayah: 4, position: 1 });
+    const s = t.s.getSnapshot();
+    expect(['112:1', '112:2', '112:3'].map(k => s.ayahs.get(k))).toEqual(['unchecked', 'unchecked', 'unchecked']);
+    expect(s.words.filter(w => w.state === 'muted')).toHaveLength(0);
+  });
+
+  test('back: a retake — what was heard from there on is to be heard again', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    const all = windowsOf(IKHLAS);
+    t.play(all.slice(0, Math.floor(all.length * 0.7)));
+    expect(t.s.getSnapshot().words.some(w => w.ayah === 2 && w.state === 'heard')).toBe(true);
+    expect(t.s.placeAt(112, 2)).toBe(true);
+    const s = t.s.getSnapshot();
+    expect(at(t)).toMatchObject({ ayah: 2, position: 1 });
+    expect(s.words.filter(w => w.ayah >= 2).every(w => w.state === 'hidden')).toBe(true);
+    expect(s.words.filter(w => w.ayah === 1).every(w => w.state === 'heard')).toBe(true);
+  });
+
+  test('an āyah outside the span, or no sitting: nothing happens', async () => {
+    const t = setup(IKHLAS_WORDS);
+    expect(t.s.placeAt(112, 1)).toBe(false);
+    await t.s.startRecite(REVIEW);
+    expect(t.s.placeAt(2, 255)).toBe(false);
+    expect(at(t)).toMatchObject({ ayah: 1, position: 1 });
+  });
+});
+
 describe('continuing a sitting that ended unasked (plan E10)', () => {
   test('taken up where it was: the same place, what was heard still heard, the marks kept', async () => {
     const t = setup(IKHLAS_WORDS);

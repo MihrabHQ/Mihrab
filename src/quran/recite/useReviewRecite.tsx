@@ -294,7 +294,7 @@ export function ReciteMicButton(props: {
 /** The line under the title while listening, or why it is not. */
 export function useReciteLine(
   snap: ReturnType<typeof useReviewRecite>['snap'],
-  opts: { fromMemory?: boolean } = { fromMemory: true },
+  opts: { fromMemory?: boolean; /** A tap on an āyah sets the place (the muṣḥaf). */ canPlace?: boolean } = { fromMemory: true },
 ): string | null {
   const { t } = useTranslation();
   if (!snap) return null;
@@ -306,7 +306,9 @@ export function useReciteLine(
   if (snap.phase === 'preparing') return t('recite.preparing', 'Getting ready to listen…');
   if (snap.phase === 'paused') return t('recite.paused', 'Paused');
   if ((snap.phase === 'finding' || snap.phase === 'listening') && snap.stillReciting) return t('recite.stillReciting', 'Still reciting?');
-  if (snap.phase === 'finding') return t('recite.finding', 'Finding your place…');
+  if (snap.phase === 'finding') {
+    return opts.canPlace ? t('recite.findingTap', 'Recite, or tap an āyah to begin there') : t('recite.finding', 'Finding your place…');
+  }
   if (snap.phase === 'listening' && snap.stepAside) return t('recite.notWorkingHere', "Listening isn't working well here.");
   if (snap.phase === 'listening') {
     if (opts.fromMemory === false) return snap.stuck ? t('recite.finding', 'Finding your place…') : t('recite.following', 'Following your recitation');

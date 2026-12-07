@@ -130,6 +130,8 @@ export function createSession(deps: SessionDeps) {
   let subs: (() => void)[] = [];
   const peeked = new Set<number>(), hinted = new Set<number>(), stuckIn = new Set<number>();
   const silentPassed = new Set<number>();
+  /** Words stepped over by hand (`placeAt`): not attempted, so not a miss. */
+  const skipped = new Set<number>();
   let saidItTaps = 0, stucks = 0;
   let ayahs = new Map<string, AyahMark>();
   // Speech: (time, loudness) of every 100 ms frame seen, the loudest kept as the reference.
@@ -142,7 +144,7 @@ export function createSession(deps: SessionDeps) {
   // the hour so "Continue from…" can take it up where it was (plan E10).
   type Saved = {
     where: ReciteWhere; words: ExpectedWord[]; heard: boolean[]; cursor: number; anywhere: boolean;
-    ayahs: Map<string, AyahMark>; peeked: number[]; hinted: number[]; stuckIn: number[]; silentPassed: number[];
+    ayahs: Map<string, AyahMark>; peeked: number[]; hinted: number[]; stuckIn: number[]; silentPassed: number[]; skipped: number[];
   };
   let saved: Saved | null = null;
   let resumeTimer: unknown = null;
@@ -178,7 +180,7 @@ export function createSession(deps: SessionDeps) {
   function publish(finished = false) {
     if (!follower) return;
     const m = marksOf(words, heardOf(follower), cursorOf(follower), {
-      peeked, hinted, stuckIn, silentPassed, startAnywhere: anywhere, finished,
+      peeked, hinted, stuckIn, silentPassed, skipped, startAnywhere: anywhere, finished,
     });
     for (const [key, mark] of m.ayahs) {
       const prev = ayahs.get(key);
@@ -297,7 +299,7 @@ export function createSession(deps: SessionDeps) {
       forget();
       saved = {
         where: snap.where, words, heard: heardOf(follower).map(h => h !== null), cursor: cursorOf(follower), anywhere,
-        ayahs: new Map(ayahs), peeked: [...peeked], hinted: [...hinted], stuckIn: [...stuckIn], silentPassed: [...silentPassed],
+        ayahs: new Map(ayahs), peeked: [...peeked], hinted: [...hinted], stuckIn: [...stuckIn], silentPassed: [...silentPassed], skipped: [...skipped],
       };
       // The offer goes by itself after the hour: no screen has to read a clock.
       resumeTimer = clock.setTimeout(() => {
@@ -369,6 +371,7 @@ export function createSession(deps: SessionDeps) {
       restore.hinted.forEach(i => hinted.add(i));
       restore.stuckIn.forEach(i => stuckIn.add(i));
       restore.silentPassed.forEach(i => silentPassed.add(i));
+      restore.skipped.forEach(i => skipped.add(i));
       ayahs = new Map(restore.ayahs);
     }
     subs = [
@@ -438,6 +441,8 @@ export function createSession(deps: SessionDeps) {
       // carrying that over fixed the sitting to the top of the page — Hide
       // pressed, or a page turned, before the first word was heard.
       const at = follower.finding ? null : cursorKey();
+      const keyAt = (i: number) => `${words[i].surah}:${words[i].ayah}:${words[i].position}`;
+      const skippedBefore = new Set([...skipped].filter(i => i < words.length).map(keyAt));
       const heardBefore = new Map<string, number>();
       heardOf(follower).forEach((h, i) => {
         if (h !== null) heardBefore.set(`${words[i].surah}:${words[i].ayah}:${words[i].position}`, h);
@@ -457,7 +462,8 @@ export function createSession(deps: SessionDeps) {
         follower.lastProgress = elapsed();
       }
       anywhere = idx < 0;
-      peeked.clear(); hinted.clear(); stuckIn.clear(); silentPassed.clear();
+      peeked.clear(); hinted.clear(); stuckIn.clear(); silentPassed.clear(); skipped.clear();
+      if (idx >= 0) w.forEach((x, i) => { if (skippedBefore.has(`${x.surah}:${x.ayah}:${x.position}`)) skipped.add(i); });
       set({ where });
       publish();
     },
@@ -484,6 +490,41 @@ export function createSession(deps: SessionDeps) {
       saidItIndex(
         words.findIndex(w => w.surah === surah && w.ayah === ayah && (w.position === position || (w.also ?? []).includes(position))),
       );
+    },
+    /**
+     * "I am here": the hand puts the place at the start of an āyah — before
+     * the voice has been found, or when the follower is somewhere else.
+     *
+     * Forward, the words stepped over were not attempted: they are not a
+     * miss. Back, it is a retake: what was heard from there on is to be
+     * heard again. Either way the follower starts clean at the word, with
+     * the full relocate patience before it may decide otherwise.
+     * Answers whether the āyah is in the span.
+     */
+    placeAt(surah: number, ayah: number): boolean {
+      if (!follower || (snap.phase !== 'finding' && snap.phase !== 'listening' && snap.phase !== 'paused')) return false;
+      const idx = words.findIndex(w => w.surah === surah && w.ayah === ayah);
+      if (idx < 0) return false;
+      const was = cursorOf(follower);
+      const f = follower;
+      const begun = !f.finding;
+      if (begun && idx > was) {
+        for (let i = was; i < idx; i++) if (f.heardAt[f.pre + i] === null) skipped.add(i);
+      }
+      for (let i = idx; i < words.length; i++) {
+        f.heardAt[f.pre + i] = null;
+        skipped.delete(i); stuckIn.delete(i); silentPassed.delete(i);
+      }
+      f.cursor = f.pre + idx;
+      f.finding = false;
+      f.lastProgress = elapsed();
+      f.bestPartial = 0;
+      f.prevOk = new Set();
+      f.relocPrev = null;
+      lastTouchMs = clock.now();
+      set({ stuck: false, stillReciting: false });
+      publish();
+      return true;
     },
     /** "Continue from…": the sitting that ended unasked, taken up where it was. */
     async continueRecite(): Promise<void> {
