@@ -23,6 +23,9 @@ written and are not repeated. This one changes four things and adds one:
 
 Progress goes in `docs/quran-recite-progress.md`, as before.
 
+**How to build it** — every file, type, constant, state and test, in
+order — is `docs/quran-recite-build.md`.
+
 ---
 
 ## 1. The model
