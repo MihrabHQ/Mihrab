@@ -50,4 +50,8 @@ describe('the muṣḥaf from memory blanks words, not only medallions', () => {
     expect(page).not.toContain('w.isEnd ? inkAt(piece.index) : null');
     expect(page.split('const medallion = inkAt(piece.index);').length - 1).toBe(2);
   });
+
+  it('a medallion asks the word ink first, so one not reached stays blank under a reading marker', () => {
+    expect(page).toContain('wordInk?.(w.surah, w.ayah, MEDALLION) ?? (endInk ? endInk(w.surah, w.ayah) : null)');
+  });
 });

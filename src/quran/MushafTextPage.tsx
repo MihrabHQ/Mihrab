@@ -78,7 +78,7 @@ import {
   type MushafLine,
   type MushafWord,
 } from './mushafLayout';
-import type { AyahEndInk, AyahTint, WordInk } from './ayahMarks';
+import { MEDALLION, type AyahEndInk, type AyahTint, type WordInk } from './ayahMarks';
 import { useActiveWordOn, wordCode } from './audio/activeWordStore';
 import { BasmalahRow, SurahBandRow } from './mushafOrnaments';
 import { FONTS } from '../theme/typography';
@@ -253,8 +253,12 @@ function MushafTextPage({
   };
   // Only the medallion carries ink; every other word answers null, so a
   // line with no marker on it keeps an empty marks string.
-  const inkOf = (w: MushafWord): string | null =>
-    endInk && w.isEnd ? endInk(w.surah, w.ayah) : !w.isEnd && wordInk ? wordInk(w.surah, w.ayah, w.position) : null;
+  // From memory, a medallion not reached is blank with its words — and that
+  // wins over the reading marker's ink, which would bring it back.
+  const inkOf = (w: MushafWord): string | null => {
+    if (!w.isEnd) return wordInk ? wordInk(w.surah, w.ayah, w.position) : null;
+    return wordInk?.(w.surah, w.ayah, MEDALLION) ?? (endInk ? endInk(w.surah, w.ayah) : null);
+  };
 
   // The plates are set by their own rules — see `lineSpaceEm`.
   const framed = isFramedPage(page);

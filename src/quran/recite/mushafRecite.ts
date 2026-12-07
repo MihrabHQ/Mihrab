@@ -14,7 +14,7 @@
  */
 import { findPageForAyah } from '../pages';
 import { getPageLayout } from '../mushafLayout';
-import type { WordInk } from '../ayahMarks';
+import { MEDALLION, type WordInk } from '../ayahMarks';
 import type { ExpectedWord } from './expected';
 import type { WordState } from './marks';
 
@@ -88,7 +88,18 @@ export function makeWordInk(
   }
   const ahead = (s: number, a: number, p: number) =>
     cursor == null || s > cursor.surah || (s === cursor.surah && (a > cursor.ayah || (a === cursor.ayah && p >= cursor.position)));
+  // The āyahs recited here: a medallion outside them (a review's page
+  // around its portion) is left as it is.
+  const mine = new Set(words.map(w => `${w.surah}:${w.ayah}`));
   return (s, a, p) => {
+    if (p === MEDALLION) {
+      // An āyah's number shows from the āyah being recited back; the ones
+      // not reached are blank with their words. Before the place is found
+      // there is no such āyah, and none shows.
+      if (!mine.has(`${s}:${a}`)) return null;
+      const reached = cursor != null && (s < cursor.surah || (s === cursor.surah && a <= cursor.ayah));
+      return reached ? null : 'transparent';
+    }
     const st = states.get(`${s}:${a}:${p}`);
     if (st === undefined && outside === 'faint') return mutedInk;
     if (st === 'heard' || st === 'taken' || st === 'peeked') return null;

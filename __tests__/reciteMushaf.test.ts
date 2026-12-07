@@ -62,4 +62,16 @@ describe('from memory on the page', () => {
     const found = makeWordInk([w(2, 1, 'heard')], { surah: 67, ayah: 2, position: 2 }, 'MUTED');
     expect(found(67, 1, 4)).toBeNull();
   });
+
+  test("an āyah's number shows from the āyah being recited back, never over what is still to come", () => {
+    const page = [w(1, 1, 'heard'), w(2, 1, 'hidden'), w(3, 1, 'hidden')];
+    const ink = makeWordInk(page, { surah: 67, ayah: 2, position: 1 }, 'MUTED');
+    expect(ink(67, 1, 0)).toBeNull();
+    expect(ink(67, 2, 0)).toBeNull();
+    expect(ink(67, 3, 0)).toBe('transparent');
+    // Before the place is found there is no such āyah.
+    expect(makeWordInk(page, null, 'MUTED')(67, 1, 0)).toBe('transparent');
+    // A review's page around its portion keeps its numbers.
+    expect(makeWordInk(page, null, 'MUTED', 'faint')(67, 9, 0)).toBeNull();
+  });
 });
