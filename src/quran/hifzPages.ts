@@ -24,7 +24,7 @@
  * scale that moved with the reader's riwayah would cut the same range
  * differently on two phones.
  */
-import { ayahAtIndex, ayahCount, ayahIndexOf, TOTAL_AYAHS } from './ayahIndex';
+import { ayahCount, ayahIndexOf, TOTAL_AYAHS } from './ayahIndex';
 
 const data = require('./data/pages.json') as {
   pages: Array<{ page: number; start: { surah: number; ayah: number } }>;

@@ -8,7 +8,6 @@ import { PERSONAS, simulate, table } from '../tools/hifz-sim/sim';
 describe('a year of Hifz, by reader', () => {
   const reports = PERSONAS.map(p => simulate(p));
   if (process.env.HIFZ_SIM_PRINT) {
-    // eslint-disable-next-line no-console
     console.log(`\n${table(reports)}\n`);
   }
   it('plays every reader to the end', () => {

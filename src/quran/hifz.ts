@@ -24,7 +24,7 @@
  * the day, so the tests can hold any date.
  */
 import { ayahAtIndex, ayahCount, ayahIndexOf, TOTAL_AYAHS } from './ayahIndex';
-import { hifzCellOf, hifzPagesOf, hifzPieces, sameHifzCell } from './hifzPages';
+import { hifzPagesOf, hifzPieces, sameHifzCell } from './hifzPages';
 import { mergeRemovals, removedAfter } from './quranState';
 import type { Removal } from './quranTypes';
 
