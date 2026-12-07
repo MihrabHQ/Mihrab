@@ -97,6 +97,24 @@ describe('where and how the microphone is opened', () => {
     const swift = read('ios/PrayerApp/MihrabRecite.swift');
     expect(swift).toContain('setCategory(.record, mode: .measurement, options: [])');
     expect(swift).not.toMatch(/playAndRecord|allowBluetooth/);
-    expect(swift).toContain('setCategory(b.0, mode: b.1, options: b.2)');
+    expect(swift).toMatch(/setCategory\(\s*AVAudioSession\.Category\(rawValue: category\)/);
+  });
+
+  test('a module registered at +load stores no resilient types (launch crash)', () => {
+    // RCT_EXPORT_MODULE registers the class in +load, so its metadata is built
+    // non-lazily; a stored `Date?` (or a tuple of AVAudioSession types) made
+    // that a resilient layout and aborted every launch.
+    const swift = read('ios/PrayerApp/MihrabRecite.swift');
+    expect(swift).not.toMatch(/private var \w+:\s*Date\??/);
+    expect(swift).not.toMatch(/private var \w+:\s*\(AVAudioSession/);
+  });
+
+  test('the debug feed exists only in debug builds and never opens the microphone', () => {
+    const swift = read('ios/PrayerApp/MihrabRecite.swift');
+    const outside = swift.replace(/#if DEBUG[\s\S]*?#endif/g, '').replace(/\/\/.*$/gm, '');
+    expect(outside).not.toMatch(/feed/i);
+    const start = swift.indexOf('if let f = MihrabRecite.debugFeed()');
+    expect(start).toBeGreaterThan(0);
+    expect(start).toBeLessThan(swift.indexOf('AVAudioEngine()'));
   });
 });

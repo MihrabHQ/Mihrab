@@ -41,18 +41,37 @@ class MihrabRecite: RCTEventEmitter {
   private var written = 0
   private var lastScored = 0
   private var reference = 0.02
-  private var zeroSince: Date?
+  /// Seconds since 1970 when the input first went silent (a Double, not a
+  /// Date: see `beforeCategory` on why this class keeps plain stored types).
+  private var zeroSince: Double?
   private var levelSum = 0.0
   private var levelCount = 0
 
   private var engine: AVAudioEngine?
+  #if DEBUG
+  /// DEBUG BUILDS ONLY: a recitation read in place of the microphone (see `debugFeed`).
+  private var feed: [Float]? = nil
+  private var feedAt = 0
+  private var feedTimer: DispatchSourceTimer?
+  /// Its own queue: on `queue` it would wait behind every model run and
+  /// arrive slower than speech.
+  private let feedQueue = DispatchQueue(label: "mihrab.recite.feed")
+  #endif
   private var converter: AVAudioConverter?
   private var timer: DispatchSourceTimer?
   private let queue = DispatchQueue(label: "MihrabReciteHop", qos: .userInitiated)
   private var running = false
   private var hasListeners = false
   private var interruption: NSObjectProtocol?
-  private var before: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+  /// The audio session as it was before listening, put back on stop — kept
+  /// as raw values. A stored property of a tuple of AVFAudio's types needs
+  /// its class metadata built at run time, and React Native registers this
+  /// class at load (RCT_EXPORT_MODULE): the app was killed at launch with
+  /// "Swift class MihrabRecite with a metadata initializer is not allowed
+  /// to be non-lazy".
+  private var beforeCategory: String?
+  private var beforeMode: String?
+  private var beforeOptions: UInt = 0
 
   @objc override static func requiresMainQueueSetup() -> Bool { false }
 
@@ -170,7 +189,36 @@ class MihrabRecite: RCTEventEmitter {
       // recitation that is playing), and no Bluetooth option, so a headset is
       // not switched into its call mode — the system's own route is used.
       // What the session was is put back on stop, for the reciter's playback.
-      before = (audio.category, audio.mode, audio.categoryOptions)
+      beforeCategory = audio.category.rawValue
+      beforeMode = audio.mode.rawValue
+      beforeOptions = audio.categoryOptions.rawValue
+      #if DEBUG
+      // The feed does not touch the microphone at all: a simulator reaching
+      // the Mac's input can stall in coreaudiod and abort the app.
+      if let f = MihrabRecite.debugFeed() {
+        resetRing()
+        feed = f
+        feedAt = 0
+        let chunk = MihrabRecite.sr / 10
+        let ft = DispatchSource.makeTimerSource(queue: feedQueue)
+        ft.schedule(deadline: .now(), repeating: .milliseconds(100), leeway: .milliseconds(5))
+        ft.setEventHandler { [weak self] in
+          guard let self = self, self.running, let f = self.feed else { return }
+          var part = [Float](repeating: 0, count: chunk)
+          for i in 0..<chunk {
+            part[i] = self.feedAt < f.count ? f[self.feedAt] : Float.random(in: -0.0002...0.0002)
+            self.feedAt += 1
+          }
+          part.withUnsafeMutableBufferPointer { self.ingest($0.baseAddress!, chunk) }
+        }
+        feedTimer = ft
+        running = true
+        ft.resume()
+        startHops(hopMs, perPause)
+        resolve(nil)
+        return
+      }
+      #endif
       try audio.setCategory(.record, mode: .measurement, options: [])
       try audio.setActive(true, options: [])
       let engine = AVAudioEngine()
@@ -181,12 +229,7 @@ class MihrabRecite: RCTEventEmitter {
             let converter = AVAudioConverter(from: inFormat, to: outFormat)
       else { reject("no-input", "no-input", nil); return }
       self.converter = converter
-      lock.lock()
-      ring = [Float](repeating: 0, count: MihrabRecite.sr * MihrabRecite.ringSeconds)
-      written = 0
-      lastScored = 0
-      lock.unlock()
-      zeroSince = nil
+      resetRing()
       input.installTap(onBus: 0, bufferSize: 2048, format: inFormat) { [weak self] buffer, _ in
         self?.take(buffer, outFormat)
       }
@@ -198,17 +241,44 @@ class MihrabRecite: RCTEventEmitter {
               AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
         self?.interrupted("call")
       }
-      let timer = DispatchSource.makeTimerSource(queue: queue)
-      timer.schedule(deadline: .now() + .milliseconds(Int(hopMs)), repeating: .milliseconds(Int(hopMs)), leeway: .milliseconds(20))
-      timer.setEventHandler { [weak self] in self?.hop(perPause) }
-      timer.resume()
-      self.timer = timer
+      startHops(hopMs, perPause)
       resolve(nil)
     } catch {
       stopNow()
       reject("busy", "busy", error)
     }
   }
+
+  private func resetRing() {
+    lock.lock()
+    ring = [Float](repeating: 0, count: MihrabRecite.sr * MihrabRecite.ringSeconds)
+    written = 0
+    lastScored = 0
+    lock.unlock()
+    zeroSince = nil
+  }
+
+  private func startHops(_ hopMs: Double, _ perPause: Bool) {
+    let timer = DispatchSource.makeTimerSource(queue: queue)
+    timer.schedule(deadline: .now() + .milliseconds(Int(hopMs)), repeating: .milliseconds(Int(hopMs)), leeway: .milliseconds(20))
+    timer.setEventHandler { [weak self] in self?.hop(perPause) }
+    timer.resume()
+    self.timer = timer
+  }
+
+  #if DEBUG
+  /// DEBUG BUILDS ONLY: a simulator has the Mac's microphone and no reciter
+  /// in front of it. Raw 16 kHz mono float32 (little-endian) samples at
+  /// `Documents/recite-feed.f32` are listened to instead, from the start of
+  /// each session. `xcrun simctl get_app_container booted <id> data`.
+  /// Release builds do not have this code at all.
+  private static func debugFeed() -> [Float]? {
+    guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+          let data = try? Data(contentsOf: docs.appendingPathComponent("recite-feed.f32")) else { return nil }
+    NSLog("MihrabRecite: debug feed, %d s", data.count / 4 / MihrabRecite.sr)
+    return data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+  }
+  #endif
 
   private func take(_ buffer: AVAudioPCMBuffer, _ outFormat: AVAudioFormat) {
     guard let converter = converter else { return }
@@ -227,7 +297,14 @@ class MihrabRecite: RCTEventEmitter {
       return buffer
     }
     guard error == nil, let data = out.floatChannelData?[0] else { return }
-    let n = Int(out.frameLength)
+    ingest(data, Int(out.frameLength))
+  }
+
+  /// 16 kHz samples into the ring, the level meter and the silence check.
+  /// From the microphone, or (debug builds) the feed: a faint hiss once the
+  /// feed has run out, since exact zeros read as "no sound is coming from
+  /// the microphone".
+  private func ingest(_ data: UnsafeMutablePointer<Float>, _ n: Int) {
     var allZero = true
     lock.lock()
     for i in 0..<n {
@@ -245,10 +322,10 @@ class MihrabRecite: RCTEventEmitter {
       levelSum = 0
       levelCount = 0
     }
-    let now = Date()
+    let now = Date().timeIntervalSince1970
     if allZero {
       if let since = zeroSince {
-        if now.timeIntervalSince(since) > 10 {
+        if now - since > 10 {
           emit("reciteSilentInput", [:])
           zeroSince = now
         }
@@ -291,6 +368,11 @@ class MihrabRecite: RCTEventEmitter {
     running = false
     timer?.cancel()
     timer = nil
+    #if DEBUG
+    feedTimer?.cancel()
+    feedTimer = nil
+    feedQueue.sync { feed = nil }
+    #endif
     if let engine = engine {
       engine.inputNode.removeTap(onBus: 0)
       engine.stop()
@@ -302,9 +384,13 @@ class MihrabRecite: RCTEventEmitter {
       interruption = nil
     }
     try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
-    if let b = before {
-      try? AVAudioSession.sharedInstance().setCategory(b.0, mode: b.1, options: b.2)
-      before = nil
+    if let category = beforeCategory, let mode = beforeMode {
+      try? AVAudioSession.sharedInstance().setCategory(
+        AVAudioSession.Category(rawValue: category),
+        mode: AVAudioSession.Mode(rawValue: mode),
+        options: AVAudioSession.CategoryOptions(rawValue: beforeOptions))
+      beforeCategory = nil
+      beforeMode = nil
     }
     lock.lock()
     for i in 0..<ring.count { ring[i] = 0 }
