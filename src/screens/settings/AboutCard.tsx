@@ -2,7 +2,6 @@
 // treatment would visually noise these dense surfaces; the touch
 // feedback (pressed opacity / ripple) is the right affordance here.
 import { IS_WEB_APP } from '../../config/webApp';
-import { hasFolderPicker } from '../../sync/folderAccess';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -16,6 +15,7 @@ import { resetAppData } from '../../settings/storage';
 import { DEFAULT_SETTINGS } from '../../settings/types';
 import { ChangelogSheet } from '../../polish/ChangelogSheet';
 import { NestedPageRows } from './NestedPageRows';
+import { devicesSectionShown } from './subpages';
 import {
   SettingsGroup,
   SettingsLinkRow,
@@ -81,7 +81,6 @@ function AboutCardImpl() {
   };
 
   const goToBackup = () => navigation.navigate('Backup');
-  const goToSync = () => navigation.navigate('SettingsDevices');
 
   // v2.7.28: replaying onboarding no longer wipes anything — it simply
   // reruns the welcome flow over the existing data. The destructive
@@ -132,42 +131,45 @@ function AboutCardImpl() {
 
   return (
     <>
-      {/* Where your data goes, and how to get it back out. Backup and sync
-          are two answers to one question, so they are one card. The
-          downloads inventory was the third; it is its own section now,
-          Settings → Downloads. */}
-      {/* Mihrab Web keeps no backup: its record lives in the browser's own
-          storage, which the browser can clear, and a backup file there is a
-          download and an upload away from a page that is better installed
-          as the app. Sync needs a folder, which it has none of either — so
-          on the web the group can be empty, and is then left out. */}
-      {!IS_WEB_APP || hasFolderPicker() || settings.dataStatsUnlocked ? (
-        <SettingsGroup title={t('settings.dataAndPrivacy')}>
-          {IS_WEB_APP ? null : (
-            <SettingsLinkRow
-              title={t('nav.backup')}
-              help={t('backup.exportSection')}
-              onPress={goToBackup}
-            />
+      <SettingsGroup title={t('settings.dataAndPrivacy')}>
+        {/* The backup's row is on Settings → Sync & backup, with sync:
+            two answers to one question. It stays here only on a build
+            with no such section (no folder to sync to, and not Android). */}
+        {IS_WEB_APP || devicesSectionShown() ? null : (
+          <SettingsLinkRow
+            title={t('nav.backup')}
+            help={t('backup.exportSection')}
+            onPress={goToBackup}
+          />
+        )}
+        {settings.dataStatsUnlocked ? (
+          <SettingsToggleRow
+            title={t('dataStats.toggle')}
+            help={t('dataStats.toggleHelp')}
+            value={settings.showDataStats}
+            onValueChange={v => updateSettings({ showDataStats: v })}
+          />
+        ) : null}
+        {/* What is done TO the data, with the data: running the setup
+            again, and erasing everything. They were the last two rows of
+            "About", under the version number's heading. */}
+        <SettingsLinkRow
+          title={t('settings.replayOnboarding')}
+          help={t('settings.replayOnboardingHelp')}
+          onPress={replayOnboarding}
+        />
+        {/* Last, and the only row that changes colour: a row that erases
+            everything should not look like a row that opens things. */}
+        <SettingsLinkRow
+          destructive
+          title={t('settings.resetApp', 'Reset app data')}
+          help={t(
+            'settings.resetAppHelp',
+            'Erase all settings and data. Cannot be undone.',
           )}
-          {/* Sync needs a folder to write to; Mihrab Web has none. */}
-          {hasFolderPicker() ? (
-            <SettingsLinkRow
-              title={t('nav.devices')}
-              help={t('sync.settingsRowHint')}
-              onPress={goToSync}
-            />
-          ) : null}
-          {settings.dataStatsUnlocked ? (
-            <SettingsToggleRow
-              title={t('dataStats.toggle')}
-              help={t('dataStats.toggleHelp')}
-              value={settings.showDataStats}
-              onValueChange={v => updateSettings({ showDataStats: v })}
-            />
-          ) : null}
-        </SettingsGroup>
-      ) : null}
+          onPress={resetEverything}
+        />
+      </SettingsGroup>
 
       <SettingsGroup title={t('settings.sectionAbout')}>
         {/* "Rate Mihrab" was the first row here. It is on its own page
@@ -207,22 +209,6 @@ function AboutCardImpl() {
             }
           />
         ) : null}
-        <SettingsLinkRow
-          title={t('settings.replayOnboarding')}
-          help={t('settings.replayOnboardingHelp')}
-          onPress={replayOnboarding}
-        />
-        {/* Last, and the only row that changes colour: a row that erases
-            everything should not look like a row that opens things. */}
-        <SettingsLinkRow
-          destructive
-          title={t('settings.resetApp', 'Reset app data')}
-          help={t(
-            'settings.resetAppHelp',
-            'Erase all settings and data. Cannot be undone.',
-          )}
-          onPress={resetEverything}
-        />
       </SettingsGroup>
 
       {/* Help Mihrab and Attributions, on their own pages. Eleven-point

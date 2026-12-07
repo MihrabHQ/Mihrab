@@ -16,6 +16,7 @@ import {
   DownloadsIcon,
   HadithIcon,
   LocationIcon,
+  LogIcon,
   NotificationsIcon,
   PrayerTimesIcon,
   QuranIcon,
@@ -46,6 +47,11 @@ export type SettingsNestedPage = {
   blurbKey: string;
   /** The page, required when first opened — see RegisteredSettingsPage. */
   getComponent: () => ComponentType<Record<string, never>>;
+  /**
+   * Platforms the page has anything on. Absent = all. Off the others it is
+   * neither registered nor given a row — the same rule as a section's.
+   */
+  platforms?: ReadonlyArray<typeof Platform.OS>;
 };
 
 export type SettingsSubpage = {
@@ -93,6 +99,13 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
         blurbKey: 'settings.additionalTimesBlurb',
         getComponent: () => (require('./pages/ExtraTimesSettingsScreen') as typeof import('./pages/ExtraTimesSettingsScreen')).ExtraTimesSettingsScreen,
       },
+      // The date, as against the clock: the Hijri day and Ramadan's.
+      {
+        route: 'SettingsCalendar',
+        titleKey: 'settings.calendarRamadan',
+        blurbKey: 'settings.calendarRamadanBlurb',
+        getComponent: () => (require('./pages/CalendarSettingsScreen') as typeof import('./pages/CalendarSettingsScreen')).CalendarSettingsScreen,
+      },
     ],
   },
   {
@@ -119,6 +132,14 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
         titleKey: 'dhikr.remindersTitle',
         blurbKey: 'dhikr.remindersBlurb',
         getComponent: () => (require('./pages/DhikrRemindersSettingsScreen') as typeof import('./pages/DhikrRemindersSettingsScreen')).DhikrRemindersSettingsScreen,
+      },
+      {
+        // Do Not Disturb around the prayers: Android only (issue #60).
+        route: 'SettingsPrayerSilence',
+        platforms: ['android'],
+        titleKey: 'settings.silenceTitle',
+        blurbKey: 'settings.silenceBlurb',
+        getComponent: () => (require('./pages/PrayerSilenceSettingsScreen') as typeof import('./pages/PrayerSilenceSettingsScreen')).PrayerSilenceSettingsScreen,
       },
     ],
   },
@@ -156,9 +177,11 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
     route: 'SettingsWidgets',
     // Phones, tablets and the Mac. Windows and Linux have no widgets.
     platforms: ['ios', 'android'],
-    titleKey: 'settings.sectionWidgets',
-    // iOS has only the one setting: say that, not Android's list.
-    blurbKey: Platform.OS === 'ios' ? 'settings.sectionWidgetsBlurbIos' : 'settings.sectionWidgetsBlurb',
+    // The Live Activity is here too, and the name says so: under plain
+    // "Widgets" it was somewhere nobody looked.
+    titleKey: 'settings.sectionWidgetsLive',
+    // iOS's widgets have only the one setting: say that, not Android's list.
+    blurbKey: Platform.OS === 'ios' ? 'settings.sectionWidgetsLiveBlurbIos' : 'settings.sectionWidgetsLiveBlurb',
     Icon: WidgetsIcon,
     getComponent: () => (require('./pages/WidgetsSettingsScreen') as typeof import('./pages/WidgetsSettingsScreen')).WidgetsSettingsScreen,
   },
@@ -169,6 +192,18 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
     Icon: QuranIcon,
     getComponent: () => (require('./pages/QuranSettingsScreen') as typeof import('./pages/QuranSettingsScreen')).QuranSettingsScreen,
     children: [
+      {
+        route: 'SettingsQuranReading',
+        titleKey: 'quran.screenTitle',
+        blurbKey: 'quran.whileYouReadBlurb',
+        getComponent: () => (require('./pages/QuranReadingSettingsScreen') as typeof import('./pages/QuranReadingSettingsScreen')).QuranReadingSettingsScreen,
+      },
+      {
+        route: 'SettingsQuranKhatmah',
+        titleKey: 'quran.khatmahBookmarksTitle',
+        blurbKey: 'quran.khatmahBookmarksBlurb',
+        getComponent: () => (require('./pages/QuranKhatmahSettingsScreen') as typeof import('./pages/QuranKhatmahSettingsScreen')).QuranKhatmahSettingsScreen,
+      },
       {
         route: 'SettingsWordReader',
         titleKey: 'quran.wordReaderTitle',
@@ -215,6 +250,18 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
   },
   {
     /**
+     * The Log has a tab, and had no page here: what it counts as late and
+     * whether a day can be excused were a group at the foot of
+     * Notifications, which neither of them is.
+     */
+    route: 'SettingsLog',
+    titleKey: 'settings.logSection',
+    blurbKey: 'settings.sectionLogBlurb',
+    Icon: LogIcon,
+    getComponent: () => (require('./pages/LogSettingsScreen') as typeof import('./pages/LogSettingsScreen')).LogSettingsScreen,
+  },
+  {
+    /**
      * Its own section rather than a row under Data & privacy: the
      * download manager is something people come back to — to resume, to
      * see what is taking the space, to delete a reciter — and every door
@@ -235,8 +282,14 @@ const ALL_SUBPAGES: readonly SettingsSubpage[] = [
      * Notifications — and both are "my other device".
      */
     route: 'SettingsDevices',
-    titleKey: 'settings.sectionDevices',
-    blurbKey: Platform.OS === 'android' ? 'settings.sectionDevicesBlurbAndroid' : 'settings.sectionDevicesBlurb',
+    // "Sync & backup" where there is a backup (everywhere but Mihrab
+    // Web): the backup's row is on this page, not under About.
+    titleKey: IS_WEB_APP ? 'settings.sectionDevices' : 'settings.sectionSyncBackup',
+    blurbKey: IS_WEB_APP
+      ? 'settings.sectionDevicesBlurb'
+      : Platform.OS === 'android'
+        ? 'settings.sectionSyncBackupBlurbAndroid'
+        : 'settings.sectionSyncBackupBlurb',
     Icon: DevicesIcon,
     nativeHeader: true,
     getComponent: () => (require('../SyncScreen') as typeof import('../SyncScreen')).SyncScreen,
@@ -279,6 +332,14 @@ export const SETTINGS_SUBPAGES: readonly SettingsSubpage[] =
       ),
   );
 
+/** Whether Settings has the Devices ("Sync & backup") section on this build. */
+export function devicesSectionShown(): boolean {
+  return SETTINGS_SUBPAGES.some(p => p.route === 'SettingsDevices');
+}
+
+const nestedHere = (child: SettingsNestedPage) =>
+  !child.platforms || child.platforms.includes(Platform.OS);
+
 /** Every section, whatever the platform — for tests that check the set. */
 export const ALL_SETTINGS_SUBPAGES = ALL_SUBPAGES;
 
@@ -314,7 +375,7 @@ export const SETTINGS_STACK_PAGES: readonly RegisteredSettingsPage[] =
       backTitleKey: 'nav.settings',
       nativeHeader: page.nativeHeader,
     },
-    ...(page.children ?? []).map(child => ({
+    ...(page.children ?? []).filter(nestedHere).map(child => ({
       route: child.route,
       titleKey: child.titleKey,
       getComponent: child.getComponent,
@@ -326,5 +387,5 @@ export const SETTINGS_STACK_PAGES: readonly RegisteredSettingsPage[] =
 export function nestedPagesOf(
   route: SettingsSubpageRoute,
 ): readonly SettingsNestedPage[] {
-  return SETTINGS_SUBPAGES.find(p => p.route === route)?.children ?? [];
+  return (SETTINGS_SUBPAGES.find(p => p.route === route)?.children ?? []).filter(nestedHere);
 }

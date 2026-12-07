@@ -80,12 +80,12 @@ describe('the setting', () => {
   });
 
   it('is offered only where it can work', () => {
-    const card = read('src/screens/settings/QuranCard.tsx');
+    const card = read('src/screens/settings/QuranWhileReadingCard.tsx');
     expect(card).toMatch(/volumeKeysAvailable\(\)\s*\?/);
   });
 
   it('offers the direction only with the buttons on (#72)', () => {
-    const card = read('src/screens/settings/QuranCard.tsx');
+    const card = read('src/screens/settings/QuranWhileReadingCard.tsx');
     expect(card).toMatch(
       /\{quran\.prefs\.volumeKeyPaging \? \([\s\S]{0,400}settings-volume-keys-up-forward/,
     );

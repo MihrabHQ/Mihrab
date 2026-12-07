@@ -181,6 +181,12 @@
     "src/screens/settings/QuranCard.tsx": {
       "'use no memo'": 1
     },
+    "src/screens/settings/QuranKhatmahCard.tsx": {
+      "'use no memo'": 1
+    },
+    "src/screens/settings/QuranWhileReadingCard.tsx": {
+      "'use no memo'": 1
+    },
     "src/screens/settings/pages/TajweedSettingsScreen.tsx": {
       "'use no memo'": 1
     },

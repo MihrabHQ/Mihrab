@@ -181,4 +181,14 @@ export type RootStackParamList = {
   SettingsDhikrReminders: undefined;
   SettingsHelpMihrab: undefined;
   SettingsAttributions: undefined;
+  /** Settings → Log: how the Log counts, and its reminder. */
+  SettingsLog: undefined;
+  /** Settings → Prayer times → Calendar & Ramadan. */
+  SettingsCalendar: undefined;
+  /** Settings → Notifications → Silence the phone (Android). */
+  SettingsPrayerSilence: undefined;
+  /** Settings → Quran → While you read. */
+  SettingsQuranReading: undefined;
+  /** Settings → Quran → Khatmah & bookmarks. */
+  SettingsQuranKhatmah: undefined;
 };

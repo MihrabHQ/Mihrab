@@ -40,7 +40,7 @@ describe('the stored setting', () => {
 
 describe('the row in Settings', () => {
   const card = read('src', 'screens', 'settings', 'LiveActivityCard.tsx');
-  const page = read('src', 'screens', 'settings', 'pages', 'NotificationSettingsScreen.tsx');
+  const page = read('src', 'screens', 'settings', 'pages', 'WidgetsSettingsScreen.tsx');
 
   it('is Android only, under the Live Activity, with its picker on the page', () => {
     expect(card).toMatch(/laShowFromLabel/);

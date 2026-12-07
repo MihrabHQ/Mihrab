@@ -172,3 +172,60 @@ describe('every subpage', () => {
     }
   });
 });
+
+/**
+ * The reorganisation of 2026-12: what moved, pinned so it does not drift back.
+ */
+describe('where things are', () => {
+  const page = (f: string) => read(`src/screens/settings/pages/${f}.tsx`);
+
+  it('Notifications holds what announces: no Live Activity, no silence card, no Log group', () => {
+    const n = page('NotificationSettingsScreen');
+    for (const gone of ['<LiveActivityCard', '<PrayerSilenceCard', '<LogRemindersGroup']) expect(n).not.toContain(gone);
+    for (const kept of ['<NotificationsCard', '<MalikiAlertsCard', '<RamadanAlertsGroup']) expect(n).toContain(kept);
+  });
+
+  it('the Live Activity is with the widgets, under a name that says so', () => {
+    expect(page('WidgetsSettingsScreen')).toContain('<LiveActivityCard onOpenShowFromPicker={openShowFrom} />');
+    expect(SUBPAGES).toContain("titleKey: 'settings.sectionWidgetsLive'");
+  });
+
+  it('silencing the phone is a page under Notifications, on Android only', () => {
+    expect(SUBPAGES).toMatch(/route: 'SettingsPrayerSilence',\s*platforms: \['android'\],/);
+    expect(page('PrayerSilenceSettingsScreen')).toContain('<PrayerSilenceCard');
+    // A nested page off its platform is neither registered nor given a row.
+    expect(SUBPAGES).toMatch(/\(page\.children \?\? \[\]\)\.filter\(nestedHere\)/);
+    expect(SUBPAGES).toMatch(/children \?\? \[\]\)\.filter\(nestedHere\);\s*\}/);
+  });
+
+  it('the Log has a section; the calendar and Ramadan dates a page under Prayer times', () => {
+    expect(SUBPAGES).toContain("route: 'SettingsLog'");
+    expect(page('LogSettingsScreen')).toContain('<LogRemindersGroup />');
+    const cal = page('CalendarSettingsScreen');
+    expect(cal).toContain('<HijriCalendarCard />');
+    expect(cal).toContain('<RamadanDatesCard />');
+    expect(page('PrayerTimesSettingsScreen')).not.toContain('<HijriCalendarCard');
+  });
+
+  it('the Quran page is five groups and four pages, not eleven groups', () => {
+    const card = read('src/screens/settings/QuranCard.tsx');
+    for (const moved of ['settings-keep-awake', 'settings-touch-lock', 'settings-volume-keys', 'settings-khatmah-pacing', 'settings-islamic-day', 'settings-bookmark-colour-reuse']) {
+      expect(card).not.toContain(moved);
+    }
+    const reading = read('src/screens/settings/QuranWhileReadingCard.tsx');
+    for (const id of ['settings-keep-awake', 'settings-touch-lock', 'settings-volume-keys']) expect(reading).toContain(id);
+    const khatmah = read('src/screens/settings/QuranKhatmahCard.tsx');
+    for (const id of ['settings-khatmah-pacing', 'settings-islamic-day', 'settings-bookmark-colour-reuse']) expect(khatmah).toContain(id);
+  });
+
+  it('the backup is with sync; About keeps it only where there is no such section', () => {
+    expect(read('src/screens/SyncScreen.tsx').split('<BackupRow />').length - 1).toBe(2);
+    const about = read('src/screens/settings/AboutCard.tsx');
+    expect(about).toContain('{IS_WEB_APP || devicesSectionShown() ? null : (');
+    expect(about).not.toContain("navigate('SettingsDevices')");
+    // Set up again and Reset are with the data, not under the version's heading.
+    const data = about.slice(about.indexOf("t('settings.dataAndPrivacy')"), about.indexOf("t('settings.sectionAbout')"));
+    expect(data).toContain("t('settings.replayOnboarding')");
+    expect(data).toContain("t('settings.resetApp'");
+  });
+});

@@ -98,7 +98,7 @@ describe('reading and listening are two questions', () => {
   // obeyed it. Issue #52 asked for the reading one to be answerable
   // "separate from tilawah", and this is what that means.
   it('Settings → Quran holds the READING preference', () => {
-    const card = read('src/screens/settings/QuranCard.tsx');
+    const card = read('src/screens/settings/QuranWhileReadingCard.tsx');
     expect(card).toContain('testID="settings-keep-awake"');
     expect(card).toMatch(/value=\{quran\.prefs\.readerKeepAwake\}/);
     expect(card).toMatch(/setQuranPrefs\(\{ readerKeepAwake: next \}\)/);

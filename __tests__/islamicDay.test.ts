@@ -381,7 +381,7 @@ describe('opt-in, and off by default', () => {
 
   it('and the switch is in Settings → Quran, where the khatmah is', () => {
     const card = readFileSync(
-      join(__dirname, '..', 'src', 'screens', 'settings', 'QuranCard.tsx'),
+      join(__dirname, '..', 'src', 'screens', 'settings', 'QuranKhatmahCard.tsx'),
       'utf8',
     );
     expect(card).toContain('testID="settings-islamic-day"');

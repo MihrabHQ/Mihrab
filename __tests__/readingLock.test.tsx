@@ -155,7 +155,7 @@ describe('the lock button', () => {
     ).toBe(false);
   });
   it('comes on with the volume buttons, and has its own switch', () => {
-    const src = read('src/screens/settings/QuranCard.tsx');
+    const src = read('src/screens/settings/QuranWhileReadingCard.tsx');
     expect(src).toMatch(/next \? \{ volumeKeyPaging: true, lockButton: true \} : \{ volumeKeyPaging: false \}/);
     expect(src).toMatch(/testID="settings-lock-button"[\s\S]{0,300}setQuranPrefs\(\{ lockButton: next \}\)/);
   });
@@ -230,7 +230,7 @@ describe('the readers', () => {
   });
 
   it('is offered in Settings on every platform, with the freeze under it', () => {
-    const card = read('src/screens/settings/QuranCard.tsx');
+    const card = read('src/screens/settings/QuranWhileReadingCard.tsx');
     expect(card).toMatch(/settings-touch-lock"[\s\S]{0,600}\{quran\.prefs\.touchLock \? \([\s\S]{0,200}settings-touch-lock-freeze/);
     // Not inside the Android-only volume-keys block any more.
     expect(card).not.toMatch(/settings-volume-keys-touch-lock/);

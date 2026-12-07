@@ -24,8 +24,6 @@ import { MadhabModal } from '../MadhabModal';
 import { MethodModal } from '../MethodModal';
 import { asrSchoolFor, selectedMadhab } from '../../../prayer/madhab';
 import { MonthTimesCard } from '../MonthTimesCard';
-import { HijriCalendarCard } from '../HijriCalendarCard';
-import { RamadanDatesCard } from '../RamadanDatesCard';
 import { PrayerOffsetsModal } from '../PrayerOffsetsModal';
 import { NestedPageRows } from '../NestedPageRows';
 import { SettingsPage } from '../SettingsPage';
@@ -61,11 +59,11 @@ export function PrayerTimesSettingsScreen() {
           onOpenMadhabPicker={openMadhab}
         />
         {/* Sunrise, Islamic midnight and the thirds of the night: which of
-            them the day's table carries. */}
+            them the day's table carries. And the calendar — the Hijri
+            date and Ramadan's — which was two cards at the foot of this
+            page. */}
         <NestedPageRows parent="SettingsPrayerTimes" />
         <MonthTimesCard />
-        <HijriCalendarCard />
-        <RamadanDatesCard />
         {/* The data statistics — where the times come from, how much is
             stored, when they were refreshed — sit with the source they
             describe. They were a card at the foot of Home, which is a page

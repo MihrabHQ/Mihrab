@@ -595,7 +595,7 @@ describe('what a new bookmark starts as', () => {
   });
 
   it('and the setting is one segmented control, not three screens', () => {
-    const card = src('src/screens/settings/QuranCard.tsx');
+    const card = src('src/screens/settings/QuranKhatmahCard.tsx');
     for (const key of ['follow', 'fixed', 'ask']) {
       expect(card).toContain(`key: '${key}'`);
     }

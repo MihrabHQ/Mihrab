@@ -272,7 +272,7 @@ describe('reusing colours — the setting', () => {
   });
 
   it('has a row in Settings → Quran', () => {
-    expect(src('src/screens/settings/QuranCard.tsx')).toContain("setQuranPrefs({ bookmarkColourReuse: next })");
+    expect(src('src/screens/settings/QuranKhatmahCard.tsx')).toContain("setQuranPrefs({ bookmarkColourReuse: next })");
   });
 });
 

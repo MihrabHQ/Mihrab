@@ -94,6 +94,11 @@ import { Chip } from '../components/controls';
 import { SYNC_CATEGORIES, type SyncCategory } from '../sync/snapshot';
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { GarminWatchCard } from './settings/GarminWatchCard';
+import { SettingsGroup, SettingsLinkRow } from './settings/SettingsGroup';
+import { IS_WEB_APP } from '../config/webApp';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '../navigation/types';
 import { solidColor } from '../theme/appPalette';
 
 type Palette = ReturnType<typeof useAppPalette>['palette'];
@@ -232,6 +237,23 @@ function PeerRow({
         </Text>
       </Pressable>
     </View>
+  );
+}
+
+/** The row that opens the backup page; nothing on Mihrab Web, which keeps no backup. */
+function BackupRow() {
+  const { t } = useTranslation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  if (IS_WEB_APP) return null;
+  return (
+    <SettingsGroup>
+      <SettingsLinkRow
+        testID="sync-backup-row"
+        title={t('nav.backup')}
+        help={t('backup.exportSection')}
+        onPress={() => navigation.navigate('Backup')}
+      />
+    </SettingsGroup>
   );
 }
 
@@ -686,6 +708,7 @@ export function SyncScreen() {
               {t('sync.notReady')}
             </Text>
           </View>
+          <BackupRow />
           <GarminWatchCard />
         </CenteredColumn>
       </ScrollView>
@@ -1055,6 +1078,10 @@ export function SyncScreen() {
         >
           {t('sync.privacyNoteP2p')}
         </Text>
+
+        {/* The backup: the other way this device's data leaves it. Its row
+            was under About › Data & privacy, two sections from sync. */}
+        <BackupRow />
 
         {/* Settings → Devices is everything Mihrab talks to beyond this
             device, so the Garmin watch (garmin/README.md) is here too.

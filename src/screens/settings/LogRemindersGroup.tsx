@@ -32,7 +32,7 @@ export function LogRemindersGroup() {
   };
 
   return (
-    <SettingsGroup title={t('settings.logSection', 'Log')}>
+    <SettingsGroup>
       <SettingsToggleRow
         title={t('settings.endOfDayLog')}
         help={t('settings.endOfDayLogHelp')}

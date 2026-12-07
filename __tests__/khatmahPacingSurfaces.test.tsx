@@ -16,7 +16,7 @@ const card = read('src', 'screens', 'quran', 'KhatmahCard.tsx');
 const start = read('src', 'screens', 'quran', 'KhatmahScreen.tsx');
 const screen = card + start;
 const sheet = read('src', 'quran', 'KhatmahPacingSheet.tsx');
-const settings = read('src', 'screens', 'settings', 'QuranCard.tsx');
+const settings = read('src', 'screens', 'settings', 'QuranKhatmahCard.tsx');
 const en = JSON.parse(read('src', 'i18n', 'locales', 'en.json'));
 
 describe('the card says which question it is answering', () => {

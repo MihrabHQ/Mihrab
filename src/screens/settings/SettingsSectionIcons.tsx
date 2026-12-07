@@ -119,6 +119,21 @@ export const HadithIcon = memo(({ size = S, color }: P) => (
   </Svg>
 ));
 
+/** A page with a tick on its first line — the day's log. */
+export const LogIcon = memo(({ size = S, color }: P) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Rect x="4.5" y="3.5" width="15" height="17" rx="2.5" stroke={color} strokeWidth={1.8} fill="none" />
+    <Path
+      d="M8 9l1.6 1.6L12.6 7.6M8 15h8M14.5 9.2H16"
+      stroke={color}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  </Svg>
+));
+
 /** A phone beside a laptop — the devices that sync. */
 export const DevicesIcon = memo(({ size = S, color }: P) => (
   <Svg width={size} height={size} viewBox="0 0 24 24">
