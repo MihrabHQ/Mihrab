@@ -72,6 +72,7 @@ class MushafLineView: UIView {
     var pen = penRight
     var lefts = [CGFloat](repeating: 0, count: pieces.count)
     var lines = [CTLine?](repeating: nil, count: pieces.count)
+    var blank = [Bool](repeating: false, count: pieces.count)
     let washTop = h - (boxTop + boxHeight)
     for i in 0..<pieces.count {
       guard let piece = pieces[i] as? NSDictionary else { continue }
@@ -80,6 +81,10 @@ class MushafLineView: UIView {
         var attrs: [NSAttributedString.Key: Any] = [.font: font]
         if let ink = piece["i"], let c = RCTConvert.uiColor(ink) {
           attrs[.foregroundColor] = c
+          // A word blanked in its place (BLANK_INK, alpha 1/255) is measured
+          // but not drawn: the tajweed font's colour layers keep their own
+          // colours, so ink alone would leave the coloured letters showing.
+          blank[i] = c.cgColor.alpha <= 1.5 / 255
         } else {
           attrs[.foregroundColor] = inkColor
         }
@@ -98,7 +103,7 @@ class MushafLineView: UIView {
       pen = left
     }
     for i in 0..<pieces.count {
-      guard let line = lines[i] else { continue }
+      guard let line = lines[i], !blank[i] else { continue }
       ctx.textPosition = CGPoint(x: lefts[i], y: h - penBaseline)
       CTLineDraw(line, ctx)
     }

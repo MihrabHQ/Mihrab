@@ -485,6 +485,10 @@ class MushafLineView(context: Context) : View(context) {
       }
       for (i in 0 until count) {
         val text = line.texts[i] ?: continue
+        // A word blanked in its place (BLANK_INK, alpha 1) is not drawn: the
+        // tajweed font's colour layers keep their own colours whatever the
+        // paint's, so ink alone would leave the coloured letters showing.
+        if (line.hasInk[i] && (line.inks[i] ushr 24) <= 1) continue
         glyph.color = if (line.hasInk[i]) line.inks[i] else line.color
         canvas.drawText(text, lefts[i], y, glyph)
       }
