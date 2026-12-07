@@ -416,19 +416,19 @@ data serves Recite, the training set never published.
   the published model** (`cmp_runner.py`: word ends from the published
   model for both):
 
-  | | Published | Step 3,514 | Step 15,000 | Step 25,301 |
-  |---|---|---|---|---|
-  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % |
-  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | **0.30 / 0.73 s** |
-  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
-  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** |
-  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** | 0.68 / 2.1 s | **0.64 / 2.1 s** |
-  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** |
-  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** |
-  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | **92.1 %** |
-  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** | 12.1 % | 11.6 % |
-  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** |
-  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % |
+  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 |
+  |---|---|---|---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28 / 0.68 s** |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | **0.64 / 2.1 s** | 0.68 / 2.1 s | **0.64 / 2.1 s** | **0.64 / 2.1 s** |
+  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) |
+  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % |
+  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | **92.1 %** | 91.4 % |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | **10.3 %** | 12.1 % | 11.6 % | 13.4 % |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % | 76.0 % |
 
   The windows did what they were for: words light up a third sooner, on
   studio and on the maintainer's voice. On learners it hears a little
@@ -464,6 +464,12 @@ data serves Recite, the training set never published.
 - The maintainer's four recordings are kept on his Mac as a private test
   set (`~/recite-t0/own`), never committed, never trained on.
 - The real run has not been started.
+- **Step 35,310** (2026-12-07, 21 % of the run; int8 parity 8/8): not
+  better than 25,301, which stays the model to publish. Studio audio is
+  faster still (median 0.28 s) with nothing lost, but the maintainer's fast
+  recitation drops back to 94.4 % (99:1 زلزلت and 99:7 يره unheard), learners'
+  correct clips to 99.1 %, and "not Qur'an" heard rises to 13.4 %. Run at
+  step 39,500 of 170,490, ETA about 75 h; GPU at 95 °C and 100 %.
 
 ### Not verified
 
