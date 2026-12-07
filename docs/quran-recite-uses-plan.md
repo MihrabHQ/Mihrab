@@ -208,7 +208,7 @@ not prayer.
 |---|---|---|
 | **The muṣḥaf** | Follows the recitation on the page: the line being recited is tinted, the page turns itself, the reading place and the khatmah follow the voice. From memory on the page, words appearing where they stand, if the spike of §4.5 shows the page can hide them | §4.5 |
 | **Āyah by āyah** | Words light as they are said; with the text hidden they appear as they are said. Where a new portion is memorised | §4.2, §4.3 |
-| **Hifz** | The day's revision checked by ear, a run at a time; "Test me"; the similar āyah named | §4.1, §4.4 |
+| **Hifz** | The day's revision checked by ear, a run at a time; the whole day hands-free; "Test me"; the similar āyah named | §4.1 |
 | *(the Qur'an tab's search)* | Recite a few words, find the āyah — the one use outside the three, because it leads into them | §4.6 |
 
 One microphone, one bar, one set of rules (§4.12) in all three: a reader
@@ -216,71 +216,206 @@ who has used it in one place has nothing to learn in the next.
 
 The sections below keep their numbers; the order of building is §6's.
 
-### 4.1 Hifz review by ear — **build first**
+### 4.1 Hifz: the day's revision by ear — **build first**
 
-*The reader recites the day's portion with the phone face-up; the app
-ticks what it heard, flags what it did not, and proposes the grade.*
+*Open today's row, read it over if you wish, and recite. The app ticks
+what it heard, shows what to look at again, and asks one question at the
+end.*
 
-This is the review of 2026-12-06 with one more way to check an āyah.
+It is the review of 2026-12-06 with one more way to check an āyah. Every
+control that exists keeps its place and its meaning.
 
-- **Where**: the review bar, while reciting ("Hide and recite" pressed).
-  A microphone joins "Show the text". Not in the read-over.
-- **Heard**: an āyah whose words were all heard is `revealed` and marked
-  *knew*, exactly as a tap and "Knew it" do. An āyah with a word not
-  heard, or one the cursor jumped over, is revealed with those words in
-  the muted colour and marked *missed*. The reader can change either
-  mark by hand at any time (R1).
-- **Stuck**: after 4 s of speech with nothing aligning, "Hint" on the
-  bar; a hint marks that āyah missed (first plan §5.2).
-- **The end**: at the portion's last word the grade sheet opens by
-  itself, with the suggestion the marks already produce
-  (`suggestedGrade`), and the missed āyahs go to `reviewPortion`'s
-  `missed` — the ↺ in the next read-over. One tap confirms.
-- **A run across surahs** ("Al-Humazah – Quraysh") goes on to the next
-  surah after the grade, microphone still on, without a tap: the
-  follower is given the next surah's words while the screen changes.
-  This is the one thing that makes a juz' a single sitting, and it needs
-  the session to outlive the screen swap (`navigation.replace`): the
-  session belongs to the run, not to the screen.
-- **Practice** (before the day): the same, and at the end "Count it" is
-  offered first when nothing was missed.
-- **What it does not do**: it does not mark anything on a portion the
-  reader did not open; it does not shorten an interval by itself.
+#### 4.1.1 The whole interface
 
-### 4.2 Recite along, text shown — **build second** (first plan §5.1)
+- **Nothing new before reciting.** A row opens on the read-over, as now.
+  "Hide and recite" hides the text, as now.
+- **One new thing on the bar while reciting: the microphone**, beside
+  "Show the text". Off, the review is exactly today's (tap an āyah to
+  check it). On, the bar's first line reads *Listening*.
+- **It remembers.** A reader who had it on last time gets it on with
+  "Hide and recite" — one press starts both. First time, it is off, with
+  one line under the bar, once: "Turn on the microphone and Mihrab
+  ticks what it hears."
+- **Voice and hand mix freely.** A tap still checks an āyah; "Missed
+  it / Knew it" still overrule; "Show the text" still shows it. Nothing
+  is locked while listening.
 
-The simplest surface, and the one that teaches the reader what the
-feature is. The microphone on the verse view's āyah card and in the āyah
-sheet's Play section as a fifth choice, "Recite". Nothing recorded.
+#### 4.1.2 While reciting
 
-### 4.3 Memorise a new portion — **build third** (first plan §5.3)
+- **Start anywhere in the portion** (E3). What lies before the starting
+  place is left unchecked, not marked missed.
+- **Words appear in place as they are said**; the list keeps the āyah
+  being recited a third from the top. A scroll by hand holds the app's
+  scrolling off for five seconds; a chip, "Following āyah 12", returns.
+- **An āyah heard** is revealed and marked *knew*, as a tap and "Knew it"
+  do. **An āyah to look at again** — by E1 only: two or more words in a
+  row not heard, a jump over it, or a peek — is revealed with those
+  words muted and marked *missed*. One unheard word between heard ones
+  is nothing.
+- **A peek**: press and hold a hidden card — it shows while held. (A tap
+  still reveals and checks it for good, as now.) Either, on an āyah not
+  yet recited, marks it missed; the reader can say otherwise.
+- **Stuck** (6 s of silence, or 4 s of speech fitting nothing): the next
+  hidden word pulses once. No text, no sound.
+- **"I said it"**: a tap on a muted word makes it heard and works the
+  āyah's mark out again (E6).
+- **"↺ N missed"** hides the missed āyahs again, as now; reciting them
+  clean clears their marks.
+- **Translation and tafsir** under an āyah stay hidden until it is heard
+  (they are prompts), then follow "Arabic only while revising".
 
-Listen → read → from memory → join, per āyah. Ends in the existing
-offer, `markRange(…, 'learning')`: the lesson enters the *new* strand
-and is asked for first every day (2026-12-06's order). Its Listen step
-uses the range player built on 2026-12-05 (`playRange`, the reader's own
-reciter, speed and repeat choices).
+#### 4.1.3 The end, and a run of several surahs
 
-### 4.4 "Test me" — **build fourth; new**
+- **One question per row, at its end.** At the portion's last word the
+  grade sheet opens by itself with the suggestion (`suggestedGrade`),
+  and the missed āyahs are kept for the next read-over. One tap.
+- **A run across surahs is one sitting and one question.** At a surah's
+  last word the next surah of the run opens **already hidden and
+  listening** — no read-over, no press — and the grade sheet comes once,
+  at the run's last word, for all of it. Each page gets its own grade
+  from its own marks (a page with nothing missed is not sent back
+  because another was: `reciteAll`), and the sheet says so in one line:
+  "2 pages to come back sooner."
+- **Stopping early** ("Done" before the end): what was recited is graded
+  by the same sheet; a page not reached, or reached in part, stays due.
+- **Reciting on past the portion**: ignored; the sheet is already up. If
+  the next row of the day follows on, the sheet's last line is "Go on:
+  Al-Infiṭār ›".
+- **Practice** (before its day): the same, and at the end "Count it" is
+  the first button when nothing was missed, "Done" otherwise.
+- **Nothing is recorded without that tap** (R1). If the app is closed
+  with the sheet unanswered, the Hifz page shows "Confirm this
+  morning's recitation" for the rest of the day (kept on the device).
 
-*The classic test: the teacher reads an āyah from anywhere in what you
-hold, and you carry on.*
+#### 4.1.4 The whole day without touching the phone
 
-- **Where**: a "Test me" button on the Hifz page, under Revise today.
-- **How**: the app picks a place in the stock — weighted to weak pages
-  (`isWeak`), to pages due soonest, and never the first āyah of a surah
-  (too easy) — shows the *preceding* āyah (or plays it, the reader's
-  choice), hides what follows, and listens for the next three āyahs.
-  Heard clean → "Next"; not → the āyahs are shown, with what was not
-  heard muted.
-- **Record**: nothing by default (it is practice). After five places the
-  bar offers "These went badly: Al-Mulk 13–15 — bring the page back
-  sooner?", which is `demotePortions(…, 'recent')` on a tap (R1).
-- **Mutashābihāt**: when the reader carries on with the continuation of a
-  *similar* āyah elsewhere in the stock, the wider search of §4.6 names
-  it — "That is how Al-Aʿrāf 161 continues" — the single most useful
-  thing a listener can tell a ḥāfiẓ. Needs §4.6's index; without it the
-  test still works, and only says "not heard".
+A **"Recite today's revision"** button on the Hifz card: the first row
+opens hidden and listening, row follows row, and with eyes-closed on
+(E9) the screen is dark and a vibration marks each āyah. No grade sheet
+interrupts: at the end, or on Stop, **one summary** lists the rows with
+their suggested grades — "Confirm all" or change any — and nothing is
+recorded until then.
+
+#### 4.1.5 "Test me"
+
+*The teacher reads an āyah from anywhere in what you hold, and you carry
+on.* A button on the Hifz card, under the day's rows.
+
+- The app picks a place — weak pages first, then those due soonest,
+  never a surah's first āyah — shows the āyah **before** it (a tap plays
+  it instead), hides what follows and listens for three āyahs.
+- Heard → the next place by itself. Not → the three āyahs are shown,
+  what was not heard muted, and "Next".
+- Five places, then a line: "4 of 5 carried on." Nothing recorded. If a
+  page failed, one offer: "Bring Al-Mulk 13–22 back sooner?" — a tap is
+  `demotePortions(…, 'recent')`.
+- **The similar āyah, named** (when §4.6 is built): carrying on with how
+  another āyah continues gets "That is how Al-Aʿrāf 161 continues" —
+  here and in a revision alike.
+
+#### 4.1.6 What a reader can stumble on in Hifz
+
+| Case | What happens |
+|---|---|
+| The row is in another riwāyah's own text, or the muṣḥaf is not Ḥafṣ | No microphone on the bar; the review is today's |
+| The phone is too slow | Words appear a breath at a time; too slow for that, no microphone |
+| Reciting a different portion from the one opened | *Finding your place…*; after ten seconds, "This sounds like Al-Mulk — open it?" (with §4.6), else nothing moves |
+| Reciting faster than it follows | It catches up; what it passed while behind is not marked unless the reader was silent for it (E11) |
+| Repeating an āyah three times on purpose | Followed; not a miss |
+| A teacher or parent prompting a word | Heard as said; the reader's marks to correct |
+| A child or student reciting, the parent holding the phone | Works; said once in the Hifz help |
+| Noise, others reciting nearby | It may tick what it should not. E7: stuck three times or a fifth of the āyahs corrected → "Listening isn't working well here — check by tapping instead" |
+| The reader shows the text mid-recitation | Listening stops with it (the read-over is not a test); "Hide and recite" starts afresh, as now |
+| The muṣḥaf button during a review | The page, as now; listening pauses and resumes on return. With §4.5.4 built, the review may be done on the page instead |
+| A call, the screen locking, leaving the app | The sitting's marks are kept for the hour; "Continue from āyah 7" on return (E10) |
+| The portion is removed or changed on another device mid-sitting | The grade goes to the pages that still exist; none left → the sheet closes with nothing recorded |
+| Revision is paused | A row can still be opened: it is practice |
+| After 03:00, before sleep | The Hifz day turns at 03:00; a sitting that crosses it belongs to the day it began |
+| The model is not on the phone | The microphone asks for the one-time download (E8); the review goes on by tapping meanwhile |
+| Microphone refused | The bar says so with Open Settings; the review goes on by tapping |
+| A very long āyah (2:282) | Words appear as said; the card scrolls within itself to keep the place in view |
+| A one-word āyah, the disjoined letters | As the first plan's §6.2 |
+
+### 4.2 Āyah by āyah: recite along — **build with the first release of it**
+
+*The same button, in the same corner as on the muṣḥaf. Recite, and the
+words light.*
+
+- **One button**: the microphone in the header beside the headphones;
+  "Recite from here" in the āyah sheet's Play section. The bar sits
+  where the mini-player sits; they never show together.
+- **Start anywhere** on the screen; found within about three seconds.
+- **Text shown**: each heard word takes the wash the recited word
+  already uses (`litIndex`, the word blocks when word-by-word is on).
+  **Nothing is ever marked** — no "not heard", no count — as on the page
+  (§4.5.3).
+- **The eye** hides the Arabic from the reciter's place onward, for this
+  sitting only (the saved "Hide while reviewing" is not changed; if it
+  already hides the Arabic, the microphone simply fills the words in as
+  they are said). Hidden, the rules are Hifz's: words appear in place,
+  E1 decides what is muted, hold to peek, a pulse when stuck — but
+  nothing is recorded anywhere and no sheet opens at the end.
+- **The translation or tafsir under a hidden āyah** stays hidden until
+  the āyah is heard; under a shown one it is untouched. Word meanings
+  under hidden words are not drawn.
+- **Scrolling**: the āyah being recited is kept a third from the top —
+  its Arabic, however long the tafsir under the one before. The hand
+  wins for five seconds, and the chip returns.
+- **The surah's end is not the end.** Carry on into the next surah and
+  the screen follows (its basmalah said or not); the session ends on
+  Stop, on two minutes of silence, or at an-Nās.
+- **The reading place** follows the voice by the rule scrolling follows
+  today.
+
+### 4.3 Āyah by āyah: memorise a new portion — **build third**
+
+*"Memorise from here" in the āyah sheet, or "Memorise" on the Hifz
+card. Choose where to stop; then only recite.*
+
+- **One question**: to which āyah (default: ten āyahs on, or the
+  surah's end; "to the end of the page" one press).
+- **The app drives; one line on the bar says the step:**
+  1. *Listen* — the reader's own reciter reads the āyah (off with one
+     switch on the bar, remembered; skipped silently when the audio is
+     not on the phone and there is no connection).
+  2. *Read it* — shown; recite; words light.
+  3. *From memory* — hidden; recite; words appear.
+  4. *Join* — from the second āyah: hidden, from the start of the group
+     of up to five to here.
+- **A long āyah is taken in phrases**, cut at the muṣḥaf's own pause
+  marks into pieces of at most about twelve words, then joined.
+- **It moves on by itself** when a step is heard clean (E1). A step with
+  a miss repeats once; then the bar offers "Again" and "Move on" and
+  waits. Either can be tapped at any time.
+- **The microphone is closed while the reciter plays**, and for 300 ms
+  after.
+- **Stopping keeps the place** on the device: the āyah sheet and the
+  Hifz card offer "Continue memorising Al-Mulk from āyah 6" until it is
+  finished or dismissed.
+- **Finishing** (or stopping with at least one āyah joined) raises the
+  offer that exists: "Mark 1–10 as being memorised" →
+  `markRange(…, 'learning')`. It is then asked for first every day
+  until it holds. Nothing is marked without that tap.
+
+#### 4.3.1 What a reader can stumble on in the āyah view
+
+| Case | What happens |
+|---|---|
+| Word by word is on | The heard word is washed in its block; hidden words show blocks without meanings |
+| Tajwīd colours on | Unchanged; the wash sits behind the glyphs |
+| A translation-only or tafsir-heavy layout | The Arabic of the current āyah is what is kept in view |
+| The reader scrolls away to read a tafsir | Nothing is pulled back; the chip returns; reciting goes on being followed |
+| The āyah sheet is opened | Listening pauses; resumes when it closes |
+| Recitation playback is started | The session ends; they never overlap |
+| Another riwāyah, or its own text shown | No microphone |
+| The surah is long (al-Baqarah) | The list is virtualised as now; the follower's window slides with the voice |
+| Reciting from another surah than the one open | *Finding your place…*, then "Find where I am" (with §4.6) |
+| Memorise: the range crosses a surah's end | It stops at the surah's end and offers to go on in the next |
+| Memorise: the same range is already by heart | It runs as practice and offers nothing at the end |
+| Memorise: the app is closed mid-step | The place is kept; the step restarts |
+| Everything in §4.5.6 and §4.5.7 that is not about pages | The same answer here: silence, interruptions, the microphone, slow phones, screen readers, themes |
+
+### 4.4 *(moved)* "Test me" is §4.1.5.
 
 ### 4.5 On the muṣḥaf — **build with the first release of it**
 
@@ -639,7 +774,7 @@ being asked.
 | T7a | The muṣḥaf: following (§4.5.1–4.5.3, 4.5.5–4.5.7), with §4.5.8's measurements | recite | T6 |
 | T7b | The muṣḥaf from memory, and the Hifz review on the page (§4.5.4) | recite | S1 says yes |
 | T8 | Memorise a new portion (§4.3) | recite | T7 |
-| T9 | Test me (§4.4), without the similar-āyah naming | recite | T6 |
+| T9 | Test me (§4.1.5), without the similar-āyah naming; the whole day hands-free (§4.1.4) | recite | T6 |
 | V0 | Measure find-by-voice (§4.6) on the Mac | tools | — |
 | T10 | Find by voice, and the similar-āyah naming in T6 and T9 | recite | V0 passes |
 | T12 | The other ten languages, the largest text size, VoiceOver and TalkBack | recite | — |
