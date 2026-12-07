@@ -12,4 +12,7 @@ export const face = 'sf';
 export const out = path.join(ROOT, 'branding/store-panels/appstore-mac');
 
 const P = widePanels({ kind: 'laptop', raw: 'desktop', phoneKind: 'iphone', phoneRaw: 'ios' });
-export const panels = [P.hero, P.accuracy, P.spread, P.remember, P.month, P.devices];
+// No panel names another platform: Apple refuses Android, Windows or Linux
+// in an App Store listing (guideline 2.3.10), so the every-device panel,
+// whose words name them, is Play's and F-Droid's alone.
+export const panels = [P.hero, P.accuracy, P.spread, P.remember, P.month];

@@ -12,4 +12,7 @@ export const face = 'sf';
 export const out = path.join(ROOT, 'branding/store-panels/appstore-iphone');
 
 const P = phonePanels({ kind: 'iphone', raw: 'ios', tabletKind: 'ipad', tabletRaw: 'ipad' });
-export const panels = [P.hero, P.accuracy, P.mushaf, P.recite, P.tilawah, P.understand, P.hadith, P.hifz, P.dayIos, P.devices];
+// No panel names another platform: Apple refuses Android, Windows or Linux
+// in an App Store listing (guideline 2.3.10), so the every-device panel,
+// whose words name them, is Play's and F-Droid's alone.
+export const panels = [P.hero, P.accuracy, P.mushaf, P.recite, P.tilawah, P.understand, P.hadith, P.hifz, P.remember, P.dayIos];
