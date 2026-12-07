@@ -1,3 +1,7 @@
+• Recite aloud and Mihrab follows you. Tap the microphone in the Qur'an reader — on the muṣḥaf page, verse by verse, or in a Hifz review — and the words you recite light up as you go; the page turns by itself. Start anywhere: it finds where you are, or tap an āyah to begin there. The first time, it downloads a 19 MB model once.
+• Recite from memory: "Hide" blanks the words still to come and brings each one back as you say it. Tap the āyah you are on to see it, and tap it again to hide it. If you fall silent or don't know the āyah, it waits; it only says something is wrong when it really cannot hear you.
+• Your voice never leaves the phone and nothing is recorded: the listening runs on the device, and it hears the words, not your tajwīd.
+• Iqamah countdown (off until you turn it on, Settings › Notifications › Iqamah): set how many minutes your mosque waits after each adhan, and from the adhan until the iqamah Today counts down to it. It can also notify you, at the iqamah or a few minutes before. Not for Dhuhr on Fridays.
 • Hifz revision goes through what you know in the order of the muṣḥaf, a stretch a day, instead of pages from all over it. A long surah is revised page by page; a few āyahs that spill over a page go with their neighbours.
 • What follows on in the muṣḥaf is one row and one sitting: read it over, hide it, recite, and go on to the next surah without leaving.
 • A day's revision is counted in pages, and can follow what you hold automatically. The Hifz page says what your stock needs a day, shows the week ahead, and lets you choose which days you recite.
@@ -7,3 +11,8 @@
 • All thirty juz' can be marked in one tap each.
 • A revision no longer moves "Continue reading" or your khatmah.
 • Playing from the āyah sheet: choose From here, This āyah, A range or The whole surah, and one Play button plays it. A range starts where you tapped, goes to the end of the page in one press, and can repeat until you stop it.
+• Warsh: the tajwīd colours mark madd al-badal only on the hamza and the madd letter after it, and the letters written but not read are grey. The guide gives six counts for the madd before a hamza, as Warsh reads it by the way of al-Azraq.
+• Switching between the muṣḥaf and the verse-by-verse view keeps your place, also after moving with the page slider.
+• Settings are reorganised so each page holds one kind of thing: what notifies you is under Notifications, widgets and the live activity together, the Log, the calendar and Ramadan, and the Qur'an's reading and khatmah each on their own page.
+• A quieter muṣḥaf header: the switch between the page and the verse view sits beside the reading tradition.
+• Android: choose the app's icon, Settings › Appearance & language › App icon — Mihrab's own, others in the style of your phone, and six more, each in four colours.

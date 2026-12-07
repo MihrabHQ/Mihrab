@@ -1,5 +1,6 @@
-• Hifz-repetitionen i mushafens ordning, ett stycke om dagen, räknat i sidor.
-• Ett pass per stycke: läs igenom, dölj, recitera, gå vidare till nästa sura.
-• Paus, repetitionsdagar, veckan framåt och övning som kan räknas.
-• "Behövde hjälp" tar tillbaka en sida om en vecka; missade verser visas nästa gång.
-• Versbladet: välj vad som ska spelas, sedan en Spela-knapp. Ett intervall kan upprepas tills du stoppar.
+• Recitera högt så följer Mihrab med, på mushafen eller vers för vers. Dölj sidan för att recitera utantill; inget spelas in.
+• Nedräkning till iqamah efter varje adhan (av tills du slår på den).
+• Hifz-repetition i mushafens ordning, ett stycke om dagen.
+• Warsh tajwid-färger rättade.
+• Inställningarna omorganiserade.
+• Android: välj appens ikon.

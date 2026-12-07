@@ -1,3 +1,7 @@
+• Recitera högt så följer Mihrab med. Tryck på mikrofonen i Koranläsaren — på mushafens sida, vers för vers eller i en Hifz-repetition — så lyser orden du reciterar upp och sidan vänder sig själv. Börja var som helst: den hittar var du är, eller tryck på en vers för att börja där. Första gången laddas en modell på 19 MB ner, en gång.
+• Recitera utantill: "Dölj" tömmer orden som återstår och tar tillbaka vart och ett när du säger det. Tryck på versen du är på för att se den och tryck igen för att dölja den. Blir du tyst eller kan inte versen väntar den; den säger att något är fel bara när den verkligen inte hör dig.
+• Din röst lämnar aldrig telefonen och ingenting spelas in: lyssnandet sker på enheten, och det hör orden, inte din tajwid.
+• Nedräkning till iqamah (av tills du slår på den, Inställningar › Aviseringar › Iqamah): ange hur många minuter din moské väntar efter varje adhan, så räknar Idag ner från adhan till iqamah. Den kan också meddela dig, vid iqamah eller några minuter före. Inte för Dhuhr på fredagar.
 • Hifz-repetitionen går nu igenom det du kan i mushafens ordning, ett sammanhängande stycke om dagen, i stället för sidor från olika ställen. En lång sura repeteras sida för sida; några verser som hamnar på nästa sida följer med sina grannar.
 • Det som följer på varandra i mushafen är en rad och ett pass: läs igenom det, dölj det, recitera och gå vidare till nästa sura utan att lämna.
 • En dags repetition räknas i sidor och kan följa det du kan automatiskt. Hifz-sidan visar vad det du kan behöver om dagen, veckan framåt, och låter dig välja vilka dagar du reciterar.
@@ -7,3 +11,8 @@
 • Alla trettio juz kan markeras med ett tryck vardera.
 • En repetition flyttar inte längre "Fortsätt läsa" eller din khatmah.
 • Uppspelning från versbladet: välj Härifrån, Den här versen, Ett intervall eller Hela suran, och en Spela-knapp spelar det. Ett intervall börjar där du tryckte, når sidans slut med ett tryck och kan upprepas tills du stoppar det.
+• Warsh: tajwid-färgerna markerar madd al-badal bara på hamzan och madd-bokstaven efter den, och bokstäver som skrivs men inte läses är grå. Guiden anger sex slag för madd före en hamza, så som Warsh läser enligt al-Azraqs väg.
+• Att byta mellan mushafen och vers för vers behåller din plats, även efter att du flyttat med sidreglaget.
+• Inställningarna är omorganiserade så att varje sida rymmer en sorts sak: det som aviserar ligger under Aviseringar, widgetar och liveaktiviteten tillsammans, loggen, kalendern och Ramadan, och Koranens läsning och khatmah på var sin sida.
+• Ett lugnare mushaf-huvud: växeln mellan sidan och vers för vers sitter bredvid lästraditionen.
+• Android: välj appens ikon, Inställningar › Utseende och språk › Appikon — Mihrabs egen, andra i stil med din telefon och sex till, var och en i fyra färger.

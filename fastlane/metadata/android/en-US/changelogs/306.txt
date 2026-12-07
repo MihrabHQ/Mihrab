@@ -1,5 +1,6 @@
-• Hifz revision goes through what you know in the order of the muṣḥaf, a stretch a day, counted in pages.
-• One sitting per stretch: read it over, hide it, recite, go on to the next surah.
-• Pause, recitation days, the week ahead, and practice you can count.
-• "Needed help" brings a page back in a week; missed āyahs are shown next time.
-• Āyah sheet: choose what to play, then one Play button. A range can repeat until stopped.
+• Recite aloud and Mihrab follows you, on the muṣḥaf or verse by verse. Hide the page to recite from memory; nothing is recorded.
+• Iqamah countdown after each adhan (off until you turn it on).
+• Hifz revision in the order of the muṣḥaf, a stretch a day.
+• Warsh tajwīd colours corrected.
+• Settings reorganised.
+• Android: choose the app's icon.
