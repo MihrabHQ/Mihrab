@@ -175,6 +175,35 @@ export function pageMetaIn(
   return pages.find(p => p.page === page);
 }
 
+/**
+ * Where the verse list opens for a muṣḥaf page: the surah, and the āyah to
+ * land on.
+ *
+ * The reader is opened on a surah and the muṣḥaf then goes wherever the hand
+ * takes it — the rail reaches any of the 604 pages. Turned into the list,
+ * the visit has to follow, or the list opens on the surah the visit began
+ * with, pages away from what was on screen.
+ *
+ * `surah` is the one the visit is on. A page it still has a line on keeps
+ * it (a surah that begins mid-page is not handed to the one above it);
+ * otherwise the page's own first āyah decides. The āyah is given only where
+ * the muṣḥaf's numbering is the list's (see `resolveOpenPage`).
+ */
+export function listPlaceOfPage(
+  riwayah: RiwayahId,
+  page: number,
+  surah: number,
+): { surah: number; ayah?: number } {
+  const meta = pageMetaIn(page, riwayah);
+  if (!meta) return { surah };
+  const sameKeys = riwayah === DEFAULT_RIWAYAH || readingOfRiwayah(riwayah) === 'hafs';
+  const lastSurah = meta.end?.surah ?? 114;
+  if (surah >= meta.start.surah && surah <= lastSurah) {
+    return { surah, ...(sameKeys ? { ayah: surah === meta.start.surah ? meta.start.ayah : 1 } : null) };
+  }
+  return { surah: meta.start.surah, ...(sameKeys ? { ayah: meta.start.ayah } : null) };
+}
+
 export function firstAyahOfPage(
   page: number,
   riwayah: RiwayahId = DEFAULT_RIWAYAH,

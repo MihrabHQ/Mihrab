@@ -178,7 +178,8 @@ type Props = {
   /** Scroll to this āyah on open (deep links from bookmarks and search). */
   scrollToAyah?: number;
   /** Switch to the muṣḥaf. */
-  onToggleMode: () => void;
+  /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
+  onToggleMode: (topAyah?: number | null) => void;
   /**
    * Reciting a hifz portion from memory (#121): these ayahs of this surah
    * are hidden — Arabic and companion text both — until each is tapped
@@ -496,7 +497,7 @@ export function TranslationSurahScreen({
     // touch app-wide. Close the sheets first, then switch.
     setSheetVisible(false);
     setEditionPickerVisible(false);
-    onToggleMode();
+    onToggleMode(topAyahRef.current);
   }, [onToggleMode]);
 
   // ── Header ──────────────────────────────────────────────────────────

@@ -86,6 +86,8 @@ type Props = {
    * offer a way out of it.
    */
   onToggleMode?: () => void;
+  /** The page on screen, as it changes: the visit follows the muṣḥaf (QuranSurahScreen). */
+  onPage?: (page: number) => void;
   /**
    * Where to publish what Android's back button should do here — see the
    * long note at its other end, in QuranSurahScreen.
@@ -100,6 +102,7 @@ export function MushafSurahScreen({
   surahNumber,
   initialPage,
   onToggleMode,
+  onPage,
   onBackAnswer,
   hifzReview,
 }: Props) {
@@ -220,6 +223,9 @@ export function MushafSurahScreen({
     reciteOnPage(page);
   }, [reciteOnPage]);
   const pageProgress = usePageProgress(markPage, riwayah);
+  useEffect(() => {
+    onPage?.(markPage);
+  }, [markPage, onPage]);
   const [readerTitle, setReaderTitle] = useState<string | null>(null);
   const handleReaderTitleChange = useCallback((title: string) => {
     setReaderTitle(title);

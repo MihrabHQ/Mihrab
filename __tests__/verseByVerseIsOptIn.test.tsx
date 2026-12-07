@@ -38,6 +38,7 @@ let mockSettings: Record<string, unknown> = {};
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useRoute: () => ({ params: { surahNumber: 2 }, key: 'QuranSurah-test' }),
+  useNavigation: () => ({ setParams: jest.fn() }),
 }));
 
 jest.mock('react-i18next', () => ({

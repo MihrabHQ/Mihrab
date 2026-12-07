@@ -28,6 +28,7 @@ jest.mock('../src/quran/audio/playback', () => ({
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useRoute: () => ({ params: mockRouteParams, key: 'QuranSurah-test' }),
+  useNavigation: () => ({ setParams: jest.fn() }),
 }));
 
 jest.mock('react-i18next', () => ({

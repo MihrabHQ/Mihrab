@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- Quran reader: switching between the muṣḥaf and the verse-by-verse view keeps your place. After moving to another surah with the page slider, the verse view opened on the surah you started in; it now opens on the page you are on, and switching back opens the page of the āyah at the top of the list.
 - Recite: "Listening isn't working well here" no longer appears because the reciter fell silent or did not know the āyah. It is shown only when words were recited and few of them were heard.
 - Recite from memory: tap the āyah you are on to see it, and tap it again to hide it — on the muṣḥaf, in the verse list and in a Hifz review. An āyah looked at before it was recited counts as looked at. In the verse list a tap on another āyah puts the place there, as on the muṣḥaf, and earlier āyāt you did not recite are shown rather than blank.
 - Recite: the listening button is a microphone with its cradle and stand (it read as a SIM-tray pin), outlined when off and filled while listening.

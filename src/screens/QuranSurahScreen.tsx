@@ -17,8 +17,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { beginReadingSession, endReadingSession } from '../quran/readingSession';
-import { useRoute } from '@react-navigation/native';
-import type { RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
@@ -38,7 +38,7 @@ import { getQuranState, hydrateQuranState, useQuranHydrated, useQuranPrefs } fro
 import { portionSpan } from '../quran/hifz';
 import { ayahCount } from '../quran/ayahIndex';
 import { coerceRiwayahId, DEFAULT_RIWAYAH, resolveRiwayah } from '../quran/riwayat';
-import { findPageForAyah, resolveOpenPage } from '../quran/pages';
+import { findPageForAyah, listPlaceOfPage, resolveOpenPage } from '../quran/pages';
 import { activeReaderMode } from '../quran/readerMode';
 import { useReciteAvailable } from '../quran/recite/useReviewRecite';
 import { playFromAyah as startReciting } from '../quran/audio/playback';
@@ -254,6 +254,43 @@ function QuranSurahScreenPage() {
   }, [inReview, isMushaf, updateSettings]);
 
   /**
+   * THE VISIT FOLLOWS THE READER ACROSS THE TWO VIEWS.
+   *
+   * This route is opened on a surah, and both readers move: the muṣḥaf's
+   * rail reaches any page of any surah, the list scrolls. The control that
+   * swaps them used to swap the view and keep the route — so from
+   * al-Baqarah, the rail to juz 30 and then the list, the list opened on
+   * al-Baqarah. Each reader says where it is, and the swap moves the route
+   * there first. Not under a review: its place is the portion's.
+   */
+  const navigation = useNavigation<NavigationProp<RootStackParamList, 'QuranSurah'>>();
+  const mushafPage = useRef<number | null>(null);
+  const onMushafPage = useCallback((page: number) => {
+    mushafPage.current = page;
+  }, []);
+  const toggleFromMushaf = useCallback(() => {
+    const page = mushafPage.current;
+    if (!inReview && page != null) {
+      const place = listPlaceOfPage(resolveRiwayah(getQuranState().prefs.riwayah), page, surahNumber);
+      navigation.setParams({
+        surahNumber: place.surah,
+        scrollToAyah: place.ayah,
+        initialPage: page,
+      });
+    }
+    toggleMode();
+  }, [inReview, navigation, surahNumber, toggleMode]);
+  const toggleFromList = useCallback(
+    (topAyah?: number | null) => {
+      if (!inReview && typeof topAyah === 'number') {
+        navigation.setParams({ scrollToAyah: topAyah, initialPage: undefined });
+      }
+      toggleMode();
+    },
+    [inReview, navigation, toggleMode],
+  );
+
+  /**
    * THE MUṢḤAF IS KNOWN BEFORE THE FIRST PAGE IS CHOSEN.
    *
    * On a cold start the preferences and the downloaded muṣḥafs are read
@@ -306,7 +343,8 @@ function QuranSurahScreenPage() {
       // Undefined, not a no-op: the muṣḥaf header draws the control only
       // when there is somewhere for it to go — and from a review's page
       // there always is: back to the review.
-      onToggleMode={verseByVerse || review ? toggleMode : undefined}
+      onToggleMode={verseByVerse || review ? toggleFromMushaf : undefined}
+      onPage={onMushafPage}
       onBackAnswer={leaveFullscreen}
       hifzReview={pageReview ? review : undefined}
     />
@@ -315,7 +353,7 @@ function QuranSurahScreenPage() {
       surah={surah}
       surahNumber={surahNumber}
       scrollToAyah={scrollToAyah}
-      onToggleMode={toggleMode}
+      onToggleMode={toggleFromList}
       hifzReview={review}
     />
   );
