@@ -520,3 +520,32 @@ words hash-equal to `eval_tiny.expected_words`
 (`tools/recite-t0/export_letters.py` → `__tests__/fixtures/recite/letters.json`);
 each expected word carries its counted-word position (37:130's two-token
 word is one position). `textWords.ts` exports its joins table for this.
+
+### T4b — the scorer and the follower — 2026-12-07 — done
+
+`src/quran/recite/{forced,follow}.ts`, ported from `forced.py` and
+`stream_sim.follow`. The Python follower gained `start_anywhere` first
+(uses-plan E3: until the first word is heard the portion is searched every
+hop), so the port has a reference for it.
+
+Fixtures (`tools/recite-t0/export_vectors.py`, published model, Hani
+ar-Rifai from EveryAyah — a reciter the model never saw; nothing of the
+maintainer's recordings): every hop's log-probabilities, one byte each
+(steps of 1/16, floored at −15.94), 1.1 MB for all five.
+
+| Case | Words | Hops | Heard | What it shows |
+|---|---|---|---|---|
+| ikhlas | 15 | 40 | 15 | clean |
+| fatihah | 29 | 107 | 29 | clean, al-Fātiḥah 1 is the basmalah |
+| mulk-skip | 60 | 126 | 42 | 67:3 left out: its 18 words passed, found at 67:4 at 24.4 s |
+| ikhlas-again | 15 | 78 | 15 | recited twice: followed back to the start at 18.4 s |
+| mulk-anywhere | 60 | 113 | 40 | page begun at 67:3: found at 2.8 s; 67:1–2 neither heard nor passed |
+
+The one-byte rounding changes no decision against float32 on any case.
+`__tests__/reciteFollow.test.ts`: the port hears the same words at the same
+hops, passes, stops and relocates as the Python on all five — the scorer
+is covered through it (a scorer that differed would change a decision).
+
+Speed: 126 hops in 0.46 s under Node on the Mac (≈ 3.7 ms a hop with the
+fixture decoding). The budget is 8 ms a hop on the phone under Hermes;
+that is measured in T3, in the app's release build.

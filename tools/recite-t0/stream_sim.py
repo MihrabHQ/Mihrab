@@ -165,8 +165,14 @@ def speaking(wave, a, b):
 OPTIONAL = ["اعوذ", "بالله", "من", "الشيطن", "الرجيم", "بسم", "الله", "الرحمن", "الرحيم"]
 
 
-def follow(wave, exp0):
-    """Run the follower; returns (heard_at[time or None], skipped set, stops) for exp0."""
+def follow(wave, exp0, start_anywhere=False):
+    """Run the follower; returns (heard_at[time or None], skipped set, stops) for exp0.
+
+    start_anywhere (docs/quran-recite-uses-plan.md §4.5.2, E3): the reciter may
+    begin at any word of exp0 (a muṣḥaf page). Until the first word is heard
+    the portion is searched every hop, not only after RELOCATE_AFTER of no
+    progress; the words before the place found are neither heard nor passed.
+    """
     # The portion may itself begin inside the basmalah or the istiʿādhah
     # (al-Fātiḥah 1 and 3, a session of the istiʿādhah alone): those words
     # are then expected, not optional, or they would be taken for free.
@@ -183,6 +189,7 @@ def follow(wave, exp0):
     best_partial = 0
     prev_ok = set()
     reloc_prev = None
+    finding = start_anywhere
     t = HOP
     # ... with the room's noise, not digital silence, which no microphone gives
     # (and on which the model holds its last letter).
@@ -254,7 +261,7 @@ def follow(wave, exp0):
             and speaking(wave, t - RELOCATE_AFTER, t)
         # Forced: most of what was just said is not the expected words, even if
         # a short word among them happened to fit.
-        if stalled or elsewhere >= ELSEWHERE:
+        if stalled or elsewhere >= ELSEWHERE or (finding and newest < cursor):
             wide = anchored_align(text, exp[pre:], pre, len(exp) + 1)
             clear = sorted(k for k, n in wide.items() if n / sizes[k] >= REPAIR_TH)
             best_run, run = [], []
@@ -272,6 +279,7 @@ def follow(wave, exp0):
                     heard_at[r] = heard_at[r] or t
                 newest = best_run[-1]
                 cursor = 0  # so the branch below takes the jump, forward or back
+                finding = False
             reloc_prev = cand
         else:
             reloc_prev = None
@@ -279,6 +287,7 @@ def follow(wave, exp0):
             cursor = newest + 1
             last_progress = t
             best_partial = 0
+            finding = False
         elif partial > best_partial:
             best_partial = partial
             last_progress = t
