@@ -350,6 +350,88 @@ fails, it is not built and not mentioned.
 | Sending audio anywhere to do better | On the device only |
 | Other riwāyāt | Ḥafṣ only until a model is trained and measured for each |
 
+### 4.12 Making it easy: the rules of the interface (added 2026-12-07)
+
+These override the first plan's §5.2 and §5.4 where they differ.
+
+**E1. One unheard word is not a miss.** The model hears about 96 % of
+the words of a clean recitation, so a rule that marked an āyah missed
+for any unheard word would mark three or four āyahs of every clean page
+and make the suggested grade wrong most days.
+
+- An unheard word with heard words on both sides is *taken as said*:
+  drawn a little fainter, counted nowhere.
+- An āyah is **missed** only for: two or more unheard words in a row; a
+  jump over it (lost and found); a hint used in it; or "stuck" inside it.
+- **Gate (T6 does not ship without it):** on clean recordings — the
+  studio set and the maintainer's — fewer than 2 % of āyahs marked
+  missed; on the recording with real skips (page 585, 80:20–23 dropped),
+  every skipped āyah marked. Measured by `tools/recite-t0` with the rule
+  above before any interface is built.
+
+**E2. No modes.** One microphone, drawn only where reciting happens; the
+place decides what it does. Text hidden → words appear as they are said.
+Inside a review → āyahs are ticked. Text shown → words light. The reader
+never chooses a mode, and there is no Recite screen.
+
+**E3. Start anywhere.** The session begins with the lost-and-found
+search over the portion, not at a chosen āyah: the reader starts
+reciting from wherever they like and is found within about three
+seconds. What lies before the place they started is not marked.
+
+**E4. Silence is recall, not stopping.** With the text hidden the
+microphone stays on through silence for up to **two minutes** (the first
+plan paused at 8 s). "Hint" appears on the bar after 6 s of silence or
+4 s of speech that does not align. With the text shown, the first plan's
+8 s pause stands. The 30-minute limit stands for both.
+
+**E5. Hint is a peek.** Press and hold: the next word shows; held a
+second longer, the rest of the āyah. Release: hidden again. Any peek
+marks the āyah missed (E1).
+
+**E6. Every error of the model costs one tap.** A faint or muted word,
+tapped: "I said it" — it becomes heard, and the āyah's mark is worked
+out again. A ticked āyah's mark is changed by hand as today. Three "I
+said it" in a sitting lower the word threshold from 0.6 to 0.5 for that
+sitting only.
+
+**E7. When it is not working, it says so and steps aside.** Stuck three
+times in a sitting, or more than a fifth of the āyahs corrected by
+hand: the bar says "Listening isn't working well here" with "Check by
+tapping instead", which closes the microphone and leaves the review as
+it is without it. Checking by tap is always there; the voice is never
+required for anything.
+
+**E8. The download is offered before it is needed.** When something is
+first marked by heart (and on the Hifz page until dismissed), one card:
+"Recite aloud and Mihrab ticks what it hears — 19 MB, kept on this
+phone", Download / Not now; on Wi-Fi by default. The first tap of the
+microphone without the model still downloads, asks for the microphone
+and then listens, with no second tap (first plan §5.5).
+
+**E9. Eyes closed.** A moon on the bar: the screen goes almost black and
+stays awake; one short vibration for each āyah heard, two for an āyah
+to look at again, a long one at the end. A tap anywhere brings the
+screen back. This is also the hands-free mode of §4.8.
+
+**E10. Coming back.** A session ended by a call, the screen locking or
+the app leaving the foreground keeps its marks for the sitting; on
+return the bar offers "Continue from āyah 7" — one tap, never by itself.
+
+**E11. More cases, each decided** (added to the first plan's §6.2):
+
+| Case | Behaviour |
+|---|---|
+| "Āmīn" after al-Fātiḥah, a takbīr, "ṣadaqa Allāhu l-ʿaẓīm" | In the follower's list of things that may be said and are ignored; never "stuck" |
+| Repeating an āyah several times on purpose | Followed back; never a miss, and earlier marks on it are cleared when it is said clean |
+| A teacher or parent saying the word for the reciter | Heard as said. The marks are the reader's to correct (R1) |
+| Someone else reciting or talking nearby | Their voice may be taken for the reader's. Said once, on the first-time sheet: "It hears whoever is nearest" |
+| Going into sajdah, or putting the phone down | Silence (E4) |
+| The phone is too slow, or the muṣḥaf is not Ḥafṣ | No microphone anywhere, and one line under the Hifz settings says which and why |
+| No model, and no connection | The microphone shows "Needs a one-time download" and does nothing else |
+| The reader recites faster than it can follow | It falls behind, then finds the place (lost and found); what it passed over while behind is *not* marked missed unless the reader was silent for it — a jump made by the follower is not a jump made by the reciter. Measured in E1's gate with the fast recording |
+| The same portion open on two devices | Nothing is shared until the grade is confirmed; the grade syncs as any does |
+
 ---
 
 ## 5. Keeping `main` releasable
@@ -390,7 +472,8 @@ being asked.
 | T2 | `RecitationMic`, both platforms; permission; interruptions | recite | — |
 | T3 | The engine (§3.1): fbank in C++, ONNX session, window over JSI; the benchmark of §3.4; parity with `sherpa-onnx` on the export's eight clips | recite | T1 |
 | T5 | The session (first plan §4.4, §5.4), owned by the run, surviving a screen swap; fake engine and clock in tests | main | T4b |
-| **T6** | **Hifz review by ear** (§4.1, §4.8), the bar, the first-time sheet, privacy text, attribution; English, Arabic, Swedish | recite | T2–T5 |
+| E1 | **Measure the missed-āyah rule** (§4.12 E1) on the Mac with the staged model; adjust the rule until the gate passes, or report that it does not | tools | — |
+| **T6** | **Hifz review by ear** (§4.1, §4.8, §4.12), the bar, the first-time sheet, privacy text, attribution; English, Arabic, Swedish | recite | T2–T5, E1 |
 | T7 | Recite along (§4.2) | recite | T6 |
 | T8 | Memorise and talqīn (§4.3, §4.7) | recite | T7 |
 | T9 | Test me (§4.4), without the similar-āyah naming | recite | T6 |
