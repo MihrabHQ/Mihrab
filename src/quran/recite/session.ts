@@ -1,0 +1,421 @@
+/**
+ * The recitation session (docs/quran-recite-build.md §3.7): the one owner of
+ * the microphone, the model and the follower. No screen touches the native
+ * module; screens start, stop, move and read this.
+ *
+ * Pure apart from what is injected — the engine (microphone + model), the
+ * clock and the words of a place — so __tests__/reciteSession.test.ts drives
+ * it with recorded windows and a fake clock.
+ *
+ * Nothing is stored. Marks reach the screen that asked through `onAyahMark`;
+ * the screen decides what to keep (the hand always wins, §4.3).
+ */
+import {
+  END_SILENCE_S, HOP_S, LOOSE_TH, LOOSEN_AFTER, NO_TOUCH_S, RELOCATE_AFTER_S, RESUME_WITHIN_S,
+  SPEECH_FRAME_S, SPEECH_REF_FLOOR, SPEECH_REL, SPEECH_SHARE, STEP_ASIDE_SHARE, STEP_ASIDE_STUCK, STUCK_SILENCE_S,
+  STUCK_SPEECH_S,
+} from './constants';
+import type { ExpectedWord } from './expected';
+import {
+  createFollower, cursorOf, heardOf, saidIt as followerSaidIt, step, type FollowState,
+} from './follow';
+import { ayahKey, marksOf, type AyahMark, type WordState } from './marks';
+
+export type MemoriseStep = 'listen' | 'read' | 'cover' | 'recite';
+
+export type ReciteWhere =
+  | { kind: 'mushaf'; pages: number[] }
+  | { kind: 'ayahs'; surah: number; from: number; hidden: boolean }
+  | { kind: 'review'; portionIds: string[]; from: number; to: number; practice: boolean }
+  | { kind: 'memorise'; from: number; to: number; step: MemoriseStep }
+  | { kind: 'test'; place: number };
+
+export type SessionPhase = 'idle' | 'preparing' | 'finding' | 'listening' | 'paused' | 'ended';
+export type SessionReason =
+  | 'no-model' | 'no-permission' | 'blocked' | 'busy' | 'no-input' | 'load-failed' | 'unsupported';
+export type StopWhy = 'stop' | 'leave' | 'background' | 'interrupted' | 'silence' | 'end';
+
+export type WordKey = { surah: number; ayah: number; position: number };
+
+export type SessionSnapshot = {
+  phase: SessionPhase;
+  where: ReciteWhere | null;
+  level: number;
+  /** The span's words and how each is drawn. */
+  words: readonly (ExpectedWord & { state: WordState })[];
+  /** 'surah:ayah' → mark, over the whole sitting. */
+  ayahs: ReadonlyMap<string, AyahMark>;
+  cursor: WordKey | null;
+  stuck: boolean;
+  stepAside: boolean;
+  stillReciting: boolean;
+  resumable: { where: ReciteWhere; cursor: WordKey | null; at: number } | null;
+  reason: SessionReason | null;
+  endedWhy: StopWhy | null;
+};
+
+export type ReciteWindow = {
+  /** T × VOCAB log-probabilities. */
+  logp: Float32Array;
+  T: number;
+  /** Loudness of the window's 100 ms frames, oldest first. */
+  speech: readonly number[];
+};
+
+export type Permission = 'granted' | 'denied' | 'blocked' | 'undetermined';
+
+export type ReciteEngine = {
+  modelPresent(): boolean;
+  permission(): Promise<Permission>;
+  requestPermission(): Promise<Permission>;
+  isLoaded(): boolean;
+  load(): Promise<void>;
+  unload(): void;
+  start(): Promise<void>;
+  stop(): void;
+  onWindow(cb: (w: ReciteWindow) => void): () => void;
+  onLevel(cb: (level: number) => void): () => void;
+  onInterrupted(cb: () => void): () => void;
+};
+
+export type ReciteClock = {
+  now(): number;
+  setTimeout(fn: () => void, ms: number): unknown;
+  clearTimeout(h: unknown): void;
+};
+
+export type SessionDeps = {
+  engine: ReciteEngine;
+  clock: ReciteClock;
+  /** The words a place asks for. */
+  wordsFor(where: ReciteWhere): Promise<ExpectedWord[]>;
+  /** Start anywhere (a muṣḥaf page opened by the header button). */
+  startAnywhere?(where: ReciteWhere): boolean;
+  onAyahMark?(key: string, mark: AyahMark): void;
+  onSpanDone?(where: ReciteWhere): void;
+};
+
+const IDLE: SessionSnapshot = {
+  phase: 'idle', where: null, level: 0, words: [], ayahs: new Map(), cursor: null,
+  stuck: false, stepAside: false, stillReciting: false, resumable: null, reason: null, endedWhy: null,
+};
+
+/** Unload the model this long after a session ends. */
+const UNLOAD_AFTER_MS = 60_000;
+/** The one-line summary stays this long, then the bar goes. */
+const ENDED_SHOWN_MS = 4_000;
+/** "Still reciting?" unanswered this long ends the session. */
+const STILL_GRACE_MS = 60_000;
+
+export type ReciteSession = ReturnType<typeof createSession>;
+
+export function createSession(deps: SessionDeps) {
+  const { engine, clock } = deps;
+  let snap: SessionSnapshot = IDLE;
+  const listeners = new Set<() => void>();
+  const set = (patch: Partial<SessionSnapshot>) => {
+    snap = { ...snap, ...patch };
+    listeners.forEach(l => l());
+  };
+
+  // The sitting.
+  let words: ExpectedWord[] = [];
+  let follower: FollowState | null = null;
+  let anywhere = false;
+  let startedAt = 0;
+  let generation = 0;
+  let subs: (() => void)[] = [];
+  const peeked = new Set<number>(), hinted = new Set<number>(), stuckIn = new Set<number>();
+  const silentPassed = new Set<number>();
+  let saidItTaps = 0, stucks = 0;
+  let ayahs = new Map<string, AyahMark>();
+  // Speech: (time, loudness) of every 100 ms frame seen, the loudest kept as the reference.
+  let frames: { t: number; e: number }[] = [];
+  let refNow = SPEECH_REF_FLOOR;
+  let lastFrameT = -Infinity;
+  let lastSpeechT = 0, lastTouchMs = 0, lastHeardT = 0;
+  let stillTimer: unknown = null, endedTimer: unknown = null, unloadTimer: unknown = null;
+
+  const elapsed = () => (clock.now() - startedAt) / 1000;
+  const active = () => snap.phase === 'preparing' || snap.phase === 'finding' || snap.phase === 'listening' || snap.phase === 'paused';
+
+  function reference(): number {
+    if (frames.length === 0) return SPEECH_REF_FLOOR;
+    const sorted = frames.map(f => f.e).sort((a, b) => a - b);
+    return Math.max(SPEECH_REF_FLOOR, sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))]);
+  }
+
+  /** Speech over most of [a, b] (stream_sim.speaking, with the sitting so far as the reference). */
+  function speaking(a: number, b: number): boolean {
+    const span = frames.filter(f => f.t > a && f.t <= b);
+    if (span.length === 0) return false;
+    const ref = refNow;
+    return span.filter(f => f.e > SPEECH_REL * ref).length / span.length > SPEECH_SHARE;
+  }
+
+  function cursorKey(): WordKey | null {
+    if (!follower) return null;
+    const w = words[Math.min(cursorOf(follower), words.length - 1)];
+    return w ? { surah: w.surah, ayah: w.ayah, position: w.position } : null;
+  }
+
+  function publish(finished = false) {
+    if (!follower) return;
+    const m = marksOf(words, heardOf(follower), cursorOf(follower), {
+      peeked, hinted, stuckIn, silentPassed, startAnywhere: anywhere, finished,
+    });
+    for (const [key, mark] of m.ayahs) {
+      const prev = ayahs.get(key);
+      if (mark !== 'unchecked' && prev !== mark) deps.onAyahMark?.(key, mark);
+      if (mark !== 'unchecked' || prev === undefined) ayahs.set(key, mark);
+    }
+    ayahs = new Map(ayahs);
+    set({
+      words: words.map((w, i) => ({ ...w, state: m.words[i] })),
+      ayahs,
+      cursor: cursorKey(),
+      phase: snap.phase === 'paused' ? 'paused' : follower.finding ? 'finding' : 'listening',
+    });
+  }
+
+  function clearTimers() {
+    for (const h of [stillTimer, endedTimer]) if (h !== null) clock.clearTimeout(h);
+    stillTimer = endedTimer = null;
+  }
+
+  function release() {
+    subs.forEach(u => u());
+    subs = [];
+    engine.stop();
+  }
+
+  function scheduleUnload(now: boolean) {
+    if (unloadTimer !== null) clock.clearTimeout(unloadTimer);
+    unloadTimer = null;
+    if (now) engine.unload();
+    else unloadTimer = clock.setTimeout(() => { unloadTimer = null; if (!active()) engine.unload(); }, UNLOAD_AFTER_MS);
+  }
+
+  function onWindow(w: ReciteWindow) {
+    if (!follower || snap.phase === 'paused' || !active()) return;
+    const t = elapsed();
+    // The window's newest frames, not seen before.
+    w.speech.forEach((e, i) => {
+      const ft = t - (w.speech.length - 1 - i) * SPEECH_FRAME_S;
+      if (ft > lastFrameT + SPEECH_FRAME_S / 2) {
+        frames.push({ t: ft, e });
+        lastFrameT = ft;
+      }
+    });
+    if (frames.length > 6000) frames = frames.slice(-6000);
+    refNow = reference();
+    if (speaking(t - HOP_S * 2, t)) lastSpeechT = t;
+
+    const events = step(follower, { logp: w.logp, T: w.T, end: t }, {
+      relocate: speaking(t - RELOCATE_AFTER_S, t),
+      stuck: speaking(t - STUCK_SPEECH_S, t),
+    });
+    let stuck = snap.stuck;
+    for (const e of events) {
+      if (e.kind === 'heard') { lastHeardT = t; stuck = false; }
+      if (e.kind === 'found') stuck = false;
+      if (e.kind === 'passed' && !speaking(lastHeardT, t)) silentPassed.add(e.index);
+      if (e.kind === 'stuck') { stuck = true; stucks += 1; stuckIn.add(e.index); }
+    }
+    // With the text hidden, silence is being stuck too (plan E4).
+    const hidden = snap.where?.kind === 'review' || snap.where?.kind === 'test' || (snap.where?.kind === 'ayahs' && snap.where.hidden);
+    if (hidden && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {
+      stuck = true;
+      stucks += 1;
+      stuckIn.add(cursorOf(follower));
+      lastHeardT = t;
+    }
+    const heardShare = heardOf(follower).filter(h => h !== null).length / Math.max(1, cursorOf(follower));
+    const stepAside = snap.stepAside || stucks >= STEP_ASIDE_STUCK || (t > 30 && cursorOf(follower) > 10 && heardShare < STEP_ASIDE_SHARE);
+    set({ stuck, stepAside });
+    const done = cursorOf(follower) >= words.length;
+    publish(done);
+    if (done) {
+      const where = snap.where;
+      end('end');
+      if (where) deps.onSpanDone?.(where);
+      return;
+    }
+    if (t - lastSpeechT > END_SILENCE_S) end('silence');
+  }
+
+  function armStill() {
+    if (stillTimer !== null) clock.clearTimeout(stillTimer);
+    stillTimer = clock.setTimeout(() => {
+      set({ stillReciting: true });
+      stillTimer = clock.setTimeout(() => end('silence'), STILL_GRACE_MS);
+    }, NO_TOUCH_S * 1000);
+  }
+
+  function end(why: StopWhy) {
+    if (!active()) return;
+    generation += 1;
+    release();
+    clearTimers();
+    const unasked = why === 'leave' || why === 'background' || why === 'interrupted';
+    set({
+      phase: 'ended',
+      endedWhy: why,
+      stuck: false,
+      stillReciting: false,
+      level: 0,
+      resumable: unasked && snap.where ? { where: snap.where, cursor: cursorKey(), at: clock.now() } : snap.resumable,
+    });
+    scheduleUnload(why === 'background');
+    endedTimer = clock.setTimeout(() => {
+      endedTimer = null;
+      if (snap.phase === 'ended') set({ ...IDLE, resumable: snap.resumable, ayahs: snap.ayahs });
+    }, ENDED_SHOWN_MS);
+  }
+
+  function reset(where: ReciteWhere, w: ExpectedWord[]) {
+    words = w;
+    anywhere = deps.startAnywhere?.(where) ?? false;
+    follower = createFollower(w.map(x => x.letters), { startAnywhere: anywhere });
+    peeked.clear(); hinted.clear(); stuckIn.clear(); silentPassed.clear();
+    saidItTaps = 0; stucks = 0;
+    ayahs = new Map();
+    frames = []; lastFrameT = -Infinity; refNow = SPEECH_REF_FLOOR;
+    lastSpeechT = 0; lastHeardT = 0;
+  }
+
+  async function startRecite(where: ReciteWhere): Promise<void> {
+    if (active()) end('stop');
+    clearTimers();
+    const gen = ++generation;
+    set({ ...IDLE, phase: 'preparing', where, resumable: null });
+    const fail = (reason: SessionReason) => {
+      if (gen === generation) set({ ...IDLE, reason, resumable: snap.resumable });
+    };
+    if (!engine.modelPresent()) return fail('no-model');
+    let perm = await engine.permission();
+    if (perm === 'undetermined') perm = await engine.requestPermission();
+    if (gen !== generation) return;
+    if (perm !== 'granted') return fail(perm === 'blocked' ? 'blocked' : 'no-permission');
+    try {
+      if (!engine.isLoaded()) await engine.load();
+    } catch {
+      return fail('load-failed');
+    }
+    if (unloadTimer !== null) { clock.clearTimeout(unloadTimer); unloadTimer = null; }
+    const w = await deps.wordsFor(where);
+    if (gen !== generation) return;
+    reset(where, w);
+    subs = [
+      engine.onWindow(onWindow),
+      engine.onLevel(level => set({ level })),
+      engine.onInterrupted(() => end('interrupted')),
+    ];
+    try {
+      await engine.start();
+    } catch (e) {
+      release();
+      const msg = String((e as Error)?.message ?? e);
+      return fail(msg.includes('busy') ? 'busy' : msg.includes('no-input') ? 'no-input' : 'no-permission');
+    }
+    if (gen !== generation) return;
+    startedAt = clock.now();
+    lastTouchMs = startedAt;
+    armStill();
+    set({ phase: anywhere ? 'finding' : 'listening' });
+    publish();
+  }
+
+  return {
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => { listeners.delete(l); };
+    },
+    getSnapshot: () => snap,
+    startRecite,
+    stopRecite: (why: StopWhy) => end(why),
+    /** The āyah sheet opened: the microphone closes, the place is kept. */
+    pauseRecite() {
+      if (snap.phase !== 'listening' && snap.phase !== 'finding') return;
+      engine.stop();
+      set({ phase: 'paused' });
+    },
+    async resumeRecite() {
+      if (snap.phase !== 'paused') return;
+      try {
+        await engine.start();
+        set({ phase: follower?.finding ? 'finding' : 'listening' });
+      } catch {
+        end('interrupted');
+      }
+    },
+    /**
+     * The place moved under the session (a page turned, the run's next
+     * surah, the eye): the follower carries on from the word it was at.
+     */
+    async moveSpan(where: ReciteWhere) {
+      if (!active() || !follower) return;
+      const at = cursorKey();
+      const heardBefore = new Map<string, number>();
+      heardOf(follower).forEach((h, i) => {
+        if (h !== null) heardBefore.set(`${words[i].surah}:${words[i].ayah}:${words[i].position}`, h);
+      });
+      const gen = generation;
+      const w = await deps.wordsFor(where);
+      if (gen !== generation || !follower) return;
+      const idx = at ? w.findIndex(x => x.surah === at.surah && x.ayah === at.ayah && x.position === at.position) : -1;
+      words = w;
+      follower = createFollower(w.map(x => x.letters), { startAnywhere: idx < 0 });
+      if (idx >= 0) {
+        follower.cursor = follower.pre + idx;
+        w.forEach((x, i) => {
+          const h = heardBefore.get(`${x.surah}:${x.ayah}:${x.position}`);
+          if (h !== undefined) follower!.heardAt[follower!.pre + i] = h;
+        });
+        follower.lastProgress = elapsed();
+      }
+      anywhere = idx < 0;
+      peeked.clear(); hinted.clear(); stuckIn.clear(); silentPassed.clear();
+      set({ where });
+      publish();
+    },
+    /** Hold on a hidden word: shown while held, and the āyah counts as missed. */
+    peek(index: number) {
+      peeked.add(index);
+      publish();
+    },
+    hint(index: number) {
+      hinted.add(index);
+      publish();
+    },
+    /** "I said it" (plan E6). */
+    saidIt(index: number) {
+      if (!follower) return;
+      followerSaidIt(follower, index, elapsed());
+      saidItTaps += 1;
+      if (saidItTaps >= LOOSEN_AFTER) follower.th = LOOSE_TH;
+      stuckIn.delete(index);
+      set({ stuck: false });
+      publish();
+    },
+    /** E7: the hand takes over; the session ends and the screen goes back to tapping. */
+    stepAside() {
+      end('stop');
+    },
+    /** A tap anywhere on the screen (clears "Still reciting?"). */
+    touch() {
+      lastTouchMs = clock.now();
+      if (snap.stillReciting) set({ stillReciting: false });
+      if (active()) armStill();
+    },
+    /** "Continue from…", if the last sitting ended unasked within the hour. */
+    resumable(): SessionSnapshot['resumable'] {
+      const r = snap.resumable;
+      return r && clock.now() - r.at <= RESUME_WITHIN_S * 1000 ? r : null;
+    },
+    /** Which āyah a word key is in. */
+    ayahKey,
+    /** For tests: the last touch. */
+    lastTouch: () => lastTouchMs,
+  };
+}

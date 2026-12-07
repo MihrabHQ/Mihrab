@@ -63,6 +63,13 @@ export const RESUME_WITHIN_S = 3600;
 export const SPEECH_FRAME_S = 0.1;
 export const SPEECH_REL = 0.1;
 export const SPEECH_SHARE = 0.6;
+/**
+ * The loudness reference never sinks below this RMS (float samples). The
+ * Python took the whole clip's loudest frames; live, before the reciter has
+ * said anything, the reference would otherwise be the room, and the room
+ * would count as speech.
+ */
+export const SPEECH_REF_FLOOR = 0.02;
 
 /** "I said it" taps in a sitting before WORD_TH loosens to LOOSE_TH. Plan E6. */
 export const LOOSEN_AFTER = 3;

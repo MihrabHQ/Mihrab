@@ -1,0 +1,295 @@
+/**
+ * The recitation session (docs/quran-recite-build.md §3.7), driven with a
+ * fake engine and clock, and with the windows of the follower's fixtures.
+ */
+import fs from 'fs';
+import path from 'path';
+import zlib from 'zlib';
+import { expectedWordsOfAyah, type ExpectedWord } from '../src/quran/recite/expected';
+import { VOCAB } from '../src/quran/recite/letters';
+import {
+  createSession, type Permission, type ReciteEngine, type ReciteWindow, type ReciteWhere,
+} from '../src/quran/recite/session';
+
+type Fx = { words: string[]; hops: { T: number; lp: string; speech: [boolean, boolean] }[] };
+const load = (f: string): Fx =>
+  JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures/recite/hops', f))).toString('utf8'));
+
+function windowsOf(fx: Fx): ReciteWindow[] {
+  return fx.hops.map(h => {
+    const bytes = Buffer.from(h.lp, 'base64');
+    const logp = new Float32Array(h.T * VOCAB);
+    for (let i = 0; i < bytes.length; i++) logp[i] = -bytes[i] / 16;
+    const loud = h.speech[0] ? 1 : 0.01;
+    return { logp, T: h.T, speech: [loud, loud, loud, loud] };
+  });
+}
+
+/** The fixture's words with their places, from the bundled text. */
+function placed(fx: Fx, surah: number, ayahs: number[]): ExpectedWord[] {
+  const file = path.join(__dirname, '..', 'assets/quran/surahs', `${String(surah).padStart(3, '0')}.json`);
+  const text = (JSON.parse(fs.readFileSync(file, 'utf8')) as { arabic: string[] }).arabic;
+  const out = ayahs.flatMap(a => expectedWordsOfAyah(surah, a, text[a - 1]));
+  expect(out.map(w => w.letters)).toEqual(fx.words);
+  return out;
+}
+
+function fakeClock() {
+  let now = 1_000_000;
+  let timers: { at: number; fn: () => void; id: number }[] = [];
+  let id = 0;
+  return {
+    now: () => now,
+    setTimeout(fn: () => void, ms: number) {
+      timers.push({ at: now + ms, fn, id: ++id });
+      return id;
+    },
+    clearTimeout(h: unknown) {
+      timers = timers.filter(t => t.id !== h);
+    },
+    advance(ms: number) {
+      const until = now + ms;
+      for (;;) {
+        const due = timers.filter(t => t.at <= until).sort((a, b) => a.at - b.at)[0];
+        if (!due) break;
+        timers = timers.filter(t => t !== due);
+        now = due.at;
+        due.fn();
+      }
+      now = until;
+    },
+  };
+}
+
+function fakeEngine(opts: { model?: boolean; perm?: Permission; ask?: Permission; loadFails?: boolean; startFails?: string } = {}) {
+  let win: ((w: ReciteWindow) => void) | null = null;
+  let interrupted: (() => void) | null = null;
+  let loaded = false;
+  const calls: string[] = [];
+  const engine: ReciteEngine = {
+    modelPresent: () => opts.model ?? true,
+    permission: async () => opts.perm ?? 'granted',
+    requestPermission: async () => { calls.push('ask'); return opts.ask ?? 'granted'; },
+    isLoaded: () => loaded,
+    load: async () => { calls.push('load'); if (opts.loadFails) throw new Error('load-failed:x'); loaded = true; },
+    unload: () => { calls.push('unload'); loaded = false; },
+    start: async () => { calls.push('start'); if (opts.startFails) throw new Error(opts.startFails); },
+    stop: () => { calls.push('stop'); },
+    onWindow: cb => { win = cb; return () => { win = null; }; },
+    onLevel: () => () => {},
+    onInterrupted: cb => { interrupted = cb; return () => { interrupted = null; }; },
+  };
+  return {
+    engine, calls,
+    send: (w: ReciteWindow) => win?.(w),
+    interrupt: () => interrupted?.(),
+    listening: () => win !== null,
+  };
+}
+
+const REVIEW: ReciteWhere = { kind: 'review', portionIds: ['p'], from: 1, to: 4, practice: false };
+
+function setup(words: ExpectedWord[], engineOpts = {}, anywhere = false) {
+  const clock = fakeClock();
+  const eng = fakeEngine(engineOpts);
+  const marks: [string, string][] = [];
+  const done: ReciteWhere[] = [];
+  const s = createSession({
+    engine: eng.engine,
+    clock,
+    wordsFor: async () => words,
+    startAnywhere: () => anywhere,
+    onAyahMark: (k, m) => marks.push([k, m]),
+    onSpanDone: w => done.push(w),
+  });
+  const play = (ws: ReciteWindow[]) => ws.forEach(w => { clock.advance(400); eng.send(w); });
+  return { clock, eng, marks, done, s, play };
+}
+
+const IKHLAS = load('ikhlas.json.gz');
+const IKHLAS_WORDS = placed(IKHLAS, 112, [1, 2, 3, 4]);
+
+describe('starting', () => {
+  test('no model: the first sheet, nothing opened', async () => {
+    const { s, eng } = setup(IKHLAS_WORDS, { model: false });
+    await s.startRecite(REVIEW);
+    expect(s.getSnapshot()).toMatchObject({ phase: 'idle', reason: 'no-model' });
+    expect(eng.calls).toEqual([]);
+  });
+
+  test('permission asked once; denied and blocked are told apart', async () => {
+    let t = setup(IKHLAS_WORDS, { perm: 'undetermined', ask: 'denied' });
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot().reason).toBe('no-permission');
+    expect(t.eng.calls).toEqual(['ask']);
+    t = setup(IKHLAS_WORDS, { perm: 'blocked' });
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot().reason).toBe('blocked');
+  });
+
+  test('a model that will not load, a microphone in use', async () => {
+    let t = setup(IKHLAS_WORDS, { loadFails: true });
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot().reason).toBe('load-failed');
+    t = setup(IKHLAS_WORDS, { startFails: 'busy' });
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot()).toMatchObject({ phase: 'idle', reason: 'busy' });
+    expect(t.eng.listening()).toBe(false);
+  });
+});
+
+describe('a clean recitation', () => {
+  test('every āyah knew, the span done, then idle, then unloaded', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    expect(t.s.getSnapshot().phase).toBe('listening');
+    t.play(windowsOf(IKHLAS));
+    const snap = t.s.getSnapshot();
+    expect(snap.phase).toBe('ended');
+    expect(snap.endedWhy).toBe('end');
+    expect([...snap.ayahs.values()]).toEqual(['knew', 'knew', 'knew', 'knew']);
+    expect(t.marks.map(m => m[1])).toEqual(['knew', 'knew', 'knew', 'knew']);
+    expect(t.done).toEqual([REVIEW]);
+    expect(snap.resumable).toBeNull();
+    t.clock.advance(4_000);
+    expect(t.s.getSnapshot().phase).toBe('idle');
+    expect(t.eng.calls).not.toContain('unload');
+    t.clock.advance(60_000);
+    expect(t.eng.calls).toContain('unload');
+  });
+});
+
+describe('a skipped āyah', () => {
+  test('67:3 marked missed, the others knew', async () => {
+    const fx = load('mulk-skip.json.gz');
+    const words = placed(fx, 67, [1, 2, 3, 4, 5]);
+    const t = setup(words);
+    await t.s.startRecite({ kind: 'review', portionIds: ['m'], from: 1, to: 5, practice: false });
+    t.play(windowsOf(fx));
+    const a = t.s.getSnapshot().ayahs;
+    expect(a.get('67:3')).toBe('missed');
+    expect(['67:1', '67:2', '67:4', '67:5'].map(k => a.get(k))).toEqual(['knew', 'knew', 'knew', 'knew']);
+  });
+});
+
+describe('start anywhere', () => {
+  test('finding, then listening at 67:3; 67:1–2 unchecked', async () => {
+    const fx = load('mulk-anywhere.json.gz');
+    const words = placed(fx, 67, [1, 2, 3, 4, 5]);
+    const t = setup(words, {}, true);
+    await t.s.startRecite({ kind: 'mushaf', pages: [562] });
+    expect(t.s.getSnapshot().phase).toBe('finding');
+    t.play(windowsOf(fx));
+    const a = t.s.getSnapshot().ayahs;
+    expect(a.get('67:1')).toBe('unchecked');
+    expect(a.get('67:3')).toBe('knew');
+  });
+});
+
+describe('pausing, ending unasked, continuing', () => {
+  test('the sheet pauses the microphone and windows are ignored', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.pauseRecite();
+    expect(t.s.getSnapshot().phase).toBe('paused');
+    expect(t.eng.calls).toContain('stop');
+    t.play(windowsOf(IKHLAS).slice(0, 20));
+    expect(t.s.getSnapshot().cursor).toMatchObject({ ayah: 1, position: 1 });
+    await t.s.resumeRecite();
+    expect(t.s.getSnapshot().phase).toBe('listening');
+  });
+
+  test('a call: ended, resumable for an hour, from where it was', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 20));
+    const at = t.s.getSnapshot().cursor;
+    t.eng.interrupt();
+    expect(t.s.getSnapshot()).toMatchObject({ phase: 'ended', endedWhy: 'interrupted' });
+    expect(t.s.resumable()?.cursor).toEqual(at);
+    t.clock.advance(3_600_000 + 1);
+    expect(t.s.resumable()).toBeNull();
+  });
+
+  test('going to the background unloads at once', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.stopRecite('background');
+    expect(t.eng.calls.slice(-2)).toEqual(['stop', 'unload']);
+  });
+});
+
+describe('silence and absence', () => {
+  const quiet: ReciteWindow = {
+    logp: new Float32Array(10 * VOCAB).map((_, i) => (i % VOCAB === 0 ? 0 : -20)),
+    T: 10,
+    speech: [0.001, 0.001, 0.001, 0.001],
+  };
+
+  test('six seconds of silence with the text hidden is stuck', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(Array(14).fill(quiet));
+    expect(t.s.getSnapshot().stuck).toBe(false);
+    t.play(Array(3).fill(quiet));
+    expect(t.s.getSnapshot().stuck).toBe(true);
+  });
+
+  test('with the text shown, silence is only silence', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite({ kind: 'ayahs', surah: 112, from: 1, hidden: false });
+    t.play(Array(20).fill(quiet));
+    expect(t.s.getSnapshot().stuck).toBe(false);
+  });
+
+  test('two minutes of silence ends the session', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(Array(300).fill(quiet));
+    expect(t.s.getSnapshot().phase).toBe('listening');
+    t.play(Array(3).fill(quiet));
+    expect(t.s.getSnapshot()).toMatchObject({ phase: 'ended', endedWhy: 'silence' });
+  });
+
+  test('half an hour untouched asks; a tap answers; no answer ends it', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.clock.advance(1_800_000);
+    expect(t.s.getSnapshot().stillReciting).toBe(true);
+    t.s.touch();
+    expect(t.s.getSnapshot().stillReciting).toBe(false);
+    t.clock.advance(1_800_000 + 60_000);
+    expect(t.s.getSnapshot()).toMatchObject({ phase: 'ended', endedWhy: 'silence' });
+  });
+});
+
+describe('the hand', () => {
+  test('I said it: heard, past it, not stuck', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.saidIt(0);
+    const snap = t.s.getSnapshot();
+    expect(snap.words[0].state).toBe('heard');
+    expect(snap.cursor).toMatchObject({ ayah: 1, position: 2 });
+    expect(snap.stuck).toBe(false);
+  });
+
+  test('a peek misses its āyah', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.s.peek(5);
+    t.play(windowsOf(IKHLAS));
+    expect(t.s.getSnapshot().ayahs.get('112:2')).toBe('missed');
+    expect(t.s.getSnapshot().ayahs.get('112:1')).toBe('knew');
+  });
+
+  test('the place moved under the session: it carries on from its word', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    t.play(windowsOf(IKHLAS).slice(0, 20));
+    const at = t.s.getSnapshot().cursor;
+    await t.s.moveSpan({ kind: 'mushaf', pages: [604] });
+    expect(t.s.getSnapshot().cursor).toEqual(at);
+    expect(t.s.getSnapshot().phase).toBe('listening');
+  });
+});

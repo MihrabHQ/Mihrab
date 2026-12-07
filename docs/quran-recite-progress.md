@@ -558,3 +558,26 @@ unchecked per āyah; a jump over silence is never taken; start anywhere
 leaves the words before the first heard one unbegun. On the fixtures: clean
 al-Fātiḥah has no muted word; with 67:3 left out exactly its 18 words are
 muted. `__tests__/reciteMarks.test.ts`.
+
+### T5 — the session — 2026-12-07 — done
+
+`src/quran/recite/session.ts` (the state machine of build §3.7, engine and
+clock injected) and `sessionStore.ts` (the installed session and
+`useReciteSnapshot`; nothing is installed until the native engine exists,
+so nothing can open a microphone). `__tests__/reciteSession.test.ts`, 16
+cases with a fake engine and clock and the follower's fixture windows:
+no model / permission denied, blocked / load failure / microphone busy;
+a clean al-Ikhlāṣ (all four āyahs knew, span done, idle after 4 s,
+unloaded after 60 s); 67:3 left out → missed, the rest knew; a page
+begun at 67:3 (finding → listening, 67:1–2 unchecked); pause on the sheet;
+a call (resumable from its word for an hour); background unloads at once;
+6 s of silence with the text hidden is stuck, with it shown is not; two
+minutes of silence ends it; half an hour untouched asks; "I said it"; a
+peek misses its āyah; the place moved under the session keeps its word.
+
+One addition to T0's numbers: `SPEECH_REF_FLOOR` (RMS 0.02). The Python
+took its loudness reference from the whole clip; live, before the first
+word, the reference would be the room and the room would count as speech.
+To be checked on the phone in T3 against real microphone levels.
+
+Full suite: 12,084 passed.
