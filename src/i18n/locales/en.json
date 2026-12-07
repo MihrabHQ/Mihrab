@@ -2299,7 +2299,8 @@
     "groupDownloading": "Downloading",
     "groupOnDevice": "On this device",
     "transliterationWhole": "Complete transliteration",
-    "transliterationSub": "Cached transliteration lines"
+    "transliterationSub": "Cached transliteration lines",
+    "recite": "Recitation listening"
   },
   "dataStats": {
     "title": "Data statistics",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "In the āyah sheet, tap a word to see its meaning, root and grammar. About 5 MB.",
     "wordByWordSub": "In the verse view, each āyah word by word, with its meaning or root under each word. Ḥafṣ only. Turning it on downloads word study (about 5 MB) if it is not on this device."
+  },
+  "recite": {
+    "downloadDone": "Listening to recitation is on this device. Your voice never leaves it.",
+    "newerModel": "This recitation model is for a newer Mihrab. Update the app to use it."
   }
 }

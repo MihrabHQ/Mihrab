@@ -2299,7 +2299,8 @@
     "groupDownloading": "正在下载",
     "groupOnDevice": "本设备上",
     "transliterationWhole": "完整音译",
-    "transliterationSub": "已缓存的音译"
+    "transliterationSub": "已缓存的音译",
+    "recite": "诵读聆听"
   },
   "dataStats": {
     "title": "数据统计",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "在经文面板中点按一个词，查看它的词义、词根和语法。约 5 MB。",
     "wordByWordSub": "在逐节视图中，每节经文逐词显示，每个词下方显示词义或词根。仅限哈夫斯传本。开启时，如本设备尚无词汇资料，将下载（约 5 MB）。"
+  },
+  "recite": {
+    "downloadDone": "诵读聆听已保存在此设备上。你的声音永远不会离开它。",
+    "newerModel": "此诵读模型适用于更新版本的 Mihrab。请更新应用后使用。"
   }
 }

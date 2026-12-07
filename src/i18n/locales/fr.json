@@ -2300,7 +2300,8 @@
     "groupDownloading": "Téléchargement en cours",
     "groupOnDevice": "Sur cet appareil",
     "transliterationWhole": "Translittération complète",
-    "transliterationSub": "Lignes de translittération en cache"
+    "transliterationSub": "Lignes de translittération en cache",
+    "recite": "Écoute de la récitation"
   },
   "dataStats": {
     "title": "Statistiques des données",
@@ -3695,5 +3696,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "Dans la fiche du verset, touchez un mot pour voir son sens, sa racine et sa grammaire. Environ 5 Mo.",
     "wordByWordSub": "Dans la vue par versets, chaque verset mot à mot, avec son sens ou sa racine sous chaque mot. Hafs seulement. L’activer télécharge l’étude des mots (environ 5 Mo) si elle n’est pas sur l’appareil."
+  },
+  "recite": {
+    "downloadDone": "L’écoute de la récitation est sur cet appareil. Ta voix ne le quitte jamais.",
+    "newerModel": "Ce modèle de récitation est prévu pour un Mihrab plus récent. Mets l’application à jour pour l’utiliser."
   }
 }

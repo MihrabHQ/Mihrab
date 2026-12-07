@@ -2300,7 +2300,8 @@
     "groupDownloading": "Descargando",
     "groupOnDevice": "En este dispositivo",
     "transliterationWhole": "Transliteración completa",
-    "transliterationSub": "Líneas de transliteración guardadas"
+    "transliterationSub": "Líneas de transliteración guardadas",
+    "recite": "Escucha de la recitación"
   },
   "dataStats": {
     "title": "Estadísticas de datos",
@@ -3695,5 +3696,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "En la hoja de la aleya, toca una palabra para ver su significado, su raíz y su gramática. Unos 5 MB.",
     "wordByWordSub": "En la vista por aleyas, cada aleya palabra por palabra, con su significado o su raíz debajo. Solo Hafs. Al activarlo se descarga el estudio de palabras (unos 5 MB) si no está en el dispositivo."
+  },
+  "recite": {
+    "downloadDone": "La escucha de la recitación está en este dispositivo. Tu voz nunca sale de él.",
+    "newerModel": "Este modelo de recitación es para un Mihrab más reciente. Actualiza la app para usarlo."
   }
 }

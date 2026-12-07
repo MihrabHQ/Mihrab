@@ -163,7 +163,7 @@ export function QuranDownloadStripView({
             defaultValue: 'Downloading {{name}}',
             name: riwayahLabel(job.riwayahId),
           })
-      : job.kind === 'hadith'
+      : job.kind === 'hadith' || job.kind === 'recite'
         ? t('quran.tafsirDownloadStrip', {
             defaultValue: 'Downloading {{name}} · {{pct}}%',
             name: jobDisplayName(job),
@@ -275,7 +275,7 @@ function StoppedStrip({
         ? t('downloads.wordStudy', 'Word meanings and grammar')
       : job.kind === 'riwayah'
         ? riwayahLabel(job.riwayahId)
-      : job.kind === 'hadith'
+      : job.kind === 'hadith' || job.kind === 'recite'
         ? jobDisplayName(job)
         : job.kind === 'audio'
           ? findReciter(job.reciterId).name

@@ -2299,7 +2299,8 @@
     "groupDownloading": "İndiriliyor",
     "groupOnDevice": "Bu cihazda",
     "transliterationWhole": "Tam okunuş",
-    "transliterationSub": "Önbelleğe alınmış okunuş satırları"
+    "transliterationSub": "Önbelleğe alınmış okunuş satırları",
+    "recite": "Okuyuşu dinleme"
   },
   "dataStats": {
     "title": "Veri istatistikleri",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "Ayet sayfasında bir kelimeye dokunarak anlamını, kökünü ve dil bilgisini görün. Yaklaşık 5 MB.",
     "wordByWordSub": "Ayet görünümünde her ayet kelime kelime, her kelimenin altında anlamı ya da kökü ile. Yalnızca Hafs. Açıldığında, cihazda yoksa kelime verileri (yaklaşık 5 MB) indirilir."
+  },
+  "recite": {
+    "downloadDone": "Okuyuşu dinleme bu cihazda. Sesin hiçbir zaman buradan çıkmaz.",
+    "newerModel": "Bu okuyuş modeli Mihrab'ın daha yeni bir sürümü için. Kullanmak için uygulamayı güncelle."
   }
 }

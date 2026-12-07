@@ -77,6 +77,8 @@ const TRAVELS = new Set([
  * thing; "too large" means it is content, not record, and re-downloadable.
  */
 const STAYS: Record<string, string> = {
+  'mihrab.recite.capability.v1':
+    'how fast this phone runs the recitation model, measured once per app version — it describes this phone, not the reader (quran/recite/reciteStore.ts)',
   'mihrab.quran.playChoice.v1':
     'the range last played in each surah from the ayah sheet, offered again on this device — where a hand was last, not a setting or a record (quran/audio/playChoice.ts)',
   'mihrab.library.reading.v1':

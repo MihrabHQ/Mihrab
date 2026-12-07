@@ -1,0 +1,40 @@
+{
+  "id": "mihrab-recite",
+  "version": 1,
+  "step": 25301,
+  "base": "Abdou/quran-asr-tiny (MIT)",
+  "files": {
+    "model.int8.onnx": {
+      "sha256": "d59e3ac11d0aaa44f0b385f2e498b9d58a5f4d690b76e9e778ab2a1b07ab4774",
+      "bytes": 18850806
+    },
+    "tokens.txt": {
+      "sha256": "75b53814499cee84a07c7b7a318524d30bcaf84273c0f8b28a04176023e8c74f",
+      "bytes": 180
+    }
+  },
+  "follower": {
+    "version": 1,
+    "window_s": 5.0,
+    "hop_s": 0.4,
+    "threshold": 0.6,
+    "delta": 1.0,
+    "skip": -4,
+    "tau": 0.1,
+    "short_tau": 0.5,
+    "edge_jump_s": 0.8,
+    "noise_tail_s": 1.0
+  },
+  "tests": {
+    "date": "2026-12-07",
+    "studio_words_heard": "99.9%",
+    "studio_delay_median_s": 0.3,
+    "studio_unsaid_heard": "0/32",
+    "studio_stops": 0,
+    "maintainer_words_heard": "96.0%",
+    "maintainer_delay_median_s": 0.64,
+    "maintainer_fast": "97.2%",
+    "retasy_heldout_correct": "99.4%",
+    "retasy_heldout_not_quran": "11.6%"
+  }
+}

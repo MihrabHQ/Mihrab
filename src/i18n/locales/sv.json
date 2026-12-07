@@ -2299,7 +2299,8 @@
     "groupDownloading": "Laddar ned",
     "groupOnDevice": "På den här enheten",
     "transliterationWhole": "Fullständig translitterering",
-    "transliterationSub": "Cachade translittereringsrader"
+    "transliterationSub": "Cachade translittereringsrader",
+    "recite": "Lyssning på recitation"
   },
   "dataStats": {
     "title": "Datastatistik",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "I versfönstret trycker du på ett ord för att se dess betydelse, rot och grammatik. Ungefär 5 MB.",
     "wordByWordSub": "I versvyn visas varje vers ord för ord, med betydelsen eller roten under varje ord. Endast Hafs. Att slå på det laddar ner ordstudier (ungefär 5 MB) om de inte finns på enheten."
+  },
+  "recite": {
+    "downloadDone": "Lyssningen på recitation finns på den här enheten. Din röst lämnar den aldrig.",
+    "newerModel": "Den här recitationsmodellen är för en nyare Mihrab. Uppdatera appen för att använda den."
   }
 }

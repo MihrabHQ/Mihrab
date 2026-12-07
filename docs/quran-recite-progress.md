@@ -581,3 +581,23 @@ word, the reference would be the room and the room would count as speech.
 To be checked on the phone in T3 against real microphone levels.
 
 Full suite: 12,084 passed.
+
+### T1 — the model's download — 2026-12-07 — done (mirror not published)
+
+`src/quran/recite/reciteSource.ts` pins the four files (manifest, tokens,
+NOTICE, model — 18.9 MB) at the mirror tag `data-recite-v1`;
+`reciteStore.ts` is the download manager's job `kind: 'recite'` (each file
+only if missing as pinned; the manifest must name this app's follower
+version and tokens, else "for a newer Mihrab"), presence from a marker
+written after every pin passed (no 19 MB hash per launch), delete, and the
+capability rule (≤ 0.25 s → live, ≤ 1 s → per pause, else no; kept per app
+version under `mihrab.recite.capability.v1`, STAYS). Three strings in all
+13 locales (`downloads.recite`, `recite.downloadDone`, `recite.newerModel`).
+`__tests__/reciteStore.test.ts`: the pins against the real files, the
+manifest check, the capability rule.
+
+Not yet done: nothing offers the download (that is T6's first sheet), and
+the mirror release does not exist — the maintainer publishes it (M1). Until
+then a download answers "could not reach".
+
+Full suite: 12,093 passed.

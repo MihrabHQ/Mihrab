@@ -38,6 +38,12 @@ export const MIRROR_TAGS = {
    * corpus's notice and a manifest. A change to any file is a new tag.
    */
   qac: 'data-qac-v1',
+  /**
+   * Mihrab's recitation model (src/quran/recite/reciteSource.ts pins every
+   * file): the ONNX model, its tokens, its manifest and NOTICE. A new
+   * model is a new tag; installed apps keep reading the one they pin.
+   */
+  recite: 'data-recite-v1',
 } as const;
 
 /**

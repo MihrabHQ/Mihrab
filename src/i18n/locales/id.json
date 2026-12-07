@@ -2299,7 +2299,8 @@
     "groupDownloading": "Sedang mengunduh",
     "groupOnDevice": "Di perangkat ini",
     "transliterationWhole": "Transliterasi lengkap",
-    "transliterationSub": "Baris transliterasi tersimpan"
+    "transliterationSub": "Baris transliterasi tersimpan",
+    "recite": "Mendengarkan bacaan"
   },
   "dataStats": {
     "title": "Statistik data",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "Di lembar ayat, ketuk sebuah kata untuk melihat makna, akar kata, dan tata bahasanya. Sekitar 5 MB.",
     "wordByWordSub": "Di tampilan per ayat, setiap ayat kata per kata, dengan makna atau akar kata di bawah tiap kata. Hanya Hafs. Menyalakannya akan mengunduh data kata (sekitar 5 MB) jika belum ada di perangkat ini."
+  },
+  "recite": {
+    "downloadDone": "Fitur mendengarkan bacaan sudah ada di perangkat ini. Suara Anda tidak pernah keluar darinya.",
+    "newerModel": "Model bacaan ini untuk Mihrab versi yang lebih baru. Perbarui aplikasi untuk menggunakannya."
   }
 }

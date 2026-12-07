@@ -2299,7 +2299,8 @@
     "groupDownloading": "Wird geladen",
     "groupOnDevice": "Auf diesem Gerät",
     "transliterationWhole": "Vollständige Umschrift",
-    "transliterationSub": "Zwischengespeicherte Umschriftzeilen"
+    "transliterationSub": "Zwischengespeicherte Umschriftzeilen",
+    "recite": "Rezitation mithören"
   },
   "dataStats": {
     "title": "Datenstatistik",
@@ -3692,5 +3693,9 @@
     "relationLine": "{{dep}} — {{rel}} → {{head}}",
     "offerFeature": "Tippe im Vers-Fenster auf ein Wort, um seine Bedeutung, Wurzel und Grammatik zu sehen. Etwa 5 MB.",
     "wordByWordSub": "In der Versansicht jeder Vers Wort für Wort, mit Bedeutung oder Wurzel unter jedem Wort. Nur Hafs. Beim Einschalten werden die Wortstudien (etwa 5 MB) heruntergeladen, falls sie nicht auf dem Gerät sind."
+  },
+  "recite": {
+    "downloadDone": "Das Mithören der Rezitation ist auf diesem Gerät. Deine Stimme verlässt es nie.",
+    "newerModel": "Dieses Rezitationsmodell ist für ein neueres Mihrab. Aktualisiere die App, um es zu nutzen."
   }
 }
