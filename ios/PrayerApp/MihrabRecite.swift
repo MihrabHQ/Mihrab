@@ -1,9 +1,19 @@
 import AVFoundation
 import Foundation
 import React
-#if canImport(onnxruntime_objc)
-import onnxruntime_objc
-#endif
+
+/**
+ The model, as MihrabRecite.mm runs it over ONNX Runtime's C++ API
+ (`ReciteOrt`, there only when the runtime's pod is installed:
+ ios/MihrabOnnxRuntime.podspec). Found by name, so this file builds with or
+ without it.
+ */
+@objc(ReciteScorer)
+protocol ReciteScorer: NSObjectProtocol {
+  func loadModel(_ path: String) throws
+  /// Log-probabilities (T × vocab floats) of `frames` × `bins` features, T as the model reports it.
+  func run(_ feats: Data, frames: Int, bins: Int, vocab: Int) throws -> Data
+}
 
 /**
  The microphone and the recitation model on iPhone, iPad and Mac
@@ -25,13 +35,7 @@ class MihrabRecite: RCTEventEmitter {
   private static let windowSeconds = 5.0
   private static let vocab = 31
 
-  #if canImport(onnxruntime_objc)
-  private var env: ORTEnv?
-  private var session: ORTSession?
-  #else
-  /// Built without ONNX Runtime (its pod could not be installed): nothing to load.
-  private var session: AnyObject?
-  #endif
+  private var session: ReciteScorer?
   private let lock = NSLock()
   private var ring = [Float](repeating: 0, count: sr * ringSeconds)
   private var written = 0
@@ -88,65 +92,48 @@ class MihrabRecite: RCTEventEmitter {
 
   @objc(load:resolver:rejecter:)
   func load(_ dir: NSString, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-    #if canImport(onnxruntime_objc)
+    // Built without ONNX Runtime (MIHRAB_NO_ORT=1): no scorer, no listening.
+    guard let scorerClass = NSClassFromString("ReciteOrt") as? NSObject.Type else {
+      reject("load-failed", "load-failed:no-runtime", nil)
+      return
+    }
     queue.async {
       do {
         if self.session == nil {
-          let env = try ORTEnv(loggingLevel: ORTLoggingLevel.warning)
-          let opts = try ORTSessionOptions()
-          try opts.setIntraOpNumThreads(2)
-          self.session = try ORTSession(env: env, modelPath: "\(dir)/model.int8.onnx", sessionOptions: opts)
-          self.env = env
+          guard let scorer = scorerClass.init() as? ReciteScorer else {
+            reject("load-failed", "load-failed:no-runtime", nil)
+            return
+          }
+          try scorer.loadModel("\(dir)/model.int8.onnx")
+          self.session = scorer
         }
         resolve(Double(MihrabRecite.vocab))
       } catch {
         reject("load-failed", "load-failed:\(error.localizedDescription)", error)
       }
     }
-    #else
-    reject("load-failed", "load-failed:no-runtime", nil)
-    #endif
   }
 
   @objc func unload() {
     stopNow()
     queue.async {
       self.session = nil
-      #if canImport(onnxruntime_objc)
-      self.env = nil
-      #endif
     }
   }
 
   /// Log-probabilities of `wave[0..<n]`: T × vocab, and T.
   private func score(_ wave: [Float], _ n: Int) throws -> ([Float], Int)? {
-    #if canImport(onnxruntime_objc)
     guard let session = session else { return nil }
-    var feats = ReciteFbank.compute(wave, n)
+    let feats = ReciteFbank.compute(wave, n)
     let frames = feats.count / ReciteFbank.bins
     if frames == 0 { return nil }
-    let x = try ORTValue(
-      tensorData: NSMutableData(bytes: &feats, length: feats.count * MemoryLayout<Float>.size),
-      elementType: ORTTensorElementDataType.float,
-      shape: [1, NSNumber(value: frames), NSNumber(value: ReciteFbank.bins)]
-    )
-    var len = Int64(frames)
-    let lens = try ORTValue(
-      tensorData: NSMutableData(bytes: &len, length: MemoryLayout<Int64>.size),
-      elementType: ORTTensorElementDataType.int64,
-      shape: [1]
-    )
-    let out = try session.run(withInputs: ["x": x, "x_lens": lens], outputNames: ["log_probs", "log_probs_len"], runOptions: nil)
-    guard let lp = out["log_probs"], let ln = out["log_probs_len"] else { return nil }
-    let lpData = try lp.tensorData() as Data
-    let lnData = try ln.tensorData() as Data
-    let t = min(Int(lnData.withUnsafeBytes { $0.load(as: Int64.self) }), lpData.count / 4 / MihrabRecite.vocab)
-    var arr = [Float](repeating: 0, count: t * MihrabRecite.vocab)
-    _ = arr.withUnsafeMutableBytes { lpData.copyBytes(to: $0, count: arr.count * 4) }
+    let data = feats.withUnsafeBufferPointer { Data(buffer: $0) }
+    let out = try session.run(data, frames: frames, bins: ReciteFbank.bins, vocab: MihrabRecite.vocab)
+    let t = out.count / 4 / MihrabRecite.vocab
+    let count = t * MihrabRecite.vocab
+    var arr = [Float](repeating: 0, count: count)
+    _ = arr.withUnsafeMutableBytes { out.copyBytes(to: $0, count: count * 4) }
     return (arr, t)
-    #else
-    return nil
-    #endif
   }
 
   @objc(benchmark:rejecter:)

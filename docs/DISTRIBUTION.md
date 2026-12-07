@@ -710,6 +710,9 @@ off it, recorded or stored; nothing is collected.
   Info.plist.
 - **F-Droid:** `RECORD_AUDIO` appears in the permissions; no anti-feature
   (nothing is sent). ONNX Runtime comes prebuilt from Maven Central (MIT).
+- **iOS builds** (Xcode Cloud included) download ONNX Runtime from
+  api.nuget.org during `pod install` (~180 MB, pinned by SHA-256:
+  `ios/MihrabOnnxRuntime.podspec`).
 - **The model** is a download of its own: `data-recite-v1` release assets
   (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from
   `release-maps/recite-v1/`), published before the release that offers it —

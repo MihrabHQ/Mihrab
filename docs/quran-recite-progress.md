@@ -734,19 +734,31 @@ look is "Hold to see" on the bar, not a hold anywhere on the page (a hold
 on a word already shows its meaning), and there are no hand marks on the
 page — no cards to tap.
 
-### iOS — 2026-12-07 — written and building, ONNX Runtime not fetched
+### iOS — 2026-12-07 — building, with ONNX Runtime from NuGet
 
 `ios/PrayerApp/MihrabRecite.swift` + `.mm` + `ReciteFbank.swift` (the same
-fbank as Kotlin, checked against the same vectors). The runtime is the
-`onnxruntime-objc` pod 1.30.0; its archive host, `download.onnxruntime.ai`,
-served a certificate for `*.azureedge.net` on every try today (curl 60), and
-TLS checking was not turned off. So the Swift guards on
-`canImport(onnxruntime_objc)` — without the pod, `load` rejects with
-`load-failed:no-runtime` and the app reports listening unavailable — and
-`MIHRAB_NO_ORT=1 pod install` builds the simulator cleanly. **Podfile.lock
-is from that install**: run a plain `pod install` once the host is fixed and
-commit the lock it writes. Microphone permission asked via
-`requestPermission` (iOS only); `NSMicrophoneUsageDescription` in Info.plist.
+fbank as Kotlin, checked against the same vectors). **The runtime is not the
+`onnxruntime-objc` pod**: its archive host, `download.onnxruntime.ai`, has
+served a certificate for `*.azureedge.net` and 404s behind it since about
+2026-11-20, and github.com/microsoft/onnxruntime has answered 404 since
+2026-11-17 — Microsoft's iOS pod archives are gone, not just badly served.
+Microsoft still publishes the runtime on NuGet, and
+`Microsoft.ML.OnnxRuntime` 1.32.0 (the version Android uses) carries the iOS
+xcframework (device, simulator, Mac Catalyst). `ios/MihrabOnnxRuntime.podspec`
+takes it from api.nuget.org pinned by SHA-256; the package is signed by
+Microsoft Corporation and countersigned by NuGet.org, and its SHA-512 matches
+NuGet's catalog (checked by hand). The Objective-C wrapper the old pod
+brought is ~60 lines of Objective-C++ over the C++ API (`ReciteOrt` in
+`MihrabRecite.mm`), which the Swift module finds by name through the
+`ReciteScorer` protocol — so `MIHRAB_NO_ORT=1` still builds, without
+listening. The runtime also needs `-lsqlite3 -lz` (its Core ML provider).
+
+Checked: the simulator build links and builds; the same C++ calls, run on
+the iPhone 17 simulator over random features of 300 frames, give
+log-probabilities **identical** (max difference 0.0, T = 74) to Python's ONNX
+Runtime 1.32.0 on the Mac. *Not verified:* the app listening on an iPhone,
+and the Catalyst build. Microphone permission asked via `requestPermission`
+(iOS only); `NSMicrophoneUsageDescription` in Info.plist.
 
 ### T14 — the switch — 2026-12-07 — done, nothing published
 
@@ -757,6 +769,7 @@ offered ("This device is too slow to follow a recitation"), borderline →
 heard per pause. Settings › Downloads lists and deletes the model;
 Attributions credits it; the privacy policy (en + sv) has a Microphone
 section; CHANGELOG Unreleased; `docs/DISTRIBUTION.md` has what each store is
-told. **Open:** the `data-recite-v1` assets are not published, so the
-download has nowhere to come from yet; F-Droid has not been asked about the
-prebuilt ONNX Runtime from Maven Central.
+told. **Published 2026-12-07:** `data-recite-v1` (the four files,
+downloaded back and matching their pins). F-Droid was not asked about the
+prebuilt ONNX Runtime from Maven Central: CalibRAW and SDAI FOSS ship the
+same artifact there, and their scanner's list does not name it.

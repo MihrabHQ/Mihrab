@@ -16,6 +16,7 @@ PODS:
   - hermes-engine/Pre-built (260318099.0.5)
   - MihrabAlerts (9.1.8):
     - React-Core
+  - MihrabOnnxRuntime (1.32.0)
   - RCT-Folly (2024.11.18.00):
     - RCT-Folly/Default (= 2024.11.18.00)
     - ReactNativeDependencies
@@ -2113,6 +2114,7 @@ DEPENDENCIES:
   - glog (from `build/rndeps-facades/glog`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - MihrabAlerts (from `./Alerts`)
+  - MihrabOnnxRuntime (from `./MihrabOnnxRuntime.podspec`)
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
   - RCTRequired (from `build/rncore-facades/RCTRequired`)
@@ -2228,6 +2230,8 @@ EXTERNAL SOURCES:
     :tag: hermes-v260318099.0.5
   MihrabAlerts:
     :path: "./Alerts"
+  MihrabOnnxRuntime:
+    :podspec: "./MihrabOnnxRuntime.podspec"
   RCT-Folly:
     :path: build/rndeps-facades/RCT-Folly
   RCTDeprecation:
@@ -2420,6 +2424,7 @@ SPEC CHECKSUMS:
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
   MihrabAlerts: fc7094139a67f19dbdf58c9c7a89ff6ed4986c1f
+  MihrabOnnxRuntime: fdcb8cc7acc2a379a7688dee2b3e9fb51ffde3a5
   RCT-Folly: 82921e585c0400eda46fac1068297aa9dfb035e4
   RCTDeprecation: c62b9b3fbf0d26b76755f3ebd1c913a4fb469dde
   RCTRequired: d0563e2484633b657976195f0543e180133afd3a
@@ -2501,7 +2506,7 @@ SPEC CHECKSUMS:
   React-viewtransitionnativemodule: 31dae72887e60de89cf6e1c8def004fdfe554119
   React-webperformancenativemodule: c376d2e7367b3c0d65df3b60ff162554791e7f92
   ReactAppDependencyProvider: 2dbb2d65f3a487b8a69449f5b1b12b44656d2204
-  ReactCodegen: 2318184e5ca1da88c05e3d18c5f93a3c485e664e
+  ReactCodegen: 7014f05339fda33594b33de864eb440f659994ab
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   RNCAsyncStorage: 8de1a029ddc1b2c8888e1e42aea33f7a86dae219
@@ -2513,6 +2518,6 @@ SPEC CHECKSUMS:
   SwiftAudioEx: f6aa653770f3a0d3851edaf8d834a30aee4a7646
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: a9be6f2c9d4442a85ad9693568e74b36ce08e619
+PODFILE CHECKSUM: 2b0d7d8f407cda67f8f5cd0e9c89678e19af6982
 
 COCOAPODS: 1.17.0
