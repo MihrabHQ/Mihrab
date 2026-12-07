@@ -225,7 +225,11 @@ export function useReviewRecite(opts: {
     if (w?.kind === 'review' && w.from === absFrom && w.to === absTo) s?.stopRecite('leave');
   }, [absFrom, absTo]);
 
-  return { available, active, snap: mine ? snap : null, start, stop, peek, firstSheet, setFirstSheet, resumeAt, resume };
+  /** A tap showed a hidden āyah, or hid it again: looked at, if it was not yet recited. */
+  const tapShown = useCallback((ayah: number) => {
+    if (active) appReciteSession()?.toggleAyahShown(surah, ayah);
+  }, [active, surah]);
+  return { available, active, snap: mine ? snap : null, start, stop, peek, tapShown, firstSheet, setFirstSheet, resumeAt, resume };
 }
 
 /**

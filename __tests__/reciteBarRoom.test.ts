@@ -90,3 +90,33 @@ describe('the āyah list follows a recitation', () => {
     expect(screen).not.toContain('onScrollBeginDrag={takeOver}');
   });
 });
+
+/**
+ * A tap on the āyah being recited from memory shows it; again hides it — on
+ * the muṣḥaf, in the verse list and in a Hifz review alike.
+ */
+describe('the āyah being recited, tapped, in each view', () => {
+  const hand = read('src/quran/recite/ayahsRecite.tsx');
+  const list = read('src/screens/quran/TranslationSurahScreen.tsx');
+
+  it('the muṣḥaf: the āyah being recited is shown or hidden; any other is the place', () => {
+    expect(hand).toMatch(/if \(here && where\.hidden === true\) session\.toggleAyahShown\(surah, ayah\);\s*else session\.placeAt\(surah, ayah\);/);
+  });
+
+  it('a review on the page: its own āyah only, and never the sheet', () => {
+    expect(hand).toMatch(/if \(where\.kind === 'review'\) \{[\s\S]*?if \(here\) session\.toggleAyahShown\(surah, ayah\);\s*return true;/);
+  });
+
+  it('the verse list: the same hand, in place of the sheet while it listens', () => {
+    expect(hand).toMatch(/if \(here && s\.where\.hidden\) session\.toggleAyahShown\(surah, ayah\);\s*else session\.placeAt\(surah, ayah\);/);
+    expect(list).toMatch(/if \(reciteOn && recite\.kind === 'ayahs' && recite\.active\) \{\s*recite\.tapAyah\(ayah\);\s*return;/);
+  });
+
+  it('a Hifz review in the list: shown, and tapped again, hidden again', () => {
+    expect(list).toMatch(/if \(inReview\) \{[\s\S]*?next\.delete\(head\);[\s\S]*?listen\.tapShown\(head\);\s*return;/);
+  });
+
+  it('what listening hides carries no "Tap to reveal"', () => {
+    expect(list.split('maskByRecite ? null : (').length - 1).toBe(2);
+  });
+});

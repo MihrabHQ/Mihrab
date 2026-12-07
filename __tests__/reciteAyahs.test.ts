@@ -33,6 +33,11 @@ describe('the eye', () => {
     expect(reciteWordStyle('muted', false, true, P)).toEqual({ color: 'MUTED' });
   });
 
+  test('a word before the place that was never attempted is shown, as on the muṣḥaf', () => {
+    expect(reciteWordStyle('hidden', false, true, P, false)).toBeUndefined();
+    expect(reciteWordStyle('hidden', false, true, P, true)).toEqual({ color: '#00000001' });
+  });
+
   test('the word to say next is blank but marked', () => {
     expect(reciteWordStyle('hidden', true, true, P)).toEqual({ color: '#00000001', backgroundColor: 'ACCENT_BG' });
   });

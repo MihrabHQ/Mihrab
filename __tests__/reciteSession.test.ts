@@ -369,6 +369,62 @@ describe('the hand sets the place ("I am here")', () => {
   });
 });
 
+describe('the āyah being recited from memory, tapped', () => {
+  const HIDDEN: ReciteWhere = { kind: 'mushaf', pages: [604], hidden: true };
+  const stateOf = (t: ReturnType<typeof setup>, ayah: number) =>
+    [...new Set(t.s.getSnapshot().words.filter(w => w.ayah === ayah).map(w => w.state))];
+
+  test('shown; tapped again, hidden again; looked at either way', async () => {
+    const t = setup(IKHLAS_WORDS, {}, true);
+    await t.s.startRecite(HIDDEN);
+    t.s.placeAt(112, 2);
+    expect(stateOf(t, 2)).toEqual(['hidden']);
+    expect(t.s.toggleAyahShown(112, 2)).toBe(true);
+    expect(stateOf(t, 2)).toEqual(['peeked']);
+    expect(t.s.getSnapshot().ayahs.get('112:2')).toBe('missed');
+    expect(t.s.toggleAyahShown(112, 2)).toBe(true);
+    expect(stateOf(t, 2)).toEqual(['hidden']);
+    expect(t.s.getSnapshot().ayahs.get('112:2')).toBe('missed');
+    // The others are untouched.
+    expect(stateOf(t, 3)).toEqual(['hidden']);
+  });
+
+  test('an āyah already recited is not marked by being looked at', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    const all = windowsOf(IKHLAS);
+    t.play(all.slice(0, Math.floor(all.length * 0.7)));
+    expect(t.s.getSnapshot().ayahs.get('112:1')).toBe('knew');
+    expect(t.s.toggleAyahShown(112, 1)).toBe(false);
+    expect(t.s.getSnapshot().ayahs.get('112:1')).toBe('knew');
+  });
+});
+
+describe('"Listening isn\'t working well here" is about the listening, not the reciter', () => {
+  const silence = (n: number): ReciteWindow[] => {
+    const w = windowsOf(IKHLAS)[0];
+    return Array.from({ length: n }, () => ({ ...w, logp: new Float32Array(w.logp.length).fill(-20), speech: w.speech.map(() => 0) }));
+  };
+
+  test('falling silent, again and again, never says so', async () => {
+    const t = setup(IKHLAS_WORDS);
+    await t.s.startRecite(REVIEW);
+    const all = windowsOf(IKHLAS);
+    const part = Math.floor(all.length / 5);
+    let stuckTimes = 0;
+    // Recite a little, fall silent past the six seconds, four times over.
+    for (let k = 0; k < 4; k++) {
+      t.play(all.slice(k * part, (k + 1) * part));
+      const before = t.s.getSnapshot().stuck;
+      t.play(silence(20));
+      if (!before && t.s.getSnapshot().stuck) stuckTimes += 1;
+    }
+    expect(stuckTimes).toBeGreaterThanOrEqual(3);
+    expect(t.s.getSnapshot().phase).toBe('listening');
+    expect(t.s.getSnapshot().stepAside).toBe(false);
+  });
+});
+
 describe('continuing a sitting that ended unasked (plan E10)', () => {
   test('taken up where it was: the same place, what was heard still heard, the marks kept', async () => {
     const t = setup(IKHLAS_WORDS);

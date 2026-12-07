@@ -12,7 +12,7 @@
  */
 import {
   END_SILENCE_S, HOP_S, LOOSE_TH, LOOSEN_AFTER, NO_TOUCH_S, RELOCATE_AFTER_S, RESUME_WITHIN_S,
-  SPEECH_FRAME_S, SPEECH_REF_FLOOR, SPEECH_REL, SPEECH_SHARE, STEP_ASIDE_SHARE, STEP_ASIDE_STUCK, STUCK_SILENCE_S,
+  SPEECH_FRAME_S, SPEECH_REF_FLOOR, SPEECH_REL, SPEECH_SHARE, STEP_ASIDE_SHARE, STUCK_SILENCE_S,
   STUCK_SPEECH_S,
 } from './constants';
 import type { ExpectedWord } from './expected';
@@ -132,7 +132,7 @@ export function createSession(deps: SessionDeps) {
   const silentPassed = new Set<number>();
   /** Words stepped over by hand (`placeAt`): not attempted, so not a miss. */
   const skipped = new Set<number>();
-  let saidItTaps = 0, stucks = 0;
+  let saidItTaps = 0;
   let ayahs = new Map<string, AyahMark>();
   // Speech: (time, loudness) of every 100 ms frame seen, the loudest kept as the reference.
   let frames: { t: number; e: number }[] = [];
@@ -246,7 +246,7 @@ export function createSession(deps: SessionDeps) {
       if (e.kind === 'heard') { lastHeardT = t; stuck = false; }
       if (e.kind === 'found') stuck = false;
       if (e.kind === 'passed' && !speaking(lastHeardT, t)) silentPassed.add(e.index);
-      if (e.kind === 'stuck') { stuck = true; stucks += 1; stuckIn.add(e.index); }
+      if (e.kind === 'stuck') { stuck = true; stuckIn.add(e.index); }
     }
     // With the text hidden, silence is being stuck too (plan E4).
     const hidden =
@@ -259,12 +259,25 @@ export function createSession(deps: SessionDeps) {
     const begun = lastHeardT > 0 || lastSpeechT > 0;
     if (hidden && begun && !stuck && t - Math.max(lastHeardT, lastSpeechT) > STUCK_SILENCE_S && cursorOf(follower) < words.length) {
       stuck = true;
-      stucks += 1;
       stuckIn.add(cursorOf(follower));
       lastHeardT = t;
     }
-    const heardShare = heardOf(follower).filter(h => h !== null).length / Math.max(1, cursorOf(follower));
-    const stepAside = snap.stepAside || stucks >= STEP_ASIDE_STUCK || (t > 30 && cursorOf(follower) > 10 && heardShare < STEP_ASIDE_SHARE);
+    // "Listening isn't working well here" is about the LISTENING: words the
+    // reciter went through and few of them heard. It is not about the
+    // reciter. Being stuck — silent, or not knowing the āyah — used to count
+    // toward it, and three such pauses told someone who had simply forgotten
+    // that the app was failing. Words not attempted (before the first one
+    // heard, or stepped over by hand) are not words it failed to hear.
+    const heardNow = heardOf(follower);
+    const at = cursorOf(follower);
+    const first = heardNow.findIndex(h => h !== null);
+    let tried = 0, got = 0;
+    for (let i = Math.max(0, first); first >= 0 && i < at; i++) {
+      if (skipped.has(i)) continue;
+      tried += 1;
+      if (heardNow[i] !== null) got += 1;
+    }
+    const stepAside = snap.stepAside || (t > 30 && tried > 10 && got / tried < STEP_ASIDE_SHARE);
     set({ stuck, stepAside });
     const done = cursorOf(follower) >= words.length;
     publish(done);
@@ -328,7 +341,7 @@ export function createSession(deps: SessionDeps) {
     anywhere = deps.startAnywhere?.(where) ?? false;
     follower = createFollower(w.map(x => x.letters), { startAnywhere: anywhere });
     peeked.clear(); hinted.clear(); stuckIn.clear(); silentPassed.clear();
-    saidItTaps = 0; stucks = 0;
+    saidItTaps = 0;
     ayahs = new Map();
     frames = []; lastFrameT = -Infinity; refNow = SPEECH_REF_FLOOR;
     lastSpeechT = 0; lastHeardT = 0;
@@ -523,6 +536,30 @@ export function createSession(deps: SessionDeps) {
       f.relocPrev = null;
       lastTouchMs = clock.now();
       set({ stuck: false, stillReciting: false });
+      publish();
+      return true;
+    },
+    /**
+     * A tap on the āyah being recited from memory: shown — and tapped again,
+     * hidden again. Only the words not heard yet are touched, so an āyah
+     * already recited is not marked by being looked at afterwards; one looked
+     * at before it was said counts as looked at, shown or hidden again.
+     * Answers whether there was anything to show.
+     */
+    toggleAyahShown(surah: number, ayah: number): boolean {
+      if (!follower || !active()) return false;
+      const heardNow = heardOf(follower);
+      const mine: number[] = [];
+      words.forEach((w, i) => {
+        if (w.surah === surah && w.ayah === ayah && heardNow[i] === null) mine.push(i);
+      });
+      if (mine.length === 0) return false;
+      const shown = mine.some(i => peeked.has(i));
+      for (const i of mine) {
+        if (shown) { peeked.delete(i); hinted.add(i); } else peeked.add(i);
+      }
+      lastTouchMs = clock.now();
+      if (snap.stillReciting) set({ stillReciting: false });
       publish();
       return true;
     },

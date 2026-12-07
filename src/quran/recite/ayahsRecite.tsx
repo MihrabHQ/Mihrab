@@ -66,6 +66,20 @@ export function useAyahsRecite(surah: number) {
     if (session && where?.kind === 'ayahs') void session.moveSpan({ ...where, hidden: !where.hidden });
   }, []);
 
+  /**
+   * A tap on an āyah's card while it listens — the same hand as on the
+   * muṣḥaf: from memory, the āyah being recited is shown (and hidden again
+   * by a second tap); any other āyah listened to is "I am here".
+   */
+  const tapAyah = useCallback((ayah: number) => {
+    const session = appReciteSession();
+    const s = session?.getSnapshot();
+    if (!session || s?.where?.kind !== 'ayahs') return;
+    const here = s.cursor?.surah === surah && s.cursor.ayah === ayah;
+    if (here && s.where.hidden) session.toggleAyahShown(surah, ayah);
+    else session.placeAt(surah, ayah);
+  }, [surah]);
+
   /** "I said it" (plan E6): a word drawn as not heard, tapped, is heard. */
   const saidIt = useCallback((ayah: number, position: number) => {
     appReciteSession()?.saidItAt(surah, ayah, position);
@@ -111,6 +125,7 @@ export function useAyahsRecite(surah: number) {
     start,
     stop,
     toggleHidden,
+    tapAyah,
     saidIt,
     resumeAyah,
     firstSheet,
@@ -130,11 +145,22 @@ export const dismissContinue = () => appReciteSession()?.dismissResumable();
 export function placeMushafReciteAt(surah: number, ayah: number): boolean {
   const session = appReciteSession();
   const snap = session?.getSnapshot();
-  if (!session || snap?.where?.kind !== 'mushaf') return false;
+  const where = snap?.where;
+  if (!session || !snap || (where?.kind !== 'mushaf' && where?.kind !== 'review')) return false;
   if (snap.phase !== 'finding' && snap.phase !== 'listening' && snap.phase !== 'paused') return false;
-  // Taken even when the āyah is outside the pages listened to: a sheet
-  // opening over a sitting is never what the tap meant.
-  session.placeAt(surah, ayah);
+  // Taken even when nothing comes of it (an āyah outside the pages listened
+  // to, a review's page around its portion): a sheet opening over a sitting
+  // is never what the tap meant.
+  const here = snap.phase !== 'finding' && snap.cursor?.surah === surah && snap.cursor.ayah === ayah;
+  if (where.kind === 'review') {
+    // A review on the page: its place is the portion's, not the hand's.
+    if (here) session.toggleAyahShown(surah, ayah);
+    return true;
+  }
+  // From memory, the āyah being recited is the one tap that is not "I am
+  // here": it is shown, and tapped again, hidden again.
+  if (here && where.hidden === true) session.toggleAyahShown(surah, ayah);
+  else session.placeAt(surah, ayah);
   return true;
 }
 
@@ -221,10 +247,18 @@ export function reciteWordStyle(
   isCursor: boolean,
   hidden: boolean,
   palette: { accentSolid: unknown; accentBg: unknown; muted: unknown },
+  /**
+   * Whether the word is the next to say or after it. A word BEFORE the place
+   * that was never attempted (the sitting began further down, or the hand
+   * stepped over it) is not something to recite from memory: it is shown,
+   * as on the muṣḥaf.
+   */
+  ahead = true,
 ): object | undefined {
   if (hidden) {
     if (state === 'heard' || state === 'taken' || state === 'peeked') return undefined;
     if (state === 'muted') return { color: palette.muted };
+    if (!ahead) return undefined;
     return { color: BLANK_INK, ...(isCursor ? { backgroundColor: palette.accentBg } : null) };
   }
   if (isCursor) return { backgroundColor: palette.accentBg };

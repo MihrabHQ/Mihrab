@@ -77,8 +77,7 @@ export const SPEECH_REF_FLOOR = 0.02;
 /** "I said it" taps in a sitting before WORD_TH loosens to LOOSE_TH. Plan E6. */
 export const LOOSEN_AFTER = 3;
 export const LOOSE_TH = 0.5;
-/** E7: stucks, or share of words heard, past which "check by tapping" is offered. */
-export const STEP_ASIDE_STUCK = 3;
+/** E7: the share of the words gone through that were heard, under which "check by tapping" is offered. */
 export const STEP_ASIDE_SHARE = 0.2;
 
 /** The device benchmark (s per 2 s window): live under the first, per pause under the second. */

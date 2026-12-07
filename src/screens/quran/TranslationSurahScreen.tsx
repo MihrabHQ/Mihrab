@@ -1172,9 +1172,14 @@ export function TranslationSurahScreen({
     const inReview =
       hifzReview != null && reciting && ayah >= hifzReview.from && ayah <= hifzReview.to;
     const maskArabic = (inReview || hideMode === 'arabic') && !isRevealed;
+    // Listening from memory: the translation of what is still to come would
+    // be a prompt — until the āyah is tapped to be seen, words and all.
+    const ayahLooked = reciteOn && [...(recite.states.get(ayah)?.values() ?? [])].includes('peeked');
+    const maskByRecite =
+      reciteOn && recite.hidden && recite.cursor != null && ayah >= recite.cursor.ayah && !ayahLooked;
     const maskTranslation =
       ((inReview || hideMode === 'translation') && !isRevealed) ||
-      (reciteOn && recite.hidden && recite.cursor != null && ayah >= recite.cursor.ayah);
+      maskByRecite;
     // Under a review: what sits under the ayah once it is checked — nothing,
     // if the reader asked for the Arabic alone while revising.
     // The portion under revision is the Arabic alone when the reader asked
@@ -1270,7 +1275,19 @@ export function TranslationSurahScreen({
                     key={i}
                     onPress={notHeard ? () => recite.saidIt(ayah, pos) : undefined}
                     accessibilityHint={notHeard ? t('recite.saidIt', 'I said it') : undefined}
-                    style={pos > 0 ? reciteWordStyle(reciteStates.get(pos), isCursor, recite.hidden, palette) : undefined}>
+                    style={
+                      pos > 0
+                        ? reciteWordStyle(
+                            reciteStates.get(pos),
+                            isCursor,
+                            recite.hidden,
+                            palette,
+                            recite.cursor == null ||
+                              ayah > recite.cursor.ayah ||
+                              (ayah === recite.cursor.ayah && pos >= recite.cursor.position),
+                          )
+                        : undefined
+                    }>
                     {w}
                     {i < words.length - 1 ? ' ' : ''}
                   </Text>
@@ -1327,6 +1344,27 @@ export function TranslationSurahScreen({
               for (const j of joinedTo(head)) next.add(j);
               return next;
             });
+            if (inReview) listen.tapShown(head);
+            return;
+          }
+          if (inReview) {
+            // Shown, and tapped again: hidden again, to be recited once more.
+            // Its mark, if it has one, stays until it is marked anew.
+            const head = joinedInto ?? ayah;
+            setRevealed(prev => {
+              const next = new Set(prev);
+              next.delete(head);
+              for (const j of joinedTo(head)) next.delete(j);
+              return next;
+            });
+            listen.tapShown(head);
+            return;
+          }
+          // While the list listens, a tap is the hand on the recitation (the
+          // āyah being recited from memory shown or hidden again; any other,
+          // "I am here"), not the āyah's sheet — which closes the microphone.
+          if (reciteOn && recite.kind === 'ayahs' && recite.active) {
+            recite.tapAyah(ayah);
             return;
           }
           setSelectedAyah(ayah);
@@ -1478,9 +1516,14 @@ export function TranslationSurahScreen({
         ) : null}
         {hideCompanion ? null : companionMode === 'tafsir' ? (
           maskTranslation ? (
-            <Text style={[styles.masked, { color: palette.muted }]}>
-              {t('quran.tapToReveal', 'Tap to reveal')}
-            </Text>
+            // Hidden by listening: no "Tap to reveal" — a tap there is the
+            // hand on the recitation, and only on the āyah being recited
+            // does it show anything.
+            maskByRecite ? null : (
+              <Text style={[styles.masked, { color: palette.muted }]}>
+                {t('quran.tapToReveal', 'Tap to reveal')}
+              </Text>
+            )
           ) : (
             <TafsirRowText
               surah={surahNumber}
@@ -1494,9 +1537,11 @@ export function TranslationSurahScreen({
             style={[styles.skeleton, { backgroundColor: palette.accentBg }]}
           />
         ) : maskTranslation && translation ? (
-          <Text style={[styles.masked, { color: palette.muted }]}>
-            {t('quran.tapToReveal', 'Tap to reveal')}
-          </Text>
+          maskByRecite ? null : (
+            <Text style={[styles.masked, { color: palette.muted }]}>
+              {t('quran.tapToReveal', 'Tap to reveal')}
+            </Text>
+          )
         ) : translation ? (
           <Text
             style={[
