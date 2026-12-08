@@ -16,6 +16,7 @@ hour). Exits 1 when a stale name is found.
 """
 import json
 import os
+import ssl
 import sys
 import tempfile
 import time
@@ -31,7 +32,15 @@ def index():
     cache = os.path.join(tempfile.gettempdir(), 'fdroid-index-v2.json')
     if not os.path.exists(cache) or time.time() - os.path.getmtime(cache) > 3600:
         print('fetching', INDEX, '…', file=sys.stderr)
-        urllib.request.urlretrieve(INDEX, cache)
+        # The Mac's own Python has no certificate bundle; certifi's, where
+        # it is installed (xcode-cloud.py does the same), else the system's.
+        try:
+            import certifi
+            ctx = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            ctx = ssl.create_default_context()
+        with urllib.request.urlopen(INDEX, context=ctx) as r, open(cache, 'wb') as f:
+            f.write(r.read())
     with open(cache, encoding='utf-8') as f:
         return json.load(f)
 
