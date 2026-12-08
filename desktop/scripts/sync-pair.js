@@ -122,7 +122,9 @@ async function openSync(d) {
   } else {
     d.say('missing the settings cog');
   }
-  await d.click(/^Devices$/, 2500);
+  // The row is "Sync & backup" since Settings was reorganised (2.43.0);
+  // "Devices" is the older name, and now a heading inside the page.
+  await d.click(/^(Sync & backup|Devices)$/, 2500);
 }
 
 async function code(d) {
