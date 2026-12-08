@@ -30,13 +30,14 @@ describe('the muṣḥaf header', () => {
     expect(left.indexOf('{backButton}</View>')).toBeLessThan(left.indexOf('{riwayahChip}'));
   });
 
-  it('puts the other reader beside the riwayah, in every form of the header, and not on the right', () => {
-    // Which muṣḥaf and which view sit together by the arrow; the right side
-    // is for what the page can do.
+  it('puts the other reader on the right, where the headphones were, and the riwayah alone by the arrow', () => {
+    // The headphones left the muṣḥaf header: the recitation settings are in
+    // the ayah sheet and on the Tilawah tab. Verse by verse took their place.
     expect(src).toContain('const viewChip = onToggleMode ? (');
-    expect(left.match(/\{riwayahChip\}\s*\{viewChip\}/g)).toHaveLength(3);
-    expect(right.slice(0, right.indexOf('useEffect(() => {'))).not.toContain('<TranslationIcon color={ink}');
-    expect(right).not.toContain('viewChip');
+    expect(left).not.toContain('{viewChip}');
+    expect(right).toContain('{viewChip}');
+    expect(src).not.toContain('<TilawahIcon');
+    expect(src).not.toContain("t('quran.playbackSettings'");
   });
 
   it('keeps the page colour off the phone’s header: it is in the muṣḥaf picker there', () => {
@@ -46,11 +47,9 @@ describe('the muṣḥaf header', () => {
     expect(picker).toContain('onPress={() => setQuranPrefs(prefsForTone(tone))}');
   });
 
-  it('keeps audio on the right, where the riwayah was, before the page tone and fullscreen', () => {
+  it('keeps verse by verse on the right, before the page tone and fullscreen', () => {
     expect(right).not.toContain('riwayahChip');
-    expect(left).not.toContain('<TilawahIcon');
-    expect(right).toContain('<TilawahIcon');
-    expect(right.indexOf('<TilawahIcon')).toBeLessThan(right.indexOf('<MushafToneHeaderButton color={ink}'));
+    expect(right.indexOf('{viewChip}')).toBeLessThan(right.indexOf('<MushafToneHeaderButton color={ink}'));
     // The phone's fullscreen is in its page bar; the spread reader, which
     // has none, has it here, last.
     expect(right).toMatch(/deviceClass !== 'phone' \? \(\s*<MushafFullscreenHeaderButton color=\{ink\}[^>]*onPress=\{toggleFullscreen\}/);
@@ -70,6 +69,7 @@ describe('the muṣḥaf header', () => {
     expect(column).toContain('<RiwayahIcon color={columnInk}');
     expect(column).toContain('onPress={() => setRiwayahPickerVisible(true)}');
     expect(column.indexOf('<TabBackButton')).toBeLessThan(column.indexOf('<RiwayahIcon'));
-    expect(column.indexOf('<RiwayahIcon')).toBeLessThan(column.indexOf('<TilawahIcon'));
+    expect(column.indexOf('<RiwayahIcon')).toBeLessThan(column.indexOf('<TranslationIcon'));
+    expect(column).not.toContain('<TilawahIcon');
   });
 });

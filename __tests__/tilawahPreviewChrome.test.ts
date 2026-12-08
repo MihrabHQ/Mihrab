@@ -151,7 +151,6 @@ describe('the Tilawah mark', () => {
    */
   it.each([
     'src/screens/quran/TilawahRow.tsx',
-    'src/screens/quran/MushafSurahScreen.tsx',
     'src/screens/quran/TranslationSurahScreen.tsx',
   ])('%s draws its note rather than typing one', file => {
     const src = read(file);

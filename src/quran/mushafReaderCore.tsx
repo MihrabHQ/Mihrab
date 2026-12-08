@@ -1417,7 +1417,7 @@ export function MushafToneHeaderButton({
       style={styles.toneHeaderBtn}>
       {/* One drawing per stop of the cycle — `ToneIcons`. A hair larger
           than the glyph size it replaces, so a stroke icon sits level
-          with the headphones beside it. */}
+          with the icons beside it. */}
       <ToneIcon tone={next} color={String(color)} size={Math.round(size * 1.2)} />
     </Pressable>
   );

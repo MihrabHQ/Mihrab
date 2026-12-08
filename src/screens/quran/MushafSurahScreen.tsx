@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 import { useWindowSize } from '../../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
-import { RiwayahIcon, TilawahIcon } from '../../quran/audio/PlaybackIcons';
+import { RiwayahIcon } from '../../quran/audio/PlaybackIcons';
 import { TranslationIcon } from '../../theme/icons';
 import { desktopSize } from '../../responsive/desktop';
 import {
@@ -127,7 +127,6 @@ export function MushafSurahScreen({
 
   // Incrementing signal → the reader opens its unified sheet scrolled to
   // the recitation section (the header "Audio" button).
-  const [audioSheetSignal, setAudioSheetSignal] = useState(0);
   const [riwayahPickerVisible, setRiwayahPickerVisible] = useState(false);
 
   /**
@@ -540,9 +539,10 @@ export function MushafSurahScreen({
         <RiwayahIcon color={ink} size={desktopSize(22)} />
       </Pressable>
     );
-    // The other reader (verse by verse), beside the riwayah: both say WHAT
-    // is on the page — which muṣḥaf, which view — and sit together by the
-    // arrow, leaving the right side to what the page can DO (listen, play).
+    // The other reader (verse by verse), on the right, where the
+    // headphones used to be: the recitation settings live in the ayah
+    // sheet's Play section and on the Tilawah tab, and one tap to the
+    // verse-by-verse view is used far more often from the page.
     //
     // Only when the verse-by-verse reader is switched on in Settings →
     // Quran (or the visit is a Hifz review): a header control for a reader
@@ -638,7 +638,6 @@ export function MushafSurahScreen({
               <View style={{ width: Math.max(0, SIDEBAR_WIDTH - WEB_RIWAYAH_PAST_INDEX) }} />
             ) : null}
             {riwayahChip}
-            {viewChip}
           </View>
         ) : (
         <View
@@ -650,7 +649,6 @@ export function MushafSurahScreen({
           ]}>
           {backButton}
           {riwayahChip}
-          {viewChip}
         </View>
       ),
       /**
@@ -686,7 +684,6 @@ export function MushafSurahScreen({
                 element: (
                   <View key={`riwayah-${headerW}x${headerH}`} style={headerSide.row}>
                     {riwayahChip}
-                    {viewChip}
                   </View>
                 ),
               },
@@ -717,20 +714,7 @@ export function MushafSurahScreen({
               onPress={() => (reciteActive ? reciteStop() : void reciteStart(markPage))}
             />
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('quran.playbackSettings', 'Recitation')}
-            // Unified sheet (v2.7.28): open the ayah panel scrolled to the
-            // recitation controls — everything lives in one place.
-            onPress={() => setAudioSheetSignal(s => s + 1)}
-            hitSlop={10}
-            style={{ paddingHorizontal: SPACING.xs }}>
-            {/* The mark alone (redesign plan §4); the word lives on in the
-                accessibility label. Painted in the page's ink, like the
-                title, so a night page does not put the app's dark green on
-                near-black. */}
-            <TilawahIcon color={ink} size={desktopSize(22)} />
-          </Pressable>
+          {viewChip}
           {/* The page tone, up here from the page bar: toggled a few times
               a year, where fullscreen — now the bar's button, under the
               thumb — is toggled every sitting. */}
@@ -832,7 +816,6 @@ export function MushafSurahScreen({
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         veil={veil}
-        audioSheetSignal={audioSheetSignal}
         onTitleChange={handleReaderTitleChange}
         onPageChange={handleReaderPageChange}
       />
@@ -925,13 +908,6 @@ export function MushafSurahScreen({
                   <TranslationIcon color={columnInk} size={22} />
                 </Pressable>
               ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('quran.playbackSettings', 'Recitation')}
-                onPress={() => setAudioSheetSignal(s => s + 1)}
-                hitSlop={10}>
-                <TilawahIcon color={columnInk} size={22} />
-              </Pressable>
               <MushafToneHeaderButton color={columnInk} size={18} />
             </View>
           </View>

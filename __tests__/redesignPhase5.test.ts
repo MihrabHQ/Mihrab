@@ -67,13 +67,11 @@ describe('the immersive reader', () => {
     }
   });
 
-  it('has icons, not words, for audio and translation in the header', () => {
+  it('has an icon, not a word, for translation in the header', () => {
     expect(screen).not.toMatch(/quran\.audioButton/);
     expect(screen).not.toMatch(/quran\.viewToggleTranslation/);
-    expect(screen).toMatch(/<TilawahIcon color=\{ink\}/);
     expect(screen).toMatch(/<TranslationIcon color=\{ink\}/);
     // The words survive where they matter.
-    expect(screen).toMatch(/accessibilityLabel=\{t\('quran\.playbackSettings'/);
     expect(screen).toMatch(/'quran\.switchToTranslation'/);
   });
 
