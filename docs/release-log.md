@@ -1489,3 +1489,18 @@ Changed the release cycle itself:
   - `docs/DISTRIBUTION.md`
 
 **Lesson:** the morning's data jobs had left `main` red in CI — Morocco's correction list renewed without `npm run build-corrections-summaries` — and the native run beside it had lost its iOS job to the runner. The local tree was green after a merge, so only P10 caught it; the fix went to `main` as a data-only commit from a worktree off `origin/main` (Xcode Cloud skips those), and the cut waited about 45 minutes for the native builds. Before a cut, read the last CI and native runs on `main` first, not only local preflight; and `mihrab-methods` has to be pulled beside this repo, or `sync-methods --check` reports the bots' own work as a difference. New this release: the App Store is submitted through the API (`scripts/appstore-submit.py`), and Apple's What's New refuses ʿ and ʾ, which `forAppStore` now turns into apostrophes; Play took the same notes with them. iOS was built on this Mac (`IOS_LOCAL=1`), Xcode Cloud's workflow being paused, so the verifier's iOS line stays ⧗ until it is run with `IOS_LOCAL_UPLOAD=1`.
+
+## 2.43.0 (306) — 2026-12-08
+
+Took 2 aborted attempt(s) before it ran clean:
+
+  - 1 CI on main last concluded 'failure' on "Correction lists renewed: indonesia" — fix it before releasing on top of it: https://github.com/MihrabHQ/Mihrab/actions/runs/47823434479
+  - 1 working tree has tracked changes — commit or stash them first
+
+Changed the release cycle itself:
+
+  - `.github/workflows/runner-retry.yml`
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release/appstoreMetadata.ts`
+
+**Lesson:** _(unfilled)_
