@@ -416,19 +416,19 @@ data serves Recite, the training set never published.
   the published model** (`cmp_runner.py`: word ends from the published
   model for both):
 
-  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 | Step 45,641 | Step 56,306 |
-  |---|---|---|---|---|---|---|---|
-  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** |
-  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28 / 0.68 s** | **0.28 / 0.72 s** | **0.28 / 0.64 s** |
-  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
-  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** |
-  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | 0.64 / 2.1 s | 0.68 / 2.1 s | 0.64 / 2.1 s | 0.64 / 2.1 s | 0.66 / 2.2 s | **0.60 / 2.1 s** |
-  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) | **97.2 %** | **97.2 %** |
-  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % | 99.3 % | 99.1 % |
-  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | **92.1 %** | 91.4 % | 91.8 % | 91.9 % |
-  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | 10.3 % | 12.1 % | 11.6 % | 13.4 % | 12.9 % | **9.5 %** |
-  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** |
-  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % | 76.0 % | 77.0 % | 76.6 % |
+  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 | Step 45,641 | Step 56,306 | Step 66,292 |
+  |---|---|---|---|---|---|---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** | 99.9 % |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28 / 0.68 s** | **0.28 / 0.72 s** | **0.28 / 0.64 s** | 0.30 / 0.71 s |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** | **96.0 %** |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | 0.64 / 2.1 s | 0.68 / 2.1 s | 0.64 / 2.1 s | 0.64 / 2.1 s | 0.66 / 2.2 s | **0.60 / 2.1 s** | 0.64 / 2.3 s |
+  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) | **97.2 %** | **97.2 %** | **97.2 %** |
+  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % | 99.3 % | 99.1 % | 99.1 % |
+  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | 92.1 % | 91.4 % | 91.8 % | 91.9 % | **93.0 %** |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | 10.3 % | 12.1 % | 11.6 % | 13.4 % | 12.9 % | **9.5 %** | 9.9 % |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | **77.5 %** | 74.2 % | 76.1 % | 76.1 % | 76.0 % | 77.0 % | 76.6 % | 76.4 % |
 
   The windows did what they were for: words light up a third sooner, on
   studio and on the maintainer's voice. On learners it hears a little
@@ -488,7 +488,9 @@ data serves Recite, the training set never published.
   25,301 92.1 %, the published model 91.3 %) and less "not Qur'an" heard
   (9.9 %), but correct clips stay at 99.1 % against 99.4 %, under the
   published model and so outside the shipping rule, and unlabelled clips
-  fall to 75.4 % (published 77.5 %). Validation 2.90 % at step 69,000.
+  are at 76.4 % (published 77.5 %). Validation 2.90 % at step 69,000;
+  at step 74,900 it is 2.85 %, the first reading under the published
+  model's 2.88 % (on a set that favours it), ETA about 55 h.
   Run at step 69,200 of 170,490, lr 1.31e-5, ETA about 58 h; GPU at 95 °C,
   100 %, 1.27 GHz; a batch skipped for GPU memory now and then.
 
