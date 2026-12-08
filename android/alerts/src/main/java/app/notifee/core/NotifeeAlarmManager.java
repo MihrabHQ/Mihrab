@@ -26,6 +26,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.core.app.AlarmManagerCompat;
+import app.notifee.core.boot.MissedAlert;
 import app.notifee.core.database.WorkDataEntity;
 import app.notifee.core.database.WorkDataRepository;
 import app.notifee.core.model.NotificationModel;
@@ -262,6 +263,16 @@ class NotifeeAlarmManager {
       case 0:
         TimestampTriggerModel trigger = TimestampTriggerModel.fromBundle(triggerBundle);
         if (!trigger.getWithAlarmManager()) {
+          return;
+        }
+
+        // Mihrab (issue #151): a one-off whose time came while the phone was
+        // off is dropped, not set for the past — which fired it at once, the
+        // adhan playing as the phone came back on (boot/MissedAlert.java).
+        if (MissedAlert.dropOnRestart(
+            trigger.getTimestamp(), trigger.getRepeatFrequency() != null, System.currentTimeMillis())) {
+          Logger.d(TAG, "Dropped an alert missed while the phone was off: " + workDataEntity.getId());
+          WorkDataRepository.getInstance(getApplicationContext()).deleteById(workDataEntity.getId());
           return;
         }
 

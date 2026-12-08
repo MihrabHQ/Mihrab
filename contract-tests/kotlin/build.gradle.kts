@@ -27,6 +27,9 @@ sourceSets {
     // The recitation model's features (ReciteFbank): Android-free for the same
     // reason, checked against plain_ort.fbank's output for a fixed signal.
     kotlin.srcDir("../../android/app/src/main/java/com/prayer_times/recite")
+    // What a restart does with an alert whose time passed while the phone was
+    // off (issue #151): the alerts engine's rule, kept Android-free for this.
+    java.srcDir("../../android/alerts/src/main/java/app/notifee/core/boot")
   }
 }
 
