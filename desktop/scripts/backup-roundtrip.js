@@ -96,10 +96,12 @@ async function openSettings(d) {
   await d.page.waitForTimeout(1500);
 }
 
+// Backup is with sync since Settings was reorganised (2.43.0): Settings →
+// Sync & backup → Backup. It was under About before.
 async function openBackup(d) {
   await openSettings(d);
-  await d.click(/^About$/);
-  if (!(await d.click(/^Backup$/, 2500))) throw new Error('no Backup row under About');
+  await d.click(/^Sync & backup$/, 2500);
+  if (!(await d.click(/^Backup$/, 2500))) throw new Error('no Backup row under Sync & backup');
 }
 
 async function home(d) {
