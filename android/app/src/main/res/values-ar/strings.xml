@@ -243,4 +243,16 @@
     <string name="widget_configure_since_adhan">الوقت منذ الأذان</string>
     <string name="widget_configure_since_adhan_off">إيقاف</string>
     <string name="widget_configure_since_adhan_minutes">%1$d د</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">محراب · تلاوة</string>
+    <string name="widget_description_tilawah">شغّل التلاوة من الشاشة الرئيسية. 4×2.</string>
+    <string name="widget_tilawah_title">تلاوة</string>
+    <string name="widget_tilawah_empty">اضغط تشغيل لتبدأ الاستماع</string>
+    <string name="widget_tilawah_play">تشغيل</string>
+    <string name="widget_tilawah_pause">إيقاف مؤقت</string>
+    <string name="widget_tilawah_prev_surah">السورة السابقة</string>
+    <string name="widget_tilawah_next_surah">السورة التالية</string>
+    <string name="widget_tilawah_prev_ayah">الآية السابقة</string>
+    <string name="widget_tilawah_next_ayah">الآية التالية</string>
+    <string name="widget_tilawah_shuffle">ترتيب عشوائي للسور</string>
 </resources>

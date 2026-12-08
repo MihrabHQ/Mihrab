@@ -115,3 +115,14 @@
 "widget_description_tall" = "Enam waktu hari ini dengan kota, tanggal Hijriah, dan grafik amalan. 4×2.";
 "widget_name_log_tall" = "Mihrab · Catat hari ini (tinggi)";
 "widget_description_log_tall" = "Ketuk salat untuk mencatatnya tepat waktu, dengan hitung mundur ke berikutnya dan grafik amalan. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawah";
+"widget_description_tilawah" = "Putar tilawah dari layar utama. 4×2.";
+"widget_tilawah_title" = "Tilawah";
+"widget_tilawah_empty" = "Tekan putar untuk mulai mendengarkan";
+"widget_tilawah_play" = "Putar";
+"widget_tilawah_pause" = "Jeda";
+"widget_tilawah_prev_surah" = "Surah sebelumnya";
+"widget_tilawah_next_surah" = "Surah berikutnya";
+"widget_tilawah_prev_ayah" = "Ayat sebelumnya";
+"widget_tilawah_next_ayah" = "Ayat berikutnya";
+"widget_tilawah_shuffle" = "Acak surah";

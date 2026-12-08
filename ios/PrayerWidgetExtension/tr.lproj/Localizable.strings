@@ -115,3 +115,14 @@
 "widget_description_tall" = "Bugünün altı vakti; şehir, hicri tarih ve ibadet grafiğiyle. 4×2.";
 "widget_name_log_tall" = "Mihrab · Bugünü kaydet (yüksek)";
 "widget_description_log_tall" = "Vaktinde kaydetmek için bir namaza dokunun, sonrakine geri sayım ve ibadet grafiğiyle. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilavet";
+"widget_description_tilawah" = "Tilaveti ana ekrandan çalın. 4×2.";
+"widget_tilawah_title" = "Tilavet";
+"widget_tilawah_empty" = "Dinlemeye başlamak için oynat'a basın";
+"widget_tilawah_play" = "Oynat";
+"widget_tilawah_pause" = "Duraklat";
+"widget_tilawah_prev_surah" = "Önceki sure";
+"widget_tilawah_next_surah" = "Sonraki sure";
+"widget_tilawah_prev_ayah" = "Önceki ayet";
+"widget_tilawah_next_ayah" = "Sonraki ayet";
+"widget_tilawah_shuffle" = "Sureleri karıştır";

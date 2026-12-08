@@ -115,3 +115,14 @@
 "widget_description_tall" = "आज के छह समय, शहर, हिजरी तारीख़ और अमल के ग्राफ़ के साथ। 4×2।";
 "widget_name_log_tall" = "Mihrab · आज दर्ज करें (ऊँचा)";
 "widget_description_log_tall" = "समय पर दर्ज करने के लिए किसी नमाज़ पर टैप करें, अगली तक की उलटी गिनती और अमल के ग्राफ़ के साथ। 4×2।";
+"widget_name_tilawah" = "Mihrab · तिलावत";
+"widget_description_tilawah" = "होम स्क्रीन से तिलावत चलाएँ। 4×2।";
+"widget_tilawah_title" = "तिलावत";
+"widget_tilawah_empty" = "सुनना शुरू करने के लिए प्ले दबाएँ";
+"widget_tilawah_play" = "चलाएँ";
+"widget_tilawah_pause" = "रोकें";
+"widget_tilawah_prev_surah" = "पिछली सूरह";
+"widget_tilawah_next_surah" = "अगली सूरह";
+"widget_tilawah_prev_ayah" = "पिछली आयत";
+"widget_tilawah_next_ayah" = "अगली आयत";
+"widget_tilawah_shuffle" = "सूरह शफ़ल करें";

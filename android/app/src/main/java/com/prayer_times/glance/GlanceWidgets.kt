@@ -13,6 +13,7 @@ import com.prayer_times.PrayerWidgetHijriProvider
 import com.prayer_times.PrayerWidgetProvider
 import com.prayer_times.PrayerWidgetReadingProvider
 import com.prayer_times.PrayerWidgetTasbihProvider
+import com.prayer_times.PrayerWidgetTilawahProvider
 import com.prayer_times.StreakWidgetReceiver
 import com.prayer_times.TimesTallWidgetReceiver
 import com.prayer_times.TimesWidgetReceiver
@@ -32,6 +33,7 @@ internal object GlanceWidgets {
   val receivers: List<Class<out GlanceAppWidgetReceiver>> = listOf(
     PrayerWidgetHijriProvider::class.java,
     PrayerWidgetTasbihProvider::class.java,
+    PrayerWidgetTilawahProvider::class.java,
     StreakWidgetReceiver::class.java,
     PrayerWidgetReadingProvider::class.java,
     LogWidgetReceiver::class.java,

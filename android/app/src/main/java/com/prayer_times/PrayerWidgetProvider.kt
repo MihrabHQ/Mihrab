@@ -510,6 +510,7 @@ open class PrayerWidgetProvider : GlanceAppWidgetReceiver() {
       PrayerWidgetReadingProvider::class.java,
       PrayerWidgetHijriProvider::class.java,
       PrayerWidgetTasbihProvider::class.java,
+      PrayerWidgetTilawahProvider::class.java,
     )
 
     /** Whether the user has any Mihrab widget on a home screen at all. */

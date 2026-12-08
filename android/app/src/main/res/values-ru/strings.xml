@@ -240,4 +240,16 @@
     <string name="widget_configure_since_adhan">Время после азана</string>
     <string name="widget_configure_since_adhan_off">Выкл.</string>
     <string name="widget_configure_since_adhan_minutes">%1$d мин</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · Тиляват</string>
+    <string name="widget_description_tilawah">Тиляват с главного экрана. 4×2.</string>
+    <string name="widget_tilawah_title">Тиляват</string>
+    <string name="widget_tilawah_empty">Нажмите «Воспроизвести», чтобы слушать</string>
+    <string name="widget_tilawah_play">Воспроизвести</string>
+    <string name="widget_tilawah_pause">Пауза</string>
+    <string name="widget_tilawah_prev_surah">Предыдущая сура</string>
+    <string name="widget_tilawah_next_surah">Следующая сура</string>
+    <string name="widget_tilawah_prev_ayah">Предыдущий аят</string>
+    <string name="widget_tilawah_next_ayah">Следующий аят</string>
+    <string name="widget_tilawah_shuffle">Перемешать суры</string>
 </resources>

@@ -175,6 +175,14 @@ export function getListenProgress(): ListenProgress | null {
   return current;
 }
 
+/** For what is not a component (the Tilawah widget): told of every change of the place. */
+export function subscribeListenProgress(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useListenProgress(): ListenProgress | null {
   return useSyncExternalStore(
     l => {

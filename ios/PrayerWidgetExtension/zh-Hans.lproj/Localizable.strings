@@ -115,3 +115,14 @@
 "widget_description_tall" = "今天的六个时间，含城市、伊历日期和功课图表。4×2。";
 "widget_name_log_tall" = "Mihrab · 记录今日（高）";
 "widget_description_log_tall" = "点按一次礼拜以记录按时完成，并显示到下一次的倒计时和功课图表。4×2。";
+"widget_name_tilawah" = "Mihrab · 诵读";
+"widget_description_tilawah" = "在主屏幕上播放诵读。4×2。";
+"widget_tilawah_title" = "诵读";
+"widget_tilawah_empty" = "点按播放开始收听";
+"widget_tilawah_play" = "播放";
+"widget_tilawah_pause" = "暂停";
+"widget_tilawah_prev_surah" = "上一章";
+"widget_tilawah_next_surah" = "下一章";
+"widget_tilawah_prev_ayah" = "上一节";
+"widget_tilawah_next_ayah" = "下一节";
+"widget_tilawah_shuffle" = "随机播放各章";

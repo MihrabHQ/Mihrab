@@ -299,6 +299,23 @@
       </receiver>
 
       <!--
+        Tilawah: a player for the listening page. Redrawn when the app writes
+        it (TilawahWidgetStore) and by the signals every widget hears; no
+        alarm, nothing on it turns over with the clock.
+      -->
+      <receiver
+        android:name=".PrayerWidgetTilawahProvider"
+        android:exported="true"
+        android:label="@string/widget_name_tilawah">
+        <intent-filter>
+          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/glance_tilawah_info" />
+      </receiver>
+
+      <!--
         Hijri Date. DATE_CHANGED and TIMEZONE_CHANGED are on this widget and
         no other for a reason: it is the only one whose entire content turns
         over at midnight, so it is the only one for which the system's own
@@ -782,6 +799,17 @@
           android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
           android:value="prayerCountdown" />
       </service>
+
+      <!-- HeadlessJS service behind the Tilawah widget's controls: the JS
+           "TilawahWidget" task runs the Tilawah page's own play, pause,
+           arrows and shuffle. Started in the foreground only when the app is
+           in the background (TilawahWidgetHeadlessService.start), as media
+           playback: what it starts is a listen. The listen itself plays in
+           the player's foreground service, not here. -->
+      <service
+        android:name=".TilawahWidgetHeadlessService"
+        android:exported="false"
+        android:foregroundServiceType="mediaPlayback" />
 
       <!-- Runs the JS "AlertsResync" task after an app update, started by
            MihrabRestartReceiver: the new version writes the prayer alerts

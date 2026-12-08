@@ -115,3 +115,14 @@
 "widget_description_tall" = "Les six heures du jour avec la ville, la date hégirienne et le graphique de pratique. 4×2.";
 "widget_name_log_tall" = "Mihrab · Journal du jour (haut)";
 "widget_description_log_tall" = "Touchez une prière pour la consigner à l'heure, avec le compte à rebours jusqu'à la suivante et le graphique de pratique. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawa";
+"widget_description_tilawah" = "Lancez la tilawa depuis l'écran d'accueil. 4×2.";
+"widget_tilawah_title" = "Tilawa";
+"widget_tilawah_empty" = "Appuyez sur lecture pour écouter";
+"widget_tilawah_play" = "Lecture";
+"widget_tilawah_pause" = "Pause";
+"widget_tilawah_prev_surah" = "Sourate précédente";
+"widget_tilawah_next_surah" = "Sourate suivante";
+"widget_tilawah_prev_ayah" = "Verset précédent";
+"widget_tilawah_next_ayah" = "Verset suivant";
+"widget_tilawah_shuffle" = "Lecture aléatoire des sourates";

@@ -59,6 +59,7 @@ const CARD_WIDGETS = [
   'ReadingGlanceWidget.kt',
   'StreakGlanceWidget.kt',
   'TasbihGlanceWidget.kt',
+  'TilawahGlanceWidget.kt',
 ];
 
 describe('the Glance widgets draw on the inset card', () => {

@@ -48,6 +48,7 @@ export const ANDROID_ONLY: Record<string, readonly string[]> = {
     'setAndroidWidgetAppLook',
     'getAndroidPrayerWidgetDisplay',
     'setAndroidPrayerWidgetDisplay',
+    'setAndroidTilawahWidget',
   ],
 };
 

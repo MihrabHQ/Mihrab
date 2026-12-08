@@ -115,3 +115,14 @@
 "widget_description_tall" = "Шесть времён дня с городом, датой по хиджре и графиком практики. 4×2.";
 "widget_name_log_tall" = "Mihrab · Отметить намазы (высокое)";
 "widget_description_log_tall" = "Нажмите на намаз, чтобы отметить его вовремя, с обратным отсчётом до следующего и графиком практики. 4×2.";
+"widget_name_tilawah" = "Mihrab · Тиляват";
+"widget_description_tilawah" = "Тиляват с главного экрана. 4×2.";
+"widget_tilawah_title" = "Тиляват";
+"widget_tilawah_empty" = "Нажмите «Воспроизвести», чтобы слушать";
+"widget_tilawah_play" = "Воспроизвести";
+"widget_tilawah_pause" = "Пауза";
+"widget_tilawah_prev_surah" = "Предыдущая сура";
+"widget_tilawah_next_surah" = "Следующая сура";
+"widget_tilawah_prev_ayah" = "Предыдущий аят";
+"widget_tilawah_next_ayah" = "Следующий аят";
+"widget_tilawah_shuffle" = "Перемешать суры";

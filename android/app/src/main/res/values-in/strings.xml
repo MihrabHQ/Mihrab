@@ -198,4 +198,16 @@
     <string name="widget_configure_since_adhan">Waktu sejak azan</string>
     <string name="widget_configure_since_adhan_off">Mati</string>
     <string name="widget_configure_since_adhan_minutes">%1$d mnt</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
+    <string name="widget_description_tilawah">Putar tilawah dari layar utama. 4×2.</string>
+    <string name="widget_tilawah_title">Tilawah</string>
+    <string name="widget_tilawah_empty">Tekan putar untuk mulai mendengarkan</string>
+    <string name="widget_tilawah_play">Putar</string>
+    <string name="widget_tilawah_pause">Jeda</string>
+    <string name="widget_tilawah_prev_surah">Surah sebelumnya</string>
+    <string name="widget_tilawah_next_surah">Surah berikutnya</string>
+    <string name="widget_tilawah_prev_ayah">Ayat sebelumnya</string>
+    <string name="widget_tilawah_next_ayah">Ayat berikutnya</string>
+    <string name="widget_tilawah_shuffle">Acak surah</string>
 </resources>

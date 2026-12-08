@@ -115,3 +115,14 @@
 "widget_description_tall" = "أوقات اليوم الستة مع المدينة والتاريخ الهجري والرسم البياني للالتزام. 4×2.";
 "widget_name_log_tall" = "محراب · سجل اليوم (الطويل)";
 "widget_description_log_tall" = "اضغط على صلاة لتسجيلها في وقتها، مع العد التنازلي للصلاة التالية والرسم البياني للالتزام. 4×2.";
+"widget_name_tilawah" = "محراب · تلاوة";
+"widget_description_tilawah" = "شغّل التلاوة من الشاشة الرئيسية. 4×2.";
+"widget_tilawah_title" = "تلاوة";
+"widget_tilawah_empty" = "اضغط تشغيل لتبدأ الاستماع";
+"widget_tilawah_play" = "تشغيل";
+"widget_tilawah_pause" = "إيقاف مؤقت";
+"widget_tilawah_prev_surah" = "السورة السابقة";
+"widget_tilawah_next_surah" = "السورة التالية";
+"widget_tilawah_prev_ayah" = "الآية السابقة";
+"widget_tilawah_next_ayah" = "الآية التالية";
+"widget_tilawah_shuffle" = "ترتيب عشوائي للسور";

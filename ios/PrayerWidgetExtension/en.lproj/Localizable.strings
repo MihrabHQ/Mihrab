@@ -115,3 +115,14 @@
 "widget_description_tall" = "Today's six times with the city, the Hijri date and the practice graph. 4×2.";
 "widget_name_log_tall" = "Mihrab · Log today (tall)";
 "widget_description_log_tall" = "Tap a prayer to log it on time, with the countdown to the next and the practice graph. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawah";
+"widget_description_tilawah" = "Play Tilawah from the home screen. 4×2.";
+"widget_tilawah_title" = "Tilawah";
+"widget_tilawah_empty" = "Press play to start listening";
+"widget_tilawah_play" = "Play";
+"widget_tilawah_pause" = "Pause";
+"widget_tilawah_prev_surah" = "Previous surah";
+"widget_tilawah_next_surah" = "Next surah";
+"widget_tilawah_prev_ayah" = "Previous ayah";
+"widget_tilawah_next_ayah" = "Next ayah";
+"widget_tilawah_shuffle" = "Shuffle surahs";

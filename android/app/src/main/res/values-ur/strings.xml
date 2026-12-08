@@ -203,4 +203,16 @@
     <string name="widget_configure_since_adhan">اذان کے بعد کا وقت</string>
     <string name="widget_configure_since_adhan_off">بند</string>
     <string name="widget_configure_since_adhan_minutes">%1$d منٹ</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · تلاوت</string>
+    <string name="widget_description_tilawah">ہوم اسکرین سے تلاوت چلائیں۔ 4×2۔</string>
+    <string name="widget_tilawah_title">تلاوت</string>
+    <string name="widget_tilawah_empty">سننا شروع کرنے کے لیے پلے دبائیں</string>
+    <string name="widget_tilawah_play">چلائیں</string>
+    <string name="widget_tilawah_pause">روکیں</string>
+    <string name="widget_tilawah_prev_surah">پچھلی سورت</string>
+    <string name="widget_tilawah_next_surah">اگلی سورت</string>
+    <string name="widget_tilawah_prev_ayah">پچھلی آیت</string>
+    <string name="widget_tilawah_next_ayah">اگلی آیت</string>
+    <string name="widget_tilawah_shuffle">سورتیں بے ترتیب چلائیں</string>
 </resources>

@@ -203,4 +203,16 @@
     <string name="widget_configure_since_adhan">আজানের পর থেকে সময়</string>
     <string name="widget_configure_since_adhan_off">বন্ধ</string>
     <string name="widget_configure_since_adhan_minutes">%1$d মিনিট</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · তিলাওয়াত</string>
+    <string name="widget_description_tilawah">হোম স্ক্রিন থেকে তিলাওয়াত চালান। 4×2।</string>
+    <string name="widget_tilawah_title">তিলাওয়াত</string>
+    <string name="widget_tilawah_empty">শুনতে শুরু করতে প্লে চাপুন</string>
+    <string name="widget_tilawah_play">চালান</string>
+    <string name="widget_tilawah_pause">বিরতি</string>
+    <string name="widget_tilawah_prev_surah">আগের সূরা</string>
+    <string name="widget_tilawah_next_surah">পরের সূরা</string>
+    <string name="widget_tilawah_prev_ayah">পূর্ববর্তী আয়াত</string>
+    <string name="widget_tilawah_next_ayah">পরবর্তী আয়াত</string>
+    <string name="widget_tilawah_shuffle">সূরা এলোমেলোভাবে চালান</string>
 </resources>

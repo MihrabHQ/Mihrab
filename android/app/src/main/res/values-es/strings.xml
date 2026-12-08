@@ -208,4 +208,16 @@
     <string name="widget_configure_since_adhan">Tiempo desde el adhan</string>
     <string name="widget_configure_since_adhan_off">Desactivado</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
+    <string name="widget_description_tilawah">Reproduce la tilawah desde la pantalla de inicio. 4×2.</string>
+    <string name="widget_tilawah_title">Tilawah</string>
+    <string name="widget_tilawah_empty">Pulsa reproducir para empezar a escuchar</string>
+    <string name="widget_tilawah_play">Reproducir</string>
+    <string name="widget_tilawah_pause">Pausar</string>
+    <string name="widget_tilawah_prev_surah">Sura anterior</string>
+    <string name="widget_tilawah_next_surah">Sura siguiente</string>
+    <string name="widget_tilawah_prev_ayah">Aleya anterior</string>
+    <string name="widget_tilawah_next_ayah">Aleya siguiente</string>
+    <string name="widget_tilawah_shuffle">Reproducir suras al azar</string>
 </resources>

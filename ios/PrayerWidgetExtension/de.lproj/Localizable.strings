@@ -115,3 +115,14 @@
 "widget_description_tall" = "Die sechs Zeiten des Tages mit Stadt, Hidschri-Datum und der Praxisgrafik. 4×2.";
 "widget_name_log_tall" = "Mihrab · Heute eintragen (hoch)";
 "widget_description_log_tall" = "Tippe auf ein Gebet, um es pünktlich einzutragen, mit Countdown zum nächsten und der Praxisgrafik. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawa";
+"widget_description_tilawah" = "Tilawa vom Startbildschirm abspielen. 4×2.";
+"widget_tilawah_title" = "Tilawa";
+"widget_tilawah_empty" = "Zum Zuhören auf Abspielen tippen";
+"widget_tilawah_play" = "Abspielen";
+"widget_tilawah_pause" = "Pause";
+"widget_tilawah_prev_surah" = "Vorherige Sure";
+"widget_tilawah_next_surah" = "Nächste Sure";
+"widget_tilawah_prev_ayah" = "Vorherige Ayah";
+"widget_tilawah_next_ayah" = "Nächste Ayah";
+"widget_tilawah_shuffle" = "Suren mischen";

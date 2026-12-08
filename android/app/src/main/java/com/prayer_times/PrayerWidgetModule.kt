@@ -429,6 +429,20 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
    * hour's colours, or both empty to let the widget's own settings decide
    * again. See PrayerWidgetProvider.WidgetStyle.skyBg.
    */
+  /**
+   * The Tilawah widget's card: the JSON of `TilawahWidgetState`
+   * (widget/tilawahWidget.ts), or null for none. Redraws the Tilawah cards
+   * alone — a listen writes this at every ayah.
+   */
+  override fun setAndroidTilawahWidget(json: String?, promise: Promise) {
+    try {
+      TilawahWidgetStore.write(reactContext, json)
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_WIDGET_TILAWAH", e.message, e)
+    }
+  }
+
   override fun setAndroidWidgetSky(bgHex: String?, accentHex: String?, promise: Promise) {
     try {
       reactContext

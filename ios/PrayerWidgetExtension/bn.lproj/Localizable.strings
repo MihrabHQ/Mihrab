@@ -115,3 +115,14 @@
 "widget_description_tall" = "আজকের ছয়টি সময়, শহর, হিজরি তারিখ ও আমলের গ্রাফসহ। 4×2।";
 "widget_name_log_tall" = "Mihrab · আজকের লগ (উঁচু)";
 "widget_description_log_tall" = "সময়মতো লগ করতে একটি নামাজে ট্যাপ করুন, পরেরটির কাউন্টডাউন ও আমলের গ্রাফসহ। 4×2।";
+"widget_name_tilawah" = "Mihrab · তিলাওয়াত";
+"widget_description_tilawah" = "হোম স্ক্রিন থেকে তিলাওয়াত চালান। 4×2।";
+"widget_tilawah_title" = "তিলাওয়াত";
+"widget_tilawah_empty" = "শুনতে শুরু করতে প্লে চাপুন";
+"widget_tilawah_play" = "চালান";
+"widget_tilawah_pause" = "বিরতি";
+"widget_tilawah_prev_surah" = "আগের সূরা";
+"widget_tilawah_next_surah" = "পরের সূরা";
+"widget_tilawah_prev_ayah" = "পূর্ববর্তী আয়াত";
+"widget_tilawah_next_ayah" = "পরবর্তী আয়াত";
+"widget_tilawah_shuffle" = "সূরা এলোমেলোভাবে চালান";

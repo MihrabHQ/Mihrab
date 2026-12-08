@@ -115,3 +115,14 @@
 "widget_description_tall" = "Dagens sex tider med stad, hijridatum och aktivitetsgrafen. 4×2.";
 "widget_name_log_tall" = "Mihrab · Logga idag (hög)";
 "widget_description_log_tall" = "Tryck på en bön för att logga den i tid, med nedräkning till nästa och aktivitetsgrafen. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawah";
+"widget_description_tilawah" = "Spela tilawah från hemskärmen. 4×2.";
+"widget_tilawah_title" = "Tilawah";
+"widget_tilawah_empty" = "Tryck på spela för att börja lyssna";
+"widget_tilawah_play" = "Spela upp";
+"widget_tilawah_pause" = "Pausa";
+"widget_tilawah_prev_surah" = "Föregående sura";
+"widget_tilawah_next_surah" = "Nästa sura";
+"widget_tilawah_prev_ayah" = "Föregående ayah";
+"widget_tilawah_next_ayah" = "Nästa ayah";
+"widget_tilawah_shuffle" = "Blanda suror";

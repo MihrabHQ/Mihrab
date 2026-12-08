@@ -188,4 +188,16 @@
     <string name="widget_configure_since_adhan">宣礼后的时间</string>
     <string name="widget_configure_since_adhan_off">关闭</string>
     <string name="widget_configure_since_adhan_minutes">%1$d 分钟</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · 诵读</string>
+    <string name="widget_description_tilawah">在主屏幕上播放诵读。4×2。</string>
+    <string name="widget_tilawah_title">诵读</string>
+    <string name="widget_tilawah_empty">点按播放开始收听</string>
+    <string name="widget_tilawah_play">播放</string>
+    <string name="widget_tilawah_pause">暂停</string>
+    <string name="widget_tilawah_prev_surah">上一章</string>
+    <string name="widget_tilawah_next_surah">下一章</string>
+    <string name="widget_tilawah_prev_ayah">上一节</string>
+    <string name="widget_tilawah_next_ayah">下一节</string>
+    <string name="widget_tilawah_shuffle">随机播放各章</string>
 </resources>

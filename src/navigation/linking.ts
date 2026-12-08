@@ -302,6 +302,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
       Khatmah: 'khatmah',
       /** mihrab://hifz — the Hifz page (#121); the hifz reminder lands here. */
       Hifz: 'hifz',
+      /** mihrab://tilawah — the listening page; the Tilawah widget's card opens it. */
+      QuranListen: 'tilawah',
       SettingsDevices: 'sync',
       /**
        * mihrab://downloads — Settings → Downloads.

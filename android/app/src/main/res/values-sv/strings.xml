@@ -218,4 +218,16 @@
     <string name="widget_configure_since_adhan">Tid sedan adhan</string>
     <string name="widget_configure_since_adhan_off">Av</string>
     <string name="widget_configure_since_adhan_minutes">%1$d min</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · Tilawah</string>
+    <string name="widget_description_tilawah">Spela tilawah från hemskärmen. 4×2.</string>
+    <string name="widget_tilawah_title">Tilawah</string>
+    <string name="widget_tilawah_empty">Tryck på spela för att börja lyssna</string>
+    <string name="widget_tilawah_play">Spela upp</string>
+    <string name="widget_tilawah_pause">Pausa</string>
+    <string name="widget_tilawah_prev_surah">Föregående sura</string>
+    <string name="widget_tilawah_next_surah">Nästa sura</string>
+    <string name="widget_tilawah_prev_ayah">Föregående ayah</string>
+    <string name="widget_tilawah_next_ayah">Nästa ayah</string>
+    <string name="widget_tilawah_shuffle">Blanda suror</string>
 </resources>

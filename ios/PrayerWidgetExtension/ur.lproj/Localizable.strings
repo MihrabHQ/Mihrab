@@ -115,3 +115,14 @@
 "widget_description_tall" = "آج کے چھ اوقات، شہر، ہجری تاریخ اور عمل کے گراف کے ساتھ۔ 4×2۔";
 "widget_name_log_tall" = "محراب · آج کا اندراج (اونچا)";
 "widget_description_log_tall" = "وقت پر درج کرنے کے لیے کسی نماز پر ٹیپ کریں، اگلی تک الٹی گنتی اور عمل کے گراف کے ساتھ۔ 4×2۔";
+"widget_name_tilawah" = "Mihrab · تلاوت";
+"widget_description_tilawah" = "ہوم اسکرین سے تلاوت چلائیں۔ 4×2۔";
+"widget_tilawah_title" = "تلاوت";
+"widget_tilawah_empty" = "سننا شروع کرنے کے لیے پلے دبائیں";
+"widget_tilawah_play" = "چلائیں";
+"widget_tilawah_pause" = "روکیں";
+"widget_tilawah_prev_surah" = "پچھلی سورت";
+"widget_tilawah_next_surah" = "اگلی سورت";
+"widget_tilawah_prev_ayah" = "پچھلی آیت";
+"widget_tilawah_next_ayah" = "اگلی آیت";
+"widget_tilawah_shuffle" = "سورتیں بے ترتیب چلائیں";

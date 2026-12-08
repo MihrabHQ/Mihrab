@@ -1,8 +1,25 @@
 diff --git a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
-index b2409a0..6fc8a8c 100644
+index b2409a0..f75538f 100644
 --- a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
 +++ b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
-@@ -35,6 +35,17 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -32,9 +32,34 @@ import javax.annotation.Nonnull
+ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext),
+     ServiceConnection {
+     private var playerOptions: Bundle? = null
++    /**
++     * Mihrab: until when (SystemClock.elapsedRealtime) `setupPlayer` may run
++     * with no activity in front — set by the app when a widget's tap starts
++     * playback, for the seconds Android allows a foreground service to be
++     * started after one. MusicService already survives a refused start
++     * (`startAndStopEmptyNotificationToAvoidANR`), so a setup that comes
++     * too late plays nothing rather than crashing.
++     */
++    companion object {
++        @JvmStatic
++        @Volatile
++        var allowBackgroundSetupUntil: Long = 0L
++    }
++
      private var isServiceBound = false
      private var playerSetUpPromise: Promise? = null
      private val scope = MainScope()
@@ -20,7 +37,21 @@ index b2409a0..6fc8a8c 100644
      private lateinit var musicService: MusicService
      private val context = reactContext
  
-@@ -251,8 +262,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -170,7 +195,12 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+         }
+ 
+         // prevent crash Fatal Exception: android.app.RemoteServiceException$ForegroundServiceDidNotStartInTimeException
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppForegroundTracker.backgrounded) {
++        // Mihrab: except in the window a home-screen widget's tap opens. A
++        // widget tap is one of the user actions Android lets start a
++        // foreground service from the background, and the app's Tilawah
++        // widget starts a listen exactly that way (TilawahWidgetHeadlessService).
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppForegroundTracker.backgrounded &&
++            android.os.SystemClock.elapsedRealtime() > allowBackgroundSetupUntil) {
+             promise.reject(
+                 "android_cannot_setup_player_in_background",
+                 "On Android the app must be in the foreground when setting up the player."
+@@ -251,8 +281,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -31,7 +62,7 @@ index b2409a0..6fc8a8c 100644
  
          val options = Arguments.toBundle(data)
  
-@@ -264,14 +275,14 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -264,14 +294,14 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -49,7 +80,7 @@ index b2409a0..6fc8a8c 100644
              }
              val index = if (insertBeforeIndex == -1) musicService.tracks.size else insertBeforeIndex
              musicService.add(
-@@ -285,11 +296,11 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -285,11 +315,11 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -64,7 +95,7 @@ index b2409a0..6fc8a8c 100644
          }
          val bundle = Arguments.toBundle(data);
          if (bundle is Bundle) {
-@@ -301,15 +312,15 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -301,15 +331,15 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -84,7 +115,7 @@ index b2409a0..6fc8a8c 100644
          val inputIndexes = Arguments.toList(data)
          if (inputIndexes != null) {
              val size = musicService.tracks.size
-@@ -321,7 +332,7 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -321,7 +351,7 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                          "index_out_of_bounds",
                          "One or more indexes was out of bounds"
                      )
@@ -93,7 +124,7 @@ index b2409a0..6fc8a8c 100644
                  }
                  indexes.add(index)
              }
-@@ -332,8 +343,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -332,8 +362,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
  
      @ReactMethod
      fun updateMetadataForTrack(index: Int, map: ReadableMap?, callback: Promise) =
@@ -104,7 +135,7 @@ index b2409a0..6fc8a8c 100644
  
              if (index < 0 || index >= musicService.tracks.size) {
                  callback.reject("index_out_of_bounds", "The index is out of bounds")
-@@ -348,8 +359,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -348,8 +378,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
          }
  
      @ReactMethod
@@ -115,7 +146,7 @@ index b2409a0..6fc8a8c 100644
  
          if (musicService.tracks.isEmpty())
              callback.reject("no_current_item", "There is no current item in the player")
-@@ -364,8 +375,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -364,8 +394,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -126,7 +157,7 @@ index b2409a0..6fc8a8c 100644
  
          if (musicService.tracks.isEmpty())
              callback.reject("no_current_item", "There is no current item in the player")
-@@ -375,29 +386,30 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -375,29 +405,30 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -167,7 +198,7 @@ index b2409a0..6fc8a8c 100644
  
          musicService.skipToNext()
  
-@@ -409,8 +421,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -409,8 +440,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -178,7 +209,7 @@ index b2409a0..6fc8a8c 100644
  
          musicService.skipToPrevious()
  
-@@ -422,8 +434,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -422,8 +453,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -189,7 +220,7 @@ index b2409a0..6fc8a8c 100644
  
          musicService.stop()
          delay(300) // Allow playback to stop
-@@ -433,134 +445,135 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -433,134 +464,135 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -360,7 +391,7 @@ index b2409a0..6fc8a8c 100644
  
          try {
              musicService.clear()
-@@ -572,48 +585,46 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -572,48 +604,46 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -424,7 +455,7 @@ index b2409a0..6fc8a8c 100644
          var bundle = Bundle()
          bundle.putDouble("duration", musicService.getDurationInSeconds());
          bundle.putDouble("position", musicService.getPositionInSeconds());
-@@ -622,8 +633,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -622,8 +652,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod

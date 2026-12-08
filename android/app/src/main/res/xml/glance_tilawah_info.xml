@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Tilawah widget (TilawahGlanceWidget): a player, 4×2 by default and
+  down to a 4×1, where it keeps one row (the name, a surah back, play, a
+  surah on). No settings screen: nothing on it is the widget's own choice.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_description_tilawah"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/prayer_widget_tilawah_preview"
+    android:resizeMode="horizontal|vertical"
+    android:minResizeWidth="220dp"
+    android:minResizeHeight="50dp"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:maxResizeWidth="500dp"
+    android:maxResizeHeight="220dp" />

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pause on the Tilawah widget (TilawahGlanceWidget). White, tinted at run
+  time; not auto-mirrored: transport points the way the recitation runs in
+  every language, as on the Tilawah page.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFF">
+    <path android:fillColor="#FFFFFF" android:pathData="M6.5,5h3.5v14h-3.5z M14,5h3.5v14h-3.5z" />
+</vector>

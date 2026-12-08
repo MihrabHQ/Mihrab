@@ -69,6 +69,13 @@ export interface PrayerWidgetInterface {
     /** Time since the adhan (#111), minutes; 0 is off. */
     sinceAdhanMinutes: number,
   ): Promise<void>;
+  /**
+   * The Tilawah widget's card (Android): the JSON of `TilawahWidgetState`
+   * (widget/tilawahWidget.ts) — the listen's place, whether it plays, and
+   * the words the card is drawn with — or null for none yet. Absent on a
+   * binary older than the one that added it.
+   */
+  setAndroidTilawahWidget?(json: string | null): Promise<void>;
   getAndroidPrayerWidgetDisplay?(): Promise<{
     textHex: string;
     showLocation: boolean;

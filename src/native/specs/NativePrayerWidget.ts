@@ -21,6 +21,7 @@ export interface Spec extends TurboModule {
   setAndroidWidgetAppLook?: (theme: string, accentHex: string | null, highlightOwn: boolean, textAccent: boolean) => Promise<void>;
   getAndroidPrayerWidgetDisplay?: () => Promise<Object>;
   setAndroidPrayerWidgetDisplay?: (textHex: string, showLocation: boolean, showCountdown: boolean, showTable: boolean, timeScalePercent: number, sinceAdhanMinutes: number) => Promise<void>;
+  setAndroidTilawahWidget?: (json: string | null) => Promise<void>;
   setWidgetHighlightDynamic?: (enabled: boolean) => Promise<void>;
   setIosWidgetHighlightAppearance?: (highlightId: string, hex: string, dynamic: boolean, tinted: boolean) => Promise<void>;
 }

@@ -115,3 +115,14 @@
 "widget_description_tall" = "Las seis horas de hoy con la ciudad, la fecha hiyrí y el gráfico de práctica. 4×2.";
 "widget_name_log_tall" = "Mihrab · Registrar hoy (alto)";
 "widget_description_log_tall" = "Toca una oración para registrarla a tiempo, con la cuenta atrás hasta la siguiente y el gráfico de práctica. 4×2.";
+"widget_name_tilawah" = "Mihrab · Tilawah";
+"widget_description_tilawah" = "Reproduce la tilawah desde la pantalla de inicio. 4×2.";
+"widget_tilawah_title" = "Tilawah";
+"widget_tilawah_empty" = "Pulsa reproducir para empezar a escuchar";
+"widget_tilawah_play" = "Reproducir";
+"widget_tilawah_pause" = "Pausar";
+"widget_tilawah_prev_surah" = "Sura anterior";
+"widget_tilawah_next_surah" = "Sura siguiente";
+"widget_tilawah_prev_ayah" = "Aleya anterior";
+"widget_tilawah_next_ayah" = "Aleya siguiente";
+"widget_tilawah_shuffle" = "Reproducir suras al azar";

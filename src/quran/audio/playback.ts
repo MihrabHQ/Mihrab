@@ -1776,6 +1776,17 @@ export async function listenPreviousSurah(): Promise<void> {
   await listenFrom(Math.max(1, current - 1), 1);
 }
 
+/**
+ * The surah after `surah` for a listen that is not running: a widget's
+ * arrow pressed over the place kept on disk, with nothing queued yet
+ * (widget/tilawahWidgetTask.ts). The same step `listenNextSurah` takes —
+ * the shuffle's bag when shuffling — and null past An-Nās.
+ */
+export function surahAfter(surah: number): number | null {
+  if (shuffle) return pickNextSurah(surah);
+  return surah >= 114 ? null : surah + 1;
+}
+
 export async function stopPlayback(): Promise<void> {
   endListening();
   blockedStart = null;

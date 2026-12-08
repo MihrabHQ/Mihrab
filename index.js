@@ -26,6 +26,8 @@ import { registerAdhanSafetyControls } from './src/notifications/adhanSafetyCont
 import { adhanMuteToggleTask } from './src/notifications/adhanMute';
 import { prayerAlarmActionTask } from './src/notifications/prayerAlarmTask';
 import { widgetRefreshTask } from './src/widget/widgetRefreshTask';
+import { tilawahWidgetTask } from './src/widget/tilawahWidgetTask';
+import { startTilawahWidgetSync } from './src/widget/tilawahWidget';
 import { alertsResyncTask } from './src/notifications/afterUpdate';
 import {
   locationMovedTask,
@@ -123,6 +125,14 @@ AppRegistry.registerHeadlessTask('AdhanMuteToggle', () => adhanMuteToggleTask);
 // round, then a rebuild of the payload. Dispatched by
 // WidgetRefreshHeadlessService; must match its task name.
 AppRegistry.registerHeadlessTask('WidgetRefresh', () => widgetRefreshTask);
+
+// HeadlessJS task behind the Tilawah widget's controls (Android): play,
+// pause, the surah and ayah arrows and shuffle, as the Tilawah page does
+// them, with the app open or closed. Dispatched by
+// TilawahWidgetHeadlessService; must match its task name. The card itself
+// follows the listen for as long as this JavaScript runs.
+AppRegistry.registerHeadlessTask('TilawahWidget', () => tilawahWidgetTask);
+startTilawahWidgetSync();
 
 // HeadlessJS task behind the full-screen prayer alert's Snooze and Log
 // buttons (issue #63). Dispatched by PrayerAlarmHeadlessService; must match

@@ -198,4 +198,16 @@
     <string name="widget_configure_since_adhan">Ezandan bu yana geçen süre</string>
     <string name="widget_configure_since_adhan_off">Kapalı</string>
     <string name="widget_configure_since_adhan_minutes">%1$d dk</string>
+    <!-- The Tilawah widget (TilawahGlanceWidget) -->
+    <string name="widget_name_tilawah">Mihrab · Tilavet</string>
+    <string name="widget_description_tilawah">Tilaveti ana ekrandan çalın. 4×2.</string>
+    <string name="widget_tilawah_title">Tilavet</string>
+    <string name="widget_tilawah_empty">Dinlemeye başlamak için oynat\'a basın</string>
+    <string name="widget_tilawah_play">Oynat</string>
+    <string name="widget_tilawah_pause">Duraklat</string>
+    <string name="widget_tilawah_prev_surah">Önceki sure</string>
+    <string name="widget_tilawah_next_surah">Sonraki sure</string>
+    <string name="widget_tilawah_prev_ayah">Önceki ayet</string>
+    <string name="widget_tilawah_next_ayah">Sonraki ayet</string>
+    <string name="widget_tilawah_shuffle">Sureleri karıştır</string>
 </resources>
