@@ -22,7 +22,10 @@
  * in each, an-Nawawi's Arabic, and the seven books — from the
  * `data-hadith-v1` release, each checked against the SHA-256 its manifest
  * gives and put where the app keeps them (Documents/hadith/v1/<key>.json).
- * The Hadith tab then finds them there and offers no download. A pack the
+ * The Hadith tab then finds them there and offers no download. So is the
+ * recitation model (src/quran/recite/reciteSource.ts), from `data-recite-v1`
+ * by its pins, with the marker a passed download leaves: listening (Recite)
+ * starts without a download. A pack the
  * profile already holds as the manifest names it is copied instead of
  * fetched: the site's own files/ is that profile when the site is rebuilt,
  * so an unchanged pack is not downloaded again. The Library's books are
@@ -181,6 +184,53 @@ async function hadith(dest) {
   return { count: packs.length, reused, bytes };
 }
 
+/**
+ * The recitation model (Recite), as the app pins it: the files, sizes and
+ * SHA-256s of src/quran/recite/reciteSource.ts and the tag of
+ * src/config/mirrors.ts, read from the source so they cannot drift.
+ * Exported for the test that holds it to the app's own RECITE_FILES.
+ */
+function recitePins() {
+  const src = fs.readFileSync(path.join(DESKTOP, '..', 'src', 'quran', 'recite', 'reciteSource.ts'), 'utf8');
+  const mirrors = fs.readFileSync(path.join(DESKTOP, '..', 'src', 'config', 'mirrors.ts'), 'utf8');
+  const version = Number(/RECITE_MODEL_VERSION = (\d+)/.exec(src)?.[1]);
+  const tag = /\brecite: '([^']+)'/.exec(mirrors)?.[1];
+  const files = [...src.matchAll(/name: '([^']+)',\s*bytes: (\d+),\s*sha256: '([0-9a-f]{64})'/g)].map(m => ({
+    name: m[1],
+    bytes: Number(m[2]),
+    sha256: m[3],
+  }));
+  if (!version || !tag || !files.some(f => f.name === 'model.int8.onnx')) throw new Error('could not read the recitation model pins');
+  return { version, tag, files };
+}
+
+/**
+ * Every pinned file into `dest` (the site's Documents) where the app keeps
+ * them, quran/recite/v<version>/, and the marker the app writes after a
+ * download that passed its pins — so Mihrab Web finds the model already
+ * there and never offers to download it. Reused from the profile when it is
+ * the same file, as the Hadith packs are.
+ */
+async function reciteModel(dest) {
+  const { version, tag, files } = recitePins();
+  const rel = path.join('quran', 'recite', `v${version}`);
+  await fsp.mkdir(path.join(dest, rel), { recursive: true });
+  let reused = 0;
+  for (const f of files) {
+    const have = path.join(DOCS, rel, f.name);
+    let body = fs.existsSync(have) ? await fsp.readFile(have) : null;
+    if (body && body.length === f.bytes && sha256(body) === f.sha256) reused++;
+    else {
+      body = await fetchBytes(`https://github.com/MihrabHQ/Mihrab/releases/download/${tag}/${f.name}`, `recite ${f.name}`);
+      if (body.length !== f.bytes || sha256(body) !== f.sha256) throw new Error(`recite ${f.name}: not the file the app pins`);
+    }
+    await fsp.writeFile(path.join(dest, rel, f.name), body);
+  }
+  const model = files.find(f => f.name === 'model.int8.onnx');
+  await fsp.writeFile(path.join(dest, rel, 'verified.json'), JSON.stringify({ sha256: model.sha256 }));
+  return { count: files.length, reused, bytes: files.reduce((n, f) => n + f.bytes, 0) };
+}
+
 async function manifest(root) {
   const index = {};
   const walk = async rel => {
@@ -196,7 +246,7 @@ async function manifest(root) {
 }
 
 // For the tests, and for trying the Hadith packs without a muṣḥaf profile.
-module.exports = { hadithPacks, hadith, manifest, APP_LANGS };
+module.exports = { hadithPacks, hadith, manifest, recitePins, reciteModel, APP_LANGS };
 
 async function main() {
   if (!fs.existsSync(path.join(BUILD, 'index.html'))) throw new Error('no build/web: run `npx webpack --mode production --env web` first');
@@ -230,6 +280,9 @@ async function main() {
   console.log('the Hadith packs…');
   const h = await hadith(path.join(FILES, 'Documents'));
   console.log(`  ${h.count} packs, ${(h.bytes / 1e6).toFixed(0)} MB (${h.reused} unchanged, ${h.count - h.reused} fetched)`);
+  console.log('the recitation model…');
+  const r = await reciteModel(path.join(FILES, 'Documents'));
+  console.log(`  ${r.count} files, ${(r.bytes / 1e6).toFixed(0)} MB (${r.reused} unchanged, ${r.count - r.reused} fetched)`);
 
   const index = await manifest(FILES);
   await fsp.writeFile(path.join(FILES, 'index.json'), JSON.stringify(index));

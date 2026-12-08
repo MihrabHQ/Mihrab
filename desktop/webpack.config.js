@@ -85,11 +85,15 @@ module.exports = (env = {}, argv) => {
         // Packages marked "type": "module" import './x' without an
         // extension, as Metro allows; webpack would insist on './x.js'.
         { test: /\.m?js$/, resolve: { fullySpecified: false } },
+        // An AudioWorklet loads its module as it is: a file of its own,
+        // untouched (shims/reciteCapture.worklet.js).
+        { test: /\.worklet\.js$/, type: 'asset/resource', generator: { filename: '[name].[contenthash:8][ext]' } },
         {
           test: /\.[jt]sx?$/,
           include: p =>
-            !p.includes('node_modules') ||
-            TRANSPILE.some(t => p.includes(`node_modules${path.sep}${t}`)),
+            !/\.worklet\.js$/.test(p) &&
+            (!p.includes('node_modules') ||
+              TRANSPILE.some(t => p.includes(`node_modules${path.sep}${t}`))),
           exclude: p => p.includes(`node_modules${path.sep}react-native-web`),
           use: {
             loader: 'babel-loader',
@@ -158,6 +162,9 @@ module.exports = (env = {}, argv) => {
       // Notifications: the app's door to them (src/native/Alerts.ts) is the
       // browser's Notification API here, not the phones' engine.
       new webpack.NormalModuleReplacementPlugin(/\/native\/Alerts(\.ts)?$/, shim('notifee.js')),
+      // Listening (Recite): the phones' native module is the browser's
+      // microphone and ONNX Runtime's WebAssembly build here — see the shim.
+      new webpack.NormalModuleReplacementPlugin(/\/native\/mihrabRecite(\.ts)?$/, shim('recite.js')),
       new webpack.DefinePlugin({
         __DEV__: JSON.stringify(dev),
         'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),

@@ -9,7 +9,7 @@
  * sheet). Leaving the screen, or going back to the read-over, stops it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Linking, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { AccessibilityInfo, AppState, Linking, Platform, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
@@ -117,7 +117,9 @@ export function useReviewRecite(opts: {
     const session = appReciteSession();
     if (!session) return;
     watchAppState();
-    if (snap.reason === 'blocked') {
+    // A browser has no settings page to open: the visitor allows the
+    // microphone in the address bar, and the next tap asks it again.
+    if (snap.reason === 'blocked' && Platform.OS !== 'web') {
       if (!auto) void Linking.openSettings();
       return;
     }

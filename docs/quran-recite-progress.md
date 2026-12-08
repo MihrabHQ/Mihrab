@@ -492,6 +492,38 @@ data serves Recite, the training set never published.
   Run at step 69,200 of 170,490, lr 1.31e-5, ETA about 58 h; GPU at 95 °C,
   100 %, 1.27 GHz; a batch skipped for GPU memory now and then.
 
+### In a browser: Mihrab Web, Windows and Linux (2026-12-08)
+
+The same contract as `MihrabReciteModule.kt` in `desktop/web/shims/recite.js`
+(microphone through an AudioWorklet, its processing off; a windowed-sinc
+resampler to 16 kHz; the ring, hops, per-pause rule and loudness of the
+Kotlin) and `reciteWorker.js` (`src/quran/recite/fbank.ts`, held to the
+Python fixture to 1e-3 like the Kotlin; onnxruntime-web 1.31.1, one thread).
+Mihrab Web carries the model beside the site; the desktop downloads it.
+
+Measured on the Mac in Playwright's Chromium, Minshawi's al-Mulk 1–5 (60
+words) played into a fake microphone:
+
+| | 48 kHz (resampled) | 16 kHz |
+|---|---|---|
+| Words heard | 57 of 60 | 57 of 60 |
+| Model load | 0.30 s | — |
+| Benchmark (2 s window) | 0.084 s — live | — |
+| Longest the page's thread was blocked | under 50 ms (no long task) | — |
+
+- **Parity with the phones' reference**: three 5 s windows scored by the
+  worker and by `plain_ort.py` — the same top letter in 372 of 372 frames;
+  the largest difference, 1.35 log units, in letters far from the top
+  (int8 kernels compiled for WebAssembly round differently).
+- **The three missed words are the follower's, not the browser's**: the
+  Python reference on the same file hears 60 of 60 with its hops at 0.2–0.35 s
+  past the start, and misses the same three (67:3 من فطور, 67:4 ثم — across
+  an āyah's end) with them at 0.05–0.15 s. Where the 0.4 s hops fall
+  decides it. A weak spot for the follower, on phones too.
+- The desktop app (`steps-recite.js`): the model through the download
+  manager, then followed. Electron reads a fake microphone's file only with
+  the audio service in-process (the switches in `desktop/MAINTAINING.md`).
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a
@@ -501,6 +533,9 @@ data serves Recite, the training set never published.
 - A real slower phone; battery; the app's own decoder (`plain_ort.py`) on
   the phone — the bench used sherpa-onnx's library.
 - iOS: the runtime's size there (`onnxruntime-c` / `-objc`), and speed.
+- In a browser: a real microphone (only a fake one, playing a file); Safari
+  and Firefox; a phone's browser and its speed; Windows and Linux on their
+  own machines (the desktop check ran on the Mac).
 
 ### Commands run and their result
 

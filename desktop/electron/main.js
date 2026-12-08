@@ -40,6 +40,14 @@ const RENDERER = path.join(__dirname, '..', 'build', 'renderer');
 // A throwaway profile for automated runs (scripts/drive.js), so a test
 // never touches the real one.
 if (process.env.MIHRAB_USER_DATA) app.setPath('userData', process.env.MIHRAB_USER_DATA);
+// …and Chromium switches for it, such as a fake microphone playing a file
+// (scripts/steps-recite.js). Automated runs only: never in a person's app.
+if (process.env.MIHRAB_USER_DATA && process.env.MIHRAB_CHROMIUM_ARGS) {
+  for (const a of process.env.MIHRAB_CHROMIUM_ARGS.split(' ').filter(Boolean)) {
+    const [name, ...value] = a.replace(/^--/, '').split('=');
+    app.commandLine.appendSwitch(name, value.join('='));
+  }
+}
 
 protocol.registerSchemesAsPrivileged([
   {

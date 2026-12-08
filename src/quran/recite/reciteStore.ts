@@ -45,10 +45,8 @@ function setState(s: ReciteModelState) {
 /** Is the model on this device as pinned? Cheap after the first call. */
 export async function hasReciteModel(): Promise<boolean> {
   if (state !== 'unknown') return state === 'ready';
-  if (IS_WEB_APP) {
-    setState('absent');
-    return false;
-  }
+  // Mihrab Web has it preloaded beside the site, marker and all
+  // (desktop/scripts/build-web.js): the same check finds it there.
   try {
     const marker = JSON.parse(String(await ReactNativeBlobUtil.fs.readFile(markerPath(), 'utf8')));
     const model = RECITE_FILES.find(f => f.name === 'model.int8.onnx')!;

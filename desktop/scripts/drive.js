@@ -24,6 +24,9 @@ async function main() {
   const shots = path.join(__dirname, '..', 'build', 'shots');
   fs.mkdirSync(shots, { recursive: true });
 
+  // MIHRAB_CHROMIUM_ARGS (passed on in the environment): Chromium switches
+  // for the run, e.g. a fake microphone playing a file (steps-recite.js);
+  // electron/main.js appends them.
   const app = await electron.launch({
     args: [path.join(__dirname, '..')],
     env: { ...process.env, MIHRAB_USER_DATA: profile, NODE_ENV: '' },

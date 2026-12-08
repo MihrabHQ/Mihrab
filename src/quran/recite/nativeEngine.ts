@@ -48,7 +48,9 @@ export function nativeReciteEngine(): ReciteEngine | null {
       return p === 'granted' || p === 'blocked' ? p : 'undetermined';
     },
     async requestPermission(): Promise<Permission> {
-      if (Platform.OS === 'ios') {
+      // iOS asks the system; the browser (Mihrab Web, Windows, Linux) asks
+      // the visitor, through desktop/web/shims/recite.js.
+      if (Platform.OS === 'ios' || Platform.OS === 'web') {
         const r = await m.requestPermission?.();
         return r === 'granted' ? 'granted' : 'blocked';
       }

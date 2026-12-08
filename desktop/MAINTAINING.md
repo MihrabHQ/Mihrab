@@ -73,6 +73,26 @@ node scripts/drive.js scripts/steps-arabic.js                     # fresh profil
 A muṣḥaf line must never lose a word: `steps-sweep.js` reports any line
 whose text is wider than its box, and the answer is zero.
 
+Listening (Recite) has its own two checks, each playing a recitation into a
+fake microphone (a WAV of al-Mulk 1–5, any sample rate; the model from the
+`data-recite-v1` release):
+
+```sh
+node scripts/recite-web.js --model <dir with model.int8.onnx> --audio mulk-1-5.wav   # Chromium: ≥ 90 % of the words heard
+MIHRAB_CHROMIUM_ARGS="--use-fake-ui-for-media-stream --use-fake-device-for-media-stream \
+  --use-file-for-fake-audio-capture=$PWD/mulk-1-5.wav \
+  --disable-features=AudioServiceOutOfProcess,AudioServiceSandbox" \
+  node scripts/drive.js scripts/steps-recite.js --profile /tmp/p              # the app: download, then follow
+```
+
+`recite-web.js --parity a,b,c` instead compares the worker's
+log-probabilities for given windows with the Python reference's
+(`tools/recite-t0/plain_ort.py`). The engine is `web/shims/recite.js` (the
+microphone, resampling, the ring and hops of `MihrabReciteModule.kt`) and
+`web/shims/reciteWorker.js` (`src/quran/recite/fbank.ts` and
+onnxruntime-web). Mihrab Web carries the model (`scripts/build-web.js`); the
+desktop downloads it.
+
 ## Releases
 
 Nothing to do per release. A `v*` tag builds Windows and Linux (x64 and

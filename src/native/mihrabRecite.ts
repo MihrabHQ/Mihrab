@@ -4,8 +4,10 @@
  * uses this; no screen touches it.
  *
  * Android, iPhone and iPad. Not the Mac (the plan's §8: nothing there has
- * been measured or tried) and not the web: there it is null, and nothing
- * offers to listen.
+ * been measured or tried): there it is null, and nothing offers to listen.
+ * In a browser — Mihrab Web, Windows and Linux — the desktop build swaps
+ * this file for desktop/web/shims/recite.js: the same contract, on the
+ * browser's microphone and ONNX Runtime's WebAssembly build.
  */
 import { NativeEventEmitter, Platform } from 'react-native';
 import NativeMihrabRecite from './specs/NativeMihrabRecite';

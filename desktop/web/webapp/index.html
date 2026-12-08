@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Mihrab" />
     <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self' data: blob:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: blob:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self'; manifest-src 'self'" />
+      content="default-src 'self' data: blob:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: blob:; connect-src 'self' https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; manifest-src 'self'" />
     <link rel="manifest" href="<%= htmlWebpackPlugin.options.base %>/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="<%= htmlWebpackPlugin.options.base %>/icon-192.png" />
     <link rel="apple-touch-icon" href="<%= htmlWebpackPlugin.options.base %>/apple-touch-icon.png" />
