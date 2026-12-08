@@ -16,7 +16,7 @@ import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
 import { ayahsOnPage, keepOnPages } from './mushafRecite';
 import { AppVersionModule } from '../../native/AppVersion';
-import { reciteDir, reciteModelPresent, setMeasuredCapability, storeCapability, storedCapability } from './reciteStore';
+import { hopFor, reciteDir, reciteModelPresent, setMeasuredCapability, storeCapability, storedBenchmark, storedCapability } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
 import { installReciteSession, reciteSession } from './sessionStore';
 
@@ -32,6 +32,8 @@ const RECITE_DEBUG = __DEV__;
 
 let loaded = false;
 let perPause = false;
+/** Seconds between windows: HOP_S, or FAST_HOP_S on a phone measured fast enough. */
+let hopS = HOP_S;
 
 /** Live, or once per pause on a slower phone (the capability, §3.6). */
 export function setRecitePerPause(on: boolean): void {
@@ -75,13 +77,14 @@ export function nativeReciteEngine(): ReciteEngine | null {
       }
       setMeasuredCapability(c);
       setRecitePerPause(c === 'per-pause');
+      hopS = c === 'live' ? hopFor(await storedBenchmark(version)) : HOP_S;
       if (c === 'no') throw new Error('unsupported');
     },
     unload() {
       m.unload();
       loaded = false;
     },
-    start: () => m.start(HOP_S * 1000, perPause),
+    start: () => m.start(hopS * 1000, perPause),
     stop: () => m.stop(),
     onWindow: cb =>
       onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w => {

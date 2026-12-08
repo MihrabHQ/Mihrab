@@ -68,3 +68,24 @@ describe('what this phone can do', () => {
     expect(await storedCapability('2.44.0')).toBe('unknown');
   });
 });
+
+describe('how often the window is scored', () => {
+  const { hopFor, storedBenchmark } = require('../src/quran/recite/reciteStore');
+  const { FAST_HOP_S, FAST_MAX_S, HOP_S } = require('../src/quran/recite/constants');
+
+  test('twice as often on a phone measured fast enough, and only there', () => {
+    expect(hopFor(0.03)).toBe(FAST_HOP_S);
+    expect(hopFor(FAST_MAX_S)).toBe(FAST_HOP_S);
+    expect(hopFor(FAST_MAX_S + 0.001)).toBe(HOP_S);
+    expect(hopFor(0.2)).toBe(HOP_S);
+    expect(hopFor(null)).toBe(HOP_S);
+    expect(hopFor(NaN)).toBe(HOP_S);
+    expect(hopFor(0)).toBe(HOP_S);
+  });
+
+  test('the benchmark is kept with the capability, per app version', async () => {
+    await storeCapability('2.43.0', 0.031);
+    expect(await storedBenchmark('2.43.0')).toBe(0.031);
+    expect(await storedBenchmark('2.44.0')).toBeNull();
+  });
+});

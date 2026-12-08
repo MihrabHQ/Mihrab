@@ -526,6 +526,32 @@ words) played into a fake microphone:
   manager, then followed. Electron reads a fake microphone's file only with
   the audio service in-process (the switches in `desktop/MAINTAINING.md`).
 
+### Twice as often (2026-12-08)
+
+A word lights up when two hops in a row hold it, so most of the delay is
+the hops. With the shipped model (25,301), the same follower, hops every
+0.2 s against 0.4 s (`RECITE_HOP`):
+
+| | 0.4 s | 0.2 s |
+|---|---|---|
+| Maintainer, delay median / 90 % | 0.64 / 2.11 s | **0.36 / 1.83 s** |
+| Maintainer, words heard / fast surah | 96.0 % / 97.2 % | 96.0 % / 94.4 % |
+| Studio, delay median / 90 % | 0.30 / 0.73 s | **0.0 / 0.40 s** |
+| Studio, words heard / stops | 99.9 % / 0 | 99.2 % / 1 |
+| RetaSy held-out: correct / vowel mistakes | 99.4 / 92.1 % | 99.7 / 92.4 % |
+| RetaSy held-out: not Qur'an / another āyah (low = good) | 11.6 / 14.5 % | 12.1 / 14.5 % |
+| RetaSy held-out: unlabelled | 76.1 % | 77.6 % |
+
+The maintainer found it noticeably better on his phone. Shipped as
+`FAST_HOP_S` for phones whose benchmark is under `FAST_MAX_S` (0.05 s per
+2 s window); slower phones keep 0.4 s. Which rate a phone chose is in
+`adb logcat -s MihrabRecite` ("a window every … ms") — not yet read on
+the maintainer's phone.
+Also tried, at 0.4 s: taking a word in one hop when its last letter is
+0.3 s inside the window (`RECITE_SETTLE=0.3`): 0.52 / 1.80 s on the
+maintainer's voice and 0.28 / 0.58 s on studio. Not combined with 0.2 s
+yet, and not built.
+
 ### Not verified
 
 - A quiet (night) recitation — not recorded. A second voice, a woman's or a

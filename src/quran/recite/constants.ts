@@ -10,6 +10,14 @@
 export const SAMPLE_RATE = 16000;
 /** The model runs every hop (s). `HOP` */
 export const HOP_S = 0.4;
+/**
+ * …and twice as often on a phone fast enough for it (FAST_MAX_S). A word is
+ * taken when two hops in a row hold it, so the wait for it is the hops:
+ * measured with the shipped model (docs/quran-recite-progress.md, "Twice as
+ * often"), 0.2 s takes the median delay on the maintainer's voice from
+ * 0.64 s to 0.36 s and on studio audio from 0.30 s to none.
+ */
+export const FAST_HOP_S = 0.2;
 /** Audio scored each hop (s). `WINDOW` */
 export const WINDOW_S = 5.0;
 /** One model frame (s). `FRAME` */
@@ -93,6 +101,12 @@ export const STEP_ASIDE_SHARE = 0.2;
 
 /** The device benchmark (s per 2 s window): live under the first, per pause under the second. */
 export const LIVE_MAX_S = 0.25;
+/**
+ * The benchmark under which the hop is FAST_HOP_S: a five-second window then
+ * takes about 0.125 s, inside the hop with room to spare. (A hop that runs
+ * over is not a fault: the next one starts when it ends, on the newest audio.)
+ */
+export const FAST_MAX_S = 0.05;
 export const PAUSE_MAX_S = 1.0;
 
 /** The follower these constants describe; the model's manifest must name it. */

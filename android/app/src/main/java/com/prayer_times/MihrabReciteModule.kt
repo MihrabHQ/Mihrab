@@ -190,6 +190,8 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
       am.abandonAudioFocusRequest(req)
       return promise.reject("busy", "busy")
     }
+    // How often this phone scores the window (a number, nothing of the audio).
+    Log.i(NAME, "listening: a window every ${hopMs.toLong()} ms" + if (perPause) ", per pause" else "")
     record = rec
     written = 0
     lastScored = 0

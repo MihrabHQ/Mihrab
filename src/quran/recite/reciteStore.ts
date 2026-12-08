@@ -16,7 +16,7 @@ import type { DownloadError, DownloadOutcome } from '../contentNetwork';
 import type { MushafDownloadHandle, MushafDownloadProgress } from '../mushafDownload';
 import { mkdirDeep } from '../mushafDownload';
 import { fetchPinned, pinMismatch } from '../pinnedDownload';
-import { FOLLOWER_VERSION, LIVE_MAX_S, PAUSE_MAX_S } from './constants';
+import { FAST_HOP_S, FAST_MAX_S, FOLLOWER_VERSION, HOP_S, LIVE_MAX_S, PAUSE_MAX_S } from './constants';
 import { TOKENS } from './letters';
 import {
   RECITE_DOWNLOAD_BYTES, RECITE_FILES, RECITE_MODEL_ID, RECITE_MODEL_VERSION, reciteMirrorUrl,
@@ -200,6 +200,22 @@ export function useReciteTooSlow(): boolean {
 export function capabilityOf(seconds: number): Exclude<ReciteCapability, 'unknown'> {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'no';
   return seconds <= LIVE_MAX_S ? 'live' : seconds <= PAUSE_MAX_S ? 'per-pause' : 'no';
+}
+
+/** How often a phone with this benchmark scores the window (s). */
+export function hopFor(seconds: number | null): number {
+  return seconds != null && Number.isFinite(seconds) && seconds > 0 && seconds <= FAST_MAX_S ? FAST_HOP_S : HOP_S;
+}
+
+/** The stored benchmark (s per 2 s window) for this app version, or null. */
+export async function storedBenchmark(appVersion: string): Promise<number | null> {
+  try {
+    const raw = await appStorage.getItem(RECITE_CAPABILITY_KEY);
+    const v = raw ? JSON.parse(raw) : null;
+    return v && v.app === appVersion && typeof v.seconds === 'number' ? v.seconds : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The stored answer for this app version, or 'unknown' (an update measures again). */
