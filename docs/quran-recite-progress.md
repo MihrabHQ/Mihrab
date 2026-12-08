@@ -480,6 +480,17 @@ data serves Recite, the training set never published.
   Validation letter error has drifted to 2.88–3.06 % (the published model
   2.88 % on a set that favours it). Run at step 57,400 of 170,490, ETA about
   65 h.
+- **Step 66,292** (2026-12-08, 39 % of the run; int8 parity 8/8): does not
+  replace 25,301. Level with it on the studio set (99.9 %, 0.30 / 0.71 s, no
+  stops) and on the maintainer's voice (96.0 %, the same 14 words missed,
+  fast surah 97.2 %), but slower at the 90th percentile there (2.31 s
+  against 2.11 s). On learners: the best vowel-mistake score yet (93.0 %,
+  25,301 92.1 %, the published model 91.3 %) and less "not Qur'an" heard
+  (9.9 %), but correct clips stay at 99.1 % against 99.4 %, under the
+  published model and so outside the shipping rule, and unlabelled clips
+  fall to 75.4 % (published 77.5 %). Validation 2.90 % at step 69,000.
+  Run at step 69,200 of 170,490, lr 1.31e-5, ETA about 58 h; GPU at 95 °C,
+  100 %, 1.27 GHz; a batch skipped for GPU memory now and then.
 
 ### Not verified
 
