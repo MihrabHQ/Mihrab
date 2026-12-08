@@ -311,30 +311,95 @@ function TodayTimesSheetImpl({
               </Text>
             </View>
           ) : null}
-          <View style={[styles.footSide, styles.footEnd]}>
-            {qibla ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('nav.compass', 'Qibla')}
-                onPress={() => {
-                  onClose();
-                  qibla.onPress?.();
-                }}
-                disabled={!qibla.onPress}
-                hitSlop={8}
-                style={({ pressed }) => [styles.doorPill, { borderColor: palette.border }, pressed && styles.pressed]}>
-                <CompassIcon size={DOOR_ICON} color={muted} />
-                <Text
-                  style={[styles.door, tabularNumeralStyle, { color: palette.text }]}
-                  numberOfLines={1}>
-                  {`${t('nav.compass', 'Qibla')} · ${Math.round(qibla.bearing)}°`}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
+          {qibla ? (
+            <QiblaDoor
+              bearing={qibla.bearing}
+              onPress={
+                qibla.onPress
+                  ? () => {
+                      onClose();
+                      qibla.onPress?.();
+                    }
+                  : undefined
+              }
+              muted={muted}
+            />
+          ) : (
+            <View style={[styles.footSide, styles.footEnd]} />
+          )}
         </View>
       </View>
     </MinimalSheet>
+  );
+}
+
+/** What the Qibla door shows: all of it, the bearing alone, or the compass alone. */
+export type QiblaDoorFit = 'full' | 'degrees' | 'icon';
+
+/**
+ * The most of the door that fits `room` — the foot's end, its share of the
+ * row — given the natural widths of its two texts. The pill's own width
+ * around the text (padding, border, compass, gap) is `chrome`. Unmeasured
+ * (`room` 0) shows everything, as the door always has.
+ */
+export function qiblaDoorFit(room: number, fullText: number, degreesText: number, chrome: number): QiblaDoorFit {
+  if (room <= 0) return 'full';
+  if (chrome + fullText <= room + 0.5) return 'full';
+  if (chrome + degreesText <= room + 0.5) return 'degrees';
+  return 'icon';
+}
+
+/** Padding, border, compass and gap: the pill around its text. */
+const DOOR_CHROME = 2 * SPACING.md + 2 + DOOR_ICON + SPACING.xs;
+
+/**
+ * The Qibla door at the foot's end. In a narrow sheet, a long word for
+ * "Qibla" or large text, "Qibla · 116°" does not fit, and cut short it read
+ * "Qibla · 1…": the number, the useful half, was what went. So the door
+ * gives way in an order instead — the word first, then the number, the
+ * compass never — keeping the order it reads in: the compass, then the
+ * word, then the bearing. Both texts are measured unseen, in the door's own
+ * style, so the choice follows the font size and the language.
+ */
+function QiblaDoor({ bearing, onPress, muted }: { bearing: number; onPress?: () => void; muted: string }) {
+  const { t } = useTranslation();
+  const { palette } = useAppPalette();
+  const [room, setRoom] = useState(0);
+  const [fullW, setFullW] = useState(0);
+  const [degreesW, setDegreesW] = useState(0);
+  const degrees = Math.round(bearing) % 360;
+  const word = t('nav.compass', 'Qibla');
+  const fullText = `${word} · ${degrees}°`;
+  const degreesText = `${degrees}°`;
+  const fit = fullW > 0 && degreesW > 0 ? qiblaDoorFit(room, fullW, degreesW, DOOR_CHROME) : 'full';
+  const textStyle = [styles.door, tabularNumeralStyle, { color: palette.text }];
+  return (
+    <View style={[styles.footSide, styles.footEnd]} onLayout={e => setRoom(e.nativeEvent.layout.width)}>
+      {/* The two texts at their natural widths, never seen or read. */}
+      <View style={styles.measure} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text style={[textStyle, styles.measured]} numberOfLines={1} onLayout={e => setFullW(e.nativeEvent.layout.width)}>
+          {fullText}
+        </Text>
+        <Text style={[textStyle, styles.measured]} numberOfLines={1} onLayout={e => setDegreesW(e.nativeEvent.layout.width)}>
+          {degreesText}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        // Whatever the door shows, the bearing is said.
+        accessibilityLabel={t('home.qiblaChipA11y', { degrees })}
+        onPress={onPress}
+        disabled={!onPress}
+        hitSlop={8}
+        style={({ pressed }) => [styles.doorPill, { borderColor: palette.border }, pressed && styles.pressed]}>
+        <CompassIcon size={DOOR_ICON} color={muted} />
+        {fit === 'icon' ? null : (
+          <Text style={textStyle} numberOfLines={1}>
+            {fit === 'full' ? fullText : degreesText}
+          </Text>
+        )}
+      </Pressable>
+    </View>
   );
 }
 
@@ -740,6 +805,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   door: { fontSize: TYPE.footnote.fontSize, fontWeight: '400', flexShrink: 1 },
+  // The Qibla door's texts, measured unseen at their natural widths.
+  measure: { position: 'absolute', top: 0, start: 0, opacity: 0, alignItems: 'flex-start' },
+  measured: { flexShrink: 0 },
   // Where the times come from, between the doors: two short lines in the
   // caption's size, the label quieter than the name, never wider than it
   // must be — a long provider is cut rather than pushing the doors off.
