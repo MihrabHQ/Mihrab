@@ -97,13 +97,17 @@ describe('on the Hadith tab', () => {
   const screen = fs.readFileSync(path.join(__dirname, '..', 'src/screens/HadithScreen.tsx'), 'utf8');
 
   it('is at the top of Learn, and opens in the list it is from', () => {
-    expect(screen).toMatch(/<View style=\{styles\.stack\}>\s+<DailyHadith navigation=\{navigation\} lang=\{lang\} \/>/);
+    expect(screen).toMatch(/<View style=\{styles\.stack\}>\s+<DailyHadith navigation=\{navigation\} lang=\{lang\} id=\{dailyId\} \/>/);
     expect(screen).toContain("onPress={() => navigation.push('HadithReader', { id, list: AGREED_LIST })}");
   });
 
   it('shows nothing until the day’s hadith is on the device, and is not offered in a browser', () => {
-    expect(screen).toContain('const id = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), []);');
+    expect(screen).toContain('const dailyId = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), []);');
     expect(screen).toContain('if (!id || !title) return null;');
+  });
+
+  it('"Continue reading" stays away while it is the hadith of the day', () => {
+    expect(screen).toContain('{resume && resumeTitle && resume.id !== dailyId ? (');
   });
 });
 

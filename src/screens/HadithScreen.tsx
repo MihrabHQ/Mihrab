@@ -382,13 +382,11 @@ function Fold({ title, open, onToggle, testID }: { title: string; open: boolean;
  * hadith are on the device and the day's entry is among them; nothing in
  * its place before that. Not in a browser, which does not hold the list.
  */
-function DailyHadith({ navigation, lang }: { navigation: Nav; lang: string }) {
+function DailyHadith({ navigation, lang, id }: { navigation: Nav; lang: string; id: string | null }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const rtl = useLayoutRtl();
   const here = usePacksReadyKey();
-  // The day it was opened on: a page left open over midnight keeps its hadith until it is opened again.
-  const id = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), []);
   const [title, setTitle] = useState<string | null>(null);
   useEffect(() => {
     if (!id) return undefined;
@@ -441,6 +439,9 @@ function Learn({ navigation, lang, onLookUp }: { navigation: Nav; lang: string; 
   const [showAll, setShowAll] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const here = usePacksReadyKey();
+  // The hadith of the day, for the day the page was opened on: a page left
+  // open over midnight keeps its hadith until it is opened again.
+  const dailyId = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), []);
   // Where "Continue reading" goes: the hadith last opened — or, once that
   // one is marked read, the next in its list that is not. It used to open
   // the one just finished, every time.
@@ -493,8 +494,11 @@ function Learn({ navigation, lang, onLookUp }: { navigation: Nav; lang: string; 
 
   return (
     <View style={styles.stack}>
-      <DailyHadith navigation={navigation} lang={lang} />
-      {resume && resumeTitle ? (
+      <DailyHadith navigation={navigation} lang={lang} id={dailyId} />
+      {/* Not while it is the hadith of the day, just above it: the same
+          hadith twice, one card over the other. It comes back when it
+          moves on — the day's hadith marked read and the next one up. */}
+      {resume && resumeTitle && resume.id !== dailyId ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={[t('hadith.continueReading'), resumeFrom ?? '', resumeTitle].filter(Boolean).join('. ')}
