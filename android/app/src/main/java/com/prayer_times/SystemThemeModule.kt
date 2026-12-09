@@ -7,6 +7,10 @@ import android.os.Build
 import android.os.Process
 import android.provider.Settings
 import android.util.TypedValue
+import android.view.View
+import android.view.WindowInsetsController
+import android.view.inspector.WindowInspector
+import java.lang.ref.WeakReference
 import androidx.core.view.WindowCompat
 import com.facebook.react.bridge.ReactApplicationContext
 import com.prayer_times.specs.NativeSystemThemeSpec
@@ -113,6 +117,60 @@ class SystemThemeModule(private val reactContext: ReactApplicationContext) :
       // the only lever under enforced edge-to-edge — always apply it.
       val controller = WindowCompat.getInsetsController(window, window.decorView)
       controller.isAppearanceLightNavigationBars = !isDark
+      // And every sheet and dialog over it — see `styleDialogWindows`.
+      barIsDark = isDark
+      watchForDialogs(window.decorView)
+      styleDialogWindows(window.decorView)
+    }
+  }
+
+  /**
+   * THE BAR UNDER A MODAL FOLLOWS THE APP, NOT THE PHONE.
+   *
+   * A React Native `<Modal>` is a window of its own, and React Native
+   * styles its navigation bar from the SYSTEM's light or dark setting
+   * (`Window.enableEdgeToEdge` in WindowUtil.kt): dark glyphs on a white
+   * contrast band whenever the phone is in light mode. Under the Sky
+   * theme the app is dark while the phone is light, so Minimal's times
+   * sheet came up in deep violet over a white bar (reported 2026-12-09,
+   * three-button navigation).
+   *
+   * Two halves. The band is switched off in the theme
+   * (`android:enforceNavigationBarContrast` in styles.xml, which the
+   * modal's own theme inherits from the activity's), so the sheet's own
+   * colour reaches the bottom of the window. The glyphs are set here: when
+   * the activity's window loses focus a dialog has just come up, and every
+   * other window of this process is given the appearance the app last
+   * asked for — light glyphs on a dark app, dark on a light one. API 30+;
+   * below it the modal keeps React Native's own choice.
+   */
+  @Volatile private var barIsDark = false
+  private var watchedDecor: WeakReference<View>? = null
+
+  private fun watchForDialogs(decor: View) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    if (watchedDecor?.get() === decor) return
+    watchedDecor = WeakReference(decor)
+    decor.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->
+      if (!hasFocus) {
+        styleDialogWindows(decor)
+        // Once more after the dialog has laid out: React Native sets its
+        // window up again when the modal's props arrive.
+        decor.postDelayed({ styleDialogWindows(decor) }, 120)
+      }
+    }
+  }
+
+  private fun styleDialogWindows(activityDecor: View) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    try {
+      val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+      for (root in WindowInspector.getGlobalWindowViews()) {
+        if (root === activityDecor) continue
+        root.windowInsetsController?.setSystemBarsAppearance(if (barIsDark) 0 else light, light)
+      }
+    } catch (t: Throwable) {
+      // A window on its way out: nothing to style.
     }
   }
 
