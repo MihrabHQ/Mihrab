@@ -134,6 +134,15 @@ object WidgetContract {
      * of a 32 KB payload.
      */
     val hijriDays: List<Hijri> = emptyList(),
+    /**
+     * The reader set the Hijri date to change at Maghrib (Settings → Calendar
+     * & Ramadan). A widget then draws today's entry of `hijriDays` until
+     * today's Maghrib row and the NEXT day's from it until midnight; with no
+     * Maghrib row today it stays on today's, and past the list it draws no
+     * date rather than a wrong one. The rule is `hijriAt` in each platform's
+     * WidgetPayloadV1, held to the same answers by the contract fixtures.
+     */
+    val hijriFromMaghrib: Boolean = false,
     /** The dhikr counter, for the Tasbih widget. */
     val tasbih: Tasbih? = null,
     /**
@@ -159,6 +168,7 @@ object WidgetContract {
       reading?.let { put("reading", it.toJson()) }
       hijri?.let { put("hijri", it.toJson()) }
       put("hijriDays", JSONArray().apply { hijriDays.forEach { put(it.toJson()) } })
+      put("hijriFromMaghrib", hijriFromMaghrib)
       tasbih?.let { put("tasbih", it.toJson()) }
       put("sinceAdhanMinutes", sinceAdhanMinutes)
     }
@@ -178,6 +188,7 @@ object WidgetContract {
           reading = Reading.fromJson(o.wcRaw("reading") as? JSONObject),
           hijri = Hijri.fromJson(o.wcRaw("hijri") as? JSONObject),
           hijriDays = o.wcList("hijriDays") { Hijri.fromJson(it as? JSONObject) } ?: emptyList(),
+          hijriFromMaghrib = o.wcBool("hijriFromMaghrib") ?: false,
           tasbih = Tasbih.fromJson(o.wcRaw("tasbih") as? JSONObject),
           sinceAdhanMinutes = o.wcRaw("sinceAdhanMinutes").wcAsInt() ?: 0,
         )
@@ -930,6 +941,12 @@ object WidgetContract {
      */
     val hijri: List<DayText> = emptyList(),
     /**
+     * The Hijri date changes at Maghrib: between today's Maghrib and midnight
+     * the notification is headed with the NEXT day's date, although the
+     * prayer it counts to (ʿIshāʾ) is still on today's.
+     */
+    val hijriFromMaghrib: Boolean = false,
+    /**
      * What each prayer's alert does, for the Android lock-screen alert
      * button.
      */
@@ -950,6 +967,7 @@ object WidgetContract {
       put("clock", clock.toJson())
       put("days", JSONArray().apply { days.forEach { put(it.toJson()) } })
       put("hijri", JSONArray().apply { hijri.forEach { put(it.toJson()) } })
+      put("hijriFromMaghrib", hijriFromMaghrib)
       put("alertModes", JSONArray().apply { alertModes.forEach { put(it.toJson()) } })
       put("appearance", appearance.toJson())
       put("android", android.toJson())
@@ -965,6 +983,7 @@ object WidgetContract {
           clock = Clock.fromJson(o.wcRaw("clock") as? JSONObject) ?: Clock(),
           days = o.wcList("days") { Day.fromJson(it as? JSONObject) } ?: return null,
           hijri = o.wcList("hijri") { DayText.fromJson(it as? JSONObject) } ?: emptyList(),
+          hijriFromMaghrib = o.wcBool("hijriFromMaghrib") ?: false,
           alertModes = o.wcList("alertModes") { AlertMode.fromJson(it as? JSONObject) } ?: emptyList(),
           appearance = LiveActivityAppearance.fromJson(o.wcRaw("appearance") as? JSONObject) ?: LiveActivityAppearance(),
           android = LiveActivityAndroid.fromJson(o.wcRaw("android") as? JSONObject) ?: LiveActivityAndroid(),

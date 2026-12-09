@@ -1,3 +1,4 @@
+import { hijriDateFromMaghrib } from '../hijri/hijriDayStart';
 import type { TimingsMap } from '../types/prayer';
 import { activeClock } from '../utils/activeClock';
 import i18n from '../i18n';
@@ -197,6 +198,19 @@ export type WidgetPrayerPayload = {
    * — draws that day's date rather than the one the payload was built on.
    */
   hijriDays?: (WidgetHijriBlock & { dateKey: string })[];
+  /**
+   * The Hijri date changes at Maghrib (`hijri/hijriDayStart`): a widget
+   * reads the next day's `hijriDays` entry from today's Maghrib on.
+   */
+  hijriFromMaghrib?: true;
+  /**
+   * Written only by the v2 → v1 adapter, for a widget that draws ahead of
+   * time (iOS timelines): the date from `hijriNightAt` (minutes after
+   * today's midnight, Maghrib) until midnight. `hijriNightAt` without
+   * `hijriNight` means no date is known for the night: draw none.
+   */
+  hijriNight?: WidgetHijriBlock;
+  hijriNightAt?: number;
   /** The dhikr counter, for the interactive Tasbih widget. */
   tasbih?: WidgetTasbihBlock;
   /**
@@ -463,6 +477,7 @@ export function buildWidgetPayload(
           })),
         }
       : {}),
+    ...(hijriDateFromMaghrib() ? { hijriFromMaghrib: true as const } : {}),
     ...(extras?.tasbih ? { tasbih: extras.tasbih } : {}),
   };
 }

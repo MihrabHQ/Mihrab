@@ -156,6 +156,7 @@ const FULL_PAYLOAD = {
       nextMonthInDays: 23,
     },
   ],
+  hijriFromMaghrib: true,
   tasbih: {
     presetId: 'subhanallah',
     label: 'Subḥān Allāh',
@@ -683,6 +684,36 @@ async function adaptCases() {
       nowMinutes: 30,
     }),
   );
+  // The Hijri date set to change at Maghrib (`hijriFromMaghrib`): today's
+  // until Maghrib with the night's handed over beside it, the next day's
+  // from the minute of Maghrib, today's own again past midnight; no turn
+  // on a day with no Maghrib; and no date at all once the night's day is
+  // past what the payload carries.
+  const turning = { ...pinned(every.v2), hijriFromMaghrib: true };
+  const maghrib = turning.days[0].prayers.find(r => r.key === 'Maghrib')?.minutes;
+  const isha = turning.days[0].prayers.find(r => r.key === 'Isha')?.minutes;
+  if (maghrib == null || isha == null || (turning.hijriDays ?? []).length < 2) {
+    throw new Error('"every block" needs a Maghrib, an Isha and two Hijri days');
+  }
+  const at = (nowMinutes: number): WidgetNow => ({ todayKey: every.now.todayKey, nowMinutes });
+  const noMaghrib = JSON.parse(JSON.stringify(turning)) as WidgetContractPayload;
+  for (const r of noMaghrib.days[0].prayers) if (r.key === 'Maghrib') delete r.minutes;
+  const oneDate = JSON.parse(JSON.stringify(turning)) as WidgetContractPayload;
+  oneDate.hijriDays = (oneDate.hijriDays ?? []).slice(0, 1);
+  cases.push(
+    adapt('hijri at maghrib: the minute before', turning, at(maghrib - 1)),
+    adapt('hijri at maghrib: the minute of maghrib', turning, at(maghrib)),
+    adapt('hijri at maghrib: between maghrib and isha', turning, at(Math.min(isha - 1, maghrib + 20))),
+    adapt('hijri at maghrib: after isha', turning, at(Math.min(1439, isha + 30))),
+    adapt('hijri at maghrib: past midnight, the app not run', turning, {
+      todayKey: contractDateKey(next),
+      nowMinutes: 30,
+    }),
+    adapt('hijri at maghrib: a day with no maghrib does not turn', noMaghrib, at(1380)),
+    adapt('hijri at maghrib: no date for the night, none drawn', oneDate, at(maghrib + 5)),
+    adapt('hijri at maghrib: no date for the night, before it', oneDate, at(maghrib - 5)),
+    adapt('hijri at midnight (the default): the evening keeps the day', pinned(every.v2), at(maghrib + 20)),
+  );
   return cases;
 }
 
@@ -700,7 +731,7 @@ async function liveActivityCases() {
     const [y, m, d] = dateKey.split('-').map(Number);
     return Date.UTC(y, m - 1, d, 0, minutes);
   };
-  return scenarios.map((s, i) => {
+  const one = (s: (typeof scenarios)[number], i: number, turn?: { name: string; now: WidgetNow }) => {
     const days = JSON.parse(JSON.stringify(s.v2.days)) as WidgetContractDay[];
     for (const d of days) d.utcOffsetMinutes = 120;
     const la: WidgetContractLiveActivity = {
@@ -709,6 +740,7 @@ async function liveActivityCases() {
       clock: s.v2.clock ?? { hour12: false },
       days,
       hijri: days.map(d => ({ dateKey: d.dateKey, text: `Hijri ${d.dateKey}` })),
+      ...(turn ? { hijriFromMaghrib: true } : {}),
       alertModes: [
         { key: 'Fajr', mode: 'adhan' },
         { key: 'Sunrise', mode: 'silent' },
@@ -744,17 +776,35 @@ async function liveActivityCases() {
     };
     const read = Contract.readWidgetContractLiveActivity(la);
     if (!read) throw new Error(`scenario "${s.name}" did not read as a LiveActivity`);
+    const now = turn?.now ?? s.now;
     return {
-      name: s.name,
-      now: s.now,
+      name: turn?.name ?? s.name,
+      now,
       zone: 'UTC',
       input: JSON.stringify(la),
-      ios: JSON.parse(JSON.stringify(liveActivityIosContent(read, s.now, utc) ?? null)),
+      ios: JSON.parse(JSON.stringify(liveActivityIosContent(read, now, utc) ?? null)),
       android: JSON.parse(
-        JSON.stringify(liveActivityAndroidPayload(read, s.now, utc) ?? null),
+        JSON.stringify(liveActivityAndroidPayload(read, now, utc) ?? null),
       ),
     };
-  });
+  };
+  const cases = scenarios.map((s, i) => one(s, i));
+  // The Hijri date set to change at Maghrib: the notification is headed
+  // with the next day's date from Maghrib, while it still counts to
+  // tonight's ʿIshāʾ; before Maghrib and after ʿIshāʾ nothing differs.
+  const every = scenarios.find(s => s.name === 'midday, 12-hour, every block');
+  if (!every) throw new Error('no "every block" scenario');
+  const maghrib = every.v2.days[0].prayers.find(r => r.key === 'Maghrib')?.minutes;
+  const isha = every.v2.days[0].prayers.find(r => r.key === 'Isha')?.minutes;
+  if (maghrib == null || isha == null) throw new Error('"every block" needs a Maghrib and an Isha');
+  const at = (name: string, nowMinutes: number) =>
+    one(every, 1, { name, now: { todayKey: every.now.todayKey, nowMinutes } });
+  cases.push(
+    at('hijri at maghrib: the minute before', maghrib - 1),
+    at('hijri at maghrib: the minute of maghrib', maghrib),
+    at('hijri at maghrib: after isha', Math.min(1439, isha + 30)),
+  );
+  return cases;
 }
 
 export async function buildFixtures() {

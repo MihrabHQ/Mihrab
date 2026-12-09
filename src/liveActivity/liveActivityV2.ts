@@ -38,6 +38,7 @@ import {
   widgetMoment,
   widgetPayloadV2FromV1,
   widgetPrevious,
+  type WidgetMoment,
   type WidgetNow,
 } from '../widget/widgetPayloadV2';
 
@@ -86,6 +87,7 @@ export function buildLiveActivityV2(
     hijri: days
       .map(d => ({ dateKey: d.dateKey, text: input.hijriOf(d.dateKey) }))
       .filter(h => h.text !== ''),
+    ...(widget.hijriFromMaghrib ? { hijriFromMaghrib: true } : {}),
     alertModes: [
       ...new Set(
         days.flatMap(d => [
@@ -117,9 +119,28 @@ type LiveMoment = {
   nextEpochMs: number;
   /** The day the next prayer falls on. */
   nextDateKey: string;
+  /** The day whose Hijri date heads the notification (`liveHijriDateKey`). */
+  hijriDateKey: string | null;
   prevEpochMs: number | null;
   shown: WidgetContractDay;
 };
+
+/**
+ * The day whose Hijri date heads the Android notification — the reference
+ * for LiveActivityV1.kt: the day the next prayer falls on; or, with
+ * `hijriFromMaghrib`, the day after it once today's Maghrib has passed and
+ * the next prayer (ʿIshāʾ, a night mark) is still on today. Null when that
+ * day is not in the payload: no date rather than a wrong one. After
+ * ʿIshāʾ the next prayer is tomorrow's Fajr and the two rules agree.
+ */
+function liveHijriDateKey(la: WidgetContractLiveActivity, m: WidgetMoment): string | null {
+  if (m.next == null) return null;
+  if (m.next.at >= 1440 && m.tomorrow) return m.tomorrow.dateKey;
+  if (!la.hijriFromMaghrib || m.now < 0) return m.today.dateKey;
+  const maghrib = m.today.prayers.find(r => r.key === 'Maghrib')?.minutes;
+  if (maghrib == null || m.now < maghrib) return m.today.dateKey;
+  return m.tomorrow ? m.tomorrow.dateKey : null;
+}
 
 function liveMoment(
   la: WidgetContractLiveActivity,
@@ -135,6 +156,7 @@ function liveMoment(
     nextEpochMs: epochOf(m.today.dateKey, m.next.at),
     nextDateKey:
       m.next.at >= 1440 && m.tomorrow ? m.tomorrow.dateKey : m.today.dateKey,
+    hijriDateKey: liveHijriDateKey(la, m),
     prevEpochMs: prev ? epochOf(m.today.dateKey, prev.at) : null,
     shown: m.shown,
   };
@@ -321,7 +343,7 @@ export function liveActivityAndroidPayload(
         ...(d.sunrise ? { sunriseRow: row(d.sunrise) } : {}),
         extraRows: (d.extras ?? []).map(row),
       })),
-    hijriLabel: hijri.get(m.nextDateKey) ?? '',
+    hijriLabel: (m.hijriDateKey ? hijri.get(m.hijriDateKey) : undefined) ?? '',
     showHijri: true,
     accentHex: a?.accentHex ?? '#22c55e',
     systemAccent: a?.systemAccent ?? false,

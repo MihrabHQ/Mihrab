@@ -69,6 +69,7 @@ import {
 } from '../utils/prayerTimes';
 import { setTodaysMaghrib } from '../hijri/islamicDay';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setHijriDateFromMaghrib, setHijriMaghrib } from '../hijri/hijriDayStart';
 import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
@@ -344,6 +345,18 @@ export async function republishWidgetPayload(
       // means the civil day, which is what every caller did before this
       // existed, so failing here costs nothing that was working.
       setTodaysMaghrib(null);
+    }
+
+    // The same instant for the Hijri date, which has a setting of its own
+    // (`hijri/hijriDayStart`): published whether or not that is on, so
+    // switching it on in Settings moves the date at once. A day with no
+    // Maghrib, or a clock that cannot be read, is the civil date.
+    setHijriDateFromMaghrib(settings.hijriDateFromMaghrib);
+    try {
+      setHijriMaghrib(window[0].Maghrib ? eventAt('Maghrib', window[0], now) : null);
+    } catch (quietError) {
+      quiet('widget/republishWidgetPayload', quietError);
+      setHijriMaghrib(null);
     }
 
     // The calendar and the Ramadan answers from the settings in hand, as

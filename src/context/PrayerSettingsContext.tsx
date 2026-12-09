@@ -28,6 +28,7 @@ import { enteringMinimal, minimalLook } from '../settings/minimalLook';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { bootMark } from '../boot/bootTimeline';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setHijriDateFromMaghrib } from '../hijri/hijriDayStart';
 import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import {
@@ -632,11 +633,13 @@ export function PrayerSettingsProvider({
   // `useHijriCalendarVersion`.
   useEffect(() => {
     setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
+    setHijriDateFromMaghrib(settings.hijriDateFromMaghrib);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
   }, [
     settings.hijriCalendar,
     settings.hijriAdjustDays,
+    settings.hijriDateFromMaghrib,
     settings.hijriUserMonthStarts,
     settings.ramadanConfirmEdges,
   ]);

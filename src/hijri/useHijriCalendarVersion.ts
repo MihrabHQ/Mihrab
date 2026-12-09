@@ -8,13 +8,30 @@
 import { useSyncExternalStore } from 'react';
 
 import { hijriCalendarVersion, subscribeHijriCalendar } from './calendar';
+import { hijriDayStartVersion, subscribeHijriDayStart } from './hijriDayStart';
+
+/**
+ * Also when the Hijri date NOW may have moved without the calendar moving:
+ * the "date changes at maghrib" setting, and maghrib passing while it is on
+ * (`hijri/hijriDayStart`). Every screen that prints a Hijri date already
+ * listens here, so the boundary reaches all of them through one hook. The
+ * two counters only ever grow, so their sum changes whenever either does.
+ */
+function subscribe(listener: () => void): () => void {
+  const a = subscribeHijriCalendar(listener);
+  const b = subscribeHijriDayStart(listener);
+  return () => {
+    a();
+    b();
+  };
+}
+
+function snapshot(): number {
+  return hijriCalendarVersion() + hijriDayStartVersion();
+}
 
 export function useHijriCalendarVersion(): number {
-  return useSyncExternalStore(
-    subscribeHijriCalendar,
-    hijriCalendarVersion,
-    hijriCalendarVersion,
-  );
+  return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
 /**

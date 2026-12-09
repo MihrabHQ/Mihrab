@@ -36,11 +36,43 @@ enum WidgetPayloadV1 {
     let next: Event?
   }
 
-  /// The Hijri date for `todayKey`: its entry in `hijriDays`; `hijri` only
-  /// for a payload with no list (an older app). Past the list, none rather
-  /// than a wrong one.
-  static func hijri(_ p: WidgetContract.Payload, todayKey: String) -> WidgetContract.Hijri? {
-    p.hijriDays.isEmpty ? p.hijri : p.hijriDays.first { $0.dateKey == todayKey }
+  /// Which Hijri date a widget draws at `todayKey` + `nowMinutes`
+  /// (`widgetHijriAt` in widgetPayloadV2.ts is the reference):
+  ///
+  ///   - no per-day list (an older app): the single `hijri`;
+  ///   - else today's entry; past the list's week none, rather than a wrong
+  ///     one;
+  ///   - with `hijriFromMaghrib`, when today is in `days` and has a Maghrib:
+  ///     from Maghrib on, the entry of the day after today in `days` (none
+  ///     when there is no such day or entry). Before Maghrib that entry is
+  ///     `night` with `nightAt`, for a timeline drawn ahead of time.
+  ///
+  /// A day with no Maghrib row never turns: unknown is the civil date.
+  static func hijriAt(
+    _ p: WidgetContract.Payload, todayKey: String, nowMinutes: Int
+  ) -> (shown: WidgetContract.Hijri?, night: WidgetContract.Hijri?, nightAt: Int?) {
+    if p.hijriDays.isEmpty { return (p.hijri, nil, nil) }
+    let day = p.hijriDays.first { $0.dateKey == todayKey }
+    guard p.hijriFromMaghrib,
+          let ti = p.days.firstIndex(where: { $0.dateKey == todayKey }),
+          let maghrib = p.days[ti].prayers.first(where: { $0.key == "Maghrib" })?.minutes
+    else { return (day, nil, nil) }
+    let nextKey: String? = ti + 1 < p.days.count ? p.days[ti + 1].dateKey : nil
+    let night = nextKey.flatMap { k in p.hijriDays.first { $0.dateKey == k } }
+    if nowMinutes >= maghrib { return (night, nil, nil) }
+    return (day, night, maghrib)
+  }
+
+  private static func hijriJSON(_ h: WidgetContract.Hijri) -> [String: Any] {
+    [
+      "day": h.day,
+      "month": h.month,
+      "year": h.year,
+      "monthName": h.monthName,
+      "label": h.label,
+      "nextMonthName": h.nextMonthName,
+      "nextMonthInDays": h.nextMonthInDays,
+    ]
   }
 
   /// Today, the day shown and the next time, at `todayKey` + `nowMinutes`.
@@ -244,16 +276,11 @@ enum WidgetPayloadV1 {
     }
     // The day being drawn's own date: the widget may have rolled past
     // midnight since the app built it.
-    if let h = hijri(p, todayKey: todayKey) {
-      out["hijri"] = [
-        "day": h.day,
-        "month": h.month,
-        "year": h.year,
-        "monthName": h.monthName,
-        "label": h.label,
-        "nextMonthName": h.nextMonthName,
-        "nextMonthInDays": h.nextMonthInDays,
-      ] as [String: Any]
+    let hijri = hijriAt(p, todayKey: todayKey, nowMinutes: nowMinutes)
+    if let h = hijri.shown { out["hijri"] = hijriJSON(h) }
+    if let at = hijri.nightAt {
+      out["hijriNightAt"] = at
+      if let n = hijri.night { out["hijriNight"] = hijriJSON(n) }
     }
     if let t = p.tasbih {
       out["tasbih"] = [

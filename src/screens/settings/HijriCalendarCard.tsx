@@ -20,9 +20,9 @@ import {
   HIJRI_CALENDAR_IDS,
   type HijriCalendarId,
 } from '../../hijri/calendar';
-import { formatHijriLabel } from '../../hijri/formatHijriLabel';
+import { formatHijriNow } from '../../hijri/formatHijriLabel';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
-import { SettingsBlock, SettingsGroup } from './SettingsGroup';
+import { SettingsBlock, SettingsGroup, SettingsToggleRow } from './SettingsGroup';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
@@ -58,8 +58,9 @@ function HijriCalendarCardImpl() {
   const adjust = settings.hijriAdjustDays;
 
 
-  // Today's date as the app will now print it, so a change is seen at once.
-  const today = formatHijriLabel(new Date(clock));
+  // The date as the app will now print it, so a change is seen at once —
+  // tomorrow's after maghrib when the date is set to turn then.
+  const today = formatHijriNow(new Date(clock));
 
   const adjustLabel =
     adjust === 0
@@ -143,6 +144,22 @@ function HijriCalendarCardImpl() {
           {t('settings.hijriToday', { defaultValue: 'Today: {{date}}', date: today })}
         </Text>
       </SettingsBlock>
+      {/**
+       * WHEN THE DATE TURNS. Here, with the calendar and the adjustment,
+       * because it is the third thing that decides which Hijri date is on
+       * the screen — not with the Qur'an's "Start the day at sunset", which
+       * decides what a khatmah counts (`hijri/hijriDayStart`).
+       */}
+      <SettingsToggleRow
+        testID="settings-hijri-from-maghrib"
+        title={t('settings.hijriFromMaghrib', 'Change the date at Maghrib')}
+        help={t(
+          'settings.hijriFromMaghribHelp',
+          'The Hijri day begins at sunset. On, the Hijri date on the Today screen, the widgets and the Live Activity moves to the next day at Maghrib. Off, it changes at midnight. The month table, the Log and fasting reminders keep each day’s own date, and Ramadan’s nights begin at Maghrib either way.',
+        )}
+        value={settings.hijriDateFromMaghrib}
+        onValueChange={next => updateSettings({ hijriDateFromMaghrib: next })}
+      />
     </SettingsGroup>
   );
 }

@@ -669,7 +669,9 @@
     "announcementAuto": "Automatiskt",
     "announcementAutoWith": "Automatiskt ({{name}})",
     "announcementNone": "Ingen, fråga mig",
-    "ramadanDateAnnounced": "{{date}} · meddelat av {{name}}"
+    "ramadanDateAnnounced": "{{date}} · meddelat av {{name}}",
+    "hijriFromMaghrib": "Byt datum vid Maghrib",
+    "hijriFromMaghribHelp": "Hijri-dygnet börjar vid solnedgången. På: Hijri-datumet på Idag-skärmen, i widgetarna och i liveaktiviteten går över till nästa dag vid Maghrib. Av: det byts vid midnatt. Månadstabellen, loggen och fastepåminnelserna behåller varje dags eget datum, och Ramadans nätter börjar vid Maghrib i båda fallen."
   },
   "locationSetup": {
     "headline": "Ange din plats",

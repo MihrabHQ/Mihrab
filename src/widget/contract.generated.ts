@@ -68,6 +68,15 @@ export type WidgetContractPayload = {
    * payload.
    */
   hijriDays?: WidgetContractHijri[];
+  /**
+   * The reader set the Hijri date to change at Maghrib (Settings → Calendar &
+   * Ramadan). A widget then draws today's entry of `hijriDays` until today's
+   * Maghrib row and the NEXT day's from it until midnight; with no Maghrib
+   * row today it stays on today's, and past the list it draws no date rather
+   * than a wrong one. The rule is `hijriAt` in each platform's
+   * WidgetPayloadV1, held to the same answers by the contract fixtures.
+   */
+  hijriFromMaghrib?: boolean;
   /** The dhikr counter, for the Tasbih widget. */
   tasbih?: WidgetContractTasbih | null;
   /**
@@ -380,6 +389,12 @@ export type WidgetContractLiveActivity = {
    */
   hijri?: WidgetContractDayText[];
   /**
+   * The Hijri date changes at Maghrib: between today's Maghrib and midnight
+   * the notification is headed with the NEXT day's date, although the prayer
+   * it counts to (ʿIshāʾ) is still on today's.
+   */
+  hijriFromMaghrib?: boolean;
+  /**
    * What each prayer's alert does, for the Android lock-screen alert button.
    */
   alertModes?: WidgetContractAlertMode[];
@@ -518,6 +533,7 @@ export function readWidgetContractPayload(
     locationName: wcString(input.locationName) ?? '',
     days: daysRead,
     hijriDays: wcList(input.hijriDays, x => readWidgetContractHijri(x)) ?? [],
+    hijriFromMaghrib: wcBool(input.hijriFromMaghrib) ?? false,
     sinceAdhanMinutes: wcInt(input.sinceAdhanMinutes) ?? 0,
   };
   const seasonalRead = readWidgetContractSeasonal(input.seasonal);
@@ -810,6 +826,7 @@ export function readWidgetContractLiveActivity(
       (readWidgetContractClock({}) as WidgetContractClock),
     days: daysRead,
     hijri: wcList(input.hijri, x => readWidgetContractDayText(x)) ?? [],
+    hijriFromMaghrib: wcBool(input.hijriFromMaghrib) ?? false,
     alertModes:
       wcList(input.alertModes, x => readWidgetContractAlertMode(x)) ?? [],
     appearance:

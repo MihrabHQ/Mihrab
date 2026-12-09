@@ -9,6 +9,7 @@
 import i18n from '../i18n';
 import { gregorianToHijri } from './convert';
 import { civilDayKey } from './islamicDay';
+import { hijriCivilDate } from './hijriDayStart';
 import { undecidedLastDay } from '../ramadan/ramadanYear';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 
@@ -63,4 +64,18 @@ export function formatHijriLabel(d: Date, now: Date = new Date()): string {
   }
   const h = gregorianToHijri(d);
   return hijriText(h.day, h.month, h.year);
+}
+
+/**
+ * The Hijri date NOW: `formatHijriLabel` of today, or of tomorrow once
+ * maghrib has passed and the date is set to change then
+ * (`hijri/hijriDayStart`). For a line that answers "what is the date?";
+ * a line that labels a civil day keeps `formatHijriLabel`.
+ *
+ * On the evening of the 29th of Ramadan, still unanswered, this is the
+ * pending day's "30 Ramadan or 1 Shawwal": the night of doubt, named as
+ * what it is.
+ */
+export function formatHijriNow(now: Date = new Date()): string {
+  return formatHijriLabel(hijriCivilDate(now), now);
 }

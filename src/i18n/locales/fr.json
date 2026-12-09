@@ -670,7 +670,9 @@
     "announcementAuto": "Automatique",
     "announcementAutoWith": "Automatique ({{name}})",
     "announcementNone": "Aucune, me demander",
-    "ramadanDateAnnounced": "{{date}} · annoncé par {{name}}"
+    "ramadanDateAnnounced": "{{date}} · annoncé par {{name}}",
+    "hijriFromMaghrib": "Changer la date au Maghreb",
+    "hijriFromMaghribHelp": "Le jour hégirien commence au coucher du soleil. Activé : la date hégirienne de l’écran Aujourd’hui, des widgets et de l’activité en direct passe au jour suivant au Maghreb. Désactivé : elle change à minuit. Le tableau du mois, le journal et les rappels de jeûne gardent la date propre à chaque jour, et les nuits de Ramadan commencent au Maghreb dans les deux cas."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

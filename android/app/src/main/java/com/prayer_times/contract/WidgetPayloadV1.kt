@@ -147,13 +147,42 @@ object WidgetPayloadV1 {
     return WallClock.minutesFromHHmm(row.optString("time", ""))
   }
 
+  /** What [hijriAt] answers: the date to draw now, and the night's with when it begins. */
+  class HijriAt(
+    val shown: WidgetContract.Hijri?,
+    val night: WidgetContract.Hijri? = null,
+    val nightAt: Int? = null,
+  )
+
   /**
-   * The Hijri date for [todayKey]: its entry in `hijriDays`; `hijri` only for
-   * a payload with no list (an older app). Past the list, none rather than a
-   * wrong one.
+   * Which Hijri date a widget draws at [todayKey] + [nowMinutes]
+   * (`widgetHijriAt` in widgetPayloadV2.ts is the reference):
+   *
+   *  - no per-day list (an older app): the single `hijri`;
+   *  - else today's entry; past the list's week none, rather than a wrong one;
+   *  - with `hijriFromMaghrib`, when today is in `days` and has a Maghrib:
+   *    from Maghrib on, the entry of the day after today in `days` (none when
+   *    there is no such day or entry). Before Maghrib that entry is `night`
+   *    with `nightAt`, for a reader that draws its evening ahead of time.
+   *
+   * A day with no Maghrib row never turns: unknown is the civil date.
    */
-  fun hijri(p: WidgetContract.Payload, todayKey: String): WidgetContract.Hijri? =
-    if (p.hijriDays.isEmpty()) p.hijri else p.hijriDays.firstOrNull { it.dateKey == todayKey }
+  fun hijriAt(p: WidgetContract.Payload, todayKey: String, nowMinutes: Int): HijriAt {
+    if (p.hijriDays.isEmpty()) return HijriAt(p.hijri)
+    val day = p.hijriDays.firstOrNull { it.dateKey == todayKey }
+    if (!p.hijriFromMaghrib) return HijriAt(day)
+    val ti = p.days.indexOfFirst { it.dateKey == todayKey }
+    val maghrib =
+      (if (ti < 0) null else p.days[ti].prayers.firstOrNull { it.key == "Maghrib" }?.minutes)
+        ?: return HijriAt(day)
+    val nextKey = p.days.getOrNull(ti + 1)?.dateKey
+    val night = nextKey?.let { k -> p.hijriDays.firstOrNull { it.dateKey == k } }
+    return if (nowMinutes >= maghrib) HijriAt(night) else HijriAt(day, night, maghrib)
+  }
+
+  /** The date to draw now — [hijriAt]'s `shown`. */
+  fun hijri(p: WidgetContract.Payload, todayKey: String, nowMinutes: Int): WidgetContract.Hijri? =
+    hijriAt(p, todayKey, nowMinutes).shown
 
   /** The v1 payload, or null when there are no days to draw from. */
   fun fromV2(p: WidgetContract.Payload, todayKey: String, nowMinutes: Int): JSONObject? {
@@ -285,18 +314,21 @@ object WidgetPayloadV1 {
     }
     // The day being drawn's own date: the widget may have rolled past
     // midnight since the app built it.
-    hijri(p, todayKey)?.let { h ->
-      out.put(
-        "hijri",
-        JSONObject()
-          .put("day", h.day)
-          .put("month", h.month)
-          .put("year", h.year)
-          .put("monthName", h.monthName)
-          .put("label", h.label)
-          .put("nextMonthName", h.nextMonthName)
-          .put("nextMonthInDays", h.nextMonthInDays),
-      )
+    // And, when the reader set it so, the next day's from Maghrib on.
+    fun hijriJson(h: WidgetContract.Hijri): JSONObject =
+      JSONObject()
+        .put("day", h.day)
+        .put("month", h.month)
+        .put("year", h.year)
+        .put("monthName", h.monthName)
+        .put("label", h.label)
+        .put("nextMonthName", h.nextMonthName)
+        .put("nextMonthInDays", h.nextMonthInDays)
+    val hijri = hijriAt(p, todayKey, nowMinutes)
+    hijri.shown?.let { out.put("hijri", hijriJson(it)) }
+    hijri.nightAt?.let { at ->
+      out.put("hijriNightAt", at)
+      hijri.night?.let { out.put("hijriNight", hijriJson(it)) }
     }
     p.tasbih?.let { t -> out.put("tasbih", t.toJson()) }
     return out

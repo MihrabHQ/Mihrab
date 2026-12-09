@@ -87,7 +87,9 @@ import { LocationChip } from './home/LocationChip';
 import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
-import { formatHijriLabel } from '../hijri/formatHijriLabel';
+import { formatHijriLabel, formatHijriNow } from '../hijri/formatHijriLabel';
+import { setHijriMaghrib } from '../hijri/hijriDayStart';
+import { quiet } from '../utils/quiet';
 import { QuranCard } from './home/QuranCard';
 import { PermissionBanners, bringBackNotice, permissionBannersShown } from './home/PermissionBanners';
 import { PracticeCard } from './home/PracticeCard';
@@ -1085,6 +1087,26 @@ export function HomeScreen() {
     };
   }, [state, retry, view, homeActive]);
 
+  /**
+   * Today's Maghrib, for the Hijri date that changes at it
+   * (`hijri/hijriDayStart`). The app-root republish publishes it too; this
+   * is the same instant from the times Today is showing, on the phone's
+   * clock, so the date line does not depend on that republish having found
+   * a schedule on disk at launch. Placed on the day the times are for: a
+   * card left open past midnight offers yesterday's Maghrib, which the
+   * reader of it declines.
+   */
+  useEffect(() => {
+    if (state.phase !== 'ready' || !phoneView || state.provisional) return;
+    const today = phoneView.table.today;
+    try {
+      setHijriMaghrib(today?.Maghrib ? ramadanEventAt('Maghrib', today, state.baseDate) : null);
+    } catch (quietError) {
+      quiet('HomeScreen/hijriMaghrib', quietError);
+      setHijriMaghrib(null);
+    }
+  }, [phoneView, state]);
+
   useEffect(() => {
     // Not on the on-device times that fill the moment after a location
     // change (`provisional`): writing those out would gate the provider's
@@ -1752,9 +1774,19 @@ export function HomeScreen() {
      * The Islamic day governs what is COUNTED in a day (the khatmah's
      * portion) and which day an event falls on. What the table is showing
      * is a different question, and this label answers that one.
+     *
+     * UNLESS THE READER ASKED FOR THE DATE TO TURN AT MAGHRIB
+     * (`settings.hijriDateFromMaghrib`, `hijri/hijriDayStart`). Then
+     * today's page states the date NOW: tomorrow's from maghrib on. It
+     * cannot double-count the way the first attempt did, because only
+     * offset 0 is moved and it is moved by the clock, not by the table:
+     * once the table turns (offset 1) the label is tomorrow's own date,
+     * which is the same one. Every other page keeps its civil day's date.
      */
     (dayOffset: number): string =>
-      formatHijriLabel(addDays(new Date(), dayOffset)),
+      dayOffset === 0
+        ? formatHijriNow(new Date())
+        : formatHijriLabel(addDays(new Date(), dayOffset)),
     // i18n.language drives the localised Hijri month name inside the
     // formatter; the calendar version, which calendar it reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps

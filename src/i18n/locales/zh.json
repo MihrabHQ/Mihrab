@@ -669,7 +669,9 @@
     "announcementAuto": "自动",
     "announcementAutoWith": "自动（{{name}}）",
     "announcementNone": "不跟随，询问我",
-    "ramadanDateAnnounced": "{{date}} · {{name}}宣布"
+    "ramadanDateAnnounced": "{{date}} · {{name}}宣布",
+    "hijriFromMaghrib": "在昏礼时更换日期",
+    "hijriFromMaghribHelp": "伊斯兰历的一天从日落开始。开启后，“今天”页面、小组件和实时活动中的伊历日期在昏礼时进入下一天；关闭时在午夜更换。月表、记录和斋戒提醒保留每一天自己的日期，斋月的夜晚无论如何都从昏礼开始。"
   },
   "locationSetup": {
     "headline": "设置您的位置",

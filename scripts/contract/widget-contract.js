@@ -102,6 +102,11 @@ module.exports = {
           "The same for the first week of `days`, keyed by `dateKey`: a widget that rolls onto the next day without the app draws that day's date, not the one it was built on. A reader falls back to `hijri` only when the list is empty (an older app); past the week it draws no Hijri date rather than a wrong one. A week, not the window: thirty would cost 4 KB of a 32 KB payload.",
         ],
         [
+          'hijriFromMaghrib',
+          t.bool({ default: false }),
+          "The reader set the Hijri date to change at Maghrib (Settings → Calendar & Ramadan). A widget then draws today's entry of `hijriDays` until today's Maghrib row and the NEXT day's from it until midnight; with no Maghrib row today it stays on today's, and past the list it draws no date rather than a wrong one. The rule is `hijriAt` in each platform's WidgetPayloadV1, held to the same answers by the contract fixtures.",
+        ],
+        [
           'tasbih',
           t.ref('Tasbih'),
           'The dhikr counter, for the Tasbih widget.',
@@ -444,6 +449,11 @@ module.exports = {
           'hijri',
           t.list(t.ref('DayText'), { default: [] }),
           'The Hijri date of each day, localised. Android heads the notification with the one the next prayer falls on.',
+        ],
+        [
+          'hijriFromMaghrib',
+          t.bool({ default: false }),
+          "The Hijri date changes at Maghrib: between today's Maghrib and midnight the notification is headed with the NEXT day's date, although the prayer it counts to (ʿIshāʾ) is still on today's.",
         ],
         [
           'alertModes',

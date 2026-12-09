@@ -22,6 +22,7 @@ import {
   setHijriCalendar,
   setHijriUserMonthStarts,
 } from '../hijri/calendar';
+import { setHijriDateFromMaghrib } from '../hijri/hijriDayStart';
 import { tabularGregorianToHijri } from '../hijri/convert';
 import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
@@ -298,6 +299,7 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       // Every Hijri date read after this — in the app, a notification
       // task, the widget's headless refresh — is in the user's calendar.
       setHijriCalendar(s.hijriCalendar, s.hijriAdjustDays);
+      setHijriDateFromMaghrib(s.hijriDateFromMaghrib);
       // …moved to the Ramadan and Shawwal the user confirmed.
       setHijriUserMonthStarts(s.hijriUserMonthStarts);
       setRamadanConfirmEdges(s.ramadanConfirmEdges);
@@ -618,6 +620,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.androidWidgetTextAccent = parsed.androidWidgetTextAccent === true;
   merged.hijriCalendar = coerceHijriCalendarId(parsed.hijriCalendar);
   merged.hijriAdjustDays = coerceHijriAdjust(parsed.hijriAdjustDays);
+  merged.hijriDateFromMaghrib = parsed.hijriDateFromMaghrib === true;
   // The arithmetic year is close enough to say which rows are five years
   // old; it only decides what is pruned, never a date.
   merged.hijriUserMonthStarts = coerceUserMonthStarts(

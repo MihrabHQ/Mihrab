@@ -45,7 +45,7 @@ internal class HijriGlanceWidget : MihrabGlanceWidget("hijri") {
       // Today's own date when the payload carries one per day: past
       // midnight the card has moved on from the day it was built on.
       val p = GlancePayload.live(context, now)
-      Model(Colors.of(context), p?.let { WidgetPayloadV1.hijri(it, now.dateKey) })
+      Model(Colors.of(context), p?.let { WidgetPayloadV1.hijri(it, now.dateKey, now.minutes) })
     }
     val colors = model.getOrNull()?.colors ?: Colors.of(context)
     MihrabCard(colors.background, openRoute(context, "mihrab://today")) {

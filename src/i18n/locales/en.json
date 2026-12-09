@@ -669,7 +669,9 @@
     "announcementAuto": "Automatic",
     "announcementAutoWith": "Automatic ({{name}})",
     "announcementNone": "None, ask me",
-    "ramadanDateAnnounced": "{{date}} · announced by {{name}}"
+    "ramadanDateAnnounced": "{{date}} · announced by {{name}}",
+    "hijriFromMaghrib": "Change the date at Maghrib",
+    "hijriFromMaghribHelp": "The Hijri day begins at sunset. On, the Hijri date on the Today screen, the widgets and the Live Activity moves to the next day at Maghrib. Off, it changes at midnight. The month table, the Log and fasting reminders keep each day’s own date, and Ramadan’s nights begin at Maghrib either way."
   },
   "locationSetup": {
     "headline": "Set your location",

@@ -669,7 +669,9 @@
     "announcementAuto": "Automatisch",
     "announcementAutoWith": "Automatisch ({{name}})",
     "announcementNone": "Keine, frag mich",
-    "ramadanDateAnnounced": "{{date}} · verkündet von {{name}}"
+    "ramadanDateAnnounced": "{{date}} · verkündet von {{name}}",
+    "hijriFromMaghrib": "Datum zum Maghrib wechseln",
+    "hijriFromMaghribHelp": "Der Hidschri-Tag beginnt bei Sonnenuntergang. Ein: Das Hidschri-Datum auf dem Heute-Bildschirm, in den Widgets und in der Live-Aktivität wechselt zum Maghrib auf den nächsten Tag. Aus: Es wechselt um Mitternacht. Monatstabelle, Protokoll und Fastenerinnerungen behalten das Datum des jeweiligen Tages, und die Nächte des Ramadan beginnen in beiden Fällen zum Maghrib."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

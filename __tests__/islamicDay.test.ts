@@ -226,7 +226,11 @@ describe('what the boundary deliberately does NOT move', () => {
       join(__dirname, '..', 'src', 'widget', 'collectWidgetExtras.ts'),
       'utf8',
     );
-    expect(extras).toMatch(/buildHijriBlock\(now\)/);
+    // Not by THIS boundary (the khatmah's). The Hijri date has a setting
+    // of its own for changing at maghrib — `hijri/hijriDayStart`, held by
+    // hijriDayStart.test.ts — and that one is off unless asked for.
+    expect(extras).not.toMatch(/islamicCivilDate|islamicDay'/);
+    expect(extras).toMatch(/buildHijriBlock\(hijriCivilDate\(now\)\)/);
   });
 
   it('nor the Log, nor anything it writes', () => {

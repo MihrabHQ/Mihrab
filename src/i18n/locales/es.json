@@ -670,7 +670,9 @@
     "announcementAuto": "Automático",
     "announcementAutoWith": "Automático ({{name}})",
     "announcementNone": "Ninguno, pregúntame",
-    "ramadanDateAnnounced": "{{date}} · anunciado por {{name}}"
+    "ramadanDateAnnounced": "{{date}} · anunciado por {{name}}",
+    "hijriFromMaghrib": "Cambiar la fecha en el Magreb",
+    "hijriFromMaghribHelp": "El día de la Hégira comienza al ponerse el sol. Activado: la fecha de la Hégira en la pantalla Hoy, en los widgets y en la actividad en directo pasa al día siguiente en el Magreb. Desactivado: cambia a medianoche. La tabla del mes, el registro y los recordatorios de ayuno conservan la fecha propia de cada día, y las noches de Ramadán empiezan en el Magreb en ambos casos."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

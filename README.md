@@ -438,7 +438,7 @@ The rawātib beside each fard prayer, Witr and the night prayer, logged on the s
 </details>
 <details><summary><b>Hijri calendar</b></summary>
 
-Throughout, with Jumuʿah, Ramadan and Eid treatments and a Ramadan countdown on Home; Ramadan and Eid begin on the day announced where you live (see above). The standard calendar, or Indonesia's (Government & NU, or Muhammadiyah), with a day adjustment that moves only the Hijri date — and, if you ask, the day can begin at maghrib, so an evening's reading belongs to the night that has begun. Where an authority announces the month differently from the prediction (Indonesia's sidang isbat), the correction is published here and reaches phones within hours.
+Throughout, with Jumuʿah, Ramadan and Eid treatments and a Ramadan countdown on Home; Ramadan and Eid begin on the day announced where you live (see above). The standard calendar, or Indonesia's (Government & NU, or Muhammadiyah), with a day adjustment that moves only the Hijri date. If you ask, the date changes at Maghrib instead of midnight — on Today, the widgets and the Live Activity — and, separately, a khatmah can count its day from sunset, so an evening's reading belongs to the night that has begun. Where an authority announces the month differently from the prediction (Indonesia's sidang isbat), the correction is published here and reaches phones within hours.
 
 </details>
 

@@ -36,9 +36,16 @@ object LiveActivityV1 {
     val clock = la.clock
     val modes = la.alertModes.associate { it.key to it.mode.wire }
     val hijri = la.hijri.associate { it.dateKey to it.text }
-    val nextDateKey =
+    // The day whose Hijri date heads the notification (`liveHijriDateKey` in
+    // liveActivityV2.ts): the next prayer's — or, when the date changes at
+    // Maghrib, the day after it once today's Maghrib has passed and the
+    // next prayer (ʿIshāʾ, a night mark) is still on today. Null when that
+    // day is not in the payload: no date rather than a wrong one.
+    val maghrib = m.today.prayers.firstOrNull { it.key == "Maghrib" }?.minutes
+    val hijriDateKey: String? =
       if (next.at >= WallClock.MINUTES_PER_DAY && m.tomorrow != null) m.tomorrow.dateKey
-      else m.today.dateKey
+      else if (!la.hijriFromMaghrib || m.now < 0 || maghrib == null || m.now < maghrib) m.today.dateKey
+      else m.tomorrow?.dateKey
 
     fun row(r: WidgetContract.Row): JSONObject {
       val o = JSONObject()
@@ -88,7 +95,7 @@ object LiveActivityV1 {
         }
       },
     )
-    out.put("hijriLabel", hijri[nextDateKey] ?: "")
+    out.put("hijriLabel", hijriDateKey?.let { hijri[it] } ?: "")
     out.put("showHijri", true)
     val a = la.appearance
     out.put("accentHex", a.accentHex)

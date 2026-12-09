@@ -370,7 +370,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
       // once the card has moved on it is someone else's fact.
       hijri = (
         if (p.hijriDays.isEmpty()) p.hijri?.takeIf { describesToday }
-        else WidgetPayloadV1.hijri(p, now.dateKey)
+        else WidgetPayloadV1.hijri(p, now.dateKey, now.minutes)
       )?.label?.trim().orEmpty(),
       night = extra("nightRow") { nightLine(rows, p.clock) },
       logged = if (describesToday) p.today else null,

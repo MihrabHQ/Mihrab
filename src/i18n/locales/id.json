@@ -669,7 +669,9 @@
     "announcementAuto": "Otomatis",
     "announcementAutoWith": "Otomatis ({{name}})",
     "announcementNone": "Tidak ada, tanya saya",
-    "ramadanDateAnnounced": "{{date}} · diumumkan oleh {{name}}"
+    "ramadanDateAnnounced": "{{date}} · diumumkan oleh {{name}}",
+    "hijriFromMaghrib": "Ganti tanggal saat Maghrib",
+    "hijriFromMaghribHelp": "Hari Hijriah dimulai saat matahari terbenam. Aktif: tanggal Hijriah di layar Hari Ini, widget, dan Aktivitas Langsung berpindah ke hari berikutnya saat Maghrib. Nonaktif: tanggal berganti pada tengah malam. Tabel bulanan, Catatan, dan pengingat puasa tetap memakai tanggal masing-masing hari, dan malam-malam Ramadan tetap dimulai saat Maghrib."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

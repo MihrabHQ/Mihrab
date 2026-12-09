@@ -79,6 +79,14 @@ enum WidgetContract {
     /// rather than a wrong one. A week, not the window: thirty would cost 4
     /// KB of a 32 KB payload.
     var hijriDays: [Hijri]
+    /// The reader set the Hijri date to change at Maghrib (Settings →
+    /// Calendar & Ramadan). A widget then draws today's entry of `hijriDays`
+    /// until today's Maghrib row and the NEXT day's from it until midnight;
+    /// with no Maghrib row today it stays on today's, and past the list it
+    /// draws no date rather than a wrong one. The rule is `hijriAt` in each
+    /// platform's WidgetPayloadV1, held to the same answers by the contract
+    /// fixtures.
+    var hijriFromMaghrib: Bool
     /// The dhikr counter, for the Tasbih widget.
     var tasbih: Tasbih?
     /// Issue #111: for this many minutes after one of the five prayers comes
@@ -102,6 +110,7 @@ enum WidgetContract {
       reading: Reading? = nil,
       hijri: Hijri? = nil,
       hijriDays: [Hijri] = [],
+      hijriFromMaghrib: Bool = false,
       tasbih: Tasbih? = nil,
       sinceAdhanMinutes: Int = 0
     ) {
@@ -116,6 +125,7 @@ enum WidgetContract {
       self.reading = reading
       self.hijri = hijri
       self.hijriDays = hijriDays
+      self.hijriFromMaghrib = hijriFromMaghrib
       self.tasbih = tasbih
       self.sinceAdhanMinutes = sinceAdhanMinutes
     }
@@ -132,6 +142,7 @@ enum WidgetContract {
       case reading
       case hijri
       case hijriDays
+      case hijriFromMaghrib
       case tasbih
       case sinceAdhanMinutes
     }
@@ -149,6 +160,7 @@ enum WidgetContract {
       reading = c.wcValue(Reading.self, .reading)
       hijri = c.wcValue(Hijri.self, .hijri)
       hijriDays = c.wcList(Hijri.self, .hijriDays) ?? []
+      hijriFromMaghrib = c.wcValue(Bool.self, .hijriFromMaghrib) ?? false
       tasbih = c.wcValue(Tasbih.self, .tasbih)
       sinceAdhanMinutes = c.wcInt(.sinceAdhanMinutes).flatMap(wcInt32) ?? 0
     }
@@ -936,6 +948,10 @@ enum WidgetContract {
     /// The Hijri date of each day, localised. Android heads the notification
     /// with the one the next prayer falls on.
     var hijri: [DayText]
+    /// The Hijri date changes at Maghrib: between today's Maghrib and
+    /// midnight the notification is headed with the NEXT day's date, although
+    /// the prayer it counts to (ʿIshāʾ) is still on today's.
+    var hijriFromMaghrib: Bool
     /// What each prayer's alert does, for the Android lock-screen alert
     /// button.
     var alertModes: [AlertMode]
@@ -953,6 +969,7 @@ enum WidgetContract {
       clock: Clock = Clock(),
       days: [Day],
       hijri: [DayText] = [],
+      hijriFromMaghrib: Bool = false,
       alertModes: [AlertMode] = [],
       appearance: LiveActivityAppearance = LiveActivityAppearance(),
       android: LiveActivityAndroid = LiveActivityAndroid(),
@@ -963,6 +980,7 @@ enum WidgetContract {
       self.clock = clock
       self.days = days
       self.hijri = hijri
+      self.hijriFromMaghrib = hijriFromMaghrib
       self.alertModes = alertModes
       self.appearance = appearance
       self.android = android
@@ -975,6 +993,7 @@ enum WidgetContract {
       case clock
       case days
       case hijri
+      case hijriFromMaghrib
       case alertModes
       case appearance
       case android
@@ -988,6 +1007,7 @@ enum WidgetContract {
       clock = c.wcValue(Clock.self, .clock) ?? Clock()
       days = try c.wcRequire(c.wcList(Day.self, .days), .days)
       hijri = c.wcList(DayText.self, .hijri) ?? []
+      hijriFromMaghrib = c.wcValue(Bool.self, .hijriFromMaghrib) ?? false
       alertModes = c.wcList(AlertMode.self, .alertModes) ?? []
       appearance = c.wcValue(LiveActivityAppearance.self, .appearance) ?? LiveActivityAppearance()
       android = c.wcValue(LiveActivityAndroid.self, .android) ?? LiveActivityAndroid()

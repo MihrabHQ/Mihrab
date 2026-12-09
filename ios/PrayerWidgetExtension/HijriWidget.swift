@@ -48,13 +48,16 @@ struct HijriProvider: TimelineProvider {
     }
   }
 
-  /// One entry, refreshed just after midnight.
+  /// One entry per prayer still ahead, refreshed just after midnight.
   ///
-  /// The Hijri day turns over at sunset rather than at midnight, which this
-  /// deliberately does not model: the payload states the date the APP
-  /// believes it is, and the app is the thing the user is comparing against.
-  /// A widget that flipped to tomorrow at sunset while Home still said today
-  /// would be a bug report, not a feature.
+  /// The Hijri day turns over at sunset rather than at midnight, and the
+  /// widget follows the APP on which of the two the date changes at: the
+  /// payload states the date the app believes it is, and the app is the
+  /// thing the user is comparing against. By default that is the civil
+  /// day's date until midnight. When the reader set the date to change at
+  /// Maghrib (Settings → Calendar & Ramadan) the payload also carries the
+  /// night's date and when it begins, and the entries from Maghrib on draw
+  /// that one (`WidgetPayload.hijri(at:)`) — Maghrib is a boundary below.
   func getTimeline(in context: Context, completion: @escaping (Timeline<HijriEntry>) -> Void) {
     let now = Date()
     let cal = Calendar.current
@@ -91,7 +94,7 @@ struct HijriProvider: TimelineProvider {
     let next = dated.first { $0.0 > when }?.1 ?? dated.first?.1
     return HijriEntry(
       date: when,
-      hijri: p.hijri,
+      hijri: p.hijri(at: when),
       nextName: next?.name ?? next?.key,
       nextTime: next?.text,
       rows: p.rows

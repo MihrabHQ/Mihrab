@@ -673,7 +673,9 @@
     "announcementAuto": "تلقائي",
     "announcementAutoWith": "تلقائي ({{name}})",
     "announcementNone": "لا أحد، اسألني",
-    "ramadanDateAnnounced": "{{date}} · بإعلان {{name}}"
+    "ramadanDateAnnounced": "{{date}} · بإعلان {{name}}",
+    "hijriFromMaghrib": "تغيير التاريخ عند المغرب",
+    "hijriFromMaghribHelp": "يبدأ اليوم الهجري عند غروب الشمس. عند التفعيل ينتقل التاريخ الهجري في شاشة اليوم والودجات والنشاط المباشر إلى اليوم التالي عند المغرب. وعند الإيقاف يتغيّر عند منتصف الليل. جدول الشهر والسجل وتذكيرات الصيام تحتفظ بتاريخ كل يوم، وليالي رمضان تبدأ عند المغرب في الحالتين."
   },
   "locationSetup": {
     "headline": "حدّد موقعك",

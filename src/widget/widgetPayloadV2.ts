@@ -33,13 +33,14 @@ import {
   WIDGET_CONTRACT_VERSION,
   type WidgetContractClock,
   type WidgetContractDay,
+  type WidgetContractHijri,
   type WidgetContractPayload,
   type WidgetContractPracticeDay,
   type WidgetContractRow,
   type WidgetContractToday,
 } from './contract.generated';
 import { rowDateShift } from '../utils/prayerTimes';
-import type { WidgetTodayPrayer } from './widgetBlocks';
+import type { WidgetHijriBlock, WidgetTodayPrayer } from './widgetBlocks';
 import {
   contractDateKey,
   formatContractMinutes,
@@ -245,6 +246,7 @@ export function widgetPayloadV2FromV1(
   }
   if (v1.hijri) out.hijri = { ...v1.hijri };
   if (v1.hijriDays?.length) out.hijriDays = v1.hijriDays.map(h => ({ ...h }));
+  if (v1.hijriFromMaghrib) out.hijriFromMaghrib = true;
   if (v1.tasbih) out.tasbih = { ...v1.tasbih };
   const since = sinceAdhanMinutes ?? v1.sinceAdhanMinutes ?? 0;
   if (since > 0) out.sinceAdhanMinutes = since;
@@ -415,6 +417,40 @@ export function widgetPrevious(
   return best;
 }
 
+/**
+ * WHICH HIJRI DATE A WIDGET DRAWS AT `now` — the reference for `hijriAt`
+ * in WidgetPayloadV1.swift and WidgetPayloadV1.kt.
+ *
+ *   - no per-day list (an older app): the single `hijri`;
+ *   - else today's entry — past the list's week none, rather than a wrong
+ *     one;
+ *   - and with `hijriFromMaghrib`, when today is in `days` and has a
+ *     Maghrib: from Maghrib on, the entry of the day AFTER today in `days`
+ *     (none when there is no such day or no entry for it). Before Maghrib
+ *     that entry is handed over as `night` with `nightAt`, for a widget
+ *     that draws its evening ahead of time.
+ *
+ * After midnight today's own entry is already the night's date, so there
+ * is nothing to do for the small hours. A day with no Maghrib row (a
+ * polar summer) never turns: unknown is the civil date, never a guess.
+ */
+export function widgetHijriAt(
+  v2: WidgetContractPayload,
+  now: WidgetNow,
+): { shown?: WidgetContractHijri; night?: WidgetContractHijri; nightAt?: number } {
+  const list = v2.hijriDays ?? [];
+  if (list.length === 0) return v2.hijri ? { shown: v2.hijri } : {};
+  const day = list.find(d => d.dateKey === now.todayKey);
+  if (!v2.hijriFromMaghrib) return day ? { shown: day } : {};
+  const ti = v2.days.findIndex(d => d.dateKey === now.todayKey);
+  const maghrib = ti < 0 ? null : v2.days[ti].prayers.find(r => r.key === 'Maghrib')?.minutes;
+  if (maghrib == null) return day ? { shown: day } : {};
+  const nextKey = v2.days[ti + 1]?.dateKey;
+  const night = nextKey ? list.find(d => d.dateKey === nextKey) : undefined;
+  if (now.nowMinutes >= maghrib) return night ? { shown: night } : {};
+  return { ...(day ? { shown: day } : {}), ...(night ? { night } : {}), nightAt: maghrib };
+}
+
 export function widgetPayloadV1FromV2(
   v2: WidgetContractPayload,
   now: WidgetNow,
@@ -552,19 +588,20 @@ export function widgetPayloadV1FromV2(
   // midnight since the app built it. The single `hijri` only for a payload
   // from an app that wrote no list; past the list's week, no date rather
   // than a wrong one.
-  const h = v2.hijriDays?.length
-    ? v2.hijriDays.find(d => d.dateKey === now.todayKey)
-    : v2.hijri;
-  if (h) {
-    out.hijri = {
-      day: h.day,
-      month: h.month,
-      year: h.year,
-      monthName: h.monthName ?? '',
-      label: h.label ?? '',
-      nextMonthName: h.nextMonthName ?? '',
-      nextMonthInDays: h.nextMonthInDays ?? 0,
-    };
+  const hijriBlock = (h: WidgetContractHijri): WidgetHijriBlock => ({
+    day: h.day,
+    month: h.month,
+    year: h.year,
+    monthName: h.monthName ?? '',
+    label: h.label ?? '',
+    nextMonthName: h.nextMonthName ?? '',
+    nextMonthInDays: h.nextMonthInDays ?? 0,
+  });
+  const h = widgetHijriAt(v2, now);
+  if (h.shown) out.hijri = hijriBlock(h.shown);
+  if (h.nightAt != null) {
+    out.hijriNightAt = h.nightAt;
+    if (h.night) out.hijriNight = hijriBlock(h.night);
   }
   if (v2.tasbih) {
     const t = v2.tasbih;

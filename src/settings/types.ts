@@ -349,6 +349,13 @@ export type PrayerAppSettings = {
   /** Days to move that calendar by, −2…+2: +1 shows tomorrow's date. */
   hijriAdjustDays: number;
   /**
+   * The Hijri date moves on at maghrib instead of at midnight
+   * (`hijri/hijriDayStart.ts`). Off by default: the date of the civil day,
+   * as the app always showed. It changes what is printed as the date NOW —
+   * Today, the widgets, the Live Activity — and nothing that is counted.
+   */
+  hijriDateFromMaghrib: boolean;
+  /**
    * Ramadan and Shawwal as the user confirmed them where they live
    * (`hijri/userMonthStarts.ts`), applied inside the Hijri conversion.
    * Empty until the app has asked and been answered.
@@ -986,6 +993,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   widgetHighlightCustomHex: '#6BC98A',
   hijriCalendar: 'tabular',
   hijriAdjustDays: 0,
+  hijriDateFromMaghrib: false,
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
   hijriAnnouncementAuthority: 'auto',

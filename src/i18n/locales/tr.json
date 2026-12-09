@@ -669,7 +669,9 @@
     "announcementAuto": "Otomatik",
     "announcementAutoWith": "Otomatik ({{name}})",
     "announcementNone": "Hiçbiri, bana sor",
-    "ramadanDateAnnounced": "{{date}} · {{name}} duyurdu"
+    "ramadanDateAnnounced": "{{date}} · {{name}} duyurdu",
+    "hijriFromMaghrib": "Tarihi akşam namazında değiştir",
+    "hijriFromMaghribHelp": "Hicri gün güneş batınca başlar. Açık: Bugün ekranındaki, widget’lardaki ve Canlı Etkinlik’teki hicri tarih akşam namazında ertesi güne geçer. Kapalı: gece yarısı değişir. Ay tablosu, kayıt ve oruç hatırlatıcıları her günün kendi tarihini korur; Ramazan geceleri her iki durumda da akşam namazıyla başlar."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

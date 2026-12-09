@@ -451,6 +451,20 @@ func widgetDate(minutes: Int?, on reference: Date) -> Date? {
   return WallClock.date(dateKey: WallClock.dateKey(reference, calendar: cal), minutes: minutes, calendar: cal)
 }
 
+extension WidgetPayload {
+  /// The Hijri date for an entry drawn at `when`, on the day this payload
+  /// was adapted for: `hijri`, or the night's once `when` has reached
+  /// Maghrib and the reader set the date to change then. With no
+  /// `hijriNightAt` — the setting off, Maghrib already past when the
+  /// payload was adapted (`hijri` is then the night's already), or a day
+  /// with no Maghrib — this is `hijri` at every hour.
+  func hijri(at when: Date) -> Hijri? {
+    guard let at = hijriNightAt, let turn = widgetDate(minutes: at, on: when), when >= turn
+    else { return hijri }
+    return hijriNight
+  }
+}
+
 extension WidgetPayload.Row {
   /// Minutes after the row's day's midnight: the adapter's, from payload v2.
   /// A v1 payload the app wrote before step 1.7 carries none, until the app
@@ -599,6 +613,14 @@ struct WidgetPayload: Codable {
   let reading: Reading?
   let hijri: Hijri?
   let tasbih: Tasbih?
+  /// When the reader set the Hijri date to change at Maghrib, and Maghrib
+  /// is still ahead today: the date from `hijriNightAt` (minutes after
+  /// today's midnight) until midnight. A timeline is drawn ahead of time,
+  /// so the evening's entries need the evening's date — `hijri(at:)`.
+  /// `hijriNightAt` without `hijriNight`: no date is known for the night.
+  /// Written by the v2 adapter only (`WidgetPayloadV1.hijriAt`).
+  var hijriNight: Hijri? = nil
+  var hijriNightAt: Int? = nil
 
   struct Practice: Codable {
     let streak: Int
@@ -795,6 +817,7 @@ extension WidgetPayload {
     case nextKey, nextPrayerName, nextPrayerTime, nextPrayerDisplay, locationName
     case seasonal, days
     case practice, today, reading, hijri, tasbih
+    case hijriNight, hijriNightAt
     case sinceAdhanMinutes
   }
 
@@ -828,6 +851,8 @@ extension WidgetPayload {
     reading = (try? c.decodeIfPresent(Reading.self, forKey: .reading)) ?? nil
     hijri = (try? c.decodeIfPresent(Hijri.self, forKey: .hijri)) ?? nil
     tasbih = (try? c.decodeIfPresent(Tasbih.self, forKey: .tasbih)) ?? nil
+    hijriNight = (try? c.decodeIfPresent(Hijri.self, forKey: .hijriNight)) ?? nil
+    hijriNightAt = (try? c.decodeIfPresent(Int.self, forKey: .hijriNightAt)) ?? nil
     sinceAdhanMinutes = (try? c.decodeIfPresent(Int.self, forKey: .sinceAdhanMinutes)) ?? nil
   }
 }
@@ -1049,7 +1074,7 @@ struct Provider: TimelineProvider {
     /// The rest are not date-stamped in a way that can go wrong: the
     /// practice grid carries an explicit date per day, reading is a
     /// position in the mushaf, and the tasbih count is a count.
-    func perDayPayload(_ info: DayInfo, _ np: PrayerEvent?, isToday: Bool) -> WidgetPayload {
+    func perDayPayload(_ info: DayInfo, _ np: PrayerEvent?, isToday: Bool, at when: Date) -> WidgetPayload {
       WidgetPayload(
         dayLabel: info.day.dayLabel,
         rows: info.day.rows,
@@ -1065,7 +1090,9 @@ struct Provider: TimelineProvider {
         practice: payload.practice,
         today: isToday ? payload.today : nil,
         reading: payload.reading,
-        hijri: isToday ? payload.hijri : nil,
+        // The entry's own date: the night's from Maghrib on, when the
+        // reader set the Hijri date to change then (`hijri(at:)`).
+        hijri: isToday ? payload.hijri(at: when) : nil,
         tasbih: payload.tasbih
       )
     }
@@ -1144,7 +1171,7 @@ struct Provider: TimelineProvider {
       let np = nextPrayer(after: b)
       entries.append(Entry(
         date: b,
-        payload: perDayPayload(info, np, isToday: info.day.dateKey == todayInfo.day.dateKey),
+        payload: perDayPayload(info, np, isToday: info.day.dateKey == todayInfo.day.dateKey, at: b),
         dynamicNextKey: np?.key,
         dynamicNextName: np?.name,
         dynamicNextTime: np?.display,

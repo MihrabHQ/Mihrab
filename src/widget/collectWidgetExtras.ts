@@ -11,6 +11,7 @@
  * unreadable Quran blob must not cost the user their prayer times, which
  * are the reason the widget exists.
  */
+import { hijriCivilDate } from '../hijri/hijriDayStart';
 import { excusedFnFor } from '../excused/excused';
 import {
   computeCurrentStreak,
@@ -56,12 +57,14 @@ export async function collectWidgetExtras(input: {
   const extras: WidgetExtras = {};
 
   // The Hijri date is computed, not stored, so it can never fail and is
-  // always worth sending. The CIVIL day, like the app's own heading: this
-  // block sits above the same day's prayer times, and a date that turned
-  // at maghrib while the times under it did not would be the widget
-  // disagreeing with itself. See `HomeScreen.getHijriDate`.
+  // always worth sending. The CIVIL day, like the app's own heading —
+  // unless the reader set the date to change at maghrib, and then the
+  // date NOW, as the heading does (`hijri/hijriDayStart`,
+  // `HomeScreen.getHijriDate`). This single block is only what a widget
+  // falls back to; the widgets read the per-day list and turn at maghrib
+  // by themselves (`hijriFromMaghrib` in the contract).
   try {
-    extras.hijri = buildHijriBlock(now);
+    extras.hijri = buildHijriBlock(hijriCivilDate(now));
   } catch (quietError) {
     quiet('widget/collectWidgetExtras', quietError);
     /* best-effort */
