@@ -798,7 +798,7 @@ ${gallery(code, t)}
 ${reviews(code, t)}
 <!-- reviews:end -->
 
-<section class="features" id="features">
+<section class="features" id="features"${t.features.review ? ` data-review="${t.features.review}"` : ''}>
   <div class="wrap">
     <p class="eyebrow">${esc(t.features.eyebrow)}</p>
     <h2>${esc(t.features.h2)}</h2>
