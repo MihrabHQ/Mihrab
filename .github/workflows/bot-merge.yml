@@ -1,0 +1,60 @@
+name: Bot merge
+
+# Merges, once CI has passed on it, a pull request that needs no person:
+#   - Dependabot's monthly update of the workflows' actions;
+#   - "Methods sync" when no revision moved (correction lists and place
+#     files only — what phones already download by themselves).
+# A sync that raises a revision changes what the app prints and wants a
+# CHANGELOG line and a release: it waits. So does everything else.
+#
+# It merges as the Mihrab Automation App: a pull request that changes
+# workflow files cannot be merged with the run's own token, and a merge by
+# the App starts CI on main. Without the App set up this does nothing.
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      (startsWith(github.event.workflow_run.head_branch, 'dependabot/github_actions/') ||
+       github.event.workflow_run.head_branch == 'methods-sync')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
+    steps:
+      - name: The App's token
+        id: apptoken
+        if: env.HAS_APP == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
+      - name: Merge
+        if: steps.apptoken.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.apptoken.outputs.token }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" -q '.[0] | "\(.number)\t\(.user.login)\t\(.title)"')
+          [ -n "$pr" ] || { echo 'No open pull request for this branch.'; exit 0; }
+          num=$(printf '%s' "$pr" | cut -f1); who=$(printf '%s' "$pr" | cut -f2); title=$(printf '%s' "$pr" | cut -f3)
+          case "$BRANCH" in
+            dependabot/*) [ "$who" = 'dependabot[bot]' ] || { echo "Not Dependabot's: left."; exit 0; } ;;
+            methods-sync)
+              case "$who" in mihrab-automation\[bot\]|github-actions\[bot\]) ;; *) echo "Not the sync's own: left."; exit 0 ;; esac
+              # a moved revision is named in the title: "(bulgaria 1 → 2)"
+              case "$title" in *'→'*) echo 'A revision moved: left for a person.' | tee -a "$GITHUB_STEP_SUMMARY"; exit 0 ;; esac ;;
+          esac
+          # only the commit CI ran on
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$num/merge" -f merge_method=squash -f sha="$SHA" -q .message | tee -a "$GITHUB_STEP_SUMMARY"
