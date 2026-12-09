@@ -61,7 +61,8 @@ describe('the printed minute', () => {
     expect(correctionFor('albania', ALBANIA_TABLE.lat, ALBANIA_TABLE.lon, 2026, 0, 19)).toEqual({ fajr: -1 });
     expect(correctionFor('bulgaria', BULGARIA_TABLE.lat, BULGARIA_TABLE.lon, 2026, 0, 3)).toEqual({ fajr: 1 });
     expect(METHOD_REVISION.albania).toBe(1);
-    expect(METHOD_REVISION.bulgaria).toBe(1);
+    // revision 2: from 2027 the table's 2026 sun, reprinted by day of year
+    expect(METHOD_REVISION.bulgaria).toBe(2);
     expect(correctionsInForce('albania').entries).toBeGreaterThan(100);
     expect(correctionsInForce('bulgaria').entries).toBeGreaterThan(1000);
   });

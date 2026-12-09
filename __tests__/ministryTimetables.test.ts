@@ -92,7 +92,8 @@ describe('the printed minute', () => {
 
   it('has each list at the revision this build computes, and the correction a listed day needs', () => {
     expect(CORRECTION_AUTHORITIES).toEqual(expect.arrayContaining([...IDS]));
-    for (const id of IDS) expect(METHOD_REVISION[id]).toBe(1);
+    // Qatar is at revision 3 (mihrab-methods 2026-12-08); the others at their first
+    for (const id of IDS) expect(METHOD_REVISION[id]).toBe(id === 'qatar' ? 3 : 1);
     const city = KUWAIT_AREAS.find(a => a.name === 'Kuwait City')!;
     expect(correctionFor('kuwait', city.lat, city.lon, 2026, 0, 15)).toMatchObject({ sunrise: 1 });
     expect(correctionsInForce('egypt').entries).toBeGreaterThan(500);
