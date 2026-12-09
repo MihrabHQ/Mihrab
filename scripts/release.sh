@@ -456,6 +456,27 @@ if [ -n "$(git rev-list main..origin/main 2>/dev/null)" ]; then
 fi
 ok "main is not behind origin"
 
+# ── THE METHODS AS MIHRAB-METHODS CERTIFIES THEM TODAY ────────────────
+#
+# The app's methods and correction lists are copies of mihrab-methods'
+# (scripts/sync-methods.js). A release cut from a checkout of it that is
+# behind ships a method revision the certification has already moved past,
+# and every phone on it says "update" until the next release — "The app's
+# sources" failing on Bulgaria's revision 2, 8 December 2026. Asked here,
+# where stopping costs nothing; nothing is pulled or written.
+METHODS_TREE="$ROOT/../mihrab-methods"
+if [ -d "$METHODS_TREE/.git" ]; then
+  git -C "$METHODS_TREE" fetch --quiet origin main 2>/dev/null \
+    || die "cannot reach mihrab-methods' origin to check the methods are current"
+  [ -z "$(git -C "$METHODS_TREE" rev-list HEAD..origin/main 2>/dev/null)" ] \
+    || die "../mihrab-methods is behind its origin — pull it, then: node scripts/sync-methods.js (and commit what it changes)"
+  node "$ROOT/scripts/sync-methods.js" --check >/dev/null \
+    || die "the app's methods or lists differ from ../mihrab-methods — run node scripts/sync-methods.js and commit"
+  ok "methods and correction lists match mihrab-methods' main"
+else
+  warn "no ../mihrab-methods checkout: the methods were not checked against it"
+fi
+
 # A pushed tag is never moved in this project, so a tag that already
 # exists is a hard stop rather than something to force past.
 if git rev-parse "$TAG" >/dev/null 2>&1; then
