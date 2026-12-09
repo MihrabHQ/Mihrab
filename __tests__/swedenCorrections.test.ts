@@ -61,3 +61,31 @@ describe('the bundled summaries', () => {
     }
   });
 });
+
+describe('a table reprinted every year (Bulgaria)', () => {
+  const { correctionFor } = require('../src/providers/swedenCorrections') as typeof import('../src/providers/swedenCorrections');
+  const bg = require('../src/providers/data/bulgariaCorrections.json') as { from: string; to: string; points: Record<string, string[]> };
+  const [point, entries] = Object.entries(bg.points)[0];
+  const [lat, lon] = point.split(',').map(Number);
+  const [date, key, step] = entries[0].split(' ');
+  const [y, m, d] = date.split('-').map(Number);
+
+  it("takes 2026's correction for the same day of the year outside the list's span", () => {
+    expect(bg.from).toBe('2026-01-01');
+    // the next year and the one before: the same day of the year is the same date
+    expect(correctionFor('bulgaria', lat, lon, y + 1, m - 1, d)?.[key as 'fajr']).toBe(Number(step));
+    expect(correctionFor('bulgaria', lat, lon, y - 1, m - 1, d)?.[key as 'fajr']).toBe(Number(step));
+  });
+
+  it('takes only its own date inside the span, and no other authority repeats', () => {
+    expect(correctionFor('bulgaria', lat, lon, y, m - 1, d + 1)).toEqual(
+      entries.some(e => e.startsWith(`${y}-${String(m).padStart(2, '0')}-${String(d + 1).padStart(2, '0')} `)) ? expect.anything() : undefined,
+    );
+    const eg = require('../src/providers/data/egyptCorrections.json') as { points: Record<string, string[]> };
+    const [ep, ee] = Object.entries(eg.points).find(([, e]) => e.length > 0)!;
+    const [elat, elon] = ep.split(',').map(Number);
+    const [ed] = ee[0].split(' ');
+    const [ey, em, edd] = ed.split('-').map(Number);
+    expect(correctionFor('egypt', elat, elon, ey + 1, em - 1, edd)).toBeUndefined();
+  });
+});

@@ -15,6 +15,7 @@
  * certified for the same method can replace one at run time
  * (`methodCurrency.ts`).
  */
+import { BULGARIA_SUN_YEAR } from './bulgariaMethod';
 
 type Key = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type Corrections = { from: string; to: string; points: Record<string, string[]> };
@@ -70,6 +71,16 @@ function build(from: Corrections): Index {
 const dateKeyOf = (year: number, month: number, day: number) =>
   `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
+/**
+ * The authorities whose table is reprinted every year by day of the year,
+ * with the year whose entries stand for every other — mihrab-methods'
+ * `REPEATS` (core/compute.ts). Bulgaria's Office prints 2026's table every
+ * year, and its method takes 2026's sun on the same day of the year, so
+ * outside the list's span 2026's correction for that day is the table's
+ * minute: 2027 on is the table, not the method alone.
+ */
+const REPEATS: Partial<Record<CorrectionAuthority, number>> = { bulgaria: BULGARIA_SUN_YEAR };
+
 /** The minutes to add to a point's printed times on a date (month 0-based), if any. */
 export function correctionFor(
   authority: CorrectionAuthority,
@@ -79,8 +90,16 @@ export function correctionFor(
   month: number,
   day: number,
 ): Partial<Record<Key, number>> | undefined {
-  const index = (indexes[authority] ??= build(listInForce(authority)));
-  return index.get(`${lat.toFixed(3)},${lon.toFixed(3)}`)?.get(dateKeyOf(year, month, day));
+  const list = listInForce(authority);
+  const index = (indexes[authority] ??= build(list));
+  let date = dateKeyOf(year, month, day);
+  const repeats = REPEATS[authority];
+  if (repeats !== undefined && (date < list.from || date > list.to)) {
+    // the same day of the year in the year the table is
+    const at = new Date(Date.UTC(year, month, day) + (Date.UTC(repeats, 0, 1) - Date.UTC(year, 0, 1)));
+    date = dateKeyOf(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  }
+  return index.get(`${lat.toFixed(3)},${lon.toFixed(3)}`)?.get(date);
 }
 
 /** A list's identity: the dates it covers and how many times it moves (as mihrab-methods' certification.json gives it). */
