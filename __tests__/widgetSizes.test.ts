@@ -76,16 +76,24 @@ describe('one composition per size the launcher can show', () => {
    */
   it('draws the stretchable cards for every height they may be stretched to', () => {
     const support = glance('GlanceSupport');
+    const logCard0 = glance('LogGlanceWidget');
     const lists = [...support.matchAll(/for \(h in listOf\(([\w, ]+)\)\) add\(DpSize\((\d+)\.dp, h\.dp\)\)/g)];
     expect(lists.map(l => Number(l[2])).sort()).toEqual([280, 370]);
     const count = lists.reduce((n, l) => n + l[1].split(',').length, 0);
     // RemoteViews takes at most sixteen sizes in a map.
     expect(count).toBeLessThanOrEqual(16);
-    expect(glance('PrayerGlanceWidget')).toMatch(/if \(entry == Entry\.SMALL\) SizeMode\.Exact else SizeMode\.Responsive\(STRETCHABLE_SIZES\)/);
+    // …cut for the width the placed cards really are (CardLadder): a
+    // five-column grid's four cells are narrower than the list's fine column.
+    expect(glance('PrayerGlanceWidget')).toMatch(/if \(entry == Entry\.SMALL\) SizeMode\.Exact else SizeMode\.Responsive\(CardLadder\.fit\(STRETCHABLE_SIZES\)\)/);
+    expect(support).toContain('s.width.value == widest -> out.add(DpSize(widthDp.dp, s.height))');
+    // …and the graph for the height the card really is, so it is not stretched over a step.
+    expect(logCard0).toContain('graphBoxDp(graphHeightDp(size), room,');
+    expect(support).toContain('s.width.value < widthDp -> out.add(s)');
     // The Log cards have their own list (cardfit/LogSizes: one-row heights a
     // launcher really gives, and a column under 280dp), held to the same sixteen.
-    const logCard = glance('LogGlanceWidget');
-    expect(logCard).toContain('else LogSizes.ROW.map { (w, h) -> DpSize(w.dp, h.dp) }.toSet(),');
+    const logCard = logCard0;
+    expect(logCard).toContain('else LogSizes.ROW.map { (w, h) -> DpSize(w.dp, h.dp) }.toSet()');
+    expect(logCard).toContain('SizeMode.Responsive(CardLadder.fit(listed))');
     expect(logCard).toMatch(/STRETCHABLE_SIZES - LogSizes\.TALL_DROPPED\.map \{ \(w, h\) -> DpSize\(w\.dp, h\.dp\) \}\.toSet\(\) \+\s*LogSizes\.TALL_NARROW\.map/);
     const sizes = readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/prayer_times/cardfit/LogSizes.kt'), 'utf8');
     const rows = [...sizes.matchAll(/for \(h in listOf\(([\d, ]+)\)\) add\(\d+ to h\)/g)];
@@ -109,8 +117,11 @@ describe('one composition per size the launcher can show', () => {
     expect(glance('GlanceSupport')).toMatch(/fun cardSize\(\): CardSize \{\s*val s = LocalSize\.current/);
     for (const f of readdirSync(GLANCE).filter(f => f.endsWith('.kt'))) {
       const src = read(GLANCE, f);
-      // Nothing in a render asks the launcher for the "current" size.
-      expect(src).not.toMatch(/getAppWidgetOptions\(/);
+      // Nothing in a render asks the launcher for the "current" size — but
+      // for one reader (CardLadder.reported), which only ever serves the
+      // width the size list is cut for and the height the graph is drawn
+      // for, each where the layout shown would be the same one anyway.
+      expect((src.match(/getAppWidgetOptions\(/g) ?? []).length).toBe(f === 'GlanceSupport.kt' ? 1 : 0);
       expect(src).not.toMatch(/PrayerWidgetProvider\.sizeDp\(/);
     }
   });

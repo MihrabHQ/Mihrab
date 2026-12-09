@@ -72,13 +72,15 @@ internal class LogGlanceWidget(
    * which a 4-column cell on most phones fitted nothing and was drawn
    * with the shortest layout whatever its height.
    */
-  override val sizeMode: SizeMode = SizeMode.Responsive(
+  private val listed: Set<DpSize> =
     if (tall) {
       STRETCHABLE_SIZES - LogSizes.TALL_DROPPED.map { (w, h) -> DpSize(w.dp, h.dp) }.toSet() +
         LogSizes.TALL_NARROW.map { (w, h) -> DpSize(w.dp, h.dp) }
     }
-    else LogSizes.ROW.map { (w, h) -> DpSize(w.dp, h.dp) }.toSet(),
-  )
+    else LogSizes.ROW.map { (w, h) -> DpSize(w.dp, h.dp) }.toSet()
+
+  /** …cut for the width the placed cards really are (CardLadder). */
+  override val sizeMode: SizeMode get() = SizeMode.Responsive(CardLadder.fit(listed))
 
   private class Chip(
     val key: String,
@@ -394,7 +396,7 @@ internal class LogGlanceWidget(
         val boxW = size.widthDp - 2 * (CARD_INSET_DP + paddingFor(size))
         // The tall card's graph fills its room in the two-row band and
         // stops growing above it (GRAPH_BAND_TOP_DP).
-        val box = graphBoxDp(h, room, capDp = if (tall) GRAPH_BAND_TOP_DP else null)
+        val box = graphBoxDp(graphHeightDp(size), room, capDp = if (tall) GRAPH_BAND_TOP_DP else null)
         val spread = tall && h < GRAPH_SPREAD_MAX_DP
         val grid = PracticeGridBitmap.layoutFor(boxW, box, density, MAX_GRID_DAYS)
         val bitmap = practiceGrid(pr, grid.rows, grid.columns, grid.cellWPx, grid.cellHPx, grid.gapPx, m.colors.accent, mirror = LocalDirection.current.rtl)

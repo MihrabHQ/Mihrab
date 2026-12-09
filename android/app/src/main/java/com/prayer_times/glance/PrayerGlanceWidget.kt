@@ -66,7 +66,8 @@ import com.prayer_times.contract.WidgetPayloadV1
 internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget("prayer") {
 
   /** The strip and the tall card follow the height they are stretched to (STRETCHABLE_SIZES). */
-  override val sizeMode: SizeMode = if (entry == Entry.SMALL) SizeMode.Exact else SizeMode.Responsive(STRETCHABLE_SIZES)
+  override val sizeMode: SizeMode
+    get() = if (entry == Entry.SMALL) SizeMode.Exact else SizeMode.Responsive(CardLadder.fit(STRETCHABLE_SIZES))
 
   /**
    * Which picker entry this instance was placed from — its intent. The
@@ -758,7 +759,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
         // The room is the card's height less everything else on it, summed
         // from the lines as they will be drawn (`stripChromeDp`).
         val box = graphBoxDp(
-          size.heightDp,
+          graphHeightDp(size),
           GraphRoom(plan.graph, plan.compact, plan.chromeDp),
           capDp = if (tall) GRAPH_BAND_TOP_DP else null,
           footDp = if (showFoot) plan.footDp else 0,

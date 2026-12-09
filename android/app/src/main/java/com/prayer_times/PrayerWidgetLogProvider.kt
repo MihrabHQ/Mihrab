@@ -31,6 +31,23 @@ open class PrayerWidgetLogProvider : GlanceAppWidgetReceiver() {
    *  the move to Glance, so they draw with Glance after an update. */
   override val glanceAppWidget: GlanceAppWidget = LogGlanceWidget()
 
+  /**
+   * The launcher gave the card another size (a new grid, a resize). The
+   * layouts are a fixed list the launcher picks from, so Glance draws
+   * nothing again for this — but two things are read from the size the
+   * launcher reports: the width the list is cut for (CardLadder) and the
+   * height the graph is drawn for (graphHeightDp).
+   */
+  override fun onAppWidgetOptionsChanged(
+    context: android.content.Context,
+    appWidgetManager: android.appwidget.AppWidgetManager,
+    appWidgetId: Int,
+    newOptions: android.os.Bundle,
+  ) {
+    super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+    com.prayer_times.glance.GlanceWidgets.requestUpdate(context)
+  }
+
 
   // Every branch goes through PrayerWidgetProvider.requestUpdate rather than
   // this provider's own: one signal has to redraw every widget and re-arm the

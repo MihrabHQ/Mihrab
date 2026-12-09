@@ -63,6 +63,8 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
   // here belongs there, and an isolated process may not do most of it: reading a preference threw and took
   // the process down, so no page was ever drawn (seen on an API 31 emulator, 2026-11-27).
   override fun onCreate() {
+    // The widgets' size lists are cut for the placed cards' width, and are asked for with no context.
+    com.prayer_times.glance.CardLadder.app = this
     super.onCreate()
     if (android.os.Process.isIsolated()) return
     val appStart = SystemClock.uptimeMillis()

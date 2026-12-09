@@ -1,5 +1,6 @@
 package com.prayer_times.glance
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
@@ -660,6 +661,133 @@ internal val STRETCHABLE_SIZES: Set<DpSize> = buildSet {
   for (h in listOf(66, 92, 112, 134, 176, 190, 206, 222, 238, 254, GRAPH_BAND_TOP_DP, GRAPH_SPREAD_MAX_DP)) add(DpSize(370.dp, h.dp))
   for (h in listOf(66, 112, 176, 240)) add(DpSize(280.dp, h.dp))
 }
+
+/**
+ * THE LADDER IS CUT FOR THE WIDTH THE CARDS REALLY ARE.
+ *
+ * The lists above have their fine steps at 370dp only, a four-column home
+ * screen's four cells on a wide phone. A launcher draws the tallest layout
+ * that FITS, so a card narrower than 370dp was left the coarse column
+ * (66, 112, 176, 240): on the Pixel launcher's five-column grid (Android
+ * 17, reported 2026-12-09) four cells are about 284dp, and the strip was
+ * drawn with the 66dp layout in a 90dp cell — no heading, small times, the
+ * size setting with nothing to act on — and the tall cards' graph, drawn
+ * for 176dp, was stretched over a card a third taller.
+ *
+ * So the widest column is moved to the narrowest width a placed card
+ * reports (portrait or landscape), and with it every height: whatever the
+ * grid, a card finds a layout within a step of its own height, composed for
+ * its own width. Columns that no longer fit are dropped; narrower ones are
+ * kept for a host that reports one size and shows another (Nova). With
+ * nothing placed, or nothing narrower than the list's own width, the list
+ * is unchanged.
+ */
+internal object CardLadder {
+  /** The application, set once at start: a size list is asked for with no context in hand. */
+  @Volatile var app: Context? = null
+
+  /** A card under this is the two-column one, which has its own (exact) sizing. */
+  private const val MIN_CARD_DP = 200f
+
+  @Volatile private var cachedAt = 0L
+  @Volatile private var cachedWidth: Int? = null
+  @Volatile private var logged = ""
+
+  /** The portrait size the launcher reports for a placed card, in dp; null when it reports none. */
+  fun reported(context: Context, appWidgetId: Int): android.util.SizeF? = try {
+    val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
+    // Portrait first, then landscape (AppWidgetHostView's order).
+    val listed = if (android.os.Build.VERSION.SDK_INT >= 31) {
+      o?.getParcelableArrayList<android.util.SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)?.firstOrNull()
+    } else null
+    listed ?: o?.let {
+      val w = it.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+      val h = it.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+      if (w > 0 && h > 0) android.util.SizeF(w.toFloat(), h.toFloat()) else null
+    }
+  } catch (_: Throwable) {
+    null
+  }
+
+  /** The narrowest width the placed four-column cards report, in whole dp; null when none does. */
+  private fun narrowest(context: Context): Int? {
+    val now = android.os.SystemClock.elapsedRealtime()
+    if (now - cachedAt < 1000) return cachedWidth
+    var width: Float? = null
+    val seen = ArrayList<String>()
+    try {
+      val mgr = AppWidgetManager.getInstance(context)
+      for (info in mgr.installedProviders) {
+        if (info.provider.packageName != context.packageName) continue
+        for (id in mgr.getAppWidgetIds(info.provider)) {
+          val size = reported(context, id) ?: continue
+          seen.add("${size.width.toInt()}x${size.height.toInt()}")
+          if (size.width < MIN_CARD_DP) continue
+          if (width == null || size.width < width!!) width = size.width
+        }
+      }
+    } catch (_: Throwable) {
+      width = null
+    }
+    cachedWidth = width?.let { kotlin.math.floor(it).toInt() }
+    cachedAt = now
+    // Once per change: what a phone nobody here owns was handing the cards.
+    val line = "placed cards: $seen"
+    if (line != logged) {
+      logged = line
+      android.util.Log.i(PrayerWidgetProvider.WIDGET_LOG_TAG, line)
+    }
+    return cachedWidth
+  }
+
+  /** `base`, with its widest column at the width the placed cards are. */
+  fun fit(base: Set<DpSize>): Set<DpSize> {
+    val context = app ?: return base
+    val w = narrowest(context) ?: return base
+    return cut(base, w)
+  }
+
+  /** The rule alone, for a width in whole dp. */
+  fun cut(base: Set<DpSize>, widthDp: Int): Set<DpSize> {
+    val widest = base.maxOfOrNull { it.width.value } ?: return base
+    if (widthDp >= widest) return base
+    val out = LinkedHashSet<DpSize>()
+    for (s in base) {
+      when {
+        s.width.value == widest -> out.add(DpSize(widthDp.dp, s.height))
+        s.width.value < widthDp -> out.add(s)
+      }
+    }
+    return out
+  }
+}
+
+/**
+ * THE HEIGHT THE GRAPH IS DRAWN FOR IS THE CARD'S OWN, NOT ITS LAYOUT'S.
+ *
+ * A launcher shows the tallest layout that fits, so a card is up to a step
+ * taller than the layout it is drawn with, and the graph — the one part
+ * that fills what is left — was drawn for the layout's height and
+ * stretched over the card's (`spreadScale`). A step is 14 to 42dp on a
+ * graph of 60 to 100: on a five-column grid the days came out a third
+ * taller than wide. Where the launcher says how tall this card is, and
+ * this layout is one it would be shown with (no taller than the card, and
+ * within the list's longest step of it), the graph is drawn for that
+ * height, and there is nothing left to stretch over. A launcher that
+ * reports one size and shows another (Nova) shows a taller layout than
+ * this one, for which the rule does not apply.
+ */
+@Composable
+internal fun graphHeightDp(size: CardSize): Int {
+  val id = LocalWidgetId.current
+  if (id == 0 || size.heightDp <= 0) return size.heightDp
+  val reported = CardLadder.reported(LocalContext.current, id) ?: return size.heightDp
+  val real = kotlin.math.floor(reported.height).toInt()
+  return if (real in size.heightDp..(size.heightDp + LONGEST_STEP_DP) && size.widthDp <= reported.width + 1) real else size.heightDp
+}
+
+/** The longest step between two heights of one column of the lists above (134 to 176). */
+internal const val LONGEST_STEP_DP = 42
 
 /**
  * THE TALL CARDS' GRAPH FILLS ITS ROOM AT THE DEFAULT SIZE, AND ONLY THERE.

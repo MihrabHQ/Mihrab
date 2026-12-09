@@ -165,7 +165,7 @@ describe('the graph is drawn for the room the card leaves it', () => {
   it('the log card sums its chrome and subtracts it', () => {
     expect(log).toContain('private fun graphChromeDp(');
     expect(log).toContain('return cardInsetsDp(context) + 2 * paddingFor(size) + chips + foot + rule');
-    expect(log).toContain('val box = graphBoxDp(h, room, capDp = if (tall) GRAPH_BAND_TOP_DP else null)');
+    expect(log).toContain('val box = graphBoxDp(graphHeightDp(size), room, capDp = if (tall) GRAPH_BAND_TOP_DP else null)');
     expect(log).toContain('val boxW = size.widthDp - 2 * (CARD_INSET_DP + paddingFor(size))');
     expect(log).toContain('PracticeGridBitmap.layoutFor(boxW, box, density, MAX_GRID_DAYS)');
     // Six rows of the smallest cell and the gaps between them, closed up.
