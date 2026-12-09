@@ -157,6 +157,11 @@ Settings → Appearance → Minimal (or the first-run walkthrough) takes the chr
 Snooze from the notification or the full-screen alert: 10 minutes at a tap, or 5, 15, 30 or 60. Only lengths that still leave at least 15 minutes of the prayer are offered; when none does, the button becomes "Last chance to pray …", which comes back 15 or 5 minutes before the time runs out. Fajr ends at sunrise, Isha at the next Fajr.
 
 </details>
+<details><summary><b>Iqamah countdown</b></summary>
+
+Off until you turn it on (Settings → Notifications → Iqamah): set how many minutes your mosque waits after each adhan, and from the adhan until the iqamah Today counts down to it. It can also notify you, at the iqamah or a few minutes before. Not for Dhuhr on Fridays, when Jumuʿah has its own time. Nothing is fetched: the times are the adhan plus your minutes.
+
+</details>
 <details><summary><b>A full-screen prayer alert</b></summary>
 
 Like an alarm clock, over the lock screen: the prayer, the next one under it, Stop, Snooze and Log prayer. On Android it is its own screen, painted in that prayer's sky; on iOS 26 and later it rings as an AlarmKit alarm, through silent mode and Focus. Offered in the first-run walkthrough, off until you say so.
@@ -209,7 +214,7 @@ Dhikr reminders in your own words at any hour, fully offline; Surah Al-Kahf on F
 </details>
 <details><summary><b>Qibla compass</b></summary>
 
-A live dial with signal strength, a hold-still prompt when the sensors need it, and a cross-check against the sun. Falls back to the bearing when the phone has no magnetometer.
+A live dial with signal strength, a hold-still prompt when the sensors need it, and a cross-check against the sun. Falls back to the bearing when the phone has no magnetometer. It says which way to turn — "Turn right 32°" — and when you are facing the Qibla.
 
 </details>
 <details><summary><b>Saved locations</b></summary>
@@ -230,6 +235,11 @@ A pinned countdown to the next prayer: Android 16+ status-bar chip and always-on
 <details><summary><b>Home-screen widgets</b></summary>
 
 Prayer times in three sizes, plus Log Today (with the practice graph — a row for each prayer, a column a day — and a countdown), Hijri date, streak, tasbih and reading widgets, on iOS, Android **and** the Mac. For a while after each adhan, if you ask, the prayer-times widgets count up from it — "12:34 since Dhuhr" — before going back to the next prayer. Per-prayer accents, dynamic colour, adjustable background opacity, a text colour of your own, and on Android the prayer-times widget shows or hides the city, the countdown and the day's times at the size you set — from Settings → Widgets or from the widget itself, and each widget keeps its own answer. An Android widget's background follows the app, follows the phone's dark mode, or stays dark, light or a colour of your own.
+
+</details>
+<details><summary><b>On a Garmin watch (Android)</b></summary>
+
+A watch face, a data field and a widget with a glance, fed by the phone through Gadgetbridge: the next prayer, its time and the countdown, counted on the watch itself. Settings → Devices → Garmin watch finds the watch, installs the three from the phone, and chooses what the face shows — the calendar date, the Hijri date or both, steps, weather, seconds, and the night times you have turned on.
 
 </details>
 <details><summary><b>A countdown you can point</b></summary>
@@ -282,7 +292,12 @@ A second way to read Ḥafṣ: the 15-line IndoPak print, 610 pages line for lin
 </details>
 <details><summary><b>Everything in one panel</b></summary>
 
-A tap on a word opens its ayah: translation, real **tafsir** (Ibn Kathir, aṭ-Ṭabarī, Ibn ʿAṭiyya, Maarif-ul-Quran, al-Muyassar and more) and the Arabic meanings of the harder words — both downloadable for offline reading — the tajweed rules in it, coloured bookmarks, star, share as text or a rendered image card, the khatmah position, and the full recitation controls. A tafsir and a dua can be shared as text too, and *Several ayahs* shares or copies a run of a surah at once — Arabic, translation or both, with the reference for the whole run.
+A tap on a word opens its ayah: translation, real **tafsir** (Ibn Kathir, aṭ-Ṭabarī, Ibn ʿAṭiyya, Maarif-ul-Quran, al-Muyassar and more) and the Arabic meanings of the harder words — both downloadable for offline reading — the tajweed rules in it, coloured bookmarks, star, share as text or a rendered image card, the khatmah position, and the full recitation controls. A tafsir and a dua can be shared as text too, and *Several ayahs* shares or copies a run of a surah at once — Arabic, translation or both, with the reference for the whole run. Playing is one button: choose *From here*, *This āyah*, *A range* or *The whole surah*, and a range can repeat until you stop it.
+
+</details>
+<details><summary><b>Word study</b></summary>
+
+The meaning, root and grammar of every word of the Qur'an, from the Quranic Arabic Corpus (Ḥafṣ). Tap a word in the āyah's sheet, read the verse view word by word, or open a root to see everywhere it occurs. About 5 MB, downloaded only when you ask.
 
 </details>
 <details><summary><b>The ayah in Latin letters</b></summary>
@@ -300,9 +315,14 @@ Al-Husary, Alafasy, Abdul Basit, Al-Minshawi, As-Sudais, Ash-Shatri, Ahmed Al-Aj
 The reader plays the passage in front of you and stops where that surah does. Tilāwah is the other act: pick a reciter, start anywhere, and it runs surah into surah with the screen off, from the lock screen, without the app open or even alive. Scrub by ayah or by whole surah, shuffle, set a speed or a sleep timer (minutes, or the end of the surah), and follow along on a live muṣḥaf page with the recited word lit. Its downloads share the reader's own folder, so a reciter fetched for a flight makes play-from-here work offline in the same act. While anything is playing a **mini-player** sits under the title bar on every screen: what it is, a progress bar for the surah, pause, and a way back to Tilāwah. Tilāwah keeps **its own place**, apart from where you are reading; come back after a while and it offers to carry on, to shuffle, or **what the sunnah recommends at that hour** — Al-Kahf from Thursday's maghrib to Friday's, As-Sajdah and Al-Insān on Friday morning, Al-Mulk, the last two āyāt of Al-Baqarah and the Muʿawwidhāt at night. On iPhone it plays as long-form spoken audio, with the lock screen's controls, and pauses when the headphones come out.
 
 </details>
+<details><summary><b>Recite aloud, and Mihrab follows you</b></summary>
+
+Tap the microphone in the reader — on the muṣḥaf page, verse by verse, or in a Hifz review — and the words you recite light up as you go; the page turns by itself. Start anywhere: it finds where you are, or tap an āyah to begin there. *Hide* blanks the words still to come and brings each one back as you say it, for reciting from memory; if you fall silent or do not know the āyah, it waits. **Your voice never leaves the phone and nothing is recorded**: the listening runs on the device, with Mihrab's own model (19 MB, downloaded once), and it hears the words, not your tajwīd.
+
+</details>
 <details><summary><b>Hifz — what you know by heart, and when to recite it again</b></summary>
 
-Mark whole surahs on a grid of all 114 (Juz' 30 and Juz' 29 are one tap each), or any stretch from the reader with *Memorised up to here*. Each portion then carries its own revision schedule: **1 → 3 → 7 → 14 → 30 days**, capped at a week, a fortnight or a month — whichever you choose — because a flashcard can earn an interval of years and no hafiz leaves a surah a year. After reciting you say how it went: *Needed help* sends it back to daily, *Fine* moves it on, *Fluent* skips a step. A day's revision is a list as long as you asked for, with the rest waiting for tomorrow, a daily reminder carrying the count, a **Recite from memory** mode that checks off ayah by ayah, and **thirty cells for the thirty juz'** showing how much of each is by heart, counted in ayahs on the muṣḥaf's own boundaries. Revision is in your own riwāyah — a Warsh or Qālūn reader sees their wording — with *Missed it* or *Knew it* on each ayah, and the Arabic alone if you want it. It rides the backup and the folder sync with everything else.
+Mark whole surahs on a grid of all 114, a whole juz' in one tap, or any stretch from the reader with *Memorised up to here*. What you hold is then revised **in the order of the muṣḥaf, a stretch a day** — "Al-Inshiqāq – Al-Burūj", "Juz' 12" — rather than pages from all over it: one row, one sitting, read over, hidden, recited, and on to the next surah without leaving. A day's revision is counted in pages and follows what you hold unless you set it; the Hifz page says what your stock needs a day, shows the week ahead, and lets you choose which days you recite and how long a cycle is (7 to 30 days). After reciting you say how it went: *Needed help* brings a page back in a week, *Fine* moves it on, *Fluent* skips a step, and the āyāt you marked missed are shown next time. Pause for travel or illness; back after a long time, carry on or rebuild in order; hold a row to say it has weakened or been forgotten. A daily reminder carries the count, **Recite from memory** checks off āyah by āyah (or listens — see *Recite aloud*), and **thirty cells for the thirty juz'** show how much of each is by heart. Revision is in your own riwāyah — a Warsh or Qālūn reader sees their wording — and it rides the backup and the folder sync with everything else.
 
 </details>
 <details><summary><b>Memorization drills</b></summary>
@@ -388,12 +408,22 @@ Tap-to-count for the post-prayer dhikr plus open-ended Astaghfirullah and Salah 
 </details>
 <details><summary><b>Fasting log</b></summary>
 
-Tracks Ramadan + voluntary Sunnah fasts (Mondays, Thursdays, Ayyam al-Bidh, Arafah, Ashura, Six of Shawwal) with day-before reminders. Encrypted on-device.
+Ramadan and the voluntary Sunnah fasts (Mondays, Thursdays, Ayyām al-Bīḍ, ʿArafah, ʿĀshūrāʾ, the six of Shawwāl) with day-before reminders. A grid for each Ramadan — this one and five back — shows every day fasted or not, and a Ramadan day marked *Not fasted* is counted among **the fasts to make up**, per year, until a make-up fast pays it back. Counted, never ruled on. Encrypted on-device.
+
+</details>
+<details><summary><b>Ramadan, by the dates announced where you live</b></summary>
+
+The evening before Ramadan and on the 29th, Today asks what was announced — or follows the announcement of Saudi Arabia, Morocco, Algeria or Indonesia — and every date in the app follows the answer. In the month: a check for the day's fast beside Maghrib, the odd nights of the last ten marked from Maghrib, Imsak at Fajr or a few minutes before it if you choose, and notifications for Suhoor, the day's fast and the odd nights, each off until you turn it on. On the first day of Eid, a quiet *Eid Mubarak*, and your Ramadan's record after it.
+
+</details>
+<details><summary><b>Excused days</b></summary>
+
+Off by default: mark a period in which prayers — and in Ramadan, fasts, if you say so — count neither for nor against your record. It starts from the prayer you choose and runs until you end it; the streak, the graph and the Log widget follow, without saying why. The adhan still comes unless you ask for it to pause, and a Ramadan day a period covered is offered afterwards as a fast to make up.
 
 </details>
 <details><summary><b>Log a prayer from Today</b></summary>
 
-A check beside each of the five: one tap inside the prayer's window records it on time, and once that window has closed the check asks whether it was prayed on time or made up. The table swipes a week back as well as a week ahead, so a prayer missed on the day is logged on the day it happened.
+A check beside each of the five: one tap inside the prayer's window records it on time, and once that window has closed the check asks whether it was prayed on time or made up. The table swipes a week back as well as a week ahead, so a prayer missed on the day is logged on the day it happened. Just after Dhuhr or Maghrib is logged in its time, Asr or Isha can be logged with it (jamʿ).
 
 </details>
 <details><summary><b>Prayer journal</b></summary>
@@ -408,7 +438,7 @@ The rawātib beside each fard prayer, Witr and the night prayer, logged on the s
 </details>
 <details><summary><b>Hijri calendar</b></summary>
 
-Throughout, with Ramadan, Eid and Jumuʿah treatments and a Ramadan countdown on Home. The standard calendar, or Indonesia's (Government & NU, or Muhammadiyah), with a day adjustment that moves only the Hijri date — and, if you ask, the day can begin at maghrib, so an evening's reading belongs to the night that has begun. Where an authority announces the month differently from the prediction (Indonesia's sidang isbat), the correction is published here and reaches phones within hours.
+Throughout, with Jumuʿah, Ramadan and Eid treatments and a Ramadan countdown on Home; Ramadan and Eid begin on the day announced where you live (see above). The standard calendar, or Indonesia's (Government & NU, or Muhammadiyah), with a day adjustment that moves only the Hijri date — and, if you ask, the day can begin at maghrib, so an evening's reading belongs to the night that has begun. Where an authority announces the month differently from the prediction (Indonesia's sidang isbat), the correction is published here and reaches phones within hours.
 
 </details>
 
@@ -439,7 +469,7 @@ No ads, no analytics, no tracking, no account, and nothing sent to the developer
 
 <details><summary><b>Yours to look at</b></summary>
 
-Light, dark or system, pure-black for OLED, six colour themes (green, teal, blue, amber, rose, violet) or your own hex, and the platform's own palette when you want it: **Material You** on Android, **Liquid Glass** on iOS. Or **Sky**, the look a new install starts in, which paints the whole app from the sky over the countdown and follows the sun — its height by day and its depth below the horizon by night, so a low winter sun keeps its gold and a moonlit night is lighter — in two colourings: **Realistic** (the default), the sky as it looks over a nearly neutral page, and **Vibrant**, bold colours for each hour. Each is shown by its six skies in the walkthrough and under Appearance, and the full-screen alert and the widgets follow the choice.
+Light, dark or system, pure-black for OLED, six colour themes (green, teal, blue, amber, rose, violet) or your own hex, and the platform's own palette when you want it: **Material You** on Android, **Liquid Glass** on iOS. Or **Sky**, the look a new install starts in, which paints the whole app from the sky over the countdown and follows the sun — its height by day and its depth below the horizon by night, so a low winter sun keeps its gold and a moonlit night is lighter — in two colourings: **Realistic** (the default), the sky as it looks over a nearly neutral page, and **Vibrant**, bold colours for each hour. Each is shown by its six skies in the walkthrough and under Appearance, and the full-screen alert and the widgets follow the choice. On Android the app's icon is yours too (Settings → Appearance & language → App icon): Mihrab's own, six in the style of a phone's system, and six more — the hilāl, the Kaʿbah, a golden dome, the fanous, a tasbih, the Qur'an on its stand — each in four colours.
 
 </details>
 <details><summary><b>Real Arabic typography</b></summary>
@@ -449,7 +479,7 @@ Amiri Quran for ayah text with correct stacked diacritics, Amiri Naskh for duas,
 </details>
 <details><summary><b>13 languages</b></summary>
 
-English, Arabic, Swedish, Bengali, Urdu, Hindi, French, Spanish, German, Turkish, Indonesian, Russian, and Chinese — every screen, every notification, every dua title, and the widgets too. Arabic and Urdu are fully RTL. The app starts in your phone's language and can be switched in Settings.
+English, Arabic, Swedish, Bengali, Urdu, Hindi, French, Spanish, German, Turkish, Indonesian, Russian, and Chinese — every screen, every notification, every dua title, and the widgets too. Arabic and Urdu are fully RTL. The app starts in your phone's language and can be switched in Settings. And the Quran and Dhikr tabs can be shown in Arabic while the rest of the app stays in your language (Settings → Appearance & language → Pages in Arabic).
 
 </details>
 <details><summary><b>A Mac app, not a phone app in a window</b></summary>
@@ -465,6 +495,11 @@ A data-statistics panel names the source in use, when each dataset was last rebu
 <details><summary><b>It tells you what changed</b></summary>
 
 The first launch after an update opens What's new, with every release before it underneath; Settings → About keeps the whole list, and the data panel can be folded away.
+
+</details>
+<details><summary><b>A crash can be reported — by you, if you choose</b></summary>
+
+When the app has crashed, the next launch asks once whether to email what went wrong to the project: the error, the build, the device model and system version, the screen and a short list of settings — never your location, a place name or anything you typed. It opens as a draft in your own mail app, to read before sending; nothing is sent otherwise, and an unsent report is deleted after 14 days.
 
 </details>
 <details><summary><b>A 12-hour clock</b></summary>
