@@ -425,6 +425,20 @@ describe('the rota', () => {
     expect(turn).toBeLessThanOrEqual(1); // the cycle wraps once at most
   });
 
+  it('portions made in one millisecond never share an id, whatever the dice say', () => {
+    // The CI failure of 2026-12-09: `Math.random` gave two of a juz's
+    // portions the same id, and the rota above wrapped twice.
+    const spy = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const s = juz30();
+      expect(new Set(s.portions.map(p => p.id)).size).toBe(s.portions.length);
+      const dues = [...markSurah(s, 77, TODAY, NOW + 1, 'known').portions].sort((a, b) => a.start - b.start).map(p => p.due);
+      expect(dues.filter((d, k) => k > 0 && d < dues[k - 1]).length).toBeLessThanOrEqual(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('a page that slipped rejoins its neighbours when it is back', () => {
     let s = juz30();
     const naba = s.portions.filter(p => portionSpan(p).surah === 78);

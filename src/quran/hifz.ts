@@ -394,10 +394,20 @@ export function recitedToday(state: HifzState, today: string): HifzPortion[] {
 
 // ── Portions ─────────────────────────────────────────────────────────
 
-/** A fresh portion over an index range, due tomorrow. */
+/**
+ * A fresh portion over an index range, due tomorrow.
+ *
+ * The id carries where the portion starts as well as when it was made.
+ * Marking a juz makes some forty portions in one millisecond, and with
+ * the time and a random number alone two of them shared an id about once
+ * in 1,300 times — one of the pair then lost its place in the rota and,
+ * merged by id, could be dropped by a sync. Portions of one state never
+ * start at the same āyah, so the start makes them distinct; the random
+ * part still separates one made on another device at the same instant.
+ */
 function newPortion(start: number, end: number, today: string, now: number): HifzPortion {
   return {
-    id: `h${now.toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+    id: `h${now.toString(36)}-${start.toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`,
     start,
     end,
     memorisedAt: now,
