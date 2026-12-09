@@ -272,6 +272,12 @@ export type AndroidLiveActivityPayload = {
   days: AndroidLiveActivityDay[];
   hijriLabel: string;
   showHijri: boolean;
+  /**
+   * The Hijri date changes at Maghrib: the service, which re-derives the
+   * header each time it steps to the next prayer with the app closed,
+   * applies the same rule (`MihrabLiveActivityService.recomputeFromDays`).
+   */
+  hijriFromMaghrib?: true;
   accentHex: string;
   systemAccent: boolean;
   tinted: boolean;
@@ -345,6 +351,7 @@ export function liveActivityAndroidPayload(
       })),
     hijriLabel: (m.hijriDateKey ? hijri.get(m.hijriDateKey) : undefined) ?? '',
     showHijri: true,
+    ...(la.hijriFromMaghrib ? { hijriFromMaghrib: true as const } : {}),
     accentHex: a?.accentHex ?? '#22c55e',
     systemAccent: a?.systemAccent ?? false,
     tinted: a?.tinted ?? false,

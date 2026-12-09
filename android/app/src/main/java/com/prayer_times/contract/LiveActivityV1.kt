@@ -97,6 +97,7 @@ object LiveActivityV1 {
     )
     out.put("hijriLabel", hijriDateKey?.let { hijri[it] } ?: "")
     out.put("showHijri", true)
+    if (la.hijriFromMaghrib) out.put("hijriFromMaghrib", true)
     val a = la.appearance
     out.put("accentHex", a.accentHex)
     out.put("systemAccent", a.systemAccent)

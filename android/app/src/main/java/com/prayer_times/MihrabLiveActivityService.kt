@@ -673,13 +673,29 @@ class MihrabLiveActivityService : Service() {
       // The day's key comes from the payload itself, never from a Calendar:
       // a Thai phone wrote 2569 and an Arabic one Arabic-Indic digits.
       val nowDateKey = next.dateKey
+      // UNLESS THE READER SET THE DATE TO CHANGE AT MAGHRIB (`hijriFromMaghrib`,
+      // Settings → Calendar & Ramadan). Then, while the Maghrib that last
+      // passed is on the same card as the next event — ʿIshāʾ or the First
+      // Third still ahead, even past midnight — the date is the day AFTER
+      // that card's. Once the next event is on a later card (Fajr, the small
+      // hours' night marks, an Imsak the evening before) that card's own
+      // date is already the night's, and nothing is added. Found without
+      // this, the first time the feature was run: the adapter's answer
+      // (`LiveActivityV1`) was right and this walk put the civil day's back.
+      val turned =
+        p.optBoolean("hijriFromMaghrib", false) &&
+          events.lastOrNull { it.key == "Maghrib" && it.epoch <= now }?.dateKey == nowDateKey
+      var hijriAt = -1
       for (i in 0 until days.length()) {
-        val day = days.optJSONObject(i) ?: continue
-        if (day.optString("dateKey") == nowDateKey) {
-          val dayHijri = day.optString("hijriLabel", "")
-          if (dayHijri.isNotEmpty()) updated.put("hijriLabel", dayHijri)
+        if (days.optJSONObject(i)?.optString("dateKey") == nowDateKey) {
+          hijriAt = if (turned) i + 1 else i
           break
         }
+      }
+      if (hijriAt >= 0) {
+        val dayHijri = days.optJSONObject(hijriAt)?.optString("hijriLabel", "") ?: ""
+        // Turned onto a day the payload does not carry: no date, not a wrong one.
+        if (dayHijri.isNotEmpty() || turned) updated.put("hijriLabel", dayHijri)
       }
       updated.toString()
     } catch (t: Throwable) {
