@@ -181,6 +181,35 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
    * user is looking at the row they just pressed and may well have the
    * shade open over it.
    */
+  /**
+   * Set the one-occurrence override from outside the card — the reminder's
+   * "Skip adhan" button (issue #152) — and repaint the card with it.
+   *
+   * The JS half is written first by the caller; this is the copy the card's
+   * own button reads, so it starts its cycle from what the prayer will now
+   * actually do instead of from the standing setting.
+   */
+  override fun setAlertOverride(epochMs: Double, key: String, mode: String, promise: Promise) {
+    try {
+      val prefs = reactContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+      val epoch = epochMs.toLong()
+      val payload = currentPayload(reactContext)?.let { JSONObject(it) }
+      val base = payload?.let { LiveActivityAlertModes.baseModeFor(it, key) } ?: ""
+      LiveActivityAlertModes.store(prefs, epoch, key, LiveActivityAlertModes.coerce(key, mode), base)
+      runCatching {
+        if (payload != null && !windowHides(payload, System.currentTimeMillis())) {
+          NotificationManagerCompat.from(reactContext).notify(
+            NOTIF_ID,
+            buildNotificationFromPayload(reactContext, payload),
+          )
+        }
+      }.onFailure { Log.w(NAME, "re-post after setting override failed", it) }
+      promise.resolve(null)
+    } catch (t: Throwable) {
+      promise.reject("E_SET_OVERRIDE", t)
+    }
+  }
+
   override fun clearAlertOverride(promise: Promise) {
     try {
       val prefs = reactContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

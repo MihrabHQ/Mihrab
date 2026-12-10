@@ -930,7 +930,8 @@
     "daruriEnded": "Le premier temps a fini à {{until}}",
     "daruriExpired": "Le temps est écoulé — prie-la en qada",
     "atPrayerBody": "C’est l’heure de {{prayer}}",
-    "nextEvent": "Ensuite : {{prayer}} à {{time}}"
+    "nextEvent": "Ensuite : {{prayer}} à {{time}}",
+    "skipAdhanAction": "Passer l'adhan"
   },
   "locations": {
     "title": "Lieux enregistrés",

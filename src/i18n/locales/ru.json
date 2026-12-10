@@ -941,7 +941,8 @@
     "daruriEnded": "Первое время закончилось в {{until}}",
     "daruriExpired": "Время вышло — совершите его как каза",
     "atPrayerBody": "Время намаза {{prayer}}",
-    "nextEvent": "Далее: {{prayer}} в {{time}}"
+    "nextEvent": "Далее: {{prayer}} в {{time}}",
+    "skipAdhanAction": "Пропустить азан"
   },
   "locations": {
     "title": "Сохранённые места",

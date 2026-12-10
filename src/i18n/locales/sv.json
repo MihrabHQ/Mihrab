@@ -929,7 +929,8 @@
     "daruriEnded": "Första tiden gick ut {{until}}",
     "daruriExpired": "Tiden har gått ut — be den som qada",
     "atPrayerBody": "Det är dags för {{prayer}}",
-    "nextEvent": "Nästa: {{prayer}} kl. {{time}}"
+    "nextEvent": "Nästa: {{prayer}} kl. {{time}}",
+    "skipAdhanAction": "Hoppa över adhan"
   },
   "locations": {
     "title": "Sparade platser",

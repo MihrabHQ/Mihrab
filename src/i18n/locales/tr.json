@@ -929,7 +929,8 @@
     "daruriEnded": "İlk vakit {{until}}'de bitti",
     "daruriExpired": "Vakit çıktı — kaza olarak kıl",
     "atPrayerBody": "{{prayer}} vakti girdi",
-    "nextEvent": "Sonraki: {{prayer}} {{time}}"
+    "nextEvent": "Sonraki: {{prayer}} {{time}}",
+    "skipAdhanAction": "Ezanı atla"
   },
   "locations": {
     "title": "Kayıtlı konumlar",

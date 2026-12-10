@@ -14,7 +14,10 @@ import {
   ADHAN_ACTION_STOP,
   ADHAN_ACTION_DISABLE,
   ADHAN_ACTION_SNOOZE,
+  ADHAN_ACTION_SKIP,
+  PRE_REMINDER_SKIP_CATEGORY_ID,
 } from './adhanActionIds';
+import { skipAdhanOnce } from './adhanMute';
 import {
   parseSnoozeMinutes,
   snoozePrayerNotification,
@@ -61,6 +64,21 @@ async function disableAdhanAndClose(notificationId?: string) {
 async function handleAdhanAction(event: Event, foreground: boolean) {
   const { type, detail } = event;
   const notification = detail.notification;
+
+  // "Skip adhan" on the reminder before a prayer (issue #152). The reminder
+  // goes once pressed: it has said what it came to say, and its button has
+  // been answered.
+  if (
+    type === EventType.ACTION_PRESS &&
+    detail.pressAction?.id === ADHAN_ACTION_SKIP
+  ) {
+    const data = notification?.data ?? {};
+    await skipAdhanOnce(Number(data.prayerAt), String(data.prayer ?? ''));
+    if (notification?.id) {
+      await notifee.cancelNotification(notification.id).catch(() => {});
+    }
+    return;
+  }
 
   // Snooze works for ANY prayer alert (adhan or plain), so it's handled before
   // the adhan-only guard below. Read the minutes from the action's text input
@@ -191,6 +209,17 @@ export function registerAdhanSafetyControls() {
       {
         id: ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
         actions: [stopAction, snoozeAction],
+      },
+      {
+        // The reminder before a prayer that will play the adhan (issue #152).
+        id: PRE_REMINDER_SKIP_CATEGORY_ID,
+        actions: [
+          {
+            id: ADHAN_ACTION_SKIP,
+            title: i18n.t('alertCopy.skipAdhanAction', 'Skip adhan'),
+            foreground: false,
+          },
+        ],
       },
     ]);
   }

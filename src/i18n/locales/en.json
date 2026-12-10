@@ -929,7 +929,8 @@
     "daruriEnded": "First time has ended at {{until}}",
     "daruriExpired": "The time has ended — pray it as qada",
     "atPrayerBody": "It is time for {{prayer}}",
-    "nextEvent": "Next: {{prayer}} at {{time}}"
+    "nextEvent": "Next: {{prayer}} at {{time}}",
+    "skipAdhanAction": "Skip adhan"
   },
   "locations": {
     "title": "Saved locations",

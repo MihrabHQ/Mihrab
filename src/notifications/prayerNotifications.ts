@@ -39,7 +39,12 @@ import {
   deleteAdhanChannel,
   syncCustomAdhan,
 } from '../native/CustomAdhan';
-import { ADHAN_CONTROLS_CATEGORY_ID, ADHAN_CONTROLS_NOLOG_CATEGORY_ID } from './adhanActionIds';
+import {
+  ADHAN_ACTION_SKIP,
+  ADHAN_CONTROLS_CATEGORY_ID,
+  ADHAN_CONTROLS_NOLOG_CATEGORY_ID,
+  PRE_REMINDER_SKIP_CATEGORY_ID,
+} from './adhanActionIds';
 import { adhanVoiceInUse } from '../settings/adhanVoice';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
@@ -1241,10 +1246,25 @@ async function syncPrayerNotificationsNow(params: {
           new Date(e.at.getTime() + reminderMinutes * 60_000),
         )} · ${i18n.t('alertCopy.prePrayer', { count: reminderMinutes })}`
       : i18n.t('alertCopy.prePrayer', { count: reminderMinutes });
+    // "Skip adhan" (issue #152), only where there is an adhan to skip: a
+    // prayer whose alert will play it. Someone in a meeting can then keep it
+    // from starting instead of waiting for it so they can stop it.
+    const prayerAtMs = e.at.getTime() + reminderMinutes * 60_000;
+    const offersSkip =
+      !isNonPrayerEvent(e.name) && modeAt(e.name, prayerAtMs) === 'adhan';
     await notifee.createTriggerNotification(
       {
         id: notificationId,
         title: i18n.t(`prayer.${e.name}`, { defaultValue: e.name }),
+        ...(offersSkip
+          ? {
+              data: {
+                kind: 'pre_reminder',
+                prayer: e.name,
+                prayerAt: String(prayerAtMs),
+              },
+            }
+          : {}),
         // The prayer's clock time in the header — the reminder's whole
         // point is the arithmetic it saves.
         subtitle: clock.fromDate(
@@ -1253,9 +1273,18 @@ async function syncPrayerNotificationsNow(params: {
         body: preBody,
         ios: {
           sound: reminderSound.iosSound,
+          ...(offersSkip ? { categoryId: PRE_REMINDER_SKIP_CATEGORY_ID } : {}),
         },
         android: {
           style: { type: AndroidStyle.BIGTEXT, text: preBody },
+          actions: offersSkip
+            ? [
+                {
+                  title: i18n.t('alertCopy.skipAdhanAction', 'Skip adhan'),
+                  pressAction: { id: ADHAN_ACTION_SKIP },
+                },
+              ]
+            : [],
           channelId: reminderSound.androidChannelId,
           smallIcon: 'ic_stat_prayer',
           color: accent,

@@ -929,7 +929,8 @@
     "daruriEnded": "پہلا وقت {{until}} پر ختم ہو گیا",
     "daruriExpired": "وقت ختم ہو گیا — اسے قضا پڑھیں",
     "atPrayerBody": "{{prayer}} کا وقت ہو گیا ہے",
-    "nextEvent": "اگلی: {{prayer}} {{time}} پر"
+    "nextEvent": "اگلی: {{prayer}} {{time}} پر",
+    "skipAdhanAction": "اذان چھوڑیں"
   },
   "locations": {
     "title": "محفوظ مقامات",

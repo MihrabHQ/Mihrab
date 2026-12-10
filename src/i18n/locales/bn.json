@@ -929,7 +929,8 @@
     "daruriEnded": "প্রথম ওয়াক্ত {{until}}-এ শেষ হয়েছে",
     "daruriExpired": "সময় শেষ — এটি কাযা হিসেবে পড়ুন",
     "atPrayerBody": "{{prayer}} এর সময় হয়েছে",
-    "nextEvent": "পরবর্তী: {{prayer}} {{time}}-এ"
+    "nextEvent": "পরবর্তী: {{prayer}} {{time}}-এ",
+    "skipAdhanAction": "আযান বাদ দিন"
   },
   "locations": {
     "title": "সংরক্ষিত অবস্থান",

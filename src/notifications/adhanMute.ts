@@ -524,3 +524,54 @@ export async function adhanMuteToggleTask(
     console.warn('[adhanMute] override task failed', e);
   }
 }
+
+/**
+ * "Skip adhan" on the reminder before a prayer (issue #152): this one
+ * occurrence comes as the plain alert, not the adhan.
+ *
+ * Someone in a meeting, giving a talk or on a call sees "Asr · starts in
+ * 10 min" and wants the adhan not to play — without having to wait for it
+ * to start so they can stop it. The plain alert, not silence: they asked
+ * not to hear the call, not to lose the reminder that the time has come,
+ * and it is what the old "Mute next adhan" meant too.
+ *
+ * The same override the Live Activity's button and the home row write, so
+ * all three agree about what this prayer will do and the home row carries
+ * the way back. Then the schedule is rebuilt from storage, which is what
+ * puts the alert on the plain channel (Android), drops the adhan from the
+ * alarm (iPhone) and leaves every other prayer as it was.
+ *
+ * True when the override was written. A prayer already past is left alone.
+ */
+export async function skipAdhanOnce(
+  epoch: number,
+  name: string,
+  now: number = Date.now(),
+): Promise<boolean> {
+  if (!Number.isFinite(epoch) || epoch <= now || !name || isNonPrayerEvent(name)) {
+    return false;
+  }
+  const raw = JSON.stringify({
+    epoch,
+    name,
+    date: ymdLocal(new Date(epoch)),
+    mode: 'notification',
+  } satisfies NextAlertOverride);
+  await AsyncStorage.setItem(MUTED_NEXT_ADHAN_KEY, raw);
+  publish(raw);
+  // Asked for here, not at the top: the scheduler reads this module, and the
+  // writer below reads the scheduler.
+  const { setNativeAlertOverride } =
+    require('../native/MihrabLiveActivity') as typeof import('../native/MihrabLiveActivity');
+  await setNativeAlertOverride(epoch, name, 'notification');
+  try {
+    const { resyncPrayerAlertsFromStorage } =
+      require('./afterUpdate') as typeof import('./afterUpdate');
+    await resyncPrayerAlertsFromStorage(new Date(now));
+  } catch (quietError) {
+    // The override is stored: the next sync, which every foreground makes,
+    // applies it. Better late than an error on a lock screen.
+    quiet('notifications/adhanMute', quietError);
+  }
+  return true;
+}

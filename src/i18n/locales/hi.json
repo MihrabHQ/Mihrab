@@ -929,7 +929,8 @@
     "daruriEnded": "पहला समय {{until}} पर खत्म हो गया",
     "daruriExpired": "वक़्त ख़त्म हो गया — इसे क़ज़ा पढ़ें",
     "atPrayerBody": "{{prayer}} का समय हो गया है",
-    "nextEvent": "अगला: {{prayer}} {{time}} पर"
+    "nextEvent": "अगला: {{prayer}} {{time}} पर",
+    "skipAdhanAction": "अज़ान छोड़ें"
   },
   "locations": {
     "title": "सहेजी गई जगहें",

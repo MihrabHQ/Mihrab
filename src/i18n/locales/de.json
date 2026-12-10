@@ -929,7 +929,8 @@
     "daruriEnded": "Die erste Zeit endete um {{until}}",
     "daruriExpired": "Die Zeit ist vorbei — bete sie als Qada",
     "atPrayerBody": "Es ist Zeit für {{prayer}}",
-    "nextEvent": "Als Nächstes: {{prayer}} um {{time}}"
+    "nextEvent": "Als Nächstes: {{prayer}} um {{time}}",
+    "skipAdhanAction": "Adhan auslassen"
   },
   "locations": {
     "title": "Gespeicherte Orte",

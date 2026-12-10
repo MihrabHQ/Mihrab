@@ -929,7 +929,8 @@
     "daruriEnded": "Waktu pertama berakhir {{until}}",
     "daruriExpired": "Waktunya telah habis — kerjakan sebagai qadha",
     "atPrayerBody": "Waktu {{prayer}} telah tiba",
-    "nextEvent": "Berikutnya: {{prayer}} pukul {{time}}"
+    "nextEvent": "Berikutnya: {{prayer}} pukul {{time}}",
+    "skipAdhanAction": "Lewati adzan"
   },
   "locations": {
     "title": "Lokasi tersimpan",

@@ -933,7 +933,8 @@
     "daruriEnded": "انتهى الوقت الاختياري في {{until}}",
     "daruriExpired": "انتهى الوقت — صلِّها قضاءً",
     "atPrayerBody": "حان وقت {{prayer}}",
-    "nextEvent": "التالي: {{prayer}} في {{time}}"
+    "nextEvent": "التالي: {{prayer}} في {{time}}",
+    "skipAdhanAction": "تخطَّ الأذان"
   },
   "locations": {
     "title": "المواقع المحفوظة",

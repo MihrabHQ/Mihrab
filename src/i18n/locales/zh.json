@@ -929,7 +929,8 @@
     "daruriEnded": "首选时段已于 {{until}} 结束",
     "daruriExpired": "时间已过——请作为盖达补礼",
     "atPrayerBody": "{{prayer}}时间到了",
-    "nextEvent": "下一个：{{prayer}} {{time}}"
+    "nextEvent": "下一个：{{prayer}} {{time}}",
+    "skipAdhanAction": "跳过宣礼"
   },
   "locations": {
     "title": "已保存的地点",

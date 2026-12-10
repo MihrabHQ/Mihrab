@@ -930,7 +930,8 @@
     "daruriEnded": "El primer tiempo acabó a las {{until}}",
     "daruriExpired": "El tiempo ha terminado: rézala como qada",
     "atPrayerBody": "Es la hora de {{prayer}}",
-    "nextEvent": "Siguiente: {{prayer}} a las {{time}}"
+    "nextEvent": "Siguiente: {{prayer}} a las {{time}}",
+    "skipAdhanAction": "Omitir adhan"
   },
   "locations": {
     "title": "Ubicaciones guardadas",

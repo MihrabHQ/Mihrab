@@ -194,6 +194,8 @@ export interface MihrabLiveActivityInterface {
   /** Forget the one-occurrence override and repaint the card without it.
    *  Optional: a JS bundle can outlive the native module that has it. */
   clearAlertOverride?(): Promise<void>;
+  /** Set it, for one occurrence, from outside the card (issue #152). Optional, as above. */
+  setAlertOverride?(epochMs: number, key: string, mode: string): Promise<void>;
   /** Whether Android will show the card as a Live Update. Optional, as above. */
   promotionStatus?(): Promise<LiveUpdatePromotion>;
   /** The system's Live Updates switch for this app. Optional, as above. */
@@ -239,6 +241,22 @@ export async function clearNativeAlertOverride(): Promise<void> {
     await getMihrabLiveActivityModule()?.clearAlertOverride?.();
   } catch (e) {
     console.warn('[liveActivity] clearAlertOverride failed', e);
+  }
+}
+
+/**
+ * Set the native half of the one-occurrence override — what the card's
+ * button reads — to match the JS half just written. Never throws, as above.
+ */
+export async function setNativeAlertOverride(
+  epochMs: number,
+  key: string,
+  mode: string,
+): Promise<void> {
+  try {
+    await getMihrabLiveActivityModule()?.setAlertOverride?.(epochMs, key, mode);
+  } catch (e) {
+    console.warn('[liveActivity] setAlertOverride failed', e);
   }
 }
 

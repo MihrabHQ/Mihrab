@@ -9,6 +9,7 @@ import { TurboModuleRegistry } from 'react-native';
 export interface Spec extends TurboModule {
   display(payloadJson: string): Promise<boolean>;
   displayV2(liveActivityJson: string): Promise<boolean>;
+  setAlertOverride(epochMs: number, key: string, mode: string): Promise<void>;
   clearAlertOverride(): Promise<void>;
   promotionStatus(): Promise<Object>;
   openPromotionSettings(): Promise<boolean>;
