@@ -106,10 +106,10 @@ jobs:
           moved=$(cat moved.txt)
           branch=methods-sync
           title="Methods: synced from mihrab-methods ${METHODS_SHA}${moved:+ ($moved)}"
-          # the commit is Hassan's: his name and address, from his own last commit here
+          # the maintainer's git identity, from his last commit here
           git fetch -q --depth=300 origin main
           ident=$(git log --author='^Hassan <' -1 --format='%an|%ae' origin/main)
-          [ -n "$ident" ] || { echo '::error::No commit of Hassan to take the name and address from.'; exit 1; }
+          [ -n "$ident" ] || { echo '::error::No commit by the maintainer to take the git identity from.'; exit 1; }
           git config user.name "${ident%%|*}"
           git config user.email "${ident##*|}"
           git checkout -q -B "$branch"
