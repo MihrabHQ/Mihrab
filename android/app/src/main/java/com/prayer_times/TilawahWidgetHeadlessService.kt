@@ -124,8 +124,11 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
       // The player is set up from here when this tap is the listen's first
       // (react-native-track-player refuses that with no activity in front,
       // unless told this is a widget's tap; see the patch).
-      com.doublesymmetry.trackplayer.module.MusicModule.allowBackgroundSetupUntil =
-        android.os.SystemClock.elapsedRealtime() + BACKGROUND_SETUP_WINDOW_MS
+      // Never shortened: a connected car holds it open (MihrabMediaBrowserService).
+      com.doublesymmetry.trackplayer.module.MusicModule.allowBackgroundSetupUntil = maxOf(
+        com.doublesymmetry.trackplayer.module.MusicModule.allowBackgroundSetupUntil,
+        android.os.SystemClock.elapsedRealtime() + BACKGROUND_SETUP_WINDOW_MS,
+      )
       try {
         context.startService(intent)
       } catch (refused: IllegalStateException) {

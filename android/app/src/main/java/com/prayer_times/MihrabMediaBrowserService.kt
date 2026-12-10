@@ -9,6 +9,7 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.util.Log
 import androidx.media.MediaBrowserServiceCompat
 import androidx.media.utils.MediaConstants
+import com.doublesymmetry.trackplayer.module.MusicModule
 import com.doublesymmetry.trackplayer.service.MusicService
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactInstanceEventListener
@@ -70,6 +71,14 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
           artist = extras?.getString(MediaStore.EXTRA_MEDIA_ARTIST),
         )
     }
+    // For as long as a car is connected the player may be set up with no
+    // activity in front, however long JavaScript takes to start: the
+    // widget's ten seconds are the time Android gives a foreground service
+    // to start, and this setup needs none (the player's service is bound
+    // when its start is refused; see the react-native-track-player patch).
+    // Found on the Automotive emulator, where a cold start outran them and
+    // the car was left waiting for a session that never came.
+    MusicModule.allowBackgroundSetupUntil = Long.MAX_VALUE
     val token = MusicService.carToken
     if (token != null) {
       adopt(token)
@@ -92,6 +101,7 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
   override fun onDestroy() {
     if (instance === this) instance = null
     MusicService.onCarSession = null
+    MusicModule.allowBackgroundSetupUntil = 0L
     super.onDestroy()
   }
 
@@ -116,9 +126,11 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
       // The car's own search box, answered from the catalogue (onSearch).
       putBoolean(MediaConstants.BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED, true)
       // Lists throughout: there is no artwork to tell 114 tiles apart.
+      // Folders as a category list: their icons are drawn as icons, tinted
+      // by the car, and not as artwork.
       putInt(
         MediaConstants.DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_BROWSABLE,
-        MediaConstants.DESCRIPTION_EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+        MediaConstants.DESCRIPTION_EXTRAS_VALUE_CONTENT_STYLE_CATEGORY_LIST_ITEM,
       )
       putInt(
         MediaConstants.DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_PLAYABLE,

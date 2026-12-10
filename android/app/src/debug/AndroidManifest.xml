@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- Debug builds only: lets the Android Automotive emulator's media
+             centre treat this as a media app, to try the browser service
+             against a real car host. A release for cars with Google built
+             in is its own build (docs/android-auto-plan.md, phase 5). -->
+        <meta-data
+            android:name="com.android.automotive"
+            android:resource="@xml/automotive_app_desc" />
         <!-- Debug builds only: plays the car's part against
              MihrabMediaBrowserService, from adb. CarProbeReceiver.kt. -->
         <receiver

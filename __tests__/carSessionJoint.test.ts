@@ -72,6 +72,17 @@ describe('the browser service', () => {
     expect(read('src/car/carPlaybackTask.ts')).toMatch(/case 'prepare':\s*await preparePlayer\(\);\s*break;/);
   });
 
+  it('gives the player no deadline to be set up while a car is connected', () => {
+    // Found on the Automotive emulator: a cold start outran the widget's ten
+    // seconds, the setup was refused, and the car waited for a session forever.
+    expect(service).toContain('MusicModule.allowBackgroundSetupUntil = Long.MAX_VALUE');
+    expect(service).toContain('MusicModule.allowBackgroundSetupUntil = 0L');
+    // …and a widget's tap never shortens what the car holds open.
+    expect(read('android/app/src/main/java/com/prayer_times/TilawahWidgetHeadlessService.kt')).toMatch(
+      /allowBackgroundSetupUntil = maxOf\(\s*com\.doublesymmetry\.trackplayer\.module\.MusicModule\.allowBackgroundSetupUntil,/,
+    );
+  });
+
   it('answers only the car with anything', () => {
     expect(service).toMatch(/if \(!allowed\(this, clientPackageName, clientUid\)\) \{[\s\S]{0,200}BrowserRoot\(CarCatalogue\.EMPTY_ROOT, null\)/);
     // The package name is checked against the uid, not taken on trust.

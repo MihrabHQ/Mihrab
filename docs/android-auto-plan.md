@@ -364,5 +364,28 @@ before a build can be signed with it; a build with the entitlement and no
 grant fails in Xcode Cloud, so nothing of it can sit on main. Phase 5 is a
 separate build and listing.
 
+**Run against a real car host (2026-12-11): the Android Automotive
+emulator** (`mihrab_car`, API 36.1, its own media centre; the debug build
+opts in to it). Android Auto proper could not be run on an emulator: the
+Play image carries only a stub of it, which has to be updated from the Play
+Store with a Google account.
+
+- The car draws the tabs with their icons, the lists with their headings,
+  the search button, the playing screen and the mini player.
+- **A tap on a row with no activity of the app anywhere starts the listen**:
+  the system logs "Background started FGS: Allowed" (the app is bound by
+  the car's top app) and the player's service is in the foreground. This
+  was the first open point of phase 0.
+- Pause, play and next surah from the car's own buttons work.
+- Found and fixed: a cold start slower than the widget's ten-second window
+  had the player's setup refused, and the car waited for a session that
+  never came. A connected car now holds that window open.
+- Found and fixed: folders were drawn with made-up coloured tiles; they are
+  a category list with an icon now.
+- Seen, not fixed: the playing screen shows the title alone ("Al-Kahf · 1 /
+  110"), no reciter and no artwork, though the tracks carry both; and the
+  bar is the ayah's (4.3). Both are KotlinAudio's metadata, with the queue
+  and the custom buttons.
+
 **Next, in order:** the Desktop Head Unit run with the Pixel (the two open
 points above); time a release build's cold connection; then Play.

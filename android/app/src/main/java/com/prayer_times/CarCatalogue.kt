@@ -149,7 +149,9 @@ object CarCatalogue {
         .setMediaId(id)
         .setTitle(titleShown)
         .setSubtitle(subtitle.takeIf { it.isNotEmpty() })
-        .setIconUri(icon(context, r.optString("icon")))
+        // A folder with no icon of its own is drawn with the book: a car
+        // otherwise makes up a coloured tile with a music note for it.
+        .setIconUri(icon(context, r.optString("icon").ifEmpty { if (flags == MediaItem.FLAG_BROWSABLE) "ic_car_quran" else "" }))
         .setExtras(extras)
         .build(),
       flags,
