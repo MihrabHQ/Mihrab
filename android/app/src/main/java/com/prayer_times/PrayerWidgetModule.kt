@@ -456,6 +456,19 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /**
+   * What the car is told when a listen could not start (no connection and
+   * nothing downloaded), in the app's language; null once one has.
+   */
+  override fun setAndroidCarError(message: String?, promise: Promise) {
+    try {
+      com.doublesymmetry.trackplayer.service.MusicService.carError(message)
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_CAR_ERROR", e.message, e)
+    }
+  }
+
   override fun setAndroidWidgetSky(bgHex: String?, accentHex: String?, promise: Promise) {
     try {
       reactContext

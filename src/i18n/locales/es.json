@@ -672,7 +672,12 @@
     "announcementNone": "Ninguno, pregúntame",
     "ramadanDateAnnounced": "{{date}} · anunciado por {{name}}",
     "hijriFromMaghrib": "Cambiar la fecha en el Magreb",
-    "hijriFromMaghribHelp": "El día de la Hégira comienza al ponerse el sol. Activado: la fecha de la Hégira en la pantalla Hoy, en los widgets y en la actividad en directo pasa al día siguiente en el Magreb. Desactivado: cambia a medianoche. La tabla del mes, el registro y los recordatorios de ayuno conservan la fecha propia de cada día, y las noches de Ramadán empiezan en el Magreb en ambos casos."
+    "hijriFromMaghribHelp": "El día de la Hégira comienza al ponerse el sol. Activado: la fecha de la Hégira en la pantalla Hoy, en los widgets y en la actividad en directo pasa al día siguiente en el Magreb. Desactivado: cambia a medianoche. La tabla del mes, el registro y los recordatorios de ayuno conservan la fecha propia de cada día, y las noches de Ramadán empiezan en el Magreb en ambos casos.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilawah está entre las aplicaciones multimedia de tu coche: continúa donde lo dejaste, elige una sura, un juz o un recitador, o pídelo por voz («Reproduce la sura Yasin»). Nada suena hasta que lo eliges.",
+    "androidAutoUnknownSources": "¿Instalada desde F-Droid o GitHub? En los ajustes de Android Auto del teléfono, toca diez veces el número de versión, abre Ajustes de desarrollador en el menú y activa «Fuentes desconocidas».",
+    "androidAutoNextPrayer": "Mostrar la próxima oración",
+    "androidAutoNextPrayerHelp": "Una fila en la parte superior de Tilawah en el coche con la próxima oración y su hora."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",
@@ -3830,5 +3835,10 @@
     "fewer": "Menos minutos para {{prayer}}",
     "rowName": "Iqama de {{prayer}}",
     "in": "en {{time}}"
+  },
+  "car": {
+    "passages": "Pasajes",
+    "reciterChosen": "Sonando ahora",
+    "errorNeedsDownload": "Sin conexión, y esta recitación no está descargada."
   }
 }

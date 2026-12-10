@@ -621,6 +621,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.hijriCalendar = coerceHijriCalendarId(parsed.hijriCalendar);
   merged.hijriAdjustDays = coerceHijriAdjust(parsed.hijriAdjustDays);
   merged.hijriDateFromMaghrib = parsed.hijriDateFromMaghrib === true;
+  merged.carShowNextPrayer = parsed.carShowNextPrayer === true;
   // The arithmetic year is close enough to say which rows are five years
   // old; it only decides what is pruned, never a date.
   merged.hijriUserMonthStarts = coerceUserMonthStarts(

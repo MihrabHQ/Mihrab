@@ -1,6 +1,6 @@
 # Tilāwah in the car: Android Auto plan
 
-Status: phase 0 done and the first of phase 1 built, 2026-12-10 (section 10).
+Status: phases 0 to 2 built, 2026-12-11, except what section 10 lists as not built.
 Not yet run against Android Auto itself: that needs the Desktop Head Unit
 and a phone with Android Auto on it.
 
@@ -331,10 +331,38 @@ Still open from phase 0, and only answerable with Android Auto itself:
 - The token when the player is destroyed and made again while the car stays
   connected: a browser service takes one token for its life.
 
-**Phase 1, so far:** the catalogue (`src/car/carCatalogue.ts`,
-`CarCatalogue.kt`), the ids (`carIds.ts`), the matcher for surahs and juz
-(`carSearch.ts`), the task (`carPlaybackTask.ts`), the browser service and
-its caller check (by package and uid; signatures are still to do).
+**Phases 1 and 2: built (2026-12-10/11), checked the same way.**
 
-**Next:** the Desktop Head Unit run; then the queue, errors, the Listen
-tab's suggestions and recents, and the Settings card.
+| Plan | State |
+|---|---|
+| Tabs: Tilawah, Quran, Hifz (when revision is due), Reciter | Built. `carTree` writes the whole tree; Kotlin draws rows and knows no ids. |
+| Carry on, what suits now, shuffle | Built. "Recently played" is not: the app keeps one place, not a history. |
+| Surahs under juz headings, juz, passages | Built. |
+| Hifz: today's portions on repeat | Built, one portion at a time. "All of today's revision" as one item is not: `playRange` plays one range. |
+| Reciters, chosen first, downloaded marked | Built. Choosing one restarts the listen where it is, in that voice. |
+| Completion on the surah being listened to | Built (`live.at`). |
+| Voice: surahs, juz, passages, "…by <reciter>", a reciter alone, empty query | Built (`carSearch.ts`, `playCarQuery`). |
+| The car's search box | Built, answered natively from an index in the tree (`CarCatalogue.search`). |
+| Errors | Built for the one case there is: not downloaded and no connection. |
+| Caller check | By package and uid. Signing certificates are not checked: the list would have to be Google's, typed from memory, and a wrong one locks the car out. What a spoofed caller could read is surah names and the listen's place. |
+| The system's media controls (resume after the app has gone) | Built: SystemUI is given the one row to resume and nothing else. |
+| Next-prayer row | Built, off by default (Settings > Devices > Android Auto). A clock time, not a countdown: the car reads a row once. Its times are lines that neither open nor play; whether a car draws such rows is not known. |
+| Settings card | Built, 13 languages. |
+| **Custom buttons on the playing screen** (repeat, ayah back/forward, speed, shuffle) | **Not built.** KotlinAudio owns the session's custom actions and rewrites them whenever the player's state changes; ours would be wiped. It needs the player's notification manager replaced, which is the "own Media3 player" project of section 8.1. Shuffle is a row instead. |
+| **The queue as surahs** | **Not built**, same reason: the queue the car shows is KotlinAudio's, which is the ayahs. |
+| The bar for ayah-by-ayah reciters (4.3) | Not decided: needs a head unit to see. |
+| The reciter's name as a link | Not built: the metadata is KotlinAudio's. |
+| Custom browse actions | Not built: not confirmed for Android Auto. |
+
+**Phase 3 (Play): prepared, not submitted.** See `docs/android-auto-play-checklist.md`.
+Submitting is a release and a form in the Play Console, and waits on the
+head-unit run.
+
+**Phase 4 (CarPlay) and phase 5 (cars with Google built in): not started.**
+CarPlay's audio app needs Apple's entitlement on the developer account
+before a build can be signed with it; a build with the entitlement and no
+grant fails in Xcode Cloud, so nothing of it can sit on main. Phase 5 is a
+separate build and listing.
+
+**Next, in order:** the Desktop Head Unit run with the Pixel (the two open
+points above); time a release build's cold connection; then Play.

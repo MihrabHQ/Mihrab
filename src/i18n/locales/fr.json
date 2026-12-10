@@ -672,7 +672,12 @@
     "announcementNone": "Aucune, me demander",
     "ramadanDateAnnounced": "{{date}} · annoncé par {{name}}",
     "hijriFromMaghrib": "Changer la date au Maghreb",
-    "hijriFromMaghribHelp": "Le jour hégirien commence au coucher du soleil. Activé : la date hégirienne de l’écran Aujourd’hui, des widgets et de l’activité en direct passe au jour suivant au Maghreb. Désactivé : elle change à minuit. Le tableau du mois, le journal et les rappels de jeûne gardent la date propre à chaque jour, et les nuits de Ramadan commencent au Maghreb dans les deux cas."
+    "hijriFromMaghribHelp": "Le jour hégirien commence au coucher du soleil. Activé : la date hégirienne de l’écran Aujourd’hui, des widgets et de l’activité en direct passe au jour suivant au Maghreb. Désactivé : elle change à minuit. Le tableau du mois, le journal et les rappels de jeûne gardent la date propre à chaque jour, et les nuits de Ramadan commencent au Maghreb dans les deux cas.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilawah figure parmi les applications multimédias de votre voiture : reprenez là où vous vous étiez arrêté, choisissez une sourate, un juz ou un récitateur, ou demandez à la voix (« Joue la sourate Yasin »). Rien ne se lance tant que vous ne l’avez pas choisi.",
+    "androidAutoUnknownSources": "Installée depuis F-Droid ou GitHub ? Dans les paramètres d’Android Auto sur le téléphone, touchez dix fois le numéro de version, ouvrez les Paramètres développeur dans le menu et activez « Sources inconnues ».",
+    "androidAutoNextPrayer": "Afficher la prochaine prière",
+    "androidAutoNextPrayerHelp": "Une ligne en haut de Tilawah dans la voiture avec la prochaine prière et son heure."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",
@@ -3830,5 +3835,10 @@
     "fewer": "Moins de minutes pour {{prayer}}",
     "rowName": "Iqama de {{prayer}}",
     "in": "dans {{time}}"
+  },
+  "car": {
+    "passages": "Passages",
+    "reciterChosen": "En cours",
+    "errorNeedsDownload": "Pas de connexion, et cette récitation n’est pas téléchargée."
   }
 }

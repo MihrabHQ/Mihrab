@@ -68,6 +68,8 @@ import {
   type ClockedTimings,
 } from '../utils/prayerTimes';
 import { setTodaysMaghrib } from '../hijri/islamicDay';
+import { setCarPrayerDays } from '../car/carNextPrayer';
+import { setCarShowsNextPrayer } from '../car/carCatalogue';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
 import { setHijriDateFromMaghrib, setHijriMaghrib } from '../hijri/hijriDayStart';
 import { applyAnnouncementSettings } from '../hijri/announcements';
@@ -346,6 +348,10 @@ export async function republishWidgetPayload(
       // existed, so failing here costs nothing that was working.
       setTodaysMaghrib(null);
     }
+
+    // The car's next-prayer row reads the same two days (car/carNextPrayer.ts).
+    setCarPrayerDays(window[0] ?? null, window[1] ?? null, now);
+    setCarShowsNextPrayer(settings.carShowNextPrayer === true);
 
     // The same instant for the Hijri date, which has a setting of its own
     // (`hijri/hijriDayStart`): published whether or not that is on, so

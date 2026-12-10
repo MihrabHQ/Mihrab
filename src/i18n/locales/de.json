@@ -671,7 +671,12 @@
     "announcementNone": "Keine, frag mich",
     "ramadanDateAnnounced": "{{date}} · verkündet von {{name}}",
     "hijriFromMaghrib": "Datum zum Maghrib wechseln",
-    "hijriFromMaghribHelp": "Der Hidschri-Tag beginnt bei Sonnenuntergang. Ein: Das Hidschri-Datum auf dem Heute-Bildschirm, in den Widgets und in der Live-Aktivität wechselt zum Maghrib auf den nächsten Tag. Aus: Es wechselt um Mitternacht. Monatstabelle, Protokoll und Fastenerinnerungen behalten das Datum des jeweiligen Tages, und die Nächte des Ramadan beginnen in beiden Fällen zum Maghrib."
+    "hijriFromMaghribHelp": "Der Hidschri-Tag beginnt bei Sonnenuntergang. Ein: Das Hidschri-Datum auf dem Heute-Bildschirm, in den Widgets und in der Live-Aktivität wechselt zum Maghrib auf den nächsten Tag. Aus: Es wechselt um Mitternacht. Monatstabelle, Protokoll und Fastenerinnerungen behalten das Datum des jeweiligen Tages, und die Nächte des Ramadan beginnen in beiden Fällen zum Maghrib.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilawah gehört zu den Medien-Apps in Ihrem Auto: dort weiterhören, wo Sie aufgehört haben, eine Sure, einen Dschuz oder einen Rezitator wählen oder per Sprache fragen („Spiele Sure Yasin“). Nichts wird abgespielt, bevor Sie es wählen.",
+    "androidAutoUnknownSources": "Von F-Droid oder GitHub installiert? Tippen Sie in den Android-Auto-Einstellungen auf dem Telefon zehnmal auf die Versionsnummer, öffnen Sie im Menü die Entwicklereinstellungen und aktivieren Sie „Unbekannte Quellen“.",
+    "androidAutoNextPrayer": "Nächstes Gebet anzeigen",
+    "androidAutoNextPrayerHelp": "Eine Zeile oben in Tilawah im Auto mit dem nächsten Gebet und seiner Zeit."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",
@@ -3827,5 +3832,10 @@
     "fewer": "Weniger Minuten für {{prayer}}",
     "rowName": "Iqama für {{prayer}}",
     "in": "in {{time}}"
+  },
+  "car": {
+    "passages": "Abschnitte",
+    "reciterChosen": "Läuft gerade",
+    "errorNeedsDownload": "Keine Verbindung, und diese Rezitation ist nicht heruntergeladen."
   }
 }

@@ -83,6 +83,10 @@ jest.mock('react-i18next', () => ({
 jest.mock('../src/screens/settings/GarminWatchCard', () => ({
   GarminWatchCard: () => null,
 }));
+// The same: a card of its own on the Devices page, with its own settings.
+jest.mock('../src/screens/settings/AndroidAutoCard', () => ({
+  AndroidAutoCard: () => null,
+}));
 
 jest.mock('../src/sync/folderAccess', () => ({
   ...jest.requireActual('../src/sync/folderAccess'),

@@ -671,7 +671,12 @@
     "announcementNone": "Hiçbiri, bana sor",
     "ramadanDateAnnounced": "{{date}} · {{name}} duyurdu",
     "hijriFromMaghrib": "Tarihi akşam namazında değiştir",
-    "hijriFromMaghribHelp": "Hicri gün güneş batınca başlar. Açık: Bugün ekranındaki, widget’lardaki ve Canlı Etkinlik’teki hicri tarih akşam namazında ertesi güne geçer. Kapalı: gece yarısı değişir. Ay tablosu, kayıt ve oruç hatırlatıcıları her günün kendi tarihini korur; Ramazan geceleri her iki durumda da akşam namazıyla başlar."
+    "hijriFromMaghribHelp": "Hicri gün güneş batınca başlar. Açık: Bugün ekranındaki, widget’lardaki ve Canlı Etkinlik’teki hicri tarih akşam namazında ertesi güne geçer. Kapalı: gece yarısı değişir. Ay tablosu, kayıt ve oruç hatırlatıcıları her günün kendi tarihini korur; Ramazan geceleri her iki durumda da akşam namazıyla başlar.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilavet, arabanızdaki medya uygulamaları arasında: kaldığınız yerden devam edin, bir sure, cüz veya kâri seçin ya da sesle isteyin (“Yasin Suresi’ni çal”). Siz seçmeden hiçbir şey çalmaz.",
+    "androidAutoUnknownSources": "F-Droid veya GitHub’dan mı yüklediniz? Telefonda Android Auto ayarlarında sürüm numarasına on kez dokunun, menüden Geliştirici ayarlarını açın ve “Bilinmeyen kaynaklar”ı etkinleştirin.",
+    "androidAutoNextPrayer": "Sonraki namazı göster",
+    "androidAutoNextPrayerHelp": "Arabada Tilavet’in en üstünde sonraki namazı ve vaktini gösteren bir satır."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
@@ -3827,5 +3832,10 @@
     "fewer": "{{prayer}} için daha az dakika",
     "rowName": "{{prayer}} kameti",
     "in": "{{time}} sonra"
+  },
+  "car": {
+    "passages": "Bölümler",
+    "reciterChosen": "Şimdi çalıyor",
+    "errorNeedsDownload": "Bağlantı yok ve bu tilavet indirilmemiş."
   }
 }

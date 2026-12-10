@@ -94,6 +94,7 @@ import { Chip } from '../components/controls';
 import { SYNC_CATEGORIES, type SyncCategory } from '../sync/snapshot';
 import { useScrollBottomInset } from '../navigation/pageBottom';
 import { GarminWatchCard } from './settings/GarminWatchCard';
+import { AndroidAutoCard } from './settings/AndroidAutoCard';
 import { SettingsGroup, SettingsLinkRow } from './settings/SettingsGroup';
 import { IS_WEB_APP } from '../config/webApp';
 import { useNavigation } from '@react-navigation/native';
@@ -710,6 +711,7 @@ export function SyncScreen() {
           </View>
           <BackupRow />
           <GarminWatchCard />
+          <AndroidAutoCard />
         </CenteredColumn>
       </ScrollView>
     );
@@ -1087,6 +1089,7 @@ export function SyncScreen() {
             device, so the Garmin watch (garmin/README.md) is here too.
             Android only; the card renders nothing anywhere else. */}
         <GarminWatchCard />
+        <AndroidAutoCard />
       </CenteredColumn>
       {dialog}
     </ScrollView>

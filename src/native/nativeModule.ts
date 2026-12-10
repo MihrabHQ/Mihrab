@@ -50,6 +50,7 @@ export const ANDROID_ONLY: Record<string, readonly string[]> = {
     'setAndroidPrayerWidgetDisplay',
     'setAndroidTilawahWidget',
     'setAndroidCarCatalogue',
+    'setAndroidCarError',
   ],
 };
 

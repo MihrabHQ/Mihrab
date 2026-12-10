@@ -3,50 +3,98 @@
  *
  * The car draws its own screens from a tree the app hands it, and it asks
  * for that tree from a service (`MihrabMediaBrowserService.kt`) that has to
- * answer with the app closed and no JavaScript running. So the words are
- * written here, whenever this JavaScript is alive, in the app's language,
- * and kept on the native side: the same arrangement as the widgets and the
- * Tilawah card (`widget/tilawahWidget.ts`), for the same reason.
+ * answer with the app closed and no JavaScript running. So the whole tree
+ * is written here, whenever this JavaScript is alive, in the app's
+ * language, and kept on the native side: the arrangement the widgets and
+ * the Tilawah card have (`widget/tilawahWidget.ts`), for the same reason.
  *
- * What is written is words and places only. Which rows exist and what their
- * ids are is the native side's (`CarCatalogue.kt`), from the same ids this
- * side plays (`carIds.ts`).
+ * Two documents, because they change at different rates:
+ *
+ *   tree   every folder and its rows. Changes with the language, the
+ *          reciter, what is downloaded, the hifz plan, the hour (what suits
+ *          now). Tens of kilobytes; written when it differs.
+ *   live   where the listen is: the Carry on row and how far through its
+ *          surah it has got. Changes at every ayah; a few hundred bytes.
+ *
+ * The native side draws rows as it is given them and knows nothing about
+ * what an id means; `carIds.ts` does, when one is played.
  *
  * docs/android-auto-plan.md has the whole design.
  */
 import { Platform } from 'react-native';
 import i18n from '../i18n';
 import { SURAHS } from '../quran/quran';
-import { surahName } from '../quran/surahName';
+import { surahName, usesArabicScript } from '../quran/surahName';
 import { ayahCountForRiwayah, pagesForRiwayah } from '../quran/pages';
 import { resolveRiwayah, type RiwayahId } from '../quran/riwayat';
 import { juzStarts } from '../quran/juzCheck';
 import { getQuranState, subscribeQuranState } from '../quran/quranState';
-import { findReciter } from '../quran/audio/reciters';
+import { findReciter, sortedReciters } from '../quran/audio/reciters';
+import { downloadedReciters } from '../quran/audio/audioStore';
+import { listenSuggestions } from '../quran/audio/listenSuggestions';
 import {
   getListenProgress,
   loadListenProgress,
   subscribeListenProgress,
 } from '../quran/audio/listenProgress';
+import { dayOf, portionSpan, todaysRevision } from '../quran/hifz';
+import { todaysMaghrib } from '../hijri/islamicDay';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { quiet } from '../utils/quiet';
+import {
+  CAR_ID_RESUME,
+  CAR_ID_SHUFFLE,
+  carHifzId,
+  carJuzId,
+  carPassageId,
+  carReciterId,
+  carSurahId,
+} from './carIds';
+import { carSearchIndex } from './carSearch';
+import { carNextPrayerRows } from './carNextPrayer';
+
+/** A row. `k`: 'play' is something to play, 'dir' a folder (its id is a key of `nodes`), 'info' a line to read. */
+export type CarRow = {
+  id: string;
+  k: 'play' | 'dir' | 'info';
+  /** Title, and a second line. */
+  t: string;
+  s?: string;
+  /** Rows that follow one another under one heading share it. */
+  g?: string;
+  /** Downloaded: the audio is on the phone. */
+  d?: 1;
+};
 
 /** As `CarCatalogue.kt` reads it. Add fields; never rename one. */
-export type CarCatalogue = {
-  v: 1;
-  /** The tabs' names. */
-  tabs: { listen: string; quran: string };
-  /** The folders under Qur'an. */
-  folders: { surahs: string; juz: string };
-  /** "Carry on listening", and where: null before any listen. */
-  resume: { title: string; subtitle: string } | null;
-  /** What Carry on is called when there is nothing to carry on: it starts Al-Fātiḥah. */
-  start: { title: string; subtitle: string };
-  /** The 114, in order: name, and a second line. */
-  surahs: { t: string; s: string }[];
-  /** The 30, in order: "Juz 1", and the surah it opens in. */
-  juz: { t: string; s: string }[];
+export type CarTree = {
+  v: 2;
+  /** The tabs, in order; at most four. `icon` is a drawable's name. */
+  tabs: { id: string; t: string; icon: string }[];
+  /** Every folder's rows, by the folder's id. */
+  nodes: Record<string, CarRow[]>;
+  /** Names a row can be found by, folded, and the row's id (`carSearchIndex`). */
+  search: [string, string][];
+  /** The headings search results are put under, by the first letter of an id. */
+  kinds: Record<string, string>;
 };
+
+export type CarLive = {
+  v: 2;
+  /** "Carry on listening" and where; before any listen, the row that starts Al-Fātiḥah. */
+  resume: { t: string; s: string };
+  /** The surah the listen is in and how far through it, 0…1: its row shows it. */
+  at: { id: string; p: number } | null;
+};
+
+export const TAB_LISTEN = 'tab:listen';
+export const TAB_QURAN = 'tab:quran';
+export const TAB_HIFZ = 'tab:hifz';
+export const TAB_RECITERS = 'tab:reciters';
+export const DIR_SURAHS = 'dir:surahs';
+export const DIR_JUZ = 'dir:juz';
+export const DIR_PASSAGES = 'dir:passages';
+export const DIR_PRAYERS = 'dir:prayers';
 
 /**
  * Where each juz begins, in Ḥafṣ's count: the thirty boundaries every
@@ -78,78 +126,218 @@ function juzStartsFor(riwayah: RiwayahId): { surah: number; ayah: number }[] {
   return juzStarts(pagesForRiwayah(riwayah));
 }
 
-const t = (key: string, defaultValue: string, opts: Record<string, unknown> = {}) =>
-  String(i18n.t(key, { defaultValue, ...opts }));
-
-export function carCatalogue(): CarCatalogue {
-  const prefs = getQuranState().prefs;
-  const language = i18n.language;
-  const riwayah = resolveRiwayah(prefs.riwayah);
-  const reciter = findReciter(prefs.reciterId);
-  const place = getListenProgress();
-
-  const name = (surah: number) => surahName(SURAHS[surah - 1] ?? SURAHS[0], language);
-  const ayahOf = (ayah: number, total: number) =>
-    t('quran.tilawahAyahOf', 'Ayah {{done}} of {{total}}', { done: ayah, total });
-
-  const starts = juzStartsFor(riwayah);
-
-  return {
-    v: 1,
-    tabs: {
-      listen: t('quran.listenTitle', 'Tilawah'),
-      quran: t('nav.quran', 'Quran'),
-    },
-    folders: {
-      surahs: t('quran.tabSurah', 'Surah'),
-      juz: t('quran.tabJuz', 'Juz'),
-    },
-    resume: place
-      ? {
-          title: t('quran.tilawahContinueListening', 'Carry on listening'),
-          subtitle: `${name(place.surah)} · ${ayahOf(
-            place.ayah,
-            ayahCountForRiwayah(place.riwayah ?? riwayah, place.surah),
-          )} · ${findReciter(place.reciterId || prefs.reciterId).name}`,
-        }
-      : null,
-    start: {
-      title: name(1),
-      subtitle: reciter.name,
-    },
-    surahs: SURAHS.map(s => ({
-      t: `${s.number}. ${surahName(s, language)}`,
-      s: t('quran.ayahCount', '{{count}} ayahs', {
-        count: ayahCountForRiwayah(riwayah, s.number),
-      }),
-    })),
-    juz: starts.map((at, i) => ({
-      t: t('quran.juzLabel', 'Juz {{juz}}', { juz: i + 1 }),
-      s: `${name(at.surah)} ${at.surah}:${at.ayah}`,
-    })),
-  };
-}
-
 /** Where a juz begins, in the reader's own muṣḥaf: what `j:N` plays from. */
 export function carJuzStart(juz: number): { surah: number; ayah: number } | null {
   return juzStartsFor(resolveRiwayah(getQuranState().prefs.riwayah))[juz - 1] ?? null;
 }
 
-let lastWritten: string | null = null;
-let queued = false;
+const t = (key: string, defaultValue: string, opts: Record<string, unknown> = {}) =>
+  String(i18n.t(key, { defaultValue, ...opts }));
 
-/** Write the catalogue now, if it changed. */
-export async function publishCarCatalogue(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+const nameOf = (surah: number) => surahName(SURAHS[surah - 1] ?? SURAHS[0], i18n.language);
+
+/**
+ * The tree for `now`. `downloaded`: the reciters with audio on the phone
+ * (their ids), read off disk by the caller. `showNextPrayer`: the reader's
+ * switch (Settings › Devices › Android Auto).
+ */
+export function carTree(
+  now: Date = new Date(),
+  downloaded: ReadonlySet<string> = new Set(),
+  showNextPrayer = false,
+): CarTree {
+  const state = getQuranState();
+  const prefs = state.prefs;
+  const riwayah = resolveRiwayah(prefs.riwayah);
+  const chosen = findReciter(prefs.reciterId);
+  const arabic = usesArabicScript(i18n.language);
+  const juzLabel = (juz: number) => t('quran.juzLabel', 'Juz {{juz}}', { juz });
+  const ayahs = (surah: number) =>
+    t('quran.ayahCount', '{{count}} ayahs', { count: ayahCountForRiwayah(riwayah, surah) });
+
+  // ── Listen ────────────────────────────────────────────────────────────
+  const listen: CarRow[] = [];
+  const prayers = showNextPrayer ? carNextPrayerRows(now) : null;
+  if (prayers) listen.push(prayers.row);
+  // The Carry on row is the live document's; this is its place in the list.
+  listen.push({ id: CAR_ID_RESUME, k: 'play', t: nameOf(1), s: chosen.name });
+  const forNow = t('hifz.suggested', 'Suggested');
+  for (const s of listenSuggestions(now, todaysMaghrib())) {
+    listen.push({
+      id: s.to ? carPassageId({ surah: s.surah, ayah: s.ayah }, s.to) : carSurahId(s.surah, s.ayah),
+      k: 'play',
+      t: s.titleKey ? t(s.titleKey, s.titleDefault ?? nameOf(s.surah)) : nameOf(s.surah),
+      s: t(s.reasonKey, s.reasonDefault),
+      g: forNow,
+    });
+  }
+  listen.push({ id: CAR_ID_SHUFFLE, k: 'play', t: t('quran.tilawahShuffle', 'Shuffle surahs'), s: chosen.name });
+
+  // ── Qur'an ────────────────────────────────────────────────────────────
+  const surahs: CarRow[] = SURAHS.map(s => ({
+    id: carSurahId(s.number),
+    k: 'play',
+    t: `${s.number}. ${surahName(s, i18n.language)}`,
+    s: ayahs(s.number),
+    g: juzLabel(s.juz),
+  }));
+  const juz: CarRow[] = juzStartsFor(riwayah).map((at, i) => ({
+    id: carJuzId(i + 1),
+    k: 'play',
+    t: juzLabel(i + 1),
+    s: `${nameOf(at.surah)} ${at.surah}:${at.ayah}`,
+  }));
+  // Proper names, as the surahs' are: Arabic for an Arabic-script reader,
+  // the usual Latin spelling otherwise.
+  const passages: CarRow[] = [
+    { id: carSurahId(1), k: 'play', t: nameOf(1), s: ayahs(1) },
+    {
+      id: carPassageId({ surah: 2, ayah: 255 }, { surah: 2, ayah: 255 }),
+      k: 'play',
+      t: arabic ? 'آية الكرسي' : 'Ayat al-Kursi',
+      s: `${nameOf(2)} 2:255`,
+    },
+    {
+      id: carPassageId({ surah: 2, ayah: 285 }, { surah: 2, ayah: 286 }),
+      k: 'play',
+      t: `${nameOf(2)} 285–286`,
+      s: `2:285 – 2:286`,
+    },
+    {
+      id: carPassageId({ surah: 112, ayah: 1 }, { surah: 114, ayah: 6 }),
+      k: 'play',
+      t: `${nameOf(112)} · ${nameOf(113)} · ${nameOf(114)}`,
+      s: `112 – 114`,
+    },
+  ];
+
+  // ── Hifz: today's revision, each portion round and round ─────────────
+  const hifz: CarRow[] = [];
+  if (state.hifz && state.hifz.portions.length > 0) {
+    const today = todaysRevision(state.hifz, dayOf(now.getTime()));
+    for (const p of today.shown) {
+      const span = portionSpan(p);
+      const title = span.wholeSurah
+        ? nameOf(span.surah)
+        : span.surah === span.endSurah
+          ? `${nameOf(span.surah)} ${span.from}–${span.to}`
+          : `${nameOf(span.surah)} ${span.from} – ${nameOf(span.endSurah)} ${span.to}`;
+      hifz.push({
+        id: carHifzId({ surah: span.surah, ayah: span.from }, { surah: span.endSurah, ayah: span.to }),
+        k: 'play',
+        t: title,
+        s: chosen.name,
+        g: t('hifz.today', 'Revise today'),
+      });
+    }
+  }
+
+  // ── Reciters: the chosen one, then what is on the phone, then the rest ─
+  const rank = (id: string) => (id === chosen.id ? 0 : downloaded.has(id) ? 1 : 2);
+  const reciters: CarRow[] = sortedReciters(undefined, riwayah)
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => rank(a.r.id) - rank(b.r.id) || a.i - b.i)
+    .map(({ r }) => ({
+      id: carReciterId(r.id),
+      k: 'play' as const,
+      t: arabic && r.arabicName ? r.arabicName : r.name,
+      ...(r.id === chosen.id ? { s: t('car.reciterChosen', 'Playing now') } : {}),
+      ...(downloaded.has(r.id) ? { d: 1 as const } : {}),
+    }));
+
+  const tabs: CarTree['tabs'] = [
+    { id: TAB_LISTEN, t: t('quran.listenTitle', 'Tilawah'), icon: 'ic_car_listen' },
+    { id: TAB_QURAN, t: t('nav.quran', 'Quran'), icon: 'ic_car_quran' },
+  ];
+  // Hifz has a tab of its own for someone revising today; nobody else is
+  // shown an empty one.
+  if (hifz.length > 0) tabs.push({ id: TAB_HIFZ, t: t('hifz.title', 'Hifz'), icon: 'ic_car_hifz' });
+  tabs.push({ id: TAB_RECITERS, t: t('quran.reciter', 'Reciter'), icon: 'ic_car_reciter' });
+
+  return {
+    v: 2,
+    tabs,
+    nodes: {
+      [TAB_LISTEN]: listen,
+      [TAB_QURAN]: [
+        { id: DIR_SURAHS, k: 'dir', t: t('quran.tabSurah', 'Surah') },
+        { id: DIR_JUZ, k: 'dir', t: t('quran.tabJuz', 'Juz') },
+        { id: DIR_PASSAGES, k: 'dir', t: t('car.passages', 'Passages') },
+      ],
+      [DIR_SURAHS]: surahs,
+      [DIR_JUZ]: juz,
+      [DIR_PASSAGES]: passages,
+      [TAB_HIFZ]: hifz,
+      [TAB_RECITERS]: reciters,
+      ...(prayers ? { [DIR_PRAYERS]: prayers.times } : {}),
+    },
+    search: carSearchIndex(),
+    kinds: {
+      s: t('quran.tabSurah', 'Surah'),
+      j: t('quran.tabJuz', 'Juz'),
+      p: t('car.passages', 'Passages'),
+      r: t('quran.reciter', 'Reciter'),
+    },
+  };
+}
+
+export function carLive(): CarLive {
+  const prefs = getQuranState().prefs;
+  const riwayah = resolveRiwayah(prefs.riwayah);
+  const place = getListenProgress();
+  if (!place) {
+    return { v: 2, resume: { t: nameOf(1), s: findReciter(prefs.reciterId).name }, at: null };
+  }
+  const total = ayahCountForRiwayah(place.riwayah ?? riwayah, place.surah);
+  return {
+    v: 2,
+    resume: {
+      t: t('quran.tilawahContinueListening', 'Carry on listening'),
+      s: `${nameOf(place.surah)} · ${t('quran.tilawahAyahOf', 'Ayah {{done}} of {{total}}', {
+        done: place.ayah,
+        total,
+      })} · ${findReciter(place.reciterId || prefs.reciterId).name}`,
+    },
+    at: { id: carSurahId(place.surah), p: total > 0 ? Math.min(1, Math.max(0, (place.ayah - 1) / total)) : 0 },
+  };
+}
+
+let lastTree: string | null = null;
+let lastLive: string | null = null;
+let queued = false;
+let showNextPrayer = false;
+
+/** The reader's switch for the next-prayer row; the tree is written again when it moves. */
+export function setCarShowsNextPrayer(on: boolean): void {
+  if (showNextPrayer === on) return;
+  showNextPrayer = on;
+  schedule();
+}
+
+async function write(part: 'tree' | 'live', json: string): Promise<void> {
   const native = getPrayerWidgetModule();
   if (typeof native?.setAndroidCarCatalogue !== 'function') return;
+  await native.setAndroidCarCatalogue(`{"${part}":${json}}`);
+}
+
+/** Write whichever of the two documents changed. */
+export async function publishCarCatalogue(): Promise<void> {
+  if (Platform.OS !== 'android') return;
   try {
-    const json = JSON.stringify(carCatalogue());
-    if (json === lastWritten) return;
-    lastWritten = json;
-    await native.setAndroidCarCatalogue(json);
+    const live = JSON.stringify(carLive());
+    if (live !== lastLive) {
+      lastLive = live;
+      await write('live', live);
+    }
+    const downloaded = new Set(Object.keys(await downloadedReciters().catch(() => ({}))));
+    const tree = JSON.stringify(carTree(new Date(), downloaded, showNextPrayer));
+    if (tree !== lastTree) {
+      lastTree = tree;
+      await write('tree', tree);
+    }
   } catch (quietError) {
-    lastWritten = null;
+    lastTree = null;
+    lastLive = null;
     quiet('car/carCatalogue', quietError);
   }
 }
@@ -179,7 +367,9 @@ export function startCarCatalogueSync(): void {
 
 /** For tests. */
 export function _resetCarCatalogueForTests(): void {
-  lastWritten = null;
+  lastTree = null;
+  lastLive = null;
   queued = false;
   started = false;
+  showNextPrayer = false;
 }

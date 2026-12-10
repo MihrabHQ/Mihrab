@@ -671,7 +671,12 @@
     "announcementNone": "Tidak ada, tanya saya",
     "ramadanDateAnnounced": "{{date}} · diumumkan oleh {{name}}",
     "hijriFromMaghrib": "Ganti tanggal saat Maghrib",
-    "hijriFromMaghribHelp": "Hari Hijriah dimulai saat matahari terbenam. Aktif: tanggal Hijriah di layar Hari Ini, widget, dan Aktivitas Langsung berpindah ke hari berikutnya saat Maghrib. Nonaktif: tanggal berganti pada tengah malam. Tabel bulanan, Catatan, dan pengingat puasa tetap memakai tanggal masing-masing hari, dan malam-malam Ramadan tetap dimulai saat Maghrib."
+    "hijriFromMaghribHelp": "Hari Hijriah dimulai saat matahari terbenam. Aktif: tanggal Hijriah di layar Hari Ini, widget, dan Aktivitas Langsung berpindah ke hari berikutnya saat Maghrib. Nonaktif: tanggal berganti pada tengah malam. Tabel bulanan, Catatan, dan pengingat puasa tetap memakai tanggal masing-masing hari, dan malam-malam Ramadan tetap dimulai saat Maghrib.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilawah ada di antara aplikasi media di mobil Anda: lanjutkan dari tempat Anda berhenti, pilih surah, juz atau qari, atau minta dengan suara (“Putar Surah Yasin”). Tidak ada yang diputar sebelum Anda memilihnya.",
+    "androidAutoUnknownSources": "Dipasang dari F-Droid atau GitHub? Di pengaturan Android Auto pada ponsel, ketuk nomor versi sepuluh kali, buka Setelan developer dari menu, lalu aktifkan “Sumber tidak dikenal”.",
+    "androidAutoNextPrayer": "Tampilkan salat berikutnya",
+    "androidAutoNextPrayerHelp": "Satu baris di bagian atas Tilawah di mobil berisi salat berikutnya dan waktunya."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
@@ -3827,5 +3832,10 @@
     "fewer": "Kurangi menit untuk {{prayer}}",
     "rowName": "Iqamah {{prayer}}",
     "in": "dalam {{time}}"
+  },
+  "car": {
+    "passages": "Bagian pilihan",
+    "reciterChosen": "Sedang diputar",
+    "errorNeedsDownload": "Tidak ada koneksi, dan tilawah ini belum diunduh."
   }
 }

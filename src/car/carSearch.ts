@@ -12,8 +12,8 @@
  * people say that the romanized names do not contain are listed by hand.
  */
 import { SURAHS } from '../quran/quran';
-import { foldForSearch } from '../quran/audio/reciters';
-import { carJuzId, carSurahId } from './carIds';
+import { foldForSearch, playableReciters } from '../quran/audio/reciters';
+import { carJuzId, carPassageId, carReciterId, carSurahId } from './carIds';
 
 /** Spellings heard for a surah that folding its names does not reach. */
 const ALSO: Readonly<Record<number, readonly string[]>> = {
@@ -33,6 +33,18 @@ const ALSO: Readonly<Record<number, readonly string[]>> = {
 /** Words that say what kind of thing is meant, not which one. */
 const NOISE = /\b(play|the|holy|quran|qur'?an|koran|surah|sura|surat|sorah|chapter|recitation|of|from|please)\b/gi;
 const NOISE_AR = /(سورة|سوره|القرآن|القران|الكريم|شغل|تشغيل)/g;
+
+/** Passages asked for by a name of their own. */
+const PASSAGES: ReadonlyArray<{ id: string; names: readonly string[] }> = [
+  {
+    id: carPassageId({ surah: 2, ayah: 255 }, { surah: 2, ayah: 255 }),
+    names: ['ayat al kursi', 'ayatul kursi', 'ayat ul kursi', 'ayatul kursiy', 'ayat kursi', 'kursi', 'throne verse', 'آية الكرسي', 'الكرسي'],
+  },
+  {
+    id: carPassageId({ surah: 112, ayah: 1 }, { surah: 114, ayah: 6 }),
+    names: ['three quls', '3 quls', 'the quls', 'muawwidhat', 'muawwidhatayn', 'المعوذات'],
+  },
+];
 
 type Entry = { key: string; surah: number };
 
@@ -56,6 +68,38 @@ const latinDigits = (s: string) =>
   s.replace(ARABIC_DIGITS, d => String(d.charCodeAt(0) - 0x0660));
 
 /**
+ * Every name a row can be found by, folded, with the row's id: what the
+ * car's own search box is answered from with no JavaScript running
+ * (`CarCatalogue.kt` folds the typed words the same way and compares).
+ */
+export function carSearchIndex(): [string, string][] {
+  const out: [string, string][] = [];
+  for (const p of PASSAGES) for (const n of p.names) out.push([foldForSearch(n), p.id]);
+  for (const e of entries()) out.push([e.key, carSurahId(e.surah)]);
+  for (const r of playableReciters()) {
+    for (const n of [r.name, r.arabicName, ...(r.aliases ?? [])]) {
+      const key = foldForSearch(n ?? '');
+      if (key) out.push([key, carReciterId(r.id)]);
+    }
+  }
+  return out;
+}
+
+/** The reciter a name means, or null: the whole name, or any one word of it of four letters or more. */
+export function carReciterForQuery(artist: string | null | undefined): string | null {
+  const q = foldForSearch(String(artist ?? ''));
+  if (q.length < 3) return null;
+  const all = playableReciters();
+  const names = (r: (typeof all)[number]) =>
+    [r.name, r.arabicName, ...(r.aliases ?? [])].map(n => foldForSearch(n ?? '')).filter(Boolean);
+  const exact = all.find(r => names(r).includes(q));
+  if (exact) return exact.id;
+  if (q.length < 4) return null;
+  const part = all.find(r => names(r).some(n => n.includes(q)));
+  return part ? part.id : null;
+}
+
+/**
  * The media id a request means, or null. `title` is what the car took for
  * the title, when it sorted the words; it is tried before the whole query.
  */
@@ -74,6 +118,11 @@ export function carIdForQuery(query: string | null | undefined, title?: string |
     if (/juz['’ʼ]?\s*amm?a\b/i.test(text) || /جزء\s*عم/.test(text)) return carJuzId(30);
 
     const stripped = text.replace(NOISE, ' ').replace(NOISE_AR, ' ').trim();
+
+    // A passage with a name of its own, before the surah it sits in.
+    const folded = foldForSearch(stripped);
+    const passage = PASSAGES.find(p => p.names.some(n => foldForSearch(n) === folded));
+    if (passage) return passage.id;
 
     // "surah 36", or a bare number once the noise is gone.
     const number = /^(\d{1,3})$/.exec(stripped);

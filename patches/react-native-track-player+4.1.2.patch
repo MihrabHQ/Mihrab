@@ -495,7 +495,7 @@ index b2409a0..97c140f 100644
      }
  }
 diff --git a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
-index afa6b0f..8597473 100644
+index afa6b0f..b17f546 100644
 --- a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 +++ b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 @@ -47,6 +47,137 @@ class MusicService : HeadlessJsTaskService() {
@@ -692,7 +692,7 @@ index afa6b0f..8597473 100644
      }
  
      @MainThread
-@@ -160,6 +314,95 @@ class MusicService : HeadlessJsTaskService() {
+@@ -160,6 +314,96 @@ class MusicService : HeadlessJsTaskService() {
          player.automaticallyUpdateNotificationMetadata = automaticallyUpdateNotificationMetadata
          observeEvents()
          setupForegrounding()
@@ -783,12 +783,13 @@ index afa6b0f..8597473 100644
 +        } catch (t: Throwable) {
 +            Timber.w(t, "the car: no playback preparer")
 +        }
++        carConnector = connector
 +        carToken = session.sessionToken
 +        onCarSession?.invoke(session.sessionToken)
      }
  
      @MainThread
-@@ -368,11 +611,13 @@ class MusicService : HeadlessJsTaskService() {
+@@ -368,11 +612,13 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun seekTo(seconds: Float) {
          player.seek((seconds * 1000).toLong(), TimeUnit.MILLISECONDS)
@@ -802,7 +803,7 @@ index afa6b0f..8597473 100644
      }
  
      @MainThread
-@@ -389,6 +634,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -389,6 +635,7 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun setRate(value: Float) {
          player.playbackSpeed = value
@@ -810,7 +811,7 @@ index afa6b0f..8597473 100644
      }
  
      @MainThread
-@@ -605,6 +851,10 @@ class MusicService : HeadlessJsTaskService() {
+@@ -605,6 +852,10 @@ class MusicService : HeadlessJsTaskService() {
          scope.launch {
              event.stateChange.collect {
                  emit(MusicEvents.PLAYBACK_STATE, getPlayerStateBundle(it))
@@ -821,7 +822,7 @@ index afa6b0f..8597473 100644
  
                  if (it == AudioPlayerState.ENDED && player.nextItem == null) {
                      emitQueueEndedEvent()
-@@ -621,6 +871,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -621,6 +872,7 @@ class MusicService : HeadlessJsTaskService() {
                          (it?.oldPosition ?: 0).toSeconds()
                      )
                  }
@@ -829,7 +830,7 @@ index afa6b0f..8597473 100644
              }
          }
  
-@@ -739,9 +990,28 @@ class MusicService : HeadlessJsTaskService() {
+@@ -739,9 +991,28 @@ class MusicService : HeadlessJsTaskService() {
          return bundle
      }
  
@@ -859,7 +860,7 @@ index afa6b0f..8597473 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, data?.let { Arguments.fromBundle(it) })
      }
-@@ -751,7 +1021,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -751,7 +1022,7 @@ class MusicService : HeadlessJsTaskService() {
          val payload = Arguments.createArray()
          data.forEach { payload.pushMap(Arguments.fromBundle(it)) }
  
@@ -868,7 +869,7 @@ index afa6b0f..8597473 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, payload)
      }
-@@ -804,6 +1074,10 @@ class MusicService : HeadlessJsTaskService() {
+@@ -804,6 +1075,11 @@ class MusicService : HeadlessJsTaskService() {
          }
  
          progressUpdateJob?.cancel()
@@ -876,10 +877,11 @@ index afa6b0f..8597473 100644
 +        // The session went with the player: the car's browser must not hand
 +        // out a token for it.
 +        carToken = null
++        carConnector = null
      }
  
      @MainThread
-@@ -811,7 +1085,29 @@ class MusicService : HeadlessJsTaskService() {
+@@ -811,7 +1087,53 @@ class MusicService : HeadlessJsTaskService() {
          val service = this@MusicService
      }
  
@@ -900,6 +902,30 @@ index afa6b0f..8597473 100644
 +        @JvmStatic
 +        @Volatile
 +        var onCarSession: ((android.support.v4.media.session.MediaSessionCompat.Token) -> Unit)? = null
++
++        @Volatile
++        private var carConnector: com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector? = null
++
++        /**
++         * Mihrab: what the session says went wrong — a listen that could
++         * not start — for the car to show, in the app's words; null clears
++         * it. The session's state becomes "error" while it stands.
++         */
++        @JvmStatic
++        fun carError(message: String?) {
++            val connector = carConnector ?: return
++            android.os.Handler(android.os.Looper.getMainLooper()).post {
++                try {
++                    if (message.isNullOrBlank()) connector.setCustomErrorMessage(null)
++                    else connector.setCustomErrorMessage(
++                        message,
++                        android.support.v4.media.session.PlaybackStateCompat.ERROR_CODE_APP_ERROR,
++                    )
++                } catch (t: Throwable) {
++                    Timber.w(t, "the car: the error could not be set")
++                }
++            }
++        }
 +
 +        /** Mihrab: where the car's "play this" goes. Set by the app's media browser. */
 +        @JvmStatic

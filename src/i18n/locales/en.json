@@ -671,7 +671,12 @@
     "announcementNone": "None, ask me",
     "ramadanDateAnnounced": "{{date}} · announced by {{name}}",
     "hijriFromMaghrib": "Change the date at Maghrib",
-    "hijriFromMaghribHelp": "The Hijri day begins at sunset. On, the Hijri date on the Today screen, the widgets and the Live Activity moves to the next day at Maghrib. Off, it changes at midnight. The month table, the Log and fasting reminders keep each day’s own date, and Ramadan’s nights begin at Maghrib either way."
+    "hijriFromMaghribHelp": "The Hijri day begins at sunset. On, the Hijri date on the Today screen, the widgets and the Live Activity moves to the next day at Maghrib. Off, it changes at midnight. The month table, the Log and fasting reminders keep each day’s own date, and Ramadan’s nights begin at Maghrib either way.",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "Tilawah is among the media apps in your car: carry on where you stopped, choose a surah, a juz or a reciter, or ask by voice (“Play Surah Yasin”). Nothing plays until you choose it.",
+    "androidAutoUnknownSources": "Installed from F-Droid or GitHub? In Android Auto’s settings on the phone, tap the version number ten times, open Developer settings from the menu and turn on “Unknown sources”.",
+    "androidAutoNextPrayer": "Show the next prayer",
+    "androidAutoNextPrayerHelp": "A row at the top of Tilawah in the car with the next prayer and its time."
   },
   "locationSetup": {
     "headline": "Set your location",
@@ -3827,5 +3832,10 @@
     "fewer": "Fewer minutes for {{prayer}}",
     "rowName": "{{prayer}} iqamah",
     "in": "in {{time}}"
+  },
+  "car": {
+    "passages": "Passages",
+    "reciterChosen": "Playing now",
+    "errorNeedsDownload": "No connection, and this recitation is not downloaded."
   }
 }

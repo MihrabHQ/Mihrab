@@ -671,7 +671,12 @@
     "announcementNone": "不跟随，询问我",
     "ramadanDateAnnounced": "{{date}} · {{name}}宣布",
     "hijriFromMaghrib": "在昏礼时更换日期",
-    "hijriFromMaghribHelp": "伊斯兰历的一天从日落开始。开启后，“今天”页面、小组件和实时活动中的伊历日期在昏礼时进入下一天；关闭时在午夜更换。月表、记录和斋戒提醒保留每一天自己的日期，斋月的夜晚无论如何都从昏礼开始。"
+    "hijriFromMaghribHelp": "伊斯兰历的一天从日落开始。开启后，“今天”页面、小组件和实时活动中的伊历日期在昏礼时进入下一天；关闭时在午夜更换。月表、记录和斋戒提醒保留每一天自己的日期，斋月的夜晚无论如何都从昏礼开始。",
+    "androidAutoTitle": "Android Auto",
+    "androidAutoHelp": "诵读已出现在车载媒体应用中：从上次停下的地方继续，选择章、卷或诵读者，或用语音请求（“播放雅辛章”）。在您选择之前不会播放任何内容。",
+    "androidAutoUnknownSources": "从 F-Droid 或 GitHub 安装？在手机的 Android Auto 设置中，连续点按版本号十次，从菜单打开“开发者设置”，然后开启“未知来源”。",
+    "androidAutoNextPrayer": "显示下一次礼拜",
+    "androidAutoNextPrayerHelp": "车内诵读页顶部的一行，显示下一次礼拜及其时间。"
   },
   "locationSetup": {
     "headline": "设置您的位置",
@@ -3827,5 +3832,10 @@
     "fewer": "减少{{prayer}}的分钟数",
     "rowName": "{{prayer}}伊卡麦",
     "in": "{{time}}后"
+  },
+  "car": {
+    "passages": "选段",
+    "reciterChosen": "正在播放",
+    "errorNeedsDownload": "没有网络连接，且此诵读尚未下载。"
   }
 }

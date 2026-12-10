@@ -67,6 +67,7 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
           "search",
           query = query,
           title = extras?.getString(MediaStore.EXTRA_MEDIA_TITLE),
+          artist = extras?.getString(MediaStore.EXTRA_MEDIA_ARTIST),
         )
     }
     val token = MusicService.carToken
@@ -100,11 +101,20 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
    * retry forever — with a root that has nothing under it.
    */
   override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot {
+    // The system's own media controls (the player kept in the shade after
+    // the app has gone) ask for the one thing to resume, and get it: a
+    // press there carries on the listen. They get nothing else.
+    if (clientPackageName == SYSTEM_UI && owns(this, clientPackageName, clientUid)) {
+      val recent = rootHints?.getBoolean(BrowserRoot.EXTRA_RECENT) == true
+      return BrowserRoot(if (recent) CarCatalogue.RECENT_ROOT else CarCatalogue.EMPTY_ROOT, null)
+    }
     if (!allowed(this, clientPackageName, clientUid)) {
       Log.i(TAG, "not the car: $clientPackageName")
       return BrowserRoot(CarCatalogue.EMPTY_ROOT, null)
     }
     val extras = Bundle().apply {
+      // The car's own search box, answered from the catalogue (onSearch).
+      putBoolean(MediaConstants.BROWSER_SERVICE_EXTRAS_KEY_SEARCH_SUPPORTED, true)
       // Lists throughout: there is no artwork to tell 114 tiles apart.
       putInt(
         MediaConstants.DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_BROWSABLE,
@@ -122,16 +132,40 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
     result.sendResult(CarCatalogue.children(this, parentId))
   }
 
+  /** What was typed into the car's search box, or the "search results" of what was said. */
+  override fun onSearch(query: String, extras: Bundle?, result: Result<MutableList<MediaItem>>) {
+    result.sendResult(CarCatalogue.search(this, query))
+  }
+
   companion object {
     private const val TAG = "MihrabCar"
 
     @Volatile
     private var instance: MihrabMediaBrowserService? = null
 
-    /** The words changed: a connected car reads every folder again. */
-    fun catalogueChanged() {
+    /**
+     * The rows changed: a connected car reads [folders] again, or with null
+     * every folder it may have open.
+     */
+    fun catalogueChanged(folders: List<String>?) {
       val service = instance ?: return
-      for (id in CarCatalogue.FOLDERS) service.notifyChildrenChanged(id)
+      for (id in folders ?: EVERY_FOLDER) service.notifyChildrenChanged(id)
+    }
+
+    /** As `src/car/carCatalogue.ts` names them. An id that is not open costs nothing to notify. */
+    private val EVERY_FOLDER = listOf(
+      CarCatalogue.ROOT, CarCatalogue.RECENT_ROOT,
+      "tab:listen", "tab:quran", "tab:hifz", "tab:reciters",
+      "dir:surahs", "dir:juz", "dir:passages", "dir:prayers",
+    )
+
+    private const val SYSTEM_UI = "com.android.systemui"
+
+    /** The name is the caller's claim; the uid is the system's word. */
+    private fun owns(context: Context, packageName: String, uid: Int): Boolean = try {
+      context.packageManager.getPackagesForUid(uid)?.contains(packageName) == true
+    } catch (t: Throwable) {
+      false
     }
 
     /** Android Auto, cars with Google built in, the Assistant and its car twin. */
@@ -151,14 +185,8 @@ class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
 
     fun allowed(context: Context, packageName: String, uid: Int): Boolean {
       if (uid == Process.myUid() || uid == Process.SYSTEM_UID) return true
-      // The name is the caller's claim; the uid is the system's word. A
-      // name that does not belong to the uid is nobody we know.
-      val owned = try {
-        context.packageManager.getPackagesForUid(uid)?.contains(packageName) == true
-      } catch (t: Throwable) {
-        false
-      }
-      if (!owned) return false
+      // A name that does not belong to the uid is nobody we know.
+      if (!owns(context, packageName, uid)) return false
       return packageName in CARS || (BuildConfig.DEBUG && packageName in TOOLS)
     }
   }
@@ -195,8 +223,10 @@ object CarPlayback {
     mediaId: String? = null,
     query: String? = null,
     title: String? = null,
+    artist: String? = null,
   ) {
     val extras = Bundle().apply {
+      artist?.let { putString("artist", it) }
       putString("action", action)
       mediaId?.let { putString("mediaId", it) }
       query?.let { putString("query", it) }

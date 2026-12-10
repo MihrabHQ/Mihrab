@@ -95,6 +95,17 @@ describe('the browser service', () => {
   });
 });
 
+describe('when a listen cannot start', () => {
+  it('the car is told through the session, in the app\u2019s words', () => {
+    expect(patch).toContain('connector.setCustomErrorMessage(null)');
+    expect(patch).toMatch(/connector\.setCustomErrorMessage\(\s*\+?\s*message,/);
+    const task = read('src/car/carPlaybackTask.ts');
+    expect(task).toMatch(/getPlaybackStatus\(\)\.needsDownload\s*\? String\(\s*i18n\.t\('car\.errorNeedsDownload'/);
+    // …and it is taken down when something plays.
+    expect(task).toMatch(/if \(errorShown && getPlaybackStatus\(\)\.playing\) void showCarError\(null\)/);
+  });
+});
+
 describe('the task', () => {
   it('is registered under the name the service starts', () => {
     expect(read('index.js')).toContain("AppRegistry.registerHeadlessTask('CarPlayback', () => carPlaybackTask);");

@@ -29,6 +29,7 @@ import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { bootMark } from '../boot/bootTimeline';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
 import { setHijriDateFromMaghrib } from '../hijri/hijriDayStart';
+import { setCarShowsNextPrayer } from '../car/carCatalogue';
 import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import {
@@ -636,7 +637,9 @@ export function PrayerSettingsProvider({
     setHijriDateFromMaghrib(settings.hijriDateFromMaghrib);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
+    setCarShowsNextPrayer(settings.carShowNextPrayer);
   }, [
+    settings.carShowNextPrayer,
     settings.hijriCalendar,
     settings.hijriAdjustDays,
     settings.hijriDateFromMaghrib,

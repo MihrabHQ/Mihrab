@@ -356,6 +356,12 @@ export type PrayerAppSettings = {
    */
   hijriDateFromMaghrib: boolean;
   /**
+   * Android Auto: a row at the head of the Tilawah tab with the next prayer
+   * and its time (`car/carNextPrayer.ts`). Off by default: it is the one
+   * thing Mihrab lists in the car that is not something to play.
+   */
+  carShowNextPrayer: boolean;
+  /**
    * Ramadan and Shawwal as the user confirmed them where they live
    * (`hijri/userMonthStarts.ts`), applied inside the Hijri conversion.
    * Empty until the app has asked and been answered.
@@ -994,6 +1000,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   hijriCalendar: 'tabular',
   hijriAdjustDays: 0,
   hijriDateFromMaghrib: false,
+  carShowNextPrayer: false,
   hijriUserMonthStarts: [],
   ramadanConfirmEdges: true,
   hijriAnnouncementAuthority: 'auto',

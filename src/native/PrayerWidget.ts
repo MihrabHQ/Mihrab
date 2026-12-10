@@ -81,6 +81,8 @@ export interface PrayerWidgetInterface {
    * (car/carCatalogue.ts). Absent on a binary older than the one that added it.
    */
   setAndroidCarCatalogue?(json: string | null): Promise<void>;
+  /** What the car shows when a listen could not start; null to clear it. */
+  setAndroidCarError?(message: string | null): Promise<void>;
   getAndroidPrayerWidgetDisplay?(): Promise<{
     textHex: string;
     showLocation: boolean;

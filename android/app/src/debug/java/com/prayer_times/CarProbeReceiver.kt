@@ -22,6 +22,7 @@ import android.util.Log
  *       --es browse root            the rows under an id (root, tab:quran, dir:surahs, …)
  *       --es play s:112             what tapping a row does
  *       --es search "surah yasin"   what saying it does ("" is a bare "play")
+ *       --es find "kahf"            what typing it into the car's search box lists
  *       --es transport pause        pause | play | next | previous | stop
  *
  * It is this app talking to itself (same uid), so it says nothing about who
@@ -50,8 +51,23 @@ class CarProbeReceiver : BroadcastReceiver() {
             override fun onChildrenLoaded(parentId: String, children: MutableList<MediaBrowserCompat.MediaItem>) {
               Log.i(TAG, "$parentId: ${children.size} rows")
               for (c in children.take(6) + children.takeLast(if (children.size > 6) 1 else 0)) {
+                val x = c.description.extras
                 Log.i(TAG, "  ${c.mediaId} | ${c.description.title} | ${c.description.subtitle ?: ""} | " +
-                  (if (c.isBrowsable) "folder" else "") + (if (c.isPlayable) "plays" else ""))
+                  (if (c.isBrowsable) "folder" else "") + (if (c.isPlayable) "plays" else "") +
+                  (x?.getString("android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT")?.let { " [$it]" } ?: "") +
+                  (if (x?.getLong("android.media.extra.DOWNLOAD_STATUS") == 2L) " downloaded" else "") +
+                  (if (x?.containsKey("androidx.media.MediaItem.Extras.COMPLETION_PERCENTAGE") == true) " ${x.getDouble("androidx.media.MediaItem.Extras.COMPLETION_PERCENTAGE")}" else ""))
+              }
+            }
+          })
+        }
+        intent.getStringExtra("find")?.let { q ->
+          b.search(q, null, object : MediaBrowserCompat.SearchCallback() {
+            override fun onSearchResult(query: String, extras: android.os.Bundle?, items: MutableList<MediaBrowserCompat.MediaItem>) {
+              Log.i(TAG, "find '$query': ${items.size} rows")
+              for (c in items.take(8)) {
+                val group = c.description.extras?.getString("android.media.browse.CONTENT_STYLE_GROUP_TITLE_HINT")
+                Log.i(TAG, "  ${c.mediaId} | ${c.description.title} | ${group ?: ""}")
               }
             }
           })
