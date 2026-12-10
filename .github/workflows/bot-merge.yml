@@ -7,7 +7,11 @@ name: Bot merge
 # A sync that raises a revision changes what the app prints and wants a
 # CHANGELOG line and a release: it waits. So does everything else.
 #
-# It merges as the Mihrab Automation App: a pull request that changes
+# The change goes on main as ONE COMMIT OF HASSAN'S, not through GitHub's
+# merge button: a squash merge is credited to whoever opened the pull request,
+# and commits here are Hassan's alone. The pull request is then closed.
+#
+# It pushes as the Mihrab Automation App: a pull request that changes
 # workflow files cannot be merged with the run's own token, and a merge by
 # the App starts CI on main. Without the App set up this does nothing.
 
@@ -18,7 +22,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   merge:
@@ -39,7 +42,16 @@ jobs:
         with:
           client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
           private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
-      - name: Merge
+      - uses: actions/checkout@v7
+        if: steps.apptoken.outputs.token != ''
+        with:
+          token: ${{ steps.apptoken.outputs.token }}
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+      # Not GitHub's merge button: a squash merge is credited to whoever opened the pull request (a
+      # bot). The change is put on main as one commit of Hassan's, and the pull request closed.
+      - name: Put it on main as Hassan's commit
         if: steps.apptoken.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.apptoken.outputs.token }}
@@ -55,6 +67,19 @@ jobs:
               case "$who" in mihrab-automation\[bot\]|github-actions\[bot\]) ;; *) echo "Not the sync's own: left."; exit 0 ;; esac
               # a moved revision is named in the title: "(bulgaria 1 → 2)"
               case "$title" in *'→'*) echo 'A revision moved: left for a person.' | tee -a "$GITHUB_STEP_SUMMARY"; exit 0 ;; esac ;;
+            *) exit 0 ;;
           esac
-          # only the commit CI ran on
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$num/merge" -f merge_method=squash -f sha="$SHA" -q .message | tee -a "$GITHUB_STEP_SUMMARY"
+          git fetch -q origin "$BRANCH"
+          # only the commit the checks ran on
+          [ "$(git rev-parse FETCH_HEAD)" = "$SHA" ] || { echo 'The branch moved after the checks: left for the next run.'; exit 0; }
+          ident=$(git log --author='^Hassan <' -1 --format='%an|%ae' origin/main)
+          [ -n "$ident" ] || { echo '::error::No commit of Hassan to take the name and address from.'; exit 1; }
+          export GIT_AUTHOR_NAME="${ident%%|*}" GIT_AUTHOR_EMAIL="${ident##*|}"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          git merge --squash -q FETCH_HEAD
+          git diff --cached --quiet && { echo 'Nothing to bring in.'; exit 0; }
+          git commit -q -m "$title"
+          git push -q origin HEAD:main
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$num" -f state=closed >/dev/null
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
+          echo "On main as $(git rev-parse --short HEAD), by $GIT_AUTHOR_NAME; pull request #$num closed." | tee -a "$GITHUB_STEP_SUMMARY"
