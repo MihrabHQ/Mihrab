@@ -62,8 +62,8 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
       # The tooling from main; the version and notes from the tag.
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.which.outputs.tag }}
           path: release
@@ -72,11 +72,11 @@ jobs:
             release-notes
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mihrab-microsoft-store
           path: store
