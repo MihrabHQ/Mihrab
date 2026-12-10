@@ -62,6 +62,7 @@ function QuranSurahScreenPage() {
     surahNumber,
     initialPage,
     scrollToAyah,
+    tafsirAyah,
     playFromAyah,
     sessionBookmarkId,
     sessionKhatmah,
@@ -289,6 +290,16 @@ function QuranSurahScreenPage() {
     },
     [inReview, navigation, toggleMode],
   );
+  /**
+   * The ayah of the day's tafsir (#154) is opened once: cleared from the
+   * route as soon as a reader has shown it, so a swap of readers, a fold or
+   * coming back to this screen does not open the sheet again.
+   */
+  const onTafsirShown = useCallback(() => {
+    navigation.setParams({ tafsirAyah: undefined });
+  }, [navigation]);
+  // Not under a review: its ayahs are hidden until checked.
+  const tafsirToOpen = inReview ? undefined : tafsirAyah;
 
   /**
    * THE MUṢḤAF IS KNOWN BEFORE THE FIRST PAGE IS CHOSEN.
@@ -340,6 +351,8 @@ function QuranSurahScreenPage() {
       surahNumber={surahNumber}
       // A review's page is its portion's first ayah, wherever the visit began.
       initialPage={review ? findPageForAyah(surahNumber, review.from, riwayah) : openPage}
+      tafsirAyah={tafsirToOpen}
+      onTafsirShown={onTafsirShown}
       // Undefined, not a no-op: the muṣḥaf header draws the control only
       // when there is somewhere for it to go — and from a review's page
       // there always is: back to the review.
@@ -353,6 +366,8 @@ function QuranSurahScreenPage() {
       surah={surah}
       surahNumber={surahNumber}
       scrollToAyah={scrollToAyah}
+      tafsirAyah={tafsirToOpen}
+      onTafsirShown={onTafsirShown}
       onToggleMode={toggleFromList}
       hifzReview={review}
     />

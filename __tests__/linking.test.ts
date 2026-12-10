@@ -90,6 +90,15 @@ describe('mihrab:// route table', () => {
     ).toMatchObject({ surahNumber: 7, scrollToAyah: 22, playFromAyah: 22 });
   });
 
+  it('carries the ayah whose tafsir to open (#154, the ayah of the day)', () => {
+    expect(
+      params('mihrab://read/18?scrollToAyah=10&tafsirAyah=10'),
+    ).toMatchObject({ surahNumber: 18, scrollToAyah: 10, tafsirAyah: 10 });
+    expect(params('mihrab://read/2?initialPage=3')).not.toHaveProperty('tafsirAyah');
+    // Not a number, not an ayah: dropped, the reader opens as it always did.
+    expect(params('mihrab://read/2?scrollToAyah=1&tafsirAyah=x').tafsirAyah).toBeUndefined();
+  });
+
   it('leaves a plain read link silent', () => {
     // Every link that existed before this one still opens a page and says
     // nothing. Silence is what a tap has always meant.

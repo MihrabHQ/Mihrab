@@ -98,6 +98,7 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useVerticalBarInsets } from '../native/VerticalBar';
 import { useKeepLatest } from '../hooks/useLatest';
+import { ayahCount } from './ayahIndex';
 
 /** The props contract every mushaf reader implements (see MushafReader). */
 export type MushafReaderProps = {
@@ -117,6 +118,10 @@ export type MushafReaderProps = {
   /** Increment to open the unified sheet scrolled to the recitation
    *  section (the header "Recitation" button). */
   audioSheetSignal?: number;
+  /** Open this āyah of the surah in the sheet, on its Tafsir tab (#154: the ayah of the day). */
+  tafsirAyah?: number;
+  /** Called once the sheet above has been opened, so the screen can forget the request. */
+  onTafsirShown?: () => void;
   onTitleChange?: (title: string) => void;
   /**
    * The page now on screen. The screen outside draws the khatmah's
@@ -314,6 +319,8 @@ export function useMushafReaderCore({
   surahNumber,
   initialPage,
   audioSheetSignal,
+  tafsirAyah,
+  onTafsirShown,
   onTitleChange,
   onPageChange,
 }: Pick<
@@ -321,6 +328,8 @@ export function useMushafReaderCore({
   | 'surahNumber'
   | 'initialPage'
   | 'audioSheetSignal'
+  | 'tafsirAyah'
+  | 'onTafsirShown'
   | 'onTitleChange'
   | 'onPageChange'
 >): MushafReaderCore {
@@ -733,6 +742,33 @@ export function useMushafReaderCore({
     setSheetVisible(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audioSheetSignal]);
+
+  /**
+   * THE AYAH OF THE DAY, WITH ITS TAFSIR (#154).
+   *
+   * The notification opens the reader on the ayah's page; this opens the
+   * ayah itself in the sheet, on the Tafsir tab — the tab the sheet keeps
+   * as the reader's pick, so it is the reader's choice from then on, as if
+   * they had tapped it. Once: the screen clears the request when told.
+   */
+  useEffect(() => {
+    if (tafsirAyah == null) return;
+    const count = ayahCount(surahNumber);
+    if (!Number.isInteger(tafsirAyah) || tafsirAyah < 1 || (count > 0 && tafsirAyah > count)) {
+      onTafsirShown?.();
+      return;
+    }
+    setQuranPrefs({ ayahSheetPanel: 'tafsir' });
+    setSelected({
+      surah: surahNumber,
+      ayah: tafsirAyah,
+      page: findPageForAyah(surahNumber, tafsirAyah, riwayah),
+    });
+    setSheetScrollAudio(false);
+    setSheetVisible(true);
+    onTafsirShown?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tafsirAyah, surahNumber]);
 
   // ── Jump-to-page (QR-11) ────────────────────────────────────────────
   const [jumpVisible, setJumpVisible] = useState(false);

@@ -34,6 +34,11 @@ export type RootStackParamList = {
     /** Translation mode: scroll to this ayah (search / bookmark deep links). */
     scrollToAyah?: number;
     /**
+     * Open this āyah's sheet on its Tafsir tab, in whichever reader opens
+     * (#154: the ayah of the day). Consumed once, then cleared from the route.
+     */
+    tafsirAyah?: number;
+    /**
      * The following bookmark this visit was opened FROM, if any. It owns
      * the visit's page turns — see `quran/readingSession`. Sent only when
      * a bookmark that follows is tapped; every other way in leaves it

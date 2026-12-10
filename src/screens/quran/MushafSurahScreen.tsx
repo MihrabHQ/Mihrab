@@ -95,6 +95,9 @@ type Props = {
   onBackAnswer?: BackInterceptRef;
   /** A Hifz review recited on the page (D10, QuranSurahScreen decides). */
   hifzReview?: PageReview;
+  /** Open this āyah's sheet on its Tafsir tab (#154); `onTafsirShown` once it is. */
+  tafsirAyah?: number;
+  onTafsirShown?: () => void;
 };
 
 export function MushafSurahScreen({
@@ -105,6 +108,8 @@ export function MushafSurahScreen({
   onPage,
   onBackAnswer,
   hifzReview,
+  tafsirAyah,
+  onTafsirShown,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); surahName() (i18n.language  [src/i18n/index.ts)
@@ -813,6 +818,8 @@ export function MushafSurahScreen({
       <MushafReader
         surahNumber={surahNumber}
         initialPage={initialPage}
+        tafsirAyah={tafsirAyah}
+        onTafsirShown={onTafsirShown}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         veil={veil}

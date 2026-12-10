@@ -99,12 +99,14 @@ export async function notificationRoute(
   const data = notification?.data;
   if (!data) return null;
 
-  // The ayah of the day: its own ayah, decided the day it was written.
+  // The ayah of the day: its own ayah, decided the day it was written —
+  // with its tafsir open on it (#154), which is what someone tapping a
+  // verse to reflect on came for.
   const surah = positiveInt(data.surah);
   const ayah = positiveInt(data.ayah);
   if (data.route === ROUTE_AYAH_OF_DAY || (surah && ayah && !data.route)) {
     if (!surah || !ayah) return null;
-    return readUrl(surah, `scrollToAyah=${ayah}`);
+    return `${readUrl(surah, `scrollToAyah=${ayah}`)}&tafsirAyah=${ayah}`;
   }
 
   // The Ramadan notices (T8). The question's sheet is opened by the row

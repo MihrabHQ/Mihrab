@@ -178,6 +178,9 @@ type Props = {
   surahNumber: number;
   /** Scroll to this āyah on open (deep links from bookmarks and search). */
   scrollToAyah?: number;
+  /** Open this āyah's sheet on its Tafsir tab (#154); `onTafsirShown` once it is. */
+  tafsirAyah?: number;
+  onTafsirShown?: () => void;
   /** Switch to the muṣḥaf. */
   /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
   onToggleMode: (topAyah?: number | null) => void;
@@ -210,6 +213,8 @@ export function TranslationSurahScreen({
   surah,
   surahNumber,
   scrollToAyah,
+  tafsirAyah,
+  onTafsirShown,
   onToggleMode,
   hifzReview,
 }: Props) {
@@ -781,6 +786,24 @@ export function TranslationSurahScreen({
     rows && scrollToAyah && scrollToAyah > 1 && scrollToAyah <= rows.length
       ? scrollToAyah - 1
       : undefined;
+  /**
+   * THE AYAH OF THE DAY, WITH ITS TAFSIR (#154): the ayah opened in its
+   * sheet on the Tafsir tab once the surah's rows are in — the tab the
+   * sheet keeps as the reader's pick, as if they had tapped it. Once: the
+   * screen clears the request when told.
+   */
+  useEffect(() => {
+    if (tafsirAyah == null || !rows) return;
+    if (Number.isInteger(tafsirAyah) && tafsirAyah >= 1 && tafsirAyah <= rows.length) {
+      setQuranPrefs({ ayahSheetPanel: 'tafsir' });
+      setSelectedAyah(tafsirAyah);
+      setSelectedWord(undefined);
+      setSheetScrollAudio(false);
+      setSheetVisible(true);
+    }
+    onTafsirShown?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tafsirAyah, rows != null]);
   /** The ayah asked for has been seen. */
   const landed = useRef(landingIndex == null);
   /** Same value, for the callbacks that are built once. */

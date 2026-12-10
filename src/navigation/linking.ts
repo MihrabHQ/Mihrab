@@ -268,6 +268,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
        * (issue #25). A link without it opens silently, as every link did
        * before it existed.
        *
+       * `tafsirAyah` opens that āyah's sheet on the Tafsir tab, over either
+       * reader — the ayah of the day's notification sends it (#154).
+       *
        * `sessionKhatmah=1` says the link IS the khatmah's door — the
        * widget's reading card and the khatmah reminder both offer the
        * plan's own page, and the reader has to know that to draw the
@@ -281,6 +284,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
           surahNumber: positiveInt as (v: string) => number,
           initialPage: positiveInt as (v: string) => number,
           scrollToAyah: positiveInt as (v: string) => number,
+          tafsirAyah: positiveInt as (v: string) => number,
           playFromAyah: positiveInt as (v: string) => number,
           sessionKhatmah: flag as (v: string) => boolean,
         },

@@ -56,7 +56,7 @@ describe('the ayah of the day opens its own ayah', () => {
       await notificationRoute({
         data: { route: ROUTE_AYAH_OF_DAY, surah: '18', ayah: '10' },
       } as never),
-    ).toBe('mihrab://read/18?scrollToAyah=10');
+    ).toBe('mihrab://read/18?scrollToAyah=10&tafsirAyah=10');
   });
 
   it('still routes the ones scheduled before the route existed', async () => {
@@ -65,7 +65,7 @@ describe('the ayah of the day opens its own ayah', () => {
     // make the bug survive the fix for seven days.
     expect(
       await notificationRoute({ data: { surah: '2', ayah: '255' } } as never),
-    ).toBe('mihrab://read/2?scrollToAyah=255');
+    ).toBe('mihrab://read/2?scrollToAyah=255&tafsirAyah=255');
   });
 
   it('refuses nonsense rather than routing to surah NaN', async () => {
