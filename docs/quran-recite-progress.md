@@ -416,19 +416,19 @@ data serves Recite, the training set never published.
   the published model** (`cmp_runner.py`: word ends from the published
   model for both):
 
-  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 | Step 45,641 | Step 56,306 | Step 66,292 | Step 76,311 | Step 87,000 | Step 98,328 | Step 110,507 | Step 114,000 | Step 130,502 | Step 146,484 | Step 157,000 (best) | Step 162,475 |
-  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** |
-  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28** / 0.68 s | **0.28** / 0.72 s | **0.28 / 0.64 s** | 0.30 / 0.71 s | **0.28** / 0.66 s | **0.28** / 0.68 s | **0.28** / 0.68 s | **0.28** / 0.67 s | **0.28 / 0.64 s** | **0.28** / 0.68 s | **0.28** / 0.68 s | **0.28** / 0.67 s | **0.28** / 0.68 s |
-  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
-  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % |
-  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | 0.64 / **2.1 s** | 0.68 / **2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.66 / 2.2 s | **0.60 / 2.1 s** | 0.64 / 2.3 s | 0.62 / **2.1 s** | 0.68 / **2.1 s** | **0.60 / 2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.68 / 2.2 s | 0.68 / **2.1 s** | 0.64 / **2.1 s** |
-  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** |
-  | RetaSy held-out, *correct* (229 clips) | 99.4 % | 99.0 % | 99.3 % | 99.4 % | 99.1 % | 99.3 % | 99.1 % | 99.1 % | 99.2 % | 99.4 % | 99.3 % | **99.5 %** | **99.5 %** | 99.3 % | 99.4 % | 99.3 % | 99.4 % |
-  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | 92.1 % | 91.4 % | 91.8 % | 91.9 % | 93.0 % | 92.9 % | 93.7 % | 93.4 % | 93.5 % | 93.6 % | 93.4 % | **93.9 %** | **93.9 %** | 93.5 % |
-  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | 10.3 % | 12.1 % | 11.6 % | 13.4 % | 12.9 % | 9.5 % | 9.9 % | 6.3 % | 6.7 % | 6.1 % | 5.6 % | 6.1 % | **5.4 %** | 6.7 % | 6.3 % | 6.7 % |
-  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | 16.0 % | 16.9 % | 16.0 % | 16.9 % | 16.9 % | 16.9 % | 16.9 % | 16.9 % | 16.0 % |
-  | RetaSy held-out, unlabelled (1,215) | 77.5 % | 74.2 % | 76.1 % | 76.1 % | 76.0 % | 77.0 % | 76.6 % | 76.4 % | 78.4 % | 78.8 % | 78.7 % | 78.9 % | **79.0 %** | 78.6 % | 78.9 % | 78.8 % | 78.7 % |
+  | | Published | Step 3,514 | Step 15,000 | Step 25,301 | Step 35,310 | Step 45,641 | Step 56,306 | Step 66,292 | Step 76,311 | Step 87,000 | Step 98,328 | Step 110,507 | Step 114,000 | Step 130,502 | Step 146,484 | Step 157,000 (best) | Step 162,475 | Step 169,604 (last) |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Studio, words heard (708) | 99.6 % | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** | 99.9 % | **100.0 %** | 99.9 % | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** | **100.0 %** |
+  | Studio, delay median / 90 % | 0.41 / 1.16 s | 0.32 / 0.84 s | 0.30 / 0.76 s | 0.30 / 0.73 s | **0.28** / 0.68 s | **0.28** / 0.72 s | **0.28 / 0.64 s** | 0.30 / 0.71 s | **0.28** / 0.66 s | **0.28** / 0.68 s | **0.28** / 0.68 s | **0.28** / 0.67 s | **0.28 / 0.64 s** | **0.28** / 0.68 s | **0.28** / 0.68 s | **0.28** / 0.67 s | **0.28** / 0.68 s | **0.28** / 0.68 s |
+  | Studio, unsaid word heard / stops | 0 of 32 / 2 | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** | 0 of 32 / **0** |
+  | Maintainer, words heard (348) | 95.4 % | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** | **96.0 %** | 95.7 % | **96.0 %** |
+  | Maintainer, delay median / 90 % | 1.0 / 2.5 s | 0.64 / **2.1 s** | 0.68 / **2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.66 / 2.2 s | **0.60 / 2.1 s** | 0.64 / 2.3 s | 0.62 / **2.1 s** | 0.68 / **2.1 s** | **0.60 / 2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.64 / **2.1 s** | 0.68 / 2.2 s | 0.68 / **2.1 s** | 0.64 / **2.1 s** | 0.62 / **2.1 s** |
+  | Maintainer fast (99) | **97.2 %** | 94.4 % (يره, 99:7) | **97.2 %** | **97.2 %** | 94.4 % (زلزلت, يره) | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** | **97.2 %** |
+  | RetaSy held-out, *correct* (229 clips) | **99.4 %** | 99.0 % | 99.3 % | **99.4 %** | 99.1 % | 99.3 % | 99.1 % | 99.1 % | 99.1 % | **99.4 %** | 99.3 % | **99.4 %** | **99.4 %** | **99.4 %** | **99.4 %** | 99.3 % | **99.4 %** | **99.4 %** |
+  | RetaSy held-out, *vowel mistakes* (252) | 91.3 % | 89.1 % | 91.0 % | 92.1 % | 91.4 % | 91.8 % | 91.9 % | 93.0 % | 92.2 % | **93.5 %** | 92.9 % | 93.0 % | 93.2 % | 93.0 % | 93.1 % | 93.2 % | 93.0 % | 93.1 % |
+  | RetaSy held-out, *not Qur'an* (50) — should be low | 12.5 % | 10.3 % | 12.1 % | 11.6 % | 13.4 % | 12.9 % | **9.5 %** | 9.9 % | 10.8 % | 12.5 % | 11.2 % | **9.5 %** | 10.8 % | 10.3 % | 11.6 % | 10.8 % | 10.8 % | 10.3 % |
+  | RetaSy held-out, *another āyah* (33) — should be low | 16.8 % | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | **14.5 %** | 16.0 % | **14.5 %** | 16.0 % | 16.0 % | 16.0 % | 16.0 % | 16.0 % | **14.5 %** | **14.5 %** |
+  | RetaSy held-out, unlabelled (1,215) | 77.5 % | 74.2 % | 76.1 % | 76.1 % | 76.0 % | 77.0 % | 76.6 % | 76.4 % | 76.9 % | 77.7 % | 77.4 % | **77.9 %** | 77.5 % | 77.1 % | 77.7 % | 77.5 % | 77.2 % | 77.5 % |
 
   The windows did what they were for: words light up a third sooner, on
   studio and on the maintainer's voice. On learners it hears a little
@@ -464,17 +464,27 @@ data serves Recite, the training set never published.
   the published 16.8 %, and 130,502 is also under on learners' correct
   and on the maintainer's words (95.7 %). The learning rate is near zero
   now, so the final model should sit where these do.
-- **Training finished; step 162,475 and the best checkpoint, 157,000**
+- **Training finished; the learners' rows put right; step 169,604 chosen**
   (2026-12-10). The run ended at step 169,604 of 170,490 (final letter
-  error 2.88 %; the lowest, 2.76 %, at step 157,000, which is `best.pt`).
-  **Step 162,475 is the first late snapshot to meet the shipping rule**:
-  learners' correct 99.4 % (the published model's 99.4 %), another āyah
-  16.0 % (under 16.8 %), and every other row at or above the published
-  model — vowel mistakes 93.5 %, "not Qur'an" 6.7 % against 12.5 %, words
-  lighting up in 0.28 s on studio audio. 157,000 does not: correct 99.3 %
-  and another āyah 16.9 %, though it ties the best vowel-mistake line
-  (93.9 %). So 162,475 is the candidate. Next: the follower-threshold sweep
-  on it. Step 169,604 (the run's last) is not in the table.
+  error 2.88 %; the lowest, 2.76 %, at step 157,000, `best.pt`).
+  **A fault in this table, found and mended:** from step 76,311 on, the
+  RetaSy rows had been run on all 373 "correct" clips, not on the 229 of
+  the speakers held out of training (the check's script had lost
+  `RETASY_ONLY`), so nine columns were scored on another set than the
+  published model, part of it speakers the model had trained on. That
+  flattered "not Qur'an" (5–7 % where the held-out figure is 10–12 %) and
+  moved "another āyah". All of them are rerun held-out above; the earlier
+  notes' figures for those steps are the old, wrong ones.
+  On the held-out set **the last step, 169,604, is the model**: correct
+  99.4 %, vowel mistakes 93.1 %, not Qur'an 10.3 %, another āyah 14.5 %,
+  unlabelled 77.5 % — every row at least the published model's and at
+  least the shipped model's (step 25,301: 99.4 / 92.1 / 11.6 / 14.5 /
+  76.1 %), with words lighting up in 0.28 s on studio audio. Step 162,475
+  is level but for not Qur'an (10.8 %). `best.pt` (157,000) and every
+  snapshot from 87,000 to 157,000 hear another āyah more (16.0 %) than the
+  shipped model. Averages of the last four and eight checkpoints, and of
+  five spread over the last 23,000 steps, were tried: none better than the
+  last step itself (10.8 / 14.5, 11.6 / 16.0, 11.6 / 16.0).
 - **Steps 98,328, 110,507 and 114,000** (2026-12-09, the run at step
   118,000 of 170,490, about 29 h left; exported on the server's CPU, int8
   parity 8/8 each): the best learners' correct clips yet (99.5 % at
