@@ -1,6 +1,8 @@
 # Tilāwah in the car: Android Auto plan
 
-Status: plan, nothing built. Written 2026-12-10.
+Status: phase 0 done and the first of phase 1 built, 2026-12-10 (section 10).
+Not yet run against Android Auto itself: that needs the Desktop Head Unit
+and a phone with Android Auto on it.
 
 ## 1. What this is, and who it is for
 
@@ -283,3 +285,56 @@ is separate and small, and can go first.
   set of fixtures), the matcher (names in all 13 languages and the common
   transliterations), the session joint, and the quality-list items that
   can be checked in code (starts paused, caller check, no autoplay).
+
+## 10. Progress
+
+**Phase 0, the spike: done (2026-12-10), on the API 37 emulator.**
+
+Checked with `CarProbeReceiver` (debug builds; it plays the car's part from
+adb, see its header):
+
+- With the app force-stopped, a connection completes with the player's own
+  session, state "none", nothing playing: 3.6 to 7 s on a debug build
+  loading its JavaScript from Metro. A release build is to be timed.
+- The tree: Tilawah (Carry on), Quran (114 surahs, 30 juz), in the app's
+  language.
+- Play a row, pause, play, next surah, previous surah, a bare play, and
+  spoken requests in English and Arabic ("surah yasin", "play juz 29",
+  "الكهف") all land on the one listen the app and its notification show.
+
+What the spike found, and what was done about each:
+
+1. **The session is reachable by reflection** (`mediaSession`,
+   `mediaSessionConnector` on KotlinAudio's `BaseAudioPlayer`), from the
+   patch that already reaches its ExoPlayer. No vendoring needed.
+   `__tests__/carSessionJoint.test.ts` pins the names.
+2. **Android will not start a service because a car connected.** Both the
+   headless task's service and the player's own are refused. So `prepare`
+   runs its JavaScript task in the process as it is (`CarPlayback.runInPlace`),
+   and the player's service is set up bound when its start is refused
+   (`MusicModule.setupPlayer`).
+3. **A bound-only player service never ran the JavaScript that listens for
+   pause, next and previous.** Found as "pause does nothing". The service
+   now starts that task itself when it is set up without having been
+   started.
+4. **`juzStarts(pages)` is a page's answer, up to a page late.** "Play juz
+   4" began at 3:101; the juz begins at 3:93. The car uses the exact list
+   (`JUZ_STARTS_HAFS`), held to the pages by a test.
+
+Still open from phase 0, and only answerable with Android Auto itself:
+
+- That a press in the car lets the player's service go to the foreground
+  with the app closed. On the emulator, with nothing bound to the app, a
+  listen started from the background is frozen by the system within a
+  second; a car's binding and its session callback are what should allow
+  it, and the head unit is where that is seen.
+- The token when the player is destroyed and made again while the car stays
+  connected: a browser service takes one token for its life.
+
+**Phase 1, so far:** the catalogue (`src/car/carCatalogue.ts`,
+`CarCatalogue.kt`), the ids (`carIds.ts`), the matcher for surahs and juz
+(`carSearch.ts`), the task (`carPlaybackTask.ts`), the browser service and
+its caller check (by package and uid; signatures are still to do).
+
+**Next:** the Desktop Head Unit run; then the queue, errors, the Listen
+tab's suggestions and recents, and the Settings card.

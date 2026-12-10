@@ -1,0 +1,241 @@
+package com.prayer_times
+
+import android.content.Context
+import android.os.Bundle
+import android.os.Process
+import android.provider.MediaStore
+import android.support.v4.media.MediaBrowserCompat.MediaItem
+import android.support.v4.media.session.MediaSessionCompat
+import android.util.Log
+import androidx.media.MediaBrowserServiceCompat
+import androidx.media.utils.MediaConstants
+import com.doublesymmetry.trackplayer.service.MusicService
+import com.facebook.react.ReactApplication
+import com.facebook.react.ReactInstanceEventListener
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReactContext
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.jstasks.HeadlessJsTaskConfig
+import com.facebook.react.jstasks.HeadlessJsTaskContext
+
+/**
+ * Mihrab in the car: what Android Auto connects to.
+ *
+ * The car draws its media screens itself, from two things an app gives it: a
+ * tree of rows to browse, and a media session to show and control what is
+ * playing. This service is the first (rows from [CarCatalogue]) and hands
+ * over the second — which is NOT a session of its own. It is the player's:
+ * the one the notification and the lock screen already use, reached through
+ * `MusicService.carToken` (the react-native-track-player patch). Two
+ * sessions would be two players on the driver's screen.
+ *
+ * ── THE SESSION MAY NOT EXIST YET ─────────────────────────────────────
+ *
+ * The player is set up by JavaScript the first time something is played,
+ * and the car can connect with the app closed. Then there is no session to
+ * hand over, so connecting starts the "CarPlayback" task with `prepare`,
+ * which sets the player up and plays nothing; the token arrives through
+ * `MusicService.onCarSession` and the car's connection completes then.
+ *
+ * ── WHAT THE CAR ASKS THAT THE PLAYER CANNOT ANSWER ───────────────────
+ *
+ * Pause, next and previous go to the player as they do from a lock screen.
+ * "Play this row", "play what I said" and a bare play with nothing loaded
+ * are handed to the same task (`MusicService.carRequests`), which starts
+ * the listen the way the Listen page does. Nothing is played from here, and
+ * nothing is ever played because the car connected.
+ *
+ * docs/android-auto-plan.md has the design.
+ */
+class MihrabMediaBrowserService : MediaBrowserServiceCompat() {
+
+  override fun onCreate() {
+    super.onCreate()
+    instance = this
+    val app = applicationContext
+    // Kept for as long as the process lives, on the application's context:
+    // the session can be asked to play after this service has been unbound.
+    MusicService.carRequests = object : MusicService.CarRequests {
+      override fun play() = CarPlayback.start(app, "play")
+
+      override fun playFromMediaId(mediaId: String, extras: Bundle?) =
+        CarPlayback.start(app, "playId", mediaId = mediaId)
+
+      override fun playFromSearch(query: String, extras: Bundle?) =
+        CarPlayback.start(
+          app,
+          "search",
+          query = query,
+          title = extras?.getString(MediaStore.EXTRA_MEDIA_TITLE),
+        )
+    }
+    val token = MusicService.carToken
+    if (token != null) {
+      adopt(token)
+    } else {
+      MusicService.onCarSession = { adopt(it) }
+      CarPlayback.start(app, "prepare")
+    }
+  }
+
+  /** A service takes one token for its life: the first there is. */
+  private fun adopt(token: MediaSessionCompat.Token) {
+    if (sessionToken != null) return
+    try {
+      sessionToken = token
+    } catch (t: IllegalStateException) {
+      Log.w(TAG, "the session token was already set", t)
+    }
+  }
+
+  override fun onDestroy() {
+    if (instance === this) instance = null
+    MusicService.onCarSession = null
+    super.onDestroy()
+  }
+
+  /**
+   * Who may read the tree. The car, the Assistant and the system; this app
+   * itself. Anyone else is answered — refusing outright makes some callers
+   * retry forever — with a root that has nothing under it.
+   */
+  override fun onGetRoot(clientPackageName: String, clientUid: Int, rootHints: Bundle?): BrowserRoot {
+    if (!allowed(this, clientPackageName, clientUid)) {
+      Log.i(TAG, "not the car: $clientPackageName")
+      return BrowserRoot(CarCatalogue.EMPTY_ROOT, null)
+    }
+    val extras = Bundle().apply {
+      // Lists throughout: there is no artwork to tell 114 tiles apart.
+      putInt(
+        MediaConstants.DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_BROWSABLE,
+        MediaConstants.DESCRIPTION_EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+      )
+      putInt(
+        MediaConstants.DESCRIPTION_EXTRAS_KEY_CONTENT_STYLE_PLAYABLE,
+        MediaConstants.DESCRIPTION_EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+      )
+    }
+    return BrowserRoot(CarCatalogue.ROOT, extras)
+  }
+
+  override fun onLoadChildren(parentId: String, result: Result<MutableList<MediaItem>>) {
+    result.sendResult(CarCatalogue.children(this, parentId))
+  }
+
+  companion object {
+    private const val TAG = "MihrabCar"
+
+    @Volatile
+    private var instance: MihrabMediaBrowserService? = null
+
+    /** The words changed: a connected car reads every folder again. */
+    fun catalogueChanged() {
+      val service = instance ?: return
+      for (id in CarCatalogue.FOLDERS) service.notifyChildrenChanged(id)
+    }
+
+    /** Android Auto, cars with Google built in, the Assistant and its car twin. */
+    private val CARS = setOf(
+      "com.google.android.projection.gearhead",
+      "com.google.android.carassistant",
+      "com.google.android.googlequicksearchbox",
+      "com.google.android.apps.automotive.templates.host",
+      "com.android.car.media",
+    )
+
+    /** Debug builds only: Google's head-unit simulator and media controller test app. */
+    private val TOOLS = setOf(
+      "com.google.android.autosimulator",
+      "com.example.android.mediacontroller",
+    )
+
+    fun allowed(context: Context, packageName: String, uid: Int): Boolean {
+      if (uid == Process.myUid() || uid == Process.SYSTEM_UID) return true
+      // The name is the caller's claim; the uid is the system's word. A
+      // name that does not belong to the uid is nobody we know.
+      val owned = try {
+        context.packageManager.getPackagesForUid(uid)?.contains(packageName) == true
+      } catch (t: Throwable) {
+        false
+      }
+      if (!owned) return false
+      return packageName in CARS || (BuildConfig.DEBUG && packageName in TOOLS)
+    }
+  }
+}
+
+/**
+ * Hands one of the car's requests to the JavaScript "CarPlayback" task
+ * (src/car/carPlaybackTask.ts).
+ *
+ * ── TWO WAYS IN ───────────────────────────────────────────────────────
+ *
+ * The widget's way first: a headless service (TilawahWidgetHeadlessService),
+ * which holds a wake lock and keeps the process for as long as the task
+ * runs. Android allows that when the app is in front, already playing, or —
+ * the car's case for "play this" — for the seconds after a media session
+ * callback.
+ *
+ * It refuses it otherwise, and `prepare` is otherwise: the car connecting
+ * is not something the user did, so no service may be started for it. Then
+ * the task is run in this process as it is, with no service around it.
+ * That is enough here, and only here: the process is held by the car's
+ * binding to the media browser for as long as the car is connected, which
+ * is longer than any of these tasks.
+ */
+object CarPlayback {
+  private const val TAG = "MihrabCar"
+  const val TASK = "CarPlayback"
+  /** As the widget's task: the start of a listen fits well inside it. */
+  private const val TIMEOUT_MS = 30_000L
+
+  fun start(
+    context: Context,
+    action: String,
+    mediaId: String? = null,
+    query: String? = null,
+    title: String? = null,
+  ) {
+    val extras = Bundle().apply {
+      putString("action", action)
+      mediaId?.let { putString("mediaId", it) }
+      query?.let { putString("query", it) }
+      title?.let { putString("title", it) }
+    }
+    try {
+      TilawahWidgetHeadlessService.startTask(context, TASK, extras)
+    } catch (refused: Throwable) {
+      // ForegroundServiceStartNotAllowedException, or its older cousins.
+      Log.i(TAG, "no service for '$action' (${refused.javaClass.simpleName}); running the task in place")
+      runInPlace(context, extras)
+    }
+  }
+
+  private fun runInPlace(context: Context, extras: Bundle) {
+    val host = (context.applicationContext as? ReactApplication)?.reactHost
+    if (host == null) {
+      Log.w(TAG, "no React host: the request is dropped")
+      return
+    }
+    val config = HeadlessJsTaskConfig(TASK, Arguments.fromBundle(extras), TIMEOUT_MS, true)
+    UiThreadUtil.runOnUiThread {
+      try {
+        val running = host.currentReactContext
+        if (running != null) {
+          HeadlessJsTaskContext.getInstance(running).startTask(config)
+        } else {
+          // A cold process: JavaScript is started, and the task with it.
+          host.addReactInstanceEventListener(object : ReactInstanceEventListener {
+            override fun onReactContextInitialized(context: ReactContext) {
+              host.removeReactInstanceEventListener(this)
+              UiThreadUtil.runOnUiThread { HeadlessJsTaskContext.getInstance(context).startTask(config) }
+            }
+          })
+          host.start()
+        }
+      } catch (t: Throwable) {
+        Log.w(TAG, "the task could not be run in place", t)
+      }
+    }
+  }
+}

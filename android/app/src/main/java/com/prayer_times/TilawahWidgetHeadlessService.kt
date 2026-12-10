@@ -53,8 +53,13 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
   override fun getTaskConfig(intent: Intent?): HeadlessJsTaskConfig? {
     val extras: Bundle = intent?.extras ?: Bundle()
     extras.remove(EXTRA_FOREGROUND)
+    // The widget's task unless another is named: the car's requests come
+    // through here too (CarPlayback, MihrabMediaBrowserService.kt), for the
+    // same reason — a listen started with no activity in front.
+    val task = extras.getString(EXTRA_TASK) ?: "TilawahWidget"
+    extras.remove(EXTRA_TASK)
     return HeadlessJsTaskConfig(
-      "TilawahWidget",
+      task,
       Arguments.fromBundle(extras),
       30_000, // timeout (ms)
       true,   // allowedInForeground
@@ -103,12 +108,19 @@ class TilawahWidgetHeadlessService : HeadlessJsTaskService() {
     private const val CHANNEL = "mihrab_tilawah_widget"
     private const val NOTIF_ID = 0x7117
     private const val EXTRA_FOREGROUND = "mihrab_foreground"
+    private const val EXTRA_TASK = "mihrab_task"
     /** Android's allowance after a widget tap is about ten seconds; the start of a listen fits. */
     private const val BACKGROUND_SETUP_WINDOW_MS = 10_000L
 
     /** Hand a control to the task: as a plain service when allowed, else in the foreground. */
-    fun start(context: Context, action: String) {
-      val intent = Intent(context, TilawahWidgetHeadlessService::class.java).putExtra("action", action)
+    fun start(context: Context, action: String) =
+      startTask(context, "TilawahWidget", Bundle().apply { putString("action", action) })
+
+    /** The same, for another registered task and whatever it is to be told. */
+    fun startTask(context: Context, task: String, extras: Bundle) {
+      val intent = Intent(context, TilawahWidgetHeadlessService::class.java)
+        .putExtras(extras)
+        .putExtra(EXTRA_TASK, task)
       // The player is set up from here when this tap is the listen's first
       // (react-native-track-player refuses that with no activity in front,
       // unless told this is a widget's tap; see the patch).

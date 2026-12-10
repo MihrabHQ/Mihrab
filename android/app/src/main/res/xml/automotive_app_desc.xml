@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Mihrab is to a car: a media app (Tilawah). docs/android-auto-plan.md -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

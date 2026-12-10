@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
-index b2409a0..f75538f 100644
+index b2409a0..97c140f 100644
 --- a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
 +++ b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/module/MusicModule.kt
 @@ -32,9 +32,34 @@ import javax.annotation.Nonnull
@@ -51,7 +51,35 @@ index b2409a0..f75538f 100644
              promise.reject(
                  "android_cannot_setup_player_in_background",
                  "On Android the app must be in the foreground when setting up the player."
-@@ -251,8 +281,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -235,10 +265,23 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+         )
+ 
+         Intent(context, MusicService::class.java).also { intent ->
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-                context.startForegroundService(intent)
+-            } else {
+-                context.startService(intent)
++            // Mihrab: a start that Android refuses is not the end of the
++            // setup. The car (Android Auto) connects with the app closed
++            // and needs the player's media session to exist before anyone
++            // has pressed play; connecting is not a user's action, so no
++            // foreground service may be started for it. Binding is always
++            // allowed and creates the service all the same: the player is
++            // set up bound, and goes to the foreground when a listen begins
++            // (MusicService.setupForegrounding), which a press in the car
++            // is allowed to do.
++            try {
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                    context.startForegroundService(intent)
++                } else {
++                    context.startService(intent)
++                }
++            } catch (refused: IllegalStateException) {
++                Timber.i("the player's service is bound, not started: %s", refused.javaClass.simpleName)
+             }
+             context.bindService(intent, this, Context.BIND_AUTO_CREATE)
+         }
+@@ -251,8 +294,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -62,7 +90,7 @@ index b2409a0..f75538f 100644
  
          val options = Arguments.toBundle(data)
  
-@@ -264,14 +294,14 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -264,14 +307,14 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -80,7 +108,7 @@ index b2409a0..f75538f 100644
              }
              val index = if (insertBeforeIndex == -1) musicService.tracks.size else insertBeforeIndex
              musicService.add(
-@@ -285,11 +315,11 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -285,11 +328,11 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -95,7 +123,7 @@ index b2409a0..f75538f 100644
          }
          val bundle = Arguments.toBundle(data);
          if (bundle is Bundle) {
-@@ -301,15 +331,15 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -301,15 +344,15 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -115,7 +143,7 @@ index b2409a0..f75538f 100644
          val inputIndexes = Arguments.toList(data)
          if (inputIndexes != null) {
              val size = musicService.tracks.size
-@@ -321,7 +351,7 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -321,7 +364,7 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
                          "index_out_of_bounds",
                          "One or more indexes was out of bounds"
                      )
@@ -124,7 +152,7 @@ index b2409a0..f75538f 100644
                  }
                  indexes.add(index)
              }
-@@ -332,8 +362,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -332,8 +375,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
  
      @ReactMethod
      fun updateMetadataForTrack(index: Int, map: ReadableMap?, callback: Promise) =
@@ -135,7 +163,7 @@ index b2409a0..f75538f 100644
  
              if (index < 0 || index >= musicService.tracks.size) {
                  callback.reject("index_out_of_bounds", "The index is out of bounds")
-@@ -348,8 +378,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -348,8 +391,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
          }
  
      @ReactMethod
@@ -146,7 +174,7 @@ index b2409a0..f75538f 100644
  
          if (musicService.tracks.isEmpty())
              callback.reject("no_current_item", "There is no current item in the player")
-@@ -364,8 +394,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -364,8 +407,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -157,7 +185,7 @@ index b2409a0..f75538f 100644
  
          if (musicService.tracks.isEmpty())
              callback.reject("no_current_item", "There is no current item in the player")
-@@ -375,29 +405,30 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -375,29 +418,30 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -173,11 +201,11 @@ index b2409a0..f75538f 100644
      @ReactMethod
 -    fun skip(index: Int, initialTime: Float, callback: Promise) = scope.launch {
 -        if (verifyServiceBoundOrReject(callback)) return@launch
--
--        musicService.skip(index)
 +    fun skip(index: Int, initialTime: Float, callback: Promise) = launchInScope {
 +        if (verifyServiceBoundOrReject(callback)) return@launchInScope
  
+-        musicService.skip(index)
+-
 -        if (initialTime >= 0) {
 -            musicService.seekTo(initialTime)
 +        // At the position, not at 0 and then a seek: see MusicService.jumpTo.
@@ -198,7 +226,7 @@ index b2409a0..f75538f 100644
  
          musicService.skipToNext()
  
-@@ -409,8 +440,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -409,8 +453,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -209,7 +237,7 @@ index b2409a0..f75538f 100644
  
          musicService.skipToPrevious()
  
-@@ -422,8 +453,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -422,8 +466,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -220,7 +248,7 @@ index b2409a0..f75538f 100644
  
          musicService.stop()
          delay(300) // Allow playback to stop
-@@ -433,134 +464,135 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -433,134 +477,135 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -391,7 +419,7 @@ index b2409a0..f75538f 100644
  
          try {
              musicService.clear()
-@@ -572,48 +604,46 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -572,48 +617,46 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -455,7 +483,7 @@ index b2409a0..f75538f 100644
          var bundle = Bundle()
          bundle.putDouble("duration", musicService.getDurationInSeconds());
          bundle.putDouble("position", musicService.getPositionInSeconds());
-@@ -622,8 +652,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
+@@ -622,8 +665,8 @@ class MusicModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaM
      }
  
      @ReactMethod
@@ -467,7 +495,7 @@ index b2409a0..f75538f 100644
      }
  }
 diff --git a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
-index afa6b0f..d2cbde2 100644
+index afa6b0f..8597473 100644
 --- a/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 +++ b/node_modules/react-native-track-player/android/src/main/java/com/doublesymmetry/trackplayer/service/MusicService.kt
 @@ -47,6 +47,137 @@ class MusicService : HeadlessJsTaskService() {
@@ -608,9 +636,16 @@ index afa6b0f..d2cbde2 100644
      /**
       * Use [appKilledPlaybackBehavior] instead.
       */
-@@ -95,7 +226,17 @@ class MusicService : HeadlessJsTaskService() {
+@@ -93,9 +224,24 @@ class MusicService : HeadlessJsTaskService() {
+     private var notificationCapabilities: List<Capability> = emptyList()
+     private var compactCapabilities: List<Capability> = emptyList()
  
++    // Mihrab: whether the JavaScript playback service (the remote buttons'
++    // listeners, PlaybackService.ts) has been started for this service.
++    private var remoteEventsTaskStarted = false
++
      override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
++        remoteEventsTaskStarted = true
          startTask(getTaskConfig(intent))
 -        startAndStopEmptyNotificationToAvoidANR()
 +        // Mihrab: Android 12+ refuses startForeground() to a service started
@@ -627,7 +662,7 @@ index afa6b0f..d2cbde2 100644
          return START_STICKY
      }
  
-@@ -104,7 +245,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -104,7 +250,7 @@ class MusicService : HeadlessJsTaskService() {
       * within 5s" ANR and crash by creating an empty notification and stopping it right after. For more
       * information see https://github.com/doublesymmetry/react-native-track-player/issues/1666
       */
@@ -636,7 +671,7 @@ index afa6b0f..d2cbde2 100644
          val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
              notificationManager.createNotificationChannel(
-@@ -120,9 +261,17 @@ class MusicService : HeadlessJsTaskService() {
+@@ -120,9 +266,17 @@ class MusicService : HeadlessJsTaskService() {
              notificationBuilder.foregroundServiceBehavior = NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
          }
          val notification = notificationBuilder.build()
@@ -657,7 +692,103 @@ index afa6b0f..d2cbde2 100644
      }
  
      @MainThread
-@@ -368,11 +517,13 @@ class MusicService : HeadlessJsTaskService() {
+@@ -160,6 +314,95 @@ class MusicService : HeadlessJsTaskService() {
+         player.automaticallyUpdateNotificationMetadata = automaticallyUpdateNotificationMetadata
+         observeEvents()
+         setupForegrounding()
++        // Mihrab: a service that was bound and never started (the car
++        // connecting with the app closed: MusicModule.setupPlayer) has not
++        // had onStartCommand, which is where the JavaScript playback
++        // service is started — and without it pause, next and previous
++        // from the car, the notification or a headset reach nobody.
++        if (!remoteEventsTaskStarted) {
++            remoteEventsTaskStarted = true
++            try {
++                startTask(getTaskConfig(null))
++            } catch (t: Throwable) {
++                Timber.w(t, "the playback service task could not be started")
++            }
++        }
++        openToTheCar()
++    }
++
++    // ── Mihrab: the car (Android Auto) ──────────────────────────────────
++    //
++    // The car's media screen is drawn from a media browser (the app's
++    // MihrabMediaBrowserService) and ONE media session: this player's, the
++    // same one the notification and the lock screen use, or the driver sees
++    // two players. KotlinAudio keeps the session and its connector private,
++    // so they are reached here, in the one place that already reaches into
++    // it (`exo()` above). Two things are done with them:
++    //
++    //   - the session's token is published (`carToken`), for the browser to
++    //     hand to the car;
++    //   - a playback preparer is put on the connector. Without one the
++    //     session does not offer "play this item" or "play what I said" at
++    //     all, and a row tapped in the car does nothing. The preparer plays
++    //     nothing itself: it hands the request to the app (`carRequests`),
++    //     which starts the listen the way the Listen page does.
++    //
++    // Never throws: a field that has moved leaves a phone that plays as it
++    // always did and a car that does not list the app, which
++    // __tests__/carSessionJoint.test.ts is there to catch first.
++    private fun privateOf(name: String): Any? = try {
++        val f = com.doublesymmetry.kotlinaudio.players.BaseAudioPlayer::class.java.getDeclaredField(name)
++        f.isAccessible = true
++        f.get(player)
++    } catch (t: Throwable) {
++        Timber.w(t, "the car: KotlinAudio's %s could not be reached", name)
++        null
++    }
++
++    private fun openToTheCar() {
++        val session = privateOf("mediaSession") as? android.support.v4.media.session.MediaSessionCompat
++        val connector = privateOf("mediaSessionConnector")
++            as? com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
++        if (session == null || connector == null) return
++        try {
++            connector.setPlaybackPreparer(object :
++                com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector.PlaybackPreparer {
++                override fun getSupportedPrepareActions(): Long =
++                    android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or
++                        android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH or
++                        android.support.v4.media.session.PlaybackStateCompat.ACTION_PREPARE_FROM_MEDIA_ID or
++                        android.support.v4.media.session.PlaybackStateCompat.ACTION_PREPARE_FROM_SEARCH or
++                        android.support.v4.media.session.PlaybackStateCompat.ACTION_PREPARE
++
++                // A bare "play" with nothing loaded: carry on with the listen.
++                override fun onPrepare(playWhenReady: Boolean) {
++                    if (playWhenReady) carRequests?.play()
++                }
++
++                // A prepare that is not a play starts nothing: the car must
++                // never begin a recitation by itself.
++                override fun onPrepareFromMediaId(mediaId: String, playWhenReady: Boolean, extras: Bundle?) {
++                    if (playWhenReady) carRequests?.playFromMediaId(mediaId, extras)
++                }
++
++                override fun onPrepareFromSearch(query: String, playWhenReady: Boolean, extras: Bundle?) {
++                    if (playWhenReady) carRequests?.playFromSearch(query, extras)
++                }
++
++                override fun onPrepareFromUri(uri: android.net.Uri, playWhenReady: Boolean, extras: Bundle?) = Unit
++
++                override fun onCommand(
++                    player: com.google.android.exoplayer2.Player,
++                    command: String,
++                    extras: Bundle?,
++                    cb: android.os.ResultReceiver?,
++                ): Boolean = false
++            })
++        } catch (t: Throwable) {
++            Timber.w(t, "the car: no playback preparer")
++        }
++        carToken = session.sessionToken
++        onCarSession?.invoke(session.sessionToken)
+     }
+ 
+     @MainThread
+@@ -368,11 +611,13 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun seekTo(seconds: Float) {
          player.seek((seconds * 1000).toLong(), TimeUnit.MILLISECONDS)
@@ -671,7 +802,7 @@ index afa6b0f..d2cbde2 100644
      }
  
      @MainThread
-@@ -389,6 +540,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -389,6 +634,7 @@ class MusicService : HeadlessJsTaskService() {
      @MainThread
      fun setRate(value: Float) {
          player.playbackSpeed = value
@@ -679,7 +810,7 @@ index afa6b0f..d2cbde2 100644
      }
  
      @MainThread
-@@ -605,6 +757,10 @@ class MusicService : HeadlessJsTaskService() {
+@@ -605,6 +851,10 @@ class MusicService : HeadlessJsTaskService() {
          scope.launch {
              event.stateChange.collect {
                  emit(MusicEvents.PLAYBACK_STATE, getPlayerStateBundle(it))
@@ -690,7 +821,7 @@ index afa6b0f..d2cbde2 100644
  
                  if (it == AudioPlayerState.ENDED && player.nextItem == null) {
                      emitQueueEndedEvent()
-@@ -621,6 +777,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -621,6 +871,7 @@ class MusicService : HeadlessJsTaskService() {
                          (it?.oldPosition ?: 0).toSeconds()
                      )
                  }
@@ -698,7 +829,7 @@ index afa6b0f..d2cbde2 100644
              }
          }
  
-@@ -739,9 +896,28 @@ class MusicService : HeadlessJsTaskService() {
+@@ -739,9 +990,28 @@ class MusicService : HeadlessJsTaskService() {
          return bundle
      }
  
@@ -728,7 +859,7 @@ index afa6b0f..d2cbde2 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, data?.let { Arguments.fromBundle(it) })
      }
-@@ -751,7 +927,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -751,7 +1021,7 @@ class MusicService : HeadlessJsTaskService() {
          val payload = Arguments.createArray()
          data.forEach { payload.pushMap(Arguments.fromBundle(it)) }
  
@@ -737,14 +868,47 @@ index afa6b0f..d2cbde2 100644
              ?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
              ?.emit(event, payload)
      }
-@@ -804,6 +980,7 @@ class MusicService : HeadlessJsTaskService() {
+@@ -804,6 +1074,10 @@ class MusicService : HeadlessJsTaskService() {
          }
  
          progressUpdateJob?.cancel()
 +        seamJob?.cancel()
++        // The session went with the player: the car's browser must not hand
++        // out a token for it.
++        carToken = null
      }
  
      @MainThread
+@@ -811,7 +1085,29 @@ class MusicService : HeadlessJsTaskService() {
+         val service = this@MusicService
+     }
+ 
++    /** Mihrab: what the car asks of the session that only the app can answer. */
++    interface CarRequests {
++        fun play()
++        fun playFromMediaId(mediaId: String, extras: Bundle?)
++        fun playFromSearch(query: String, extras: Bundle?)
++    }
++
+     companion object {
++        /** Mihrab: the player's session, once there is a player; null before, and after it is destroyed. */
++        @JvmStatic
++        @Volatile
++        var carToken: android.support.v4.media.session.MediaSessionCompat.Token? = null
++
++        /** Mihrab: told the token when a player is set up. Main thread. */
++        @JvmStatic
++        @Volatile
++        var onCarSession: ((android.support.v4.media.session.MediaSessionCompat.Token) -> Unit)? = null
++
++        /** Mihrab: where the car's "play this" goes. Set by the app's media browser. */
++        @JvmStatic
++        @Volatile
++        var carRequests: CarRequests? = null
++
+         const val EMPTY_NOTIFICATION_ID = 1
+         const val STATE_KEY = "state"
+         const val ERROR_KEY  = "error"
 diff --git a/node_modules/react-native-track-player/ios/RNTrackPlayer/Models/Track.swift b/node_modules/react-native-track-player/ios/RNTrackPlayer/Models/Track.swift
 index 0c4cc61..6f6e8c4 100644
 --- a/node_modules/react-native-track-player/ios/RNTrackPlayer/Models/Track.swift

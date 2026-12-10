@@ -293,6 +293,15 @@ const STREAM_CACHE_BYTES = 256 * 1024 * 1024;
 
 let setupPromise: Promise<void> | null = null;
 
+/**
+ * Set the player up and play nothing: the car has connected and needs the
+ * player's media session to exist before anyone has pressed play
+ * (car/carPlaybackTask.ts).
+ */
+export function preparePlayer(): Promise<void> {
+  return ensureSetup();
+}
+
 async function ensureSetup(): Promise<void> {
   if (setupPromise) return setupPromise;
   setupPromise = (async () => {

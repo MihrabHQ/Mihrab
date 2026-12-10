@@ -28,6 +28,8 @@ import { prayerAlarmActionTask } from './src/notifications/prayerAlarmTask';
 import { widgetRefreshTask } from './src/widget/widgetRefreshTask';
 import { tilawahWidgetTask } from './src/widget/tilawahWidgetTask';
 import { startTilawahWidgetSync } from './src/widget/tilawahWidget';
+import { carPlaybackTask } from './src/car/carPlaybackTask';
+import { startCarCatalogueSync } from './src/car/carCatalogue';
 import { alertsResyncTask } from './src/notifications/afterUpdate';
 import {
   locationMovedTask,
@@ -133,6 +135,12 @@ AppRegistry.registerHeadlessTask('WidgetRefresh', () => widgetRefreshTask);
 // follows the listen for as long as this JavaScript runs.
 AppRegistry.registerHeadlessTask('TilawahWidget', () => tilawahWidgetTask);
 startTilawahWidgetSync();
+// Android Auto (docs/android-auto-plan.md): what the car asks of the player
+// that only the app can answer, and the words its screens are drawn with.
+// Started by MihrabMediaBrowserService through TilawahWidgetHeadlessService;
+// must match the task name it passes.
+AppRegistry.registerHeadlessTask('CarPlayback', () => carPlaybackTask);
+startCarCatalogueSync();
 
 // HeadlessJS task behind the full-screen prayer alert's Snooze and Log
 // buttons (issue #63). Dispatched by PrayerAlarmHeadlessService; must match

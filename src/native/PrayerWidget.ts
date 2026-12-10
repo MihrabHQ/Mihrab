@@ -76,6 +76,11 @@ export interface PrayerWidgetInterface {
    * binary older than the one that added it.
    */
   setAndroidTilawahWidget?(json: string | null): Promise<void>;
+  /**
+   * What Android Auto lists under Mihrab: the JSON of `CarCatalogue`
+   * (car/carCatalogue.ts). Absent on a binary older than the one that added it.
+   */
+  setAndroidCarCatalogue?(json: string | null): Promise<void>;
   getAndroidPrayerWidgetDisplay?(): Promise<{
     textHex: string;
     showLocation: boolean;

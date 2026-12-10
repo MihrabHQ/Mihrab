@@ -443,6 +443,19 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /**
+   * What Android Auto lists under Mihrab: the JSON of `CarCatalogue`
+   * (car/carCatalogue.ts), or null for none.
+   */
+  override fun setAndroidCarCatalogue(json: String?, promise: Promise) {
+    try {
+      CarCatalogue.write(reactContext, json)
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_CAR_CATALOGUE", e.message, e)
+    }
+  }
+
   override fun setAndroidWidgetSky(bgHex: String?, accentHex: String?, promise: Promise) {
     try {
       reactContext

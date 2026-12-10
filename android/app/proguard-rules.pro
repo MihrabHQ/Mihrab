@@ -17,6 +17,21 @@
 # ── App native modules ────────────────────────────────────────────────────────
 -keep class com.prayer_times.** { *; }
 
+# ── KotlinAudio, reached by name ──────────────────────────────────────────────
+# The react-native-track-player patch (MusicService: `exo()`, `privateOf()`)
+# reaches three members KotlinAudio keeps to itself, by reflection: its
+# ExoPlayer, for the joins between ayahs cut from one surah file, and its media
+# session and connector, which are what Android Auto is handed
+# (docs/android-auto-plan.md). R8 renames them otherwise, the lookups find
+# nothing, and both fall back in silence: a split second of the surah's opening
+# before each ayah, and a car that does not list the app.
+# __tests__/carSessionJoint.test.ts holds these names to the patch's.
+-keepclassmembers class com.doublesymmetry.kotlinaudio.players.BaseAudioPlayer {
+    *** mediaSession;
+    *** mediaSessionConnector;
+    *** getExoPlayer();
+}
+
 # ── notifee ───────────────────────────────────────────────────────────────────
 -keep class io.invertase.notifee.** { *; }
 -dontwarn io.invertase.notifee.**

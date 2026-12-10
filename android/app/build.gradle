@@ -484,6 +484,10 @@ dependencies {
     // our tree (android/alerts/build.gradle says why, and what must not be
     // renamed). DownloadForegroundService extends its foreground service.
     implementation project(':alerts')
+    // Android Auto's media browser (MihrabMediaBrowserService): AndroidX's
+    // media compat library, which the player already brings in at this
+    // version. No Google Play Services in it.
+    implementation "androidx.media:media:1.6.0"
     /**
      * Stays at 1.12.0. 1.13.0 was tried for the Android 15 edge-to-edge
      * deprecations Play Console flags and does not fix them: its
