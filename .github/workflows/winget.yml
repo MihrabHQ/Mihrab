@@ -46,7 +46,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop/packaging/winget
 
@@ -118,7 +118,7 @@ jobs:
           Write-Host "validated, installed, started and removed: OK"
 
       - name: Keep the manifests
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: winget-manifests-${{ steps.v.outputs.version }}
           path: winget/manifests

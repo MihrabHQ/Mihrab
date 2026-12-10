@@ -41,12 +41,12 @@ jobs:
     env:
       HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: MihrabHQ/mihrab-methods
           path: _methods
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Sync

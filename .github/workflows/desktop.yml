@@ -57,9 +57,9 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -146,7 +146,7 @@ jobs:
 
       - name: Keep the sync check's screens
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sync-pair-${{ runner.os }}-${{ matrix.arch || 'x64' }}
           path: |
@@ -167,7 +167,7 @@ jobs:
 
       - name: Keep the backup check's screens
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backup-${{ runner.os }}-${{ matrix.arch || 'x64' }}
           path: |
@@ -295,7 +295,7 @@ jobs:
           if (Get-AppxPackage | Where-Object PackageFullName -eq $pkg.PackageFullName) { throw 'the package is still installed' }
           Write-Host 'installed, started and removed'
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mihrab-desktop-${{ runner.os }}
@@ -309,7 +309,7 @@ jobs:
 
       # What goes up to Partner Center: the unsigned .appx files, kept apart.
       # ms-store.yml submits them once this run is green.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
         with:
           name: mihrab-microsoft-store
@@ -372,13 +372,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             desktop/packaging
             desktop/scripts
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mihrab-desktop-Linux
           path: pkgs
