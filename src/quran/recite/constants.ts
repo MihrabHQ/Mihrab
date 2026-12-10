@@ -60,8 +60,17 @@ export const PAUSE_FIND_SLACK = 5;
 /** Share of recent speech in fillers that sends the follower searching. `ELSEWHERE` */
 export const ELSEWHERE = 0.5;
 
-/** forced.py: filler cost per frame below the best letter. `DELTA` */
-export const DELTA = 1.0;
+/**
+ * forced.py: filler cost per frame below the best letter. `DELTA`
+ * 0.5 since the model of step 169,604 (follower 2; it was 1.0): speech that is
+ * not the expected words is taken by the filler more readily, so less of it is
+ * heard as them. On learners' held-out recordings, against the model before
+ * it: "another āyah" heard 13.0 % (was 14.5 %) and "not Qur'an" 10.3 %
+ * (11.6 %) at the 0.4 s hop, 14.5 % (14.5 %) and 9.9 % (12.1 %) at 0.2 s,
+ * with correct recitation heard as before (docs/quran-recite-progress.md,
+ * 2026-12-10).
+ */
+export const DELTA = 0.5;
 /** forced.py: a word not said. `SKIP` */
 export const SKIP = -4.0;
 /** forced.py: a letter is present at this probability; ≤ 2-letter words need SHORT_TAU. */
@@ -110,4 +119,4 @@ export const FAST_MAX_S = 0.05;
 export const PAUSE_MAX_S = 1.0;
 
 /** The follower these constants describe; the model's manifest must name it. */
-export const FOLLOWER_VERSION = 1;
+export const FOLLOWER_VERSION = 2;

@@ -30,6 +30,7 @@ for f in ~/recite-t0/audio/*/*.mp3; do …ffmpeg -ac 1 -ar 16000… ~/recite-t0/
 | `own_follow.py` | The same follower on a person's own recordings in `$RECITE_T0/own` (ranges named in the script); the audio is deleted after the run |
 | `retasy_eval.py` | The follower on RetaSy's learners' recordings, by the annotators' label: what should be heard, and what should not. The dataset states no licence — measurement only |
 | `cmp_runner.py` | Runs `own_follow`, `stream_sim` or `retasy_eval` with a new model's follower, word ends still from the published model, so both are timed against the same ends. `RECITE_MODEL=<dir>` points the other scripts at a model; `RETASY_ONLY=<retasy_test.jsonl>` keeps RetaSy to held-out speakers |
+| `cmp_cached.py` | `cmp_runner.py` with the model's answers kept on disk (`$RECITE_T0/cache`), for sweeping the follower's numbers: a second run with other thresholds reads them back instead of running the model (a run of the three tests in 2½ minutes on one core). `RECITE_SET="TH=0.5;CONFIRM=3"` sets numbers that have no variable of their own. **`RETASY_ONLY` must be set for the held-out rows** — the table's were run without it from step 76,311 to 162,475 and had to be redone |
 | `inspect_sim.py` | Where the follower stops, and which words it wrongly hears |
 | `bench.c` | Speed on a phone: load time, real-time factor, the cost of one live hop. Built with the NDK against sherpa-onnx's Android C library, run over adb from `/data/local/tmp` |
 

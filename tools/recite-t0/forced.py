@@ -16,7 +16,8 @@ Returns {word index: letters present}.
 import numpy as np
 
 BLANK, BREAK = 0, 30
-DELTA, SKIP, TAU = 1.0, -4.0, 0.1
+# DELTA was 1.0 until the model of step 169,604 (follower 2): docs/quran-recite-progress.md, 2026-12-10.
+DELTA, SKIP, TAU = 0.5, -4.0, 0.1
 NEG = -1e9
 RECENT = 60   # frames: the last 2.4 s
 SHORT_TAU = 0.5

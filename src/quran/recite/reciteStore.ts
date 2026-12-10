@@ -104,6 +104,26 @@ export function manifestProblem(manifest: unknown, tokensTxt: string): string | 
   return null;
 }
 
+/**
+ * An earlier model's folder (v1 beside v2): 19 MB nothing reads any more.
+ * Removed only once this version is on the device and verified, never
+ * before — a failed download leaves the old files where they were.
+ */
+async function removeOtherVersions(): Promise<void> {
+  const root = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/quran/recite`;
+  const keep = `v${RECITE_MODEL_VERSION}`;
+  try {
+    const names: string[] = await ReactNativeBlobUtil.fs.ls(root);
+    for (const name of names) {
+      if (name !== keep && /^v\d+$/.test(name)) {
+        await ReactNativeBlobUtil.fs.unlink(`${root}/${name}`).catch(() => undefined);
+      }
+    }
+  } catch (e) {
+    quiet('quran/recite/reciteStore', e);
+  }
+}
+
 function failed(error: DownloadError, interrupted = false): DownloadOutcome {
   return { complete: false, interrupted, error };
 }
@@ -157,6 +177,7 @@ export function downloadReciteModel(opts: {
       }
       const model = RECITE_FILES.find(f => f.name === 'model.int8.onnx')!;
       await ReactNativeBlobUtil.fs.writeFile(markerPath(), JSON.stringify({ sha256: model.sha256 }), 'utf8');
+      await removeOtherVersions();
     } catch (e) {
       quiet('quran/recite/reciteStore', e);
       return failed({ key: 'quran.riwayahWrongFile', fallback: 'The file that arrived is not the one this version of Mihrab expects.' });

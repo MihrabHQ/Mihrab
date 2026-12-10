@@ -30,8 +30,8 @@ describe('the pins', () => {
   });
 
   test('every file comes from the recite mirror tag', () => {
-    expect(MIRROR_TAGS.recite).toBe('data-recite-v1');
-    for (const f of RECITE_FILES) expect(reciteMirrorUrl(f)).toContain(`/data-recite-v1/${f.name}`);
+    expect(MIRROR_TAGS.recite).toBe('data-recite-v2');
+    for (const f of RECITE_FILES) expect(reciteMirrorUrl(f)).toContain(`/data-recite-v2/${f.name}`);
   });
 });
 
@@ -45,7 +45,9 @@ describe('the manifest', () => {
   });
 
   test('a newer follower, another model or other tokens are refused', () => {
-    expect(manifestProblem({ ...manifest, follower: { version: 2 } }, tokens)).toMatch(/follower 2/);
+    expect(manifestProblem({ ...manifest, follower: { version: 3 } }, tokens)).toMatch(/follower 3/);
+    // the model before this one (v1, follower 1) is not this app's either
+    expect(manifestProblem({ ...manifest, version: 1, follower: { version: 1 } }, tokens)).toBe('not this model');
     expect(manifestProblem({ ...manifest, id: 'other' }, tokens)).toBe('not this model');
     expect(manifestProblem(manifest, tokens.replace('ي 29', 'ى 29'))).toBe('tokens differ');
     expect(manifestProblem(null, tokens)).toBe('not this model');

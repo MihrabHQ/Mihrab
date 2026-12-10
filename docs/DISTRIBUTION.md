@@ -754,9 +754,9 @@ off it, recorded or stored; nothing is collected.
 - **iOS builds** (Xcode Cloud included) download ONNX Runtime from
   api.nuget.org during `pod install` (~140 MB, pinned by SHA-256:
   `ios/MihrabOnnxRuntime.podspec`).
-- **The model** is a download of its own: `data-recite-v1` release assets
+- **The model** is a download of its own: `data-recite-v2` release assets
   (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from
-  `release-maps/recite-v1/`), published before the release that offers it —
+  `release-maps/recite-v2/`; v1 was step 25,301), published before the release that offers it —
   the app pins every byte (`src/quran/recite/reciteSource.ts`).
 
 ## 5. GitHub releases (sideload + binary archive)

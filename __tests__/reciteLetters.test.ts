@@ -20,7 +20,7 @@ function surahText(s: number): string[] {
 
 describe('the model letters', () => {
   test('tokens are the model tokens.txt', () => {
-    // The model's own tokens.txt (release-maps/recite-v1, pinned in recite-model.json).
+    // The model's own tokens.txt (release-maps/recite-v2, pinned in recite-model.json).
     const file = fs.readFileSync(path.join(__dirname, 'fixtures/recite/tokens.txt'), 'utf8');
     const fromFile = file.trim().split('\n').map(l => l.split(' ')[0]);
     expect(fromFile).toEqual([...TOKENS]);

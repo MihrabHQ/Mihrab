@@ -1,4 +1,4 @@
-Mihrab's recitation model (mihrab-recite, version 1, training step 25,301).
+Mihrab's recitation model (mihrab-recite, version 2, training step 169,604).
 
 Fine-tuned from quran-asr-tiny by Abdou (MIT, Copyright (c) 2026 Abdou).
 Trained with recordings from Tarteel's tlog (CC-BY-4.0), RetaSy's Quranic

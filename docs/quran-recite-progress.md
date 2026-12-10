@@ -464,6 +464,59 @@ data serves Recite, the training set never published.
   the published 16.8 %, and 130,502 is also under on learners' correct
   and on the maintainer's words (95.7 %). The learning rate is near zero
   now, so the final model should sit where these do.
+- **The follower's numbers, swept for step 169,604; δ 1.0 → 0.5; model v2
+  staged** (2026-12-10). With the model's answers kept on disk
+  (`tools/recite-t0/cmp_cached.py`) each setting of the follower costs
+  2½ minutes, so 90-odd were run: one number at a time, then the ones that
+  mattered together. Tuned on all of RetaSy's clips (373 correct), judged
+  on the 229 held out, the studio set, the maintainer's four recordings and
+  the missed-āyah gate.
+  - *Do nothing:* edge 0.4–1.2 s, "elsewhere" 0.4–0.6, skip −3 to −6,
+    repair 0.7.
+  - *δ (the filler's cost)* is the one that helps without a price. Held
+    out, 0.4 s hop, against the shipped model (25,301 at δ 1.0):
+
+    | | Shipped | 169,604, δ 1.0 | δ 0.6 | **δ 0.5** | δ 0.4 |
+    |---|---|---|---|---|---|
+    | Correct / vowel mistakes | 99.4 / 92.1 % | 99.4 / 93.1 % | 99.4 / 93.0 % | **99.4 / 92.8 %** | 99.4 / 92.4 % |
+    | Not Qur'an / another āyah (low = good) | 11.6 / 14.5 % | 10.3 / 14.5 % | 9.5 / 13.0 % | **10.3 / 13.0 %** | 9.9 / 13.0 % |
+    | Maintainer heard, fast surah | 96.0, 97.2 % | 96.0, 97.2 % | 96.3, 97.2 % | **96.0, 97.2 %** | 96.0, 97.2 % |
+
+    At the 0.2 s hop fast phones use: shipped 99.7 / 92.4 %, 12.1 / 14.5 %,
+    fast surah 94.4 %; δ 0.6 → 99.5 / 93.0 %, 11.2 / 16.0 %, 94.4 %;
+    **δ 0.5 → 99.5 / 93.4 %, 9.9 / 14.5 %, 97.2 %.** 0.6 is a shade better
+    at the slow hop and worse at the fast one; 0.5 is at least the shipped
+    model on every false-hearing row at both, so 0.5. These are a few words
+    each way (33 and 50 clips): the direction held on both sets, the size
+    is not to be leaned on.
+  - *A looser word threshold (0.5) with three words to jump* halves the
+    studio delay (0.13 s from 0.28 s) and hears more of learners (correct
+    99.4 → 99.8 % with short τ 0.4, vowel mistakes 95.2 %), but hears more
+    of what is not Qur'an: 12.1 % held out against 10.3 %. **Not taken**:
+    it is a different trade (quicker and more forgiving against stricter),
+    for the maintainer to choose, and fast phones already have the delay
+    from the 0.2 s hop. Requiring both letters of a two-letter word did
+    not rescue it (correct fell to 99.2 %).
+  - *τ, short τ, the threshold above 0.6, confirm 3 alone:* each trades
+    heard words for false ones about one for one.
+  - **§1.2's rule, v2 against v1** (169,604 at δ 0.5; 0.4 s hop): studio
+    100.0 % heard (≥ 99.9), unsaid 0 of 32, stops 0; maintainer 96.0 % (=),
+    each recording within a point (100 / 91.0 / 99.1 / 97.2; v1 100 /
+    90.2 / 100 / 97.2);
+    fast surah 97.2 %; delay 0.28 s and 0.64 s (0.30, 0.64); held-out
+    correct 99.4 %, not Qur'an 10.3 %; the export's parity 8 of 8 with the
+    int8 letter error equal to fp32's. Passes. The missed-āyah gate passes
+    at both hops (0.2 s: one clean āyah of 130 marked, the shipped model
+    two). **One thing is not better:** starting anywhere on a page, Minshawi
+    67:3 is found after 4.4 s, not 3.6 s (7 of 10 within 4 s, the shipped
+    model 8); none found wrongly, page turns the same (5 of 6).
+  - Staged, not published: `release-maps/recite-v2/` (model, tokens,
+    manifest with follower 2, NOTICE). The app pins it
+    (`reciteSource.ts`, `data-recite-v2`), `DELTA` is 0.5 and
+    `FOLLOWER_VERSION` 2, the follower's six fixtures are remade from the
+    new model and the TypeScript port gives the Python's answers on them.
+    **`data-recite-v2` must be published before this is pushed or
+    released**: until then the pinned files do not exist.
 - **Training finished; the learners' rows put right; step 169,604 chosen**
   (2026-12-10). The run ended at step 169,604 of 170,490 (final letter
   error 2.88 %; the lowest, 2.76 %, at step 157,000, `best.pt`).

@@ -43,7 +43,7 @@ export const MIRROR_TAGS = {
    * file): the ONNX model, its tokens, its manifest and NOTICE. A new
    * model is a new tag; installed apps keep reading the one they pin.
    */
-  recite: 'data-recite-v1',
+  recite: 'data-recite-v2',
 } as const;
 
 /**
