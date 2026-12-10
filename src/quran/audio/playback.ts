@@ -24,7 +24,7 @@ import TrackPlayer, {
   IOSCategoryMode,
   State,
   type Track,
-} from 'react-native-track-player';
+} from './engine';
 import { findSurah, SURAHS } from '../quran';
 import { noteDrillFinished } from '../hifzDrill';
 import { getQuranState } from '../quranState';

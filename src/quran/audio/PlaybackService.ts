@@ -10,10 +10,13 @@
  * a paused app is one iOS suspends and Android stops waking. The rest is
  * silent tracks in the queue now (rest.ts), and the player never stops.
  */
-import TrackPlayer, { Event } from 'react-native-track-player';
+import TrackPlayer, { Event } from './engine';
 import { listenNextSurah, listenPreviousSurah, seekInRecitation } from './playback';
 
 export async function PlaybackService(): Promise<void> {
+  // Not a component: the player's background task, run once. Its name is
+  // capitalised, so the compiler would take it for one.
+  'use no memo';
   TrackPlayer.addEventListener(Event.RemotePlay, () => {
     void TrackPlayer.play();
   });

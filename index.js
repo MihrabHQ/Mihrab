@@ -112,7 +112,7 @@ AppRegistry.registerComponent(APP_REGISTRY_NAME, () => App);
 // controls + memorization pause-between-repeats). The player itself is
 // only set up on first play (see src/quran/audio/playback.ts).
 try {
-  const TrackPlayer = require('react-native-track-player').default;
+  const TrackPlayer = require('./src/quran/audio/engine').default;
   const { PlaybackService } = require('./src/quran/audio/PlaybackService');
   TrackPlayer.registerPlaybackService(() => PlaybackService);
 } catch (e) {

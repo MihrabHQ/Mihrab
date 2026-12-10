@@ -16,7 +16,7 @@
  * cleanly; back, it re-arms at the real pace and polls at once, so the
  * first frame is current rather than stale by the time spent away.
  */
-import { useProgress } from 'react-native-track-player';
+import { useProgress } from './engine';
 import { useIsActive } from '../../hooks/useIsActive';
 import { usePlaybackStatus } from './playback';
 

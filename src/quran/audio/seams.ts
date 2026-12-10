@@ -31,7 +31,7 @@ import TrackPlayer, {
   RepeatMode,
   State,
   type Track,
-} from 'react-native-track-player';
+} from './engine';
 import { quiet } from '../../utils/quiet';
 
 const IN_JS = Platform.OS !== 'android';
