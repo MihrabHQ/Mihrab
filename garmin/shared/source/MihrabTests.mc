@@ -215,6 +215,57 @@ module MihrabTests {
         return true;
     }
 
+    // The app's "Change the date at Maghrib": the Hijri date turns at the
+    // day's Maghrib and not at midnight, and only when the phone says so.
+    (:test)
+    function hijriDateTurnsAtMaghribWhenTheAppSaysSo(logger as Logger) as Boolean {
+        Storage.clearValues();
+        var base = 999960;
+        // Two days of times: Maghrib at +18h and at +42h.
+        Test.assert(MihrabStore.store(sample(base)));
+        var noon = base + 12 * 3600;
+        // Three dates for the two days of times: the last evening has one.
+        var dates = [noon, 29, 6, 1448, 30, 6, 1448, 1, 7, 1448];
+        Test.assert(MihrabStore.store({ "v" => 2, "x" => 1, "o" => 0, "hj" => dates }));
+        // Not asked for: the civil day's date all evening.
+        var h = MihrabStore.hijri(base + 19 * 3600) as [Number, Number, Number];
+        Test.assertEqual(29, h[0]);
+
+        Test.assert(MihrabStore.store({ "v" => 2, "x" => 1, "o" => MihrabStore.OPT_HIJRI_MAGHRIB }));
+        // The minute before Maghrib, the minute of it, and after Isha.
+        h = MihrabStore.hijri(base + 18 * 3600 - 60) as [Number, Number, Number];
+        Test.assertEqual(29, h[0]);
+        h = MihrabStore.hijri(base + 18 * 3600) as [Number, Number, Number];
+        Test.assertEqual(30, h[0]);
+        h = MihrabStore.hijri(base + 21 * 3600) as [Number, Number, Number];
+        Test.assertEqual(30, h[0]);
+        // Past midnight it is the same date still, until that day's Maghrib.
+        h = MihrabStore.hijri(base + 25 * 3600) as [Number, Number, Number];
+        Test.assertEqual(30, h[0]);
+        h = MihrabStore.hijri(base + 41 * 3600) as [Number, Number, Number];
+        Test.assertEqual(30, h[0]);
+        // The second evening turns into the month after.
+        h = MihrabStore.hijri(base + 42 * 3600) as [Number, Number, Number];
+        Test.assertEqual(1, h[0]);
+        Test.assertEqual(7, h[1]);
+        Test.assert((MihrabHijri.text(base + 19 * 3600, false) as String).find("30") != null);
+
+        // No date sent for the night: none, not the day that has ended.
+        Test.assert(MihrabStore.store({ "v" => 2, "x" => 1, "hj" => [noon, 29, 6, 1448, 30, 6, 1448] }));
+        h = MihrabStore.hijri(base + 41 * 3600) as [Number, Number, Number];
+        Test.assertEqual(30, h[0]);
+        Test.assert(MihrabStore.hijri(base + 43 * 3600) == null);
+
+        // A day with no Maghrib does not turn: unknown is the civil date.
+        var t = sample(base);
+        var noMaghrib = t["t"] as Array<Number>;
+        noMaghrib[MihrabStore.MAGHRIB] = 0;
+        Test.assert(MihrabStore.store(t));
+        h = MihrabStore.hijri(base + 21 * 3600) as [Number, Number, Number];
+        Test.assertEqual(29, h[0]);
+        return true;
+    }
+
     (:test)
     function progressRunsFromTheLastTimeToTheNext(logger as Logger) as Boolean {
         Storage.clearValues();

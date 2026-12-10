@@ -120,8 +120,15 @@ has each part):
   date row (the calendar's date, the Hijri date, or both), its steps,
   weather and seconds, and a bar from the last prayer to the next in the
   data field. 0 — and a watch never told — is everything as it was.
-- `hj`, the Hijri date of each day the times cover, which the face writes
-  in the watch's language when asked to.
+- `hj`, the Hijri date of each day the times cover and of the day after
+  them, which the face writes in the watch's language when asked to. It
+  is the app's date: the calendar and the adjustment the app is set to
+  (the phone works it out, the watch only prints it), and with the app's
+  Settings → Prayer times → Calendar & Ramadan → "Change the date at
+  Maghrib" on (a bit of `o` the phone sets by itself) the face turns to
+  the next day's date at the day's Maghrib, from the times it already
+  has, as the app and its widgets do. A watch app from before 1.2.0
+  goes on turning it at midnight.
 - `n`, the night marks the app has turned on (Islamic midnight, the last
   third, the first third), which the widget lists on a second page (up,
   down or a swipe; two dots at the left edge while there is one).

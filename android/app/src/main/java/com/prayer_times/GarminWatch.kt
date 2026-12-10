@@ -234,6 +234,9 @@ object GarminWatch {
   /** Which night mark a row is, as the watch counts them (`NIGHT_` in Mihrab.mc). */
   private val NIGHT_KINDS = mapOf("Midnight" to 1, "Lastthird" to 2, "Firstthird" to 3)
 
+  /** `OPT_HIJRI_MAGHRIB` in Mihrab.mc: the Hijri date changes at Maghrib. */
+  const val OPT_HIJRI_MAGHRIB = 128
+
   /** The most night marks sent: three a night for the three days. */
   private const val MAX_NIGHT = 9
 
@@ -251,20 +254,25 @@ object GarminWatch {
    * `hj` starts with local noon of the first day, in epoch seconds, which
    * is how the watch tells which day it is in; the days after it must
    * follow without a gap, so it stops at the first day the payload has no
-   * Hijri date for. `n` is whole minutes with the kind in the seconds'
+   * Hijri date for. It carries one day more than the times: with the
+   * app's "Change the date at Maghrib" on (`hijriFromMaghrib`, which sets
+   * OPT_HIJRI_MAGHRIB in `o` whatever the watch's own switches say) the
+   * last evening's date is the day after's. `n` is whole minutes with the kind in the seconds'
    * place — a time the app sends is never anything but a whole minute.
    */
   fun extras(payload: WidgetContract.Payload, nowMs: Long, options: Int = 0): String? {
     val today = WallClock.dateKey(nowMs)
     val days = payload.days.dropWhile { it.dateKey < today }.take(DAYS)
     if (days.isEmpty()) return null
-    val out = JSONObject().put("v", 2).put("x", 1).put("o", options)
+    val shown = if (payload.hijriFromMaghrib) options or OPT_HIJRI_MAGHRIB else options and OPT_HIJRI_MAGHRIB.inv()
+    val out = JSONObject().put("v", 2).put("x", 1).put("o", shown)
 
     val byDate = payload.hijriDays.associateBy { it.dateKey }
     val noon = WallClock.epochMs(days.first().dateKey, 12 * 60)
     if (noon != null) {
       val hj = JSONArray().put((noon / 1000).toInt())
-      for ((i, day) in days.withIndex()) {
+      val dated = payload.days.dropWhile { it.dateKey < today }.take(DAYS + 1)
+      for ((i, day) in dated.withIndex()) {
         val h = byDate[day.dateKey] ?: payload.hijri?.takeIf { i == 0 && (it.dateKey.isEmpty() || it.dateKey == day.dateKey) } ?: break
         hj.put(h.day).put(h.month).put(h.year)
       }

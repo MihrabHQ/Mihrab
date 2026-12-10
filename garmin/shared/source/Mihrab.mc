@@ -27,7 +27,11 @@
 // `o` is what to show (the OPT_ bits below; 0, and a watch never told,
 // is the face as it always was). `hj` is the Hijri date of each day the
 // times cover: local noon of the first day in epoch seconds, then day,
-// month and year for it and each day after. `n` is the night marks the
+// month and year for it and each day after — one day more than the
+// times, so that the last evening has a date to turn to. With
+// OPT_HIJRI_MAGHRIB in `o` (the app's Settings → Calendar & Ramadan →
+// "Change the date at Maghrib") the date turns at the day's Maghrib, as
+// it does in the app, and not at midnight. `n` is the night marks the
 // app has turned on (Islamic midnight, the last third, the first third)
 // as epoch seconds — whole minutes, so the seconds' place carries which
 // one it is (the NIGHT_ kinds). A second message rather than more keys in
@@ -77,6 +81,11 @@ module MihrabStore {
     const OPT_FIELD_PROGRESS = 32;
     // The face without the battery's circle.
     const OPT_NO_BATTERY = 64;
+    // The Hijri date changes at Maghrib (the app's own setting, not one of
+    // the watch's: the phone sets it from what the app is set to).
+    const OPT_HIJRI_MAGHRIB = 128;
+    // The index of Maghrib within a day of the times.
+    const MAGHRIB = 4;
 
     // Which night mark an entry of `n` is: its seconds' place.
     const NIGHT_MIDNIGHT = 1;
@@ -166,21 +175,55 @@ module MihrabStore {
 
     // The Hijri date at `now`: [day, month, year], or null when the phone
     // has sent none for that day.
+    //
+    // Where the app is set to change the date at Maghrib, from the day's
+    // Maghrib until midnight it is the NEXT day's date — and none when the
+    // phone sent no date for that day, rather than the one that has ended.
+    // A day whose Maghrib is not known does not turn: unknown is the civil
+    // date, as in the app (`hijriAt`, WidgetPayloadV1.kt).
     function hijri(now as Number) as [Number, Number, Number]? {
         var h = Storage.getValue(KEY_HIJRI);
         if (!(h instanceof Array) || h.size() < 4) {
             return null;
         }
         var noon = h[0] as Number;
-        var sinceMidnight = now - (noon - 12 * 3600);
+        var midnight = noon - 12 * 3600;
+        var sinceMidnight = now - midnight;
         if (sinceMidnight < 0) {
             return null;
         }
-        var at = 1 + 3 * (sinceMidnight / (24 * 3600));
+        var day = sinceMidnight / (24 * 3600);
+        if ((options() & OPT_HIJRI_MAGHRIB) != 0) {
+            var maghrib = maghribOf(midnight + day * 24 * 3600);
+            if (maghrib != null && now >= maghrib) {
+                day++;
+            }
+        }
+        var at = 1 + 3 * day;
         if (at + 2 >= h.size()) {
             return null;
         }
         return [h[at] as Number, h[at + 1] as Number, h[at + 2] as Number];
+    }
+
+    // The Maghrib of the civil day that starts at `midnight` (about: a
+    // day's noon is found from the first day's, so it is an hour out
+    // across a change of the clocks, which is nowhere near a Maghrib), or
+    // null when the times have none for it. Looked for by when it is, not
+    // by its place: the times and the dates come in two messages, and one
+    // may be a day newer than the other.
+    function maghribOf(midnight as Number) as Number? {
+        var t = times();
+        if (t == null) {
+            return null;
+        }
+        for (var i = MAGHRIB; i < t.size(); i += PER_DAY) {
+            var at = t[i];
+            if (at >= midnight + 6 * 3600 && at < midnight + 24 * 3600) {
+                return at;
+            }
+        }
+        return null;
     }
 
     // The night marks still ahead at `now` and within a day of it, soonest

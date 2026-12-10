@@ -78,6 +78,12 @@ export const GARMIN_OPT = {
   dateShift: 3,
   fieldProgress: 32,
   noBattery: 64,
+  /**
+   * Not one of the watch's switches: the phone sets it from the app's own
+   * "Change the date at Maghrib" (GarminWatch.extras), so the watch's
+   * Hijri date turns when the app's does.
+   */
+  hijriFromMaghrib: 128,
 } as const;
 
 export function garminOptionFlags(watch: GarminWatchSettings): number {

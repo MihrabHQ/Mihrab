@@ -69,6 +69,7 @@ describe('what the watch is told to show', () => {
     expect(bit('OPT_DATE_SHIFT')).toBe(GARMIN_OPT.dateShift);
     expect(bit('OPT_FIELD_PROGRESS')).toBe(GARMIN_OPT.fieldProgress);
     expect(bit('OPT_NO_BATTERY')).toBe(GARMIN_OPT.noBattery);
+    expect(bit('OPT_HIJRI_MAGHRIB')).toBe(GARMIN_OPT.hijriFromMaghrib);
   });
 
   it('travels in a second message, after the times and never in place of them', () => {
@@ -77,12 +78,31 @@ describe('what the watch is told to show', () => {
     expect(watch).toMatch(/if \(data\.get\("x"\) != null\) \{\s*return storeExtras\(data\);/);
     // The phone: the times to every app first, then the second message.
     expect(kotlin).toContain('for (payload in listOfNotNull(message, extras)) {');
-    expect(kotlin).toContain('JSONObject().put("v", 2).put("x", 1).put("o", options)');
+    expect(kotlin).toContain('JSONObject().put("v", 2).put("x", 1).put("o", shown)');
     // The night marks' kinds are the same three on both sides.
     expect(kotlin).toContain('mapOf("Midnight" to 1, "Lastthird" to 2, "Firstthird" to 3)');
     for (const [name, kind] of [['NIGHT_MIDNIGHT', 1], ['NIGHT_LAST_THIRD', 2], ['NIGHT_FIRST_THIRD', 3]] as const) {
       expect(watch).toContain(`const ${name} = ${kind};`);
     }
+  });
+
+  it('turns the Hijri date at Maghrib when the app does', () => {
+    // The app's setting, not one of the watch's: no switch in Settings sets
+    // the bit, the phone does, from the payload every widget draws from.
+    for (const faceDate of ['gregorian', 'hijri', 'both'] as const) {
+      expect(garminOptionFlags({ ...DEFAULT_GARMIN_WATCH, faceDate }) & GARMIN_OPT.hijriFromMaghrib).toBe(0);
+    }
+    expect(kotlin).toContain(`const val OPT_HIJRI_MAGHRIB = ${GARMIN_OPT.hijriFromMaghrib}`);
+    expect(kotlin).toContain(
+      'if (payload.hijriFromMaghrib) options or OPT_HIJRI_MAGHRIB else options and OPT_HIJRI_MAGHRIB.inv()',
+    );
+    // One date more than the days of times: the last evening turns to it.
+    expect(kotlin).toContain('.take(DAYS + 1)');
+    // The watch: from the day's Maghrib the next day's entry, read from the
+    // times it already has; a day with no Maghrib keeps the civil date.
+    expect(watch).toMatch(
+      /\(options\(\) & OPT_HIJRI_MAGHRIB\) != 0\) \{\s*var maghrib = maghribOf\([^)]*\);\s*if \(maghrib != null && now >= maghrib\) \{\s*day\+\+;/,
+    );
   });
 
   it('has an install for each watch app the build carries', () => {
