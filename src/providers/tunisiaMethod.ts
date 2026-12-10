@@ -44,13 +44,20 @@
  * the last year it applies to (`tunisiaTwilightDip`), and a year after it
  * is computed at 18° (revision 3).
  *
- * WHAT IS NOT KNOWN YET. Those first days of 2027 also stand about two
- * seconds later than the two years before, at every time but Maghrib —
- * not enough days to say what moved, so nothing is made of it here: the
- * correction list carries the minutes it moves, and the question is to be
- * looked at again when the Institute has given some months of 2027.
+ * THE SUN CHANGES IN 2027 (revision 4). The Institute's 2027 times stand
+ * up to four seconds later than the sun above gives, every prayer of a day
+ * alike, by an amount that follows the season. They are MEEUS'S SUN WITH THE
+ * ABERRATION LEFT OUT of its longitude (20.5″, about 1.37 seconds of time,
+ * more or less through the year), for its declination and its equation of
+ * time, with no ripple: the whole method with it puts 99.50 % of the 2027
+ * times of all twenty-six places on the minute (99.98 % of Dhuhr), where the
+ * sun of the years before put 97.50 %, and the earlier years (2023–2026,
+ * 98.9–99.0 % with the old sun) fall to 97.2–97.3 % with it — a change of
+ * program, from 1 January 2027 (`TUNISIA_SUN_FROM`). Truncating the
+ * equation of time and reading it from a table every 1–20 days were tried
+ * first and come nowhere near.
  *
- * From MihrabHQ/mihrab-methods, revision 3.
+ * From MihrabHQ/mihrab-methods, revision 4.
  */
 import { meeusApparentSun } from './moroccoMethod';
 
@@ -89,8 +96,17 @@ export const EOT_SERIES_SECONDS = [
   0.134, -0.095, -0.059, 0.082, 0.532, 0.661, -0.437, -0.13, 0.468, 0.7, 0.272, -0.01, -0.409,
 ] as const;
 
-/** The Institute's sun at `d` days from J2000.0: Meeus's declination (rad), and its equation of time with the Institute's ripple (minutes). */
-export function tunisiaSun(d: number): { dec: number; eot: number } {
+/** The first year the Institute's program takes Meeus's sun without its aberration (revision 4). */
+export const TUNISIA_SUN_FROM = 2027;
+
+/**
+ * The Institute's sun at `d` days from J2000.0, for a date in `year`: its
+ * declination (rad) and equation of time (minutes). Up to 2026 Meeus's
+ * declination and Meeus's equation of time with the Institute's ripple;
+ * from 2027 Meeus's sun with the aberration left out of its longitude, both.
+ */
+export function tunisiaSun(d: number, year = TUNISIA_SUN_FROM - 1): { dec: number; eot: number } {
+  if (year >= TUNISIA_SUN_FROM) return meeusApparentSun(d, false);
   const sun = meeusApparentSun(d);
   const L = (280.46646 + (d / 36525) * 36000.76983) * RAD;
   let seconds: number = EOT_SERIES_SECONDS[0];
@@ -123,14 +139,14 @@ export function tunisiaRawMinutes(
   const sp = Math.sin(latitude * RAD);
   const cp = Math.cos(latitude * RAD);
   // the sun of the day: 0 h UT
-  const sun0 = tunisiaSun(d0);
+  const sun0 = tunisiaSun(d0, year);
   // A time's own moment, on the place's mean-time clock read as UT.
   const ahead = 4 * longitude;
   const noon0 = 720 - 4 * longitude - sun0.eot;
   const event = (altitude: number, sign: 1 | -1, start: number): number => {
     let t = start;
     for (let i = 0; i < ITERATIONS; i++) {
-      const { dec, eot } = tunisiaSun(d0 + (t + ahead) / 1440);
+      const { dec, eot } = tunisiaSun(d0 + (t + ahead) / 1440, year);
       const c = (Math.sin(altitude * RAD) - sp * Math.sin(dec)) / (cp * Math.cos(dec));
       if (!(Math.abs(c) <= 1)) return NaN;
       t = 720 - 4 * longitude - eot + (sign * 4 * Math.acos(c)) / RAD;

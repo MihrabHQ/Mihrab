@@ -475,7 +475,7 @@
   },
   "tunisia": {
     "certified": true,
-    "checkedAt": "2026-12-09",
+    "checkedAt": "2026-12-10",
     "places": 26,
     "checks": [
       {
@@ -483,7 +483,7 @@
         "places": 26,
         "times": 142305,
         "off": 0,
-        "offWithoutCorrections": 2142,
+        "offWithoutCorrections": 1192,
         "from": "2025-01-01",
         "to": "2027-12-31"
       }
@@ -491,9 +491,9 @@
     "corrections": {
       "from": "2025-01-01",
       "to": "2027-12-31",
-      "entries": 2142,
-      "sha256": "b55fc75bcc48579029f5e1c7452659493433b32cccabf8703aeb1e344edb60a0"
+      "entries": 1192,
+      "sha256": "a81d0e5d0c2217ed593e14d39000e01f71c08ba50cdae5072df14fc4f76d0e22"
     },
-    "revision": 3
+    "revision": 4
   }
 }

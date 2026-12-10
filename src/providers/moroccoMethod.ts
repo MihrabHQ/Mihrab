@@ -55,7 +55,12 @@ export type MoroccoInstants = {
 };
 
 /** Meeus's apparent Sun at `d` days from J2000.0: declination (rad), equation of time (minutes). */
-export function meeusApparentSun(d: number): { dec: number; eot: number } {
+/**
+ * `aberration: false` leaves the aberration (−0.00569°, 20.5″) out of the
+ * sun's longitude — Tunisia's program from 2027 (tunisia.ts); every other
+ * method takes it.
+ */
+export function meeusApparentSun(d: number, aberration = true): { dec: number; eot: number } {
   const T = d / 36525;
   const L0 = (((280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360) + 360) % 360;
   const M = (357.52911 + T * (35999.05029 - 0.0001537 * T)) * RAD;
@@ -69,7 +74,7 @@ export function meeusApparentSun(d: number): { dec: number; eot: number } {
   const Lmoon = (218.3165 + 481267.8813 * T) * RAD;
   const dpsi = (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * Lm) - 0.23 * Math.sin(2 * Lmoon) + 0.21 * Math.sin(2 * om)) / 3600;
   const deps = (9.2 * Math.cos(om) + 0.57 * Math.cos(2 * Lm) + 0.1 * Math.cos(2 * Lmoon) - 0.09 * Math.cos(2 * om)) / 3600;
-  const lambda = (L0 + C - 0.00569 + dpsi) * RAD;
+  const lambda = (L0 + C - (aberration ? 0.00569 : 0) + dpsi) * RAD;
   const eps = (eps0 + deps) * RAD;
   const ra = (((Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda)) / RAD) % 360) + 360) % 360;
   const dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
