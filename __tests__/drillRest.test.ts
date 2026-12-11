@@ -99,6 +99,11 @@ function tableWith(
   return { v: 3, e: e.toString('base64'), d: d.toString('base64') };
 }
 
+/** The same, as the tool wrote it before it measured lengths: format 2. */
+function withoutLengths(entries: Parameters<typeof tableWith>[0]) {
+  return { v: 2, e: tableWith(entries).e } as never;
+}
+
 beforeEach(async () => {
   await stopPlayback();
   jest.clearAllMocks();
@@ -138,12 +143,21 @@ describe('how long a rest is', () => {
     expect(spokenSecondsOf('Husary_64kbps', 79, 21)).toBeUndefined();
   });
 
-  it('reads the tables measured before lengths were added, and trims them as before', () => {
-    // The shipped tables are format 2: edges, no lengths.
+  it('reads a table measured before lengths were added, and has no length to give', () => {
+    // Format 2: edges, no lengths. (The shipped tables are format 3 since
+    // 2026-12-11; one written by the older tool still reads.)
+    _setRecitationTableForTests('Husary_64kbps', withoutLengths([{ surah: 79, ayah: 20, lead: 25, tail: 40, tenths: 74 }]));
     expect(spokenSecondsOf('Husary_64kbps', 79, 20)).toBeUndefined();
   });
 
+  it('the shipped tables carry every file\'s length', () => {
+    expect(spokenSecondsOf('Husary_64kbps', 79, 20)).toBeGreaterThan(1);
+    expect(spokenSecondsOf('Husary_Mujawwad_64kbps', 114, 6)).toBeGreaterThan(1);
+  });
+
   it('is estimated from the words and the reciter’s pace when the length was not measured', async () => {
+    _setRecitationTableForTests('Husary_64kbps', withoutLengths([]));
+    _setRecitationTableForTests('Husary_Mujawwad_64kbps', withoutLengths([]));
     const husary = findReciter('husary');
     // 79:19, "wa-ahdiyaka ilā rabbika fa-takhshā": four words.
     expect(await spokenSeconds(husary, 79, [19])).toBeCloseTo(
