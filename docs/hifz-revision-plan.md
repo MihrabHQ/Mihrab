@@ -248,6 +248,53 @@ in the reader, the drill offer. Added:
   of the old one.
 - "Forgot this" on a stock line: back to new, without losing its history.
 
+#### Several ranges of one surah (#157, 2026-12-11)
+
+A surah is often memorised in pieces that do not meet, and "part of a
+surah" held one piece: marking 20–30 took 1–15 out. The schedule never had
+that limit (a portion is a stretch of one page, and two on a page are two
+portions); the page's dialog did, by unmarking everything outside the two
+fields.
+
+- **A range is the reader's unit, a portion the schedule's.** `surahRanges`
+  turns the one into the other: the ayahs of a surah held without a gap are
+  one range, however many portions keep them. Nothing is stored for it.
+- **The dialog is the surah's ranges** (`HifzRangesSheet`): listed, each
+  with Remove; two fields that Add a range beside the others or Take one
+  out of them. Growing a range, filling a gap, shortening one and cutting
+  its middle are those two verbs. Nothing the fields do not name is touched.
+- **What a cut leaves is as known as it was**: both ends keep the schedule,
+  the recitations, the day it was memorised and their own share of the
+  missed ayahs. A join keeps what was missed in any part of it.
+- **The last taking out can be undone** (`restorePortions`): a slip there
+  costs weeks of schedule.
+- **How well it is known is asked**: "Newly memorised" is recited tomorrow;
+  off, it joins the old stock's rota. The page opens on off, the reader on.
+- **A tap on a surah partly held opens its ranges.** It used to fill the
+  surah in, and ranges entered one by one were gone into it.
+- **In the reader**, "Mark part of this surah" on any ayah closes the ayah
+  sheet and pushes the Hifz page with the surah's ranges open on the range
+  that ayah most likely ends (`rangeEndingAt`); Back is the reader. It was
+  first drawn over the ayah sheet, a modal inside a modal: slow to rise
+  above the keyboard on the emulator, and not an arrangement a dialog with
+  fields has been checked in.
+- **The dialog is outside the page's scroll view.** Inside it, with the
+  keyboard up, the ScrollView takes a tap anywhere but a field to close the
+  keyboard: on the emulator a tap on Add closed the keyboard and added
+  nothing. The dialog this replaces was inside it. And once the keyboard
+  has lifted the card it stays lifted until the dialog closes.
+- **A note for whoever tests it with `adb`:** `input tap` is a touch of no
+  length, and the first one after a tap that opens the keyboard is not
+  delivered as a press (the next is, and so is `input swipe x y x y 80`,
+  which is a touch as long as a finger's). It cost an afternoon.
+
+Known and left: two devices, one taking a range out and the other adding
+OLD stock before they sync. Adding old stock lays the rota again and
+restamps the portions whose day moves; a portion restamped after its
+removal outranks the removal, so the range taken out can come back. It is
+the rule that lets a recitation survive a removal made elsewhere, and
+telling a re-lay from a recitation needs a second stamp on a portion.
+
 ### 4.10 Things that must stay true
 
 - **Sync.** Every new rule is a pure function of the state and the day.

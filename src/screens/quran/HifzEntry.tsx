@@ -44,7 +44,7 @@ import {
   type HifzPortion,
   type HifzRun,
 } from '../../quran/hifz';
-import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
+import { hifzAyahsName, hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine } from '../../quran/hifzLabels';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
 import { CheckIcon, HifzIcon } from '../../theme/icons';
 import { cardEdgeStyle } from '../../theme/chrome';
@@ -182,12 +182,7 @@ function DrillOffer() {
     portionAt(hifz, drill.surah, drill.from) != null &&
     portionAt(hifz, drill.surah, drill.to) != null;
   if (!drill || kept) return null;
-  const range = t('hifz.range', {
-    defaultValue: '{{surah}} {{from}}–{{to}}',
-    surah: hifzSurahName(drill.surah, i18n.language),
-    from: drill.from,
-    to: drill.to,
-  });
+  const range = hifzAyahsName(drill.surah, drill.from, drill.to, t, i18n.language);
   const label = t('hifz.drilled', { defaultValue: 'Drilled {{range}} — memorised', range });
   return (
     <View style={styles.portion}>

@@ -583,6 +583,110 @@ export function surahMemorised(state: HifzState, surah: number): boolean {
   return at > e;
 }
 
+/** A stretch of one surah, by its ayah numbers, both inclusive. */
+export type HifzAyahRange = { from: number; to: number };
+
+/**
+ * WHAT IS HELD OF A SURAH, AS THE READER THINKS OF IT (#157).
+ *
+ * A surah is often memorised in pieces that do not meet: al-Baqarah 1–15,
+ * then 20–30, then the last two ayahs. Each piece is one RANGE here, in the
+ * surah's order: ayahs held that follow one another without a gap, however
+ * many portions the grid keeps them as (a range of forty ayahs is several
+ * pages, so several portions; two ranges on one page are two portions).
+ * Portions are the schedule's unit and ranges are the reader's; this is the
+ * only place the one is turned into the other.
+ */
+export function surahRanges(state: HifzState, surah: number): HifzAyahRange[] {
+  const s = ayahIndexOf(surah, 1);
+  const e = ayahIndexOf(surah, ayahCount(surah));
+  const runs: Array<{ start: number; end: number }> = [];
+  for (const p of portionsOfSurah(state, surah)) {
+    const lo = Math.max(s, p.start);
+    const hi = Math.min(e, p.end);
+    const last = runs[runs.length - 1];
+    if (last && lo <= last.end + 1) last.end = Math.max(last.end, hi);
+    else runs.push({ start: lo, end: hi });
+  }
+  return runs.map(r => ({ from: r.start - s + 1, to: r.end - s + 1 }));
+}
+
+/**
+ * Two ayah numbers as a range of the surah: in order whichever way round
+ * they were given (30 and 20 is 20–30), and inside the surah. Null when
+ * neither is a number at all — there is nothing to guess a range from.
+ */
+export function ayahRangeOf(surah: number, from: number | null, to: number | null): HifzAyahRange | null {
+  const max = ayahCount(surah);
+  const ok = (n: number | null): n is number => n != null && Number.isFinite(n);
+  if (!ok(from) && !ok(to)) return null;
+  const clamp = (n: number) => Math.max(1, Math.min(max, Math.round(n)));
+  const a = ok(from) ? clamp(from) : 1;
+  const b = ok(to) ? clamp(to) : max;
+  return { from: Math.min(a, b), to: Math.max(a, b) };
+}
+
+/**
+ * The range to offer when a surah's ranges are opened FROM an ayah (the
+ * reader's ayah sheet). On an ayah not yet held it is what "up to here"
+ * most likely means with other ranges about: from the ayah after the last
+ * one held before it (the surah's first, when there is none) to this one.
+ * On an ayah already held it is the ayah itself. An offer, in two fields:
+ * a range that starts later is one number away.
+ */
+export function rangeEndingAt(state: HifzState, surah: number, ayah: number): HifzAyahRange {
+  const ranges = surahRanges(state, surah);
+  if (ranges.some(r => r.from <= ayah && ayah <= r.to)) return { from: ayah, to: ayah };
+  const before = ranges.filter(r => r.to < ayah);
+  return { from: before.length > 0 ? before[before.length - 1].to + 1 : 1, to: ayah };
+}
+
+/**
+ * Add a range of a surah to what is held, and leave everything else of the
+ * surah as it is: a second range beside the first, not instead of it. A
+ * range that meets or overlaps one already held joins it (`markRange`).
+ */
+export function markAyahs(
+  state: HifzState,
+  surah: number,
+  range: HifzAyahRange,
+  today: string,
+  now: number,
+  as: HifzMarkAs = 'learning',
+): HifzState {
+  return markRange(state, ayahIndexOf(surah, range.from), ayahIndexOf(surah, range.to), today, now, as);
+}
+
+/** Take a range of a surah out of what is held; what lies on either side stays, with its schedule. */
+export function unmarkAyahs(state: HifzState, surah: number, range: HifzAyahRange, now: number): HifzState {
+  return unmarkRange(state, ayahIndexOf(surah, range.from), ayahIndexOf(surah, range.to), now);
+}
+
+/**
+ * Undo taking something out: every portion of `before` that is no longer
+ * there as it was comes back (`restorePortion`) — whole if it went whole,
+ * and joined to what is left of it if it was cut, which keeps the schedule
+ * it had, since the pieces a cut leaves carry it.
+ */
+export function restorePortions(state: HifzState, before: readonly HifzPortion[], today: string, now: number): HifzState {
+  let next = state;
+  for (const p of before) {
+    const have = next.portions.find(q => q.id === p.id);
+    if (have && have.start === p.start && have.end === p.end) continue;
+    next = restorePortion(next, p, today, now);
+  }
+  return next;
+}
+
+/** A portion's missed ayahs are ayahs of the portion: one that has been cut drops the ones it no longer holds. */
+function withOwnMissed(p: HifzPortion): HifzPortion {
+  if (!p.missed) return p;
+  const mine = p.missed.filter(i => i >= p.start && i <= p.end);
+  if (mine.length === p.missed.length) return p;
+  const { missed: _gone, ...rest } = p;
+  return mine.length > 0 ? { ...rest, missed: mine } : rest;
+}
+
 function remove(state: HifzState, ids: string[], now: number): HifzState {
   if (ids.length === 0) return state;
   const removed = mergeRemovals(state.removed ?? [], ids.map(id => ({ id, at: now })));
@@ -748,7 +852,18 @@ function markPiece(state: HifzState, start: number, end: number, today: string, 
   const hi = Math.max(end, ...touching.map(p => p.end));
   // Already held, exactly: nothing changes, and nothing is restamped.
   if (touching.length === 1 && keep.start === lo && keep.end === hi) return state;
-  const joined: HifzPortion = { ...keep, start: lo, end: hi, updatedAt: now };
+  // What was missed in any of them is still missed in the one they become:
+  // a weak stretch is not made sound by having a neighbour marked beside it.
+  const missed = [...new Set(touching.flatMap(p => p.missed ?? []))].sort((a, b) => a - b).slice(0, MISSED_KEPT);
+  const { missed: _own, ...kept } = keep;
+  const joined: HifzPortion = {
+    ...kept,
+    start: lo,
+    end: hi,
+    memorisedAt: Math.min(...touching.map(p => p.memorisedAt)),
+    updatedAt: now,
+    ...(missed.length > 0 ? { missed } : {}),
+  };
   const without = remove(state, touching.filter(p => p.id !== keep.id).map(p => p.id), now);
   return {
     ...without,
@@ -785,9 +900,13 @@ export function unmarkRange(state: HifzState, start: number, end: number, now: n
     const tail = p.end > end ? { start: end + 1, end: p.end } : null;
     if (!head && !tail) continue;
     const first = head ?? tail!;
-    pieces.push({ ...p, ...first, updatedAt: now });
+    pieces.push(withOwnMissed({ ...p, ...first, updatedAt: now }));
     if (head && tail) {
-      pieces.push({ ...newPortion(tail.start, tail.end, dayOf(now), now), interval: p.interval, due: p.due, reviews: p.reviews });
+      // The middle taken out (#157): the part after it is as known as the
+      // part before — the same schedule, the same recitations, memorised
+      // when the portion was, and its own share of what was missed. Only
+      // the id is new, since one portion has become two.
+      pieces.push(withOwnMissed({ ...p, id: newPortion(tail.start, tail.end, dayOf(now), now).id, start: tail.start, end: tail.end, updatedAt: now }));
     }
   }
   const kept = new Set(pieces.map(p => p.id));

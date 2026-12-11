@@ -57,7 +57,7 @@ jest.mock('react-native-safe-area-context', () => ({
 
 import { HifzEntry } from '../src/screens/quran/HifzEntry';
 import { HifzScreen } from '../src/screens/quran/HifzScreen';
-import { dayOf, hifzStock, markSurah } from '../src/quran/hifz';
+import { dayOf, hifzStock, markAyahs, markSurah, surahRanges } from '../src/quran/hifz';
 import { ayahIndexOf } from '../src/quran/ayahIndex';
 import {
   __resetQuranStateForTests,
@@ -166,44 +166,182 @@ describe('the page', () => {
     expect(texts(tree.root)).toContain('Which surahs do you know by heart?');
   });
 
-  it('marks part of a surah from a long press on the grid', () => {
-    const tree = render(<HifzScreen />);
-    act(() => {
-      byLabel(tree.root, '2 Al-Baqarah').props.onLongPress();
-    });
-    const field = (label: string) =>
+  describe('the ranges of a surah (#157)', () => {
+    const open = (tree: ReturnType<typeof render>, label = '2 Al-Baqarah') =>
+      act(() => {
+        byLabel(tree.root, label).props.onLongPress();
+      });
+    const field = (tree: ReturnType<typeof render>, label: string) =>
       tree.root.findAll(n => n.props.accessibilityLabel === label && typeof n.props.onChangeText === 'function')[0];
-    const inputs = [field('From ayah'), field('To ayah')];
-    expect(inputs.every(Boolean)).toBe(true);
-    act(() => {
-      inputs[0].props.onChangeText('1');
-      inputs[1].props.onChangeText('100');
+    const type = (tree: ReturnType<typeof render>, from: string, to: string) =>
+      act(() => {
+        field(tree, 'From ayah').props.onChangeText(from);
+        field(tree, 'To ayah').props.onChangeText(to);
+      });
+    const press = (tree: ReturnType<typeof render>, label: string) =>
+      act(() => {
+        byLabel(tree.root, label).props.onPress();
+      });
+    const ranges = (surah: number) => surahRanges(getQuranState().hifz ?? { portions: [] }, surah).map(r => [r.from, r.to]);
+
+    it('adds one range beside another: the reporter’s three, none taking another out', () => {
+      const tree = render(<HifzScreen />);
+      open(tree);
+      expect(texts(tree.root)).toContain('Nothing of this surah is marked yet.');
+      for (const [from, to] of [
+        ['1', '15'],
+        ['20', '30'],
+        ['100', '150'],
+      ]) {
+        type(tree, from, to);
+        press(tree, 'Add');
+        // The fields are empty again, for the next one.
+        expect(field(tree, 'From ayah').props.value).toBe('');
+      }
+      expect(ranges(2)).toEqual([
+        [1, 15],
+        [20, 30],
+        [100, 150],
+      ]);
+      const shown = texts(tree.root);
+      for (const row of ['Ayahs 1–15', 'Ayahs 20–30', 'Ayahs 100–150']) expect(shown).toContain(row);
+      // Known for long, from this page: in the cycle, not due tomorrow as a new stretch is.
+      expect(getQuranState().hifz!.portions.every(p => p.interval > 1)).toBe(true);
     });
-    act(() => {
-      byLabel(tree.root, 'Mark').props.onPress();
+
+    it('a range that meets one held grows it; one typed backwards is read forwards', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      type(tree, '1', '10');
+      press(tree, 'Add');
+      type(tree, '20', '11');
+      press(tree, 'Add');
+      expect(ranges(78)).toEqual([[1, 20]]);
     });
-    // A portion a page, the hundred ayahs between them.
-    const p = getQuranState().hifz!.portions;
-    expect(p.length).toBeGreaterThan(10);
-    expect([p[0].start, p[p.length - 1].end]).toEqual([ayahIndexOf(2, 1), ayahIndexOf(2, 100)]);
-    expect(p.every((x, i) => i === 0 || x.start === p[i - 1].end + 1)).toBe(true);
-    // Opened again, it says what is held — and cutting it keeps the head.
-    act(() => {
-      byLabel(tree.root, '2 Al-Baqarah').props.onLongPress();
+
+    it('Remove on a row takes that range and leaves the others; Undo puts it back as it was', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      type(tree, '1', '10');
+      press(tree, 'Add');
+      type(tree, '20', '30');
+      press(tree, 'Add');
+      const before = getQuranState().hifz!.portions.find(p => p.start === ayahIndexOf(78, 20))!;
+      expect(tree.root.findAll(n => n.props.accessibilityLabel === 'Undo' && typeof n.props.onPress === 'function')).toHaveLength(0);
+      press(tree, 'Remove: Ayahs 20–30');
+      expect(ranges(78)).toEqual([[1, 10]]);
+      press(tree, 'Undo');
+      expect(ranges(78)).toEqual([
+        [1, 10],
+        [20, 30],
+      ]);
+      expect(getQuranState().hifz!.portions.find(p => p.id === before.id)).toMatchObject({ due: before.due, interval: before.interval });
     });
-    const again = [field('From ayah'), field('To ayah')];
-    expect(again[0].props.value).toBe('1');
-    expect(again[1].props.value).toBe('100');
-    act(() => {
-      again[1].props.onChangeText('80');
+
+    it('Take out cuts the middle of a range and keeps both ends; a row tapped fills the fields', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      type(tree, '1', '30');
+      press(tree, 'Add');
+      press(tree, 'Ayahs 1–30');
+      expect([field(tree, 'From ayah').props.value, field(tree, 'To ayah').props.value]).toEqual(['1', '30']);
+      type(tree, '11', '20');
+      press(tree, 'Take out');
+      expect(ranges(78)).toEqual([
+        [1, 10],
+        [21, 30],
+      ]);
     });
-    act(() => {
-      byLabel(tree.root, 'Mark').props.onPress();
+
+    it('offers only what would change something', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      const disabled = (label: string) => byLabel(tree.root, label).props.accessibilityState?.disabled === true;
+      // Nothing typed: no range to add or take out.
+      expect([disabled('Add'), disabled('Take out')]).toEqual([true, true]);
+      type(tree, '1', '10');
+      expect([disabled('Add'), disabled('Take out')]).toEqual([false, true]);
+      press(tree, 'Add');
+      type(tree, '3', '8'); // all of it held already
+      expect([disabled('Add'), disabled('Take out')]).toEqual([true, false]);
+      type(tree, '8', '12'); // some held, some not
+      expect([disabled('Add'), disabled('Take out')]).toEqual([false, false]);
+      type(tree, '20', '25'); // none of it held
+      expect([disabled('Add'), disabled('Take out')]).toEqual([false, true]);
     });
-    const q = getQuranState().hifz!.portions;
-    expect(q.length).toBeLessThan(p.length);
-    expect(q[0].id).toBe(p[0].id);
-    expect(q[q.length - 1].end).toBe(ayahIndexOf(2, 80));
+
+    it('one end left empty is the surah’s own end; past the last ayah is the last ayah', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      type(tree, '', '5');
+      press(tree, 'Add');
+      type(tree, '36', '999');
+      press(tree, 'Add');
+      expect(ranges(78)).toEqual([
+        [1, 5],
+        [36, 40],
+      ]);
+    });
+
+    it('"Newly memorised" marks the range to be recited tomorrow', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      act(() => {
+        tree.root.findByProps({ testID: 'hifz-ranges-newly' }).props.onPress();
+      });
+      type(tree, '1', '10');
+      press(tree, 'Add');
+      expect(getQuranState().hifz!.portions[0].interval).toBe(1);
+    });
+
+    it('Whole surah fills it in, and is not offered once it is whole', () => {
+      const tree = render(<HifzScreen />);
+      open(tree, '78 An-Naba');
+      type(tree, '5', '9');
+      press(tree, 'Add');
+      press(tree, 'Whole surah');
+      expect(ranges(78)).toEqual([[1, 40]]);
+      expect(byLabel(tree.root, 'Whole surah').props.accessibilityState?.disabled).toBe(true);
+    });
+
+    it('opens on a surah’s ranges when the reader sends it there, with the offered range and "newly memorised"', () => {
+      const { NavigationRouteContext } = jest.requireActual('@react-navigation/native');
+      let tree!: ReturnType<typeof render>;
+      act(() => {
+        tree = create(
+          <NavigationRouteContext.Provider value={{ key: 'Hifz-1', name: 'Hifz', params: { ranges: { surah: 78, from: 11, to: 20, newly: true } } }}>
+            <HifzScreen />
+          </NavigationRouteContext.Provider>,
+        );
+      });
+      expect(tree.root.findAllByProps({ testID: 'hifz-ranges' }).length).toBeGreaterThan(0);
+      expect([field(tree, 'From ayah').props.value, field(tree, 'To ayah').props.value]).toEqual(['11', '20']);
+      expect(tree.root.findByProps({ testID: 'hifz-ranges-newly' }).props.accessibilityState).toEqual({ checked: true });
+      press(tree, 'Add');
+      expect(ranges(78)).toEqual([[11, 20]]);
+      expect(getQuranState().hifz!.portions[0].interval).toBe(1);
+    });
+
+    it('a tap on a surah partly held opens its ranges instead of filling it in', () => {
+      const now = Date.now();
+      act(() => {
+        updateHifz(prev => markAyahs(prev, 78, { from: 1, to: 10 }, dayOf(now), now, 'known'));
+      });
+      const tree = render(<HifzScreen />);
+      act(() => {
+        byLabel(tree.root, '78 An-Naba').props.onPress();
+      });
+      expect(ranges(78)).toEqual([[1, 10]]);
+      expect(tree.root.findAllByProps({ testID: 'hifz-ranges' }).length).toBeGreaterThan(0);
+      expect(texts(tree.root)).toContain('Ayahs 1–10');
+      press(tree, 'Done');
+      expect(tree.root.findAllByProps({ testID: 'hifz-ranges' })).toHaveLength(0);
+      // Whole, or not held at all: a tap is still the whole surah.
+      act(() => {
+        byLabel(tree.root, '112 Al-Ikhlas').props.onPress();
+      });
+      expect(ranges(112)).toEqual([[1, 4]]);
+    });
   });
 
   it('a row of the stock opens the portion as the Qur’an page does: practice before its day, its revision on it', () => {

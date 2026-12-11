@@ -59,9 +59,9 @@ import type {
   QuranBookmark,
 } from '../quranTypes';
 import { activeKhatmah } from '../khatmahProgress';
-import { dayOf, HIFZ_COLOR, hifzInk, markRange, markSurah, markUpTo, portionAt, unmarkFrom } from '../hifz';
+import { dayOf, HIFZ_COLOR, hifzInk, markRange, markSurah, markUpTo, portionAt, rangeEndingAt, unmarkFrom } from '../hifz';
 import { clearDrillOffer, useLastDrill } from '../hifzDrill';
-import { hifzDueLabel, hifzPortionName, hifzSurahName } from '../hifzLabels';
+import { hifzAyahsName, hifzDueLabel, hifzPortionName } from '../hifzLabels';
 import { ayahCount, ayahIndexOf } from '../ayahIndex';
 import { khatmahPageInWindow } from '../khatmahSchedule';
 import { clearKhatmahPosition, setKhatmahPosition } from '../khatmahActions';
@@ -709,16 +709,31 @@ export function AyahActionSheet({
         when: `${hifzPortionName(hifzHere, t, i18n.language)} · ${hifzDueLabel(hifzHere, hifzToday, t)}`,
       })
     : '';
+  /**
+   * The ranges of this surah, opened from this ayah (#157), with the range
+   * the ayah most likely ends in the fields (`rangeEndingAt`). A stretch
+   * marked from the reader is one being learned: "newly memorised".
+   *
+   * ON THE HIFZ PAGE, NOT OVER THIS SHEET. The ranges are a dialog with two
+   * text fields and a keyboard. Drawn as a modal inside this sheet's modal
+   * it was slow to rise above the keyboard on the emulator (both sheets
+   * move for it), and a dialog with fields in it has only been checked as
+   * the one modal on screen. So the sheet closes and the page is pushed
+   * with the surah's ranges open — pushed, as a root's page is, so Back is
+   * the reader.
+   */
+  const openHifzRanges = navigation
+    ? () => {
+        const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), newly: true };
+        onClose();
+        navigation.dispatch(StackActions.push('Hifz', { ranges }));
+      }
+    : null;
   const drill = useLastDrill();
   const drillLabel = drill
     ? t('hifz.drilled', {
         defaultValue: 'Drilled {{range}} — memorised',
-        range: t('hifz.range', {
-          defaultValue: '{{surah}} {{from}}–{{to}}',
-          surah: hifzSurahName(drill.surah, i18n.language),
-          from: drill.from,
-          to: drill.to,
-        }),
+        range: hifzAyahsName(drill.surah, drill.from, drill.to, t, i18n.language),
       })
     : '';
   // The other trail's marker (#41): pinned here, or recorded here by
@@ -1900,6 +1915,30 @@ export function AyahActionSheet({
               ) : null}
             </>
           )}
+          {/* Any part of the surah, beside what is already held of it: a
+              surah is often memorised in pieces that do not meet (#157). */}
+          {openHifzRanges ? (
+          <Pressable
+            testID="sheet-hifz-ranges"
+            accessibilityRole="button"
+            accessibilityLabel={t('hifz.sheetPart', 'Mark part of this surah')}
+            onPress={openHifzRanges}
+            style={({ pressed }) => [
+              styles.pinButton,
+              { backgroundColor: `${HIFZ_COLOR}1F` },
+              pressed && styles.pinPressed,
+            ]}
+          >
+            <PinFace
+              color={HIFZ_COLOR}
+              icon="hifz"
+              textColor={palette.text}
+              active={false}
+              label={t('hifz.sheetPart', 'Mark part of this surah')}
+              action={t('hifz.sheetRanges', 'Ranges')}
+            />
+          </Pressable>
+          ) : null}
 
           {/* PLAY — everything that makes this āyah sound, in one place:
               play from here and repeat at the top, then the reciter,

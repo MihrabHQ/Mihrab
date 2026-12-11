@@ -10,17 +10,17 @@
  * day's revision asks for. Today's revision is here too, the same rows as
  * on the tab, so the page is complete on its own.
  *
- * A stretch of a surah rather than a whole one is marked from the reader
- * ("Memorised up to here" in the ayah sheet); the grid is whole surahs
- * only, because a grid of 6,236 ayahs is not a thing to tap.
+ * A surah held on the grid opens its RANGES (`HifzRangesSheet`, #157): the
+ * stretches of it that are by heart, each added beside the others — a
+ * surah is often memorised in pieces that do not meet. A tap marks the
+ * whole surah, except on one that is partly held: there a tap opens the
+ * ranges too, since filling it in would bury what was entered with care.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationRouteContext, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useKeyboardInset } from '../../hooks/useKeyboardInset';
-import { useSheetSides } from '../../responsive/sheetSides';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import type { RootStackParamList } from '../../navigation/types';
 import { useBreakpoint } from '../../responsive/breakpoints';
@@ -68,7 +68,7 @@ import {
   type HifzPortion,
   type HifzRun,
 } from '../../quran/hifz';
-import { ayahCount, ayahIndexOf } from '../../quran/ayahIndex';
+import { HifzRangesSheet, type HifzRangesRequest } from '../../quran/HifzRangesSheet';
 import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
 import { juzCoverage, juzSpan } from '../../quran/hifzProgress';
 import { TOTAL_AYAHS } from '../../quran/ayahIndex';
@@ -139,14 +139,23 @@ function HifzScreenPage() {
   );
   const known = useMemo(() => new Set(SURAHS.filter(s => surahMemorised(hifz, s.number)).map(s => s.number)), [hifz]);
   const [grading, setGrading] = useState<HifzRun | null>(null);
+  /** The surah whose ranges are open (held on the grid, or tapped when partly held). */
+  const [part, setPart] = useState<HifzRangesRequest | null>(null);
   /**
-   * Part of a surah (held on the grid): which surah, and the two fields.
-   * Opened on what is already held of it, so "1–100" can be grown to
-   * 1–150 or cut to 1–80 without starting the stretch's revision over.
+   * Opened ON a surah's ranges: the reader's ayah sheet pushes this page
+   * with `ranges` for "Mark part of this surah" (#157). Read from the
+   * context rather than `useRoute`, which throws where there is no
+   * navigator — and this page is drawn without one in more than one test.
    */
-  const [part, setPart] = useState<{ surah: number; from: string; to: string } | null>(null);
-  const keyboardInset = useKeyboardInset();
-  const sheetEdges = useSheetSides();
+  const sent = (useContext(NavigationRouteContext)?.params as RootStackParamList['Hifz'])?.ranges;
+  const askedSurah = sent?.surah;
+  const askedFrom = sent?.from;
+  const askedTo = sent?.to;
+  const askedNewly = sent?.newly;
+  useEffect(() => {
+    if (askedSurah == null) return;
+    setPart({ surah: askedSurah, from: askedFrom, to: askedTo, newly: askedNewly });
+  }, [askedSurah, askedFrom, askedTo, askedNewly]);
   const gradeChoices = useHifzGradeChoices(grade => {
     if (grading) reciteAll(grading.portions.map(p => p.id), grade);
     setGrading(null);
@@ -199,7 +208,8 @@ function HifzScreenPage() {
       const before = aboveHeight.current;
       aboveHeight.current = h;
       if (before == null || h === before) return;
-      if (Date.now() - pickedAt.current > 1500) return;
+      // While a surah's ranges are open, every change above is the grid's own doing.
+      if (part == null && Date.now() - pickedAt.current > 1500) return;
       const y = Math.max(0, scrollY.current + (h - before));
       scrollY.current = y;
       scroller.current?.scrollTo({ y, animated: false });
@@ -210,6 +220,12 @@ function HifzScreenPage() {
   });
 
   const toggleSurah = (n: number) => {
+    // Partly held: its ranges, not a fill. One tap used to mark the rest of
+    // the surah, and the ranges entered one by one were gone into it.
+    if (partlyKnown.has(n) && !known.has(n)) {
+      setPart({ surah: n });
+      return;
+    }
     picking();
     const now = Date.now();
     updateHifz(prev => (surahMemorised(prev, n) ? unmarkSurah(prev, n, now) : markSurah(prev, n, dayOf(now), now, 'known')));
@@ -246,33 +262,6 @@ function HifzScreenPage() {
     null,
     unconfirmedJoined ? suggestedGrade(unconfirmedJoined.missed.length, unconfirmedJoined.checked) : null,
   );
-  const openPart = (n: number) => {
-    const held = portionsOfSurah(hifz, n);
-    const first = held[0] ? portionSpan(held[0]) : null;
-    const last = held[held.length - 1] ? portionSpan(held[held.length - 1]) : null;
-    setPart({
-      surah: n,
-      from: String(first && first.surah === n ? first.from : 1),
-      to: String(last && last.endSurah === n ? last.to : ayahCount(n)),
-    });
-  };
-  /** Mark `from`–`to` of the surah and nothing else of it — the rest of the surah goes. */
-  const markPart = () => {
-    if (!part) return;
-    const n = part.surah;
-    const max = ayahCount(n);
-    const from = Math.max(1, Math.min(max, Number(part.from) || 1));
-    const to = Math.max(from, Math.min(max, Number(part.to) || max));
-    picking();
-    const now = Date.now();
-    updateHifz(prev => {
-      let next = prev;
-      if (from > 1) next = unmarkRange(next, ayahIndexOf(n, 1), ayahIndexOf(n, from - 1), now);
-      if (to < max) next = unmarkRange(next, ayahIndexOf(n, to + 1), ayahIndexOf(n, max), now);
-      return markRange(next, ayahIndexOf(n, from), ayahIndexOf(n, to), dayOf(now), now, 'known');
-    });
-    setPart(null);
-  };
   /**
    * A row of the stock opens what the same portion opens from the Qur'an
    * page: the portion to read over, then hide and recite. Due today, that
@@ -633,7 +622,7 @@ function HifzScreenPage() {
                 accessibilityLabel={`${s.number} ${hifzSurahName(s.number, i18n.language)}`}
                 accessibilityHint={t('hifz.partHint', 'Hold to mark part of it')}
                 onPress={() => toggleSurah(s.number)}
-                onLongPress={() => openPart(s.number)}
+                onLongPress={() => setPart({ surah: s.number })}
                 style={({ pressed }) => [
                   styles.cell,
                   on
@@ -805,80 +794,6 @@ function HifzScreenPage() {
         />
       </View>
 
-      <Modal visible={part !== null} transparent animationType="fade" onRequestClose={() => setPart(null)}>
-        <Pressable
-          style={[styles.menuBackdrop, { backgroundColor: palette.overlay }]}
-          accessibilityLabel={t('common.close', 'Close')}
-          onPress={() => setPart(null)}
-        />
-        {part ? (
-          <View
-            style={[
-              styles.menuCard,
-              { backgroundColor: palette.card },
-              keyboardInset > 0 ? { bottom: keyboardInset + SPACING.xl } : styles.menuCardResting,
-              { left: 24 + sheetEdges.left, right: 24 + sheetEdges.right }, // rtl-safe: physical edges
-            ]}>
-            <Text style={[styles.menuTitle, { color: palette.text }]}>
-              {t('hifz.partTitle', {
-                defaultValue: '{{surah}} — the part by heart',
-                surah: hifzSurahName(part.surah, i18n.language),
-              })}
-            </Text>
-            <Text style={[styles.note, { color: palette.muted }]}>
-              {t('hifz.partHelp', {
-                defaultValue: 'Ayahs {{from}} to {{to}} of {{count}}. What lies outside is taken out; what stays keeps its revision.',
-                from: part.from || 1,
-                to: part.to || ayahCount(part.surah),
-                count: ayahCount(part.surah),
-              })}
-            </Text>
-            <View style={styles.fields}>
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: palette.muted }]}>{t('hifz.partFrom', 'From ayah')}</Text>
-                <TextInput
-                  value={part.from}
-                  onChangeText={v => setPart({ ...part, from: v.replace(/\D/g, '') })}
-                  keyboardType="number-pad"
-                  autoFocus
-                  maxLength={3}
-                  accessibilityLabel={t('hifz.partFrom', 'From ayah')}
-                  style={[styles.input, { color: palette.text, borderColor: palette.border }]}
-                />
-              </View>
-              <View style={styles.field}>
-                <Text style={[styles.fieldLabel, { color: palette.muted }]}>{t('hifz.partTo', 'To ayah')}</Text>
-                <TextInput
-                  value={part.to}
-                  onChangeText={v => setPart({ ...part, to: v.replace(/\D/g, '') })}
-                  keyboardType="number-pad"
-                  maxLength={3}
-                  accessibilityLabel={t('hifz.partTo', 'To ayah')}
-                  style={[styles.input, { color: palette.text, borderColor: palette.border }]}
-                  onSubmitEditing={markPart}
-                />
-              </View>
-            </View>
-            <View style={styles.menuRow}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.cancel', 'Cancel')}
-                onPress={() => setPart(null)}
-                style={styles.menuButton}>
-                <Text style={{ color: palette.muted }}>{t('common.cancel', 'Cancel')}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('hifz.sheetMark', 'Mark')}
-                onPress={markPart}
-                style={styles.menuButton}>
-                <Text style={[styles.menuMark, { color: ink }]}>{t('hifz.sheetMark', 'Mark')}</Text>
-              </Pressable>
-            </View>
-          </View>
-        ) : null}
-      </Modal>
-
       <ChoiceSheet
         visible={confirming}
         onClose={() => setConfirming(false)}
@@ -949,6 +864,12 @@ function HifzScreenPage() {
         choices={gradeChoices}
       />
     </ScrollView>
+      {/* OUTSIDE the scroll view. Inside it, the page's ScrollView is the
+          sheet's ancestor for touches, and with the keyboard up it takes a
+          tap anywhere but a field to close the keyboard: on the emulator a
+          tap on "Add" closed the keyboard and added nothing. The dialog
+          this replaces was inside it. */}
+      <HifzRangesSheet request={part} onClose={() => setPart(null)} />
     {undo ? (
       <View
         style={[
@@ -1027,35 +948,6 @@ const styles = StyleSheet.create({
   showAll: { paddingVertical: SPACING.sm, alignItems: 'center' },
   showAllText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
   cellFill: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  menuBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  menuCard: {
-    position: 'absolute',
-    // rtl-safe: a dialog pinned to both edges — symmetric, direction-agnostic
-    left: 24,
-    right: 24,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-  },
-  menuCardResting: { top: '25%' },
-  menuTitle: { fontSize: TYPE.title3.fontSize, fontWeight: '500' },
-  fields: { flexDirection: 'row', gap: SPACING.md },
-  field: { flex: 1, gap: SPACING.xs },
-  fieldLabel: { fontSize: TYPE.label.fontSize },
-  input: {
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: TYPE.title3.fontSize,
-    fontVariant: ['tabular-nums'],
-    // An ayah number, in either direction: centred rather than at an edge
-    // that is left on iOS whatever the layout and right on Android in RTL.
-    textAlign: 'center',
-  },
-  menuRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: SPACING.lg },
-  menuButton: { alignItems: 'center', paddingVertical: SPACING.sm },
-  menuMark: { fontWeight: '600' },
   juzGrid: { gap: SPACING.xs },
   juzRow: { flexDirection: 'row', gap: SPACING.xs },
   juzCell: {

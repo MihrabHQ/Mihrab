@@ -24,19 +24,23 @@ export function hifzSurahName(n: number, language: string): string {
   return meta ? localName(meta, language) : String(n);
 }
 
+/**
+ * Ayahs of one surah, named: "An-Naba" when they are all of it, "Al-Baqarah
+ * 255" for one ayah (#157: a single ayah held alone read "255–255"), else
+ * "An-Naba 1–20". The one place a stretch of a surah gets its name.
+ */
+export function hifzAyahsName(surah: number, from: number, to: number, t: TFunction, language: string): string {
+  const name = hifzSurahName(surah, language);
+  if (from === 1 && to === ayahCount(surah)) return name;
+  if (from === to) return `${name} ${from}`;
+  return t('hifz.range', { defaultValue: '{{surah}} {{from}}–{{to}}', surah: name, from, to });
+}
+
 /** "An-Naba", "An-Naba 1–20", or "Al-Mulk 1 – Al-Qalam 10". */
 export function hifzPortionName(p: HifzPortion, t: TFunction, language: string): string {
   const surahName = (n: number) => hifzSurahName(n, language);
   const span = portionSpan(p);
-  if (span.wholeSurah) return surahName(span.surah);
-  if (span.surah === span.endSurah) {
-    return t('hifz.range', {
-      defaultValue: '{{surah}} {{from}}–{{to}}',
-      surah: surahName(span.surah),
-      from: span.from,
-      to: span.to,
-    });
-  }
+  if (span.surah === span.endSurah) return hifzAyahsName(span.surah, span.from, span.to, t, language);
   return t('hifz.rangeAcross', {
     defaultValue: '{{from}} – {{to}}',
     from: `${surahName(span.surah)} ${span.from}`,
@@ -56,10 +60,7 @@ export function hifzRunName(run: HifzRun, t: TFunction, language: string): strin
   const b = ayahAtIndex(run.end);
   const fromStart = a.ayah === 1;
   const toEnd = b.ayah === ayahCount(b.surah);
-  if (a.surah === b.surah) {
-    if (fromStart && toEnd) return hifzSurahName(a.surah, language);
-    return t('hifz.range', { defaultValue: '{{surah}} {{from}}–{{to}}', surah: hifzSurahName(a.surah, language), from: a.ayah, to: b.ayah });
-  }
+  if (a.surah === b.surah) return hifzAyahsName(a.surah, a.ayah, b.ayah, t, language);
   // Each end by itself: "Al-Jinn 14 – Al-Muzzammil", not "… Al-Muzzammil 20"
   // when al-Muzzammil is there whole.
   return t('hifz.rangeAcross', {

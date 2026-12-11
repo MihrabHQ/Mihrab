@@ -21,7 +21,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { HIFZ_COLOR, hifzInk, portionSpan } from '../../quran/hifz';
 import { ayahIndexOf } from '../../quran/ayahIndex';
-import { hifzSurahName } from '../../quran/hifzLabels';
+import { hifzAyahsName, hifzSurahName } from '../../quran/hifzLabels';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
 import { appReciteSession } from '../../quran/recite/nativeEngine';
 import {
@@ -994,16 +994,7 @@ export function TranslationSurahScreen({
 
   // ── Translation mode ────────────────────────────────────────────────
   const hideMode = quran.prefs.hideMode;
-  const reviewName = hifzReview
-    ? hifzReview.from === 1 && hifzReview.to === surah.ayahCount
-      ? hifzSurahName(surahNumber, i18n.language)
-      : t('hifz.range', {
-          defaultValue: '{{surah}} {{from}}–{{to}}',
-          surah: hifzSurahName(surahNumber, i18n.language),
-          from: hifzReview.from,
-          to: hifzReview.to,
-        })
-    : '';
+  const reviewName = hifzReview ? hifzAyahsName(surahNumber, hifzReview.from, hifzReview.to, t, i18n.language) : '';
   const reviewInk = hifzInk(Boolean(palette.isDark));
   // Where the way out of a sitting leads: the run's next surah, by name,
   // when it has one.

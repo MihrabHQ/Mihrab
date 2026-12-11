@@ -29,9 +29,9 @@ import type { RootStackParamList } from '../../navigation/types';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from '../../screens/quran/HifzEntry';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { ayahCount, ayahIndexOf } from '../ayahIndex';
+import { ayahIndexOf } from '../ayahIndex';
 import { HIFZ_COLOR, hifzInk, portionSpan } from '../hifz';
-import { hifzSurahName } from '../hifzLabels';
+import { hifzAyahsName, hifzSurahName } from '../hifzLabels';
 import { getQuranState, useQuranHifz } from '../quranState';
 import { addRunSitting, joinSittings, keepUnconfirmed, runSittings, takeRunSittings } from './hifzSittings';
 import { appReciteSession } from './nativeEngine';
@@ -194,15 +194,7 @@ export function MushafReviewBar(props: { sitting: ReturnType<typeof useMushafRev
   useEffect(() => () => setReciteBarHeight(0), []);
   if (!review) return null;
   const ink = hifzInk(Boolean(palette.isDark));
-  const name =
-    review.from === 1 && review.to === ayahCount(surah)
-      ? hifzSurahName(surah, i18n.language)
-      : t('hifz.range', {
-          defaultValue: '{{surah}} {{from}}–{{to}}',
-          surah: hifzSurahName(surah, i18n.language),
-          from: review.from,
-          to: review.to,
-        });
+  const name = hifzAyahsName(surah, review.from, review.to, t, i18n.language);
   const next = review.rest?.length ? hifz?.portions.find(x => x.id === review.rest![0]) : undefined;
   const nextName = next ? hifzSurahName(portionSpan(next).surah, i18n.language) : null;
   const leaveLabel = review.practice

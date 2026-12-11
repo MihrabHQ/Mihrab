@@ -120,6 +120,8 @@ export function HifzTestScreen() {
     (p: TestPlace) => {
       const a = ayahAtIndex(p.from);
       const b = ayahAtIndex(p.to);
+      // A place within one surah keeps the form it had ("Al-Mulk 1–30" for the whole of it): one ayah is "Al-Mulk 5".
+      if (a.ayah === b.ayah) return `${hifzSurahName(a.surah, i18n.language)} ${a.ayah}`;
       return t('hifz.range', { defaultValue: '{{surah}} {{from}}–{{to}}', surah: hifzSurahName(a.surah, i18n.language), from: a.ayah, to: b.ayah });
     },
     [t, i18n.language],
