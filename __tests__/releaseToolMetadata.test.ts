@@ -8,7 +8,7 @@ import { generateKeyPairSync } from 'crypto';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { Asc } from '../scripts/release/asc.ts';
-import { ASC_LOCALE, LOCALES, appstoreMetadataMain, ascLocale, forAppStore } from '../scripts/release/appstoreMetadata.ts';
+import { ASC_LOCALE, LOCALES, appstoreMetadataMain, ascLocale, forAppStore, whatsNew } from '../scripts/release/appstoreMetadata.ts';
 import type { MetaCtx } from '../scripts/release/appstoreMetadata.ts';
 import { GRADLE, HOME, ROOT, World } from './fixtures/releaseWorld';
 
@@ -165,6 +165,24 @@ describe('the listing writer', () => {
     // Apple refuses ʿ and ʾ in What's New (2.42.0); Play does not.
     expect(forAppStore('• Excused days, and Jamʿ.\n• Qurʾan.', 'x.txt')).toBe('• Excused days, and Jam\u2019.\n• Qur\u2019an.');
     expect(forAppStore('• The preferred time window, shown.', 'x.txt')).toBe('• The preferred time window, shown.');
+  });
+
+  it("prefers the App Store's own note for the build: the locale's, Play's for the locale, then English", () => {
+    const w = new World();
+    w.file(`${ROOT}/android/app/build.gradle`, GRADLE);
+    const android = (loc: string, t: string) => w.file(`${ROOT}/fastlane/metadata/android/${loc}/changelogs/282.txt`, t);
+    const ios = (loc: string, t: string) => w.file(`${ROOT}/fastlane/metadata/ios/${loc}/changelogs/282.txt`, t);
+    android('en-US', '• Qatar offline.\n• Android: choose the icon.');
+    android('sv-SE', '• Qatar offline, på svenska.');
+    ios('en-US', '• Qatar offline.\n• iPhone: the next prayer in the car.');
+    ios('ar-SA', '• آيفون: الصلاة التالية.');
+    const m = { io: w.io(), root: ROOT, say: () => undefined } as unknown as MetaCtx;
+    expect(whatsNew(m, 'en-US')).toBe('• Qatar offline.\n• iPhone: the next prayer in the car.');
+    expect(whatsNew(m, 'ar-SA')).toBe('• آيفون: الصلاة التالية.');
+    // Swedish has no note of its own for the App Store: Play's Swedish one.
+    expect(whatsNew(m, 'sv')).toBe('• Qatar offline, på svenska.');
+    // Turkish has nothing at all: the App Store's English note, not Play's.
+    expect(whatsNew(m, 'tr')).toBe('• Qatar offline.\n• iPhone: the next prayer in the car.');
   });
 
   it('sends the App Store the notes without the Android line', async () => {

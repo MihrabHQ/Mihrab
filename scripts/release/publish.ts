@@ -39,6 +39,7 @@ import { REVERT } from './build.ts';
 import type { Release } from './preflight.ts';
 import { ATTEMPTS, GRADLE, JOURNAL, PBXPROJ } from './preflight.ts';
 import { tsTool } from './self.ts';
+import type { Stores } from './stores.ts';
 import * as xc from './xcodeCloud.ts';
 
 // ── U1 — THE JOURNAL ENTRY, WRITTEN INTO THE RELEASE COMMIT ───────────
@@ -607,7 +608,13 @@ export async function cleanup(ctx: Ctx): Promise<void> {
 }
 
 /** The closing lines: what is live, and what is still a person's to do. */
-export function summary(rel: Release, built: Built, ios: IosState, ci: { state: CiState; url: string }): string[] {
+export function summary(
+  rel: Release,
+  built: Built,
+  ios: IosState,
+  ci: { state: CiState; url: string },
+  sold?: Stores,
+): string[] {
   const out: string[] = [''];
   if (ci.state === 'red') {
     out.push(`\u001b[1m${rel.version} (${rel.code}) is live — and its own commit fails CI.\u001b[0m`);
@@ -630,6 +637,9 @@ export function summary(rel: Release, built: Built, ios: IosState, ci: { state: 
               build this tag — not main, which will have moved:
                 git checkout ${rel.tag}
                 ./scripts/xcode-cloud.py resume && ./scripts/xcode-cloud.py start; ./scripts/xcode-cloud.py pause`;
+  } else if (sold?.appStore === 'submitted') {
+    note = `SUBMITTED to App Review, with its What's New. It goes on
+              sale when Apple approves it; nothing to press.`;
   } else if (ios === 'cloud') {
     note = `building now — submit it in App Store Connect when it
               lands.  ./scripts/xcode-cloud.py runs 3`;
@@ -650,11 +660,18 @@ export function summary(rel: Release, built: Built, ios: IosState, ci: { state: 
                 ./scripts/xcode-cloud.py start
                 ./scripts/build-ios-appstore.sh`;
   }
-  out.push(`
-  Still yours to do — all three need a human at a console:
-
-    Play      upload ${built.aab}
+  const playNote =
+    sold?.play === 'published'
+      ? `SENT: with Google for review, and on the internal track.
+              Nothing to upload.`
+      : `upload ${built.aab}
               (release notes for this build are already in the repo)
+              or: node scripts/play-release.js publish`;
+  const mine = [sold?.play !== 'published', sold?.appStore !== 'submitted', true].filter(Boolean).length;
+  out.push(`
+  Still yours to do — ${mine === 3 ? 'all three need' : mine === 2 ? 'two need' : 'one needs'} a human at a console:
+
+    Play      ${playNote}
 
     App Store ${note}
               Leave main alone until that run finishes — the next push

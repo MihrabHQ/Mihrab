@@ -13,6 +13,7 @@ import { preflight } from '../scripts/release/preflight.ts';
 import { build } from '../scripts/release/build.ts';
 import { ciOnRelease, cleanup, installAsUser, publish } from '../scripts/release/publish.ts';
 import { verify } from '../scripts/release/verify.ts';
+import { playValidates, stores } from '../scripts/release/stores.ts';
 import { GRADLE, HOME, ROOT, World } from './fixtures/releaseWorld';
 
 jest.mock('../scripts/release/preflight.ts', () => ({
@@ -29,6 +30,11 @@ jest.mock('../scripts/release/publish.ts', () => ({
   installAsUser: jest.fn(),
   ciOnRelease: jest.fn(),
   cleanup: jest.fn(),
+}));
+jest.mock('../scripts/release/stores.ts', () => ({
+  ...jest.requireActual('../scripts/release/stores.ts'),
+  playValidates: jest.fn(),
+  stores: jest.fn(),
 }));
 jest.mock('../scripts/release/verify.ts', () => ({
   ...jest.requireActual('../scripts/release/verify.ts'),
@@ -48,6 +54,8 @@ beforeEach(() => {
   mocked(installAsUser).mockResolvedValue(undefined);
   mocked(ciOnRelease).mockResolvedValue({ state: 'green', url: 'https://ci/1' });
   mocked(cleanup).mockResolvedValue(undefined);
+  mocked(playValidates).mockResolvedValue(undefined);
+  mocked(stores).mockResolvedValue({ play: 'published', appStore: 'submitted' });
 });
 
 const world = () => new World().file(`${ROOT}/android/app/build.gradle`, GRADLE);
@@ -56,7 +64,7 @@ describe('the cut', () => {
   it('a whole release that goes green exits 0, having run every phase in order', async () => {
     const w = world();
     expect(await release(w.io(), ROOT, HOME, ['2.28.0'])).toBe(0);
-    const order = [preflight, build, publish, verify, installAsUser, ciOnRelease, cleanup].map(
+    const order = [preflight, build, playValidates, publish, verify, installAsUser, ciOnRelease, stores, cleanup].map(
       f => mocked(f).mock.invocationCallOrder[0],
     );
     expect([...order].sort((a, b) => a - b)).toEqual(order);
@@ -71,6 +79,9 @@ describe('the cut', () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
     expect(publish).not.toHaveBeenCalled();
     expect(verify).not.toHaveBeenCalled();
+    // Play is asked whether it would take the bundle even so: that is what a dry run is for.
+    expect(playValidates).toHaveBeenCalledTimes(1);
+    expect(stores).not.toHaveBeenCalled();
     const out = w.out.join('\n');
     expect(out).toContain('Dry run. Everything that can fail has passed.');
     expect(out).toContain('/b/Mihrab-macOS-2.28.0.zip');
@@ -132,6 +143,38 @@ describe('the cut', () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
     expect(w.out.join('\n')).toContain('is live — and its own commit fails CI');
     expect(w.files.has(ATTEMPTS)).toBe(false);
+  });
+
+  it('both stores sent: the summary leaves one thing for a person, the Microsoft Store', async () => {
+    const w = world();
+    expect(await release(w.io(), ROOT, HOME, ['2.28.0'])).toBe(0);
+    const out = w.out.join('\n');
+    expect(out).toContain('Still yours to do — one needs a human at a console');
+    expect(out).toContain('SENT: with Google for review');
+    expect(out).toContain('SUBMITTED to App Review');
+    expect(out).not.toContain('upload /b/app.aab');
+  });
+
+  it('Play refusing the bundle stops the cut before anything is published', async () => {
+    mocked(playValidates).mockImplementation(async (ctx: Ctx) => ctx.report.stop('G1', 'Play would not take 2.28.0 (283)'));
+    const w = world();
+    expect(await release(w.io(), ROOT, HOME, ['2.28.0'])).toBe(1);
+    expect(publish).not.toHaveBeenCalled();
+    expect(w.files.get(ATTEMPTS)).toContain('Play would not take 2.28.0 (283)');
+  });
+
+  it.each([
+    [{ play: 'failed', appStore: 'submitted' }, 1],
+    [{ play: 'published', appStore: 'waiting' }, 1],
+    [{ play: 'published', appStore: 'failed' }, 1],
+    [{ play: 'skipped', appStore: 'skipped' }, 0],
+  ])('a store left without its release is exit 1, one skipped on purpose is not: %j', async (sold, status) => {
+    mocked(stores).mockResolvedValue(sold);
+    const w = world();
+    expect(await release(w.io(), ROOT, HOME, ['2.28.0'])).toBe(status);
+    // Not a stop: the release is public, and the summary says what is left.
+    expect(w.files.has(ATTEMPTS)).toBe(false);
+    expect(w.out.join('\n')).toContain('Still yours to do');
   });
 
   it('no version, or not X.Y.Z, is a stop logged against "?" or the bad version', async () => {

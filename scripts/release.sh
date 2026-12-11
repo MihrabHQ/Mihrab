@@ -513,6 +513,18 @@ done
 [ -s "$ROOT/release-notes/en/$CODE.txt" ] || die "missing in-app release notes: release-notes/en/$CODE.txt"
 ok "in-app release notes for en"
 
+# Each store's What's New is about its own platform and names no other:
+# Play's no iPhone or Mac, the App Store's no Android (preflight.ts, P7c).
+# Asked of the TypeScript, which has the words in every script they are
+# written in; one line comes back, and the status says which kind.
+if store_notes="$(node --experimental-strip-types --no-warnings "$ROOT/scripts/release/main.ts" store-notes "$CODE" 2>/dev/null)"; then
+  ok "$store_notes"
+elif [ -n "$store_notes" ]; then
+  die "$store_notes"
+else
+  warn "the stores' What's New was not checked for other platforms' names (it needs Node 22.6 or later)"
+fi
+
 # The cask is the only code that runs when a Mac replaces the app, and it
 # is what stops the widgets freezing on upgrade — and, since 2026-08-29,
 # what stops them being removed outright. See verify-release.sh 4a.

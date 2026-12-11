@@ -144,6 +144,7 @@ const SHELL_PREFLIGHT = [
   'ok\trelease notes for sv-SE (5 chars)',
   'ok\trelease notes for ar (5 chars)',
   'ok\tin-app release notes for en',
+  "ok\tApp Store What's New: Play's notes, with the lines about Android left out",
   'ok\tcask restarts chronod after install (legacy, unsandboxed postflight)',
   'ok\tcask re-registers the widget extension',
   "ok\tthe last release's lesson is written down",
@@ -158,15 +159,15 @@ describe('the preflight shadow', () => {
   it('agrees with a shell that passed the same gates, without re-running jest', async () => {
     const w = preflightWorld();
     const res = await shadowPreflight(shadowCtx(w.io(), ROOT, HOME, 'release'), rel, SHELL_PREFLIGHT);
-    expect(res.comparison).toEqual({ compared: 16, onlyShell: [], onlyTs: [] });
+    expect(res.comparison).toEqual({ compared: 17, onlyShell: [], onlyTs: [] });
     expect(w.ran('npx')).toEqual([]);
     expect(w.out).toEqual([]);
   });
 
   it('stops where the shell stopped on jest or tsc, which it does not re-run', async () => {
     for (const [at, words] of [
-      [15, "jest failed — run 'NODE_ENV=test npx jest'"],
-      [16, "tsc failed — run 'npx tsc --noEmit'"],
+      [16, "jest failed — run 'NODE_ENV=test npx jest'"],
+      [17, "tsc failed — run 'npx tsc --noEmit'"],
     ] as const) {
       const w = preflightWorld();
       const shell = `${SHELL_PREFLIGHT.split('\n').slice(0, at).join('\n')}\ndie\t${words}`;

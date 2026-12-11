@@ -8,7 +8,8 @@
  *   release --unreleased      what is on main and has never shipped
  *
  * Same environment as the shell: SKIP_CATALYST, SKIP_APP_STORE, IOS_LOCAL,
- * NO_IOS_LOCAL, RELEASE_NOTES. Same files: every stop is appended to
+ * NO_IOS_LOCAL, RELEASE_NOTES — and, for the two stores it submits to
+ * itself (stores.ts), SKIP_PLAY, NO_STORE_SUBMIT and APP_STORE_WAIT_MIN. Same files: every stop is appended to
  * .release-attempts.log, the journal entry to docs/release-log.md. Same
  * exit status: 0, or 1 for a stop, a failed verification, or a release
  * whose own commit fails CI — the status whatever wraps the release
@@ -36,6 +37,7 @@ import { ReleaseStop, Reporter } from './report.ts';
 import { ATTEMPTS, PrepStop, VERSION_RE, preflight, readRelease, showUnreleased } from './preflight.ts';
 import { REVERT, build } from './build.ts';
 import { ciOnRelease, cleanup, installAsUser, publish, summary } from './publish.ts';
+import { playValidates, stores, storesDone } from './stores.ts';
 import { verify } from './verify.ts';
 
 /**
@@ -92,6 +94,8 @@ async function cut(ctx: Ctx, version: string, dryRun: boolean): Promise<number> 
   const touched = await preflight(ctx, rel);
   // PHASE 2 — BUILD. The working tree and ios/build only.
   const built = await build(ctx, rel);
+  // The last thing that can say no for free: Play, asked with the bundle.
+  await playValidates(ctx, rel);
   if (dryRun) {
     await cleanup(ctx);
     const r = ctx.report;
@@ -124,9 +128,13 @@ async function cut(ctx: Ctx, version: string, dryRun: boolean): Promise<number> 
   await installAsUser(ctx, rel);
   // PHASE 6 — THE RELEASE COMMIT'S OWN CI.
   const ci = await ciOnRelease(ctx, pub.releaseSha);
+  // PHASE 7 — THE STORES. Play is sent the bundle and the App Store version
+  // is submitted, once Apple has the build. After everything above on
+  // purpose: those minutes are minutes Apple spends processing it.
+  const sold = await stores(ctx, rel, pub.ios);
   // Last: verification and the install both touch bundles.
   await cleanup(ctx);
-  for (const line of summary(rel, built, pub.ios, ci)) ctx.report.say(line);
+  for (const line of summary(rel, built, pub.ios, ci, sold)) ctx.report.say(line);
   // The Store packages, fetched in the background once the tag's Desktop
   // run is green — ready to upload, like the Play bundle.
   const fetched = await ctx.io.exec.run(`${ctx.root}/scripts/fetch-store-packages.sh`, [rel.version, '--background'], { cwd: ctx.root });
@@ -135,5 +143,6 @@ async function cut(ctx: Ctx, version: string, dryRun: boolean): Promise<number> 
   if (!verified) ctx.report.warn('V', `${rel.tag} is published, and its verification failed — see the ✗ lines above`);
   // A cycle that published a commit failing CI did not finish clean, and
   // the exit status says so — a 0 here let five of them pass unremarked.
-  return ci.state === 'red' || !verified ? 1 : 0;
+  // Nor did one that left a store without the release it was meant to get.
+  return ci.state === 'red' || !verified || !storesDone(sold) ? 1 : 0;
 }

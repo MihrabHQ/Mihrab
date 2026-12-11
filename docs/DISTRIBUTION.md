@@ -175,20 +175,60 @@ The parts also run on their own:
 xcode-cloud runs 3` (and `verify vX.Y.Z`, `catalyst`, `ios-appstore`,
 `appstore-metadata --dry-run`).
 
+### The two stores it submits to itself (since 2026-12)
+
+Play and the App Store used to be "still yours to do". The TypeScript
+release now does both (`scripts/release/stores.ts`); the shell
+(`RELEASE_TS=0`) does not.
+
+- **Before anything is public (G1).** Once the bundle is built, Play is
+  handed it and asked whether it would take it:
+  `play-release.js publish --dry-run`, an edit that is validated and
+  deleted. A refusal is a stop, and a `--dry-run` of the release asks too.
+- **Play (G2).** After the release is out and verified,
+  `play-release.js publish`: the bundle to the production track with the
+  release notes of its versionCode, and to the internal track, sent for
+  review.
+- **App Store (G3).** `appstore-metadata --create X.Y.Z` writes the listing
+  and What's New; then `appstore-submit.py X.Y.Z --dry-run` is asked each
+  minute, for up to an hour (`APP_STORE_WAIT_MIN`), until the build has
+  arrived and is processed; then `appstore-submit.py X.Y.Z` attaches it and
+  submits the version to App Review. It goes on sale when Apple approves it.
+- G2 and G3 never stop the release, which is public by then. A store that
+  did not take it is a ⚠ with the command to run, a line in the summary, and
+  exit status 1.
+- `SKIP_PLAY=1` sends nothing to Play. `SKIP_APP_STORE=1` is as before: no
+  build, so nothing to submit. `NO_STORE_SUBMIT=1` builds and uploads as
+  before and submits to neither store.
+
+**Each store's What's New is about its own platform and names no other.**
+Nobody reads the notes at a console any more, so preflight does (P7c,
+`storeNotes`), before anything is built:
+
+- **Play** (and F-Droid, which prints the same file):
+  `fastlane/metadata/android/<locale>/changelogs/<code>.txt` may say
+  "Android" and may not name the iPhone, iPad, iOS, the Mac, CarPlay, Apple,
+  the App Store, TestFlight, Windows or Linux (`NOT_ANDROID`, `NOT_APPLE`).
+- **App Store:** its own note where one is written,
+  `fastlane/metadata/ios/<locale>/changelogs/<code>.txt` (4000 characters),
+  per language; without one, Play's note for that language with every line
+  naming Android left out. A note of its own that names Android, Play,
+  F-Droid, Windows or Linux is a stop. Write one whenever the release has
+  something for the iPhone alone, since Play's notes can no longer carry it.
+- The in-app notes (`release-notes/`) are not a store's: they still name the
+  platform a bullet is for, so the sheet can group it.
+
 ### What it still cannot do for you
 
-Two things need a human at a console, and the script prints both when it
-finishes:
-
-- **Play** — upload `app-play-release.aab`. The release notes for the new
-  `versionCode` must already be in `fastlane/metadata/android/*/changelogs/`
-  before you start; the script refuses to run without them.
-- **App Store** — submit with `./scripts/appstore-submit.py X.Y.Z` once the
-  build is in App Store Connect (§4, "App Store submission"). The release
-  script already started the build, on the
-  commit it tagged: it un-pauses the workflow, starts a run and pauses it
+- **Microsoft Store**: a new submission in Partner Center, with the
+  packages and the What's new files the summary points at.
+- **A store that said no**: the summary prints the command.
+- **App Store, when the build did not arrive within the wait**:
+  `./scripts/appstore-submit.py X.Y.Z` once it is in App Store Connect (§4,
+  "App Store submission"). The release script already started the build, on
+  the commit it tagged: it un-pauses the workflow, starts a run and pauses it
   again, all inside one step. Watch it with `./scripts/xcode-cloud.py runs
-  3` and submit from App Store Connect once it succeeds.
+  3`.
 
   **Do not push to `main` until it finishes.** A second push cancels the
   run (the workflow sets `autoCancel`), and the build that reaches App
@@ -716,9 +756,11 @@ node --experimental-strip-types --no-warnings scripts/release/main.ts appstore-m
 ./scripts/appstore-submit.py X.Y.Z             # attach the build, create the review submission, submit
 ```
 
-The first writes the listing and What's New (Play's notes for the versionCode,
-every line naming Android left out, and ʿ ʾ made apostrophes — Apple refuses
-them in What's New, Play does not). The script stops, changing nothing, until
+The release runs these three itself (§1, "The two stores it submits to
+itself"); by hand they are the retry. The first writes the listing and What's
+New (the App Store's own note for the versionCode where one is written, else
+Play's with every line naming Android left out; ʿ ʾ made apostrophes — Apple
+refuses them in What's New, Play does not). The script stops, changing nothing, until
 the build has finished processing. The release keeps `AFTER_APPROVAL`: the
 version goes on sale when Apple approves it.
 
@@ -806,7 +848,9 @@ The only thing you must do by hand before running the script, because it
 refuses to start without them:
 
 ```sh
-CODE=$(( $(grep -o 'versionCode [0-9]*' android/app/build.gradle | head -1 | awk '{print $2}') + 1 ))
+# The first code after the shipped one and after every code an internal test
+# build spent (android/play-internal-codes.txt); the release tool takes the same.
+CODE=$(( $( { grep -o 'versionCode [0-9]*' android/app/build.gradle | head -1 | awk '{print $2}'; grep -Eo '^[0-9]+' android/play-internal-codes.txt; } | sort -n | tail -1) + 1 ))
 for l in en-US sv-SE ar; do
   $EDITOR "fastlane/metadata/android/$l/changelogs/$CODE.txt"
 done
@@ -814,6 +858,21 @@ done
 
 Under 500 **characters** each — `wc -m`, not `wc -c`; Arabic and Swedish
 are well under the limit in characters and can be over it in bytes.
+
+These are Play's and F-Droid's: about Android, and naming no other platform
+(preflight stops on "iPhone", "Mac" and the rest). When the release has
+something for the iPhone alone, write the App Store its own note beside
+them, per language, up to 4000 characters and naming no platform but
+Apple's:
+
+```sh
+for l in en-US sv ar-SA; do
+  mkdir -p "fastlane/metadata/ios/$l/changelogs"
+  $EDITOR "fastlane/metadata/ios/$l/changelogs/$CODE.txt"
+done
+```
+
+Without one, the App Store gets Play's note with its Android lines left out.
 
 Then the **in-app notes**, which have no length limit and are what the
 "What's new" sheet shows — every user-visible change in the release, not

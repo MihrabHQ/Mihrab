@@ -19,6 +19,7 @@ import {
   onMainAndClean,
   playNotes,
   appNotes,
+  storeNotes,
   preflight,
   readRelease,
   tagFree,
@@ -254,6 +255,64 @@ describe("P7 Play's 500-character limit, before the tag (2.13.0, 2.26.0)", () =>
     const w = world();
     notes(w, { 'en-US': 'x', 'sv-SE': 'x' });
     expect(() => playNotes(w.ctx(), rel)).toThrow('missing release notes: ar/changelogs/283.txt');
+  });
+});
+
+describe("P7 each store's What's New names its own platform and no other", () => {
+  const play = (w: World, text: string) => {
+    for (const loc of ['en-US', 'sv-SE', 'ar']) w.file(`${ROOT}/fastlane/metadata/android/${loc}/changelogs/283.txt`, text);
+    return w;
+  };
+  const ios = (w: World, loc: string, text: string) => w.file(`${ROOT}/fastlane/metadata/ios/${loc}/changelogs/283.txt`, text);
+
+  it.each([
+    ['• iPhone: the Dynamic Island shows the next prayer.', 'iPhone'],
+    ['• Faster on iOS and Android.', 'iOS'],
+    ['• Mac: the menu bar item is back.', 'Mac'],
+    ['• CarPlay.', 'CarPlay'],
+    ['• Also on the App Store.', 'App Store'],
+    ['• Windows: install with winget.', 'Windows'],
+    ['• آيفون: النشاط المباشر.', 'آيفون'],
+    ['• على ماك: شريط القوائم.', 'ماك'],
+  ])("Play's note is stopped on %s", (line, named) => {
+    const w = play(world(), `• Qatar offline.\n${line}`);
+    expect(() => storeNotes(w.ctx(), rel)).toThrow(`en-US/changelogs/283.txt names "${named}"`);
+  });
+
+  it("Play's note may name Android, and words that only look like a platform pass", () => {
+    const w = play(world(), '• Android: choose the app\'s icon.\n• En macka. Machine. Pineapple. Biosphere.\n• أماكن الصلاة.\n• The preferred time window.');
+    expect(() => storeNotes(w.ctx(), rel)).not.toThrow();
+  });
+
+  it("with no note of its own, the App Store gets Play's without the lines about Android", () => {
+    const w = play(world(), '• Qatar offline.\n• Android: choose the icon.');
+    const ctx = w.ctx();
+    storeNotes(ctx, rel);
+    expect(lines(ctx)).toEqual(["ok P7 App Store What's New: Play's notes, with the lines about Android left out"]);
+  });
+
+  it('stops when that leaves nothing: Apple wants What\'s New on an update', () => {
+    const w = play(world(), '• Android: choose the icon.');
+    expect(() => storeNotes(w.ctx(), rel)).toThrow(/nothing left once the lines about Android are out/);
+  });
+
+  it("an App Store note of its own answers for an Android-only Play note", () => {
+    const w = ios(play(world(), '• Android: choose the icon.'), 'en-US', '• iPhone: the next prayer on the CarPlay Dashboard.');
+    const ctx = w.ctx();
+    storeNotes(ctx, rel);
+    expect(lines(ctx)).toEqual(["ok P7 App Store What's New: its own note in 1 language, Play's for the rest"]);
+  });
+
+  it('an App Store note that names Android, Windows or Play is a stop, not a line dropped', () => {
+    for (const [line, named] of [['• As on Android.', 'Android'], ['• Also for Windows.', 'Windows'], ['• Like on Google Play.', 'Google Play']]) {
+      const w = ios(play(world(), '• Qatar offline.'), 'sv', `• Qatar offline.\n${line}`);
+      expect(() => storeNotes(w.ctx(), rel)).toThrow(`ios/sv/changelogs/283.txt names "${named}"`);
+    }
+  });
+
+  it("holds an App Store note to Apple's 4000 characters", () => {
+    const w = ios(play(world(), '• Qatar offline.'), 'ar-SA', 'ب'.repeat(4001));
+    expect(() => storeNotes(w.ctx(), rel)).toThrow("ios/ar-SA/changelogs/283.txt is 4001 characters — the App Store's limit is 4000");
   });
 });
 

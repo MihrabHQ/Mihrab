@@ -11,10 +11,15 @@
  * submitted — the description, keywords, promotional text, what's new and
  * the URLs. The words come from the files, and the files come from
  * branding/IDENTITY.md; __tests__/storeListings.test.ts holds them to
- * Apple's limits and to guideline 2.3.10. What's new is the Android
- * changelog for this build's versionCode — English, Swedish and Arabic
- * are the three the release writes, so the other ten use the English one —
- * with its lines about Android left out (`forAppStore`).
+ * Apple's limits and to guideline 2.3.10. What's new is this build's own
+ * note for the App Store where one is written
+ * (fastlane/metadata/ios/<locale>/changelogs/<versionCode>.txt), and
+ * otherwise the Android changelog for the versionCode — English, Swedish
+ * and Arabic are the three the release writes, so the other ten use the
+ * English one — with its lines about Android left out (`forAppStore`).
+ * Each store's What's New is about its own platform and names no other:
+ * `OTHER_PLATFORM` and `NOT_APPLE` hold the App Store's to that, and
+ * `NOT_ANDROID` holds Play's (preflight, P7).
  *
  * WHY THIRTEEN (2026-09-28): a search in Turkish, Urdu or Indonesian had
  * nothing to match on the iPhone. WHY LIFESTYLE: it was filed under
@@ -92,6 +97,30 @@ export const OTHER_PLATFORM =
 export const NOT_APPLE = /\bWindows\b|\bLinux\b|\bwinget\b|\bScoop\b|\bFlatpak\b|\bSnap\b|ويندوز|لينكس|Виндовс/;
 
 /**
+ * Apple's platforms and its stores, and the desktop ones, as Play's and
+ * F-Droid's What's New must not name them: those notes are read by people
+ * on Android and by Google's reviewers, and a line for the iPhone belongs
+ * in the App Store's note. Latin names are matched as whole words (Swedish
+ * "macka" is not a Mac); the Arabic ones between non-Arabic letters, so
+ * "أماكن" (places) is not a Mac either.
+ */
+export const NOT_ANDROID = new RegExp(
+  [
+    '\\b(?:iphone|ipad|ipados|ios|macos|mac|carplay|apple|app store|testflight|dynamic island|homebrew)\\b',
+    '(?<![\\u0600-\\u06FF])(?:[آاأ]يفون|[آاأ]يباد|ماك|كاربلاي|آبل|أبل|ابل)(?![\\u0600-\\u06FF])',
+    'айфон|айпад',
+  ].join('|'),
+  'i',
+);
+
+/** Apple's limit on What's New, in characters. */
+export const APP_STORE_NOTE_LIMIT = 4000;
+
+/** The App Store's own note for a build, where one is written. */
+export const iosNote = (root: string, locale: string, code: string | number) =>
+  `${root}/fastlane/metadata/ios/${locale}/changelogs/${code}.txt`;
+
+/**
  * Play's notes as the App Store's: every line that names Android (or Play,
  * F-Droid …) left out, whole — the notes are one change a line. Notes that
  * are nothing else stop the run: Apple wants What's New on an update.
@@ -115,10 +144,14 @@ export function forAppStore(notes: string, file: string): string {
   return kept;
 }
 
-/** This build's notes in the locale's language, or in English — without Android's lines. */
+/**
+ * This build's notes in the locale's language, or in English — the App
+ * Store's own where they are written, else Play's without Android's lines.
+ */
 export function whatsNew(m: MetaCtx, locale: string): string | null {
-  for (const d of [LOCALES[locale], 'en-US']) {
-    const f = `${m.root}/fastlane/metadata/android/${d}/changelogs/${versionCode(m)}.txt`;
+  const code = versionCode(m);
+  const play = (d: string) => `${m.root}/fastlane/metadata/android/${d}/changelogs/${code}.txt`;
+  for (const f of [iosNote(m.root, locale, code), play(LOCALES[locale]), iosNote(m.root, 'en-US', code), play('en-US')]) {
     if (m.io.fs.exists(f)) return forAppStore(m.io.fs.readText(f), f);
   }
   return null;

@@ -28,7 +28,8 @@ import {
   shown,
   tapPath,
 } from './common.ts';
-import { Asc } from './asc.ts';
+import { Asc, AscExit } from './asc.ts';
+import { APP_STORE_NOTE_LIMIT, LOCALES, NOT_ANDROID, NOT_APPLE, OTHER_PLATFORM, forAppStore, iosNote } from './appstoreMetadata.ts';
 import { ReleaseStop } from './report.ts';
 import * as xc from './xcodeCloud.ts';
 
@@ -242,6 +243,63 @@ export function playNotes(ctx: Ctx, rel: Release): void {
     }
     ctx.report.ok('P7', `release notes for ${loc} (${chars} chars)`);
   }
+}
+
+// ── P7c — EACH STORE'S WHAT'S NEW IS ABOUT ITS OWN PLATFORM ───────────
+// The release sends Play its notes and submits the App Store version for
+// review itself, so this is the last reading either gets.
+//
+// Play's What's New is for the people on Android (F-Droid prints the same
+// file): a line about the iPhone or the Mac is noise to them and a reason
+// for a reviewer to turn the release back, as App Review did with the
+// reverse (2.38.3).
+//
+// The App Store's is its own note where one is written
+// (fastlane/metadata/ios/<locale>/changelogs/<code>.txt), else Play's with
+// its lines about Android left out — and it names no platform but Apple's
+// (guideline 2.3.10). A note of its own that names one is a stop rather
+// than a line quietly dropped: it was written for this store, so it is a
+// mistake.
+export function storeNotes(ctx: Ctx, rel: Release): void {
+  const fs = ctx.io.fs;
+  for (const loc of PLAY_LOCALES) {
+    const note = `${ctx.root}/fastlane/metadata/android/${loc}/changelogs/${rel.code}.txt`;
+    if (!fs.isFile(note)) continue; // P7 has said so already.
+    const other = NOT_ANDROID.exec(fs.readText(note)) ?? NOT_APPLE.exec(fs.readText(note));
+    if (other) {
+      ctx.report.stop(
+        'P7',
+        `${loc}/changelogs/${rel.code}.txt names "${other[0]}" — Play's What's New is about Android alone; ` +
+          `a line for the iPhone goes in the App Store's own note (fastlane/metadata/ios/<locale>/changelogs/${rel.code}.txt)`,
+      );
+    }
+  }
+  let own = 0;
+  for (const loc of Object.keys(LOCALES)) {
+    const f = iosNote(ctx.root, loc, rel.code);
+    if (!fs.isFile(f)) continue;
+    own++;
+    const where = `ios/${loc}/changelogs/${rel.code}.txt`;
+    const text = fs.readText(f);
+    const other = OTHER_PLATFORM.exec(text) ?? NOT_APPLE.exec(text);
+    if (other) ctx.report.stop('P7', `${where} names "${other[0]}" — the App Store's What's New names no other platform`);
+    if (!text.trim()) ctx.report.stop('P7', `${where} is empty`);
+    const chars = charCount(text);
+    if (chars > APP_STORE_NOTE_LIMIT) {
+      ctx.report.stop('P7', `${where} is ${chars} characters — the App Store's limit is ${APP_STORE_NOTE_LIMIT}`);
+    }
+  }
+  // What English readers of the App Store will be shown, worked out the way
+  // the metadata step does: empty is refused by Apple on an update.
+  const english = [iosNote(ctx.root, 'en-US', rel.code), `${ctx.root}/fastlane/metadata/android/en-US/changelogs/${rel.code}.txt`].find(f => fs.isFile(f));
+  if (!english) return; // P7 has said so already.
+  try {
+    forAppStore(fs.readText(english), english.slice(ctx.root.length + 1));
+  } catch (e) {
+    if (!(e instanceof AscExit)) throw e;
+    ctx.report.stop('P7', e.message);
+  }
+  ctx.report.ok('P7', own ? `App Store What's New: its own note in ${own} language${own === 1 ? '' : 's'}, Play's for the rest` : "App Store What's New: Play's notes, with the lines about Android left out");
 }
 
 // ── P7b — THE IN-APP NOTE ─────────────────────────────────────────────
@@ -522,6 +580,7 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
     () => versionMoves(ctx, rel),
     () => playNotes(ctx, rel),
     () => appNotes(ctx, rel),
+    () => storeNotes(ctx, rel),
     () => caskGate(ctx, rel),
     () => lessonGate(ctx),
     () => ciOnMain(ctx),

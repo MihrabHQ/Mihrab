@@ -9,6 +9,7 @@
  *   ios-appstore [--no-upload]
  *   xcode-cloud runs|start|why|shipped|ensure|pause|resume …
  *   appstore-metadata [--dry-run] [--create X.Y.Z]
+ *   store-notes CODE     each store's What's New names its own platform only (preflight P7c)
  *   shadow preflight|build|publish X.Y.Z --old-version A.B.C --old-code N --record FILE [--release-sha SHA --ios STATE]
  *   shadow verify vX.Y.Z --record FILE [--self PATH]
  *
@@ -26,6 +27,7 @@ import { buildIosAppStore } from './iosAppStore.ts';
 import type { Io } from './io.ts';
 import { realIo } from './io.ts';
 import { ReleaseStop, Reporter } from './report.ts';
+import { storeNotes } from './preflight.ts';
 import type { Release } from './preflight.ts';
 import { release } from './release.ts';
 import {
@@ -43,7 +45,7 @@ import { xcodeCloudMain } from './xcodeCloud.ts';
 
 export const USAGE = `usage: main.ts release X.Y.Z [--dry-run] | release --unreleased | verify vX.Y.Z
        | catalyst [--check-toolchain] | ios-appstore [--no-upload]
-       | xcode-cloud <command> | appstore-metadata [--dry-run] [--create X.Y.Z]
+       | xcode-cloud <command> | appstore-metadata [--dry-run] [--create X.Y.Z] | store-notes CODE
        | shadow <preflight|build|publish|verify> …`;
 
 /** `--name value` from an argument list. */
@@ -154,6 +156,21 @@ export async function main(io: Io, root: string, home: string, argv: string[]): 
       return xcodeCloudMain(ascCtx(), rest);
     case 'appstore-metadata':
       return appstoreMetadataMain(ascCtx(), rest);
+    case 'store-notes': {
+      // For release.sh, which has no regular expression for Arabic: one
+      // line, the ✓'s words or the stop's, and the status says which.
+      const ctx: Ctx = { ...toolCtx(io, root, home), report: new Reporter(io, 'release', true) };
+      const code = Number(rest[0]);
+      try {
+        storeNotes(ctx, { version: '', tag: '', oldVersion: '', oldCode: code - 1, code });
+      } catch (e) {
+        if (!(e instanceof ReleaseStop)) throw e;
+        io.out(e.message);
+        return 1;
+      }
+      io.out(ctx.report.outcomes.at(-1)?.text ?? '');
+      return 0;
+    }
     case 'shadow':
       return shadowMain(io, root, home, rest);
     default:
