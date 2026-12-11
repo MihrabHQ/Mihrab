@@ -4,11 +4,11 @@ Status (2026-12-11): Part A (no entitlement) is built. Part B (the app in
 the car) is built, and Apple granted the CarPlay audio entitlement the same
 day (request 554MWGW29X): the app is signed with it in every build. It has
 run in the Simulator only; no device or car has seen it. Section 6 says what
-was checked. **Before the first push with it: the App ID
-`com.hassan.prayerapp` must have the capability "CarPlay Audio App (CarPlay
-framework)" switched on** (developer.apple.com › Identifiers › the App ID ›
-Capability Requests), or no profile authorises the entitlement and neither
-Xcode Cloud nor a local archive can sign the app.
+was checked. The App ID `com.hassan.prayerapp` has the capability "CarPlay
+Audio App (CarPlay framework)" switched on (2026-12-11), which is what lets
+a profile authorise the entitlement. Saving that invalidated the App ID's
+existing profiles: Xcode Cloud makes its own again, and the local archive
+route needs new ones on the Mac. No signed device build has been made since.
 
 The Android half is docs/android-auto-plan.md; this is the same feature for
 the same person in another car, and it shares the catalogue and the code
@@ -116,8 +116,8 @@ carPlay.ts ◀── MihrabCarPlayRequest ◀───────────�
    audio app. It asks about the organisation and the app and requires
    agreeing to the CarPlay Entitlement Addendum.
 2. Granted 2026-12-11. The key is in `PrayerApp.entitlements` and the
-   Simulator-only file and its build setting are gone. Still to do in the
-   developer account: the capability on the App ID (see Status). Xcode
+   Simulator-only file and its build setting are gone. The capability is on the App ID
+   (see Status). Xcode
    Cloud's automatic signing then picks it up; the local archive route
    signs against profiles already on the Mac, which have to be made again.
 3. CarPlay apps have their own App Review guidelines (the CarPlay App
