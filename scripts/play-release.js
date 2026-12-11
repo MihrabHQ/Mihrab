@@ -8,6 +8,14 @@
 //       put it on the track with the release notes of its versionCode
 //       (fastlane/metadata/android/<locale>/changelogs/<code>.txt), validate, commit.
 //       --dry-run validates and deletes the edit: nothing changes on Play.
+//   node scripts/play-release.js publish --track internal
+//       the same bundle to the internal testing track: an unreleased build for
+//       the testers on its list (Play Console › Internal testing › Testers),
+//       with no review. It needs a versionCode Play has not seen, and the
+//       release that follows must take a later one still: Play never takes a
+//       code twice (docs/DISTRIBUTION.md §3, "Internal testing"). No release
+//       notes are needed: without a changelog file for the code, the note says
+//       which commit it is.
 //
 // The version is read from the bundle that is uploaded and must be the one
 // build.gradle names — an edit that is not committed changes nothing, so
@@ -81,6 +89,17 @@ function releaseNotes(code) {
   return notes;
 }
 
+/** An internal build is not a release: its notes are the release's if they are written, else the commit it was built from. */
+function internalNotes(code) {
+  try {
+    return releaseNotes(code);
+  } catch {
+    const git = args => require('node:child_process').execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+    const text = `Internal test build of ${git(['rev-parse', '--short', 'HEAD'])}: ${git(['log', '-1', '--format=%s'])}`;
+    return [{ language: 'en-US', text: [...text].slice(0, 500).join('') }];
+  }
+}
+
 const describe = release =>
   `${release.name ?? '?'} [${(release.versionCodes ?? []).join(', ')}] ${release.status}` +
   (release.userFraction != null ? ` ${Math.round(release.userFraction * 100)}%` : '');
@@ -101,7 +120,7 @@ async function main() {
     const fraction = opt('--fraction') ? Number(opt('--fraction')) : null;
     if (fraction != null && !(fraction > 0 && fraction < 1)) throw new Error('--fraction is between 0 and 1');
     const want = gradleVersion();
-    const notes = releaseNotes(want.code);
+    const notes = track === 'internal' ? internalNotes(want.code) : releaseNotes(want.code);
     if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
     const held = tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.versionCodes ?? [])).map(Number);
     if (held.includes(want.code)) throw new Error(`Play already holds versionCode ${want.code}`);
@@ -115,7 +134,7 @@ async function main() {
 
     const release = {
       // As the Console names them: "2.40.0 (303)".
-      name: `${want.name} (${want.code})`,
+      name: `${want.name} (${want.code})${track === 'internal' ? ' internal' : ''}`,
       versionCodes: [String(want.code)],
       status: fraction == null ? 'completed' : 'inProgress',
       ...(fraction == null ? {} : { userFraction: fraction }),
@@ -132,7 +151,11 @@ async function main() {
       process.exit(0);
     }
     const done = await call('POST', `${API}/edits/${edit}:commit`);
-    console.log(`committed (edit ${done.id}): ${want.name} (${want.code}) is with Google for review on ${track}`);
+    console.log(
+      track === 'internal'
+        ? `committed (edit ${done.id}): ${want.name} (${want.code}) is on the internal track, with no review`
+        : `committed (edit ${done.id}): ${want.name} (${want.code}) is with Google for review on ${track}`,
+    );
   } catch (e) {
     console.error(String(e));
     await call('DELETE', `${API}/edits/${edit}`).catch(() => undefined);

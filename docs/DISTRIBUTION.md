@@ -383,6 +383,17 @@ For known build pitfalls — Kotlin 2.2 SAM regressions, RemoteViews allowed-vie
 
 After `release.sh` has built the bundle, `node scripts/play-release.js publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
 
+### Internal testing (unreleased builds from Play)
+
+`node scripts/play-release.js publish --track internal` puts the bundle on Play's internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
+
+Two things it does not do yet:
+
+- **The versionCode.** An internal build needs a code Play has not seen, and `build.gradle`'s is the shipped one (the site and the F-Droid recipe are stamped from it, and `siteVersion.test.ts` holds them to it), so the bump is made for the build and not committed.
+- **Code 307 is spent.** 2.43.0 (307) went to the internal track on 2026-12-11. Play never takes a code twice, and `release.sh` takes `versionCode + 1`: **the release after 2.43.0 (306) must be 308**, or its Play upload is refused after the tag is out. Until the release tool knows which codes internal builds used, set `versionCode 307` in a commit of its own (with `node scripts/sync-version.js`) just before cutting that release.
+
+A copy installed from anywhere else (F-Droid, GitHub, `adb`) is signed with another key than Play's, so Play cannot update it: it has to be uninstalled first, which loses its data unless it was exported, and its Do Not Disturb access.
+
 **API access is set up (2026-11-28).** Google Play Developer API (Android
 Publisher v3), with a service account's JSON key in `~/.config/mihrab/`
 beside `asc.json` (never in the repo); which account and what it may do is
