@@ -437,6 +437,8 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
   override fun setAndroidTilawahWidget(json: String?, promise: Promise) {
     try {
       TilawahWidgetStore.write(reactContext, json)
+      // The session's own buttons carry the same labels and shuffle's state.
+      com.prayer_times.player.MihrabPlaybackService.instance?.refreshButtons()
       promise.resolve(null)
     } catch (e: Exception) {
       promise.reject("E_WIDGET_TILAWAH", e.message, e)
@@ -462,7 +464,12 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
    */
   override fun setAndroidCarError(message: String?, promise: Promise) {
     try {
-      com.doublesymmetry.trackplayer.service.MusicService.carError(message)
+      // Whichever player this build plays through holds the session.
+      if (com.prayer_times.player.MihrabPlaybackService.enabled(reactContext)) {
+        com.prayer_times.player.SessionCallback.error(message)
+      } else {
+        com.doublesymmetry.trackplayer.service.MusicService.carError(message)
+      }
       promise.resolve(null)
     } catch (e: Exception) {
       promise.reject("E_CAR_ERROR", e.message, e)

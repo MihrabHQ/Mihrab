@@ -244,22 +244,27 @@ object CarPlayback {
       query?.let { putString("query", it) }
       title?.let { putString("title", it) }
     }
+    runTask(context, TASK, extras)
+  }
+
+  /** The same two ways in for another registered task: the session's own buttons run "TilawahWidget". */
+  fun runTask(context: Context, task: String, extras: Bundle) {
     try {
-      TilawahWidgetHeadlessService.startTask(context, TASK, extras)
+      TilawahWidgetHeadlessService.startTask(context, task, extras)
     } catch (refused: Throwable) {
       // ForegroundServiceStartNotAllowedException, or its older cousins.
-      Log.i(TAG, "no service for '$action' (${refused.javaClass.simpleName}); running the task in place")
-      runInPlace(context, extras)
+      Log.i(TAG, "no service for $task (${refused.javaClass.simpleName}); running the task in place")
+      runInPlace(context, task, extras)
     }
   }
 
-  private fun runInPlace(context: Context, extras: Bundle) {
+  private fun runInPlace(context: Context, task: String, extras: Bundle) {
     val host = (context.applicationContext as? ReactApplication)?.reactHost
     if (host == null) {
       Log.w(TAG, "no React host: the request is dropped")
       return
     }
-    val config = HeadlessJsTaskConfig(TASK, Arguments.fromBundle(extras), TIMEOUT_MS, true)
+    val config = HeadlessJsTaskConfig(task, Arguments.fromBundle(extras), TIMEOUT_MS, true)
     UiThreadUtil.runOnUiThread {
       try {
         val running = host.currentReactContext

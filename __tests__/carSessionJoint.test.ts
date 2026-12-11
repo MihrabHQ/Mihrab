@@ -92,7 +92,7 @@ describe('the browser service', () => {
   });
 
   it('is declared the way a car finds it, with no Google library behind it', () => {
-    expect(manifest).toMatch(/android:name="\.MihrabMediaBrowserService"\s+android:exported="true">\s*<intent-filter>\s*<action android:name="android\.media\.browse\.MediaBrowserService" \/>/);
+    expect(manifest).toMatch(/android:name="\.MihrabMediaBrowserService"\s+android:enabled="@bool\/mihrab_library_player"\s+android:exported="true">\s*<intent-filter>\s*<action android:name="android\.media\.browse\.MediaBrowserService" \/>/);
     expect(manifest).toMatch(/android:name="com\.google\.android\.gms\.car\.application"\s+android:resource="@xml\/automotive_app_desc"/);
     expect(read('android/app/src/main/res/xml/automotive_app_desc.xml')).toContain('<uses name="media" />');
     const gradle = read('android/app/build.gradle');

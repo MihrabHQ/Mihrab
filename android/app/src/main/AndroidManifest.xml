@@ -82,6 +82,11 @@
          must auto-tick without the app being open). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- The recitation's player (player/MihrabPlaybackService): a media
+         playback foreground service while a listen plays, and the wake
+         lock that keeps a streamed one going with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- The Quran download. dataSync is the type Android 14+ asks for when
          a service exists to move a file the user asked for: six hundred
          pages, or a hundred and eighty megabytes of fonts, which nobody
@@ -821,8 +826,25 @@
            build carries it too. -->
       <service
         android:name=".MihrabMediaBrowserService"
+        android:enabled="@bool/mihrab_library_player"
         android:exported="true">
         <intent-filter>
+          <action android:name="android.media.browse.MediaBrowserService" />
+        </intent-filter>
+      </service>
+      <!-- The recitation's player on Media3 (docs/media3-player-plan.md):
+           ExoPlayer, and the one media session the notification, the lock
+           screen and the car use. It is also the car's media browser, so
+           where it is on (res/values/player.xml: one switch, read by the
+           two services and by the player's module) the service above is
+           off. Exported for the car; SessionCallback says who gets what. -->
+      <service
+        android:name=".player.MihrabPlaybackService"
+        android:enabled="@bool/mihrab_own_player"
+        android:exported="true"
+        android:foregroundServiceType="mediaPlayback">
+        <intent-filter>
+          <action android:name="androidx.media3.session.MediaLibraryService" />
           <action android:name="android.media.browse.MediaBrowserService" />
         </intent-filter>
       </service>

@@ -1,7 +1,9 @@
 # A player of our own on Media3 (Android)
 
-Status: stage 1 (the engine seam) done 2026-12-11; the rest is plan. Decided: Google's Media3
-(Apache-2.0), not another React Native library.
+Status (2026-12-11): stages 1 to 5 are built and on in DEBUG builds; release
+builds still play through the old library (stage 6). Section 7 says what was
+checked and what was not. Decided: Google's Media3 (Apache-2.0), not another
+React Native library.
 
 ## 1. Why
 
@@ -122,3 +124,70 @@ the Automotive emulator's media centre.
   half.
 - F-Droid build green; one beta release without a playback regression
   before stable.
+
+## 7. Where it stands
+
+Built, behind one switch (`res/values/player.xml`: on in debug builds, off
+in release):
+
+- `player/MihrabPlaybackService.kt`: ExoPlayer with the stream cache, the
+  queue, the joins, the events JavaScript hears.
+- `player/MihrabSessionPlayer.kt`: what the session is shown: surahs as the
+  queue, the surah's bar, next and previous by surah.
+- `player/MihrabSession.kt`: who may connect, the car's rows and search
+  (from `CarCatalogue`), "play this" handed to the app, the four buttons.
+- `MihrabPlayerModule.kt` and `src/quran/audio/mihrabPlayer.ts`: the calls.
+
+Differences from the plan as first written:
+
+- **An ayah's end is a player message, not a clipped item.** Clipping the
+  end would hide the file's length from the player, and the app checks
+  that length against the measured one to notice a recording that changed
+  at its source (`checkClipFile`). The start is clipped; the end is a
+  message the player delivers at that position on its own clock.
+- **The surah bar needs the surah's length.** Whole-surah recordings have
+  it (the file is the surah). Ayah-by-ayah recitations have it once their
+  tables carry lengths (`tools/recitation-edges`, format 3): none of the
+  eighteen measured tables does yet, so for those the bar is still the
+  ayah's. `surahBarFor` and the tracks' `surahOffset` / `surahSeconds`
+  are in place for when they do.
+- **A refused foreground start does not pause.** The old player played on
+  bound in that case, and a connected car is exactly it.
+- **The car connects without waiting for JavaScript**: the session exists
+  as soon as the service does (0.1 s cold, where the old path took 3.6 to
+  7 s on the same emulator).
+
+Checked on the API 37 emulator, debug build, with no sound device (so
+nothing was listened to):
+
+- play, pause, stop, play-by-id and a bare play through the session; next
+  and previous surah; a continuous listen running from one surah into the
+  next; ayah back and forward, speed and shuffle from the session's own
+  buttons, with their icons following;
+- an ayah-file reciter (joins by `trimEnd`) and a whole-surah one (clips):
+  the surah's bar runs across ayahs, a drag on it lands in the right ayah;
+- the notification card: artwork, title, reciter, the surah arrows, the
+  bar, the ayah arrows;
+- the app's own mini player following the new engine;
+- the task swiped away: the listen carries on;
+- a cold connection with the app closed.
+
+And on the Android Automotive emulator, whose media centre is a real car
+host: the tabs, rows and search button; the playing screen with the title,
+reciter, surah arrows, an ayah back, and the rest under "more" (an ayah on,
+shuffle, speed); the queue listing surahs (Maryam, Ta-Ha); the foreground
+start allowed from a press in the car. The first row tapped after a cold
+start opened the playing screen and did not play (the emulator's known
+stalled first stream); play, and the next row tapped, did. The artwork was
+the host's placeholder there, as before.
+
+Not checked: sound (the joins by ear, a gapless start, focus loss to a
+call or a prompt, headphones pulled out), a real phone, a streamed listen
+with the screen off for long, the Tilawah widget starting a listen with
+the app closed, a drill with rests, Android Auto itself on this engine,
+the artwork in a car, a release (minified) build with the switch on, and anything
+below Android 17.
+
+Left for stage 6: turn the switch on for a beta; then delete
+`MihrabMediaBrowserService`, the Android half of the patch and the
+library's Android module, and move `CarPlayback` to a file of its own.

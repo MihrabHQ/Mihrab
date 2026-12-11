@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Which player plays the recitation on Android (docs/media3-player-plan.md).
+
+  One switch in two spellings, because a manifest can only read a boolean,
+  not negate one: the two must always disagree. Release builds are on the
+  old library's player until the new one has been through a beta; debug
+  builds (src/debug/res/values/player.xml) are on the new one.
+-->
+<resources>
+    <bool name="mihrab_own_player">true</bool>
+    <bool name="mihrab_library_player">false</bool>
+</resources>

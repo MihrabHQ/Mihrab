@@ -488,6 +488,12 @@ dependencies {
     // media compat library, which the player already brings in at this
     // version. No Google Play Services in it.
     implementation "androidx.media:media:1.6.0"
+    // The recitation's player on Android (docs/media3-player-plan.md):
+    // Google's Media3, Apache-2.0, AndroidX. ExoPlayer plays; the session
+    // library is the notification, the lock screen and the car. No Google
+    // Play Services in either.
+    implementation "androidx.media3:media3-exoplayer:1.11.1"
+    implementation "androidx.media3:media3-session:1.11.1"
     /**
      * Stays at 1.12.0. 1.13.0 was tried for the Android 15 edge-to-edge
      * deprecations Play Console flags and does not fix them: its

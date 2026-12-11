@@ -61,13 +61,19 @@ object CarCatalogue {
    * Keep what JavaScript wrote — `{"tree":{…}}` or `{"live":{…}}`, or null
    * to forget both — and tell a connected car which folders to read again.
    */
+  /** A connected car reads [folders] again, or with null every folder: from whichever service is the browser. */
+  private fun changed(folders: List<String>?) {
+    MihrabMediaBrowserService.catalogueChanged(folders)
+    com.prayer_times.player.MihrabPlaybackService.catalogueChanged(folders)
+  }
+
   fun write(context: Context, json: String?) {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     if (json.isNullOrBlank()) {
       prefs.edit().remove(KEY_TREE).remove(KEY_LIVE).apply()
       tree = null
       live = null
-      MihrabMediaBrowserService.catalogueChanged(null)
+      changed(null)
       return
     }
     val doc = try { JSONObject(json) } catch (t: Throwable) { return }
@@ -76,7 +82,7 @@ object CarCatalogue {
       tree = it
       loaded = true
       // Every folder, and the root: the tabs themselves may have changed.
-      MihrabMediaBrowserService.catalogueChanged(null)
+      changed(null)
     }
     doc.optJSONObject(KEY_LIVE)?.takeIf { it.optInt("v") == VERSION }?.let {
       val before = live?.optJSONObject("at")?.optString("id")
@@ -85,7 +91,7 @@ object CarCatalogue {
       // The Carry on row always; the surahs only when the listen moved to
       // another one — their rows are 114 to send again.
       val moved = before != it.optJSONObject("at")?.optString("id")
-      MihrabMediaBrowserService.catalogueChanged(if (moved) listOf(TAB_LISTEN, RECENT_ROOT, "dir:surahs") else listOf(TAB_LISTEN, RECENT_ROOT))
+      changed(if (moved) listOf(TAB_LISTEN, RECENT_ROOT, "dir:surahs") else listOf(TAB_LISTEN, RECENT_ROOT))
     }
   }
 

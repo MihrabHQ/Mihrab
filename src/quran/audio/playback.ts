@@ -31,7 +31,7 @@ import { getQuranState } from '../quranState';
 import { ayahCountForRiwayah } from '../pages';
 import { DEFAULT_RIWAYAH, resolveRiwayah, type RiwayahId } from '../riwayat';
 import { filesOf } from '../riwayahAudio';
-import { trimFor } from './recitationEdges';
+import { surahBarFor, trimFor } from './recitationEdges';
 import * as seams from './seams';
 import {
   ayahAudioUrl,
@@ -843,6 +843,9 @@ async function buildTracks(
       // ayah runs into the next with a breath, not a stop
       // (recitationEdges.ts, seams.ts).
       ...trimFor(reciter.folder, r.surah, file),
+      // Where this file stands in its surah, for the surah's own bar on
+      // the lock screen and in the car (recitationEdges `surahBarFor`).
+      ...barOf(surahBarFor(reciter.folder, r.surah, file)),
       /**
        * THE SURAH, AND HOW FAR INTO IT — because the bar cannot say so.
        *
@@ -880,10 +883,23 @@ async function buildTracks(
         artist: ayahTrack.artist,
         album: ayahTrack.album,
         artwork: ARTWORK,
+        ...restBarOf(surahBarFor(reciter.folder, r.surah, file)),
       });
     }
   });
   return tracks;
+}
+
+/** An ayah's place in its surah, as the track carries it. */
+function barOf(bar: ReturnType<typeof surahBarFor>): object {
+  return bar ? { surahOffset: bar.surahOffset, surahSeconds: bar.surahSeconds } : {};
+}
+
+/** A rest's: the bar holds where its ayah ended. */
+function restBarOf(bar: ReturnType<typeof surahBarFor>): object {
+  return bar
+    ? { surahOffset: bar.surahAfter, surahSeconds: bar.surahSeconds, surahHold: true }
+    : {};
 }
 
 // ── Whole-surah recitations: an ayah is a clip of its surah's file ───
@@ -985,12 +1001,15 @@ async function buildClipTracks(
     const a = ayahClip(reciter.id, r.surah, span[0], opening);
     const b = ayahClip(reciter.id, r.surah, span[1]);
     if (!a || !b) continue;
+    const surahLength = surahFileSeconds(reciter.id, r.surah);
     const meta = findSurah(r.surah);
     const track: Track = {
       id: trackId(r.surah, r.ayah, indexOffset + tracks.length),
       url: path,
       ...(a.start > 0 ? { trimStart: a.start } : {}),
       clipEnd: b.end,
+      // The file is the surah: a place in it is the place in the surah.
+      ...(surahLength != null ? { surahOffset: 0, surahSeconds: surahLength } : {}),
       title: meta
         ? `${meta.romanized} · ${r.ayah} / ${ayahsIn(r.surah, reader)}`
         : `${r.surah}:${r.ayah}`,
@@ -1009,6 +1028,9 @@ async function buildClipTracks(
           artist: track.artist,
           album: track.album,
           artwork: ARTWORK,
+          ...(surahLength != null
+            ? { surahOffset: b.end, surahSeconds: surahLength, surahHold: true }
+            : {}),
         });
       }
     }

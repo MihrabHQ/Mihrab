@@ -75,6 +75,8 @@ class CarProbeReceiver : BroadcastReceiver() {
         val t = controller.transportControls
         intent.getStringExtra("play")?.let { Log.i(TAG, "playFromMediaId $it"); t.playFromMediaId(it, null) }
         intent.getStringExtra("search")?.let { Log.i(TAG, "playFromSearch '$it'"); t.playFromSearch(it, null) }
+        intent.getStringExtra("custom")?.let { Log.i(TAG, "custom action $it"); t.sendCustomAction(it, null) }
+        intent.getStringExtra("seek")?.toLongOrNull()?.let { Log.i(TAG, "seek to $it ms"); t.seekTo(it) }
         when (intent.getStringExtra("transport")) {
           "play" -> t.play()
           "pause" -> t.pause()
@@ -93,7 +95,13 @@ class CarProbeReceiver : BroadcastReceiver() {
         Log.w(TAG, "connection failed")
       }
     }
-    browser = MediaBrowserCompat(app, ComponentName(app, MihrabMediaBrowserService::class.java), callback, null)
+    // Whichever service is this build's media browser (res/values/player.xml).
+    val service = if (com.prayer_times.player.MihrabPlaybackService.enabled(app)) {
+      com.prayer_times.player.MihrabPlaybackService::class.java
+    } else {
+      MihrabMediaBrowserService::class.java
+    }
+    browser = MediaBrowserCompat(app, ComponentName(app, service), callback, null)
     browser.connect()
     // A receiver has about ten seconds; the connection and one request fit.
     main.postDelayed(done, 8500)

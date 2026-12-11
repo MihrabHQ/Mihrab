@@ -190,11 +190,80 @@ export function spokenSecondsOf(
 }
 
 /** For tests: a table as if it had been read from a file. */
+type SurahSpan = { starts: number[]; played: number[]; total: number };
+
+const spans = new Map<string, SurahSpan | null>();
+
+/** A surah's files laid end to end as they are played — each less what is trimmed off it. */
+function spanOf(folder: string, surah: number): SurahSpan | null {
+  const key = `${folder}:${surah}`;
+  if (spans.has(key)) return spans.get(key)!;
+  let out: SurahSpan | null = null;
+  const table = tableOf(folder);
+  if (table?.lengths && surah >= 1 && surah <= 114) {
+    const first = ayahIndexOf(surah, 1) - 1;
+    const end = surah < 114 ? ayahIndexOf(surah + 1, 1) - 1 : 6236;
+    const starts: number[] = [];
+    const played: number[] = [];
+    let total = 0;
+    for (let n = first; n < end; n++) {
+      const length = ((table.lengths[n * 2] << 8) | table.lengths[n * 2 + 1]) / 10;
+      // One file of unknown length and the surah's is unknown.
+      if (!(length > 0)) {
+        total = -1;
+        break;
+      }
+      const trim = trimFor(folder, surah, n - first + 1);
+      const heard = Math.max(0, length - (trim.trimStart ?? 0) - (trim.trimEnd ?? 0));
+      starts.push(total);
+      played.push(heard);
+      total += heard;
+    }
+    if (total > 0) out = { starts, played, total };
+  }
+  spans.set(key, out);
+  return out;
+}
+
+/**
+ * Where a file stands in its surah, for the bar the system draws.
+ *
+ * That bar is the track's, and a track is one ayah: a few seconds that
+ * fill and empty, saying nothing about the surah being heard. With these
+ * on the track the player can show the surah's instead (Android:
+ * player/MihrabSessionPlayer.kt):
+ *
+ *  - `surahSeconds`: how long the surah is, heard end to end;
+ *  - `surahOffset`: what to add to a place in this file (seconds from the
+ *    file's start) to get the place in the surah;
+ *  - `surahAfter`: the place in the surah where this file's last sound is
+ *    — where a rest after it holds the bar.
+ *
+ * Null where the recitation's lengths were not measured: the bar is the
+ * ayah's then, as it was.
+ */
+export function surahBarFor(
+  folder: string,
+  surah: number,
+  fileAyah: number,
+): { surahOffset: number; surahSeconds: number; surahAfter: number } | null {
+  const span = spanOf(folder, surah);
+  const k = fileAyah - 1;
+  if (!span || !(k >= 0 && k < span.starts.length)) return null;
+  const round = (x: number) => Math.round(x * 100) / 100;
+  return {
+    surahOffset: round(span.starts[k] - (trimFor(folder, surah, fileAyah).trimStart ?? 0)),
+    surahSeconds: round(span.total),
+    surahAfter: round(span.starts[k] + span.played[k]),
+  };
+}
+
 export function _setRecitationTableForTests(
   folder: string,
   table: Table,
 ): void {
   decoded.delete(folder);
+  spans.clear();
   testTables.set(folder, table);
 }
 
@@ -206,5 +275,6 @@ export function hasEdges(folder: string): boolean {
 /** For tests. */
 export function _resetRecitationEdgesForTests(): void {
   decoded.clear();
+  spans.clear();
   testTables.clear();
 }

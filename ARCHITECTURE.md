@@ -190,6 +190,7 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `PrayerSilence` | `PrayerSilenceModule.kt` | — | `src/native/PrayerSilence.ts` | Do Not Disturb around the prayers you pick, scheduled natively so it runs with the app closed (#60) |
 | `AdhanPlayer` | — | `AdhanPlayer.swift` + `.mm` | `src/native/AdhanPlayer.ts` | Plays the full adhan in the foreground; iOS caps notification sounds at 30 s |
 | `CustomAdhan` | `CustomAdhanModule.kt` | `CustomAdhan.swift` + `.mm` | `src/native/CustomAdhan.ts` | Import the user's own adhan recording through the system picker |
+| `MihrabPlayer` | `MihrabPlayerModule.kt`, `player/MihrabPlaybackService.kt`, `player/MihrabSession*.kt` | — (iOS plays through react-native-track-player) | `src/quran/audio/mihrabPlayer.ts`, behind `engine.ts` | The recitation's player on Media3: queue, joins, media session, the car's browser. On where `res/values/player.xml` says (debug builds for now); `docs/media3-player-plan.md` |
 | `WordPlayer` | `WordPlayerModule.kt` | `WordPlayer.swift` + `.mm` | `src/native/WordPlayer.ts` | One slice of an āyah recording — the word reader's player, beside the recitation's queue |
 | `AudioRoute` / `NowPlayingState` | — | `AudioRouteWatcher.swift`, `NowPlayingState.swift` | `src/native/AudioRoute.ts`, `NowPlayingState.ts` | Headphones-out pauses playback; the Mac's required now-playing state |
 | `VolumeKeys` | `VolumeKeysModule.kt` | — | `src/native/volumeKeys.ts` | The volume buttons as page-turn keys while the muṣḥaf captures them (#68) |

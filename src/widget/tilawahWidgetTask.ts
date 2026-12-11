@@ -32,6 +32,7 @@ import {
   listenPreviousSurah,
   pausePlayback,
   resumePlayback,
+  setPlaybackRate,
   setShuffleSurahs,
   skipToNextAyah,
   skipToPreviousAyah,
@@ -51,7 +52,8 @@ export type TilawahWidgetAction =
   | 'nextSurah'
   | 'prevAyah'
   | 'nextAyah'
-  | 'shuffle';
+  | 'shuffle'
+  | 'speed';
 
 const ACTIONS: readonly TilawahWidgetAction[] = [
   'play',
@@ -60,7 +62,11 @@ const ACTIONS: readonly TilawahWidgetAction[] = [
   'prevAyah',
   'nextAyah',
   'shuffle',
+  'speed',
 ];
+
+/** As the Tilawah page's speed chip (screens/quran/TilawahScreen.tsx). */
+const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
 
 /** The listen's kept place, in the reader's count; Al-Fātiḥah when there is none. */
 function keptPlace(): { surah: number; ayah: number } {
@@ -119,6 +125,16 @@ export async function runTilawahWidgetAction(action: TilawahWidgetAction): Promi
       const on = !getQuranState().prefs.shuffleSurahs;
       setQuranPrefs({ shuffleSurahs: on });
       setShuffleSurahs(on);
+      return;
+    }
+    case 'speed': {
+      // The next of the Tilawah page's speeds, round and round: one button
+      // in the car where the page has a chip.
+      const now = getQuranState().prefs.playbackRate;
+      const i = SPEEDS.findIndex(r => Math.abs(now - r) < 0.01);
+      const rate = SPEEDS[(i + 1) % SPEEDS.length];
+      setQuranPrefs({ playbackRate: rate });
+      if (status.active != null) await setPlaybackRate(rate);
       return;
     }
   }
