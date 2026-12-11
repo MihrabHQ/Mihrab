@@ -288,12 +288,36 @@ fields.
   delivered as a press (the next is, and so is `input swipe x y x y 80`,
   which is a touch as long as a finger's). It cost an afternoon.
 
-Known and left: two devices, one taking a range out and the other adding
-OLD stock before they sync. Adding old stock lays the rota again and
-restamps the portions whose day moves; a portion restamped after its
-removal outranks the removal, so the range taken out can come back. It is
-the rule that lets a recitation survive a removal made elsewhere, and
-telling a re-lay from a recitation needs a second stamp on a portion.
+**The schedule has a stamp of its own** (`HifzPortion.laidAt`). Two
+devices, one taking a range out and the other adding old stock before they
+sync: laying the rota again restamped every portion whose day moved, and a
+portion stamped after its removal outranks the removal (the rule that lets
+a recitation survive a removal made elsewhere), so the range came back.
+A day the app moves — the rota, the cycle, a pause ended — now sets
+`laidAt` and leaves `updatedAt` alone; between two copies with one
+`updatedAt` the later-laid is kept; a recitation drops the stamp. A build
+before it ignores the stamp, so such a device keeps its own days for the
+old stock until it is updated.
+
+#### Further (2026-12-11, later)
+
+- **"Not by heart from here" ends the range**, not the page's portion.
+- **Three strengths** on marking: long known (the rota), known but weak
+  (`weakInterval`: the recent strand, a week on a thirty-day cycle, the
+  pieces laid a day apart), newly memorised (daily).
+- **A surah as a line** (`HifzRangeStrip`): on the grid's cell, in the
+  dialog, and in the list by surah (`stockBySurah`).
+- **A juz' partly held asks** before it is filled in or emptied.
+- **A range picked on the page** (`rangePick.ts`, purpose `hifz`):
+  "Memorised from here to…", then the ayah it ends on.
+- **What is held, as a ground on the muṣḥaf** (`ayahMarks.ts`, `held`):
+  under every other mark, 5.5% of the Hifz green by day and 11% by night;
+  `prefs.hifzTint`, on unless turned off. Not on the verse-by-verse view.
+- **The ranges over the ayah sheet: tried twice, not done.** A modal with
+  text fields inside the sheet's modal, on Android with the keyboard up,
+  takes touches about a keyboard's lift away from what it draws: a press
+  on Add, eighty milliseconds long, put the caret in the "To" field.
+  One modal with fields has no such fault, so the row pushes the Hifz page.
 
 ### 4.10 Things that must stay true
 

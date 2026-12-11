@@ -9,6 +9,7 @@
 import * as React from 'react';
 import { act } from 'react';
 import { create, type ReactTestInstance } from 'react-test-renderer';
+import { StyleSheet } from 'react-native';
 
 const mockNavigate = jest.fn();
 
@@ -283,15 +284,29 @@ describe('the page', () => {
       ]);
     });
 
-    it('"Newly memorised" marks the range to be recited tomorrow', () => {
+    it('asks how well it is known, and schedules the three answers three ways', () => {
       const tree = render(<HifzScreen />);
       open(tree, '78 An-Naba');
-      act(() => {
-        tree.root.findByProps({ testID: 'hifz-ranges-newly' }).props.onPress();
-      });
-      type(tree, '1', '10');
+      const choose = (k: string) =>
+        act(() => {
+          tree.root.findByProps({ testID: `hifz-ranges-as-${k}` }).props.onPress();
+        });
+      const help = () => texts(tree.root.findByProps({ testID: 'hifz-ranges-as-help' })).join('');
+      // Opens on "long known": this page is where a stock is entered.
+      expect(tree.root.findByProps({ testID: 'hifz-ranges-as-known' }).props.accessibilityState).toEqual({ selected: true });
+      expect(help()).toBe('Joins the cycle of what you have long known.');
+      type(tree, '1', '5');
       press(tree, 'Add');
-      expect(getQuranState().hifz!.portions[0].interval).toBe(1);
+      choose('weak');
+      expect(help()).toBe('Comes round within the week, then less often as it holds.');
+      type(tree, '10', '15');
+      press(tree, 'Add');
+      choose('learning');
+      expect(help()).toBe('Recited daily at first, then less often.');
+      type(tree, '20', '25');
+      press(tree, 'Add');
+      const at = (ayah: number) => getQuranState().hifz!.portions.find(p => p.start === ayahIndexOf(78, ayah))!.interval;
+      expect([at(1), at(10), at(20)]).toEqual([30, 7, 1]);
     });
 
     it('Whole surah fills it in, and is not offered once it is whole', () => {
@@ -304,22 +319,90 @@ describe('the page', () => {
       expect(byLabel(tree.root, 'Whole surah').props.accessibilityState?.disabled).toBe(true);
     });
 
-    it('opens on a surah’s ranges when the reader sends it there, with the offered range and "newly memorised"', () => {
+    it('opened by the reader: on the offered range and "newly memorised", and Add marks it to be recited tomorrow', () => {
       const { NavigationRouteContext } = jest.requireActual('@react-navigation/native');
       let tree!: ReturnType<typeof render>;
       act(() => {
         tree = create(
-          <NavigationRouteContext.Provider value={{ key: 'Hifz-1', name: 'Hifz', params: { ranges: { surah: 78, from: 11, to: 20, newly: true } } }}>
+          <NavigationRouteContext.Provider value={{ key: 'Hifz-1', name: 'Hifz', params: { ranges: { surah: 78, from: 11, to: 20, as: 'learning' } } }}>
             <HifzScreen />
           </NavigationRouteContext.Provider>,
         );
       });
       expect(tree.root.findAllByProps({ testID: 'hifz-ranges' }).length).toBeGreaterThan(0);
       expect([field(tree, 'From ayah').props.value, field(tree, 'To ayah').props.value]).toEqual(['11', '20']);
-      expect(tree.root.findByProps({ testID: 'hifz-ranges-newly' }).props.accessibilityState).toEqual({ checked: true });
+      expect(tree.root.findByProps({ testID: 'hifz-ranges-as-learning' }).props.accessibilityState).toEqual({ selected: true });
       press(tree, 'Add');
       expect(ranges(78)).toEqual([[11, 20]]);
       expect(getQuranState().hifz!.portions[0].interval).toBe(1);
+      press(tree, 'Done');
+      expect(tree.root.findAllByProps({ testID: 'hifz-ranges' })).toHaveLength(0);
+    });
+
+    it('draws a partly held surah as a line with its ranges where they lie, on the grid and in the dialog', () => {
+      const now = Date.now();
+      act(() => {
+        updateHifz(prev => markAyahs(markAyahs(prev, 78, { from: 1, to: 10 }, dayOf(now), now, 'known'), 78, { from: 31, to: 40 }, dayOf(now), now, 'known'));
+      });
+      const tree = render(<HifzScreen />);
+      const grows = (id: string) =>
+        tree.root
+          .findByProps({ testID: id })
+          .findAll(n => typeof n.type === 'string' && n.props.style != null)
+          .map(n => StyleSheet.flatten(n.props.style).flexGrow)
+          .filter((g: unknown) => typeof g === 'number');
+      // Held 10, a gap of 20, held 10 — of forty ayahs.
+      expect(grows('hifz-cell-strip-78')).toEqual([10, 20, 10]);
+      open(tree, '78 An-Naba');
+      expect(grows('hifz-ranges-strip')).toEqual([10, 20, 10]);
+    });
+
+    it('lists the stock by surah: one row each, its share and ranges, and a tap opens the ranges', () => {
+      const now = Date.now();
+      act(() => {
+        updateHifz(prev => markAyahs(markAyahs(prev, 2, { from: 1, to: 15 }, dayOf(now), now, 'known'), 2, { from: 100, to: 150 }, dayOf(now), now, 'known'));
+        updateHifz(prev => markSurah(prev, 112, dayOf(now), now, 'known'));
+      });
+      const tree = render(<HifzScreen />);
+      // By day is where it opens: the schedule's rows, a page each.
+      expect(tree.root.findAllByProps({ testID: 'hifz-surah-2' })).toHaveLength(0);
+      act(() => {
+        tree.root.findByProps({ testID: 'hifz-stock-surah' }).props.onPress();
+      });
+      const row = tree.root.findAll(n => n.props.testID === 'hifz-surah-2' && typeof n.props.onPress === 'function')[0];
+      expect(texts(row).join(' ')).toContain('66 of 286 ayahs · 1–15, 100–150');
+      const whole = tree.root.findAll(n => n.props.testID === 'hifz-surah-112' && typeof n.props.onPress === 'function')[0];
+      expect(texts(whole).join(' ')).toContain('4 of 4 ayahs');
+      expect(texts(whole).join(' ')).not.toContain('1–4');
+      act(() => {
+        row.props.onPress();
+      });
+      expect(texts(tree.root)).toContain('Ayahs 100–150');
+    });
+
+    it('a tap on a juz’ partly held asks before filling it in or emptying it', () => {
+      const now = Date.now();
+      act(() => {
+        updateHifz(prev => markSurah(prev, 114, dayOf(now), now, 'known'));
+      });
+      const tree = render(<HifzScreen />);
+      const stock = () => hifzStock(getQuranState().hifz ?? { portions: [] }).ayahs;
+      act(() => {
+        byLabel(tree.root, "Juz' 30").props.onPress();
+      });
+      // Nothing has changed yet: it asks.
+      expect(stock()).toBe(6);
+      expect(texts(tree.root)).toContain("Juz' 30 is partly by heart");
+      expect(texts(tree.root)).toContain('6 of 564 ayahs');
+      act(() => {
+        byLabel(tree.root, 'Mark all of it').props.onPress();
+      });
+      expect(stock()).toBe(564);
+      // Whole now: a tap empties it, as it always did; and an empty one fills.
+      act(() => {
+        byLabel(tree.root, "Juz' 30").props.onPress();
+      });
+      expect(stock()).toBe(0);
     });
 
     it('a tap on a surah partly held opens its ranges instead of filling it in', () => {

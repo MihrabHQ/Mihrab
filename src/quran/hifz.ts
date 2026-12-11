@@ -42,6 +42,20 @@ export type HifzPortion = {
   memorisedAt: number;
   /** Epoch ms of the last change, for the merge. */
   updatedAt: number;
+  /**
+   * Epoch ms the SCHEDULE alone was last moved by the app rather than by
+   * the reader: the rota laid again, the cycle changed, a pause ended.
+   *
+   * Those used to restamp `updatedAt`, and a portion stamped after its
+   * removal outranks the removal (`removedAfter`) — the rule that lets a
+   * recitation survive a removal made on another device. So a range taken
+   * out on one device came back when another device, before the two
+   * synced, merely added stock and laid the rota again (#157). A day that
+   * the app moved is not the reader saying the portion is held: it gets
+   * this stamp, `updatedAt` is left alone, and between two copies of one
+   * `updatedAt` the later-laid one is the schedule (`mergeHifz`).
+   */
+  laidAt?: number;
   /** Days between the last recitation and the next; the schedule's step. */
   interval: number;
   /** The day it is next due, local `YYYY-MM-DD`. */
@@ -221,8 +235,12 @@ export function nextInterval(interval: number, grade: HifzGrade, cap: HifzCap, a
 /** The portion after a recitation on `today`, graded. */
 export function scheduleAfter(p: HifzPortion, grade: HifzGrade, today: string, cap: HifzCap, now: number): HifzPortion {
   const interval = nextInterval(p.interval, grade, cap, neededHelpLast(p));
+  // A recitation is the reader's own word on the schedule: whatever the
+  // app laid before it is overtaken, and its stamp is not carried about
+  // (twenty bytes on each of 700 portions, in a blob synced whole).
+  const { laidAt: _overtaken, ...rest } = p;
   return {
-    ...p,
+    ...rest,
     interval,
     due: addDays(today, interval),
     reviews: [...p.reviews, { at: now, grade }].slice(-REVIEWS_KEPT),
@@ -428,6 +446,29 @@ function knownPortion(state: HifzState, start: number, end: number, today: strin
 }
 
 /**
+ * The step a portion KNOWN BUT WEAKLY starts on: the recent strand — a
+ * week on the ladder 1, 3, 7, 14, 30, and the step below the cycle when
+ * the cycle is shorter than that.
+ */
+export function weakInterval(cap: HifzCap): number {
+  const steps = intervalSteps(cap);
+  return steps[Math.max(0, Math.min(2, steps.length - 2))];
+}
+
+/**
+ * A portion known, but not well enough to be left a whole cycle: into the
+ * recent strand, where it comes round often and climbs to the cycle by
+ * being recited — the middle answer between "I am learning this" (daily)
+ * and "I have known this for years" (the rota). `k` is its place among
+ * the pieces marked with it: they are laid one a day across the step, so
+ * ten weak pages are not all due on one morning.
+ */
+function weakPortion(state: HifzState, start: number, end: number, today: string, now: number, k: number): HifzPortion {
+  const interval = weakInterval(capOf(state));
+  return { ...newPortion(start, end, today, now), interval, due: addDays(today, 1 + (k % Math.max(1, interval))) };
+}
+
+/**
  * THE OLD STOCK IS A ROTA IN THE MUṢḤAF'S ORDER.
  *
  * The cycle used to be filled by putting each page on the day holding the
@@ -503,7 +544,7 @@ export function relayOld(state: HifzState, today: string, now: number, fresh?: R
     const due = dueOf(p);
     if (due === p.due) return p;
     changed = true;
-    return { ...p, due, updatedAt: now };
+    return laid({ ...p, due }, now);
   });
   return changed ? { ...state, portions } : state;
 }
@@ -529,7 +570,7 @@ export function ensureLaid(state: HifzState, today: string, now: number): HifzSt
  * memorised long ago (the grid, the juz' chips, the part sheet): straight
  * into the long cycle, spread over it.
  */
-export type HifzMarkAs = 'learning' | 'known';
+export type HifzMarkAs = 'learning' | 'weak' | 'known';
 
 /** The surah and ayahs a portion spans. */
 export function portionSpan(p: HifzPortion): {
@@ -611,6 +652,36 @@ export function surahRanges(state: HifzState, surah: number): HifzAyahRange[] {
   return runs.map(r => ({ from: r.start - s + 1, to: r.end - s + 1 }));
 }
 
+/** One surah of the stock: its ranges, how much of it they are, and the portion of it due soonest. */
+export type HifzSurahStock = { surah: number; ranges: HifzAyahRange[]; held: number; total: number; soonest: HifzPortion };
+
+/**
+ * THE STOCK BY SURAH (#157), in the muṣḥaf's order. The list by day is the
+ * schedule's view — a portion is a page, so three ranges of al-Baqarah are
+ * a dozen rows scattered by date. This is the reader's: one row a surah,
+ * with what is held of it.
+ */
+export function stockBySurah(state: HifzState): HifzSurahStock[] {
+  const seen = new Set<number>();
+  const out: HifzSurahStock[] = [];
+  for (const p of [...state.portions].sort((a, b) => a.start - b.start)) {
+    for (let surah = ayahAtIndex(p.start).surah; surah <= ayahAtIndex(p.end).surah; surah++) {
+      if (seen.has(surah)) continue;
+      seen.add(surah);
+      const ranges = surahRanges(state, surah);
+      const mine = portionsOfSurah(state, surah);
+      out.push({
+        surah,
+        ranges,
+        held: ranges.reduce((n, r) => n + r.to - r.from + 1, 0),
+        total: ayahCount(surah),
+        soonest: mine.reduce((x, q) => (q.due < x.due ? q : x), mine[0]),
+      });
+    }
+  }
+  return out;
+}
+
 /**
  * Two ayah numbers as a range of the surah: in order whichever way round
  * they were given (30 and 20 is 20–30), and inside the surah. Null when
@@ -676,6 +747,15 @@ export function restorePortions(state: HifzState, before: readonly HifzPortion[]
     next = restorePortion(next, p, today, now);
   }
   return next;
+}
+
+/**
+ * A schedule the app has just moved, stamped as that (`HifzPortion.laidAt`).
+ * A portion made or changed in this same instant needs no second stamp:
+ * its own says as much.
+ */
+function laid(p: HifzPortion, now: number): HifzPortion {
+  return now > p.updatedAt ? { ...p, laidAt: now } : p;
 }
 
 /** A portion's missed ayahs are ayahs of the portion: one that has been cut drops the ones it no longer holds. */
@@ -822,7 +902,9 @@ export function markRange(
   if (!(start >= 1 && end >= start && end <= TOTAL_AYAHS)) return state;
   const base = onPageScale(state);
   let next = base;
-  for (const piece of hifzPieces(start, end)) next = markPiece(next, piece.start, piece.end, today, now, as);
+  hifzPieces(start, end).forEach((piece, k) => {
+    next = markPiece(next, piece.start, piece.end, today, now, as, k);
+  });
   if (as !== 'known' || next === base) return next;
   // Known long ago: into the rota, at its place in the muṣḥaf.
   const had = new Set(base.portions.map(p => p.id));
@@ -836,7 +918,7 @@ export function markRange(
 }
 
 /** One piece, within one page of one surah. */
-function markPiece(state: HifzState, start: number, end: number, today: string, now: number, as: HifzMarkAs): HifzState {
+function markPiece(state: HifzState, start: number, end: number, today: string, now: number, as: HifzMarkAs, k = 0): HifzState {
   const touching = state.portions.filter(
     p =>
       (p.start <= end && p.end >= start) ||
@@ -844,7 +926,12 @@ function markPiece(state: HifzState, start: number, end: number, today: string, 
       (end + 1 === p.start && sameHifzCell(end, p.start)),
   );
   if (touching.length === 0) {
-    const fresh = as === 'known' ? knownPortion(state, start, end, today, now) : newPortion(start, end, today, now);
+    const fresh =
+      as === 'known'
+        ? knownPortion(state, start, end, today, now)
+        : as === 'weak'
+          ? weakPortion(state, start, end, today, now, k)
+          : newPortion(start, end, today, now);
     return { ...state, portions: [...state.portions, fresh].sort((a, b) => a.start - b.start) };
   }
   const keep = [...touching].sort((a, b) => a.due.localeCompare(b.due) || a.start - b.start)[0];
@@ -941,14 +1028,21 @@ export function unmarkSurah(state: HifzState, surah: number, now: number): HifzS
 }
 
 /**
- * "Not by heart from here": the portion holding this ayah ends before it.
- * The tail is what is forgotten, as a rule; the head keeps its schedule.
- * From the portion's first ayah, it is the whole portion.
+ * "Not by heart from here": the RANGE holding this ayah ends before it
+ * (`surahRanges`: the ayahs of the surah held without a gap). The tail is
+ * what is forgotten, as a rule; the head keeps its schedule. From the
+ * range's first ayah, it is the whole range.
+ *
+ * It used to end the PORTION, which was the same thing while a portion
+ * could be a whole stretch. A portion is a page now: on al-Baqarah 1–100
+ * "not by heart from 40" took out 40 to the foot of that page and left
+ * the six pages after it marked — held, by the app's account, past the
+ * place the reader had just said they no longer knew (#157).
  */
 export function unmarkFrom(state: HifzState, surah: number, ayah: number, now: number): HifzState {
-  const p = portionAt(state, surah, ayah);
-  if (!p) return state;
-  return unmarkRange(state, ayahIndexOf(surah, ayah), p.end, now);
+  const range = surahRanges(state, surah).find(r => r.from <= ayah && ayah <= r.to);
+  if (!range) return state;
+  return unmarkRange(state, ayahIndexOf(surah, ayah), ayahIndexOf(surah, range.to), now);
 }
 
 /**
@@ -1034,7 +1128,7 @@ export function setCap(state: HifzState, cap: HifzCap, today: string, now: numbe
   const portions = state.portions.map(p => {
     // The old strand follows the cycle either way; the rest only comes down.
     const interval = p.interval >= was ? next : Math.min(p.interval, next);
-    return interval === p.interval ? p : { ...p, interval, updatedAt: now };
+    return interval === p.interval ? p : laid({ ...p, interval }, now);
   });
   return relayOld({ ...state, cap: next, prefsUpdatedAt: now, portions }, today, now);
 }
@@ -1096,7 +1190,7 @@ export function resumeHifz(state: HifzState, today: string, now: number): HifzSt
   return {
     ...rest,
     prefsUpdatedAt: now,
-    portions: away === 0 ? state.portions : state.portions.map(p => ({ ...p, due: addDays(p.due, away), updatedAt: now })),
+    portions: away === 0 ? state.portions : state.portions.map(p => laid({ ...p, due: addDays(p.due, away) }, now)),
   };
 }
 
@@ -1195,6 +1289,7 @@ function coercePortion(v: unknown): HifzPortion | null {
     due,
     reviews: reviews.slice(-REVIEWS_KEPT),
     ...(missed.length > 0 ? { missed } : {}),
+    ...(typeof r.laidAt === 'number' && Number.isFinite(r.laidAt) && r.laidAt > updatedAt ? { laidAt: r.laidAt } : {}),
   };
 }
 
@@ -1257,7 +1352,16 @@ export function mergeHifz(local: HifzState | undefined, incoming: HifzState | un
   const byId = new Map(local.portions.map(p => [p.id, p]));
   for (const p of incoming.portions) {
     const mine = byId.get(p.id);
-    if (!mine || p.updatedAt > mine.updatedAt || (theirsFuller && p.updatedAt === mine.updatedAt)) byId.set(p.id, p);
+    if (!mine || p.updatedAt > mine.updatedAt) {
+      byId.set(p.id, p);
+      continue;
+    }
+    if (p.updatedAt < mine.updatedAt) continue;
+    // The same portion as the reader left it, on both: the copy whose
+    // schedule the app moved last is the schedule (`HifzPortion.laidAt`).
+    const theirs = p.laidAt ?? 0;
+    const ours = mine.laidAt ?? 0;
+    if (theirs > ours || (theirs === ours && theirsFuller)) byId.set(p.id, p);
   }
   const scaled = pageScaled([...byId.values()], mergeRemovals(local.removed ?? [], incoming.removed ?? []));
   const removed = scaled.removed;

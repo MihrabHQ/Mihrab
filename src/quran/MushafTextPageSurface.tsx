@@ -45,6 +45,7 @@ import { useMushafFontSet, useMushafPageFont } from './useMushafPageFont';
 import type { MushafFontSet } from './mushafFontStore';
 import { ayahEndInk, ayahTint, withAlpha, type AyahRefLike } from './ayahMarks';
 import type { QuranBookmark } from './quranTypes';
+import { useQuranHifz, useQuranPrefs } from './quranState';
 
 export type MushafPageColors = {
   text: string;
@@ -505,6 +506,12 @@ function GlyphPageSurface({
     [tone, accentColor],
   );
 
+  // What is by heart, as a ground under its ayahs (#157) — unless turned
+  // off on the Hifz page. Read here and not handed down: it is the same
+  // for every page, and the three readers above need know nothing of it.
+  const heldShown = useQuranPrefs().hifzTint !== false;
+  const hifzPortions = useQuranHifz()?.portions;
+  const held = heldShown ? hifzPortions : null;
   const tint = useMemo(
     () =>
       ayahTint({
@@ -516,6 +523,7 @@ function GlyphPageSurface({
         khatmahPosition,
         khatmahTarget,
         playingRange,
+        held,
         accentColor,
         nightMode,
       }),
@@ -528,6 +536,7 @@ function GlyphPageSurface({
       khatmahPosition,
       khatmahTarget,
       playingRange,
+      held,
       accentColor,
       nightMode,
     ],
@@ -670,6 +679,12 @@ function UnicodePageSurface({
     [tone, accentColor],
   );
 
+  // What is by heart, as a ground under its ayahs (#157) — unless turned
+  // off on the Hifz page. Read here and not handed down: it is the same
+  // for every page, and the three readers above need know nothing of it.
+  const heldShown = useQuranPrefs().hifzTint !== false;
+  const hifzPortions = useQuranHifz()?.portions;
+  const held = heldShown ? hifzPortions : null;
   const tint = useMemo(
     () =>
       ayahTint({
@@ -681,6 +696,7 @@ function UnicodePageSurface({
         khatmahPosition,
         khatmahTarget,
         playingRange,
+        held,
         accentColor,
         nightMode,
       }),
@@ -693,6 +709,7 @@ function UnicodePageSurface({
       khatmahPosition,
       khatmahTarget,
       playingRange,
+      held,
       accentColor,
       nightMode,
     ],

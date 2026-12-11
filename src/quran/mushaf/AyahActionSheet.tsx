@@ -95,7 +95,7 @@ import {
   subscribeQuranDownload,
 } from '../quranDownloadManager';
 import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
-import { takeRangePick } from '../audio/rangePick';
+import { startRangePick, takeRangePick } from '../audio/rangePick';
 import { ShareAyahModal } from './ShareAyahModal';
 import { ShareAyahRangeSheet } from './ShareAyahRangeSheet';
 import {
@@ -590,13 +590,19 @@ export function AyahActionSheet({
   // A range's end was being picked on the page (rangePick.ts) and this is
   // the ayah tapped: the sheet opens on Play with the range filled in.
   const [pickedRange, setPickedRange] = useState<AyahRange | null>(null);
+  /** A range picked on the page to be marked as memorised (#157): offered until it is marked or the sheet closes. */
+  const [hifzPick, setHifzPick] = useState<AyahRange | null>(null);
   useEffect(() => {
     if (!visible) {
       setPickedRange(null);
+      setHifzPick(null);
       return;
     }
     const picked = takeRangePick(openedSurah, openedAyah);
-    if (picked) setPickedRange(picked);
+    if (!picked) return;
+    // Picked to be marked as memorised, not played: the Hifz rows offer it.
+    if (picked.purpose === 'hifz') setHifzPick({ from: picked.from, to: picked.to });
+    else setPickedRange({ from: picked.from, to: picked.to });
   }, [visible, openedSurah, openedAyah]);
 
   // Scroll to the recitation section when opened from the header button.
@@ -714,17 +720,20 @@ export function AyahActionSheet({
    * the ayah most likely ends in the fields (`rangeEndingAt`). A stretch
    * marked from the reader is one being learned: "newly memorised".
    *
-   * ON THE HIFZ PAGE, NOT OVER THIS SHEET. The ranges are a dialog with two
-   * text fields and a keyboard. Drawn as a modal inside this sheet's modal
-   * it was slow to rise above the keyboard on the emulator (both sheets
-   * move for it), and a dialog with fields in it has only been checked as
-   * the one modal on screen. So the sheet closes and the page is pushed
-   * with the surah's ranges open — pushed, as a root's page is, so Back is
-   * the reader.
+   * ON THE HIFZ PAGE, NOT OVER THIS SHEET — tried twice. The ranges are a
+   * dialog with two text fields, and as a modal inside this sheet's modal,
+   * on Android, touches land about a keyboard's lift away from what is
+   * drawn while the keyboard is up: a press on "Add", as long as a
+   * finger's, put the caret in the "To" field above it and added nothing
+   * (emulator, release build, 2026-12-11). One modal with fields in it
+   * has no such fault. So the sheet closes and the page is pushed with the
+   * surah's ranges open — pushed, as a root's page is, so Back is the
+   * reader. What keeps the reader in place is the row above this one:
+   * "Memorised from here to…", which needs no fields at all.
    */
   const openHifzRanges = navigation
     ? () => {
-        const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), newly: true };
+        const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), as: 'learning' as const };
         onClose();
         navigation.dispatch(StackActions.push('Hifz', { ranges }));
       }
@@ -1917,6 +1926,67 @@ export function AyahActionSheet({
           )}
           {/* Any part of the surah, beside what is already held of it: a
               surah is often memorised in pieces that do not meet (#157). */}
+          {/* A stretch in the middle of the surah, by its two ends on the
+              page: this ayah is one, and the next one tapped is the other
+              (rangePick.ts, as the Play section's "Pick the end on the
+              page"). Nobody has to know their passage runs from 23 to 31. */}
+          {hifzPick ? (
+            <Pressable
+              testID="sheet-hifz-picked"
+              accessibilityRole="button"
+              accessibilityLabel={t('hifz.sheetPicked', {
+                defaultValue: 'Memorised: {{range}}',
+                range: hifzAyahsName(surah, hifzPick.from, hifzPick.to, t, i18n.language),
+              })}
+              onPress={() => {
+                const now = Date.now();
+                const picked = hifzPick;
+                updateHifz(prev => markRange(prev, ayahIndexOf(surah, picked.from), ayahIndexOf(surah, picked.to), dayOf(now), now));
+                setHifzPick(null);
+              }}
+              style={({ pressed }) => [
+                styles.pinButton,
+                { backgroundColor: `${HIFZ_COLOR}33` },
+                pressed && styles.pinPressed,
+              ]}
+            >
+              <PinFace
+                color={HIFZ_COLOR}
+                icon="hifz"
+                textColor={palette.text}
+                active={false}
+                label={t('hifz.sheetPicked', {
+                  defaultValue: 'Memorised: {{range}}',
+                  range: hifzAyahsName(surah, hifzPick.from, hifzPick.to, t, i18n.language),
+                })}
+                action={t('hifz.sheetMark', 'Mark')}
+              />
+            </Pressable>
+          ) : (
+            <Pressable
+              testID="sheet-hifz-from-here"
+              accessibilityRole="button"
+              accessibilityLabel={t('hifz.sheetFromHere', 'Memorised from here to…')}
+              onPress={() => {
+                startRangePick(surah, ayah, 'hifz');
+                onClose();
+              }}
+              style={({ pressed }) => [
+                styles.pinButton,
+                { backgroundColor: `${HIFZ_COLOR}1F` },
+                pressed && styles.pinPressed,
+              ]}
+            >
+              <PinFace
+                color={HIFZ_COLOR}
+                icon="hifz"
+                textColor={palette.text}
+                active={false}
+                label={t('hifz.sheetFromHere', 'Memorised from here to…')}
+                action={t('hifz.sheetPick', 'Pick the end')}
+              />
+            </Pressable>
+          )}
           {openHifzRanges ? (
           <Pressable
             testID="sheet-hifz-ranges"

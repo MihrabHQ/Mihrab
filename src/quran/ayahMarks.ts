@@ -20,6 +20,8 @@
  * a near-black ground is much weaker than the same colour on cream.
  */
 import { BOOKMARK_COLORS, KHATMAH_COLOR, READING_COLOR } from './quranState';
+import { ayahIndexOf } from './ayahIndex';
+import { HIFZ_COLOR } from './hifz';
 import type { QuranBookmark } from './quranTypes';
 
 export type AyahRefLike = { surah: number; ayah: number };
@@ -78,6 +80,13 @@ const ALPHA = {
   playing: [0.22, 0.35],
   /** The drilled range: the faintest wash there is, a ground and not a mark. */
   range: [0.07, 0.14],
+  /**
+   * What is by heart (#157): fainter still. It can lie under whole pages —
+   * every page, for a hafiz — so it is a ground the page is read on, never
+   * a mark that asks to be looked at; anything else on an ayah is drawn
+   * instead of it.
+   */
+  held: [0.055, 0.11],
 } as const;
 
 /** `#rrggbb` at an opacity, as the colour string both renderers take. */
@@ -114,6 +123,12 @@ export type AyahMarkSources = {
   khatmahPosition?: AyahRefLike | null;
   /** The ayah the portion in hand ends on — where today's reading stops. */
   khatmahTarget?: AyahRefLike | null;
+  /**
+   * What is held by heart, as stretches of absolute ayah indices (the
+   * Hifz portions), when the reader wants it shown: the gaps in a surah
+   * learned in pieces are seen on the page itself.
+   */
+  held?: ReadonlyArray<{ start: number; end: number }> | null;
   accentColor: string;
   nightMode: boolean;
   /**
@@ -126,6 +141,40 @@ export type AyahMarkSources = {
 };
 
 const key = (surah: number, ayah: number) => `${surah}:${ayah}`;
+
+/**
+ * "Is this ayah held?" over the portions, or null when none are. A search
+ * of the sorted stretches rather than a set of every ayah: a hafiz holds
+ * 6,236, the page asks about fifteen, and the answer per WORD is one
+ * lookup of the ayah before it — remembered, since a page's words come an
+ * ayah at a time.
+ */
+function heldLookup(held: AyahMarkSources['held']): ((surah: number, ayah: number) => boolean) | null {
+  if (!held || held.length === 0) return null;
+  const spans = [...held].sort((a, b) => a.start - b.start);
+  let lastKey = '';
+  let lastAnswer = false;
+  return (surah, ayah) => {
+    const k = key(surah, ayah);
+    if (k === lastKey) return lastAnswer;
+    const i = ayahIndexOf(surah, ayah);
+    let lo = 0;
+    let hi = spans.length - 1;
+    let found = false;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (spans[mid].end < i) lo = mid + 1;
+      else if (spans[mid].start > i) hi = mid - 1;
+      else {
+        found = true;
+        break;
+      }
+    }
+    lastKey = k;
+    lastAnswer = found;
+    return found;
+  };
+}
 
 /**
  * A lookup from ayah to background colour.
@@ -147,6 +196,7 @@ export function ayahTint({
   readingPosition,
   khatmahPosition,
   khatmahTarget,
+  held,
   accentColor,
   nightMode,
   anchorBookmarkId,
@@ -193,6 +243,12 @@ export function ayahTint({
   put(playing, accentColor, ALPHA.playing);
   put(selected, accentColor, ALPHA.selected);
 
-  if (marks.size === 0) return NO_AYAH_TINT;
-  return (surah, ayah) => marks.get(key(surah, ayah)) ?? null;
+  const isHeld = heldLookup(held);
+  if (!isHeld) {
+    if (marks.size === 0) return NO_AYAH_TINT;
+    return (surah, ayah) => marks.get(key(surah, ayah)) ?? null;
+  }
+  // The ground under everything: asked only of an ayah nothing else marks.
+  const ground = withAlpha(HIFZ_COLOR, ALPHA.held[night]);
+  return (surah, ayah) => marks.get(key(surah, ayah)) ?? (isHeld(surah, ayah) ? ground : null);
 }

@@ -44,6 +44,8 @@ import {
   recitationDays,
   restartCycle,
   runsOf,
+  stockBySurah,
+  surahRanges,
   setDays,
   EMPTY_HIFZ,
   HIFZ_CAPS,
@@ -61,7 +63,6 @@ import {
   setCap,
   hifzInk,
   surahMemorised,
-  surahShare,
   todaysRevision,
   unmarkRange,
   unmarkSurah,
@@ -69,6 +70,7 @@ import {
   type HifzRun,
 } from '../../quran/hifz';
 import { HifzRangesSheet, type HifzRangesRequest } from '../../quran/HifzRangesSheet';
+import { HifzRangeStrip } from '../../quran/HifzRangeStrip';
 import { hifzDueLabel, hifzRunName, hifzRunSoonest, hifzStockLine, hifzSurahName } from '../../quran/hifzLabels';
 import { juzCoverage, juzSpan } from '../../quran/hifzProgress';
 import { TOTAL_AYAHS } from '../../quran/ayahIndex';
@@ -151,11 +153,11 @@ function HifzScreenPage() {
   const askedSurah = sent?.surah;
   const askedFrom = sent?.from;
   const askedTo = sent?.to;
-  const askedNewly = sent?.newly;
+  const askedAs = sent?.as;
   useEffect(() => {
     if (askedSurah == null) return;
-    setPart({ surah: askedSurah, from: askedFrom, to: askedTo, newly: askedNewly });
-  }, [askedSurah, askedFrom, askedTo, askedNewly]);
+    setPart({ surah: askedSurah, from: askedFrom, to: askedTo, as: askedAs });
+  }, [askedSurah, askedFrom, askedTo, askedAs]);
   const gradeChoices = useHifzGradeChoices(grade => {
     if (grading) reciteAll(grading.portions.map(p => p.id), grade);
     setGrading(null);
@@ -237,11 +239,32 @@ function HifzScreenPage() {
     picking();
     const full = coverage.find(c => c.juz === juz);
     const every = full != null && full.memorised === full.total;
+    // Partly held: asked, not filled in. A tap used to mark the rest of the
+    // juz', and whatever had been entered range by range was gone into it —
+    // the same slip a partly held surah is now guarded against (#157).
+    if (full != null && full.memorised > 0 && !every) {
+      setJuzAsked(juz);
+      return;
+    }
     const now = Date.now();
     updateHifz(prev =>
       every ? unmarkRange(prev, span.start, span.end, now) : markRange(prev, span.start, span.end, dayOf(now), now, 'known'),
     );
   };
+  /** A juz' partly held and tapped: which, while the question is open. */
+  const [juzAsked, setJuzAsked] = useState<number | null>(null);
+  const juzAskedCover = juzAsked != null ? coverage.find(c => c.juz === juzAsked) : undefined;
+  const setJuz = (juz: number, all: boolean) => {
+    const span = juzSpan(juz);
+    if (!span) return;
+    picking();
+    const now = Date.now();
+    updateHifz(prev =>
+      all ? markRange(prev, span.start, span.end, dayOf(now), now, 'known') : unmarkRange(prev, span.start, span.end, now),
+    );
+  };
+  /** The stock as the schedule has it (a row a day's stretch) or as the reader does (a row a surah). */
+  const [stockView, setStockView] = useState<'day' | 'surah'>('day');
   /** A row of the stock, held: what else can be said of it than "recite". */
   const [acting, setActing] = useState<HifzRun | null>(null);
   /** Resuming after longer than a cycle away asks how the stock stands. */
@@ -296,6 +319,15 @@ function HifzScreenPage() {
   const pagesText = (n: number) =>
     Number.isInteger(n) ? t('hifz.budgetPages', { defaultValue: '{{count}} pages', count: n }) : t('hifz.pagesN', { defaultValue: '{{pages}} pages', pages: onePlace(n) });
   const listed = allShown ? byDue : byDue.slice(0, STOCK_ROWS);
+  const bySurah = useMemo(() => stockBySurah(hifz), [hifz]);
+  const surahsListed = allShown ? bySurah : bySurah.slice(0, STOCK_ROWS);
+  const rowCount = stockView === 'day' ? byDue.length : bySurah.length;
+  /** "1–15, 20–30, 100–150": the ranges in figures, three at most and a mark that there are more. */
+  const rangesText = (ranges: ReadonlyArray<{ from: number; to: number }>) =>
+    ranges
+      .slice(0, 3)
+      .map(r => (r.from === r.to ? String(r.from) : `${r.from}–${r.to}`))
+      .join(', ') + (ranges.length > 3 ? ' …' : '');
 
   return (
     <View style={[styles.root, { backgroundColor: palette.bg }]}>
@@ -483,7 +515,52 @@ function HifzScreenPage() {
               </Text>
             </Pressable>
           ) : null}
-          {listed.map(run => {
+          <View style={styles.chips} accessibilityRole="radiogroup">
+            {(['day', 'surah'] as const).map(view => (
+              <Pressable
+                key={view}
+                testID={`hifz-stock-${view}`}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: stockView === view }}
+                onPress={() => setStockView(view)}
+                style={({ pressed }) => [...chip(stockView === view), pressed && styles.pressed]}>
+                <Text style={chipText(stockView === view)}>
+                  {view === 'day' ? t('hifz.byDay', 'By day') : t('hifz.bySurah', 'By surah')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {stockView === 'surah'
+            ? surahsListed.map(row => {
+                const name = hifzSurahName(row.surah, i18n.language);
+                const whole = row.held === row.total;
+                return (
+                  <Pressable
+                    key={row.surah}
+                    testID={`hifz-surah-${row.surah}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={name}
+                    onPress={() => setPart({ surah: row.surah })}
+                    style={({ pressed }) => [styles.surahRow, pressed && styles.pressed]}>
+                    <View style={styles.surahHead}>
+                      <Text style={[styles.portionName, styles.surahName, { color: palette.text }]} numberOfLines={1}>
+                        {name}
+                      </Text>
+                      <Text style={[styles.note, { color: palette.muted }]} numberOfLines={1}>
+                        {hifzDueLabel(row.soonest, labelDay, t)}
+                      </Text>
+                    </View>
+                    <HifzRangeStrip ranges={row.ranges} total={row.total} color={HIFZ_COLOR} track={palette.border} height={5} />
+                    <Text style={[styles.note, { color: palette.muted }]} numberOfLines={1}>
+                      {`${t('hifz.surahHeld', { defaultValue: '{{held}} of {{total}} ayahs', held: row.held, total: row.total })}${
+                        whole ? '' : ` · ${rangesText(row.ranges)}`
+                      }`}
+                    </Text>
+                  </Pressable>
+                );
+              })
+            : null}
+          {(stockView === 'day' ? listed : []).map(run => {
             const name = hifzRunName(run, t, i18n.language);
             const soonest = hifzRunSoonest(run);
             const every = Math.min(...run.portions.map(p => p.interval));
@@ -526,7 +603,7 @@ function HifzScreenPage() {
               </View>
             );
           })}
-          {byDue.length > STOCK_ROWS ? (
+          {rowCount > STOCK_ROWS ? (
             <Pressable
               accessibilityRole="button"
               onPress={() => setAllShown(v => !v)}
@@ -534,7 +611,7 @@ function HifzScreenPage() {
               <Text style={[styles.showAllText, { color: ink }]}>
                 {allShown
                   ? t('hifz.showFewer', 'Show fewer')
-                  : t('hifz.showAll', { defaultValue: 'Show all {{count}}', count: byDue.length })}
+                  : t('hifz.showAll', { defaultValue: 'Show all {{count}}', count: rowCount })}
               </Text>
             </Pressable>
           ) : null}
@@ -613,7 +690,6 @@ function HifzScreenPage() {
           {row.map(s => {
             const on = known.has(s.number);
             const partly = !on && partlyKnown.has(s.number);
-            const share = partly ? surahShare(hifz, s.number) : 0;
             return (
               <Pressable
                 key={s.number}
@@ -632,14 +708,20 @@ function HifzScreenPage() {
                       : { borderColor: palette.border },
                   pressed && styles.pressed,
                 ]}>
-                {/* Part of it held: filled from the bottom by the share, as the juz' cells are. */}
+                {/* Part of it held: the surah as a line along the foot of the
+                    cell, each range where it lies (HifzRangeStrip). It was a
+                    fill by the share held, which hid where. */}
                 {partly ? (
-                  <View
-                    style={[
-                      styles.cellFill,
-                      { backgroundColor: `${HIFZ_COLOR}66`, height: `${Math.max(8, Math.round(share * 100))}%` },
-                    ]}
-                  />
+                  <View style={styles.cellStrip}>
+                    <HifzRangeStrip
+                      testID={`hifz-cell-strip-${s.number}`}
+                      ranges={surahRanges(hifz, s.number)}
+                      total={s.ayahCount}
+                      color={HIFZ_COLOR}
+                      track={palette.border}
+                      height={4}
+                    />
+                  </View>
                 ) : null}
                 <Text style={[styles.cellNumber, on ? styles.onCell : { color: palette.muted }]}>{s.number}</Text>
                 <Text style={[styles.cellName, on ? styles.onCell : { color: palette.text }]} numberOfLines={1}>
@@ -792,8 +874,47 @@ function HifzScreenPage() {
           value={quranPrefs.hifzReviewHideCompanion !== false}
           onValueChange={next => setQuranPrefs({ hifzReviewHideCompanion: next })}
         />
+        {/* What is held, seen where it is read: the gaps in a surah learned
+            in pieces show on the page itself (#157; ayahMarks.ts). */}
+        <SettingsToggleRow
+          testID="hifz-tint"
+          title={t('hifz.tint', 'Show what is by heart on the muṣḥaf')}
+          help={t('hifz.tintHelp', 'A faint green under the ayahs you hold, so the gaps show.')}
+          value={quranPrefs.hifzTint !== false}
+          onValueChange={next => setQuranPrefs({ hifzTint: next })}
+        />
       </View>
 
+      <ChoiceSheet
+        visible={juzAsked !== null}
+        onClose={() => setJuzAsked(null)}
+        title={t('hifz.juzPartTitle', { defaultValue: "Juz' {{number}} is partly by heart", number: juzAsked ?? '' })}
+        subject={
+          juzAskedCover
+            ? t('hifz.surahHeld', { defaultValue: '{{held}} of {{total}} ayahs', held: juzAskedCover.memorised, total: juzAskedCover.total })
+            : undefined
+        }
+        choices={[
+          {
+            id: 'fill',
+            title: t('hifz.juzFill', 'Mark all of it'),
+            subtitle: t('hifz.juzFillHelp', 'The rest is added as long known; what is marked keeps its revision.'),
+            onPress: () => {
+              if (juzAsked != null) setJuz(juzAsked, true);
+              setJuzAsked(null);
+            },
+          },
+          {
+            id: 'clear',
+            title: t('hifz.juzClear', 'Take all of it out'),
+            subtitle: t('hifz.juzClearHelp', "Everything marked in this juz' is removed."),
+            onPress: () => {
+              if (juzAsked != null) setJuz(juzAsked, false);
+              setJuzAsked(null);
+            },
+          },
+        ]}
+      />
       <ChoiceSheet
         visible={confirming}
         onClose={() => setConfirming(false)}
@@ -947,7 +1068,10 @@ const styles = StyleSheet.create({
   cardHead: { fontSize: TYPE.label.fontSize, fontWeight: '400' },
   showAll: { paddingVertical: SPACING.sm, alignItems: 'center' },
   showAllText: { fontSize: TYPE.footnote.fontSize, fontWeight: '600' },
-  cellFill: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  cellStrip: { position: 'absolute', left: 3, right: 3, bottom: 3 }, // rtl-safe: both edges, symmetric
+  surahRow: { gap: SPACING.xs, paddingVertical: SPACING.sm },
+  surahHead: { flexDirection: 'row', alignItems: 'baseline', gap: SPACING.md },
+  surahName: { flex: 1 },
   juzGrid: { gap: SPACING.xs },
   juzRow: { flexDirection: 'row', gap: SPACING.xs },
   juzCell: {

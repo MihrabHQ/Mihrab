@@ -122,7 +122,7 @@ export type RootStackParamList = {
    * tab leads here. `ranges` opens the page on one surah's ranges (#157):
    * the reader's ayah sheet sends "Mark part of this surah" here.
    */
-  Hifz: { ranges?: { surah: number; from?: number; to?: number; newly?: boolean } } | undefined;
+  Hifz: { ranges?: { surah: number; from?: number; to?: number; as?: 'learning' | 'weak' | 'known' } } | undefined;
   /** "Test me" (recitation listening, §4.1.5): carry on from five places in what is held. */
   HifzTest: undefined;
   Onboarding: undefined;

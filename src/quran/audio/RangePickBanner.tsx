@@ -10,6 +10,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { cancelRangePick, useRangePick } from './rangePick';
+import { HIFZ_COLOR } from '../hifz';
 
 export function RangePickBanner() {
   const pick = useRangePick();
@@ -24,12 +25,17 @@ export function RangePickBanner() {
       <View
         testID="range-pick-banner"
         accessibilityLiveRegion="polite"
-        style={[styles.pill, { backgroundColor: palette.accentSolid }]}>
+        style={[styles.pill, { backgroundColor: pick.purpose === 'hifz' ? HIFZ_COLOR : palette.accentSolid }]}>
         <Text style={[styles.text, { color: palette.onAccent }]}>
-          {t('quran.rangePickHint', {
-            defaultValue: 'Tap the ayah the range ends on (from ayah {{ayah}})',
-            ayah: pick.from,
-          })}
+          {pick.purpose === 'hifz'
+            ? t('hifz.pickHint', {
+                defaultValue: 'Tap the last ayah you know (from ayah {{ayah}})',
+                ayah: pick.from,
+              })
+            : t('quran.rangePickHint', {
+                defaultValue: 'Tap the ayah the range ends on (from ayah {{ayah}})',
+                ayah: pick.from,
+              })}
         </Text>
         <Pressable
           accessibilityRole="button"

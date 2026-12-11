@@ -19,14 +19,19 @@
  * and a slip is one tap from undone: taking out drops weeks of schedule,
  * so the last one can be put back as it was (`restorePortions`).
  *
- * HOW WELL IT IS KNOWN is asked, because the two answers are scheduled
- * differently: a range memorised this week is recited tomorrow and often
- * after; one known for years goes into the cycle of the old stock. The
- * Hifz page opens this on "known" (it is where a stock is entered), the
- * reader on "newly memorised" (it is where a stretch is being learned).
+ * HOW WELL IT IS KNOWN is asked, because the three answers are scheduled
+ * differently (`HifzMarkAs`): a range memorised this week is recited
+ * tomorrow and often after; one known but not firmly comes round within
+ * the week; one known for years goes into the cycle of the old stock. The
+ * Hifz page opens this on "long known" (it is where a stock is entered),
+ * the reader on "newly memorised" (it is where a stretch is being learned).
  *
  * On the Hifz page: a surah held on the grid opens it, and the reader's
- * ayah sheet opens the page on it ("Mark part of this surah"). Rendered
+ * ayah sheet opens the page on it ("Mark part of this surah"). NEVER a
+ * modal inside another modal: on Android, with the keyboard up, touches in
+ * the inner one land about a keyboard's lift away from what is drawn — a
+ * press on "Add" went to the field above it (emulator, a release build,
+ * a press as long as a finger's; tried twice, 2026-12-11). And rendered
  * OUTSIDE any scroll view: a ScrollView above it in the React tree is its
  * ancestor for touches even though the dialog is a window of its own, and
  * with the keyboard up a ScrollView takes a tap anywhere but a field to
@@ -57,9 +62,11 @@ import {
   surahRanges,
   unmarkAyahs,
   type HifzAyahRange,
+  type HifzMarkAs,
   type HifzPortion,
 } from './hifz';
 import { hifzSurahName } from './hifzLabels';
+import { HifzRangeStrip } from './HifzRangeStrip';
 import { updateHifz, useQuranHifz } from './quranState';
 
 export type HifzRangesRequest = {
@@ -67,10 +74,12 @@ export type HifzRangesRequest = {
   /** The fields as the sheet opens: the reader fills in the ayah it was opened on. */
   from?: number;
   to?: number;
-  /** Opens on "newly memorised" rather than "known for long". */
-  newly?: boolean;
+  /** How well it is known, as the sheet opens: "long known" unless said. */
+  as?: HifzMarkAs;
 };
 
+/** The answers to "how well do you know it", strongest first. */
+const STRENGTHS: readonly HifzMarkAs[] = ['known', 'weak', 'learning'];
 const ROW_HEIGHT = 37;
 /** The card's height without its list of ranges, and the air above it: what the list cannot have. */
 const CARD_WITHOUT_LIST = 500;
@@ -86,7 +95,7 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
   const hifz = useQuranHifz() ?? EMPTY_HIFZ;
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [newly, setNewly] = useState(false);
+  const [as, setAs] = useState<HifzMarkAs>('known');
   /** The surah's portions as they were before the last taking out, while it can still be undone. */
   const [undo, setUndo] = useState<HifzPortion[] | null>(null);
   /**
@@ -109,14 +118,14 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
   const surah = request?.surah ?? null;
   const askedFrom = request?.from;
   const askedTo = request?.to;
-  const askedNewly = request?.newly === true;
+  const askedAs = request?.as ?? 'known';
   useEffect(() => {
     setFrom(askedFrom != null ? String(askedFrom) : '');
     setTo(askedTo != null ? String(askedTo) : '');
-    setNewly(askedNewly);
+    setAs(askedAs);
     setUndo(null);
     setLift(0);
-  }, [surah, askedFrom, askedTo, askedNewly]);
+  }, [surah, askedFrom, askedTo, askedAs]);
 
   const ink = hifzInk(Boolean(palette.isDark));
   const count = surah != null ? ayahCount(surah) : 0;
@@ -136,6 +145,13 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
   // More ranges than rows: half of the next one shows, which is what says the list scrolls.
   const listRoom = (ranges.length > rowsFit ? rowsFit + 0.5 : rowsFit) * ROW_HEIGHT;
 
+  const strengthName = (k: HifzMarkAs) =>
+    k === 'known'
+      ? t('hifz.rangeKnown', 'Long known')
+      : k === 'weak'
+        ? t('hifz.rangeWeak', 'Known, but weak')
+        : t('hifz.rangeNew', 'Newly memorised');
+
   const rangeLabel = (r: HifzAyahRange) =>
     r.from === r.to
       ? t('hifz.rangeAyah', { defaultValue: 'Ayah {{ayah}}', ayah: r.from })
@@ -148,7 +164,7 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
   const add = () => {
     if (surah == null || !typed || !canAdd) return;
     const now = Date.now();
-    updateHifz(prev => markAyahs(prev, surah, typed, dayOf(now), now, newly ? 'learning' : 'known'));
+    updateHifz(prev => markAyahs(prev, surah, typed, dayOf(now), now, as));
     setUndo(null);
     clearFields();
   };
@@ -166,7 +182,7 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
   const markWhole = () => {
     if (surah == null) return;
     const now = Date.now();
-    updateHifz(prev => markSurah(prev, surah, dayOf(now), now, newly ? 'learning' : 'known'));
+    updateHifz(prev => markSurah(prev, surah, dayOf(now), now, as));
     setUndo(null);
     clearFields();
   };
@@ -217,6 +233,8 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
               surah: hifzSurahName(surah, i18n.language),
             })}
           </Text>
+
+          <HifzRangeStrip testID="hifz-ranges-strip" ranges={ranges} total={count} color={HIFZ_COLOR} track={palette.border} height={6} />
 
           {ranges.length === 0 ? (
             <Text style={[styles.note, { color: palette.muted }]}>
@@ -285,33 +303,35 @@ export function HifzRangesSheet({ request, onClose }: { request: HifzRangesReque
             </View>
           </View>
 
-          <Pressable
-            testID="hifz-ranges-newly"
-            accessibilityRole="switch"
-            accessibilityState={{ checked: newly }}
-            accessibilityLabel={t('hifz.rangeNew', 'Newly memorised')}
-            accessibilityHint={t(
-              'hifz.rangeNewHelp',
-              'Recited daily at first, then less often. Off, it joins the cycle of what you have long known.',
-            )}
-            onPress={() => setNewly(v => !v)}
-            style={({ pressed }) => [styles.newly, pressed && styles.pressed]}>
-            <View
-              style={[
-                styles.check,
-                newly ? { backgroundColor: HIFZ_COLOR, borderColor: HIFZ_COLOR } : { borderColor: palette.border },
-              ]}
-            />
-            <View style={styles.newlyCopy}>
-              <Text style={{ color: palette.text }}>{t('hifz.rangeNew', 'Newly memorised')}</Text>
-              <Text style={[styles.note, { color: palette.muted }]}>
-                {t(
-                  'hifz.rangeNewHelp',
-                  'Recited daily at first, then less often. Off, it joins the cycle of what you have long known.',
-                )}
-              </Text>
-            </View>
-          </Pressable>
+          {/* Three answers, scheduled three ways; the line under them says how the chosen one is. */}
+          <View style={styles.strengths} accessibilityRole="radiogroup">
+            {STRENGTHS.map(k => (
+              <Pressable
+                key={k}
+                testID={`hifz-ranges-as-${k}`}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: as === k }}
+                accessibilityLabel={strengthName(k)}
+                onPress={() => setAs(k)}
+                style={({ pressed }) => [
+                  styles.strength,
+                  as === k ? { backgroundColor: HIFZ_COLOR, borderColor: HIFZ_COLOR } : { borderColor: palette.border },
+                  pressed && styles.pressed,
+                ]}>
+                {/* Two lines: "Known, but weak" does not fit a third of a phone on one, and less so in German. */}
+                <Text style={[styles.strengthText, as === k ? styles.onStrength : { color: palette.text }]} numberOfLines={2}>
+                  {strengthName(k)}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text testID="hifz-ranges-as-help" style={[styles.note, { color: palette.muted }]}>
+            {as === 'known'
+              ? t('hifz.rangeKnownHelp', 'Joins the cycle of what you have long known.')
+              : as === 'weak'
+                ? t('hifz.rangeWeakHelp', 'Comes round within the week, then less often as it holds.')
+                : t('hifz.rangeNewHelp', 'Recited daily at first, then less often.')}
+          </Text>
 
           <View style={styles.actions}>
             {action(t('hifz.rangeWhole', 'Whole surah'), markWhole, !whole)}
@@ -365,9 +385,18 @@ const styles = StyleSheet.create({
     // that is left on iOS whatever the layout and right on Android in RTL.
     textAlign: 'center',
   },
-  newly: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.md },
-  newlyCopy: { flex: 1, gap: SPACING.xs },
-  check: { width: 20, height: 20, borderRadius: RADIUS.xs, borderWidth: 1.5, marginTop: 1 },
+  strengths: { flexDirection: 'row', gap: SPACING.sm },
+  strength: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.xs,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+  },
+  strengthText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', textAlign: 'center' },
+  onStrength: { color: '#fff' }, // tokens-ok-line: white on the Hifz green, as on the grid's held cells
   actions: { flexDirection: 'row', alignItems: 'center', gap: SPACING.lg },
   spacer: { flex: 1 },
   button: { alignItems: 'center', paddingVertical: SPACING.sm },

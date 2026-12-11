@@ -29,10 +29,18 @@ import {
   reviewPortion,
   runsOf,
   surahMemorised,
+  stockBySurah,
   surahRanges,
   surahShare,
   todaysRevision,
   unmarkAyahs,
+  unmarkFrom,
+  weakInterval,
+  setCap,
+  resumeHifz,
+  pauseHifz,
+  strandOf,
+  capOf,
   unmarkSurah,
   type HifzAyahRange,
   type HifzState,
@@ -45,7 +53,7 @@ const TODAY = '2026-12-11';
 const NOW = new Date(2026, 11, 11, 12).getTime();
 const r = (from: number, to: number): HifzAyahRange => ({ from, to });
 const pairs = (s: HifzState, surah: number) => surahRanges(s, surah).map(x => [x.from, x.to]);
-const add = (s: HifzState, surah: number, from: number, to: number, at = NOW, as: 'known' | 'learning' = 'known') =>
+const add = (s: HifzState, surah: number, from: number, to: number, at = NOW, as: 'known' | 'weak' | 'learning' = 'known') =>
   markAyahs(s, surah, r(from, to), TODAY, at, as);
 const held = (s: HifzState, surah: number) => {
   const out: number[] = [];
@@ -341,6 +349,94 @@ describe('taking ranges out', () => {
   });
 });
 
+describe('"not by heart from here"', () => {
+  it('ends the RANGE, across its pages, not the page the ayah is on', () => {
+    let s = add(EMPTY_HIFZ, 2, 1, 100);
+    s = add(s, 2, 200, 220, NOW + 1);
+    expect(s.portions.length).toBeGreaterThan(10);
+    s = unmarkFrom(s, 2, 40, NOW + 2);
+    expect(pairs(s, 2)).toEqual([
+      [1, 39],
+      [200, 220],
+    ]);
+    sound(s);
+  });
+  it('from a range’s first ayah takes the range, and nothing of the next surah though it follows on', () => {
+    let s = markSurah(EMPTY_HIFZ, 113, TODAY, NOW);
+    s = markSurah(s, 114, TODAY, NOW + 1);
+    s = unmarkFrom(s, 113, 1, NOW + 2);
+    expect(pairs(s, 113)).toEqual([]);
+    expect(pairs(s, 114)).toEqual([[1, 6]]);
+  });
+  it('on an ayah that is not held does nothing', () => {
+    const s = add(EMPTY_HIFZ, 2, 1, 15);
+    expect(unmarkFrom(s, 2, 16, NOW + 1)).toBe(s);
+  });
+});
+
+describe('known, but weakly', () => {
+  it('goes into the recent strand: not daily, not left a whole cycle', () => {
+    const s = add(EMPTY_HIFZ, 78, 1, 30, NOW, 'weak');
+    expect(s.portions[0].interval).toBe(7);
+    expect(strandOf(s.portions[0], capOf(s))).toBe('recent');
+    expect(todaysRevision(s, '2026-12-12').due).toHaveLength(1);
+  });
+  it('pages marked together are laid a day apart across the step, none later than it', () => {
+    const s = add(EMPTY_HIFZ, 2, 1, 141, NOW, 'weak');
+    const days = s.portions.map(p => p.due);
+    expect(new Set(days).size).toBe(7);
+    expect([...days].sort()[0]).toBe('2026-12-12');
+    expect([...days].sort().pop()).toBe('2026-12-18');
+  });
+  it('the step follows the cycle: a week on thirty days, three days on a week', () => {
+    expect([30, 14, 10, 7, 3].map(weakInterval)).toEqual([7, 7, 7, 3, 1]);
+  });
+  it('leaves the old stock’s rota alone', () => {
+    const a = add(EMPTY_HIFZ, 78, 1, 40);
+    const b = add(a, 67, 1, 30, NOW + 1, 'weak');
+    for (const p of a.portions) expect(b.portions).toContain(p);
+  });
+});
+
+describe('the stock by surah', () => {
+  it('is one row a surah in the muṣḥaf’s order, with its ranges, its share and its soonest day', () => {
+    let s = add(EMPTY_HIFZ, 78, 1, 10, NOW, 'learning');
+    s = add(s, 2, 100, 150, NOW + 1);
+    s = add(s, 2, 1, 15, NOW + 2);
+    s = markSurah(s, 112, TODAY, NOW + 3, 'known');
+    const rows = stockBySurah(s);
+    expect(rows.map(x => x.surah)).toEqual([2, 78, 112]);
+    expect(rows[0]).toMatchObject({ ranges: [r(1, 15), r(100, 150)], held: 66, total: 286 });
+    expect(rows[1]).toMatchObject({ ranges: [r(1, 10)], held: 10, total: 40 });
+    expect(rows[2]).toMatchObject({ held: 4, total: 4 });
+    for (const row of rows) {
+      const days = portionsOfSurah(s, row.surah).map(p => p.due).sort();
+      expect(row.soonest.due).toBe(days[0]);
+    }
+    expect(stockBySurah(EMPTY_HIFZ)).toEqual([]);
+  });
+});
+
+describe('a surah as a line', () => {
+  const { stripPieces } = require('../src/quran/HifzRangeStrip');
+  it('is held and not held in turn, by length, from the first ayah to the last', () => {
+    expect(stripPieces([r(1, 15), r(20, 30), r(100, 150)], 286)).toEqual([
+      { held: true, length: 15 },
+      { held: false, length: 4 },
+      { held: true, length: 11 },
+      { held: false, length: 69 },
+      { held: true, length: 51 },
+      { held: false, length: 136 },
+    ]);
+    expect(stripPieces([], 7)).toEqual([{ held: false, length: 7 }]);
+    expect(stripPieces([r(1, 7)], 7)).toEqual([{ held: true, length: 7 }]);
+    expect(stripPieces([r(3, 7)], 7)).toEqual([
+      { held: false, length: 2 },
+      { held: true, length: 5 },
+    ]);
+  });
+});
+
 describe('what the reader types', () => {
   it('orders the two ends and keeps them inside the surah', () => {
     expect(ayahRangeOf(2, 30, 20)).toEqual(r(20, 30));
@@ -381,26 +477,96 @@ describe('the reader’s ayah sheet', () => {
 
   it('has a row that closes the sheet and pushes the Hifz page on the surah’s ranges, as a stretch being learned', () => {
     expect(sheet).toContain('testID="sheet-hifz-ranges"');
-    expect(sheet).toContain("const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), newly: true };");
+    expect(sheet).toContain("const ranges = { surah, ...rangeEndingAt(state.hifz ?? { portions: [] }, surah, ayah), as: 'learning' as const };");
     expect(sheet).toContain("navigation.dispatch(StackActions.push('Hifz', { ranges }));");
   });
 
-  it('does not draw the ranges over itself: a dialog with fields is the one modal on screen', () => {
+  it('does not draw the ranges over itself: inside this sheet’s modal a press on Add landed on the field above it', () => {
     expect(sheet).not.toContain('<HifzRangesSheet');
   });
 
-  it('offers the row on an ayah that is held and on one that is not, and only where it can navigate', () => {
+  it('offers the rows on an ayah that is held and on one that is not', () => {
     // After the held / not-held branches, not inside either.
     const row = sheet.indexOf('testID="sheet-hifz-ranges"');
     const branches = sheet.indexOf("action={t('recite.memoriseStart', 'Start')}");
     expect(row).toBeGreaterThan(branches);
     expect(sheet.slice(branches, row)).toContain('</>\n          )}');
-    expect(sheet.slice(branches, row)).toContain('{openHifzRanges ? (');
+    expect(sheet.slice(branches, row)).toContain('testID="sheet-hifz-from-here"');
+  });
+
+  it('"Memorised from here to…" waits on the page for the other end, and the range picked is marked as being learned', () => {
+    expect(sheet).toContain("startRangePick(surah, ayah, 'hifz');\n                onClose();");
+    expect(sheet).toContain("if (picked.purpose === 'hifz') setHifzPick({ from: picked.from, to: picked.to });");
+    expect(sheet).toContain('updateHifz(prev => markRange(prev, ayahIndexOf(surah, picked.from), ayahIndexOf(surah, picked.to), dayOf(now), now));');
   });
 
   it('the page draws the ranges outside its scroll view, which would take a tap on Add to close the keyboard', () => {
     const page = read('src/screens/quran/HifzScreen.tsx');
     expect(page.indexOf('<HifzRangesSheet request={part}')).toBeGreaterThan(page.indexOf('</ScrollView>'));
+  });
+});
+
+describe('picking a range’s end on the page', () => {
+  const { startRangePick, takeRangePick, getRangePick, cancelRangePick } = require('../src/quran/audio/rangePick');
+  afterEach(() => cancelRangePick());
+
+  it('says what the range is for, and is in page order whichever end was tapped first', () => {
+    startRangePick(2, 30, 'hifz');
+    expect(getRangePick()).toMatchObject({ surah: 2, from: 30, purpose: 'hifz' });
+    expect(takeRangePick(2, 20)).toEqual({ from: 20, to: 30, purpose: 'hifz' });
+    expect(getRangePick()).toBeNull();
+  });
+  it('is for playing unless said otherwise', () => {
+    startRangePick(2, 5);
+    expect(takeRangePick(2, 9)).toEqual({ from: 5, to: 9, purpose: 'play' });
+  });
+  it('a tap in another surah is not its other end', () => {
+    startRangePick(2, 5, 'hifz');
+    expect(takeRangePick(3, 9)).toBeNull();
+    expect(getRangePick()).not.toBeNull();
+  });
+});
+
+describe('what is by heart, on the muṣḥaf', () => {
+  const { ayahTint, withAlpha, NO_AYAH_TINT } = require('../src/quran/ayahMarks');
+  const { HIFZ_COLOR } = require('../src/quran/hifz');
+  const base = { accentColor: '#885500', nightMode: false };
+  const stock = () => add(add(EMPTY_HIFZ, 2, 1, 15), 2, 20, 30, NOW + 1);
+
+  it('is a ground under the ayahs held, and nothing under the gaps between them', () => {
+    const tint = ayahTint({ ...base, held: stock().portions });
+    const ground = withAlpha(HIFZ_COLOR, 0.055);
+    expect([1, 15, 16, 19, 20, 30, 31].map(a => tint(2, a))).toEqual([ground, ground, null, null, ground, ground, null]);
+    expect(tint(1, 1)).toBeNull();
+    expect(tint(3, 1)).toBeNull();
+  });
+
+  it('is fainter than every mark, and stronger at night as the others are', () => {
+    expect(ayahTint({ ...base, nightMode: true, held: stock().portions })(2, 1)).toBe(withAlpha(HIFZ_COLOR, 0.11));
+  });
+
+  it('yields to anything else on the ayah: the selection, the reciter, a khatmah mark', () => {
+    const tint = ayahTint({ ...base, held: stock().portions, selected: { surah: 2, ayah: 3 }, khatmahPosition: { surah: 2, ayah: 4 } });
+    expect(tint(2, 3)).toBe(withAlpha('#885500', 0.18));
+    expect(tint(2, 4)).not.toBe(withAlpha(HIFZ_COLOR, 0.055));
+    expect(tint(2, 5)).toBe(withAlpha(HIFZ_COLOR, 0.055));
+  });
+
+  it('is not there at all with nothing held, or turned off', () => {
+    expect(ayahTint({ ...base, held: [] })).toBe(NO_AYAH_TINT);
+    expect(ayahTint({ ...base, held: null })).toBe(NO_AYAH_TINT);
+    expect(ayahTint(base)).toBe(NO_AYAH_TINT);
+  });
+
+  it('the page asks the Hifz itself, and a switch on the Hifz page turns it off', () => {
+    const surface = require('fs').readFileSync(require('path').join(__dirname, '../src/quran/MushafTextPageSurface.tsx'), 'utf8') as string;
+    expect(surface.match(/const heldShown = useQuranPrefs\(\)\.hifzTint !== false;/g)).toHaveLength(2);
+    expect(surface.match(/^        held,$/gm)).toHaveLength(2);
+    const { coerceQuranState, DEFAULT_QURAN_STATE } = require('../src/quran/quranState');
+    expect(DEFAULT_QURAN_STATE.prefs.hifzTint).toBe(true);
+    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: { ...DEFAULT_QURAN_STATE.prefs, hifzTint: false } }).prefs.hifzTint).toBe(false);
+    const { hifzTint: _absent, ...older } = DEFAULT_QURAN_STATE.prefs;
+    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: older }).prefs.hifzTint).toBe(true);
   });
 });
 
@@ -454,13 +620,59 @@ describe('two devices', () => {
   it('one takes a range out while the other adds one elsewhere: the removal holds and the addition arrives', () => {
     const start = add(base(), 2, 20, 30, NOW + 1);
     const a = unmarkAyahs(start, 2, r(20, 30), NOW + 10);
-    const b = add(start, 2, 100, 150, NOW + 20, 'learning');
+    // OLD stock, added after the removal and before the sync: the rota is
+    // laid again there and the removed portions get another day. That used
+    // to restamp them, and a portion stamped after its removal came back.
+    const b = add(start, 2, 100, 150, NOW + 20, 'known');
+    expect(b.portions.some(p => p.end <= ayahIndexOf(2, 30) && p.start >= ayahIndexOf(2, 20) && (p.laidAt ?? 0) > 0)).toBe(true);
     for (const m of [mergeHifz(a, b)!, mergeHifz(b, a)!]) {
       expect(pairs(m, 2)).toEqual([
         [1, 15],
         [100, 150],
       ]);
     }
+  });
+
+  it('the app moving a day is not the reader holding the portion: a removal outlasts a rota laid again, a cycle changed, and a pause ended', () => {
+    const start = add(add(EMPTY_HIFZ, 78, 1, 40), 67, 1, 30, NOW + 1);
+    const gone = unmarkAyahs(start, 78, r(1, 40), NOW + 10);
+    const moved: Array<[string, HifzState]> = [
+      ['cycle', setCap(start, 14, TODAY, NOW + 20)],
+      ['pause', resumeHifz(pauseHifz(start, TODAY, NOW + 20), '2026-12-20', NOW + 30)],
+    ];
+    for (const [what, other] of moved) {
+      // The other device did restamp an-Naba's schedule…
+      expect([what, other.portions.filter(p => p.start >= ayahIndexOf(78, 1) && p.end <= ayahIndexOf(78, 40)).every(p => p.updatedAt <= NOW + 1)]).toEqual([what, true]);
+      // …and it is still gone after the sync, either way round.
+      for (const m of [mergeHifz(gone, other)!, mergeHifz(other, gone)!]) expect([what, pairs(m, 78)]).toEqual([what, []]);
+    }
+  });
+
+  it('a schedule the app moved reaches the other device: the later-laid copy of the same portion is the one kept', () => {
+    const start = add(EMPTY_HIFZ, 78, 1, 40);
+    const other = setCap(start, 14, TODAY, NOW + 20);
+    const days = (s: HifzState) => s.portions.map(p => [p.id, p.interval, p.due]);
+    expect(days(other)).not.toEqual(days(start));
+    expect(days(mergeHifz(start, other)!)).toEqual(days(other));
+    expect(days(mergeHifz(other, start)!)).toEqual(days(other));
+  });
+
+  it('a recitation still outranks a removal made elsewhere before it, and a rota laid elsewhere does not undo the recitation', () => {
+    const start = add(EMPTY_HIFZ, 78, 1, 30, NOW, 'learning');
+    const id = start.portions[0].id;
+    const gone = unmarkAyahs(start, 78, r(1, 30), NOW + 10);
+    const recited = reviewPortion(start, id, 'fine', TODAY, NOW + 20);
+    for (const m of [mergeHifz(gone, recited)!, mergeHifz(recited, gone)!]) expect(pairs(m, 78)).toEqual([[1, 30]]);
+    const laidElsewhere = { ...start, portions: start.portions.map(p => ({ ...p, due: '2027-01-30', laidAt: NOW + 99 })) };
+    for (const m of [mergeHifz(laidElsewhere, recited)!, mergeHifz(recited, laidElsewhere)!]) {
+      expect(m.portions[0].due).toBe(recited.portions[0].due);
+    }
+  });
+
+  it('the schedule’s stamp survives the disk', () => {
+    const s = setCap(add(EMPTY_HIFZ, 78, 1, 40), 14, TODAY, NOW + 20);
+    expect(s.portions.every(p => p.laidAt === NOW + 20)).toBe(true);
+    expect(coerceHifz(JSON.parse(JSON.stringify(s)))!.portions.map(p => p.laidAt)).toEqual(s.portions.map(p => p.laidAt));
   });
 
   it('both cut the same middle out: the stock is the same on each, with no ayah held twice', () => {

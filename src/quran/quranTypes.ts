@@ -463,6 +463,12 @@ export type QuranPrefs = {
    */
   hifzReviewHideCompanion?: boolean;
   /**
+   * What is by heart drawn on the muṣḥaf: a faint ground under its ayahs,
+   * so a surah learned in pieces shows its gaps on the page (#157).
+   * Additive; on when absent.
+   */
+  hifzTint?: boolean;
+  /**
    * The ayah in Latin letters under the Arabic, where the Arabic is a Ḥafṣ
    * text (`transliteration.ts`). Additive; off when absent — an aid a
    * reader asks for, not something the Qur'an is shown with.

@@ -41,13 +41,13 @@ describe('picking the end on the page', () => {
 
   it('the next ayah tapped in the surah is the other end, in page order', () => {
     startRangePick(67, 12);
-    expect(takeRangePick(67, 5)).toEqual({ from: 5, to: 12 });
+    expect(takeRangePick(67, 5)).toEqual({ from: 5, to: 12, purpose: 'play' });
     // Taken once: the tap after it is an ordinary tap.
     expect(takeRangePick(67, 9)).toBeNull();
     startRangePick(67, 12);
-    expect(takeRangePick(67, 20)).toEqual({ from: 12, to: 20 });
+    expect(takeRangePick(67, 20)).toEqual({ from: 12, to: 20, purpose: 'play' });
     startRangePick(67, 12);
-    expect(takeRangePick(67, 12)).toEqual({ from: 12, to: 12 });
+    expect(takeRangePick(67, 12)).toEqual({ from: 12, to: 12, purpose: 'play' });
   });
 
   it('a tap in another surah is not an end, and leaves the wait standing', () => {

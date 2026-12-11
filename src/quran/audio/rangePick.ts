@@ -15,7 +15,15 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type RangePick = { surah: number; from: number; at: number };
+/**
+ * What the range is wanted for: to be played (the Play section), or to be
+ * marked as memorised (#157: "Memorised from here to…" in the Hifz rows —
+ * a stretch in the middle of a surah, marked without typing its numbers
+ * and without leaving the page).
+ */
+export type RangePickPurpose = 'play' | 'hifz';
+
+export type RangePick = { surah: number; from: number; at: number; purpose: RangePickPurpose };
 
 /** How long the page waits for the second tap. */
 export const RANGE_PICK_MS = 2 * 60 * 1000;
@@ -32,8 +40,8 @@ function set(next: RangePick | null): void {
 }
 
 /** Wait for the range's other end, starting from this ayah. */
-export function startRangePick(surah: number, from: number): void {
-  set({ surah, from, at: Date.now() });
+export function startRangePick(surah: number, from: number, purpose: RangePickPurpose = 'play'): void {
+  set({ surah, from, at: Date.now(), purpose });
 }
 
 export function cancelRangePick(): void {
@@ -46,11 +54,11 @@ export function cancelRangePick(): void {
  * in another surah leaves the wait as it is — the reader turned a page to
  * look at something — and returns nothing.
  */
-export function takeRangePick(surah: number, ayah: number): { from: number; to: number } | null {
+export function takeRangePick(surah: number, ayah: number): { from: number; to: number; purpose: RangePickPurpose } | null {
   const p = pending;
   if (!p || p.surah !== surah) return null;
   set(null);
-  return { from: Math.min(p.from, ayah), to: Math.max(p.from, ayah) };
+  return { from: Math.min(p.from, ayah), to: Math.max(p.from, ayah), purpose: p.purpose };
 }
 
 export function getRangePick(): RangePick | null {
