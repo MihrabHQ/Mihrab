@@ -3,8 +3,7 @@
 Status (2026-12-11): stages 1 to 5 are built and the new player is ON IN
 EVERY ANDROID BUILD, release included (`res/values/player.xml`). The old
 library's Android half is still in the tree, switched off, as the way back.
-Section 7 says what was checked and what was not: it has not been listened
-to on a phone. Decided: Google's Media3 (Apache-2.0), not another React
+Section 7 says what was checked and what was not. Decided: Google's Media3 (Apache-2.0), not another React
 Native library.
 
 ## 1. Why
@@ -219,12 +218,16 @@ With the switch on for release (2026-12-11), on the API 37 emulator:
   from cold and the player goes to the foreground; next surah; pause.
   Started from adb as the widget's service, not by tapping a widget.
 
-Not checked: sound of any kind (the emulators had no sound device: the
-joins by ear, a gapless start), a real phone, a widget tapped on a home
-screen, a prompt from another app (navigation) rather than a call, and
+On the Pixel 10 Pro (2026-12-11, the release build of 1c7a4041): listened
+to from the Tilawah page and the Quran reader by the maintainer, and
+working well.
+
+Not yet tried on a phone: a call or a navigation prompt interrupting,
+headphones pulled out, a widget tapped on a home screen with the app
+closed, a drill with rests, a long listen with the screen off, and
 Android Auto itself.
 
-Left: listen to it on a phone before it is released. A release after one
+Left: a release after one
 that has gone well, delete `MihrabMediaBrowserService`, the Android half of
 the patch and the library's Android module, and move `CarPlayback` to a
 file of its own. Until then the way back is the two booleans.
