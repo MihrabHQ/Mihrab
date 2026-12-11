@@ -61,7 +61,7 @@
   },
   "morocco": {
     "certified": true,
-    "checkedAt": "2026-12-10",
+    "checkedAt": "2026-12-11",
     "places": 164,
     "checks": [
       {
@@ -495,5 +495,28 @@
       "sha256": "a81d0e5d0c2217ed593e14d39000e01f71c08ba50cdae5072df14fc4f76d0e22"
     },
     "revision": 4
+  },
+  "saudi": {
+    "certified": true,
+    "checkedAt": "2026-12-11",
+    "places": 173,
+    "checks": [
+      {
+        "tables": "Saudi Arabia — the Umm al-Qura calendar’s times",
+        "places": 173,
+        "times": 757740,
+        "off": 0,
+        "offWithoutCorrections": 2552,
+        "from": "2026-01-01",
+        "to": "2027-12-31"
+      }
+    ],
+    "corrections": {
+      "from": "2026-01-01",
+      "to": "2027-12-31",
+      "entries": 2552,
+      "sha256": "b0c3d0e360ecca7fdce92b2599d4dad501e3ce87557489f0d154e413811fd53f"
+    },
+    "revision": 1
   }
 }
