@@ -1,9 +1,10 @@
 # A player of our own on Media3 (Android)
 
-Status (2026-12-11): stages 1 to 5 are built. The new player is on in
-DEBUG and BETA builds; release builds still play through the old library
-until a beta has gone well (stage 6). Section 7 says what was checked and
-what was not. Decided: Google's Media3 (Apache-2.0), not another React
+Status (2026-12-11): stages 1 to 5 are built and the new player is ON IN
+EVERY ANDROID BUILD, release included (`res/values/player.xml`). The old
+library's Android half is still in the tree, switched off, as the way back.
+Section 7 says what was checked and what was not: it has not been listened
+to on a phone. Decided: Google's Media3 (Apache-2.0), not another React
 Native library.
 
 ## 1. Why
@@ -128,8 +129,8 @@ the Automotive emulator's media centre.
 
 ## 7. Where it stands
 
-Built, behind one switch (`res/values/player.xml`: on in debug builds, off
-in release):
+Built, behind one switch (`res/values/player.xml`), on in every build since
+2026-12-11:
 
 - `player/MihrabPlaybackService.kt`: ExoPlayer with the stream cache, the
   queue, the joins, the events JavaScript hears.
@@ -199,14 +200,31 @@ Tilawah page with media keys for next, pause and play, then sent home:
   playing screen has the app's artwork. Both had looked wrong on the debug
   build, which loads its JavaScript and artwork from the Mac.
 
-Not checked: sound (the joins by ear, a gapless start, focus loss to a
-call or a prompt, headphones pulled out), a real phone, a streamed listen
-with the screen off for long, the Tilawah widget starting a listen with
-the app closed, a drill with rests on this player, and Android Auto
-itself. (The surah's bar for an ayah-by-ayah reciter was: Husary's Al-Mulk
-ran 18 s, 30 s, and a drag to 5:00 landed in ayah 17.)
+With the switch on for release (2026-12-11), on the API 37 emulator:
 
-Left for stage 6: ship a beta (its build type has the switch on) and
-listen to it; then turn the switch on for release, and a release later delete
-`MihrabMediaBrowserService`, the Android half of the patch and the
-library's Android module, and move `CarPlayback` to a file of its own.
+- **The release APK itself** (F-Droid flavour, minified), installed over an
+  older release: plays, moves by surah, pauses, resumes, stays in the
+  foreground behind the home screen. The same on API 29. On the API 31
+  emulator the release could not be installed over the copy there (signed
+  with another key); the beta build type, the same code, ran there.
+- **A drill with rests** (each ayah of Al-Ikhlas twice, a rest after each):
+  every ayah and rest in turn, the surah's bar holding through a rest, the
+  queue ending stopped.
+- **A phone call**: ringing pauses the listen, and it carries on when the
+  call ends. **Headphones pulled out** (the system's "becoming noisy"):
+  pauses, and stays paused until play.
+- **Screen off, unplugged, forced into deep Doze**, streaming: still
+  advancing after six minutes (Al-Baqarah, ayah 6 to 20).
+- **The Tilawah widget's task with the app closed**: play starts the listen
+  from cold and the player goes to the foreground; next surah; pause.
+  Started from adb as the widget's service, not by tapping a widget.
+
+Not checked: sound of any kind (the emulators had no sound device: the
+joins by ear, a gapless start), a real phone, a widget tapped on a home
+screen, a prompt from another app (navigation) rather than a call, and
+Android Auto itself.
+
+Left: listen to it on a phone before it is released. A release after one
+that has gone well, delete `MihrabMediaBrowserService`, the Android half of
+the patch and the library's Android module, and move `CarPlayback` to a
+file of its own. Until then the way back is the two booleans.

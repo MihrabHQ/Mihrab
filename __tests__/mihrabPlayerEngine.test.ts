@@ -7,7 +7,7 @@
  * new one keeps the shape the listen logic was written against, and the
  * few lines of native code the design rests on.
  */
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { DeviceEventEmitter, NativeModules } from 'react-native';
 import { ayahIndexOf } from '../src/quran/ayahIndex';
@@ -29,23 +29,18 @@ const bools = (xml: string) =>
   Object.fromEntries([...xml.matchAll(/<bool name="(\w+)">(true|false)<\/bool>/g)].map(m => [m[1], m[2] === 'true']));
 
 describe('one player per build', () => {
-  const release = bools(read('android/app/src/main/res/values/player.xml'));
-  const debug = bools(read('android/app/src/debug/res/values/player.xml'));
+  const main = bools(read('android/app/src/main/res/values/player.xml'));
 
   it('the two spellings of the switch always disagree', () => {
-    for (const b of [release, debug]) {
-      expect(Object.keys(b).sort()).toEqual(['mihrab_library_player', 'mihrab_own_player']);
-      expect(b.mihrab_own_player).toBe(!b.mihrab_library_player);
-    }
+    expect(Object.keys(main).sort()).toEqual(['mihrab_library_player', 'mihrab_own_player']);
+    expect(main.mihrab_own_player).toBe(!main.mihrab_library_player);
   });
 
-  it('release builds stay on the library until the new player has been through a beta', () => {
-    expect(release.mihrab_own_player).toBe(false);
-    expect(debug.mihrab_own_player).toBe(true);
-    // The beta build type is that beta: on, a release ahead of release.
-    const beta = bools(read('android/app/src/beta/res/values/player.xml'));
-    expect(beta.mihrab_own_player).toBe(true);
-    expect(beta.mihrab_library_player).toBe(false);
+  it('every build plays through our own, with no build type saying otherwise', () => {
+    expect(main.mihrab_own_player).toBe(true);
+    for (const type of ['debug', 'beta', 'fdroid', 'play', 'github']) {
+      expect(existsSync(path.join(__dirname, '..', `android/app/src/${type}/res/values/player.xml`))).toBe(false);
+    }
   });
 
   it('each media browser is on exactly where its player is', () => {

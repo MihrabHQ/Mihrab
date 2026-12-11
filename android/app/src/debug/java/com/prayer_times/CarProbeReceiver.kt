@@ -75,6 +75,8 @@ class CarProbeReceiver : BroadcastReceiver() {
         val t = controller.transportControls
         intent.getStringExtra("play")?.let { Log.i(TAG, "playFromMediaId $it"); t.playFromMediaId(it, null) }
         intent.getStringExtra("search")?.let { Log.i(TAG, "playFromSearch '$it'"); t.playFromSearch(it, null) }
+        // A drill with rests over a range ("p:112:1-112:4"): see carPlaybackTask.ts, `probeDrill`.
+        intent.getStringExtra("drill")?.let { Log.i(TAG, "drill $it"); CarPlayback.start(app, "probeDrill", mediaId = it) }
         intent.getStringExtra("custom")?.let { Log.i(TAG, "custom action $it"); t.sendCustomAction(it, null) }
         intent.getStringExtra("seek")?.toLongOrNull()?.let { Log.i(TAG, "seek to $it ms"); t.seekTo(it) }
         when (intent.getStringExtra("transport")) {

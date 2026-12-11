@@ -3,11 +3,12 @@
   Which player plays the recitation on Android (docs/media3-player-plan.md).
 
   One switch in two spellings, because a manifest can only read a boolean,
-  not negate one: the two must always disagree. Release builds are on the
-  old library's player until the new one has been through a beta; debug
-  builds (src/debug/res/values/player.xml) are on the new one.
+  not negate one: the two must always disagree. On since 2026-12-11 in
+  every build: our own player on Media3. Setting the two the other way
+  round puts a build back on react-native-track-player, for as long as
+  that library's Android half is still in the tree.
 -->
 <resources>
-    <bool name="mihrab_own_player">false</bool>
-    <bool name="mihrab_library_player">true</bool>
+    <bool name="mihrab_own_player">true</bool>
+    <bool name="mihrab_library_player">false</bool>
 </resources>

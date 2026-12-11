@@ -184,6 +184,16 @@ export async function carPlaybackTask(data?: CarPlaybackData): Promise<void> {
       case 'search':
         await playCarQuery(data);
         break;
+      // Development builds only, from adb (CarProbeReceiver): a range drilled
+      // with rests, which the app otherwise starts from a sheet a probe
+      // cannot reach. Each ayah twice, a rest as long as the ayah after it.
+      case 'probeDrill': {
+        const id = __DEV__ ? parseCarMediaId(data.mediaId) : null;
+        if (id?.kind === 'range') {
+          await playRange(id.from, id.to, { repeat: { eachAyah: 2, range: 1, pauseFactor: 1 } });
+        }
+        break;
+      }
       default:
         break;
     }

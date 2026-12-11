@@ -395,7 +395,7 @@ points above); time a release build's cold connection; then Play.
 - The car's four gaps on the playing screen (buttons, a queue of surahs,
   the reciter and artwork, the surah's bar) are closed by the player on
   Media3, which is also the media browser where it is on:
-  docs/media3-player-plan.md, section 7. On in debug and beta builds.
+  docs/media3-player-plan.md, section 7. On in every build.
 - **All of today's revision**: the Hifz tab's first row when more than one
   portion is due. Every portion in order as one queue, round and round
   (`playRanges`); no repeats or rests, it is a listen through what is due.
