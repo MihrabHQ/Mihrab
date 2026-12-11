@@ -143,7 +143,8 @@ describe('which time round', () => {
     expect(playback).toMatch(/const rounds = opts\.loop \? 0 :/);
     expect(playback).toContain('setStatus({ active: from, playing: true, resting: false, range: drilled });');
     // …and every other start, the stop and the queue running out clear it.
-    expect(playback.match(/needsDownload: null, range: null \}\);/g)?.length).toBe(2);
+    // A range, a listen, and several ranges as one queue (today's revision in the car).
+    expect(playback.match(/needsDownload: null, range: null \}\);/g)?.length).toBe(3);
     expect(playback).toContain('setStatus({ active: null, playing: false, loading: false, range: null });');
     expect(playback).toMatch(/function drillEndedAt[\s\S]{0,120}if \(status\.range\) setStatus\(\{ range: null \}\);/);
   });

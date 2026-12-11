@@ -42,6 +42,10 @@ describe('one player per build', () => {
   it('release builds stay on the library until the new player has been through a beta', () => {
     expect(release.mihrab_own_player).toBe(false);
     expect(debug.mihrab_own_player).toBe(true);
+    // The beta build type is that beta: on, a release ahead of release.
+    const beta = bools(read('android/app/src/beta/res/values/player.xml'));
+    expect(beta.mihrab_own_player).toBe(true);
+    expect(beta.mihrab_library_player).toBe(false);
   });
 
   it('each media browser is on exactly where its player is', () => {
@@ -170,7 +174,10 @@ describe('the surah bar', () => {
   });
 
   it('is not offered for a recitation measured without lengths', () => {
-    expect(surahBarFor('Husary_64kbps', 108, 1)).toBeNull();
+    const old = table(108, [1, 2, 3].map(() => ({ lead: 25, tail: 50, tenths: 50 })));
+    _setRecitationTableForTests(FOLDER, { v: 2, e: old.e } as never);
+    expect(surahBarFor(FOLDER, 108, 1)).toBeNull();
+    expect(trimFor(FOLDER, 108, 1).trimStart).toBeGreaterThan(0);
   });
 });
 

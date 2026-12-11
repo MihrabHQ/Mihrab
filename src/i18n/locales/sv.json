@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "Avsnitt",
     "reciterChosen": "Spelas nu",
-    "errorNeedsDownload": "Ingen anslutning, och den här recitationen är inte nedladdad."
+    "errorNeedsDownload": "Ingen anslutning, och den här recitationen är inte nedladdad.",
+    "hifzAll": "All dagens repetition",
+    "recent": "Nyligen spelat"
   }
 }

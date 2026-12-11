@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "Abschnitte",
     "reciterChosen": "Läuft gerade",
-    "errorNeedsDownload": "Keine Verbindung, und diese Rezitation ist nicht heruntergeladen."
+    "errorNeedsDownload": "Keine Verbindung, und diese Rezitation ist nicht heruntergeladen.",
+    "hifzAll": "Alles, was heute zu wiederholen ist",
+    "recent": "Zuletzt gehört"
   }
 }

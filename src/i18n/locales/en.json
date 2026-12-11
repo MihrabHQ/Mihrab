@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "Passages",
     "reciterChosen": "Playing now",
-    "errorNeedsDownload": "No connection, and this recitation is not downloaded."
+    "errorNeedsDownload": "No connection, and this recitation is not downloaded.",
+    "hifzAll": "All of today's revision",
+    "recent": "Recently played"
   }
 }

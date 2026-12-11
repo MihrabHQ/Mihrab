@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "选段",
     "reciterChosen": "正在播放",
-    "errorNeedsDownload": "没有网络连接，且此诵读尚未下载。"
+    "errorNeedsDownload": "没有网络连接，且此诵读尚未下载。",
+    "hifzAll": "今日全部复习",
+    "recent": "最近播放"
   }
 }

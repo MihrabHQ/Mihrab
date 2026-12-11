@@ -3839,6 +3839,8 @@
   "car": {
     "passages": "Passages",
     "reciterChosen": "En cours",
-    "errorNeedsDownload": "Pas de connexion, et cette récitation n’est pas téléchargée."
+    "errorNeedsDownload": "Pas de connexion, et cette récitation n’est pas téléchargée.",
+    "hifzAll": "Toute la révision du jour",
+    "recent": "Écouté récemment"
   }
 }

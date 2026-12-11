@@ -1,9 +1,10 @@
 # A player of our own on Media3 (Android)
 
-Status (2026-12-11): stages 1 to 5 are built and on in DEBUG builds; release
-builds still play through the old library (stage 6). Section 7 says what was
-checked and what was not. Decided: Google's Media3 (Apache-2.0), not another
-React Native library.
+Status (2026-12-11): stages 1 to 5 are built. The new player is on in
+DEBUG and BETA builds; release builds still play through the old library
+until a beta has gone well (stage 6). Section 7 says what was checked and
+what was not. Decided: Google's Media3 (Apache-2.0), not another React
+Native library.
 
 ## 1. Why
 
@@ -146,11 +147,14 @@ Differences from the plan as first written:
   at its source (`checkClipFile`). The start is clipped; the end is a
   message the player delivers at that position on its own clock.
 - **The surah bar needs the surah's length.** Whole-surah recordings have
-  it (the file is the surah). Ayah-by-ayah recitations have it once their
-  tables carry lengths (`tools/recitation-edges`, format 3): none of the
-  eighteen measured tables does yet, so for those the bar is still the
-  ayah's. `surahBarFor` and the tracks' `surahOffset` / `surahSeconds`
-  are in place for when they do.
+  it (the file is the surah). Ayah-by-ayah recitations have it where
+  their files' lengths were measured: the eighteen recitations with edge
+  tables, measured again on 2026-12-11 with lengths (`tools/recitation-edges`,
+  format 3; every file read, the edges unchanged but for 1,245 of
+  Husary's by 20 to 40 ms). The other ayah-by-ayah reciters have no table,
+  and their bar is still the ayah's. A side effect that was always
+  intended: a drill's rest for those eighteen is now as long as the ayah
+  was recited, measured, where it was estimated from its words.
 - **A refused foreground start does not pause.** The old player played on
   bound in that case, and a connected car is exactly it.
 - **The car connects without waiting for JavaScript**: the session exists
@@ -181,13 +185,28 @@ start opened the playing screen and did not play (the emulator's known
 stalled first stream); play, and the next row tapped, did. The artwork was
 the host's placeholder there, as before.
 
+The beta build type (minified, no Metro, the switch on), started from the
+Tilawah page with media keys for next, pause and play, then sent home:
+
+- API 37, 31 and 29: plays, moves by surah, pauses, resumes, stays in the
+  foreground behind the home screen.
+- API 24: the stream fails with "Trust anchor for certification path not
+  found": Android 7.0 does not know the certificate authority the audio
+  host uses. Not the player's doing (the old one opens the same
+  connection through the same trust store); downloaded audio was not
+  tried there.
+- The Automotive emulator: a row tapped from a cold start plays, and the
+  playing screen has the app's artwork. Both had looked wrong on the debug
+  build, which loads its JavaScript and artwork from the Mac.
+
 Not checked: sound (the joins by ear, a gapless start, focus loss to a
 call or a prompt, headphones pulled out), a real phone, a streamed listen
 with the screen off for long, the Tilawah widget starting a listen with
-the app closed, a drill with rests, Android Auto itself on this engine,
-the artwork in a car, a release (minified) build with the switch on, and anything
-below Android 17.
+the app closed, a drill with rests on this player, and Android Auto
+itself. (The surah's bar for an ayah-by-ayah reciter was: Husary's Al-Mulk
+ran 18 s, 30 s, and a drag to 5:00 landed in ayah 17.)
 
-Left for stage 6: turn the switch on for a beta; then delete
+Left for stage 6: ship a beta (its build type has the switch on) and
+listen to it; then turn the switch on for release, and a release later delete
 `MihrabMediaBrowserService`, the Android half of the patch and the
 library's Android module, and move `CarPlayback` to a file of its own.

@@ -28,10 +28,13 @@ export type CarMediaId =
   | { kind: 'surah'; surah: number; ayah: number }
   | { kind: 'juz'; juz: number }
   | { kind: 'range'; from: AyahAt; to: AyahAt; loop: boolean }
+  /** Every portion due for revision today, one after another, round and round. */
+  | { kind: 'hifzToday' }
   | { kind: 'reciter'; reciterId: string };
 
 export const CAR_ID_RESUME = 'resume';
 export const CAR_ID_SHUFFLE = 'shuffle';
+export const CAR_ID_HIFZ_TODAY = 'hifz-today';
 
 export function carSurahId(surah: number, ayah: number = 1): string {
   return ayah > 1 ? `s:${surah}:${ayah}` : `s:${surah}`;
@@ -67,6 +70,7 @@ export function parseCarMediaId(id: unknown): CarMediaId | null {
   if (typeof id !== 'string') return null;
   if (id === CAR_ID_RESUME) return { kind: 'resume' };
   if (id === CAR_ID_SHUFFLE) return { kind: 'shuffle' };
+  if (id === CAR_ID_HIFZ_TODAY) return { kind: 'hifzToday' };
   const s = SURAH.exec(id);
   if (s) {
     const surah = Number(s[1]);

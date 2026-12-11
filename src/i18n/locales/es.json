@@ -3839,6 +3839,8 @@
   "car": {
     "passages": "Pasajes",
     "reciterChosen": "Sonando ahora",
-    "errorNeedsDownload": "Sin conexión, y esta recitación no está descargada."
+    "errorNeedsDownload": "Sin conexión, y esta recitación no está descargada.",
+    "hifzAll": "Todo el repaso de hoy",
+    "recent": "Escuchado recientemente"
   }
 }

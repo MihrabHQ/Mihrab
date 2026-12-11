@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "Bagian pilihan",
     "reciterChosen": "Sedang diputar",
-    "errorNeedsDownload": "Tidak ada koneksi, dan tilawah ini belum diunduh."
+    "errorNeedsDownload": "Tidak ada koneksi, dan tilawah ini belum diunduh.",
+    "hifzAll": "Semua murajaah hari ini",
+    "recent": "Baru saja didengar"
   }
 }

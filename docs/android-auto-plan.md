@@ -389,3 +389,28 @@ Store with a Google account.
 
 **Next, in order:** the Desktop Head Unit run with the Pixel (the two open
 points above); time a release build's cold connection; then Play.
+
+**Since (2026-12-11): the player's own session, and two more rows.**
+
+- The car's four gaps on the playing screen (buttons, a queue of surahs,
+  the reciter and artwork, the surah's bar) are closed by the player on
+  Media3, which is also the media browser where it is on:
+  docs/media3-player-plan.md, section 7. On in debug and beta builds.
+- **All of today's revision**: the Hifz tab's first row when more than one
+  portion is due. Every portion in order as one queue, round and round
+  (`playRanges`); no repeats or rests, it is a listen through what is due.
+- **Recently played**: under Tilawah, after shuffle: the last five things
+  chosen from the car (a surah, a juz, a passage, a portion), newest first,
+  kept on the phone (`src/car/carRecents.ts`). Not the controls among the
+  rows, and nothing that was started on the phone.
+
+Seen on the Automotive emulator with the beta build type (minified, no
+Metro): a row tapped from a cold start plays; the playing screen has the
+app's artwork. Both had looked wrong on the debug build, which loads its
+JavaScript and its artwork from the Mac.
+
+Still open, and not answerable from here: Android Auto itself and the
+Assistant (a Google sign-in), the Hifz tab and the next-prayer row drawn
+by a host (they need a plan with portions due, and the switch on), the
+translations read by native speakers, Play's review, and a build for cars
+with Google built in (phase 5: its own manifest, listing and review).

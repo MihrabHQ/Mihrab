@@ -30,6 +30,7 @@ import {
   isListening,
   listenFrom,
   playRange,
+  playRanges,
   preparePlayer,
   resumePlayback,
   setShuffleSurahs,
@@ -43,7 +44,8 @@ import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { quiet } from '../utils/quiet';
 import { parseCarMediaId } from './carIds';
 import { carIdForQuery, carReciterForQuery } from './carSearch';
-import { carJuzStart, publishCarCatalogue, setCarShowsNextPrayer } from './carCatalogue';
+import { carHifzToday, carJuzStart, publishCarCatalogue, setCarShowsNextPrayer } from './carCatalogue';
+import { loadCarRecents, noteCarPlayed } from './carRecents';
 
 export type CarPlaybackData = {
   action?: string;
@@ -92,6 +94,11 @@ export async function playCarMediaId(mediaId: string | null | undefined): Promis
       setQuranPrefs({ shuffleSurahs: true });
       setShuffleSurahs(true);
       return carryOn();
+    // Everything due today, in order, and round again.
+    case 'hifzToday': {
+      const due = carHifzToday();
+      return due.length > 0 ? playRanges(due, { loop: true }) : carryOn();
+    }
   }
 }
 
@@ -170,7 +177,9 @@ export async function carPlaybackTask(data?: CarPlaybackData): Promise<void> {
         await carryOn();
         break;
       case 'playId':
+        await loadCarRecents();
         await playCarMediaId(data.mediaId);
+        noteCarPlayed(data.mediaId);
         break;
       case 'search':
         await playCarQuery(data);

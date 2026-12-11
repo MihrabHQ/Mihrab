@@ -1669,6 +1669,37 @@ export async function playRange(
 }
 
 /**
+ * Several ranges as one queue, heard in order — today's revision in the
+ * car, portion after portion. No repeats and no rests: it is a listen
+ * through what is due, not a drill of one portion. `loop`: round again
+ * from the first when the last has been heard.
+ */
+export async function playRanges(
+  spans: ReadonlyArray<{ from: AyahRef; to: AyahRef }>,
+  opts: { loop?: boolean } = {},
+): Promise<void> {
+  if (spans.length === 0) return;
+  if (spans.length === 1) return playRange(spans[0].from, spans[0].to, { useRepeats: false, loop: opts.loop });
+  await ensureSetup();
+  endListening();
+  const prefs = getQuranState().prefs;
+  const reciterId = findReciter(prefs.reciterId).id;
+  queueRiwayah = resolveRiwayah(prefs.riwayah);
+  setStatus({ reciterId, loading: true, gap: null, needsDownload: null, range: null });
+  const refs = spans.flatMap(s => expandRange(s.from, s.to)).slice(0, MAX_QUEUE_TRACKS);
+  if (await blockedByDownload(reciterId, refs, () => playRanges(spans, opts))) return;
+  currentDrill = null;
+  lastRangeAyah = null;
+  const tracks = await buildTracks(refs, reciterId, 0, null, false, 0);
+  await TrackPlayer.reset();
+  await setLoop(opts.loop === true);
+  await addAtStart(tracks);
+  await TrackPlayer.setRate(prefs.playbackRate);
+  await TrackPlayer.play();
+  setStatus({ active: refs[0], playing: true, resting: false, range: null });
+}
+
+/**
  * Hear a voice before choosing it: al-Fātiḥah, from the reciter picker.
  * The same for every reciter — streamed or from the device, a whole-surah
  * recitation checked exactly as any of its surahs would be — and the

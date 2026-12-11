@@ -3836,6 +3836,8 @@
   "car": {
     "passages": "Bölümler",
     "reciterChosen": "Şimdi çalıyor",
-    "errorNeedsDownload": "Bağlantı yok ve bu tilavet indirilmemiş."
+    "errorNeedsDownload": "Bağlantı yok ve bu tilavet indirilmemiş.",
+    "hifzAll": "Bugünün tüm tekrarı",
+    "recent": "Son dinlenenler"
   }
 }

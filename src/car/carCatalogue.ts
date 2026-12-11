@@ -42,6 +42,8 @@ import { todaysMaghrib } from '../hijri/islamicDay';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { quiet } from '../utils/quiet';
 import {
+  type AyahAt,
+  CAR_ID_HIFZ_TODAY,
   CAR_ID_RESUME,
   CAR_ID_SHUFFLE,
   carHifzId,
@@ -52,6 +54,7 @@ import {
 } from './carIds';
 import { carSearchIndex } from './carSearch';
 import { carNextPrayerRows } from './carNextPrayer';
+import { getCarRecents, loadCarRecents, subscribeCarRecents } from './carRecents';
 
 /** A row. `k`: 'play' is something to play, 'dir' a folder (its id is a key of `nodes`), 'info' a line to read. */
 export type CarRow = {
@@ -172,6 +175,8 @@ export function carTree(
     });
   }
   listen.push({ id: CAR_ID_SHUFFLE, k: 'play', t: t('quran.tilawahShuffle', 'Shuffle surahs'), s: chosen.name });
+  // Filled in below, once the rows it names exist.
+  const recentAt = listen.length;
 
   // ── Qur'an ────────────────────────────────────────────────────────────
   const surahs: CarRow[] = SURAHS.map(s => ({
@@ -215,6 +220,16 @@ export function carTree(
   const hifz: CarRow[] = [];
   if (state.hifz && state.hifz.portions.length > 0) {
     const today = todaysRevision(state.hifz, dayOf(now.getTime()));
+    // More than one portion due: all of them, one after another, first.
+    if (today.shown.length > 1) {
+      hifz.push({
+        id: CAR_ID_HIFZ_TODAY,
+        k: 'play',
+        t: t('car.hifzAll', "All of today's revision"),
+        s: chosen.name,
+        g: t('hifz.today', 'Revise today'),
+      });
+    }
     for (const p of today.shown) {
       const span = portionSpan(p);
       const title = span.wholeSurah
@@ -231,6 +246,20 @@ export function carTree(
       });
     }
   }
+
+  // ── Recently played from the car, under the Tilawah tab ──────────────
+  // By the rows already made: a surah, a juz, a passage or a portion keeps
+  // the title it has where it is listed. Something no longer listed (a
+  // portion that is not due today) is left out rather than shown bare.
+  const known = new Map<string, CarRow>();
+  for (const r of [...surahs, ...juz, ...passages, ...hifz]) if (!known.has(r.id)) known.set(r.id, r);
+  const recent = t('car.recent', 'Recently played');
+  const recentRows: CarRow[] = [];
+  for (const id of getCarRecents()) {
+    const row = known.get(id);
+    if (row) recentRows.push({ id, k: 'play', t: row.t.replace(/^\d+\. /, ''), s: row.s, g: recent });
+  }
+  listen.splice(recentAt, 0, ...recentRows);
 
   // ── Reciters: the chosen one, then what is on the phone, then the rest ─
   const rank = (id: string) => (id === chosen.id ? 0 : downloaded.has(id) ? 1 : 2);
@@ -279,6 +308,16 @@ export function carTree(
       r: t('quran.reciter', 'Reciter'),
     },
   };
+}
+
+/** What is due for revision today, as ranges to play in order. */
+export function carHifzToday(now: Date = new Date()): { from: AyahAt; to: AyahAt }[] {
+  const hifz = getQuranState().hifz;
+  if (!hifz || hifz.portions.length === 0) return [];
+  return todaysRevision(hifz, dayOf(now.getTime())).shown.map(p => {
+    const span = portionSpan(p);
+    return { from: { surah: span.surah, ayah: span.from }, to: { surah: span.endSurah, ayah: span.to } };
+  });
 }
 
 export function carLive(): CarLive {
@@ -361,6 +400,8 @@ export function startCarCatalogueSync(): void {
   started = true;
   subscribeListenProgress(schedule);
   subscribeQuranState(schedule);
+  subscribeCarRecents(schedule);
+  void loadCarRecents();
   i18n.on('languageChanged', schedule);
   void loadListenProgress().then(schedule, schedule);
 }

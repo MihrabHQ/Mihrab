@@ -77,6 +77,8 @@ const TRAVELS = new Set([
  * thing; "too large" means it is content, not record, and re-downloadable.
  */
 const STAYS: Record<string, string> = {
+  'mihrab.carRecents.v1':
+    'the last few things chosen from the car\'s screen, listed there again — what a hand reached for in this car, like the range last played from the ayah sheet (car/carRecents.ts)',
   'mihrab.recite.memorise.v1':
     'where a reader is in memorising a new portion by ear, on this phone — a place a hand was, offered to be continued; marking it writes the Hifz record, which travels (quran/recite/memorise.tsx)',
   'mihrab.recite.reviewMic.v1':
