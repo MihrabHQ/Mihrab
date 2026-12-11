@@ -1,0 +1,6 @@
+# Version codes spent on Play's internal testing track, one per line: the
+# code, the day, the commit it was built from. Play never takes a code twice,
+# so the next release takes the first code after build.gradle's AND after
+# every one here (scripts/release.sh, scripts/release/common.ts), and the next
+# internal build the one after that. scripts/play-release.js adds the lines.
+307 2026-12-11 742a9168

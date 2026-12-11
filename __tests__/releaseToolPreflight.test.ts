@@ -43,6 +43,24 @@ describe('the release being cut', () => {
     const w = world();
     expect(readRelease(w.ctx(), '2.28.0')).toEqual(rel);
   });
+
+  it('steps over the codes internal test builds spent on Play', () => {
+    const w = world();
+    w.file(`${ROOT}/android/play-internal-codes.txt`, '# spent on the internal track\n283 2026-12-11 abc1234\n284 2026-12-12 def5678\n');
+    expect(readRelease(w.ctx(), '2.28.0')).toEqual({ ...rel, code: 285 });
+  });
+
+  it('counts up by one when every internal build is older than the shipped release', () => {
+    const w = world();
+    w.file(`${ROOT}/android/play-internal-codes.txt`, '279 2026-11-01 abc1234\n');
+    expect(readRelease(w.ctx(), '2.28.0')).toEqual(rel);
+  });
+
+  it('release.sh reads the same file the same way', () => {
+    const sh = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(`${__dirname}/../scripts/release.sh`, 'utf8');
+    expect(sh).toContain(`grep -Eo '^[0-9]+' "$ROOT/android/play-internal-codes.txt"`);
+    expect(sh).toContain('--old-code "$OLD_CODE" --code "$CODE"');
+  });
 });
 
 describe('P1 tools', () => {

@@ -114,6 +114,23 @@ export function gradleCode(gradle: string): number {
   return hit ? Number(hit[1]) : NaN;
 }
 
+/** Where the codes spent on Play's internal testing track are listed, one at the start of a line. */
+export const INTERNAL_CODES = 'android/play-internal-codes.txt';
+
+/**
+ * The code a release takes: the first after the shipped one and after every
+ * code an internal test build spent. Play never takes a code twice, and it
+ * says so only at the upload, which is after the tag.
+ */
+export function nextCode(oldCode: number, internalCodes: string): number {
+  const spent = internalCodes
+    .split('\n')
+    .map(line => /^([0-9]+)\b/.exec(line)?.[1])
+    .filter((c): c is string => c != null)
+    .map(Number);
+  return Math.max(oldCode, ...spent) + 1;
+}
+
 export function pbxMarketingVersion(pbx: string): string {
   return /MARKETING_VERSION = ([0-9.]*);/.exec(pbx)?.[1] ?? '';
 }

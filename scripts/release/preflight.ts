@@ -19,9 +19,11 @@ import {
   flag,
   gh,
   git,
+  INTERNAL_CODES,
   gradleCode,
   gradleVersion,
   has,
+  nextCode,
   row3,
   shown,
   tapPath,
@@ -63,12 +65,13 @@ export const CYCLE_PATHS = [
 export function readRelease(ctx: Ctx, version: string): Release {
   const gradle = ctx.io.fs.readText(`${ctx.root}/${GRADLE}`);
   const oldCode = gradleCode(gradle);
+  const internal = `${ctx.root}/${INTERNAL_CODES}`;
   return {
     version,
     tag: `v${version}`,
     oldVersion: gradleVersion(gradle),
     oldCode,
-    code: oldCode + 1,
+    code: nextCode(oldCode, ctx.io.fs.isFile(internal) ? ctx.io.fs.readText(internal) : ''),
   };
 }
 

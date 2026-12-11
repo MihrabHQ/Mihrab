@@ -385,14 +385,13 @@ After `release.sh` has built the bundle, `node scripts/play-release.js publish` 
 
 ### Internal testing (unreleased builds from Play)
 
-`node scripts/play-release.js publish --track internal` puts the bundle on Play's internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
+`node scripts/play-release.js internal` builds the working tree as a Play bundle and puts it on the internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). `--dry-run` builds, uploads and validates, and changes nothing. The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
 
-Two things it does not do yet:
+- **The build number is its own.** `build.gradle`'s `versionCode` is the shipped release's (the site and the F-Droid recipe are stamped from it, and `siteVersion.test.ts` holds them to it), so an internal build is given one on the command line (`-PinternalBuildNumber=N`). The script picks N: the first after the shipped code, after every code in `android/play-internal-codes.txt` and after every code Play holds. It writes N into that file. **Commit the file.**
+- **The release steps over those numbers.** Play never takes a code twice, and says so only at the upload, which is after the tag. `release.sh` (and `scripts/release/common.ts` `nextCode`) take the first code after `build.gradle`'s and after every one in the file: 2.43.0 (306), then internal 307, makes the next release 308.
+- **A release goes to the internal track too.** `publish` puts the release on production and, in the same edit, on the internal track, whole. A phone that installs from the internal track therefore has every test build and every release, each the moment it is published, and is never left on a test build while the release waits for Google's review. The codes only go up, so Play always offers it the newest of the two.
 
-- **The versionCode.** An internal build needs a code Play has not seen, and `build.gradle`'s is the shipped one (the site and the F-Droid recipe are stamped from it, and `siteVersion.test.ts` holds them to it), so the bump is made for the build and not committed.
-- **Code 307 is spent.** 2.43.0 (307) went to the internal track on 2026-12-11. Play never takes a code twice, and `release.sh` takes `versionCode + 1`: **the release after 2.43.0 (306) must be 308**, or its Play upload is refused after the tag is out. Until the release tool knows which codes internal builds used, set `versionCode 307` in a commit of its own (with `node scripts/sync-version.js`) just before cutting that release.
-
-A copy installed from anywhere else (F-Droid, GitHub, `adb`) is signed with another key than Play's, so Play cannot update it: it has to be uninstalled first, which loses its data unless it was exported, and its Do Not Disturb access.
+A copy installed from anywhere else (F-Droid, GitHub, `adb`) is signed with another key than Play's, so Play cannot update it: it has to be uninstalled first, which loses its data unless it was exported, and its Do Not Disturb access. The same holds the other way: once the phone runs Play's copy, a locally built APK will not install over it.
 
 **API access is set up (2026-11-28).** Google Play Developer API (Android
 Publisher v3), with a service account's JSON key in `~/.config/mihrab/`

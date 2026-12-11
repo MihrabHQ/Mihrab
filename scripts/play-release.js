@@ -8,14 +8,17 @@
 //       put it on the track with the release notes of its versionCode
 //       (fastlane/metadata/android/<locale>/changelogs/<code>.txt), validate, commit.
 //       --dry-run validates and deletes the edit: nothing changes on Play.
-//   node scripts/play-release.js publish --track internal
-//       the same bundle to the internal testing track: an unreleased build for
-//       the testers on its list (Play Console › Internal testing › Testers),
-//       with no review. It needs a versionCode Play has not seen, and the
-//       release that follows must take a later one still: Play never takes a
-//       code twice (docs/DISTRIBUTION.md §3, "Internal testing"). No release
-//       notes are needed: without a changelog file for the code, the note says
-//       which commit it is.
+//       A release goes to the internal testing track in the same edit, so a
+//       phone that takes its builds from that track has the release the
+//       moment it is published and not only once Google has reviewed it.
+//   node scripts/play-release.js internal [--dry-run]
+//       an unreleased build of the working tree for the internal testing
+//       track's testers (Play Console › Internal testing › Testers), with no
+//       review. It picks the build number itself (the first after the shipped
+//       one, after every one in android/play-internal-codes.txt and after
+//       every one Play holds), builds the bundle with it, uploads, and writes
+//       the number into that file: commit it, the release tool reads it to
+//       step over the numbers spent here (docs/DISTRIBUTION.md §3).
 //
 // The version is read from the bundle that is uploaded and must be the one
 // build.gradle names — an edit that is not committed changes nothing, so
@@ -89,73 +92,129 @@ function releaseNotes(code) {
   return notes;
 }
 
-/** An internal build is not a release: its notes are the release's if they are written, else the commit it was built from. */
-function internalNotes(code) {
-  try {
-    return releaseNotes(code);
-  } catch {
-    const git = args => require('node:child_process').execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
-    const text = `Internal test build of ${git(['rev-parse', '--short', 'HEAD'])}: ${git(['log', '-1', '--format=%s'])}`;
-    return [{ language: 'en-US', text: [...text].slice(0, 500).join('') }];
-  }
-}
+const CODES = path.join(ROOT, 'android/play-internal-codes.txt');
+const spentCodes = () =>
+  fs.existsSync(CODES)
+    ? fs
+        .readFileSync(CODES, 'utf8')
+        .split('\n')
+        .map(line => /^(\d+)\b/.exec(line)?.[1])
+        .filter(Boolean)
+        .map(Number)
+    : [];
+const git = args => require('node:child_process').execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 
 const describe = release =>
   `${release.name ?? '?'} [${(release.versionCodes ?? []).join(', ')}] ${release.status}` +
   (release.userFraction != null ? ` ${Math.round(release.userFraction * 100)}%` : '');
 
+const heldBy = tracks => tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.versionCodes ?? [])).map(Number);
+
+async function upload(edit, code) {
+  if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
+  console.log(`uploading ${path.relative(ROOT, AAB)} (${Math.round(fs.statSync(AAB).size / 1e6)} MB)…`);
+  const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
+  if (Number(bundle.versionCode) !== code) {
+    throw new Error(`the bundle is versionCode ${bundle.versionCode}, and ${code} was wanted — build it again`);
+  }
+  console.log(`  Play read it as versionCode ${bundle.versionCode}`);
+}
+
+async function put(edit, track, release) {
+  await call('PUT', `${API}/edits/${edit}/tracks/${track}`, { track, releases: [release] });
+  console.log(`${track}: ${describe(release)}, notes in ${release.releaseNotes.map(n => n.language).join(' ')}`);
+}
+
+/** Validate, then commit — or, on a dry run, delete the edit. Returns whether Play changed. */
+async function finish(edit) {
+  await call('POST', `${API}/edits/${edit}:validate`);
+  console.log('validated');
+  if (dry) {
+    await call('DELETE', `${API}/edits/${edit}`);
+    console.log('dry run; edit deleted, nothing changed on Play');
+    return false;
+  }
+  const done = await call('POST', `${API}/edits/${edit}:commit`);
+  console.log(`committed (edit ${done.id})`);
+  return true;
+}
+
+async function publish(edit, tracks) {
+  const track = opt('--track') ?? 'production';
+  if (track === 'internal') throw new Error('an internal build takes a build number of its own: node scripts/play-release.js internal');
+  const fraction = opt('--fraction') ? Number(opt('--fraction')) : null;
+  if (fraction != null && !(fraction > 0 && fraction < 1)) throw new Error('--fraction is between 0 and 1');
+  const want = gradleVersion();
+  const notes = releaseNotes(want.code);
+  if (heldBy(tracks).includes(want.code)) throw new Error(`Play already holds versionCode ${want.code}`);
+  await upload(edit, want.code);
+  // As the Console names them: "2.40.0 (303)".
+  const release = { name: `${want.name} (${want.code})`, versionCodes: [String(want.code)], releaseNotes: notes };
+  await put(edit, track, {
+    ...release,
+    status: fraction == null ? 'completed' : 'inProgress',
+    ...(fraction == null ? {} : { userFraction: fraction }),
+  });
+  // And to the testers, whole and at once: a phone on the internal track
+  // must not sit on a test build while everyone else has the release.
+  if (track === 'production') await put(edit, 'internal', { ...release, status: 'completed' });
+  if (await finish(edit)) console.log(`${want.name} (${want.code}) is with Google for review on ${track}`);
+}
+
+async function internal(edit, tracks) {
+  const shipped = gradleVersion();
+  const code = Math.max(shipped.code, ...spentCodes(), ...heldBy(tracks)) + 1;
+  const sha = git(['rev-parse', '--short', 'HEAD']);
+  const dirty = git(['status', '--porcelain', '--untracked-files=no']) !== '';
+  console.log(`internal build ${shipped.name} (${code}) of ${sha}${dirty ? ' + uncommitted changes' : ''}`);
+  // The edit is not held open across the build: open a fresh one after it.
+  await call('DELETE', `${API}/edits/${edit}`);
+
+  const env = { ...process.env };
+  delete env.NODE_ENV;
+  env.JAVA_HOME ??= '/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home';
+  const built = require('node:child_process').spawnSync(
+    path.join(ROOT, 'android/gradlew'),
+    ['-p', path.join(ROOT, 'android'), 'bundlePlayRelease', `-PinternalBuildNumber=${code}`, '--console=plain', '-q'],
+    { cwd: ROOT, env, stdio: 'inherit' },
+  );
+  if (built.status !== 0) throw new Error(`the bundle did not build (gradle exit ${built.status})`);
+
+  const next = (await call('POST', `${API}/edits`, {})).id;
+  try {
+    await upload(next, code);
+    const text = `Internal test build of ${sha}${dirty ? ' with uncommitted changes' : ''}: ${git(['log', '-1', '--format=%s'])}`;
+    await put(next, 'internal', {
+      name: `${shipped.name} (${code}) internal ${sha}`,
+      versionCodes: [String(code)],
+      status: 'completed',
+      releaseNotes: [{ language: 'en-US', text: [...text].slice(0, 500).join('') }],
+    });
+    if (!(await finish(next))) return;
+  } catch (e) {
+    await call('DELETE', `${API}/edits/${next}`).catch(() => undefined);
+    throw e;
+  }
+  fs.appendFileSync(CODES, `${code} ${new Date().toISOString().slice(0, 10)} ${sha}\n`);
+  console.log(`${shipped.name} (${code}) is on the internal track, with no review.`);
+  console.log(`${path.relative(ROOT, CODES)} has the number: commit it, so the next release steps over it.`);
+}
+
 async function main() {
+  if (!['status', 'publish', 'internal'].includes(mode)) throw new Error('usage: play-release.js status | publish [--track T] [--fraction F] [--dry-run] | internal [--dry-run]');
   T = await token();
   const edit = (await call('POST', `${API}/edits`, {})).id;
   try {
     const tracks = (await call('GET', `${API}/edits/${edit}/tracks`)).tracks ?? [];
     for (const t of tracks) console.log(`${t.track}: ${(t.releases ?? []).map(describe).join(' | ') || '(empty)'}`);
-    if (mode !== 'publish') {
+    if (mode === 'status') {
       await call('DELETE', `${API}/edits/${edit}`);
       console.log('read only; edit deleted');
-      process.exit(0);
+    } else if (mode === 'publish') {
+      await publish(edit, tracks);
+    } else {
+      await internal(edit, tracks);
     }
-
-    const track = opt('--track') ?? 'production';
-    const fraction = opt('--fraction') ? Number(opt('--fraction')) : null;
-    if (fraction != null && !(fraction > 0 && fraction < 1)) throw new Error('--fraction is between 0 and 1');
-    const want = gradleVersion();
-    const notes = track === 'internal' ? internalNotes(want.code) : releaseNotes(want.code);
-    if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
-    const held = tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.versionCodes ?? [])).map(Number);
-    if (held.includes(want.code)) throw new Error(`Play already holds versionCode ${want.code}`);
-
-    console.log(`uploading ${path.relative(ROOT, AAB)} (${Math.round(fs.statSync(AAB).size / 1e6)} MB)…`);
-    const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
-    if (Number(bundle.versionCode) !== want.code) {
-      throw new Error(`the bundle is versionCode ${bundle.versionCode}; build.gradle says ${want.code} — build it again`);
-    }
-    console.log(`  Play read it as versionCode ${bundle.versionCode}`);
-
-    const release = {
-      // As the Console names them: "2.40.0 (303)".
-      name: `${want.name} (${want.code})${track === 'internal' ? ' internal' : ''}`,
-      versionCodes: [String(want.code)],
-      status: fraction == null ? 'completed' : 'inProgress',
-      ...(fraction == null ? {} : { userFraction: fraction }),
-      releaseNotes: notes,
-    };
-    await call('PUT', `${API}/edits/${edit}/tracks/${track}`, { track, releases: [release] });
-    console.log(`${track}: ${describe(release)}, notes in ${notes.map(n => n.language).join(' ')}`);
-
-    await call('POST', `${API}/edits/${edit}:validate`);
-    console.log('validated');
-    if (dry) {
-      await call('DELETE', `${API}/edits/${edit}`);
-      console.log('dry run; edit deleted, nothing changed on Play');
-      process.exit(0);
-    }
-    const done = await call('POST', `${API}/edits/${edit}:commit`);
-    console.log(
-      track === 'internal'
-        ? `committed (edit ${done.id}): ${want.name} (${want.code}) is on the internal track, with no review`
-        : `committed (edit ${done.id}): ${want.name} (${want.code}) is with Google for review on ${track}`,
-    );
   } catch (e) {
     console.error(String(e));
     await call('DELETE', `${API}/edits/${edit}`).catch(() => undefined);

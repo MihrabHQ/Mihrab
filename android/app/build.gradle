@@ -268,6 +268,13 @@ android {
         // `-PmemtagMode=sync` makes a build that faults AT the bad access,
         // for hunting one down; `off` opts out.
         manifestPlaceholders.memtagMode = (project.findProperty("memtagMode") ?: "async")
+        // An internal test build for Play takes a build number of its own
+        // (`-PinternalBuildNumber=N`, from scripts/play-release.js): Play
+        // wants one it has not seen, and the number above is the shipped
+        // release's, which the site and the F-Droid recipe are stamped from.
+        if (project.hasProperty("internalBuildNumber")) {
+            setVersionCode(Integer.parseInt(project.property("internalBuildNumber").toString()))
+        }
     }
     flavorDimensions += "distribution"
     productFlavors {

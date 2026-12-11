@@ -167,7 +167,7 @@ release_shadow() {  # <phase> [extra arguments for the TypeScript]
   local phase="$1" said
   shift
   said="$(node --experimental-strip-types --no-warnings "$ROOT/scripts/release/main.ts" \
-    shadow "$phase" "$VERSION" --old-version "$OLD_VERSION" --old-code "$OLD_CODE" \
+    shadow "$phase" "$VERSION" --old-version "$OLD_VERSION" --old-code "$OLD_CODE" --code "$CODE" \
     --record "$SHADOW_REC" "$@" 2>&1 || true)"
   case "$said" in
     *"◦ shadow"*) printf '%s\n' "${said##*$SHADOW_NL}" ;;
@@ -407,7 +407,11 @@ echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
 TAG="v$VERSION"
 OLD_VERSION="$(current_version)"
 OLD_CODE="$(current_code)"
-CODE=$((OLD_CODE + 1))
+# The first code after the shipped one AND after every code an internal test
+# build spent on Play (android/play-internal-codes.txt): Play never takes a
+# code twice, and says so only at the upload, which is after the tag.
+CODE="$( { echo "$OLD_CODE"; grep -Eo '^[0-9]+' "$ROOT/android/play-internal-codes.txt" 2>/dev/null; } | sort -n | tail -1)"
+CODE=$((CODE + 1))
 SHADOW_PHASE=preflight
 
 # ══════════════════════════════════════════════════════════════════════

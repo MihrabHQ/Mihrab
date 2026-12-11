@@ -100,7 +100,7 @@ export async function shadowMain(io: Io, root: string, home: string, argv: strin
         tag: `v${version}`,
         oldVersion: option(argv, '--old-version') ?? '',
         oldCode,
-        code: oldCode + 1,
+        code: Number(option(argv, '--code') ?? oldCode + 1),
       };
       const ctx = shadowCtx(io, root, home, 'release');
       if (phase === 'preflight') return shadowPreflight(ctx, rel, record);
