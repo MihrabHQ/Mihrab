@@ -4,3 +4,4 @@
 # every one here (scripts/release.sh, scripts/release/common.ts), and the next
 # internal build the one after that. scripts/play-release.js adds the lines.
 307 2026-12-11 742a9168
+308 2026-12-11 7ab82ea9
