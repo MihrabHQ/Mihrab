@@ -30,6 +30,7 @@ import { tilawahWidgetTask } from './src/widget/tilawahWidgetTask';
 import { startTilawahWidgetSync } from './src/widget/tilawahWidget';
 import { carPlaybackTask } from './src/car/carPlaybackTask';
 import { startCarCatalogueSync } from './src/car/carCatalogue';
+import { startCarPlay } from './src/car/carPlay';
 import { alertsResyncTask } from './src/notifications/afterUpdate';
 import {
   locationMovedTask,
@@ -141,6 +142,9 @@ startTilawahWidgetSync();
 // must match the task name it passes.
 AppRegistry.registerHeadlessTask('CarPlayback', () => carPlaybackTask);
 startCarCatalogueSync();
+// CarPlay (docs/carplay-plan.md): the same catalogue, drawn by the car from
+// templates; what a row or a button there asks for is done here.
+startCarPlay();
 
 // HeadlessJS task behind the full-screen prayer alert's Snooze and Log
 // buttons (issue #63). Dispatched by PrayerAlarmHeadlessService; must match

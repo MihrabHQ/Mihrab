@@ -25,6 +25,11 @@
 #import <AVFoundation/AVFoundation.h>
 #import <CoreLocation/CoreLocation.h>
 #import <UIKit/UIKit.h>
+// The car's scene delegate (CarPlaySceneDelegate.swift) adopts a CarPlay
+// protocol, and the Swift header says so. Not on the Mac, which has neither.
+#if __has_include(<CarPlay/CarPlay.h>) && !TARGET_OS_MACCATALYST
+#import <CarPlay/CarPlay.h>
+#endif
 
 #import <React/RCTBridgeModule.h>
 #import <React/RCTEventEmitter.h>

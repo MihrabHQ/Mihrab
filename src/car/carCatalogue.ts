@@ -40,6 +40,7 @@ import {
 import { dayOf, portionSpan, todaysRevision } from '../quran/hifz';
 import { todaysMaghrib } from '../hijri/islamicDay';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
+import { MihrabCarPlay, carPlayAvailable } from '../native/MihrabCarPlay';
 import { quiet } from '../utils/quiet';
 import {
   type AyahAt,
@@ -353,15 +354,26 @@ export function setCarShowsNextPrayer(on: boolean): void {
   schedule();
 }
 
+/** To whichever car this phone has: Android Auto's browser service, or CarPlay's lists. */
 async function write(part: 'tree' | 'live', json: string): Promise<void> {
+  const doc = `{"${part}":${json}}`;
+  if (Platform.OS === 'ios') {
+    await MihrabCarPlay.setCatalogue(doc);
+    return;
+  }
   const native = getPrayerWidgetModule();
   if (typeof native?.setAndroidCarCatalogue !== 'function') return;
-  await native.setAndroidCarCatalogue(`{"${part}":${json}}`);
+  await native.setAndroidCarCatalogue(doc);
+}
+
+/** Whether this phone has a car to write for. */
+function hasCar(): boolean {
+  return Platform.OS === 'android' || (Platform.OS === 'ios' && carPlayAvailable);
 }
 
 /** Write whichever of the two documents changed. */
 export async function publishCarCatalogue(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+  if (!hasCar()) return;
   try {
     const live = JSON.stringify(carLive());
     if (live !== lastLive) {
@@ -396,7 +408,7 @@ let started = false;
 
 /** Keep the catalogue in step for as long as this JavaScript runs. Once, from index.js. */
 export function startCarCatalogueSync(): void {
-  if (started || Platform.OS !== 'android') return;
+  if (started || !hasCar()) return;
   started = true;
   subscribeListenProgress(schedule);
   subscribeQuranState(schedule);

@@ -37,33 +37,135 @@ import WidgetKit
 #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
 import ActivityKit
 
+/// The one configuration, for both widgets below.
+@available(iOS 16.1, *)
+private func prayerActivityConfiguration() -> ActivityConfiguration<PrayerLiveActivityAttributes> {
+  ActivityConfiguration(for: PrayerLiveActivityAttributes.self) { context in
+    LiveActivityContent(state: context.state)
+      .activityBackgroundTint(liveActivityBackgroundTint(state: context.state))
+      .activitySystemActionForegroundColor(Color.white)
+  } dynamicIsland: { context in
+    DynamicIsland {
+      DynamicIslandExpandedRegion(.leading) {
+        DynamicIslandLeading(state: context.state)
+      }
+      DynamicIslandExpandedRegion(.trailing) {
+        DynamicIslandTrailing(state: context.state)
+      }
+      DynamicIslandExpandedRegion(.bottom) {
+        DynamicIslandBottom(state: context.state)
+      }
+    } compactLeading: {
+      DynamicIslandCompactLeading(state: context.state)
+    } compactTrailing: {
+      DynamicIslandCompactTrailing(state: context.state)
+    } minimal: {
+      DynamicIslandMinimal(state: context.state)
+    }
+    .keylineTint(liveActivityAccent(state: context.state))
+  }
+}
+
+/**
+ The Lock Screen card and the Dynamic Island — and, from iOS 18, the SMALL
+ family too.
+
+ The small family is what CarPlay's Dashboard draws (iOS 26) and what the
+ Apple Watch's Smart Stack does (watchOS 11): a tile, with no room for the
+ day's strip. Without it both fall back to the Dynamic Island's two compact
+ halves — a moon and a countdown, and no word of WHICH prayer the countdown
+ is to. With it the tile says the prayer, its time and how long is left
+ (`SmallLiveActivityView`).
+
+ No CarPlay entitlement is involved: a Live Activity reaches the car's
+ Dashboard by itself (docs/carplay-plan.md).
+
+ One widget and not two chosen in the bundle: a widget bundle's builder
+ takes an `if #available` and no `else`, and two widgets for one activity
+ would both be asked to draw it. A function's opaque result may differ by
+ availability (SE-0360), which is what `body` does.
+ */
 @available(iOS 16.1, *)
 struct PrayerLiveActivityWidget: Widget {
   var body: some WidgetConfiguration {
-    ActivityConfiguration(for: PrayerLiveActivityAttributes.self) { context in
-      LockScreenLiveActivityView(state: context.state)
-        .activityBackgroundTint(liveActivityBackgroundTint(state: context.state))
-        .activitySystemActionForegroundColor(Color.white)
-    } dynamicIsland: { context in
-      DynamicIsland {
-        DynamicIslandExpandedRegion(.leading) {
-          DynamicIslandLeading(state: context.state)
-        }
-        DynamicIslandExpandedRegion(.trailing) {
-          DynamicIslandTrailing(state: context.state)
-        }
-        DynamicIslandExpandedRegion(.bottom) {
-          DynamicIslandBottom(state: context.state)
-        }
-      } compactLeading: {
-        DynamicIslandCompactLeading(state: context.state)
-      } compactTrailing: {
-        DynamicIslandCompactTrailing(state: context.state)
-      } minimal: {
-        DynamicIslandMinimal(state: context.state)
-      }
-      .keylineTint(liveActivityAccent(state: context.state))
+    if #available(iOS 18.0, *) {
+      return prayerActivityConfiguration().supplementalActivityFamilies([.small])
+    } else {
+      return prayerActivityConfiguration()
     }
+  }
+}
+
+/// The card for wherever it is being drawn: the Lock Screen's, or the tile.
+@available(iOS 16.1, *)
+private struct LiveActivityContent: View {
+  let state: PrayerLiveActivityAttributes.ContentState
+  var body: some View {
+    if #available(iOS 18.0, *) {
+      FamilyContent(state: state)
+    } else {
+      LockScreenLiveActivityView(state: state)
+    }
+  }
+}
+
+@available(iOS 18.0, *)
+private struct FamilyContent: View {
+  @Environment(\.activityFamily) private var family
+  let state: PrayerLiveActivityAttributes.ContentState
+  var body: some View {
+    switch family {
+    case .small: SmallLiveActivityView(state: state)
+    default: LockScreenLiveActivityView(state: state)
+    }
+  }
+}
+
+/**
+ The tile: CarPlay's Dashboard and the watch's Smart Stack.
+
+ Read in a glance from a driver's seat, so three things and nothing else:
+ the prayer, its time, and the countdown. System fonts and the system's own
+ primary and secondary colours, as Apple asks of anything drawn in a car —
+ the tile's background is the car's or the watch's, not ours — with the
+ countdown alone in the app's accent.
+ */
+@available(iOS 18.0, *)
+private struct SmallLiveActivityView: View {
+  let state: PrayerLiveActivityAttributes.ContentState
+  private let now = Date()
+
+  init(state: PrayerLiveActivityAttributes.ContentState) {
+    self.state = state
+  }
+
+  var body: some View {
+    let aim = state.aim(at: now)
+    HStack(alignment: .center, spacing: 8) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text(aim.label)
+          .font(.headline)
+          .foregroundStyle(.primary)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+        Text(aim.timeText)
+          .font(.subheadline)
+          .monospacedDigit()
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+      }
+      Spacer(minLength: 4)
+      CountdownText(
+        aim: aim, now: now,
+        font: .system(.title3, design: .rounded).weight(.semibold),
+        color: liveActivityAccent(state: state)
+      )
+      .multilineTextAlignment(.trailing)
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 8)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(aim.ahead ? "\(aim.label), \(aim.timeText)" : aim.label)
   }
 }
 

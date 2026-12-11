@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  CarPlay audio app (docs/carplay-plan.md). In this file only, which only
+	  Debug builds are signed with: Apple grants the entitlement per team, on
+	  request, and a Release build that asked for it before then could not be
+	  signed. The Simulator does not check. When Apple has granted it, this
+	  key moves to PrayerApp.entitlements and this file goes.
+	-->
+	<key>com.apple.developer.carplay-audio</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.prayerapp</string>
+	</array>
+	<!--
+	  Keychain access group — required for react-native-encrypted-storage's
+	  SecItemAdd to succeed. Without this entitlement, every Keychain write
+	  fails with errSecMissingEntitlement (-34018). The $(AppIdentifierPrefix)
+	  expands to the team prefix (e.g. "ABCDE12345.") at build time, so the
+	  group identifier matches the app's bundle ID and is unique per signing
+	  team. Adding this is required for both simulator and device builds.
+	-->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(CFBundleIdentifier)</string>
+	</array>
+</dict>
+</plist>

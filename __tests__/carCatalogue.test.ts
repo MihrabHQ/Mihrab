@@ -152,7 +152,9 @@ describe('the Kotlin side', () => {
       expect(kotlin).toContain(key);
     }
     expect(kotlin).toContain('private const val VERSION = 2');
-    expect(read('src/car/carCatalogue.ts')).toContain('await native.setAndroidCarCatalogue(`{"${part}":${json}}`)');
+    const js = read('src/car/carCatalogue.ts');
+    expect(js).toContain('const doc = `{"${part}":${json}}`;');
+    expect(js).toContain('await native.setAndroidCarCatalogue(doc);');
     expect(kotlin).toContain('private const val KEY_TREE = "tree"');
     expect(kotlin).toContain('private const val KEY_LIVE = "live"');
   });

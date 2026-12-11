@@ -149,6 +149,45 @@
 			</array>
 		</dict>
 	</dict>
+	<!--
+	CarPlay (docs/carplay-plan.md). On an iPhone, and only there, the app has
+	a second kind of scene: the car's, drawn from templates by
+	CarPlaySceneDelegate. The manifest above stays as it is for the iPad and
+	the Mac, which have no CarPlay, and where "multiple scenes" would mean a
+	second window with a second React tree. This one replaces it on iPhone
+	(a key with ~iphone wins there): the same window scene, the car's scene
+	beside it, and multiple scenes allowed because the two can be connected
+	at once. The car's scene is only ever asked for when the app is signed
+	with Apple's CarPlay audio entitlement.
+	-->
+	<key>UIApplicationSceneManifest~iphone</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<true/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>CPTemplateApplicationScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>CarPlay</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarPlaySceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<!--

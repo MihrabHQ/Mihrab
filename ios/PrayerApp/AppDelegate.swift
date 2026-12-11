@@ -52,6 +52,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     MihrabBackgroundLocation.shared.resume()
 
+    // CarPlay: a row pressed in a car that found no JavaScript to hear it
+    // (the app started for the car, with no window) starts it, as a move
+    // does above. MihrabCarPlay.swift.
+    CarPlayStore.shared.needsEngine = { [weak self] in
+      self?.startEngineForCar()
+    }
+
     // Register the Live Activity background-refresh task (local rollover, no
     // server). MUST run before launch finishes. No-op when no activity exists.
     LiveActivityRefresher.registerTask()
@@ -126,6 +133,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       guard let self, let factory = self.reactNativeFactory else { return }
       guard !factory.rootViewFactory.hasEngine else { return }
       guard MihrabBackgroundLocation.shared.pending != nil else { return }
+      factory.rootViewFactory.startEngine(
+        bundle: factory.bundleConfiguration,
+        devMenu: factory.devMenuConfiguration
+      )
+    }
+  }
+
+  /**
+   STARTED FOR A CAR, WITH NO WINDOW. CarPlay can start the app with only
+   its own scene: the phone locked in a pocket, the app not running. The
+   car's lists are drawn from what JavaScript wrote the last time it ran
+   (`CarPlayStore`), but a row pressed needs JavaScript now — so the
+   engine is started, with no view, exactly as for a move. At once: there
+   is no window scene on its way to wait for, and when one does come it is
+   given a view from this same engine.
+   */
+  func startEngineForCar() {
+    DispatchQueue.main.async { [weak self] in
+      guard let self, let factory = self.reactNativeFactory else { return }
+      guard !factory.rootViewFactory.hasEngine else { return }
       factory.rootViewFactory.startEngine(
         bundle: factory.bundleConfiguration,
         devMenu: factory.devMenuConfiguration

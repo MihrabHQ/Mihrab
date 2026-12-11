@@ -41,6 +41,7 @@ import { loadSettings } from '../settings/storage';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
 import { publishTilawahWidget } from '../widget/tilawahWidget';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
+import { MihrabCarPlay } from '../native/MihrabCarPlay';
 import { quiet } from '../utils/quiet';
 import { parseCarMediaId } from './carIds';
 import { carIdForQuery, carReciterForQuery } from './carSearch';
@@ -134,10 +135,11 @@ let errorShown = false;
 
 /** Tell the car why nothing is playing, or that something now is. */
 async function showCarError(message: string | null): Promise<void> {
-  if (Platform.OS !== 'android' || (message == null && !errorShown)) return;
+  if (message == null && !errorShown) return;
   errorShown = message != null;
   try {
-    await getPrayerWidgetModule()?.setAndroidCarError?.(message);
+    if (Platform.OS === 'ios') await MihrabCarPlay.setError(message);
+    else if (Platform.OS === 'android') await getPrayerWidgetModule()?.setAndroidCarError?.(message);
   } catch (quietError) {
     quiet('car/carPlaybackTask', quietError);
   }
