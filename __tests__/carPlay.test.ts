@@ -1,11 +1,10 @@
 /**
  * CarPlay (docs/carplay-plan.md): the next prayer on the car's Dashboard,
- * and the app in the car — built for the Simulator until Apple grants the
- * entitlement.
+ * and the app in the car, with the entitlement Apple granted on 2026-12-11.
  *
  * What is held here is what cannot be seen until it goes wrong on a
- * device: that a build that is not the Simulator's never asks for the
- * entitlement, that the iPad and the Mac keep one scene, and that a
+ * device: that the app alone asks for the entitlement (not its extensions,
+ * not the Mac), that the iPad and the Mac keep one scene, and that a
  * request from the car is done by the code the other car uses.
  */
 import { readFileSync } from 'fs';
@@ -46,30 +45,24 @@ describe('the next prayer on the Dashboard', () => {
 });
 
 describe('who is signed with the entitlement', () => {
-  const carEntitlements = read('ios/PrayerApp/PrayerApp-CarPlay.entitlements');
-
-  it('only the file the Simulator is signed with has it', () => {
-    expect(carEntitlements).toContain('<key>com.apple.developer.carplay-audio</key>');
-    expect(read('ios/PrayerApp/PrayerApp.entitlements')).not.toContain('carplay');
-    for (const f of ['ios/PrayerWidgetExtension/PrayerWidgetExtension.entitlements', 'ios/MihrabLiveActivity/MihrabLiveActivity.entitlements']) {
+  it('the app is, since Apple granted it, and its extensions and the Mac are not', () => {
+    expect(read('ios/PrayerApp/PrayerApp.entitlements')).toContain('<key>com.apple.developer.carplay-audio</key>\n\t<true/>');
+    for (const f of [
+      'ios/PrayerWidgetExtension/PrayerWidgetExtension.entitlements',
+      'ios/MihrabLiveActivity/MihrabLiveActivity.entitlements',
+      // The Mac is signed by hand with these, and a restricted entitlement
+      // no Mac profile backs stops the app from launching (2.11.0's kind).
+      'ios/PrayerApp/Catalyst.entitlements',
+      'ios/PrayerApp/Catalyst-keychain.entitlements',
+      'ios/PrayerWidgetExtension/CatalystExtension.entitlements',
+    ]) {
       expect(read(f)).not.toContain('carplay');
     }
   });
 
-  it('carries everything the app’s own entitlements do', () => {
-    expect(carEntitlements).toContain('group.com.prayerapp');
-    expect(carEntitlements).toContain('keychain-access-groups');
-  });
-
-  it('is asked for by the Simulator’s Debug builds and by nothing else', () => {
-    const uses = [...pbx.matchAll(/^.*PrayerApp-CarPlay\.entitlements".*;$/gm)].map(m => m[0].trim());
-    const settings = uses.filter(l => l.includes('CODE_SIGN_ENTITLEMENTS'));
-    expect(settings).toEqual(['"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "PrayerApp/PrayerApp-CarPlay.entitlements";']);
-    // In the Debug configuration of the app: the one whose base is the pods' debug xcconfig.
-    const at = pbx.indexOf(settings[0]);
-    const block = pbx.slice(pbx.lastIndexOf('isa = XCBuildConfiguration;', at), at);
-    expect(block).toContain('Pods-PrayerApp.debug.xcconfig');
-    // Every build still names the app's own file for devices and Release.
+  it('every build of the app is signed with the one file: the Simulator has none of its own any more', () => {
+    expect(pbx).not.toContain('PrayerApp-CarPlay.entitlements');
+    expect(pbx).not.toContain('CODE_SIGN_ENTITLEMENTS[sdk=');
     expect(pbx.match(/CODE_SIGN_ENTITLEMENTS = PrayerApp\/PrayerApp\.entitlements;/g)).toHaveLength(2);
   });
 });

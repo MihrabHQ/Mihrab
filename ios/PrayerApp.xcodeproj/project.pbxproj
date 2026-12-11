@@ -201,7 +201,6 @@
 		3724683D47039D24908609B2 /* MihrabRotationCover.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabRotationCover.mm; path = PrayerApp/MihrabRotationCover.mm; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-PrayerApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PrayerApp.debug.xcconfig"; path = "Target Support Files/Pods-PrayerApp/Pods-PrayerApp.debug.xcconfig"; sourceTree = "<group>"; };
 		4357D33E0399B5C3770B7AA2 /* adhan_yusuf_islam.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_yusuf_islam.caf; path = PrayerApp/adhan_yusuf_islam.caf; sourceTree = "<group>"; };
-		45943F2CAF09D38D4BEF8034 /* PrayerApp-CarPlay.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; name = "PrayerApp-CarPlay.entitlements"; path = "PrayerApp/PrayerApp-CarPlay.entitlements"; sourceTree = "<group>"; };
 		48AAC76E10CD18CD2ADE11BD /* adhan_naghshbandi.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_naghshbandi.caf; path = PrayerApp/adhan_naghshbandi.caf; sourceTree = "<group>"; };
 		4B060F96DE10B3AF6B38D8B2 /* KeyCommands.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerApp/KeyCommands.swift; sourceTree = "<group>"; };
 		50389E90A42E0098E297B71D /* MihrabPdf.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabPdf.mm; path = PrayerApp/MihrabPdf.mm; sourceTree = "<group>"; };
@@ -484,7 +483,6 @@
 				90133274DEC9172C912217E1 /* MihrabCarPlay.swift */,
 				7847D9FB1718617C6C8FF786 /* MihrabCarPlay.mm */,
 				C4514D17D8BECDC315F8C7EF /* CarPlaySceneDelegate.swift */,
-				45943F2CAF09D38D4BEF8034 /* PrayerApp-CarPlay.entitlements */,
 			);
 			name = PrayerApp;
 			sourceTree = "<group>";
@@ -1030,7 +1028,6 @@
 				CLANG_ENABLE_EXPLICIT_MODULES = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = PrayerApp/PrayerApp.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "PrayerApp/PrayerApp-CarPlay.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 301;
 				DEAD_CODE_STRIPPING = YES;

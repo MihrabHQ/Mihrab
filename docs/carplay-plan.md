@@ -1,9 +1,14 @@
 # Mihrab on CarPlay
 
-Status (2026-12-11): started. Part A (no entitlement) is built. Part B (the
-app in the car) is built for the Simulator's Debug builds only, and cannot
-ship until Apple grants the CarPlay audio entitlement. Section 6 says what
-was checked.
+Status (2026-12-11): Part A (no entitlement) is built. Part B (the app in
+the car) is built, and Apple granted the CarPlay audio entitlement the same
+day (request 554MWGW29X): the app is signed with it in every build. It has
+run in the Simulator only; no device or car has seen it. Section 6 says what
+was checked. **Before the first push with it: the App ID
+`com.hassan.prayerapp` must have the capability "CarPlay Audio App (CarPlay
+framework)" switched on** (developer.apple.com › Identifiers › the App ID ›
+Capability Requests), or no profile authorises the entitlement and neither
+Xcode Cloud nor a local archive can sign the app.
 
 The Android half is docs/android-auto-plan.md; this is the same feature for
 the same person in another car, and it shares the catalogue and the code
@@ -98,11 +103,10 @@ carPlay.ts ◀── MihrabCarPlayRequest ◀───────────�
 - `Info.plist` has a second scene manifest for the iPhone
   (`UIApplicationSceneManifest~iphone`): the window scene as before, and
   the car's scene. The iPad and the Mac keep the one manifest they had.
-- The entitlement is in `PrayerApp-CarPlay.entitlements`, which only the
-  Simulator's Debug builds are signed with
-  (`CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]`, Debug). Device builds,
-  Release, TestFlight and the App Store are signed as they were, and in
-  them the car's scene is never asked for.
+- The entitlement is in `PrayerApp.entitlements`, which every build of the
+  app is signed with. (Until Apple granted it, it was in a file of its own
+  that only the Simulator's Debug builds used.) The widget, the Live
+  Activity and the Mac's `Catalyst*.entitlements` do not have it.
 - `ruby scripts/add-ios-carplay.rb` puts the files in the project; it can
   be run again.
 
@@ -111,10 +115,11 @@ carPlay.ts ◀── MihrabCarPlayRequest ◀───────────�
 1. **Request the entitlement**: developer.apple.com/contact/carplay, as an
    audio app. It asks about the organisation and the app and requires
    agreeing to the CarPlay Entitlement Addendum.
-2. When granted: add the capability to the App ID, move the key from
-   `PrayerApp-CarPlay.entitlements` into `PrayerApp.entitlements`, delete
-   the Simulator-only file and its build setting. Xcode Cloud's automatic
-   signing then picks it up.
+2. Granted 2026-12-11. The key is in `PrayerApp.entitlements` and the
+   Simulator-only file and its build setting are gone. Still to do in the
+   developer account: the capability on the App ID (see Status). Xcode
+   Cloud's automatic signing then picks it up; the local archive route
+   signs against profiles already on the Mac, which have to be made again.
 3. CarPlay apps have their own App Review guidelines (the CarPlay App
    Programming Guide): no sign-in or set-up in the car, lists not used for
    anything but browsing, the app working with the phone locked.
@@ -154,10 +159,10 @@ CarPlay display (I/O › External Displays › CarPlay), the app in Arabic:
   listen starts, and the tabs were made again for it). The lists are now
   refilled in place.
 
-And the other way round: the **Release** build for the Simulator, which is
-not signed with the entitlement, opens on the phone as it always did and
-is NOT on the car's home screen. A build without the entitlement never
-shows the car its scene.
+And the other way round, while the entitlement was the Simulator's Debug
+builds' alone: the **Release** build for the Simulator, not signed with it,
+opened on the phone as it always did and was NOT on the car's home screen.
+A build without the entitlement never shows the car its scene.
 
 The Live Activity's small family compiles and type-checks; it has not
 been SEEN: the Simulator's CarPlay display does not show the Dashboard's

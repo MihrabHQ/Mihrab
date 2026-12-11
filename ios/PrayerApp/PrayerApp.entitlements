@@ -2,6 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!--
+	  CarPlay audio app (docs/carplay-plan.md). Apple grants this per team,
+	  on request; granted 2026-12-11 (request 554MWGW29X). The App ID has to
+	  carry the capability too, or no profile authorises it and a device
+	  build cannot be signed. The widget and the Live Activity do not ask
+	  for it, and the Mac is signed with Catalyst.entitlements, which does
+	  not either.
+	-->
+	<key>com.apple.developer.carplay-audio</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.prayerapp</string>
