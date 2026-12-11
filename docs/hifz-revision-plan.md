@@ -312,7 +312,9 @@ old stock until it is updated.
   "Memorised from here to…", then the ayah it ends on.
 - **What is held, as a ground on the muṣḥaf** (`ayahMarks.ts`, `held`):
   under every other mark, 5.5% of the Hifz green by day and 11% by night;
-  `prefs.hifzTint`, on unless turned off. Not on the verse-by-verse view.
+  `prefs.hifzTint`, off unless turned on (a colour under most of a
+  hafiz's pages is not something to arrive with an update). Not on the
+  verse-by-verse view.
 - **The ranges over the ayah sheet: tried twice, not done.** A modal with
   text fields inside the sheet's modal, on Android with the keyboard up,
   takes touches about a keyboard's lift away from what it draws: a press

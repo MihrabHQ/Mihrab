@@ -558,15 +558,16 @@ describe('what is by heart, on the muṣḥaf', () => {
     expect(ayahTint(base)).toBe(NO_AYAH_TINT);
   });
 
-  it('the page asks the Hifz itself, and a switch on the Hifz page turns it off', () => {
+  it('the page asks the Hifz itself, and only once a switch on the Hifz page turns it on', () => {
     const surface = require('fs').readFileSync(require('path').join(__dirname, '../src/quran/MushafTextPageSurface.tsx'), 'utf8') as string;
-    expect(surface.match(/const heldShown = useQuranPrefs\(\)\.hifzTint !== false;/g)).toHaveLength(2);
+    expect(surface.match(/const heldShown = useQuranPrefs\(\)\.hifzTint === true;/g)).toHaveLength(2);
     expect(surface.match(/^        held,$/gm)).toHaveLength(2);
     const { coerceQuranState, DEFAULT_QURAN_STATE } = require('../src/quran/quranState');
-    expect(DEFAULT_QURAN_STATE.prefs.hifzTint).toBe(true);
-    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: { ...DEFAULT_QURAN_STATE.prefs, hifzTint: false } }).prefs.hifzTint).toBe(false);
+    // Off until asked for: nobody's muṣḥaf changes colour with an update.
+    expect(DEFAULT_QURAN_STATE.prefs.hifzTint).toBe(false);
+    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: { ...DEFAULT_QURAN_STATE.prefs, hifzTint: true } }).prefs.hifzTint).toBe(true);
     const { hifzTint: _absent, ...older } = DEFAULT_QURAN_STATE.prefs;
-    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: older }).prefs.hifzTint).toBe(true);
+    expect(coerceQuranState({ ...DEFAULT_QURAN_STATE, prefs: older }).prefs.hifzTint).toBe(false);
   });
 });
 

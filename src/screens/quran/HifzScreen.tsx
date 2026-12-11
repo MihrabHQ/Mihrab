@@ -880,7 +880,7 @@ function HifzScreenPage() {
           testID="hifz-tint"
           title={t('hifz.tint', 'Show what is by heart on the muṣḥaf')}
           help={t('hifz.tintHelp', 'A faint green under the ayahs you hold, so the gaps show.')}
-          value={quranPrefs.hifzTint !== false}
+          value={quranPrefs.hifzTint === true}
           onValueChange={next => setQuranPrefs({ hifzTint: next })}
         />
       </View>

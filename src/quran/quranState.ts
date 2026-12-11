@@ -170,8 +170,10 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     lockButton: false,
     // On unless turned off: a page being memorised from is the Arabic alone.
     hifzReviewHideCompanion: true,
-    // On unless turned off: it is a ground, fainter than any mark.
-    hifzTint: true,
+    // Off unless turned on: a colour under most pages of a hafiz's muṣḥaf
+    // is not something to arrive with an update, however faint. An aid the
+    // reader asks for, as the transliteration is.
+    hifzTint: false,
     transliteration: false,
     transliterationStyle: '',
     hideMode: 'none',
@@ -646,7 +648,7 @@ function mergeStored(raw: unknown): QuranState {
         (r.prefs as { verseOfDay?: unknown } | undefined)?.verseOfDay === true,
       hifzReviewHideCompanion:
         (r.prefs as { hifzReviewHideCompanion?: unknown } | undefined)?.hifzReviewHideCompanion !== false,
-      hifzTint: (r.prefs as { hifzTint?: unknown } | undefined)?.hifzTint !== false,
+      hifzTint: (r.prefs as { hifzTint?: unknown } | undefined)?.hifzTint === true,
       transliteration:
         (r.prefs as { transliteration?: unknown } | undefined)?.transliteration === true,
       transliterationStyle:

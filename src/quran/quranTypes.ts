@@ -465,7 +465,7 @@ export type QuranPrefs = {
   /**
    * What is by heart drawn on the muṣḥaf: a faint ground under its ayahs,
    * so a surah learned in pieces shows its gaps on the page (#157).
-   * Additive; on when absent.
+   * Additive; off when absent.
    */
   hifzTint?: boolean;
   /**

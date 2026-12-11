@@ -506,10 +506,10 @@ function GlyphPageSurface({
     [tone, accentColor],
   );
 
-  // What is by heart, as a ground under its ayahs (#157) — unless turned
-  // off on the Hifz page. Read here and not handed down: it is the same
-  // for every page, and the three readers above need know nothing of it.
-  const heldShown = useQuranPrefs().hifzTint !== false;
+  // What is by heart, as a ground under its ayahs (#157) — when turned on
+  // on the Hifz page. Read here and not handed down: it is the same for
+  // every page, and the three readers above need know nothing of it.
+  const heldShown = useQuranPrefs().hifzTint === true;
   const hifzPortions = useQuranHifz()?.portions;
   const held = heldShown ? hifzPortions : null;
   const tint = useMemo(
@@ -679,10 +679,10 @@ function UnicodePageSurface({
     [tone, accentColor],
   );
 
-  // What is by heart, as a ground under its ayahs (#157) — unless turned
-  // off on the Hifz page. Read here and not handed down: it is the same
-  // for every page, and the three readers above need know nothing of it.
-  const heldShown = useQuranPrefs().hifzTint !== false;
+  // What is by heart, as a ground under its ayahs (#157) — when turned on
+  // on the Hifz page. Read here and not handed down: it is the same for
+  // every page, and the three readers above need know nothing of it.
+  const heldShown = useQuranPrefs().hifzTint === true;
   const hifzPortions = useQuranHifz()?.portions;
   const held = heldShown ? hifzPortions : null;
   const tint = useMemo(
