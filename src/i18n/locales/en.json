@@ -676,7 +676,16 @@
     "androidAutoHelp": "Tilawah is among the media apps in your car: carry on where you stopped, choose a surah, a juz or a reciter, or ask by voice (“Play Surah Yasin”). Nothing plays until you choose it.",
     "androidAutoUnknownSources": "Installed from F-Droid or GitHub? In Android Auto’s settings on the phone, tap the version number ten times, open Developer settings from the menu and turn on “Unknown sources”.",
     "androidAutoNextPrayer": "Show the next prayer",
-    "androidAutoNextPrayerHelp": "A row at the top of Tilawah in the car with the next prayer and its time."
+    "androidAutoNextPrayerHelp": "A row at the top of Tilawah in the car with the next prayer and its time.",
+    "ishraq": "Ishraq",
+    "ishraqHelp": "When the prayer after sunrise may begin, once the sun has risen a spear's length. Off by default.",
+    "ishraqRule": "Ishraq begins",
+    "ishraqRule_altitude5": "Sun 5° above the horizon",
+    "ishraqRule_altitude5Source": "The measure used in Turkey. The latest of the three, and it follows your latitude.",
+    "ishraqRule_minutes": "{{minutes}} minutes after sunrise",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester and Darul Ifta Birmingham give 15–20 minutes.",
+    "ishraqRule_minutes15Source": "Mufti of the Federal Territories, Malaysia: 12–15 minutes.",
+    "ishraqRuleNote": "No source gives a spear's length as a number of its own; these are readings of it. Where a source gives a range, the later end is used."
   },
   "locationSetup": {
     "headline": "Set your location",
@@ -899,7 +908,9 @@
     "Subh_abbr": "Subh",
     "Jumuah": "Jumu'ah",
     "firstTimeShort": "1st to {{time}}",
-    "secondTimeShort": "2nd to {{time}}"
+    "secondTimeShort": "2nd to {{time}}",
+    "Ishraq": "Ishraq",
+    "Ishraq_abbr": "Ishr"
   },
   "placeSearch": {
     "label": "Search city or address",

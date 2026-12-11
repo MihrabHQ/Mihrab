@@ -38,6 +38,7 @@ import { SettingsPage } from '../SettingsPage';
  *  the same rule the home screen uses for which rows exist. */
 const EXTRA_ROWS = [
   ['Sunrise', 'sunriseEnabled'],
+  ['Ishraq', 'ishraqEnabled'],
   ['Midnight', 'islamicMidnightEnabled'],
   ['Firstthird', 'firstThirdEnabled'],
   ['Lastthird', 'lastThirdEnabled'],

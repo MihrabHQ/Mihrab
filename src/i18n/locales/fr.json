@@ -677,7 +677,16 @@
     "androidAutoHelp": "Tilawah figure parmi les applications multimédias de votre voiture : reprenez là où vous vous étiez arrêté, choisissez une sourate, un juz ou un récitateur, ou demandez à la voix (« Joue la sourate Yasin »). Rien ne se lance tant que vous ne l’avez pas choisi.",
     "androidAutoUnknownSources": "Installée depuis F-Droid ou GitHub ? Dans les paramètres d’Android Auto sur le téléphone, touchez dix fois le numéro de version, ouvrez les Paramètres développeur dans le menu et activez « Sources inconnues ».",
     "androidAutoNextPrayer": "Afficher la prochaine prière",
-    "androidAutoNextPrayerHelp": "Une ligne en haut de Tilawah dans la voiture avec la prochaine prière et son heure."
+    "androidAutoNextPrayerHelp": "Une ligne en haut de Tilawah dans la voiture avec la prochaine prière et son heure.",
+    "ishraq": "Ichrâq",
+    "ishraqHelp": "Le moment où la prière après le lever du soleil peut commencer : quand le soleil s'est élevé d'une longueur de lance. Désactivé par défaut.",
+    "ishraqRule": "L'Ichrâq commence",
+    "ishraqRule_altitude5": "Soleil à 5° au-dessus de l'horizon",
+    "ishraqRule_altitude5Source": "La mesure utilisée en Turquie. La plus tardive des trois, et elle suit votre latitude.",
+    "ishraqRule_minutes": "{{minutes}} minutes après le lever du soleil",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester et Darul Ifta Birmingham donnent 15 à 20 minutes.",
+    "ishraqRule_minutes15Source": "Mufti des Territoires fédéraux, Malaisie : 12 à 15 minutes.",
+    "ishraqRuleNote": "Aucune source ne donne la longueur de lance comme un chiffre en soi ; ce sont des lectures. Quand une source donne une fourchette, on retient la borne la plus tardive."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",
@@ -900,7 +909,9 @@
     "Subh_abbr": "Sobh",
     "Jumuah": "Joumou'a",
     "firstTimeShort": "1er jusqu'à {{time}}",
-    "secondTimeShort": "2e jusqu'à {{time}}"
+    "secondTimeShort": "2e jusqu'à {{time}}",
+    "Ishraq": "Ichrâq",
+    "Ishraq_abbr": "Ichr"
   },
   "placeSearch": {
     "label": "Rechercher une ville ou une adresse",

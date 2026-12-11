@@ -134,6 +134,8 @@ export type NotificationsSlice = Pick<
   | 'islamicMidnightEnabled'
   | 'lastThirdEnabled'
   | 'firstThirdEnabled'
+  | 'ishraqEnabled'
+  | 'ishraqRule'
   | 'malikiSecondTimesEnabled'
   | 'endOfDayLogReminderEnabled'
   | 'ramadanAskNotify'
@@ -448,6 +450,8 @@ export function PrayerSettingsProvider({
       islamicMidnightEnabled: settings.islamicMidnightEnabled,
       lastThirdEnabled: settings.lastThirdEnabled,
       firstThirdEnabled: settings.firstThirdEnabled,
+      ishraqEnabled: settings.ishraqEnabled,
+      ishraqRule: settings.ishraqRule,
       malikiSecondTimesEnabled: settings.malikiSecondTimesEnabled,
       endOfDayLogReminderEnabled: settings.endOfDayLogReminderEnabled,
       ramadanAskNotify: settings.ramadanAskNotify,
@@ -492,6 +496,8 @@ export function PrayerSettingsProvider({
       settings.islamicMidnightEnabled,
       settings.lastThirdEnabled,
       settings.firstThirdEnabled,
+      settings.ishraqEnabled,
+      settings.ishraqRule,
       settings.malikiSecondTimesEnabled,
       settings.endOfDayLogReminderEnabled,
       settings.ramadanAskNotify,

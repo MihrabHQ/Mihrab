@@ -44,6 +44,7 @@ export function tintForNextPrayerName(name: string): TimeOfDayTint {
       return 'night'; // pre-Fajr is the deepest night
     case 'Sunrise':
       return 'fajr';
+    case 'Ishraq':
     case 'Dhuhr':
       return 'sunrise';
     case 'Asr':

@@ -676,7 +676,16 @@
     "androidAutoHelp": "诵读已出现在车载媒体应用中：从上次停下的地方继续，选择章、卷或诵读者，或用语音请求（“播放雅辛章”）。在您选择之前不会播放任何内容。",
     "androidAutoUnknownSources": "从 F-Droid 或 GitHub 安装？在手机的 Android Auto 设置中，连续点按版本号十次，从菜单打开“开发者设置”，然后开启“未知来源”。",
     "androidAutoNextPrayer": "显示下一次礼拜",
-    "androidAutoNextPrayerHelp": "车内诵读页顶部的一行，显示下一次礼拜及其时间。"
+    "androidAutoNextPrayerHelp": "车内诵读页顶部的一行，显示下一次礼拜及其时间。",
+    "ishraq": "伊什拉克",
+    "ishraqHelp": "日出后的礼拜何时可以开始：太阳升起一矛之高时。默认关闭。",
+    "ishraqRule": "伊什拉克开始于",
+    "ishraqRule_altitude5": "太阳高于地平线 5°",
+    "ishraqRule_altitude5Source": "土耳其采用的标准。三者中最晚，并随你所在的纬度变化。",
+    "ishraqRule_minutes": "日出后 {{minutes}} 分钟",
+    "ishraqRule_minutes20Source": "德奥班德经学院（Darul Uloom Deoband）。莱斯特与伯明翰的教法解答机构给出 15–20 分钟。",
+    "ishraqRule_minutes15Source": "马来西亚联邦直辖区穆夫提：12–15 分钟。",
+    "ishraqRuleNote": "没有哪个来源把一矛之高定为确切数字；这些都是对它的解读。来源给出范围时，取较晚的一端。"
   },
   "locationSetup": {
     "headline": "设置您的位置",
@@ -899,7 +908,9 @@
     "Subh_abbr": "晨礼",
     "Jumuah": "主麻",
     "firstTimeShort": "首选至 {{time}}",
-    "secondTimeShort": "必要至 {{time}}"
+    "secondTimeShort": "必要至 {{time}}",
+    "Ishraq": "伊什拉克",
+    "Ishraq_abbr": "伊什"
   },
   "placeSearch": {
     "label": "搜索城市或地址",

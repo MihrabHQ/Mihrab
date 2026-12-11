@@ -779,18 +779,29 @@ struct WidgetPayload: Codable {
   var nextPrayerText: String? { nextPrayerDisplay ?? nextPrayerTime }
 
   var displayRows: [Row] {
-    guard let sr = sunriseRow else { return rows }
     var out = rows
     // Splice Sunrise at index 1 (after Fajr) — matches the JS spec
     // and the Android layout. If Fajr happens to be missing for any
     // reason, fall back to prepending so Sunrise is at least visible.
-    if !out.isEmpty {
-      out.insert(sr, at: 1)
-    } else {
-      out.insert(sr, at: 0)
+    var at = out.isEmpty ? 0 : 1
+    if let sr = sunriseRow {
+      out.insert(sr, at: at)
+      at += 1
     }
+    // Ishrāq (issue #157) rides with the night marks in `extraRows` and is
+    // drawn where it falls: after Sunrise, or after Fajr without it.
+    if let ishraq = ishraqRow { out.insert(ishraq, at: at) }
     return out
   }
+
+  /// Ishrāq, when the user has turned it on — the one extra row that is
+  /// not a night mark (EXTRA_ROW_KEYS in buildWidgetPayload.ts).
+  var ishraqRow: Row? { (extraRows ?? []).first { $0.key == WidgetPayload.ishraqKey } }
+
+  /// The night marks alone: `extraRows` without Ishrāq, which `displayRows` draws.
+  var nightRows: [Row] { (extraRows ?? []).filter { $0.key != WidgetPayload.ishraqKey } }
+
+  static let ishraqKey = "Ishraq"
 }
 
 // MARK: - Decoding that fails one block at a time
@@ -1613,7 +1624,8 @@ struct PrayerWidgetEntryView: View {
         // which omitted Sunrise on iOS (Android already merged it in).
         VStack(spacing: 0) {
           ForEach(Array(p.displayRows.enumerated()), id: \.offset) { _, r in
-            let isSunrise = r.key == "Sunrise"
+            // Sunrise and Ishrāq: on the card, without competing with the salāh.
+            let isSunrise = r.key == "Sunrise" || r.key == WidgetPayload.ishraqKey
             let label = r.abbr ?? r.key
             let currentNextKey = entry.dynamicNextKey ?? p.nextKey
             let highlight = currentNextKey == r.key
@@ -1856,7 +1868,7 @@ struct PrayerWidgetEntryView: View {
           // Islamic Midnight and the Last Third, when the user has asked
           // for them. Never highlighted: they are on this card because the
           // night matters, not because either is what comes next.
-          ForEach(Array((p.extraRows ?? []).enumerated()), id: \.offset) { _, r in
+          ForEach(Array(p.nightRows.enumerated()), id: \.offset) { _, r in
             largeRow(r, highlight: false, secondary: true)
           }
         }
@@ -1893,7 +1905,10 @@ struct PrayerWidgetEntryView: View {
     secondary: Bool = false
   ) -> some View {
     let isSunrise = r.key == "Sunrise"
-    let muted = isSunrise || secondary
+    // Ishrāq sits in the list under Sunrise, muted as Sunrise is, and with
+    // its name: there is a line's width for it here.
+    let isIshraq = r.key == WidgetPayload.ishraqKey
+    let muted = isSunrise || isIshraq || secondary
     let col = rowColor(highlight: highlight, secondary: muted)
     ZStack(alignment: .leading) {
       if highlight {
@@ -1909,7 +1924,7 @@ struct PrayerWidgetEntryView: View {
         // salāh list and a long word there breaks the rhythm. The night rows
         // sit under it with a full-width line to themselves, so they get the
         // real name — "Qiyam" alone would not tell you what it is the time of.
-        Text(isSunrise ? (r.abbr ?? r.key) : (secondary ? (r.name ?? r.key) : r.key))
+        Text(isSunrise ? (r.abbr ?? r.key) : (secondary || isIshraq ? (r.name ?? r.key) : r.key))
           .font(.system(size: secondary ? 12 : 14, weight: highlight ? .semibold : .regular))
           .foregroundStyle(col)
           .frame(maxWidth: .infinity, alignment: .leading)

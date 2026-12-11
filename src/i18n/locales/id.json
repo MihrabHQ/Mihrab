@@ -676,7 +676,16 @@
     "androidAutoHelp": "Tilawah ada di antara aplikasi media di mobil Anda: lanjutkan dari tempat Anda berhenti, pilih surah, juz atau qari, atau minta dengan suara (“Putar Surah Yasin”). Tidak ada yang diputar sebelum Anda memilihnya.",
     "androidAutoUnknownSources": "Dipasang dari F-Droid atau GitHub? Di pengaturan Android Auto pada ponsel, ketuk nomor versi sepuluh kali, buka Setelan developer dari menu, lalu aktifkan “Sumber tidak dikenal”.",
     "androidAutoNextPrayer": "Tampilkan salat berikutnya",
-    "androidAutoNextPrayerHelp": "Satu baris di bagian atas Tilawah di mobil berisi salat berikutnya dan waktunya."
+    "androidAutoNextPrayerHelp": "Satu baris di bagian atas Tilawah di mobil berisi salat berikutnya dan waktunya.",
+    "ishraq": "Isyraq",
+    "ishraqHelp": "Kapan salat setelah matahari terbit boleh dimulai: saat matahari telah naik setinggi tombak. Nonaktif secara default.",
+    "ishraqRule": "Isyraq dimulai",
+    "ishraqRule_altitude5": "Matahari 5° di atas ufuk",
+    "ishraqRule_altitude5Source": "Ukuran yang dipakai di Turki. Yang paling akhir dari ketiganya, dan mengikuti lintang Anda.",
+    "ishraqRule_minutes": "{{minutes}} menit setelah matahari terbit",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester dan Darul Ifta Birmingham menyebut 15–20 menit.",
+    "ishraqRule_minutes15Source": "Mufti Wilayah Persekutuan, Malaysia: 12–15 menit.",
+    "ishraqRuleNote": "Tidak ada sumber yang menyebut tinggi tombak sebagai angka tersendiri; ini adalah penafsirannya. Jika sumber memberi rentang, yang dipakai adalah batas yang lebih akhir."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",
@@ -899,7 +908,9 @@
     "Subh_abbr": "Subuh",
     "Jumuah": "Jumat",
     "firstTimeShort": "Ke-1 s.d. {{time}}",
-    "secondTimeShort": "Ke-2 s.d. {{time}}"
+    "secondTimeShort": "Ke-2 s.d. {{time}}",
+    "Ishraq": "Isyraq",
+    "Ishraq_abbr": "Isyr"
   },
   "placeSearch": {
     "label": "Cari kota atau alamat",

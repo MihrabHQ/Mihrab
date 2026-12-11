@@ -17,6 +17,7 @@ import { DEFAULT_GARMIN_WATCH, type GarminWatchSettings } from './garminWatch';
 import type { ClockFormat } from '../utils/clockFormat';
 import type { DhikrReminder } from '../dhikr/dhikrReminders';
 import { DEFAULT_READING_SCALE } from '../theme/readingText';
+import { DEFAULT_ISHRAQ_RULE, type IshraqRule } from '../prayer/ishraqRule';
 
 export type LocationMode = 'automatic' | 'manual';
 
@@ -729,6 +730,13 @@ export type PrayerAppSettings = {
   lastThirdEnabled: boolean;
   firstThirdEnabled: boolean;
   /**
+   * Ishrāq — when the prayer after sunrise may begin (issue #157). Defaults
+   * OFF. It sits after Sunrise, and `ishraqRule` says whose reading of "a
+   * spear's length" the time follows (`prayer/ishraqTime.ts`).
+   */
+  ishraqEnabled: boolean;
+  ishraqRule: IshraqRule;
+  /**
    * COUNT A DAY FROM MAGHRIB, NOT FROM MIDNIGHT. Defaults OFF.
    *
    * The Islamic day begins at sunset, which is how a khatmah read in
@@ -1077,6 +1085,8 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   islamicMidnightEnabled: false,
   lastThirdEnabled: false,
   firstThirdEnabled: false,
+  ishraqEnabled: false,
+  ishraqRule: DEFAULT_ISHRAQ_RULE,
   // Off: the calendar day, which is what every version before this did.
   islamicDayFromMaghrib: false,
   malikiSecondTimesEnabled: false,

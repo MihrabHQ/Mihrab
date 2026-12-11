@@ -19,7 +19,7 @@ import { getEffectiveDataProvider } from '../settings/effectiveProvider';
 import { useTableFallback } from '../hooks/useTableFallback';
 import { useMethodCurrency } from '../hooks/useMethodCurrency';
 import { methodCurrencyNote } from '../prayer/methodCurrencyNote';
-import { DISPLAY_ORDER } from '../types/prayer';
+import { TABLE_COLUMNS } from '../types/prayer';
 import { injectNightTimes } from '../utils/nightTimes';
 import { injectDaruriTimes } from '../prayer/daruriTimes';
 import { formatLocalDate } from '../utils/date';
@@ -233,7 +233,7 @@ export function MonthTimesScreen() {
 
   // Abbreviated column headers from localized prayer names
   const colHeaders = useMemo(
-    () => DISPLAY_ORDER.map(key => t(`prayer.${key}`).slice(0, 3)),
+    () => TABLE_COLUMNS.map(key => t(`prayer.${key}`).slice(0, 3)),
     [t],
   );
 

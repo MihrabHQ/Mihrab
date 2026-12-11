@@ -5,7 +5,7 @@ import { memo, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
-import { DISPLAY_ORDER, OPTIONAL_TIME_KEYS } from '../../types/prayer';
+import { TABLE_COLUMNS, OPTIONAL_TIME_KEYS } from '../../types/prayer';
 import { makeClockFormatter } from '../../utils/clockFormat';
 
 /**
@@ -170,7 +170,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
             </Text>
           </View>
           <View style={[styles.cellSubRow, { flexDirection: dir }]}>
-            {DISPLAY_ORDER.map((key, idx) => {
+            {TABLE_COLUMNS.map((key, idx) => {
               const salah = IS_SALAH(key);
               return (
                 <View
@@ -179,7 +179,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
                     styles.cellSubCol,
                     {
                       borderEndWidth:
-                        idx === DISPLAY_ORDER.length - 1 ? 0 : 1,
+                        idx === TABLE_COLUMNS.length - 1 ? 0 : 1,
                       borderColor: TABLE_BORDER,
                       backgroundColor: salah
                         ? SALAH_HEADER_BG
@@ -290,7 +290,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
                   borderEndWidth: 0,
                 },
               ]}>
-              {DISPLAY_ORDER.map((key, idx) => {
+              {TABLE_COLUMNS.map((key, idx) => {
                 const raw = row.timings[key];
                 const timeStr = raw ? clock(raw) : '—';
                 const salah = IS_SALAH(key);
@@ -301,7 +301,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
                       styles.cellSubCol,
                       {
                         borderEndWidth:
-                          idx === DISPLAY_ORDER.length - 1 ? 0 : 1,
+                          idx === TABLE_COLUMNS.length - 1 ? 0 : 1,
                         borderColor: TABLE_BORDER,
                         justifyContent: 'center',
                         backgroundColor: salah ? undefined : '#00000006',

@@ -378,6 +378,36 @@ export function solarDaruriBoundaries(
 }
 
 /**
+ * When the sun stands `altitude` degrees above the horizon on its way UP,
+ * on one local day at one place — Ishrāq's measure (`ishraqTime.ts`).
+ *
+ * Here because the engine is: one deep import, one place to fix. Geometric,
+ * as *iṣfirār* is at the other end of the day. Nothing on a day without a
+ * sunrise, and nothing where the sun never climbs that high — above the
+ * Arctic Circle in winter it rises and does not reach five degrees.
+ */
+export function morningAltitudeClock(
+  date: Date,
+  latitude: number,
+  longitude: number,
+  altitude: number,
+  clock?: string | null,
+): string | undefined {
+  if (!SolarTime) return undefined;
+  const solar = new SolarTime(date, { latitude, longitude });
+  if (!Number.isFinite(solar.sunrise)) return undefined;
+  return localClock(
+    utcDateFromHours(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      solar.hourAngle(altitude, false),
+    ),
+    clock,
+  );
+}
+
+/**
  * Minutes since local midnight, or null for anything that is not a
  * clock. Provider rows have been through `validateTimings`, but the
  * boundaries are built from them and a provider that slipped once

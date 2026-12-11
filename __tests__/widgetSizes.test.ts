@@ -35,9 +35,9 @@ describe('the prayer rows — issue #31', () => {
     expect(prayer).not.toMatch(/R\.id\.widget_col_/);
   });
 
-  it('makes room for all nine rows in the list', () => {
-    // Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha and the three night marks.
-    expect(prayer).toMatch(/private const val LIST_SLOTS = 9/);
+  it('makes room for all ten rows in the list', () => {
+    // Fajr, Sunrise, Ishrāq, Dhuhr, Asr, Maghrib, Isha and the three night marks.
+    expect(prayer).toMatch(/private const val LIST_SLOTS = 10/);
     expect(prayer).toMatch(/val shown = m\.rows\.take\(LIST_SLOTS\)/);
   });
 
@@ -45,9 +45,20 @@ describe('the prayer rows — issue #31', () => {
     expect(prayer).toMatch(/for \(\(i, r\) in shown\.withIndex\(\)\)/);
   });
 
-  it('sizes the strip’s times for six columns, not nine', () => {
+  it('sizes the strip’s times for six columns, not nine — and a seventh only for Ishrāq', () => {
     expect(prayer).toMatch(/private const val STRIP_COLUMNS = 6/);
-    expect(prayer).toMatch(/val columns = m\.rows\.take\(STRIP_COLUMNS\)/);
+    expect(prayer).toMatch(
+      /fun stripColumns\(m: Model\): Int = STRIP_COLUMNS \+ m\.rows\.count \{ DayMarks\.isIshraq\(it\.key\) \}/,
+    );
+    expect(prayer).toMatch(/val columns = m\.rows\.take\(stripColumns\(m\)\)/);
+    // Nothing takes a bare six any more: a strip with Ishrāq would lose Isha.
+    expect(prayer).not.toMatch(/take\(STRIP_COLUMNS\)/);
+  });
+
+  it('draws Ishrāq after Sunrise and the night marks last', () => {
+    expect(prayer).toMatch(
+      /day\.prayers\.take\(1\) \+ listOfNotNull\(day\.sunrise\) \+ ishraq \+ day\.prayers\.drop\(1\) \+ nightMarks/,
+    );
   });
 });
 

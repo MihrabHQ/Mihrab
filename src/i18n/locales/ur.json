@@ -676,7 +676,16 @@
     "androidAutoHelp": "تلاوت آپ کی گاڑی کی میڈیا ایپس میں موجود ہے: جہاں رکے تھے وہیں سے جاری رکھیں، کوئی سورت، پارہ یا قاری منتخب کریں، یا آواز سے کہیں (“Play Surah Yasin”)۔ جب تک آپ منتخب نہ کریں، کچھ نہیں چلتا۔",
     "androidAutoUnknownSources": "F-Droid یا GitHub سے انسٹال کیا ہے؟ فون پر Android Auto کی ترتیبات میں ورژن نمبر پر دس بار ٹیپ کریں، مینو سے Developer settings کھولیں اور “Unknown sources” آن کریں۔",
     "androidAutoNextPrayer": "اگلی نماز دکھائیں",
-    "androidAutoNextPrayerHelp": "گاڑی میں تلاوت کے اوپر اگلی نماز اور اس کے وقت کی ایک سطر۔"
+    "androidAutoNextPrayerHelp": "گاڑی میں تلاوت کے اوپر اگلی نماز اور اس کے وقت کی ایک سطر۔",
+    "ishraq": "اشراق",
+    "ishraqHelp": "طلوعِ آفتاب کے بعد کی نماز کب شروع ہو سکتی ہے: جب سورج ایک نیزے کے برابر بلند ہو جائے۔ بطورِ طے شدہ بند۔",
+    "ishraqRule": "اشراق کا آغاز",
+    "ishraqRule_altitude5": "سورج افق سے 5° اوپر",
+    "ishraqRule_altitude5Source": "ترکی میں رائج پیمانہ۔ تینوں میں سب سے دیر کا، اور یہ آپ کے عرض بلد کے مطابق بدلتا ہے۔",
+    "ishraqRule_minutes": "طلوعِ آفتاب کے {{minutes}} منٹ بعد",
+    "ishraqRule_minutes20Source": "دارالعلوم دیوبند۔ دارالافتاء لیسٹر اور دارالافتاء برمنگھم 15–20 منٹ بتاتے ہیں۔",
+    "ishraqRule_minutes15Source": "مفتیِ وفاقی علاقہ جات، ملائیشیا: 12–15 منٹ۔",
+    "ishraqRuleNote": "کوئی ماخذ نیزے کی مقدار کو بذاتِ خود کسی عدد میں نہیں بتاتا؛ یہ اس کی تعبیریں ہیں۔ جہاں ماخذ ایک حد بتائے، وہاں بعد والا وقت لیا جاتا ہے۔"
   },
   "locationSetup": {
     "headline": "اپنا مقام متعین کریں۔",
@@ -899,7 +908,9 @@
     "Subh_abbr": "صبح",
     "Jumuah": "جمعہ",
     "firstTimeShort": "پہلا {{time}} تک",
-    "secondTimeShort": "دوسرا {{time}} تک"
+    "secondTimeShort": "دوسرا {{time}} تک",
+    "Ishraq": "اشراق",
+    "Ishraq_abbr": "اشراق"
   },
   "placeSearch": {
     "label": "شہر یا پتہ تلاش کریں۔",

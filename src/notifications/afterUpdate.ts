@@ -31,6 +31,7 @@ import { loadSettings } from '../settings/storage';
 import { resolveAppPalette } from '../theme/appPalette';
 import { activeClock } from '../utils/activeClock';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
+import { injectIshraq } from '../prayer/ishraqTime';
 import type { TimingsMap } from '../types/prayer';
 import { addDays } from '../utils/prayerTimes';
 import {
@@ -103,9 +104,21 @@ export async function resyncPrayerAlertsFromStorage(
   );
   if (raw.length === 0) return false;
   // Unfiltered: Fajr ends at sunrise whether or not its row is shown.
-  const windowWeek = injectNightTimes(
-    raw.map(day =>
-      applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+  // Ishrāq, where it is on — before the filter, as it follows Sunrise
+  // whether or not Sunrise is shown (`prayer/ishraqTime.ts`).
+  const withIshraq = (days: TimingsMap[], start: Date) =>
+    settings.ishraqEnabled
+      ? injectIshraq(days, start, settings.ishraqRule, {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        })
+      : days;
+  const windowWeek = withIshraq(
+    injectNightTimes(
+      raw.map(day =>
+        applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+      ),
+      now,
     ),
     now,
   );
@@ -136,7 +149,7 @@ export async function resyncPrayerAlertsFromStorage(
       ),
       addDays(now, -1),
     );
-    const shown = filterOptionalTimes(y, {
+    const shown = filterOptionalTimes(withIshraq([y], addDays(now, -1))[0], {
       Sunrise: settings.sunriseEnabled,
       Midnight: settings.islamicMidnightEnabled,
       Lastthird: settings.lastThirdEnabled,

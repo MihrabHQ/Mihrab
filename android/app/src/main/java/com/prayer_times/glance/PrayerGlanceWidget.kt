@@ -41,6 +41,7 @@ import com.prayer_times.PrayerWidgetDisplay
 import com.prayer_times.PrayerWidgetProvider
 import com.prayer_times.R
 import com.prayer_times.WidgetRefreshHeadlessService
+import com.prayer_times.contract.DayMarks
 import com.prayer_times.contract.WallClock
 import com.prayer_times.contract.WidgetContract
 import com.prayer_times.contract.WidgetPayloadV1
@@ -257,7 +258,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
 
   /** The times' segment: the row of six and the night marks under it (`slack` above and below the row). */
   private fun tableDp(context: Context, m: Model, timeSp: Float, slack: Int, top: Int = 8): Float =
-    (top + slack) + 4 + rowDp(context, 9f, true, *m.rows.take(STRIP_COLUMNS).map { rowLabel(it) }.toTypedArray()) +
+    (top + slack) + 4 + rowDp(context, 9f, true, *m.rows.take(stripColumns(m)).map { rowLabel(it) }.toTypedArray()) +
       rowDp(context, timeSp, true, "00:00") + 4 + slack +
       (m.night?.let { 4 + rowDp(context, 11f, false, it.left, it.mid, it.right) } ?: 0f)
 
@@ -289,7 +290,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
   private fun stripPlan(context: Context, m: Model, size: CardSize): StripPlan {
     val d = m.display
     val h = size.heightDp
-    val columns = m.rows.take(STRIP_COLUMNS)
+    val columns = m.rows.take(stripColumns(m))
     val columnDp = (size.widthDp - insetDp(context, size)).toFloat() / columns.size.coerceAtLeast(1) - TIME_GUTTER_DP
     val baseSp = fitTimesSp(context, columns.map { it.minutes }, m.clock, columnDp, TIME_MAX_SP, TIME_MIN_SP)
     val timeSp = scaledClockSp(context, columns.map { it.minutes }, m.clock, baseSp, d.timeScale, if (size.widthDp > 0) columnDp else 0f)
@@ -344,8 +345,11 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
     display: PrayerWidgetDisplay,
   ): Model {
     val day = s.table
-    // Fajr, Sunrise, Dhuhr … Isha, then the night marks the user turned on.
-    val rows = day.prayers.take(1) + listOfNotNull(day.sunrise) + day.prayers.drop(1) + day.extras
+    // Fajr, Sunrise, Ishrāq where it is on, Dhuhr … Isha, then the night
+    // marks the user turned on. Ishrāq rides with the night marks in
+    // `extras` and is drawn where it falls (DayMarks).
+    val (ishraq, nightMarks) = day.extras.partition { DayMarks.isIshraq(it.key) }
+    val rows = day.prayers.take(1) + listOfNotNull(day.sunrise) + ishraq + day.prayers.drop(1) + nightMarks
     val next = s.next
     val describesToday = GlancePayload.describesToday(p, now)
     val dayLabel = day.label.trim().ifEmpty { s.shown.label.trim() }
@@ -461,10 +465,13 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
 
   private fun rowColor(m: Model, r: WidgetContract.Row): Int = when {
     m.nextKey != null && m.nextKey == r.key -> m.colors.accent
-    // Sunrise and the night marks on the card without competing with the ṣalāh.
-    r.key.equals("Sunrise", ignoreCase = true) || isNightKey(r.key) -> m.display.muted
+    // Sunrise, Ishrāq and the night marks on the card without competing with the ṣalāh.
+    r.key.equals("Sunrise", ignoreCase = true) || DayMarks.isIshraq(r.key) || isNightKey(r.key) -> m.display.muted
     else -> m.display.text
   }
+
+  /** The times' row: the six, and a seventh column while Ishrāq is on. */
+  private fun stripColumns(m: Model): Int = STRIP_COLUMNS + m.rows.count { DayMarks.isIshraq(it.key) }
 
   private fun rowLabel(r: WidgetContract.Row) = r.name.trim().ifEmpty { r.abbr.trim() }.ifEmpty { r.key }
 
@@ -647,7 +654,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
     val slack = if (h <= 0 || practice != null || centreTimes) 0
     else ((h - budget) / 2).coerceIn(0, STRIP_SLACK_CAP_DP)
     val showFoot = plan.showFoot
-    val columns = m.rows.take(STRIP_COLUMNS)
+    val columns = m.rows.take(stripColumns(m))
     val timeSp = plan.timeSp
     // THE HEIGHT A LAYOUT IS DRAWN FOR IS NOT THE HEIGHT IT IS SHOWN AT.
     // The strip is composed for a ladder of heights (STRETCHABLE_SIZES) and
@@ -887,7 +894,7 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
       if (d.showTable) {
         DirColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight().padding(top = 6.dp)) {
           for ((i, r) in shown.withIndex()) {
-            val night = i >= STRIP_COLUMNS
+            val night = i >= stripColumns(m)
             val color = rowColor(m, r)
             val highlight = m.nextKey != null && m.nextKey == r.key
             val box = GlanceModifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 3.dp)
@@ -981,8 +988,8 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
     private const val MAX_GRID_DAYS = 210
     private const val STRIP_COLUMNS = 6
 
-    /** Sunrise, the five and the three night marks. */
-    private const val LIST_SLOTS = 9
+    /** Sunrise, Ishrāq, the five and the three night marks. */
+    private const val LIST_SLOTS = 10
     private const val TIME_MAX_SP = 17f
     private const val TIME_MIN_SP = 10f
     private const val TIME_GUTTER_DP = 6f

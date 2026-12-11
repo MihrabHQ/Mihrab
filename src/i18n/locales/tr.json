@@ -676,7 +676,16 @@
     "androidAutoHelp": "Tilavet, arabanızdaki medya uygulamaları arasında: kaldığınız yerden devam edin, bir sure, cüz veya kâri seçin ya da sesle isteyin (“Yasin Suresi’ni çal”). Siz seçmeden hiçbir şey çalmaz.",
     "androidAutoUnknownSources": "F-Droid veya GitHub’dan mı yüklediniz? Telefonda Android Auto ayarlarında sürüm numarasına on kez dokunun, menüden Geliştirici ayarlarını açın ve “Bilinmeyen kaynaklar”ı etkinleştirin.",
     "androidAutoNextPrayer": "Sonraki namazı göster",
-    "androidAutoNextPrayerHelp": "Arabada Tilavet’in en üstünde sonraki namazı ve vaktini gösteren bir satır."
+    "androidAutoNextPrayerHelp": "Arabada Tilavet’in en üstünde sonraki namazı ve vaktini gösteren bir satır.",
+    "ishraq": "İşrak",
+    "ishraqHelp": "Güneş doğduktan sonraki namazın kılınabileceği vakit: güneş bir mızrak boyu yükseldiğinde. Varsayılan olarak kapalı.",
+    "ishraqRule": "İşrak başlangıcı",
+    "ishraqRule_altitude5": "Güneş ufkun 5° üzerinde",
+    "ishraqRule_altitude5Source": "Türkiye'de kullanılan ölçü. Üçünün en geç olanı ve bulunduğunuz enleme göre değişir.",
+    "ishraqRule_minutes": "Güneş doğduktan {{minutes}} dakika sonra",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester ve Darul Ifta Birmingham 15–20 dakika der.",
+    "ishraqRule_minutes15Source": "Malezya Federal Bölgeler Müftülüğü: 12–15 dakika.",
+    "ishraqRuleNote": "Hiçbir kaynak mızrak boyunu kendi başına bir sayı olarak vermez; bunlar onun yorumlarıdır. Bir kaynak aralık verdiğinde geç olan uç alınır."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",
@@ -899,7 +908,9 @@
     "Subh_abbr": "Sabah",
     "Jumuah": "Cuma",
     "firstTimeShort": "1. {{time}} kadar",
-    "secondTimeShort": "2. {{time}} kadar"
+    "secondTimeShort": "2. {{time}} kadar",
+    "Ishraq": "İşrak",
+    "Ishraq_abbr": "İşrak"
   },
   "placeSearch": {
     "label": "Şehir veya adres arayın",

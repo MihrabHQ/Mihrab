@@ -170,7 +170,7 @@ module.exports = {
         [
           'extras',
           t.list(t.ref('Row'), { default: [] }),
-          'The night marks the user turned on — Islamic Midnight, the Last Third, the First Third — as the app groups them with this day.',
+          'The extra rows the user turned on — Ishrāq, and the night marks: Islamic Midnight, the Last Third, the First Third — as the app groups them with this day. A renderer with room draws Ishrāq after Sunrise.',
         ],
         [
           'estimated',

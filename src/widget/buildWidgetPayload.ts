@@ -94,8 +94,14 @@ export const WIDGET_ROW_KEYS = [
 export type WidgetPrayerKey = (typeof WIDGET_ROW_KEYS)[number];
 
 /**
- * Optional non-salāh night rows (Islamic Midnight / Last Third / First
- * Third). Sunrise has its own dedicated slot.
+ * The optional rows that are not Sunrise: Ishrāq, and the night marks
+ * (Islamic Midnight / Last Third / First Third). Sunrise has its own
+ * dedicated slot.
+ *
+ * Ishrāq rides here and not in a slot of its own because this list is
+ * already what every native reader counts down to, wakes for and offers
+ * an alert button on; a renderer with room for it draws it after Sunrise
+ * (it knows the key), and one without still names it when it is next.
  *
  * Every surface carries these now, rows and countdown alike. The widget had
  * them stripped upstream at first, and then carried as rows a headline was
@@ -104,7 +110,7 @@ export type WidgetPrayerKey = (typeof WIDGET_ROW_KEYS)[number];
  * widget beside them count down to something else. A toggle means one thing
  * everywhere or it means nothing.
  */
-export const EXTRA_ROW_KEYS = ['Midnight', 'Lastthird', 'Firstthird'] as const;
+export const EXTRA_ROW_KEYS = ['Ishraq', 'Midnight', 'Lastthird', 'Firstthird'] as const;
 
 /**
  * Every key that can become `nextKey` — and so every key the Live
@@ -392,8 +398,8 @@ export function buildWidgetPayload(
     }
   }
 
-  // nextKey is a salāh key, 'Sunrise', or a night time
-  // (Midnight/Lastthird/Firstthird) — whichever the clock says comes next.
+  // nextKey is a salāh key, 'Sunrise', or one of the extra rows
+  // (Ishraq/Midnight/Lastthird/Firstthird) — whichever the clock says comes next.
   const nextKey =
     next &&
     ((WIDGET_ROW_KEYS as readonly string[]).includes(next.name) ||

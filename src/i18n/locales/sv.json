@@ -676,7 +676,16 @@
     "androidAutoHelp": "Tilawah finns bland medieapparna i bilen: fortsätt där du slutade, välj en sura, en juz eller en recitatör, eller be med rösten (”Spela Surah Yasin”). Inget spelas förrän du väljer det.",
     "androidAutoUnknownSources": "Installerad från F-Droid eller GitHub? Öppna Android Autos inställningar på telefonen, tryck tio gånger på versionsnumret, öppna Utvecklarinställningar i menyn och slå på ”Okända källor”.",
     "androidAutoNextPrayer": "Visa nästa bön",
-    "androidAutoNextPrayerHelp": "En rad överst i Tilawah i bilen med nästa bön och dess tid."
+    "androidAutoNextPrayerHelp": "En rad överst i Tilawah i bilen med nästa bön och dess tid.",
+    "ishraq": "Ishraq",
+    "ishraqHelp": "När bönen efter soluppgången får börja, när solen har stigit en spjutlängd. Av som standard.",
+    "ishraqRule": "Ishraq börjar",
+    "ishraqRule_altitude5": "Solen 5° över horisonten",
+    "ishraqRule_altitude5Source": "Måttet som används i Turkiet. Den senaste av de tre, och den följer din breddgrad.",
+    "ishraqRule_minutes": "{{minutes}} minuter efter soluppgången",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester och Darul Ifta Birmingham anger 15–20 minuter.",
+    "ishraqRule_minutes15Source": "Muftin för de federala territorierna, Malaysia: 12–15 minuter.",
+    "ishraqRuleNote": "Ingen källa anger spjutlängden som en egen siffra; det här är tolkningar av den. Där en källa anger ett intervall används den senare tiden."
   },
   "locationSetup": {
     "headline": "Ange din plats",
@@ -899,7 +908,9 @@
     "Subh_abbr": "Subh",
     "Jumuah": "Jumu'ah",
     "firstTimeShort": "1:a till {{time}}",
-    "secondTimeShort": "2:a till {{time}}"
+    "secondTimeShort": "2:a till {{time}}",
+    "Ishraq": "Ishraq",
+    "Ishraq_abbr": "Ishr"
   },
   "placeSearch": {
     "label": "Sök stad eller adress",

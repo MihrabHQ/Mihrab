@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { AppPalette } from '../../theme/appPalette';
 import {
-  DISPLAY_ORDER,
+  TABLE_COLUMNS,
   OPTIONAL_TIME_KEYS,
   type DisplayPrayerKey,
 } from '../../types/prayer';
@@ -71,7 +71,7 @@ const DAYS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 type ColumnHeaderProps = {
   palette: AppPalette;
-  /** Localised, abbreviated prayer names — same length as DISPLAY_ORDER. */
+  /** Localised, abbreviated prayer names — same length as TABLE_COLUMNS. */
   colHeaders: string[];
   /** Localised "Day" label used for the first column. */
   dayLabel: string;
@@ -94,7 +94,7 @@ function MonthColumnHeaderImpl({
       <Text {...oneLine} style={[styles.colHeaderDay, { color: palette.muted }]}>
         {dayLabel}
       </Text>
-      {DISPLAY_ORDER.map((key, idx) => {
+      {TABLE_COLUMNS.map((key, idx) => {
         const salah = isSalah(key);
         return (
           <Text
@@ -169,7 +169,7 @@ function MonthRowImpl({
         ]}>
         {dayLabel}
       </Text>
-      {DISPLAY_ORDER.map((key: DisplayPrayerKey) => {
+      {TABLE_COLUMNS.map((key: DisplayPrayerKey) => {
         const raw = item.timings[key];
         const timeStr = raw ? clock(raw) : '—';
         const salah = isSalah(key);

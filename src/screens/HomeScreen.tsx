@@ -68,6 +68,7 @@ import {
   readZone,
 } from '../utils/prayerTimes';
 import { filterOptionalTimes } from '../utils/nightTimes';
+import { injectIshraq } from '../prayer/ishraqTime';
 import { DISPLAY_ORDER, displayRowsFor, groupDayRows, type TimingsMap } from '../types/prayer';
 import { FOOT_GAP, pickHomeTier, ramadanRowsHeight, type HomeTier } from './home/homeBudget';
 import { ramadanRowsOnToday } from '../ramadan/oddNights';
@@ -736,8 +737,28 @@ export function HomeScreen() {
   // gets the long one, because it has to stay true while the app is closed.
   const view = useMemo(() => {
     if (state.phase !== 'ready') return null;
-    const { today, tomorrow, week } = state;
-    const past = state.past ?? [];
+    // Ishrāq (issue #157), derived here for the reason the Mālikī second
+    // times below are: the toggle and the rule must change the card at
+    // once, and the device can work it out from the day's own Sunrise.
+    // Before the optional rows are filtered — it follows Sunrise whether
+    // or not that row is shown — and its presence in the map is its
+    // toggle, so the card, the alerts, the widget and the Live Activity
+    // all carry it or none does.
+    const ishraq = (day: TimingsMap, offset: number) =>
+      settings.ishraqEnabled
+        ? injectIshraq(
+            [day],
+            addDays(state.baseDate, offset),
+            settings.ishraqRule,
+            { latitude: state.latitude, longitude: state.longitude },
+            state.clock,
+          )[0]
+        : day;
+    const today = ishraq(state.today, 0);
+    const tomorrow = state.tomorrow ? ishraq(state.tomorrow, 1) : undefined;
+    const week = state.week.map(ishraq);
+    // Nearest first: the day before today, then the one before that.
+    const past = (state.past ?? []).map((day, i) => ishraq(day, -(i + 1)));
     const mk = (tg: {
       Sunrise: boolean;
       Midnight: boolean;
@@ -828,8 +849,9 @@ export function HomeScreen() {
           Lastthird: settings.lastThirdEnabled,
           Firstthird: settings.firstThirdEnabled,
         }),
-        week: (state.widgetWeek ?? week).map(d =>
-          filterOptionalTimes(d, {
+        // (`ishraq` again over a `week` that has it is the same answer.)
+        week: (state.widgetWeek ?? week).map((d, i) =>
+          filterOptionalTimes(ishraq(d, i), {
             Sunrise: settings.sunriseEnabled,
             Midnight: settings.islamicMidnightEnabled,
             Lastthird: settings.lastThirdEnabled,
@@ -844,6 +866,8 @@ export function HomeScreen() {
     settings.islamicMidnightEnabled,
     settings.lastThirdEnabled,
     settings.firstThirdEnabled,
+    settings.ishraqEnabled,
+    settings.ishraqRule,
     settings.malikiSecondTimesEnabled,
     settings.malikiSecondTimeRows,
     settings.malikiSecondTimeHideMatching,

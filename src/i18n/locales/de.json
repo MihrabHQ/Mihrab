@@ -676,7 +676,16 @@
     "androidAutoHelp": "Tilawah gehört zu den Medien-Apps in Ihrem Auto: dort weiterhören, wo Sie aufgehört haben, eine Sure, einen Dschuz oder einen Rezitator wählen oder per Sprache fragen („Spiele Sure Yasin“). Nichts wird abgespielt, bevor Sie es wählen.",
     "androidAutoUnknownSources": "Von F-Droid oder GitHub installiert? Tippen Sie in den Android-Auto-Einstellungen auf dem Telefon zehnmal auf die Versionsnummer, öffnen Sie im Menü die Entwicklereinstellungen und aktivieren Sie „Unbekannte Quellen“.",
     "androidAutoNextPrayer": "Nächstes Gebet anzeigen",
-    "androidAutoNextPrayerHelp": "Eine Zeile oben in Tilawah im Auto mit dem nächsten Gebet und seiner Zeit."
+    "androidAutoNextPrayerHelp": "Eine Zeile oben in Tilawah im Auto mit dem nächsten Gebet und seiner Zeit.",
+    "ishraq": "Ischraq",
+    "ishraqHelp": "Ab wann das Gebet nach Sonnenaufgang verrichtet werden kann: sobald die Sonne eine Speerlänge gestiegen ist. Standardmäßig aus.",
+    "ishraqRule": "Ischraq beginnt",
+    "ishraqRule_altitude5": "Sonne 5° über dem Horizont",
+    "ishraqRule_altitude5Source": "Das in der Türkei verwendete Maß. Die späteste der drei, und sie richtet sich nach deinem Breitengrad.",
+    "ishraqRule_minutes": "{{minutes}} Minuten nach Sonnenaufgang",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester und Darul Ifta Birmingham nennen 15–20 Minuten.",
+    "ishraqRule_minutes15Source": "Mufti der Bundesterritorien, Malaysia: 12–15 Minuten.",
+    "ishraqRuleNote": "Keine Quelle gibt die Speerlänge als eigene Zahl an; dies sind Auslegungen. Nennt eine Quelle eine Spanne, gilt das spätere Ende."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",
@@ -899,7 +908,9 @@
     "Subh_abbr": "Subh",
     "Jumuah": "Dschumua",
     "firstTimeShort": "1. bis {{time}}",
-    "secondTimeShort": "2. bis {{time}}"
+    "secondTimeShort": "2. bis {{time}}",
+    "Ishraq": "Ischraq",
+    "Ishraq_abbr": "Ischr"
   },
   "placeSearch": {
     "label": "Stadt oder Adresse suchen",

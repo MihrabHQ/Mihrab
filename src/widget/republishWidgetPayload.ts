@@ -75,6 +75,7 @@ import { setHijriDateFromMaghrib, setHijriMaghrib } from '../hijri/hijriDayStart
 import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
+import { injectIshraq } from '../prayer/ishraqTime';
 import { collectWidgetExtras } from './collectWidgetExtras';
 import { syncPrayerWidget } from './syncPrayerWidget';
 import { afterRun } from '../boot/launchWarp';
@@ -304,14 +305,28 @@ export async function republishWidgetPayload(
       Lastthird: settings.lastThirdEnabled,
       Firstthird: settings.firstThirdEnabled,
     };
-    const week = window.map(day => filterOptionalTimes(day, optional));
+    // Ishrāq, where it is on: before the filter, from the day's own
+    // Sunrise (`prayer/ishraqTime.ts`).
+    const withIshraq = (days: TimingsMap[], start: Date) =>
+      settings.ishraqEnabled
+        ? injectIshraq(days, start, settings.ishraqRule, {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+          })
+        : days;
+    const week = withIshraq(window, now).map(day => filterOptionalTimes(day, optional));
     // Yesterday, the same way, for an ʿIshāʾ of last night still ahead.
     const yesterday = rawYesterday
       ? filterOptionalTimes(
-          injectNightTimes(
-            [rawYesterday, raw[0]].map(day =>
-              applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
-            ),
+          withIshraq(
+            [
+              injectNightTimes(
+                [rawYesterday, raw[0]].map(day =>
+                  applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
+                ),
+                addDays(now, -1),
+              )[0],
+            ],
             addDays(now, -1),
           )[0],
           optional,

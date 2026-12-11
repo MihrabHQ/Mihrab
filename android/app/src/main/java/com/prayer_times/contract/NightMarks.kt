@@ -16,3 +16,16 @@ object NightMarks {
   /** Case-insensitive, as the rows' keys have always been compared. */
   fun isNightKey(key: String): Boolean = KEYS.any { it.equals(key, ignoreCase = true) }
 }
+
+/**
+ * Ishrāq — when the prayer after sunrise may begin (issue #157). It rides
+ * in a day's `extras` with the night marks (EXTRA_ROW_KEYS), so every
+ * reader counts down to it and wakes for it as it does for them, and it is
+ * the one extra that is not of the night: a card with room draws it after
+ * Sunrise. Not a prayer — no adhan, no log.
+ */
+object DayMarks {
+  const val ISHRAQ = "Ishraq"
+
+  fun isIshraq(key: String): Boolean = ISHRAQ.equals(key, ignoreCase = true)
+}

@@ -15,12 +15,16 @@ export type TimingsMap = Record<string, string>;
  * sort BEFORE Fajr in clock order. `Firstthird` is the other end of the same
  * arithmetic and belongs to the night that BEGINS on this card — it falls a
  * couple of hours after Isha, so it sorts last.
+ *
+ * `Ishraq` — when the prayer after sunrise may begin (`ishraqTime.ts`) —
+ * is the fifth, and the only one of the morning beside Sunrise.
  */
 export const DISPLAY_ORDER = [
   'Midnight',
   'Lastthird',
   'Fajr',
   'Sunrise',
+  'Ishraq',
   'Dhuhr',
   'Asr',
   'Maghrib',
@@ -29,6 +33,19 @@ export const DISPLAY_ORDER = [
 ] as const;
 
 export type DisplayPrayerKey = (typeof DISPLAY_ORDER)[number];
+
+/**
+ * The columns of a FIXED table — the month, the shared sheet.
+ *
+ * Every column there is always drawn, whatever is switched on, so a tenth
+ * would narrow the other nine for every reader. Ishrāq is the one time
+ * whose clock depends on a rule the reader picks, and a printed month of
+ * it would not say which; it stays on the day's card, the alerts and the
+ * widget.
+ */
+export const TABLE_COLUMNS: readonly DisplayPrayerKey[] = DISPLAY_ORDER.filter(
+  key => key !== 'Ishraq',
+);
 
 const NIGHT_MARKS_IN_ORDER = ['Firstthird', 'Midnight', 'Lastthird'] as const;
 
@@ -75,6 +92,7 @@ export const NEXT_SALAH_ORDER = [
   'Lastthird',
   'Fajr',
   'Sunrise',
+  'Ishraq',
   'Dhuhr',
   'Asr',
   'Maghrib',
@@ -87,11 +105,12 @@ export type NextSalahName = (typeof NEXT_SALAH_ORDER)[number];
 /**
  * The non-prayer "events" the app can surface alongside the five daily salāh.
  * All of them use the default notification sound (never the adhan) and are
- * each gated by an individual settings toggle. Sunrise defaults ON; the three
- * night times default OFF.
+ * each gated by an individual settings toggle. Sunrise defaults ON; Ishrāq
+ * and the three night times default OFF.
  */
 export const OPTIONAL_TIME_KEYS = [
   'Sunrise',
+  'Ishraq',
   'Midnight',
   'Lastthird',
   'Firstthird',
@@ -101,7 +120,11 @@ export type OptionalTimeKey = (typeof OPTIONAL_TIME_KEYS)[number];
 const NON_PRAYER_EVENTS: ReadonlySet<string> = new Set(OPTIONAL_TIME_KEYS);
 
 /**
- * Sunrise and the three night marks are times, not prayers.
+ * Sunrise, Ishrāq and the three night marks are times, not prayers.
+ *
+ * Ishrāq is the time a voluntary prayer may begin, and is on this list for
+ * the reason Sunrise is: nothing here is one of the five, and only the
+ * five are called with the adhan or logged.
  *
  * They must never carry the adhan, a log action, or anything else that
  * treats them as salāh. This lives here, next to the list, because it was

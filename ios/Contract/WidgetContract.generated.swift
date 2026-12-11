@@ -240,8 +240,9 @@ enum WidgetContract {
     var prayers: [Row]
     /// Absent when the user turned Sunrise off.
     var sunrise: Row?
-    /// The night marks the user turned on — Islamic Midnight, the Last Third,
-    /// the First Third — as the app groups them with this day.
+    /// The extra rows the user turned on — Ishrāq, and the night marks:
+    /// Islamic Midnight, the Last Third, the First Third — as the app groups
+    /// them with this day. A renderer with room draws Ishrāq after Sunrise.
     var extras: [Row]
     /// True for a day the app had no times for, filled with the day before's.
     /// Only its Fajr is offered as "next", exactly as the app does.

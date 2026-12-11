@@ -93,7 +93,7 @@ describe('the two sides agree on what the modes are', () => {
   });
 
   it('calls the same times "not a prayer"', () => {
-    // Sunrise, plus the night marks every native reader shares (NightMarks.kt).
+    // Sunrise and Ishrāq, plus the night marks every native reader shares (NightMarks.kt).
     const m = /NON_PRAYER_KEYS: Set<String> =\s*setOf\(([^)]*)\) \+ NightMarks\.KEYS/.exec(
       KOTLIN,
     );
@@ -105,9 +105,12 @@ describe('the two sides agree on what the modes are', () => {
       .filter(Boolean)
       .sort();
     expect(keys).toEqual([...OPTIONAL_TIME_KEYS].sort());
-    // And the night marks are exactly the payload's extra rows.
+    // And the payload's extra rows are exactly the night marks and Ishrāq,
+    // the one extra a card draws after Sunrise (DayMarks, in the same file).
+    const ishraq = /object DayMarks \{\s*const val ISHRAQ = "([^"]+)"/.exec(NIGHT_MARKS)?.[1];
+    expect(ishraq).toBe('Ishraq');
     expect(
-      (night?.[1] ?? '').split(',').map(s => s.trim().replace(/"/g, '')).sort(),
+      [...(night?.[1] ?? '').split(',').map(s => s.trim().replace(/"/g, '')), ishraq].sort(),
     ).toEqual([...EXTRA_ROW_KEYS].sort());
   });
 

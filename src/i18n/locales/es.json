@@ -677,7 +677,16 @@
     "androidAutoHelp": "Tilawah está entre las aplicaciones multimedia de tu coche: continúa donde lo dejaste, elige una sura, un juz o un recitador, o pídelo por voz («Reproduce la sura Yasin»). Nada suena hasta que lo eliges.",
     "androidAutoUnknownSources": "¿Instalada desde F-Droid o GitHub? En los ajustes de Android Auto del teléfono, toca diez veces el número de versión, abre Ajustes de desarrollador en el menú y activa «Fuentes desconocidas».",
     "androidAutoNextPrayer": "Mostrar la próxima oración",
-    "androidAutoNextPrayerHelp": "Una fila en la parte superior de Tilawah en el coche con la próxima oración y su hora."
+    "androidAutoNextPrayerHelp": "Una fila en la parte superior de Tilawah en el coche con la próxima oración y su hora.",
+    "ishraq": "Ishraq",
+    "ishraqHelp": "Cuándo puede empezar la oración tras el amanecer: cuando el sol se ha elevado la altura de una lanza. Desactivado por defecto.",
+    "ishraqRule": "El Ishraq empieza",
+    "ishraqRule_altitude5": "Sol a 5° sobre el horizonte",
+    "ishraqRule_altitude5Source": "La medida usada en Turquía. La más tardía de las tres, y sigue tu latitud.",
+    "ishraqRule_minutes": "{{minutes}} minutos después del amanecer",
+    "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester y Darul Ifta Birmingham indican 15–20 minutos.",
+    "ishraqRule_minutes15Source": "Muftí de los Territorios Federales, Malasia: 12–15 minutos.",
+    "ishraqRuleNote": "Ninguna fuente da la altura de una lanza como una cifra propia; estas son lecturas de ella. Si una fuente da un intervalo, se usa el final más tardío."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",
@@ -900,7 +909,9 @@
     "Subh_abbr": "Subh",
     "Jumuah": "Yumu'ah",
     "firstTimeShort": "1.º hasta {{time}}",
-    "secondTimeShort": "2.º hasta {{time}}"
+    "secondTimeShort": "2.º hasta {{time}}",
+    "Ishraq": "Ishraq",
+    "Ishraq_abbr": "Ishr"
   },
   "placeSearch": {
     "label": "Buscar ciudad o dirección",

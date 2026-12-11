@@ -12,14 +12,34 @@
  * prompt that shared the page is a notification and stayed behind
  * (`LogRemindersGroup`).
  */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { ChoiceSheet } from '../../../components/ui/ChoiceSheet';
 import { useNotificationsSettings } from '../../../context/PrayerSettingsContext';
-import { SettingsGroup, SettingsToggleRow } from '../SettingsGroup';
+import { ISHRAQ_MINUTES, ISHRAQ_RULES, type IshraqRule } from '../../../prayer/ishraqTime';
+import { SettingsGroup, SettingsLinkRow, SettingsToggleRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+
+/** How a rule reads: "Sun 5° above the horizon", "20 minutes after sunrise". */
+export function ishraqRuleLabel(rule: IshraqRule, t: TFunction): string {
+  const minutes = ISHRAQ_MINUTES[rule];
+  return minutes != null
+    ? t('settings.ishraqRule_minutes', { minutes })
+    : t('settings.ishraqRule_altitude5');
+}
+
+/** Whose reading it is — the line under each choice. */
+const ISHRAQ_SOURCE: Record<IshraqRule, string> = {
+  altitude5: 'settings.ishraqRule_altitude5Source',
+  minutes20: 'settings.ishraqRule_minutes20Source',
+  minutes15: 'settings.ishraqRule_minutes15Source',
+};
 
 export function ExtraTimesSettingsScreen() {
   const { t } = useTranslation();
   const { slice: settings, update: updateSettings } = useNotificationsSettings();
+  const [ishraqSheet, setIshraqSheet] = useState(false);
 
   return (
     <SettingsPage>
@@ -35,6 +55,25 @@ export function ExtraTimesSettingsScreen() {
           value={settings.sunriseEnabled}
           onValueChange={v => updateSettings({ sunriseEnabled: v })}
         />
+        {/* Ishrāq (issue #157), under Sunrise because that is where it
+            falls. The sources do not agree on its clock time, so the row
+            beneath says whose reading is followed and lets the reader
+            change it — shown only while the time itself is on. */}
+        <SettingsToggleRow
+          title={t('settings.ishraq')}
+          help={t('settings.ishraqHelp')}
+          value={settings.ishraqEnabled}
+          onValueChange={v => updateSettings({ ishraqEnabled: v })}
+        />
+        {settings.ishraqEnabled ? (
+          <SettingsLinkRow
+            testID="ishraq-rule"
+            title={t('settings.ishraqRule')}
+            value={ishraqRuleLabel(settings.ishraqRule, t)}
+            help={t(ISHRAQ_SOURCE[settings.ishraqRule])}
+            onPress={() => setIshraqSheet(true)}
+          />
+        ) : null}
         <SettingsToggleRow
           title={t('settings.islamicMidnight')}
           help={t('settings.islamicMidnightHelp')}
@@ -59,6 +98,18 @@ export function ExtraTimesSettingsScreen() {
           onValueChange={v => updateSettings({ lastThirdEnabled: v })}
         />
       </SettingsGroup>
+      <ChoiceSheet
+        visible={ishraqSheet}
+        title={t('settings.ishraqRule')}
+        choices={ISHRAQ_RULES.map(rule => ({
+          id: rule,
+          title: ishraqRuleLabel(rule, t),
+          subtitle: t(ISHRAQ_SOURCE[rule]),
+          onPress: () => updateSettings({ ishraqRule: rule }),
+        }))}
+        note={t('settings.ishraqRuleNote')}
+        onClose={() => setIshraqSheet(false)}
+      />
     </SettingsPage>
   );
 }

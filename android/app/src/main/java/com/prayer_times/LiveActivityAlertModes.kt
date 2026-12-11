@@ -55,8 +55,8 @@ object LiveActivityAlertModes {
    *  the three. The call to prayer is not theirs to make. */
   val EVENT_MODES: List<String> = listOf(NOTIFICATION, SILENT)
 
-  /** Mirrors OPTIONAL_TIME_KEYS in src/types/prayer.ts: Sunrise and the night marks. */
-  private val NON_PRAYER_KEYS: Set<String> = setOf("Sunrise") + NightMarks.KEYS
+  /** Mirrors OPTIONAL_TIME_KEYS in src/types/prayer.ts: Sunrise, Ishrāq and the night marks. */
+  private val NON_PRAYER_KEYS: Set<String> = setOf("Sunrise", "Ishraq") + NightMarks.KEYS
 
   /** SharedPreferences keys, in MihrabLiveActivityModule.PREFS_NAME. */
   const val KEY_OVERRIDE_EPOCH = "alert_override_epoch"
