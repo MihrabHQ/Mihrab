@@ -58,13 +58,23 @@ unsure whether a change touches 1 or 2, assume it does.
 
 ## 3. Prayer times: the invariants
 
-- **The computed methods** — Sweden, Diyanet, Morocco, Algeria, Indonesia —
-  are developed and certified in
+- **The computed methods** — every authority in `CORRECTION_AUTHORITIES`
+  (`src/providers/swedenCorrections.ts`): Sweden, Diyanet, Morocco, Algeria,
+  Indonesia, Egypt, the Gulf states, Saudi Arabia, Norway, the Maldives and
+  the rest — are developed and certified in
   [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods): a method is
   used only at **0 times off** its authority's published timetable. The app
   carries copies (`src/providers/*Method.ts`, `src/providers/data/`). Change a
   method there first, certify it, raise its revision, then copy it here with
-  the same revision in `src/providers/methodRevisions.ts`.
+  the same revision in `src/providers/methodRevisions.ts`. Bringing in a new
+  authority is §10.
+- **A table printed again every year** (Bulgaria's, the Maldives') is the
+  table in every year: its correction list repeats (`REPEATS` in
+  `src/providers/swedenCorrections.ts`, by day of the year or by month and
+  day, as mihrab-methods does) and `methodCurrency` calls it current from the
+  first year checked. Every other list covers only its own dates; past them
+  the app says so and computes the method alone until the feed brings a
+  newer list.
 - **The live feed.** At run time the app reads mihrab-methods' `main`:
   `certification.json` and `data/corrections/<authority>.json`. Their shape
   is a contract with every installed app: add fields, never rename or remove
@@ -227,3 +237,75 @@ another. Read "A SWIPE'S TURN" in `minimalPager.ts` before touching it.
 `__tests__/minimalPagerTurn.test.ts` holds these. A change to the pager is
 tried on a device: a slow swipe, a fast flick, two swipes in quick
 succession, a dot tap and a hold, in English and with the app in Arabic.
+
+## 10. Bringing a new authority in from mihrab-methods
+
+An authority certified there (revision 1, its places and correction list on
+`main`) becomes a source here in one commit. Every step below was needed
+the last time (`__tests__/saudiNorwayMaldives.test.ts` and the commit that
+added it are the worked example); a step missed is a type error, a red
+test, or a reader left on the old times.
+
+1. **The copies.** Add the method to `METHODS` and its place list to
+   `PLACES` in `scripts/sync-methods.js`, and the authority to
+   `scripts/build-corrections-summaries.js`. The sync only writes lists that
+   already exist here: create the place and correction files under
+   `src/providers/data/` empty first, then run both scripts. Never edit a
+   copy.
+2. **The list and the record.** `src/providers/swedenCorrections.ts` (the
+   type, `CORRECTION_AUTHORITIES`, `BUNDLED`; `REPEATS` for a reprinted
+   table), `src/providers/methodRevisions.ts`, and `methodAuthorityFor` in
+   `src/providers/methodCurrency.ts`.
+3. **The source itself.** `src/providers/<x>Timetable.ts` (the next free
+   local method id, the place's clock, which point a reader gets), a region
+   helper under `src/utils/` that the routing can ask without loading the
+   calculation, and the method's branch in `src/providers/localAdhan.ts`.
+4. **The routing.** `src/settings/types.ts`,
+   `src/settings/regionalProviders.ts`, `src/settings/providersCatalog.ts`,
+   `src/settings/providerUi.ts` (the method list is hidden; the Hanafi Asr
+   switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`
+   (two places), `src/providers/fetchPrayerTimes.ts`,
+   `src/screens/home/DataStatsPanel.tsx`.
+5. **What is said.** The name and description in all 13 files under
+   `src/i18n/locales/`; `scripts/copy/site.js` (English and Swedish); then
+   the figures (§4: sync-certification, build-site, build-copy);
+   `PRIVACY_POLICY.md`'s list of on-device sources;
+   `docs/prayer-times-sources.md`; a `CHANGELOG.md` line that says who is
+   affected and what moves for them.
+6. **The tests that pinned the old behaviour** there:
+   `__tests__/regionalProviders.test.ts`, `__tests__/routingMatrix.test.ts`
+   (`OWN_SOURCE`), `__tests__/nationalMethodRouting.test.ts`,
+   `__tests__/automaticAsksByNumber.test.ts`,
+   `__tests__/scenarios/freshInstallOffline.test.ts`.
+7. **Hold it to the library at every listed place, not a sample.** Before
+   committing, compare the source's times with mihrab-methods'
+   `timesFor(place, date)` at each place's own point across the years its
+   list covers; keep a handful of those minutes as the permanent test. This
+   is what finds a place the app's outline of the country leaves out (the
+   outer islands of Norway, two Saudi towns on the Yemeni border), which
+   then silently gets another source. Check the neighbours stay out too.
+
+## 11. Trying a build, and getting one to the maintainer's phone
+
+- **The Android emulators** (`emulator -list-avds`; arm64, so build with
+  `-PreactNativeArchitectures=arm64-v8a`) carry three installs: release,
+  beta and debug. Start the one you mean by its component
+  (`com.prayer_times.debug/com.prayer_times.MainActivity`), and check which
+  is in front before tapping: taps meant for one have landed in another. A
+  debug build older than the JavaScript shows a red "TurboModule … called
+  with N arguments" screen: rebuild it (`installFdroidDebug`), do not work
+  round it. The emulator's GPS often ignores `geo fix`; set the place in
+  the app, Location › Manual, by coordinates.
+- **The maintainer's phone** takes its builds from Play's internal testing
+  track: `node scripts/play-release.js internal` builds the tree, uploads it
+  with the next free build number and records the number in
+  `android/play-internal-codes.txt` — commit that file. Only when asked; a
+  503 from Play before the build is Play's, try again.
+- **A release** (`scripts/release.sh`, only when asked): write the notes
+  from what changed since the last tag (`git diff vX.Y.Z..HEAD --
+  CHANGELOG.md`), not from the whole Unreleased section, which is not cut
+  per release; run `--dry-run` first; write the lesson in
+  `docs/release-log.md` in the same sitting. `ios/Podfile.lock` and
+  `ios/PrayerApp/PrivacyInfo.xcprivacy` are kept modified and uncommitted by
+  the maintainer; the cut needs a clean tree, so ask before setting them
+  aside, and put them back exactly.
