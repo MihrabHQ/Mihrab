@@ -1,0 +1,12 @@
+• Saudiarabien, Norge och Maldiverna: varje lands egna bönetider — Umm al-Qura-kalendern, Islamsk Råd Norges kalender och ministeriet för islamiska frågors tabell — beräknade på din telefon och på minuten som de publicerade tiderna. Automatiskt väljer dem där; en metod du själv valt ligger kvar.
+• Ishraq, efter soluppgången (av tills du slår på den, Inställningar › Bönetider › Ytterligare tider): välj vems tolkning du följer — solen 5° över horisonten, eller 20 eller 15 minuter efter soluppgången. Den visas på Idag, i aviseringarna, liveaktiviteten och widgetarna.
+• Hijri-datumet kan skifta vid maghrib (Inställningar › Bönetider › Kalender och ramadan): på Idag, widgetarna och en Garmin-klocka.
+• "Hoppa över adhan" på påminnelsen före en bön: just den bönen kommer som en vanlig avisering, för när du sitter i möte eller pratar i telefon.
+• Dagens vers öppnas med sin tafsir.
+• Hifz: en sura kan kunnas i flera intervall, vart och ett med Ta bort; "Utantill" kan listas per sura; markera ett intervall på sidan direkt från läsaren; tre styrkor, från länge kunnat till nyss memorerat; och det du kan utantill kan visas som en svag bakgrund i mushafen.
+• Recitera: en bättre modell, och på en snabb telefon lyser orden upp tidigare. Lyssnandet fungerar också i Mihrab Web och på Windows och Linux.
+• iPhone: Mihrab i CarPlay (Tilawah, Koranen, Hifz), och nästa bön på CarPlays Dashboard och i en Apple Watchs Smart Stack.
+• Android: Mihrab i Android Auto, en spelarwidget för Tilawah, och en ny spelare med en kö av suror, blandning och hastighet på låsskärmen.
+• Android: en adhan spelas inte längre när telefonen slås på igen efter att bönens tid har passerat.
+• Android: widgetar ritas i sin verkliga storlek på en hemskärm med fem kolumner.
+• Tunisiens 2027 och Qatars tider ligger närmare den publicerade minuten, och Bulgarien håller sig på tidtabellens minut även 2027.

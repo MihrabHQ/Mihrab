@@ -1,0 +1,12 @@
+• Saudi Arabia, Norway and the Maldives: each country's own prayer times — the Umm al-Qura calendar, Islamsk Råd Norge's calendar and the Ministry of Islamic Affairs' table — calculated on your phone and matching the published times to the minute. Automatic picks them there; a method you chose yourself stays.
+• Ishraq, after Sunrise (off until you turn it on, Settings › Prayer times › Additional times): choose whose reading to follow — the sun 5° above the horizon, or 20 or 15 minutes after sunrise. It is on Today, in the alerts, the Live Activity and the widgets.
+• The Hijri date can change at Maghrib (Settings › Prayer times › Calendar & Ramadan): on Today, the widgets and a Garmin watch.
+• "Skip adhan" on the reminder before a prayer: that one prayer comes as a plain alert, for when you are in a meeting or on a call.
+• The ayah of the day opens on its tafsir.
+• Hifz: a surah can be held in several ranges, each with Remove; "By heart" can be listed by surah; mark a range on the page from the reader; three strengths, from long known to newly memorised; and what is by heart can be shown as a faint ground on the muṣḥaf.
+• Recite: a better model, and on a fast phone the words light up sooner. Listening also works in Mihrab Web and on Windows and Linux.
+• iPhone: Mihrab in CarPlay (Tilawah, Quran, Hifz), and the next prayer on CarPlay's Dashboard and an Apple Watch's Smart Stack.
+• Android: Mihrab in Android Auto, a Tilawah player widget, and a new player with a queue of surahs, shuffle and speed on the lock screen.
+• Android: an adhan no longer plays when the phone is turned back on after its prayer has passed.
+• Android: widgets are drawn for their real size on a five-column home screen grid.
+• Tunisia's 2027 and Qatar's times are closer to the published minute, and Bulgaria stays on its timetable's minute into 2027.
