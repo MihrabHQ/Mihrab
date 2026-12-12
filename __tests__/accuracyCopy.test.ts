@@ -98,7 +98,7 @@ describe('the wording', () => {
   it('certification is claimed only for the computed methods', () => {
     const page = english[0];
     const section = /<section class="accuracy-section"[\s\S]*?<\/section>/.exec(page)![0];
-    expect(section).toMatch(/Singapore \(MUIS\), Malaysia \(JAKIM\) and Türkiye Takvimi are not computed/);
+    expect(section).toMatch(/Singapore \(MUIS\) and Malaysia \(JAKIM\) are not computed/);
     expect(section).toMatch(/not part of the certification/);
   });
 

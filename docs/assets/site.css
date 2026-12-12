@@ -336,7 +336,10 @@ h2 { font-size: clamp(26px, 4vw, 34px); }
   background: var(--card); padding: 24px 24px 26px; box-shadow: var(--shadow);
 }
 .group h3 {
-  font-size: 19px; display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  font-size: 19px; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.group-summary {
+  margin: 0 0 14px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft);
 }
 .group h3 .glyph { color: var(--accent); flex: none; }
 .group ul { margin: 0; padding: 0; list-style: none; }

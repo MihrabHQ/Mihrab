@@ -43,7 +43,8 @@
 const fs = require('fs');
 const path = require('path');
 const { shippedVersion } = require('./sync-version');
-const { fillPage, figTokens } = require('./copy/site');
+const { fillPage, figTokens, certification } = require('./copy/site');
+const { figures } = require('./copy/figures');
 
 const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -234,7 +235,8 @@ ${wide}
  * own language and direction; one not in English carries our translation.
  */
 const REVIEWS = path.join(__dirname, 'site', 'reviews.json');
-const STAR = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg>';
+const STAR_SPRITE = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mihrab-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></symbol></svg>';
+const STAR = '<svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg>';
 const RTL = new Set(['ar', 'ur', 'fa', 'he']);
 
 function reviews(code, t) {
@@ -253,6 +255,7 @@ function reviews(code, t) {
         </figure></li>`;
   };
   return `<section class="voices" id="reviews">
+  ${STAR_SPRITE}
   <div class="wrap">
     <p class="eyebrow">${esc(r.eyebrow)}</p>
     <h2>${esc(r.h2)}</h2>
@@ -494,7 +497,7 @@ function heroShot(code, t, at) {
   return `    <figure class="hero-shot">
       <picture>
       <source media="(max-width: 899px)" srcset="${NO_PICTURE}">
-      <img src="${at}/img/hero-home.jpg${SHOT_V}" width="540" height="1200" decoding="async"
+      <img src="${at}/img/hero-home.jpg${SHOT_V}" width="540" height="1200" decoding="async" fetchpriority="high"
         alt="${esc(alt)}">
       </picture>
     </figure>`;
@@ -691,6 +694,7 @@ ${hreflang(langs)}
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:locale" content="${code}">
+${ogLocaleAlternates(langs, code)}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(t.title)}">
 <meta name="twitter:description" content="${esc(t.description)}">
@@ -889,8 +893,17 @@ ${t.faq.items
 `;
 }
 
+function ogLocaleAlternates(langs, current) {
+  return Object.keys(langs)
+    .filter(code => code !== current)
+    .map(code => `<meta property="og:locale:alternate" content="${code}">`)
+    .join('\n');
+}
+
 /** The sitemap: every language, each naming all the others. */
 function sitemap(langs) {
+  const { total } = figures(certification());
+  const lastmod = String(total.checkedAt).slice(0, 10);
   const alts = Object.entries(langs)
     .map(
       ([code, l]) =>
@@ -901,6 +914,7 @@ function sitemap(langs) {
     .map(
       ([code, l]) => `  <url>
     <loc>${ORIGIN}${l.path}</loc>
+    <lastmod>${lastmod}</lastmod>
 ${alts}
     <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}/"/>
     <changefreq>weekly</changefreq>
@@ -928,6 +942,9 @@ function build() {
       if (!/assets\/site\.css(\?v=\w+)?"/.test(text)) throw new Error(`${code}: no stylesheet link to stamp`);
       text = text.replace(/(assets\/site\.css)(\?v=\w+)?"/, `$1${CSS_V}"`);
       text = patchBlock(text, 'hreflang', hreflang(langs));
+      if (text.includes('<!-- og-locales:start -->')) {
+        text = patchBlock(text, 'og-locales', ogLocaleAlternates(langs, code));
+      }
       text = patchBlock(text, 'langpicker', picker(langs, code));
       const assets = code === 'en' ? 'assets' : '../assets';
       text = patchBlock(text, 'jump', jumpNav(code, l));

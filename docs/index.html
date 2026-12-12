@@ -37,7 +37,20 @@
 <meta property="og:image:height" content="900">
 <meta property="og:image:alt" content="Mihrab — prayer times, the Madinah mushaf, sound hadith, duas, tasbih and a fasting log, on iOS, Android, Mac, Windows, Linux and the web">
 <meta property="og:locale" content="en">
-<meta property="og:locale:alternate" content="sv_SE">
+<!-- og-locales:start -->
+<meta property="og:locale:alternate" content="sv">
+<meta property="og:locale:alternate" content="ar">
+<meta property="og:locale:alternate" content="tr">
+<meta property="og:locale:alternate" content="ur">
+<meta property="og:locale:alternate" content="id">
+<meta property="og:locale:alternate" content="de">
+<meta property="og:locale:alternate" content="fr">
+<meta property="og:locale:alternate" content="es">
+<meta property="og:locale:alternate" content="ru">
+<meta property="og:locale:alternate" content="bn">
+<meta property="og:locale:alternate" content="hi">
+<meta property="og:locale:alternate" content="zh">
+<!-- og-locales:end -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mihrab: The Muslim Companion — prayer times, Quran, hadith and dua, no ads">
 <meta name="twitter:description" content="Prayer times that match the published timetables of Diyanet, Umm al-Qura, Islamiska Förbundet, Morocco, Algeria, Kemenag and more to the printed minute — plus the Madinah mushaf, sound hadith, hifz and duas. Open source, no ads.">
@@ -125,7 +138,7 @@
       "name": "Is Mihrab a free and open-source prayer times app?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Mihrab is free software under AGPL-3.0-or-later, and the whole app — Android, iPhone, iPad and Mac — builds from one public repository. Free as in price too: there is nothing to buy, anywhere."
+        "text": "Yes. Mihrab is free software under AGPL-3.0-or-later, and the whole app — Android, iPhone, iPad, Mac, Windows, Linux and Mihrab Web — builds from one public repository. Free as in price too: there is nothing to buy, anywhere."
       }
     },
     {
@@ -165,7 +178,7 @@
       "name": "Does Mihrab track my location or sell my data?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No, and there is nothing in the app that could. No analytics SDK, no ad network, no crash reporter and no account — so there is no profile for a location to be attached to. Coordinates leave the phone in two requests, neither to the developer: to AlAdhan, where it is the source of your times (not for Sweden, Diyanet’s places, Morocco, Algeria or Indonesia, which are calculated on the phone), and, with automatic location, to OpenStreetMap to name your town, rounded to about a kilometre. Choose calculation on the device and enter your town by hand, and neither request is made."
+        "text": "No, and there is nothing in the app that could. No analytics SDK, no ad network, no crash reporter and no account — so there is no profile for a location to be attached to. Coordinates leave the phone in two requests, neither to the developer: to AlAdhan, where it is the source of your times (not for the certified authorities in the table above, which are calculated on the phone), and, with automatic location, to OpenStreetMap to name your town, rounded to about a kilometre. Choose calculation on the device and enter your town by hand, and neither request is made."
       }
     },
     {
@@ -173,7 +186,7 @@
       "name": "Does Mihrab work offline?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Sweden’s, Diyanet’s, Morocco’s, Algeria’s and Indonesia’s times are calculated on the phone, and with AlAdhan the app keeps the year ahead once it has fetched it on Wi-Fi, so the day works with the network switched off; notifications are scheduled locally. Downloads you ask for — mushaf pages, recitation, tafsir — need a connection."
+        "text": "Yes. All certified authority methods in the table above are calculated on the phone, and with AlAdhan the app keeps the year ahead once it has fetched it on Wi-Fi, so the day works with the network switched off; notifications are scheduled locally. Downloads you ask for — mushaf pages, recitation, tafsir, hadith — need a connection."
       }
     },
     {
@@ -210,7 +223,7 @@
 }
 </script>
 <!-- webapp-ld:end -->
-<link rel="stylesheet" href="assets/site.css?v=481cc704f7">
+<link rel="stylesheet" href="assets/site.css?v=71998f8805">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -284,8 +297,8 @@
     <div class="hero-grid">
     <div class="hero-text">
     <h1>For every prayer, and everything between.</h1>
-    <p class="sub">Prayer times that match the published timetables of Diyanet, Islamiska Förbundet,
-      Morocco, Algeria and Kemenag to the printed minute. Around them, a calm companion for a
+    <p class="sub">Prayer times that match the published timetables of Diyanet, Umm al-Qura, Islamiska Förbundet,
+      Wifaqul Ulama, Habous, Algeria, Kemenag and more to the printed minute. Around them, a calm companion for a
       Muslim’s day: the Madinah muṣḥaf with recitation and tajweed, a hifz tracker, sound hadith with their
       explanations, a library of whole books, duas and dhikr.</p>
 <!-- cta:start -->
@@ -295,7 +308,7 @@
         <li><a href="https://play.google.com/store/apps/details?id=com.prayer_times"><img src="assets/img/badges/googleplay.png" width="564" height="168" alt="Google Play"></a></li>
       </ul>
       <a class="open-web" href="https://mihrabhq.github.io/">Open Mihrab Web</a>
-      <a class="more" href="#install">Windows, Linux and F-Droid <span aria-hidden="true">&darr;</span></a>
+      <a class="more" href="#install">Mac, Windows, Linux, F-Droid &amp; Obtainium <span aria-hidden="true">&darr;</span></a>
     </div>
 <!-- cta:end -->
     <ul class="trust">
@@ -314,7 +327,7 @@
     <figure class="hero-shot">
       <picture>
       <source media="(max-width: 899px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
-      <img src="assets/img/hero-home.jpg?v=2026-12-07a" width="540" height="1200" decoding="async"
+      <img src="assets/img/hero-home.jpg?v=2026-12-07a" width="540" height="1200" decoding="async" fetchpriority="high"
         alt="Home screen under the Sky theme at sunset: the low sun in a rose and violet sky behind a live countdown to Maghrib, the day above the times, and a check beside each prayer prayed.">
       </picture>
     </figure>
@@ -518,15 +531,17 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="card">
         <h3>Published tables, used as printed</h3>
-        <p>Singapore (MUIS), Malaysia (JAKIM) and Türkiye Takvimi are not computed: Mihrab shows
-          their own published tables, taken minute for minute for your nearest listed city. They
-          are not part of the certification above. Everywhere else, times come from AlAdhan or a
-          calculation method you choose.</p>
+        <p>Singapore (MUIS) and Malaysia (JAKIM) are not computed: Mihrab shows their own published
+          tables, taken minute for minute for your nearest listed city, and they are not part of the certification
+          above. Türkiye Takvimi is also served from its published tables in the app, while its method
+          is checked in the table above. Everywhere else, times come from AlAdhan or a calculation
+          method you choose.</p>
       </article>
       <article class="card">
         <h3>Independent</h3>
-        <p>Mihrab is not affiliated with or endorsed by Diyanet, Islamiska Förbundet, the Moroccan
-          or Algerian ministries, Kemenag, MUIS, JAKIM or Türkiye Takvimi. It matches their
+        <p>Mihrab is not affiliated with or endorsed by any authority whose timetable it matches —
+          Diyanet, Islamiska Förbundet, Umm al-Qura, Wifaqul Ulama, the Moroccan or Algerian
+          ministries, Kemenag, MUIS, JAKIM, Türkiye Takvimi, or any other. It matches their
           published timetables; it does not speak for them.</p>
       </article>
     </div>
@@ -607,6 +622,7 @@ sudo pacman -Syu mihrab</code></pre>
 
 <!-- reviews:start -->
 <section class="voices" id="reviews">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mihrab-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></symbol></svg>
   <div class="wrap">
     <p class="eyebrow">From the stores</p>
     <h2>What people write</h2>
@@ -615,121 +631,121 @@ sudo pacman -Syu mihrab</code></pre>
   <div class="marquee" dir="ltr">
     <ul class="marquee-track">
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">جزاكم الله خيرا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> May God reward you with good.</p>
           <figcaption><span class="who" dir="auto">Samah E.</span> · Google Play · <time datetime="2026-10-14">Oct 14, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="sv">Bra jobbat</p>
           <blockquote lang="sv">Må Allah belöna dig med الجنة</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Well done. May Allah reward you with Paradise.</p>
           <figcaption><span class="who" dir="auto">Stockholms användare</span> · App Store · <time datetime="2026-10-02">Oct 2, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="en">extremely useful app. for a practicing muslim. its a blessing</blockquote>
           <figcaption><span class="who" dir="auto">Muhammad U.</span> · Google Play · <time datetime="2026-10-13">Oct 13, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Recomendation</p>
           <blockquote lang="en">This app is very helpful the fact that it’s add free with a lot amazing features is outstanding</blockquote>
           <figcaption><span class="who" dir="auto">Anassss78</span> · App Store · <time datetime="2026-08-21">Aug 21, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">تطبيق رائع</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> A wonderful app.</p>
           <figcaption><span class="who" dir="auto">Yassine Y.</span> · Google Play · <time datetime="2026-10-12">Oct 12, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">تطبيق رااائع جدا، فيه جدول متابعة للإشراف على صلاة الصلوات في وقتها والعديد من الميزات الخاصة.. وأيضاً مسبحة أو خاتم تسبيح.. وفيه ميزة إمكانية بدء ختمة ومتابعة تقدمك في القراءة.. وكذلك يعرض آية كل يوم مع تفسيرها وترجمتها للغة الانجليزية… الخلاصة: تطبيق أسطوري بمعنى الكلمة، ومواقيته منضبطة جدا… وكذلك يمكنك من خلاله معرفة اتجاه القبلة</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> A truly wonderful app. A log to keep each prayer on time and many special features: a tasbih, a khatmah you can start and follow, an ayah each day with its tafsir and English translation. In short, a legendary app in every sense, and its times are very precise. It also shows the qibla.</p>
           <figcaption><span class="who" dir="auto">Somaya D.</span> · Google Play · <time datetime="2026-09-04">Sep 4, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Best app for prayers and muslims! Great features and without announcements.</p>
           <blockquote lang="en">The best app for a muslim</blockquote>
           <figcaption><span class="who" dir="auto">خاغل</span> · App Store · <time datetime="2026-05-27">May 27, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">رائع، بارك الله فيكم وجزاكم الله خيرا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Wonderful. May God bless you and reward you with good.</p>
           <figcaption><span class="who" dir="auto">Shaaban A.</span> · Google Play · <time datetime="2026-10-11">Oct 11, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Best app thank you man</p>
           <blockquote lang="en">Thank u</blockquote>
           <figcaption><span class="who" dir="auto">Zini12</span> · App Store · <time datetime="2026-05-28">May 28, 2026</time></figcaption>
         </figure></li>
       <li><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">روعه روعه روعه ممتاز جدا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Wonderful, wonderful, wonderful. Excellent.</p>
           <figcaption><span class="who" dir="auto">Mahmoud S.</span> · Google Play · <time datetime="2026-09-13">Sep 13, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">جزاكم الله خيرا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> May God reward you with good.</p>
           <figcaption><span class="who" dir="auto">Samah E.</span> · Google Play · <time datetime="2026-10-14">Oct 14, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="sv">Bra jobbat</p>
           <blockquote lang="sv">Må Allah belöna dig med الجنة</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Well done. May Allah reward you with Paradise.</p>
           <figcaption><span class="who" dir="auto">Stockholms användare</span> · App Store · <time datetime="2026-10-02">Oct 2, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="en">extremely useful app. for a practicing muslim. its a blessing</blockquote>
           <figcaption><span class="who" dir="auto">Muhammad U.</span> · Google Play · <time datetime="2026-10-13">Oct 13, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Recomendation</p>
           <blockquote lang="en">This app is very helpful the fact that it’s add free with a lot amazing features is outstanding</blockquote>
           <figcaption><span class="who" dir="auto">Anassss78</span> · App Store · <time datetime="2026-08-21">Aug 21, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">تطبيق رائع</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> A wonderful app.</p>
           <figcaption><span class="who" dir="auto">Yassine Y.</span> · Google Play · <time datetime="2026-10-12">Oct 12, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">تطبيق رااائع جدا، فيه جدول متابعة للإشراف على صلاة الصلوات في وقتها والعديد من الميزات الخاصة.. وأيضاً مسبحة أو خاتم تسبيح.. وفيه ميزة إمكانية بدء ختمة ومتابعة تقدمك في القراءة.. وكذلك يعرض آية كل يوم مع تفسيرها وترجمتها للغة الانجليزية… الخلاصة: تطبيق أسطوري بمعنى الكلمة، ومواقيته منضبطة جدا… وكذلك يمكنك من خلاله معرفة اتجاه القبلة</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> A truly wonderful app. A log to keep each prayer on time and many special features: a tasbih, a khatmah you can start and follow, an ayah each day with its tafsir and English translation. In short, a legendary app in every sense, and its times are very precise. It also shows the qibla.</p>
           <figcaption><span class="who" dir="auto">Somaya D.</span> · Google Play · <time datetime="2026-09-04">Sep 4, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Best app for prayers and muslims! Great features and without announcements.</p>
           <blockquote lang="en">The best app for a muslim</blockquote>
           <figcaption><span class="who" dir="auto">خاغل</span> · App Store · <time datetime="2026-05-27">May 27, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">رائع، بارك الله فيكم وجزاكم الله خيرا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Wonderful. May God bless you and reward you with good.</p>
           <figcaption><span class="who" dir="auto">Shaaban A.</span> · Google Play · <time datetime="2026-10-11">Oct 11, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <p class="review-title" lang="en">Best app thank you man</p>
           <blockquote lang="en">Thank u</blockquote>
           <figcaption><span class="who" dir="auto">Zini12</span> · App Store · <time datetime="2026-05-28">May 28, 2026</time></figcaption>
         </figure></li>
       <li aria-hidden="true"><figure class="review">
-          <p class="stars" aria-label="5/5"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.83 5.74 6.33.92-4.58 4.46 1.08 6.3L12 17.25l-5.66 2.97 1.08-6.3-4.58-4.46 6.33-.92z"/></svg></p>
+          <p class="stars" aria-label="5/5"><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg><svg width="14" height="14" aria-hidden="true"><use href="#mihrab-star"/></svg></p>
           <blockquote lang="ar" dir="rtl">روعه روعه روعه ممتاز جدا</blockquote>
           <p class="review-tr" lang="en" dir="ltr"><span>Translated</span> Wonderful, wonderful, wonderful. Excellent.</p>
           <figcaption><span class="who" dir="auto">Mahmoud S.</span> · Google Play · <time datetime="2026-09-13">Sep 13, 2026</time></figcaption>
@@ -742,12 +758,13 @@ sudo pacman -Syu mihrab</code></pre>
   <div class="wrap">
     <p class="eyebrow">What it does</p>
     <h2>One companion, from Fajr to Isha</h2>
-    <p class="lede">Everything below works on iOS, Android and Mac, in 13 languages — Arabic and Urdu
+    <p class="lede">Everything below works on iOS, iPadOS, Android, Mac, Windows and Linux, in 13 languages — Arabic and Urdu
       fully right-to-left, on every screen and every notification.</p>
     <p class="lede fold-hint">Each line opens to say how it works.</p>
     <div class="groups">
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><path d="M12 8v3"/></svg>Pray</h3>
+        <p class="group-summary">Exact prayer times and adhan alerts, a live sun-and-moon sky, Minimal mode, Qibla compass, Live Activity, widgets and Garmin watch support.</p>
         <ul class="fold">
           <li><details><summary><b>Times for today, the week, and a full month</b></summary>
             <span>— up to a year ahead, cached on
@@ -852,6 +869,7 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M9 8h6"/></svg>Read and listen</h3>
+        <p class="group-summary">The Madinah and IndoPak muṣḥafs in four riwāyāt, tajweed colours, 59 reciters, continuous Tilāwah, on-device voice-following, word study, translations and tafsīr.</p>
         <ul class="fold">
           <li><details><summary><b>The Madinah mushaf, drawn as text</b></summary>
             <span>— all 604 pages render from the official
@@ -928,6 +946,7 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.49-6.01"/><path d="M20.5 4v4.5H16"/><path d="M12 7.5V12l3 1.8"/></svg>Memorise</h3>
+        <p class="group-summary">A Hifz tracker that schedules revision in muṣḥaf order, adapts to how each sitting went, and pairs with drills and voice-following.</p>
         <ul class="fold">
           <li><details><summary><b>A record of what you know by heart</b></summary>
             <span>— tap the surahs you have memorised on a grid of all 114, a whole juz’ in one tap, or mark any stretch from the reader itself: “Memorised up to here”.</span></details></li>
@@ -951,6 +970,7 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2z"/><path d="M12 6.5v13"/></svg>Hadith and books</h3>
+        <p class="group-summary">Graded ṣaḥīḥ and ḥasan hadith with explanations and reading plans, plus an offline library of classical fiqh and adhkār books.</p>
         <ul class="fold">
           <li><details><summary><b>A Hadith tab</b></summary>
             <span>— Today, Quran, Hadith, Dhikr, Log. <i>Learn</i> asks once where you are starting from and
@@ -1000,6 +1020,7 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.6 6.9 6.9 2.6-6.9 2.6-2.6 6.9-2.6-6.9L2.5 12l6.9-2.6z"/></svg>Remember</h3>
+        <p class="group-summary">100+ Ḥiṣn al-Muslim duas, tasbīḥ counter, Ramadan and Sunnah fasting log with make-up tracking, excused days, prayer journal and Hijri calendar.</p>
         <ul class="fold">
           <li><details><summary><b>Dua library</b></summary>
             <span>— 100+ duas across 19 categories with Arabic, transliteration,
@@ -1032,6 +1053,7 @@ sudo pacman -Syu mihrab</code></pre>
       </article>
       <article class="group">
         <h3><svg class="glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7"/><path d="M15 7h5"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="13" cy="7" r="2"/><circle cx="11" cy="17" r="2"/></svg>Yours</h3>
+        <p class="group-summary">Sealed device-to-device folder sync with no account, full backup/restore, Sky and system themes, 13 languages and AGPL-3.0 open source.</p>
         <ul class="fold">
           <li><details><summary><b>Sync between your own devices</b></summary>
             <span>— pair by scanning a code, and the journal,
@@ -1233,7 +1255,7 @@ sudo pacman -Syu mihrab</code></pre>
         <h3>Is Mihrab a free and open-source prayer times app?</h3>
         <p>Yes. Mihrab is free software under
           <a href="https://github.com/MihrabHQ/Mihrab/blob/main/LICENSE">AGPL-3.0-or-later</a>, and
-          the whole app — Android, iPhone, iPad and Mac — builds from
+          the whole app — Android, iPhone, iPad, Mac, Windows, Linux and Mihrab Web — builds from
           <a href="https://github.com/MihrabHQ/Mihrab">one public repository</a>. Free as in price
           too: there is nothing to buy, anywhere.</p>
       </article>
@@ -1272,17 +1294,17 @@ sudo pacman -Syu mihrab</code></pre>
         <p>No, and there is nothing in the app that could. No analytics SDK, no ad network, no crash
           reporter and no account — so there is no profile for a location to be attached to.
           Coordinates leave the phone in two requests, neither to the developer: to AlAdhan, where it
-          is the source of your times (not for Sweden, Diyanet’s places, Morocco, Algeria or
-          Indonesia, which are calculated on the phone), and, with automatic location, to
+          is the source of your times (not for the certified authorities in the table above, which
+          are calculated on the phone), and, with automatic location, to
           OpenStreetMap to name your town, rounded to about a kilometre. Choose calculation on the
           device and enter your town by hand, and neither request is made.</p>
       </article>
       <article class="card">
         <h3>Does Mihrab work offline?</h3>
-        <p>Yes. Sweden’s, Diyanet’s, Morocco’s, Algeria’s and Indonesia’s times are calculated on the
+        <p>Yes. All certified authority methods in the table above are calculated on the
           phone, and with AlAdhan the app keeps the year ahead once it has fetched it on Wi-Fi, so the day
           works with the network switched off; notifications are scheduled locally. Downloads you ask
-          for — mushaf pages, recitation, tafsir — need a connection.</p>
+          for — mushaf pages, recitation, tafsir, hadith — need a connection.</p>
       </article>
       <article class="card">
         <h3>Can I use Mihrab without installing anything?</h3>
@@ -1371,7 +1393,8 @@ sudo pacman -Syu mihrab</code></pre>
         <ul>
           <li><a href="https://github.com/MihrabHQ/Mihrab">Source on GitHub</a></li>
           <li><a href="https://github.com/MihrabHQ/Mihrab/releases/latest">Releases and changelog</a></li>
-          <li><a href="https://github.com/MihrabHQ/Mihrab/issues">Issues and questions</a></li>
+          <li><a href="https://github.com/MihrabHQ/Mihrab/discussions">Discussions and questions</a></li>
+          <li><a href="https://github.com/MihrabHQ/Mihrab/issues">Bug reports and issues</a></li>
           <li><a href="#support">Supporting the project</a></li>
           <li><a href="https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md">Privacy policy</a></li>
         </ul>
