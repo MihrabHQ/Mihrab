@@ -50,6 +50,9 @@ const TABLE_WORDS = {
       tehran: ['Iran', 'the Institute of Geophysics, University of Tehran'],
       wifaq: ['United Kingdom', 'Wifaqul Ulama (Britain)'],
       tunisia: ['Tunisia', 'the Institut National de la Météorologie'],
+      saudi: ['Saudi Arabia', 'the Umm al-Qura calendar'],
+      norway: ['Norway', 'Islamsk Råd Norge'],
+      maldives: ['Maldives', 'the Ministry of Islamic Affairs'],
     },
   },
   sv: {
@@ -80,6 +83,9 @@ const TABLE_WORDS = {
       tehran: ['Iran', 'Geofysiska institutet vid Teherans universitet'],
       wifaq: ['Storbritannien', 'Wifaqul Ulama (Britain)'],
       tunisia: ['Tunisien', 'Institut National de la Météorologie'],
+      saudi: ['Saudiarabien', 'Umm al-Qura-kalendern'],
+      norway: ['Norge', 'Islamsk Råd Norge'],
+      maldives: ['Maldiverna', 'ministeriet för islamiska frågor'],
     },
   },
 };

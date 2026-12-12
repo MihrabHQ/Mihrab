@@ -837,6 +837,18 @@
     "tunisia": {
       "name": "Tunisia (Institut National de la Météorologie)",
       "desc": "Waktu salat yang diberikan Institut Meteorologi Nasional Tunisia untuk ibu kota kegubernuran, Aïn Draham, dan Rjim Maatoug, dihitung di perangkat Anda dengan metodenya sendiri — Subuh dan Isya pada 18°, Magrib dua menit setelah matahari terbenam — dan cocok hingga menit dengan waktu yang diterbitkan. Institut tidak memberikan waktu terbit; yang ditampilkan berasal dari metode ini."
+    },
+    "saudi": {
+      "name": "Arab Saudi (kalender Umm al-Qura)",
+      "desc": "Waktu salat kalender resmi Umm al-Qura Arab Saudi, dihitung di perangkat Anda dengan metodenya sendiri — Subuh pada 18,5°, Isya sembilan puluh menit setelah Magrib dan dua jam pada bulan Ramadan — sama persis hingga menitnya dengan waktu kalender untuk 173 kotanya. Di tempat lain di negara itu, metode yang sama untuk lokasi Anda."
+    },
+    "norway": {
+      "name": "Norwegia (Islamsk Råd Norge)",
+      "desc": "Waktu salat yang diberikan kalender Islamsk Råd Norge untuk setiap kotamadya, dihitung di perangkat Anda dengan metodenya sendiri — Subuh pada 16° dan Isya pada akhir mega merah di selatan, waktu yang dijaga dekat tengah malam selama malam-malam terang di utara — sama persis hingga menitnya dengan waktu yang diterbitkan. Kalender ini punya satu Asar sendiri."
+    },
+    "maldives": {
+      "name": "Maladewa (Kementerian Urusan Islam)",
+      "desc": "Waktu salat dari tabel yang diterbitkan Kementerian Urusan Islam Maladewa untuk 42 gugus pulaunya — sama setiap tahun — dihitung di perangkat Anda dengan metodenya sendiri dan sama persis hingga menitnya dengan tabel yang diterbitkan."
     }
   },
   "compass": {

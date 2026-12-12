@@ -40,6 +40,7 @@ import {
   correctionsInForce,
   hasCorrectionsOutline,
   isCorrections,
+  repeatsFrom,
   setCorrections,
   summarize,
   type CorrectionAuthority,
@@ -328,6 +329,9 @@ export function methodAuthorityFor(
     case 'tehran':
     case 'wifaq':
     case 'tunisia':
+    case 'saudi':
+    case 'norway':
+    case 'maldives':
       return provider;
     case 'kemenag':
       return 'indonesia';
@@ -380,6 +384,9 @@ export function methodCurrency(
   if (r && !r.certified) return { state: 'checking' };
   const list = correctionsInForce(authority);
   const day = dateKey(date);
+  // A table printed again every year: its list is the table's minute every year from the first one checked.
+  const repeated = repeatsFrom(authority);
+  if (repeated !== null) return day >= repeated ? { state: 'current' } : { state: 'beyond', to: list.to };
   if (day > list.to || day < list.from) return { state: 'beyond', to: list.to };
   return { state: 'current' };
 }

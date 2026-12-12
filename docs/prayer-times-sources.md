@@ -86,6 +86,20 @@ its height. The Institute answers every delegation with its own horizon
 and only these were read, so elsewhere in Tunisia Automatic is as before:
 the country's method, by AlAdhan. It gives no sunrise; the one shown is
 the method's.
+And **Saudi Arabia** — the Umm al-Qura calendar's own method
+(`saudiTimetable.ts`, inside the country): within twenty-five kilometres of
+one of its 173 cities, that city's times; elsewhere in the country the same
+method for the reader's own spot. Isha is ninety minutes after Maghrib, two
+hours in Ramadan as the calendar dates it. And **Norway** — Islamsk Råd
+Norge's own method (`norwayTimetable.ts`, inside the country's outline or
+off its coast): within fifteen kilometres of one of its 358 municipalities'
+points, that municipality's times; elsewhere in Norway the same method for
+the reader's own spot. South of 63.5° N it is one method, north of it and
+on Svalbard another; its one Asr is its own, so the Hanafi Asr setting is
+not offered with it. And the **Maldives** — the Ministry of Islamic
+Affairs' own method (`maldivesTimetable.ts`): the times of the nearest of
+the 42 island groups its table is printed for, with that group's own
+minutes; the table, and its correction list, are the same every year.
 **Turkmenistan** has no
 timetable of its own Muftiate's to follow; Automatic there is Diyanet's
 method throughout (Diyanet prints tables for some thirty Turkmen towns),

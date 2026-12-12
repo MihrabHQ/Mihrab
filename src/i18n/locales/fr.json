@@ -838,6 +838,18 @@
     "tunisia": {
       "name": "Tunisie (Institut National de la Météorologie)",
       "desc": "Les heures de prière que l’Institut National de la Météorologie de Tunisie donne pour les chefs-lieux des gouvernorats, Aïn Draham et Rjim Maatoug, calculées sur votre appareil selon sa propre méthode — Fajr et Isha à 18°, Maghrib deux minutes après le coucher du soleil — et correspondant à la minute près aux heures publiées. L’Institut n’indique pas le lever du soleil ; celui qui est affiché est celui de la méthode."
+    },
+    "saudi": {
+      "name": "Arabie saoudite (calendrier Umm al-Qura)",
+      "desc": "Les horaires de prière du calendrier officiel Umm al-Qura d'Arabie saoudite, calculés sur votre appareil selon sa propre méthode — Fajr à 18,5°, Icha quatre-vingt-dix minutes après le Maghreb et deux heures pendant le Ramadan — identiques à la minute aux horaires du calendrier pour ses 173 villes. Ailleurs dans le pays, la même méthode pour l'endroit où vous êtes."
+    },
+    "norway": {
+      "name": "Norvège (Islamsk Råd Norge)",
+      "desc": "Les horaires de prière que le calendrier d'Islamsk Råd Norge donne pour chaque commune, calculés sur votre appareil selon sa propre méthode — Fajr à 16° et Icha à la fin du crépuscule rouge dans le sud, horaires maintenus près de minuit pendant les nuits claires du nord — identiques à la minute aux horaires publiés. Le calendrier a son propre Asr."
+    },
+    "maldives": {
+      "name": "Maldives (ministère des Affaires islamiques)",
+      "desc": "Les horaires de prière de la table que le ministère des Affaires islamiques des Maldives publie pour ses 42 groupes d'îles — la même chaque année —, calculés sur votre appareil selon sa propre méthode et identiques à la minute à la table publiée."
     }
   },
   "compass": {

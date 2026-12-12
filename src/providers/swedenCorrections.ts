@@ -3,7 +3,9 @@
  * — Sweden (Islamiska Förbundet's tables, which are Diyanet's), Diyanet
  * worldwide, Morocco, Algeria, Indonesia, Tatarstan, Russia's Central
  * Muftiate, Albania, Bulgaria, Egypt, Kuwait, Qatar, Jordan, Kazakhstan,
- * Brunei, Pakistan's Jamia Banuri Town, the United Arab Emirates — the few
+ * Brunei, Pakistan's Jamia Banuri Town, the United Arab Emirates, Iran,
+ * the United Kingdom's Wifaqul Ulama, Tunisia, Saudi Arabia, Norway and the
+ * Maldives — the few
  * times the authority's
  * own program puts on the other side of a minute's rounding point from the
  * method. Each entry moves one printed time of one point on one date by a
@@ -16,11 +18,12 @@
  * (`methodCurrency.ts`).
  */
 import { BULGARIA_SUN_YEAR } from './bulgariaMethod';
+import { MALDIVES_LIST_YEAR } from './maldivesMethod';
 
 type Key = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type Corrections = { from: string; to: string; points: Record<string, string[]> };
-export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia';
-export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia'];
+export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives';
+export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives'];
 
 type Index = Map<string, Map<string, Partial<Record<Key, number>>>>;
 
@@ -49,6 +52,9 @@ const BUNDLED: Record<CorrectionAuthority, () => Corrections> = {
   tehran: () => require('./data/tehranCorrections.json') as Corrections,
   wifaq: () => require('./data/wifaqCorrections.json') as Corrections,
   tunisia: () => require('./data/tunisiaCorrections.json') as Corrections,
+  saudi: () => require('./data/saudiCorrections.json') as Corrections,
+  norway: () => require('./data/norwayCorrections.json') as Corrections,
+  maldives: () => require('./data/maldivesCorrections.json') as Corrections,
 };
 const inForce: Partial<Record<CorrectionAuthority, Corrections>> = {};
 const listInForce = (authority: CorrectionAuthority): Corrections =>
@@ -72,14 +78,28 @@ const dateKeyOf = (year: number, month: number, day: number) =>
   `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
 /**
- * The authorities whose table is reprinted every year by day of the year,
- * with the year whose entries stand for every other — mihrab-methods'
- * `REPEATS` (core/compute.ts). Bulgaria's Office prints 2026's table every
- * year, and its method takes 2026's sun on the same day of the year, so
- * outside the list's span 2026's correction for that day is the table's
- * minute: 2027 on is the table, not the method alone.
+ * The authorities whose table is printed again every year, with the year
+ * whose entries stand for every other — mihrab-methods' `REPEATS` and
+ * `REPEATS_BY_MONTH_DAY` (core/compute.ts) — and the first day of the
+ * tables checked, from which the list is the table's minute.
+ *
+ *   Bulgaria — the Office prints 2026's table every year, and its method
+ *   takes 2026's sun on the same day of the year, so outside the list's
+ *   span 2026's correction for that day is the table's minute.
+ *   The Maldives — the Ministry's table is one year, by the month and the
+ *   day, and its method takes 1970's sun on the same month and day; the
+ *   list is written for 2028 (a leap year, so it holds 29 February), and
+ *   stands for the same month and day of every year.
  */
-const REPEATS: Partial<Record<CorrectionAuthority, number>> = { bulgaria: BULGARIA_SUN_YEAR };
+const REPEATS: Partial<Record<CorrectionAuthority, { year: number; byMonthDay?: true; from: string }>> = {
+  bulgaria: { year: BULGARIA_SUN_YEAR, from: '2026-01-01' },
+  maldives: { year: MALDIVES_LIST_YEAR, byMonthDay: true, from: '2026-01-01' },
+};
+
+/** From which day an authority's list is the table's minute every year after, or null where the list covers only its own span. */
+export function repeatsFrom(authority: CorrectionAuthority): string | null {
+  return REPEATS[authority]?.from ?? null;
+}
 
 /** The minutes to add to a point's printed times on a date (month 0-based), if any. */
 export function correctionFor(
@@ -95,9 +115,14 @@ export function correctionFor(
   let date = dateKeyOf(year, month, day);
   const repeats = REPEATS[authority];
   if (repeats !== undefined && (date < list.from || date > list.to)) {
-    // the same day of the year in the year the table is
-    const at = new Date(Date.UTC(year, month, day) + (Date.UTC(repeats, 0, 1) - Date.UTC(year, 0, 1)));
-    date = dateKeyOf(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+    if (repeats.byMonthDay) {
+      // the same month and day in the year the list is written for
+      date = `${String(repeats.year).padStart(4, '0')}${date.slice(4)}`;
+    } else {
+      // the same day of the year in the year the table is
+      const at = new Date(Date.UTC(year, month, day) + (Date.UTC(repeats.year, 0, 1) - Date.UTC(year, 0, 1)));
+      date = dateKeyOf(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+    }
   }
   return index.get(`${lat.toFixed(3)},${lon.toFixed(3)}`)?.get(date);
 }

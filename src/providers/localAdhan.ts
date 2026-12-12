@@ -59,6 +59,13 @@ import { WIFAQ_METHOD_ID } from './wifaqTimetable';
 import { tunisiaTimes, tunisiaTwilightDip } from './tunisiaMethod';
 import { TUNISIA_METHOD_ID } from './tunisiaTimetable';
 import { tunisiaPlaceAt } from '../utils/tunisiaRegion';
+import { saudiTimes } from './saudiMethod';
+import { SAUDI_METHOD_ID } from './saudiTimetable';
+import { norwayTimes } from './norwayMethod';
+import { NORWAY_METHOD_ID } from './norwayTimetable';
+import { maldivesTimes } from './maldivesMethod';
+import { MALDIVES_METHOD_ID } from './maldivesTimetable';
+import { maldivesGroupAt } from '../utils/maldivesRegion';
 import { UAE_METHOD_ID, uaeZoneAt } from './uaeTimetable';
 import { kuwaitTimes } from './kuwaitMethod';
 import { qatarTimes } from './qatarMethod';
@@ -656,6 +663,33 @@ export function computeLocalAdhanInstants(
         tatarstanCorrection(params.latitude, params.longitude, y, m, day),
         0,
       );
+  }
+  if (methodId === SAUDI_METHOD_ID) {
+    // Saudi Arabia — the Umm al-Qura calendar's own method
+    // (`saudiTimetable.ts`), on the minute it prints at a city's point,
+    // then the few times on the other side of a minute. The list is for the
+    // calendar's Asr, at one shadow length; a Hanafi reader's is the
+    // method's own at two, which the list does not touch.
+    const at = saudiTimes(params.latitude, params.longitude, y, m, day, params.school === 1 ? 2 : 1);
+    if (at) return corrected(at, correctionFor('saudi', params.latitude, params.longitude, y, m, day), params.school ?? 0);
+  }
+  if (methodId === NORWAY_METHOD_ID) {
+    // Norway — Islamsk Råd Norge's own method (`norwayTimetable.ts`), the
+    // south's or the north's by the latitude, on the minute its calendar
+    // gives at a municipality's point, then the few times on the other side
+    // of a minute. Its Asr is the calendar's own, whatever the school.
+    const at = norwayTimes(params.latitude, params.longitude, y, m, day);
+    if (at) return corrected(at, correctionFor('norway', params.latitude, params.longitude, y, m, day), 0);
+  }
+  if (methodId === MALDIVES_METHOD_ID) {
+    // The Maldives — the Ministry's own method (`maldivesTimetable.ts`) at
+    // the island group's point with the group's own minutes, then the few
+    // times on the other side of a minute; the list repeats by the month and
+    // the day, as the table does. The list is for the table's Asr, at one
+    // shadow length; a Hanafi reader's is the method's at two.
+    const group = maldivesGroupAt(params.latitude, params.longitude);
+    const at = group && maldivesTimes(group.lat, group.lon, y, m, day, group.minutes, params.school === 1 ? 2 : 1);
+    if (at) return corrected(at, correctionFor('maldives', group.lat, group.lon, y, m, day), params.school ?? 0);
   }
   if (methodId === TUNISIA_METHOD_ID) {
     // Tunisia — the Institut National de la Météorologie's own method

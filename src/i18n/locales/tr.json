@@ -837,6 +837,18 @@
     "tunisia": {
       "name": "Tunus (Institut National de la Météorologie)",
       "desc": "Tunus Ulusal Meteoroloji Enstitüsü'nün vilayet merkezleri, Aïn Draham ve Rjim Maatoug için verdiği namaz vakitleri, kendi yöntemiyle cihazınızda hesaplanır — imsak ve yatsı 18°, akşam gün batımından iki dakika sonra — ve yayımlanan vakitlerle dakikası dakikasına örtüşür. Enstitü güneşin doğuşunu vermez; gösterilen, yöntemin kendi hesabıdır."
+    },
+    "saudi": {
+      "name": "Suudi Arabistan (Ümmü'l-Kurâ takvimi)",
+      "desc": "Suudi Arabistan'ın resmî Ümmü'l-Kurâ takviminin namaz vakitleri, cihazınızda kendi yöntemiyle hesaplanır — imsak 18,5°'de, yatsı akşamdan doksan dakika, Ramazan'da iki saat sonra — ve takvimin 173 şehrinin vakitleriyle dakikası dakikasına uyar. Ülkenin başka yerlerinde, bulunduğunuz yer için aynı yöntem."
+    },
+    "norway": {
+      "name": "Norveç (Islamsk Råd Norge)",
+      "desc": "Islamsk Råd Norge takviminin her belediye için verdiği namaz vakitleri, cihazınızda kendi yöntemiyle hesaplanır — güneyde imsak 16°'de ve yatsı kızıl şafak bittiğinde, kuzeyin aydınlık gecelerinde vakitler gece yarısına yakın tutulur — ve yayımlanan vakitlerle dakikası dakikasına uyar. Takvimin kendine ait tek bir ikindisi vardır."
+    },
+    "maldives": {
+      "name": "Maldivler (İslami İşler Bakanlığı)",
+      "desc": "Maldivler İslami İşler Bakanlığı'nın 42 ada grubu için yayımladığı — her yıl aynı olan — çizelgenin namaz vakitleri, cihazınızda kendi yöntemiyle hesaplanır ve yayımlanan çizelgeyle dakikası dakikasına uyar."
     }
   },
   "compass": {

@@ -72,6 +72,11 @@ const OWN_SOURCE: Record<
   AE: { source: 'uae', method: 16, yields: true },
   // Iran: the Institute of Geophysics' own method; the stand-in is AlAdhan's Tehran
   IR: { source: 'tehran', method: 7, yields: true },
+  // Saudi Arabia: the Umm al-Qura calendar's own method; the stand-in is AlAdhan's Umm al-Qura
+  SA: { source: 'saudi', method: 4, yields: true },
+  // Norway: Islamsk Råd Norge's calendar; the Maldives: the Ministry's table (the stand-in is the Muslim World League's)
+  NO: { source: 'norway', method: 3, yields: true },
+  MV: { source: 'maldives', method: 3, yields: true },
 };
 
 /**
@@ -233,7 +238,7 @@ describe('the routing matrix', () => {
       // The Hanafi switch is offered wherever the source computes or serves
       // a Hanafi Asr; the national tables that print one Asr say so instead.
       expect(row.hanafi).toBe(
-        !['islamiska_forbundet', 'habous', 'marw', 'muis', 'jakim', 'dagestan', 'dumrt', 'cdum', 'kazakhstan'].includes(
+        !['islamiska_forbundet', 'habous', 'marw', 'muis', 'jakim', 'dagestan', 'dumrt', 'cdum', 'kazakhstan', 'norway'].includes(
           row.auto,
         ),
       );

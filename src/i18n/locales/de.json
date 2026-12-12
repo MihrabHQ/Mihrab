@@ -837,6 +837,18 @@
     "tunisia": {
       "name": "Tunesien (Institut National de la Météorologie)",
       "desc": "Die Gebetszeiten, die Tunesiens Nationales Institut für Meteorologie für die Hauptorte der Gouvernements, Aïn Draham und Rjim Maatoug angibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fadschr und Ischa bei 18°, Maghrib zwei Minuten nach Sonnenuntergang – und auf die Minute mit den veröffentlichten Zeiten übereinstimmend. Das Institut gibt keinen Sonnenaufgang an; der angezeigte stammt aus der Methode."
+    },
+    "saudi": {
+      "name": "Saudi-Arabien (Umm-al-Qura-Kalender)",
+      "desc": "Die Gebetszeiten des offiziellen Umm-al-Qura-Kalenders Saudi-Arabiens, auf deinem Gerät nach seiner eigenen Methode berechnet – Fadschr bei 18,5°, Ischa neunzig Minuten nach Maghrib und im Ramadan zwei Stunden – und für die 173 Städte des Kalenders auf die Minute genau. Anderswo im Land dieselbe Methode für deinen Standort."
+    },
+    "norway": {
+      "name": "Norwegen (Islamsk Råd Norge)",
+      "desc": "Die Gebetszeiten, die der Kalender von Islamsk Råd Norge für jede Kommune angibt, auf deinem Gerät nach seiner eigenen Methode berechnet – Fadschr bei 16° und Ischa am Ende der roten Dämmerung im Süden, in den hellen Nächten des Nordens Zeiten nahe Mitternacht – und auf die Minute wie veröffentlicht. Der Kalender hat einen eigenen Asr."
+    },
+    "maldives": {
+      "name": "Malediven (Ministerium für islamische Angelegenheiten)",
+      "desc": "Die Gebetszeiten der Tabelle, die das Ministerium für islamische Angelegenheiten der Malediven für seine 42 Inselgruppen herausgibt – jedes Jahr dieselbe –, auf deinem Gerät nach seiner eigenen Methode berechnet und auf die Minute wie veröffentlicht."
     }
   },
   "compass": {

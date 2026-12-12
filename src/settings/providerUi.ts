@@ -43,6 +43,9 @@ export function providerHidesCalculationMethod(
     // Wifaqul Ulama prints both Asrs; the toggle picks between them.
     id === 'wifaq' ||
     id === 'tunisia' ||
+    id === 'saudi' ||
+    id === 'norway' ||
+    id === 'maldives' ||
     // The calendar is its own method; the Hanafi Asr toggle still applies
     // (it picks the calendar's Asr-ı sânî).
     id === 'namazvakti' ||
@@ -81,7 +84,9 @@ export function providerHidesHanafiAsr(id: PrayerDataProviderId): boolean {
     id === 'dumrt' ||
     id === 'cdum' ||
     // Kazakhstan's too.
-    id === 'kazakhstan'
+    id === 'kazakhstan' ||
+    // Norway's calendar has one Asr of its own: one shadow in summer time and two in winter in the south, half-way to sunset in the north.
+    id === 'norway'
   );
 }
 

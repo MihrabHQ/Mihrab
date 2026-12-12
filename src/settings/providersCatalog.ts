@@ -199,6 +199,30 @@ export const REGIONAL_PRAYER_PROVIDERS: ProviderOption[] = [
     descriptionKey: 'providers.tunisia.desc',
   },
   {
+    id: 'saudi',
+    name: "Saudi Arabia (Umm al-Qura calendar)",
+    description:
+      "The prayer times of Saudi Arabia's official Umm al-Qura calendar, calculated on your device by its own method — Fajr at 18.5°, Isha ninety minutes after Maghrib and two hours in Ramadan — matching the calendar's times for its 173 cities to the minute. Elsewhere in the country, the same method for where you are.",
+    nameKey: 'providers.saudi.name',
+    descriptionKey: 'providers.saudi.desc',
+  },
+  {
+    id: 'norway',
+    name: "Norway (Islamsk R\u00e5d Norge)",
+    description:
+      "The prayer times Islamsk Råd Norge's calendar gives for every municipality, calculated on your device by its own method — Fajr at 16° and Isha at the end of the red twilight in the south, times kept near midnight through the light nights in the north — matching the published times to the minute. The calendar has one Asr of its own.",
+    nameKey: 'providers.norway.name',
+    descriptionKey: 'providers.norway.desc',
+  },
+  {
+    id: 'maldives',
+    name: "Maldives (Ministry of Islamic Affairs)",
+    description:
+      "The prayer times of the table the Maldives' Ministry of Islamic Affairs prints for its 42 island groups — the same every year — calculated on your device by its own method and matching the published table to the minute.",
+    nameKey: 'providers.maldives.name',
+    descriptionKey: 'providers.maldives.desc',
+  },
+  {
     id: 'marw',
     name: 'Algeria',
     description:

@@ -25,7 +25,7 @@ const AT: [string, number, number, number][] = [
   ['Muscat', 23.59, 58.41, 16],
   ['Salalah', 17.02, 54.09, 16],
   ['Limassol', 34.68, 33.04, 3],
-  ['Riyadh', 24.71, 46.68, 4],
+  // not Riyadh: the Umm al-Qura calendar's own method is Automatic's in Saudi Arabia, on the phone (`saudiNorwayMaldives.test.ts`)
   ['Delhi', 28.61, 77.21, 1],
   ['Lisbon', 38.72, -9.14, 22],
 ];

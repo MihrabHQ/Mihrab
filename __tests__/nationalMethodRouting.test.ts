@@ -24,9 +24,7 @@ const at = (latitude: number, longitude: number) => ({ latitude, longitude });
 
 /** Places Diyanet lists nearby, in a country with a method of its own. */
 const NATIONAL: [string, number, number, string][] = [
-  ['Mecca', 21.4225, 39.8262, 'SA'],
-  ['Riyadh', 24.7136, 46.6753, 'SA'],
-  ['Medina', 24.4672, 39.6111, 'SA'],
+  // not Mecca, Riyadh or Medina: the Umm al-Qura calendar's own method is Automatic's in Saudi Arabia (`saudiNorwayMaldives.test.ts`)
   // not Tehran: the Institute of Geophysics' own method is Automatic's in Iran (`tehranTimetable.test.ts`)
   ['Najaf', 32.0, 44.33, 'IQ'],
   ['Baghdad', 33.3152, 44.3661, 'IQ'],
@@ -203,7 +201,7 @@ describe('the method picker under Diyanet by proximity', () => {
     expect(isDiyanetByProximity(false, 'diyanet', PARIS, 'auto')).toBe(false);
     expect(
       isDiyanetByProximity(true, 'aladhan', at(21.4225, 39.8262), 'auto'),
-    ).toBe(false); // Mecca: AlAdhan
+    ).toBe(false); // Mecca: the Umm al-Qura calendar's own
     expect(isDiyanetByProximity(true, 'aladhan', null, 'auto')).toBe(false);
   });
 

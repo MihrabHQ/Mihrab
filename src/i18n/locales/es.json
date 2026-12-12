@@ -838,6 +838,18 @@
     "tunisia": {
       "name": "Túnez (Institut National de la Météorologie)",
       "desc": "Los horarios de oración que el Instituto Nacional de Meteorología de Túnez ofrece para las capitales de las gobernaciones, Aïn Draham y Rjim Maatoug, calculados en tu dispositivo con su propio método —Fajr e Isha a 18°, Maghrib dos minutos después de la puesta del sol— y que coinciden al minuto con los horarios publicados. El Instituto no indica la salida del sol; la que se muestra es la del método."
+    },
+    "saudi": {
+      "name": "Arabia Saudí (calendario Umm al-Qura)",
+      "desc": "Los horarios de oración del calendario oficial Umm al-Qura de Arabia Saudí, calculados en tu dispositivo con su propio método —Fajr a 18,5°, Isha noventa minutos después del Magrib y dos horas en Ramadán— y que coinciden al minuto con los del calendario para sus 173 ciudades. En el resto del país, el mismo método para donde estés."
+    },
+    "norway": {
+      "name": "Noruega (Islamsk Råd Norge)",
+      "desc": "Los horarios de oración que el calendario de Islamsk Råd Norge da para cada municipio, calculados en tu dispositivo con su propio método —Fajr a 16° e Isha al final del crepúsculo rojo en el sur, horas mantenidas cerca de la medianoche en las noches claras del norte— y que coinciden al minuto con los publicados. El calendario tiene un Asr propio."
+    },
+    "maldives": {
+      "name": "Maldivas (Ministerio de Asuntos Islámicos)",
+      "desc": "Los horarios de oración de la tabla que el Ministerio de Asuntos Islámicos de Maldivas publica para sus 42 grupos de islas —la misma cada año—, calculados en tu dispositivo con su propio método y que coinciden al minuto con la tabla publicada."
     }
   },
   "compass": {

@@ -837,6 +837,18 @@
     "tunisia": {
       "name": "Tunisia (Institut National de la Météorologie)",
       "desc": "The prayer times Tunisia's National Institute of Meteorology gives for the governorates' seats, Aïn Draham and Rjim Maatoug, calculated on your device by its own method — Fajr and Isha at 18°, Maghrib two minutes after sunset — matching the published times to the minute. The Institute gives no sunrise; the one shown is the method's."
+    },
+    "saudi": {
+      "name": "Saudi Arabia (Umm al-Qura calendar)",
+      "desc": "The prayer times of Saudi Arabia's official Umm al-Qura calendar, calculated on your device by its own method — Fajr at 18.5°, Isha ninety minutes after Maghrib and two hours in Ramadan — matching the calendar's times for its 173 cities to the minute. Elsewhere in the country, the same method for where you are."
+    },
+    "norway": {
+      "name": "Norway (Islamsk Råd Norge)",
+      "desc": "The prayer times Islamsk Råd Norge's calendar gives for every municipality, calculated on your device by its own method — Fajr at 16° and Isha at the end of the red twilight in the south, times kept near midnight through the light nights in the north — matching the published times to the minute. The calendar has one Asr of its own."
+    },
+    "maldives": {
+      "name": "Maldives (Ministry of Islamic Affairs)",
+      "desc": "The prayer times of the table the Maldives' Ministry of Islamic Affairs prints for its 42 island groups — the same every year — calculated on your device by its own method and matching the published table to the minute."
     }
   },
   "compass": {

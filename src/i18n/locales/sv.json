@@ -837,6 +837,18 @@
     "tunisia": {
       "name": "Tunisien (Institut National de la Météorologie)",
       "desc": "Bönetiderna som Tunisiens nationella meteorologiska institut ger för guvernementens huvudorter, Aïn Draham och Rjim Maatoug, beräknade på din enhet med dess egen metod – fajr och isha vid 18°, maghrib två minuter efter solnedgången – och de stämmer med de publicerade tiderna på minuten. Institutet anger ingen soluppgång; den som visas är metodens."
+    },
+    "saudi": {
+      "name": "Saudiarabien (Umm al-Qura-kalendern)",
+      "desc": "Bönetiderna i Saudiarabiens officiella Umm al-Qura-kalender, beräknade på din enhet med dess egen metod – fajr vid 18,5°, isha nittio minuter efter maghrib och två timmar under ramadan – och de stämmer med kalenderns tider för dess 173 städer på minuten. På andra platser i landet samma metod för där du är."
+    },
+    "norway": {
+      "name": "Norge (Islamsk Råd Norge)",
+      "desc": "Bönetiderna som Islamsk Råd Norges kalender ger för varje kommun, beräknade på din enhet med dess egen metod – fajr vid 16° och isha när den röda skymningen slutar i söder, tider som hålls nära midnatt under de ljusa nätterna i norr – och de stämmer med de publicerade tiderna på minuten. Kalendern har en egen asr."
+    },
+    "maldives": {
+      "name": "Maldiverna (ministeriet för islamiska frågor)",
+      "desc": "Bönetiderna i tabellen som Maldivernas ministerium för islamiska frågor ger ut för landets 42 ögrupper – densamma varje år – beräknade på din enhet med dess egen metod, och de stämmer med den publicerade tabellen på minuten."
     }
   },
   "compass": {

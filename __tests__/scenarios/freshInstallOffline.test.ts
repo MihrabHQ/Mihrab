@@ -107,7 +107,8 @@ const CITIES: City[] = [
     zone: 'Asia/Riyadh',
     lat: 21.4225,
     lng: 39.8262,
-    source: 'aladhan',
+    // the Umm al-Qura calendar's own method, computed on the phone
+    source: 'saudi',
   },
   {
     name: 'New York',
@@ -122,7 +123,8 @@ const CITIES: City[] = [
     zone: 'Europe/Oslo',
     lat: 70.6634,
     lng: 23.6821,
-    source: 'aladhan',
+    // Islamsk Råd Norge's calendar, computed on the phone, through the polar night and the midnight sun
+    source: 'norway',
   },
 ];
 

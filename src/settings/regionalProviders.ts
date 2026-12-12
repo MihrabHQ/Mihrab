@@ -40,6 +40,9 @@ import { isCoordinateInUae } from '../utils/uaeRegion';
 import { isCoordinateInIran } from '../utils/iranRegion';
 import { isCoordinateInWifaqTown } from '../utils/wifaqRegion';
 import { isCoordinateInTunisiaPlace } from '../utils/tunisiaRegion';
+import { isCoordinateInSaudiArabia } from '../utils/saudiRegion';
+import { isCoordinateInNorway } from '../utils/norwayRegion';
+import { isCoordinateInMaldives } from '../utils/maldivesRegion';
 import { isCoordinateInTurkmenistan } from '../utils/turkmenistanRegion';
 import { isCoordinateInSweden } from '../utils/swedenRegion';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
@@ -116,6 +119,12 @@ export const REGIONAL_PROVIDER_REGIONS: readonly RegionalProviderRegion[] = [
   { id: 'wifaq', covers: isCoordinateInWifaqTown, yieldsToChosenMethod: true },
   // Tunisia: the Institut National de la Météorologie's own times, in the places its method is held to.
   { id: 'tunisia', covers: isCoordinateInTunisiaPlace, yieldsToChosenMethod: true },
+  // Saudi Arabia: the Umm al-Qura calendar's own method — the one AlAdhan's "Umm al-Qura" is named after — throughout the country.
+  { id: 'saudi', covers: isCoordinateInSaudiArabia, yieldsToChosenMethod: true },
+  // Norway: Islamsk Råd Norge's own calendar, municipality by municipality, throughout the country.
+  { id: 'norway', covers: isCoordinateInNorway, yieldsToChosenMethod: true },
+  // The Maldives: the Ministry of Islamic Affairs' table, island group by island group.
+  { id: 'maldives', covers: isCoordinateInMaldives, yieldsToChosenMethod: true },
 ];
 
 /**

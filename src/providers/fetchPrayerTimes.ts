@@ -11,6 +11,9 @@ import { getUaeTimes } from './uaeTimetable';
 import { getTehranTimes } from './tehranTimetable';
 import { getWifaqTimes } from './wifaqTimetable';
 import { getTunisiaTimes } from './tunisiaTimetable';
+import { getSaudiTimes } from './saudiTimetable';
+import { getNorwayTimes } from './norwayTimetable';
+import { getMaldivesTimes } from './maldivesTimetable';
 import {
   computeNamazvaktiMethodTimes,
   getNamazvaktiTimes,
@@ -397,6 +400,57 @@ export async function fetchPrayerTimesUnified(
       // coverage, the general source.
       try {
         result = await MINISTRY_TIMETABLES[p.provider]({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'saudi': {
+      // The Umm al-Qura calendar's own method, computed on the phone for the
+      // listed city the reader is in or their own spot elsewhere in the
+      // country (`saudiTimetable.ts`). Outside Saudi Arabia, the general source.
+      try {
+        result = await getSaudiTimes({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'norway': {
+      // Islamsk Råd Norge's own method, computed on the phone for the
+      // municipality the reader is near or their own spot elsewhere in Norway
+      // (`norwayTimetable.ts`). Outside Norway, the general source.
+      try {
+        result = await getNorwayTimes({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'maldives': {
+      // The Ministry of Islamic Affairs' own method, computed on the phone for
+      // the island group the reader is in (`maldivesTimetable.ts`). Outside
+      // the Maldives, the general source.
+      try {
+        result = await getMaldivesTimes({
           latitude: p.latitude,
           longitude: p.longitude,
           date: p.date,
