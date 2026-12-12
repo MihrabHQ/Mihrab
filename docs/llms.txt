@@ -1,0 +1,74 @@
+# Mihrab: The Muslim Companion
+
+> Open-source, offline-first Muslim companion app for Android, iOS, iPadOS, macOS, Windows, Linux, and the web. No ads, no analytics, no tracking, no account, and no in-app purchases (AGPL-3.0-or-later). Current version: 2.44.0 (310).
+
+## Prayer-time accuracy
+
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (82,626,207 times checked across 24 authorities, 0 off the printed minute; last checked 9 December 2026). Mihrab is independent and not affiliated with any authority.
+
+- Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
+- Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
+- Morocco: Ministry of Habous and Islamic Affairs (124,668 times checked, 0 off the printed minute)
+- Algeria: Ministry of Religious Affairs and Wakfs (101,184 times checked, 0 off the printed minute)
+- Indonesia: Kemenag (Ministry of Religious Affairs) (449,790 times checked, 0 off the printed minute)
+- Türkiye Takvimi: Türkiye Takvimi (namazvakti.com) (3,608,568 times checked, 0 off the printed minute)
+- Kazakhstan: Spiritual Administration of Muslims of Kazakhstan (551,880 times checked, 0 off the printed minute)
+- Egypt: Egyptian General Authority of Survey (168,630 times checked, 0 off the printed minute)
+- Brunei: Brunei Ministry of Religious Affairs (17,064 times checked, 0 off the printed minute)
+- Qatar: Qatar Calendar House (1,194 times checked, 0 off the printed minute)
+- Kuwait: Kuwait Ministry of Awqaf and Islamic Affairs (201,480 times checked, 0 off the printed minute)
+- Jordan: Jordan Ministry of Awqaf, Islamic Affairs and Holy Places (37,230 times checked, 0 off the printed minute)
+- Tatarstan: Spiritual Administration of Muslims of the Republic of Tatarstan (96,360 times checked, 0 off the printed minute)
+- Russia (Central Muftiate): Central Spiritual Administration of Muslims of Russia (39,342 times checked, 0 off the printed minute)
+- Albania: Muslim Community of Albania (48,180 times checked, 0 off the printed minute)
+- Bulgaria: Grand Mufti’s Office of Bulgaria (105,120 times checked, 0 off the printed minute)
+- Pakistan (Banuri Town): Jamia Uloom-ul-Islamia, Banuri Town, Karachi (219,000 times checked, 0 off the printed minute)
+- United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat (179,580 times checked, 0 off the printed minute)
+- Iran (Tehran Institute of Geophysics): Institute of Geophysics, University of Tehran (90,520 times checked, 0 off the printed minute)
+- United Kingdom (Wifaqul Ulama): Wifaqul Ulama (Britain) (350,400 times checked, 0 off the printed minute)
+- Tunisia: Institut National de la Météorologie (142,305 times checked, 0 off the printed minute)
+- Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) (757,740 times checked, 0 off the printed minute)
+- Norway: Islamsk Råd Norge (bonnetid.no) (1,568,040 times checked, 0 off the printed minute)
+- Maldives: the Ministry of Islamic Affairs (Maldives) (276,144 times checked, 0 off the printed minute)
+
+Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as printed. Everywhere else, Mihrab uses AlAdhan or on-device Adhan JS calculation with 24 methods and custom angles.
+
+## Core features
+
+- **Prayer & adhan**: Live sun-and-moon sky, Minimal layout, 17 built-in adhans (or custom recordings), full-screen lock-screen alerts (and iOS AlarmKit), smart snooze, Iqamah countdown, Maliki second times, Android Do Not Disturb around prayer, Qibla compass, Live Activity (Android 16 chip & iOS Dynamic Island), home-screen widgets (iOS, Android, macOS), and Garmin watch support via Gadgetbridge.
+- **Quran, Tilawah & Hifz**: Interactive 604-page Madinah mushaf from KFGQPC page fonts, 4 riwayat (Hafs, Warsh, Qalun, Shu'bah), 15-line IndoPak mushaf, tajweed colours, 59 reciters with word highlighting, continuous Tilawah listening, on-device voice-following recitation (19 MB local model — nothing recorded or uploaded), Hifz revision cycles and memorisation drills, Khatmah plans, 14 translations, offline tafsir, word-by-word root study, and transliteration.
+- **Hadith & Offline Library**: Graded-only policy (sahih and hasan only; weak, disputed and ungraded omitted — see https://github.com/MihrabHQ/Mihrab/blob/main/docs/hadith-policy.md). Sahih al-Bukhari and Sahih Muslim whole, filtered Sunan and Muwatta, HadeethEnc explanations, and an offline Library of classical fiqh and adhkar books.
+- **Remember & Journal**: 100+ Hisn al-Muslim duas, Tasbih counter, Ramadan and Sunnah fasting log with make-up tracking, excused days, prayer journal with practice graph, Sunnah prayers, and Hijri calendar with local sighting announcements.
+- **Privacy & Sync**: Encrypted on-device storage, QR-paired sealed folder sync across your own devices (Syncthing, Nextcloud, etc. — no account, no server), GrapheneOS-checked APK, no Google Play Services in any Android build.
+
+## Download & Links
+
+- Website: https://mihrab.elghamri.se/
+- Mihrab Web (browser app): https://mihrabhq.github.io/
+- Source code: https://github.com/MihrabHQ/Mihrab
+- Discussions & Q&A: https://github.com/MihrabHQ/Mihrab/discussions
+- Prayer-time library & free HTTP API: https://github.com/MihrabHQ/mihrab-methods
+- Privacy policy: https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md
+- App Store (iOS/iPadOS): https://apps.apple.com/us/app/prayer-salah-times-qibla/id6762085256
+- macOS (Homebrew): brew install --cask mihrabhq/tap/mihrab
+- Android (Obtainium / GitHub Releases): https://github.com/MihrabHQ/Mihrab/releases/latest
+- Android (Google Play): https://play.google.com/store/apps/details?id=com.prayer_times
+- Android (F-Droid): https://f-droid.org/packages/com.prayer_times/
+- Windows (Microsoft Store / winget): https://apps.microsoft.com/detail/9N43KNMJHBWV
+- Linux signed repositories (apt, dnf, zypper, pacman): https://mihrabhq.github.io/packages/
+
+## Languages (13)
+
+- English (en): https://mihrab.elghamri.se/
+- Svenska (sv): https://mihrab.elghamri.se/sv/
+- العربية (ar): https://mihrab.elghamri.se/ar/
+- Türkçe (tr): https://mihrab.elghamri.se/tr/
+- اردو (ur): https://mihrab.elghamri.se/ur/
+- Bahasa Indonesia (id): https://mihrab.elghamri.se/id/
+- Deutsch (de): https://mihrab.elghamri.se/de/
+- Français (fr): https://mihrab.elghamri.se/fr/
+- Español (es): https://mihrab.elghamri.se/es/
+- Русский (ru): https://mihrab.elghamri.se/ru/
+- বাংলা (bn): https://mihrab.elghamri.se/bn/
+- हिन्दी (hi): https://mihrab.elghamri.se/hi/
+- 中文 (zh): https://mihrab.elghamri.se/zh/

@@ -1597,6 +1597,24 @@
           ]
         }
       }
+    },
+    "country": {
+      "id": "pakistan",
+      "review": "native",
+      "eyebrow": "پاکستان میں نماز کے اوقات",
+      "h2": "جامعہ علوم اسلامیہ بنوری ٹاؤن کے شائع شدہ اوقات کے عین مطابق",
+      "lede": "محراب پاکستان کے **{fig:banuri.places} شہروں** کے لیے جامعہ علوم اسلامیہ، بنوری ٹاؤن کراچی کے شائع شدہ جدول کے مطابق اوقاتِ نماز فون پر ہی شمار کرتا ہے — **{fig:banuri.times}** اوقات کی جانچ کی گئی اور ایک منٹ کا بھی فرق نہیں ({fig:banuri.years})۔",
+      "cards": [
+        {
+          "h3": "یہ کیسے کام کرتا ہے",
+          "items": [
+            "خودکار انتخاب پاکستان میں بنوری ٹاؤن کا طریقہ استعمال کرتا ہے، انٹرنیٹ کے بغیر۔",
+            "انڈوپاک 15 سطروں والا مصحف، اردو ترجمہ، تفسیر، اذکار اور صحیح احادیث ایک ہی ایپ میں۔",
+            "کوئی اشتہار نہیں، کوئی اکاؤنٹ نہیں، اور کوئی ٹریکنگ نہیں۔"
+          ]
+        }
+      ],
+      "note": "محراب ایک آزاد اوپن سورس ایپ ہے اور کسی ادارے سے وابستہ نہیں۔ تمام طریقے [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods) پر کھلے ہیں۔"
     }
   },
   "id": {
@@ -2424,6 +2442,24 @@
           ]
         }
       }
+    },
+    "country": {
+      "id": "deutschland",
+      "review": "native",
+      "eyebrow": "Gebetszeiten in Deutschland",
+      "h2": "Auf die Minute genau nach der Diyanet-Tabelle",
+      "lede": "Mihrab berechnet die Gebetszeiten direkt auf dem Gerät nach dem Verfahren der Diyanet-Tabellen (**{fig:diyanet.places}** Orte weltweit, {fig:diyanet.years}, **{fig:diyanet.off}** Minuten Abweichung) — offline, ohne Werbung und ohne Tracking.",
+      "cards": [
+        {
+          "h3": "So funktioniert es",
+          "items": [
+            "Wähle **Diyanet** als Quelle oder lass die automatische Erkennung für deinen Ort arbeiten.",
+            "Medina-Mushaf mit Tajwid-Farben, deutscher Übersetzung (Bubenheim), authentischen Hadithen, Duas und Gebetstagebuch.",
+            "Quelloffen (AGPL-3.0), ohne Konto, ohne Werbung und ohne Google Play Services auf Android."
+          ]
+        }
+      ],
+      "note": "Mihrab ist unabhängig und steht in keiner Verbindung zu Diyanet. Alle Verfahren und Prüfungen sind öffentlich unter [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)."
     }
   },
   "fr": {
@@ -3662,6 +3698,24 @@
           ]
         }
       }
+    },
+    "country": {
+      "id": "russia-kazakhstan",
+      "review": "native",
+      "eyebrow": "Время намаза в Казахстане и России",
+      "h2": "Минута в минуту с опубликованными расписаниями",
+      "lede": "Михраб рассчитывает время намаза на устройстве по методам, сверенным с опубликованными расписаниями ДУМК Казахстана (**{fig:kazakhstan.places}** городов, {fig:kazakhstan.years}), ДУМ Республики Татарстан (**{fig:tatarstan.places}** городов) и ЦДУМ России (**{fig:cdum.places}** городов) — без интернета и без рекламы.",
+      "cards": [
+        {
+          "h3": "Как это работает",
+          "items": [
+            "Автоматический режим сам выбирает подходящий метод для вашего города.",
+            "Мединский мусхаф, таджвид, 59 чтецов, перевод Э. Кулиева, проверенные хадисы и дуа.",
+            "Без рекламы, без учётной записи и без отслеживания."
+          ]
+        }
+      ],
+      "note": "Михраб — независимый проект с открытым исходным кодом и не связан с указанными управлениями. Методы и проверки опубликованы в [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)."
     }
   },
   "bn": {

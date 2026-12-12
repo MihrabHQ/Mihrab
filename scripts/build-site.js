@@ -44,7 +44,7 @@ const fs = require('fs');
 const path = require('path');
 const { shippedVersion } = require('./sync-version');
 const { fillPage, figTokens, certification } = require('./copy/site');
-const { figures } = require('./copy/figures');
+const { AUTHORITY_NAMES, AUTHORITY_ORDER, figures, int, longDate } = require('./copy/figures');
 
 const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -629,10 +629,19 @@ function renderPage(code, langs, version) {
     url: `${ORIGIN}${t.path}`,
     inLanguage: code,
     image: `${ORIGIN}/assets/img/og-hero.png?v=2026-12-12`,
+    screenshot: [
+      `${ORIGIN}/assets/img/panels/xplat.jpg${SHOT_V}`,
+      `${ORIGIN}/assets/img/panels/${code}/phone-1.jpg${SHOT_V}`,
+      `${ORIGIN}/assets/img/panels/${code}/phone-2.jpg${SHOT_V}`,
+      `${ORIGIN}/assets/img/panels/${code}/phone-3.jpg${SHOT_V}`,
+      `${ORIGIN}/assets/img/panels/${code}/phone-7.jpg${SHOT_V}`,
+    ],
     description: t.description,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    softwareHelp: 'https://github.com/MihrabHQ/Mihrab/discussions',
+    releaseNotes: 'https://github.com/MihrabHQ/Mihrab/releases/latest',
     author: {
       '@type': 'Person',
       name: 'Hassan El Ghamri',
@@ -930,6 +939,59 @@ ${entries}
 `;
 }
 
+/** Plain-text Markdown summary for AI search engines and LLM crawlers (/llms.txt). */
+function llmsTxt(langs, version) {
+  const cert = certification();
+  const { by, total } = figures(cert);
+  const authLines = AUTHORITY_ORDER.map(id => {
+    const { short, authority } = AUTHORITY_NAMES[id];
+    return `- ${short}: ${authority} (${int(by[id].times)} times checked, ${int(by[id].off)} off the printed minute)`;
+  }).join('\n');
+  const langLines = Object.entries(langs)
+    .map(([code, l]) => `- ${l.name} (${code}): ${ORIGIN}${l.path}`)
+    .join('\n');
+  return `# Mihrab: The Muslim Companion
+
+> Open-source, offline-first Muslim companion app for Android, iOS, iPadOS, macOS, Windows, Linux, and the web. No ads, no analytics, no tracking, no account, and no in-app purchases (AGPL-3.0-or-later). Current version: ${version.versionName} (${version.versionCode}).
+
+## Prayer-time accuracy
+
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (${int(total.times)} times checked across ${AUTHORITY_ORDER.length} authorities, ${int(total.off)} off the printed minute; last checked ${longDate(total.checkedAt)}). Mihrab is independent and not affiliated with any authority.
+
+${authLines}
+
+Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as printed. Everywhere else, Mihrab uses AlAdhan or on-device Adhan JS calculation with 24 methods and custom angles.
+
+## Core features
+
+- **Prayer & adhan**: Live sun-and-moon sky, Minimal layout, 17 built-in adhans (or custom recordings), full-screen lock-screen alerts (and iOS AlarmKit), smart snooze, Iqamah countdown, Maliki second times, Android Do Not Disturb around prayer, Qibla compass, Live Activity (Android 16 chip & iOS Dynamic Island), home-screen widgets (iOS, Android, macOS), and Garmin watch support via Gadgetbridge.
+- **Quran, Tilawah & Hifz**: Interactive 604-page Madinah mushaf from KFGQPC page fonts, 4 riwayat (Hafs, Warsh, Qalun, Shu'bah), 15-line IndoPak mushaf, tajweed colours, 59 reciters with word highlighting, continuous Tilawah listening, on-device voice-following recitation (19 MB local model — nothing recorded or uploaded), Hifz revision cycles and memorisation drills, Khatmah plans, 14 translations, offline tafsir, word-by-word root study, and transliteration.
+- **Hadith & Offline Library**: Graded-only policy (sahih and hasan only; weak, disputed and ungraded omitted — see https://github.com/MihrabHQ/Mihrab/blob/main/docs/hadith-policy.md). Sahih al-Bukhari and Sahih Muslim whole, filtered Sunan and Muwatta, HadeethEnc explanations, and an offline Library of classical fiqh and adhkar books.
+- **Remember & Journal**: 100+ Hisn al-Muslim duas, Tasbih counter, Ramadan and Sunnah fasting log with make-up tracking, excused days, prayer journal with practice graph, Sunnah prayers, and Hijri calendar with local sighting announcements.
+- **Privacy & Sync**: Encrypted on-device storage, QR-paired sealed folder sync across your own devices (Syncthing, Nextcloud, etc. — no account, no server), GrapheneOS-checked APK, no Google Play Services in any Android build.
+
+## Download & Links
+
+- Website: ${ORIGIN}/
+- Mihrab Web (browser app): ${WEB_APP_URL}
+- Source code: https://github.com/MihrabHQ/Mihrab
+- Discussions & Q&A: https://github.com/MihrabHQ/Mihrab/discussions
+- Prayer-time library & free HTTP API: https://github.com/MihrabHQ/mihrab-methods
+- Privacy policy: https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md
+- App Store (iOS/iPadOS): https://apps.apple.com/us/app/prayer-salah-times-qibla/id6762085256
+- macOS (Homebrew): brew install --cask mihrabhq/tap/mihrab
+- Android (Obtainium / GitHub Releases): https://github.com/MihrabHQ/Mihrab/releases/latest
+- Android (Google Play): https://play.google.com/store/apps/details?id=com.prayer_times
+- Android (F-Droid): https://f-droid.org/packages/com.prayer_times/
+- Windows (Microsoft Store / winget): https://apps.microsoft.com/detail/9N43KNMJHBWV
+- Linux signed repositories (apt, dnf, zypper, pacman): https://mihrabhq.github.io/packages/
+
+## Languages (13)
+
+${langLines}
+`;
+}
+
 function build() {
   const langs = JSON.parse(fs.readFileSync(STRINGS, 'utf-8'));
   const version = shippedVersion();
@@ -969,6 +1031,7 @@ function build() {
     );
   }
   files.set(path.join(DOCS, 'sitemap.xml'), sitemap(langs));
+  files.set(path.join(DOCS, 'llms.txt'), llmsTxt(langs, version));
   return files;
 }
 

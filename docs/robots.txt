@@ -5,6 +5,7 @@
 # search results.
 User-agent: *
 Allow: /$
+Allow: /llms.txt$
 Allow: /assets/
 Allow: /sv/
 Allow: /ar/

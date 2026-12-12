@@ -66,11 +66,30 @@
   "softwareVersion": "2.44.0",
   "url": "https://mihrab.elghamri.se/",
   "image": "https://mihrab.elghamri.se/assets/img/og-hero.png?v=2026-12-12",
+  "screenshot": [
+    "https://mihrab.elghamri.se/assets/img/panels/xplat.jpg?v=2026-12-07a",
+    "https://mihrab.elghamri.se/assets/img/panels/en/phone-1.jpg?v=2026-12-07a",
+    "https://mihrab.elghamri.se/assets/img/panels/en/phone-2.jpg?v=2026-12-07a",
+    "https://mihrab.elghamri.se/assets/img/panels/en/phone-3.jpg?v=2026-12-07a",
+    "https://mihrab.elghamri.se/assets/img/panels/en/phone-7.jpg?v=2026-12-07a"
+  ],
+  "featureList": [
+    "Prayer times matching published timetables to the printed minute",
+    "17 built-in adhan recordings, full-screen alerts, and iOS AlarmKit",
+    "Interactive 604-page Madinah mushaf in four riwayat plus 15-line IndoPak mushaf",
+    "Optional tajweed colours, 59 reciters, continuous Tilawah, and on-device voice-following recitation",
+    "Hifz revision cycles, Khatmah plans, 14 translations, offline tafsir, and word-by-word root study",
+    "Graded-only sound hadith with explanations and an offline classical book library",
+    "100+ Hisn al-Muslim duas, Tasbih, Ramadan fasting log, prayer journal, and Qibla compass",
+    "Home-screen widgets, Live Activity, Garmin watch support, and sealed folder sync with no account"
+  ],
   "description": "Prayer times that match the published timetables of Diyanet, Umm al-Qura, Islamiska Förbundet, Wifaqul Ulama, Habous, Algeria, Kemenag and more to the printed minute. A Muslim’s daily companion: prayer times with adhan reminders, a qibla compass and home-screen widgets; the full Madinah and IndoPak mushafs in four riwayat with recitation, tajweed colours, on-device voice-following, hifz revision and tafsir; sound hadith with explanations and an offline book library; duas, tasbih, and a fasting and prayer journal that syncs between your own devices with no account. Offline-first, no ads, no analytics, no tracking. Open source under AGPL-3.0.",
   "inLanguage": ["en", "ar", "sv", "bn", "ur", "hi", "fr", "es", "de", "tr", "id", "ru", "zh"],
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "softwareHelp": "https://github.com/MihrabHQ/Mihrab/discussions",
+  "releaseNotes": "https://github.com/MihrabHQ/Mihrab/releases/latest",
   "author": {
     "@type": "Person",
     "name": "Hassan El Ghamri",
@@ -93,6 +112,20 @@
     "https://github.com/MihrabHQ/mihrab-methods",
     "https://mihrabhq.github.io/"
   ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Mihrab",
+  "url": "https://mihrab.elghamri.se/",
+  "inLanguage": ["en", "sv", "ar", "tr", "ur", "id", "de", "fr", "es", "ru", "bn", "hi", "zh"],
+  "publisher": {
+    "@type": "Organization",
+    "name": "MihrabHQ",
+    "url": "https://github.com/MihrabHQ"
+  }
 }
 </script>
 <!-- faq-ld:start -->
@@ -195,6 +228,38 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Yes. Mihrab Web runs in your browser at mihrabhq.github.io: prayer times for where you are, a notification at each prayer while the tab is open, and the whole Qur’an. Settings and bookmarks stay in that browser."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Mihrab work on Windows and Linux?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. On Windows, install Mihrab from the Microsoft Store, with winget install 9N43KNMJHBWV, via Scoop, or from the GitHub Releases installer. On Linux, Mihrab ships signed apt, dnf, zypper and pacman repositories at mihrabhq.github.io/packages, plus an AppImage."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Mihrab’s Quran recitation listening work — is my voice recorded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Recitation listening runs completely on your device with Mihrab’s own local model (19 MB, downloaded once when you ask). Nothing is recorded and no audio is uploaded. It follows the words you recite and turns the page, or hides upcoming words for Hifz practice."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does Mihrab choose which hadith to include?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A hadith is included only when a named grader calls it ṣaḥīḥ or ḥasan and no grader the app cites calls it weak (with Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim whole). Weak, disputed and ungraded hadith are left out; the app grades nothing itself. The rule is one page in hadith-policy.md."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I sync my prayer journal and bookmarks without an account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Pair your devices by scanning a QR code and pick a folder you already keep in sync (Syncthing, Nextcloud, or any folder sync). Mihrab writes sealed files encrypted with a key held only on your paired devices — no account and no server of ours is involved."
       }
     }
   ]
@@ -1309,6 +1374,22 @@ sudo pacman -Syu mihrab</code></pre>
       <article class="card">
         <h3>Can I use Mihrab without installing anything?</h3>
         <p>Yes. Mihrab Web runs in your browser at mihrabhq.github.io: prayer times for where you are, a notification at each prayer while the tab is open, and the whole Qur’an. Settings and bookmarks stay in that browser.</p>
+      </article>
+      <article class="card">
+        <h3>Does Mihrab work on Windows and Linux?</h3>
+        <p>Yes. On Windows, install Mihrab from the Microsoft Store, with <code>winget install 9N43KNMJHBWV</code>, via Scoop, or from the GitHub Releases installer. On Linux, Mihrab ships signed apt, dnf, zypper and pacman repositories at <a href="https://mihrabhq.github.io/packages/">mihrabhq.github.io/packages</a>, plus an AppImage.</p>
+      </article>
+      <article class="card">
+        <h3>How does Mihrab’s Quran recitation listening work — is my voice recorded?</h3>
+        <p>No. Recitation listening runs completely on your device with Mihrab’s own local model (19 MB, downloaded once when you ask). Nothing is recorded and no audio is uploaded. It follows the words you recite and turns the page, or hides upcoming words for Hifz practice.</p>
+      </article>
+      <article class="card">
+        <h3>How does Mihrab choose which hadith to include?</h3>
+        <p>A hadith is included only when a named grader calls it ṣaḥīḥ or ḥasan and no grader the app cites calls it weak (with Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim whole). Weak, disputed and ungraded hadith are left out; the app grades nothing itself. The rule is one page in <a href="https://github.com/MihrabHQ/Mihrab/blob/main/docs/hadith-policy.md">hadith-policy.md</a>.</p>
+      </article>
+      <article class="card">
+        <h3>Can I sync my prayer journal and bookmarks without an account?</h3>
+        <p>Yes. Pair your devices by scanning a QR code and pick a folder you already keep in sync (Syncthing, Nextcloud, or any folder sync). Mihrab writes sealed files encrypted with a key held only on your paired devices — no account and no server of ours is involved.</p>
       </article>
     </div>
   </div>
