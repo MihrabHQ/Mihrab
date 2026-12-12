@@ -1504,3 +1504,36 @@ Changed the release cycle itself:
   - `scripts/release/appstoreMetadata.ts`
 
 **Lesson:** both stops were known before the first try and could have been cleared first: `main` had been red since the morning's data job, with the fix sitting unpushed on a local branch, and a store-picture rebuild had refreshed two of the website's images that were never committed. So push the fix and wait for CI before starting, and after any `publish.py` run commit what it wrote — `git status` clean is the first gate for a reason. New this release, and to keep: the store pictures went up through the APIs on both sides — Play's listings with `play_upload.mjs upload` (it retries a 5xx now: Play answered one 503 in about three hundred requests) and the App Store's iPhone and iPad sets with the new `asc_screenshots.ts replace X.Y.Z`, which needs the version created first (`appstore-metadata --create`) and takes about half an hour for thirteen languages. Apple's sets no longer carry the every-device panel, whose words name Android, Windows and Linux (guideline 2.3.10); a test holds that. F-Droid gets its pictures from the tag under the names it already serves — thirteen for English, nine elsewhere — checked against its live index with `fdroid_served.py`, so no cleanup request is needed. iOS was built on this Mac again (`IOS_LOCAL=1`).
+
+## 2.44.0 (310) — 2026-12-12
+
+Ran clean on the first attempt.
+
+Changed the release cycle itself:
+
+  - `.github/workflows/accuracy-figures.yml`
+  - `.github/workflows/bot-merge.yml`
+  - `.github/workflows/ci.yml`
+  - `.github/workflows/compat-feed.yml`
+  - `.github/workflows/desktop.yml`
+  - `.github/workflows/hijri-calendars.yml`
+  - `.github/workflows/hijri-isbat-reminder.yml`
+  - `.github/workflows/methods-sync.yml`
+  - `.github/workflows/ms-store.yml`
+  - `.github/workflows/namazvakti-dataset.yml`
+  - `.github/workflows/namazvakti-years.yml`
+  - `.github/workflows/national-tables.yml`
+  - `.github/workflows/native.yml`
+  - `.github/workflows/reuse-check.yml`
+  - `.github/workflows/winget.yml`
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release.sh`
+  - `scripts/release/appstoreMetadata.ts`
+  - `scripts/release/common.ts`
+  - `scripts/release/main.ts`
+  - `scripts/release/preflight.ts`
+  - `scripts/release/publish.ts`
+  - `scripts/release/release.ts`
+  - `scripts/release/stores.ts`
+
+**Lesson:** _(unfilled)_
