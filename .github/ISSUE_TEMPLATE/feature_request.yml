@@ -36,10 +36,15 @@ body:
         - Home-screen widgets
         - Live Activity
         - Quran reader / Tilāwah
+        - Hifz / Recitation listening
+        - Hadith / Library
         - Duas / Tasbih / Qibla
         - Calendar / Fasting / Journal
+        - Sync / Backup
+        - Garmin watch
         - Settings & appearance
         - Localization / translation
+        - Desktop / Web
         - Other
     validations:
       required: false

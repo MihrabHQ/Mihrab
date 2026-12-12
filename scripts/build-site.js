@@ -625,7 +625,7 @@ function renderPage(code, langs, version) {
     softwareVersion: version.versionName,
     url: `${ORIGIN}${t.path}`,
     inLanguage: code,
-    image: `${ORIGIN}/assets/img/og-hero.png?v=2026-11-05`,
+    image: `${ORIGIN}/assets/img/og-hero.png?v=2026-12-12`,
     description: t.description,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -635,11 +635,22 @@ function renderPage(code, langs, version) {
       name: 'Hassan El Ghamri',
       url: 'https://github.com/Hassan-PS',
     },
+    downloadUrl: [
+      'https://play.google.com/store/apps/details?id=com.prayer_times',
+      'https://apps.apple.com/us/app/prayer-salah-times-qibla/id6762085256',
+      'https://f-droid.org/packages/com.prayer_times/',
+      'https://apps.microsoft.com/detail/9N43KNMJHBWV',
+      'https://github.com/MihrabHQ/Mihrab/releases/latest',
+      'https://mihrabhq.github.io/',
+    ],
     sameAs: [
       'https://play.google.com/store/apps/details?id=com.prayer_times',
       'https://apps.apple.com/us/app/prayer-salah-times-qibla/id6762085256',
       'https://f-droid.org/packages/com.prayer_times/',
+      'https://apps.microsoft.com/detail/9N43KNMJHBWV',
       'https://github.com/MihrabHQ/Mihrab',
+      'https://github.com/MihrabHQ/mihrab-methods',
+      'https://mihrabhq.github.io/',
     ],
   };
   const faq = {
@@ -676,14 +687,14 @@ ${hreflang(langs)}
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.description)}">
 <meta property="og:url" content="${ORIGIN}${t.path}">
-<meta property="og:image" content="${ORIGIN}/assets/img/og-hero.png?v=2026-11-05">
+<meta property="og:image" content="${ORIGIN}/assets/img/og-hero.png?v=2026-12-12">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="900">
 <meta property="og:locale" content="${code}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(t.title)}">
 <meta name="twitter:description" content="${esc(t.description)}">
-<meta name="twitter:image" content="${ORIGIN}/assets/img/og-hero.png?v=2026-11-05">
+<meta name="twitter:image" content="${ORIGIN}/assets/img/og-hero.png?v=2026-12-12">
 <script type="application/ld+json">
 ${ld(app)}
 </script>

@@ -161,13 +161,17 @@ WIDE = [('appstore-ipad', '03_spread'), ('appstore-mac', '01_hero'), ('msstore',
 def web():
     """The README's and the site's pictures: compact, cross-platform, per language."""
     sc = os.path.join(P, 'showcase')
-    Image.open(os.path.join(sc, 'en', '01_hero.png')).convert('RGB').save(os.path.join(ROOT, 'branding/github-hero.png'))
+    hero_src = os.path.join(sc, 'en', '01_hero.png')
+    Image.open(hero_src).convert('RGB').save(os.path.join(ROOT, 'branding/github-hero.png'))
+    cover(hero_src, (1280, 640)).save(os.path.join(ROOT, 'branding/github-social-preview.png'), optimize=True)
     readme = os.path.join(ROOT, 'branding/readme')
     jpeg(os.path.join(sc, 'en', '01_xplat.png'), os.path.join(readme, 'xplat.jpg'), 86)
     phones = sorted(glob.glob(os.path.join(P, 'play-phone', 'en', '*.png')))
-    strip = Image.new('RGB', (405 * len(phones) + 12 * (len(phones) - 1), 720), (255, 255, 255))
+    cols = 4
+    rows = (len(phones) + cols - 1) // cols
+    strip = Image.new('RGB', (405 * cols + 12 * (cols - 1), 720 * rows + 12 * (rows - 1)), (255, 255, 255))
     for i, f in enumerate(phones):
-        strip.paste(Image.open(f).convert('RGB').resize((405, 720), Image.LANCZOS), (i * 417, 0))
+        strip.paste(Image.open(f).convert('RGB').resize((405, 720), Image.LANCZOS), ((i % cols) * 417, (i // cols) * 732))
     strip.save(os.path.join(readme, 'panels-phone.jpg'), quality=86, optimize=True)
     grid = Image.new('RGB', (2 * 1280 + 12, 2 * 720 + 12), (255, 255, 255))
     for i, (set_, name) in enumerate(WIDE):

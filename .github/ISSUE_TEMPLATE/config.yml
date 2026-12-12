@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or share an idea (GitHub Discussions)
+    url: https://github.com/MihrabHQ/Mihrab/discussions
+    about: Questions, mosque timetable requests, ideas, and general feedback.
   - name: Report a security vulnerability (private)
     url: https://github.com/MihrabHQ/Mihrab/security/advisories/new
     about: Please don't open a public issue for security problems. Open a private advisory here, or email mihrab@elghamri.se. See SECURITY.md.

@@ -33,9 +33,13 @@ body:
       multiple: true
       options:
         - Android (phone)
+        - Android (tablet / foldable)
         - iPhone (iOS)
         - iPad (iPadOS)
         - Mac (macOS)
+        - Windows
+        - Linux
+        - Mihrab Web (browser)
     validations:
       required: true
   - type: dropdown
@@ -43,13 +47,18 @@ body:
     attributes:
       label: Where did you install it from?
       options:
+        - Obtainium (GitHub Releases)
         - Google Play
         - F-Droid
-        - Obtainium (GitHub Releases)
         - GitHub Releases APK (manual)
-        - Homebrew (Mac)
-        - App Store (iOS)
+        - App Store (iOS / iPadOS)
         - TestFlight beta (iOS)
+        - Homebrew (macOS)
+        - Microsoft Store / winget (Windows)
+        - Scoop / .exe installer (Windows)
+        - Linux package repo (apt / dnf / zypper / pacman)
+        - Linux AppImage
+        - Mihrab Web (mihrabhq.github.io)
         - Android beta (com.prayer_times.beta)
         - Other / not sure
     validations:
@@ -76,10 +85,12 @@ body:
       description: Settings → Data source. Helpful for wrong-times bugs.
       options:
         - Not sure / not relevant
-        - On-device (offline calculation)
-        - Aladhan
-        - PrayerTimes.dev
-        - Islamiska Förbundet (Sweden)
+        - Automatic
+        - National authority method (Diyanet, Sweden, Morocco, Algeria, Indonesia, Saudi, UK, etc.)
+        - On-device (offline Adhan JS)
+        - AlAdhan
+        - Türkiye Takvimi (namazvakti.com)
+        - Singapore (MUIS) / Malaysia (JAKIM)
     validations:
       required: false
   - type: input
