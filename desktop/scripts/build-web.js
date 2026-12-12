@@ -264,6 +264,11 @@ async function main() {
   }
   await fsp.cp(BUILD, out, { recursive: true });
   await fsp.writeFile(path.join(out, '.nojekyll'), '');
+  // Governs the whole mihrabhq.github.io host (Mihrab Web, the Linux repo and the mihrab-methods docs).
+  await fsp.writeFile(
+    path.join(out, 'robots.txt'),
+    'User-agent: *\nAllow: /\n\nSitemap: https://mihrabhq.github.io/mihrab-methods/sitemap.xml\n',
+  );
   // What a browser needs to put Mihrab on a home screen or install it.
   for (const name of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
     await fsp.copyFile(path.join(DESKTOP, 'web', 'webapp', name), path.join(out, name));
