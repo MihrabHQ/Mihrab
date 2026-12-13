@@ -30,7 +30,7 @@ const NATIONAL: [string, number, number, string][] = [
   ['Baghdad', 33.3152, 44.3661, 'IQ'],
   // not Dubai: the Emirates' own timetable is Automatic's there (`uaeTimetable.test.ts`)
   ['Manama', 26.2285, 50.586, 'BH'],
-  ['Muscat', 23.588, 58.3829, 'OM'],
+  // not Muscat: the Ministry of Endowments and Religious Affairs' own method is Automatic's in Oman (`omanTimetable.test.ts`)
   // not Karachi or Lahore: Jamia Banuri Town's own method is Automatic's in Pakistan (`banuriTimetable.test.ts`)
   ['Delhi', 28.6139, 77.209, 'IN'],
   ['Dhaka', 23.8103, 90.4125, 'BD'],

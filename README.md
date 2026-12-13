@@ -66,13 +66,13 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 82,626,207 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 82,681,569 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **24 authorities** (**82,626,207** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **25 authorities** (**82,681,569** times checked, **0** off the printed minute).
 
 </div>
 
-<details><summary><b>Full breakdown — all 24 certified authorities</b></summary>
+<details><summary><b>Full breakdown — all 25 certified authorities</b></summary>
 
 | Matches the published timetable of | Times checked | Off the printed minute |
 |---|---:|---:|
@@ -100,6 +100,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 757,740 | **0** |
 | Norway: Islamsk Råd Norge (bonnetid.no) | 1,568,040 | **0** |
 | the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |
+| Oman: Ministry of Endowments and Religious Affairs | 55,362 | **0** |
 
 </details>
 

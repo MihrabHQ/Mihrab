@@ -100,6 +100,14 @@ not offered with it. And the **Maldives** — the Ministry of Islamic
 Affairs' own method (`maldivesTimetable.ts`): the times of the nearest of
 the 42 island groups its table is printed for, with that group's own
 minutes; the table, and its correction list, are the same every year.
+And **Oman** — the Ministry of Endowments and Religious Affairs' own
+method (`omanTimetable.ts`, inside the country, Musandam included), the
+arithmetic of the Ministry's app: within twenty-five kilometres of one of
+the 86 places it publishes, that place's times; elsewhere in Oman the same
+method for the reader's own spot. It is the Ministry's minute everywhere it
+was checked, so it needs no correction list. Before it, Automatic in Oman
+was AlAdhan's Dubai method (it still stands in where Oman's is not asked
+for).
 **Turkmenistan** has no
 timetable of its own Muftiate's to follow; Automatic there is Diyanet's
 method throughout (Diyanet prints tables for some thirty Turkmen towns),

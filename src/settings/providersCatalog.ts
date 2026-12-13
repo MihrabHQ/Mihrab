@@ -207,6 +207,14 @@ export const REGIONAL_PRAYER_PROVIDERS: ProviderOption[] = [
     descriptionKey: 'providers.saudi.desc',
   },
   {
+    id: 'oman',
+    name: "Oman (Ministry of Endowments and Religious Affairs)",
+    description:
+      "The prayer times Oman's Ministry of Endowments and Religious Affairs publishes for 86 places, calculated on your device by the Ministry's own method — Fajr and Isha at 18°, Dhuhr, Asr and Maghrib five minutes after the moment — matching the published times to the minute. Elsewhere in the country, the same method for where you are.",
+    nameKey: 'providers.oman.name',
+    descriptionKey: 'providers.oman.desc',
+  },
+  {
     id: 'norway',
     name: "Norway (Islamsk R\u00e5d Norge)",
     description:

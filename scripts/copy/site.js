@@ -53,6 +53,7 @@ const TABLE_WORDS = {
       saudi: ['Saudi Arabia', 'the Umm al-Qura calendar'],
       norway: ['Norway', 'Islamsk Råd Norge'],
       maldives: ['Maldives', 'the Ministry of Islamic Affairs'],
+      oman: ['Oman', 'the Ministry of Endowments and Religious Affairs'],
     },
   },
   sv: {
@@ -86,6 +87,7 @@ const TABLE_WORDS = {
       saudi: ['Saudiarabien', 'Umm al-Qura-kalendern'],
       norway: ['Norge', 'Islamsk Råd Norge'],
       maldives: ['Maldiverna', 'ministeriet för islamiska frågor'],
+      oman: ['Oman', 'ministeriet för religiösa stiftelser och religiösa frågor'],
     },
   },
 };

@@ -4,7 +4,7 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (82,626,207 times checked across 24 authorities, 0 off the printed minute; last checked 9 December 2026). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (82,681,569 times checked across 25 authorities, 0 off the printed minute; last checked 9 December 2026). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
@@ -30,6 +30,7 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) (757,740 times checked, 0 off the printed minute)
 - Norway: Islamsk Råd Norge (bonnetid.no) (1,568,040 times checked, 0 off the printed minute)
 - Maldives: the Ministry of Islamic Affairs (Maldives) (276,144 times checked, 0 off the printed minute)
+- Oman: Ministry of Endowments and Religious Affairs (55,362 times checked, 0 off the printed minute)
 
 Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as printed. Everywhere else, Mihrab uses AlAdhan or on-device Adhan JS calculation with 24 methods and custom angles.
 

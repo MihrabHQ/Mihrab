@@ -14,6 +14,7 @@ import { getTunisiaTimes } from './tunisiaTimetable';
 import { getSaudiTimes } from './saudiTimetable';
 import { getNorwayTimes } from './norwayTimetable';
 import { getMaldivesTimes } from './maldivesTimetable';
+import { getOmanTimes } from './omanTimetable';
 import {
   computeNamazvaktiMethodTimes,
   getNamazvaktiTimes,
@@ -434,6 +435,24 @@ export async function fetchPrayerTimesUnified(
       // (`norwayTimetable.ts`). Outside Norway, the general source.
       try {
         result = await getNorwayTimes({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'oman': {
+      // The Ministry of Endowments and Religious Affairs' own method, computed
+      // on the phone for the listed place the reader is in or their own spot
+      // elsewhere in the country (`omanTimetable.ts`). Outside Oman, the
+      // general source.
+      try {
+        result = await getOmanTimes({
           latitude: p.latitude,
           longitude: p.longitude,
           date: p.date,

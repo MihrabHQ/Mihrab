@@ -849,6 +849,10 @@
     "maldives": {
       "name": "Maladewa (Kementerian Urusan Islam)",
       "desc": "Waktu salat dari tabel yang diterbitkan Kementerian Urusan Islam Maladewa untuk 42 gugus pulaunya — sama setiap tahun — dihitung di perangkat Anda dengan metodenya sendiri dan sama persis hingga menitnya dengan tabel yang diterbitkan."
+    },
+    "oman": {
+      "name": "Oman (Kementerian Wakaf dan Urusan Agama)",
+      "desc": "Jadwal salat yang diterbitkan Kementerian Wakaf dan Urusan Agama Oman untuk 86 tempat, dihitung di perangkat Anda dengan metode Kementerian sendiri — Subuh dan Isya pada 18°, Zuhur, Asar, dan Magrib lima menit setelah saatnya — sama persis hingga menit dengan jadwal yang diterbitkan. Di tempat lain di negara itu, metode yang sama untuk lokasi Anda."
     }
   },
   "compass": {

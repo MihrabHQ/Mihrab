@@ -849,6 +849,10 @@
     "maldives": {
       "name": "Malediven (Ministerium für islamische Angelegenheiten)",
       "desc": "Die Gebetszeiten der Tabelle, die das Ministerium für islamische Angelegenheiten der Malediven für seine 42 Inselgruppen herausgibt – jedes Jahr dieselbe –, auf deinem Gerät nach seiner eigenen Methode berechnet und auf die Minute wie veröffentlicht."
+    },
+    "oman": {
+      "name": "Oman (Ministerium für Stiftungen und religiöse Angelegenheiten)",
+      "desc": "Die Gebetszeiten, die Omans Ministerium für Stiftungen und religiöse Angelegenheiten für 86 Orte veröffentlicht, auf deinem Gerät nach der eigenen Methode des Ministeriums berechnet — Fadschr und Ischa bei 18°, Dhuhr, Asr und Maghrib fünf Minuten nach dem Zeitpunkt — und auf die Minute gleich den veröffentlichten Zeiten. Anderswo im Land dieselbe Methode für deinen Standort."
     }
   },
   "compass": {

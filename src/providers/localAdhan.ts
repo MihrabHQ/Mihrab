@@ -66,6 +66,8 @@ import { NORWAY_METHOD_ID } from './norwayTimetable';
 import { maldivesTimes } from './maldivesMethod';
 import { MALDIVES_METHOD_ID } from './maldivesTimetable';
 import { maldivesGroupAt } from '../utils/maldivesRegion';
+import { omanTimes } from './omanMethod';
+import { OMAN_METHOD_ID } from './omanTimetable';
 import { UAE_METHOD_ID, uaeZoneAt } from './uaeTimetable';
 import { kuwaitTimes } from './kuwaitMethod';
 import { qatarTimes } from './qatarMethod';
@@ -680,6 +682,16 @@ export function computeLocalAdhanInstants(
     // of a minute. Its Asr is the calendar's own, whatever the school.
     const at = norwayTimes(params.latitude, params.longitude, y, m, day);
     if (at) return corrected(at, correctionFor('norway', params.latitude, params.longitude, y, m, day), 0);
+  }
+  if (methodId === OMAN_METHOD_ID) {
+    // Oman — the Ministry of Endowments and Religious Affairs' own method
+    // (`omanTimetable.ts`), the arithmetic of the Ministry's app, on the
+    // minute it prints at a listed place's point or at the reader's own
+    // spot. The method is the Ministry's to the minute, so its list is
+    // empty. Its Asr is at one shadow length; a Hanafi reader's is the
+    // method's at two.
+    const at = omanTimes(params.latitude, params.longitude, y, m, day, params.school === 1 ? 2 : 1);
+    if (at) return corrected(at, correctionFor('oman', params.latitude, params.longitude, y, m, day), params.school ?? 0);
   }
   if (methodId === MALDIVES_METHOD_ID) {
     // The Maldives — the Ministry's own method (`maldivesTimetable.ts`) at

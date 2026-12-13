@@ -4,8 +4,8 @@
  * worldwide, Morocco, Algeria, Indonesia, Tatarstan, Russia's Central
  * Muftiate, Albania, Bulgaria, Egypt, Kuwait, Qatar, Jordan, Kazakhstan,
  * Brunei, Pakistan's Jamia Banuri Town, the United Arab Emirates, Iran,
- * the United Kingdom's Wifaqul Ulama, Tunisia, Saudi Arabia, Norway and the
- * Maldives — the few
+ * the United Kingdom's Wifaqul Ulama, Tunisia, Saudi Arabia, Norway, the
+ * Maldives and Oman — the few
  * times the authority's
  * own program puts on the other side of a minute's rounding point from the
  * method. Each entry moves one printed time of one point on one date by a
@@ -22,8 +22,8 @@ import { MALDIVES_LIST_YEAR } from './maldivesMethod';
 
 type Key = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type Corrections = { from: string; to: string; points: Record<string, string[]> };
-export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives';
-export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives'];
+export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman';
+export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman'];
 
 type Index = Map<string, Map<string, Partial<Record<Key, number>>>>;
 
@@ -55,6 +55,7 @@ const BUNDLED: Record<CorrectionAuthority, () => Corrections> = {
   saudi: () => require('./data/saudiCorrections.json') as Corrections,
   norway: () => require('./data/norwayCorrections.json') as Corrections,
   maldives: () => require('./data/maldivesCorrections.json') as Corrections,
+  oman: () => require('./data/omanCorrections.json') as Corrections,
 };
 const inForce: Partial<Record<CorrectionAuthority, Corrections>> = {};
 const listInForce = (authority: CorrectionAuthority): Corrections =>

@@ -849,6 +849,10 @@
     "maldives": {
       "name": "Maldives (Ministry of Islamic Affairs)",
       "desc": "The prayer times of the table the Maldives' Ministry of Islamic Affairs prints for its 42 island groups — the same every year — calculated on your device by its own method and matching the published table to the minute."
+    },
+    "oman": {
+      "name": "Oman (Ministry of Endowments and Religious Affairs)",
+      "desc": "The prayer times Oman's Ministry of Endowments and Religious Affairs publishes for 86 places, calculated on your device by the Ministry's own method — Fajr and Isha at 18°, Dhuhr, Asr and Maghrib five minutes after the moment — matching the published times to the minute. Elsewhere in the country, the same method for where you are."
     }
   },
   "compass": {

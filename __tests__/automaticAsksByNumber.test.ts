@@ -22,8 +22,7 @@ const AT: [string, number, number, number][] = [
   ['Basra', 30.51, 47.78, 9],
   ['Erbil', 36.19, 44.01, 9],
   ['Manama', 26.23, 50.59, 1],
-  ['Muscat', 23.59, 58.41, 16],
-  ['Salalah', 17.02, 54.09, 16],
+  // not Muscat or Salalah: the Ministry's own method is Automatic's in Oman, on the phone (`omanTimetable.test.ts`)
   ['Limassol', 34.68, 33.04, 3],
   // not Riyadh: the Umm al-Qura calendar's own method is Automatic's in Saudi Arabia, on the phone (`saudiNorwayMaldives.test.ts`)
   ['Delhi', 28.61, 77.21, 1],

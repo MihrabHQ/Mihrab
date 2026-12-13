@@ -77,6 +77,8 @@ const OWN_SOURCE: Record<
   // Norway: Islamsk Råd Norge's calendar; the Maldives: the Ministry's table (the stand-in is the Muslim World League's)
   NO: { source: 'norway', method: 3, yields: true },
   MV: { source: 'maldives', method: 3, yields: true },
+  // Oman: the Ministry's own method; the stand-in is AlAdhan's Dubai
+  OM: { source: 'oman', method: 16, yields: true },
 };
 
 /**

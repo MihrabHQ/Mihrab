@@ -139,7 +139,7 @@ const NATIONAL_AUTO_METHOD: Readonly<Record<string, number>> = {
   QA: 10,
   AE: 16, // Dubai
   BH: 1, // 18° / 18°
-  OM: 16, // Dubai's, the nearest to Muscat's published times
+  OM: 16, // Dubai's: the stand-in, where the Ministry's own method (`omanTimetable.ts`) is not asked for
   IQ: 9, // Kuwait
   RU: 14,
   TN: 18,
