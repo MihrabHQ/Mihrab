@@ -333,6 +333,7 @@ export function methodAuthorityFor(
     case 'norway':
     case 'maldives':
     case 'oman':
+    case 'srilanka':
       return provider;
     case 'kemenag':
       return 'indonesia';

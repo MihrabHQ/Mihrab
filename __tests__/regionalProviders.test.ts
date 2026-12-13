@@ -142,6 +142,7 @@ describe('the table', () => {
       'qatar',
       'saudi',
       'shuro',
+      'srilanka',
       'tehran',
       'tunisia',
       'uae',

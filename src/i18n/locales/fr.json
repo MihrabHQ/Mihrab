@@ -851,6 +851,10 @@
       "name": "Maldives (ministère des Affaires islamiques)",
       "desc": "Les horaires de prière de la table que le ministère des Affaires islamiques des Maldives publie pour ses 42 groupes d'îles — la même chaque année —, calculés sur votre appareil selon sa propre méthode et identiques à la minute à la table publiée."
     },
+    "srilanka": {
+      "name": "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
+      "desc": "Les heures de prière de la table que l’All Ceylon Jamiyyathul Ulama (ACJU) imprime pour les 13 zones du Sri Lanka — la même chaque année —, calculées sur votre appareil selon sa propre méthode et correspondant à la minute près à la table publiée. L’Asr hanafite est celui de la méthode, à côté de celui de la table."
+    },
     "oman": {
       "name": "Oman (ministère des Biens religieux et des Affaires religieuses)",
       "desc": "Les horaires de prière que le ministère des Biens religieux et des Affaires religieuses d’Oman publie pour 86 lieux, calculés sur votre appareil par la méthode du ministère lui-même — Fajr et Icha à 18°, Dhuhr, Asr et Maghrib cinq minutes après l’instant — identiques à la minute aux horaires publiés. Ailleurs dans le pays, la même méthode pour l’endroit où vous êtes."

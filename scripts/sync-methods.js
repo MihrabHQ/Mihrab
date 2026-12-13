@@ -58,13 +58,14 @@ const METHODS = [
   ['methods/norway.ts', 'norwayMethod.ts', 'norway'],
   ['methods/maldives.ts', 'maldivesMethod.ts', 'maldives'],
   ['methods/oman.ts', 'omanMethod.ts', 'oman'],
+  ['methods/srilanka.ts', 'srilankaMethod.ts', 'srilanka'],
 ];
 /**
  * Lists the app keeps under the same name. Corrections: every authority the app has a list for.
  * Not here: Albania's and Bulgaria's towns, which the app keeps in a shape of its own (the reader's
  * town beside the reference point).
  */
-const PLACES = ['algeriaCities', 'algeriaMethodPoints', 'banuriCities', 'bruneiDistricts', 'cdumCities', 'egyptCities', 'jordanZones', 'kazakhstanCities', 'kemenagMethodPoints', 'kemenagPlaces', 'kuwaitAreas', 'maldivesGroups', 'moroccoCities', 'moroccoMethodPoints', 'norwayPlaces', 'omanPlaces', 'qatarCities', 'saudiCities', 'tatarstanPlaces', 'tehranCities', 'tunisiaPlaces', 'uaeZones', 'wifaqTowns'];
+const PLACES = ['algeriaCities', 'algeriaMethodPoints', 'banuriCities', 'bruneiDistricts', 'cdumCities', 'egyptCities', 'jordanZones', 'kazakhstanCities', 'kemenagMethodPoints', 'kemenagPlaces', 'kuwaitAreas', 'maldivesGroups', 'moroccoCities', 'moroccoMethodPoints', 'norwayPlaces', 'omanPlaces', 'qatarCities', 'saudiCities', 'srilankaZones', 'tatarstanPlaces', 'tehranCities', 'tunisiaPlaces', 'uaeZones', 'wifaqTowns'];
 
 /** Entries of a list the app does not serve: Jordan's ministry also prints a zone for Jerusalem (33), outside the country's outline. */
 const LEFT_OUT = { jordanZones: [33] };

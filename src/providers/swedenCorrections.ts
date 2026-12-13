@@ -19,11 +19,12 @@
  */
 import { BULGARIA_SUN_YEAR } from './bulgariaMethod';
 import { MALDIVES_LIST_YEAR } from './maldivesMethod';
+import { SRILANKA_LIST_YEAR } from './srilankaMethod';
 
 type Key = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type Corrections = { from: string; to: string; points: Record<string, string[]> };
-export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman';
-export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman'];
+export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman' | 'srilanka';
+export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka'];
 
 type Index = Map<string, Map<string, Partial<Record<Key, number>>>>;
 
@@ -55,6 +56,7 @@ const BUNDLED: Record<CorrectionAuthority, () => Corrections> = {
   saudi: () => require('./data/saudiCorrections.json') as Corrections,
   norway: () => require('./data/norwayCorrections.json') as Corrections,
   maldives: () => require('./data/maldivesCorrections.json') as Corrections,
+  srilanka: () => require('./data/srilankaCorrections.json') as Corrections,
   oman: () => require('./data/omanCorrections.json') as Corrections,
 };
 const inForce: Partial<Record<CorrectionAuthority, Corrections>> = {};
@@ -95,6 +97,8 @@ const dateKeyOf = (year: number, month: number, day: number) =>
 const REPEATS: Partial<Record<CorrectionAuthority, { year: number; byMonthDay?: true; from: string }>> = {
   bulgaria: { year: BULGARIA_SUN_YEAR, from: '2026-01-01' },
   maldives: { year: MALDIVES_LIST_YEAR, byMonthDay: true, from: '2026-01-01' },
+  // Sri Lanka — ACJU's table, the same arrangement as the Maldives' (1972's sun).
+  srilanka: { year: SRILANKA_LIST_YEAR, byMonthDay: true, from: '2026-01-01' },
 };
 
 /** From which day an authority's list is the table's minute every year after, or null where the list covers only its own span. */

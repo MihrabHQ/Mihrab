@@ -107,6 +107,11 @@ method for the reader's own spot. It is the Ministry's minute everywhere it
 was checked, so it needs no correction list. Before it, Automatic in Oman
 was AlAdhan's Dubai method (it still stands in where Oman's is not asked
 for).
+And **Sri Lanka** — the All Ceylon Jamiyyathul Ulama's table
+(`srilankaTimetable.ts`): the nearest of its 13 zones anywhere on the
+island, with that zone's own minutes; the table, and its correction list,
+are the same every year, as the Maldives' are. Before it, Automatic in Sri
+Lanka was Diyanet's table for its nearest listed place.
 **Turkmenistan** has no
 timetable of its own Muftiate's to follow; Automatic there is Diyanet's
 method throughout (Diyanet prints tables for some thirty Turkmen towns),

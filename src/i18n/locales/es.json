@@ -851,6 +851,10 @@
       "name": "Maldivas (Ministerio de Asuntos Islámicos)",
       "desc": "Los horarios de oración de la tabla que el Ministerio de Asuntos Islámicos de Maldivas publica para sus 42 grupos de islas —la misma cada año—, calculados en tu dispositivo con su propio método y que coinciden al minuto con la tabla publicada."
     },
+    "srilanka": {
+      "name": "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
+      "desc": "Los horarios de oración de la tabla que la All Ceylon Jamiyyathul Ulama (ACJU) imprime para las 13 zonas de Sri Lanka —la misma cada año—, calculados en tu dispositivo con su propio método y que coinciden al minuto con la tabla publicada. El Asr hanafí es el del método, junto al de la tabla."
+    },
     "oman": {
       "name": "Omán (Ministerio de Dotaciones y Asuntos Religiosos)",
       "desc": "Los horarios de oración que el Ministerio de Dotaciones y Asuntos Religiosos de Omán publica para 86 lugares, calculados en tu dispositivo con el propio método del Ministerio — Fajr e Isha a 18°, Dhuhr, Asr y Maghrib cinco minutos después del momento — coincidiendo al minuto con los horarios publicados. En el resto del país, el mismo método para donde estés."

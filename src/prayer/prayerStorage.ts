@@ -15,6 +15,7 @@ import { getTunisiaTimes } from '../providers/tunisiaTimetable';
 import { getSaudiTimes } from '../providers/saudiTimetable';
 import { getNorwayTimes } from '../providers/norwayTimetable';
 import { getMaldivesTimes } from '../providers/maldivesTimetable';
+import { getSrilankaTimes } from '../providers/srilankaTimetable';
 import { getOmanTimes } from '../providers/omanTimetable';
 import { nationalTableFor, nationalTablePlaceId } from '../providers/nationalTables';
 import { getNamazvaktiTimes } from '../providers/namazvakti';
@@ -853,6 +854,7 @@ function hasPreparedDataset(provider: PrayerDataProviderId): boolean {
     provider === 'saudi' ||
     provider === 'norway' ||
     provider === 'maldives' ||
+    provider === 'srilanka' ||
     provider === 'oman' ||
     nationalTableFor(provider) != null ||
     // Not a dataset of times but the same arrangement: a published year
@@ -925,6 +927,7 @@ function rawDatasetTimesFor(
   if (provider === 'saudi') return getSaudiTimes({ ...q, school: params.school });
   if (provider === 'norway') return getNorwayTimes({ ...q, school: params.school });
   if (provider === 'maldives') return getMaldivesTimes({ ...q, school: params.school });
+  if (provider === 'srilanka') return getSrilankaTimes({ ...q, school: params.school });
   if (provider === 'oman') return getOmanTimes({ ...q, school: params.school });
   const table = nationalTableFor(provider);
   if (table) return table.getTimes({ ...q, placeId: nationalTablePlaceId(provider, params.school) });

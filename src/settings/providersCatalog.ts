@@ -231,6 +231,14 @@ export const REGIONAL_PRAYER_PROVIDERS: ProviderOption[] = [
     descriptionKey: 'providers.maldives.desc',
   },
   {
+    id: 'srilanka',
+    name: "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
+    description:
+      "The prayer times of the table the All Ceylon Jamiyyathul Ulama (ACJU) prints for Sri Lanka's 13 zones — the same every year — calculated on your device by its own method and matching the published table to the minute. The Hanafi Asr is the method's, beside the table's own.",
+    nameKey: 'providers.srilanka.name',
+    descriptionKey: 'providers.srilanka.desc',
+  },
+  {
     id: 'marw',
     name: 'Algeria',
     description:

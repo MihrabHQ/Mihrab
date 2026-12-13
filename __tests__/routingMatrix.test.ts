@@ -79,6 +79,8 @@ const OWN_SOURCE: Record<
   MV: { source: 'maldives', method: 3, yields: true },
   // Oman: the Ministry's own method; the stand-in is AlAdhan's Dubai
   OM: { source: 'oman', method: 16, yields: true },
+  // Sri Lanka: the All Ceylon Jamiyyathul Ulama's table (the stand-in is the Muslim World League's)
+  LK: { source: 'srilanka', method: 3, yields: true },
 };
 
 /**

@@ -850,6 +850,10 @@
       "name": "Maldiverna (ministeriet för islamiska frågor)",
       "desc": "Bönetiderna i tabellen som Maldivernas ministerium för islamiska frågor ger ut för landets 42 ögrupper – densamma varje år – beräknade på din enhet med dess egen metod, och de stämmer med den publicerade tabellen på minuten."
     },
+    "srilanka": {
+      "name": "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
+      "desc": "Bönetiderna i tabellen som All Ceylon Jamiyyathul Ulama (ACJU) trycker för Sri Lankas 13 zoner – densamma varje år – beräknade på din enhet med dess egen metod och i överensstämmelse med den publicerade tabellen på minuten. Den hanafitiska asr är metodens, bredvid tabellens egen."
+    },
     "oman": {
       "name": "Oman (ministeriet för religiösa stiftelser och religiösa frågor)",
       "desc": "Bönetiderna som Omans ministerium för religiösa stiftelser och religiösa frågor publicerar för 86 orter, beräknade på din enhet med ministeriets egen metod — fajr och isha vid 18°, dhuhr, asr och maghrib fem minuter efter ögonblicket — och lika de publicerade tiderna på minuten. På andra platser i landet samma metod för där du är."

@@ -1,0 +1,15 @@
+[
+ {"id":1,"name":"Colombo, Gampaha, Kalutara","lat":6.95,"lon":79.86,"minutes":[1.407,3.284,1.417,1.384,-1.301,-0.174,1.387]},
+ {"id":2,"name":"Jaffna, Nallur","lat":9.58,"lon":80.01,"minutes":[2.119,4.065,2.08,2.039,-0.704,0.442,2.062]},
+ {"id":3,"name":"Mullaitivu (except Nallur), Kilinochchi, Vavuniya","lat":9.34,"lon":80.6,"minutes":[2.142,4.136,2.109,2.113,-0.635,0.437,2.065]},
+ {"id":4,"name":"Mannar, Puttalam","lat":8.14,"lon":79.9,"minutes":[2.096,4.015,2.11,2.099,-0.649,0.533,2.05]},
+ {"id":5,"name":"Anuradhapura, Polonnaruwa","lat":8.35,"lon":80.4,"minutes":[1.383,3.342,1.309,1.357,-1.408,-0.308,1.258]},
+ {"id":6,"name":"Kurunegala","lat":7.47,"lon":80.36,"minutes":[1.399,3.339,1.349,1.329,-1.368,-0.306,1.334]},
+ {"id":7,"name":"Kandy, Matale, Nuwara Eliya","lat":7.29,"lon":80.63,"minutes":[1.385,3.36,1.364,1.372,-1.435,-0.298,1.367]},
+ {"id":8,"name":"Batticaloa, Ampara","lat":7.77,"lon":81.69,"minutes":[1.338,3.244,1.338,1.255,-1.391,-0.362,1.329]},
+ {"id":9,"name":"Trincomalee","lat":8.95,"lon":81.23,"minutes":[2.338,4.268,2.294,2.286,-0.493,0.625,2.244]},
+ {"id":10,"name":"Badulla, Monaragala, Padiyatalawa, Dehiattakandiya","lat":6.97,"lon":81.06,"minutes":[1.333,3.336,1.347,1.279,-1.257,-0.314,1.324]},
+ {"id":11,"name":"Ratnapura, Kegalle","lat":6.7,"lon":80.4,"minutes":[1.427,3.301,1.375,1.367,-1.339,-0.256,1.338]},
+ {"id":12,"name":"Galle, Matara","lat":6.07,"lon":80.22,"minutes":[1.597,3.314,1.458,1.414,-1.282,-0.24,1.46]},
+ {"id":13,"name":"Hambantota","lat":6.04,"lon":81.12,"minutes":[2.677,4.628,2.723,2.686,0.048,1.061,2.75]}
+]

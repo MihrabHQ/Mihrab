@@ -46,6 +46,7 @@ export function providerHidesCalculationMethod(
     id === 'saudi' ||
     id === 'norway' ||
     id === 'maldives' ||
+    id === 'srilanka' ||
     id === 'oman' ||
     // The calendar is its own method; the Hanafi Asr toggle still applies
     // (it picks the calendar's Asr-ı sânî).

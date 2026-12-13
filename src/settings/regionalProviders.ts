@@ -44,6 +44,7 @@ import { isCoordinateInSaudiArabia } from '../utils/saudiRegion';
 import { isCoordinateInOman } from '../utils/omanRegion';
 import { isCoordinateInNorway } from '../utils/norwayRegion';
 import { isCoordinateInMaldives } from '../utils/maldivesRegion';
+import { isCoordinateInSrilanka } from '../utils/srilankaRegion';
 import { isCoordinateInTurkmenistan } from '../utils/turkmenistanRegion';
 import { isCoordinateInSweden } from '../utils/swedenRegion';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
@@ -126,6 +127,8 @@ export const REGIONAL_PROVIDER_REGIONS: readonly RegionalProviderRegion[] = [
   { id: 'norway', covers: isCoordinateInNorway, yieldsToChosenMethod: true },
   // The Maldives: the Ministry of Islamic Affairs' table, island group by island group.
   { id: 'maldives', covers: isCoordinateInMaldives, yieldsToChosenMethod: true },
+  // Sri Lanka: the All Ceylon Jamiyyathul Ulama's table, zone by zone.
+  { id: 'srilanka', covers: isCoordinateInSrilanka, yieldsToChosenMethod: true },
   // Oman: the Ministry of Endowments and Religious Affairs' own method, the arithmetic of its app, throughout the country.
   { id: 'oman', covers: isCoordinateInOman, yieldsToChosenMethod: true },
 ];

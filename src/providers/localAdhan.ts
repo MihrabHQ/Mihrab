@@ -67,6 +67,9 @@ import { NORWAY_METHOD_ID } from './norwayTimetable';
 import { maldivesTimes } from './maldivesMethod';
 import { MALDIVES_METHOD_ID } from './maldivesTimetable';
 import { maldivesGroupAt } from '../utils/maldivesRegion';
+import { srilankaTimes } from './srilankaMethod';
+import { SRILANKA_METHOD_ID } from './srilankaTimetable';
+import { srilankaZoneAt } from '../utils/srilankaRegion';
 import { omanTimes } from './omanMethod';
 import { OMAN_METHOD_ID } from './omanTimetable';
 import { UAE_METHOD_ID, uaeZoneAt } from './uaeTimetable';
@@ -693,6 +696,16 @@ export function computeLocalAdhanInstants(
     // method's at two.
     const at = omanTimes(params.latitude, params.longitude, y, m, day, params.school === 1 ? 2 : 1);
     if (at) return corrected(at, correctionFor('oman', params.latitude, params.longitude, y, m, day), params.school ?? 0);
+  }
+  if (methodId === SRILANKA_METHOD_ID) {
+    // Sri Lanka — ACJU's own method (`srilankaTimetable.ts`) at the zone's
+    // point with the zone's own minutes, then the times on the other side of
+    // a minute; the list repeats by the month and the day, as the table does.
+    // The list is for the table's Shafi'i Asr; a Hanafi reader's is the
+    // method's at two shadow lengths, with the zone's minute for it.
+    const zone = srilankaZoneAt(params.latitude, params.longitude);
+    const at = zone && srilankaTimes(zone.lat, zone.lon, y, m, day, zone.minutes, params.school === 1 ? 2 : 1);
+    if (at) return corrected(at, correctionFor('srilanka', zone.lat, zone.lon, y, m, day), params.school ?? 0);
   }
   if (methodId === MALDIVES_METHOD_ID) {
     // The Maldives — the Ministry's own method (`maldivesTimetable.ts`) at

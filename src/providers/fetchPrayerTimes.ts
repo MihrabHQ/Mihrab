@@ -14,6 +14,7 @@ import { getTunisiaTimes } from './tunisiaTimetable';
 import { getSaudiTimes } from './saudiTimetable';
 import { getNorwayTimes } from './norwayTimetable';
 import { getMaldivesTimes } from './maldivesTimetable';
+import { getSrilankaTimes } from './srilankaTimetable';
 import { getOmanTimes } from './omanTimetable';
 import {
   computeNamazvaktiMethodTimes,
@@ -453,6 +454,22 @@ export async function fetchPrayerTimesUnified(
       // general source.
       try {
         result = await getOmanTimes({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'srilanka': {
+      // ACJU's own method, computed on the phone for the zone the reader is
+      // in (`srilankaTimetable.ts`). Outside Sri Lanka, the general source.
+      try {
+        result = await getSrilankaTimes({
           latitude: p.latitude,
           longitude: p.longitude,
           date: p.date,

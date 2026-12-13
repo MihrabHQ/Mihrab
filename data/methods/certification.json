@@ -634,5 +634,28 @@
       "sha256": "bfa4942d73ae5e0e5452e436f9b569257aa7c36d2587d0b7dc64f67f6acb09bc"
     },
     "revision": 1
+  },
+  "srilanka": {
+    "certified": true,
+    "checkedAt": "2026-12-13",
+    "places": 13,
+    "checks": [
+      {
+        "tables": "Sri Lanka — the All Ceylon Jamiyyathul Ulama’s table",
+        "places": 13,
+        "times": 85488,
+        "off": 0,
+        "offWithoutCorrections": 10786,
+        "from": "2026-01-01",
+        "to": "2028-12-31"
+      }
+    ],
+    "corrections": {
+      "from": "2028-01-01",
+      "to": "2028-12-31",
+      "entries": 3596,
+      "sha256": "28887582e2e64c584cecede0f650efa92d5ff574bac80e7ad47e4729ba70300e"
+    },
+    "revision": 1
   }
 }
