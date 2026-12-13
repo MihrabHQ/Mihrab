@@ -47,7 +47,7 @@ const NEAR_LISTED: [string, number, number][] = [
   ['Paris', 48.8566, 2.3522],
   ['Berlin', 52.52, 13.405],
   // not New York: the United States and Canada compute 15° and 15° (`northAmericaAuto.test.ts`)
-  ['Vienna', 48.2082, 16.3738],
+  // not Vienna: IGGÖ's calendar is Diyanet's tables, under its own name (`iggoProvider.test.ts`)
   ['Amsterdam', 52.3676, 4.9041],
   ['Damascus', 33.5138, 36.2765],
   ['Sarajevo', 43.8563, 18.4131],

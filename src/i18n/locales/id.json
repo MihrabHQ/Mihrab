@@ -746,6 +746,10 @@
       "name": "IGMG",
       "desc": "Kalender salat Islamische Gemeinschaft Millî Görüş: tabel Diyanet, sebagaimana diterbitkan IGMG untuk kota-kotanya — dihitung di ponsel Anda dengan metode Diyanet untuk tempat terdaftar terdekat."
     },
+    "iggo": {
+      "name": "IGGÖ",
+      "desc": "Waktu salat terpadu Islamische Glaubensgemeinschaft in Österreich untuk sembilan kotanya, yang hingga menit adalah tabel Diyanet — dihitung di ponsel Anda dengan metode Diyanet untuk tempat terdaftar terdekat."
+    },
     "muis": {
       "name": "Singapura",
       "desc": "Jadwal yang diterbitkan Majlis Ugama Islam Singapura, sebagaimana tersedia di portal data terbuka pemerintah."

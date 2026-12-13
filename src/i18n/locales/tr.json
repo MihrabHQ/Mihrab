@@ -746,6 +746,10 @@
       "name": "IGMG",
       "desc": "Islamische Gemeinschaft Millî Görüş’ün namaz takvimi: IGMG’nin şehirleri için yayımladığı haliyle Diyanet’in cetvelleri — telefonunuzda, listedeki en yakın yer için Diyanet’in yöntemiyle hesaplanır."
     },
+    "iggo": {
+      "name": "IGGÖ",
+      "desc": "Avusturya İslam Cemaati'nin (IGGÖ) dokuz şehri için ortak namaz vakitleri; dakikası dakikasına Diyanet'in tablolarıdır — telefonunuzda Diyanet'in yöntemiyle en yakın listelenmiş yer için hesaplanır."
+    },
     "muis": {
       "name": "Singapur",
       "desc": "Majlis Ugama Islam Singapura’nın yayımladığı vakit cetveli, hükümetin açık veri portalındaki haliyle."

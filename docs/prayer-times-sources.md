@@ -112,6 +112,11 @@ And **Sri Lanka** — the All Ceylon Jamiyyathul Ulama's table
 island, with that zone's own minutes; the table, and its correction list,
 are the same every year, as the Maldives' are. Before it, Automatic in Sri
 Lanka was Diyanet's table for its nearest listed place.
+And **Austria** — IGGÖ (`iggo`): the Islamische Glaubensgemeinschaft in
+Österreich's unified calendar is Diyanet's tables for its nine cities to
+the minute, so it is served as Diyanet's are, under the name Austria's
+mosques print. Automatic picks it throughout the country, because a name
+people know is the one they choose.
 **Turkmenistan** has no
 timetable of its own Muftiate's to follow; Automatic there is Diyanet's
 method throughout (Diyanet prints tables for some thirty Turkmen towns),

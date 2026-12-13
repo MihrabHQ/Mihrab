@@ -304,6 +304,7 @@ export function methodAuthorityFor(
     case 'islamiska_forbundet':
       return 'sweden';
     case 'igmg':
+    case 'iggo':
     case 'diyanet':
       return isCoordinateInSweden(latitude, longitude) ? 'sweden' : 'diyanet';
     case 'habous':

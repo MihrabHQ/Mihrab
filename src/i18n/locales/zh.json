@@ -746,6 +746,10 @@
       "name": "IGMG",
       "desc": "Islamische Gemeinschaft Millî Görüş（IGMG）的礼拜时间表：即 Diyanet 的时间表，由 IGMG 为其各城市发布——在您的手机上按 Diyanet 的方法为最近的所列地点计算。"
     },
+    "iggo": {
+      "name": "IGGÖ",
+      "desc": "奥地利伊斯兰宗教团体（IGGÖ）为其九座城市发布的统一礼拜时间，逐分钟即迪亚内特的时间表——按迪亚内特的方法在您的手机上为最近的列出地点计算。"
+    },
     "muis": {
       "name": "新加坡",
       "desc": "新加坡伊斯兰宗教理事会（MUIS）发布的时间表，取自政府开放数据门户。"

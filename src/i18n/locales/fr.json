@@ -747,6 +747,10 @@
       "name": "IGMG",
       "desc": "Le calendrier de prière de l’Islamische Gemeinschaft Millî Görüş : les tables de la Diyanet, telles que l’IGMG les publie pour ses villes — calculées sur votre téléphone selon la méthode de la Diyanet pour le lieu répertorié le plus proche."
     },
+    "iggo": {
+      "name": "IGGÖ",
+      "desc": "Les heures de prière unifiées de l’Islamische Glaubensgemeinschaft in Österreich pour ses neuf villes, qui sont à la minute près les tables de la Diyanet — calculées sur votre téléphone selon la méthode de la Diyanet pour le lieu listé le plus proche."
+    },
     "muis": {
       "name": "Singapour",
       "desc": "Les horaires publiés par le Majlis Ugama Islam Singapura, tels que les diffuse le portail de données ouvertes du gouvernement."

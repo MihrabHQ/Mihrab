@@ -746,6 +746,10 @@
       "name": "IGMG",
       "desc": "Bönekalendern från Islamische Gemeinschaft Millî Görüş: Diyanets tabeller, så som IGMG publicerar dem för sina orter – uträknade på telefonen med Diyanets metod för närmaste listade ort."
     },
+    "iggo": {
+      "name": "IGGÖ",
+      "desc": "Islamische Glaubensgemeinschaft in Österreichs gemensamma bönetider för dess nio städer, som är Diyanets tabeller på minuten – beräknade på din telefon med Diyanets metod för närmaste listade ort."
+    },
     "muis": {
       "name": "Singapore",
       "desc": "Majlis Ugama Islam Singapuras publicerade tidtabell, så som regeringens öppna dataportal tillhandahåller den."

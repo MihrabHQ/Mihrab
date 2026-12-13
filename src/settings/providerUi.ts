@@ -1,11 +1,12 @@
 import type { PrayerDataProviderId } from './types';
 
 /**
- * Served by Diyanet's method on the phone: Diyanet itself, and IGMG, whose
- * prayer calendar is Diyanet's tables for its cities.
+ * Served by Diyanet's method on the phone: Diyanet itself, IGMG, whose
+ * prayer calendar is Diyanet's tables for its cities, and IGGÖ, whose
+ * unified Austrian calendar is Diyanet's tables for its nine cities.
  */
 export function isDiyanetSource(id: PrayerDataProviderId | null | undefined): boolean {
-  return id === 'diyanet' || id === 'igmg';
+  return id === 'diyanet' || id === 'igmg' || id === 'iggo';
 }
 
 /** Calculation-method picker does not apply (provider uses fixed rules/tables). */
@@ -53,8 +54,9 @@ export function providerHidesCalculationMethod(
     id === 'namazvakti' ||
     // Diyanet's method is fixed; its Asr-ı sânî is the Hanafi toggle.
     id === 'diyanet' ||
-    // IGMG's calendar is Diyanet's tables: the same method, the same toggle.
-    id === 'igmg'
+    // IGMG's and IGGÖ's calendars are Diyanet's tables: the same method, the same toggle.
+    id === 'igmg' ||
+    id === 'iggo'
   );
 }
 

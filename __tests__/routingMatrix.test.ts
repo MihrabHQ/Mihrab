@@ -216,6 +216,11 @@ describe('the routing matrix', () => {
         expect(row.method).toBe(autoMethodForCoords(latitude, longitude));
         expect(country === 'ZA' ? [1, 3] : [2]).toContain(row.method);
         expect(row.chosen3).toBe('aladhan');
+      } else if (country === 'AT') {
+        // Austria: IGGÖ's calendar, which is Diyanet's tables under the name its mosques print (CHANGELOG).
+        expect(row.auto).toBe('iggo');
+        expect(row.method).toBe(3);
+        expect(row.chosen3).toBe('aladhan');
       } else if (isCoordinateInTunisiaPlace(latitude, longitude)) {
         // A place Tunisia's Institute's method is held to: its own times, on the phone.
         expect(row.auto).toBe('tunisia');

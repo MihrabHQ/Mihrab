@@ -57,6 +57,7 @@ export const PRAYER_DATA_PROVIDER_IDS = [
   'namazvakti',
   'diyanet',
   'igmg',
+  'iggo',
   'local_adhan',
 ] as const;
 export type PrayerDataProviderId = (typeof PRAYER_DATA_PROVIDER_IDS)[number];

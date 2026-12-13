@@ -54,6 +54,7 @@ import {
   nationalMethodCountryAt,
 } from '../utils/countryAt';
 import { nearestDiyanetPlace } from '../providers/diyanetMethod';
+import { isInCountry } from '../utils/countryAt';
 import { autoMethodAheadOfListedPlace } from '../providers/autoMethod';
 import type { PrayerDataProviderId } from './types';
 
@@ -143,6 +144,10 @@ export const REGIONAL_PROVIDER_REGIONS: readonly RegionalProviderRegion[] = [
  * where you are") lands on them.
  */
 export const HOME_PROVIDER_REGIONS: readonly RegionalProviderRegion[] = [
+  // Austria: the Islamische Glaubensgemeinschaft in Österreich's unified
+  // calendar, which is Diyanet's tables for its nine cities to the minute —
+  // served as Diyanet's are, under the name Austria's mosques print it with.
+  { id: 'iggo', covers: isInCountry('AT'), yieldsToChosenMethod: true },
   { id: 'diyanet', covers: isCoordinateInTurkey, yieldsToChosenMethod: true },
   // Turkmenistan. Its Muftiate publishes no timetable to follow, and Diyanet
   // prints one for some thirty of its towns — Ashgabat, Mary, Türkmenabat,

@@ -21,8 +21,8 @@ from shapely.ops import unary_union
 # The countries with a source of their own (Natural Earth's ADM0_A3 → the
 # code the app uses); parts that belong together are merged: Western Sahara
 # with Morocco (the Habous ministry lists its cities), Northern Cyprus with
-# Türkiye (Diyanet's districts take it in).
-TARGETS = {'SWE': 'SE', 'MAR': 'MA', 'SAH': 'MA', 'DZA': 'DZ', 'SGP': 'SG', 'MYS': 'MY', 'IDN': 'ID', 'TUR': 'TR', 'CYN': 'TR', 'KGZ': 'KG', 'TJK': 'TJ'}
+# Türkiye (Diyanet's districts take it in). Austria: IGGÖ's calendar, which is Diyanet's tables.
+TARGETS = {'SWE': 'SE', 'MAR': 'MA', 'SAH': 'MA', 'DZA': 'DZ', 'SGP': 'SG', 'MYS': 'MY', 'IDN': 'ID', 'TUR': 'TR', 'CYN': 'TR', 'KGZ': 'KG', 'TJK': 'TJ', 'AUT': 'AT'}
 # Neighbours a point near a target could be in.
 NEIGHBOURS = {
     'NOR': 'NO', 'FIN': 'FI', 'ALD': 'AX', 'DNK': 'DK', 'EST': 'EE', 'LVA': 'LV', 'LTU': 'LT', 'DEU': 'DE', 'POL': 'PL', 'RUS': 'RU',
@@ -31,6 +31,7 @@ NEIGHBOURS = {
     'CYP': 'CY', 'CNM': 'CY', 'ESB': 'CY', 'WSB': 'CY', 'GRC': 'GR', 'BGR': 'BG', 'SYR': 'SY', 'IRQ': 'IQ', 'IRN': 'IR',
     'GEO': 'GE', 'ARM': 'AM', 'AZE': 'AZ',
     'KAZ': 'KZ', 'UZB': 'UZ', 'CHN': 'CN', 'AFG': 'AF',
+    'CZE': 'CZ', 'SVK': 'SK', 'HUN': 'HU', 'SVN': 'SI', 'ITA': 'IT', 'CHE': 'CH', 'LIE': 'LI',
 }
 # Countries with a calculation method of their own, which AlAdhan's Automatic
 # picks there and the app lists (Umm al-Qura, Egypt, Karachi, Tehran, Gulf,
