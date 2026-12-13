@@ -261,11 +261,10 @@ describe('who gets it', () => {
     expect(
       regionalProviderForCoords({ latitude: 36.8065, longitude: 10.1815 }),
     ).toBe('tunisia');
-    // …and a Tunisian town the Institute's method is not held to has no
-    // national table here: its country's method (18), by AlAdhan.
+    // …and so is every other delegation (revision 5): Mahdia's El Jem.
     expect(
       regionalProviderForCoords({ latitude: 35.296, longitude: 10.706 }),
-    ).toBeNull();
+    ).toBe('tunisia');
   });
 
   it('hides the method and madhab pickers, as for the other published tables', () => {

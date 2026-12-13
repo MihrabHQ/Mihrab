@@ -22,7 +22,7 @@ describe('Automatic at every listed place', () => {
   it.each([
     ['banuri', banuri as Spot[], 100],
     ['tehran', tehran as Spot[], 31],
-    ['tunisia', tunisia as Spot[], 26],
+    ['tunisia', tunisia as Spot[], 258],
   ] as const)('%s: each of its places is its own', (id, places, count) => {
     expect(places).toHaveLength(count);
     for (const p of places) expect([p.name, auto(p.lat, p.lon)]).toEqual([p.name, id]);
@@ -90,10 +90,16 @@ describe('where they meet their neighbours', () => {
 
   it.each([
     ['Al Buraimi, Oman', 24.251, 55.793],
-    ['Djerba, a Tunisian delegation not read', 33.876, 10.858],
-    ['Ghardimaou, Tunisia, by the border', 36.45, 8.44],
   ] as const)('%s is none of the new ones', (_name, latitude, longitude) => {
     expect(['uae', 'tunisia', 'banuri', 'tehran', 'wifaq', 'marw']).not.toContain(auto(latitude, longitude));
+  });
+
+  it.each([
+    // every delegation is listed since revision 5
+    ['Djerba Houmt Souk', 33.876, 10.858],
+    ['Ghardimaou, by the border', 36.45, 8.44],
+  ] as const)('%s, Tunisia, is the Institute’s', (_name, latitude, longitude) => {
+    expect(auto(latitude, longitude)).toBe('tunisia');
   });
 
   it('a method chosen by hand is kept in all five', () => {

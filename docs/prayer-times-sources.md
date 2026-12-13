@@ -80,13 +80,11 @@ for (within fifteen kilometres of the town's point), that town's times;
 both its Asrs, by the Hanafi Asr setting, each held to its printed
 column. Elsewhere in the country
 Automatic is as before. And **Tunisia** — the Institut National de la
-Météorologie's own method (`tunisiaTimetable.ts`): within twelve
-kilometres of one of the twenty-six places it is held to (the governorates'
-seats, Aïn Draham, Rjim Maatoug), that place's times, with the horizon of
-its height. The Institute answers every delegation with its own horizon
-and only these were read, so elsewhere in Tunisia Automatic is as before:
-the country's method, by AlAdhan. It gives no sunrise; the one shown is
-the method's.
+Météorologie's own method (`tunisiaTimetable.ts`): within twenty-five
+kilometres of one of the 258 delegations it gives times for, that
+delegation's times, with the horizon of its height. Further out (the open
+desert of the far south) Automatic is as before: the country's method, by
+AlAdhan. It gives no sunrise; the one shown is the method's.
 And **Saudi Arabia** — the Umm al-Qura calendar's own method
 (`saudiTimetable.ts`, inside the country): within twenty-five kilometres of
 one of its 173 cities, that city's times; elsewhere in the country the same

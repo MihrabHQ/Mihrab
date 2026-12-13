@@ -836,7 +836,7 @@
     },
     "tunisia": {
       "name": "Tunisien (Institut National de la Météorologie)",
-      "desc": "Bönetiderna som Tunisiens nationella meteorologiska institut ger för guvernementens huvudorter, Aïn Draham och Rjim Maatoug, beräknade på din enhet med dess egen metod – fajr och isha vid 18°, maghrib två minuter efter solnedgången – och de stämmer med de publicerade tiderna på minuten. Institutet anger ingen soluppgång; den som visas är metodens."
+      "desc": "Bönetiderna som Tunisiens nationella meteorologiska institut ger för varje delegation i landet, beräknade på din enhet med dess egen metod – fajr och isha vid 18°, maghrib två minuter efter solnedgången – och de stämmer med de publicerade tiderna på minuten. Institutet anger ingen soluppgång; den som visas är metodens."
     },
     "saudi": {
       "name": "Saudiarabien (Umm al-Qura-kalendern)",

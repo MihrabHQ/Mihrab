@@ -836,7 +836,7 @@
     },
     "tunisia": {
       "name": "Tunisia (Institut National de la Météorologie)",
-      "desc": "The prayer times Tunisia's National Institute of Meteorology gives for the governorates' seats, Aïn Draham and Rjim Maatoug, calculated on your device by its own method — Fajr and Isha at 18°, Maghrib two minutes after sunset — matching the published times to the minute. The Institute gives no sunrise; the one shown is the method's."
+      "desc": "The prayer times Tunisia's National Institute of Meteorology gives for every delegation in the country, calculated on your device by its own method — Fajr and Isha at 18°, Maghrib two minutes after sunset — matching the published times to the minute. The Institute gives no sunrise; the one shown is the method's."
     },
     "saudi": {
       "name": "Saudi Arabia (Umm al-Qura calendar)",

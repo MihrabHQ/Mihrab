@@ -15,16 +15,17 @@ const TUNIS = { latitude: 36.8, longitude: 10.183 };
 const LE_KEF = { latitude: 36.184, longitude: 8.715 };
 const KAIROUAN = { latitude: 35.677, longitude: 10.097 };
 const AIN_DRAHAM = { latitude: 36.776, longitude: 8.686 };
+const GHANNOUCH = { latitude: 33.94, longitude: 10.065 };
 
 describe('Tunisia — Institut National de la Météorologie', () => {
-  it('lists the twenty-four governorates’ seats and two more', () => {
-    expect(TUNISIA_PLACES).toHaveLength(26);
+  it('lists every delegation the Institute gives times for', () => {
+    expect(TUNISIA_PLACES).toHaveLength(258);
     expect(tunisiaPlaceAt(TUNIS.latitude, TUNIS.longitude)!.name).toBe('Tunis');
     expect(tunisiaPlaceAt(TUNIS.latitude, TUNIS.longitude)!.distanceKm).toBeLessThan(TUNISIA_PLACE_KM);
     // every place has the horizon of its own height
     for (const p of TUNISIA_PLACES) {
       expect(p.dip).toBeGreaterThanOrEqual(0);
-      expect(p.dipSunset).toBeLessThan(1);
+      expect(p.dipSunset).toBeLessThan(1.2); // Tala and Kesra, the highest delegations, about 1°
     }
   });
 
@@ -47,6 +48,8 @@ describe('Tunisia — Institut National de la Météorologie', () => {
     ['Le Kef', LE_KEF, new Date(2026, 11, 31, 12), ['06:00', '12:35', '15:02', '17:27', '18:57']],
     ['Le Kef', LE_KEF, new Date(2027, 0, 1, 12), ['06:04', '12:35', '15:03', '17:28', '18:53']],
     ['Aïn Draham', AIN_DRAHAM, new Date(2027, 0, 7, 12), ['06:06', '12:38', '15:06', '17:31', '18:57']],
+    // a delegation of its own, not a governorate's seat (revision 5)
+    ['Ghannouch', GHANNOUCH, new Date(2026, 0, 1, 12), ['05:55', '12:30', '15:03', '17:24', '18:52']],
   ] as const)('gives %s the day as the Institute does', async (_name, at, date, five) => {
     const r = await getTunisiaTimes({ ...at, date, school: 0 });
     expect(r.source).toBe('local');
@@ -91,11 +94,13 @@ describe('Tunisia — Institut National de la Météorologie', () => {
   });
 
   it('outside the listed places it has nothing to say, and Automatic is as it was', async () => {
-    // Djerba (Houmt Souk): a delegation that was not read
-    const djerba = { latitude: 33.876, longitude: 10.858 };
-    expect(isCoordinateInTunisiaPlace(djerba.latitude, djerba.longitude)).toBe(false);
-    await expect(getTunisiaTimes({ ...djerba, date: new Date(2026, 5, 21, 12) })).rejects.toThrow();
-    expect(getEffectiveDataProvider(true, 'aladhan', djerba, 'auto')).not.toBe('tunisia');
+    // the open desert, 80 km from El Borma, the nearest delegation's point
+    const desert = { latitude: 31.2, longitude: 8.6 };
+    expect(isCoordinateInTunisiaPlace(desert.latitude, desert.longitude)).toBe(false);
+    await expect(getTunisiaTimes({ ...desert, date: new Date(2026, 5, 21, 12) })).rejects.toThrow();
+    expect(getEffectiveDataProvider(true, 'aladhan', desert, 'auto')).not.toBe('tunisia');
+    // Djerba (Houmt Souk), not read before revision 5, is a delegation of its own now
+    expect(tunisiaPlaceAt(33.876, 10.858)!.name).toBe('Djerba Houmt Souk');
     // across the border
     expect(isCoordinateInTunisiaPlace(36.9, 7.76)).toBe(false); // Annaba
     expect(isCoordinateInTunisiaPlace(32.89, 13.19)).toBe(false); // Tripoli

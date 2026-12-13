@@ -23,11 +23,11 @@ export const TUNISIA_PLACES: readonly TunisiaPlace[] = places as TunisiaPlace[];
 /**
  * How far from a place's point its times are taken as the reader's. The
  * Institute answers a delegation at a time, each with the horizon of its
- * own height; the ones read are the governorates' seats and two more, and
- * a reader further out than this is in a delegation that was not read —
- * whose horizon, and so whose Fajr, Maghrib and Isha, may be minutes away.
+ * own height, and every delegation it answers is listed (258 of the 259);
+ * further than this from all of them is the open desert of the far south,
+ * where the nearest delegation's horizon may be minutes from the reader's.
  */
-export const TUNISIA_PLACE_KM = 12;
+export const TUNISIA_PLACE_KM = 25;
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const rad = Math.PI / 180;

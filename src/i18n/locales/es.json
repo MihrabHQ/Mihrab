@@ -837,7 +837,7 @@
     },
     "tunisia": {
       "name": "Túnez (Institut National de la Météorologie)",
-      "desc": "Los horarios de oración que el Instituto Nacional de Meteorología de Túnez ofrece para las capitales de las gobernaciones, Aïn Draham y Rjim Maatoug, calculados en tu dispositivo con su propio método —Fajr e Isha a 18°, Maghrib dos minutos después de la puesta del sol— y que coinciden al minuto con los horarios publicados. El Instituto no indica la salida del sol; la que se muestra es la del método."
+      "desc": "Los horarios de oración que el Instituto Nacional de Meteorología de Túnez ofrece para cada delegación del país, calculados en tu dispositivo con su propio método —Fajr e Isha a 18°, Maghrib dos minutos después de la puesta del sol— y que coinciden al minuto con los horarios publicados. El Instituto no indica la salida del sol; la que se muestra es la del método."
     },
     "saudi": {
       "name": "Arabia Saudí (calendario Umm al-Qura)",

@@ -57,7 +57,7 @@
  * equation of time and reading it from a table every 1–20 days were tried
  * first and come nowhere near.
  *
- * From MihrabHQ/mihrab-methods, revision 4.
+ * From MihrabHQ/mihrab-methods, revision 5.
  */
 import { meeusApparentSun } from './moroccoMethod';
 

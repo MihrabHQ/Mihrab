@@ -836,7 +836,7 @@
     },
     "tunisia": {
       "name": "Tunesien (Institut National de la Météorologie)",
-      "desc": "Die Gebetszeiten, die Tunesiens Nationales Institut für Meteorologie für die Hauptorte der Gouvernements, Aïn Draham und Rjim Maatoug angibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fadschr und Ischa bei 18°, Maghrib zwei Minuten nach Sonnenuntergang – und auf die Minute mit den veröffentlichten Zeiten übereinstimmend. Das Institut gibt keinen Sonnenaufgang an; der angezeigte stammt aus der Methode."
+      "desc": "Die Gebetszeiten, die Tunesiens Nationales Institut für Meteorologie für jede Delegation des Landes angibt, auf deinem Gerät nach dessen eigener Methode berechnet – Fadschr und Ischa bei 18°, Maghrib zwei Minuten nach Sonnenuntergang – und auf die Minute mit den veröffentlichten Zeiten übereinstimmend. Das Institut gibt keinen Sonnenaufgang an; der angezeigte stammt aus der Methode."
     },
     "saudi": {
       "name": "Saudi-Arabien (Umm-al-Qura-Kalender)",

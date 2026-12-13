@@ -836,7 +836,7 @@
     },
     "tunisia": {
       "name": "Tunisia (Institut National de la Météorologie)",
-      "desc": "Waktu salat yang diberikan Institut Meteorologi Nasional Tunisia untuk ibu kota kegubernuran, Aïn Draham, dan Rjim Maatoug, dihitung di perangkat Anda dengan metodenya sendiri — Subuh dan Isya pada 18°, Magrib dua menit setelah matahari terbenam — dan cocok hingga menit dengan waktu yang diterbitkan. Institut tidak memberikan waktu terbit; yang ditampilkan berasal dari metode ini."
+      "desc": "Waktu salat yang diberikan Institut Meteorologi Nasional Tunisia untuk setiap delegasi di negara itu, dihitung di perangkat Anda dengan metodenya sendiri — Subuh dan Isya pada 18°, Magrib dua menit setelah matahari terbenam — dan cocok hingga menit dengan waktu yang diterbitkan. Institut tidak memberikan waktu terbit; yang ditampilkan berasal dari metode ini."
     },
     "saudi": {
       "name": "Arab Saudi (kalender Umm al-Qura)",

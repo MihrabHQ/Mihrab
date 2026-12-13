@@ -836,7 +836,7 @@
     },
     "tunisia": {
       "name": "Tunus (Institut National de la Météorologie)",
-      "desc": "Tunus Ulusal Meteoroloji Enstitüsü'nün vilayet merkezleri, Aïn Draham ve Rjim Maatoug için verdiği namaz vakitleri, kendi yöntemiyle cihazınızda hesaplanır — imsak ve yatsı 18°, akşam gün batımından iki dakika sonra — ve yayımlanan vakitlerle dakikası dakikasına örtüşür. Enstitü güneşin doğuşunu vermez; gösterilen, yöntemin kendi hesabıdır."
+      "desc": "Tunus Ulusal Meteoroloji Enstitüsü'nün ülkenin her delegasyonu için verdiği namaz vakitleri, kendi yöntemiyle cihazınızda hesaplanır — imsak ve yatsı 18°, akşam gün batımından iki dakika sonra — ve yayımlanan vakitlerle dakikası dakikasına örtüşür. Enstitü güneşin doğuşunu vermez; gösterilen, yöntemin kendi hesabıdır."
     },
     "saudi": {
       "name": "Suudi Arabistan (Ümmü'l-Kurâ takvimi)",
