@@ -851,6 +851,8 @@ export async function fetchPrayerTimesUnified(
           date: p.date,
           school: p.school,
           placeClock: { zone: 'Europe/Vienna' } as PlaceClock,
+          // IGGÖ's own correction list: its tables differ from Diyanet's by a minute on a few days.
+          list: 'iggo',
         });
         validateTimingShape(r.timings);
         return { ...r, timezone: 'Europe/Vienna' };

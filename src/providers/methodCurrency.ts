@@ -54,6 +54,7 @@ import { isCoordinateInSweden } from '../utils/swedenRegion';
 import { isCoordinateInMorocco } from '../utils/moroccoRegion';
 import { isCoordinateInAlgeria } from '../utils/algeriaRegion';
 import { isCoordinateInIndonesia } from '../utils/indonesiaRegion';
+import { iggoCityAt } from '../utils/iggoRegion';
 import type { PrayerDataProviderId } from '../settings/types';
 
 const STATE_KEY = 'methods.certification.v1';
@@ -363,8 +364,11 @@ export function methodAuthorityFor(
   switch (provider) {
     case 'islamiska_forbundet':
       return 'sweden';
-    case 'igmg':
     case 'iggo':
+      // IGGÖ's cities have IGGÖ's own list; elsewhere the source is Diyanet's.
+      if (iggoCityAt(latitude, longitude)) return 'iggo';
+      return isCoordinateInSweden(latitude, longitude) ? 'sweden' : 'diyanet';
+    case 'igmg':
     case 'diyanet':
       return isCoordinateInSweden(latitude, longitude) ? 'sweden' : 'diyanet';
     case 'habous':

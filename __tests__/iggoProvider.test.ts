@@ -6,6 +6,8 @@
  * phone at the nearest of its nine cities (Linz at Diyanet's Leonding), and
  * Automatic in Austria picks it by the name Austria's mosques print it with.
  * Checked against every IGGÖ time read (19,710 at nine cities): none off.
+ * On a few days IGGÖ's printed minute is not Diyanet's own, so IGGÖ's
+ * cities take IGGÖ's correction list (mihrab-methods' `iggo`), not Diyanet's.
  */
 jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
@@ -31,6 +33,13 @@ describe('IGGÖ', () => {
     // Diyanet's method at the same point, on Vienna's clock whatever the phone's
     const d = computeDiyanetTimes({ ...VIENNA, date: new Date(2026, 11, 13, 12), school: 0, placeClock: { zone: 'Europe/Vienna' } as never });
     expect(r.timings).toEqual(d.timings);
+  });
+
+  it('takes IGGÖ’s own correction list, not Diyanet’s, where the two tables part by a minute', async () => {
+    // mihrab-methods' iggo, Graz, 5 March 2026 — IGGÖ's sunrise is 06:25; Diyanet's list moves its own to 06:24
+    const r = await fetchPrayerTimesUnified({ provider: 'iggo', latitude: 47.0707, longitude: 15.4395, date: new Date(2026, 2, 5, 12), calculationMethod: 'auto', school: 0 } as never);
+    const t = r.timings;
+    expect([t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, t.Isha]).toEqual(['04:50', '06:25', '12:15', '15:17', '17:55', '19:18']);
   });
 
   it('Linz is at the point Diyanet’s program gives it, Diyanet’s Leonding: a minute from Diyanet’s Linz', async () => {

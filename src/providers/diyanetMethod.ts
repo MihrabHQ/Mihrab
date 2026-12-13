@@ -30,7 +30,7 @@ import { clockFor, placeCivilDay, type PlaceClock } from './locationClock';
 import { congressTimes, CONGRESS_ISHA_DEG, DIYANET_ISHA_DEG, type CongressInstants } from './congressMethod';
 import { computeImsak, DEFAULT_IMSAK_OFFSET_MINUTES } from './imsak';
 import { diyanetUsesCongressIsha } from './diyanetRegion';
-import { diyanetCorrection, swedenCorrection } from './swedenCorrections';
+import { diyanetCorrection, iggoCorrection, swedenCorrection } from './swedenCorrections';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
 
 /** Isha's depression in Diyanet's tables for the country a spot is in (`diyanetRegion.ts`). */
@@ -207,9 +207,10 @@ type Instants = Record<'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
  * minute: the nearest listed place's table when one is near, else the method
  * for the spot itself. `zone`: the clock the day is written on, where it is
  * the place's and not the phone's (`placeZone.ts`) — `date` is then the
- * place's own civil date.
+ * place's own civil date. `list`: the correction list to apply at a listed
+ * place, where another authority prints Diyanet's method there (IGGÖ).
  */
-export function diyanetInstants(latitude: number, longitude: number, date: Date, school: number, zone?: string): Instants {
+export function diyanetInstants(latitude: number, longitude: number, date: Date, school: number, zone?: string, list?: 'iggo'): Instants {
   const y = date.getFullYear();
   const m = date.getMonth();
   const d = date.getDate();
@@ -224,7 +225,7 @@ export function diyanetInstants(latitude: number, longitude: number, date: Date,
   let fix: Partial<Record<keyof Instants, number>> | undefined;
   if (place) {
     at = place.years ? perPrayer(place, y, m, d, asrShadow, clock) : congressTimes(place.lat, place.lon, y, m, d, asrShadow, place.ishaDeg, clock);
-    fix = (place.list === 'sweden' ? swedenCorrection : diyanetCorrection)(place.lat, place.lon, y, m, d);
+    fix = (list === 'iggo' ? iggoCorrection : place.list === 'sweden' ? swedenCorrection : diyanetCorrection)(place.lat, place.lon, y, m, d);
   } else {
     at = congressTimes(latitude, longitude, y, m, d, asrShadow, diyanetIshaDeg(latitude, longitude), clock);
   }
@@ -256,6 +257,8 @@ export function computeDiyanetTimes(params: {
   date: Date;
   school: number;
   placeClock?: PlaceClock;
+  /** The correction list at a listed place, where another authority prints Diyanet's method there. */
+  list?: 'iggo';
 }): PrayerTimesResult {
   const { format, zone } = clockFor(params.placeClock);
   const onPlace = zone !== DEVICE_CLOCK;
@@ -266,6 +269,7 @@ export function computeDiyanetTimes(params: {
     civil ? new Date(civil.y, civil.m, civil.d) : params.date,
     params.school,
     onPlace ? zone : undefined,
+    params.list,
   );
   const fajr = format(at.fajr);
   return {

@@ -24,8 +24,8 @@ import { SRILANKA_LIST_YEAR } from './srilankaMethod';
 
 type Key = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type Corrections = { from: string; to: string; points: Record<string, string[]> };
-export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman' | 'srilanka' | 'mjc';
-export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc'];
+export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman' | 'srilanka' | 'mjc' | 'iggo';
+export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc', 'iggo'];
 
 type Index = Map<string, Map<string, Partial<Record<Key, number>>>>;
 
@@ -59,6 +59,7 @@ const BUNDLED: Record<CorrectionAuthority, () => Corrections> = {
   maldives: () => require('./data/maldivesCorrections.json') as Corrections,
   srilanka: () => require('./data/srilankaCorrections.json') as Corrections,
   mjc: () => require('./data/mjcCorrections.json') as Corrections,
+  iggo: () => require('./data/iggoCorrections.json') as Corrections,
   oman: () => require('./data/omanCorrections.json') as Corrections,
 };
 const inForce: Partial<Record<CorrectionAuthority, Corrections>> = {};
@@ -208,6 +209,8 @@ export function _resetCorrectionsForTests(): void {
 export const swedenCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('sweden', lat, lon, y, m, d);
 /** Diyanet's places beyond Sweden: its worldwide places and Türkiye's districts. */
 export const diyanetCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('diyanet', lat, lon, y, m, d);
+/** IGGÖ's own list: its tables are Diyanet's method at its nine cities, and differ from Diyanet's own by a minute on a few days. */
+export const iggoCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('iggo', lat, lon, y, m, d);
 export const moroccoCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('morocco', lat, lon, y, m, d);
 export const algeriaCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('algeria', lat, lon, y, m, d);
 export const indonesiaCorrection = (lat: number, lon: number, y: number, m: number, d: number) => correctionFor('indonesia', lat, lon, y, m, d);
