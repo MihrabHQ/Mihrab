@@ -61,9 +61,6 @@ tools/app-vs-methods/run.sh uae mjc    # some
   (`LEFT_OUT` in `scripts/sync-methods.js`).
 - Albania 12–22 — the Community's columns for towns abroad (Kosovo, North
   Macedonia, Montenegro, Preševo); the app carries Albania's own eleven towns.
-- Indonesia 32 and 40 — **open**: in the regency list North Labuhanbatu and
-  North Padang Lawas have the coordinates of Labuhanbatu (30) and Padang Lawas
-  (39), so their readers are given the neighbour's times.
 - Morocco 303, Tahla — listed twice; city 94 stands at the same point, so a
   reader there is always given 94.
 - Morocco, 17–19 September 2026 — the Ministry printed GMT three days before the

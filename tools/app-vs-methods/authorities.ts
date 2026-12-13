@@ -49,15 +49,7 @@ export const AUTHORITIES: readonly Checked[] = [
     leftOut: { '303': 'Tahla, listed twice: city 94 stands at the same point, so a reader there is always given 94' },
   },
   { authority: 'algeria', provider: 'marw', asrs: ONE },
-  {
-    authority: 'indonesia',
-    provider: 'kemenag',
-    asrs: BOTH,
-    leftOut: {
-      '32': 'OPEN: North Labuhanbatu has the same coordinates as Labuhanbatu (30) in the regency list, so a reader there is given 30',
-      '40': 'OPEN: North Padang Lawas has the same coordinates as Padang Lawas (39) in the regency list, so a reader there is given 39',
-    },
-  },
+  { authority: 'indonesia', provider: 'kemenag', asrs: BOTH },
   { authority: 'kazakhstan', provider: 'kazakhstan', asrs: ONE },
   { authority: 'egypt', provider: 'egypt', asrs: BOTH },
   { authority: 'brunei', provider: 'brunei', asrs: BOTH },

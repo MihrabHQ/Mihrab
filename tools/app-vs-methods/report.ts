@@ -86,4 +86,6 @@ const sum = Object.values(total).reduce((s, t) => s + t.times, 0);
 lines.push('', bad.length || unchecked.length ? `**${bad.length + unchecked.length} authorit${bad.length + unchecked.length === 1 ? 'y fails' : 'ies fail'}.**` : `**All ${Object.keys(total).length} authorities agree: ${sum} times, 0 differ.**`);
 fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
 console.log(lines.join('\n'));
-process.exit(bad.length || unchecked.length ? 1 : 0);
+// Nothing checked is not a pass (a library that did not load, a list that came out empty).
+if (!Object.keys(total).length) console.log('**Nothing was checked.**');
+process.exit(bad.length || unchecked.length || !Object.keys(total).length ? 1 : 0);
