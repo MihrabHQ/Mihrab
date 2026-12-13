@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,630,637 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,639,565 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,630,637** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **28 authorities** (**83,639,565** times checked, **0** off the printed minute).
 
 </div>
 
@@ -91,7 +91,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | Spiritual Administration of Muslims of the Republic of Tatarstan | 96,360 | **0** |
 | Central Spiritual Administration of Muslims of Russia | 39,342 | **0** |
 | Muslim Community of Albania | 48,180 | **0** |
-| Grand Mufti’s Office of Bulgaria | 105,120 | **0** |
+| Grand Mufti’s Office of Bulgaria | 114,048 | **0** |
 | Pakistan: Jamia Uloom-ul-Islamia, Banuri Town, Karachi | 219,000 | **0** |
 | United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat | 179,580 | **0** |
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |

@@ -4,7 +4,7 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,630,637 times checked across 28 authorities, 0 off the printed minute; last checked 13 December 2026). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,639,565 times checked across 28 authorities, 0 off the printed minute; last checked 13 December 2026). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
@@ -21,7 +21,7 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - Tatarstan: Spiritual Administration of Muslims of the Republic of Tatarstan (96,360 times checked, 0 off the printed minute)
 - Russia (Central Muftiate): Central Spiritual Administration of Muslims of Russia (39,342 times checked, 0 off the printed minute)
 - Albania: Muslim Community of Albania (48,180 times checked, 0 off the printed minute)
-- Bulgaria: Grand Mufti’s Office of Bulgaria (105,120 times checked, 0 off the printed minute)
+- Bulgaria: Grand Mufti’s Office of Bulgaria (114,048 times checked, 0 off the printed minute)
 - Pakistan (Banuri Town): Jamia Uloom-ul-Islamia, Banuri Town, Karachi (219,000 times checked, 0 off the printed minute)
 - United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat (179,580 times checked, 0 off the printed minute)
 - Iran (Tehran Institute of Geophysics): Institute of Geophysics, University of Tehran (90,520 times checked, 0 off the printed minute)

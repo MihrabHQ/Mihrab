@@ -366,11 +366,11 @@
       {
         "tables": "Bulgaria — the Grand Mufti’s Office’s timetable",
         "places": 48,
-        "times": 105120,
+        "times": 114048,
         "off": 0,
-        "offWithoutCorrections": 2448,
+        "offWithoutCorrections": 2592,
         "from": "2026-01-01",
-        "to": "2026-12-31"
+        "to": "2027-01-31"
       }
     ],
     "corrections": {
