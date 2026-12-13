@@ -171,6 +171,24 @@ function AlertModeButtonImpl({
 
 export const AlertModeButton = memo(AlertModeButtonImpl);
 
+/**
+ * The room a bell takes, empty: on a day whose rows have no bells (another
+ * day's page of the sheet), held where today's page has one, so the line
+ * wraps where today's does and every page of the pager is the same height
+ * — a line that fit without bells and wrapped with them moved every row
+ * under it as the day turned.
+ */
+export function AlertModeRoom({ compact = false }: { compact?: boolean }) {
+  return (
+    <View
+      style={[styles.button, compact && styles.buttonCompact, styles.room]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
@@ -182,4 +200,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.55 },
   glyph: { height: SIZE, justifyContent: 'center' },
   quiet: { opacity: 0.55 },
+  room: { height: SIZE + 4 },
 });

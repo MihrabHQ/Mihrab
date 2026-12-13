@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 // The gesture handler's list, not React Native's: the sheet sits in a
 // gesture handler's detector (MinimalSheet's drag down), and inside one a
 // plain scroll view had its touch cancelled part way — the page stopped
@@ -31,7 +31,7 @@ import { TYPE, typeStyle } from '../../theme/typography';
 import { LogCheck, LOG_CHECK_SIZE } from './LogCheck';
 import { FastCheck } from './FastCheck';
 import type { FastState } from '../../fasting/fasting';
-import { AlertModeButton } from './AlertModeButton';
+import { AlertModeButton, AlertModeRoom } from './AlertModeButton';
 import type { PrayerAlertMode } from '../../settings/alertModes';
 import { MapPinIcon } from '../../theme/icons';
 import { CompassIcon } from '../../components/HeaderToolbarIcons';
@@ -404,7 +404,7 @@ function QiblaDoor({ bearing, onPress, muted }: { bearing: number; onPress?: () 
 }
 
 /** One day's rows: the check, the name, the time. */
-function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
+function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: ReadonlySet<string> }) {
   const { palette } = useAppPalette();
   const carried = given.find(r => r.key === CARRIED_FAST_KEY);
   const rows = carried ? given.filter(r => r !== carried) : given;
@@ -432,7 +432,9 @@ function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
           // and a dot between them opened the second line when the run
           // wrapped ("· Tengah malam 23:29"). Dots only where there are no
           // bells: another day's sheet.
-          const dots = !group.rows.some(r => r.alert);
+          // On another day's page the bells' room is kept where today's are
+          // (`bellRoom`), so it is laid out as today's: no dots there either.
+          const dots = !group.rows.some(r => r.alert || bellRoom?.has(r.key));
           return (
             <View key={group.rows.map(r => r.key).join('+')} style={styles.aside} testID="sheet-extra-times">
               {lead ? (
@@ -476,6 +478,8 @@ function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
                       emphasised={r.alert.emphasised}
                       compact
                     />
+                  ) : bellRoom?.has(r.key) ? (
+                    <AlertModeRoom compact />
                   ) : null}
                 </View>
               ))}
@@ -550,6 +554,8 @@ function DayRows({ rows: given }: { rows: TimesSheetRow[] }) {
                 emphasised={row.alert.emphasised}
                 compact
               />
+            ) : bellRoom?.has(row.key) ? (
+              <AlertModeRoom compact />
             ) : null}
           </View>
         );
@@ -614,6 +620,16 @@ function DayPager({
     return () => clearTimeout(t);
   }, []);
   const data = rtl ? days.slice().reverse() : days;
+  // EVERY PAGE LAID OUT AS TODAY'S. Only today's rows have bells, and they
+  // take room: Fajr's line of second time, Sunrise and Ishraq wrapped on
+  // today's page and fit on one line on the others, so every row under it
+  // stood higher the moment the day turned — and the pager, a list as tall
+  // as its tallest page, grew or shrank with whether today's page was still
+  // built. Another day keeps the room where today has a bell.
+  const bellRoom = useMemo(
+    () => new Set((days.find(d => d.offset === 0)?.rows ?? []).filter(r => r.alert).map(r => r.key)),
+    [days],
+  );
   const positionOf = useCallback(
     (o: number) => {
       const i = days.findIndex(d => d.offset === o);
@@ -688,14 +704,14 @@ function DayPager({
           nestedScrollEnabled
           renderItem={({ item }) => (
             <View style={[styles.page, { width }, rtl ? styles.pageRtl : styles.pageLtr]}>
-              <DayRows rows={item.rows} />
+              <DayRows rows={item.rows} bellRoom={bellRoom} />
             </View>
           )}
         />
       ) : (
         // Before the width is known: the day on show, on its own.
         <View style={[styles.page, rtl ? styles.pageRtl : styles.pageLtr]}>
-          <DayRows rows={days.find(d => d.offset === offset)?.rows ?? []} />
+          <DayRows rows={days.find(d => d.offset === offset)?.rows ?? []} bellRoom={bellRoom} />
         </View>
       )}
     </View>
