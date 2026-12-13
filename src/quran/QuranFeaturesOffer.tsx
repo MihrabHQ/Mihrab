@@ -99,7 +99,9 @@ export function useQuranFeaturesOffer(ready: boolean): {
         if (!live) return;
         const offer = offerableQuranFeatures({
           hafs: riwayahById(resolveRiwayah(prefs.riwayah)).render === 'glyph',
-          warsh: resolveRiwayah(prefs.riwayah) === 'warsh',
+          warsh:
+            resolveRiwayah(prefs.riwayah) === 'warsh' ||
+            resolveRiwayah(prefs.riwayah) === 'ottoman',
           tajweedColours: prefs.tajweedColours,
           wordReader: prefs.wordReader,
           colourFontsDrawn: COLOUR_FONTS_DRAWN,
@@ -220,7 +222,10 @@ export function QuranFeaturesOfferSheet({
             />
           ))}
         </Group>
-        {features.includes('tajweedColours') && resolveRiwayah(prefs.riwayah) !== 'warsh' && !IS_WEB_APP ? (
+        {features.includes('tajweedColours') &&
+        resolveRiwayah(prefs.riwayah) !== 'warsh' &&
+        resolveRiwayah(prefs.riwayah) !== 'ottoman' &&
+        !IS_WEB_APP ? (
           <Text style={[typeStyle('footnote'), styles.note, { color: palette.muted }]}>
             {t('quran.featuresOfferTajweedNote', {
               defaultValue:

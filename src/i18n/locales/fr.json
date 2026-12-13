@@ -1932,7 +1932,8 @@
     "rangeThisPage": "Cette page ({{from}}–{{to}})",
     "rangePickOnPage": "Choisir la fin sur la page",
     "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})",
-    "pageColour": "Couleur de la page"
+    "pageColour": "Couleur de la page",
+    "riwayahOttoman": "Ottoman (Diyanet)"
   },
   "reading": {
     "textSize": "Taille du texte",
@@ -2278,7 +2279,8 @@
     "hadithGrades": "Degrés des hadiths des quatre Sunan et du Muwatta",
     "hadithPolicy": "Quels hadiths sont proposés, et lesquels sont écartés",
     "hadithPolicySub": "Seulement ce qu’un savant nommé juge sahih ou hasan, et qu’aucun ne juge faible",
-    "recite": "Modèle d’écoute de la récitation (téléchargé, non inclus)"
+    "recite": "Modèle d’écoute de la récitation (téléchargé, non inclus)",
+    "ottomanText": "Texte ottoman / Diyanet de 605 pages et police Scheherazade New (téléchargés, non inclus)"
   },
   "liveActivity": {
     "title": "Prochaine prière",

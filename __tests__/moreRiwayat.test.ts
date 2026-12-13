@@ -155,3 +155,38 @@ describe('download manager and GitHub primary mirror wiring', () => {
     }
   });
 });
+
+describe('Ottoman / Turkish Diyanet Ḥafṣ print', () => {
+  it('is registered as a Ḥafṣ print with Kufan count, tajwīd support, and pinned data-ottoman-v1 URLs', () => {
+    const {
+      OTTOMAN_FONT,
+      OTTOMAN_TAJWEED,
+      OTTOMAN_TEXT,
+      ottomanFontUrls,
+      ottomanTajweedUrl,
+      ottomanTextUrls,
+    } = require('../src/quran/ottomanSource');
+    const { riwayahHasTajweed } = require('../src/quran/tajweed/rules');
+
+    expect(coerceRiwayahId('ottoman')).toBe('ottoman');
+    const def = riwayahById('ottoman');
+    expect(def.reading).toBe('hafs');
+    expect(readingOf('ottoman')).toBe('hafs');
+    expect(sameAyahCount('ottoman', 'hafs')).toBe(true);
+    expect(riwayahHasTajweed('ottoman')).toBe(true);
+    expect(def.font).toBe(OTTOMAN_FONT);
+
+    const [textPrimary, textBackup] = ottomanTextUrls();
+    expect(textPrimary).toContain('/data-ottoman-v1/ottoman.json');
+    expect(textBackup).toContain('raw.githubusercontent.com/alperenugus/Kuran/');
+
+    const [fontPrimary, fontBackup] = ottomanFontUrls();
+    expect(fontPrimary).toContain('/data-ottoman-v1/ScheherazadeNew-Regular.ttf');
+    expect(fontBackup).toContain('ScheherazadeNew-Regular.ttf');
+
+    expect(ottomanTajweedUrl()).toContain('/data-ottoman-v1/tajweed-ottoman.json');
+    expect(OTTOMAN_TEXT.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(OTTOMAN_FONT.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(OTTOMAN_TAJWEED.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+});

@@ -1064,12 +1064,13 @@ export function AyahActionSheet({
               ) : null}
             </View>
           ) : arabic &&
-            shownRiwayah === 'warsh' &&
+            (shownRiwayah === 'warsh' || shownRiwayah === 'ottoman') &&
             state.prefs.tajweedColours ? (
             <WarshTajweedAyah
               surah={surah}
               ayah={ayah}
               text={arabic}
+              riwayah={shownRiwayah}
               style={styles.arabic}
             />
           ) : arabic ? (

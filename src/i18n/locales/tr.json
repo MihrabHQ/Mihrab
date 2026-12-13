@@ -1931,7 +1931,8 @@
     "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
     "rangePickOnPage": "Bitişi sayfadan seç",
     "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)",
-    "pageColour": "Sayfa rengi"
+    "pageColour": "Sayfa rengi",
+    "riwayahOttoman": "Osmanlıca Hat (Diyanet)"
   },
   "reading": {
     "textSize": "Metin boyutu",
@@ -2277,7 +2278,8 @@
     "hadithGrades": "Dört Sünen ve Muvatta’daki hadislerin dereceleri",
     "hadithPolicy": "Hangi hadisler sunulur, hangileri dışarıda bırakılır",
     "hadithPolicySub": "Yalnızca adı verilen bir muhaddisin sahih veya hasen dediği ve hiçbirinin zayıf demediği hadisler",
-    "recite": "Okuyuşu dinleme modeli (indirilir, uygulamayla gelmez)"
+    "recite": "Okuyuşu dinleme modeli (indirilir, uygulamayla gelmez)",
+    "ottomanText": "Diyanet 605 sayfalık mushaf metni ve Scheherazade New yazı tipi (indirilir, uygulamayla gelmez)"
   },
   "liveActivity": {
     "title": "Sıradaki namaz",

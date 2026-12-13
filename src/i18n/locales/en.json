@@ -1931,7 +1931,8 @@
     "rangeThisPage": "This page ({{from}}–{{to}})",
     "rangePickOnPage": "Pick the end on the page",
     "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})",
-    "pageColour": "Page colour"
+    "pageColour": "Page colour",
+    "riwayahOttoman": "Ottoman (Turkish Diyanet)"
   },
   "reading": {
     "textSize": "Text size",
@@ -2277,7 +2278,8 @@
     "hadithGrades": "Grades of the hadith in the four Sunan and the Muwatta",
     "hadithPolicy": "Which hadith are served, and which are left out",
     "hadithPolicySub": "Only what a named grader calls sahih or hasan, and none calls weak",
-    "recite": "Recitation listening model (downloaded, not bundled)"
+    "recite": "Recitation listening model (downloaded, not bundled)",
+    "ottomanText": "Ottoman / Diyanet 605-page text & Scheherazade New face (downloaded, not bundled)"
   },
   "liveActivity": {
     "title": "Next prayer",

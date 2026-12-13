@@ -1931,7 +1931,8 @@
     "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
     "rangePickOnPage": "Pilih akhir di halaman",
     "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})",
-    "pageColour": "Warna halaman"
+    "pageColour": "Warna halaman",
+    "riwayahOttoman": "Usmani (Diyanet Turki)"
   },
   "reading": {
     "textSize": "Ukuran teks",
@@ -2277,7 +2278,8 @@
     "hadithGrades": "Derajat hadis-hadis dalam empat kitab Sunan dan al-Muwaththa",
     "hadithPolicy": "Hadis mana yang ditampilkan, dan mana yang tidak",
     "hadithPolicySub": "Hanya yang dinilai sahih atau hasan oleh ahli hadis yang disebut namanya, dan tidak ada yang menilainya lemah",
-    "recite": "Model mendengarkan bacaan (diunduh, tidak disertakan)"
+    "recite": "Model mendengarkan bacaan (diunduh, tidak disertakan)",
+    "ottomanText": "Teks Usmani / Diyanet 605 halaman & fonta Scheherazade New (diunduh, tidak disertakan)"
   },
   "liveActivity": {
     "title": "Salat berikutnya",

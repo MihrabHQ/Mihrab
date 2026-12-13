@@ -33,6 +33,7 @@ import { FONTS } from '../theme/typography';
 import type { RiwayahPageTable } from './riwayahData';
 import { loadRiwayahPages, loadedRiwayahFontFamily } from './riwayahData';
 import { INDOPAK_TEXT, indopakUrls } from './indopakSource';
+import { OTTOMAN_FONT, ottomanTextUrls } from './ottomanSource';
 import { RIWAYAH_FONTS, type RiwayahFontFile } from './riwayahFonts';
 
 /**
@@ -85,7 +86,8 @@ export type RiwayahId =
   | 'susi'
   | 'bazzi'
   | 'qunbul'
-  | 'indopak';
+  | 'indopak'
+  | 'ottoman';
 
 /** The transmissions whose text differs; what audio and tajwīd ask. */
 export type Reading =
@@ -232,6 +234,26 @@ export const RIWAYAT: readonly RiwayahDefinition[] = [
       credits: 'DigitalKhatt contributors; font © Amine Anane and Tarteel Inc.',
     },
     fontDownloaded: true,
+  },
+  {
+    /**
+     * Ottoman / Turkish Diyanet — Ḥafṣ in the 605-page Diyanet orthography
+     * (with Turkish vowel and stop marks), set in Scheherazade New (SIL OFL)
+     * with Mihrab's 18 Ḥafṣ tajwīd rules projected onto its text.
+     */
+    id: 'ottoman',
+    reading: 'hafs',
+    nameKey: 'quran.riwayahOttoman',
+    arabic: 'حفص · عثماني',
+    render: 'unicode',
+    source: {
+      publisher: 'Diyanet (alperenugus/Kuran)',
+      page: 'https://github.com/alperenugus/Kuran',
+      direct: ottomanTextUrls()[1],
+      credits:
+        'Diyanet İşleri Başkanlığı orthography via alperenugus/Kuran (CC BY 4.0); Scheherazade New (SIL OFL 1.1)',
+    },
+    font: OTTOMAN_FONT,
   },
   {
     id: 'warsh',

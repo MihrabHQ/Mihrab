@@ -30,6 +30,7 @@ import {
   warshAyahWords,
   type WarshTajweedWord,
 } from './warshTajweed';
+import { loadOttomanSurah } from './ottomanTajweed';
 import { ruleCounts, ruleHelpKey, tajweedInk, type TajweedRule } from './rules';
 import { TajweedSwatch } from './TajweedText';
 import { ayahGlyphWords, TajweedAyahGlyphs, TajweedWordGlyph } from './TajweedAyahGlyphs';
@@ -363,12 +364,14 @@ export function WarshTajweedAyah({
   ayah,
   text,
   style,
+  riwayah = 'warsh',
 }: {
   surah: number;
   ayah: number;
   /** The āyah's own text, drawn as-is until (or unless) the tints load. */
   text: string;
   style?: StyleProp<TextStyle>;
+  riwayah?: 'warsh' | 'ottoman';
 }) {
   const { palette, isDark } = useAppPalette();
   const [words, setWords] = useState<WarshTajweedWord[] | null>(null);
@@ -380,14 +383,15 @@ export function WarshTajweedAyah({
   useEffect(() => {
     let alive = true;
     setWords(null);
-    const own = riwayahAyahText('warsh', surah, ayah);
-    void loadWarshSurah(surah).then(data => {
+    const own = riwayahAyahText(riwayah, surah, ayah);
+    const load = riwayah === 'ottoman' ? loadOttomanSurah : loadWarshSurah;
+    void load(surah).then(data => {
       if (alive) setWords(data && own ? warshAyahWords(data, ayah, own) : null);
     });
     return () => {
       alive = false;
     };
-  }, [surah, ayah]);
+  }, [riwayah, surah, ayah]);
 
   return (
     <Text style={[style, { color: palette.text, fontFamily }]}>

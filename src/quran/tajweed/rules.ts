@@ -172,9 +172,9 @@ export function familiesFor(riwayah?: string): TajweedFamilyId[] {
   return TAJWEED_FAMILIES.filter(f => rulesOfFamily(f, riwayah).length > 0);
 }
 
-/** Does this riwayah have tajwīd colours at all — Ḥafṣ's fonts, Warsh's spans. */
+/** Does this riwayah have tajwīd colours at all — Ḥafṣ's fonts, Warsh's and Ottoman's spans. */
 export function riwayahHasTajweed(riwayah: string): boolean {
-  return riwayah === 'hafs' || riwayah === 'warsh';
+  return riwayah === 'hafs' || riwayah === 'warsh' || riwayah === 'ottoman';
 }
 
 /**

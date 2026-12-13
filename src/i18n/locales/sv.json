@@ -1931,7 +1931,8 @@
     "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
     "rangePickOnPage": "Välj slutet på sidan",
     "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})",
-    "pageColour": "Sidfärg"
+    "pageColour": "Sidfärg",
+    "riwayahOttoman": "Osmansk (Diyanet)"
   },
   "reading": {
     "textSize": "Textstorlek",
@@ -2277,7 +2278,8 @@
     "hadithGrades": "Graderingar av haditherna i de fyra Sunan-samlingarna och Muwatta",
     "hadithPolicy": "Vilka hadither som visas och vilka som utelämnas",
     "hadithPolicySub": "Bara det som en namngiven bedömare kallar sahih eller hasan, och ingen kallar svagt",
-    "recite": "Modell för lyssning på recitation (nedladdad, ingår inte)"
+    "recite": "Modell för lyssning på recitation (nedladdad, ingår inte)",
+    "ottomanText": "Osmansk / Diyanet-text (605 sidor) och typsnittet Scheherazade New (nedladdade, inte medföljande)"
   },
   "liveActivity": {
     "title": "Nästa bön",

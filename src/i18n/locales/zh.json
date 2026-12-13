@@ -1931,7 +1931,8 @@
     "rangeThisPage": "本页（{{from}}–{{to}}）",
     "rangePickOnPage": "在页面上选择结束处",
     "rangePickHint": "点按范围结束的那一节（从第 {{ayah}} 节起）",
-    "pageColour": "页面颜色"
+    "pageColour": "页面颜色",
+    "riwayahOttoman": "奥斯曼版（土耳其宗教事务局）"
   },
   "reading": {
     "textSize": "文字大小",
@@ -2277,7 +2278,8 @@
     "hadithGrades": "四部《苏南》与《穆宛塔》中圣训的等级",
     "hadithPolicy": "收录哪些圣训，不收录哪些",
     "hadithPolicySub": "只收录有具名评定者评为健全（萨希赫）或良好（哈桑）、且无人评为羸弱的圣训",
-    "recite": "诵读聆听模型（需下载，不随应用附带）"
+    "recite": "诵读聆听模型（需下载，不随应用附带）",
+    "ottomanText": "奥斯曼 / Diyanet 605 页经文与 Scheherazade New 字体（下载获取，非内置）"
   },
   "liveActivity": {
     "title": "下一次礼拜",

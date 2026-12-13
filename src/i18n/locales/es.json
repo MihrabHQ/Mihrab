@@ -1932,7 +1932,8 @@
     "rangeThisPage": "Esta página ({{from}}–{{to}})",
     "rangePickOnPage": "Elegir el final en la página",
     "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})",
-    "pageColour": "Color de página"
+    "pageColour": "Color de página",
+    "riwayahOttoman": "Otomano (Diyanet)"
   },
   "reading": {
     "textSize": "Tamaño del texto",
@@ -2278,7 +2279,8 @@
     "hadithGrades": "Clasificaciones de los hadices de los cuatro Sunan y del Muwatta",
     "hadithPolicy": "Qué hadices se muestran y cuáles se dejan fuera",
     "hadithPolicySub": "Solo lo que un sabio nombrado califica de sahih o hasan, y ninguno de débil",
-    "recite": "Modelo de escucha de la recitación (descargado, no incluido)"
+    "recite": "Modelo de escucha de la recitación (descargado, no incluido)",
+    "ottomanText": "Texto otomano / Diyanet de 605 páginas y fuente Scheherazade New (descargados, no incluidos)"
   },
   "liveActivity": {
     "title": "Próxima oración",

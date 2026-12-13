@@ -38,6 +38,7 @@ import type { RiwayahProvenance } from './riwayahStore';
 import { riwayahById, type RiwayahId } from './riwayat';
 import { installIndopak } from './indopakDownload';
 import { fetchRiwayahFont } from './riwayahFontDownload';
+import { fetchOttomanTajweed } from './tajweed/ottomanTajweed';
 
 /**
  * The largest file worth reading into memory to check.
@@ -159,9 +160,10 @@ export async function installRiwayahMirrored(
   direct: string,
   signal?: AbortSignal,
 ): Promise<RiwayahInstallResult> {
+  const tag = id === 'ottoman' ? MIRROR_TAGS.ottoman : MIRROR_TAGS.riwayah;
   const mirrored = await installRiwayahFromUrl(
     id,
-    mirrorUrl(MIRROR_TAGS.riwayah, `${id}.json`),
+    mirrorUrl(tag, `${id}.json`),
     signal,
     1,
   );
@@ -198,7 +200,8 @@ export function downloadRiwayah(
     // the font; the face is tried again at the next launch.
     const definition = riwayahById(id);
     const twoFiles = definition.render === 'unicode-lines';
-    const total = twoFiles || definition.font ? 2 : 1;
+    const hasOttomanTajweed = id === 'ottoman';
+    const total = hasOttomanTajweed ? 3 : twoFiles || definition.font ? 2 : 1;
     onProgress?.({ done: 0, total, failed: 0 });
     const result = twoFiles
       ? await installIndopak(controller.signal, step => {
@@ -228,6 +231,10 @@ export function downloadRiwayah(
             error: fontResult.error,
           };
         }
+      }
+      if (hasOttomanTajweed && !controller.signal.aborted) {
+        onProgress?.({ done: 2, total, failed: 0 });
+        await fetchOttomanTajweed(controller.signal);
       }
       onProgress?.({ done: total, total, failed: 0 });
       return { complete: true, interrupted: false };
