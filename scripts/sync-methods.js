@@ -156,6 +156,19 @@ for (const name of PLACES) {
   put(dest, listText(value, raw), sameJson(value));
 }
 
+// The revision the app says it computes (methodRevisions.ts) is what the live feed matches its lists against:
+// one behind the copy it carries makes every phone keep its bundled list (Tunisia, 13 December 2026).
+{
+  const app = Object.fromEntries([...read(path.join(ROOT, 'src/providers/methodRevisions.ts')).matchAll(/^\s+([a-z]+): (\d+),/gm)].map(m => [m[1], Number(m[2])]));
+  for (const [, , authority] of METHODS) {
+    if (authority && app[authority] !== revisions[authority]) {
+      const line = `src/providers/methodRevisions.ts: ${authority} is ${app[authority]}, its method is revision ${revisions[authority]}`;
+      if (CHECK) differs.push(line);
+      else console.error(`fix by hand: ${line}`);
+    }
+  }
+}
+
 if (CHECK) {
   if (differs.length) {
     console.error(`Not what mihrab-methods has (${TREE}):\n${differs.map(d => `  ${d}`).join('\n')}\nRun: node scripts/sync-methods.js ${path.relative(ROOT, TREE)}`);
