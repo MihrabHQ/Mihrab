@@ -582,12 +582,18 @@ class NotificationManager {
               }
               builder.addExtras(extrasBundle);
 
+              NotificationAndroidModel androidModel = notificationModel.getAndroid();
+              boolean joinsMihrabGroup = MihrabGroup.joins(androidModel);
+              if (joinsMihrabGroup) {
+                builder.setGroup(MihrabGroup.KEY);
+              }
+
               // build notification
               Notification notification = Objects.requireNonNull(builder).build();
 
               int hashCode = notificationModel.getHashCode();
 
-              NotificationAndroidModel androidBundle = notificationModel.getAndroid();
+              NotificationAndroidModel androidBundle = androidModel;
               if (androidBundle.getLoopSound()) {
                 notification.flags |= Notification.FLAG_INSISTENT;
               }
@@ -607,6 +613,9 @@ class NotificationManager {
               } else {
                 NotificationManagerCompat.from(getApplicationContext())
                     .notify(androidBundle.getTag(), hashCode, notification);
+                if (joinsMihrabGroup) {
+                  MihrabGroup.summarise(getApplicationContext(), notification);
+                }
               }
 
               EventBus.post(

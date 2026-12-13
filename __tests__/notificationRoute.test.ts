@@ -50,6 +50,17 @@ beforeEach(() => {
   mockTarget = { page: 42, surah: 3, ayah: 7 };
 });
 
+describe('a prayer’s alert opens Today, where the prayer is — #160', () => {
+  it('the alert at the prayer’s time, adhan or not', async () => {
+    expect(
+      await notificationRoute({ data: { kind: 'prayer_time', prayer: 'Asr', usesAdhan: '1', targetDate: '2026-12-14' } } as never),
+    ).toBe('mihrab://today');
+  });
+  it('and the reminder before it', async () => {
+    expect(await notificationRoute({ data: { kind: 'pre_reminder', prayer: 'Asr', prayerAt: '1' } } as never)).toBe('mihrab://today');
+  });
+});
+
 describe('the ayah of the day opens its own ayah', () => {
   it('routes to the ayah it was written for', async () => {
     expect(

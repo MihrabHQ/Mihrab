@@ -30,10 +30,17 @@
  *
  * ── UNKNOWN NOTIFICATIONS GO NOWHERE ──────────────────────────────────
  *
- * A null return means "open the app and change nothing", which is what
- * every other notification in the app does today. Adhan alerts, the
- * end-of-day log prompt and the fasting reminders have their own action
- * handling and are deliberately not routed here.
+ * A null return means "open the app and change nothing". The end-of-day
+ * log prompt and the fasting reminders have their own action handling and
+ * are deliberately not routed here.
+ *
+ * ── A PRAYER'S ALERT OPENS TODAY ──────────────────────────────────────
+ *
+ * The adhan, the alert at the prayer's time and the reminder before it
+ * opened the app wherever it had been left — the Qur'an, the du'as — and
+ * the prayer that had just begun, and its check to log it, were a tab
+ * away (#160). They open Today now, on the prayer's row. Their buttons
+ * (Log prayer, Snooze, Skip adhan) are handled where they always were.
  */
 import type { Notification } from '../native/Alerts';
 import { MIHRAB_SCHEME } from '../navigation/linking';
@@ -116,6 +123,8 @@ export async function notificationRoute(
     return `${MIHRAB_SCHEME}today`;
   }
   if (data.route === ROUTE_TODAY) return `${MIHRAB_SCHEME}today`;
+  // A prayer's alert, or the reminder before it: Today, where the prayer is (#160).
+  if (data.kind === 'prayer_time' || data.kind === 'pre_reminder') return `${MIHRAB_SCHEME}today`;
   if (data.route === ROUTE_FASTING) return `${MIHRAB_SCHEME}fasting`;
   // The excused check-in (§4.6): the Log, where the setting is.
   if (data.route === ROUTE_LOG) return `${MIHRAB_SCHEME}log`;
