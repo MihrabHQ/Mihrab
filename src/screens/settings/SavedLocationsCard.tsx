@@ -144,7 +144,9 @@ function SavedLocationsCardImpl({
       locationMode: 'manual',
       manualLatitude: preset.latitude,
       manualLongitude: preset.longitude,
-      manualLocationLabel: preset.label,
+      // A place saved by its coordinates has no geocoded label: its own name,
+      // not whichever city was on screen before ("Stockholm" over Cape Town).
+      manualLocationLabel: preset.label ?? preset.name,
       activeLocationPresetId: preset.id,
     });
   };

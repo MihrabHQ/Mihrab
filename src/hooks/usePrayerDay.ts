@@ -227,6 +227,25 @@ import { injectNightTimes } from '../utils/nightTimes';
 import { afterRun } from '../boot/launchWarp';
 
 /**
+ * The city to show for a refresh that carries no label of its own: the one
+ * already shown, while the place is the same one. Moved to another place —
+ * a saved location picked, a manual point typed — the old city is not this
+ * place's: it went on reading "Stockholm" over Cape Town's times. Then
+ * nothing, and the caller's own fallback (the saved place's name, the
+ * coordinates) says where the times are for.
+ */
+export function cityKept(
+  prev: { phase: string; latitude?: number; longitude?: number; cityName?: string },
+  latitude: number,
+  longitude: number,
+  label: string | undefined,
+): string | undefined {
+  if (label) return label;
+  if (prev.phase !== 'ready' || prev.latitude == null || prev.longitude == null) return undefined;
+  return coordsChangedSignificantly(latitude, longitude, prev.latitude, prev.longitude) ? undefined : prev.cityName;
+}
+
+/**
  * Apply per-prayer offsets uniformly across a week of timings — task #22 +
  * follow-up #59. Applied at READ time (here, in the hook) rather than at
  * cache-write time so the cache stays raw: when the user changes an offset,
@@ -512,8 +531,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
             phase: 'ready',
             latitude,
             longitude,
-            cityName:
-              label ?? (prev.phase === 'ready' ? prev.cityName : undefined),
+            cityName: cityKept(prev, latitude, longitude, label),
             baseDate: startOfLocalDay(provisionalNow),
             today: provisional[0],
             tomorrow: provisional[1],
@@ -743,8 +761,9 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           latitude,
           longitude,
           // Preserve a previously-resolved city name if this refresh didn't
-          // carry one (e.g. the instant cached re-render before geocoding).
-          cityName: label ?? (prev.phase === 'ready' ? prev.cityName : undefined),
+          // carry one (e.g. the instant cached re-render before geocoding) —
+          // for the same place only (`cityKept`).
+          cityName: cityKept(prev, latitude, longitude, label),
           baseDate: startOfLocalDay(now),
           ...(clock === DEVICE_CLOCK ? {} : { clock }),
           today: offsettedWeek[0],
@@ -877,8 +896,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
             phase: 'ready',
             latitude,
             longitude,
-            cityName:
-              label ?? (prev.phase === 'ready' ? prev.cityName : undefined),
+            cityName: cityKept(prev, latitude, longitude, label),
             baseDate: startOfLocalDay(now),
             today: offsettedLocalWeek[0],
             tomorrow: offsettedLocalWeek[1],
