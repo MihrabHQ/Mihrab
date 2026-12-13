@@ -97,18 +97,18 @@
 	<array>
 		<string>arm64</string>
 	</array>
-	<!-- iPhone: portrait plus both landscapes. This list is the CEILING UIKit
-	     will ever grant — a screen that asks for landscape via
-	     react-native-screens' `orientation` option cannot get it if the app
-	     itself never declared it, which is why rotating the mushaf did
-	     nothing on iPhone while it worked on iPad and Android. Every screen
-	     still declares its own lock (`orientation: 'portrait'` app-wide in
-	     RootNavigator), so only the readers that opt in actually rotate. -->
+	<!-- iPhone: portrait only HERE, because this list is what the LAUNCH
+	     reads: with the landscapes in it, an iPhone held on its side launched
+	     the app in landscape, and it turned to portrait only when the first
+	     screen mounted. The ceiling for the rest of the app's life is
+	     AppDelegate's `application(_:supportedInterfaceOrientationsFor:)`,
+	     which UIKit asks instead of this list once the app runs: portrait and
+	     both landscapes, so the readers that ask for 'default' (the mushaf,
+	     a library book) still turn. Every other screen declares portrait
+	     (RootNavigator). -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

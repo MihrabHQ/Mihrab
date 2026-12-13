@@ -25,6 +25,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   var reactNativeDelegate: ReactNativeDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
 
+  /**
+   The orientations the app may ever take, once it is running — asked
+   instead of Info.plist's list, which the iPhone's says portrait only so
+   that the LAUNCH is portrait (Info.plist's note). The screens narrow this
+   (react-native-screens: portrait app-wide, 'default' for the readers that
+   turn); this is only the ceiling, as the plist's landscapes used to be.
+   */
+  func application(
+    _ application: UIApplication,
+    supportedInterfaceOrientationsFor window: UIWindow?
+  ) -> UIInterfaceOrientationMask {
+    UIDevice.current.userInterfaceIdiom == .phone ? .allButUpsideDown : .all
+  }
+
   func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -325,6 +339,38 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
  muṣḥaf's rotation cover (MihrabRotationCover.swift).
  */
 final class MihrabRootViewController: UIViewController {
+  /**
+   PORTRAIT UNTIL A SCREEN SAYS OTHERWISE. react-native-screens answers this
+   for the root from the screen on show (its `orientation` option: portrait
+   app-wide, 'default' for the readers that turn) — but only once that
+   screen's view controller is here. Before it, through the launch and the
+   load, this was UIKit's own answer, every orientation but upside down on
+   an iPhone: opened on its side, the app came up in landscape and turned
+   back to portrait when the first screen mounted. The iPad keeps UIKit's
+   answer (Info.plist gives it every orientation, and it ignores a lock in
+   Split View anyway).
+   */
+  override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+    if traitCollection.userInterfaceIdiom == .phone, screensHaveNotSpoken {
+      return .portrait
+    }
+    // UIViewController's own, which react-native-screens has taken over to
+    // ask the screen on show.
+    return super.supportedInterfaceOrientations
+  }
+
+  /// No screen's orientation yet: no screen stack, or a stack whose answer
+  /// is still "inherit" (RNSOrientationInherit, 0) because its first
+  /// screen's options are not in — which would mean the app's whole
+  /// ceiling, landscape included, for the moment the first screen mounts.
+  private var screensHaveNotSpoken: Bool {
+    let ask = NSSelectorFromString("evaluateOrientation")
+    guard let child = children.last, child.responds(to: ask) else { return true }
+    typealias Evaluate = @convention(c) (AnyObject, Selector) -> Int
+    let evaluate = unsafeBitCast(child.method(for: ask), to: Evaluate.self)
+    return evaluate(child, ask) == 0
+  }
+
   override func viewWillTransition(
     to size: CGSize,
     with coordinator: UIViewControllerTransitionCoordinator

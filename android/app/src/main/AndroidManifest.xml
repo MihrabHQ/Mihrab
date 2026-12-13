@@ -406,10 +406,23 @@
         anything that opens the app by class names AppActivity, never the
         alias, which may be switched off.
       -->
+      <!--
+        PORTRAIT FROM THE FIRST FRAME. Every screen asks for portrait
+        (RootNavigator's `orientation`), and the readers that may turn ask
+        for 'default' — but only once JavaScript has mounted them. With
+        `unspecified` here the app opened on a phone held on its side came
+        up in landscape: the launch window first, then the app through its
+        load, and then it turned back to portrait in front of the reader.
+        The launch window reads only this attribute. A screen's own request
+        (react-native-screens, setRequestedOrientation) still replaces it,
+        so the muṣḥaf and the hadith reader turn as before. Android 16
+        ignores a fixed orientation on large screens, as it ignores the
+        screens' own requests there.
+      -->
       <activity
         android:name=".AppActivity"
         android:label="@string/app_name"
-        android:screenOrientation="unspecified"
+        android:screenOrientation="portrait"
         android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode"
         android:launchMode="singleTask"
         android:windowSoftInputMode="adjustResize"
