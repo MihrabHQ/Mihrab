@@ -165,7 +165,7 @@ export function TajweedSettingsScreen() {
                 })
               : t(
                   'tajweed.warshNote',
-                  'The colours are drawn on the Hafs mushaf. Switch back to Hafs to see them.',
+                  'Tajweed colours are drawn on the Hafs, Ottoman and Warsh mushafs. Switch to one of them to see them.',
                 )
         }>
         <SettingsToggleRow
