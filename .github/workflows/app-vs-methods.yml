@@ -1,0 +1,82 @@
+name: App vs methods
+
+# Every authority the app computes on the phone, every place mihrab-methods
+# lists and every day of its certified span: the app's own path (the source
+# and Asr a reader would pick, on the phone's clock in the place's zone)
+# against mihrab-methods' `timesFor`. mihrab-methods is checked against the
+# authorities' own tables every day, so a pass here carries that through to
+# the app — every authority, not the handful the table-level check reads —
+# with nothing private in this repository. tools/app-vs-methods/README.md.
+#
+# Against the mihrab-methods commit the app was last synced to is not what a
+# phone runs: phones take renewed correction lists live, for the revision
+# they compute. So the lists are brought in from mihrab-methods' main first,
+# as a phone's would be, and an authority whose METHOD REVISION has moved on
+# main is set aside until Methods sync brings it in.
+
+on:
+  schedule:
+    - cron: '23 8 * * *' # daily, after Methods sync (07:43)
+  push:
+    branches: [main]
+    paths:
+      - 'src/providers/**'
+      - 'src/utils/**Region*.ts'
+      - 'tools/app-vs-methods/**'
+      - '.github/workflows/app-vs-methods.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: app-vs-methods
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: MihrabHQ/mihrab-methods
+          path: _methods
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit
+      - name: Check
+        env:
+          METHODS_DIR: _methods
+          AVM_LIVE: '1'
+          OUT: ${{ runner.temp }}/avm
+        run: |
+          set +e
+          tools/app-vs-methods/run.sh
+          code=$?
+          cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - name: Open or update the issue
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/avm
+        run: |
+          title="App vs methods: the app differs from mihrab-methods"
+          body="$( [ -f "$OUT/summary.md" ] && cat "$OUT/summary.md" || echo 'The check did not finish.' )
+
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          n=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+      - name: Close the issue
+        if: success() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list --state open --search '"App vs methods: the app differs from mihrab-methods" in:title' --json number --jq '.[0].number')
+          [ -z "$n" ] || gh issue close "$n" --comment "Agrees again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
