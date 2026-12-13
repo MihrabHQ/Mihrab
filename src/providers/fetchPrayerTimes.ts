@@ -15,6 +15,7 @@ import { getSaudiTimes } from './saudiTimetable';
 import { getNorwayTimes } from './norwayTimetable';
 import { getMaldivesTimes } from './maldivesTimetable';
 import { getSrilankaTimes } from './srilankaTimetable';
+import { getMjcTimes } from './mjcTimetable';
 import { iggoCityAt } from '../utils/iggoRegion';
 import { getOmanTimes } from './omanTimetable';
 import {
@@ -455,6 +456,22 @@ export async function fetchPrayerTimesUnified(
       // general source.
       try {
         result = await getOmanTimes({
+          latitude: p.latitude,
+          longitude: p.longitude,
+          date: p.date,
+          school: p.school,
+        });
+        break;
+      } catch {
+        /* outside coverage */
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'aladhan' });
+    }
+    case 'mjc': {
+      // The MJC's own method, computed on the phone for Cape Town
+      // (`mjcTimetable.ts`). Farther than 60 km from it, the general source.
+      try {
+        result = await getMjcTimes({
           latitude: p.latitude,
           longitude: p.longitude,
           date: p.date,

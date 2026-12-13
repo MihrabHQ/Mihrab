@@ -53,6 +53,7 @@ export const PRAYER_DATA_PROVIDER_IDS = [
   'norway',
   'maldives',
   'srilanka',
+  'mjc',
   'oman',
   'namazvakti',
   'diyanet',

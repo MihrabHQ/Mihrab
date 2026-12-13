@@ -136,6 +136,7 @@ describe('the table', () => {
       'london',
       'maldives',
       'marw',
+      'mjc',
       'muis',
       'norway',
       'oman',

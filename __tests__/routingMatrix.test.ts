@@ -27,6 +27,7 @@
  *
  * `ROUTING_MATRIX=1 npx jest __tests__/routingMatrix.test.ts` prints the table.
  */
+import { isCoordinateInMjcCapeTown } from '../src/utils/mjcRegion';
 import { isCoordinateInWifaqTown } from '../src/utils/wifaqRegion';
 import { autoMethodAheadOfListedPlace, autoMethodForCoords } from '../src/providers/autoMethod';
 import { isCoordinateInLondon } from '../src/utils/londonRegion';
@@ -207,6 +208,10 @@ describe('the routing matrix', () => {
         // A town Wifaqul Ulama prints a timetable for, outside London (CHANGELOG).
         expect(row.auto).toBe('wifaq');
         expect(row.method).toBe(3);
+        expect(row.chosen3).toBe('aladhan');
+      } else if (isCoordinateInMjcCapeTown(latitude, longitude)) {
+        // Cape Town and its towns: the Muslim Judicial Council's own times (CHANGELOG).
+        expect(row.auto).toBe('mjc');
         expect(row.chosen3).toBe('aladhan');
       } else if (autoMethodAheadOfListedPlace(latitude, longitude)) {
         // The United States, Canada, South Africa (KwaZulu-Natal its own):

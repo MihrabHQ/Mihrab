@@ -71,6 +71,9 @@ import { srilankaTimes } from './srilankaMethod';
 import { srilankaHanafiAsrCorrection } from './srilankaHanafiAsr';
 import { SRILANKA_METHOD_ID } from './srilankaTimetable';
 import { srilankaZoneAt } from '../utils/srilankaRegion';
+import { mjcTimes } from './mjcMethod';
+import { MJC_METHOD_ID } from './mjcTimetable';
+import { mjcPlaceAt } from '../utils/mjcRegion';
 import { omanTimes } from './omanMethod';
 import { OMAN_METHOD_ID } from './omanTimetable';
 import { UAE_METHOD_ID, uaeZoneAt } from './uaeTimetable';
@@ -714,6 +717,15 @@ export function computeLocalAdhanInstants(
       const step = hanafi ? srilankaHanafiAsrCorrection(zone.lat, zone.lon, m, day) : 0;
       return step ? { ...out, asr: new Date(out.asr.getTime() + step * 60_000) } : out;
     }
+  }
+  if (methodId === MJC_METHOD_ID) {
+    // South Africa — the Muslim Judicial Council's own method
+    // (`mjcTimetable.ts`) at Cape Town's point, then the few times on the
+    // other side of a minute. The list is for its Asr at one shadow length; a
+    // Hanafi reader's is the method's at two.
+    const place = mjcPlaceAt(params.latitude, params.longitude);
+    const at = place && mjcTimes(place.lat, place.lon, y, m, day, params.school === 1 ? 2 : 1);
+    if (place && at) return corrected(at, correctionFor('mjc', place.lat, place.lon, y, m, day), params.school ?? 0);
   }
   if (methodId === MALDIVES_METHOD_ID) {
     // The Maldives — the Ministry's own method (`maldivesTimetable.ts`) at

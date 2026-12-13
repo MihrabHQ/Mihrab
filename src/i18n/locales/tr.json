@@ -858,6 +858,10 @@
       "name": "Sri Lanka (Tüm Seylan Cemiyetü'l-Ulema)",
       "desc": "Tüm Seylan Cemiyetü'l-Ulema'nın (ACJU) Sri Lanka'nın 13 bölgesi için bastığı — her yıl aynı olan — tablonun namaz vakitleri, kendi yöntemiyle cihazınızda hesaplanır ve yayımlanan tabloyla dakikası dakikasına örtüşür. Hanefi ikindi, tablonun kendi ikindisinin yanında yöntemin hesabıdır."
     },
+    "mjc": {
+      "name": "Cape Town (Muslim Judicial Council)",
+      "desc": "Muslim Judicial Council'in (MJC) Cape Town için yayımladığı namaz vakitleri — Dünya Müslüman Birliği açıları, imsak 18° ve yatsı 17° — cihazınızda kendi yöntemiyle hesaplanır ve yayımlanan vakitlerle dakikası dakikasına aynıdır. Cape Town'a 60 km içinde."
+    },
     "oman": {
       "name": "Umman (Vakıflar ve Din İşleri Bakanlığı)",
       "desc": "Umman Vakıflar ve Din İşleri Bakanlığı'nın 86 yer için yayımladığı namaz vakitleri, Bakanlığın kendi yöntemiyle cihazınızda hesaplanır — sabah ve yatsı 18°'de, öğle, ikindi ve akşam o andan beş dakika sonra — ve yayımlanan vakitlerle dakikası dakikasına aynıdır. Ülkenin başka yerlerinde, bulunduğunuz yer için aynı yöntem."

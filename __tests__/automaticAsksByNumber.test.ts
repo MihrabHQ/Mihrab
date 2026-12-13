@@ -44,8 +44,11 @@ describe('Automatic on AlAdhan', () => {
 });
 
 describe('South Africa ahead of Diyanet’s listed towns', () => {
+  it('Cape Town is the Muslim Judicial Council’s own times, on the phone', () => {
+    expect(getEffectiveDataProvider(true, 'aladhan', { latitude: -33.92, longitude: 18.42 }, 'auto')).toBe('mjc');
+  });
+
   it.each([
-    ['Cape Town', -33.92, 18.42],
     ['Johannesburg', -26.2, 28.05],
     ['Pretoria', -25.75, 28.19],
   ] as const)('%s computes the Muslim World League’s angles, the MJC’s timetable', (_n, latitude, longitude) => {

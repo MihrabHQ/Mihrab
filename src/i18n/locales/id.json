@@ -858,6 +858,10 @@
       "name": "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
       "desc": "Waktu salat dari tabel yang dicetak All Ceylon Jamiyyathul Ulama (ACJU) untuk 13 zona Sri Lanka — sama setiap tahun — dihitung di perangkat Anda dengan metodenya sendiri dan cocok hingga menit dengan tabel yang diterbitkan. Asar Hanafi berasal dari metode, di samping Asar tabel itu sendiri."
     },
+    "mjc": {
+      "name": "Cape Town (Muslim Judicial Council)",
+      "desc": "Jadwal salat yang diterbitkan Muslim Judicial Council (MJC) untuk Cape Town — sudut Liga Muslim Dunia, Subuh 18° dan Isya 17° — dihitung di perangkat Anda dengan metodenya sendiri dan sama hingga menit dengan jadwal yang diterbitkan. Dalam radius 60 km dari Cape Town."
+    },
     "oman": {
       "name": "Oman (Kementerian Wakaf dan Urusan Agama)",
       "desc": "Jadwal salat yang diterbitkan Kementerian Wakaf dan Urusan Agama Oman untuk 86 tempat, dihitung di perangkat Anda dengan metode Kementerian sendiri — Subuh dan Isya pada 18°, Zuhur, Asar, dan Magrib lima menit setelah saatnya — sama persis hingga menit dengan jadwal yang diterbitkan. Di tempat lain di negara itu, metode yang sama untuk lokasi Anda."

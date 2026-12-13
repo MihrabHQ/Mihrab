@@ -858,6 +858,10 @@
       "name": "Sri Lanka (All Ceylon Jamiyyathul Ulama)",
       "desc": "Die Gebetszeiten der Tabelle, die die All Ceylon Jamiyyathul Ulama (ACJU) für die 13 Zonen Sri Lankas druckt – jedes Jahr dieselbe –, auf deinem Gerät nach ihrer eigenen Methode berechnet und auf die Minute mit der veröffentlichten Tabelle übereinstimmend. Das hanafitische Asr stammt aus der Methode, neben dem der Tabelle."
     },
+    "mjc": {
+      "name": "Kapstadt (Muslim Judicial Council)",
+      "desc": "Die Gebetszeiten, die der Muslim Judicial Council (MJC) für Kapstadt veröffentlicht – die Winkel der Islamischen Weltliga, Fajr bei 18° und Isha bei 17° –, auf deinem Gerät nach seiner eigenen Methode berechnet und auf die Minute gleich den veröffentlichten Zeiten. Im Umkreis von 60 km um Kapstadt."
+    },
     "oman": {
       "name": "Oman (Ministerium für Stiftungen und religiöse Angelegenheiten)",
       "desc": "Die Gebetszeiten, die Omans Ministerium für Stiftungen und religiöse Angelegenheiten für 86 Orte veröffentlicht, auf deinem Gerät nach der eigenen Methode des Ministeriums berechnet — Fadschr und Ischa bei 18°, Dhuhr, Asr und Maghrib fünf Minuten nach dem Zeitpunkt — und auf die Minute gleich den veröffentlichten Zeiten. Anderswo im Land dieselbe Methode für deinen Standort."

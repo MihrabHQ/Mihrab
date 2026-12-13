@@ -118,6 +118,12 @@ the minute (mihrab-methods' `iggo`), so it is Diyanet's method at the
 nearest of the nine — Linz at Diyanet's Leonding — under the name Austria's
 mosques print. Automatic picks it throughout the country, because a name
 people know is the one they choose.
+And **Cape Town** — the Muslim Judicial Council (`mjc`): the salaah times
+it publishes for the city are the Muslim World League's convention with the
+PrayTimes arithmetic, held to its own published times with a short
+correction list (mihrab-methods' `mjc`). Automatic picks it within 60 km of
+Cape Town; before it, Automatic there was AlAdhan's Muslim World League,
+the same angles, so a time moves by a minute at most.
 **Turkmenistan** has no
 timetable of its own Muftiate's to follow; Automatic there is Diyanet's
 method throughout (Diyanet prints tables for some thirty Turkmen towns),

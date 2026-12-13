@@ -247,6 +247,14 @@ export const REGIONAL_PRAYER_PROVIDERS: ProviderOption[] = [
     descriptionKey: 'providers.srilanka.desc',
   },
   {
+    id: 'mjc',
+    name: "Cape Town (Muslim Judicial Council)",
+    description:
+      "The salaah times the Muslim Judicial Council (MJC) publishes for Cape Town — the Muslim World League's angles, Fajr at 18° and Isha at 17° — calculated on your device by its own method and matching its published times to the minute. Within 60 km of Cape Town.",
+    nameKey: 'providers.mjc.name',
+    descriptionKey: 'providers.mjc.desc',
+  },
+  {
     id: 'marw',
     name: 'Algeria',
     description:
