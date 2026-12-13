@@ -43,6 +43,11 @@ Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as 
 - **Remember & Journal**: 100+ Hisn al-Muslim duas, Tasbih counter, Ramadan and Sunnah fasting log with make-up tracking, excused days, prayer journal with practice graph, Sunnah prayers, and Hijri calendar with local sighting announcements.
 - **Privacy & Sync**: Encrypted on-device storage, QR-paired sealed folder sync across your own devices (Syncthing, Nextcloud, etc. — no account, no server), GrapheneOS-checked APK, no Google Play Services in any Android build.
 
+## Security & Maintenance
+
+- **Transparent security process**: Security reports are handled privately, patched, disclosed publicly in https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md, and credited to the reporter (including the November 2026 folder-sync and storage issue, fixed in v2.37.0). Bugs and prayer-time reports are tracked openly in GitHub Issues.
+- **Single codebase & automated upkeep**: Android, iOS, iPadOS, macOS, Windows, Linux and Mihrab Web build from one shared TypeScript/React Native codebase. Certified prayer-time methods are mathematical formulas (not hand-maintained tables) with automated daily verification, automated correction-list feeds, and scripted CI/releases. Licensed under AGPL-3.0 (app) and MPL-2.0 (mihrab-methods) so anyone can audit, contribute, or continue the project independently.
+
 ## Download & Links
 
 - Website: https://mihrab.elghamri.se/
@@ -51,6 +56,7 @@ Singapore (MUIS) and Malaysia (JAKIM) are served from their published tables as 
 - Discussions & Q&A: https://github.com/MihrabHQ/Mihrab/discussions
 - Prayer-time library & free HTTP API: https://github.com/MihrabHQ/mihrab-methods
 - Privacy policy: https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md
+- Security policy & disclosures: https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md
 - App Store (iOS/iPadOS): https://apps.apple.com/us/app/prayer-salah-times-qibla/id6762085256
 - macOS (Homebrew): brew install --cask mihrabhq/tap/mihrab
 - Android (Obtainium / GitHub Releases): https://github.com/MihrabHQ/Mihrab/releases/latest

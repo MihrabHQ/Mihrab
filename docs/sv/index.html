@@ -943,6 +943,26 @@ sudo pacman -Syu mihrab</code></pre>
         <h3>Kan jag använda Mihrab utan att installera något?</h3>
         <p>Ja. Mihrab Web körs i webbläsaren på mihrabhq.github.io: bönetider för där du är, en avisering vid varje bön så länge fliken är öppen, och hela Koranen. Inställningar och bokmärken stannar i den webbläsaren.</p>
       </article>
+      <article class="card" data-review="native">
+        <h3>Hur hanteras säkerhetsproblem och buggar?</h3>
+        <p>Mihrab utvecklas som en öppen bok. Buggar och avvikande bönetider följs öppet i
+          <a href="https://github.com/MihrabHQ/Mihrab/issues">GitHub Issues</a>, där många rättelser
+          kommer från användarrapporter och bidrag. Säkerhetsproblem rapporteras privat, åtgärdas,
+          redovisas öppet i <a href="https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md">SECURITY.md</a>
+          och tillskrivs den som rapporterade dem — till exempel rapporten om mappsynk och krypterad
+          lagring i november 2026, som rättades i version 2.37.0.</p>
+      </article>
+      <article class="card" data-review="native">
+        <h3>Hur kan en ensam utvecklare underhålla sju plattformar och så många bönetidsmetoder?</h3>
+        <p>Projektet är byggt för att vara lätt att driva. Android, iPhone, iPad, Mac, Windows, Linux
+          och Mihrab Web bygger alla från samma gemensamma TypeScript- och React Native-kodbas, med
+          plattformsspecifik kod bara där operativsystemet kräver det. De certifierade metoderna i
+          <a href="https://github.com/MihrabHQ/mihrab-methods">mihrab-methods</a> är matematiska formler
+          som fungerar på egen hand — bara de små korrigeringslistorna förnyas när nya år publiceras,
+          och dagliga automatiska tester fångar avvikelser. Byggen, verifiering och utgåvor är
+          skriptade, och med öppen källkod under AGPL-3.0 och MPL-2.0 kan vem som helst granska,
+          bidra, bygga vidare eller ta över stafettpinnen.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -1019,7 +1039,8 @@ sudo pacman -Syu mihrab</code></pre>
     </div>
     <p class="note">Hela texten, med GDPR-grunden, finns i
       <a href="https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md">PRIVACY_POLICY.md</a>
-      (svenska och engelska). Frågor hör hemma i
+      (svenska och engelska). Säkerhetsrapportering och tidigare rättelser dokumenteras i
+      <a href="https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md">SECURITY.md</a>. Frågor hör hemma i
       <a href="https://github.com/MihrabHQ/Mihrab/issues">ärendespåraren</a>, öppet.</p>
   </div>
 </section>

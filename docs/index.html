@@ -261,6 +261,22 @@
         "@type": "Answer",
         "text": "Yes. Pair your devices by scanning a QR code and pick a folder you already keep in sync (Syncthing, Nextcloud, or any folder sync). Mihrab writes sealed files encrypted with a key held only on your paired devices — no account and no server of ours is involved."
       }
+    },
+    {
+      "@type": "Question",
+      "name": "How are security issues and bugs handled?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Mihrab is developed as an open book. Bugs and prayer-time discrepancies are tracked publicly in GitHub Issues, where most fixes come from user reports and community contributions. Security issues are reported privately, patched, disclosed publicly in SECURITY.md, and credited by name to the researcher — for example, the November 2026 folder-sync and encrypted-storage report, fixed in version 2.37.0."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How can one maintainer keep up with seven platforms and so many prayer-time methods?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Because the project is built to stay small to operate. Android, iPhone, iPad, macOS, Windows, Linux and Mihrab Web all build from one shared TypeScript and React Native codebase, with native code only where an operating system requires it. Certified prayer-time methods in mihrab-methods are mathematical formulas that run on their own — only the small correction lists are renewed when authorities publish new years, and daily automated tests catch drift, broken sources or regressions. Builds, verification and releases are scripted, and because everything is open source under AGPL-3.0 and MPL-2.0, anyone can audit the code, contribute, build on it, or carry it forward."
+      }
     }
   ]
 }
@@ -1279,7 +1295,8 @@ sudo pacman -Syu mihrab</code></pre>
     </div>
     <p class="note">The full text, including the GDPR basis and children’s-data section, is in
       <a href="https://github.com/MihrabHQ/Mihrab/blob/main/PRIVACY_POLICY.md">PRIVACY_POLICY.md</a>
-      (English and Swedish). Questions belong in
+      (English and Swedish). Security reporting, past disclosures and storage trade-offs are documented in
+      <a href="https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md">SECURITY.md</a>. Questions belong in
       <a href="https://github.com/MihrabHQ/Mihrab/issues">the issue tracker</a>, in the open.</p>
   </div>
 </section>
@@ -1394,6 +1411,26 @@ sudo pacman -Syu mihrab</code></pre>
       <article class="card">
         <h3>Can I sync my prayer journal and bookmarks without an account?</h3>
         <p>Yes. Pair your devices by scanning a QR code and pick a folder you already keep in sync (Syncthing, Nextcloud, or any folder sync). Mihrab writes sealed files encrypted with a key held only on your paired devices — no account and no server of ours is involved.</p>
+      </article>
+      <article class="card">
+        <h3>How are security issues and bugs handled?</h3>
+        <p>Mihrab is developed as an open book. Bugs and prayer-time discrepancies are tracked publicly in
+          <a href="https://github.com/MihrabHQ/Mihrab/issues">GitHub Issues</a>, where most fixes come from
+          user reports and community contributions. Security issues are reported privately, patched, disclosed
+          publicly in <a href="https://github.com/MihrabHQ/Mihrab/blob/main/SECURITY.md">SECURITY.md</a>, and
+          credited by name to the researcher — for example, the November 2026 folder-sync and encrypted-storage
+          report, fixed in version 2.37.0.</p>
+      </article>
+      <article class="card">
+        <h3>How can one maintainer keep up with seven platforms and so many prayer-time methods?</h3>
+        <p>Because the project is built to stay small to operate. Android, iPhone, iPad, macOS, Windows, Linux
+          and Mihrab Web all build from one shared TypeScript and React Native codebase, with native code only
+          where an operating system requires it. Certified prayer-time methods in
+          <a href="https://github.com/MihrabHQ/mihrab-methods">mihrab-methods</a> are mathematical formulas that
+          run on their own — only the small correction lists are renewed when authorities publish new years, and
+          daily automated tests catch drift, broken sources or regressions. Builds, verification and releases
+          are scripted, and because everything is open source under AGPL-3.0 and MPL-2.0, anyone can audit the
+          code, contribute, build on it, or carry it forward.</p>
       </article>
     </div>
   </div>

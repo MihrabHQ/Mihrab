@@ -130,7 +130,7 @@ Where you are, five times a day, is the most sensitive thing a prayer app touche
 - **Goes over the network, none of it to the developer** — coordinates to AlAdhan where it is the source of your times (the certified authorities are calculated on the phone instead); your position rounded to about a kilometre to OpenStreetMap, to name your town when location is automatic; small update files from this project’s repositories; and the downloads you ask for.
 - **Not present at all** — ads, trackers, accounts, Google Play Services.
 
-The full list, from the code, is in the [privacy policy](PRIVACY_POLICY.md) and on the [website](https://mihrab.elghamri.se/#privacy).
+The full list, from the code, is in the [privacy policy](PRIVACY_POLICY.md) and on the [website](https://mihrab.elghamri.se/#privacy). Security reporting, past disclosures (including the November 2026 sync/storage report fixed in 2.37.0) and storage trade-offs are documented publicly in [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -343,6 +343,15 @@ asked to carry Mihrab's traffic for it. Mihrab Web is the one exception: a
 browser cannot read a release asset (no CORS header), so it reads from the
 sources directly. Forks: point `MIRROR_BASE` in `src/config/mirrors.ts` at
 your own releases.
+
+---
+
+## Maintained in the open
+
+- **One codebase for every platform** — Android, iPhone, iPad, macOS (Catalyst), Windows, Linux (Electron) and Mihrab Web all build from the same `src/` TypeScript codebase, with native modules only where the OS requires them ([ARCHITECTURE.md](ARCHITECTURE.md)).
+- **Formulas, not hand-maintained tables** — certified prayer-time methods in [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods) run on their own math; only the small correction lists are renewed when authorities publish new years, and daily automated checks watch every source and method for drift.
+- **Scripted tests and releases** — typechecks, unit/render/claim tests, site and store-copy generators, and multi-platform release scripts keep upkeep manageable for a small team or a single maintainer.
+- **Open book & built to last** — bugs are tracked in the open ([Issues](https://github.com/MihrabHQ/Mihrab/issues)), security reports are disclosed and credited publicly ([SECURITY.md](SECURITY.md)), and the AGPL-3.0 / MPL-2.0 licences mean anyone can audit, contribute, build on the methods, or carry the project forward.
 
 ---
 
