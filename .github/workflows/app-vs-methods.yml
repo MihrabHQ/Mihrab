@@ -49,7 +49,10 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install
-        run: npm ci --no-audit
+        run: |
+          npm ci --no-audit
+          # mihrab-methods' src reads its data through generated modules (gitignored there)
+          node _methods/scripts/embed.mjs
       - name: Check
         env:
           METHODS_DIR: _methods
