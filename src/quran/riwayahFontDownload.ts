@@ -22,8 +22,9 @@ import { IS_WEB_APP } from '../config/webApp';
 import { isValidFontFile, mushafFontAvailable } from '../native/MushafFont';
 import { mkdirDeep } from './mushafDownload';
 import { fetchPinned, pinnedFail, type PinnedFail } from './pinnedDownload';
-import { attachRiwayahFont, loadedRiwayahFontFamily, riwayatMissingFont } from './riwayahData';
+import { attachRiwayahFont, loadedRiwayahFontFamily, riwayahProvenance, riwayatMissingFont } from './riwayahData';
 import { ottomanFontUrls } from './ottomanSource';
+import { fetchOttomanTajweed } from './tajweed/ottomanTajweed';
 import { riwayahFontUrls } from './riwayahFonts';
 import { riwayahDir, riwayahFontPath } from './riwayahStore';
 import { riwayahById, type RiwayahId } from './riwayat';
@@ -107,6 +108,9 @@ export function fetchMissingRiwayahFonts(): Promise<void> {
       } catch {
         // The next launch tries again; the page is drawn meanwhile.
       }
+    }
+    if (riwayahProvenance('ottoman') != null) {
+      await fetchOttomanTajweed().catch(() => undefined);
     }
   })();
   return catchingUp;

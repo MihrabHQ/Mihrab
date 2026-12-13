@@ -361,7 +361,12 @@ export async function eraseRiwayahDataset(id: RiwayahId): Promise<void> {
   // The provenance names the font, so it is read before it is removed —
   // and removed FIRST, so an interrupted erase reads as absent.
   const provenance = await readJson<RiwayahProvenance>(`${dir}/source.json`);
-  const names = ['source.json', ...filesOf(provenance).filter(n => n !== 'source.json')];
+  const extra = id === 'ottoman' ? ['tajweed-ottoman.json'] : [];
+  const names = [
+    'source.json',
+    ...filesOf(provenance).filter(n => n !== 'source.json'),
+    ...extra,
+  ];
   for (const name of names) {
     try {
       await ReactNativeBlobUtil.fs.unlink(`${dir}/${name}`);

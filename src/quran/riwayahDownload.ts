@@ -281,6 +281,9 @@ export async function installRiwayahFromText(
       void fetchRiwayahFont(id).catch(() => undefined);
     }
   }
+  if (result.ok && id === 'ottoman') {
+    void fetchOttomanTajweed().catch(() => undefined);
+  }
   return result;
 }
 

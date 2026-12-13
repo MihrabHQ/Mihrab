@@ -71,7 +71,7 @@ export function TajweedAyahSection({
   const [data, setData] = useState<TajweedAyah | null | undefined>(undefined);
 
   useEffect(() => {
-    if (!open || riwayah === 'warsh') return;
+    if (!open || riwayah === 'warsh' || riwayah === 'ottoman') return;
     let alive = true;
     setData(undefined);
     void loadTajweedAyah(surah, ayah).then(res => {
@@ -84,22 +84,23 @@ export function TajweedAyahSection({
 
   const coloursOn = tajweedColoursShown(riwayah, prefs.tajweedColours);
   const hafs = riwayahById(riwayah).render === 'glyph';
-  const warsh = riwayah === 'warsh';
+  const unicodeTajweed = riwayah === 'warsh' || riwayah === 'ottoman';
   // The page's own words, for the chips — by position, as the rules count.
   const glyphs = useMemo(() => (open ? ayahGlyphWords(surah, ayah) : []), [open, surah, ayah]);
   const glyphAt = (position: number) => glyphs.find(g => g.position === position && !g.isEnd);
 
   return (
     <>
-      {open && warsh ? (
+      {open && unicodeTajweed ? (
         <WarshTajweedBody
           surah={surah}
           ayah={ayah}
+          riwayah={riwayah}
           onClose={onClose}
           coloursOn={coloursOn}
         />
       ) : null}
-      {open && !warsh ? (
+      {open && !unicodeTajweed ? (
         <View style={styles.block}>
           {data === undefined ? (
             <Text style={[styles.meta, { color: palette.muted }]}>
@@ -221,11 +222,13 @@ export function TajweedAyahSection({
 function WarshTajweedBody({
   surah,
   ayah,
+  riwayah,
   onClose,
   coloursOn,
 }: {
   surah: number;
   ayah: number;
+  riwayah: 'warsh' | 'ottoman';
   onClose: () => void;
   coloursOn: boolean;
 }) {
@@ -238,19 +241,21 @@ function WarshTajweedBody({
   // runs, and only Amiri keeps its joins across the cut (see
   // `MushafUnicodePage`, where the coloured page makes the same choice).
   const fontFamily = FONTS.arabicQuran;
+  const ruleRiwayah = riwayah === 'warsh' ? 'warsh' : 'hafs';
 
   useEffect(() => {
     let alive = true;
     setWords(undefined);
-    const text = riwayahAyahText('warsh', surah, ayah);
-    void loadWarshSurah(surah).then(data => {
+    const text = riwayahAyahText(riwayah, surah, ayah);
+    const load = riwayah === 'ottoman' ? loadOttomanSurah : loadWarshSurah;
+    void load(surah).then(data => {
       if (!alive) return;
       setWords(data && text ? warshAyahWords(data, ayah, text) : null);
     });
     return () => {
       alive = false;
     };
-  }, [surah, ayah]);
+  }, [riwayah, surah, ayah]);
 
   const rules: TajweedRule[] = [];
   for (const w of words ?? []) for (const r of w.rules) if (!rules.includes(r)) rules.push(r);
@@ -299,15 +304,15 @@ function WarshTajweedBody({
                   <TajweedSwatch rule={rule} />
                   <Text style={[styles.ruleName, readingText.style({ fontSize: TYPE.callout.fontSize }), { color: palette.text }]}>
                     {t(`tajweed.rule.${rule.id}.name`)}
-                    {ruleCounts(rule, 'warsh') ? (
+                    {ruleCounts(rule, ruleRiwayah) ? (
                       <Text style={{ color: palette.muted, fontWeight: '400' }}>
-                        {`  ·  ${t('tajweed.counts', { counts: ruleCounts(rule, 'warsh') })}`}
+                        {`  ·  ${t('tajweed.counts', { counts: ruleCounts(rule, ruleRiwayah) })}`}
                       </Text>
                     ) : null}
                   </Text>
                 </View>
                 <Text style={[styles.ruleHelp, readingText.style({ fontSize: TYPE.footnote.fontSize, lineHeight: 18 }), { color: palette.muted }]}>
-                  {t(ruleHelpKey(rule, 'warsh'))}
+                  {t(ruleHelpKey(rule, ruleRiwayah))}
                 </Text>
                 <View style={styles.chips}>
                   {words
