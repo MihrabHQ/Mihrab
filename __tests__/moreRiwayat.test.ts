@@ -142,3 +142,16 @@ describe('Baṣrī and Makkī ayah count mapping', () => {
     expect(recordedAyahs('qunbul', 'hafs', 72, 23, true)).toBeNull();
   });
 });
+
+describe('download manager and GitHub primary mirror wiring', () => {
+  it('tries GitHub data-riwayah-v1 primary before Quranpedia backup for every font', () => {
+    const { RIWAYAH_FONTS, riwayahFontUrls } = require('../src/quran/riwayahFonts');
+    for (const id of NEW_IDS) {
+      const [primary, backup] = riwayahFontUrls(RIWAYAH_FONTS[id]);
+      expect(primary).toMatch(
+        /^https:\/\/github\.com\/MihrabHQ\/Mihrab\/releases\/download\/data-riwayah-v1\//,
+      );
+      expect(backup).toMatch(/^https:\/\/quranpedia\.net\/assets\/fonts\/arabic\//);
+    }
+  });
+});
