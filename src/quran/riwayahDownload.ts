@@ -212,7 +212,16 @@ export function downloadRiwayah(
     if (result.ok) {
       if (definition.font && !controller.signal.aborted) {
         onProgress?.({ done: 1, total, failed: 0 });
-        await fetchRiwayahFont(id, controller.signal);
+        const fontResult = await fetchRiwayahFont(id, controller.signal);
+        if (definition.fontDownloaded && !fontResult.ok) {
+          onProgress?.({ done: 1, total, failed: 1 });
+          if (controller.signal.aborted) return { complete: false, interrupted: false };
+          return {
+            complete: false,
+            interrupted: fontResult.error.key === 'quran.riwayahUnreachable',
+            error: fontResult.error,
+          };
+        }
       }
       onProgress?.({ done: total, total, failed: 0 });
       return { complete: true, interrupted: false };

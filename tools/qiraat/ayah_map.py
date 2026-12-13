@@ -1,9 +1,9 @@
 """
 Which Hafs ayah numbers each ayah of the Madani count is recited in.
 
-Usage:  python3 tools/qiraat/ayah_map.py /tmp/qp-4.json
+Usage:  python3 tools/qiraat/ayah_map.py /tmp/qp-4.json [madaniAyahMap.json]
 
-Writes src/quran/data/madaniAyahMap.json for `src/quran/riwayahAudio.ts`.
+Writes src/quran/data/<out> for `src/quran/riwayahAudio.ts`.
 
 Every recording the app streams is cut and numbered by the Hafs (Kufan)
 count, Warsh's included: EveryAyah's Warsh folders hold 079046.mp3 and no
@@ -42,7 +42,8 @@ def spans(path):
     return out
 
 
-def main(path):
+def main(path, out_name='madaniAyahMap.json'):
+    out_path = os.path.join(ROOT, 'src', 'quran', 'data', out_name)
     table = spans(path)
     events = {}
     for s, rows in table.items():
@@ -63,11 +64,11 @@ def main(path):
             back.append(r)
             prev = r[-1]
         assert back == rows, s
-    with open(OUT, 'w', encoding='utf-8') as f:
+    with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(events, f, separators=(',', ':'))
         f.write('\n')
-    print(f'{sum(len(v) for v in events.values())} irregular ayahs in {len(events)} surahs → {OUT}')
+    print(f'{sum(len(v) for v in events.values())} irregular ayahs in {len(events)} surahs → {out_path}')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'madaniAyahMap.json')

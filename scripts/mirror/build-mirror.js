@@ -104,7 +104,7 @@ const SOURCES = {
   },
 };
 
-const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9 };
+const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9, duri: 6, susi: 10, bazzi: 5, qunbul: 8 };
 
 // The faces the Quranpedia muṣḥafs are set in, read from the one place
 // the pins live (`src/quran/riwayahFonts.ts`): the file name and
@@ -119,7 +119,7 @@ const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9 };
 const fontsSrc = fs.readFileSync(path.join(root, 'src/quran/riwayahFonts.ts'), 'utf8');
 const FONTS_BASE = /QURANPEDIA_FONTS = '([^']+)'/.exec(fontsSrc)[1];
 const RIWAYAH_FONTS = Object.fromEntries(
-  [...fontsSrc.matchAll(/(\w+): \{\s*name: '([^']+\.ttf)',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)].map(
+  [...fontsSrc.matchAll(/(\w+): \{\s*name: '([^']+\.(?:ttf|otf))',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)].map(
     m => [m[1], { name: m[2], url: `${FONTS_BASE}/${m[3]}` }],
   ),
 );

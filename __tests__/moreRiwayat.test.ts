@@ -1,0 +1,144 @@
+/**
+ * The four canonical riwāyāt added beside Warsh, Qālūn and Shuʿbah:
+ * al-Dūrī and al-Sūsī (ʿan Abī ʿAmr, Baṣrī count), and al-Bazzī and
+ * Qunbul (ʿan Ibn Kathīr, Makkī count).
+ */
+import {
+  RIWAYAT,
+  coerceRiwayahId,
+  readingOf,
+  riwayahAvailable,
+  riwayahById,
+  riwayahFontFamily,
+  type RiwayahId,
+} from '../src/quran/riwayat';
+import {
+  _resetRiwayahDataCacheForTests,
+  _setRiwayahDataForTests,
+} from '../src/quran/riwayahData';
+import {
+  _resetRiwayahAudioCacheForTests,
+  filesOf,
+  hafsSpan,
+  riwayahAyahOf,
+  sameAyahCount,
+} from '../src/quran/riwayahAudio';
+import { recordedAyahs } from '../src/quran/audio/recordedAyahs';
+import { skeleton } from '../src/quran/juzCheck';
+import { coversHafs, type AlignedVerse } from '../src/quran/hafsAlignment';
+import { ayahCount } from '../src/quran/ayahIndex';
+import { FONTS } from '../src/theme/typography';
+import type { RiwayahDataset } from '../src/quran/riwayahImport';
+
+const NEW_IDS: readonly RiwayahId[] = ['duri', 'susi', 'bazzi', 'qunbul'];
+
+const TINY_DATASET: RiwayahDataset = {
+  pages: [{ page: 1, juz: 1, start: { surah: 1, ayah: 1 }, end: null }],
+  surahs: [],
+  ayahCounts: [7],
+  text: { '1:1': 'ٱلْحَمْدُ لِلَّهِ' },
+};
+
+afterEach(() => {
+  _resetRiwayahDataCacheForTests();
+  _resetRiwayahAudioCacheForTests();
+});
+
+describe('new canonical riwayat definitions', () => {
+  it('registers duri, susi, bazzi and qunbul with own readings and direct sources', () => {
+    for (const id of NEW_IDS) {
+      expect(coerceRiwayahId(id)).toBe(id);
+      const def = riwayahById(id);
+      expect(def.id).toBe(id);
+      expect(def.reading).toBe(id);
+      expect(readingOf(id)).toBe(id);
+      expect(def.render).toBe('unicode');
+      expect(def.source?.direct).toMatch(/^https:\/\/api\.quranpedia\.net\/v1\/mushafs\/\d+$/);
+      expect(def.font).toBeDefined();
+    }
+    expect(RIWAYAT.map(r => r.id)).toEqual(
+      expect.arrayContaining(['hafs', 'indopak', 'warsh', 'qalun', 'shubah', ...NEW_IDS]),
+    );
+  });
+
+  it('requires the v3.0 face for susi and bazzi, while duri and qunbul fall back to Amiri', () => {
+    for (const id of ['susi', 'bazzi'] as const) {
+      _setRiwayahDataForTests(id, TINY_DATASET);
+      expect(riwayahFontFamily(riwayahById(id))).toBeNull();
+      expect(riwayahAvailable(id)).toBe(false);
+
+      _setRiwayahDataForTests(id, TINY_DATASET, `MihrabRiwayah_${id}`);
+      expect(riwayahFontFamily(riwayahById(id))).toBe(`MihrabRiwayah_${id}`);
+      expect(riwayahAvailable(id)).toBe(true);
+    }
+
+    for (const id of ['duri', 'qunbul'] as const) {
+      _setRiwayahDataForTests(id, TINY_DATASET);
+      expect(riwayahFontFamily(riwayahById(id))).toBe(FONTS.arabicQuran);
+      expect(riwayahAvailable(id)).toBe(true);
+    }
+  });
+});
+
+describe('Unicode 14 Arabic Extended-B folding and Baṣrī al-Fātiḥah coverage', () => {
+  it('folds KFGQPC v3.0 contextual hamzat al-waṣl alifs (U+0870–U+0882) to plain alif', () => {
+    // Sūsī 1:1 in KFGQPC v3.0 encoding uses U+0875 (ࡵ) for hamzat al-waṣl.
+    const susiV3 = 'ࡵ۬لۡحَمۡدُ لِلَّهِ رَبِّ ࡵ۬لۡعَٰلَمِينَ';
+    const hafs = 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ';
+    expect(skeleton(susiV3)).toBe(skeleton(hafs));
+  });
+
+  it('allows Surah 1 to omit Ḥafṣ 1:1 (basmalah) while rejecting any other omission', () => {
+    const full: AlignedVerse[] = [];
+    for (let s = 1; s <= 114; s++) {
+      const n = ayahCount(s);
+      for (let a = 1; a <= n; a++) {
+        if (s === 1 && a === 1) continue;
+        full.push({ surah: s, ayah: s === 1 ? a - 1 : a, text: 'x', hafs: [a] });
+      }
+    }
+    expect(coversHafs(full)).toBeNull();
+
+    // Missing 1:2 (not the basmalah) is still refused.
+    const missingSecond = full.filter(v => !(v.surah === 1 && v.hafs[0] === 2));
+    expect(coversHafs(missingSecond)).toMatch(/surah 1/);
+
+    // Missing 2:1 in Surah 2 is still refused.
+    const missingSurah2 = full.filter(v => !(v.surah === 2 && v.hafs[0] === 1));
+    expect(coversHafs(missingSurah2)).toMatch(/surah 2/);
+  });
+});
+
+describe('Baṣrī and Makkī ayah count mapping', () => {
+  it('groups identical counts and distinguishes different ones', () => {
+    expect(sameAyahCount('duri', 'susi')).toBe(true);
+    expect(sameAyahCount('duri', 'hafs')).toBe(false);
+    expect(sameAyahCount('duri', 'warsh')).toBe(false);
+    expect(sameAyahCount('bazzi', 'qunbul')).toBe(false);
+    expect(sameAyahCount('bazzi', 'hafs')).toBe(false);
+  });
+
+  it('maps Baṣrī al-Fātiḥah (1:1 → Ḥafṣ 2, 1:6–1:7 → Ḥafṣ 7)', () => {
+    for (const id of ['duri', 'susi'] as const) {
+      expect(hafsSpan(id, 1, 1)).toEqual([2, 2]);
+      expect(hafsSpan(id, 1, 6)).toEqual([7, 7]);
+      expect(hafsSpan(id, 1, 7)).toEqual([7, 7]);
+      expect(filesOf(id, 1, 7, true)).toEqual([]);
+      expect(recordedAyahs(id, 'hafs', 1, 1, false)).toEqual([2, 2]);
+    }
+  });
+
+  it('maps Qunbul Surah 72 split (72:22 & 72:23 → Ḥafṣ 22, 72:29 → Ḥafṣ 28)', () => {
+    expect(hafsSpan('bazzi', 72, 22)).toEqual([22, 22]);
+    expect(hafsSpan('bazzi', 72, 23)).toEqual([22, 23]);
+    expect(hafsSpan('bazzi', 72, 28)).toEqual([28, 28]);
+
+    expect(hafsSpan('qunbul', 72, 22)).toEqual([22, 22]);
+    expect(hafsSpan('qunbul', 72, 23)).toEqual([22, 22]);
+    expect(hafsSpan('qunbul', 72, 24)).toEqual([23, 23]);
+    expect(hafsSpan('qunbul', 72, 29)).toEqual([28, 28]);
+    expect(riwayahAyahOf('qunbul', 72, 28)).toBe(29);
+    expect(recordedAyahs('qunbul', 'hafs', 72, 29, true)).toEqual([28, 28]);
+    expect(recordedAyahs('qunbul', 'hafs', 72, 23, true)).toBeNull();
+  });
+});

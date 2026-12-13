@@ -56,7 +56,11 @@ export function riwayahRows(
   let prevLast = 0;
   for (let a = 1; a <= hafsCount + MAX_AHEAD; a++) {
     let [first, last] = hafsSpan(riwayah, surah, a);
-    if (surah === 1 && a === 1 && first === 1 && last === 2) {
+    if (
+      surah === 1 &&
+      a === 1 &&
+      ((first === 1 && last === 2) || (first === 2 && last === 2))
+    ) {
       rows[0] = { kind: 'basmalah' };
       first = 2;
     }

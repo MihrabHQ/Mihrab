@@ -22,6 +22,8 @@
  * first ayah claims it, and the second is heard inside it — see `filesOf`.
  */
 import MADANI from './data/madaniAyahMap.json';
+import BASRI from './data/basriAyahMap.json';
+import MAKKI from './data/makkiAyahMap.json';
 import type { RiwayahId } from './riwayat';
 
 /** The first and last Ḥafṣ ayah an ayah is recited in. */
@@ -29,10 +31,26 @@ export type HafsSpan = readonly [first: number, last: number];
 
 type Events = Record<string, ReadonlyArray<ReadonlyArray<number>>>;
 
+/**
+ * Qunbul shares the Makkī count with al-Bazzī in 113 surahs, and splits
+ * 72:22 into 72:22 + 72:23 (29 ayahs to Bazzī's 28), so 72:23 maps to [22]
+ * rather than merging [22, 23].
+ */
+const QUNBUL: Events = { ...(MAKKI as Events), '72': [[23, 22]] };
+
 const COUNT: Partial<Record<RiwayahId, Events>> = {
   warsh: MADANI as Events,
   qalun: MADANI as Events,
+  duri: BASRI as Events,
+  susi: BASRI as Events,
+  bazzi: MAKKI as Events,
+  qunbul: QUNBUL,
 };
+
+/** Whether two riwayat divide every surah into the exact same ayah numbers. */
+export function sameAyahCount(a: RiwayahId, b: RiwayahId): boolean {
+  return COUNT[a] === COUNT[b];
+}
 
 /** Per riwayah, per surah: the span of every ayah, built once on demand. */
 const cache = new Map<string, HafsSpan[]>();

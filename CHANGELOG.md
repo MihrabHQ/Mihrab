@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- **Four more canonical Qur'an riwāyāt: al-Dūrī and al-Sūsī (ʿan Abī ʿAmr), and al-Bazzī and Qunbul (ʿan Ibn Kathīr).** Available to download under Quran › Manage downloads alongside Warsh, Qālūn and Shuʿbah, each with its pinned KFGQPC face, 604-page pagination, full ayah-by-ayah verification against Ḥafṣ, and its own ayah-count mapping (Baṣrī for al-Dūrī and al-Sūsī; Makkī for al-Bazzī and Qunbul) so translations, tafsir, Hifz revision cards and audio playback stay aligned across ayah splits and merges. Al-Sūsī and al-Bazzī wait for their v3.0 faces before drawing because their text uses Unicode 14 Arabic Extended-B marks. Names added in all 13 languages (non-English/Arabic translations marked for native review). *Not yet seen on a phone or an emulator; the mirror release (`data-riwayah-v1`) does not yet carry copies of the four new files, so downloads fall back to Quranpedia until `scripts/mirror/build-mirror.js` is run.*
 - **Duha in the Log.** A Duha chip beside Fajr's sunnah, dimmed until Ishrāq comes in (by the Ishrāq rule chosen, or 15 minutes after sunrise when Ishrāq is off). It counts toward the day's sunnah, so a full day is now 7 units, not 6; days logged before it keep their own 6, so no past full day or streak drops. It syncs between devices, and a device still on an older build cannot erase it.
 
 ### Fixed

@@ -10,7 +10,7 @@
  * Shared by playback, which cuts the clips, and the boundary report, which
  * has to name the recording's own ayah.
  */
-import { filesOf, riwayahAyahOf } from '../riwayahAudio';
+import { filesOf, riwayahAyahOf, sameAyahCount } from '../riwayahAudio';
 import type { RiwayahId } from '../riwayat';
 
 /** Which counts a Madani-numbered reading uses — the recording's or the reader's. */
@@ -22,10 +22,10 @@ export function countsMadani(riwayah: RiwayahId): boolean {
  * The recording's own ayahs that recite this ayah of the READER'S count,
  * as [first, last] — or null when the ayah before already recited it all.
  *
- * Both counts divide the same text. A recording in the Madani count heard
- * by a Ḥafṣ reader, or the other way round, needs the ayahs mapped through
- * the Ḥafṣ numbering that `riwayahAudio.ts` already keeps for the EveryAyah
- * Warsh files; between two readings that count alike, an ayah is itself.
+ * Different counting schools (Kufan, Madani, Basri, Makki) divide the same
+ * text at different boundaries. Between two readings that count alike, an
+ * ayah is itself; otherwise we map through the Ḥafṣ (Kufan) numbering that
+ * `riwayahAudio.ts` keeps for every non-Kufan count.
  */
 export function recordedAyahs(
   reader: RiwayahId,
@@ -34,23 +34,26 @@ export function recordedAyahs(
   ayah: number,
   afterPrevious: boolean,
 ): [number, number] | null {
-  const readerMadani = countsMadani(reader);
-  const recordingMadani = countsMadani(recording);
-  if (readerMadani === recordingMadani) return [ayah, ayah];
-  if (readerMadani) {
-    // Reader Madani, recording Kufan (= Ḥafṣ numbering): the files of it.
-    const files = filesOf(reader, surah, ayah, afterPrevious);
-    return files.length ? [files[0], files[files.length - 1]] : null;
-  }
-  // Reader Kufan, recording Madani: the Madani ayahs holding this one.
-  const madani: RiwayahId = recording;
-  const first = riwayahAyahOf(madani, surah, ayah);
-  const last = riwayahAyahOf(madani, surah, ayah, true);
+  if (sameAyahCount(reader, recording)) return [ayah, ayah];
+  // First map the reader's ayah to its Ḥafṣ (Kufan) ayahs.
+  const hafsFiles = filesOf(reader, surah, ayah, afterPrevious);
+  if (hafsFiles.length === 0) return null;
+  const hafsFirst = hafsFiles[0];
+  const hafsLast = hafsFiles[hafsFiles.length - 1];
+  // If the recording itself uses the Kufan (Ḥafṣ) count, we are done.
+  if (sameAyahCount(recording, 'hafs')) return [hafsFirst, hafsLast];
+  // Otherwise map the Ḥafṣ span into the recording's own count.
+  const first = riwayahAyahOf(recording, surah, hafsFirst);
+  const last = riwayahAyahOf(recording, surah, hafsLast, true);
   if (afterPrevious && ayah > 1) {
-    const before = riwayahAyahOf(madani, surah, ayah - 1, true);
-    // Two Kufan ayahs in one Madani one: heard with the first of them.
-    if (before >= last) return null;
-    return [Math.max(first, before + 1), last];
+    const prevFiles = filesOf(reader, surah, ayah - 1, false);
+    const prevHafsLast = prevFiles[prevFiles.length - 1];
+    if (prevHafsLast !== undefined) {
+      const before = riwayahAyahOf(recording, surah, prevHafsLast, true);
+      // Two reader ayahs inside one recording ayah: heard with the first.
+      if (before >= last) return null;
+      return [Math.max(first, before + 1), last];
+    }
   }
   return [first, last];
 }

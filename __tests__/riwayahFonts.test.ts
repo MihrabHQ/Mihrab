@@ -32,15 +32,15 @@ const DATASET: RiwayahDataset = {
 afterEach(() => _resetRiwayahDataCacheForTests());
 
 describe('the pinned faces', () => {
-  it('names one TrueType file per Quranpedia muṣḥaf, with a pin', () => {
-    for (const id of ['warsh', 'qalun', 'shubah'] as const) {
+  it('names one font file per Quranpedia muṣḥaf, with a pin', () => {
+    for (const id of ['warsh', 'qalun', 'shubah', 'duri', 'susi', 'bazzi', 'qunbul'] as const) {
       const font = RIWAYAH_FONTS[id];
-      expect(font.name).toMatch(/^Uthmanic\w+_V2\d\.ttf$/);
+      expect(font.name).toMatch(/^Uthmanic[\w.-]+\.(?:ttf|otf)$/);
       expect(font.bytes).toBeGreaterThan(100_000);
       expect(font.sha256).toMatch(/^[0-9a-f]{64}$/);
       // The original is the same file under the same name: the mirror is a
       // copy, never a conversion.
-      expect(font.original).toMatch(new RegExp(`^https://quranpedia\\.net/.*/${font.name}$`));
+      expect(font.original).toMatch(new RegExp(`^https://quranpedia\\.net/.*/${font.name.replace(/\./g, '\\.')}$`));
       expect(riwayahById(id).font).toBe(font);
       const [mirror, original] = riwayahFontUrls(font);
       expect(mirror).toContain(`/data-riwayah-v1/${font.name}`);
@@ -52,8 +52,16 @@ describe('the pinned faces', () => {
     // The same expression `scripts/mirror/build-mirror.js` uses, so a
     // reshaped table breaks here rather than in a release build.
     const src = fs.readFileSync(path.join(__dirname, '..', 'src/quran/riwayahFonts.ts'), 'utf8');
-    const faces = [...src.matchAll(/(\w+): \{\s*name: '([^']+\.ttf)',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)];
-    expect(faces.map(m => m[1]).sort()).toEqual(['qalun', 'shubah', 'warsh']);
+    const faces = [...src.matchAll(/(\w+): \{\s*name: '([^']+\.(?:ttf|otf))',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)];
+    expect(faces.map(m => m[1]).sort()).toEqual([
+      'bazzi',
+      'duri',
+      'qalun',
+      'qunbul',
+      'shubah',
+      'susi',
+      'warsh',
+    ]);
     expect(faces.map(m => m[2]).sort()).toEqual(
       Object.values(RIWAYAH_FONTS).map(f => f.name).sort(),
     );

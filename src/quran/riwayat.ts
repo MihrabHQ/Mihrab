@@ -76,10 +76,27 @@ export type RiwayahSource = {
  * TEXT — audio, tajwīd, translations — asks the reading, while code that
  * cares about the PAGE asks the id.
  */
-export type RiwayahId = 'hafs' | 'warsh' | 'qalun' | 'shubah' | 'indopak';
+export type RiwayahId =
+  | 'hafs'
+  | 'warsh'
+  | 'qalun'
+  | 'shubah'
+  | 'duri'
+  | 'susi'
+  | 'bazzi'
+  | 'qunbul'
+  | 'indopak';
 
 /** The transmissions whose text differs; what audio and tajwīd ask. */
-export type Reading = 'hafs' | 'warsh' | 'qalun' | 'shubah';
+export type Reading =
+  | 'hafs'
+  | 'warsh'
+  | 'qalun'
+  | 'shubah'
+  | 'duri'
+  | 'susi'
+  | 'bazzi'
+  | 'qunbul';
 
 /** The one every install has, and the one every default points at. */
 export const DEFAULT_RIWAYAH: RiwayahId = 'hafs';
@@ -292,6 +309,85 @@ export const RIWAYAT: readonly RiwayahDefinition[] = [
       credits: 'King Fahd Glorious Quran Printing Complex',
     },
     font: RIWAYAH_FONTS.shubah,
+  },
+  {
+    /**
+     * Al-Dūrī ʿan Abī ʿAmr al-Baṣrī — widely read across Sudan, Chad, parts
+     * of Nigeria and East Africa. 604 pages, 6,218 ayahs (Quranpedia mushaf 6),
+     * KFGQPC Uthmanic Douri v2.0 face.
+     */
+    id: 'duri',
+    reading: 'duri',
+    nameKey: 'quran.riwayahDuri',
+    arabic: 'الدوري',
+    render: 'unicode',
+    source: {
+      publisher: 'Quranpedia',
+      page: 'https://quranpedia.net',
+      direct: 'https://api.quranpedia.net/v1/mushafs/6',
+      credits: 'King Fahd Glorious Quran Printing Complex',
+    },
+    font: RIWAYAH_FONTS.duri,
+  },
+  {
+    /**
+     * Al-Sūsī ʿan Abī ʿAmr al-Baṣrī — the companion transmission of Abū ʿAmr.
+     * 604 pages, 6,218 ayahs (Quranpedia mushaf 10), KFGQPC Sousi v3.0 face.
+     */
+    id: 'susi',
+    reading: 'susi',
+    nameKey: 'quran.riwayahSusi',
+    arabic: 'السوسي',
+    render: 'unicode',
+    source: {
+      publisher: 'Quranpedia',
+      page: 'https://quranpedia.net',
+      direct: 'https://api.quranpedia.net/v1/mushafs/10',
+      credits: 'King Fahd Glorious Quran Printing Complex',
+    },
+    font: RIWAYAH_FONTS.susi,
+    // KFGQPC v3.0 text uses Unicode 14 Arabic Extended-B codepoints (U+0871–U+0888)
+    // that Amiri Quran cannot shape, so wait for its own face before drawing.
+    fontDownloaded: true,
+  },
+  {
+    /**
+     * Al-Bazzī ʿan Ibn Kathīr al-Makkī — 604 pages, 6,220 ayahs (Quranpedia
+     * mushaf 5), KFGQPC Bazzi v3.0 face.
+     */
+    id: 'bazzi',
+    reading: 'bazzi',
+    nameKey: 'quran.riwayahBazzi',
+    arabic: 'البزي',
+    render: 'unicode',
+    source: {
+      publisher: 'Quranpedia',
+      page: 'https://quranpedia.net',
+      direct: 'https://api.quranpedia.net/v1/mushafs/5',
+      credits: 'King Fahd Glorious Quran Printing Complex',
+    },
+    font: RIWAYAH_FONTS.bazzi,
+    // KFGQPC v3.0 text uses Unicode 14 Arabic Extended-B codepoints (U+0876, U+0879,
+    // U+0887) that Amiri Quran cannot shape, so wait for its own face before drawing.
+    fontDownloaded: true,
+  },
+  {
+    /**
+     * Qunbul ʿan Ibn Kathīr al-Makkī — 604 pages, 6,221 ayahs (Quranpedia
+     * mushaf 8), KFGQPC Qumbul face.
+     */
+    id: 'qunbul',
+    reading: 'qunbul',
+    nameKey: 'quran.riwayahQunbul',
+    arabic: 'قنبل',
+    render: 'unicode',
+    source: {
+      publisher: 'Quranpedia',
+      page: 'https://quranpedia.net',
+      direct: 'https://api.quranpedia.net/v1/mushafs/8',
+      credits: 'King Fahd Glorious Quran Printing Complex',
+    },
+    font: RIWAYAH_FONTS.qunbul,
   },
 ];
 

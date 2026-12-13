@@ -111,7 +111,7 @@ export function juzAnchors(
  * plain alif below instead.
  */
 const MARKS =
-  /[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u08D3-\u08FF\u0640\u200C-\u200F]/g;
+  /[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED\u0883-\u088E\u08D3-\u08FF\u0640\u200C-\u200F]/g;
 
 /**
  * The basmalah, as the bundled files prefix it to every surah but 9.
@@ -135,8 +135,9 @@ export function skeleton(text: string): string {
   return (
     text
       .replace(MARKS, '')
-      // alif in all its spellings
-      .replace(/[\u0622\u0623\u0625\u0671\u0672\u0673\u0675]/g, '\u0627')
+      // alif in all its spellings, including Unicode 14 Arabic Extended-B
+      // contextual hamzat al-waṣl alifs (U+0870–U+0882) used by KFGQPC v3 faces
+      .replace(/[\u0622\u0623\u0625\u0671\u0672\u0673\u0675\u0870-\u0882]/g, '\u0627')
       // the dagger alif IS an alif — see MARKS above
       .replace(/\u0670/g, '\u0627')
       // ya, alif maqsura, farsi ya, yeh barree, e

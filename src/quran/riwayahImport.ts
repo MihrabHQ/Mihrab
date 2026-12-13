@@ -190,6 +190,7 @@ function versesIn(raw: unknown): SourceVerse[] {
       const number = Number(surah?.id);
       const ayahs = surah?.ayahs;
       if (!Number.isInteger(number) || !Array.isArray(ayahs)) continue;
+      const surahStart = out.length;
       for (const a of ayahs as Array<Record<string, unknown>>) {
         const inHafs = a?.number_in_hafs;
         out.push({
@@ -204,6 +205,27 @@ function versesIn(raw: unknown): SourceVerse[] {
               ? [inHafs]
               : undefined,
         });
+      }
+      // Quranpedia's Qunbul export (mushaf 8) splits 72:22 into 72:22 and
+      // 72:23 (29 ayahs), but tags 72:23 as [22, 23], shifting 72:24–28 by
+      // +1 and truncating 72:29 to [2]. Repair only that exact metadata slip;
+      // checkAgainstHafs still verifies the actual Qur'anic text of every ayah.
+      if (number === 72 && out.length - surahStart === 29) {
+        const slice = out.slice(surahStart);
+        const matchesSlip =
+          slice[21].number_in_hafs?.join(',') === '22' &&
+          slice[22].number_in_hafs?.join(',') === '22,23' &&
+          slice[23].number_in_hafs?.join(',') === '24' &&
+          slice[24].number_in_hafs?.join(',') === '25' &&
+          slice[25].number_in_hafs?.join(',') === '26' &&
+          slice[26].number_in_hafs?.join(',') === '27' &&
+          slice[27].number_in_hafs?.join(',') === '28' &&
+          slice[28].number_in_hafs?.join(',') === '2';
+        if (matchesSlip) {
+          for (let idx = 22; idx <= 28; idx++) {
+            slice[idx].number_in_hafs = [idx];
+          }
+        }
       }
     }
     return out;
