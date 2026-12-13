@@ -74,6 +74,15 @@ describe('Sri Lanka — the All Ceylon Jamiyyathul Ulama', () => {
     expect(getEffectiveDataProvider(true, 'aladhan', { latitude, longitude }, 3)).toBe('aladhan');
   });
 
+  it.each([
+    ['2027-01-30', '16:38'],
+    ['2027-03-24', '16:33'],
+    ['2026-01-30', '16:38'],
+  ] as const)('the Hanafi Asr is the printed column’s, list and all: Hambantota on %s', async (iso, asr) => {
+    const t = await getSrilankaTimes({ ...HAMBANTOTA, date: noon(iso), school: 1 });
+    expect((t.timings as Record<string, string>).Asr).toBe(asr);
+  });
+
   it('outside the island it has nothing to say', async () => {
     expect(isCoordinateInSrilanka(9.28, 79.31)).toBe(false); // Rameswaram, India
     expect(isCoordinateInSrilanka(4.175, 73.509)).toBe(false); // Malé

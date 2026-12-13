@@ -66,9 +66,9 @@
 <!-- accuracy:start -->
 <div align="center">
 
-<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,561,490 times off the printed minute"></a>
+<a href="https://github.com/MihrabHQ/mihrab-methods"><img src="branding/badges/certification.svg" alt="certified: 0 of 83,630,265 times off the printed minute"></a>
 
-Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **27 authorities** (**83,561,490** times checked, **0** off the printed minute).
+Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)**, the authorities’ own methods checked against every time they have published across **27 authorities** (**83,630,265** times checked, **0** off the printed minute).
 
 </div>
 
@@ -96,7 +96,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 | United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat | 179,580 | **0** |
 | Iran: Institute of Geophysics, University of Tehran | 90,520 | **0** |
 | United Kingdom: Wifaqul Ulama (Britain) | 350,400 | **0** |
-| Tunisia: Institut National de la Météorologie | 915,390 | **0** |
+| Tunisia: Institut National de la Météorologie | 984,165 | **0** |
 | Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) | 757,740 | **0** |
 | Norway: Islamsk Råd Norge (bonnetid.no) | 1,568,040 | **0** |
 | the Ministry of Islamic Affairs (Maldives) | 276,144 | **0** |

@@ -4,7 +4,7 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,561,490 times checked across 27 authorities, 0 off the printed minute; last checked 13 December 2026). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,630,265 times checked across 27 authorities, 0 off the printed minute; last checked 13 December 2026). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
@@ -26,7 +26,7 @@ Mihrab calculates prayer times on-device using methods from [mihrab-methods](htt
 - United Arab Emirates: General Authority of Islamic Affairs, Endowments and Zakat (179,580 times checked, 0 off the printed minute)
 - Iran (Tehran Institute of Geophysics): Institute of Geophysics, University of Tehran (90,520 times checked, 0 off the printed minute)
 - United Kingdom (Wifaqul Ulama): Wifaqul Ulama (Britain) (350,400 times checked, 0 off the printed minute)
-- Tunisia: Institut National de la Météorologie (915,390 times checked, 0 off the printed minute)
+- Tunisia: Institut National de la Météorologie (984,165 times checked, 0 off the printed minute)
 - Saudi Arabia: the Umm al-Qura calendar (King Abdulaziz City for Science and Technology) (757,740 times checked, 0 off the printed minute)
 - Norway: Islamsk Råd Norge (bonnetid.no) (1,568,040 times checked, 0 off the printed minute)
 - Maldives: the Ministry of Islamic Affairs (Maldives) (276,144 times checked, 0 off the printed minute)

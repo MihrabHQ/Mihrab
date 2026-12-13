@@ -68,6 +68,7 @@ import { maldivesTimes } from './maldivesMethod';
 import { MALDIVES_METHOD_ID } from './maldivesTimetable';
 import { maldivesGroupAt } from '../utils/maldivesRegion';
 import { srilankaTimes } from './srilankaMethod';
+import { srilankaHanafiAsrCorrection } from './srilankaHanafiAsr';
 import { SRILANKA_METHOD_ID } from './srilankaTimetable';
 import { srilankaZoneAt } from '../utils/srilankaRegion';
 import { omanTimes } from './omanMethod';
@@ -701,11 +702,18 @@ export function computeLocalAdhanInstants(
     // Sri Lanka — ACJU's own method (`srilankaTimetable.ts`) at the zone's
     // point with the zone's own minutes, then the times on the other side of
     // a minute; the list repeats by the month and the day, as the table does.
-    // The list is for the table's Shafi'i Asr; a Hanafi reader's is the
-    // method's at two shadow lengths, with the zone's minute for it.
+    // The main list is for the table's Shafi'i Asr; a Hanafi reader's is the
+    // method's at two shadow lengths, with the zone's minute for it and a
+    // list of its own (`srilankaHanafiAsr.ts`) that holds it to the printed
+    // Hanafi column.
+    const hanafi = params.school === 1;
     const zone = srilankaZoneAt(params.latitude, params.longitude);
-    const at = zone && srilankaTimes(zone.lat, zone.lon, y, m, day, zone.minutes, params.school === 1 ? 2 : 1);
-    if (at) return corrected(at, correctionFor('srilanka', zone.lat, zone.lon, y, m, day), params.school ?? 0);
+    const at = zone && srilankaTimes(zone.lat, zone.lon, y, m, day, zone.minutes, hanafi ? 2 : 1);
+    if (zone && at) {
+      const out = corrected(at, correctionFor('srilanka', zone.lat, zone.lon, y, m, day), params.school ?? 0);
+      const step = hanafi ? srilankaHanafiAsrCorrection(zone.lat, zone.lon, m, day) : 0;
+      return step ? { ...out, asr: new Date(out.asr.getTime() + step * 60_000) } : out;
+    }
   }
   if (methodId === MALDIVES_METHOD_ID) {
     // The Maldives — the Ministry's own method (`maldivesTimetable.ts`) at
