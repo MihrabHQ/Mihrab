@@ -1,12 +1,12 @@
-KFGQPC Warsh, Qaloun and Shuba Uthmanic Script fonts
+KFGQPC Warsh, Qaloun, Shuba, Douri, Sousi, Bazzi and Qumbul Uthmanic Script fonts
 
 Copyright (c) King Fahd Glorious Quran Printing Complex (KFGQPC),
 Al-Madinah Al-Munawarrah, Kingdom of Saudi Arabia. All rights reserved.
 
 These files are the faces Quranpedia (https://quranpedia.net) serves for
-its Warsh (v2.1), Qaloun (v2.1) and Shuba (v2.0) mushafs, copied byte for
-byte. The licence below is the one embedded in each font file by its
-publisher.
+its Warsh (v2.1), Qaloun (v2.1), Shuba (v2.0), Douri (v2.0), Sousi (v3.0),
+Bazzi (v3.0) and Qumbul (v1.05) mushafs, copied byte for byte. The licence
+below is the one embedded in each font file by its publisher.
 
 ELECTRONIC END-USER LICENSE AGREEMENT
 

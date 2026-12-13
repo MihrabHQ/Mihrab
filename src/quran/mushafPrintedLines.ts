@@ -154,6 +154,10 @@ const TABLES: Partial<Record<RiwayahId, PrintedTable>> = {
   warsh: require('./data/warshLines.json') as PrintedTable,
   qalun: require('./data/warshLines.json') as PrintedTable,
   shubah: require('./data/shubahLines.json') as PrintedTable,
+  // Al-Dūrī and al-Sūsī share the KFGQPC Baṣrī typesetting (all 6,218 ayahs
+  // land on the exact same page in both), just as Warsh and Qālūn share theirs.
+  duri: require('./data/duriLines.json') as PrintedTable,
+  susi: require('./data/duriLines.json') as PrintedTable,
 };
 
 /**

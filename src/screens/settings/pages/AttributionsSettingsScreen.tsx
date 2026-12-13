@@ -96,7 +96,7 @@ export function AttributionsSettingsScreen() {
     {
       label: t('attributions.riwayat', {
         defaultValue:
-          'Warsh, Qālūn and Shuʿbah texts (downloaded, not bundled)',
+          'Warsh, Qālūn, Shuʿbah, al-Dūrī, al-Sūsī, al-Bazzī and Qunbul texts (downloaded, not bundled)',
       }),
       sub: 'quranpedia.net · King Fahd Glorious Quran Printing Complex',
       url: 'https://quranpedia.net',
