@@ -844,15 +844,16 @@ export async function fetchPrayerTimesUnified(
       // Linz at Diyanet's Leonding). Outside Austria, Diyanet's own answer.
       const city = iggoCityAt(p.latitude, p.longitude);
       if (city) {
+        // On Austria's clock, whatever the phone's: IGGÖ prints Vienna's.
         const r = computeDiyanetTimes({
           latitude: city.lat,
           longitude: city.lon,
           date: p.date,
           school: p.school,
-          placeClock: placeZoneFor(p.latitude, p.longitude, p.date),
+          placeClock: { zone: 'Europe/Vienna' } as PlaceClock,
         });
         validateTimingShape(r.timings);
-        return r;
+        return { ...r, timezone: 'Europe/Vienna' };
       }
       return fetchPrayerTimesUnified({ ...p, provider: 'diyanet' });
     }

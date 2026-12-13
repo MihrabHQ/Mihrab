@@ -15,6 +15,7 @@ jest.mock('../src/providers/aladhan', () => ({
 }));
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
+import { computeDiyanetTimes } from '../src/providers/diyanetMethod';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { isDiyanetSource, providerHidesCalculationMethod, providerHidesHanafiAsr } from '../src/settings/providerUi';
 import { PRAYER_DATA_PROVIDERS } from '../src/settings/providersCatalog';
@@ -27,7 +28,8 @@ describe('IGGÖ', () => {
     const r = await fetchPrayerTimesUnified({ provider: 'iggo', ...VIENNA, date: new Date(2026, 11, 13, 12), calculationMethod: 'auto', school: 0 } as never);
     const t = r.timings;
     expect([t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, t.Isha]).toEqual(['05:43', '07:30', '11:54', '13:47', '16:07', '17:42']);
-    const d = await fetchPrayerTimesUnified({ provider: 'diyanet', ...VIENNA, date: new Date(2026, 11, 13, 12), calculationMethod: 'auto', school: 0 } as never);
+    // Diyanet's method at the same point, on Vienna's clock whatever the phone's
+    const d = computeDiyanetTimes({ ...VIENNA, date: new Date(2026, 11, 13, 12), school: 0, placeClock: { zone: 'Europe/Vienna' } as never });
     expect(r.timings).toEqual(d.timings);
   });
 
