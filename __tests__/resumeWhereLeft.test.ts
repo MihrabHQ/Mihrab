@@ -163,6 +163,20 @@ describe('what the app starts on', () => {
     expect(readResumeState(T0 + 81 * MIN)).toBeUndefined();
   });
 
+  it('Today after the person closed the app themselves, however soon (#161)', () => {
+    noteNavigationState(root(tabs('DhikrTab', { view: 'duas' })), T0);
+    noteLeft(T0 + MIN);
+    // Swiped away from the recent apps: Android records it, and the start is a fresh one.
+    const asked: number[] = [];
+    expect(readResumeState(T0 + 2 * MIN, at => (asked.push(at), true))).toBeUndefined();
+    // Asked about the time since the app was left, not before.
+    expect(asked).toEqual([T0 + MIN]);
+    // Closed by the system for memory: back where it was.
+    expect(readResumeState(T0 + 2 * MIN, () => false)).toEqual(
+      stateOf({ tab: 'DhikrTab', tabParams: { view: 'duas' }, stack: [] }),
+    );
+  });
+
   it('going back to Today forgets the place', () => {
     noteNavigationState(root(tabs('QuranTab')), T0);
     noteNavigationState(root(tabs('TodayTab')), T0 + MIN);

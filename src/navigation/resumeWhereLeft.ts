@@ -23,6 +23,16 @@
  * message thread, a prayer; short enough that the evening's launch is not
  * the afternoon's settings page.
  *
+ * ── UNLESS THE PERSON CLOSED IT ────────────────────────────────────────
+ *
+ * On Android the two can be told apart after all: the system records why
+ * the app's process ended. Swiped away from the recent apps, or
+ * force-stopped, it was closed on purpose, and the next start is a fresh
+ * one — on Today — however soon it comes (issue #161: a swipe and a
+ * reopen landed on the Duas the app was left on). Only a close by the
+ * system resumes (`closedByUserSince`, LaunchSnapshotModule.kt). iOS keeps
+ * no such record, and resumes within the window as before.
+ *
  * ── WHAT IS KEPT, AND WHAT IS NOT ──────────────────────────────────────
  *
  * Only screens that can be opened again from their name and a few plain
@@ -303,13 +313,26 @@ export function noteLeft(now: number = Date.now()): void {
   write(now);
 }
 
+/** Asked of native only when there is a place to come back to: required then, not at load. */
+function closedByUserSinceNative(at: number): boolean {
+  try {
+    const { closedByUserSince } = require('../native/LaunchSnapshot') as typeof import('../native/LaunchSnapshot');
+    return closedByUserSince(at);
+  } catch {
+    return false;
+  }
+}
+
 // ── Coming back ────────────────────────────────────────────────────────
 
 /**
  * The state to start on, or undefined for the ordinary start. Read once,
  * synchronously, before the container mounts.
  */
-export function readResumeState(now: number = Date.now()): ReturnType<typeof stateOf> | undefined {
+export function readResumeState(
+  now: number = Date.now(),
+  closedByUser: (at: number) => boolean = closedByUserSinceNative,
+): ReturnType<typeof stateOf> | undefined {
   const f = store();
   if (!f) return undefined;
   try {
@@ -320,6 +343,8 @@ export function readResumeState(now: number = Date.now()): ReturnType<typeof sta
     // A clock set back is not a reason to restore for ever.
     const age = now - kept.at;
     if (!(age >= 0 && age <= RESUME_WINDOW_MS)) return undefined;
+    // Closed by the person since it was left: a fresh start, on Today.
+    if (closedByUser(kept.at)) return undefined;
     // Read through the same door it was written by: a route a later build
     // no longer has, or a parameter it no longer takes, is dropped here.
     const place = placeOf(stateOf(kept.place as KeptPlace));

@@ -14,6 +14,8 @@ export interface Spec extends TurboModule {
   crossfade(durationMs: number): void;
   setHeroState(targetAt: number, fromAt: number, posed: boolean): void;
   getShownState(): string;
+  /** Android only: whether the app was closed by the person (swiped away, force-stopped) since `at` (ms). */
+  closedByUserSince?(at: number): boolean;
 }
 
 export default TurboModuleRegistry.get<Spec>('MihrabLaunchSnapshot');

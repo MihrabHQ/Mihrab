@@ -41,6 +41,8 @@ type Native = {
   getShownState?(): string;
   /** A still of the screen faded out over the next one, in `durationMs`. */
   crossfade?(durationMs: number): void;
+  /** Android: the app was closed by the person (swiped away, force-stopped) since `at`. */
+  closedByUserSince?(at: number): boolean;
 };
 
 // Android and iPhone/iPad. Not the Mac: a window there is whatever size it
@@ -363,4 +365,18 @@ export function _resetLaunchSnapshotForTests(): void {
   lastHero = '';
   posedKept = false;
   lastKept = 0;
+}
+
+/**
+ * Whether the person closed the app themselves since `at` (ms) — swiped it
+ * away or force-stopped it — rather than the system closing it for memory
+ * (navigation/resumeWhereLeft.ts). Android only; false wherever nothing can
+ * say, which keeps the resume as it was.
+ */
+export function closedByUserSince(at: number): boolean {
+  try {
+    return native?.closedByUserSince?.(at) === true;
+  } catch {
+    return false;
+  }
 }
