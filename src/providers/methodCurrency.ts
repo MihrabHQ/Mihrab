@@ -48,6 +48,7 @@ import {
   type CorrectionsSummary,
 } from './swedenCorrections';
 import { autoMethodForCoords } from './autoMethod';
+import { EXTRA_AUTHORITIES, extraSummary, setExtraCorrections, type ExtraAuthority } from './extraCorrections';
 import { SWEDEN_METHOD_ID } from './swedenMethodId';
 import { isCoordinateInSweden } from '../utils/swedenRegion';
 import { isCoordinateInMorocco } from '../utils/moroccoRegion';
@@ -58,11 +59,15 @@ import type { PrayerDataProviderId } from '../settings/types';
 const STATE_KEY = 'methods.certification.v1';
 const CHECKED_KEY = 'methods.certification.v1.checkedAt';
 const LIST_KEY = (a: CorrectionAuthority) => `methods.corrections.v1.${a}`;
+/** The second Asr's list, where the timetable prints one (`extraCorrections.ts`). */
+const EXTRA_KEY = (a: ExtraAuthority) => `methods.corrections.v1.${a}.extra`;
 
 export type RemoteEntry = {
   certified: boolean;
   revision?: number;
   corrections?: CorrectionsSummary;
+  /** The second Asr's list, certified on its own. */
+  extra?: { certified: boolean; corrections?: CorrectionsSummary };
 };
 type Remote = Partial<Record<CorrectionAuthority, RemoteEntry>>;
 let remote: Remote = {};
@@ -103,6 +108,17 @@ function adopt(
   return true;
 }
 
+/** The same for the second Asr's list: this build's revision, the shape of a list, newer than the one in force. */
+function adoptExtra(authority: ExtraAuthority, list: Corrections, revision: number | undefined): boolean {
+  if (revision !== METHOD_REVISION[authority]) return false;
+  if (!isCorrections(list)) return false;
+  const now = extraSummary(authority);
+  const next = summarize(list);
+  if (same(now, next) || next.to < now.to) return false;
+  setExtraCorrections(authority, list);
+  return true;
+}
+
 function parseRemote(x: unknown): Remote | null {
   if (!x || typeof x !== 'object') return null;
   const out: Remote = {};
@@ -111,6 +127,8 @@ function parseRemote(x: unknown): Remote | null {
     if (!e || typeof e !== 'object' || typeof e.certified !== 'boolean')
       continue;
     const c = e.corrections;
+    const ex = (e as { extra?: { certified?: unknown; corrections?: CorrectionsSummary } }).extra;
+    const xc = ex?.corrections;
     out[a] = {
       certified: e.certified,
       revision: typeof e.revision === 'number' ? e.revision : undefined,
@@ -120,6 +138,16 @@ function parseRemote(x: unknown): Remote | null {
         typeof c.to === 'string' &&
         typeof c.entries === 'number'
           ? { from: c.from, to: c.to, entries: c.entries }
+          : undefined,
+      extra:
+        ex && typeof ex.certified === 'boolean'
+          ? {
+              certified: ex.certified,
+              corrections:
+                xc && typeof xc.from === 'string' && typeof xc.to === 'string' && typeof xc.entries === 'number'
+                  ? { from: xc.from, to: xc.to, entries: xc.entries }
+                  : undefined,
+            }
           : undefined,
     };
   }
@@ -155,7 +183,7 @@ async function hydrate(): Promise<void> {
   // one read per key, in turn, it was 175 ms of the launch on a Pixel 10
   // Pro — each AsyncStorage round trip is a bridge call behind the boot's
   // own work — and the week's times sat ready for all of it (2.33).
-  const keys = [STATE_KEY, ...CORRECTION_AUTHORITIES.map(LIST_KEY)];
+  const keys = [STATE_KEY, ...CORRECTION_AUTHORITIES.map(LIST_KEY), ...EXTRA_AUTHORITIES.map(EXTRA_KEY)];
   let rows: ReadonlyArray<readonly [string, string | null]> = [];
   try {
     // And how far the phone's clock was from the server's (`clockSkew.ts`):
@@ -185,6 +213,17 @@ async function hydrate(): Promise<void> {
           list: Corrections;
         };
         if (adopt(a, list, revision, false)) unchecked.push([a, list]);
+      } catch {
+        /* this one's bundled list stands */
+      }
+    }
+    for (const a of EXTRA_AUTHORITIES) {
+      try {
+        const stored = read.get(EXTRA_KEY(a));
+        if (!stored) continue;
+        const { revision, list } = JSON.parse(stored) as { revision?: number; list: Corrections };
+        // Small lists: checked whole now.
+        adoptExtra(a, list, revision);
       } catch {
         /* this one's bundled list stands */
       }
@@ -284,6 +323,27 @@ async function refresh(force: boolean): Promise<boolean> {
           LIST_KEY(a),
           JSON.stringify({ revision: e.revision, list }),
         );
+      }
+    }
+    // The second Asr's lists, the same way.
+    for (const a of EXTRA_AUTHORITIES) {
+      const e = next[a];
+      const x = e?.extra;
+      if (!e || !x?.certified || e.revision !== METHOD_REVISION[a] || !x.corrections) continue;
+      const now = extraSummary(a);
+      if (same(now, x.corrections) || x.corrections.to < now.to) continue;
+      let list: Corrections;
+      try {
+        const lr = await fetchWithRetry(`${METHODS_CORRECTIONS_BASE_URL}/${a}.extra.json`, headers, retry);
+        if (!lr.ok) continue;
+        list = (await lr.json()) as Corrections;
+      } catch {
+        continue;
+      }
+      if (!isCorrections(list) || !same(summarize(list), x.corrections)) continue;
+      if (adoptExtra(a, list, e.revision)) {
+        adopted = true;
+        await AsyncStorage.setItem(EXTRA_KEY(a), JSON.stringify({ revision: e.revision, list }));
       }
     }
     changed();

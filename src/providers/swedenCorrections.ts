@@ -17,6 +17,7 @@
  * certified for the same method can replace one at run time
  * (`methodCurrency.ts`).
  */
+import { extraKey, isExtraAuthority } from './extraCorrections';
 import { BULGARIA_SUN_YEAR } from './bulgariaMethod';
 import { MALDIVES_LIST_YEAR } from './maldivesMethod';
 import { SRILANKA_LIST_YEAR } from './srilankaMethod';
@@ -155,7 +156,8 @@ export function correctionsInForce(authority: CorrectionAuthority): CorrectionsS
 /** A short key for the list in force, for what is stored under it. */
 export function correctionsKey(authority: CorrectionAuthority): string {
   const s = correctionsInForce(authority);
-  return `${s.to}#${s.entries}`;
+  // The second Asr's list too, where the authority has one: a renewed one changes a Hanafi or Shafi'i reader's Asr.
+  return isExtraAuthority(authority) ? `${s.to}#${s.entries}+${extraKey(authority)}` : `${s.to}#${s.entries}`;
 }
 
 /**

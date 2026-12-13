@@ -2,20 +2,23 @@
  * Wifaqul Ulama's Shafi'i Asr, held to its timetables: the timetables print
  * both Asrs, the main correction list is for the Hanafi one, and this list
  * (`data/wifaqExtraCorrections.json`, a copy of mihrab-methods'
- * `data/corrections/wifaq.extra.json`, certified on its own) moves the few
+ * `data/corrections/wifaq.extra.json`, certified on its own, and a newer
+ * certified one from the live feed: `extraCorrections.ts`) moves the few
  * Shafi'i Asrs the method puts a minute off the printed one. Outside the
  * dates it covers it moves nothing: the method alone, which is never more
  * than a minute off.
  */
-import list from './data/wifaqExtraCorrections.json';
+import { extraListInForce, onExtraCorrectionsChange } from './extraCorrections';
 
-type ExtraList = { from: string; to: string; points: Record<string, string[]> };
 let index: Map<string, Map<string, number>> | null = null;
+onExtraCorrectionsChange(a => {
+  if (a === 'wifaq') index = null;
+});
 
 function load(): Map<string, Map<string, number>> {
   if (index) return index;
   index = new Map();
-  for (const [point, entries] of Object.entries((list as ExtraList).points)) {
+  for (const [point, entries] of Object.entries(extraListInForce('wifaq').points)) {
     const byDate = new Map<string, number>();
     for (const e of entries) {
       const [date, key, step] = e.split(' ');

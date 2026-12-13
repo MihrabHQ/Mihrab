@@ -2,20 +2,23 @@
  * The ACJU's Hanafi Asr, held to its table: the table prints both Asrs, the
  * main correction list is for the Shafi'i one, and this list
  * (`data/srilankaExtraCorrections.json`, a copy of mihrab-methods'
- * `data/corrections/srilanka.extra.json`, certified on its own) moves the few
+ * `data/corrections/srilanka.extra.json`, certified on its own, and a newer
+ * certified one from the live feed: `extraCorrections.ts`) moves the few
  * Hanafi Asrs the method puts a minute off the printed one. The table is the
  * same every year by the month and the day, and so is the list: it is written
  * for one year and read for any other by the month and the day.
  */
-import list from './data/srilankaExtraCorrections.json';
+import { extraListInForce, onExtraCorrectionsChange } from './extraCorrections';
 
-type ExtraList = { from: string; to: string; points: Record<string, string[]> };
 let index: Map<string, Map<string, number>> | null = null;
+onExtraCorrectionsChange(a => {
+  if (a === 'srilanka') index = null;
+});
 
 function load(): Map<string, Map<string, number>> {
   if (index) return index;
   index = new Map();
-  for (const [point, entries] of Object.entries((list as ExtraList).points)) {
+  for (const [point, entries] of Object.entries(extraListInForce('srilanka').points)) {
     const byDate = new Map<string, number>();
     for (const e of entries) {
       const [date, key, step] = e.split(' ');
