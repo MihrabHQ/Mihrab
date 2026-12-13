@@ -204,6 +204,8 @@ describe('setSunnah', () => {
       fajr: 1,
       qiyam: 4,
       at: 1_700_000_000_000,
+      // written by a build that knows Duha
+      v: 2,
     });
   });
 
@@ -217,7 +219,7 @@ describe('setSunnah', () => {
 
     const cleared = setSunnah(log, '2026-08-18', { fajr: 0 }, 2_000);
     expect(Object.keys(cleared)).toEqual(['2026-08-18']);
-    expect(cleared['2026-08-18']).toEqual({ ...EMPTY_DAY, at: 2_000 });
+    expect(cleared['2026-08-18']).toEqual({ ...EMPTY_DAY, at: 2_000, v: 2 });
     // And it still reads as empty everywhere that asks.
     expect(isEmptyDay(cleared['2026-08-18'])).toBe(true);
     expect(sunnahCount(cleared['2026-08-18'])).toBe(0);
@@ -570,6 +572,23 @@ describe('Duha and pre-Duha legacy scoring', () => {
     expect(sunnahCount(dayAt(undone, '2026-08-17'))).toBe(6);
     expect(sunnahTotal(dayAt(undone, '2026-08-17'))).toBe(LEGACY_SUNNAH_TOTAL);
     expect(isSunnahComplete(dayAt(undone, '2026-08-17'))).toBe(true);
+  });
+
+  it('a Duha cleared on purpose on a pre-Duha day stays cleared across devices', () => {
+    const day = '2026-08-17';
+    const legacy = coerceSunnahLog({
+      [day]: { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, qiyam: 0, at: 500 },
+    });
+    // Device A logs Duha on the old day; device B receives it.
+    const onA = setSunnah(legacy, day, { duha: true }, 1_000);
+    const onB = coerceSunnahLog(JSON.parse(JSON.stringify(onA)));
+    // A undoes it: the day keeps its legacy total of 6, and Duha is off.
+    const undone = setSunnah(onA, day, { duha: false }, 2_000);
+    const sent = coerceSunnahLog(JSON.parse(JSON.stringify(undone)));
+    expect(sent[day].total).toBe(LEGACY_SUNNAH_TOTAL);
+    expect(mergeSunnah(onB, sent)[day].duha).toBe(false);
+    expect(mergeSunnah(sent, onB)[day].duha).toBe(false);
+    expect(isSunnahComplete(mergeSunnah(onB, sent)[day])).toBe(true);
   });
 
   it('falls back to earliest Ishraq (15 min) when altitude5 never occurs in winter', () => {

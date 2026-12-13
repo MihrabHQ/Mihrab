@@ -170,13 +170,15 @@ export function mergeSunnah(local: SunnahLog, incoming: SunnahLog): SunnahLog {
       // wholesale. Taken as a whole day rather than field by field, because
       // a cleared day is all-zero and merging it field-wise against an older
       // day would just resurrect it one field at a time.
-      // One cross-version guard: an older build that predates Duha writes
-      // `total: LEGACY_SUNNAH_TOTAL` (6) with no `duha` field. If that older
-      // build touches another field later in the day, it must not silently
-      // erase a `duha: true` recorded on an updated device.
+      // One cross-version guard: a build that predates Duha writes the day
+      // without `duha` (and without the `v: 2` an updated build stamps). If
+      // such a build touches another field later in the day, it must not
+      // silently erase a `duha: true` recorded on an updated device. A day an
+      // updated build wrote is taken as it is: Duha cleared there on purpose
+      // (a mis-tap undone on a pre-Duha day keeps total 6) stays cleared.
       const winner = theirs.at > mine.at ? theirs : mine;
       const loser = theirs.at > mine.at ? mine : theirs;
-      if (winner.total === LEGACY_SUNNAH_TOTAL && loser.duha) {
+      if (winner.v !== 2 && winner.total === LEGACY_SUNNAH_TOTAL && loser.duha) {
         const { total: _drop, ...rest } = winner;
         out[day] = { ...rest, duha: true };
       } else {
@@ -198,6 +200,7 @@ export function mergeSunnah(local: SunnahLog, incoming: SunnahLog): SunnahLog {
       duha,
       qiyam: Math.max(mine.qiyam, theirs.qiyam),
       ...(keepLegacyTotal ? { total: LEGACY_SUNNAH_TOTAL } : {}),
+      ...(mine.v === 2 || theirs.v === 2 ? { v: 2 as const } : {}),
       // Keep whichever stamp exists so the day can take part in dated
       // merges from here on, instead of being stuck on the old rule.
       ...(mine.at !== undefined || theirs.at !== undefined

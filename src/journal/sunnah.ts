@@ -91,6 +91,13 @@ export type SunnahDay = {
    */
   total?: number;
   /**
+   * 2 on a day written by a build that knows Duha (`setSunnah` stamps it).
+   * Older builds rebuild each day from known fields, so their writes carry
+   * no `v`: that is how a sync merge tells "an older build touched this day
+   * and dropped Duha without knowing it" from "Duha was cleared on purpose".
+   */
+  v?: 2;
+  /**
    * When this day was last changed on some device, ms since epoch.
    *
    * THE WHOLE REASON UN-LOGGING WORKS. Without it a day that someone
@@ -189,6 +196,7 @@ export function coerceSunnahLog(input: unknown): SunnahLog {
     }
     const at = typeof r.at === 'number' && isFinite(r.at) ? r.at : undefined;
     if (at !== undefined) day.at = at;
+    if (r.v === 2) day.v = 2;
     if (!isEmptyDay(day)) out[key] = day;
     else if (at !== undefined && !tombstoneExpired(at)) out[key] = day;
   }
@@ -300,7 +308,7 @@ export function setSunnah(
   // cleared it, and deleting it is what made un-logging fail to stick on a
   // paired device (see the `at` field, and `mergeSunnah`).
   const prev = dayAt(log, date);
-  const next: SunnahDay = { ...prev, ...patch, at: now };
+  const next: SunnahDay = { ...prev, ...patch, at: now, v: 2 };
   // Keep a pre-Duha day's legacy denominator even if Duha is toggled on and
   // back off (a mis-tap must not turn a past 6/6 day into 6/7). While `duha`
   // is true, `sunnahTotal` already returns `SUNNAH_TOTAL` (7).
