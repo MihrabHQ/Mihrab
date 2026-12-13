@@ -4,7 +4,7 @@
 
 ## Prayer-time accuracy
 
-Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (82,681,569 times checked across 25 authorities, 0 off the printed minute; last checked 9 December 2026). Mihrab is independent and not affiliated with any authority.
+Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (82,681,569 times checked across 25 authorities, 0 off the printed minute; last checked 13 December 2026). Mihrab is independent and not affiliated with any authority.
 
 - Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
 - Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
