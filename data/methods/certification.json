@@ -429,7 +429,7 @@
   },
   "tehran": {
     "certified": true,
-    "checkedAt": "2026-12-09",
+    "checkedAt": "2026-12-13",
     "places": 31,
     "checks": [
       {
@@ -448,11 +448,35 @@
       "entries": 903,
       "sha256": "793c04c2764da229798b4913bc387485fbe9e219a11c86e3d65b8ede8feac1ea"
     },
-    "revision": 1
+    "revision": 1,
+    "extra": {
+      "certified": true,
+      "columns": [
+        "sunset",
+        "midnight"
+      ],
+      "checks": [
+        {
+          "tables": "Iran — the Institute of Geophysics’ sheets — sunset, midnight",
+          "places": 31,
+          "times": 45260,
+          "off": 0,
+          "offWithoutCorrections": 473,
+          "from": "2025-03-21",
+          "to": "2027-03-20"
+        }
+      ],
+      "corrections": {
+        "from": "2025-03-21",
+        "to": "2027-03-20",
+        "entries": 473,
+        "sha256": "b2d1378ee8601e169afe621fcd828003a21f285ed0c6c86a6bb17f5b45f7474f"
+      }
+    }
   },
   "wifaq": {
     "certified": true,
-    "checkedAt": "2026-12-09",
+    "checkedAt": "2026-12-13",
     "places": 81,
     "checks": [
       {
@@ -471,7 +495,30 @@
       "entries": 4641,
       "sha256": "f223b540b2cc17936c137e04f7a0efbf211a5ebb7ab41051194801c5243c2c31"
     },
-    "revision": 2
+    "revision": 2,
+    "extra": {
+      "certified": true,
+      "columns": [
+        "asr"
+      ],
+      "checks": [
+        {
+          "tables": "United Kingdom — Wifaqul Ulama’s timetables — asr",
+          "places": 81,
+          "times": 58400,
+          "off": 0,
+          "offWithoutCorrections": 3816,
+          "from": "2026-01-01",
+          "to": "2027-12-31"
+        }
+      ],
+      "corrections": {
+        "from": "2026-01-01",
+        "to": "2027-12-31",
+        "entries": 3816,
+        "sha256": "62ee61094eee9271c10a8c9f2f7c2aa663a9044c20cb5ee00cc88029a33e984a"
+      }
+    }
   },
   "tunisia": {
     "certified": true,

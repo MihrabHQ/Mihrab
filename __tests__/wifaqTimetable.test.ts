@@ -74,6 +74,17 @@ describe('United Kingdom — Wifaqul Ulama', () => {
     await expect(getWifaqTimes({ latitude, longitude, date: new Date(2027, 0, 1, 12) })).rejects.toThrow();
   });
 
+  it.each([
+    // the Shafi'i Asr's own list moves these a minute onto the printed column (mihrab-methods' wifaq.extra.json)
+    ['2026-03-09', '15:26'],
+    ['2026-03-13', '15:30'],
+    ['2026-06-21', '17:28'],
+  ] as const)('a Shafi’i reader in Jersey gets the printed Shafi’i Asr on %s', async (date, asr) => {
+    const [y, m, d] = date.split('-').map(Number);
+    const r = await getWifaqTimes({ latitude: 49.188, longitude: -2.108, date: new Date(y, m - 1, d, 12), school: 0 });
+    expect(r.timings.Asr).toBe(asr);
+  });
+
   it('answers through the unified fetch, offline', async () => {
     const r = await fetchPrayerTimesUnified({ provider: 'wifaq', latitude: 52.637, longitude: -1.14, date: new Date(2026, 11, 21, 12), calculationMethod: 'auto', school: 1 });
     expect(r.source).toBe('local');

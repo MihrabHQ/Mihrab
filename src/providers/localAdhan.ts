@@ -58,6 +58,7 @@ import { wifaqTimes } from './wifaqMethod';
 import { WIFAQ_METHOD_ID } from './wifaqTimetable';
 import { tunisiaTimes, tunisiaTwilightDip } from './tunisiaMethod';
 import { TUNISIA_METHOD_ID } from './tunisiaTimetable';
+import { wifaqShafiiAsrCorrection } from './wifaqShafiiAsr';
 import { tunisiaPlaceAt } from '../utils/tunisiaRegion';
 import { saudiTimes } from './saudiMethod';
 import { SAUDI_METHOD_ID } from './saudiTimetable';
@@ -723,11 +724,16 @@ export function computeLocalAdhanInstants(
     // United Kingdom — Wifaqul Ulama's own method (`wifaqTimetable.ts`), on
     // the minute its timetable prints at a town's point, then the few times
     // on the other side of a minute. The timetable prints both Asrs; the
-    // list is for the Hanafi one, and a reader of another school gets the
-    // same method's Shafi'i Asr, which the list does not touch.
+    // main list is for the Hanafi one, and a reader of another school gets
+    // the same method's Shafi'i Asr with the list of its own
+    // (`wifaqShafiiAsr.ts`), which holds it to the printed Shafi'i column.
     const hanafi = params.school === 1;
     const at = wifaqTimes(params.latitude, params.longitude, y, m, day, hanafi ? 2 : 1);
-    if (at) return corrected(at, correctionFor('wifaq', params.latitude, params.longitude, y, m, day), hanafi ? 0 : 1);
+    if (at) {
+      const out = corrected(at, correctionFor('wifaq', params.latitude, params.longitude, y, m, day), hanafi ? 0 : 1);
+      const step = hanafi ? 0 : wifaqShafiiAsrCorrection(params.latitude, params.longitude, y, m, day);
+      return step ? { ...out, asr: new Date(out.asr.getTime() + step * 60_000) } : out;
+    }
   }
   if (methodId === TEHRAN_INSTITUTE_METHOD_ID) {
     // Iran — the Institute of Geophysics' own method (`tehranTimetable.ts`),

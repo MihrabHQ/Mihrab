@@ -77,7 +77,8 @@ and no Isha; those are the method's (one shadow length, 14°). And the
 **United Kingdom** outside London — Wifaqul Ulama (Britain)'s own method
 (`wifaqTimetable.ts`): in one of the eighty-one towns it prints a timetable
 for (within fifteen kilometres of the town's point), that town's times;
-both its Asrs, by the Hanafi Asr setting. Elsewhere in the country
+both its Asrs, by the Hanafi Asr setting, each held to its printed
+column. Elsewhere in the country
 Automatic is as before. And **Tunisia** — the Institut National de la
 Météorologie's own method (`tunisiaTimetable.ts`): within twelve
 kilometres of one of the twenty-six places it is held to (the governorates'

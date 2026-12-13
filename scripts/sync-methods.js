@@ -138,7 +138,8 @@ for (const [from, to, authority] of METHODS) {
   put(path.join('src/providers', to), text, had => had === text);
 }
 for (const f of fs.readdirSync(path.join(TREE, 'data/corrections'))) {
-  const dest = path.join('src/providers/data', f.replace(/\.json$/, 'Corrections.json'));
+  // <a>.json -> <a>Corrections.json; an authority's extra columns' list, <a>.extra.json -> <a>ExtraCorrections.json
+  const dest = path.join('src/providers/data', f.replace(/\.extra\.json$/, 'Extra.json').replace(/\.json$/, 'Corrections.json'));
   if (!fs.existsSync(path.join(ROOT, dest))) continue; // an authority the app does not compute
   const raw = read(path.join(TREE, 'data/corrections', f));
   put(dest, raw, sameJson(JSON.parse(raw)));

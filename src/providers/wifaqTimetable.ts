@@ -10,8 +10,9 @@
  * nothing is downloaded.
  *
  * The timetables print both Asrs, and the reader's school decides: the
- * Hanafi Asr is the one the correction list is for; the Shafi'i is the
- * same method's, without the list.
+ * Hanafi Asr is the one the main correction list is for; the Shafi'i is
+ * the same method's with a list of its own (`wifaqShafiiAsr.ts`), so both
+ * are on the printed minute.
  */
 import { computeLocalAdhanTimes } from './localAdhan';
 import { ProviderError } from './errors';
