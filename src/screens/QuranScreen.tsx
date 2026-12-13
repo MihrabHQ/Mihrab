@@ -115,6 +115,8 @@ const TABS: Tab[] = ['surah', 'juz', 'bookmarks'];
 /** A page that is not the one in front is a card, set back this far. */
 const CARD_SCALE = 0.92;
 const CARD_DIM = 0.55;
+/** How far, in dp, a touch on the shared top travels before it is a drag (#158). */
+const TOP_DRAG_SLOP = 16;
 /** The lists report their offset on the native driver — the shared top follows it there. */
 const AnimatedFlatList = Animated.FlatList;
 
@@ -594,13 +596,21 @@ function QuranScreenPage() {
   /**
    * A drag that starts on the top scrolls the list under it, as it did
    * when the top was the list's own header — it is only laid over it now.
+   *
+   * It waits for TOP_DRAG_SLOP of travel before it takes the touch (#158).
+   * Everything on the top is a button — the Hifz door, "Revise today" and
+   * its rows — and a pan that wins takes the press with it. The list below
+   * gives a press the system's touch slop, which is 8 dp on most phones but
+   * more on some (EMUI among them), so a tap that wandered 9–12 dp opened a
+   * surah in the list and did nothing on the card above it. Past every
+   * slop a phone ships with, the top is never stricter than the list.
    */
   const dragFrom = useRef(0);
   const topDrag = useMemo(
     () =>
       Gesture.Pan()
-        .activeOffsetY([-8, 8])
-        .failOffsetX([-12, 12])
+        .activeOffsetY([-TOP_DRAG_SLOP, TOP_DRAG_SLOP])
+        .failOffsetX([-TOP_DRAG_SLOP - 8, TOP_DRAG_SLOP + 8])
         .runOnJS(true)
         .onStart(() => {
           dragFrom.current = lastY.current[tabRef.current];
