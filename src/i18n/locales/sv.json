@@ -748,7 +748,7 @@
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Islamische Glaubensgemeinschaft in Österreichs gemensamma bönetider för dess nio städer, som är Diyanets tabeller på minuten – beräknade på din telefon med Diyanets metod för närmaste listade ort."
+      "desc": "Islamische Glaubensgemeinschaft in Österreichs gemensamma bönetider för dess nio städer, som är Diyanets tabeller på minuten – beräknade på din telefon med Diyanets metod för den närmaste av de nio."
     },
     "muis": {
       "name": "Singapore",
@@ -2498,6 +2498,7 @@
     "a11yCount": "{{prayer}} sunnah: {{done}} av {{total}} loggade",
     "afterIsha": "Efter Isha",
     "witr": "Witr",
+    "duha": "Duha",
     "prayed": "Bedd",
     "logIt": "Logga",
     "qiyam": "Qiyam al-Layl",

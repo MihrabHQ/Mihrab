@@ -748,7 +748,7 @@
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Avusturya İslam Cemaati'nin (IGGÖ) dokuz şehri için ortak namaz vakitleri; dakikası dakikasına Diyanet'in tablolarıdır — telefonunuzda Diyanet'in yöntemiyle en yakın listelenmiş yer için hesaplanır."
+      "desc": "Avusturya İslam Cemaati'nin (IGGÖ) dokuz şehri için ortak namaz vakitleri; dakikası dakikasına Diyanet'in tablolarıdır — telefonunuzda Diyanet'in yöntemiyle dokuz şehirden en yakını için hesaplanır."
     },
     "muis": {
       "name": "Singapur",
@@ -2498,6 +2498,7 @@
     "a11yCount": "{{prayer}} sünneti: {{total}} içinden {{done}} kaydedildi",
     "afterIsha": "Yatsıdan sonra",
     "witr": "Vitir",
+    "duha": "Duha",
     "prayed": "Kılındı",
     "logIt": "Kaydet",
     "qiyam": "Kıyamü'l-Leyl",

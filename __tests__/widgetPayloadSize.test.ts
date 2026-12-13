@@ -65,8 +65,9 @@ function busiestPossibleHistory(): {
       fajr: 1,
       dhuhr: 2,
       maghrib: 1,
-      isha: 2,
+      isha: 1,
       witr: true,
+      duha: true,
       qiyam: 1,
     };
   }

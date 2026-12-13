@@ -51,7 +51,7 @@ export const MAINSTREAM_PRAYER_PROVIDERS: ProviderOption[] = [
     id: 'iggo',
     name: 'IGGÖ',
     description:
-      'The unified prayer times of the Islamische Glaubensgemeinschaft in Österreich for its nine cities, which are Diyanet’s tables to the minute — calculated on your phone by Diyanet’s method for the nearest listed place.',
+      'The unified prayer times of the Islamische Glaubensgemeinschaft in Österreich for its nine cities, which are Diyanet’s tables to the minute — calculated on your phone by Diyanet’s method for the nearest of the nine.',
     nameKey: 'providers.iggo.name',
     descriptionKey: 'providers.iggo.desc',
   },

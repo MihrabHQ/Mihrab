@@ -102,6 +102,61 @@ function SunnahChipImpl({ prayer, count, palette, notYet, onPress }: Props) {
 
 export const SunnahChip = memo(SunnahChipImpl);
 
+type DuhaProps = {
+  done: boolean;
+  palette: AppPalette;
+  /** Ishrāq has not come in (or Fajr is excused). Dimmed and inert. */
+  notYet?: boolean;
+  onPress: () => void;
+};
+
+/**
+ * Duha, beside Fajr's sunnah chip in the same pill grammar: one pip, one
+ * word, dimmed until Ishrāq arrives.
+ */
+function DuhaChipImpl({ done, palette, notYet, onPress }: DuhaProps) {
+  const { t } = useTranslation();
+  const gold = sunnahMark(palette);
+  const dead = notYet === true;
+  const label = t('sunnah.duha', 'Duha');
+
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      disabled={dead}
+      onPress={onPress}
+      hitSlop={8}
+      accessibilityLabel={label}
+      accessibilityState={{ checked: done, disabled: dead }}
+      style={[
+        styles.chip,
+        { borderColor: gold },
+        done && { backgroundColor: palette.accentBg },
+        dead && styles.dead,
+      ]}
+    >
+      <View style={styles.pips}>
+        <View
+          style={[
+            styles.pip,
+            { borderColor: gold },
+            done && { backgroundColor: gold },
+          ]}
+        />
+      </View>
+      <Text
+        style={[styles.label, { color: gold }]}
+        numberOfLines={1}
+        allowFontScaling={false}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+export const DuhaChip = memo(DuhaChipImpl);
+
 const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',

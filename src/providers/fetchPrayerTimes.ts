@@ -15,6 +15,7 @@ import { getSaudiTimes } from './saudiTimetable';
 import { getNorwayTimes } from './norwayTimetable';
 import { getMaldivesTimes } from './maldivesTimetable';
 import { getSrilankaTimes } from './srilankaTimetable';
+import { iggoCityAt } from '../utils/iggoRegion';
 import { getOmanTimes } from './omanTimetable';
 import {
   computeNamazvaktiMethodTimes,
@@ -820,10 +821,26 @@ export async function fetchPrayerTimesUnified(
       }
       return local;
     }
-    // IGMG's calendar is Diyanet's tables for its cities, and IGGÖ's unified
-    // Austrian calendar is Diyanet's tables for its nine: the same answer.
+    case 'iggo': {
+      // IGGÖ's unified Austrian times are Diyanet's tables for its nine
+      // cities: Diyanet's method at the city the reader takes (`iggoRegion.ts`,
+      // Linz at Diyanet's Leonding). Outside Austria, Diyanet's own answer.
+      const city = iggoCityAt(p.latitude, p.longitude);
+      if (city) {
+        const r = computeDiyanetTimes({
+          latitude: city.lat,
+          longitude: city.lon,
+          date: p.date,
+          school: p.school,
+          placeClock: placeZoneFor(p.latitude, p.longitude, p.date),
+        });
+        validateTimingShape(r.timings);
+        return r;
+      }
+      return fetchPrayerTimesUnified({ ...p, provider: 'diyanet' });
+    }
+    // IGMG's calendar is Diyanet's tables for its cities: the same answer.
     case 'igmg':
-    case 'iggo':
     case 'diyanet': {
       // Diyanet's worldwide method, computed on the phone for the reader's
       // own coordinates (`diyanetMethod.ts`). Nothing is fetched: the method

@@ -9,6 +9,10 @@
  */
 import type { TimingsMap } from '../types/prayer';
 import type { JournalPrayer } from './journal';
+import { ishraqForDay, type IshraqPlace, type IshraqRule } from '../prayer/ishraqTime';
+
+/** The earliest Ishrāq rule the app offers — used to unlock Duha when Ishrāq itself is off. */
+export const EARLIEST_ISHRAQ_RULE: IshraqRule = 'minutes15';
 
 /** Minutes past local midnight, or null if the string is not a clock time. */
 export function minutesOfDay(value: unknown): number | null {
@@ -43,4 +47,33 @@ export function upcomingPrayers(
     if (at !== null && at > nowMinutes) out.add(p);
   }
   return out;
+}
+
+/**
+ * Whether Duha's time (Ishrāq) is still ahead of `now`.
+ *
+ * Uses the reader's selected Ishrāq rule when Ishrāq is turned on, or the
+ * earliest rule the app offers (`minutes15`, 15 minutes after sunrise) when
+ * Ishrāq is off. Empty/false on past days or when Sunrise/Dhuhr are missing,
+ * matching `upcomingPrayers`.
+ */
+export function isDuhaUpcoming(
+  times: TimingsMap | undefined,
+  now: Date,
+  isToday: boolean,
+  ishraqEnabled: boolean,
+  ishraqRule: IshraqRule,
+  place: IshraqPlace,
+): boolean {
+  if (!isToday || !times) return false;
+  const rule = ishraqEnabled ? ishraqRule : EARLIEST_ISHRAQ_RULE;
+  const clock =
+    ishraqForDay(now, times, rule, place) ??
+    (rule !== EARLIEST_ISHRAQ_RULE
+      ? ishraqForDay(now, times, EARLIEST_ISHRAQ_RULE, place)
+      : undefined);
+  const at = minutesOfDay(clock);
+  if (at === null) return false;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  return at > nowMinutes;
 }

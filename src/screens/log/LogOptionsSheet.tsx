@@ -30,8 +30,8 @@
  * Close is pinned at the foot — ChangelogSheet's shape.
  */
 import { hasFolderPicker } from '../../sync/folderAccess';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -113,6 +113,49 @@ export function LogOptionsSheet({
   const [syncReady, setSyncReady] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
+  // On iOS / iPadOS / Mac Catalyst, UIKit rejects or deadlocks a second
+  // <Modal> or native push started while this <Modal> is still presented or
+  // mid-dismissal, freezing touches on the Log tab. Queue follow-up actions
+  // (navigation, confirmations, sync reports) until `onDismiss` fires.
+  const visibleRef = useRef(visible);
+  const dismissingRef = useRef(false);
+  const pendingActionRef = useRef<(() => void) | null>(null);
+  visibleRef.current = visible;
+
+  useEffect(() => {
+    if (visible) {
+      dismissingRef.current = false;
+      pendingActionRef.current = null;
+    }
+  }, [visible]);
+
+  const handleDismiss = useCallback(() => {
+    dismissingRef.current = false;
+    const run = pendingActionRef.current;
+    pendingActionRef.current = null;
+    run?.();
+  }, []);
+
+  const runAfterClose = useCallback(
+    (action: () => void) => {
+      if (Platform.OS === 'ios') {
+        if (visibleRef.current || dismissingRef.current) {
+          pendingActionRef.current = action;
+          if (!dismissingRef.current && visibleRef.current) {
+            dismissingRef.current = true;
+            onClose();
+          }
+          return;
+        }
+        action();
+        return;
+      }
+      if (visibleRef.current) onClose();
+      action();
+    },
+    [onClose],
+  );
+
   // Re-checked on focus, as the header button was: someone who sets sync
   // up and comes back should find "Sync now" here, not "Set up sync".
   useFocusEffect(
@@ -130,6 +173,12 @@ export function LogOptionsSheet({
 
   const syncNow = useCallback(() => {
     if (syncing) return;
+    // Dismiss the options sheet before presenting the sync report dialog so
+    // two native <Modal>s are never presented at the same time on UIKit.
+    if (Platform.OS === 'ios' && visibleRef.current) {
+      dismissingRef.current = true;
+      onClose();
+    }
     void (async () => {
       setSyncing(true);
       try {
@@ -137,18 +186,17 @@ export function LogOptionsSheet({
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
         });
-        tell(t(report.title), t(report.body, report.vars));
+        runAfterClose(() => tell(t(report.title), t(report.body, report.vars)));
       } finally {
         setSyncing(false);
       }
     })();
-  }, [syncing, t, tell]);
+  }, [onClose, runAfterClose, syncing, t, tell]);
 
   // Close first, then act: the confirmations these open are sheets of
   // their own, and two sheets at once is one too many.
   const then = (action: () => void) => () => {
-    onClose();
-    action();
+    runAfterClose(action);
   };
 
   return (
@@ -156,6 +204,7 @@ export function LogOptionsSheet({
       <ResponsiveModal
         visible={visible}
         onClose={onClose}
+        onDismiss={handleDismiss}
         bare
         maxHeightRatio={MAX_HEIGHT_RATIO}
         closeLabel={t('common.close', 'Close')}>

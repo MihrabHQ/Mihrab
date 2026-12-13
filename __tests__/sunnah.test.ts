@@ -7,6 +7,7 @@
  */
 import {
   EMPTY_DAY,
+  LEGACY_SUNNAH_TOTAL,
   SUNNAH_TOTAL,
   SUNNAH_UNITS,
   TOMBSTONE_TTL_DAYS,
@@ -22,9 +23,12 @@ import {
   setSunnah,
   sunnahCount,
   sunnahFraction,
+  sunnahTotal,
   type SunnahDay,
   type SunnahLog,
 } from '../src/journal/sunnah';
+import { isDuhaUpcoming } from '../src/journal/upcoming';
+import { mergeSunnah } from '../src/sync/merge';
 
 const full: SunnahDay = {
   fajr: 1,
@@ -32,11 +36,12 @@ const full: SunnahDay = {
   maghrib: 1,
   isha: 1,
   witr: true,
+  duha: true,
   qiyam: 0,
 };
 
 describe('the counts', () => {
-  it('is 6 units a day: 1 + 2 + 0 + 1 + 1, plus Witr (#73)', () => {
+  it('is 7 units a day: 1 + 2 + 0 + 1 + 1, plus Witr and Duha (legacy 6)', () => {
     expect(SUNNAH_UNITS).toEqual({
       Fajr: 1,
       Dhuhr: 2,
@@ -44,7 +49,8 @@ describe('the counts', () => {
       Maghrib: 1,
       Isha: 1,
     });
-    expect(SUNNAH_TOTAL).toBe(6);
+    expect(LEGACY_SUNNAH_TOTAL).toBe(6);
+    expect(SUNNAH_TOTAL).toBe(7);
   });
 
   it('gives Asr no field to write to at all', () => {
@@ -157,6 +163,7 @@ describe('the line round the square', () => {
     const day: SunnahDay = { ...EMPTY_DAY };
     const order: Array<() => void> = [
       () => { day.fajr = 1; },
+      () => { day.duha = true; },
       () => { day.dhuhr = 1; },
       () => { day.dhuhr = 2; },
       () => { day.maghrib = 1; },
@@ -267,6 +274,7 @@ describe('coerceSunnahLog', () => {
       fajr: 1,
       dhuhr: 2,
       isha: 0,
+      total: LEGACY_SUNNAH_TOTAL,
     });
   });
 
@@ -483,5 +491,92 @@ describe('issue #73: ʿIshāʾ carries one sunnah muʾakkadah', () => {
   it('cycles the ʿIshāʾ tile between logged and cleared', () => {
     expect(cycleSunnah(0, SUNNAH_UNITS.Isha)).toBe(1);
     expect(cycleSunnah(1, SUNNAH_UNITS.Isha)).toBe(0);
+  });
+});
+
+describe('Duha and pre-Duha legacy scoring', () => {
+  it('preserves 6-unit scoring for past days written before Duha existed', () => {
+    // Stored by an older build: no `duha`, no `total`.
+    const coerced = coerceSunnahLog({
+      '2026-08-16': { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, qiyam: 0 },
+      '2026-08-17': { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, qiyam: 0 },
+    });
+    const prev = dayAt(coerced, '2026-08-17');
+    expect(sunnahTotal(prev)).toBe(LEGACY_SUNNAH_TOTAL);
+    expect(sunnahCount(prev)).toBe(6);
+    expect(sunnahFraction(prev)).toBe(1);
+    expect(isSunnahComplete(prev)).toBe(true);
+
+    // Adding a new 7-unit day today continues the streak seamlessly.
+    const withToday = setSunnah(coerced, '2026-08-18', full, 1_000);
+    expect(sunnahTotal(dayAt(withToday, '2026-08-18'))).toBe(SUNNAH_TOTAL);
+    expect(computeSunnahStreak(withToday, new Date(2026, 7, 18, 22, 0))).toBe(3);
+  });
+
+  it('scores new days out of 7 so Duha is needed for a full day', () => {
+    const log = setSunnah({}, '2026-08-18', {
+      fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, duha: false,
+    }, 1_000);
+    const day = dayAt(log, '2026-08-18');
+    expect(sunnahTotal(day)).toBe(7);
+    expect(sunnahCount(day)).toBe(6);
+    expect(isSunnahComplete(day)).toBe(false);
+
+    const completed = setSunnah(log, '2026-08-18', { duha: true }, 2_000);
+    expect(sunnahCount(dayAt(completed, '2026-08-18'))).toBe(7);
+    expect(isSunnahComplete(dayAt(completed, '2026-08-18'))).toBe(true);
+  });
+
+  it('locks Duha until Ishraq (earliest rule when Ishraq is off, selected rule when on)', () => {
+    const times = { Fajr: '05:00', Sunrise: '06:30', Dhuhr: '12:30', Asr: '15:45', Maghrib: '18:30', Isha: '20:00' };
+    // Ishraq off -> earliest rule (minutes15 -> 06:45).
+    expect(isDuhaUpcoming(times, new Date(2026, 7, 18, 6, 44), true, false, 'altitude5', null)).toBe(true);
+    expect(isDuhaUpcoming(times, new Date(2026, 7, 18, 6, 45), true, false, 'altitude5', null)).toBe(false);
+    // Ishraq on with minutes20 -> 06:50.
+    expect(isDuhaUpcoming(times, new Date(2026, 7, 18, 6, 49), true, true, 'minutes20', null)).toBe(true);
+    expect(isDuhaUpcoming(times, new Date(2026, 7, 18, 6, 50), true, true, 'minutes20', null)).toBe(false);
+    // Past days are never locked.
+    expect(isDuhaUpcoming(times, new Date(2026, 7, 18, 5, 30), false, true, 'minutes20', null)).toBe(false);
+  });
+
+  it('syncs Duha across devices: newer clear wins, and an older pre-Duha build cannot erase Duha', () => {
+    const day = '2026-08-18';
+    const logged = setSunnah({}, day, { fajr: 1, duha: true }, 2_000);
+    const cleared = setSunnah(logged, day, { duha: false }, 3_000);
+    // Two updated devices: newer clear wins.
+    expect(mergeSunnah(logged, cleared)[day].duha).toBe(false);
+    expect(mergeSunnah(cleared, logged)[day].duha).toBe(false);
+
+    // An older pre-Duha build touching Dhuhr later in the day must not wipe Duha.
+    const fromOldBuild = coerceSunnahLog({
+      [day]: { fajr: 1, dhuhr: 1, maghrib: 0, isha: 0, witr: false, qiyam: 0, at: 4_000 },
+    });
+    expect(fromOldBuild[day].total).toBe(LEGACY_SUNNAH_TOTAL);
+    const merged = mergeSunnah(logged, fromOldBuild);
+    expect(merged[day].duha).toBe(true);
+    expect(merged[day].dhuhr).toBe(1);
+    expect(sunnahTotal(merged[day])).toBe(SUNNAH_TOTAL);
+  });
+
+  it('survives a Duha mis-tap and undo on a pre-Duha 6/6 day without breaking its score', () => {
+    const legacy = coerceSunnahLog({
+      '2026-08-17': { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, qiyam: 0 },
+    });
+    const mistapped = setSunnah(legacy, '2026-08-17', { duha: true }, 1_000);
+    expect(sunnahCount(dayAt(mistapped, '2026-08-17'))).toBe(7);
+    expect(sunnahTotal(dayAt(mistapped, '2026-08-17'))).toBe(7);
+
+    const undone = setSunnah(mistapped, '2026-08-17', { duha: false }, 2_000);
+    expect(sunnahCount(dayAt(undone, '2026-08-17'))).toBe(6);
+    expect(sunnahTotal(dayAt(undone, '2026-08-17'))).toBe(LEGACY_SUNNAH_TOTAL);
+    expect(isSunnahComplete(dayAt(undone, '2026-08-17'))).toBe(true);
+  });
+
+  it('falls back to earliest Ishraq (15 min) when altitude5 never occurs in winter', () => {
+    // High-latitude winter (Stockholm Dec 21, 59.33° N): sun peaks ~7°, try Arctic 68° N where sun stays < 5°.
+    const times = { Fajr: '08:00', Sunrise: '10:30', Dhuhr: '12:00', Asr: '12:30', Maghrib: '13:30', Isha: '16:00' };
+    const arctic = { latitude: 68.0, longitude: 18.0 };
+    expect(isDuhaUpcoming(times, new Date(2026, 11, 21, 10, 44), true, true, 'altitude5', arctic)).toBe(true);
+    expect(isDuhaUpcoming(times, new Date(2026, 11, 21, 10, 45), true, true, 'altitude5', arctic)).toBe(false);
   });
 });

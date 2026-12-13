@@ -85,7 +85,7 @@ describe('owed prayers', () => {
 
 describe('sunnah as a rate', () => {
   const full = {
-    fajr: 1, dhuhr: 2, maghrib: 1, isha: 2, witr: true, qiyam: 0,
+    fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, duha: true, qiyam: 0,
   };
 
   it('is null before anything can be divided', () => {
@@ -104,7 +104,7 @@ describe('sunnah as a rate', () => {
 
   it('credits partial days, which is the nature of sunnah', () => {
     const log: SunnahLog = {
-      '2026-08-01': { fajr: 1, dhuhr: 0, maghrib: 0, isha: 0, witr: false, qiyam: 0 },
+      '2026-08-01': { fajr: 1, dhuhr: 0, maghrib: 0, isha: 0, witr: false, duha: false, qiyam: 0 },
     };
     // 1 of 7 units, over ten days of 7.
     expect(sunnahRateFor(log, NOW)).toBeCloseTo(1 / 70);
@@ -127,7 +127,7 @@ describe('sunnah as a rate', () => {
     const log: SunnahLog = {};
     for (let d = 1; d <= 10; d++) {
       log[`2026-08-${String(d).padStart(2, '0')}`] = {
-        fajr: 9, dhuhr: 9, maghrib: 9, isha: 9, witr: true, qiyam: 99,
+        fajr: 9, dhuhr: 9, maghrib: 9, isha: 9, witr: true, duha: true, qiyam: 99,
       };
     }
     expect(sunnahRateFor(log, NOW)!).toBeLessThanOrEqual(1);

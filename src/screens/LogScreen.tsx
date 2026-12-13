@@ -49,7 +49,7 @@ import { ConfirmModal } from '../components/ConfirmModal';
 import { LogOptionsButton, LogOptionsSheet } from './log/LogOptionsSheet';
 import { FillSummary } from '../components/FillSummary';
 import { ResetScopePicker } from '../components/ResetScopePicker';
-import { SunnahChip } from './log/SunnahChip';
+import { DuhaChip, SunnahChip } from './log/SunnahChip';
 import { ExcusedChip } from './log/ExcusedChip';
 import { JamButton } from './log/JamButton';
 import { JAM_PARTNER, jamOfferAfter } from '../journal/jam';
@@ -109,7 +109,7 @@ import {
   setSunnah,
   type SunnahLog,
 } from '../journal/sunnah';
-import { upcomingPrayers } from '../journal/upcoming';
+import { isDuhaUpcoming, upcomingPrayers } from '../journal/upcoming';
 import { onDeviceClock } from '../utils/prayerTimes';
 import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
 import { applyBackfill, planBackfill } from '../journal/backfill';
@@ -626,6 +626,12 @@ export function LogScreen() {
     );
   }, [sunnah, selected, sunnahToday.witr, persistSunnah]);
 
+  const onToggleDuha = useCallback(() => {
+    void persistSunnah(
+      setSunnah(sunnah, selected, { duha: !sunnahToday.duha }),
+    );
+  }, [sunnah, selected, sunnahToday.duha, persistSunnah]);
+
   const onAddQiyam = useCallback(() => {
     void persistSunnah(
       setSunnah(sunnah, selected, { qiyam: sunnahToday.qiyam + 1 }),
@@ -965,6 +971,20 @@ export function LogScreen() {
     // un-greys itself while the screen is open rather than on next launch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isToday, dayTimes, todayOnPhoneClock, minuteTick],
+  );
+
+  const duhaUpcoming = useMemo(
+    () =>
+      isDuhaUpcoming(
+        isToday ? todayOnPhoneClock : dayTimes,
+        new Date(),
+        isToday,
+        settings.ishraqEnabled,
+        settings.ishraqRule,
+        lat != null && lon != null ? { latitude: lat, longitude: lon } : null,
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isToday, dayTimes, todayOnPhoneClock, settings.ishraqEnabled, settings.ishraqRule, lat, lon, minuteTick],
   );
 
   /**
@@ -1689,6 +1709,14 @@ export function LogScreen() {
                       notYet={sunnahNotYet || prayerExcused}
                       onPress={() => onSunnahTap(prayer)}
                     />
+                    {prayer === 'Fajr' ? (
+                      <DuhaChip
+                        done={sunnahToday.duha}
+                        palette={palette}
+                        notYet={(duhaUpcoming && !sunnahToday.duha) || prayerExcused}
+                        onPress={onToggleDuha}
+                      />
+                    ) : null}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t(
@@ -2163,7 +2191,7 @@ const styles = StyleSheet.create({
   backToTodayText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
   /** Tighter than the settings rows: five of these and the day must fit. */
   prayerRow: { paddingVertical: LOG_ROW_PAD },
-  prayerHead: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
+  prayerHead: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: SPACING.sm, rowGap: SPACING.xs },
   prayerName: { fontSize: TYPE.callout.fontSize, fontWeight: '400' },
   prayerTime: { fontSize: TYPE.footnote.fontSize },
   /** Pushes the sunnah chip and the note toggle to the end of the header. */

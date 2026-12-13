@@ -748,7 +748,7 @@
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Die einheitlichen Gebetszeiten der Islamischen Glaubensgemeinschaft in Österreich für ihre neun Städte, die auf die Minute Diyanets Tabellen sind – auf deinem Handy nach Diyanets Methode für den nächstgelegenen gelisteten Ort berechnet."
+      "desc": "Die einheitlichen Gebetszeiten der Islamischen Glaubensgemeinschaft in Österreich für ihre neun Städte, die auf die Minute Diyanets Tabellen sind – auf deinem Handy nach Diyanets Methode für die nächstgelegene der neun berechnet."
     },
     "muis": {
       "name": "Singapur",
@@ -2498,6 +2498,7 @@
     "a11yCount": "{{prayer}} Sunnah: {{done}} von {{total}} erfasst",
     "afterIsha": "Nach Isha",
     "witr": "Witr",
+    "duha": "Duha",
     "prayed": "Gebetet",
     "logIt": "Erfassen",
     "qiyam": "Qiyam al-Layl",

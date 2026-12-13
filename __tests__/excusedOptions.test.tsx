@@ -43,10 +43,31 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 // The sheet's own chrome is not what is under test: its children are.
-jest.mock('../src/responsive/ResponsiveModal', () => ({
-  ResponsiveModal: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? children : null,
-}));
+// Mirror UIKit's `onDismiss` when `visible` flips from true to false so
+// iOS deferred `then(...)` actions run after dismissal.
+let lastModalOnDismiss: (() => void) | undefined;
+jest.mock('../src/responsive/ResponsiveModal', () => {
+  const React = require('react');
+  return {
+    ResponsiveModal: ({
+      visible,
+      onDismiss,
+      children,
+    }: {
+      visible: boolean;
+      onDismiss?: () => void;
+      children: React.ReactNode;
+    }) => {
+      const prev = React.useRef(visible);
+      lastModalOnDismiss = onDismiss;
+      React.useEffect(() => {
+        if (prev.current && !visible) onDismiss?.();
+        prev.current = visible;
+      }, [visible, onDismiss]);
+      return visible ? children : null;
+    },
+  };
+});
 
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: () => {},
@@ -104,21 +125,26 @@ describe('excused days in the options sheet', () => {
   async function sheet(excused: ExcusedOptions) {
     const onClose = jest.fn();
     let r!: ReactTestRenderer;
+    const render = (visible: boolean) => (
+      <LogOptionsSheet
+        visible={visible}
+        onClose={() => {
+          onClose();
+          // Simulate parent closing the modal, which fires UIKit's onDismiss.
+          lastModalOnDismiss?.();
+        }}
+        disabled={false}
+        onMarkAllOnTime={() => {}}
+        onBackfill={() => {}}
+        onMonthFill={() => {}}
+        onReset={() => {}}
+        excused={excused}
+        reminderOn={false}
+        onReminderChange={() => {}}
+      />
+    );
     await act(async () => {
-      r = create(
-        <LogOptionsSheet
-          visible
-          onClose={onClose}
-          disabled={false}
-          onMarkAllOnTime={() => {}}
-          onBackfill={() => {}}
-          onMonthFill={() => {}}
-          onReset={() => {}}
-          excused={excused}
-          reminderOn={false}
-          onReminderChange={() => {}}
-        />,
-      );
+      r = create(render(true));
     });
     return { r, onClose };
   }

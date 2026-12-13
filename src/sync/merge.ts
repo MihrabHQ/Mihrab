@@ -44,7 +44,7 @@
  */
 import type { JournalEntry } from '../journal/journal';
 import { onePerDate, type FastEntry } from '../fasting/fasting';
-import type { SunnahDay, SunnahLog } from '../journal/sunnah';
+import { LEGACY_SUNNAH_TOTAL, type SunnahDay, type SunnahLog } from '../journal/sunnah';
 import { mergeHadith } from '../hadith/hadithRecord';
 import type { DhikrLog } from '../practice/practiceStore';
 import {
@@ -170,16 +170,34 @@ export function mergeSunnah(local: SunnahLog, incoming: SunnahLog): SunnahLog {
       // wholesale. Taken as a whole day rather than field by field, because
       // a cleared day is all-zero and merging it field-wise against an older
       // day would just resurrect it one field at a time.
-      out[day] = theirs.at > mine.at ? theirs : mine;
+      // One cross-version guard: an older build that predates Duha writes
+      // `total: LEGACY_SUNNAH_TOTAL` (6) with no `duha` field. If that older
+      // build touches another field later in the day, it must not silently
+      // erase a `duha: true` recorded on an updated device.
+      const winner = theirs.at > mine.at ? theirs : mine;
+      const loser = theirs.at > mine.at ? mine : theirs;
+      if (winner.total === LEGACY_SUNNAH_TOTAL && loser.duha) {
+        const { total: _drop, ...rest } = winner;
+        out[day] = { ...rest, duha: true };
+      } else {
+        out[day] = winner;
+      }
       continue;
     }
+    const duha = mine.duha || theirs.duha;
+    const keepLegacyTotal =
+      !duha &&
+      mine.total === LEGACY_SUNNAH_TOTAL &&
+      theirs.total === LEGACY_SUNNAH_TOTAL;
     const merged: SunnahDay = {
       fajr: Math.max(mine.fajr, theirs.fajr),
       dhuhr: Math.max(mine.dhuhr, theirs.dhuhr),
       maghrib: Math.max(mine.maghrib, theirs.maghrib),
       isha: Math.max(mine.isha, theirs.isha),
       witr: mine.witr || theirs.witr,
+      duha,
       qiyam: Math.max(mine.qiyam, theirs.qiyam),
+      ...(keepLegacyTotal ? { total: LEGACY_SUNNAH_TOTAL } : {}),
       // Keep whichever stamp exists so the day can take part in dated
       // merges from here on, instead of being stuck on the old rule.
       ...(mine.at !== undefined || theirs.at !== undefined

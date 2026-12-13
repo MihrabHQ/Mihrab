@@ -749,7 +749,7 @@
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Les heures de prière unifiées de l’Islamische Glaubensgemeinschaft in Österreich pour ses neuf villes, qui sont à la minute près les tables de la Diyanet — calculées sur votre téléphone selon la méthode de la Diyanet pour le lieu listé le plus proche."
+      "desc": "Les heures de prière unifiées de l’Islamische Glaubensgemeinschaft in Österreich pour ses neuf villes, qui sont à la minute près les tables de la Diyanet — calculées sur votre téléphone selon la méthode de la Diyanet pour la plus proche des neuf."
     },
     "muis": {
       "name": "Singapour",
@@ -2499,6 +2499,7 @@
     "a11yCount": "{{prayer}} sunnah : {{done}} sur {{total}} enregistrées",
     "afterIsha": "Après l'Isha",
     "witr": "Witr",
+    "duha": "Douha",
     "prayed": "Priée",
     "logIt": "Enregistrer",
     "qiyam": "Qiyam al-Layl",

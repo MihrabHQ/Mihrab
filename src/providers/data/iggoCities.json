@@ -1,0 +1,11 @@
+[
+ {"id":"wien","name":"Wien","lat":48.21,"lon":16.344,"ishaDeg":16},
+ {"id":"bregenz","name":"Bregenz","lat":47.51,"lon":9.724,"ishaDeg":16},
+ {"id":"eisenstadt","name":"Eisenstadt","lat":47.91,"lon":16.694,"ishaDeg":16},
+ {"id":"graz","name":"Graz","lat":47.08,"lon":15.414,"ishaDeg":16},
+ {"id":"innsbruck","name":"Innsbruck","lat":47.27,"lon":11.404,"ishaDeg":16},
+ {"id":"klagenfurt","name":"Klagenfurt","lat":46.624,"lon":14.304,"ishaDeg":16},
+ {"id":"linz","name":"Linz","lat":48.284,"lon":14.242,"ishaDeg":16},
+ {"id":"salzburg","name":"Salzburg","lat":47.82,"lon":13.044,"ishaDeg":16},
+ {"id":"st-poelten","name":"St. Pölten","lat":48.209,"lon":15.609,"ishaDeg":16}
+]

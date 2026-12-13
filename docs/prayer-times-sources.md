@@ -114,7 +114,8 @@ are the same every year, as the Maldives' are. Before it, Automatic in Sri
 Lanka was Diyanet's table for its nearest listed place.
 And **Austria** — IGGÖ (`iggo`): the Islamische Glaubensgemeinschaft in
 Österreich's unified calendar is Diyanet's tables for its nine cities to
-the minute, so it is served as Diyanet's are, under the name Austria's
+the minute (mihrab-methods' `iggo`), so it is Diyanet's method at the
+nearest of the nine — Linz at Diyanet's Leonding — under the name Austria's
 mosques print. Automatic picks it throughout the country, because a name
 people know is the one they choose.
 **Turkmenistan** has no

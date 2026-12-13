@@ -3,8 +3,9 @@
  * unified calendar is Diyanet's tables for its nine cities to the minute
  * (eight of them on every day of June 2026 – May 2027, Vienna on every day
  * read back to 2023), so the app serves it with Diyanet's method on the
- * phone, and Automatic in Austria picks it by the name Austria's mosques
- * print it with.
+ * phone at the nearest of its nine cities (Linz at Diyanet's Leonding), and
+ * Automatic in Austria picks it by the name Austria's mosques print it with.
+ * Checked against every IGGÖ time read (19,710 at nine cities): none off.
  */
 jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
@@ -28,6 +29,16 @@ describe('IGGÖ', () => {
     expect([t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, t.Isha]).toEqual(['05:43', '07:30', '11:54', '13:47', '16:07', '17:42']);
     const d = await fetchPrayerTimesUnified({ provider: 'diyanet', ...VIENNA, date: new Date(2026, 11, 13, 12), calculationMethod: 'auto', school: 0 } as never);
     expect(r.timings).toEqual(d.timings);
+  });
+
+  it('Linz is at the point Diyanet’s program gives it, Diyanet’s Leonding: a minute from Diyanet’s Linz', async () => {
+    // derislam.at, Linz, 1 January 2027: 06:00 07:47 12:11 14:05 16:25 18:00 (Diyanet's Linz: Fajr 05:59, Asr 14:04)
+    const r = await fetchPrayerTimesUnified({ provider: 'iggo', latitude: 48.3069, longitude: 14.2858, date: new Date(2027, 0, 1, 12), calculationMethod: 'auto', school: 0 } as never);
+    const t = r.timings;
+    expect([t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, t.Isha]).toEqual(['06:00', '07:47', '12:11', '14:05', '16:25', '18:00']);
+    // Steyr, in Upper Austria, takes Linz's, as a mosque there prints its capital's
+    const steyr = await fetchPrayerTimesUnified({ provider: 'iggo', latitude: 48.04, longitude: 14.42, date: new Date(2027, 0, 1, 12), calculationMethod: 'auto', school: 0 } as never);
+    expect(steyr.timings).toEqual(r.timings);
   });
 
   it.each([

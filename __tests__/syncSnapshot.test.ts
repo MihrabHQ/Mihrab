@@ -62,7 +62,7 @@ function populated(): SnapshotData {
     ] as SnapshotData['fasting'],
     dhikr: { '2026-08-17': 3, '2026-08-18': 1 },
     sunnah: {
-      '2026-08-17': { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, qiyam: 4 },
+      '2026-08-17': { fajr: 1, dhuhr: 2, maghrib: 1, isha: 1, witr: true, duha: false, qiyam: 4 },
     },
     quran: {
       ...DEFAULT_QURAN_STATE,
@@ -266,7 +266,7 @@ describe('the merge is an algebra — this is what makes P2P safe', () => {
     ],
     dhikr: { '2026-08-17': 5, '2026-08-19': 2 },
     sunnah: {
-      '2026-08-17': { fajr: 0, dhuhr: 1, maghrib: 1, isha: 0, witr: false, qiyam: 9 },
+      '2026-08-17': { fajr: 0, dhuhr: 1, maghrib: 1, isha: 0, witr: false, duha: false, qiyam: 9 },
     },
     quran: {
       ...DEFAULT_QURAN_STATE,
@@ -493,10 +493,10 @@ describe('what each merge rule actually decides', () => {
   });
 
   it('sunnah: per field, the fuller record', () => {
-    const x = { d: { fajr: 1, dhuhr: 0, maghrib: 1, isha: 0, witr: false, qiyam: 2 } };
-    const y = { d: { fajr: 0, dhuhr: 2, maghrib: 0, isha: 2, witr: true, qiyam: 0 } };
+    const x = { d: { fajr: 1, dhuhr: 0, maghrib: 1, isha: 0, witr: false, duha: false, qiyam: 2 } };
+    const y = { d: { fajr: 0, dhuhr: 2, maghrib: 0, isha: 2, witr: true, duha: true, qiyam: 0 } };
     expect(mergeSunnah(x, y).d).toEqual({
-      fajr: 1, dhuhr: 2, maghrib: 1, isha: 2, witr: true, qiyam: 2,
+      fajr: 1, dhuhr: 2, maghrib: 1, isha: 2, witr: true, duha: true, qiyam: 2,
     });
   });
 

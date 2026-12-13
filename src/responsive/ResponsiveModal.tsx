@@ -48,6 +48,8 @@ type Props = {
    * why the bottom inset below is dropped with it.
    */
   bare?: boolean;
+  /** iOS: called by UIKit once the modal dismissal animation has finished. */
+  onDismiss?: () => void;
 };
 
 export function ResponsiveModal({
@@ -58,6 +60,7 @@ export function ResponsiveModal({
   closeLabel = 'Close',
   maxHeightRatio,
   bare = false,
+  onDismiss,
 }: Props) {
   const { palette } = useAppPalette();
   const insets = useSafeAreaInsets();
@@ -76,6 +79,7 @@ export function ResponsiveModal({
       visible={visible}
       transparent
       animationType={wide ? 'fade' : 'slide'}
+      onDismiss={onDismiss}
       onRequestClose={onClose}>
       <View
         style={[

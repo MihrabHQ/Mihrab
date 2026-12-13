@@ -54,15 +54,25 @@ export const SUNNAH_UNITS: Record<JournalPrayer, number> = {
 /** Witr is one unit, and it counts toward the day like any other. */
 export const WITR_UNITS = 1;
 
+/** Duha is one unit, counted from the release that introduced it onward. */
+export const DUHA_UNITS = 1;
+
 /**
- * Everything a complete day holds: the five prayers' sunnah plus Witr.
+ * The denominator used before Duha was added (the five prayers' sunnah plus
+ * Witr = 6). Past days written by older builds keep this denominator so
+ * existing records and streaks do not drop retroactively.
+ */
+export const LEGACY_SUNNAH_TOTAL =
+  Object.values(SUNNAH_UNITS).reduce((a, b) => a + b, 0) + WITR_UNITS;
+
+/**
+ * Everything a complete day holds: the five prayers' sunnah, Witr, and Duha.
  *
  * Qiyam al-Layl is NOT in here. It has no fixed number to be complete
  * against, so including it would make a full day unreachable and the streak
  * meaningless. It is recorded and celebrated, just not scored.
  */
-export const SUNNAH_TOTAL =
-  Object.values(SUNNAH_UNITS).reduce((a, b) => a + b, 0) + WITR_UNITS;
+export const SUNNAH_TOTAL = LEGACY_SUNNAH_TOTAL + DUHA_UNITS;
 
 export type SunnahDay = {
   fajr: number;
@@ -70,8 +80,16 @@ export type SunnahDay = {
   maghrib: number;
   isha: number;
   witr: boolean;
+  duha: boolean;
   /** Voluntary night prayer. Unbounded, uncounted, reset by its own button. */
   qiyam: number;
+  /**
+   * The denominator this day was scored against (6 before Duha existed, 7
+   * from this release forward). Optional on disk: older builds wrote neither
+   * `duha` nor `total`, and `coerceSunnahLog` stamps those days with
+   * `LEGACY_SUNNAH_TOTAL` (6) so past days keep their original score.
+   */
+  total?: number;
   /**
    * When this day was last changed on some device, ms since epoch.
    *
@@ -97,6 +115,7 @@ export const EMPTY_DAY: SunnahDay = {
   maghrib: 0,
   isha: 0,
   witr: false,
+  duha: false,
   qiyam: 0,
 };
 
@@ -122,6 +141,7 @@ export function isEmptyDay(day: SunnahDay): boolean {
     day.maghrib === 0 &&
     day.isha === 0 &&
     !day.witr &&
+    !day.duha &&
     day.qiyam === 0
   );
 }
@@ -154,9 +174,19 @@ export function coerceSunnahLog(input: unknown): SunnahLog {
       maghrib: clampCount(r.maghrib, SUNNAH_UNITS.Maghrib),
       isha: clampCount(r.isha, SUNNAH_UNITS.Isha),
       witr: r.witr === true,
+      duha: r.duha === true,
       // No ceiling: someone praying twenty rak'ah of qiyam is not an error.
       qiyam: clampCount(r.qiyam, Number.MAX_SAFE_INTEGER),
     };
+    const rawTotal =
+      typeof r.total === 'number' && Number.isFinite(r.total)
+        ? Math.floor(r.total)
+        : undefined;
+    if (rawTotal !== undefined && rawTotal >= LEGACY_SUNNAH_TOTAL && rawTotal < SUNNAH_TOTAL) {
+      day.total = rawTotal;
+    } else if (!day.duha && rawTotal === undefined && typeof r.duha !== 'boolean' && !isEmptyDay(day)) {
+      day.total = LEGACY_SUNNAH_TOTAL;
+    }
     const at = typeof r.at === 'number' && isFinite(r.at) ? r.at : undefined;
     if (at !== undefined) day.at = at;
     if (!isEmptyDay(day)) out[key] = day;
@@ -194,23 +224,33 @@ export function cycleSunnah(current: number, max: number): number {
   return at >= max ? 0 : at + 1;
 }
 
-/** How many of the day's countable sunnah prayers are logged (0…SUNNAH_TOTAL). */
+/** The denominator `day` is scored against (6 for pre-Duha days, 7 onward). */
+export function sunnahTotal(day: SunnahDay): number {
+  if (day.duha) return SUNNAH_TOTAL;
+  if (typeof day.total === 'number' && day.total >= LEGACY_SUNNAH_TOTAL) {
+    return Math.min(day.total, SUNNAH_TOTAL);
+  }
+  return SUNNAH_TOTAL;
+}
+
+/** How many of the day's countable sunnah prayers are logged (0…sunnahTotal). */
 export function sunnahCount(day: SunnahDay): number {
   let n = 0;
   for (const { field, prayer } of COUNTED) {
     n += Math.min(day[field] as number, SUNNAH_UNITS[prayer]);
   }
-  return n + (day.witr ? WITR_UNITS : 0);
+  return n + (day.witr ? WITR_UNITS : 0) + (day.duha ? DUHA_UNITS : 0);
 }
 
 /** 0…1, for the ring. Qiyam is excluded, so a full ring is reachable. */
 export function sunnahFraction(day: SunnahDay): number {
-  if (SUNNAH_TOTAL <= 0) return 0;
-  return sunnahCount(day) / SUNNAH_TOTAL;
+  const total = sunnahTotal(day);
+  if (total <= 0) return 0;
+  return Math.min(1, sunnahCount(day) / total);
 }
 
 export function isSunnahComplete(day: SunnahDay): boolean {
-  return sunnahCount(day) >= SUNNAH_TOTAL;
+  return sunnahCount(day) >= sunnahTotal(day);
 }
 
 /**
@@ -259,7 +299,14 @@ export function setSunnah(
   // emptied day is KEPT rather than deleted: it is the record that the user
   // cleared it, and deleting it is what made un-logging fail to stick on a
   // paired device (see the `at` field, and `mergeSunnah`).
-  const next: SunnahDay = { ...dayAt(log, date), ...patch, at: now };
+  const prev = dayAt(log, date);
+  const next: SunnahDay = { ...prev, ...patch, at: now };
+  // Keep a pre-Duha day's legacy denominator even if Duha is toggled on and
+  // back off (a mis-tap must not turn a past 6/6 day into 6/7). While `duha`
+  // is true, `sunnahTotal` already returns `SUNNAH_TOTAL` (7).
+  if (prev.total === LEGACY_SUNNAH_TOTAL) {
+    next.total = LEGACY_SUNNAH_TOTAL;
+  }
   const out = { ...log };
   out[date] = next;
   return out;

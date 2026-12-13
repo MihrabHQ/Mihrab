@@ -748,7 +748,7 @@
     },
     "iggo": {
       "name": "IGGÖ",
-      "desc": "Waktu salat terpadu Islamische Glaubensgemeinschaft in Österreich untuk sembilan kotanya, yang hingga menit adalah tabel Diyanet — dihitung di ponsel Anda dengan metode Diyanet untuk tempat terdaftar terdekat."
+      "desc": "Waktu salat terpadu Islamische Glaubensgemeinschaft in Österreich untuk sembilan kotanya, yang hingga menit adalah tabel Diyanet — dihitung di ponsel Anda dengan metode Diyanet untuk yang terdekat dari kesembilan kota itu."
     },
     "muis": {
       "name": "Singapura",
@@ -2498,6 +2498,7 @@
     "a11yCount": "Sunnah {{prayer}}: {{done}} dari {{total}} dicatat",
     "afterIsha": "Setelah Isya",
     "witr": "Witir",
+    "duha": "Dhuha",
     "prayed": "Dikerjakan",
     "logIt": "Catat",
     "qiyam": "Qiyam al-Lail",

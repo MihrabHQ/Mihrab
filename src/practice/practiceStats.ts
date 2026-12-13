@@ -19,6 +19,7 @@ import type { FastEntry } from '../fasting/fasting';
 import {
   dayAt,
   sunnahCount,
+  sunnahTotal,
   SUNNAH_TOTAL,
   type SunnahLog,
 } from '../journal/sunnah';
@@ -81,11 +82,13 @@ export function sunnahRateFor(
   if (elapsed <= 0 || SUNNAH_TOTAL <= 0) return null;
   const month = monthKey(now);
   let kept = 0;
+  let possible = 0;
   for (let d = 1; d <= elapsed; d++) {
     const key = `${month}-${String(d).padStart(2, '0')}`;
-    kept += sunnahCount(dayAt(sunnah, key));
+    const day = dayAt(sunnah, key);
+    kept += sunnahCount(day);
+    possible += sunnahTotal(day);
   }
-  const possible = elapsed * SUNNAH_TOTAL;
   return possible > 0 ? kept / possible : null;
 }
 
