@@ -338,6 +338,7 @@ jest.mock('react-native-track-player', () => ({
     getTrack: jest.fn(async () => undefined),
     getProgress: jest.fn(async () => ({ position: 0, duration: 0, buffered: 0 })),
     getPlaybackState: jest.fn(async () => ({ state: 'none' })),
+    getPlayWhenReady: jest.fn(async () => true),
     getRate: jest.fn(async () => 1),
     skip: jest.fn(async () => {}),
     remove: jest.fn(async () => {}),
@@ -354,6 +355,7 @@ jest.mock('react-native-track-player', () => ({
     Playing: 'playing',
     Loading: 'loading',
     Buffering: 'buffering',
+    Ready: 'ready',
   },
   Event: {
     PlaybackState: 'playback-state',

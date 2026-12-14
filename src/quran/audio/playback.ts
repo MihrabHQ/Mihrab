@@ -425,10 +425,20 @@ async function ensureSetup(): Promise<void> {
       // highlight blinked off at every ayah and a listen-stop was recorded
       // at each. Only a pause, a stop or the end takes `playing` down.
       const buffering = e.state === State.Loading || e.state === State.Buffering;
+      // Between two ayahs the player on Apple platforms also passes through
+      // `Ready` — buffering, ready, playing, at every join. Read as "not
+      // playing", that instant ended the reader's hand turn: recitation
+      // follow treats a step into playing as a new session and lifts its
+      // suspension (mushafReaderCore), so a page turned by hand during a
+      // recitation sprang back at the next ayah. `Ready` keeps `playing`
+      // as it was, and the player is asked whether it means to play: an
+      // item that loaded paused is shown paused, not lit and silent.
+      const between = e.state === State.Ready && status.playing;
       setStatus({
-        playing: e.state === State.Playing || (buffering && status.playing),
+        playing: e.state === State.Playing || ((buffering || between) && status.playing),
         loading: buffering,
       });
+      if (between) void confirmStillPlaying();
       if (e.state === State.Stopped || e.state === State.None) {
         // A card saying why a surah cannot be played stays: the stop that
         // came with it (the queue reset under it, delivered late) is not
@@ -476,6 +486,27 @@ async function ensureSetup(): Promise<void> {
     });
   })();
   return setupPromise;
+}
+
+/**
+ * `Ready` came while playing: the join between two items, almost always.
+ * Ask the player whether it still means to play; if it does not — an item
+ * that loaded paused — say so, rather than show a lit ayah over silence.
+ * The app's own Android player (mihrabPlayer.ts) has no such question; on
+ * it `Ready` simply keeps `playing` as it was.
+ */
+async function confirmStillPlaying(): Promise<void> {
+  const player = TrackPlayer as { getPlayWhenReady?: () => Promise<boolean> };
+  if (typeof player.getPlayWhenReady !== 'function') return;
+  try {
+    const [wants, now] = await Promise.all([
+      player.getPlayWhenReady(),
+      TrackPlayer.getPlaybackState(),
+    ]);
+    if (!wants && now.state !== State.Playing) setStatus({ playing: false, loading: false });
+  } catch (quietError) {
+    quiet('quran/audio/playback', quietError);
+  }
 }
 
 /**

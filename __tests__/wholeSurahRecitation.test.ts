@@ -536,6 +536,42 @@ describe('playing a whole-surah recitation', () => {
     expect(getPlaybackStatus()).toMatchObject({ playing: false, loading: false });
   });
 
+  // On Apple platforms every join goes buffering → ready → playing. Read as
+  // "not playing", `ready` ended a hand page turn at the next ayah: the
+  // muṣḥaf's recitation follow takes a step into playing for a new session
+  // and lifts its suspension, so the page sprang back (seen on a Mac).
+  it('stays playing through the ready at a join', async () => {
+    const state = listener('playback-state');
+    state({ state: 'playing' });
+    state({ state: 'buffering' });
+    state({ state: 'ready' });
+    expect(getPlaybackStatus().playing).toBe(true);
+    await tick();
+    expect(getPlaybackStatus().playing).toBe(true);
+    state({ state: 'playing' });
+    expect(getPlaybackStatus().playing).toBe(true);
+  });
+
+  it('a ready that the player does not mean to play from is shown paused', async () => {
+    const state = listener('playback-state');
+    state({ state: 'playing' });
+    tp.getPlayWhenReady.mockResolvedValueOnce(false);
+    tp.getPlaybackState.mockResolvedValueOnce({ state: 'ready' });
+    state({ state: 'ready' });
+    await tick();
+    await tick();
+    expect(getPlaybackStatus().playing).toBe(false);
+  });
+
+  it('a ready while paused stays paused, and asks nothing', () => {
+    const state = listener('playback-state');
+    state({ state: 'paused' });
+    tp.getPlayWhenReady.mockClear();
+    state({ state: 'ready' });
+    expect(getPlaybackStatus().playing).toBe(false);
+    expect(tp.getPlayWhenReady).not.toHaveBeenCalled();
+  });
+
   it('ends a listen at a surah not on the device, and says so when it gets there', async () => {
     local.mockImplementation(async (_id: string, surah: number) => (surah === 114 ? null : `/docs/${surah}.mp3`));
     setQuranPrefs({ reciterId: 'zahrani', riwayah: 'hafs' });
