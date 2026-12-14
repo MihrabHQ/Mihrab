@@ -2344,6 +2344,7 @@
     "riwayat": "Reading traditions",
     "riwayatFootnote": "Mihrab keeps its own copy of each text, byte for byte the publisher’s, and falls back to the publisher. Every file is checked here before anything is read from it.",
     "riwayahInstalled": "{{pages}} pages · from {{host}}",
+    "riwayahNotPinned": "Checked ayah by ayah for completeness, but not the exact file Mihrab publishes.",
     "riwayahPublisher": "Published by {{publisher}}. Credits {{credits}}.",
     "riwayahBuiltIn": "Built into Mihrab. Nothing to download, and nothing to delete.",
     "riwayahOpenSource": "Open the source",

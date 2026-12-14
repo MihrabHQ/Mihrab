@@ -2345,6 +2345,7 @@
     "riwayat": "Traditions de lecture",
     "riwayatFootnote": "Mihrab conserve sa propre copie de chaque texte, octet pour octet celle de l’éditeur, et se rabat sur l’éditeur si besoin. Chaque fichier est vérifié ici avant d’en lire quoi que ce soit.",
     "riwayahInstalled": "{{pages}} pages · depuis {{host}}",
+    "riwayahNotPinned": "Vérifié verset par verset pour sa complétude, mais ce n’est pas exactement le fichier que publie Mihrab.",
     "riwayahPublisher": "Publié par {{publisher}}. Crédite {{credits}}.",
     "riwayahBuiltIn": "Intégré à Mihrab. Rien à télécharger, rien à supprimer.",
     "riwayahOpenSource": "Ouvrir la source",

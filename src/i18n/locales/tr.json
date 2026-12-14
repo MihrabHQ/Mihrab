@@ -2344,6 +2344,7 @@
     "riwayat": "Kıraat rivayetleri",
     "riwayatFootnote": "Mihrab her metnin yayıncınınkiyle bayt bayt aynı olan kendi kopyasını tutar, gerekirse yayıncıya başvurur. Her dosya, içinden bir şey okunmadan önce burada denetlenir.",
     "riwayahInstalled": "{{pages}} sayfa · {{host}} kaynağından",
+    "riwayahNotPinned": "Ayet ayet eksiksiz olduğu denetlendi, ancak Mihrab’ın yayımladığı dosyanın tam kendisi değil.",
     "riwayahPublisher": "Yayıncı: {{publisher}}. Kaynak gösterdiği: {{credits}}.",
     "riwayahBuiltIn": "Mihrab'ın içinde geliyor. İndirilecek ya da silinecek bir şey yok.",
     "riwayahOpenSource": "Kaynağı aç",

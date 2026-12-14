@@ -221,3 +221,70 @@ describe('a stored preference and what can be drawn', () => {
     expect(resolveRiwayah('warsh')).toBe('warsh');
   });
 });
+
+describe('the exact file this project publishes (security review, Dec 2026)', () => {
+  const pins = require('../src/quran/riwayahPins') as typeof import('../src/quran/riwayahPins');
+  const download = require('../src/quran/riwayahDownload') as typeof import('../src/quran/riwayahDownload');
+  const realFetch = global.fetch;
+  const realPin = pins.RIWAYAH_SHA512.warsh;
+  afterEach(() => {
+    global.fetch = realFetch;
+    pins.RIWAYAH_SHA512.warsh = realPin;
+  });
+  /** The mirror answers `mirror`, every other address answers `direct`. */
+  function serve(mirror: string, direct: string) {
+    global.fetch = jest.fn(async (url: unknown) => {
+      const body = String(url).includes('data-riwayah-v1') ? mirror : direct;
+      return { ok: true, status: 200, headers: { get: () => null }, text: async () => body } as unknown as Response;
+    }) as unknown as typeof fetch;
+  }
+
+  it('hashes as SHA-512 does', () => {
+    // FIPS 180-2's "abc".
+    expect(pins.sha512Hex('abc')).toBe(
+      'ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f',
+    );
+  });
+
+  it('has a digest for every riwayah that is a download from our copy', () => {
+    for (const id of ['warsh', 'qalun', 'shubah', 'duri', 'susi', 'bazzi', 'qunbul'] as const) {
+      expect(pins.RIWAYAH_SHA512[id]).toMatch(/^[0-9a-f]{128}$/);
+    }
+  });
+
+  it('records a file that is not ours as not pinned, and installs it', async () => {
+    const result = await installRiwayahFromText('warsh', wholeQuran(), 'a file');
+    expect(result.ok && result.provenance.pinned).toBe(false);
+  });
+
+  it('records the file that is ours as pinned, wherever it came from', async () => {
+    const ours = wholeQuran();
+    pins.RIWAYAH_SHA512.warsh = pins.sha512Hex(ours);
+    const result = await installRiwayahFromText('warsh', ours, 'a file');
+    expect(result.ok && result.provenance.pinned).toBe(true);
+    // One changed character is another file.
+    const other = await installRiwayahFromText('warsh', ours.replace('"1:1"', '"1:1" '), 'a file');
+    expect(other.ok && other.provenance.pinned).toBe(false);
+  });
+
+  it('refuses our own copy when it is not the file expected, and goes to the publisher', async () => {
+    const ours = wholeQuran();
+    const tampered = ours.replace('"1:1"', '"1:1" ');
+    pins.RIWAYAH_SHA512.warsh = pins.sha512Hex(ours);
+    serve(tampered, ours);
+    const result = await download.installRiwayahMirrored('warsh', 'https://publisher.test/warsh.json');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provenance.from).toBe('https://publisher.test/warsh.json');
+    expect(result.provenance.pinned).toBe(true);
+  });
+
+  it('takes our own copy when it is the file expected', async () => {
+    const ours = wholeQuran();
+    pins.RIWAYAH_SHA512.warsh = pins.sha512Hex(ours);
+    serve(ours, 'not reached');
+    const result = await download.installRiwayahMirrored('warsh', 'https://publisher.test/warsh.json');
+    expect(result.ok && result.provenance.from).toContain('data-riwayah-v1');
+    expect(result.ok && result.provenance.pinned).toBe(true);
+  });
+});

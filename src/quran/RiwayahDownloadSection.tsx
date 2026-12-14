@@ -305,6 +305,16 @@ function RiwayahCard({
             pages: installed.pages,
             host: hostOf(installed.from),
           })}
+          // Not the exact file this project publishes: it passed the
+          // content check, and that is all that is known of it.
+          detail={
+            installed.pinned === false
+              ? t(
+                  'downloads.riwayahNotPinned',
+                  'Checked ayah by ayah for completeness, but not the exact file Mihrab publishes.',
+                )
+              : undefined
+          }
           bytes={installed.bytes}
           actions={
             <TextAction

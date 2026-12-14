@@ -2344,6 +2344,7 @@
     "riwayat": "Lesarten",
     "riwayatFootnote": "Mihrab hält von jedem Text eine eigene Kopie, Byte für Byte die des Herausgebers, und greift notfalls auf den Herausgeber zurück. Jede Datei wird hier geprüft, bevor etwas daraus gelesen wird.",
     "riwayahInstalled": "{{pages}} Seiten · von {{host}}",
+    "riwayahNotPinned": "Vers für Vers auf Vollständigkeit geprüft, aber nicht genau die Datei, die Mihrab veröffentlicht.",
     "riwayahPublisher": "Herausgegeben von {{publisher}}. Nennt {{credits}}.",
     "riwayahBuiltIn": "In Mihrab enthalten. Nichts herunterzuladen, nichts zu löschen.",
     "riwayahOpenSource": "Quelle öffnen",

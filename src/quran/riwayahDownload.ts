@@ -33,6 +33,7 @@ import type { MushafDownloadHandle, MushafDownloadProgress } from './mushafDownl
 import { MUSHAF_PAGES, MUSHAF_SURAHS } from './pages';
 import { installRiwayahDataset, uninstallRiwayah } from './riwayahData';
 import { verifyRiwayahDataset } from './riwayahImport';
+import { isPinnedRiwayah } from './riwayahPins';
 import { warmSurahCache, releaseSurahCache } from './quran';
 import type { RiwayahProvenance } from './riwayahStore';
 import { riwayahById, type RiwayahId } from './riwayat';
@@ -92,6 +93,8 @@ export async function installRiwayahFromUrl(
   signal?: AbortSignal,
   /** One try for a mirror that has a fallback behind it; retries otherwise. */
   maxAttempts?: number,
+  /** Our own copy: only the exact file we publish is taken from it. */
+  mustBePinned = false,
 ): Promise<RiwayahInstallResult> {
   const trimmed = url.trim();
   if (!/^https:\/\//i.test(trimmed)) {
@@ -145,7 +148,7 @@ export async function installRiwayahFromUrl(
       'That file is much larger than a muṣḥaf dataset. Check the link.',
     );
   }
-  return finish(id, body, trimmed);
+  return finish(id, body, trimmed, mustBePinned);
 }
 
 /**
@@ -164,6 +167,7 @@ export async function installRiwayahMirrored(
     mirrorUrl(MIRROR_TAGS.riwayah, `${id}.json`),
     signal,
     1,
+    true,
   );
   if (mirrored.ok || signal?.aborted) return mirrored;
   return installRiwayahFromUrl(id, direct, signal);
@@ -282,7 +286,17 @@ async function finish(
   id: RiwayahId,
   body: string,
   from: string,
+  mustBePinned = false,
 ): Promise<RiwayahInstallResult> {
+  // The exact file this project publishes, or not (`riwayahPins.ts`).
+  const pinned = isPinnedRiwayah(id, body);
+  if (mustBePinned && !pinned) {
+    return fail(
+      'quran.riwayahNotAQuran',
+      'That file is not a complete Qur’an, so it was not installed.',
+      { detail: 'our copy did not answer with the file this app expects' },
+    );
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(body);
@@ -336,7 +350,7 @@ async function finish(
   }
 
   try {
-    const provenance = await installRiwayahDataset(id, verified.dataset, from);
+    const provenance = await installRiwayahDataset(id, verified.dataset, from, { pinned });
     return { ok: true, provenance };
   } catch (e) {
     return fail(

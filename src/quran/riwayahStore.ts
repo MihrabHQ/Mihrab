@@ -88,6 +88,12 @@ export type RiwayahProvenance = {
   font?: string;
   /** The importer's table format, where the copy was converted on the phone. */
   format?: number;
+  /**
+   * Whether the file was, byte for byte, the one this project publishes
+   * (`riwayahPins.ts`). False: it passed the content check and no more.
+   * Absent on a muṣḥaf installed before this was recorded: not known.
+   */
+  pinned?: boolean;
 };
 
 async function readJson<T>(path: string): Promise<T | null> {
@@ -261,6 +267,7 @@ export type RiwayahExtras = {
   /** A font file ALREADY in the riwayah's folder, by name. */
   font?: string;
   format?: number;
+  pinned?: boolean;
 };
 
 /**

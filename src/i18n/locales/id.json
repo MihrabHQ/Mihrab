@@ -2344,6 +2344,7 @@
     "riwayat": "Riwayat bacaan",
     "riwayatFootnote": "Mihrab menyimpan salinannya sendiri untuk setiap teks, sama persis dengan milik penerbit, dan beralih ke penerbit bila perlu. Setiap berkas diperiksa di sini sebelum ada yang dibaca darinya.",
     "riwayahInstalled": "{{pages}} halaman · dari {{host}}",
+    "riwayahNotPinned": "Diperiksa ayat demi ayat kelengkapannya, tetapi bukan berkas persis yang diterbitkan Mihrab.",
     "riwayahPublisher": "Diterbitkan oleh {{publisher}}. Mengkredit {{credits}}.",
     "riwayahBuiltIn": "Sudah ada di Mihrab. Tidak ada yang perlu diunduh atau dihapus.",
     "riwayahOpenSource": "Buka sumber",

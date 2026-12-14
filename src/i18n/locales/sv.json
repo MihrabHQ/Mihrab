@@ -2344,6 +2344,7 @@
     "riwayat": "Läsarter",
     "riwayatFootnote": "Mihrab har en egen kopia av varje text, byte för byte utgivarens, och går till utgivaren om den inte nås. Varje fil kontrolleras här innan något läses ur den.",
     "riwayahInstalled": "{{pages}} sidor · från {{host}}",
+    "riwayahNotPinned": "Kontrollerad vers för vers att den är fullständig, men inte exakt den fil som Mihrab publicerar.",
     "riwayahPublisher": "Utgiven av {{publisher}}. Krediterar {{credits}}.",
     "riwayahBuiltIn": "Ingår i Mihrab. Inget att ladda ner och inget att ta bort.",
     "riwayahOpenSource": "Öppna källan",

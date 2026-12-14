@@ -2344,6 +2344,7 @@
     "riwayat": "诵读传统",
     "riwayatFootnote": "Mihrab 为每部经文保存了一份与出版方逐字节相同的副本，必要时改从出版方获取。读取任何内容之前，每个文件都会在此校验。",
     "riwayahInstalled": "{{pages}} 页 · 来自 {{host}}",
+    "riwayahNotPinned": "已逐节检查其完整性，但并非 Mihrab 发布的原文件。",
     "riwayahPublisher": "由 {{publisher}} 出版，署名 {{credits}}。",
     "riwayahBuiltIn": "已内置于 Mihrab。无需下载，也无法删除。",
     "riwayahOpenSource": "打开来源",
