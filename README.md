@@ -132,7 +132,7 @@ Where you are, five times a day, is the most sensitive thing a prayer app touche
 - **Goes over the network, none of it to the developer** — coordinates to AlAdhan where it is the source of your times (the certified authorities are calculated on the phone instead); your position rounded to about a kilometre to OpenStreetMap, to name your town when location is automatic; small update files from this project’s repositories; and the downloads you ask for.
 - **Not present at all** — ads, trackers, accounts, Google Play Services.
 
-The full list, from the code, is in the [privacy policy](PRIVACY_POLICY.md) and on the [website](https://mihrab.elghamri.se/#privacy). Security reporting, past disclosures (including the November 2026 sync/storage report fixed in 2.37.0) and storage trade-offs are documented publicly in [SECURITY.md](SECURITY.md).
+The full list, from the code, is in the [privacy policy](PRIVACY_POLICY.md) and on the [website](https://mihrab.elghamri.se/#privacy). Security reporting, past disclosures (the November 2026 sync/storage report fixed in 2.37.0, and the December 2026 follow-up review fixed in 2.45.0) and storage trade-offs are documented publicly in [SECURITY.md](SECURITY.md).
 
 ---
 
