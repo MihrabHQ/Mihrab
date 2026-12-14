@@ -45,6 +45,20 @@ async function open(name) {
     ],
     env: { ...process.env, MIHRAB_USER_DATA: profile, NODE_ENV: '' },
   });
+  // What the secure store has to work with: the sync identity needs a
+  // real keyring, and when it has none this is the line that says so.
+  const keyring = await app.evaluate(async ({ app: electronApp, safeStorage }) => {
+    await electronApp.whenReady();
+    let roundTrip;
+    try {
+      roundTrip = safeStorage.decryptString(safeStorage.encryptString('x')) === 'x' ? 'ok' : 'mismatch';
+    } catch (e) {
+      roundTrip = String(e && e.message);
+    }
+    const backend = safeStorage.getSelectedStorageBackend ? safeStorage.getSelectedStorageBackend() : 'n/a';
+    return { backend, available: safeStorage.isEncryptionAvailable(), roundTrip };
+  });
+  console.log(`[${name}] keyring`, JSON.stringify(keyring));
   // The folder dialog, answered.
   await app.evaluate(({ dialog }, dir) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [dir] });
