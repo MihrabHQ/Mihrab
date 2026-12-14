@@ -124,7 +124,7 @@ describe('warming a tab under the finger', () => {
     const root = await mount();
     await act(async () => {
       // The tabs are the root navigator here: its second route is Two.
-      ref.dispatch({ ...CommonActions.setParams({ from: 'link' }), source: ref.getRootState().routes[1].key });
+      ref.dispatch({ ...CommonActions.setParams({ from: 'link' }), source: ref.getRootState()!.routes[1]!.key });
     });
     await touchDown(root, 'Two');
     expect(twoParams).toEqual({ from: 'link' });

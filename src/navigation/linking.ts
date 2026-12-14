@@ -342,5 +342,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
       ...(isDesktop ? {} : { Compass: 'qibla' as const }),
       Fasting: 'fasting',
     },
-  },
+    // Asserted, not inferred: `Home` holds the tab navigator, and its
+    // param type (`undefined`, navigation/types.ts) does not say so. React
+    // Navigation's types (7.22 on) refuse nested `screens` under a route
+    // typed without them; the map itself is what `linking.test.ts` checks.
+  } as LinkingOptions<RootStackParamList>['config'],
 };
