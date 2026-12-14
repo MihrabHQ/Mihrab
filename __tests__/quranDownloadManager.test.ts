@@ -80,7 +80,9 @@ const mockStats: Record<string, { files: number; bytes: number; complete: boolea
 
 const mockPublish = jest.fn();
 const mockFinish = jest.fn();
+const mockClearProblem = jest.fn();
 jest.mock('../src/quran/downloadNotification', () => ({
+  clearDownloadProblemNotification: () => mockClearProblem(),
   publishDownloadProgress: (...a: unknown[]) => mockPublish(...a),
   finishDownloadNotification: (...a: unknown[]) => mockFinish(...a),
 }));
@@ -666,5 +668,54 @@ describe('the bar goes up on the tap, for every kind', () => {
       expect(post.route).toBe('quranDownloads');
     }
     expect(mockPublish.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
+/**
+ * Seen on an emulator: a reciter stopped by the network, picked up again
+ * with Continue, and "Download stopped" still in the shade beside the bar
+ * counting it up.
+ */
+describe('"Download stopped", once it is no longer true', () => {
+  beforeEach(() => mockClearProblem.mockClear());
+
+  it('is taken down when the same download starts again', async () => {
+    startQuranDownload({ kind: 'audio', reciterId: 'husary' });
+    mockHandles.at(-1)!.settle({ complete: false, interrupted: true });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mockClearProblem).not.toHaveBeenCalled();
+    startQuranDownload({ kind: 'audio', reciterId: 'husary' });
+    expect(mockClearProblem).toHaveBeenCalledTimes(1);
+  });
+
+  it('is left alone when a different download starts', async () => {
+    startQuranDownload({ kind: 'audio', reciterId: 'husary' });
+    mockHandles.at(-1)!.settle({ complete: false, interrupted: true });
+    await Promise.resolve();
+    await Promise.resolve();
+    startQuranDownload({ kind: 'wordMeanings' });
+    expect(mockClearProblem).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Downloads lists a stopped job with Continue, from `resumableJob`. The
+ * note it answers from used to be cleared after the state was published,
+ * so a screen drawing itself from that publish was handed a finished
+ * download as one still waiting to be picked up.
+ */
+describe('a finished download is not offered again', () => {
+  it('nothing is resumable by the time the ending is published', async () => {
+    const seen: Array<unknown> = [];
+    startQuranDownload({ kind: 'audio', reciterId: 'husary' });
+    const off = subscribeQuranDownload(s => {
+      if (!s.running) seen.push(resumableJob());
+    });
+    mockHandles.at(-1)!.resolve(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    off();
+    expect(seen).toEqual([null]);
   });
 });

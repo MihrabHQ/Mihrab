@@ -102,6 +102,7 @@ import {
 } from '../hadith/hadithJob';
 import { surahName } from './surahName';
 import {
+  clearDownloadProblemNotification,
   finishDownloadNotification,
   publishDownloadProgress,
 } from './downloadNotification';
@@ -835,6 +836,10 @@ function startNextQueued(): void {
 
 export function startQuranDownload(job: QuranDownloadJob): boolean {
   if (state.running) return false;
+  // The job a "Download stopped" receipt is about, starting again: the
+  // receipt is no longer true. Another job's failure stays where it is.
+  const stoppedBefore = state.last && !state.last.complete ? state.last.job : pendingJob;
+  if (stoppedBefore && sameJob(stoppedBefore, job)) void clearDownloadProblemNotification();
   cancelledByUser = false;
   lastPublishedPct = -1;
   const run: Run = {
@@ -967,6 +972,23 @@ function finishRun(run: Run, outcome: DownloadOutcome): void {
   const complete = outcome.complete && !run.stalled && !noSpace;
   const interrupted =
     (outcome.interrupted || run.stalled) && !cancelledByUser && !noSpace;
+  /**
+   * WHAT IS WORTH COMING BACK TO, remembered across launches.
+   *
+   * The state above dies with the process, and the process is exactly
+   * what dies while a phone sits in a pocket with no wifi. Without a
+   * note on disk, a reader who reopens the app is back to a reciter
+   * row that offers only Delete — which is issue #55 with one extra
+   * step. Cleared on a run that completed or was cancelled, because
+   * neither is something to resume.
+   *
+   * BEFORE the state is published, not after: the note in memory is what
+   * `resumableJob` answers from, and a screen drawing itself from the
+   * publish below (Downloads lists a stopped job with Continue) was handed
+   * a finished download as one still waiting to be picked up.
+   */
+  if (interrupted) void rememberPendingJob(job);
+  else void forgetPendingJob();
   publish({
     running: null,
     progress: state.progress,
@@ -981,18 +1003,6 @@ function finishRun(run: Run, outcome: DownloadOutcome): void {
       ...(error ? { error } : {}),
     },
   });
-  /**
-   * WHAT IS WORTH COMING BACK TO, remembered across launches.
-   *
-   * The state above dies with the process, and the process is exactly
-   * what dies while a phone sits in a pocket with no wifi. Without a
-   * note on disk, a reader who reopens the app is back to a reciter
-   * row that offers only Delete — which is issue #55 with one extra
-   * step. Cleared on a run that completed or was cancelled, because
-   * neither is something to resume.
-   */
-  if (interrupted) void rememberPendingJob(job);
-  else void forgetPendingJob();
   // A stopped download stops the ones behind it too: cancelled by hand,
   // or by the connection going — the next one would only stall the same
   // way, and its "stopped" would bury this one's.

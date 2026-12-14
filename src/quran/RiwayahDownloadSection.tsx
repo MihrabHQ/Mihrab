@@ -145,6 +145,16 @@ function RiwayahCard({
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
+  /**
+   * Each card follows the store itself. The section above does too, but its
+   * cards are the same elements from one render to the next (the riwayah
+   * and `onChanged` do not change), so React skipped them: opened before
+   * the store had been read from disk — straight from Settings, or from a
+   * download's notification — the page went on offering "Download" for
+   * every muṣḥaf already on the device. Seen on an emulator with all four
+   * installed.
+   */
+  useRiwayahAvailability();
   const [url, setUrl] = useState('');
   /** Reading a file the reader chose — local work, not a download. */
   const [reading, setReading] = useState(false);

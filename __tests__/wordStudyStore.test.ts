@@ -45,6 +45,7 @@ jest.mock('../src/quran/wordStudy/indexBuild', () => {
   };
 });
 jest.mock('../src/quran/downloadNotification', () => ({
+  clearDownloadProblemNotification: jest.fn(),
   publishDownloadProgress: jest.fn(),
   finishDownloadNotification: jest.fn(),
 }));

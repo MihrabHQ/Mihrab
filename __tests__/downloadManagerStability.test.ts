@@ -91,6 +91,7 @@ jest.mock('../src/quran/downloadSpace', () => ({
 const mockPublish = jest.fn();
 const mockFinish = jest.fn();
 jest.mock('../src/quran/downloadNotification', () => ({
+  clearDownloadProblemNotification: jest.fn(),
   publishDownloadProgress: (...a: unknown[]) => mockPublish(...a),
   finishDownloadNotification: (...a: unknown[]) => mockFinish(...a),
 }));

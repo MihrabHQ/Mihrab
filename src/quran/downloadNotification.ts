@@ -505,6 +505,18 @@ export async function finishDownloadNotification(input: {
 }
 
 /**
+ * Take down "Download stopped" — the download it spoke of is running again.
+ *
+ * The receipt is the reader's to dismiss while it is still true. Picked up
+ * again (Continue, or the wifi coming back), a notification saying it
+ * stopped, beside a bar counting it up, is two answers to one question.
+ */
+export async function clearDownloadProblemNotification(): Promise<void> {
+  if (!supported()) return;
+  await notifee.cancelNotification(PROBLEM_ID).catch(() => undefined);
+}
+
+/**
  * Clear a progress bar left over from a process that is no longer here.
  *
  * Safe to call unconditionally at startup: this module is the only thing

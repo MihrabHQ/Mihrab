@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { SettingsGroup } from '../screens/settings/SettingsGroup';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { DownloadRow, TextAction } from './downloadsUi';
-import { etaMs, etaParts, pushEtaSample, type EtaSample } from './downloadEta';
+import { ETA_WARMUP_MS, etaMs, etaParts, pushEtaSample, type EtaSample } from './downloadEta';
 import {
   cancelQuranDownload,
   countless,
@@ -59,7 +59,11 @@ export function OngoingDownloads({ download }: { download: QuranDownloadState })
    * keeps the samples coming while a large file is in flight and the
    * count is not moving, so "about 2 min left" does not freeze on screen.
    */
-  const samples = useRef<{ key: string | null; list: EtaSample[] }>({ key: null, list: [] });
+  const samples = useRef<{ key: string | null; since: number; list: EtaSample[] }>({
+    key: null,
+    since: 0,
+    list: [],
+  });
   const [leftMs, setLeftMs] = useState<number | null>(null);
   const [tick, setTick] = useState(0);
   const key = running ? jobKey(running) : null;
@@ -69,12 +73,15 @@ export function OngoingDownloads({ download }: { download: QuranDownloadState })
     return () => clearInterval(timer);
   }, [key]);
   useEffect(() => {
-    if (samples.current.key !== key) samples.current = { key, list: [] };
+    const now = Date.now();
+    if (samples.current.key !== key) samples.current = { key, since: now, list: [] };
     if (!key) {
       setLeftMs(null);
       return;
     }
-    samples.current.list = pushEtaSample(samples.current.list, { at: Date.now(), done });
+    // Not the opening burst — see ETA_WARMUP_MS.
+    if (now - samples.current.since < ETA_WARMUP_MS) return;
+    samples.current.list = pushEtaSample(samples.current.list, { at: now, done });
     setLeftMs(etaMs(samples.current.list, total));
   }, [key, done, total, tick]);
 

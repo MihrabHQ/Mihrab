@@ -15,9 +15,16 @@
 export type EtaSample = { at: number; done: number };
 
 /** How much history the rate is taken over. */
-export const ETA_WINDOW_MS = 30_000;
+export const ETA_WINDOW_MS = 15_000;
+/**
+ * How long a job is watched before its first sample is kept. A resumed
+ * download opens with the burst described above, and a rate that begins
+ * inside it says "5 minutes" of a reciter that has an hour to go (seen on
+ * an emulator: 188 files passed in the first second).
+ */
+export const ETA_WARMUP_MS = 3_000;
 /** No answer from less history than this. */
-export const ETA_MIN_SPAN_MS = 4_000;
+export const ETA_MIN_SPAN_MS = 5_000;
 
 /** Add a sample and drop what has left the window. Returns a new list. */
 export function pushEtaSample(samples: readonly EtaSample[], next: EtaSample): EtaSample[] {
