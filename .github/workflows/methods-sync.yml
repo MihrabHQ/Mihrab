@@ -41,12 +41,12 @@ jobs:
     env:
       HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: MihrabHQ/mihrab-methods
           path: _methods
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Sync
@@ -91,7 +91,7 @@ jobs:
       - name: The App's token
         id: apptoken
         if: env.HAS_APP == 'true' && steps.sync.outputs.changed == 'true'
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
           private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
