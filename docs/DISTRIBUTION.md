@@ -40,6 +40,13 @@ bumps both platforms, stamps the site and the F-Droid recipe, builds all
 three artifacts, publishes the tag, the GitHub release and the Homebrew
 cask, and then runs `verify-release.sh` against what is live.
 
+**Run it from a terminal, or inside `screen` or `tmux`.** Started from a
+shell with no terminal (`nohup … &` from an agent's command runner, a
+launchd job), it dies with that shell: 2.45.0 lost two attempts that way,
+mid-tests, with no stop line. With neither it stops before anything and
+prints the `screen -dmS mihrab-release …` line to use; `RELEASE_ANYWHERE=1`
+is for a caller that has given it its own session some other way.
+
 ### Why it is a script and not a list
 
 This section used to be that list, and §6 used to be a thirteen-step
@@ -189,6 +196,18 @@ release now does both (`scripts/release/stores.ts`); the shell
   `play-release.js publish`: the bundle to the production track with the
   release notes of its versionCode, and to the internal track, sent for
   review.
+- **The last release still waiting for review (G3, first).** App Store
+  Connect allows one editable iOS version, so a release cut while the last
+  one is "Waiting for Review" replaces it:
+  `main.ts appstore-replace-pending X.Y.Z` waits until X.Y.Z's build is
+  VALID (never before: the old one keeps its place in the queue until there
+  is something to replace it with), cancels the review submission holding
+  the old version and renames that version X.Y.Z, which the steps below then
+  write to and submit. A version **in review** right now is left alone (a ⚠;
+  remove it in App Store Connect if it should go). `KEEP_PENDING=1` skips
+  this. The old version's What's New was never shown to anyone: fold what is
+  still news into X.Y.Z's notes. Play needs no such step: a new production
+  release replaces the one in review.
 - **App Store (G3).** `appstore-metadata --create X.Y.Z` writes the listing
   and What's New; then `appstore-submit.py X.Y.Z --dry-run` is asked each
   minute, for up to an hour (`APP_STORE_WAIT_MIN`), until the build has

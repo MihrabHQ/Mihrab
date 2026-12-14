@@ -9,6 +9,7 @@
  *   ios-appstore [--no-upload]
  *   xcode-cloud runs|start|why|shipped|ensure|pause|resume …
  *   appstore-metadata [--dry-run] [--create X.Y.Z]
+ *   appstore-replace-pending X.Y.Z [--dry-run] [--wait-min N]
  *   store-notes CODE     each store's What's New names its own platform only (preflight P7c)
  *   shadow preflight|build|publish X.Y.Z --old-version A.B.C --old-code N --record FILE [--release-sha SHA --ios STATE]
  *   shadow verify vX.Y.Z --record FILE [--self PATH]
@@ -22,6 +23,7 @@ import * as os from 'node:os';
 import { Asc } from './asc.ts';
 import { appstoreMetadataMain } from './appstoreMetadata.ts';
 import { buildCatalyst } from './catalyst.ts';
+import { replacePendingMain } from './replacePending.ts';
 import type { Ctx } from './common.ts';
 import { buildIosAppStore } from './iosAppStore.ts';
 import type { Io } from './io.ts';
@@ -45,7 +47,8 @@ import { xcodeCloudMain } from './xcodeCloud.ts';
 
 export const USAGE = `usage: main.ts release X.Y.Z [--dry-run] | release --unreleased | verify vX.Y.Z
        | catalyst [--check-toolchain] | ios-appstore [--no-upload]
-       | xcode-cloud <command> | appstore-metadata [--dry-run] [--create X.Y.Z] | store-notes CODE
+       | xcode-cloud <command> | appstore-metadata [--dry-run] [--create X.Y.Z]
+       | appstore-replace-pending X.Y.Z [--dry-run] [--wait-min N] | store-notes CODE
        | shadow <preflight|build|publish|verify> …`;
 
 /** `--name value` from an argument list. */
@@ -156,6 +159,8 @@ export async function main(io: Io, root: string, home: string, argv: string[]): 
       return xcodeCloudMain(ascCtx(), rest);
     case 'appstore-metadata':
       return appstoreMetadataMain(ascCtx(), rest);
+    case 'appstore-replace-pending':
+      return replacePendingMain(ascCtx(), rest);
     case 'store-notes': {
       // For release.sh, which has no regular expression for Arabic: one
       // line, the ✓'s words or the stop's, and the status says which.

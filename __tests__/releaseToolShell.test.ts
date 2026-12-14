@@ -174,7 +174,8 @@ d('release.sh wants a session of its own', () => {
   it('inside screen or tmux it runs', () => {
     const s = scratch();
     try {
-      for (const session of [{ STY: '123.mihrab-release' }, { TMUX: '/tmp/tmux-501/default,1,0' }]) {
+      const sessions: Array<Record<string, string>> = [{ STY: '123.mihrab-release' }, { TMUX: '/tmp/tmux-501/default,1,0' }];
+      for (const session of sessions) {
         const r = s.run('release.sh', ['2.28.0', '--dry-run'], { RELEASE_TS: '1', RELEASE_ANYWHERE: '', STUB_EXIT: '7', ...session });
         expect(r.status).toBe(7);
       }

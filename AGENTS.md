@@ -46,7 +46,11 @@ unsure whether a change touches 1 or 2, assume it does.
   skips the dev tools and the tests run against nothing).
 - **Releases** go through `scripts/release.sh` only, and only when asked: no
   store submission, no tag, no version bump on your own initiative. Small
-  changes wait for a bigger release.
+  changes wait for a bigger release. Start it inside `screen` (or a
+  terminal), never `nohup … &` from a command runner: it dies with that
+  shell, and refuses to start there. A version still waiting for review on
+  either store is replaced by the new one on its own
+  (`docs/DISTRIBUTION.md` §1).
 - **On a real device**, install over the existing app with
   `adb install -r --user 0`; never uninstall it (that deletes the user's
   journal). Never run a test build against real app data on a Mac — use a

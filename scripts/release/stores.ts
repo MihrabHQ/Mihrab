@@ -12,7 +12,10 @@
  *   G2  after the release is out: the bundle to Play's production track
  *       (and its internal track), sent for review.
  *   G3  the App Store's listing and What's New written, the build waited
- *       for, and the version submitted for review.
+ *       for, and the version submitted for review. A version of the last
+ *       release still waiting for review is replaced first, once this
+ *       build is VALID (replacePending.ts). Play needs no such step: its
+ *       publish replaces whatever production release is in review.
  *
  * G2 and G3 never stop the release: by then it is public everywhere else,
  * and a store that would not take it is a thing to retry, printed with the
@@ -22,6 +25,7 @@
  *   SKIP_APP_STORE=1    as before: no build, so nothing to submit
  *   NO_STORE_SUBMIT=1   build and upload as before, submit to neither store
  *   APP_STORE_WAIT_MIN  how long to wait for Apple to process the build (60)
+ *   KEEP_PENDING=1      leave a version waiting for review where it is
  *
  * WHAT'S NEW is each store's own: Play's is about Android and names no
  * other platform, the App Store's names none but Apple's. Preflight (P7)
@@ -32,6 +36,7 @@ import { flag, irreversible, type Ctx } from './common.ts';
 import type { ExecResult } from './io.ts';
 import type { Release } from './preflight.ts';
 import type { IosState } from './publish.ts';
+import { NOT_VALID_YET } from './replacePending.ts';
 import { tsTool } from './self.ts';
 
 export type PlayState = 'published' | 'failed' | 'skipped';
@@ -108,7 +113,32 @@ async function appStore(ctx: Ctx, rel: Release, ios: IosState): Promise<AppStore
     r.ok('G3', 'skipped: NO_STORE_SUBMIT=1 — the build is not submitted for review');
     return 'skipped';
   }
+  const minutes = Number(ctx.io.env.APP_STORE_WAIT_MIN ?? '') || 60;
   const retry = `node --experimental-strip-types --no-warnings scripts/release/main.ts appstore-metadata --create ${rel.version} && ./scripts/appstore-submit.py ${rel.version}`;
+
+  // The last release still waiting for review takes no new version beside
+  // it: it is replaced, once this build is VALID (replacePending.ts).
+  // KEEP_PENDING=1 leaves it, and then there is no version to write to.
+  if (!flag(ctx, 'KEEP_PENDING')) {
+    const replaceCmd = `node --experimental-strip-types --no-warnings scripts/release/main.ts appstore-replace-pending ${rel.version}`;
+    const [rc, ra] = tsTool(ctx, ['appstore-replace-pending', rel.version, '--wait-min', String(minutes)]);
+    const replaced = await irreversible(
+      ctx,
+      `replace a version still waiting for App Review with ${rel.version}, once its build is VALID`,
+      () => ctx.io.exec.run(rc, ra, { cwd: ctx.root }),
+      OK,
+    );
+    for (const line of replaced.stdout.trim().split('\n').filter(Boolean)) r.say(`      ${line}`);
+    if (replaced.code === NOT_VALID_YET) {
+      r.warn('G3', `${lastLine(replaced)} — when it is: ${replaceCmd} && ${retry}`);
+      return 'waiting';
+    }
+    if (replaced.code !== 0) {
+      r.warn('G3', `the version in review was not replaced: ${lastLine(replaced)} — when that is cleared: ${replaceCmd} && ${retry}`);
+      return 'failed';
+    }
+  }
+
   const [cmd, args] = tsTool(ctx, ['appstore-metadata', '--create', rel.version]);
   const meta = await irreversible(
     ctx,
@@ -123,7 +153,6 @@ async function appStore(ctx: Ctx, rel: Release, ios: IosState): Promise<AppStore
   r.ok('G3', `listing and What’s New written for ${rel.version}`);
 
   const submit = `${ctx.root}/scripts/appstore-submit.py`;
-  const minutes = Number(ctx.io.env.APP_STORE_WAIT_MIN ?? '') || 60;
   const deadline = ctx.io.clock.now() + minutes * 60_000;
   for (let asked = 0; !ctx.dryRun; asked++) {
     const ready = await ctx.io.exec.run(submit, [rel.version, '--dry-run'], { cwd: ctx.root });

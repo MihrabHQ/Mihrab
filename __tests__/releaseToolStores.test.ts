@@ -13,8 +13,9 @@ const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 
 const PLAY = `node ${ROOT}/scripts/play-release.js publish`;
 const SUBMIT = `${ROOT}/scripts/appstore-submit.py 2.28.0`;
 const META = /main\.ts appstore-metadata --create 2\.28\.0$/;
+const REPLACE = /main\.ts appstore-replace-pending 2\.28\.0 --wait-min \d+$/;
 
-const world = () => new World().on(PLAY, {}).on(META, {}).on(SUBMIT, {});
+const world = () => new World().on(PLAY, {}).on(REPLACE, {}).on(META, {}).on(SUBMIT, {});
 
 describe('G1 Play, before anything is public', () => {
   it('uploads, validates and deletes the edit — a dry run of the publish', async () => {
@@ -46,6 +47,7 @@ describe('G2 and G3, after the release is out', () => {
     expect(await stores(ctx, rel, 'local')).toEqual({ play: 'published', appStore: 'submitted' });
     expect(w.calls.map(c => c.line.replace(/^.*main\.ts /, 'main.ts '))).toEqual([
       PLAY,
+      'main.ts appstore-replace-pending 2.28.0 --wait-min 60',
       'main.ts appstore-metadata --create 2.28.0',
       `${SUBMIT} --dry-run`,
       SUBMIT,
@@ -137,8 +139,45 @@ describe('G2 and G3, after the release is out', () => {
     expect(w.calls).toEqual([]);
     expect(ctx.wouldDo).toEqual([
       'upload the bundle to Google Play and send it for review',
+      'replace a version still waiting for App Review with 2.28.0, once its build is VALID',
       'write the App Store listing and What’s New for 2.28.0',
       'submit 2.28.0 to App Review',
     ]);
+  });
+});
+
+describe('G3 when the last release is still waiting for App Review', () => {
+  it('replaces it before writing What’s New, and says what it did', async () => {
+    const w = world().on(REPLACE, { stdout: "cancelled 2.27.1's review submission\nrenamed 2.27.1 to 2.28.0\n" });
+    const ctx = w.ctx();
+    expect((await stores(ctx, rel, 'local')).appStore).toBe('submitted');
+    const order = w.calls.map(c => c.line).filter(l => /replace-pending|appstore-metadata/.test(l));
+    expect(order[0]).toMatch(REPLACE);
+    expect(order[1]).toMatch(META);
+    expect(w.out.join('\n')).toContain('renamed 2.27.1 to 2.28.0');
+  });
+
+  it('a build not VALID within the wait is "waiting": nothing written, nothing submitted, the old one still in the queue', async () => {
+    const w = world().on(REPLACE, { code: 3, stderr: 'no build of 2.28.0 is VALID yet — 2.27.1 stays in review, untouched\n' });
+    const ctx = w.ctx();
+    expect((await stores(ctx, rel, 'cloud')).appStore).toBe('waiting');
+    expect(w.ran(META)).toEqual([]);
+    expect(w.ran(SUBMIT)).toEqual([]);
+    expect(w.err.join('\n')).toContain('appstore-replace-pending 2.28.0');
+  });
+
+  it('a refusal (a version in review right now) is "failed", and says what to run once it is cleared', async () => {
+    const w = world().on(REPLACE, { code: 1, stderr: '2.27.1 is in review right now — not pulled from under the reviewer.\n' });
+    const ctx = w.ctx();
+    expect((await stores(ctx, rel, 'local')).appStore).toBe('failed');
+    expect(w.ran(META)).toEqual([]);
+    expect(w.err.join('\n')).toContain('not pulled from under the reviewer');
+  });
+
+  it('KEEP_PENDING=1 does not ask', async () => {
+    const w = world();
+    w.env.KEEP_PENDING = '1';
+    await stores(w.ctx(), rel, 'local');
+    expect(w.ran(REPLACE)).toEqual([]);
   });
 });
