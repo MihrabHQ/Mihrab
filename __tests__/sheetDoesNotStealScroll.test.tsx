@@ -38,7 +38,9 @@ jest.mock('../src/hooks/useAppPalette', () => ({
       bg: '#FFFFFF',
       card: '#F5F5F5',
       text: '#111111',
+      textSolid: '#111111',
       muted: '#666666',
+      mutedSolid: '#666666',
       border: '#DDDDDD',
       accent: '#0F5132',
       accentBg: '#E7F0EB',
@@ -129,6 +131,25 @@ describe('nothing between a sheet and its scroll view claims the touch', () => {
           dayLabel="Sunday"
           onPick={() => {}}
           onCancel={() => {}}
+        />,
+      );
+    });
+    const list = tree.root.findByType(ScrollView) as unknown as Instance;
+    const greedy = ancestors(list).filter(n => n.props[CLAIMS_TOUCH]);
+    expect(greedy.map(describeNode)).toEqual([]);
+  });
+
+  // The muṣḥaf picker: ten riwāyāt and the page colours. On Android the
+  // list scrolled on the first drag and then sat still.
+  it('RiwayahPicker', () => {
+    const { RiwayahPicker } = require('../src/quran/RiwayahPicker');
+    act(() => {
+      tree = create(
+        <RiwayahPicker
+          visible
+          current="hafs"
+          onClose={() => {}}
+          onPick={() => {}}
         />,
       );
     });

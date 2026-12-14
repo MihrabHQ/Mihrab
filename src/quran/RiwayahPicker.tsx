@@ -84,12 +84,21 @@ export function RiwayahPicker({
       supportedOrientations={MODAL_ORIENTATIONS}
       animationType="fade"
       onRequestClose={onClose}>
-      <Pressable style={[styles.scrim, bookInset]} onPress={onClose}>
+      <View style={[styles.scrim, bookInset]}>
+        {/* The dismiss target sits BEHIND the card, not around it, for
+            the reason ResponsiveModal gives in full. The card used to be
+            a Pressable whose only job was to swallow taps; it also took
+            the JS responder on touch-down, Android then told the native
+            hierarchy to stop intercepting, and the list of riwāyāt
+            (long enough to scroll once there were ten) scrolled on the
+            first drag and then sat still. A plain View card swallows
+            taps by having no handler. */}
         <Pressable
-          // Swallows the tap so choosing inside the card does not also
-          // dismiss it through the scrim underneath.
-          onPress={() => {}}
-          style={[styles.card, { backgroundColor: palette.card }]}>
+          accessibilityLabel={t('common.close', 'Close')}
+          onPress={onClose}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={[styles.card, { backgroundColor: palette.card }]}>
           <Text style={[styles.title, { color: palette.text }]}>
             {t('quran.riwayahPickerTitle', 'Reading tradition')}
           </Text>
@@ -212,8 +221,8 @@ export function RiwayahPicker({
               {t('common.cancel', 'Cancel')}
             </Text>
           </Pressable>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
