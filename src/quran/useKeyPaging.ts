@@ -163,6 +163,22 @@ export function usePagingKeySuspension(): {
 }
 
 /**
+ * The turn the bound reader would make for a key, for a gesture to ask
+ * for. `WordReaderSurface` on a Mac: a pointer that holds on a word and
+ * then drags across the page is turning it, as on any Mac reader, and the
+ * word reader's pan has already taken that drag from the pager.
+ */
+const gestureTurners = new Set<(action: 'forward' | 'back') => void>();
+
+/** Turn the page the keys would. False when no reader is bound. */
+export function turnPageFromGesture(action: 'forward' | 'back'): boolean {
+  const turner = [...gestureTurners].pop();
+  if (!turner) return false;
+  turner(action);
+  return true;
+}
+
+/**
  * Call `onForward` / `onBack` when the reader presses a paging key.
  *
  * The handlers are read through a ref-free dependency list on purpose: a
@@ -174,6 +190,16 @@ export function useKeyPaging(
   onBack: () => void,
   enabled: boolean = true,
 ): void {
+  // Beside the keys, and without them: a build with no key module still
+  // has a pointer.
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const turner = (action: 'forward' | 'back') => (action === 'forward' ? onForward() : onBack());
+    gestureTurners.add(turner);
+    return () => {
+      gestureTurners.delete(turner);
+    };
+  }, [onForward, onBack, enabled]);
   useEffect(() => {
     if (!Native || !enabled) return undefined;
     // The reader is the screen: take the arrows back from the scroll
