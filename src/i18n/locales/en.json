@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "Recite the missed ayah again",
     "preparing": "Read {{name}} over",
     "prepareSub": "When you are ready, hide it and recite from memory.",
+    "elsewhereInSurah": "The rest of {{surah}} you know comes round on its own day: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Hide and recite",
     "suggested": "Suggested",
     "budgetAuto": "Automatic",

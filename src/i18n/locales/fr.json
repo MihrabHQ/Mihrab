@@ -3086,6 +3086,8 @@
     "reciteMissedAgain_one": "Réciter à nouveau le verset raté",
     "preparing": "Relisez {{name}}",
     "prepareSub": "Quand vous êtes prêt, masquez-le et récitez de mémoire.",
+    "elsewhereInSurah": "Le reste de {{surah}} que vous connaissez revient à son propre jour : {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Masquer et réciter",
     "suggested": "Suggéré",
     "budgetAuto": "Automatique",

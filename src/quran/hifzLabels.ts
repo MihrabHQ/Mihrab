@@ -8,7 +8,7 @@ import { findSurah } from './quran';
 import { surahName as localName } from './surahName';
 import { daysBetween, portionSpan, type HifzPortion, type HifzRun } from './hifz';
 import { juzExactly } from './hifzProgress';
-import { ayahAtIndex, ayahCount } from './ayahIndex';
+import { ayahAtIndex, ayahCount, ayahIndexOf } from './ayahIndex';
 
 /**
  * The surah's name as the app writes it in the reader's language: Arabic
@@ -90,4 +90,42 @@ export function hifzStockLine(stock: { surahs: number; ayahs: number }, t: TFunc
   const ayahs = t('hifz.stockAyahs', { defaultValue: '{{count}} ayahs by heart', count: stock.ayahs });
   // Only a stretch of a surah held: "0 surahs" says nothing worth saying.
   return stock.surahs > 0 ? `${surahs} · ${ayahs}` : ayahs;
+}
+
+/**
+ * What else of this surah is held, outside the sitting on screen (#162).
+ *
+ * A memorised surah is kept page by page, and each page is revised on its
+ * own day: all of al-Jinn held is "1–13" (page 572) and "14–28" (page
+ * 573), which can fall due on different days. The sitting's card said
+ * "Read Al-Jinn 1–13 over" over a screen showing the whole surah, and
+ * read as though the rest had been lost. This names the rest and when it
+ * comes round: "14–28 (Tomorrow)". Null when the sitting is all of what is
+ * held in the surah.
+ */
+export function hifzElsewhereInSurah(
+  portions: readonly HifzPortion[],
+  surah: number,
+  sitting: readonly string[],
+  today: string,
+  t: TFunction,
+  language: string,
+): string | null {
+  const first = ayahIndexOf(surah, 1);
+  const last = ayahIndexOf(surah, ayahCount(surah));
+  const items = portions
+    .filter(p => p.start <= last && p.end >= first && !sitting.includes(p.id))
+    .sort((a, b) => a.start - b.start)
+    .map(p => {
+      const from = ayahAtIndex(Math.max(p.start, first)).ayah;
+      const to = ayahAtIndex(Math.min(p.end, last)).ayah;
+      const range = from === to ? String(from) : `${from}–${to}`;
+      return t('hifz.elsewhereItem', { defaultValue: '{{range}} ({{when}})', range, when: hifzDueLabel(p, today, t) });
+    });
+  if (items.length === 0) return null;
+  return t('hifz.elsewhereInSurah', {
+    defaultValue: 'The rest of {{surah}} you know comes round on its own day: {{list}}.',
+    surah: hifzSurahName(surah, language),
+    list: items.join(', '),
+  });
 }

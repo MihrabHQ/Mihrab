@@ -19,9 +19,10 @@ import { NO_TEXT_SELECTION } from '../../quran/noTextSelection';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
-import { HIFZ_COLOR, hifzInk, portionSpan } from '../../quran/hifz';
+import { HIFZ_COLOR, dayOf, hifzInk, portionSpan } from '../../quran/hifz';
 import { ayahIndexOf } from '../../quran/ayahIndex';
-import { hifzAyahsName, hifzSurahName } from '../../quran/hifzLabels';
+import { hifzAyahsName, hifzElsewhereInSurah, hifzSurahName } from '../../quran/hifzLabels';
+import { useRenderClock } from '../../hooks/useRenderClock';
 import { reciteAll, suggestedGrade, useHifzGradeChoices } from './HifzEntry';
 import { appReciteSession } from '../../quran/recite/nativeEngine';
 import {
@@ -234,6 +235,8 @@ export function TranslationSurahScreen({
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const quran = useQuranState();
+  // Hifz labels ("Tomorrow"): the day as rendered, kept current (hooks/useRenderClock.ts).
+  const renderClock = useRenderClock();
   // Whose visit this is, in that trail's own ink — the khatmah excluded
   // here, because it is not credited from this reader (see `SessionDot`).
   const sessionColor = useSessionColor('translation');
@@ -996,6 +999,18 @@ export function TranslationSurahScreen({
   const hideMode = quran.prefs.hideMode;
   const reviewName = hifzReview ? hifzAyahsName(surahNumber, hifzReview.from, hifzReview.to, t, i18n.language) : '';
   const reviewInk = hifzInk(Boolean(palette.isDark));
+  // The rest of the surah held, revised on days of its own (#162).
+  const reviewElsewhere =
+    hifzReview && quran.hifz
+      ? hifzElsewhereInSurah(
+          quran.hifz.portions,
+          surahNumber,
+          hifzReview.ids ?? [hifzReview.id],
+          dayOf(renderClock),
+          t,
+          i18n.language,
+        )
+      : null;
   // Where the way out of a sitting leads: the run's next surah, by name,
   // when it has one.
   const nextInRun = hifzReview?.rest?.length ? quran.hifz?.portions.find(x => x.id === hifzReview.rest![0]) : undefined;
@@ -1781,6 +1796,11 @@ export function TranslationSurahScreen({
                 <Text style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={2}>
                   {t('hifz.prepareSub', 'When you are ready, hide it and recite from memory.')}
                 </Text>
+                {reviewElsewhere ? (
+                  <Text testID="hifz-review-elsewhere" style={[styles.reviewSub, { color: palette.muted }]} numberOfLines={2}>
+                    {reviewElsewhere}
+                  </Text>
+                ) : null}
               </View>
               {listen.available && listen.resumeAt != null ? (
                 // A sitting a call or leaving ended (plan E10): on where it was, its marks back.

@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "غلطی والی آیت دوبارہ سنائیں",
     "preparing": "{{name}} ایک بار دیکھ کر پڑھ لیں",
     "prepareSub": "جب تیار ہوں تو اسے چھپا کر حفظ سے پڑھیں۔",
+    "elsewhereInSurah": "{{surah}} کا باقی حصہ جو آپ کو یاد ہے، اپنے دن آئے گا: {{list}}۔",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "چھپائیں اور پڑھیں",
     "suggested": "تجویز",
     "budgetAuto": "خودکار",

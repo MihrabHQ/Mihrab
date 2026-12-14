@@ -3086,6 +3086,8 @@
     "reciteMissedAgain_one": "Recitar de nuevo la aleya fallada",
     "preparing": "Repasa {{name}}",
     "prepareSub": "Cuando estés listo, ocúltalo y recita de memoria.",
+    "elsewhereInSurah": "El resto de {{surah}} que te sabes llega en su propio día: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Ocultar y recitar",
     "suggested": "Sugerido",
     "budgetAuto": "Automático",

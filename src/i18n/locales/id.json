@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "Baca lagi ayat yang keliru",
     "preparing": "Baca ulang {{name}}",
     "prepareSub": "Jika sudah siap, sembunyikan dan bacalah dari hafalan.",
+    "elsewhereInSurah": "Bagian lain {{surah}} yang Anda hafal datang pada harinya sendiri: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Sembunyikan dan baca",
     "suggested": "Disarankan",
     "budgetAuto": "Otomatis",

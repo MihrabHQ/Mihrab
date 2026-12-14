@@ -5,7 +5,8 @@
  */
 import * as React from 'react';
 import { act, create } from 'react-test-renderer';
-import { setQuranPrefs, __resetQuranStateForTests } from '../src/quran/quranState';
+import { getQuranState, setQuranPrefs, updateHifz, __resetQuranStateForTests } from '../src/quran/quranState';
+import { addDays, dayOf, markRange } from '../src/quran/hifz';
 
 const mockNavigate = jest.fn();
 
@@ -161,6 +162,25 @@ describe('Hifz revision', () => {
     for (const ayah of HAFS_FATIHA) expect(after).not.toContain(ayah);
     expect(after).not.toContain('Hide and recite');
     expect(after).toContain('Done');
+  });
+
+  it('says when the rest of the surah held comes round, where it is not in this sitting (#162)', async () => {
+    // Al-Fātiḥah held in two pieces, the second due another day: the card
+    // reads "1–3" over a page showing all seven, and must not read as
+    // though 4–7 had been lost.
+    const now = Date.now();
+    const today = dayOf(now);
+    await act(async () => {
+      updateHifz(prev => markRange(markRange(prev, 1, 3, today, now), 5, 7, today, now));
+      updateHifz(prev => ({
+        ...prev,
+        portions: prev.portions.map(p => (p.start === 5 ? { ...p, due: addDays(today, 1) } : { ...p, due: today })),
+      }));
+    });
+    const [first] = getQuranState().hifz!.portions;
+    const root = await open({ id: first.id, from: 1, to: 3 }, true);
+    const line = root.root.findAll((n: any) => n.props.testID === 'hifz-review-elsewhere')[0];
+    expect(line.props.children).toBe('The rest of Al-Fatihah you know comes round on its own day: 5–7 (Tomorrow).');
   });
 
   it('Ḥafṣ reader: the bundled text, and a mark for each checked ayah', async () => {

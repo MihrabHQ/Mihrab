@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "Den nicht gewussten Vers noch einmal aufsagen",
     "preparing": "{{name}} durchlesen",
     "prepareSub": "Wenn du bereit bist, blende den Text aus und rezitiere auswendig.",
+    "elsewhereInSurah": "Der Rest von {{surah}}, den du kannst, kommt an seinem eigenen Tag dran: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Ausblenden und rezitieren",
     "suggested": "Vorschlag",
     "budgetAuto": "Automatisch",

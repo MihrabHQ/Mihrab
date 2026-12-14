@@ -3190,6 +3190,8 @@
     "reciteMissedAgain_other": "Прочитать снова аяты с ошибкой ({{count}})",
     "preparing": "Перечитайте {{name}}",
     "prepareSub": "Когда будете готовы, скройте текст и читайте наизусть.",
+    "elsewhereInSurah": "Остальное из {{surah}}, что вы знаете, будет в свой день: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Скрыть и читать",
     "suggested": "Рекомендуется",
     "budgetAuto": "Автоматически",

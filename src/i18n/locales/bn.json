@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "ভুল হওয়া আয়াতটি আবার তিলাওয়াত করুন",
     "preparing": "{{name}} একবার পড়ে নিন",
     "prepareSub": "প্রস্তুত হলে লুকিয়ে মুখস্থ থেকে তিলাওয়াত করুন।",
+    "elsewhereInSurah": "{{surah}}-এর বাকি যা আপনার মুখস্থ, তা নিজের দিনে আসবে: {{list}}।",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "লুকিয়ে তিলাওয়াত",
     "suggested": "প্রস্তাবিত",
     "budgetAuto": "স্বয়ংক্রিয়",

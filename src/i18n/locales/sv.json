@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "Recitera den missade versen igen",
     "preparing": "Läs igenom {{name}}",
     "prepareSub": "När du är redo, dölj texten och recitera utantill.",
+    "elsewhereInSurah": "Resten av {{surah}} som du kan kommer på sin egen dag: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Dölj och recitera",
     "suggested": "Föreslås",
     "budgetAuto": "Automatiskt",

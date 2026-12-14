@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "Hatalı ayeti yeniden okuyun",
     "preparing": "{{name}} üzerinden geçin",
     "prepareSub": "Hazır olduğunuzda gizleyin ve ezberden okuyun.",
+    "elsewhereInSurah": "{{surah}} suresinin ezberinizdeki geri kalanı kendi gününde gelir: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "Gizle ve oku",
     "suggested": "Önerilen",
     "budgetAuto": "Otomatik",

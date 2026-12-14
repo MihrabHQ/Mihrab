@@ -3135,6 +3135,8 @@
     "reciteMissedAgain_many": "سمِّع الآيات التي أخطأت فيها ({{count}}) مرة أخرى",
     "preparing": "راجع {{name}} نظرًا",
     "prepareSub": "متى استعددت، أخفِ النص واقرأ من حفظك.",
+    "elsewhereInSurah": "بقية ما تحفظه من {{surah}} يأتي دوره في يومه: {{list}}.",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "أخفِ واقرأ",
     "suggested": "مقترح",
     "budgetAuto": "تلقائي",

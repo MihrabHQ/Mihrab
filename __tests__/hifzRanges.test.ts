@@ -45,7 +45,7 @@ import {
   type HifzAyahRange,
   type HifzState,
 } from '../src/quran/hifz';
-import { hifzAyahsName, hifzPortionName, hifzRunName } from '../src/quran/hifzLabels';
+import { hifzAyahsName, hifzElsewhereInSurah, hifzPortionName, hifzRunName } from '../src/quran/hifzLabels';
 import { ayahCount, ayahIndexOf } from '../src/quran/ayahIndex';
 import { sameHifzCell } from '../src/quran/hifzPages';
 
@@ -695,5 +695,36 @@ describe('two devices', () => {
     expect(pairs(read, 2)).toEqual(pairs(s, 2));
     expect(pairs(read, 78)).toEqual([[5, 9]]);
     sound(read);
+  });
+});
+
+describe('the rest of a surah, outside the sitting (#162)', () => {
+  // All of al-Jinn held is two pages: 1–13 (572) and 14–28 (573).
+  const jinn = markSurah(EMPTY_HIFZ, 72, '2026-12-01', 1);
+  const [first, second] = jinn.portions;
+  const later = [first, { ...second, due: '2026-12-03' }];
+  const tt = (k: string, o: string | ({ defaultValue: string } & Record<string, unknown>)) =>
+    typeof o === 'string' ? o : t(k, o);
+
+  it('is the two pages of the reporter’s al-Jinn', () => {
+    expect(jinn.portions.map(p => [p.start, p.end])).toEqual([
+      [ayahIndexOf(72, 1), ayahIndexOf(72, 13)],
+      [ayahIndexOf(72, 14), ayahIndexOf(72, 28)],
+    ]);
+  });
+
+  it('names what is held elsewhere and when it comes round', () => {
+    expect(hifzElsewhereInSurah(later, 72, [first.id], '2026-12-02', tt as never, 'en')).toBe(
+      'The rest of Al-Jinn you know comes round on its own day: 14–28 (Tomorrow).',
+    );
+    expect(hifzElsewhereInSurah(later, 72, [second.id], '2026-12-02', tt as never, 'en')).toBe(
+      'The rest of Al-Jinn you know comes round on its own day: 1–13 (Due today).',
+    );
+  });
+
+  it('says nothing when the sitting is everything held of the surah', () => {
+    expect(hifzElsewhereInSurah(later, 72, [first.id, second.id], '2026-12-02', tt as never, 'en')).toBeNull();
+    // Another surah's portions are not this one's.
+    expect(hifzElsewhereInSurah(later, 71, [], '2026-12-02', tt as never, 'en')).toBeNull();
   });
 });

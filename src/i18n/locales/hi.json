@@ -3085,6 +3085,8 @@
     "reciteMissedAgain_one": "चूकी हुई आयत फिर से सुनाएँ",
     "preparing": "{{name}} एक बार पढ़ लें",
     "prepareSub": "तैयार होने पर इसे छिपाएँ और याद से पढ़ें।",
+    "elsewhereInSurah": "{{surah}} का बाक़ी हिस्सा जो आपको याद है, अपने दिन आएगा: {{list}}।",
+    "elsewhereItem": "{{range}} ({{when}})",
     "startReciting": "छिपाएँ और पढ़ें",
     "suggested": "सुझाव",
     "budgetAuto": "स्वचालित",
