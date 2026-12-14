@@ -1537,3 +1537,34 @@ Changed the release cycle itself:
   - `scripts/release/stores.ts`
 
 **Lesson:** ran clean on the first try because the 2.43.0 gates were cleared before starting: CI and the native builds on `main` read green, `mihrab-methods` pulled beside the app, and `ios/Podfile.lock` and `PrivacyInfo.xcprivacy` (kept uncommitted) stashed for the cut — the iOS build rewrote both exactly as stashed, so the stash was dropped, not popped. Two things to keep. The CHANGELOG's Unreleased section has not been cut since 2.30.0 and also holds what 2.42 and 2.43 shipped, so the notes were written from `git diff v2.43.0..HEAD -- CHANGELOG.md`, not from the section. And a build number spent on the internal track the same morning (309) was stepped over by itself: 2.44.0 took 310. Xcode Cloud again started no run for the release commit; the default route fell back to building iOS here with no flag (no need to pass `IOS_LOCAL=1`), and the verifier's iOS line went green with `IOS_LOCAL_UPLOAD=1`. Both stores were submitted by the tool: Play in review and on the internal track, the App Store submitted to App Review.
+
+## 2.45.0 (324) — 2026-12-14
+
+Took 5 aborted attempt(s) before it ran clean:
+
+  - 2 jest failed — run 'NODE_ENV=test npx jest'
+  - 1 missing in-app release notes: release-notes/en/323.txt
+  - 1 missing release notes: en-US/changelogs/323.txt
+  - 1 working tree has tracked changes — commit or stash them first
+
+Changed the release cycle itself:
+
+  - `.github/workflows/accuracy-figures.yml`
+  - `.github/workflows/app-vs-methods.yml`
+  - `.github/workflows/bot-merge.yml`
+  - `.github/workflows/ci.yml`
+  - `.github/workflows/compat-feed.yml`
+  - `.github/workflows/dependency-audit.yml`
+  - `.github/workflows/desktop.yml`
+  - `.github/workflows/hijri-calendars.yml`
+  - `.github/workflows/hijri-isbat-reminder.yml`
+  - `.github/workflows/methods-sync.yml`
+  - `.github/workflows/ms-store.yml`
+  - `.github/workflows/namazvakti-dataset.yml`
+  - `.github/workflows/namazvakti-years.yml`
+  - `.github/workflows/national-tables.yml`
+  - `.github/workflows/native.yml`
+  - `.github/workflows/reuse-check.yml`
+  - `.github/workflows/winget.yml`
+
+**Lesson:** _(unfilled)_
