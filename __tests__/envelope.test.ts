@@ -461,3 +461,84 @@ describe('a file shaped like an envelope but wrong inside (security review, Dec 
     expect(result.ok && result.senderName).toBeUndefined();
   });
 });
+
+describe('a file is bound to its sender (security review, Dec 2026)', () => {
+  // A, B and C have all accepted each other. C holds the content key of
+  // everything A sends — that is what being a recipient means.
+  async function threeDevices() {
+    const a = device();
+    const b = device();
+    const c = device();
+    const fromA = throughDisk(
+      await seal({ json: PAYLOAD, senderSecretKey: a.secretKey, senderPublicKey: a.publicKey, senderName: 'A', recipients: [b.publicKey, c.publicKey] }),
+    ) as Envelope;
+    const asB = (e: unknown) => open({ envelope: e, mySecretKey: b.secretKey, myPublicKey: b.publicKey });
+    return { a, b, c, fromA, asB };
+  }
+  /** What C can do: open A's file for its content key, and seal another body under it. */
+  function bodyByC(fromA: Envelope, c: ReturnType<typeof device>, a: ReturnType<typeof device>, json: string) {
+    const mine = fromA.keys.find(k => k.to === toBase64(c.publicKey))!;
+    const contentKey = nacl.box.open(fromBase64(mine.key), fromBase64(mine.nonce), a.publicKey, c.secretKey)!;
+    const nonce = new Uint8Array(nodeRandomBytes(nacl.secretbox.nonceLength));
+    return { nonce: toBase64(nonce), body: toBase64(nacl.secretbox(new TextEncoder().encode(json), nonce, contentKey)) };
+  }
+  const FORGED = JSON.stringify({ format: 'mihrab.snapshot', data: { journal: [] }, forged: true });
+
+  it('opens as bound, and says so', async () => {
+    const { fromA, asB } = await threeDevices();
+    const result = asB(fromA);
+    expect(result.ok && result.bound).toBe(true);
+    expect(fromA.keys.every(k => typeof k.bind === 'string' && typeof k.bn === 'string')).toBe(true);
+  });
+
+  it('refuses another recipient’s body under the sender’s own wrapped keys', async () => {
+    const { a, c, fromA, asB } = await threeDevices();
+    const forged = { ...fromA, ...bodyByC(fromA, c, a, FORGED) };
+    // Without the binding this is exactly the file B would have opened as A's.
+    const unbound = { ...forged, keys: forged.keys.map(({ bind: _b, bn: _n, ...k }) => k) };
+    const stripped = asB(unbound);
+    expect(stripped.ok && stripped.json).toBe(FORGED);
+    expect(stripped.ok && stripped.bound).toBe(false);
+    // With it, it is not A's file.
+    expect(asB(forged)).toEqual({ ok: false, reason: 'undecryptable' });
+  });
+
+  it.each([
+    ['the name it goes by', (e: Envelope) => { e.sender.name = 'Someone else'; }],
+    ['when it says it was written', (e: Envelope) => { e.createdAt = '2031-01-01T00:00:00.000Z'; }],
+    ['a name added where there was none', (e: Envelope) => { delete e.sender.name; e.sender.name = 'x'; }],
+  ])('refuses a file with %s changed', async (_what, change) => {
+    const { fromA, asB } = await threeDevices();
+    change(fromA);
+    expect(asB(fromA)).toEqual({ ok: false, reason: 'undecryptable' });
+  });
+
+  it('refuses a binding moved from another of the sender’s files', async () => {
+    const { a, b, fromA, asB } = await threeDevices();
+    const other = throughDisk(
+      await seal({ json: FORGED, senderSecretKey: a.secretKey, senderPublicKey: a.publicKey, senderName: 'A', recipients: [b.publicKey] }),
+    ) as Envelope;
+    const mineInOther = other.keys[0];
+    const moved = { ...fromA, keys: fromA.keys.map(k => (k.to === mineInOther.to ? { ...k, bind: mineInOther.bind, bn: mineInOther.bn } : k)) };
+    expect(asB(moved)).toEqual({ ok: false, reason: 'undecryptable' });
+  });
+
+  it.each([
+    ['half a binding', (k: Record<string, unknown>) => { delete k.bn; }],
+    ['a binding of the wrong length', (k: Record<string, unknown>) => { k.bind = 'AAAA'; }],
+    ['a binding that is not text', (k: Record<string, unknown>) => { k.bind = 5; }],
+  ])('refuses %s, and does not throw', async (_what, breakIt) => {
+    const { fromA, asB } = await threeDevices();
+    for (const k of fromA.keys) breakIt(k as unknown as Record<string, unknown>);
+    expect(() => asB(fromA)).not.toThrow();
+    expect(asB(fromA)).toEqual({ ok: false, reason: 'undecryptable' });
+  });
+
+  it('still opens a file from a build that did not bind, and says it is not bound', async () => {
+    const { fromA, asB } = await threeDevices();
+    const old = { ...fromA, keys: fromA.keys.map(({ bind: _b, bn: _n, ...k }) => k) };
+    const result = asB(old);
+    expect(result.ok && result.json).toBe(PAYLOAD);
+    expect(result.ok && result.bound).toBe(false);
+  });
+});

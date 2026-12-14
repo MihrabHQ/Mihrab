@@ -59,6 +59,12 @@ export type SealedKey = {
   to: string;
   nonce: string;
   key: string;
+  /**
+   * The whole file, bound to its sender — see `bindingDigest`. Absent on a
+   * file written by a build before this existed.
+   */
+  bn?: string;
+  bind?: string;
 };
 
 export type Envelope = {
@@ -73,7 +79,14 @@ export type Envelope = {
 };
 
 export type OpenResult =
-  | { ok: true; senderPublicKey: Uint8Array; senderName?: string; json: string }
+  | {
+      ok: true;
+      senderPublicKey: Uint8Array;
+      senderName?: string;
+      json: string;
+      /** The file carried its sender's binding, and it held (`bindingDigest`). */
+      bound: boolean;
+    }
   | { ok: false; reason: OpenError };
 
 export type OpenError =
@@ -106,7 +119,20 @@ export async function seal(input: {
     contentKey,
   );
 
-  const keys: SealedKey[] = [];
+  const envelope: Envelope = {
+    format: ENVELOPE_FORMAT,
+    version: ENVELOPE_VERSION,
+    createdAt: (input.now ?? new Date()).toISOString(),
+    sender: {
+      pk: toBase64(input.senderPublicKey),
+      ...(input.senderName ? { name: input.senderName } : {}),
+    },
+    keys: [],
+    nonce: toBase64(bodyNonce),
+    body: toBase64(body),
+  };
+  const digest = bindingDigest(envelope);
+
   for (const recipient of input.recipients) {
     if (recipient.length !== nacl.box.publicKeyLength) continue;
     const nonce = await randomBytes(nacl.box.nonceLength);
@@ -116,25 +142,63 @@ export async function seal(input: {
       recipient,
       input.senderSecretKey,
     );
-    keys.push({
+    const bindNonce = await randomBytes(nacl.box.nonceLength);
+    envelope.keys.push({
       to: toBase64(recipient),
       nonce: toBase64(nonce),
       key: toBase64(sealed),
+      bn: toBase64(bindNonce),
+      bind: toBase64(nacl.box(digest, bindNonce, recipient, input.senderSecretKey)),
     });
   }
 
-  return {
-    format: ENVELOPE_FORMAT,
-    version: ENVELOPE_VERSION,
-    createdAt: (input.now ?? new Date()).toISOString(),
-    sender: {
-      pk: toBase64(input.senderPublicKey),
-      ...(input.senderName ? { name: input.senderName } : {}),
-    },
-    keys,
-    nonce: toBase64(bodyNonce),
-    body: toBase64(body),
-  };
+  return envelope;
+}
+
+/**
+ * ── WHO WROTE THIS FILE, AND NOT ONLY WHO COULD READ IT ───────────────
+ *
+ * The body is sealed under one content key, and that key is wrapped for
+ * each recipient with `box` — which authenticates the WRAPPING as the
+ * sender's. But every recipient then holds the content key, and nothing
+ * tied the body to the wrapping: a device the user had accepted could
+ * take a file from another, keep the wrapped keys as they were (they are
+ * genuinely the sender's), and put a body of its own under the same
+ * content key. Every other device would open it as the first one's
+ * (security review, December 2026; SECURITY.md).
+ *
+ * So the sender also says, to each recipient separately and under the
+ * same `box` that only the two of them can make, WHAT the file is: a
+ * digest of everything in it that is not per-recipient — who it says it
+ * is from and under what name, when, and the sealed body with its nonce.
+ * Change any of those and the digest the recipient computes is no longer
+ * the one the sender boxed for it.
+ *
+ * No new key and no new primitive: `box` (X25519, XSalsa20-Poly1305) and
+ * `hash` (SHA-512), both TweetNaCl's. The fields are joined as a JSON
+ * array of strings, so no choice of field values can make two different
+ * files digest alike.
+ *
+ * A file from a build before this has no binding, and is still opened —
+ * `bound: false` — so devices on different versions go on syncing. What
+ * stops the binding simply being cut off a newer file is the reader:
+ * once a device has sent one bound file, an unbound one in its name is
+ * refused (`folderSync.ts`, `peers.ts`).
+ */
+export function bindingDigest(e: Envelope): Uint8Array {
+  return nacl.hash(
+    utf8Encode(
+      JSON.stringify([
+        String(e.format),
+        String(e.version),
+        String(e.createdAt),
+        String(e.sender.pk),
+        typeof e.sender.name === 'string' ? e.sender.name : '',
+        String(e.nonce),
+        String(e.body),
+      ]),
+    ),
+  );
 }
 
 /**
@@ -187,6 +251,7 @@ export function open(input: {
   // the cipher still throws is this file's failure and no one else's.
   let senderPublicKey: Uint8Array;
   let plain: Uint8Array | null;
+  let bound = false;
   try {
     if (typeof forUs.key !== 'string' || typeof forUs.nonce !== 'string') {
       return { ok: false, reason: 'undecryptable' };
@@ -208,6 +273,21 @@ export function open(input: {
       return { ok: false, reason: 'undecryptable' };
     }
     plain = nacl.secretbox.open(fromBase64(e.body), bodyNonce, contentKey);
+    // The sender's word for what this file is (`bindingDigest`). Present
+    // and wrong is a file that was changed after its sender sealed it.
+    if (forUs.bind !== undefined || forUs.bn !== undefined) {
+      if (typeof forUs.bind !== 'string' || typeof forUs.bn !== 'string') {
+        return { ok: false, reason: 'undecryptable' };
+      }
+      const bindNonce = fromBase64(forUs.bn);
+      const sealedDigest = fromBase64(forUs.bind);
+      if (bindNonce.length !== nacl.box.nonceLength || sealedDigest.length !== nacl.hash.hashLength + nacl.box.overheadLength) {
+        return { ok: false, reason: 'undecryptable' };
+      }
+      const said = nacl.box.open(sealedDigest, bindNonce, senderPublicKey, input.mySecretKey);
+      if (!said || !nacl.verify(said, bindingDigest(e))) return { ok: false, reason: 'undecryptable' };
+      bound = true;
+    }
   } catch {
     return { ok: false, reason: 'undecryptable' };
   }
@@ -218,5 +298,6 @@ export function open(input: {
     senderPublicKey,
     senderName: typeof e.sender.name === 'string' ? e.sender.name : undefined,
     json: utf8Decode(plain),
+    bound,
   };
 }

@@ -441,6 +441,37 @@ describe('a prayer logged on A', () => {
     expect(journalOf('B')).toHaveLength(1);
   });
 
+  it('refuses a file in a device’s name without its binding, once that device has sent a bound one (security review, Dec 2026)', async () => {
+    const folder = memoryFolder();
+    await pairBFromAAndAccept(folder);
+    await as('B', () => syncWithFolder(folder));
+    await as('A', () => syncWithFolder(folder));
+    // B reads A's bound file: from now on A is known to bind.
+    expect((await as('B', () => syncWithFolder(folder))).read).toBe(1);
+    const peersOfB = await as('B', () => listPeers());
+    expect(peersOfB.map(p => p.binds)).toEqual([true]);
+
+    // The same file with the binding cut off — what another accepted
+    // device, holding its content key, would have to do to rewrite it.
+    const nameOfA = syncFileNameFor(await publicKeyOf('A'));
+    const bound = JSON.parse(folder.files.get(nameOfA)!);
+    const cut = { ...bound, keys: bound.keys.map(({ bind: _b, bn: _n, ...k }: Record<string, unknown>) => k) };
+    folder.files.set(nameOfA, JSON.stringify(cut));
+    const round = await as('B', () => syncWithFolder(folder));
+    expect(round.read).toBe(0);
+
+    expect(journalOf('B')).toHaveLength(0);
+
+    // A's next file of its own, bound as ever: read as before.
+    mockDevices.A.secure.set(
+      JOURNAL_KEY,
+      JSON.stringify([{ date: '2026-08-22', prayer: 'Fajr', status: 'on-time', loggedAt: '2026-08-22T03:10:00.000Z' }]),
+    );
+    await as('A', () => syncWithFolder(folder));
+    expect((await as('B', () => syncWithFolder(folder))).read).toBe(1);
+    expect(journalOf('B')).toHaveLength(1);
+  });
+
   it('does not duplicate it when the same file is read again', async () => {
     const folder = memoryFolder();
     await pairBFromAAndAccept(folder);

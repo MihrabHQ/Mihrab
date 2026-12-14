@@ -62,7 +62,7 @@ import { encode, KEY_BYTES } from './pairingCode';
 import { fromBase64, toBase64 } from './secureRandom';
 import { getDeviceIdentity } from './deviceIdentity';
 import { getDeviceName } from './deviceName';
-import { forgetPeer, isTrustedPeer, listPeers, notePeerSeen, recipientKeys } from './peers';
+import { forgetPeer, isTrustedPeer, listPeers, notePeerBinds, notePeerSeen, peerBinds, recipientKeys } from './peers';
 import { listRemovals } from './removedPeers';
 import { open, seal } from './envelope';
 import { quiet } from '../utils/quiet';
@@ -408,6 +408,26 @@ export async function syncWithFolder(
       });
       if ((await listPeers()).length > before) learned++;
       skipped.pending++;
+      continue;
+    }
+
+    // ── ITS OWN FILE, OR SOMEBODY'S IN ITS NAME ────────────────────────
+    //
+    // A device on a current build binds every file to itself
+    // (`envelope.ts`, `bindingDigest`); one on an older build cannot, and
+    // is still read. Once a device has sent a bound file, though, an
+    // unbound one in its name is not its own — another accepted device
+    // holding the content key could have written it — and is left alone,
+    // before its removals or its record are acted on.
+    if (result.bound) {
+      try {
+        await notePeerBinds(from);
+      } catch (quietError) {
+        quiet('sync/folderSync', quietError);
+        // Not remembered this round; the file itself is still good.
+      }
+    } else if (await peerBinds(from)) {
+      skipped.unreadable++;
       continue;
     }
 

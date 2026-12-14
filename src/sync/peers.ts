@@ -116,6 +116,14 @@ export type Peer = {
    * way round.
    */
   pending?: boolean;
+  /**
+   * This device has sent a file bound to it (`envelope.ts`,
+   * `bindingDigest`). From then on a file in its name WITHOUT the binding
+   * is not its file: a build that binds does not stop, and the only thing
+   * that removes a binding is someone else rewriting the file. Never
+   * unset; a device removed and paired again starts over.
+   */
+  binds?: boolean;
 };
 
 /**
@@ -181,6 +189,7 @@ function coerce(value: unknown): Peer[] {
       ...(typeof r.dataAt === 'string' ? { dataAt: r.dataAt } : {}),
       via: r.via === 'code' ? 'code' : 'announced',
       ...(r.pending === true ? { pending: true } : {}),
+      ...(r.binds === true ? { binds: true } : {}),
     });
   }
   return out.slice(0, MAX_PEERS);
@@ -441,6 +450,20 @@ export async function acceptPeer(pk: string): Promise<boolean> {
 /** Whether `pk` is a device this one trusts: paired, and not pending. */
 export async function isTrustedPeer(pk: string): Promise<boolean> {
   return (await listPeers()).some(p => p.pk === pk && !p.pending);
+}
+
+/** Whether `pk` has ever sent a bound file: an unbound one is then not its own. */
+export async function peerBinds(pk: string): Promise<boolean> {
+  return (await listPeers()).some(p => p.pk === pk && p.binds === true);
+}
+
+/** Remember that `pk` binds its files. Written once; a no-op after that. */
+export function notePeerBinds(pk: string): Promise<boolean> {
+  return mutate(peers => {
+    const existing = peers.find(p => p.pk === pk);
+    if (!existing || existing.pending || existing.binds) return { peers, result: false };
+    return { peers: peers.map(p => (p.pk === pk ? { ...p, binds: true } : p)), result: true };
+  });
 }
 
 /** Rename a peer locally. Never sent anywhere; this device's label for it. */
