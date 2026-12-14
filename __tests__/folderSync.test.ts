@@ -407,6 +407,40 @@ describe('a prayer logged on A', () => {
     });
   });
 
+  it('still arrives when a malformed file sits in the folder beside it (security review, Dec 2026)', async () => {
+    const folder = memoryFolder();
+    await pairBFromAAndAccept(folder);
+    mockDevices.A.secure.set(
+      JOURNAL_KEY,
+      JSON.stringify([{ date: '2026-08-22', prayer: 'Fajr', status: 'on-time', loggedAt: '2026-08-22T03:10:00.000Z' }]),
+    );
+    await as('B', () => syncWithFolder(folder));
+    await as('A', () => syncWithFolder(folder));
+
+    // Every real file, copied under a name read BEFORE it, with a sender
+    // key and a wrapped key of the wrong length: TweetNaCl throws on
+    // those. And one that is an envelope only in outline.
+    const before = [...folder.files.entries()];
+    const real = before.filter(([name]) => isSyncFileName(name));
+    expect(real.length).toBeGreaterThan(0);
+    folder.files.clear();
+    real.forEach(([, text], n) => {
+      const broken = JSON.parse(text);
+      for (const k of broken.keys) k.key = 'AAAA';
+      broken.sender.pk = 'AAAA';
+      folder.files.set(`${SYNC_FILE_PREFIX}0000broken${n}.sync.json`, JSON.stringify(broken));
+    });
+    folder.files.set(
+      `${SYNC_FILE_PREFIX}0000outline.sync.json`,
+      JSON.stringify({ format: JSON.parse(real[0][1]).format, version: 1, body: 1, nonce: [], keys: 'x', sender: { pk: 3 } }),
+    );
+    for (const [name, text] of before) folder.files.set(name, text);
+
+    const roundB = await as('B', () => syncWithFolder(folder));
+    expect(roundB.read).toBe(1);
+    expect(journalOf('B')).toHaveLength(1);
+  });
+
   it('does not duplicate it when the same file is read again', async () => {
     const folder = memoryFolder();
     await pairBFromAAndAccept(folder);

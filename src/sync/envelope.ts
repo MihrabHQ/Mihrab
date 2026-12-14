@@ -169,33 +169,54 @@ export function open(input: {
     return { ok: false, reason: 'unsupported-version' };
   }
 
-  const senderPublicKey = fromBase64(e.sender.pk);
   const mine = toBase64(input.myPublicKey);
   // Our own file, seen while reading the folder we just wrote to.
   if (e.sender.pk === mine) return { ok: false, reason: 'from-ourselves' };
 
-  const forUs = e.keys.find(k => k?.to === mine);
+  const forUs = e.keys.find(k => k != null && typeof k === 'object' && k.to === mine);
   if (!forUs) return { ok: false, reason: 'not-for-us' };
 
-  const contentKey = nacl.box.open(
-    fromBase64(forUs.key),
-    fromBase64(forUs.nonce),
-    senderPublicKey,
-    input.mySecretKey,
-  );
-  if (!contentKey) return { ok: false, reason: 'undecryptable' };
-
-  const plain = nacl.secretbox.open(
-    fromBase64(e.body),
-    fromBase64(e.nonce),
-    contentKey,
-  );
+  // ── A FILE IN THE FOLDER IS ANYBODY'S ─────────────────────────────────
+  //
+  // Whoever can write to the folder can leave a file shaped like an
+  // envelope with a key of the wrong length or a number where a string
+  // belongs, and TweetNaCl THROWS on a key or nonce of the wrong size.
+  // Thrown from here, that ended the whole round: every device's file
+  // after the bad one went unread (security review, December 2026). So
+  // every field is measured before it reaches the cipher, and anything
+  // the cipher still throws is this file's failure and no one else's.
+  let senderPublicKey: Uint8Array;
+  let plain: Uint8Array | null;
+  try {
+    if (typeof forUs.key !== 'string' || typeof forUs.nonce !== 'string') {
+      return { ok: false, reason: 'undecryptable' };
+    }
+    senderPublicKey = fromBase64(e.sender.pk);
+    const wrapped = fromBase64(forUs.key);
+    const wrapNonce = fromBase64(forUs.nonce);
+    const bodyNonce = fromBase64(e.nonce);
+    if (
+      senderPublicKey.length !== nacl.box.publicKeyLength ||
+      wrapNonce.length !== nacl.box.nonceLength ||
+      wrapped.length !== nacl.secretbox.keyLength + nacl.box.overheadLength ||
+      bodyNonce.length !== nacl.secretbox.nonceLength
+    ) {
+      return { ok: false, reason: 'undecryptable' };
+    }
+    const contentKey = nacl.box.open(wrapped, wrapNonce, senderPublicKey, input.mySecretKey);
+    if (!contentKey || contentKey.length !== nacl.secretbox.keyLength) {
+      return { ok: false, reason: 'undecryptable' };
+    }
+    plain = nacl.secretbox.open(fromBase64(e.body), bodyNonce, contentKey);
+  } catch {
+    return { ok: false, reason: 'undecryptable' };
+  }
   if (!plain) return { ok: false, reason: 'undecryptable' };
 
   return {
     ok: true,
     senderPublicKey,
-    senderName: e.sender.name,
+    senderName: typeof e.sender.name === 'string' ? e.sender.name : undefined,
     json: utf8Decode(plain),
   };
 }

@@ -359,11 +359,19 @@ export async function syncWithFolder(
       continue;
     }
 
-    const result = open({
-      envelope: parsed,
-      mySecretKey: me.secretKey,
-      myPublicKey: me.publicKey,
-    });
+    // `open` names every failure it knows; one it does not is still this
+    // file's alone, and the devices after it in the folder are read.
+    let result: ReturnType<typeof open>;
+    try {
+      result = open({
+        envelope: parsed,
+        mySecretKey: me.secretKey,
+        myPublicKey: me.publicKey,
+      });
+    } catch (quietError) {
+      quiet('sync/folderSync', quietError);
+      result = { ok: false, reason: 'undecryptable' };
+    }
     if (!result.ok) {
       if (result.reason === 'not-for-us') skipped.notForUs++;
       else if (result.reason === 'undecryptable') skipped.unreadable++;

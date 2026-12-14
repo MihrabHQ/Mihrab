@@ -414,3 +414,50 @@ describe('the shape on disk', () => {
     expect(onDisk).toContain(toBase64(a.publicKey));
   });
 });
+
+describe('a file shaped like an envelope but wrong inside (security review, Dec 2026)', () => {
+  // TweetNaCl throws on a key or nonce of the wrong size. A file anyone
+  // with the folder can write must never throw out of `open`.
+  async function sealed() {
+    const a = device();
+    const b = device();
+    const envelope = throughDisk(
+      await seal({ json: PAYLOAD, senderSecretKey: a.secretKey, senderPublicKey: a.publicKey, recipients: [b.publicKey] }),
+    ) as Record<string, any>;
+    const openIt = (e: unknown) => open({ envelope: e, mySecretKey: b.secretKey, myPublicKey: b.publicKey });
+    return { envelope, openIt };
+  }
+  const short = toBase64(new Uint8Array(5));
+
+  const breakages: Array<[string, (e: Record<string, any>) => void]> = [
+    ['a sender key of the wrong length', e => { e.sender.pk = short; }],
+    ['a wrap nonce of the wrong length', e => { e.keys[0].nonce = short; }],
+    ['a wrapped key of the wrong length', e => { e.keys[0].key = short; }],
+    ['a body nonce of the wrong length', e => { e.nonce = short; }],
+    ['a number where the wrapped key belongs', e => { e.keys[0].key = 7; }],
+    ['an object where the wrap nonce belongs', e => { e.keys[0].nonce = {}; }],
+    ['a body that is not base64', e => { e.body = '%%%not base64%%%'; }],
+    ['an empty body', e => { e.body = ''; }],
+  ];
+  it.each(breakages)('%s is undecryptable, not an exception', async (_name, breakIt) => {
+    const { envelope, openIt } = await sealed();
+    breakIt(envelope);
+    let result: ReturnType<typeof open> | undefined;
+    expect(() => { result = openIt(envelope); }).not.toThrow();
+    expect(result).toEqual({ ok: false, reason: 'undecryptable' });
+  });
+
+  it('skips junk in the recipient list and still opens what is ours', async () => {
+    const { envelope, openIt } = await sealed();
+    envelope.keys.unshift(null, 3, 'x', { to: 9 });
+    const result = openIt(envelope);
+    expect(result.ok).toBe(true);
+  });
+
+  it('does not hand on a sender name that is not text', async () => {
+    const { envelope, openIt } = await sealed();
+    envelope.sender.name = { toString: 'x' };
+    const result = openIt(envelope);
+    expect(result.ok && result.senderName).toBeUndefined();
+  });
+});
