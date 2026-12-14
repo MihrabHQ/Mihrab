@@ -87,6 +87,7 @@ import {
 } from './riwayat';
 import { BasmalahRow, SurahBandRow } from './mushafOrnaments';
 import { drawableWord } from './maddaWajibFallback';
+import { skeleton } from './juzCheck';
 import type { AyahRef } from './MushafTextPage';
 
 /**
@@ -526,6 +527,16 @@ export function advancingLength(text: string): number {
   return text.replace(MARKS, '').length;
 }
 
+const squeeze = (text: string) => skeleton(text).replace(/\s+/g, '');
+// "In the name of Allah": enough to tell it from "al-ḥamdu li-llāh", and
+// short of al-Raḥmān, whose alif some spellings write and some do not.
+const BASMALAH_SKELETON = squeeze('بسم الله');
+
+/** Whether an ayah's text begins with the basmalah, however it is spelled. */
+export function opensWithBasmalah(text: string | undefined): boolean {
+  return !!text && squeeze(text).startsWith(BASMALAH_SKELETON);
+}
+
 export type UnicodePageBlock =
   | { kind: 'surah'; surah: number }
   | { kind: 'basmalah' }
@@ -570,10 +581,16 @@ export function unicodePageBlocks(
     if (ayah === 1) {
       run = null;
       blocks.push({ kind: 'surah', surah });
-      // Al-Fātiḥah counts the basmalah as its first ayah, so drawing one
-      // above it would print it twice; al-Tawbah has none at all. Every
-      // other surah opens with it, unnumbered, under the band.
-      if (surah !== 1 && surah !== 9) blocks.push({ kind: 'basmalah' });
+      // Al-Tawbah has no basmalah. Al-Fātiḥah has one in every reading,
+      // but only some counts number it: where its first ayah IS the
+      // basmalah (Ḥafṣ, Shuʿbah, Ibn Kathīr's two) drawing another above
+      // it would print it twice; where the first ayah is "al-ḥamdu
+      // li-llāh" (Warsh, Qālūn, Abū ʿAmr's two) the print sets it
+      // unnumbered under the band like any other surah's. Every other
+      // surah opens with it, unnumbered, under the band.
+      if (surah !== 9 && (surah !== 1 || !opensWithBasmalah(text['1:1']))) {
+        blocks.push({ kind: 'basmalah' });
+      }
     }
     const body = text[`${surah}:${ayah}`];
     if (body) {

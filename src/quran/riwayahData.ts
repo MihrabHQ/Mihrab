@@ -417,6 +417,8 @@ export function _setRiwayahDataForTests(
   dataset: RiwayahDataset,
   /** The family a downloaded font would have been registered as. */
   fontFamily?: string,
+  /** What the download weighed, as its provenance records it. */
+  bytes = 0,
 ): void {
   pageCache.set(id, {
     pages: dataset.pages,
@@ -431,7 +433,7 @@ export function _setRiwayahDataForTests(
     at: new Date(0).toISOString(),
     ayahs: Object.keys(dataset.text).length,
     pages: dataset.pages.length,
-    bytes: 0,
+    bytes,
   });
   hydrated = true;
   publish();

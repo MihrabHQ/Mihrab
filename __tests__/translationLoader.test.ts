@@ -131,7 +131,7 @@ describe('nothing reads a translation during a render any more', () => {
     // it has been sent.
     const src = read('src/quran/mushaf/AyahActionSheet.tsx');
     expect(src).toMatch(
-      /const text =\s*\n?\s*translation \|\|\s*\n?\s*\(await getAyahTranslation\(/,
+      /const text =\s*\n?\s*translation \|\|\s*\n?\s*\(await hafsTranslation\(/,
     );
   });
 });

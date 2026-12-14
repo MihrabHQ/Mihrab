@@ -96,6 +96,29 @@ export function hafsSpan(
 }
 
 /**
+ * The Ḥafṣ ayahs whose MEANING this ayah is: what its translation, tafsir
+ * and word meanings are keyed by.
+ *
+ * Every translation and tafsir the app reads is numbered by the Ḥafṣ
+ * count, so asking for the reader's own "ayah n" in a riwayah that
+ * divides the text differently gives the meaning of the ayah next to it:
+ * al-Dūrī's al-Fātiḥah 1:3 is "māliki yawmi al-dīn", Ḥafṣ 1:4, and Warsh's
+ * and al-Dūrī's al-Baqarah 2:1 is Ḥafṣ 1 and 2 together. This is
+ * `hafsSpan` but for one case: al-Fātiḥah's first ayah in a count that
+ * does not number the basmalah is RECITED in files 1–2, yet is only
+ * "al-ḥamdu li-llāh" — its meaning is Ḥafṣ 2's alone.
+ */
+export function meaningSpan(
+  riwayah: RiwayahId,
+  surah: number,
+  ayah: number,
+): HafsSpan {
+  const [first, last] = hafsSpan(riwayah, surah, ayah);
+  if (surah === 1 && first === 1 && last > 1) return [2, last];
+  return [first, last];
+}
+
+/**
  * The files to queue for an ayah.
  *
  * `afterPrevious` says the ayah before it in the surah was queued just

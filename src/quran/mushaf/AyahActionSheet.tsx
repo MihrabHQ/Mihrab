@@ -34,6 +34,7 @@ import { useReadingText } from '../../hooks/useReadingText';
 import { TextSizeStepper } from '../../components/ui';
 import { bundledSurahArabic, findSurah, loadSurah } from '../quran';
 import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../riwayat';
+import { meaningSpan } from '../riwayahAudio';
 import { riwayahAyahText } from '../riwayahData';
 import {
   findTranslationEdition,
@@ -268,6 +269,37 @@ function StepChevron({ color, back }: { color: ColorValue; back: boolean }) {
   );
 }
 
+
+/** Ḥafṣ āyahs `from`–`to` of a translation, as one passage. */
+async function hafsTranslation(
+  edition: string,
+  surah: number,
+  from: number,
+  to: number,
+): Promise<string> {
+  const parts: string[] = [];
+  for (let a = from; a <= to; a++) parts.push(await getAyahTranslation(edition, surah, a));
+  return parts.filter(Boolean).join(' ');
+}
+
+/**
+ * Ḥafṣ āyahs `from`–`to` of a tafsir, as one passage. A commentary that
+ * covers both (#162) is given once, not twice.
+ */
+async function hafsTafsir(
+  edition: string,
+  surah: number,
+  from: number,
+  to: number,
+): Promise<string | null> {
+  const parts: string[] = [];
+  for (let a = from; a <= to; a++) {
+    const text = await loadTafsir(edition, surah, a);
+    if (text && !parts.includes(text)) parts.push(text);
+  }
+  return parts.length ? parts.join('\n\n') : null;
+}
+
 export function AyahActionSheet({
   onMemorise,
   visible,
@@ -361,6 +393,9 @@ export function AyahActionSheet({
   // in plain Unicode under tajwīd-coloured page fonts, and its Tajweed
   // tab looked for Warsh's rules and found none.
   const shownRiwayah = resolveRiwayah(state.prefs.riwayah);
+  // The Ḥafṣ āyahs whose translation, tafsir and word meanings are this
+  // āyah's — not "the reader's n" in another count (`meaningSpan`).
+  const [hafsFrom, hafsTo] = meaningSpan(shownRiwayah, surah, ayah);
   /**
    * THE ĀYAH'S TEXT ON THE FIRST FRAME, WHERE IT IS ALREADY IN MEMORY.
    *
@@ -620,7 +655,7 @@ export function AyahActionSheet({
     setTafsirLoading(true);
     setTafsirText(null);
     setTafsirExpanded(false);
-    void loadTafsir(tafsirEdition.id, surah, ayah).then(text => {
+    void hafsTafsir(tafsirEdition.id, surah, hafsFrom, hafsTo).then(text => {
       if (cancelled) return;
       setTafsirLoading(false);
       setTafsirText(text);
@@ -628,7 +663,7 @@ export function AyahActionSheet({
     return () => {
       cancelled = true;
     };
-  }, [visible, tafsirOpen, tafsirEdition.id, surah, ayah]);
+  }, [visible, tafsirOpen, tafsirEdition.id, surah, hafsFrom, hafsTo]);
 
   useEffect(() => {
     setWordMeaningsOpen(false);
@@ -637,7 +672,10 @@ export function AyahActionSheet({
     let cancelled = false;
     void (async () => {
       const here = await hasWordMeanings(surah);
-      const list = here ? await wordMeaningsFor(surah, ayah) : [];
+      const list: Awaited<ReturnType<typeof wordMeaningsFor>> = [];
+      if (here) {
+        for (let a = hafsFrom; a <= hafsTo; a++) list.push(...(await wordMeaningsFor(surah, a)));
+      }
       if (cancelled) return;
       setWordMeaningsHere(here);
       setWordMeanings(list);
@@ -646,7 +684,7 @@ export function AyahActionSheet({
       cancelled = true;
     };
     // `wordMeaningsDownloading` flips to false when the run ends — look again.
-  }, [visible, wordMeaningsOffered, wordMeaningsDownloading, surah, ayah]);
+  }, [visible, wordMeaningsOffered, wordMeaningsDownloading, surah, hafsFrom, hafsTo]);
 
   const meta = findSurah(surah);
   /**
@@ -676,7 +714,7 @@ export function AyahActionSheet({
     if (!visible) return;
     let cancelled = false;
     setTranslation('');
-    getAyahTranslation(edition, surah, ayah)
+    hafsTranslation(edition, surah, hafsFrom, hafsTo)
       .then(text => {
         if (!cancelled) setTranslation(text);
       })
@@ -686,7 +724,7 @@ export function AyahActionSheet({
     return () => {
       cancelled = true;
     };
-  }, [visible, edition, surah, ayah]);
+  }, [visible, edition, surah, hafsFrom, hafsTo]);
   const starred = isStarred(state, surah, ayah);
   const bookmark = findBookmark(state, surah, ayah);
   // The colours already on OTHER ayahs — one bookmark each (`addBookmark`).
@@ -778,7 +816,7 @@ export function AyahActionSheet({
     // is in the cache, which by this point it almost always is.
     const text =
       translation ||
-      (await getAyahTranslation(edition, surah, ayah).catch(() => ''));
+      (await hafsTranslation(edition, surah, hafsFrom, hafsTo).catch(() => ''));
     try {
       await Share.share({
         message: ayahShareText({ arabic, translation: text, reference }),
@@ -833,7 +871,7 @@ export function AyahActionSheet({
   const shareWithTafsir = async () => {
     const text =
       tafsirText ??
-      (await loadTafsir(tafsirEdition.id, surah, ayah).catch(() => null));
+      (await hafsTafsir(tafsirEdition.id, surah, hafsFrom, hafsTo).catch(() => null));
     if (!text) {
       setQuranPrefs({ ayahSheetPanel: 'tafsir' });
       return;

@@ -614,8 +614,9 @@ export function QuranDownloadsContent() {
           notification lead (`OngoingDownloads`). */}
       <OngoingDownloads download={download} />
 
-      {/* "Nothing downloaded yet" is not said over a list of downloaded hadith. */}
-      {items.length > 0 || loading || hadithBytes(hadithPacks) === 0 ? (
+      {/* "Nothing downloaded yet" is not said over a list of downloaded
+          hadith, or over muṣḥafs installed in the section below. */}
+      {items.length > 0 || loading || (hadithBytes(hadithPacks) === 0 && riwayahBytes === 0) ? (
         <SettingsGroup title={t('downloads.groupOnDevice', 'On this device')}>
           {items.length > 0 ? (
             items

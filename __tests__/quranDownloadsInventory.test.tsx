@@ -118,6 +118,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QuranDownloadsContent } from '../src/screens/QuranDownloadsScreen';
 import { MUSHAF_TOTAL_PAGES } from '../src/quran/mushafImages';
+import {
+  _resetRiwayahDataCacheForTests,
+  _setRiwayahDataForTests,
+} from '../src/quran/riwayahData';
 
 const FONT_BYTES = 300_000;
 
@@ -201,6 +205,26 @@ test('the retired image store is listed on its own so it can be reclaimed', asyn
   expect(body).not.toContain('Nothing downloaded yet');
   // The whole tree, render cache included — not just the versioned pages.
   expect(body).toMatch(/Total on device: 4\.8 MB/);
+});
+
+test('an installed riwayah is not reported as an empty device', async () => {
+  _setRiwayahDataForTests(
+    'duri',
+    {
+      pages: [{ page: 1, juz: 1, start: { surah: 1, ayah: 1 }, end: null }],
+      surahs: [],
+      ayahCounts: [7],
+      text: { '1:1': 'ٱلۡحَمۡدُ لِلَّهِ' },
+    } as unknown as Parameters<typeof _setRiwayahDataForTests>[1],
+    undefined,
+    1_700_000,
+  );
+  try {
+    const body = text(await render());
+    expect(body).not.toContain('Nothing downloaded yet');
+  } finally {
+    _resetRiwayahDataCacheForTests();
+  }
 });
 
 test('an empty device still says so', async () => {

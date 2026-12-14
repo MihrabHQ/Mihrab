@@ -39,6 +39,12 @@ def spans(path):
             assert h == list(range(h[0], h[-1] + 1)), (s['id'], a['number'], h)
             rows.append(h)
         out[int(s['id'])] = rows
+    # Al-Fatihah's basmalah is recited whether or not the count numbers it.
+    # Warsh's data puts it in ayah 1 (files 1-2); the Duri print's gives
+    # ayah 1 as file 2 alone, and a reader listening to a Hafs recording
+    # then never hears it. Ayah 1 starts at file 1 in every count.
+    if out.get(1) and out[1][0][0] == 2:
+        out[1][0] = [1] + out[1][0]
     return out
 
 

@@ -76,6 +76,7 @@ import {
 import { availableRiwayat, riwayahChoiceExists } from '../src/quran/riwayat';
 import {
   advancingLength,
+  opensWithBasmalah,
   ayahMarkText,
   fitPrintedLine,
   fontBounds,
@@ -172,12 +173,26 @@ describe('what a page holds', () => {
     expect(unicodePageBlocks(1, 'hafs')).toEqual([]);
   });
 
-  it('opens al-Fātiḥah with a band and no basmalah', () => {
-    // Its basmalah IS its first ayah. Drawing one above it would print the
-    // phrase twice on the opening page of the muṣḥaf.
+  it('opens al-Fātiḥah with a band and a basmalah when its first ayah is not the basmalah', () => {
+    // Warsh's al-Fātiḥah 1:1 is "al-ḥamdu li-llāh": the Madani count does
+    // not number the basmalah, but the print sets it, unnumbered, under
+    // the band. (This fixture's 1:1 is placeholder words — not a basmalah.)
     const blocks = unicodePageBlocks(1, 'warsh');
     expect(blocks[0]).toEqual({ kind: 'surah', surah: 1 });
-    expect(blocks.some(b => b.kind === 'basmalah')).toBe(false);
+    expect(blocks[1]).toEqual({ kind: 'basmalah' });
+    expect(blocks.filter(b => b.kind === 'basmalah')).toHaveLength(1);
+  });
+
+  it('knows a first ayah that IS the basmalah from one that is not', () => {
+    // Ḥafṣ, Shuʿbah and Ibn Kathīr's two number it: drawing another above
+    // it would print the phrase twice on the opening page.
+    expect(opensWithBasmalah('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')).toBe(true);
+    expect(opensWithBasmalah('بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ')).toBe(true);
+    expect(opensWithBasmalah('بسم الله الرحمن الرحيم')).toBe(true);
+    // Warsh's and al-Dūrī's, with their Unicode 14 hamzat al-waṣl alifs.
+    expect(opensWithBasmalah('اِ۬لْحَمْدُ لِلهِ رَبِّ اِ۬لْعَٰلَمِينَ')).toBe(false);
+    expect(opensWithBasmalah('اِ۬لۡحَمۡدُ لِلَّهِ رَبِّ اِ۬لۡعَٰلَمِينَ')).toBe(false);
+    expect(opensWithBasmalah(undefined)).toBe(false);
   });
 
   it('opens al-Tawbah with a band and no basmalah', () => {
@@ -287,9 +302,10 @@ describe('fitting a page to its box', () => {
     const blocks = unicodePageBlocks(1, 'warsh');
     const extent = pageExtent(blocks);
     expect(extent.chars).toBeGreaterThan(0);
-    // Al-Fātiḥah opens with a band and no basmalah — one row of furniture.
-    expect(extent.extraRows).toBeGreaterThan(1);
-    expect(extent.extraRows).toBeLessThan(2);
+    // Al-Fātiḥah in Warsh opens with a band and an unnumbered basmalah —
+    // two rows of furniture.
+    expect(extent.extraRows).toBeGreaterThan(2);
+    expect(extent.extraRows).toBeLessThan(3.5);
   });
 });
 

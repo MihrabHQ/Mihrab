@@ -20,6 +20,7 @@ import {
   _resetRiwayahAudioCacheForTests,
   filesOf,
   hafsSpan,
+  meaningSpan,
   riwayahAyahOf,
   sameAyahCount,
 } from '../src/quran/riwayahAudio';
@@ -119,13 +120,45 @@ describe('the ayah count mapping of Abū ʿAmr\'s two and Ibn Kathīr\'s two', (
     expect(sameAyahCount('bazzi', 'hafs')).toBe(false);
   });
 
-  it('maps al-Dūrī\'s and al-Sūsī\'s al-Fātiḥah (1:1 → Ḥafṣ 2, 1:6–1:7 → Ḥafṣ 7)', () => {
+  it('maps al-Dūrī\'s and al-Sūsī\'s al-Fātiḥah (1:1 → Ḥafṣ 1–2, 1:6–1:7 → Ḥafṣ 7)', () => {
+    // Ayah 1 is "al-ḥamdu li-llāh", but the basmalah before it is recited
+    // all the same: it is heard with ayah 1, as in Warsh.
     for (const id of ['duri', 'susi'] as const) {
-      expect(hafsSpan(id, 1, 1)).toEqual([2, 2]);
+      expect(hafsSpan(id, 1, 1)).toEqual([1, 2]);
+      expect(hafsSpan(id, 1, 2)).toEqual([3, 3]);
       expect(hafsSpan(id, 1, 6)).toEqual([7, 7]);
       expect(hafsSpan(id, 1, 7)).toEqual([7, 7]);
       expect(filesOf(id, 1, 7, true)).toEqual([]);
-      expect(recordedAyahs(id, 'hafs', 1, 1, false)).toEqual([2, 2]);
+      expect(recordedAyahs(id, 'hafs', 1, 1, false)).toEqual([1, 2]);
+    }
+  });
+
+  it('gives each ayah the Ḥafṣ meaning it is, not the one with its number', () => {
+    // Ḥafṣ itself, and Shuʿbah, are their own numbers.
+    expect(meaningSpan('hafs', 2, 5)).toEqual([5, 5]);
+    expect(meaningSpan('shubah', 1, 1)).toEqual([1, 1]);
+    for (const id of ['duri', 'susi', 'warsh', 'qalun'] as const) {
+      // "al-ḥamdu li-llāh": not the basmalah recited before it.
+      expect(meaningSpan(id, 1, 1)).toEqual([2, 2]);
+      // "māliki yawmi al-dīn" is Ḥafṣ 4.
+      expect(meaningSpan(id, 1, 3)).toEqual([4, 4]);
+      // Al-Baqarah 2:1 is Ḥafṣ 1 and 2, and every ayah after is one on.
+      expect(meaningSpan(id, 2, 1)).toEqual([1, 2]);
+      expect(meaningSpan(id, 2, 2)).toEqual([3, 3]);
+    }
+    // Ibn Kathīr's two number the basmalah, as Ḥafṣ does.
+    expect(meaningSpan('bazzi', 1, 1)).toEqual([1, 1]);
+    expect(meaningSpan('qunbul', 1, 3)).toEqual([3, 3]);
+  });
+
+  it('plays the whole of al-Fātiḥah, basmalah first, in every count', () => {
+    const counts: Partial<Record<RiwayahId, number>> = {
+      warsh: 7, qalun: 7, duri: 7, susi: 7, bazzi: 7, qunbul: 7,
+    };
+    for (const [id, n] of Object.entries(counts) as [RiwayahId, number][]) {
+      const queued: number[] = [];
+      for (let a = 1; a <= n; a++) queued.push(...filesOf(id, 1, a, a > 1));
+      expect({ id, queued }).toEqual({ id, queued: [1, 2, 3, 4, 5, 6, 7] });
     }
   });
 

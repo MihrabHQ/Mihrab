@@ -400,7 +400,8 @@ describe('the ayah with its commentary — the third format', () => {
       sheet.indexOf('const shareWithTafsir'),
       sheet.indexOf('/** "Show more'),
     );
-    expect(fn).toContain('await loadTafsir(');
+    // Fetched for the Ḥafṣ ayahs this ayah is (`meaningSpan`), through the same loader.
+    expect(fn).toContain('await hafsTafsir(');
     expect(fn).toMatch(/if \(!text\) \{\s*setQuranPrefs\(\{ ayahSheetPanel: 'tafsir' \}\);\s*return;/);
     expect(fn.indexOf('setTafsirOpen(true)')).toBeLessThan(fn.indexOf('Share.share'));
   });
