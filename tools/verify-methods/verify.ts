@@ -285,11 +285,15 @@ export function verifyAuthority(a: Authority, accepted: Accepted[]): Report {
     // place's median and the whole place was reported as misplaced (#49).
     const understood = (r: (typeof rows)[number]) =>
       Math.abs(r.diff) > a.toleranceMin && isAccepted(accepted, a, { place: name, ...r });
+    // When every row of a prayer is set aside — a window that holds only
+    // those dates — there is no constant left to read for it, and it counts
+    // as none: going back to all the rows put the set-aside minutes in the
+    // median again, which is #49 from the other side.
     const counted = rows.filter(r => !understood(r));
     const med = Object.fromEntries(
       PRAYERS.map(p => {
         const own = counted.filter(r => r.prayer === p);
-        return [p, median((own.length ? own : rows.filter(r => r.prayer === p)).map(r => r.diff))];
+        return [p, own.length ? median(own.map(r => r.diff)) : 0];
       }),
     ) as Record<Prayer, number>;
     const maxAbs = Math.max(...rows.map(r => Math.abs(r.diff)));
