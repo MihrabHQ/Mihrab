@@ -1931,8 +1931,7 @@
     "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
     "rangePickOnPage": "Välj slutet på sidan",
     "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})",
-    "pageColour": "Sidfärg",
-    "riwayahOttoman": "Osmansk (Diyanet)"
+    "pageColour": "Sidfärg"
   },
   "reading": {
     "textSize": "Textstorlek",
@@ -2278,8 +2277,7 @@
     "hadithGrades": "Graderingar av haditherna i de fyra Sunan-samlingarna och Muwatta",
     "hadithPolicy": "Vilka hadither som visas och vilka som utelämnas",
     "hadithPolicySub": "Bara det som en namngiven bedömare kallar sahih eller hasan, och ingen kallar svagt",
-    "recite": "Modell för lyssning på recitation (nedladdad, ingår inte)",
-    "ottomanText": "Osmansk / Diyanet-text (605 sidor) och typsnittet Scheherazade New (nedladdade, inte medföljande)"
+    "recite": "Modell för lyssning på recitation (nedladdad, ingår inte)"
   },
   "liveActivity": {
     "title": "Nästa bön",
@@ -2746,7 +2744,7 @@
     "settingsBlurb": "Färga bokstäverna efter regel, och lär dig vad varje färg ber dig om",
     "toggle": "Färga mushafen efter tajwidregel",
     "toggleHelp": "Bokstäverna tonas i Kung Fahd-komplexets färger: grått uttalas inte, grönt nasalt, rött förlängs, ljusblått studsar. Slå på det medan du lär dig; vanligt bläck är ett tryck bort.",
-    "warshNote": "Tajwid-färgerna ritas i Hafs-, Osmansk- och Warsh-mushaf. Byt till någon av dem för att se dem.",
+    "warshNote": "Tajweedfärgerna ritas på Hafs- och Warsh-mushafen. Byt till någon av dem för att se dem.",
     "deviceNote": "Den här telefonens Android kan inte rita färgerna i mushafens bokstäver. De kräver Android 10 eller senare.",
     "guideLink": "Så läser du färgerna",
     "guideTitle": "Att läsa färgerna",

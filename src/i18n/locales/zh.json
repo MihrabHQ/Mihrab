@@ -1931,8 +1931,7 @@
     "rangeThisPage": "本页（{{from}}–{{to}}）",
     "rangePickOnPage": "在页面上选择结束处",
     "rangePickHint": "点按范围结束的那一节（从第 {{ayah}} 节起）",
-    "pageColour": "页面颜色",
-    "riwayahOttoman": "奥斯曼版（土耳其宗教事务局）"
+    "pageColour": "页面颜色"
   },
   "reading": {
     "textSize": "文字大小",
@@ -2278,8 +2277,7 @@
     "hadithGrades": "四部《苏南》与《穆宛塔》中圣训的等级",
     "hadithPolicy": "收录哪些圣训，不收录哪些",
     "hadithPolicySub": "只收录有具名评定者评为健全（萨希赫）或良好（哈桑）、且无人评为羸弱的圣训",
-    "recite": "诵读聆听模型（需下载，不随应用附带）",
-    "ottomanText": "奥斯曼 / Diyanet 605 页经文与 Scheherazade New 字体（下载获取，非内置）"
+    "recite": "诵读聆听模型（需下载，不随应用附带）"
   },
   "liveActivity": {
     "title": "下一次礼拜",
@@ -2746,7 +2744,7 @@
     "settingsBlurb": "按规则为字母着色，并了解每种颜色的要求",
     "toggle": "按诵读规则为古兰经着色",
     "toggleHelp": "字母以法赫德国王印经中心的颜色着色：灰色不发音，绿色带鼻音，红色拉长，浅蓝色弹跳。学习时开启；一按即可回到普通墨色。",
-    "warshNote": "泰吉威德颜色绘制在哈夫斯、奥斯曼与瓦尔什版古兰经上。切换到其中之一即可查看。",
+    "warshNote": "泰吉威德着色适用于哈夫斯和沃尔什两种穆斯哈夫。切换到其中之一即可看到。",
     "deviceNote": "这部手机的 Android 无法显示经文字母中的颜色。需要 Android 10 或更高版本。",
     "guideLink": "如何读懂颜色",
     "guideTitle": "读懂颜色",

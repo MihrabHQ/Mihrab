@@ -139,7 +139,6 @@ import {
   warshAyahWords,
   type WarshTajweedWord,
 } from '../../quran/tajweed/warshTajweed';
-import { loadOttomanSurah } from '../../quran/tajweed/ottomanTajweed';
 import { tajweedInk } from '../../quran/tajweed/rules';
 import { solidColor } from '../../theme/appPalette';
 import { useKeepLatest } from '../../hooks/useLatest';
@@ -313,7 +312,7 @@ export function TranslationSurahScreen({
     tajweedColoursShown(shownRiwayah, quran.prefs.tajweedColours);
   const warshColours =
     ownRows != null &&
-    (shownRiwayah === 'warsh' || shownRiwayah === 'ottoman') &&
+    shownRiwayah === 'warsh' &&
     tajweedColoursShown(shownRiwayah, quran.prefs.tajweedColours);
   const [warshData, setWarshData] = useState<Awaited<ReturnType<typeof loadWarshSurah>>>(null);
   useEffect(() => {
@@ -322,14 +321,13 @@ export function TranslationSurahScreen({
       return;
     }
     let alive = true;
-    const load = shownRiwayah === 'ottoman' ? loadOttomanSurah : loadWarshSurah;
-    void load(surahNumber).then(data => {
+    void loadWarshSurah(surahNumber).then(data => {
       if (alive) setWarshData(data);
     });
     return () => {
       alive = false;
     };
-  }, [warshColours, shownRiwayah, surahNumber]);
+  }, [warshColours, surahNumber]);
 
   useEffect(() => {
     let cancelled = false;

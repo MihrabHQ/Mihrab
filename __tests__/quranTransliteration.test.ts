@@ -170,10 +170,9 @@ describe('the spelling follows the reader', () => {
 });
 
 describe('it is shown with the reading it spells', () => {
-  it('fits the Ḥafṣ prints and no other riwayah', () => {
+  it('fits the two Ḥafṣ prints and no other riwayah', () => {
     const fits = RIWAYAT.filter(r => transliterationFits(r.id)).map(r => r.id);
-    // The Ottoman (Diyanet) muṣḥaf is Ḥafṣ in another orthography, as IndoPak is.
-    expect(fits).toEqual(['hafs', 'indopak', 'ottoman']);
+    expect(fits).toEqual(['hafs', 'indopak']);
     for (const id of ['warsh', 'qalun', 'shubah', 'duri', 'susi', 'bazzi', 'qunbul'] as const) {
       expect(transliterationFits(id)).toBe(false);
     }

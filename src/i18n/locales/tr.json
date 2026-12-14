@@ -1931,8 +1931,7 @@
     "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
     "rangePickOnPage": "Bitişi sayfadan seç",
     "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)",
-    "pageColour": "Sayfa rengi",
-    "riwayahOttoman": "Osmanlıca Hat (Diyanet)"
+    "pageColour": "Sayfa rengi"
   },
   "reading": {
     "textSize": "Metin boyutu",
@@ -2278,8 +2277,7 @@
     "hadithGrades": "Dört Sünen ve Muvatta’daki hadislerin dereceleri",
     "hadithPolicy": "Hangi hadisler sunulur, hangileri dışarıda bırakılır",
     "hadithPolicySub": "Yalnızca adı verilen bir muhaddisin sahih veya hasen dediği ve hiçbirinin zayıf demediği hadisler",
-    "recite": "Okuyuşu dinleme modeli (indirilir, uygulamayla gelmez)",
-    "ottomanText": "Diyanet 605 sayfalık mushaf metni ve Scheherazade New yazı tipi (indirilir, uygulamayla gelmez)"
+    "recite": "Okuyuşu dinleme modeli (indirilir, uygulamayla gelmez)"
   },
   "liveActivity": {
     "title": "Sıradaki namaz",
@@ -2746,7 +2744,7 @@
     "settingsBlurb": "Harfleri kuralına göre renklendir, her rengin senden ne istediğini öğren",
     "toggle": "Mushafı tecvid kuralına göre renklendir",
     "toggleHelp": "Harfler Kral Fahd Kompleksi'nin renklerine boyanır: gri okunmaz, yeşil gunnedir, kırmızı uzatılır, açık mavi kalkaledir. Öğrenirken aç; sade mürekkep bir dokunuş uzakta.",
-    "warshNote": "Tecvid renkleri Hafs, Osmanlıca ve Verş mushaflarında çizilir. Görmek için bunlardan birine geçin.",
+    "warshNote": "Tecvit renkleri Hafs ve Verş mushaflarında çizilir. Görmek için bunlardan birine geç.",
     "deviceNote": "Bu telefonun Android sürümü mushafın harflerindeki renkleri çizemiyor. Bunun için Android 10 veya daha yenisi gerekir.",
     "guideLink": "Renkler nasıl okunur",
     "guideTitle": "Renkleri okumak",

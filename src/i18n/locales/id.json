@@ -1931,8 +1931,7 @@
     "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
     "rangePickOnPage": "Pilih akhir di halaman",
     "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})",
-    "pageColour": "Warna halaman",
-    "riwayahOttoman": "Usmani (Diyanet Turki)"
+    "pageColour": "Warna halaman"
   },
   "reading": {
     "textSize": "Ukuran teks",
@@ -2278,8 +2277,7 @@
     "hadithGrades": "Derajat hadis-hadis dalam empat kitab Sunan dan al-Muwaththa",
     "hadithPolicy": "Hadis mana yang ditampilkan, dan mana yang tidak",
     "hadithPolicySub": "Hanya yang dinilai sahih atau hasan oleh ahli hadis yang disebut namanya, dan tidak ada yang menilainya lemah",
-    "recite": "Model mendengarkan bacaan (diunduh, tidak disertakan)",
-    "ottomanText": "Teks Usmani / Diyanet 605 halaman & fonta Scheherazade New (diunduh, tidak disertakan)"
+    "recite": "Model mendengarkan bacaan (diunduh, tidak disertakan)"
   },
   "liveActivity": {
     "title": "Salat berikutnya",
@@ -2746,7 +2744,7 @@
     "settingsBlurb": "Mewarnai huruf menurut hukumnya, dan mempelajari apa yang diminta tiap warna",
     "toggle": "Warnai mushaf menurut hukum tajwid",
     "toggleHelp": "Huruf diwarnai dengan warna Kompleks Raja Fahd: abu-abu tidak dibaca, hijau dengung, merah dipanjangkan, biru muda memantul. Nyalakan saat belajar; tinta polos hanya sekali ketuk.",
-    "warshNote": "Warna tajwid digambar pada mushaf Hafs, Usmani, dan Warsh. Pindah ke salah satunya untuk melihatnya.",
+    "warshNote": "Warna tajwid digambar pada mushaf Hafs dan Warsh. Pindah ke salah satunya untuk melihatnya.",
     "deviceNote": "Android di ponsel ini tidak dapat menampilkan warna di dalam huruf mushaf. Warna ini memerlukan Android 10 atau yang lebih baru.",
     "guideLink": "Cara membaca warna",
     "guideTitle": "Membaca warna",

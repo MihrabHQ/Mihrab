@@ -18,7 +18,6 @@ export const MIRROR_TAGS = {
   wordMeanings: 'data-wordmeanings-v1',
   riwayah: 'data-riwayah-v1',
   indopak: 'data-indopak-v1',
-  ottoman: 'data-ottoman-v1',
   /**
    * FROZEN. The six tafsir editions of 2.7.28 lived here, all 684 surah
    * files in one release, and every version up to 2.35.0 reads them from

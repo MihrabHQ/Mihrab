@@ -1932,8 +1932,7 @@
     "rangeThisPage": "Cette page ({{from}}–{{to}})",
     "rangePickOnPage": "Choisir la fin sur la page",
     "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})",
-    "pageColour": "Couleur de la page",
-    "riwayahOttoman": "Ottoman (Diyanet)"
+    "pageColour": "Couleur de la page"
   },
   "reading": {
     "textSize": "Taille du texte",
@@ -2279,8 +2278,7 @@
     "hadithGrades": "Degrés des hadiths des quatre Sunan et du Muwatta",
     "hadithPolicy": "Quels hadiths sont proposés, et lesquels sont écartés",
     "hadithPolicySub": "Seulement ce qu’un savant nommé juge sahih ou hasan, et qu’aucun ne juge faible",
-    "recite": "Modèle d’écoute de la récitation (téléchargé, non inclus)",
-    "ottomanText": "Texte ottoman / Diyanet de 605 pages et police Scheherazade New (téléchargés, non inclus)"
+    "recite": "Modèle d’écoute de la récitation (téléchargé, non inclus)"
   },
   "liveActivity": {
     "title": "Prochaine prière",
@@ -2747,7 +2745,7 @@
     "settingsBlurb": "Teinter les lettres selon leur règle, et apprendre ce que chaque couleur demande",
     "toggle": "Colorer le mushaf selon les règles du tajwid",
     "toggleHelp": "Les lettres sont teintées aux couleurs du Complexe du roi Fahd : le gris ne se prononce pas, le vert nasalise, le rouge s'allonge, le bleu clair rebondit. À activer pour apprendre ; l'encre simple est à un geste.",
-    "warshNote": "Les couleurs du tajwid sont dessinées sur les mushafs Hafs, Ottoman et Warsh. Passez à l’un d’eux pour les voir.",
+    "warshNote": "Les couleurs du tajwid sont dessinées sur les mushafs Hafs et Warsh. Passez à l’un d’eux pour les voir.",
     "deviceNote": "L’Android de ce téléphone ne peut pas afficher les couleurs à l’intérieur des lettres du mushaf. Il faut Android 10 ou plus récent.",
     "guideLink": "Comment lire les couleurs",
     "guideTitle": "Lire les couleurs",

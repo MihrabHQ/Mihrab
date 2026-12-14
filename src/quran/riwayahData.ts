@@ -377,16 +377,6 @@ export async function uninstallRiwayah(id: RiwayahId): Promise<void> {
   linesCache.delete(id);
   fontCache.delete(id);
   provenanceCache.delete(id);
-  if (id === 'ottoman') {
-    try {
-      const ott = require('./tajweed/ottomanTajweed') as {
-        _resetOttomanTajweedForTests: () => void;
-      };
-      ott._resetOttomanTajweedForTests();
-    } catch {
-      // Optional in tests that stub tajweed modules.
-    }
-  }
   publish();
 }
 

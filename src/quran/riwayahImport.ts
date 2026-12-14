@@ -220,48 +220,38 @@ function versesIn(raw: unknown): SourceVerse[] {
   const wrapped = (raw as { verses?: unknown }).verses;
   if (Array.isArray(wrapped)) return wrapped as SourceVerse[];
 
-  // A muṣḥaf nested under its surahs: Quranpedia (`id`, `number`, `page_number`,
-  // `text`) or Ottoman / Diyanet (`number`, `ayah`, `page`, `text_unicode`).
+  // A muṣḥaf nested under its surahs, which is how Quranpedia publishes
+  // one. The surah supplies the number the ayah does not repeat, and the
+  // field names differ from the flat form — `juz` rather than
+  // `juz_number` — so this is a translation, not just a flattening.
   const nested = (raw as { surahs?: unknown }).surahs;
   if (Array.isArray(nested)) {
     const out: SourceVerse[] = [];
     for (const surah of nested as Array<Record<string, unknown>>) {
-      const number = Number(surah?.id ?? surah?.number);
+      const number = Number(surah?.id);
       const ayahs = surah?.ayahs;
       if (!Number.isInteger(number) || !Array.isArray(ayahs)) continue;
       const surahStart = out.length;
       for (const a of ayahs as Array<Record<string, unknown>>) {
         const inHafs = a?.number_in_hafs;
-        const ayahNum = a?.number ?? a?.ayah;
         // A carriage return or a tab inside an ayah is the export's, not
         // the muṣḥaf's (Qunbul 97:1 carries a CR), and a text view breaks
         // the line at one.
-        const rawText =
-          typeof a?.text_unicode === 'string'
-            ? a.text_unicode
-            : typeof a?.text === 'string'
-              ? a.text
-              : undefined;
-        const text = rawText?.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
-        const page =
-          typeof a?.page_number === 'number'
-            ? a.page_number
-            : typeof a?.page === 'number'
-              ? a.page
-              : undefined;
-        const numberInHafs = Array.isArray(inHafs)
-          ? (inHafs as unknown[]).map(Number).filter(Number.isInteger)
-          : typeof inHafs === 'number'
-            ? [inHafs]
-            : typeof a?.text_unicode === 'string' && typeof a?.ayah === 'number'
-              ? [a.ayah]
-              : undefined;
+        const text =
+          typeof a?.text === 'string'
+            ? a.text.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ')
+            : undefined;
         out.push({
-          verse_key: `${number}:${ayahNum}`,
+          verse_key: `${number}:${a?.number}`,
           text,
-          page_number: page,
+          page_number:
+            typeof a?.page_number === 'number' ? a.page_number : undefined,
           juz_number: typeof a?.juz === 'number' ? a.juz : undefined,
-          number_in_hafs: numberInHafs,
+          number_in_hafs: Array.isArray(inHafs)
+            ? (inHafs as unknown[]).map(Number).filter(Number.isInteger)
+            : typeof inHafs === 'number'
+              ? [inHafs]
+              : undefined,
         });
       }
       // Quranpedia's Qunbul export has one ayah mark too many in al-Jinn —

@@ -23,7 +23,6 @@
  *   data-wordmeanings-v1   <surah>.json                (QuranEnc arabic_seraj)
  *   data-riwayah-v1        <id>.json, each face, licence (Quranpedia / KFGQPC)
  *   data-indopak-v1        text, font and both licences (DigitalKhatt, pinned commit)
- *   data-ottoman-v1        text, font, tajweed spans and licences (alperenugus/Kuran + Scheherazade New)
  *   data-qac-v1            the Quranic Arabic Corpus's four data files, its
  *                          NOTICE.txt and manifest.json (kaisdukes/quranic-corpus-api,
  *                          pinned commit; GNU GPL, verbatim)
@@ -264,29 +263,6 @@ async function mirrorRiwayah() {
   }
   if (ONLY === 'riwayah') {
     console.log(JSON.stringify({ riwayah: await mirrorRiwayah() }, null, 2));
-    return;
-  }
-  if (ONLY === 'ottoman') {
-    const crypto = require('crypto');
-    const ottomanSrc = fs.readFileSync(path.join(root, 'src/quran/ottomanSource.ts'), 'utf8');
-    const commit = /OTTOMAN_COMMIT = '([0-9a-f]{40})'/.exec(ottomanSrc)[1];
-    const textBuf = await get(`https://raw.githubusercontent.com/alperenugus/Kuran/${commit}/kuran.json`);
-    if (!textBuf) throw new Error('ottoman text 404');
-    const fontBuf = await get('https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf');
-    if (!fontBuf || fontBuf.readUInt32BE(0) !== 0x00010000) throw new Error('ottoman font invalid');
-    const licText = await get(`https://raw.githubusercontent.com/alperenugus/Kuran/${commit}/LICENSE`);
-    const licFont = await get('https://raw.githubusercontent.com/google/fonts/main/ofl/scheherazadenew/OFL.txt');
-    put('data-ottoman-v1', 'ottoman.json', textBuf);
-    put('data-ottoman-v1', 'ScheherazadeNew-Regular.ttf', fontBuf);
-    if (licText) put('data-ottoman-v1', 'LICENSE-alperenugus-CC-BY-4.0.txt', licText);
-    if (licFont) put('data-ottoman-v1', 'OFL-ScheherazadeNew.txt', licFont);
-    console.log(JSON.stringify({
-      ottoman: {
-        commit,
-        textSha256: crypto.createHash('sha256').update(textBuf).digest('hex'),
-        fontSha256: crypto.createHash('sha256').update(fontBuf).digest('hex'),
-      },
-    }, null, 2));
     return;
   }
 

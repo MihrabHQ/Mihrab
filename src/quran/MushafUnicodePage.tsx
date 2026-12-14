@@ -48,10 +48,6 @@ import {
   shapedRuns,
   type WarshTajweedWord,
 } from './tajweed/warshTajweed';
-import {
-  loadOttomanSurah,
-  ottomanSurahIfLoaded,
-} from './tajweed/ottomanTajweed';
 import { tajweedInk } from './tajweed/rules';
 import { useQuranPrefs } from './quranState';
 import {
@@ -772,17 +768,15 @@ function useWarshTajweed(riwayah: RiwayahId, surahs: readonly number[]): WarshTa
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
   'use no memo';
   const prefs = useQuranPrefs();
-  const on = prefs.tajweedColours && (riwayah === 'warsh' || riwayah === 'ottoman');
+  const on = prefs.tajweedColours && riwayah === 'warsh';
   const [, setLoaded] = useState(0);
   const key = surahs.join(',');
   useEffect(() => {
     if (!on) return undefined;
     let live = true;
-    const peek = riwayah === 'ottoman' ? ottomanSurahIfLoaded : warshSurahIfLoaded;
-    const load = riwayah === 'ottoman' ? loadOttomanSurah : loadWarshSurah;
-    const missing = surahs.filter(s => peek(s) === undefined);
+    const missing = surahs.filter(s => warshSurahIfLoaded(s) === undefined);
     if (missing.length === 0) return undefined;
-    void Promise.all(missing.map(load)).then(() => {
+    void Promise.all(missing.map(loadWarshSurah)).then(() => {
       if (live) setLoaded(n => n + 1);
     });
     return () => {
@@ -790,16 +784,15 @@ function useWarshTajweed(riwayah: RiwayahId, surahs: readonly number[]): WarshTa
     };
     // `key` is `surahs`, by value.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [on, riwayah, key]);
+  }, [on, key]);
   const table = on ? loadRiwayahText(riwayah) : null;
   const memo = useRef(new Map<string, WarshTajweedWord[] | null>());
   if (!on || !table) return NO_TAJWEED;
-  const peek = riwayah === 'ottoman' ? ottomanSurahIfLoaded : warshSurahIfLoaded;
   return (surah, ayah) => {
-    const k = `${riwayah}:${surah}:${ayah}`;
+    const k = `${surah}:${ayah}`;
     if (memo.current.has(k)) return memo.current.get(k)!;
-    const data = peek(surah);
-    const text = table[`${surah}:${ayah}`];
+    const data = warshSurahIfLoaded(surah);
+    const text = table[k];
     if (!data || !text) return null; // not loaded yet: do not cache the miss
     const words = warshAyahWords(data, ayah, text);
     memo.current.set(k, words);

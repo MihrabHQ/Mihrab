@@ -115,13 +115,6 @@ export function AttributionsSettingsScreen() {
       sub: 'DigitalKhatt/digitalkhatt-js · MIT · © 2020–present DigitalKhatt contributors',
       url: 'https://github.com/DigitalKhatt/digitalkhatt-js',
     },
-    {
-      label: t('attributions.ottomanText', {
-        defaultValue: 'Ottoman / Diyanet 605-page text & Scheherazade New face (downloaded, not bundled)',
-      }),
-      sub: 'alperenugus/Kuran · CC BY 4.0 · Scheherazade New (SIL OFL 1.1)',
-      url: 'https://github.com/alperenugus/Kuran',
-    },
   ];
 
   const recitation: Credit[] = [

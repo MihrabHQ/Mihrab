@@ -1931,8 +1931,7 @@
     "rangeThisPage": "This page ({{from}}–{{to}})",
     "rangePickOnPage": "Pick the end on the page",
     "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})",
-    "pageColour": "Page colour",
-    "riwayahOttoman": "Ottoman (Turkish Diyanet)"
+    "pageColour": "Page colour"
   },
   "reading": {
     "textSize": "Text size",
@@ -2278,8 +2277,7 @@
     "hadithGrades": "Grades of the hadith in the four Sunan and the Muwatta",
     "hadithPolicy": "Which hadith are served, and which are left out",
     "hadithPolicySub": "Only what a named grader calls sahih or hasan, and none calls weak",
-    "recite": "Recitation listening model (downloaded, not bundled)",
-    "ottomanText": "Ottoman / Diyanet 605-page text & Scheherazade New face (downloaded, not bundled)"
+    "recite": "Recitation listening model (downloaded, not bundled)"
   },
   "liveActivity": {
     "title": "Next prayer",
@@ -2746,7 +2744,7 @@
     "settingsBlurb": "Tint the letters by their rule, and learn what each colour asks of you",
     "toggle": "Colour the mushaf by tajweed rule",
     "toggleHelp": "Letters are tinted in the King Fahd Complex's colours: grey is not sounded, green hums, red stretches, light blue bounces. Turn it on while learning; plain ink is a tap away.",
-    "warshNote": "Tajweed colours are drawn on the Hafs, Ottoman and Warsh mushafs. Switch to one of them to see them.",
+    "warshNote": "Tajweed colours are drawn on the Hafs and Warsh mushafs. Switch to one of them to see them.",
     "deviceNote": "This phone's Android cannot draw the colours inside the mushaf's letters. They need Android 10 or newer.",
     "guideLink": "How to read the colours",
     "guideTitle": "Reading the colours",

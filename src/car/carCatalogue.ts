@@ -118,12 +118,7 @@ export const JUZ_STARTS_HAFS: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /** The readings numbered as Ḥafṣ is (the Kufan count): ʿĀṣim's two, and the IndoPak muṣḥaf, which is Ḥafṣ. */
-const KUFAN_COUNT: ReadonlySet<RiwayahId> = new Set<RiwayahId>([
-  'hafs',
-  'shubah',
-  'indopak',
-  'ottoman',
-]);
+const KUFAN_COUNT: ReadonlySet<RiwayahId> = new Set<RiwayahId>(['hafs', 'shubah', 'indopak']);
 
 /**
  * The thirty starts in the reader's own count. Ḥafṣ from the list above;
