@@ -70,11 +70,15 @@ function scratch() {
     run(script: string, args: string[], env: Record<string, string> = {}) {
       // The shell paths are what most tests here exercise, so they run with
       // RELEASE_TS=0 unless a test says otherwise ('' is unset: the default).
-      const { RELEASE_TS: _inherited, ...inherited } = process.env;
+      // No terminal here, so RELEASE_ANYWHERE=1 lets release.sh past its
+      // own-session guard; the guard's test below takes it away. STY and
+      // TMUX are dropped so a runner inside screen or tmux cannot pass it.
+      const { RELEASE_TS: _inherited, STY: _sty, TMUX: _tmux, ...inherited } = process.env;
       const r = spawnSync('bash', [path.join(scripts, script), ...args], {
         cwd: dir,
         encoding: 'utf8',
-        env: { ...inherited, PATH: `${bin}:${process.env.PATH}`, HOME: home, STUB_OUT: out, NODE_ENV: 'test', RELEASE_TS: '0', ...env },
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...inherited, PATH: `${bin}:${process.env.PATH}`, HOME: home, STUB_OUT: out, NODE_ENV: 'test', RELEASE_TS: '0', RELEASE_ANYWHERE: '1', ...env },
         timeout: 60_000,
       });
       return { status: r.status, text: `${r.stdout}${r.stderr}` };
@@ -144,6 +148,48 @@ d('the release is handed to the TypeScript (the default; RELEASE_TS=0 keeps the 
       expect(s.stubCalls()).toEqual([{ argv: ['release', '2.28.0', '--dry-run'], record: '' }]);
       s.run('release.sh', ['not-a-version'], { RELEASE_TS: '0', RELEASE_SHADOW: '0' });
       expect(s.stubCalls().length).toBe(1);
+    } finally {
+      s.clean();
+    }
+  });
+});
+
+// 2.45.0: started with `nohup … &` from a shell with no terminal, the
+// release died with that shell, mid-tests, with no stop line.
+d('release.sh wants a session of its own', () => {
+  it('with no terminal and no screen or tmux, it stops before anything and says how to start it', () => {
+    const s = scratch();
+    try {
+      const r = s.run('release.sh', ['2.28.0', '--dry-run'], { RELEASE_TS: '1', RELEASE_ANYWHERE: '', STUB_EXIT: '7' });
+      expect(r.status).toBe(1);
+      expect(r.text).toContain('no terminal, and not inside screen or tmux');
+      expect(r.text).toContain('screen -dmS mihrab-release');
+      expect(r.text).toContain('./scripts/release.sh 2.28.0 --dry-run');
+      expect(s.stubCalls()).toEqual([]);
+    } finally {
+      s.clean();
+    }
+  });
+
+  it('inside screen or tmux it runs', () => {
+    const s = scratch();
+    try {
+      for (const session of [{ STY: '123.mihrab-release' }, { TMUX: '/tmp/tmux-501/default,1,0' }]) {
+        const r = s.run('release.sh', ['2.28.0', '--dry-run'], { RELEASE_TS: '1', RELEASE_ANYWHERE: '', STUB_EXIT: '7', ...session });
+        expect(r.status).toBe(7);
+      }
+      expect(s.stubCalls().length).toBe(2);
+    } finally {
+      s.clean();
+    }
+  });
+
+  it('--unreleased only reads, and runs anywhere', () => {
+    const s = scratch();
+    try {
+      const r = s.run('release.sh', ['--unreleased'], { RELEASE_TS: '1', RELEASE_ANYWHERE: '', STUB_EXIT: '0' });
+      expect(r.text).not.toContain('no terminal');
+      expect(s.stubCalls()).toEqual([{ argv: ['release', '--unreleased'], record: '' }]);
     } finally {
       s.clean();
     }

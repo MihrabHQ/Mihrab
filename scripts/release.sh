@@ -91,6 +91,32 @@ PBXPROJ="$ROOT/ios/PrayerApp.xcodeproj/project.pbxproj"
 LOCALES="en-US sv-SE ar"
 JDK="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
 
+# ── A SESSION OF ITS OWN ───────────────────────────────────────────────
+#
+# 2.45.0 lost two attempts to where it was started from, not to anything
+# it checked. It was started with `nohup … &` from a shell with no
+# terminal (an agent's command runner), and when that shell's process
+# group was torn down the release went with it, in the middle of the
+# tests: no stop line, jest left running as orphans, and the attempts log
+# blaming jest. nohup only ignores the hangup; it does not take the
+# process out of the group that gets killed.
+#
+# So a release runs from a terminal, or inside screen or tmux, which give
+# it a session that outlives whatever started it. With neither it stops
+# here, before writing anything, and says the command that would work.
+# `--unreleased` only reads, and runs anywhere. RELEASE_ANYWHERE=1 is for
+# a caller that has given it its own session some other way.
+if [ "${1:-}" != "--unreleased" ] && [ "${RELEASE_ANYWHERE:-0}" != "1" ] \
+   && ! [ -t 0 ] && [ -z "${STY:-}" ] && [ -z "${TMUX:-}" ]; then
+  {
+    printf '  ✗ %s\n' "no terminal, and not inside screen or tmux: a release started here dies with the shell that started it."
+    printf '    %s\n' "Start it in its own session and follow the log:"
+    printf '      %s\n' "screen -dmS mihrab-release bash -c 'cd \"$ROOT\" && ./scripts/release.sh $* > /tmp/mihrab-release.log 2>&1; echo EXIT \$? >> /tmp/mihrab-release.log'"
+    printf '      %s\n' "tail -f /tmp/mihrab-release.log"
+  } >&2
+  exit 1
+fi
+
 # ── THE TYPESCRIPT CUTS THE RELEASE (RELEASE_TS=0 to run this script) ──
 #
 # scripts/release/ is this script ported to TypeScript, gate for gate
