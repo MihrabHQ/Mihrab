@@ -967,7 +967,7 @@ index 0c4cc61..6f6e8c4 100644
 +    }
 +}
 diff --git a/node_modules/react-native-track-player/ios/RNTrackPlayer/RNTrackPlayer.swift b/node_modules/react-native-track-player/ios/RNTrackPlayer/RNTrackPlayer.swift
-index 3be1342..59a26cc 100644
+index 3be1342..01f3fc4 100644
 --- a/node_modules/react-native-track-player/ios/RNTrackPlayer/RNTrackPlayer.swift
 +++ b/node_modules/react-native-track-player/ios/RNTrackPlayer/RNTrackPlayer.swift
 @@ -374,7 +374,7 @@ public class RNTrackPlayer: RCTEventEmitter, AudioSessionControllerDelegate {
@@ -988,7 +988,22 @@ index 3be1342..59a26cc 100644
              reject("invalid_track_object", "Track is missing a required key", nil)
              return
          }
-@@ -658,7 +658,7 @@ public class RNTrackPlayer: RCTEventEmitter, AudioSessionControllerDelegate {
+@@ -469,7 +469,13 @@ public class RNTrackPlayer: RCTEventEmitter, AudioSessionControllerDelegate {
+         if (rejectWhenNotInitialized(reject: reject)) { return }
+ 
+         print("Skipping to track:", index)
+-        try? player.jumpToItem(atIndex: index, playWhenReady: player.playerState == .playing)
++        // Mihrab: the listener's intent, not the state of the moment. A
++        // whole-surah recitation's ayahs are clips joined by this call
++        // (seams.ts), and a join that met the player loading or buffering
++        // — `playerState` anything but `.playing` — loaded the next ayah
++        // paused. `playWhenReady` is what was asked for: true while
++        // listening, false once paused, whatever the player is doing.
++        try? player.jumpToItem(atIndex: index, playWhenReady: player.playWhenReady)
+ 
+         // if an initialTime is passed the seek to it
+         if (initialTime >= 0) {
+@@ -658,7 +664,7 @@ public class RNTrackPlayer: RCTEventEmitter, AudioSessionControllerDelegate {
  
          var tracks = [Track]()
          for trackDict in trackDicts {
