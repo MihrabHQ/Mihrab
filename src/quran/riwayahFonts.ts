@@ -94,6 +94,34 @@ export const RIWAYAH_FONTS = {
     original: `${QURANPEDIA_FONTS}/UthmanicShuba_V20.ttf`,
     metrics: qpc(18.4, 1.172, 0.586),
   },
+  duri: {
+    name: 'UthmanicDouri_V20.ttf',
+    bytes: 262344,
+    sha256: '3a862f8e4ba9b7fd024e2b74981026eb5a901cb292e2b43766795112a35a6b45',
+    original: `${QURANPEDIA_FONTS}/UthmanicDouri_V20.ttf`,
+    metrics: qpc(18.4, 1.172, 0.586),
+  },
+  susi: {
+    name: 'UthmanicSousi-v-3.0.ttf',
+    bytes: 265472,
+    sha256: '3b003447bcd36306d76997f07472efef582773f2de6f8615b81c2c46ea4d5d78',
+    original: `${QURANPEDIA_FONTS}/UthmanicSousi-v-3.0.ttf`,
+    metrics: qpc(18.4, 1.172, 0.586),
+  },
+  bazzi: {
+    name: 'UthmanicBazzi-v-3.0.ttf',
+    bytes: 251580,
+    sha256: 'b5fc7fbe012f832be3212b398b523a2e1cb87faacf1e57a65e76522201af8f39',
+    original: `${QURANPEDIA_FONTS}/UthmanicBazzi-v-3.0.ttf`,
+    metrics: qpc(18.4, 1.172, 0.586),
+  },
+  qunbul: {
+    name: 'UthmanicQumbul1Ver05.otf',
+    bytes: 209852,
+    sha256: '69363393d777b226e72cde2dd70804523f89bdd3f5141bd3b281d78e6bf759cf',
+    original: `${QURANPEDIA_FONTS}/UthmanicQumbul1Ver05.otf`,
+    metrics: qpc(18.4, 1.172, 0.586),
+  },
 } as const satisfies Record<string, RiwayahFontFile>;
 
 /** The mirror's copy, then Quranpedia's, in the order they are tried. */

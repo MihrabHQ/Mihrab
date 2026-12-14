@@ -104,7 +104,7 @@ const SOURCES = {
   },
 };
 
-const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9 };
+const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9, duri: 6, susi: 10, bazzi: 5, qunbul: 8 };
 
 // The faces the Quranpedia muṣḥafs are set in, read from the one place
 // the pins live (`src/quran/riwayahFonts.ts`): the file name and
@@ -119,7 +119,7 @@ const RIWAYAH = { warsh: 4, qalun: 7, shubah: 9 };
 const fontsSrc = fs.readFileSync(path.join(root, 'src/quran/riwayahFonts.ts'), 'utf8');
 const FONTS_BASE = /QURANPEDIA_FONTS = '([^']+)'/.exec(fontsSrc)[1];
 const RIWAYAH_FONTS = Object.fromEntries(
-  [...fontsSrc.matchAll(/(\w+): \{\s*name: '([^']+\.ttf)',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)].map(
+  [...fontsSrc.matchAll(/(\w+): \{\s*name: '([^']+\.(?:ttf|otf))',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)].map(
     m => [m[1], { name: m[2], url: `${FONTS_BASE}/${m[3]}` }],
   ),
 );
@@ -227,11 +227,42 @@ async function mirrorQac() {
   return { tag: QAC_TAG, commit: QAC.commit, files: manifest.files.length + 2 };
 }
 
+async function mirrorRiwayah() {
+  const stem = u => String(u || '').replace(/\.(?:woff2|ttf|otf)$/i, '');
+  const riwayahKept = [];
+  for (const [id, n] of Object.entries(RIWAYAH)) {
+    const buf = await get(`https://api.quranpedia.net/v1/mushafs/${n}`);
+    if (!buf) throw new Error('riwayah 404 ' + id);
+    const record = JSON.parse(buf.toString('utf8'));
+    if (stem(record.font_file) === stem(RIWAYAH_FONTS[id].url)) put('data-riwayah-v1', `${id}.json`, buf);
+    else riwayahKept.push(id);
+    const font = await get(RIWAYAH_FONTS[id].url);
+    if (!font) throw new Error('riwayah font 404 ' + id);
+    const magic = font.readUInt32BE(0);
+    if (magic !== 0x00010000 && magic !== 0x4f54544f) {
+      throw new Error('riwayah font is not a TrueType/OpenType file: ' + id);
+    }
+    put('data-riwayah-v1', RIWAYAH_FONTS[id].name, font);
+  }
+  put('data-riwayah-v1', 'LICENSE-KFGQPC-fonts.txt', fs.readFileSync(path.join(__dirname, 'LICENSE-KFGQPC-fonts.txt')));
+  return {
+    mushafs: Object.keys(RIWAYAH),
+    // Quranpedia serves a newer encoding than the pinned face: the release
+    // keeps the text it has. Do not upload a <id>.json this run did not write.
+    kept: riwayahKept,
+    fonts: Object.values(RIWAYAH_FONTS).map(f => f.name),
+  };
+}
+
 (async () => {
   const surahs = Array.from({ length: 114 }, (_, i) => i + 1);
   const report = {};
   if (ONLY === 'qac') {
     console.log(JSON.stringify({ qac: await mirrorQac() }, null, 2));
+    return;
+  }
+  if (ONLY === 'riwayah') {
+    console.log(JSON.stringify({ riwayah: await mirrorRiwayah() }, null, 2));
     return;
   }
 
@@ -294,26 +325,7 @@ async function mirrorQac() {
   });
   report.wordmeanings = 114;
 
-  const riwayahKept = [];
-  for (const [id, n] of Object.entries(RIWAYAH)) {
-    const buf = await get(`https://api.quranpedia.net/v1/mushafs/${n}`);
-    if (!buf) throw new Error('riwayah 404 ' + id);
-    const record = JSON.parse(buf.toString('utf8'));
-    if (record.font_file === RIWAYAH_FONTS[id].url) put('data-riwayah-v1', `${id}.json`, buf);
-    else riwayahKept.push(id);
-    const font = await get(RIWAYAH_FONTS[id].url);
-    if (!font) throw new Error('riwayah font 404 ' + id);
-    if (font.readUInt32BE(0) !== 0x00010000) throw new Error('riwayah font is not a TrueType file: ' + id);
-    put('data-riwayah-v1', RIWAYAH_FONTS[id].name, font);
-  }
-  put('data-riwayah-v1', 'LICENSE-KFGQPC-fonts.txt', fs.readFileSync(path.join(__dirname, 'LICENSE-KFGQPC-fonts.txt')));
-  report.riwayah = {
-    mushafs: Object.keys(RIWAYAH),
-    // Quranpedia serves a newer encoding than the pinned face: the release
-    // keeps the text it has. Do not upload a <id>.json this run did not write.
-    kept: riwayahKept,
-    fonts: Object.values(RIWAYAH_FONTS).map(f => f.name),
-  };
+  report.riwayah = await mirrorRiwayah();
 
   for (const [name, repoPath] of Object.entries(INDOPAK_FILES)) {
     const buf = await get(`${INDOPAK_RAW}/${repoPath}`);

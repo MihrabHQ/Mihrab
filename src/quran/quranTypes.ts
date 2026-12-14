@@ -357,6 +357,13 @@ export type QuranPrefs = {
    */
   indopakNoticeSeen: boolean;
   /**
+   * The notice for a muṣḥaf its publisher does not mark as matching a
+   * print (`unprinted` in `riwayat.ts`) — said once, on the first switch
+   * to one. Its own flag: someone who has read "pages match" for Warsh
+   * has not been told this.
+   */
+  unprintedNoticeSeen: boolean;
+  /**
    * WHAT A NEW BOOKMARK DOES — follow the reading, or stay put (additive).
    *
    * Two jobs wear one badge. A star already says "this ayah matters to

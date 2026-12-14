@@ -16,7 +16,7 @@
  * are — available, once the text is on the device.
  */
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { TYPE, arabicTextStyle } from '../theme/typography';
@@ -93,6 +93,10 @@ export function RiwayahPicker({
           <Text style={[styles.title, { color: palette.text }]}>
             {t('quran.riwayahPickerTitle', 'Reading tradition')}
           </Text>
+          <ScrollView
+            style={styles.list}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}>
           {RIWAYAT.map(riwayah => {
             const here = riwayah.id === current;
             const have = riwayahAvailable(riwayah.id);
@@ -169,6 +173,7 @@ export function RiwayahPicker({
               </Pressable>
             );
           })}
+          </ScrollView>
           {/* The page's colour, with the muṣḥaf it colours: on a phone this
               is where it is chosen (the header keeps to what is used every
               sitting). All four at once, not a cycle. */}
@@ -221,7 +226,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: SPACING.xl,
   },
-  card: { width: '100%', maxWidth: 360, borderRadius: RADIUS.lg, padding: SPACING.lg, gap: SPACING.sm },
+  card: {
+    width: '100%',
+    maxWidth: 360,
+    maxHeight: '88%',
+    borderRadius: RADIUS.lg,
+    padding: SPACING.lg,
+    gap: SPACING.sm,
+  },
+  list: { flexShrink: 1 },
+  listContent: { gap: SPACING.sm },
   title: { fontSize: TYPE.body.fontSize, fontWeight: '500', marginBottom: SPACING.xs },
   row: {
     flexDirection: 'row',

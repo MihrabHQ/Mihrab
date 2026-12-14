@@ -173,6 +173,7 @@ describe('two devices reading the same khatmah in different muṣḥafs', () => 
     riwayah: 'hafs',
     riwayahNoticeSeen: false,
     indopakNoticeSeen: false,
+    unprintedNoticeSeen: false,
     bookmarkFollowDefault: 'fixed',
     keepAwake: true,
     readerKeepAwake: true,

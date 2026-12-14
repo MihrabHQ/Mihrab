@@ -31,7 +31,7 @@ import { mirrorUrl, MIRROR_TAGS } from '../config/mirrors';
 import { CONTENT_DEADLINES, type DownloadOutcome } from './contentNetwork';
 import type { MushafDownloadHandle, MushafDownloadProgress } from './mushafDownload';
 import { MUSHAF_PAGES, MUSHAF_SURAHS } from './pages';
-import { installRiwayahDataset } from './riwayahData';
+import { installRiwayahDataset, uninstallRiwayah } from './riwayahData';
 import { verifyRiwayahDataset } from './riwayahImport';
 import { warmSurahCache, releaseSurahCache } from './quran';
 import type { RiwayahProvenance } from './riwayahStore';
@@ -210,9 +210,24 @@ export function downloadRiwayah(
           ? await installRiwayahMirrored(id, source.direct, controller.signal)
           : fail('quran.riwayahUnreachable', 'Could not reach that link. Check the address and your connection.');
     if (result.ok) {
-      if (definition.font && !controller.signal.aborted) {
+      if (definition.font) {
+        if (controller.signal.aborted) {
+          if (definition.fontDownloaded) await uninstallRiwayah(id).catch(() => undefined);
+          onProgress?.({ done: 1, total, failed: 0 });
+          return { complete: false, interrupted: false };
+        }
         onProgress?.({ done: 1, total, failed: 0 });
-        await fetchRiwayahFont(id, controller.signal);
+        const fontResult = await fetchRiwayahFont(id, controller.signal);
+        if (definition.fontDownloaded && !fontResult.ok) {
+          await uninstallRiwayah(id).catch(() => undefined);
+          onProgress?.({ done: 1, total, failed: 1 });
+          if (controller.signal.aborted) return { complete: false, interrupted: false };
+          return {
+            complete: false,
+            interrupted: fontResult.error.key === 'quran.riwayahUnreachable',
+            error: fontResult.error,
+          };
+        }
       }
       onProgress?.({ done: total, total, failed: 0 });
       return { complete: true, interrupted: false };
@@ -247,7 +262,18 @@ export async function installRiwayahFromText(
   const result = await finish(id, contents, from);
   // The text came from the reader; the face is ours to fetch, and it is
   // not worth holding their file up for — the page redraws when it lands.
-  if (result.ok && riwayahById(id).font) void fetchRiwayahFont(id).catch(() => undefined);
+  const def = riwayahById(id);
+  if (result.ok && def.font) {
+    if (def.fontDownloaded) {
+      const fontResult = await fetchRiwayahFont(id);
+      if (!fontResult.ok) {
+        await uninstallRiwayah(id).catch(() => undefined);
+        return fontResult;
+      }
+    } else {
+      void fetchRiwayahFont(id).catch(() => undefined);
+    }
+  }
   return result;
 }
 

@@ -22,6 +22,12 @@
  * first ayah claims it, and the second is heard inside it — see `filesOf`.
  */
 import MADANI from './data/madaniAyahMap.json';
+// Named for Abū ʿAmr of Baṣrah, whose two riwayat use it — but the COUNT in
+// the King Fahd Complex's Dūrī muṣḥaf is not the Basran one (al-Baqarah is
+// 285 here and Ṭā-Hā 134; the Basran count has 287 and 132). It is the
+// print's own, read off the dataset by `tools/qiraat/ayah_map.py`.
+import BASRI from './data/basriAyahMap.json';
+import MAKKI from './data/makkiAyahMap.json';
 import type { RiwayahId } from './riwayat';
 
 /** The first and last Ḥafṣ ayah an ayah is recited in. */
@@ -32,7 +38,18 @@ type Events = Record<string, ReadonlyArray<ReadonlyArray<number>>>;
 const COUNT: Partial<Record<RiwayahId, Events>> = {
   warsh: MADANI as Events,
   qalun: MADANI as Events,
+  duri: BASRI as Events,
+  susi: BASRI as Events,
+  bazzi: MAKKI as Events,
+  // Both of Ibn Kathīr's: one count. (Quranpedia's Qunbul file has a 29th
+  // ayah in al-Jinn, which the importer puts back — `mergeQunbulJinn`.)
+  qunbul: MAKKI as Events,
 };
+
+/** Whether two riwayat divide every surah into the exact same ayah numbers. */
+export function sameAyahCount(a: RiwayahId, b: RiwayahId): boolean {
+  return COUNT[a] === COUNT[b];
+}
 
 /** Per riwayah, per surah: the span of every ayah, built once on demand. */
 const cache = new Map<string, HafsSpan[]>();

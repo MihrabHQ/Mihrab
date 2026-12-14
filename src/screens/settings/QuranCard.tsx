@@ -103,7 +103,7 @@ function QuranCardImpl() {
         title={t('quran.riwayahSettingsTitle', 'Reading tradition')}
         footer={t('quran.riwayahSettingsHelp', {
           defaultValue:
-            'Which muṣḥaf the reader draws. Ḥafṣ is built in; Warsh, Qālūn and Shuʿbah are downloaded once and can be removed again. Your place, your bookmarks and your khatmah are kept in verses, so they follow you from one to another.',
+            'Which muṣḥaf the reader draws. Ḥafṣ is built in; the other reading traditions are downloaded once and can be removed again. Your place, your bookmarks and your khatmah are kept in verses, so they follow you from one to another.',
         })}>
         <SettingsLinkRow
           testID="settings-riwayah-row"

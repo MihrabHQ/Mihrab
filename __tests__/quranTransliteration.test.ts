@@ -173,7 +173,7 @@ describe('it is shown with the reading it spells', () => {
   it('fits the two Ḥafṣ prints and no other riwayah', () => {
     const fits = RIWAYAT.filter(r => transliterationFits(r.id)).map(r => r.id);
     expect(fits).toEqual(['hafs', 'indopak']);
-    for (const id of ['warsh', 'qalun', 'shubah'] as const) {
+    for (const id of ['warsh', 'qalun', 'shubah', 'duri', 'susi', 'bazzi', 'qunbul'] as const) {
       expect(transliterationFits(id)).toBe(false);
     }
   });

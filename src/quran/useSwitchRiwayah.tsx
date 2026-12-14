@@ -44,6 +44,7 @@ export function useSwitchRiwayah(): {
   const quranPrefs = useQuranPrefs();
   const seen = quranPrefs.riwayahNoticeSeen;
   const indopakSeen = quranPrefs.indopakNoticeSeen;
+  const unprintedSeen = quranPrefs.unprintedNoticeSeen;
   const [shown, setShown] = useState<Notice | null>(null);
 
   const switchRiwayah = useCallback(
@@ -69,6 +70,20 @@ export function useSwitchRiwayah(): {
         });
         return;
       }
+      if (target.render === 'unicode' && target.unprinted) {
+        // Not the reflow notice: that one says the pages are the print's,
+        // which nobody has said of this text (`unprinted`, riwayat.ts).
+        if (unprintedSeen) return;
+        setQuranPrefs({ unprintedNoticeSeen: true });
+        setShown({
+          title: t('quran.riwayahUnprintedTitle', 'Pages may not match a print'),
+          message: t(
+            'quran.riwayahUnprintedBody',
+            'The text of this mushaf is the King Fahd Complex’s, but its publisher does not mark it as matching a printed edition. Its pages and lines may differ from a printed copy.',
+          ),
+        });
+        return;
+      }
       if (target.render !== 'unicode' || seen) return;
       setQuranPrefs({ riwayahNoticeSeen: true });
       setShown({
@@ -79,7 +94,7 @@ export function useSwitchRiwayah(): {
         ),
       });
     },
-    [seen, indopakSeen, t],
+    [seen, indopakSeen, unprintedSeen, t],
   );
 
   const dismiss = useCallback(() => setShown(null), []);

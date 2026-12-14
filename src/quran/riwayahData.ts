@@ -142,7 +142,8 @@ export function hydrateRiwayahData(): Promise<void> {
       // moment where the pages exist and the font does not. One whose face
       // is optional (`font` on the row) is announced either way and drawn
       // in the fallback until its face registers.
-      if (provenance.font && fontRequired(id)) {
+      if (fontRequired(id)) {
+        if (!provenance.font) continue;
         const family = await registerRiwayahFont(id, provenance.font);
         if (!family) continue;
       } else if (provenance.font && provenance.font === optionalFontName(id)) {
