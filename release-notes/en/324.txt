@@ -6,3 +6,4 @@
 • Security: fixes from an independent review by Ahmad Al-Khasawneh. Sync keys are kept only in the device's encrypted store, a sync file is tied to the device that wrote it, Hadith packs and muṣḥaf files are checked against signed or published digests, and imported files are held to a size. The details are in SECURITY.md.
 • iPhone, iPad and Mac: the Log no longer freezes after "Sync now", and a failed Keychain write no longer loses what was stored.
 • A notification opens its own section, and the app reopens on Today after being swiped away.
+• iPhone, iPad and Mac: a page turned by hand while a recitation plays stays where you turned it, and on a Mac dragging a page turns it instead of pausing the recitation to read a word.

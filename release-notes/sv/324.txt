@@ -6,3 +6,4 @@
 • Säkerhet: rättelser efter en oberoende granskning av Ahmad Al-Khasawneh. Synknycklar sparas bara i enhetens krypterade lagring, en synkfil är knuten till enheten som skrev den, hadithpaket och mushaf-filer kontrolleras mot signerade eller publicerade kontrollsummor, och importerade filer har en storleksgräns. Detaljerna finns i SECURITY.md.
 • iPhone, iPad och Mac: loggen fryser inte längre efter "Synka nu", och en misslyckad skrivning till nyckelringen tappar inte längre det som fanns sparat.
 • En avisering öppnar sin egen del av appen, och appen öppnas på Idag igen efter att den svepts bort.
+• iPhone, iPad och Mac: en sida du bläddrar till för hand medan en recitation spelas stannar kvar, och på en Mac bläddrar du genom att dra sidan i stället för att recitationen pausas för att läsa ett ord.
