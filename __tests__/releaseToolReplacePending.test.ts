@@ -16,7 +16,7 @@ const BASE = 'https://api.appstoreconnect.apple.com';
 const PEM = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
 const json = (data: unknown) => ({ text: JSON.stringify(data) });
 
-function connect(opts: { state?: string; builds?: string[][]; afterCancel?: string } = {}) {
+function connect(opts: { state?: string; builds?: string[][]; afterCancel?: string; twin?: boolean; renameRefused?: boolean } = {}) {
   const w = new World();
   w.file(`${HOME}/.config/mihrab/asc.json`, JSON.stringify({ keyPath: '/k.p8', keyId: 'K', issuerId: 'I' }));
   w.file('/k.p8', PEM);
@@ -27,6 +27,7 @@ function connect(opts: { state?: string; builds?: string[][]; afterCancel?: stri
       data: [
         { id: 'OLD', attributes: { platform: 'IOS', versionString: '2.27.1', appStoreState: state } },
         { id: 'SHIPPED', attributes: { platform: 'IOS', versionString: '2.27.0', appStoreState: 'READY_FOR_SALE' } },
+        ...(opts.twin ? [{ id: 'TWIN', attributes: { platform: 'IOS', versionString: '2.28.0', appStoreState: 'PREPARE_FOR_SUBMISSION' } }] : []),
       ],
     }),
   );
@@ -51,7 +52,11 @@ function connect(opts: { state?: string; builds?: string[][]; afterCancel?: stri
     if (req.method === 'PATCH') state = opts.afterCancel ?? 'DEVELOPER_REJECTED';
     return json({ data: {} });
   });
-  w.url(`${BASE}/v1/appStoreVersions/OLD`, () => json({ data: { attributes: { appStoreState: state } } }));
+  w.url(`${BASE}/v1/appStoreVersions/OLD`, req =>
+    req.method === 'PATCH' && opts.renameRefused
+      ? { status: 409, text: '{"errors":[{"detail":"version string must be greater"}]}' }
+      : json({ data: { attributes: { appStoreState: state } } }),
+  );
   const said: string[] = [];
   const m: MetaCtx = { asc: new Asc(w.io(), HOME), io: w.io(), root: ROOT, say: l => said.push(l) };
   const writes = () =>
@@ -115,6 +120,20 @@ describe('appstore-replace-pending', () => {
     expect(await replacePendingMain(m, ['2.28.0'])).toBe(1);
     expect(writes()).toEqual(['/v1/reviewSubmissions/HOLDS {"canceled":true}']);
     expect(w.err.join('\n')).toContain('rename it to 2.28.0 in App Store Connect');
+  });
+
+  it('a version already named X.Y.Z: refused before anything is cancelled', async () => {
+    const { w, m, writes } = connect({ twin: true });
+    expect(await replacePendingMain(m, ['2.28.0'])).toBe(1);
+    expect(writes()).toEqual([]);
+    expect(w.err.join('\n')).toContain('2.27.1 stays in review');
+  });
+
+  it('a rename Apple refuses says that the old one is already out of the queue', async () => {
+    const { w, m, writes } = connect({ renameRefused: true });
+    expect(await replacePendingMain(m, ['2.28.0'])).toBe(1);
+    expect(writes()[0]).toBe('/v1/reviewSubmissions/HOLDS {"canceled":true}');
+    expect(w.err.join('\n')).toMatch(/submission IS cancelled, and the rename to 2\.28\.0 was refused .*nothing is in review now/);
   });
 
   it('refuses a version that is not X.Y.Z', async () => {

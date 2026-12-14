@@ -111,8 +111,9 @@ if [ "${1:-}" != "--unreleased" ] && [ "${RELEASE_ANYWHERE:-0}" != "1" ] \
   {
     printf '  ✗ %s\n' "no terminal, and not inside screen or tmux: a release started here dies with the shell that started it."
     printf '    %s\n' "Start it in its own session and follow the log:"
-    printf '      %s\n' "screen -dmS mihrab-release bash -c 'cd \"$ROOT\" && ./scripts/release.sh $* > /tmp/mihrab-release.log 2>&1; echo EXIT \$? >> /tmp/mihrab-release.log'"
+    printf '      %s\n' "screen -dmS mihrab-release bash -c 'cd \"$ROOT\" && ./scripts/release.sh $* 2>&1 | tee /tmp/mihrab-release.log; echo EXIT \${PIPESTATUS[0]} | tee -a /tmp/mihrab-release.log'"
     printf '      %s\n' "tail -f /tmp/mihrab-release.log"
+    printf '    %s\n' "If it asks a question (it can, before an iOS upload), answer it in the session: screen -r mihrab-release"
   } >&2
   exit 1
 fi

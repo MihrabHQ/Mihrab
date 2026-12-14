@@ -82,6 +82,15 @@ async function run(m: MetaCtx, argv: string[]): Promise<number> {
     m.say(`${version} itself is the one waiting for review — nothing to replace`);
     return 0;
   }
+  // A version of its own already named X.Y.Z would refuse the rename —
+  // AFTER the cancel, leaving nothing in review. Asked before anything.
+  const twin = versions.find(v => v.attributes?.versionString === version);
+  if (twin) {
+    throw new AscExit(
+      `${version} already exists as a version of its own (${twin.attributes.appStoreState}), so ${old} cannot be renamed to it — ` +
+        `${old} stays in review. Remove one of the two in App Store Connect first.`,
+    );
+  }
 
   // 1. The build first: until it is VALID, the old version keeps its place.
   const deadline = m.io.clock.now() + waitMin * 60_000;
@@ -131,10 +140,19 @@ async function run(m: MetaCtx, argv: string[]): Promise<number> {
     throw new AscExit(`${old}'s submission is cancelled but the version is still ${state} — rename it to ${version} in App Store Connect`);
   }
 
-  // 3. The same version, renamed.
-  await m.asc.patch(`/v1/appStoreVersions/${pending.id}`, {
-    data: { type: 'appStoreVersions', id: pending.id, attributes: { versionString: version } },
-  });
+  // 3. The same version, renamed. A refusal here comes after the cancel,
+  // so it says so: the old version is out of the queue, and nothing is in.
+  try {
+    await m.asc.patch(`/v1/appStoreVersions/${pending.id}`, {
+      data: { type: 'appStoreVersions', id: pending.id, attributes: { versionString: version } },
+    });
+  } catch (e) {
+    if (!(e instanceof AscExit)) throw e;
+    throw new AscExit(
+      `${old}'s submission IS cancelled, and the rename to ${version} was refused (${e.message}) — nothing is in review now. ` +
+        `Rename the version in App Store Connect, or submit ${old} again there.`,
+    );
+  }
   m.say(`renamed ${old} to ${version}`);
   m.say(`  ${old}'s What's New was never shown to anyone: anything in it that is still news belongs in ${version}'s notes`);
   return 0;
