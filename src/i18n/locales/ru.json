@@ -2436,7 +2436,12 @@
     "transliterationWhole": "Полная транслитерация",
     "transliterationSub": "Сохранённые строки транслитерации",
     "recite": "Прослушивание чтения",
-    "reciteSub": "Следит за вашим чтением на этом устройстве"
+    "reciteSub": "Следит за вашим чтением на этом устройстве",
+    "percent": "{{pct}} %",
+    "stoppedAt": "Остановлено на {{pct}} % · сохранено",
+    "timeLeftUnderMinute": "Осталось меньше минуты",
+    "timeLeftMinutes": "Осталось около {{minutes}} мин",
+    "timeLeftHours": "Осталось около {{hours}} ч"
   },
   "dataStats": {
     "title": "Статистика данных",

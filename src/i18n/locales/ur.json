@@ -2365,7 +2365,12 @@
     "transliterationWhole": "مکمل رومن تلفظ",
     "transliterationSub": "محفوظ شدہ رومن تلفظ کی سطریں",
     "recite": "تلاوت سننا",
-    "reciteSub": "اس آلے پر آپ کی تلاوت کے ساتھ چلتا ہے"
+    "reciteSub": "اس آلے پر آپ کی تلاوت کے ساتھ چلتا ہے",
+    "percent": "{{pct}}٪",
+    "stoppedAt": "{{pct}}٪ پر رک گیا · محفوظ",
+    "timeLeftUnderMinute": "ایک منٹ سے کم باقی",
+    "timeLeftMinutes": "تقریباً {{minutes}} منٹ باقی",
+    "timeLeftHours": "تقریباً {{hours}} گھنٹے باقی"
   },
   "dataStats": {
     "title": "ڈیٹا شماریات",

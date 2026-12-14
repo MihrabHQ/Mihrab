@@ -525,10 +525,18 @@ export function jobDisplayName(job: QuranDownloadJob): string {
       return riwayahLabel(job.riwayahId);
     case 'hadith':
       return hadithJobName(job);
-    case 'fonts':
-      return fontSetOf(job) === 'v2'
-        ? i18n.t('downloads.mushaf', 'Mushaf pages')
-        : i18n.t('tajweed.downloadsRow', 'Tajweed colours');
+    case 'fonts': {
+      const set = fontSetOf(job);
+      if (set === 'v2') return i18n.t('downloads.mushaf', 'Mushaf pages');
+      // Which palette: both are fetched on the Auto tone, one after the
+      // other, and two rows both called "Tajweed colours" — one running,
+      // one waiting — are two rows nobody can tell apart.
+      return `${i18n.t('tajweed.downloadsRow', 'Tajweed colours')} · ${
+        set === 'tajweed-dark'
+          ? i18n.t('tajweed.darkPages', 'dark pages')
+          : i18n.t('tajweed.lightPages', 'light pages')
+      }`;
+    }
   }
 }
 
@@ -539,6 +547,15 @@ export function jobProgressText(
   total: number,
 ): string {
   return notificationText(job).body(done, total);
+}
+
+/**
+ * A job with nothing to count: a riwayah is one file (two with its face),
+ * so "0 of 1" then "1 of 2" is a bar that sits empty and then jumps. Its
+ * bar says the work is going on, and no more than it knows.
+ */
+export function countless(job: QuranDownloadJob): boolean {
+  return job.kind === 'riwayah';
 }
 
 /**
@@ -853,17 +870,19 @@ export function startQuranDownload(job: QuranDownloadJob): boolean {
   // of seven ayahs on a slow connection used to leave several seconds
   // between "Download" and anything appearing in the shade, which reads as
   // a button that did nothing.
-  // Only when the total is already known: `fonts` learns its own from the
-  // first callback, and a bar that says "0 of 0 pages" is worse than a bar
-  // that is a second late.
-  if (state.progress.total > 0) {
-    void publishDownloadProgress({
-      done: 0,
-      total: state.progress.total,
-      label: text.label,
-      body: text.body(0, state.progress.total),
-    });
-  }
+  // For every kind. `fonts` learns its total from the first callback, and
+  // used to wait for it — but the bar is also the foreground service, and a
+  // job that takes its turn with the app in the background must have it
+  // from its first moment (downloadNotification.ts, "THE BAR STAYS UP"). So
+  // a job with no count yet posts a bar that only says it is working.
+  void publishDownloadProgress({
+    done: 0,
+    total: state.progress.total,
+    label: text.label,
+    body: state.progress.total > 0 ? text.body(0, state.progress.total) : '',
+    route: ROUTE_QURAN_DOWNLOADS,
+    indeterminate: countless(job),
+  });
 
   const onProgress = (progress: MushafDownloadProgress) => {
     if (!isCurrent(run)) return;
@@ -881,6 +900,8 @@ export function startQuranDownload(job: QuranDownloadJob): boolean {
       total: progress.total,
       label: text.label,
       body: text.body(progress.done, progress.total),
+      route: ROUTE_QURAN_DOWNLOADS,
+      indeterminate: countless(job),
     });
   };
 

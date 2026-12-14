@@ -2366,7 +2366,12 @@
     "transliterationWhole": "Translittération complète",
     "transliterationSub": "Lignes de translittération en cache",
     "recite": "Écoute de la récitation",
-    "reciteSub": "Suit votre récitation sur cet appareil"
+    "reciteSub": "Suit votre récitation sur cet appareil",
+    "percent": "{{pct}} %",
+    "stoppedAt": "Arrêté à {{pct}} % · conservé",
+    "timeLeftUnderMinute": "Moins d’une minute restante",
+    "timeLeftMinutes": "Environ {{minutes}} min restantes",
+    "timeLeftHours": "Environ {{hours}} h restantes"
   },
   "dataStats": {
     "title": "Statistiques des données",

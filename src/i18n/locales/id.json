@@ -2365,7 +2365,12 @@
     "transliterationWhole": "Transliterasi lengkap",
     "transliterationSub": "Baris transliterasi tersimpan",
     "recite": "Mendengarkan bacaan",
-    "reciteSub": "Mengikuti bacaan Anda di perangkat ini"
+    "reciteSub": "Mengikuti bacaan Anda di perangkat ini",
+    "percent": "{{pct}}%",
+    "stoppedAt": "Berhenti di {{pct}}% · tersimpan",
+    "timeLeftUnderMinute": "Kurang dari satu menit lagi",
+    "timeLeftMinutes": "Sekitar {{minutes}} mnt lagi",
+    "timeLeftHours": "Sekitar {{hours}} jam lagi"
   },
   "dataStats": {
     "title": "Statistik data",

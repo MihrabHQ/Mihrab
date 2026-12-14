@@ -2365,7 +2365,12 @@
     "transliterationWhole": "完整音译",
     "transliterationSub": "已缓存的音译",
     "recite": "诵读聆听",
-    "reciteSub": "在此设备上跟随你的诵读"
+    "reciteSub": "在此设备上跟随你的诵读",
+    "percent": "{{pct}}%",
+    "stoppedAt": "在 {{pct}}% 停止 · 已保留",
+    "timeLeftUnderMinute": "剩余不到 1 分钟",
+    "timeLeftMinutes": "剩余约 {{minutes}} 分钟",
+    "timeLeftHours": "剩余约 {{hours}} 小时"
   },
   "dataStats": {
     "title": "数据统计",

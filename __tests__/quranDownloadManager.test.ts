@@ -644,3 +644,27 @@ describe('what waits behind the running one', () => {
     expect(isJobQueued({ kind: 'fonts' })).toBe(false);
   });
 });
+
+/**
+ * The bar is also the Android foreground service, so a job has to have it
+ * from its first moment — the page fonts used to wait for their first file
+ * to learn a total, and a riwayah's "0 of 1" is not a count worth a bar.
+ */
+describe('the bar goes up on the tap, for every kind', () => {
+  it('the page fonts post one before they know their total', () => {
+    startQuranDownload({ kind: 'fonts' });
+    expect(mockPublish).toHaveBeenCalledTimes(1);
+    const call = mockPublish.mock.calls[0][0] as { total: number; body: string; route?: string };
+    expect(call.total).toBe(0);
+    expect(call.body).toBe('');
+  });
+
+  it('every post says where a tap on it goes', () => {
+    startQuranDownload({ kind: 'audio', reciterId: 'husary' });
+    mockHandles.at(-1)!.onProgress({ done: 3000, total: 6236, failed: 0 });
+    for (const [post] of mockPublish.mock.calls as Array<[{ route?: string }]>) {
+      expect(post.route).toBe('quranDownloads');
+    }
+    expect(mockPublish.mock.calls.length).toBeGreaterThan(1);
+  });
+});

@@ -199,6 +199,14 @@ class NotificationManager {
 
           builder.setDefaults(androidModel.getDefaults(hasCustomSound));
           builder.setOngoing(androidModel.getOngoing());
+          // Mihrab: a foreground service's notification is shown at once.
+          // Since Android 12 the system holds one back for ten seconds
+          // unless told otherwise, so a download that took nine — one
+          // surah, a riwayah, a translation — never had a bar in the shade
+          // at all, and a longer one had none for its first ten seconds.
+          if (androidModel.getAsForegroundService()) {
+            builder.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE);
+          }
           builder.setOnlyAlertOnce(androidModel.getOnlyAlertOnce());
           builder.setPriority(androidModel.getPriority());
 

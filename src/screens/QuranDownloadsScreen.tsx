@@ -52,11 +52,8 @@ import {
   reciterFileTotal,
 } from '../quran/audio/audioStore';
 import {
-  cancelQuranDownload,
   quranDownloadState,
   startQuranDownload,
-  jobDisplayName,
-  jobProgressText,
   subscribeQuranDownload,
   type QuranDownloadState,
 } from '../quran/quranDownloadManager';
@@ -85,6 +82,7 @@ import {
 import { deleteWordStudy, wordStudyStats } from '../quran/wordStudy/wordStudyStore';
 import { deleteReciteModel, reciteModelStats } from '../quran/recite/reciteStore';
 import { RiwayahDownloadSection } from '../quran/RiwayahDownloadSection';
+import { OngoingDownloads } from '../quran/OngoingDownloads';
 import { HadithDownloadsSection, hadithBytes } from '../hadith/HadithDownloadsSection';
 import { usePackStatuses } from '../hadith/packs';
 import {
@@ -601,11 +599,6 @@ export function QuranDownloadsContent() {
     );
   }
 
-  const runningProgress =
-    running && download.progress.total > 0
-      ? download.progress.done / download.progress.total
-      : 0;
-
   return (
     <>
       <SettingsGroup
@@ -617,26 +610,9 @@ export function QuranDownloadsContent() {
         <StorageBar mihrabBytes={total} device={device} loading={loading} />
       </SettingsGroup>
 
-      {running ? (
-        <SettingsGroup title={t('downloads.groupDownloading', 'Downloading')}>
-          <DownloadRow
-            title={jobDisplayName(running)}
-            sub={jobProgressText(
-              running,
-              download.progress.done,
-              download.progress.total,
-            )}
-            progress={runningProgress}
-            actions={
-              <TextAction
-                label={t('common.cancel', 'Cancel')}
-                color={palette.danger}
-                onPress={() => cancelQuranDownload()}
-              />
-            }
-          />
-        </SettingsGroup>
-      ) : null}
+      {/* Running, waiting and stopped — where the strip and the
+          notification lead (`OngoingDownloads`). */}
+      <OngoingDownloads download={download} />
 
       {/* "Nothing downloaded yet" is not said over a list of downloaded hadith. */}
       {items.length > 0 || loading || hadithBytes(hadithPacks) === 0 ? (

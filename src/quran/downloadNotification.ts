@@ -51,6 +51,31 @@
  * away. `clearStaleDownloadNotification` is called once at startup for
  * exactly that: if we are only now booting, no download of ours is
  * running, so any bar in the shade is a ghost.
+ *
+ * ── THE BAR STAYS UP BETWEEN ONE DOWNLOAD AND THE NEXT ────────────────
+ *
+ * Android will not let an app START a foreground service from the
+ * background (12 and later). The bar used to come down the moment a run
+ * ended, service and all — so when the next download in the queue took its
+ * turn with the app in the background, its first post asked for a service
+ * the system refused (`ForegroundServiceStartNotAllowedException`): no bar
+ * in the shade, nothing keeping the process awake, and the download stood
+ * still until the app was opened again. Watched on an emulator: the second
+ * tajwīd palette, queued behind the first, fetched 0 of 604 files.
+ *
+ * So a run that ended on its own leaves the bar (which IS the service) up
+ * for `DOWNLOAD_BAR_LINGER_MS`, and a download that starts inside that
+ * time takes it over: same id, same service, new words. Only when nothing
+ * comes does it go down. A run the reader cancelled, or one the network
+ * took, drops the queue behind it and takes the bar down at once.
+ *
+ * ── AND IT GOES UP ON THE TAP, FOR EVERY KIND ─────────────────────────
+ *
+ * Since Android 12 a foreground service's notification is held back ten
+ * seconds unless it asks to be shown immediately, which the engine now
+ * does (`NotificationManager.java`, FOREGROUND_SERVICE_IMMEDIATE). A
+ * download with no count yet — the page fonts before their first file, a
+ * riwayah's one file — posts an indeterminate bar rather than none.
  */
 import { Platform } from 'react-native';
 import notifee, {
@@ -66,6 +91,14 @@ import i18n from '../i18n';
 const PROGRESS_ID = 'mihrab.quran.download';
 /** The result. An ordinary notification the user can swipe away. */
 const DONE_ID = 'mihrab.quran.download.done';
+/**
+ * The result of a run that did not finish. Its own id, so that the next
+ * download in the queue finishing well does not replace the one receipt
+ * that said something needs doing.
+ */
+const PROBLEM_ID = 'mihrab.quran.download.problem';
+/** How long the bar outlives a finished run, waiting for the next one. */
+export const DOWNLOAD_BAR_LINGER_MS = 3000;
 const CHANNEL_ID = 'mihrab.quran.download';
 
 /** Resolves the foreground-service task; see `foregroundServiceTask`. */
@@ -146,14 +179,26 @@ export async function publishDownloadProgress(input: {
   total: number;
   label: string;
   body: string;
+  /** Where a tap on the bar lands — `notificationRoute` resolves it. */
+  route?: string;
+  /**
+   * No count to show: a bar that only says the work is going on. Implied
+   * by a total of nothing (the page fonts learn theirs from the first
+   * file), and asked for by a download that is one file.
+   */
+  indeterminate?: boolean;
 }): Promise<void> {
   if (!supported()) return;
+  // A download is running again: the bar the last one left up is its own
+  // now, and is not coming down on the last one's timer.
+  adoptLingeringBar();
+  const indeterminate = input.indeterminate === true || input.total <= 0;
   const total = Math.max(1, input.total);
   const done = Math.max(0, Math.min(total, input.done));
-  const percent = Math.floor((done / total) * 100);
-  if (percent === lastPercent && done !== total) return;
+  const percent = indeterminate ? INDETERMINATE : Math.floor((done / total) * 100);
+  if (percent === lastPercent && (indeterminate || done !== total)) return;
   lastPercent = percent;
-  const next: PendingPost = { ...input, total, done };
+  const next: PendingPost = { ...input, total, done, indeterminate, era: generation };
   // Something is already talking to native. Leave the newest state behind
   // for it and return — see `pending`.
   if (posting) {
@@ -161,30 +206,47 @@ export async function publishDownloadProgress(input: {
     return;
   }
   posting = true;
-  const era = generation;
   const run = (async () => {
     try {
       let post: PendingPost | null = next;
-      while (post && era === generation) {
-        await displayProgress(post);
+      while (post) {
+        // A teardown still talking to native finishes first: a bar posted
+        // into the middle of one is cancelled by its last step.
+        if (tearingDown) await tearingDown.catch(() => undefined);
+        // A post from a run that has ended since is history. One from the
+        // run that replaced it is not, and goes out — the loop is shared.
+        if (post.era === generation) {
+          const call = displayProgress(post);
+          // Held so teardown can wait for it: a post still with native
+          // when the bar is cancelled would land after the cancel and put
+          // it straight back.
+          inFlight = call;
+          await call;
+          if (inFlight === call) inFlight = null;
+        }
         post = pending;
         pending = null;
       }
     } finally {
       posting = false;
-      pending = null;
     }
   })();
-  // Held so teardown can wait for it: a post still in flight when the bar
-  // is cancelled would land after the cancel and put it straight back.
-  inFlight = run;
-  void run.finally(() => {
-    if (inFlight === run) inFlight = null;
-  });
   await run;
 }
 
-type PendingPost = { done: number; total: number; label: string; body: string };
+type PendingPost = {
+  done: number;
+  total: number;
+  label: string;
+  body: string;
+  route?: string;
+  indeterminate: boolean;
+  /** The `generation` it was made in — see the drain loop. */
+  era: number;
+};
+
+/** `lastPercent` for a bar with no count: posted once, then left alone. */
+const INDETERMINATE = -2;
 
 /**
  * Whether a post is in flight, and the newest one waiting behind it.
@@ -204,7 +266,7 @@ type PendingPost = { done: number; total: number; label: string; body: string };
  */
 let posting = false;
 let pending: PendingPost | null = null;
-/** The drain loop, while one is running; see where it is awaited. */
+/** The one post that is with native right now; see where it is awaited. */
 let inFlight: Promise<void> | null = null;
 /**
  * Bumped by teardown so a post that was waiting behind it is dropped.
@@ -251,9 +313,14 @@ async function displayProgress(input: PendingPost): Promise<void> {
         foregroundServiceTypes: [
           AndroidForegroundServiceType.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         ],
-        progress: { max: total, current: done },
+        progress: input.indeterminate
+          ? { max: 0, current: 0, indeterminate: true }
+          : { max: total, current: done },
         pressAction: { id: 'default', launchActivity: 'default' },
       },
+      // A tap opens Downloads, where the run is listed with its Cancel.
+      // Without it the tap opened the app wherever it had been left.
+      ...(input.route ? { data: { route: input.route } } : {}),
     });
   } catch {
     // A refused POST_NOTIFICATIONS permission must not stop the download.
@@ -271,7 +338,28 @@ async function displayProgress(input: PendingPost): Promise<void> {
  * no download and possibly no service — so every step has to be a no-op
  * when there is nothing to do.
  */
-async function tearDownProgress(): Promise<void> {
+/** The teardown in flight, so a post that arrives during it can wait. */
+let tearingDown: Promise<void> | null = null;
+/** The timer that takes a finished run's bar down — see the header. */
+let lingerTimer: ReturnType<typeof setTimeout> | null = null;
+
+function adoptLingeringBar(): void {
+  if (!lingerTimer) return;
+  clearTimeout(lingerTimer);
+  lingerTimer = null;
+}
+
+function tearDownProgress(): Promise<void> {
+  adoptLingeringBar();
+  const run = tearDownNow();
+  tearingDown = run;
+  void run.finally(() => {
+    if (tearingDown === run) tearingDown = null;
+  });
+  return run;
+}
+
+async function tearDownNow(): Promise<void> {
   lastPercent = -1;
   // Stop the drain loop, drop whatever it was about to post, and let the
   // one post that is already with native finish — all three before a
@@ -318,6 +406,9 @@ async function sweepChannel(): Promise<void> {
       if (!onOurChannel) continue;
       const id = entry.id ?? entry.notification?.id;
       if (!id) continue;
+      // The receipts are on this channel too and are the reader's to
+      // dismiss: a run that failed is still news after the next one ends.
+      if (id === DONE_ID || id === PROBLEM_ID) continue;
       await notifee.cancelDisplayedNotification(id).catch(() => undefined);
       await notifee.cancelNotification(id).catch(() => undefined);
     }
@@ -363,12 +454,27 @@ export async function finishDownloadNotification(input: {
   lastPercent = -1;
   if (!supported()) return;
   try {
-    await tearDownProgress();
+    const stopped = !input.complete && input.interrupted === true;
+    // Stopped by the reader or by the network: nothing follows it (the
+    // manager drops the queue), so the bar goes now. Otherwise it stays a
+    // moment for the next download to take over — see the header.
+    if (input.cancelled || stopped) {
+      await tearDownProgress();
+    } else {
+      // Whatever was about to be posted for the run that ended is dropped:
+      // the bar is the next run's now, or nobody's.
+      generation += 1;
+      pending = null;
+      adoptLingeringBar();
+      lingerTimer = setTimeout(() => {
+        lingerTimer = null;
+        void tearDownProgress().catch(() => undefined);
+      }, DOWNLOAD_BAR_LINGER_MS);
+    }
     if (input.cancelled) return;
     await ensureChannel();
-    const stopped = !input.complete && input.interrupted === true;
     await notifee.displayNotification({
-      id: DONE_ID,
+      id: input.complete ? DONE_ID : PROBLEM_ID,
       title: input.complete
         ? (input.doneTitle ?? i18n.t('quran.downloadDoneTitle'))
         : stopped

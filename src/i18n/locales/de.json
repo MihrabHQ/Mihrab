@@ -2365,7 +2365,12 @@
     "transliterationWhole": "Vollständige Umschrift",
     "transliterationSub": "Zwischengespeicherte Umschriftzeilen",
     "recite": "Rezitation mithören",
-    "reciteSub": "Folgt deiner Rezitation auf diesem Gerät"
+    "reciteSub": "Folgt deiner Rezitation auf diesem Gerät",
+    "percent": "{{pct}} %",
+    "stoppedAt": "Bei {{pct}} % gestoppt · erhalten",
+    "timeLeftUnderMinute": "Weniger als eine Minute übrig",
+    "timeLeftMinutes": "Noch etwa {{minutes}} Min.",
+    "timeLeftHours": "Noch etwa {{hours}} Std."
   },
   "dataStats": {
     "title": "Datenstatistik",

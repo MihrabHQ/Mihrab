@@ -21,9 +21,18 @@
  * stack or choose. It renders the running job or nothing, which is also
  * why it is safe to mount on several screens at once: only the screen you
  * are looking at is drawing.
+ *
+ * ── AND IT IS A DOOR ──────────────────────────────────────────────────
+ *
+ * Pressing the line (its words or its bar — not Hide or Cancel) opens
+ * Downloads, where the run is listed with what it has fetched, what is
+ * waiting behind it, and how long is left. A progress line that goes
+ * nowhere when pressed reads as broken; this one says "42%" and the page
+ * behind it says the rest.
  */
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { findReciter } from './audio/reciters';
@@ -59,6 +68,20 @@ export function useQuranDownloadRun(): QuranDownloadState {
   return run;
 }
 
+/**
+ * Open Downloads. The context rather than `useNavigation`, which throws
+ * outside a navigator — the strip is also drawn bare, in tests and in the
+ * web shell's preview — and there a press simply does nothing.
+ */
+function useOpenDownloads(): () => void {
+  const navigation = useContext(NavigationContext);
+  return () => {
+    (navigation as { navigate?: (name: string) => void } | undefined)?.navigate?.(
+      'SettingsDownloads',
+    );
+  };
+}
+
 type Props = {
   /**
    * What the strip has to clear above itself, dp. Zero under an opaque
@@ -84,6 +107,7 @@ export function QuranDownloadStripView({
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
+  const openDownloads = useOpenDownloads();
   const job = run.running;
   /**
    * A DOWNLOAD THAT STOPPED IS STILL SOMETHING THE READER HAS — #55.
@@ -192,11 +216,20 @@ export function QuranDownloadStripView({
         },
       ]}>
       <View style={styles.stripRow}>
-        <Text
-          style={[styles.stripLabel, { color: palette.muted }]}
-          numberOfLines={1}>
-          {label}
-        </Text>
+        <Pressable
+          testID="quran-download-strip-open"
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityHint={t('downloads.title', 'Manage downloads')}
+          hitSlop={8}
+          style={styles.stripOpen}
+          onPress={openDownloads}>
+          <Text
+            style={[styles.stripLabel, { color: palette.muted }]}
+            numberOfLines={1}>
+            {label}
+          </Text>
+        </Pressable>
         {/* Two answers to a line that stays for minutes: stop it, or
             stop looking at it. A mushaf or a whole reciter is a long
             download, and the reader who started it on purpose does not
@@ -222,14 +255,18 @@ export function QuranDownloadStripView({
           </Pressable>
         </View>
       </View>
-      <View style={[styles.stripTrack, { backgroundColor: palette.accentBg }]}>
-        <View
-          style={[
-            styles.stripFill,
-            { width: `${pct}%`, backgroundColor: palette.accentSolid },
-          ]}
-        />
-      </View>
+      {/* The bar opens the page too; the words above are what a screen
+          reader is given for it. */}
+      <Pressable accessible={false} hitSlop={STRIP_TRACK_SLOP} onPress={openDownloads}>
+        <View style={[styles.stripTrack, { backgroundColor: palette.accentBg }]}>
+          <View
+            style={[
+              styles.stripFill,
+              { width: `${pct}%`, backgroundColor: palette.accentSolid },
+            ]}
+          />
+        </View>
+      </Pressable>
     </View>
   );
 }
@@ -259,6 +296,7 @@ function StoppedStrip({
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
+  const openDownloads = useOpenDownloads();
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const name =
     job.kind === 'fonts'
@@ -291,15 +329,22 @@ function StoppedStrip({
         },
       ]}>
       <View style={styles.stripRow}>
-        <Text
-          style={[styles.stripLabel, { color: palette.muted }]}
-          numberOfLines={1}>
-          {t('quran.downloadStoppedStrip', {
-            defaultValue: '{{name}} stopped at {{pct}}% · kept',
-            name,
-            pct,
-          })}
-        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t('downloads.title', 'Manage downloads')}
+          hitSlop={8}
+          style={styles.stripOpen}
+          onPress={openDownloads}>
+          <Text
+            style={[styles.stripLabel, { color: palette.muted }]}
+            numberOfLines={1}>
+            {t('quran.downloadStoppedStrip', {
+              defaultValue: '{{name}} stopped at {{pct}}% · kept',
+              name,
+              pct,
+            })}
+          </Text>
+        </Pressable>
         <View style={styles.stripActions}>
           <Pressable
             accessibilityRole="button"
@@ -329,20 +374,24 @@ function StoppedStrip({
           </Pressable>
         </View>
       </View>
-      <View style={[styles.stripTrack, { backgroundColor: palette.accentBg }]}>
-        <View
-          style={[
-            styles.stripFill,
-            { width: `${pct}%`, backgroundColor: palette.muted },
-          ]}
-        />
-      </View>
+      <Pressable accessible={false} hitSlop={STRIP_TRACK_SLOP} onPress={openDownloads}>
+        <View style={[styles.stripTrack, { backgroundColor: palette.accentBg }]}>
+          <View
+            style={[
+              styles.stripFill,
+              { width: `${pct}%`, backgroundColor: palette.muted },
+            ]}
+          />
+        </View>
+      </Pressable>
     </View>
   );
 }
 
 /** The strip's own breathing room above its row, dp. */
 const STRIP_PADDING_TOP = 6;
+/** The bar is 3 dp tall; this is what makes it something a finger can press. */
+const STRIP_TRACK_SLOP = { top: 6, bottom: 12 };
 
 const styles = StyleSheet.create({
   strip: {
@@ -356,6 +405,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
     paddingBottom: SPACING.xs,
   },
+  stripOpen: { flexShrink: 1, flexGrow: 1 },
   stripLabel: {
     fontSize: TYPE.label.fontSize,
     fontVariant: ['tabular-nums'],

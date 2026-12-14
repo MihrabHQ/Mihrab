@@ -2365,7 +2365,12 @@
     "transliterationWhole": "Fullständig translitterering",
     "transliterationSub": "Cachade translittereringsrader",
     "recite": "Lyssning på recitation",
-    "reciteSub": "Följer din recitation på den här enheten"
+    "reciteSub": "Följer din recitation på den här enheten",
+    "percent": "{{pct}} %",
+    "stoppedAt": "Stannade vid {{pct}} % · sparat",
+    "timeLeftUnderMinute": "Mindre än en minut kvar",
+    "timeLeftMinutes": "Cirka {{minutes}} min kvar",
+    "timeLeftHours": "Cirka {{hours}} tim kvar"
   },
   "dataStats": {
     "title": "Datastatistik",

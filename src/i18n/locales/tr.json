@@ -2365,7 +2365,12 @@
     "transliterationWhole": "Tam okunuş",
     "transliterationSub": "Önbelleğe alınmış okunuş satırları",
     "recite": "Okuyuşu dinleme",
-    "reciteSub": "Okuyuşunuzu bu cihazda takip eder"
+    "reciteSub": "Okuyuşunuzu bu cihazda takip eder",
+    "percent": "%{{pct}}",
+    "stoppedAt": "%{{pct}} iken durdu · korundu",
+    "timeLeftUnderMinute": "Bir dakikadan az kaldı",
+    "timeLeftMinutes": "Yaklaşık {{minutes}} dk kaldı",
+    "timeLeftHours": "Yaklaşık {{hours}} sa kaldı"
   },
   "dataStats": {
     "title": "Veri istatistikleri",

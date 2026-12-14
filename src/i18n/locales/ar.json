@@ -2369,7 +2369,12 @@
     "transliterationWhole": "النطق اللاتيني كاملًا",
     "transliterationSub": "أسطر نطق لاتيني محفوظة",
     "recite": "الاستماع إلى التلاوة",
-    "reciteSub": "يتابع تلاوتك على هذا الجهاز"
+    "reciteSub": "يتابع تلاوتك على هذا الجهاز",
+    "percent": "{{pct}}٪",
+    "stoppedAt": "توقّف عند {{pct}}٪ · محفوظ",
+    "timeLeftUnderMinute": "بقي أقل من دقيقة",
+    "timeLeftMinutes": "بقي نحو {{minutes}} د",
+    "timeLeftHours": "بقي نحو {{hours}} س"
   },
   "dataStats": {
     "title": "إحصائيات البيانات",

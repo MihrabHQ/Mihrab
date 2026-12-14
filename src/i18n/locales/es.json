@@ -2366,7 +2366,12 @@
     "transliterationWhole": "Transliteración completa",
     "transliterationSub": "Líneas de transliteración guardadas",
     "recite": "Escucha de la recitación",
-    "reciteSub": "Sigue tu recitación en este dispositivo"
+    "reciteSub": "Sigue tu recitación en este dispositivo",
+    "percent": "{{pct}} %",
+    "stoppedAt": "Se detuvo al {{pct}} % · conservado",
+    "timeLeftUnderMinute": "Queda menos de un minuto",
+    "timeLeftMinutes": "Quedan unos {{minutes}} min",
+    "timeLeftHours": "Quedan unas {{hours}} h"
   },
   "dataStats": {
     "title": "Estadísticas de datos",

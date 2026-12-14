@@ -2365,7 +2365,12 @@
     "transliterationWhole": "पूरा लिप्यंतरण",
     "transliterationSub": "सहेजी गई लिप्यंतरण पंक्तियाँ",
     "recite": "तिलावत सुनना",
-    "reciteSub": "इस डिवाइस पर आपकी तिलावत के साथ चलता है"
+    "reciteSub": "इस डिवाइस पर आपकी तिलावत के साथ चलता है",
+    "percent": "{{pct}}%",
+    "stoppedAt": "{{pct}}% पर रुका · सुरक्षित",
+    "timeLeftUnderMinute": "एक मिनट से कम बाकी",
+    "timeLeftMinutes": "लगभग {{minutes}} मिनट बाकी",
+    "timeLeftHours": "लगभग {{hours}} घंटे बाकी"
   },
   "dataStats": {
     "title": "डेटा आँकड़े",

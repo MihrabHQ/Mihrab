@@ -42,6 +42,9 @@
       "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.": 1,
       "Cannot access refs during render": 1
     },
+    "src/quran/OngoingDownloads.tsx": {
+      "'use no memo'": 1
+    },
     "src/quran/QuranDownloadStrip.tsx": {
       "'use no memo'": 2
     },

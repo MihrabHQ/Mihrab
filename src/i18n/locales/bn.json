@@ -2365,7 +2365,12 @@
     "transliterationWhole": "সম্পূর্ণ প্রতিবর্ণীকরণ",
     "transliterationSub": "সংরক্ষিত প্রতিবর্ণীকরণের লাইন",
     "recite": "তিলাওয়াত শোনা",
-    "reciteSub": "এই ডিভাইসে আপনার তিলাওয়াত অনুসরণ করে"
+    "reciteSub": "এই ডিভাইসে আপনার তিলাওয়াত অনুসরণ করে",
+    "percent": "{{pct}}%",
+    "stoppedAt": "{{pct}}%-এ থেমেছে · রাখা হয়েছে",
+    "timeLeftUnderMinute": "এক মিনিটেরও কম বাকি",
+    "timeLeftMinutes": "প্রায় {{minutes}} মিনিট বাকি",
+    "timeLeftHours": "প্রায় {{hours}} ঘণ্টা বাকি"
   },
   "dataStats": {
     "title": "ডেটা পরিসংখ্যান",

@@ -162,3 +162,47 @@ describe('what the strip draws', () => {
     expect(pads.some(p => p.paddingTop > 44)).toBe(true);
   });
 });
+
+/**
+ * Pressing the line opens Downloads, where the run is listed with what is
+ * waiting behind it. It went nowhere before, which reads as broken.
+ */
+describe('the strip is a door', () => {
+  const { NavigationContext } = jest.requireActual('@react-navigation/native');
+
+  it('its words open Downloads', () => {
+    const navigate = jest.fn();
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+      tree = create(
+        <NavigationContext.Provider value={{ navigate } as never}>
+          <QuranDownloadStripView run={state({ kind: 'fonts' }, 302, 604)} />
+        </NavigationContext.Provider>,
+      );
+    });
+    act(() => {
+      tree.root.findByProps({ testID: 'quran-download-strip-open' }).props.onPress();
+    });
+    expect(navigate).toHaveBeenCalledWith('SettingsDownloads');
+  });
+
+  it('Hide and Cancel are still their own buttons, and open nothing', () => {
+    const navigate = jest.fn();
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+      tree = create(
+        <NavigationContext.Provider value={{ navigate } as never}>
+          <QuranDownloadStripView run={state({ kind: 'fonts' }, 302, 604)} />
+        </NavigationContext.Provider>,
+      );
+    });
+    const hide = tree.root.findAllByProps({ accessibilityLabel: 'Hide' })[0];
+    act(() => hide.props.onPress());
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('outside a navigator a press does nothing, and does not throw', () => {
+    const root = render(state({ kind: 'fonts' }, 302, 604));
+    expect(() => root.findByProps({ testID: 'quran-download-strip-open' }).props.onPress()).not.toThrow();
+  });
+});

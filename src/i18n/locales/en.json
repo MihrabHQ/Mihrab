@@ -2365,7 +2365,12 @@
     "transliterationWhole": "Complete transliteration",
     "transliterationSub": "Cached transliteration lines",
     "recite": "Recitation listening",
-    "reciteSub": "Follows your recitation on this device"
+    "reciteSub": "Follows your recitation on this device",
+    "percent": "{{pct}}%",
+    "stoppedAt": "Stopped at {{pct}}% · kept",
+    "timeLeftUnderMinute": "Less than a minute left",
+    "timeLeftMinutes": "About {{minutes}} min left",
+    "timeLeftHours": "About {{hours}} h left"
   },
   "dataStats": {
     "title": "Data statistics",

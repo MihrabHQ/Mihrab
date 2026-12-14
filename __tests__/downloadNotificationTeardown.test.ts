@@ -38,6 +38,7 @@ const mockNotifee = notifee as unknown as {
 const PROGRESS_ID = 'mihrab.quran.download';
 
 import {
+  DOWNLOAD_BAR_LINGER_MS,
   clearStaleDownloadNotification,
   finishDownloadNotification,
   publishDownloadProgress,
@@ -86,14 +87,24 @@ describe('the progress bar', () => {
 });
 
 describe('finishing', () => {
-  it('takes the bar down before it says anything else', async () => {
-    await finishDownloadNotification({
-      complete: true,
-      cancelled: false,
-      failed: 0,
-    });
-    expect(mockNotifee.stopForegroundService).toHaveBeenCalled();
-    expect(mockNotifee.cancelNotification).toHaveBeenCalledWith(PROGRESS_ID);
+  it('takes the bar down once nothing has come to take it over', async () => {
+    // Not at once any more — see "between one download and the next"
+    // below. The bar is the service, and the next download in the queue
+    // needs it still up.
+    jest.useFakeTimers();
+    try {
+      await finishDownloadNotification({
+        complete: true,
+        cancelled: false,
+        failed: 0,
+      });
+      expect(mockNotifee.stopForegroundService).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(DOWNLOAD_BAR_LINGER_MS + 10);
+      expect(mockNotifee.stopForegroundService).toHaveBeenCalled();
+      expect(mockNotifee.cancelNotification).toHaveBeenCalledWith(PROGRESS_ID);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('posts the result under an id of its own', async () => {
@@ -252,5 +263,91 @@ describe('a bar left behind by a process that is gone', () => {
       new Error('no service running'),
     );
     await expect(clearStaleDownloadNotification()).resolves.toBeUndefined();
+  });
+});
+
+/**
+ * Android will not start a foreground service from the background. A bar
+ * taken down when one download ended could therefore not go back up for
+ * the next one in the queue if the app had been left: no bar, nothing
+ * keeping the process awake, and the download stood still (reproduced on
+ * an emulator — the second tajwīd palette fetched 0 of 604 files).
+ */
+describe('between one download and the next', () => {
+  beforeEach(async () => {
+    await clearStaleDownloadNotification();
+    mockNotifee.displayNotification.mockClear();
+    mockNotifee.cancelNotification.mockClear();
+    mockNotifee.stopForegroundService.mockClear();
+  });
+
+  const bar = (label: string, done: number) =>
+    publishDownloadProgress({ done, total: 604, label, body: `${done}`, route: 'quranDownloads' });
+
+  it('the next download takes the bar over: the service is never stopped', async () => {
+    jest.useFakeTimers();
+    try {
+      await bar('first', 604);
+      await finishDownloadNotification({ complete: true, cancelled: false, failed: 0 });
+      await bar('second', 0);
+      await jest.advanceTimersByTimeAsync(DOWNLOAD_BAR_LINGER_MS * 3);
+      expect(mockNotifee.stopForegroundService).not.toHaveBeenCalled();
+      expect(mockNotifee.cancelNotification).not.toHaveBeenCalledWith(PROGRESS_ID);
+      const last = displayed().filter(n => n.id === PROGRESS_ID).at(-1) as unknown as { title: string };
+      expect(last.title).toBe('second');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('a run stopped by the reader or the network takes it down at once', async () => {
+    await bar('first', 10);
+    await finishDownloadNotification({ complete: false, cancelled: true, failed: 0 });
+    expect(mockNotifee.stopForegroundService).toHaveBeenCalledTimes(1);
+    await bar('again', 10);
+    await finishDownloadNotification({ complete: false, cancelled: false, interrupted: true, failed: 0 });
+    expect(mockNotifee.stopForegroundService).toHaveBeenCalledTimes(2);
+  });
+
+  it('a failed run and a finished one keep a receipt each', async () => {
+    await finishDownloadNotification({ complete: false, cancelled: false, failed: 3 });
+    await finishDownloadNotification({ complete: true, cancelled: false, failed: 0 });
+    const ids = displayed().map(n => n.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).not.toContain(PROGRESS_ID);
+  });
+});
+
+describe('the bar, for every kind of download', () => {
+  beforeEach(async () => {
+    await clearStaleDownloadNotification();
+    mockNotifee.displayNotification.mockClear();
+  });
+
+  type Bar = {
+    data?: { route?: string };
+    android: { progress: { max: number; current: number; indeterminate?: boolean } };
+  };
+
+  it('a download with no count yet still has one — it only says it is working', async () => {
+    // The page fonts learn their total from the first file. They used to
+    // have no bar, and so no service, until then.
+    await publishDownloadProgress({ done: 0, total: 0, label: 'Downloading the mushaf', body: '' });
+    const [note] = displayed() as unknown as Bar[];
+    expect(note.android.progress.indeterminate).toBe(true);
+  });
+
+  it('becomes a counted bar when the count arrives', async () => {
+    await publishDownloadProgress({ done: 0, total: 0, label: 'x', body: '' });
+    await publishDownloadProgress({ done: 6, total: 604, label: 'x', body: '6 of 604 pages' });
+    const notes = displayed() as unknown as Bar[];
+    expect(notes).toHaveLength(2);
+    expect(notes[1].android.progress).toEqual({ max: 604, current: 6 });
+  });
+
+  it('a tap on it has somewhere to go', async () => {
+    await publishDownloadProgress({ done: 1, total: 10, label: 'x', body: 'y', route: 'quranDownloads' });
+    const [note] = displayed() as unknown as Bar[];
+    expect(note.data?.route).toBe('quranDownloads');
   });
 });

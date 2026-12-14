@@ -106,9 +106,14 @@ export function DownloadRow({
   bytes,
   progress,
   actions,
+  detail,
+  testID,
 }: {
   title: string;
   sub?: string;
+  /** A second line under `sub` — time left, what failed. */
+  detail?: string;
+  testID?: string;
   /** Omitted for a row that holds nothing yet. */
   bytes?: number;
   /** How far a part-way download is, 0–1. */
@@ -117,7 +122,7 @@ export function DownloadRow({
 }) {
   const { palette } = useAppPalette();
   return (
-    <View style={styles.row}>
+    <View style={styles.row} testID={testID}>
       {/* The name has the row's width; the size sits beside it and the
           actions go on a line of their own under it. In one line with
           Continue downloading and Delete, a reciter's name was squeezed
@@ -131,6 +136,7 @@ export function DownloadRow({
         ) : null}
       </View>
       {sub ? <Text style={[styles.rowSub, { color: palette.muted }]}>{sub}</Text> : null}
+      {detail ? <Text style={[styles.rowSub, { color: palette.muted }]}>{detail}</Text> : null}
       {progress != null ? <ProgressTrack progress={progress} /> : null}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
