@@ -288,3 +288,84 @@ describe('the exact file this project publishes (security review, Dec 2026)', ()
     expect(result.ok && result.provenance.pinned).toBe(true);
   });
 });
+
+describe('a link somebody pasted (security review, Dec 2026)', () => {
+  const download = require('../src/quran/riwayahDownload') as typeof import('../src/quran/riwayahDownload');
+  const RNBU = (BlobUtil as unknown as { default: { config: jest.Mock; fs: { stat: jest.Mock } } }).default;
+  const realFetch = global.fetch;
+  let cancelled = 0;
+  /** The transfer onto the disk: what lands in the file, and what its progress reports. */
+  function transfer(opts: { body?: string; status?: number; reports?: number[]; size?: number }) {
+    cancelled = 0;
+    RNBU.config.mockImplementation(({ path }: { path: string }) => ({
+      fetch: () => {
+        let onProgress: ((received: number, total: number) => void) | undefined;
+        let stop!: (e: Error) => void;
+        const task = new Promise<{ info: () => { status: number } }>((resolve, reject) => {
+          stop = reject;
+          setTimeout(() => {
+            for (const r of opts.reports ?? []) onProgress?.(r, -1);
+            if (opts.body != null) files.set(path, opts.body);
+            resolve({ info: () => ({ status: opts.status ?? 200 }) });
+          }, 0);
+        }) as Promise<{ info: () => { status: number } }> & Record<string, unknown>;
+        task.progress = (_o: unknown, cb: (received: number, total: number) => void) => {
+          onProgress = cb;
+          return task;
+        };
+        task.cancel = () => {
+          cancelled++;
+          stop(new Error('cancelled'));
+        };
+        return task;
+      },
+    }));
+    if (opts.size != null) RNBU.fs.stat.mockResolvedValueOnce({ size: opts.size });
+  }
+  const paste = () => download.installRiwayahFromUrl('warsh', 'https://example.test/x.json', undefined, undefined, false, true);
+  const leftovers = () => [...files.keys()].filter(k => k.includes('pasted-mushaf'));
+
+  beforeEach(() => {
+    // A pasted link never goes through `fetch`: on a phone that holds the whole response in memory.
+    global.fetch = jest.fn(async () => {
+      throw new Error('fetch must not be used for a pasted link');
+    }) as unknown as typeof fetch;
+  });
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+
+  it('installs a muṣḥaf from it, and leaves no file behind', async () => {
+    transfer({ body: wholeQuran() });
+    const result = await paste();
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.provenance.pinned).toBe(false);
+    expect(leftovers()).toEqual([]);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('stops the transfer when it passes the limit, and reads nothing of it', async () => {
+    transfer({ body: 'x', reports: [1024, 49 * 1024 * 1024] });
+    const result = await paste();
+    expect(result).toMatchObject({ ok: false, error: { key: 'quran.riwayahTooLarge' } });
+    expect(cancelled).toBe(1);
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('measures the file on disk, whatever the transfer reported', async () => {
+    transfer({ body: 'x', size: 49 * 1024 * 1024 });
+    expect(await paste()).toMatchObject({ ok: false, error: { key: 'quran.riwayahTooLarge' } });
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('says what the server said', async () => {
+    transfer({ status: 404 });
+    expect(await paste()).toMatchObject({ ok: false, error: { key: 'quran.riwayahServerSaidNo', params: { status: 404 } } });
+  });
+
+  it('still refuses what is not a Qur’an', async () => {
+    transfer({ body: JSON.stringify([{ verse_key: '1:1', text: 'x', page_number: 1 }]) });
+    expect(await paste()).toMatchObject({ ok: false, error: { key: 'quran.riwayahNotAQuran' } });
+    expect(leftovers()).toEqual([]);
+  });
+});

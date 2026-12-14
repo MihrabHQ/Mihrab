@@ -26,14 +26,17 @@
  * a word of it is drawn, and the provenance records which host it came
  * from.
  */
+import { Platform } from 'react-native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { mirrorUrl, MIRROR_TAGS } from '../config/mirrors';
-import { CONTENT_DEADLINES, type DownloadOutcome } from './contentNetwork';
+import { CONTENT_DEADLINES, fetchContentOnce, withDownloadDeadline, type DownloadOutcome } from './contentNetwork';
 import type { MushafDownloadHandle, MushafDownloadProgress } from './mushafDownload';
 import { MUSHAF_PAGES, MUSHAF_SURAHS } from './pages';
 import { installRiwayahDataset, uninstallRiwayah } from './riwayahData';
 import { verifyRiwayahDataset } from './riwayahImport';
 import { isPinnedRiwayah } from './riwayahPins';
+import { utf8Decode } from '../sync/secureRandom';
 import { warmSurahCache, releaseSurahCache } from './quran';
 import type { RiwayahProvenance } from './riwayahStore';
 import { riwayahById, type RiwayahId } from './riwayat';
@@ -95,12 +98,20 @@ export async function installRiwayahFromUrl(
   maxAttempts?: number,
   /** Our own copy: only the exact file we publish is taken from it. */
   mustBePinned = false,
+  /** A link somebody pasted: fetched so that its size is held to the limit. */
+  pasted = false,
 ): Promise<RiwayahInstallResult> {
   const trimmed = url.trim();
   if (!/^https:\/\//i.test(trimmed)) {
     // https only. This is scripture arriving over someone's café wifi; a
     // link that can be rewritten in transit is not one to accept.
     return fail('quran.riwayahNeedsHttps', 'The link must start with https://');
+  }
+
+  if (pasted) {
+    const got = await pastedBody(trimmed, signal);
+    if (!got.ok) return got.result;
+    return finish(id, got.body, trimmed, mustBePinned);
   }
 
   let body: string;
@@ -149,6 +160,126 @@ export async function installRiwayahFromUrl(
     );
   }
   return finish(id, body, trimmed, mustBePinned);
+}
+
+const TOO_LARGE: RiwayahInstallResult = fail(
+  'quran.riwayahTooLarge',
+  'That file is much larger than a muṣḥaf dataset. Check the link.',
+);
+const UNREACHABLE: RiwayahInstallResult = fail(
+  'quran.riwayahUnreachable',
+  'Could not reach that link. Check the address and your connection.',
+);
+
+/**
+ * The text behind a link somebody pasted, never more than `MAX_BYTES` of it
+ * in memory.
+ *
+ * ── WHY NOT `response.text()` ─────────────────────────────────────────
+ *
+ * The app's own addresses answer with files it knows the size of. A pasted
+ * link answers with whatever its server likes, and on a phone `fetch` hands
+ * over a response only once ALL of it is in memory: the size check after
+ * it came too late to stop a link to something enormous from exhausting the
+ * app (security review, December 2026). So:
+ *
+ *  - on a phone and in the desktop app the response goes to a FILE, the
+ *    transfer is stopped when it passes the limit, the file is measured
+ *    before a byte of it is read, and it is deleted either way;
+ *  - in a browser, which has no file to send it to but can read a response
+ *    as it arrives, the body is read piece by piece and dropped past the
+ *    limit.
+ *
+ * Both are under the same deadline as before, through to the last byte.
+ */
+async function pastedBody(
+  url: string,
+  signal?: AbortSignal,
+): Promise<{ ok: true; body: string } | { ok: false; result: RiwayahInstallResult }> {
+  const no = (result: RiwayahInstallResult) => ({ ok: false as const, result });
+  const cancelled = () => no(fail('common.cancelled', 'Cancelled.'));
+  if (signal?.aborted) return cancelled();
+
+  if (Platform.OS === 'web') {
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    signal?.addEventListener('abort', onAbort);
+    const deadline = setTimeout(onAbort, CONTENT_DEADLINES.riwayah);
+    try {
+      // The timer above stays armed through the body; this one covers the wait for the headers.
+      const response = await fetchContentOnce(url, { signal: controller.signal }, CONTENT_DEADLINES.riwayah);
+      if (!response.ok) {
+        return no(fail('quran.riwayahServerSaidNo', 'The server answered {{status}}.', { params: { status: response.status } }));
+      }
+      const reader = response.body?.getReader();
+      if (!reader) return no(UNREACHABLE);
+      const pieces: Uint8Array[] = [];
+      let bytes = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.length;
+        if (bytes > MAX_BYTES) {
+          controller.abort();
+          return no(TOO_LARGE);
+        }
+        pieces.push(value);
+      }
+      const whole = new Uint8Array(bytes);
+      let at = 0;
+      for (const piece of pieces) {
+        whole.set(piece, at);
+        at += piece.length;
+      }
+      // The app's own decoder: the same on every engine (`hermesGlobals.test.ts`).
+      return { ok: true, body: utf8Decode(whole) };
+    } catch {
+      return signal?.aborted ? cancelled() : no(UNREACHABLE);
+    } finally {
+      clearTimeout(deadline);
+      signal?.removeEventListener('abort', onAbort);
+    }
+  }
+
+  const path = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/pasted-mushaf-${Date.now()}.json`;
+  let tooLarge = false;
+  let task: ReturnType<ReturnType<typeof ReactNativeBlobUtil.config>['fetch']> | null = null;
+  const stop = () => {
+    try {
+      task?.cancel(() => undefined);
+    } catch {
+      // Already settled.
+    }
+  };
+  signal?.addEventListener('abort', stop);
+  try {
+    const landed = withDownloadDeadline(
+      (task = ReactNativeBlobUtil.config({ path, overwrite: true }).fetch('GET', url)),
+      CONTENT_DEADLINES.riwayah,
+      url,
+    );
+    task.progress?.({ interval: 250 }, received => {
+      if (Number(received) > MAX_BYTES) {
+        tooLarge = true;
+        stop();
+      }
+    });
+    const res = await landed;
+    const status = res.info().status;
+    if (status !== 200) {
+      return no(fail('quran.riwayahServerSaidNo', 'The server answered {{status}}.', { params: { status } }));
+    }
+    // Measured on the disk, whatever the transfer said of itself.
+    const stat = await ReactNativeBlobUtil.fs.stat(path);
+    if (!(Number(stat.size) <= MAX_BYTES)) return no(TOO_LARGE);
+    return { ok: true, body: String(await ReactNativeBlobUtil.fs.readFile(path, 'utf8')) };
+  } catch {
+    if (tooLarge) return no(TOO_LARGE);
+    return signal?.aborted ? cancelled() : no(UNREACHABLE);
+  } finally {
+    signal?.removeEventListener('abort', stop);
+    await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
+  }
 }
 
 /**
@@ -209,7 +340,7 @@ export function downloadRiwayah(
           if (step === 'font') onProgress?.({ done: 1, total, failed: 0 });
         })
       : source.url
-        ? await installRiwayahFromUrl(id, source.url, controller.signal)
+        ? await installRiwayahFromUrl(id, source.url, controller.signal, undefined, false, true)
         : source.direct
           ? await installRiwayahMirrored(id, source.direct, controller.signal)
           : fail('quran.riwayahUnreachable', 'Could not reach that link. Check the address and your connection.');
