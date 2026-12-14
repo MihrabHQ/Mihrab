@@ -1,0 +1,8 @@
+• Four more riwayat of the Qur'an: al-Duri and al-Susi from Abu 'Amr, and al-Bazzi and Qunbul from Ibn Kathir, each with its own muṣḥaf and ayah count (Quran › Manage downloads). Translations, tafsir, Hifz and recitation follow the riwayah's ayahs.
+• Duha in the Log, beside Fajr's sunnah, from Ishraq onwards.
+• Oman, Sri Lanka, Cape Town and Austria: each authority's own prayer times, calculated on your phone and chosen by Automatic there. Tunisia now covers every delegation, and Wifaqul Ulama's Shafi'i Asr is on its printed minute.
+• Hifz: revising part of a surah says when the rest comes round, and a tafsir that comments on several ayahs is shown once, with the ayahs it covers.
+• Downloads: a progress bar for each one, queued downloads keep going when you leave the app, and the bar opens Downloads.
+• Security: fixes from an independent review by Ahmad Al-Khasawneh. Sync keys are kept only in the device's encrypted store, a sync file is tied to the device that wrote it, Hadith packs and muṣḥaf files are checked against signed or published digests, and imported files are held to a size. The details are in SECURITY.md.
+• iPhone, iPad and Mac: the Log no longer freezes after "Sync now", and a failed Keychain write no longer loses what was stored.
+• A notification opens its own section, and the app reopens on Today after being swiped away.

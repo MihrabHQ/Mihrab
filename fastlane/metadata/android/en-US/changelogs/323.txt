@@ -1,0 +1,7 @@
+• Four more riwayat: al-Duri, al-Susi, al-Bazzi and Qunbul.
+• Duha in the Log.
+• Oman, Sri Lanka, Cape Town and Austria: their own prayer times, on your phone.
+• Hifz: revising part of a surah says when the rest comes round.
+• Downloads: a progress bar for each, and they keep going in the background.
+• Security fixes from an independent review by Ahmad Al-Khasawneh.
+• A notification opens its own section.

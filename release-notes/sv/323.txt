@@ -1,0 +1,8 @@
+• Fyra fler riwayat av Koranen: al-Duri och al-Susi från Abu 'Amr, och al-Bazzi och Qunbul från Ibn Kathir, var och en med sin egen mushaf och versräkning (Koranen › Hantera nedladdningar). Översättningar, tafsir, Hifz och recitation följer riwayans verser.
+• Duha i loggen, bredvid fajrs sunna, från ishraq och framåt.
+• Oman, Sri Lanka, Kapstaden och Österrike: varje myndighets egna bönetider, beräknade på din telefon och valda av Automatiskt där. Tunisien omfattar nu varje delegation, och Wifaqul Ulamas shafi'itiska asr ligger på den tryckta minuten.
+• Hifz: när du repeterar en del av en sura står det när resten kommer i tur, och en tafsir som kommenterar flera verser visas en gång, med de verser den gäller.
+• Nedladdningar: en förloppsindikator för varje nedladdning, köade nedladdningar fortsätter när du lämnar appen, och indikatorn öppnar Nedladdningar.
+• Säkerhet: rättelser efter en oberoende granskning av Ahmad Al-Khasawneh. Synknycklar sparas bara i enhetens krypterade lagring, en synkfil är knuten till enheten som skrev den, hadithpaket och mushaf-filer kontrolleras mot signerade eller publicerade kontrollsummor, och importerade filer har en storleksgräns. Detaljerna finns i SECURITY.md.
+• iPhone, iPad och Mac: loggen fryser inte längre efter "Synka nu", och en misslyckad skrivning till nyckelringen tappar inte längre det som fanns sparat.
+• En avisering öppnar sin egen del av appen, och appen öppnas på Idag igen efter att den svepts bort.
