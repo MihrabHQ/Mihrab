@@ -16,6 +16,11 @@ on:
 # because a newer push replaced it is a completed run that is not a
 # success. Each push's run is short enough to be left to finish.
 
+# The run's token reads the repository and nothing else: these jobs build
+# and test, and none of them writes.
+permissions:
+  contents: read
+
 jobs:
   # EVERY JOB HAS A TIME LIMIT. Without one a job runs until GitHub's own
   # six hours, and on 2026-11-10 a test that never finished did exactly
