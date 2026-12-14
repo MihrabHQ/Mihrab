@@ -1931,7 +1931,9 @@
     "rangeThisPage": "This page ({{from}}–{{to}})",
     "rangePickOnPage": "Pick the end on the page",
     "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})",
-    "pageColour": "Page colour"
+    "pageColour": "Page colour",
+    "riwayahUnprintedTitle": "Pages may not match a print",
+    "riwayahUnprintedBody": "The text of this mushaf is the King Fahd Complex’s, but its publisher does not mark it as matching a printed edition. Its pages and lines may differ from a printed copy."
   },
   "reading": {
     "textSize": "Text size",

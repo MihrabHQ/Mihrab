@@ -157,6 +157,7 @@ export const DEFAULT_QURAN_STATE: QuranState = {
     riwayah: DEFAULT_RIWAYAH,
     riwayahNoticeSeen: false,
     indopakNoticeSeen: false,
+    unprintedNoticeSeen: false,
     bookmarkFollowDefault: 'follow',
     keepAwake: true,
     readerKeepAwake: true,

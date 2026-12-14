@@ -1931,7 +1931,9 @@
     "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
     "rangePickOnPage": "Bitişi sayfadan seç",
     "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)",
-    "pageColour": "Sayfa rengi"
+    "pageColour": "Sayfa rengi",
+    "riwayahUnprintedTitle": "Sayfalar basılı nüshayla aynı olmayabilir",
+    "riwayahUnprintedBody": "Bu mushafın metni Kral Fehd Kompleksi’ne aittir, ancak yayıncısı onu basılı bir nüshayla uyumlu olarak işaretlememiştir. Sayfaları ve satırları basılı nüshadan farklı olabilir."
   },
   "reading": {
     "textSize": "Metin boyutu",

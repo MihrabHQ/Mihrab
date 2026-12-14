@@ -1931,7 +1931,9 @@
     "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
     "rangePickOnPage": "Pilih akhir di halaman",
     "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})",
-    "pageColour": "Warna halaman"
+    "pageColour": "Warna halaman",
+    "riwayahUnprintedTitle": "Halaman mungkin tidak sama dengan cetakan",
+    "riwayahUnprintedBody": "Teks mushaf ini berasal dari Kompleks Raja Fahd, tetapi penerbitnya tidak menandainya sesuai dengan edisi cetak. Halaman dan barisnya mungkin berbeda dari mushaf cetak."
   },
   "reading": {
     "textSize": "Ukuran teks",

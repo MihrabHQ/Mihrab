@@ -193,3 +193,27 @@ describe('download manager and GitHub primary mirror wiring', () => {
     }
   });
 });
+
+/**
+ * Quranpedia marks its Warsh and Dūrī texts as matching the print and its
+ * Sūsī, Bazzī and Qunbul texts as not matching one. The notice on the first
+ * switch said of all of them that a page starts and ends where the printed
+ * one does.
+ */
+describe('a muṣḥaf nobody says matches a print', () => {
+  it('is marked, and only the three are', () => {
+    const marked = RIWAYAT.filter(r => r.unprinted).map(r => r.id);
+    expect(marked).toEqual(['susi', 'bazzi', 'qunbul']);
+  });
+
+  it('gets its own notice on the first switch, not the one that says the pages match', () => {
+    const { readFileSync } = require('fs');
+    const src = readFileSync(require('path').join(__dirname, '..', 'src', 'quran', 'useSwitchRiwayah.tsx'), 'utf8');
+    const unprinted = src.indexOf('target.unprinted');
+    const reflow = src.indexOf("t('quran.riwayahReflowTitle'");
+    expect(unprinted).toBeGreaterThan(0);
+    expect(unprinted).toBeLessThan(reflow);
+    expect(src).toMatch(/setQuranPrefs\(\{ unprintedNoticeSeen: true \}\);[\s\S]{0,120}setShown\(/);
+    expect(src).toContain("t('quran.riwayahUnprintedTitle'");
+  });
+});

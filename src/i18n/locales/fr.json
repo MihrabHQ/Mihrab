@@ -1932,7 +1932,9 @@
     "rangeThisPage": "Cette page ({{from}}–{{to}})",
     "rangePickOnPage": "Choisir la fin sur la page",
     "rangePickHint": "Touchez le verset où la plage se termine (à partir du verset {{ayah}})",
-    "pageColour": "Couleur de la page"
+    "pageColour": "Couleur de la page",
+    "riwayahUnprintedTitle": "Les pages peuvent ne pas correspondre à une édition imprimée",
+    "riwayahUnprintedBody": "Le texte de ce mushaf est celui du Complexe du Roi Fahd, mais son éditeur ne l’indique pas comme conforme à une édition imprimée. Ses pages et ses lignes peuvent différer d’un exemplaire imprimé."
   },
   "reading": {
     "textSize": "Taille du texte",

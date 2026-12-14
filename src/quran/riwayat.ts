@@ -179,6 +179,15 @@ export type RiwayahDefinition = {
    * the page waits.
    */
   fontDownloaded?: boolean;
+  /**
+   * The publisher does not mark this text as matching a printed edition.
+   *
+   * Quranpedia says of its Warsh and Dūrī muṣḥafs «نسخة موافقة للمطبوع» and
+   * of its Sūsī, Bazzī and Qunbul ones «غير موافق للمطبوع». Their page
+   * numbers are the dataset's own, so the reader is not told that a page
+   * starts and ends where a printed one does (`useSwitchRiwayah`).
+   */
+  unprinted?: boolean;
 };
 
 /**
@@ -346,6 +355,7 @@ export const RIWAYAT: readonly RiwayahDefinition[] = [
       credits: 'King Fahd Glorious Quran Printing Complex',
     },
     font: RIWAYAH_FONTS.susi,
+    unprinted: true,
     // KFGQPC v3.0 text uses Unicode 14 Arabic Extended-B codepoints (U+0871–U+0888)
     // that Amiri Quran cannot shape, so wait for its own face before drawing.
     fontDownloaded: true,
@@ -367,6 +377,7 @@ export const RIWAYAT: readonly RiwayahDefinition[] = [
       credits: 'King Fahd Glorious Quran Printing Complex',
     },
     font: RIWAYAH_FONTS.bazzi,
+    unprinted: true,
     // KFGQPC v3.0 text uses Unicode 14 Arabic Extended-B codepoints (U+0876, U+0879,
     // U+0887) that Amiri Quran cannot shape, so wait for its own face before drawing.
     fontDownloaded: true,
@@ -388,6 +399,7 @@ export const RIWAYAT: readonly RiwayahDefinition[] = [
       credits: 'King Fahd Glorious Quran Printing Complex',
     },
     font: RIWAYAH_FONTS.qunbul,
+    unprinted: true,
   },
 ];
 

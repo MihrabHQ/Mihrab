@@ -1931,7 +1931,9 @@
     "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
     "rangePickOnPage": "Välj slutet på sidan",
     "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})",
-    "pageColour": "Sidfärg"
+    "pageColour": "Sidfärg",
+    "riwayahUnprintedTitle": "Sidorna kanske inte stämmer med ett tryck",
+    "riwayahUnprintedBody": "Texten i denna mushaf är King Fahd-komplexets, men utgivaren anger inte att den stämmer med en tryckt utgåva. Sidor och rader kan skilja sig från ett tryckt exemplar."
   },
   "reading": {
     "textSize": "Textstorlek",

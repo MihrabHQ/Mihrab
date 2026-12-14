@@ -1931,7 +1931,9 @@
     "rangeThisPage": "本页（{{from}}–{{to}}）",
     "rangePickOnPage": "在页面上选择结束处",
     "rangePickHint": "点按范围结束的那一节（从第 {{ayah}} 节起）",
-    "pageColour": "页面颜色"
+    "pageColour": "页面颜色",
+    "riwayahUnprintedTitle": "页码可能与印刷版不一致",
+    "riwayahUnprintedBody": "本《古兰经》的文本出自法赫德国王印制厂，但发布方未标明其与印刷版一致。其页码和行可能与印刷版不同。"
   },
   "reading": {
     "textSize": "文字大小",

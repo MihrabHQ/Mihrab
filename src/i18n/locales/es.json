@@ -1932,7 +1932,9 @@
     "rangeThisPage": "Esta página ({{from}}–{{to}})",
     "rangePickOnPage": "Elegir el final en la página",
     "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})",
-    "pageColour": "Color de página"
+    "pageColour": "Color de página",
+    "riwayahUnprintedTitle": "Las páginas pueden no coincidir con una edición impresa",
+    "riwayahUnprintedBody": "El texto de este mushaf es del Complejo Rey Fahd, pero su editor no lo marca como coincidente con una edición impresa. Sus páginas y líneas pueden diferir de un ejemplar impreso."
   },
   "reading": {
     "textSize": "Tamaño del texto",
