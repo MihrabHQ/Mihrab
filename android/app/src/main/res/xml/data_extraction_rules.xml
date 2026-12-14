@@ -4,15 +4,20 @@
   (see the rationale there). Cloud backup and device-to-device transfer
   both carry the AsyncStorage database + shared prefs. Since includes are
   present, only the included paths transfer — the large re-downloadable
-  Quran content store (files/quran/) is implicitly excluded.
+  Quran content store (files/quran/) is implicitly excluded. The secure
+  store's two files are excluded by name, for the reason given there.
 -->
 <data-extraction-rules>
   <cloud-backup>
     <include domain="database" path="RKStorage" />
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="RN_ENCRYPTED_STORAGE_SHARED_PREF.xml" />
+    <exclude domain="sharedpref" path="MIHRAB_SECURE_STORE_2.xml" />
   </cloud-backup>
   <device-transfer>
     <include domain="database" path="RKStorage" />
     <include domain="sharedpref" path="." />
+    <exclude domain="sharedpref" path="RN_ENCRYPTED_STORAGE_SHARED_PREF.xml" />
+    <exclude domain="sharedpref" path="MIHRAB_SECURE_STORE_2.xml" />
   </device-transfer>
 </data-extraction-rules>

@@ -18,11 +18,50 @@ describe('Android', () => {
   it('opens the library’s file with the library’s schemes', () => {
     expect(kt).toContain('const val FILE = "RN_ENCRYPTED_STORAGE_SHARED_PREF"');
     expect(kt).toMatch(/MasterKey\.Builder\(context\)\.setKeyScheme\(MasterKey\.KeyScheme\.AES256_GCM\)\.build\(\)/);
-    expect(kt).toMatch(/EncryptedSharedPreferences\.create\(\s*context,\s*FILE,\s*key,\s*EncryptedSharedPreferences\.PrefKeyEncryptionScheme\.AES256_SIV,\s*EncryptedSharedPreferences\.PrefValueEncryptionScheme\.AES256_GCM,?\s*\)/);
+    expect(kt).toMatch(/EncryptedSharedPreferences\.create\(\s*context,\s*file,\s*key,\s*EncryptedSharedPreferences\.PrefKeyEncryptionScheme\.AES256_SIV,\s*EncryptedSharedPreferences\.PrefValueEncryptionScheme\.AES256_GCM,?\s*\)/);
+    // The library's file first, before anything else is tried.
+    expect(kt).toMatch(/try \{\s*return Opened\(encrypted\(context, key, FILE\), encrypted = true\)/);
   });
 
-  it('falls back to the plain file of the same name, as the library did', () => {
-    expect(kt).toMatch(/catch \(e: Exception\) \{[\s\S]*?context\.getSharedPreferences\(FILE, Context\.MODE_PRIVATE\)/);
+  describe('when the encrypted file cannot be opened (security review, Dec 2026)', () => {
+    it('opens a second encrypted file, reading an older plain one through', () => {
+      expect(kt).toMatch(/Opened\(encrypted\(context, key, FILE_2\), encrypted = true, plain = plain\(context\)\)/);
+      // Read through and moved, key by key; removed from the plain file only once the encrypted one has it.
+      expect(kt).toMatch(/if \(old != null && store\.prefs\.edit\(\)\.putString\(key, old\)\.commit\(\)\) \{\s*store\.plain\.edit\(\)\.remove\(key\)\.commit\(\)/);
+    });
+
+    it('uses the plain file alone only when the Keystore gives nothing, and says it is not encrypted', () => {
+      expect(kt.match(/Opened\(it, encrypted = false\)/g)).toHaveLength(2);
+      expect(kt).toContain('context.getSharedPreferences(FILE, Context.MODE_PRIVATE)');
+    });
+
+    it('never stores or reads a sensitive key unencrypted: both are refused', () => {
+      expect(kt).toMatch(/override fun setItem[\s\S]*?if \(!store\.encrypted && key in SENSITIVE_KEYS\) \{\s*return promise\.reject\(/);
+      expect(kt).toMatch(/override fun getItem[\s\S]*?if \(!store\.encrypted && key in SENSITIVE_KEYS\) \{\s*return promise\.reject\(/);
+      // …nor read through from the plain file beside the second encrypted one.
+      expect(kt).toMatch(/if \(value != null \|\| store\.plain == null \|\| key in SENSITIVE_KEYS\) return promise\.resolve\(value\)/);
+    });
+
+    it('deletes a sensitive key an older build left in the plain file, whenever that file is opened', () => {
+      expect(kt).toMatch(/private fun plain\(context: Context\)[\s\S]*?SENSITIVE_KEYS\.forEach \{ edit\.remove\(it\) \}\s*edit\.commit\(\)/);
+    });
+
+    it('names the same sensitive keys as the app', () => {
+      const { SENSITIVE_KEYS } = require('../src/storage/sensitiveKeys');
+      const block = kt.slice(kt.indexOf('val SENSITIVE_KEYS = setOf('), kt.indexOf(')', kt.indexOf('val SENSITIVE_KEYS = setOf(') + 30));
+      expect([...block.matchAll(/"([^"]+)"/g)].map(m => m[1]).sort()).toEqual([...SENSITIVE_KEYS].sort());
+    });
+
+    it('is in no backup: both files are excluded, for cloud backup and device transfer alike', () => {
+      const old = read('android/app/src/main/res/xml/backup_rules.xml');
+      const now = read('android/app/src/main/res/xml/data_extraction_rules.xml');
+      for (const file of ['RN_ENCRYPTED_STORAGE_SHARED_PREF.xml', 'MIHRAB_SECURE_STORE_2.xml']) {
+        const exclude = `<exclude domain="sharedpref" path="${file}" />`;
+        expect(old).toContain(exclude);
+        expect(now.split(exclude)).toHaveLength(3);
+      }
+      expect(kt).toContain('const val FILE_2 = "MIHRAB_SECURE_STORE_2"');
+    });
   });
 
   it('is built against the crypto library version the data was written with', () => {
@@ -38,7 +77,7 @@ describe('Android', () => {
     // Made when first needed, the store was opened by the settings' read,
     // with the first screen waiting: 58 ms later than 2.39.0 (Nov 2026).
     expect(kt).toMatch(/fun warm\(context: Context\) \{\s*val opening = store\(context\)\s*Thread\(\{ opening\.value \}/);
-    expect(kt).toMatch(/private val prefs: SharedPreferences\? get\(\) = store\(reactApplicationContext\)\.value/);
+    expect(kt).toMatch(/private val opened: Opened\? get\(\) = store\(reactApplicationContext\)\.value/);
     // One opening for the process, whoever asks first.
     expect(kt.match(/open\(context\.applicationContext\)/g)).toHaveLength(1);
     const app = code(read('android/app/src/main/java/com/prayer_times/MainApplication.kt'));
@@ -46,7 +85,8 @@ describe('Android', () => {
   });
 
   it('writes with commit, so a resolved write is on disk', () => {
-    expect(kt.match(/\.commit\(\)/g)).toHaveLength(2);
+    expect(kt).toMatch(/if \(!store\.prefs\.edit\(\)\.putString\(key, value\)\.commit\(\)\) \{\s*return promise\.reject/);
+    expect(kt).toMatch(/val gone = store\.prefs\.edit\(\)\.remove\(key\)\.commit\(\)/);
     expect(kt).not.toContain('.apply()');
   });
 });

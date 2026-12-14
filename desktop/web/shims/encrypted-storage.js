@@ -2,8 +2,10 @@
  * The secure store (src/native/SecureStore.ts) on the desktop: Electron's safeStorage,
  * which encrypts with the OS keychain (Windows DPAPI, the Linux secret
  * service / kwallet). Where no keyring exists — a bare Linux session —
- * the main process says so and the values are stored unencrypted in the
- * app's data folder, the same as any other app setting there.
+ * ordinary records are stored unencrypted in the app's data folder, the
+ * same as any other app setting there; the sync identity and trust lists
+ * are REFUSED there (the write rejects, as durableWrite's `sensitive`
+ * expects), never stored in the clear. See desktop/electron/services.js.
  */
 import { desktop } from './desktop';
 

@@ -4,6 +4,7 @@
  * folder. The renderer is our code, but it also renders text from the
  * network (translations, sync envelopes), and a path check is cheap.
  */
+const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
@@ -33,11 +34,56 @@ function within(base, resolved) {
   return !(rel.startsWith('..') || path.isAbsolute(rel));
 }
 
+/**
+ * Where a path really is: links followed for as much of it as exists, and
+ * the part that does not exist yet (a file about to be written) put back
+ * on the end.
+ *
+ * `path.resolve` only reads the spelling. A link inside the data folder
+ * that points out of it passed the check on its spelling while the file it
+ * named was somewhere else entirely (security review, December 2026).
+ */
+function real(p) {
+  const tail = [];
+  let at = p;
+  for (;;) {
+    try {
+      return path.join(fs.realpathSync.native(at), ...tail.reverse());
+    } catch (e) {
+      if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') throw e;
+      const up = path.dirname(at);
+      if (up === at) return p;
+      tail.push(path.basename(at));
+      at = up;
+    }
+  }
+}
+
+/** Inside `base`, by spelling AND by where the links lead. */
+function contained(base, resolved) {
+  return within(base, resolved) && within(real(base), real(resolved));
+}
+
+/**
+ * The main process's own files in the data folder: the secure store, the
+ * list of folders the user granted, the window's state, the scheduled
+ * notifications. The renderer reaches them only through their own IPC —
+ * never as files, or the path check would hand it the store it is there
+ * to stand in front of, and let it grant itself a folder.
+ */
+const MAIN_ONLY = ['secure-store.json', 'sync-folders.json', 'desktop-state.json', 'notifications.json'];
+function mainOnly(resolved) {
+  const data = roots().data;
+  const rel = path.relative(real(data), real(resolved));
+  const relSpelt = path.relative(data, resolved);
+  return [rel, relSpelt].some(r => MAIN_ONLY.some(name => r === name || r === `${name}.tmp`));
+}
+
 /** A path the renderer may write: inside the app's data folder only. */
 function inside(p) {
   if (typeof p !== 'string' || p.length === 0) throw new Error('path required');
   const resolved = path.resolve(p);
-  if (!within(roots().data, resolved)) {
+  if (!contained(roots().data, resolved) || mainOnly(resolved)) {
     throw new Error(`path outside the app's data folder: ${p}`);
   }
   return resolved;
@@ -48,10 +94,10 @@ function readable(p) {
   if (typeof p !== 'string' || p.length === 0) throw new Error('path required');
   const resolved = path.resolve(p);
   const r = roots();
-  if (!within(r.data, resolved) && !within(r.bundle, resolved)) {
+  if ((!contained(r.data, resolved) && !contained(r.bundle, resolved)) || mainOnly(resolved)) {
     throw new Error(`path outside the app's folders: ${p}`);
   }
   return resolved;
 }
 
-module.exports = { roots, inside, readable };
+module.exports = { roots, inside, readable, MAIN_ONLY };

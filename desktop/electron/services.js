@@ -29,14 +29,81 @@ function jsonFile(name) {
 
 // ── Encrypted storage ───────────────────────────────────────────────────
 const secrets = jsonFile('secure-store.json');
-function encrypt(value) {
-  if (safeStorage.isEncryptionAvailable()) {
+
+/**
+ * The keys that are never stored without real encryption: this device's
+ * sync identity and who it trusts. The same three as
+ * src/storage/sensitiveKeys.ts (a test holds the two lists together).
+ *
+ * The app's own policy (`durableWrite.ts`, `sensitive`) is that a write of
+ * one of these FAILS when the encrypted store cannot take it. That only
+ * works if "the encrypted store took it" is true: this used to answer a
+ * write with success after putting the value in the file as plain text
+ * whenever there was no keyring (security review, December 2026).
+ */
+const SENSITIVE_KEYS = new Set([
+  'prayerapp.sync.secret.v1',
+  'prayerapp.sync.peers.v1',
+  'prayerapp.sync.removed.v1',
+]);
+
+/**
+ * Is the OS really encrypting? Not on a Linux session with no keyring:
+ * there Chromium falls back to `basic_text`, a fixed password compiled
+ * into it, and still calls encryption "available".
+ */
+function protectedStore() {
+  if (!safeStorage.isEncryptionAvailable()) return false;
+  if (process.platform === 'linux' && typeof safeStorage.getSelectedStorageBackend === 'function') {
+    return safeStorage.getSelectedStorageBackend() !== 'basic_text';
+  }
+  return true;
+}
+
+function encrypt(key, value) {
+  if (protectedStore()) {
     return { e: safeStorage.encryptString(String(value)).toString('base64') };
   }
+  if (SENSITIVE_KEYS.has(key)) {
+    throw new Error('No OS keyring: this value is not stored unencrypted');
+  }
+  // Ordinary records keep the old behaviour: with no keyring they are
+  // stored as any other setting in this folder is.
   return { p: String(value) };
 }
-function decrypt(entry) {
+
+/**
+ * Was this entry stored without real protection? Plain text, or — on
+ * Linux — sealed under Chromium's fixed password, which its `v10` prefix
+ * says (a keyring's entries are `v11`) whatever backend is in use today.
+ */
+function weak(entry) {
+  if (entry.e == null) return true;
+  if (process.platform !== 'linux') return false;
+  return Buffer.from(String(entry.e), 'base64').subarray(0, 3).toString('latin1') === 'v10';
+}
+
+/**
+ * The stored value, or null. A sensitive key that is here unprotected —
+ * plain text from a build before this one, or sealed under the fixed
+ * password — is deleted and answered as absent: anything that could read
+ * this folder could have read or changed it, so it is not an identity to
+ * go on using. One sealed by a keyring that is not answering right now is
+ * neither read nor deleted: the read fails, and it is there when the
+ * keyring is back.
+ */
+function readSecret(key) {
+  const all = secrets.read();
+  const entry = all[key];
   if (!entry) return null;
+  if (SENSITIVE_KEYS.has(key)) {
+    if (weak(entry)) {
+      delete all[key];
+      secrets.write(all);
+      return null;
+    }
+    if (!protectedStore()) throw new Error('The OS keyring is not available');
+  }
   if (entry.e != null) return safeStorage.decryptString(Buffer.from(entry.e, 'base64'));
   return entry.p ?? null;
 }
@@ -70,10 +137,11 @@ function fileFilters(ext) {
 }
 
 function register(getWindow) {
-  ipcMain.handle('secure:get', (_e, k) => decrypt(secrets.read()[k]));
+  ipcMain.handle('secure:get', (_e, k) => readSecret(String(k)));
   ipcMain.handle('secure:set', (_e, k, v) => {
+    const sealed = encrypt(String(k), v);
     const all = secrets.read();
-    all[k] = encrypt(v);
+    all[String(k)] = sealed;
     secrets.write(all);
   });
   ipcMain.handle('secure:remove', (_e, k) => {

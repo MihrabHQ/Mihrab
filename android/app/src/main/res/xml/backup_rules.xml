@@ -14,13 +14,16 @@
   backed up; no explicit <exclude> is needed (and lint rejects an exclude
   whose path is not inside an included domain path).
 
-  NOTE: react-native-encrypted-storage values (saved location presets) are
-  keyed to the Android Keystore, which the OS wipes on uninstall — after a
-  keep-data reinstall they decrypt-fail and the app falls back gracefully
-  (see __tests__/secureStorage.fallback.test.ts). Everything else resumes
-  exactly where the user left off.
+  NOT THE SECURE STORE: its two files (SecureStoreModule.kt) are excluded.
+  Their contents are encrypted under a key in the Android Keystore, which
+  no backup carries, so a restored copy could never be opened — and its
+  arriving on a new phone is what used to push the store onto a plain
+  file there, sync secrets included (security review, December 2026).
+  Without the file, a restored phone starts a fresh encrypted store.
 -->
 <full-backup-content>
   <include domain="database" path="RKStorage" />
   <include domain="sharedpref" path="." />
+  <exclude domain="sharedpref" path="RN_ENCRYPTED_STORAGE_SHARED_PREF.xml" />
+  <exclude domain="sharedpref" path="MIHRAB_SECURE_STORE_2.xml" />
 </full-backup-content>
