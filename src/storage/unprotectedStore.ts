@@ -61,14 +61,41 @@ export async function unprotectedSet(key: string, value: string): Promise<void> 
   const path = pathFor(key);
   await ReactNativeBlobUtil.fs.writeFile(path, value, 'utf8');
   if (Platform.OS === 'ios') {
-    const ios = (ReactNativeBlobUtil as { ios?: { excludeFromBackupKey?: (p: string) => Promise<void> } }).ios;
-    try {
-      await ios?.excludeFromBackupKey?.(path);
-    } catch (quietError) {
-      quiet('storage/unprotectedStore', quietError);
-      /* Library is the right place either way; the flag is belt and braces */
+    // ── OUT OF THE BACKUP, OR NOT KEPT ───────────────────────────────────
+    //
+    // Library is backed up to iCloud and to a computer unless a file says
+    // otherwise, and this file is the one copy of a record that is not
+    // encrypted. The flag used to be asked for and its failure ignored
+    // ("belt and braces"), which made "excluded from backups" a hope
+    // (security review, December 2026). Now a copy that cannot be kept
+    // out of the backup is not kept: it is removed and the write fails,
+    // and the caller reports the original error as it would have with no
+    // fallback at all.
+    if (!(await excludedFromBackup(path))) {
+      await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
+      throw new Error(`The plain copy of ${key} could not be kept out of the backup`);
     }
   }
+}
+
+/** Mark a file as not for backup. False when that could not be done. */
+async function excludedFromBackup(path: string): Promise<boolean> {
+  const ios = (ReactNativeBlobUtil as { ios?: { excludeFromBackupKey?: (p: string) => Promise<unknown> } }).ios;
+  if (typeof ios?.excludeFromBackupKey !== 'function') return false;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      // The library makes a URL of "file://" + this and asks nothing of
+      // the result: a path it cannot parse (a space) gave it no URL, no
+      // error, and a success that had done nothing; a "%" in a name was
+      // decoded into another file's name. Each segment is escaped, so the
+      // URL names exactly the file on disk.
+      await ios.excludeFromBackupKey(path.split('/').map(encodeURIComponent).join('/'));
+      return true;
+    } catch (quietError) {
+      quiet('storage/unprotectedStore', quietError);
+    }
+  }
+  return false;
 }
 
 /** Drop the plaintext copy, if there is one. Never throws. */

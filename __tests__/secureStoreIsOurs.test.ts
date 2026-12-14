@@ -95,8 +95,16 @@ describe('iOS', () => {
   const m = code(read('ios/PrayerApp/SecureStore.mm'));
 
   it('finds items as the library stored them: generic passwords by account alone', () => {
-    expect(m.match(/kSecClass : \(__bridge id\)kSecClassGenericPassword/g)).toHaveLength(3);
-    expect(m.match(/kSecAttrAccount : key/g)).toHaveLength(3);
+    // Read, remove, and the write's two: the update's query and the item added when there is none.
+    expect(m.match(/kSecClass : \(__bridge id\)kSecClassGenericPassword/g)).toHaveLength(4);
+    expect(m.match(/kSecAttrAccount : key/g)).toHaveLength(4);
+  });
+
+  it('updates in place and adds only when there is nothing to update: a failed write loses nothing', () => {
+    // Delete-then-add left nothing when the add failed (security review, Dec 2026).
+    const write = m.slice(m.indexOf('- (void)setItem:'), m.indexOf('- (void)getItem:'));
+    expect(write).not.toContain('SecItemDelete');
+    expect(write).toMatch(/OSStatus status = SecItemUpdate\([\s\S]*?if \(status == errSecItemNotFound\) \{[\s\S]*?status = SecItemAdd\(/);
     // An item written with no service is not found by a query naming one.
     for (const attribute of ['kSecAttrService', 'kSecAttrAccessGroup', 'kSecAttrAccessible', 'kSecAttrSynchronizable']) {
       expect(m).not.toContain(attribute);

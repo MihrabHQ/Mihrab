@@ -46,14 +46,31 @@ static void rejectWith(RCTPromiseRejectBlock reject, NSString *message, OSStatus
     rejectWith(reject, @"The value is not text that can be stored", errSecParam);
     return;
   }
-  // As the library did: the old item out, the new one in.
-  NSDictionary *item = @{
+  // UPDATED IN PLACE, AND ADDED ONLY WHEN THERE IS NOTHING TO UPDATE.
+  //
+  // The library deleted the old item and then added the new one, and so
+  // did this: an add that failed after the delete had gone through (the
+  // Keychain locked between the two, the disk full) left NOTHING — the
+  // journal or this device's sync identity gone, for a write that reported
+  // an error (security review, December 2026). An update that fails leaves
+  // the old value where it was.
+  //
+  // The query is the library's own, by account alone, so an item it stored
+  // is the item updated; nothing is added to an item's attributes.
+  NSDictionary *query = @{
     (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
     (__bridge id)kSecAttrAccount : key,
-    (__bridge id)kSecValueData : data,
   };
-  SecItemDelete((__bridge CFDictionaryRef)item);
-  OSStatus status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
+  NSDictionary *change = @{ (__bridge id)kSecValueData : data };
+  OSStatus status = SecItemUpdate((__bridge CFDictionaryRef)query, (__bridge CFDictionaryRef)change);
+  if (status == errSecItemNotFound) {
+    NSDictionary *item = @{
+      (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
+      (__bridge id)kSecAttrAccount : key,
+      (__bridge id)kSecValueData : data,
+    };
+    status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
+  }
   if (status == errSecSuccess) {
     resolve(nil);
   } else {
