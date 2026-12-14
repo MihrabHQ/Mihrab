@@ -65,6 +65,7 @@ import { quiet } from '../utils/quiet';
 import { ALL_BOOKS } from './bookGrades';
 import { buildFromOrigin } from './origin';
 import { libraryPdfOrigin, libraryPdfOriginEntry } from './libraryPdfOrigin';
+import { manifestSigned } from './manifestKeys';
 import { validPack, type Manifest, type ManifestEntry, type PackFile, type PackKey } from './packTypes';
 
 export type PackStatus =
@@ -298,12 +299,18 @@ export function packSha256(key: PackKey): Promise<string | null> {
  * What came down, into the pack's place. Null — and the file already
  * there untouched — when it is not the pack.
  *
- * `replacing` is the SHA-256 the manifest gives a pack that is already
- * here: the file in place is only given up for exactly that one, and not
- * at all once the reader has deleted the pack meanwhile.
+ * `sha256` is what the SIGNED manifest gives this pack (`manifestKeys.ts`):
+ * nothing is taken from our copy that is not exactly that file, on a first
+ * download as on a correction. It was asked only of a correction, and a
+ * first download was taken on its shape alone (security review, December
+ * 2026).
+ *
+ * `replacing` says a pack is already here: the file in place is then given
+ * up only while it is still wanted — not once the reader has deleted the
+ * pack meanwhile.
  */
-async function moveIntoPlace(key: PackKey, job: Job, tmp: string, replacing?: string): Promise<Fetched | null> {
-  if (replacing && (await sha256Of(tmp)) !== replacing) return null;
+async function moveIntoPlace(key: PackKey, job: Job, tmp: string, sha256: string, replacing: boolean): Promise<Fetched | null> {
+  if ((await sha256Of(tmp)) !== sha256) return null;
   const text = String(await ReactNativeBlobUtil.fs.readFile(tmp, 'utf8'));
   const parsed = JSON.parse(text);
   if (!validPack(key, parsed)) return null;
@@ -323,7 +330,7 @@ async function moveIntoPlace(key: PackKey, job: Job, tmp: string, replacing?: st
  * With `replacing` (see `moveIntoPlace`) nothing is said of a download on
  * the way: the pack is `ready` and stays so.
  */
-async function mirrorToDisk(key: PackKey, job: Job, replacing?: string): Promise<Fetched | null> {
+async function mirrorToDisk(key: PackKey, job: Job, sha256: string, replacing = false): Promise<Fetched | null> {
   const path = filePath(key);
   const tmp = `${path}.dl`;
   await mkdirDeep(path.slice(0, path.lastIndexOf('/')));
@@ -343,39 +350,21 @@ async function mirrorToDisk(key: PackKey, job: Job, replacing?: string): Promise
   try {
     const res = await task;
     if (job.signal.cancelled || res.info().status !== 200) return null;
-    return await moveIntoPlace(key, job, tmp, replacing);
+    return await moveIntoPlace(key, job, tmp, sha256, replacing);
   } finally {
     job.abort = undefined;
     await ReactNativeBlobUtil.fs.unlink(tmp).catch(() => undefined);
   }
 }
 
-/** Our copy, by a plain request: where the disk transfer is not to be had. */
-async function mirrorByRequest(key: PackKey, job: Job): Promise<Fetched | null> {
-  const controller = new AbortController();
-  job.abort = () => controller.abort();
-  try {
-    const res = await fetchWithRetry(
-      hadithMirrorUrl(hadithAssetName(key)),
-      { signal: controller.signal },
-      { maxAttempts: 2, baseDelayMs: 600, timeoutMs: mirrorTimeout(key) },
-    );
-    if (!res.ok) return null;
-    const parsed = await res.json();
-    return validPack(key, parsed) ? { file: parsed as PackFile } : null;
-  } finally {
-    job.abort = undefined;
-  }
-}
-
 /**
- * A replacement by a plain request, where the transfer onto the disk is
- * not to be had (the emulator's NAT again — and it is not known to be the
- * only network that does it). The text is written beside the pack so the
- * same SHA-256 is asked of it as of a transfer: a pack is JSON we wrote,
- * and its text written back as UTF-8 is the file byte for byte.
+ * Our copy by a plain request, where the transfer onto the disk is not to
+ * be had (an emulator's NAT cuts long streamed transfers — and it is not
+ * known to be the only network that does). The text is written beside the
+ * pack so the same SHA-256 is asked of it as of a transfer: a pack is JSON
+ * we wrote, and its text written back as UTF-8 is the file byte for byte.
  */
-async function replacementByRequest(key: PackKey, job: Job, replacing: string): Promise<Fetched | null> {
+async function mirrorByRequest(key: PackKey, job: Job, sha256: string, replacing = false): Promise<Fetched | null> {
   const controller = new AbortController();
   job.abort = () => controller.abort();
   const tmp = `${filePath(key)}.dl`;
@@ -386,8 +375,9 @@ async function replacementByRequest(key: PackKey, job: Job, replacing: string): 
       { maxAttempts: 2, baseDelayMs: 600, timeoutMs: mirrorTimeout(key) },
     );
     if (!res.ok || job.signal.cancelled) return null;
+    await mkdirDeep(tmp.slice(0, tmp.lastIndexOf('/')));
     await ReactNativeBlobUtil.fs.writeFile(tmp, await res.text(), 'utf8');
-    return await moveIntoPlace(key, job, tmp, replacing);
+    return await moveIntoPlace(key, job, tmp, sha256, replacing);
   } finally {
     job.abort = undefined;
     await ReactNativeBlobUtil.fs.unlink(tmp).catch(() => undefined);
@@ -397,8 +387,12 @@ async function replacementByRequest(key: PackKey, job: Job, replacing: string): 
 async function fromMirror(key: PackKey, job: Job): Promise<Fetched | null> {
   // A browser cannot read a release asset (the header).
   if (IS_WEB_APP) return null;
+  // Only the file a signed manifest names. With no such manifest in reach
+  // our copy is not used at all, and the caller goes to the sources.
+  const sha256 = signedEntry(await fetchManifest(), key)?.sha256?.toLowerCase();
+  if (!sha256 || job.signal.cancelled) return null;
   try {
-    return await mirrorToDisk(key, job);
+    return await mirrorToDisk(key, job, sha256);
   } catch (e) {
     // An emulator's NAT cuts long streamed transfers ("Download
     // interrupted."), and a plain request gets through where it does.
@@ -406,7 +400,7 @@ async function fromMirror(key: PackKey, job: Job): Promise<Fetched | null> {
   }
   if (job.signal.cancelled) return null;
   try {
-    return await mirrorByRequest(key, job);
+    return await mirrorByRequest(key, job, sha256);
   } catch (e) {
     quiet('hadith/packs', e);
     return null;
@@ -494,11 +488,11 @@ export function replacePack(key: PackKey, sha256: string): Promise<Replaced> {
     try {
       let got: Fetched | null;
       try {
-        got = await mirrorToDisk(key, job, sha256);
+        got = await mirrorToDisk(key, job, sha256, true);
       } catch (e) {
         quiet('hadith/packs', e);
         if (signal.cancelled) return 'refused';
-        got = await replacementByRequest(key, job, sha256);
+        got = await mirrorByRequest(key, job, sha256, true);
       }
       if (!got || got.bytes == null) return 'refused';
       revision++;
@@ -573,6 +567,12 @@ let manifest: Promise<Manifest | null> | null = null;
  * Our copy's manifest, once per process — or again when `fresh`, which is
  * the update check asking what we publish NOW. Null offline or in a
  * browser: sizes are then unknown.
+ *
+ * ONLY A SIGNED ONE. `manifest.json.sig` is fetched beside it and must be
+ * one of our keys' signature over the very text that arrived
+ * (`manifestKeys.ts`); a manifest without it, or with another's, is no
+ * manifest. Everything read from here — which file a pack is, whether one
+ * on the device has been corrected — rests on that.
  */
 export function fetchManifest(fresh = false): Promise<Manifest | null> {
   if (IS_WEB_APP) return Promise.resolve(null);
@@ -580,11 +580,21 @@ export function fetchManifest(fresh = false): Promise<Manifest | null> {
   if (!manifest) {
     manifest = (async () => {
       try {
-        const res = await fetchWithRetry(hadithMirrorUrl('manifest.json'), undefined, {
-          maxAttempts: 2,
-          timeoutMs: 15_000,
-        });
-        return res.ok ? ((await res.json()) as Manifest) : null;
+        const options = { maxAttempts: 2, timeoutMs: 15_000 };
+        const [res, sig] = await Promise.all([
+          fetchWithRetry(hadithMirrorUrl('manifest.json'), undefined, options),
+          fetchWithRetry(hadithMirrorUrl('manifest.json.sig'), undefined, options),
+        ]);
+        if (!res.ok || !sig.ok) {
+          manifest = null;
+          return null;
+        }
+        const text = await res.text();
+        if (!manifestSigned(text, JSON.parse(await sig.text()))) {
+          manifest = null;
+          return null;
+        }
+        return JSON.parse(text) as Manifest;
       } catch {
         manifest = null;
         return null;
@@ -592,6 +602,16 @@ export function fetchManifest(fresh = false): Promise<Manifest | null> {
     })();
   }
   return manifest;
+}
+
+/**
+ * What the SIGNED manifest says of `key` — never the app's own account of
+ * a Library file (`manifestEntry` falls back to it for a size to show).
+ */
+function signedEntry(m: Manifest | null, key: PackKey): ManifestEntry | null {
+  if (!m) return null;
+  const [kind, a] = key.split('/');
+  return kind === 'library' ? m.library?.[a] ?? null : manifestEntry(m, key);
 }
 
 /** What the manifest says of `key`, or null when it does not name it. */

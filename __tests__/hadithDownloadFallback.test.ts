@@ -3,6 +3,8 @@
  * runs, not as it reads (hadithDownloadsThroughManager.test.ts reads it).
  */
 import crypto from 'crypto';
+
+jest.mock('../src/hadith/manifestKeys', () => require('../jest/signedManifest').mockManifestKeys());
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import * as Origin from '../src/hadith/libraryPdfOrigin';
 import { _resetLibraryPdfForTests, downloadLibraryPdf, libraryPdfPath, libraryPdfStatus } from '../src/hadith/libraryPdf';
@@ -97,6 +99,16 @@ describe("a Library book's pack", () => {
     const id = Object.keys(ORIGINS)[0];
     const ours = { ...(ORIGINS as Record<string, { pack: Record<string, unknown> }>)[id].pack, asOf: '2027-01-01' };
     serve({ 'github.com': { status: 200, body: JSON.stringify(ours) } });
+    // Our copy is taken only as the file a signed manifest names.
+    const { signatureText, MANIFEST_URL } = require('../jest/signedManifest');
+    const manifest = JSON.stringify({
+      v: 1, henc: {}, books: {}, nawawi: null, categories: {},
+      library: { [id]: { bytes: JSON.stringify(ours).length, sha256: sha(JSON.stringify(ours)) } },
+    });
+    (global as { fetch?: unknown }).fetch = jest.fn(async (url: string) => {
+      const text = url === MANIFEST_URL ? manifest : url === `${MANIFEST_URL}.sig` ? signatureText(manifest) : null;
+      return text == null ? { ok: false, status: 503 } : { ok: true, status: 200, headers: { get: () => null }, text: async () => text };
+    });
     expect(await downloadPack(`library/${id}`)).toBe(true);
     expect((await loadPack(`library/${id}`)) as unknown).toEqual(ours);
   });

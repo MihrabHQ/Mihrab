@@ -27,12 +27,14 @@ jest.mock('../src/utils/fetchWithRetry', () => ({
   }),
 }));
 jest.mock('../src/quran/mushafDownload', () => ({ mkdirDeep: jest.fn(async () => undefined) }));
+jest.mock('../src/hadith/manifestKeys', () => require('../jest/signedManifest').mockManifestKeys());
 
 import { hencIndex } from '../src/hadith/library';
 import {
   _resetPacksForTests,
   deletePack,
   downloadPack,
+  fetchManifest,
   packStatus,
   packsRevision,
   type PackStatus,
@@ -45,6 +47,8 @@ import {
   QUIET_UPDATE_BYTES,
 } from '../src/hadith/packUpdates';
 import type { Manifest, PackKey } from '../src/hadith/packTypes';
+
+const { signatureText } = require('../jest/signedManifest') as { signatureText: (text: string) => string };
 
 const files = (jest.requireMock('react-native-blob-util') as { __files: Map<string, string> }).__files;
 const config = ReactNativeBlobUtil.config as unknown as jest.Mock;
@@ -94,8 +98,14 @@ function manifestOf(packs: { starter?: string; book?: string; bookBytes?: number
 /** Our copy as a plain request sees it: the manifest, and — when `packs` — the packs as text. */
 function publish(manifest: Manifest | null, packs: 'no plain requests' | 'plain requests' = 'no plain requests') {
   mockNet.answer = async url => {
-    if (url === MANIFEST_URL && manifest) return { ok: true, status: 200, json: async () => manifest };
-    if (url === MANIFEST_URL) return { ok: false, status: 404, json: async () => null };
+    // The manifest and, beside it, its signature (`manifestKeys.ts`).
+    const text = JSON.stringify(manifest);
+    if (url === MANIFEST_URL && manifest) return { ok: true, status: 200, json: async () => manifest, text: async () => text };
+    if (url === `${MANIFEST_URL}.sig` && manifest) {
+      const sig = signatureText(text);
+      return { ok: true, status: 200, json: async () => JSON.parse(sig), text: async () => sig };
+    }
+    if (url === MANIFEST_URL || url === `${MANIFEST_URL}.sig`) return { ok: false, status: 404, json: async () => null };
     const body = published.get(url);
     if (packs === 'no plain requests' || body == null) throw new Error('Network request failed');
     return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body };
@@ -112,12 +122,16 @@ const settle = async () => {
 /** Put a pack on the device the way a reader does: by downloading it. */
 async function have(key: PackKey, url: string, body: string) {
   published.set(url, body);
+  // A first download is taken only as the file a signed manifest names.
+  publish(key === BOOK ? manifestOf({ book: body }) : manifestOf({ starter: body }));
+  await fetchManifest(true);
   const done = downloadPack(key);
   await settle();
   transfers[transfers.length - 1].finish();
   await expect(done).resolves.toBe(true);
   transfers.length = 0;
   mockRequests.length = 0;
+  publish(null);
 }
 
 const WIFI = { isConnected: true, type: 'wifi', details: { isConnectionExpensive: false } };
@@ -184,7 +198,7 @@ describe('when the check asks', () => {
     publish(manifestOf({ starter: RIGHT }));
     const report = await checkPackUpdates({ now: () => T });
     expect(report).toEqual({ checked: true, replaced: [], waiting: [], failed: [] });
-    expect(mockRequests).toEqual([MANIFEST_URL]);
+    expect(mockRequests).toEqual([MANIFEST_URL, `${MANIFEST_URL}.sig`]);
     // The pack here is the one we publish: nothing is fetched.
     expect(transfers).toEqual([]);
   });
@@ -200,7 +214,7 @@ describe('when the check asks', () => {
     expect(mockRequests).toEqual([]);
 
     expect((await checkPackUpdates({ now: () => T + PACK_CHECK_EVERY_MS })).checked).toBe(true);
-    expect(mockRequests).toEqual([MANIFEST_URL]);
+    expect(mockRequests).toEqual([MANIFEST_URL, `${MANIFEST_URL}.sig`]);
   });
 
   it('asks again in an hour when the manifest could not be read', async () => {
@@ -248,7 +262,7 @@ describe('a pack we have corrected', () => {
     expect(status).toEqual({ state: 'ready', bytes: Buffer.byteLength(RIGHT, 'utf8') });
     // Nothing half-written is left beside it, and the sources were not asked.
     expect([...files.keys()].filter(k => k.endsWith('.dl') || k.endsWith('.part'))).toEqual([]);
-    expect(mockRequests).toEqual([MANIFEST_URL]);
+    expect(mockRequests).toEqual([MANIFEST_URL, `${MANIFEST_URL}.sig`]);
     expect(Number(await AsyncStorage.getItem(NEXT_CHECK_KEY))).toBe(T + PACK_CHECK_EVERY_MS);
   });
 
@@ -319,7 +333,7 @@ describe('a pack we have corrected', () => {
     expect(Number(await AsyncStorage.getItem(NEXT_CHECK_KEY))).toBe(T + PACK_CHECK_RETRY_MS);
     // Our copy was asked again by a plain request, and nobody else: a
     // replacement is our copy or nothing, never a rebuild from HadeethEnc.
-    expect(mockRequests).toEqual([MANIFEST_URL, STARTER_URL]);
+    expect(mockRequests).toEqual([MANIFEST_URL, `${MANIFEST_URL}.sig`, STARTER_URL]);
     expect([...files.keys()].filter(k => k.endsWith('.dl'))).toEqual([]);
   });
 

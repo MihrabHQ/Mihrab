@@ -55,6 +55,9 @@ trap 'rm -rf "$STAGE" "$EXISTING"' EXIT
   cp "$DIR/$rel" "$STAGE/$(echo "$rel" | tr '/' '.')"
 done
 cp "$DIR/manifest.json" "$STAGE/manifest.json"
+# Signed with the key in this machine's Keychain: the app takes a pack from
+# this release only as the file a signed manifest names (sign-manifest.js).
+node "$ROOT/scripts/hadith/sign-manifest.js" "$STAGE/manifest.json" || { echo "the manifest could not be signed: nothing uploaded" >&2; exit 1; }
 printf '%s\n' "$NOTES" > "$STAGE/NOTICE.txt"
 
 count=$(ls "$STAGE" | wc -l | tr -d ' ')
@@ -89,6 +92,7 @@ upload() {
 
 for f in "$STAGE"/*; do
   [ "$(basename "$f")" = manifest.json ] && continue
+  [ "$(basename "$f")" = manifest.json.sig ] && continue
   upload "$f"
 done
 if [ $failed -gt 0 ]; then
@@ -96,6 +100,8 @@ if [ $failed -gt 0 ]; then
   exit 1
 fi
 upload "$STAGE/manifest.json"
+# Its signature straight after it: between the two the app trusts neither.
+upload "$STAGE/manifest.json.sig"
 
 # After the manifest that stopped naming them. The release's notes are set
 # again too: they say what is served.

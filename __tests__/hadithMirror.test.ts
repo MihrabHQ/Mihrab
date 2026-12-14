@@ -9,23 +9,33 @@ import path from 'path';
 
 const fetched: string[] = [];
 
+const mockPack = JSON.stringify({ pack: 'starter', lang: 'en', source: 'x', retrieved: '2026-11-25', entries: [{ id: '1', h: 'text' }] });
+const mockStore = new Map<string, string>();
+
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn(async (url: string) => {
     fetched.push(url);
-    return {
-      ok: true,
-      json: async () => ({ pack: 'starter', lang: 'en', source: 'x', retrieved: '2026-11-25', entries: [{ id: '1', h: 'text' }] }),
-    };
+    // The signed manifest and its signature, then the pack it names.
+    const signed = require('../jest/signedManifest').answerSigned(url);
+    if (signed) return signed;
+    return { ok: true, status: 200, json: async () => JSON.parse(mockPack), text: async () => mockPack };
   }),
 }));
 jest.mock('../src/quran/mushafDownload', () => ({ mkdirDeep: jest.fn(async () => undefined) }));
+jest.mock('../src/hadith/manifestKeys', () => require('../jest/signedManifest').mockManifestKeys());
+// No transfer onto the disk here (`config` is absent): the plain request is the way.
 jest.mock('react-native-blob-util', () => ({
   fs: {
     dirs: { DocumentDir: '/doc', CacheDir: '/cache' },
-    writeFile: jest.fn(async () => undefined),
-    exists: jest.fn(async () => false),
-    unlink: jest.fn(async () => undefined),
-    mv: jest.fn(async () => undefined),
+    writeFile: jest.fn(async (p: string, v: string) => void mockStore.set(p, v)),
+    readFile: jest.fn(async (p: string) => mockStore.get(p)),
+    hash: jest.fn(async () => require('../jest/signedManifest').ANY_SHA),
+    exists: jest.fn(async (p: string) => mockStore.has(p)),
+    unlink: jest.fn(async (p: string) => void mockStore.delete(p)),
+    mv: jest.fn(async (from: string, to: string) => {
+      mockStore.set(to, mockStore.get(from) as string);
+      mockStore.delete(from);
+    }),
     lstat: jest.fn(async () => []),
   },
 }));
@@ -38,6 +48,7 @@ const RELEASE = 'https://github.com/MihrabHQ/Mihrab/releases/download/data-hadit
 describe('Hadith packs as release assets', () => {
   beforeEach(() => {
     fetched.length = 0;
+    mockStore.clear();
     _resetPacksForTests();
   });
 
@@ -49,7 +60,8 @@ describe('Hadith packs as release assets', () => {
 
   it('asks the release first, and stops there when it answers', async () => {
     await expect(downloadPack('henc/starter/en')).resolves.toBe(true);
-    expect(fetched).toEqual([`${RELEASE}/henc.starter.en.json`]);
+    // What our copy says the pack is (signed), then the pack; no source is asked.
+    expect(fetched).toEqual([`${RELEASE}/manifest.json`, `${RELEASE}/manifest.json.sig`, `${RELEASE}/henc.starter.en.json`]);
   });
 
   it('publishes to the tag the app reads, flattening the same way', () => {

@@ -18,11 +18,16 @@ const mockNet: { answer: Answer } = { answer: async () => ({ ok: false, status: 
 
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn((url: string) => {
+    // A signed manifest naming every pack fetched here; which file a pack
+    // must be is hadithPackUpdates' and hadithSignedManifest's to test.
+    const signed = require('../jest/signedManifest').answerSigned(url);
+    if (signed) return Promise.resolve(signed);
     mockRequests.push(url);
     return mockNet.answer(url);
   }),
 }));
 jest.mock('../src/quran/mushafDownload', () => ({ mkdirDeep: jest.fn(async () => undefined) }));
+jest.mock('../src/hadith/manifestKeys', () => require('../jest/signedManifest').mockManifestKeys());
 
 import {
   _resetPacksForTests,
@@ -98,6 +103,11 @@ beforeEach(() => {
   files.clear();
   _resetPacksForTests();
   mockNet.answer = async () => ({ ok: false, status: 404, json: async () => null });
+  // Whatever arrives is "the file the manifest names" here (jest/signedManifest.js).
+  (ReactNativeBlobUtil.fs.hash as unknown as jest.Mock).mockResolvedValue(require('../jest/signedManifest').ANY_SHA);
+});
+afterAll(() => {
+  (ReactNativeBlobUtil.fs.hash as unknown as jest.Mock).mockReset();
 });
 
 describe('what a pack weighs', () => {
