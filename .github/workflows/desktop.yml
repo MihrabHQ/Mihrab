@@ -147,7 +147,7 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ]; then
             # The sync identity is only ever kept in a keyring, and a runner
             # has none: give it one (scripts/ci-keyring.sh).
-            sudo apt-get install -yq gnome-keyring dbus-x11 >/dev/null
+            sudo apt-get install -yq gnome-keyring libsecret-tools dbus-x11 >/dev/null
             timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" \
               dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.js
           else
