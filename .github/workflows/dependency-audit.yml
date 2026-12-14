@@ -3,14 +3,14 @@ name: Dependency audit
 # What npm's advisory database says of the packages the app and the desktop
 # app are built from, once a week and on demand.
 #
-# IT WARNS; IT DOES NOT FAIL. On the day it was added (2026-12-14) the app's
-# lockfile had twelve advisories rated high or critical, every one in a
-# package brought in by another (Metro, the CLI, React Navigation's link
-# parsing) and every one with a fix `npm audit fix` can apply. Moving a
-# React Native lockfile is not something to do without a person (see
-# dependabot.yml), so a red run every Monday would only teach everyone to
-# ignore it. The count is in the run's summary and in a warning on the run;
-# make it fail (drop `|| true` below) once the list is empty.
+# IT FAILS ON AN ADVISORY RATED HIGH OR CRITICAL in a package the app or
+# the desktop app ships with or is built by (dev-only packages, the test
+# tools, are left out). On the day it was added (2026-12-14) there were
+# twelve; they were cleared the same day by moving only the packages named,
+# not the native modules, so the list starts empty and a red Monday means
+# something new. Moderate ones are listed in the run's summary and do not
+# fail it: moving a React Native lockfile is not something to do without a
+# person (see dependabot.yml).
 #
 # Asked for by the December 2026 security review (SECURITY.md).
 
@@ -34,14 +34,13 @@ jobs:
       # The lockfiles alone: nothing is installed, and no package's scripts run.
       - name: The app
         run: |
-          npm audit --omit=dev --audit-level=high --package-lock-only > app.txt 2>&1 || true
-          tail -n 12 app.txt
+          npm audit --omit=dev --package-lock-only > app.txt 2>&1 || true
           { echo '### The app'; echo '```'; tail -n 12 app.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -Eq '[1-9][0-9]* (high|critical)' app.txt && echo "::warning title=Dependency audit (app)::$(grep -E 'vulnerabilities \(' app.txt)" || true
+          npm audit --omit=dev --audit-level=high --package-lock-only
       - name: The desktop app
+        if: always()
         working-directory: desktop
         run: |
-          npm audit --omit=dev --audit-level=high --package-lock-only > desktop.txt 2>&1 || true
-          tail -n 12 desktop.txt
+          npm audit --omit=dev --package-lock-only > desktop.txt 2>&1 || true
           { echo '### The desktop app'; echo '```'; tail -n 12 desktop.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -Eq '[1-9][0-9]* (high|critical)' desktop.txt && echo "::warning title=Dependency audit (desktop)::$(grep -E 'vulnerabilities \(' desktop.txt)" || true
+          npm audit --omit=dev --audit-level=high --package-lock-only

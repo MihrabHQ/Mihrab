@@ -22,6 +22,20 @@ permissions:
   contents: read
 
 jobs:
+  # On a pull request: what it would add to the lockfiles, against GitHub's
+  # advisory database. A package with a known vulnerability rated high or
+  # worse does not come in unnoticed (December 2026 security review). The
+  # packages already here are the weekly audit's (dependency-audit.yml).
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5
+        with:
+          fail-on-severity: high
+
   # EVERY JOB HAS A TIME LIMIT. Without one a job runs until GitHub's own
   # six hours, and on 2026-11-10 a test that never finished did exactly
   # that on every push for a day — twenty runners held, every other

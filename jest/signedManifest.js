@@ -8,6 +8,7 @@
  *
  * and answer `manifest.json.sig` with `signatureText(manifestText)`.
  */
+/* eslint-env jest, node */
 const nacl = require('tweetnacl');
 
 const pair = nacl.sign.keyPair.fromSeed(new Uint8Array(32).fill(7));

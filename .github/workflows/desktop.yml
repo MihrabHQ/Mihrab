@@ -53,6 +53,12 @@ jobs:
         os: ${{ fromJSON((github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
+    # The release's files are attached by this job (contents), and it states
+    # where they were built (id-token and attestations: see the step).
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     defaults:
       run:
         shell: bash
@@ -315,6 +321,22 @@ jobs:
           name: mihrab-microsoft-store
           path: desktop/dist/*.appx
           if-no-files-found: error
+
+      # A signed statement, kept by GitHub, that these exact files were built
+      # by this workflow from this tag: `gh attestation verify <file> -R
+      # MihrabHQ/Mihrab` checks a download against it. Asked for by the
+      # December 2026 security review (SECURITY.md). New, so it may not stop
+      # a release yet: a failure here is reported and the files still go out.
+      - name: State where the installers were built
+        if: github.ref_type == 'tag' && vars.DESKTOP_RELEASE == 'true'
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            desktop/dist/Mihrab-*.exe
+            desktop/dist/Mihrab-*.AppImage
+            desktop/dist/Mihrab-*.deb
+            desktop/dist/Mihrab-*.rpm
 
       # release.sh creates the release a few minutes after it pushes the tag;
       # wait for it rather than race it.
