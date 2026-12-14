@@ -33,6 +33,11 @@ async function open(name) {
     // waiting on a timer that hardly ran (B, on top, found them at once).
     args: [
       ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+      // The sync identity is only kept in a real keyring; on Linux CI
+      // that is the one ci-keyring.sh starts.
+      ...(process.env.MIHRAB_PASSWORD_STORE
+        ? [`--password-store=${process.env.MIHRAB_PASSWORD_STORE}`]
+        : []),
       '--disable-background-timer-throttling',
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',

@@ -145,7 +145,11 @@ jobs:
           SYNC_PAIR_DIR: ${{ runner.temp }}/sync-pair
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
-            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" node scripts/sync-pair.js
+            # The sync identity is only ever kept in a keyring, and a runner
+            # has none: give it one (scripts/ci-keyring.sh).
+            sudo apt-get install -yq gnome-keyring dbus-x11 >/dev/null
+            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" \
+              dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.js
           else
             timeout 300 node scripts/sync-pair.js
           fi
