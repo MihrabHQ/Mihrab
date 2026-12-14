@@ -31,13 +31,19 @@ class WordPlayer: NSObject, AVAudioPlayerDelegate {
   ) {
     DispatchQueue.main.async {
       self.finish(false)
+      // Held from here, before anything can fail. It used to be taken only
+      // after the player was made, so a file AVAudioPlayer could not open
+      // went to `catch`, `finish` found no promise to answer, and this
+      // call never answered at all: the word reader waited for ever and
+      // the recitation it had paused for the word never came back. As
+      // Android's module does it (`pending = promise` before `try`).
+      self.pending = resolve
       do {
         let p = try AVAudioPlayer(contentsOf: URL(fileURLWithPath: path))
         p.delegate = self
         p.prepareToPlay()
         p.currentTime = startMs.doubleValue / 1000
         self.player = p
-        self.pending = resolve
         guard p.play() else {
           self.finish(false)
           return
