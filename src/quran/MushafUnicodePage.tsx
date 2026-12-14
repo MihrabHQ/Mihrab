@@ -739,7 +739,7 @@ const TEXT_ALIGN: 'justify' | 'right' =
 /** The words of one āyah with their tajwīd runs, or null for plain ink. */
 export type WarshTajweedLookup = (surah: number, ayah: number) => WarshTajweedWord[] | null;
 
-const NO_TAJWEED: WarshTajweedLookup = () => null;
+export const NO_TAJWEED: WarshTajweedLookup = () => null;
 
 /**
  * Is this ink light — i.e. is the page it is written on dark? The colours
@@ -798,6 +798,20 @@ function useWarshTajweed(riwayah: RiwayahId, surahs: readonly number[]): WarshTa
     memo.current.set(k, words);
     return words;
   };
+}
+
+/**
+ * Whether a printed page is drawn in colour right now: the colours are on
+ * AND every ayah on it has its runs (#159 — see `PrintedPageBody`).
+ */
+export function pageIsColoured(
+  tajweed: WarshTajweedLookup,
+  rows: ReadonlyArray<{ ayahs: ReadonlyArray<{ surah: number; ayah: number }> }>,
+): boolean {
+  return (
+    tajweed !== NO_TAJWEED &&
+    rows.every(row => row.ayahs.every(part => tajweed(part.surah, part.ayah) != null))
+  );
 }
 
 /** A word drawn in its tajwīd runs — nested Text, so it stays one shaped word. */
@@ -1316,7 +1330,16 @@ function PrintedPageBody({
   // Coloured lines are measured apart from plain ones: they are the same
   // width only as long as the joiners hold, and a width measured on one
   // must never justify the other.
-  const coloured = tajweed !== NO_TAJWEED;
+  //
+  // And a page is coloured when its words ARE, not when the colours are
+  // switched on (#159). The switch is on from the first frame, but a
+  // surah's rule data arrives a moment later, and until it does every word
+  // is drawn plain. Keyed on the switch, the lines were measured plain,
+  // that measurement was kept, and when the colours came in a line drawn in
+  // runs was justified to its plain width — Warsh page 295's second line
+  // came out 27 dp wider than the page and lost the end of أَمْرِكُمْ off the
+  // edge. Until every ayah on the page has its runs, it is a plain page.
+  const coloured = pageIsColoured(tajweed, rows);
   const fitKey = `${pageKey}:${fontFamily}:${Math.round(width)}${coloured ? ':t' : ''}`;
   const [ems, setEms] = React.useState<number[] | null>(
     () => PRINTED_LINE_CACHE.get(fitKey) ?? null,
