@@ -19,6 +19,7 @@ import {
   editionStats,
   hasSurah,
   loadAyah,
+  loadSurah,
   resetStoreMemory,
   storeDir,
   storeDiskUsage,
@@ -417,6 +418,49 @@ export function loadTafsir(
   ayah: number,
 ): Promise<string | null> {
   return loadAyah('tafsir', stored(edition), surah, ayah);
+}
+
+/**
+ * The run of ayahs one commentary covers, in a surah's texts (#162).
+ *
+ * Ibn Kathīr, and others after him, comment on a PASSAGE: al-Jinn 25–28 is
+ * one block that quotes the four ayahs and then explains them, and the
+ * source repeats that block under each of the four. Shown as it comes,
+ * the commentary under ayah 28 opened with «Say: "I know not whether…"
+ * (25)» and read as a translation four ayahs out of step.
+ *
+ * The passage is the run of neighbouring ayahs with the SAME text. Pure,
+ * so it can be asserted; `from === to` for an ayah with a commentary of
+ * its own.
+ */
+export function tafsirPassage(
+  ayahs: Readonly<Record<string, string>>,
+  ayah: number,
+): { from: number; to: number } {
+  const text = ayahs[String(ayah)];
+  if (!text || !text.trim()) return { from: ayah, to: ayah };
+  let from = ayah;
+  while (ayahs[String(from - 1)] === text) from -= 1;
+  let to = ayah;
+  while (ayahs[String(to + 1)] === text) to += 1;
+  return { from, to };
+}
+
+/**
+ * One ayah's tafsir with the passage it belongs to. The surah is read
+ * whole when it can be (on disk, or the mirror's answer, both kept in
+ * memory); otherwise the ayah alone, as its own passage.
+ */
+export async function loadTafsirPassage(
+  edition: string,
+  surah: number,
+  ayah: number,
+): Promise<{ text: string; from: number; to: number } | null> {
+  const whole = await loadSurah('tafsir', stored(edition), surah).catch(() => null);
+  const text = whole?.[String(ayah)];
+  if (whole && text) return { text, ...tafsirPassage(whole, ayah) };
+  const one = await loadTafsir(edition, surah, ayah);
+  return one ? { text: one, from: ayah, to: ayah } : null;
 }
 
 /** Is this surah of the edition on disk as part of a whole-edition download? */

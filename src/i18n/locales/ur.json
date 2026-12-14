@@ -1927,7 +1927,9 @@
     "rangeThisPage": "یہ صفحہ ({{from}}–{{to}})",
     "rangePickOnPage": "صفحے پر اختتام چنیں",
     "rangePickHint": "اس آیت پر ٹیپ کریں جہاں حصہ ختم ہوتا ہے (آیت {{ayah}} سے)",
-    "pageColour": "صفحے کا رنگ"
+    "pageColour": "صفحے کا رنگ",
+    "tafsirPassage": "آیات {{from}}–{{to}} کی تفسیر",
+    "tafsirPassageAbove": "آیات {{from}}–{{to}} کی تفسیر آیت {{from}} کے نیچے ہے۔"
   },
   "reading": {
     "textSize": "متن کا سائز",

@@ -80,7 +80,7 @@ import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { useVerticalBarInsets } from '../../native/VerticalBar';
 import { resolveTransliteration, useSurahTransliteration } from '../../quran/transliteration';
 import { useActiveEdition } from '../../quran/useActiveEdition';
-import { loadTafsir, resolveTafsirEdition } from '../../quran/tafsir';
+import { loadTafsirPassage, resolveTafsirEdition } from '../../quran/tafsir';
 import {
   CompanionTextSheet,
   useCompanionChoice,
@@ -1999,19 +1999,22 @@ function TafsirRowText({
   const readingText = useReadingText();
   const layoutRtl = useLayoutRtl();
   // undefined = loading, null = unavailable (offline + uncached).
-  const [text, setText] = useState<string | null | undefined>(undefined);
+  const [passage, setPassage] = useState<
+    { text: string; from: number; to: number } | null | undefined
+  >(undefined);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    setText(undefined);
+    setPassage(undefined);
     setExpanded(false);
-    void loadTafsir(editionId, surah, ayah).then(loaded => {
-      if (!cancelled) setText(loaded);
+    void loadTafsirPassage(editionId, surah, ayah).then(loaded => {
+      if (!cancelled) setPassage(loaded);
     });
     return () => {
       cancelled = true;
     };
   }, [editionId, surah, ayah]);
+  const text = passage === undefined ? undefined : (passage?.text ?? null);
 
   if (text === undefined) {
     return (
@@ -2033,9 +2036,37 @@ function TafsirRowText({
       </Text>
     );
   }
+  // A commentary on a passage (#162): said once, under its first ayah and
+  // headed with the ayahs it covers; under the others, where it is.
+  const shared = passage != null && passage.from < passage.to;
+  if (shared && ayah > passage.from) {
+    return (
+      <Text
+        style={[
+          styles.ayahTranslation,
+          readingText.style(READING_BASE),
+          { color: palette.muted, fontStyle: 'italic' },
+        ]}>
+        {t('quran.tafsirPassageAbove', {
+          defaultValue: 'The tafsir of ayahs {{from}}–{{to}} is under ayah {{from}}.',
+          from: passage.from,
+          to: passage.to,
+        })}
+      </Text>
+    );
+  }
   const long = text.length > 420;
   return (
     <>
+      {shared ? (
+        <Text style={[styles.tafsirPassageHead, { color: palette.accentSolid }]}>
+          {t('quran.tafsirPassage', {
+            defaultValue: 'Tafsir of ayahs {{from}}–{{to}}',
+            from: passage.from,
+            to: passage.to,
+          })}
+        </Text>
+      ) : null}
       <Text
         numberOfLines={expanded ? undefined : 6}
         style={[
@@ -2204,6 +2235,11 @@ const styles = StyleSheet.create({
   },
   // The page-font āyah lays itself out in lines; the air the text had.
   ayahGlyphs: { paddingVertical: SPACING.xs },
+  tafsirPassageHead: {
+    fontSize: TYPE.label.fontSize,
+    fontWeight: '500',
+    marginBottom: SPACING.xs,
+  },
   ayahTranslation: { fontSize: TYPE.callout.fontSize, lineHeight: 22 },
   // A prompt rather than a placeholder; and upright, since Arabic has no italic to slant into.
   maskedUpright: { fontStyle: 'normal' },

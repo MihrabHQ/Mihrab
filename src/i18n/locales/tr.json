@@ -1927,7 +1927,9 @@
     "rangeThisPage": "Bu sayfa ({{from}}–{{to}})",
     "rangePickOnPage": "Bitişi sayfadan seç",
     "rangePickHint": "Aralığın bittiği ayete dokunun ({{ayah}}. ayetten)",
-    "pageColour": "Sayfa rengi"
+    "pageColour": "Sayfa rengi",
+    "tafsirPassage": "{{from}}–{{to}}. ayetlerin tefsiri",
+    "tafsirPassageAbove": "{{from}}–{{to}}. ayetlerin tefsiri {{from}}. ayetin altındadır."
   },
   "reading": {
     "textSize": "Metin boyutu",

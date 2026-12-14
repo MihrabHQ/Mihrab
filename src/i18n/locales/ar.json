@@ -1931,7 +1931,9 @@
     "rangeThisPage": "هذه الصفحة ({{from}}–{{to}})",
     "rangePickOnPage": "اختر النهاية من الصفحة",
     "rangePickHint": "اضغط على الآية التي ينتهي عندها النطاق (من الآية {{ayah}})",
-    "pageColour": "لون الصفحة"
+    "pageColour": "لون الصفحة",
+    "tafsirPassage": "تفسير الآيات {{from}}–{{to}}",
+    "tafsirPassageAbove": "تفسير الآيات {{from}}–{{to}} تحت الآية {{from}}."
   },
   "reading": {
     "textSize": "حجم النص",

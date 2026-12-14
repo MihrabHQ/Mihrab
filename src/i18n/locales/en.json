@@ -1927,7 +1927,9 @@
     "rangeThisPage": "This page ({{from}}–{{to}})",
     "rangePickOnPage": "Pick the end on the page",
     "rangePickHint": "Tap the ayah the range ends on (from ayah {{ayah}})",
-    "pageColour": "Page colour"
+    "pageColour": "Page colour",
+    "tafsirPassage": "Tafsir of ayahs {{from}}–{{to}}",
+    "tafsirPassageAbove": "The tafsir of ayahs {{from}}–{{to}} is under ayah {{from}}."
   },
   "reading": {
     "textSize": "Text size",

@@ -1928,7 +1928,9 @@
     "rangeThisPage": "Esta página ({{from}}–{{to}})",
     "rangePickOnPage": "Elegir el final en la página",
     "rangePickHint": "Toca la aleya en la que termina el rango (desde la aleya {{ayah}})",
-    "pageColour": "Color de página"
+    "pageColour": "Color de página",
+    "tafsirPassage": "Tafsir de las aleyas {{from}}–{{to}}",
+    "tafsirPassageAbove": "El tafsir de las aleyas {{from}}–{{to}} está bajo la aleya {{from}}."
   },
   "reading": {
     "textSize": "Tamaño del texto",

@@ -1927,7 +1927,9 @@
     "rangeThisPage": "এই পৃষ্ঠা ({{from}}–{{to}})",
     "rangePickOnPage": "পৃষ্ঠা থেকে শেষ বেছে নিন",
     "rangePickHint": "যে আয়াতে পরিসর শেষ হবে সেটিতে চাপুন (আয়াত {{ayah}} থেকে)",
-    "pageColour": "পৃষ্ঠার রং"
+    "pageColour": "পৃষ্ঠার রং",
+    "tafsirPassage": "আয়াত {{from}}–{{to}}-এর তাফসীর",
+    "tafsirPassageAbove": "আয়াত {{from}}–{{to}}-এর তাফসীর আয়াত {{from}}-এর নিচে।"
   },
   "reading": {
     "textSize": "লেখার আকার",

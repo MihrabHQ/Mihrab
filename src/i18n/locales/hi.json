@@ -1927,7 +1927,9 @@
     "rangeThisPage": "यह पृष्ठ ({{from}}–{{to}})",
     "rangePickOnPage": "पृष्ठ पर अंत चुनें",
     "rangePickHint": "उस आयत पर टैप करें जहाँ सीमा समाप्त होती है (आयत {{ayah}} से)",
-    "pageColour": "पृष्ठ का रंग"
+    "pageColour": "पृष्ठ का रंग",
+    "tafsirPassage": "आयत {{from}}–{{to}} की तफ़सीर",
+    "tafsirPassageAbove": "आयत {{from}}–{{to}} की तफ़सीर आयत {{from}} के नीचे है।"
   },
   "reading": {
     "textSize": "पाठ का आकार",

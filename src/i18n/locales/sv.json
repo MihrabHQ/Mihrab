@@ -1927,7 +1927,9 @@
     "rangeThisPage": "Den här sidan ({{from}}–{{to}})",
     "rangePickOnPage": "Välj slutet på sidan",
     "rangePickHint": "Tryck på versen där intervallet slutar (från vers {{ayah}})",
-    "pageColour": "Sidfärg"
+    "pageColour": "Sidfärg",
+    "tafsirPassage": "Tafsir till verserna {{from}}–{{to}}",
+    "tafsirPassageAbove": "Tafsiren till verserna {{from}}–{{to}} står under vers {{from}}."
   },
   "reading": {
     "textSize": "Textstorlek",

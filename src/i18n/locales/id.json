@@ -1927,7 +1927,9 @@
     "rangeThisPage": "Halaman ini ({{from}}–{{to}})",
     "rangePickOnPage": "Pilih akhir di halaman",
     "rangePickHint": "Ketuk ayat tempat rentang berakhir (dari ayat {{ayah}})",
-    "pageColour": "Warna halaman"
+    "pageColour": "Warna halaman",
+    "tafsirPassage": "Tafsir ayat {{from}}–{{to}}",
+    "tafsirPassageAbove": "Tafsir ayat {{from}}–{{to}} ada di bawah ayat {{from}}."
   },
   "reading": {
     "textSize": "Ukuran teks",
