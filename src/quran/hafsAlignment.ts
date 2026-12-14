@@ -128,7 +128,7 @@ export function coversHafs(verses: readonly AlignedVerse[]): string | null {
     }
     const distinct = [...new Set(claimed)];
     const expected = ayahCount(surah);
-    // In al-Fātiḥah, non-Kufan/non-Makki counts (Baṣrī, Madanī, Shāmī) do not
+    // In al-Fātiḥah, the counts other than the Kufan and the Makkan do not
     // number the basmalah as an ayah: their 1:1 maps to Ḥafṣ 1:2, so the surah
     // legitimately accounts for Ḥafṣ ayahs 2..7 rather than 1..7. Every other
     // surah — and every other ayah of al-Fātiḥah — must be covered in full.

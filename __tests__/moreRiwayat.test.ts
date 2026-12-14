@@ -1,7 +1,7 @@
 /**
  * The four canonical riwāyāt added beside Warsh, Qālūn and Shuʿbah:
- * al-Dūrī and al-Sūsī (ʿan Abī ʿAmr, Baṣrī count), and al-Bazzī and
- * Qunbul (ʿan Ibn Kathīr, Makkī count).
+ * al-Dūrī and al-Sūsī (ʿan Abī ʿAmr, in the count the King Fahd Complex's
+ * Dūrī muṣḥaf prints), and al-Bazzī and Qunbul (ʿan Ibn Kathīr, Makkī count).
  */
 import {
   RIWAYAT,
@@ -28,7 +28,7 @@ import { skeleton } from '../src/quran/juzCheck';
 import { coversHafs, type AlignedVerse } from '../src/quran/hafsAlignment';
 import { ayahCount } from '../src/quran/ayahIndex';
 import { FONTS } from '../src/theme/typography';
-import type { RiwayahDataset } from '../src/quran/riwayahImport';
+import { mergeQunbulJinn, type RiwayahDataset, type SourceVerse } from '../src/quran/riwayahImport';
 
 const NEW_IDS: readonly RiwayahId[] = ['duri', 'susi', 'bazzi', 'qunbul'];
 
@@ -80,7 +80,7 @@ describe('new canonical riwayat definitions', () => {
   });
 });
 
-describe('Unicode 14 Arabic Extended-B folding and Baṣrī al-Fātiḥah coverage', () => {
+describe('Unicode 14 Arabic Extended-B folding and an al-Fātiḥah whose basmalah is not numbered', () => {
   it('folds KFGQPC v3.0 contextual hamzat al-waṣl alifs (U+0870–U+0882) to plain alif', () => {
     // Sūsī 1:1 in KFGQPC v3.0 encoding uses U+0875 (ࡵ) for hamzat al-waṣl.
     const susiV3 = 'ࡵ۬لۡحَمۡدُ لِلَّهِ رَبِّ ࡵ۬لۡعَٰلَمِينَ';
@@ -109,16 +109,17 @@ describe('Unicode 14 Arabic Extended-B folding and Baṣrī al-Fātiḥah covera
   });
 });
 
-describe('Baṣrī and Makkī ayah count mapping', () => {
+describe('the ayah count mapping of Abū ʿAmr\'s two and Ibn Kathīr\'s two', () => {
   it('groups identical counts and distinguishes different ones', () => {
     expect(sameAyahCount('duri', 'susi')).toBe(true);
     expect(sameAyahCount('duri', 'hafs')).toBe(false);
     expect(sameAyahCount('duri', 'warsh')).toBe(false);
-    expect(sameAyahCount('bazzi', 'qunbul')).toBe(false);
+    // Ibn Kathīr's two share the Makkan count, in every surah.
+    expect(sameAyahCount('bazzi', 'qunbul')).toBe(true);
     expect(sameAyahCount('bazzi', 'hafs')).toBe(false);
   });
 
-  it('maps Baṣrī al-Fātiḥah (1:1 → Ḥafṣ 2, 1:6–1:7 → Ḥafṣ 7)', () => {
+  it('maps al-Dūrī\'s and al-Sūsī\'s al-Fātiḥah (1:1 → Ḥafṣ 2, 1:6–1:7 → Ḥafṣ 7)', () => {
     for (const id of ['duri', 'susi'] as const) {
       expect(hafsSpan(id, 1, 1)).toEqual([2, 2]);
       expect(hafsSpan(id, 1, 6)).toEqual([7, 7]);
@@ -128,18 +129,55 @@ describe('Baṣrī and Makkī ayah count mapping', () => {
     }
   });
 
-  it('maps Qunbul Surah 72 split (72:22 & 72:23 → Ḥafṣ 22, 72:29 → Ḥafṣ 28)', () => {
-    expect(hafsSpan('bazzi', 72, 22)).toEqual([22, 22]);
-    expect(hafsSpan('bazzi', 72, 23)).toEqual([22, 23]);
-    expect(hafsSpan('bazzi', 72, 28)).toEqual([28, 28]);
+  it('al-Jinn is 28 ayahs for both of Ibn Kathīr\'s, ended where the Makkan count ends them', () => {
+    for (const id of ['bazzi', 'qunbul'] as const) {
+      expect(hafsSpan(id, 72, 22)).toEqual([22, 22]);
+      expect(hafsSpan(id, 72, 23)).toEqual([22, 23]);
+      expect(hafsSpan(id, 72, 24)).toEqual([24, 24]);
+      expect(hafsSpan(id, 72, 28)).toEqual([28, 28]);
+      expect(riwayahAyahOf(id, 72, 28)).toBe(28);
+    }
+  });
+});
 
-    expect(hafsSpan('qunbul', 72, 22)).toEqual([22, 22]);
-    expect(hafsSpan('qunbul', 72, 23)).toEqual([22, 22]);
-    expect(hafsSpan('qunbul', 72, 24)).toEqual([23, 23]);
-    expect(hafsSpan('qunbul', 72, 29)).toEqual([28, 28]);
-    expect(riwayahAyahOf('qunbul', 72, 28)).toBe(29);
-    expect(recordedAyahs('qunbul', 'hafs', 72, 29, true)).toEqual([28, 28]);
-    expect(recordedAyahs('qunbul', 'hafs', 72, 23, true)).toBeNull();
+/**
+ * Quranpedia's Qunbul export ends an ayah of al-Jinn at «أَحَدٞ» (which the
+ * Makkan count does) AND at «مُلۡتَحَدًا» (which it does not): twenty-nine
+ * ayahs of a surah that is twenty-eight in every count. Seen on an emulator
+ * as a 29th ayah on page 573.
+ */
+describe('al-Jinn in the Qunbul export', () => {
+  const tags: number[][] = [];
+  for (let n = 1; n <= 22; n++) tags.push([n]);
+  tags.push([22, 23], [24], [25], [26], [27], [28], [2]);
+  const file = (): SourceVerse[] =>
+    tags.map((number_in_hafs, i) => ({
+      verse_key: `72:${i + 1}`,
+      text: `ayah-${i + 1}`,
+      page_number: 573,
+      number_in_hafs,
+    }));
+
+  it('is put back to 28: the two halves joined, the rest renumbered', () => {
+    const fixed = mergeQunbulJinn(file())!;
+    expect(fixed).toHaveLength(28);
+    expect(fixed.map(v => v.verse_key)).toEqual(Array.from({ length: 28 }, (_, i) => `72:${i + 1}`));
+    expect(fixed[21]).toMatchObject({ text: 'ayah-22', number_in_hafs: [22] });
+    expect(fixed[22]).toMatchObject({ text: 'ayah-23 ayah-24', number_in_hafs: [22, 23] });
+    expect(fixed[23]).toMatchObject({ text: 'ayah-25', number_in_hafs: [24] });
+    expect(fixed[27]).toMatchObject({ text: 'ayah-29', number_in_hafs: [28] });
+  });
+
+  it('loses no word of the text', () => {
+    const words = (vs: SourceVerse[]) => vs.map(v => v.text).join(' ');
+    expect(words(mergeQunbulJinn(file())!)).toBe(words(file()));
+  });
+
+  it('touches nothing that is not exactly that shape', () => {
+    expect(mergeQunbulJinn(file().slice(0, 28))).toBeNull();
+    const other = file();
+    other[28].number_in_hafs = [28];
+    expect(mergeQunbulJinn(other)).toBeNull();
   });
 });
 

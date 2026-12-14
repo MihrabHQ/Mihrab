@@ -173,6 +173,47 @@ function ayahsIn(surah: number): number {
  * was filed under, since that is plainly what it means. Everything after
  * this point sees one flat list.
  */
+/**
+ * Al-Jinn in Quranpedia's Qunbul export (mushaf 8), put back to 28 ayahs.
+ *
+ * Al-Jinn is twenty-eight ayahs in every count. The counts differ only in
+ * WHERE two of them end: the Makkan count — Ibn Kathīr's, so both al-Bazzī's
+ * and Qunbul's — ends an ayah at «مِنَ ٱللَّهِ أَحَدٞ» and does not end one at
+ * «مُلۡتَحَدًا», which every other count does. The Bazzī export has exactly
+ * that. The Qunbul export ends an ayah at BOTH, which makes twenty-nine and
+ * numbers everything after it one too high — while its own `number_in_hafs`
+ * still describes twenty-eight (72:23 is tagged [22, 23], as in Bazzī's file,
+ * and the stray last entry is tagged [2]). So the text has one mark too
+ * many, and the metadata says which.
+ *
+ * The two halves are joined back into 72:23 and the rest renumbered. Only
+ * for that exact shape: twenty-nine entries with that tagging. Anything
+ * else is returned as null and judged as it stands — a file with another
+ * fault is refused by the check, not repaired by a guess. The words are not
+ * touched, and `checkAgainstHafs` still reads every one of them.
+ *
+ * (An earlier version of this kept the twenty-nine and rewrote the tags to
+ * fit, which drew a 29th ayah of al-Jinn on the page.)
+ */
+export function mergeQunbulJinn(jinn: readonly SourceVerse[]): SourceVerse[] | null {
+  if (jinn.length !== 29) return null;
+  const tag = (i: number) => jinn[i].number_in_hafs?.join(',');
+  const shape =
+    tag(21) === '22' &&
+    tag(22) === '22,23' &&
+    [23, 24, 25, 26, 27].every(i => tag(i) === String(i + 1)) &&
+    tag(28) === '2';
+  const first = jinn[22].text;
+  const second = jinn[23].text;
+  if (!shape || !first || !second) return null;
+  const out = jinn.slice(0, 22).map(v => ({ ...v }));
+  out.push({ ...jinn[22], text: `${first.trim()} ${second.trim()}`, number_in_hafs: [22, 23] });
+  for (let i = 24; i < 29; i++) {
+    out.push({ ...jinn[i], verse_key: `72:${i}`, number_in_hafs: [i] });
+  }
+  return out;
+}
+
 function versesIn(raw: unknown): SourceVerse[] {
   if (Array.isArray(raw)) return raw as SourceVerse[];
   if (!raw || typeof raw !== 'object') return [];
@@ -192,12 +233,16 @@ function versesIn(raw: unknown): SourceVerse[] {
       for (const a of ayahs as Array<Record<string, unknown>>) {
         const inHafs = a?.number_in_hafs;
         const ayahNum = a?.number ?? a?.ayah;
-        const text =
+        // A carriage return or a tab inside an ayah is the export's, not
+        // the muṣḥaf's (Qunbul 97:1 carries a CR), and a text view breaks
+        // the line at one.
+        const rawText =
           typeof a?.text_unicode === 'string'
             ? a.text_unicode
             : typeof a?.text === 'string'
               ? a.text
               : undefined;
+        const text = rawText?.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
         const page =
           typeof a?.page_number === 'number'
             ? a.page_number
@@ -219,26 +264,11 @@ function versesIn(raw: unknown): SourceVerse[] {
           number_in_hafs: numberInHafs,
         });
       }
-      // Quranpedia's Qunbul export (mushaf 8) splits 72:22 into 72:22 and
-      // 72:23 (29 ayahs), but tags 72:23 as [22, 23], shifting 72:24–28 by
-      // +1 and truncating 72:29 to [2]. Repair only that exact metadata slip;
-      // checkAgainstHafs still verifies the actual Qur'anic text of every ayah.
-      if (number === 72 && out.length - surahStart === 29) {
-        const slice = out.slice(surahStart);
-        const matchesSlip =
-          slice[21].number_in_hafs?.join(',') === '22' &&
-          slice[22].number_in_hafs?.join(',') === '22,23' &&
-          slice[23].number_in_hafs?.join(',') === '24' &&
-          slice[24].number_in_hafs?.join(',') === '25' &&
-          slice[25].number_in_hafs?.join(',') === '26' &&
-          slice[26].number_in_hafs?.join(',') === '27' &&
-          slice[27].number_in_hafs?.join(',') === '28' &&
-          slice[28].number_in_hafs?.join(',') === '2';
-        if (matchesSlip) {
-          for (let idx = 22; idx <= 28; idx++) {
-            slice[idx].number_in_hafs = [idx];
-          }
-        }
+      // Quranpedia's Qunbul export has one ayah mark too many in al-Jinn —
+      // see `mergeQunbulJinn`.
+      if (number === 72) {
+        const repaired = mergeQunbulJinn(out.slice(surahStart));
+        if (repaired) out.splice(surahStart, out.length - surahStart, ...repaired);
       }
     }
     return out;

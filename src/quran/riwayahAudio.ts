@@ -22,6 +22,10 @@
  * first ayah claims it, and the second is heard inside it — see `filesOf`.
  */
 import MADANI from './data/madaniAyahMap.json';
+// Named for Abū ʿAmr of Baṣrah, whose two riwayat use it — but the COUNT in
+// the King Fahd Complex's Dūrī muṣḥaf is not the Basran one (al-Baqarah is
+// 285 here and Ṭā-Hā 134; the Basran count has 287 and 132). It is the
+// print's own, read off the dataset by `tools/qiraat/ayah_map.py`.
 import BASRI from './data/basriAyahMap.json';
 import MAKKI from './data/makkiAyahMap.json';
 import type { RiwayahId } from './riwayat';
@@ -31,20 +35,15 @@ export type HafsSpan = readonly [first: number, last: number];
 
 type Events = Record<string, ReadonlyArray<ReadonlyArray<number>>>;
 
-/**
- * Qunbul shares the Makkī count with al-Bazzī in 113 surahs, and splits
- * 72:22 into 72:22 + 72:23 (29 ayahs to Bazzī's 28), so 72:23 maps to [22]
- * rather than merging [22, 23].
- */
-const QUNBUL: Events = { ...(MAKKI as Events), '72': [[23, 22]] };
-
 const COUNT: Partial<Record<RiwayahId, Events>> = {
   warsh: MADANI as Events,
   qalun: MADANI as Events,
   duri: BASRI as Events,
   susi: BASRI as Events,
   bazzi: MAKKI as Events,
-  qunbul: QUNBUL,
+  // Both of Ibn Kathīr's: one count. (Quranpedia's Qunbul file has a 29th
+  // ayah in al-Jinn, which the importer puts back — `mergeQunbulJinn`.)
+  qunbul: MAKKI as Events,
 };
 
 /** Whether two riwayat divide every surah into the exact same ayah numbers. */

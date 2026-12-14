@@ -154,8 +154,11 @@ const TABLES: Partial<Record<RiwayahId, PrintedTable>> = {
   warsh: require('./data/warshLines.json') as PrintedTable,
   qalun: require('./data/warshLines.json') as PrintedTable,
   shubah: require('./data/shubahLines.json') as PrintedTable,
-  // Al-Dūrī and al-Sūsī share the KFGQPC Baṣrī typesetting (all 6,218 ayahs
-  // land on the exact same page in both), just as Warsh and Qālūn share theirs.
+  // Al-Sūsī is drawn on al-Dūrī's lines: in the two datasets all 6,218
+  // ayahs fall on the same page (checked, ayah by ayah). Quranpedia marks
+  // its Dūrī text as matching the print and its Sūsī text as NOT matching
+  // one, so for al-Sūsī these are al-Dūrī's printed lines carrying
+  // al-Sūsī's words, not a Sūsī print's own.
   duri: require('./data/duriLines.json') as PrintedTable,
   susi: require('./data/duriLines.json') as PrintedTable,
 };
