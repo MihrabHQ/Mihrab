@@ -12,7 +12,11 @@
  *
  *   • Pauses the recitation, if one is playing, and remembers that it did.
  *     Two voices at once is not a feature. The recitation resumes when the
- *     word has been heard — or when the hold ends without one.
+ *     word has been heard — or when the hold ends without one, or when the
+ *     word cannot be had within `WORD_WAIT_MS`. On a Mac the pause waits
+ *     for the word itself (`HoldOptions.pauseOnRead`): a pointer that
+ *     holds and then drags is turning a page, and must not stop the
+ *     recitation on the way.
  *   • Fetches the ayah's audio for the word reader's reciter, so the word
  *     can be played the moment the finger lifts rather than after a round
  *     trip. Sliding onto a new ayah fetches that one; the fetch already in
@@ -108,11 +112,35 @@ type Held = {
   audio: Promise<string | null>;
 };
 
+/**
+ * How long a release waits for the ayah's audio and the timings before it
+ * gives the word up. Usually both are on hand; when the word is in an
+ * ayah not downloaded, the audio is a download, and a download is allowed
+ * three tries of a minute each. The recitation was paused for the word,
+ * and minutes of a paused player with nothing said is what was reported
+ * from a Mac: past this, nothing is read, the notice says "offline", and
+ * the recitation goes on. The download carries on too, so the next hold
+ * on that ayah has it.
+ */
+export const WORD_WAIT_MS = 5000;
+/**
+ * Beyond the word's own length, how long `WordPlayer.play` is given to
+ * answer. It answers when the slice has been heard; this is the net under
+ * a native player that does not answer at all (iOS did not, for a file it
+ * could not open), so the recitation it paused is never left behind it.
+ */
+export const WORD_PLAY_SLACK_MS = 3000;
+
 let held: Held | null = null;
 /** A released word still being fetched or read: it stays lit meanwhile. */
 let reading = false;
 /** The recitation was playing when the hold began, and was paused by us. */
 let pausedRecitation = false;
+/**
+ * This hold leaves the recitation playing until a word is actually read
+ * (`HoldOptions.pauseOnRead`). Cleared with the hold.
+ */
+let pauseOnRead = false;
 /** Distinguishes the release in flight from one that was superseded. */
 let generation = 0;
 let onSilentListener: ((why: WordReaderSilence) => void) | null = null;
@@ -166,18 +194,33 @@ export function isWordReaderBusy(): boolean {
   return held != null || reading;
 }
 
+export type HoldOptions = {
+  /**
+   * Leave the recitation playing while the word is held, and pause it only
+   * if a word is then read. A Mac's pointer holds and then drags to turn
+   * a page; a hold that turns out to be that (`WordReaderSurface`) must
+   * not have stopped the recitation on its way.
+   */
+  pauseOnRead?: boolean;
+};
+
 /**
  * The finger is on `word` — landed there, or slid there. Idempotent for
  * the same word; a different word relights and, on a new ayah, refetches.
  */
-export function hold(word: MushafWord, source: WordReaderSource = 'page'): void {
+export function hold(
+  word: MushafWord,
+  source: WordReaderSource = 'page',
+  options: HoldOptions = {},
+): void {
   if (word.isEnd) return;
   const reciterId = held?.reciterId ?? wordReaderReciterId();
   if (!held) {
     generation += 1;
     void WordPlayer.stop();
+    pauseOnRead = options.pauseOnRead === true;
     const status = getPlaybackStatus();
-    if (status.playing) {
+    if (status.playing && !pauseOnRead) {
       pausedRecitation = true;
       void pausePlayback();
     }
@@ -196,8 +239,30 @@ export function hold(word: MushafWord, source: WordReaderSource = 'page'): void 
   publishActiveWord({ surah: word.surah, ayah: word.ayah, wordIndex: word.position - 1 });
 }
 
+/**
+ * `p`'s answer, or null once `ms` have passed without one. A rejection is
+ * null too. Never rejects, and never waits longer than `ms`: what holds
+ * the recitation paused has to end.
+ */
+function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => resolve(null), ms);
+    p.then(
+      v => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      },
+    );
+  });
+}
+
 function settle(): void {
   publishActiveWord(null);
+  pauseOnRead = false;
   if (pausedRecitation) {
     pausedRecitation = false;
     void resumePlayback();
@@ -214,8 +279,12 @@ export async function release(): Promise<void> {
   if (current.source === 'page') for (const l of [...readListeners]) l(word);
   reading = true;
   try {
-    const [path, timings] = await Promise.all([current.audio, getTimings(reciterId)]);
+    const ready = await within(
+      Promise.all([current.audio, getTimings(reciterId)]),
+      WORD_WAIT_MS,
+    );
     if (mine !== generation) return; // a new hold took over meanwhile
+    const [path, timings] = ready ?? [null, null];
     const segment = segmentForWord(timings?.[`${word.surah}:${word.ayah}`], word.position);
     if (!path) {
       silent('offline');
@@ -225,7 +294,17 @@ export async function release(): Promise<void> {
       silent('no-timing');
       return;
     }
-    await WordPlayer.play(path, segment.startMs, segment.endMs);
+    // A hold that left the recitation playing pauses it now, for the word
+    // that is about to be heard — and only then.
+    if (pauseOnRead && !pausedRecitation && getPlaybackStatus().playing) {
+      pausedRecitation = true;
+      await pausePlayback().catch(() => undefined);
+      if (mine !== generation) return;
+    }
+    await within(
+      WordPlayer.play(path, segment.startMs, segment.endMs),
+      segment.endMs - segment.startMs + WORD_PLAY_SLACK_MS,
+    );
   } finally {
     if (mine === generation) {
       reading = false;
@@ -248,6 +327,7 @@ export function _resetWordReaderForTests(): void {
   held = null;
   reading = false;
   pausedRecitation = false;
+  pauseOnRead = false;
   generation += 1;
   onSilentListener = null;
   silentListeners.clear();

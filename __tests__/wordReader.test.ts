@@ -62,6 +62,8 @@ import {
   segmentForWord,
   timedReciters,
   wordReaderReciterId,
+  WORD_PLAY_SLACK_MS,
+  WORD_WAIT_MS,
 } from '../src/quran/audio/wordReader';
 import { getActiveWord, _resetActiveWordForTests } from '../src/quran/audio/activeWordStore';
 import { __resetQuranStateForTests, setQuranPrefs } from '../src/quran/quranState';
@@ -311,5 +313,110 @@ describe('the word under a point', () => {
         if (w) expect(w.isEnd).toBe(false);
       }
     }
+  });
+});
+
+/**
+ * Reported from a Mac: the recitation paused at a different ayah each time
+ * pages were turned back and forth, with the word reader on. A hold pauses
+ * the recitation for the word, and whatever stood between the release and
+ * the resume could keep it paused.
+ */
+describe('what holds the recitation paused always ends', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('gives a word up after WORD_WAIT_MS when its audio does not come, and resumes', async () => {
+    jest.useFakeTimers();
+    mockState.playing = true;
+    mockState.onDisk = null;
+    mockPrefetch.mockImplementationOnce(() => new Promise(() => undefined)); // a download that never ends
+    const silent = jest.fn();
+    onWordReaderSilent(silent);
+    hold(word(3, 1));
+    expect(mockPause).toHaveBeenCalledTimes(1);
+    const done = release();
+    await jest.advanceTimersByTimeAsync(WORD_WAIT_MS - 1);
+    expect(mockResume).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(2);
+    await done;
+    expect(mockPlay).not.toHaveBeenCalled();
+    expect(silent).toHaveBeenCalledWith('offline');
+    expect(mockResume).toHaveBeenCalledTimes(1);
+    expect(isWordReaderBusy()).toBe(false);
+  });
+
+  it('resumes when the word player never answers (iOS, a file it could not open)', async () => {
+    jest.useFakeTimers();
+    mockState.playing = true;
+    mockPlay.mockImplementationOnce(() => new Promise(() => undefined));
+    hold(word(3, 2)); // 400–900 ms
+    const done = release();
+    await jest.advanceTimersByTimeAsync(500 + WORD_PLAY_SLACK_MS - 1);
+    expect(mockPlay).toHaveBeenCalledTimes(1);
+    expect(mockResume).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(2);
+    await done;
+    expect(mockResume).toHaveBeenCalledTimes(1);
+    expect(getActiveWord()).toBeNull();
+  });
+
+  it('resumes when the word player fails', async () => {
+    mockState.playing = true;
+    mockPlay.mockImplementationOnce(async () => {
+      throw new Error('no player');
+    });
+    hold(word(3, 1));
+    await release();
+    expect(mockResume).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('pauseOnRead (a Mac pointer)', () => {
+  it('leaves the recitation playing through the hold, pauses it for the word, then resumes', async () => {
+    mockState.playing = true;
+    let heard: (v: boolean) => void = () => undefined;
+    mockPlay.mockImplementationOnce(() => new Promise(r => (heard = r)));
+    hold(word(3, 1), 'page', { pauseOnRead: true });
+    hold(word(3, 2), 'page', { pauseOnRead: true });
+    expect(mockPause).not.toHaveBeenCalled();
+    const done = release();
+    await flush();
+    await flush();
+    expect(mockPause).toHaveBeenCalledTimes(1);
+    expect(mockPlay).toHaveBeenCalledWith('/audio/2/3.mp3', 400, 900);
+    expect(mockResume).not.toHaveBeenCalled();
+    heard(true);
+    await done;
+    expect(mockResume).toHaveBeenCalledTimes(1);
+  });
+
+  it('a hold that is cancelled — a page turn — never touches the recitation', async () => {
+    mockState.playing = true;
+    hold(word(3, 1), 'page', { pauseOnRead: true });
+    cancel();
+    await flush();
+    expect(mockPause).not.toHaveBeenCalled();
+    expect(mockResume).not.toHaveBeenCalled();
+    expect(mockPlay).not.toHaveBeenCalled();
+  });
+
+  it('a word that cannot be read never pauses the recitation', async () => {
+    mockState.playing = true;
+    hold(word(4, 1), 'page', { pauseOnRead: true }); // 2:4 has no timings
+    await release();
+    expect(mockPause).not.toHaveBeenCalled();
+    expect(mockResume).not.toHaveBeenCalled();
+  });
+
+  it('does not carry over to the next hold', async () => {
+    mockState.playing = true;
+    hold(word(3, 1), 'page', { pauseOnRead: true });
+    cancel();
+    hold(word(3, 1));
+    expect(mockPause).toHaveBeenCalledTimes(1);
+    await release();
+    expect(mockResume).toHaveBeenCalledTimes(1);
   });
 });
