@@ -300,7 +300,6 @@ export function convertIndopak(
     verses.push({
       verse_key: key,
       text,
-      check: foldIndopakSpelling(text),
       page_number: pageOf.get(key),
       juz_number: juzOf(hafsPages, s, a),
       number_in_hafs: [a],
@@ -379,7 +378,7 @@ export function verifyIndopakFile(
     if (e instanceof IndopakFileError) return { ok: false, error: e.message };
     throw e;
   }
-  const result = verifyRiwayahDataset(converted.verses, surahs, hafsPages);
+  const result = verifyRiwayahDataset(converted.verses, surahs, hafsPages, foldIndopakSpelling);
   if (!result.ok) return result;
   return {
     ...result,

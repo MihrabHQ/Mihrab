@@ -212,3 +212,41 @@ describe('every message it can produce', () => {
     expect(keys.filter(k => !(k.split('.')[1] in en.downloads))).toEqual([]);
   });
 });
+
+describe('an archive that claims or hides a great size (security review, Dec 2026)', () => {
+  const { deflateSync } = require('fflate');
+  const { MAX_INFLATED_BYTES, unzipFirstJson: unzip } = require('../src/quran/mushafFile');
+  /** One deflated entry, with the sizes the header is to claim. */
+  function entry(name: string, raw: Uint8Array, declared: number): Uint8Array {
+    const body = deflateSync(raw);
+    const nameBytes = strToU8(name);
+    const out = new Uint8Array(30 + nameBytes.length + body.length);
+    const v = new DataView(out.buffer);
+    v.setUint32(0, 0x04034b50, true);
+    v.setUint16(8, 8, true);
+    v.setUint32(18, body.length, true);
+    v.setUint32(22, declared, true);
+    v.setUint16(26, nameBytes.length, true);
+    out.set(nameBytes, 30);
+    out.set(body, 30 + nameBytes.length);
+    return out;
+  }
+
+  it('refuses a header that declares gigabytes, without allocating them', () => {
+    const result = unzip(entry('a.json', strToU8('{}'), 0xfffffff0));
+    expect(result).toMatchObject({ ok: false, key: 'quran.riwayahTooLarge' });
+  });
+
+  it('refuses a small entry that inflates past the limit, whatever its header says', () => {
+    // Zeros deflate a thousandfold: ~50 KB of archive for 49 MB.
+    const bomb = entry('a.json', new Uint8Array(MAX_INFLATED_BYTES + 1024 * 1024), 10);
+    expect(bomb.length).toBeLessThan(200 * 1024);
+    expect(unzip(bomb)).toMatchObject({ ok: false, key: 'quran.riwayahTooLarge' });
+  });
+
+  it('still reads an honest entry, and one whose header understates it', () => {
+    const text = JSON.stringify({ verses: 'ٱلْحَمْدُ لِلَّهِ'.repeat(5000) });
+    expect(unzip(entry('a.json', strToU8(text), strToU8(text).length))).toMatchObject({ ok: true, text });
+    expect(unzip(entry('a.json', strToU8(text), 3))).toMatchObject({ ok: true, text });
+  });
+});

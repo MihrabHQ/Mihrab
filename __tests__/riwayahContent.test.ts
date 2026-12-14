@@ -197,3 +197,40 @@ describe('what the verifier refuses', () => {
     expect(result.error).toMatch(/expected 114 surahs, found 2/);
   });
 });
+
+describe('what is judged is what is shown (security review, Dec 2026)', () => {
+  // A file used to be able to carry a `check` field per verse: the verifier
+  // read that, and the page was drawn from `text`.
+  const junk = 'نص كلمة كلمة';
+  const withMapping = (verses: Verse[]) =>
+    verses.map(v => ({ ...v, number_in_hafs: [Number(v.verse_key.split(':')[1])] }));
+
+  it('accepts the Qur’an with its mapping, every ayah read', () => {
+    const result = verifyRiwayahDataset(withMapping(realDataset()), [], MUSHAF_PAGES);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.checked?.kind).not.toBe('anchors');
+  });
+
+  it('refuses a file whose `check` is the Qur’an and whose text is not', () => {
+    const real = realDataset();
+    const forged = withMapping(real).map(v => ({ ...v, check: v.text, text: junk }));
+    const result = verifyRiwayahDataset(forged, [], MUSHAF_PAGES);
+    expect(result.ok).toBe(false);
+  });
+
+  it('refuses it in the keyed and the wrapped forms too', () => {
+    const forged = withMapping(realDataset()).map(v => ({ ...v, check: v.text, text: junk }));
+    const keyed = Object.fromEntries(forged.map(v => [v.verse_key, v]));
+    expect(verifyRiwayahDataset(keyed, [], MUSHAF_PAGES).ok).toBe(false);
+    expect(verifyRiwayahDataset({ verses: forged }, [], MUSHAF_PAGES).ok).toBe(false);
+  });
+
+  it('judges the stored text through the caller’s own reading of it, and stores it unfolded', () => {
+    // An edition that writes every ayah with a mark the shared check
+    // cannot read; its importer says how to read it.
+    const marked = withMapping(realDataset(text => `§ ${text}`));
+    const result = verifyRiwayahDataset(marked, [], MUSHAF_PAGES, text => text.replace(/^§ /, ''));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.dataset.text['2:255'].startsWith('§ ')).toBe(true);
+  });
+});

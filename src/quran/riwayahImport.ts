@@ -58,16 +58,6 @@ import type { MushafPageRange, SurahMeta } from './pages';
 export type SourceVerse = {
   verse_key?: string;
   text?: string;
-  /**
-   * The text to JUDGE, where it differs from the text to store.
-   *
-   * IndoPak spells seated hamzas, the name of Allah and the dagger alif
-   * its own way, and `skeleton()` folds the forms Warsh and Ḥafṣ differ
-   * in, not those. The IndoPak importer folds them itself and hands the
-   * folded text here, so the shared check reads it right while the page
-   * still carries the print's own spelling. Absent, `text` is judged.
-   */
-  check?: string;
   page_number?: number;
   juz_number?: number;
   /**
@@ -294,6 +284,21 @@ export function verifyRiwayahDataset(
    * under plain node.
    */
   hafsPages?: ReadonlyArray<MushafPageRange>,
+  /**
+   * How to read this edition's spelling for the content check.
+   *
+   * IndoPak spells seated hamzas, the name of Allah and the dagger alif
+   * its own way, and `skeleton()` folds the forms Warsh and Ḥafṣ differ
+   * in, not those; its importer passes its own fold here.
+   *
+   * A FUNCTION OF THE TEXT THAT IS STORED, GIVEN BY THE CALLER — never a
+   * field of the file. It was a `check` field on each verse, and a file
+   * in one of the flat forms could supply it: the Qur'an in `check`,
+   * anything at all in `text`, and the check read the first while the
+   * page was drawn from the second (security review, December 2026).
+   * What is judged is now always derived from what will be shown.
+   */
+  judgedAs?: (text: string) => string,
 ): RiwayahVerifyResult {
   const fail = (error: string): RiwayahVerifyResult => ({ ok: false, error });
 
@@ -368,7 +373,7 @@ export function verifyRiwayahDataset(
       const v = at(s, a);
       const hafs = v.number_in_hafs;
       if (!hafs || hafs.length === 0) continue;
-      aligned.push({ surah: s, ayah: a, text: v.check ?? v.text!, hafs });
+      aligned.push({ surah: s, ayah: a, text: judgedAs ? judgedAs(v.text!) : v.text!, hafs });
     }
   }
   const total = counts.reduce((n, c) => n + c, 0);

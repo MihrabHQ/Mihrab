@@ -24,7 +24,7 @@
  * of what we need from it is "where does the first .json entry's data
  * start, and how long is it".
  */
-import { inflateSync } from 'fflate';
+import { Inflate } from 'fflate';
 // Hermes has no `TextDecoder`; `secureRandom.ts` is where this app keeps the
 // hand-written one, and `hermesGlobals.test.ts` is why. The module is named
 // for what first needed it, not for all it holds.
@@ -47,6 +47,49 @@ function fail(
   detail?: string,
 ): MushafFileResult {
   return { ok: false, key, fallback, detail };
+}
+
+/**
+ * The most a muṣḥaf file may inflate to. The largest published dataset is
+ * under 6 MB of JSON; `riwayahDownload.ts` allows a download 48 MB.
+ */
+export const MAX_INFLATED_BYTES = 48 * 1024 * 1024;
+
+function tooLarge(name: string): MushafFileResult {
+  return fail(
+    'quran.riwayahTooLarge',
+    'That file is much larger than a muṣḥaf dataset. Check the link.',
+    `entry "${name}" inflates past ${MAX_INFLATED_BYTES} bytes`,
+  );
+}
+
+/**
+ * Inflate a raw deflate stream, stopping at `max` bytes of output: null
+ * when it would pass it. Fed in small pieces, so the stop comes within a
+ * piece's worth of output and not after the whole of a bomb is in memory.
+ */
+function inflateBounded(data: Uint8Array, max: number): Uint8Array | null {
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  let over = false;
+  const stream = new Inflate(chunk => {
+    total += chunk.length;
+    if (total > max) over = true;
+    else chunks.push(chunk);
+  });
+  const STEP = 16 * 1024;
+  for (let at = 0; at < data.length && !over; at += STEP) {
+    stream.push(data.subarray(at, Math.min(data.length, at + STEP)), at + STEP >= data.length);
+  }
+  if (data.length === 0) stream.push(new Uint8Array(0), true);
+  if (over) return null;
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.length;
+  }
+  return out;
 }
 
 /** Little-endian reads — the only byte order a zip uses. */
@@ -103,14 +146,13 @@ export function unzipFirstJson(bytes: Uint8Array): MushafFileResult {
           `compression method ${method}`,
         );
       }
+      // The header's size is the archive's own claim, and nothing was
+      // holding it to anything: a few bytes can declare four gigabytes,
+      // or deflate to them (security review, December 2026).
+      if (uncompressed > MAX_INFLATED_BYTES) return tooLarge(name);
       try {
-        // `inflateSync` on the raw deflate stream a zip entry holds. The
-        // declared size is a hint that lets it allocate once; a wrong one
-        // is not fatal, so it is only passed when it is plausible.
-        const out = inflateSync(
-          data,
-          uncompressed > 0 ? { out: new Uint8Array(uncompressed) } : undefined,
-        );
+        const out = inflateBounded(data, MAX_INFLATED_BYTES);
+        if (!out) return tooLarge(name);
         return { ok: true, text: utf8Decode(out), from: name };
       } catch (e) {
         return fail(
