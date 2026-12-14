@@ -22,6 +22,18 @@ const root = process.env.SYNC_PAIR_DIR
 const folder = path.join(root, 'shared');
 fs.mkdirSync(folder);
 
+// The sync identity is only kept in a real keyring; on Linux CI that is the
+// one ci-keyring.sh starts. Playwright's Electron loader appends
+// --password-store=basic to every app it launches, after our own arguments,
+// so the choice goes through MIHRAB_CHROMIUM_ARGS, which main.js appends
+// after the loader has run.
+const chromiumArgs = [
+  process.env.MIHRAB_CHROMIUM_ARGS,
+  process.env.MIHRAB_PASSWORD_STORE && `--password-store=${process.env.MIHRAB_PASSWORD_STORE}`,
+]
+  .filter(Boolean)
+  .join(' ');
+
 async function open(name) {
   const profile = path.join(root, name);
   const app = await electron.launch({
@@ -33,17 +45,12 @@ async function open(name) {
     // waiting on a timer that hardly ran (B, on top, found them at once).
     args: [
       ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
-      // The sync identity is only kept in a real keyring; on Linux CI
-      // that is the one ci-keyring.sh starts.
-      ...(process.env.MIHRAB_PASSWORD_STORE
-        ? [`--password-store=${process.env.MIHRAB_PASSWORD_STORE}`]
-        : []),
       '--disable-background-timer-throttling',
       '--disable-backgrounding-occluded-windows',
       '--disable-renderer-backgrounding',
       path.join(__dirname, '..'),
     ],
-    env: { ...process.env, MIHRAB_USER_DATA: profile, NODE_ENV: '' },
+    env: { ...process.env, MIHRAB_USER_DATA: profile, NODE_ENV: '', MIHRAB_CHROMIUM_ARGS: chromiumArgs },
   });
   // What the secure store has to work with: the sync identity needs a
   // real keyring, and when it has none this is the line that says so.
