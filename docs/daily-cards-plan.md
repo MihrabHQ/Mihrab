@@ -595,7 +595,11 @@ principle, it was changed or dropped, and the reason is given.
   not a new accent colour, so principle 4 holds.
 - **The dim is shaped**: strongest behind the text block, easing toward
   the edges and the horizon, so the light in the scene still shows around
-  the words. §5 measures the scrim at its real strength under each text
+  the words. **The text block is every text on the card, the credits
+  included** (`textBlock` in `readability.ts`): shaped around the main
+  text alone, the credits at the foot sat under a weaker veil, and the
+  §5 matrix found bright and graded pictures where they then read at no
+  tone even at the strongest dim. §5 measures the scrim at its real strength under each text
   cell, so the shape can never make text unreadable.
 - **Dim still turns the text white**, as §5 says. A tinted scrim is dark
   in the same way a black one is.
@@ -1635,6 +1639,12 @@ Folder `src/daily/card/`. Steps, one commit each:
 1. `readability.ts`: pure functions (contrast, the tone rule, the shaped
    scrim's strength per cell) with `__tests__/dailyReadability.test.ts`
    (§5's matrix over the committed manifest). No UI yet.
+   **Done 2026-12-15**, with `src/daily/constants.ts`. The matrix runs
+   over synthetic backgrounds (flat, split, graded, noisy, a single
+   bright cloud; four scrim hues) until the manifest is committed, then
+   over every manifest crop as well. Blends are done on gamma-encoded
+   values, as the platforms composite; with blur on, the cells within its
+   reach of a text count as behind it.
 2. `credits.ts`: the credit lines for any combination, with
    `__tests__/dailyCredits.test.ts`.
 3. `cardText.ts`: loads the subject's Arabic with `riwayahAyahText` /
