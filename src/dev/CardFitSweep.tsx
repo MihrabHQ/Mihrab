@@ -107,6 +107,15 @@ export function CardFitSweep({ route }: Props) {
   // The riwāyāt the cases need, downloaded once before the first case.
   useEffect(() => {
     (async () => {
+      // An unfinished report from an earlier run is continued, not redone.
+      if (!rows.current.length && (await ReactNativeBlobUtil.fs.exists(path))) {
+        try {
+          const prev = JSON.parse(await ReactNativeBlobUtil.fs.readFile(path, 'utf8'));
+          if (prev && !prev.done && Array.isArray(prev.rows)) rows.current = prev.rows;
+        } catch {
+          // a half-written report: start again
+        }
+      }
       const need = [...new Set(all.map(c => c.riwayah))].filter(r => r !== 'hafs');
       await hydrateRiwayahData();
       for (const r of need) {
@@ -161,14 +170,24 @@ export function CardFitSweep({ route }: Props) {
       rows.current.push({ ...c, result: 'error', error: String(e) });
       setI(n => n + 1);
     });
+    // A case that never answers (a download that hangs) is recorded and passed.
+    const stuck = setTimeout(() => {
+      if (!live) return;
+      live = false;
+      console.log(`FITSWEEP timeout ${keyOf(c)}`);
+      rows.current.push({ ...c, result: 'error', error: 'timeout' });
+      setI(n => n + 1);
+    }, 30000);
     return () => {
       live = false;
+      clearTimeout(stuck);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one case per index
   }, [i]);
 
   const onDone = (r: FitResult) => {
     const c = all[i];
+    if (rows.current.some(x => keyOf(x) === keyOf(c))) return;
     const pages = content && r.kind !== 'tooLong' ? pagesOf(content, r).length : undefined;
     rows.current.push({
       ...c,
