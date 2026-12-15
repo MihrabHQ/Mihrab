@@ -50,7 +50,10 @@ const ASSETS = path.join(ROOT, 'assets', 'backgrounds');
 const GENERATED = path.join(ROOT, 'src', 'daily', 'backgroundAssets.generated.ts');
 const CATEGORIES = ['night', 'dawn', 'sea', 'green', 'mountains', 'fields', 'space', 'textures'];
 const TIERS = ['standard', 'extended', 'full'];
-const LICENCES = ['CC0-1.0', 'PD-USGov', 'PDM-1.0', 'Mihrab'];
+// CC0 and public domain only (docs/daily-cards-plan.md §2.1; Hassan kept the
+// rule on 2026-12-16 rather than allow CC BY). PD-self: the photographer's own
+// release into the public domain, Commons' {{PD-self}}.
+const LICENCES = ['CC0-1.0', 'PD-USGov', 'PD-self', 'PDM-1.0', 'Mihrab'];
 const CROPS = { p: [1080, 1920], l: [1920, 1080] };
 const UA = 'Mihrab-build/1.0 (https://github.com/MihrabHQ/Mihrab; backgrounds build)';
 
