@@ -198,7 +198,8 @@ RCT_EXPORT_MODULE(MihrabCardVideo)
     AVVideoWidthKey : @(W),
     AVVideoHeightKey : @(H),
     AVVideoCompressionPropertiesKey : @{
-      AVVideoAverageBitRateKey : @(6000000),
+      // Mostly still pictures: 4 Mbps, the same as Android's VIDEO_BITRATE.
+      AVVideoAverageBitRateKey : @(4000000),
       AVVideoProfileLevelKey : AVVideoProfileLevelH264HighAutoLevel,
       AVVideoExpectedSourceFrameRateKey : @(fps),
     },

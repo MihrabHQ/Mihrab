@@ -22,6 +22,7 @@ import androidx.media3.effect.Presentation
 import androidx.media3.effect.StaticOverlaySettings
 import androidx.media3.effect.TextureOverlay
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
@@ -29,6 +30,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -218,6 +220,14 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
       // rotation flag (Media3's default), which not every app it is shared
       // to reads.
       .setPortraitEncodingEnabled(true)
+      // A card is mostly still pictures: 4 Mbps keeps the text sharp, and a
+      // 30-second video about 15 MB rather than the default's 35 (seen on
+      // the first run), which messaging apps refuse or recompress.
+      .setEncoderFactory(
+        DefaultEncoderFactory.Builder(reactApplicationContext)
+          .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VIDEO_BITRATE).build())
+          .build(),
+      )
       .addListener(object : Transformer.Listener {
         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
           running = null
@@ -307,5 +317,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
 
   companion object {
     const val NAME = "MihrabCardVideo"
+    /** Bits per second; the same as `MihrabCardVideo.mm`. */
+    const val VIDEO_BITRATE = 4_000_000
   }
 }
