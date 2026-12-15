@@ -1659,6 +1659,10 @@ Folder `src/daily/card/`. Steps, one commit each:
    the bundled text exactly as `AyahActionSheet` does, the translation
    and the tafsir over `meaningSpan`, and the hadith's text from
    `hadith/library.ts`.
+   **Done 2026-12-15.** The sheet's two passage loaders moved to
+   `src/quran/ayahPassages.ts`, which both now use. The card takes the
+   basmalah off first āyahs (by its letters, as the scripts do) and ۞
+   (D38); the shared text (§3) is `sharedText()`.
 4. `CardView.tsx`: the card at a given pixel size. **The Arabic is laid
    out word by word**: each word is its own `Text` in a wrapping,
    right-to-left row **aligned on the baseline**, each word carrying its

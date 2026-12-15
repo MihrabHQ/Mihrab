@@ -32,13 +32,13 @@ import { TYPE, arabicTextStyle } from '../../theme/typography';
 import { READING_BASE } from '../../theme/readingText';
 import { useReadingText } from '../../hooks/useReadingText';
 import { TextSizeStepper } from '../../components/ui';
+import { hafsTafsir, hafsTranslation } from '../ayahPassages';
 import { bundledSurahArabic, findSurah, loadSurah } from '../quran';
 import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../riwayat';
 import { meaningSpan } from '../riwayahAudio';
 import { riwayahAyahText } from '../riwayahData';
 import {
   findTranslationEdition,
-  getAyahTranslation,
   QURAN_TRANSLATIONS,
   translationEditionStats,
   translationSizeLabel,
@@ -77,7 +77,6 @@ import {
 } from '../readerMarks';
 import { activeReaderMode } from '../readerMode';
 import {
-  loadTafsir,
   resolveTafsirEdition,
   TAFSIR_EDITIONS,
   TAFSIR_SURAHS,
@@ -269,36 +268,6 @@ function StepChevron({ color, back }: { color: ColorValue; back: boolean }) {
   );
 }
 
-
-/** Ḥafṣ āyahs `from`–`to` of a translation, as one passage. */
-async function hafsTranslation(
-  edition: string,
-  surah: number,
-  from: number,
-  to: number,
-): Promise<string> {
-  const parts: string[] = [];
-  for (let a = from; a <= to; a++) parts.push(await getAyahTranslation(edition, surah, a));
-  return parts.filter(Boolean).join(' ');
-}
-
-/**
- * Ḥafṣ āyahs `from`–`to` of a tafsir, as one passage. A commentary that
- * covers both (#162) is given once, not twice.
- */
-async function hafsTafsir(
-  edition: string,
-  surah: number,
-  from: number,
-  to: number,
-): Promise<string | null> {
-  const parts: string[] = [];
-  for (let a = from; a <= to; a++) {
-    const text = await loadTafsir(edition, surah, a);
-    if (text && !parts.includes(text)) parts.push(text);
-  }
-  return parts.length ? parts.join('\n\n') : null;
-}
 
 export function AyahActionSheet({
   onMemorise,
