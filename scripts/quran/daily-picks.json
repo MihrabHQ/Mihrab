@@ -1,5 +1,1112 @@
 {
  "note": "The ayah of the day: Hassan's picks, the only input that decides. Each { s, a, unit?, area, scene? } in Ḥafṣ numbering. Copy from daily-draft.json, edit, then run node scripts/quran/daily-list.js. Set reviewed to true only once the list is signed off.",
- "reviewed": false,
- "picks": []
+ "reviewed": true,
+ "picks": [
+  {
+   "s": 39,
+   "a": 53,
+   "area": "mercy",
+   "scene": "sea"
+  },
+  {
+   "s": 15,
+   "a": 49,
+   "area": "mercy"
+  },
+  {
+   "s": 6,
+   "a": 54,
+   "area": "mercy"
+  },
+  {
+   "s": 4,
+   "a": 110,
+   "area": "mercy"
+  },
+  {
+   "s": 7,
+   "a": 23,
+   "area": "mercy",
+   "scene": "dawn"
+  },
+  {
+   "s": 19,
+   "a": 96,
+   "area": "mercy"
+  },
+  {
+   "s": 21,
+   "a": 107,
+   "area": "mercy"
+  },
+  {
+   "s": 4,
+   "a": 147,
+   "area": "mercy"
+  },
+  {
+   "s": 2,
+   "a": 115,
+   "area": "mercy",
+   "scene": "sea"
+  },
+  {
+   "s": 12,
+   "a": 87,
+   "area": "mercy"
+  },
+  {
+   "s": 71,
+   "a": 10,
+   "unit": [
+    10,
+    12
+   ],
+   "area": "mercy",
+   "scene": "green"
+  },
+  {
+   "s": 14,
+   "a": 7,
+   "area": "gratitude",
+   "scene": "fields"
+  },
+  {
+   "s": 2,
+   "a": 152,
+   "area": "gratitude"
+  },
+  {
+   "s": 14,
+   "a": 34,
+   "area": "gratitude",
+   "scene": "fields"
+  },
+  {
+   "s": 16,
+   "a": 18,
+   "area": "gratitude",
+   "scene": "green"
+  },
+  {
+   "s": 16,
+   "a": 53,
+   "area": "gratitude"
+  },
+  {
+   "s": 16,
+   "a": 78,
+   "area": "gratitude"
+  },
+  {
+   "s": 31,
+   "a": 14,
+   "area": "gratitude"
+  },
+  {
+   "s": 55,
+   "a": 60,
+   "area": "gratitude"
+  },
+  {
+   "s": 1,
+   "a": 2,
+   "unit": [
+    2,
+    4
+   ],
+   "area": "gratitude",
+   "scene": "dawn"
+  },
+  {
+   "s": 2,
+   "a": 153,
+   "area": "patience"
+  },
+  {
+   "s": 2,
+   "a": 155,
+   "unit": [
+    155,
+    157
+   ],
+   "area": "patience"
+  },
+  {
+   "s": 39,
+   "a": 10,
+   "area": "patience"
+  },
+  {
+   "s": 3,
+   "a": 200,
+   "area": "patience"
+  },
+  {
+   "s": 11,
+   "a": 115,
+   "area": "patience"
+  },
+  {
+   "s": 12,
+   "a": 86,
+   "area": "patience"
+  },
+  {
+   "s": 21,
+   "a": 35,
+   "area": "patience"
+  },
+  {
+   "s": 3,
+   "a": 185,
+   "area": "patience"
+  },
+  {
+   "s": 42,
+   "a": 43,
+   "area": "patience"
+  },
+  {
+   "s": 103,
+   "a": 1,
+   "unit": [
+    1,
+    3
+   ],
+   "area": "patience"
+  },
+  {
+   "s": 52,
+   "a": 48,
+   "area": "patience",
+   "scene": "night"
+  },
+  {
+   "s": 11,
+   "a": 6,
+   "area": "trust",
+   "scene": "fields"
+  },
+  {
+   "s": 64,
+   "a": 11,
+   "area": "trust"
+  },
+  {
+   "s": 57,
+   "a": 22,
+   "unit": [
+    22,
+    23
+   ],
+   "area": "trust"
+  },
+  {
+   "s": 6,
+   "a": 17,
+   "area": "trust"
+  },
+  {
+   "s": 25,
+   "a": 58,
+   "area": "trust"
+  },
+  {
+   "s": 42,
+   "a": 19,
+   "area": "trust"
+  },
+  {
+   "s": 35,
+   "a": 15,
+   "area": "trust"
+  },
+  {
+   "s": 26,
+   "a": 78,
+   "unit": [
+    78,
+    82
+   ],
+   "area": "trust"
+  },
+  {
+   "s": 28,
+   "a": 24,
+   "area": "trust"
+  },
+  {
+   "s": 20,
+   "a": 25,
+   "unit": [
+    25,
+    28
+   ],
+   "area": "trust",
+   "scene": "dawn"
+  },
+  {
+   "s": 113,
+   "a": 1,
+   "unit": [
+    1,
+    5
+   ],
+   "area": "trust",
+   "scene": "night"
+  },
+  {
+   "s": 27,
+   "a": 62,
+   "area": "trust"
+  },
+  {
+   "s": 17,
+   "a": 23,
+   "unit": [
+    23,
+    24
+   ],
+   "area": "character"
+  },
+  {
+   "s": 25,
+   "a": 63,
+   "area": "character"
+  },
+  {
+   "s": 41,
+   "a": 34,
+   "unit": [
+    34,
+    35
+   ],
+   "area": "character"
+  },
+  {
+   "s": 49,
+   "a": 13,
+   "area": "character"
+  },
+  {
+   "s": 49,
+   "a": 10,
+   "area": "character"
+  },
+  {
+   "s": 49,
+   "a": 11,
+   "area": "character"
+  },
+  {
+   "s": 49,
+   "a": 12,
+   "area": "character"
+  },
+  {
+   "s": 17,
+   "a": 37,
+   "area": "character",
+   "scene": "mountains"
+  },
+  {
+   "s": 31,
+   "a": 18,
+   "unit": [
+    18,
+    19
+   ],
+   "area": "character"
+  },
+  {
+   "s": 31,
+   "a": 17,
+   "area": "character"
+  },
+  {
+   "s": 2,
+   "a": 263,
+   "area": "character"
+  },
+  {
+   "s": 2,
+   "a": 261,
+   "area": "character",
+   "scene": "fields"
+  },
+  {
+   "s": 2,
+   "a": 274,
+   "area": "character"
+  },
+  {
+   "s": 3,
+   "a": 92,
+   "area": "character"
+  },
+  {
+   "s": 3,
+   "a": 133,
+   "unit": [
+    133,
+    134
+   ],
+   "area": "character",
+   "scene": "green"
+  },
+  {
+   "s": 76,
+   "a": 8,
+   "unit": [
+    8,
+    9
+   ],
+   "area": "character"
+  },
+  {
+   "s": 17,
+   "a": 26,
+   "unit": [
+    26,
+    27
+   ],
+   "area": "character"
+  },
+  {
+   "s": 17,
+   "a": 29,
+   "area": "character"
+  },
+  {
+   "s": 25,
+   "a": 67,
+   "area": "character"
+  },
+  {
+   "s": 7,
+   "a": 31,
+   "area": "character"
+  },
+  {
+   "s": 17,
+   "a": 53,
+   "area": "character"
+  },
+  {
+   "s": 4,
+   "a": 86,
+   "area": "character"
+  },
+  {
+   "s": 61,
+   "a": 2,
+   "unit": [
+    2,
+    3
+   ],
+   "area": "character"
+  },
+  {
+   "s": 7,
+   "a": 199,
+   "area": "character"
+  },
+  {
+   "s": 16,
+   "a": 125,
+   "area": "character"
+  },
+  {
+   "s": 50,
+   "a": 18,
+   "area": "character"
+  },
+  {
+   "s": 24,
+   "a": 22,
+   "area": "character"
+  },
+  {
+   "s": 68,
+   "a": 4,
+   "area": "character"
+  },
+  {
+   "s": 4,
+   "a": 135,
+   "area": "justice"
+  },
+  {
+   "s": 5,
+   "a": 8,
+   "area": "justice"
+  },
+  {
+   "s": 16,
+   "a": 90,
+   "area": "justice"
+  },
+  {
+   "s": 4,
+   "a": 58,
+   "area": "justice"
+  },
+  {
+   "s": 99,
+   "a": 7,
+   "unit": [
+    7,
+    8
+   ],
+   "area": "justice"
+  },
+  {
+   "s": 4,
+   "a": 40,
+   "area": "justice"
+  },
+  {
+   "s": 53,
+   "a": 39,
+   "unit": [
+    39,
+    40
+   ],
+   "area": "justice"
+  },
+  {
+   "s": 2,
+   "a": 256,
+   "area": "justice"
+  },
+  {
+   "s": 4,
+   "a": 114,
+   "area": "justice"
+  },
+  {
+   "s": 42,
+   "a": 40,
+   "area": "justice"
+  },
+  {
+   "s": 49,
+   "a": 6,
+   "area": "justice"
+  },
+  {
+   "s": 17,
+   "a": 35,
+   "area": "justice"
+  },
+  {
+   "s": 17,
+   "a": 36,
+   "area": "knowledge"
+  },
+  {
+   "s": 33,
+   "a": 70,
+   "unit": [
+    70,
+    71
+   ],
+   "area": "justice"
+  },
+  {
+   "s": 3,
+   "a": 190,
+   "unit": [
+    190,
+    191
+   ],
+   "area": "signs",
+   "scene": "night"
+  },
+  {
+   "s": 36,
+   "a": 38,
+   "unit": [
+    38,
+    40
+   ],
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 30,
+   "a": 21,
+   "area": "signs"
+  },
+  {
+   "s": 30,
+   "a": 22,
+   "area": "signs"
+  },
+  {
+   "s": 55,
+   "a": 19,
+   "unit": [
+    19,
+    20
+   ],
+   "area": "signs",
+   "scene": "sea"
+  },
+  {
+   "s": 6,
+   "a": 59,
+   "area": "signs",
+   "scene": "green"
+  },
+  {
+   "s": 6,
+   "a": 97,
+   "area": "signs",
+   "scene": "night"
+  },
+  {
+   "s": 6,
+   "a": 95,
+   "area": "signs",
+   "scene": "green"
+  },
+  {
+   "s": 21,
+   "a": 30,
+   "area": "signs",
+   "scene": "sea"
+  },
+  {
+   "s": 21,
+   "a": 33,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 31,
+   "a": 27,
+   "area": "signs",
+   "scene": "sea"
+  },
+  {
+   "s": 18,
+   "a": 109,
+   "area": "signs",
+   "scene": "sea"
+  },
+  {
+   "s": 41,
+   "a": 53,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 51,
+   "a": 20,
+   "unit": [
+    20,
+    21
+   ],
+   "area": "signs",
+   "scene": "mountains"
+  },
+  {
+   "s": 50,
+   "a": 16,
+   "area": "signs"
+  },
+  {
+   "s": 67,
+   "a": 3,
+   "unit": [
+    3,
+    4
+   ],
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 67,
+   "a": 19,
+   "area": "signs"
+  },
+  {
+   "s": 88,
+   "a": 17,
+   "unit": [
+    17,
+    20
+   ],
+   "area": "signs",
+   "scene": "mountains"
+  },
+  {
+   "s": 36,
+   "a": 82,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 30,
+   "a": 50,
+   "area": "signs",
+   "scene": "green"
+  },
+  {
+   "s": 16,
+   "a": 68,
+   "unit": [
+    68,
+    69
+   ],
+   "area": "signs",
+   "scene": "fields"
+  },
+  {
+   "s": 17,
+   "a": 44,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 17,
+   "a": 70,
+   "area": "signs"
+  },
+  {
+   "s": 45,
+   "a": 13,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 10,
+   "a": 5,
+   "area": "signs",
+   "scene": "space"
+  },
+  {
+   "s": 57,
+   "a": 3,
+   "area": "signs"
+  },
+  {
+   "s": 78,
+   "a": 9,
+   "unit": [
+    9,
+    11
+   ],
+   "area": "signs",
+   "scene": "night"
+  },
+  {
+   "s": 82,
+   "a": 6,
+   "unit": [
+    6,
+    8
+   ],
+   "area": "signs"
+  },
+  {
+   "s": 95,
+   "a": 4,
+   "unit": [
+    4,
+    6
+   ],
+   "area": "signs"
+  },
+  {
+   "s": 2,
+   "a": 21,
+   "unit": [
+    21,
+    22
+   ],
+   "area": "signs",
+   "scene": "sea"
+  },
+  {
+   "s": 10,
+   "a": 6,
+   "area": "signs",
+   "scene": "night"
+  },
+  {
+   "s": 13,
+   "a": 28,
+   "area": "remembrance"
+  },
+  {
+   "s": 2,
+   "a": 186,
+   "area": "remembrance",
+   "scene": "night"
+  },
+  {
+   "s": 40,
+   "a": 60,
+   "area": "remembrance"
+  },
+  {
+   "s": 33,
+   "a": 41,
+   "unit": [
+    41,
+    42
+   ],
+   "area": "remembrance",
+   "scene": "dawn"
+  },
+  {
+   "s": 29,
+   "a": 45,
+   "area": "remembrance"
+  },
+  {
+   "s": 7,
+   "a": 55,
+   "unit": [
+    55,
+    56
+   ],
+   "area": "remembrance"
+  },
+  {
+   "s": 7,
+   "a": 205,
+   "area": "remembrance",
+   "scene": "dawn"
+  },
+  {
+   "s": 6,
+   "a": 162,
+   "unit": [
+    162,
+    163
+   ],
+   "area": "remembrance"
+  },
+  {
+   "s": 73,
+   "a": 8,
+   "area": "remembrance",
+   "scene": "night"
+  },
+  {
+   "s": 51,
+   "a": 56,
+   "area": "remembrance"
+  },
+  {
+   "s": 23,
+   "a": 1,
+   "unit": [
+    1,
+    2
+   ],
+   "area": "remembrance"
+  },
+  {
+   "s": 94,
+   "a": 7,
+   "unit": [
+    7,
+    8
+   ],
+   "area": "remembrance"
+  },
+  {
+   "s": 7,
+   "a": 180,
+   "area": "remembrance"
+  },
+  {
+   "s": 59,
+   "a": 22,
+   "area": "remembrance"
+  },
+  {
+   "s": 59,
+   "a": 24,
+   "area": "remembrance"
+  },
+  {
+   "s": 17,
+   "a": 110,
+   "area": "remembrance"
+  },
+  {
+   "s": 2,
+   "a": 201,
+   "area": "remembrance"
+  },
+  {
+   "s": 3,
+   "a": 8,
+   "area": "remembrance"
+  },
+  {
+   "s": 14,
+   "a": 40,
+   "unit": [
+    40,
+    41
+   ],
+   "area": "remembrance"
+  },
+  {
+   "s": 25,
+   "a": 74,
+   "area": "remembrance"
+  },
+  {
+   "s": 18,
+   "a": 10,
+   "area": "remembrance"
+  },
+  {
+   "s": 21,
+   "a": 87,
+   "unit": [
+    87,
+    88
+   ],
+   "area": "remembrance",
+   "scene": "sea"
+  },
+  {
+   "s": 62,
+   "a": 10,
+   "area": "remembrance"
+  },
+  {
+   "s": 20,
+   "a": 114,
+   "area": "knowledge"
+  },
+  {
+   "s": 96,
+   "a": 1,
+   "unit": [
+    1,
+    5
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 55,
+   "a": 1,
+   "unit": [
+    1,
+    4
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 2,
+   "a": 269,
+   "area": "knowledge"
+  },
+  {
+   "s": 39,
+   "a": 9,
+   "area": "knowledge",
+   "scene": "night"
+  },
+  {
+   "s": 39,
+   "a": 18,
+   "area": "knowledge"
+  },
+  {
+   "s": 38,
+   "a": 29,
+   "area": "knowledge"
+  },
+  {
+   "s": 54,
+   "a": 17,
+   "area": "knowledge"
+  },
+  {
+   "s": 10,
+   "a": 57,
+   "area": "knowledge"
+  },
+  {
+   "s": 17,
+   "a": 82,
+   "area": "knowledge"
+  },
+  {
+   "s": 91,
+   "a": 7,
+   "unit": [
+    7,
+    10
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 18,
+   "a": 23,
+   "unit": [
+    23,
+    24
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 112,
+   "a": 1,
+   "unit": [
+    1,
+    4
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 42,
+   "a": 11,
+   "area": "knowledge"
+  },
+  {
+   "s": 6,
+   "a": 103,
+   "area": "knowledge"
+  },
+  {
+   "s": 59,
+   "a": 18,
+   "unit": [
+    18,
+    19
+   ],
+   "area": "knowledge"
+  },
+  {
+   "s": 22,
+   "a": 46,
+   "area": "knowledge"
+  },
+  {
+   "s": 22,
+   "a": 37,
+   "area": "knowledge"
+  },
+  {
+   "s": 94,
+   "a": 5,
+   "unit": [
+    5,
+    6
+   ],
+   "area": "hope",
+   "scene": "dawn"
+  },
+  {
+   "s": 16,
+   "a": 97,
+   "area": "hope"
+  },
+  {
+   "s": 10,
+   "a": 62,
+   "area": "hope"
+  },
+  {
+   "s": 29,
+   "a": 69,
+   "area": "hope"
+  },
+  {
+   "s": 18,
+   "a": 46,
+   "area": "hope",
+   "scene": "green"
+  },
+  {
+   "s": 87,
+   "a": 14,
+   "unit": [
+    14,
+    17
+   ],
+   "area": "hope"
+  },
+  {
+   "s": 89,
+   "a": 27,
+   "unit": [
+    27,
+    30
+   ],
+   "area": "hope",
+   "scene": "dawn"
+  },
+  {
+   "s": 92,
+   "a": 5,
+   "unit": [
+    5,
+    7
+   ],
+   "area": "hope"
+  },
+  {
+   "s": 79,
+   "a": 40,
+   "unit": [
+    40,
+    41
+   ],
+   "area": "hope"
+  },
+  {
+   "s": 6,
+   "a": 160,
+   "area": "hope"
+  },
+  {
+   "s": 55,
+   "a": 26,
+   "unit": [
+    26,
+    27
+   ],
+   "area": "hope"
+  },
+  {
+   "s": 67,
+   "a": 2,
+   "area": "hope"
+  },
+  {
+   "s": 11,
+   "a": 114,
+   "area": "hope",
+   "scene": "dawn"
+  },
+  {
+   "s": 2,
+   "a": 148,
+   "area": "hope"
+  },
+  {
+   "s": 2,
+   "a": 195,
+   "area": "hope"
+  },
+  {
+   "s": 21,
+   "a": 47,
+   "area": "justice"
+  }
+ ],
+ "signedOff": "Hassan approved all 173 proposals of docs/quran/daily-review.md as drafted, 2026-12-16"
 }

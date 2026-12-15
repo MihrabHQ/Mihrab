@@ -1531,6 +1531,10 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    with the Arabic Al-Mukhtasar beside it).
 6. **STOP 1.** Hassan moves entries from `daily-draft.json` into
    `scripts/quran/daily-picks.json`, or edits them. Nothing else decides.
+   **Done 2026-12-16:** Hassan approved all 173 proposals as drafted. The
+   picks file holds them (`reviewed: true`, with his sign-off noted), and
+   `daily-list.js` wrote the list; the verse of the day and its
+   notification now come from it.
 7. **Generate and wire.** `daily-list.js` writes
    `src/quran/daily-list.json`. `src/quran/dailyAyah.ts` gets
    `verseOfTheDayRef` (moved from `search.ts`, which re-exports it, so

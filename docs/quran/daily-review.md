@@ -1,16 +1,10 @@
-# The ayah of the day — first pass, for review
+# The ayah of the day — the list
 
-Written by `scripts/quran/daily-list.js` --draft; do not edit. The bar is
+Written by `scripts/quran/daily-list.js`; do not edit. The bar is
 docs/daily-cards-plan.md §1.2: a pick passes when its plain reading, its
 tafsir and the ayat around it all agree.
 
-**This is a draft and decides nothing.** To pick: copy the rows you keep
-from `scripts/quran/daily-draft.json` into `scripts/quran/daily-picks.json`
-as `{ "s", "a", "unit", "area", "scene" }` (drop `unit` when it is the
-anchor alone), change anything you disagree with, then run
-`node scripts/quran/daily-list.js`.
-
-173 proposals; 10 inside a flagged range; 168 with an edition that explains more ayat than the unit.
+173 picks; 0 inside a flagged range; 168 with an edition that explains more ayat than the unit.
 
 | Area | Count |
 |---|---|
@@ -28,9 +22,6 @@ anchor alone), change anything you disagree with, then run
 ## Mercy & forgiveness
 
 ### 39:53 · Az-Zumar · scene: sea
-
-**Why:** The widest promise of forgiveness, addressed to everyone who has wronged himself; complete in one ayah.
-**Read with no background:** No one is beyond forgiveness; do not give up on mercy.
 
 <div dir="rtl" lang="ar">۞ قُلْ يَٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ ۚ إِنَّ ٱللَّهَ يَغْفِرُ ٱلذُّنُوبَ جَمِيعًا ۚ إِنَّهُۥ هُوَ ٱلْغَفُورُ ٱلرَّحِيمُ ﴿53﴾</div>
 
@@ -59,9 +50,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 15:49 · Al-Hijr
-
-**Why:** A short, direct declaration of forgiveness and mercy.
-**Read with no background:** God is the Forgiving, the Merciful.
 
 <div dir="rtl" lang="ar">۞ نَبِّئْ عِبَادِىٓ أَنِّىٓ أَنَا ٱلْغَفُورُ ٱلرَّحِيمُ ﴿49﴾</div>
 
@@ -93,9 +81,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 6:54 · Al-Anam
 
-**Why:** Mercy decreed upon Himself, and forgiveness for whoever does wrong in ignorance and then reforms.
-**Read with no background:** Whoever goes wrong and then puts it right is forgiven.
-
 <div dir="rtl" lang="ar">وَإِذَا جَآءَكَ ٱلَّذِينَ يُؤْمِنُونَ بِـَٔايَٰتِنَا فَقُلْ سَلَٰمٌ عَلَيْكُمْ ۖ كَتَبَ رَبُّكُمْ عَلَىٰ نَفْسِهِ ٱلرَّحْمَةَ ۖ أَنَّهُۥ مَنْ عَمِلَ مِنكُمْ سُوٓءًۢا بِجَهَٰلَةٍۢ ثُمَّ تَابَ مِنۢ بَعْدِهِۦ وَأَصْلَحَ فَأَنَّهُۥ غَفُورٌۭ رَّحِيمٌۭ ﴿54﴾</div>
 
 (54) And when those come to you who believe in Our verses, say, "Peace be upon you. Your Lord has decreed upon Himself mercy: that any of you who does wrong out of ignorance and then repents after that and corrects himself - indeed, He is Forgiving and Merciful."
@@ -122,9 +107,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 4:110 · An-Nisa
-
-**Why:** Whoever wrongs himself and seeks forgiveness finds Allah forgiving; stands without its occasion.
-**Read with no background:** Ask for forgiveness and you will find it.
 
 <div dir="rtl" lang="ar">وَمَن يَعْمَلْ سُوٓءًا أَوْ يَظْلِمْ نَفْسَهُۥ ثُمَّ يَسْتَغْفِرِ ٱللَّهَ يَجِدِ ٱللَّهَ غَفُورًۭا رَّحِيمًۭا ﴿110﴾</div>
 
@@ -154,9 +136,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 7:23 · Al-Araf · scene: dawn
 
-**Why:** Adam and Hawwa's prayer for forgiveness: the first repentance, in their own words.
-**Read with no background:** A humble prayer: we have wronged ourselves, forgive us.
-
 <div dir="rtl" lang="ar">قَالَا رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَٰسِرِينَ ﴿23﴾</div>
 
 (23) They said, "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers."
@@ -185,9 +164,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 19:96 · Maryam
 
-**Why:** The Most Merciful places affection for those who believe and do good.
-**Read with no background:** Goodness is answered with love.
-
 <div dir="rtl" lang="ar">إِنَّ ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ سَيَجْعَلُ لَهُمُ ٱلرَّحْمَٰنُ وُدًّۭا ﴿96﴾</div>
 
 (96) Indeed, those who have believed and done righteous deeds - the Most Merciful will appoint for them affection.
@@ -215,9 +191,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 21:107 · Al-Anbya
-
-**Why:** The Prophet ﷺ sent as a mercy to all the worlds; outsiders read it as the message's purpose.
-**Read with no background:** The message came as a mercy to everyone.
 
 <div dir="rtl" lang="ar">وَمَآ أَرْسَلْنَٰكَ إِلَّا رَحْمَةًۭ لِّلْعَٰلَمِينَ ﴿107﴾</div>
 
@@ -248,9 +221,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 4:147 · An-Nisa
 
-**Why:** Allah does not seek to punish the grateful who believe; gentle and complete.
-**Read with no background:** God has no wish to punish those who are thankful.
-
 <div dir="rtl" lang="ar">مَّا يَفْعَلُ ٱللَّهُ بِعَذَابِكُمْ إِن شَكَرْتُمْ وَءَامَنتُمْ ۚ وَكَانَ ٱللَّهُ شَاكِرًا عَلِيمًۭا ﴿147﴾</div>
 
 (147) What would Allah do with your punishment if you are grateful and believe? And ever is Allah Appreciative and Knowing.
@@ -279,11 +249,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:115 · Al-Baqarah · scene: sea
 
-> ⚑ Inside a flagged range: addressed to the Children of Israel, with their history.
-
-**Why:** Inside the flagged range on the People of the Book, but stands alone: wherever you turn, there is the Face of Allah.
-**Read with no background:** God is everywhere you turn.
-
 <div dir="rtl" lang="ar">وَلِلَّهِ ٱلْمَشْرِقُ وَٱلْمَغْرِبُ ۚ فَأَيْنَمَا تُوَلُّوا۟ فَثَمَّ وَجْهُ ٱللَّهِ ۚ إِنَّ ٱللَّهَ وَٰسِعٌ عَلِيمٌۭ ﴿115﴾</div>
 
 (115) And to Allah belongs the east and the west. So wherever you [might] turn, there is the Face of Allah. Indeed, Allah is all-Encompassing and Knowing.
@@ -306,9 +271,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 12:87 · Yusuf
-
-**Why:** Yaʿqub to his sons: do not despair of the mercy of Allah. Part of a story, but the counsel is complete.
-**Read with no background:** Never lose hope in God's mercy.
 
 <div dir="rtl" lang="ar">يَٰبَنِىَّ ٱذْهَبُوا۟ فَتَحَسَّسُوا۟ مِن يُوسُفَ وَأَخِيهِ وَلَا تَا۟يْـَٔسُوا۟ مِن رَّوْحِ ٱللَّهِ ۖ إِنَّهُۥ لَا يَا۟يْـَٔسُ مِن رَّوْحِ ٱللَّهِ إِلَّا ٱلْقَوْمُ ٱلْكَٰفِرُونَ ﴿87﴾</div>
 
@@ -335,9 +297,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 71:10–12 · Nuh · scene: green
-
-**Why:** Nuh's call to seek forgiveness; 11–12 complete the promise (rain, wealth, children, gardens, rivers) that 10 begins.
-**Read with no background:** Asking forgiveness brings blessing.
 
 <div dir="rtl" lang="ar">فَقُلْتُ ٱسْتَغْفِرُوا۟ رَبَّكُمْ إِنَّهُۥ كَانَ غَفَّارًۭا ﴿10﴾ يُرْسِلِ ٱلسَّمَآءَ عَلَيْكُم مِّدْرَارًۭا ﴿11﴾ وَيُمْدِدْكُم بِأَمْوَٰلٍۢ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّٰتٍۢ وَيَجْعَل لَّكُمْ أَنْهَٰرًۭا ﴿12﴾</div>
 
@@ -372,9 +331,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 14:7 · Ibrahim · scene: fields
 
-**Why:** If you are grateful I will increase you; the classic statement of gratitude.
-**Read with no background:** Thankfulness brings more.
-
 <div dir="rtl" lang="ar">وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌۭ ﴿7﴾</div>
 
 (7) And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe.' "
@@ -403,9 +359,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:152 · Al-Baqarah
 
-**Why:** Remember Me and I will remember you; be grateful and do not deny Me.
-**Read with no background:** Remember God and be thankful.
-
 <div dir="rtl" lang="ar">فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ ﴿152﴾</div>
 
 (152) So remember Me; I will remember you. And be grateful to Me and do not deny Me.
@@ -431,9 +384,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 14:34 · Ibrahim · scene: fields
-
-**Why:** The blessings of Allah cannot be counted; closes on man's ingratitude, which is the point.
-**Read with no background:** We could never count what we have been given.
 
 <div dir="rtl" lang="ar">وَءَاتَىٰكُم مِّن كُلِّ مَا سَأَلْتُمُوهُ ۚ وَإِن تَعُدُّوا۟ نِعْمَتَ ٱللَّهِ لَا تُحْصُوهَآ ۗ إِنَّ ٱلْإِنسَٰنَ لَظَلُومٌۭ كَفَّارٌۭ ﴿34﴾</div>
 
@@ -461,9 +411,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 16:18 · An-Nahl · scene: green
-
-**Why:** The same counting of blessings, closing on forgiveness and mercy instead.
-**Read with no background:** Blessings beyond counting, and mercy for our shortfall.
 
 <div dir="rtl" lang="ar">وَإِن تَعُدُّوا۟ نِعْمَةَ ٱللَّهِ لَا تُحْصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌۭ رَّحِيمٌۭ ﴿18﴾</div>
 
@@ -494,9 +441,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:53 · An-Nahl
 
-**Why:** Every blessing you have is from Allah; and in distress you turn to Him.
-**Read with no background:** Everything good we have is a gift.
-
 <div dir="rtl" lang="ar">وَمَا بِكُم مِّن نِّعْمَةٍۢ فَمِنَ ٱللَّهِ ۖ ثُمَّ إِذَا مَسَّكُمُ ٱلضُّرُّ فَإِلَيْهِ تَجْـَٔرُونَ ﴿53﴾</div>
 
 (53) And whatever you have of favor - it is from Allah. Then when adversity touches you, to Him you cry for help.
@@ -526,9 +470,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:78 · An-Nahl
 
-**Why:** Born knowing nothing, given hearing, sight and hearts, that you might be grateful.
-**Read with no background:** We were given our senses so that we would be thankful.
-
 <div dir="rtl" lang="ar">وَٱللَّهُ أَخْرَجَكُم مِّنۢ بُطُونِ أُمَّهَٰتِكُمْ لَا تَعْلَمُونَ شَيْـًۭٔا وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَٰرَ وَٱلْأَفْـِٔدَةَ ۙ لَعَلَّكُمْ تَشْكُرُونَ ﴿78﴾</div>
 
 (78) And Allah has extracted you from the wombs of your mothers not knowing a thing, and He made for you hearing and vision and intellect that perhaps you would be grateful.
@@ -557,9 +498,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 31:14 · Luqman
 
-**Why:** Gratitude to Allah and to one's parents, with the mother's hardship named.
-**Read with no background:** Be grateful to God and to your parents.
-
 <div dir="rtl" lang="ar">وَوَصَّيْنَا ٱلْإِنسَٰنَ بِوَٰلِدَيْهِ حَمَلَتْهُ أُمُّهُۥ وَهْنًا عَلَىٰ وَهْنٍۢ وَفِصَٰلُهُۥ فِى عَامَيْنِ أَنِ ٱشْكُرْ لِى وَلِوَٰلِدَيْكَ إِلَىَّ ٱلْمَصِيرُ ﴿14﴾</div>
 
 (14) And We have enjoined upon man [care] for his parents. His mother carried him, [increasing her] in weakness upon weakness, and his weaning is in two years. Be grateful to Me and to your parents; to Me is the [final] destination.
@@ -587,9 +525,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 55:60 · Ar-Rahman
-
-**Why:** Is the reward for good anything but good? A single question that stands alone.
-**Read with no background:** Good deserves good.
 
 <div dir="rtl" lang="ar">هَلْ جَزَآءُ ٱلْإِحْسَٰنِ إِلَّا ٱلْإِحْسَٰنُ ﴿60﴾</div>
 
@@ -621,9 +556,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 1:2–4 · Al-Fatihah · scene: dawn
 
-**Why:** Al-Fātiḥah's praise: 2–4 is one sentence of praise and attributes before the turn to "You alone".
-**Read with no background:** Praise belongs to God, Lord of all, the Merciful.
-
 <div dir="rtl" lang="ar">ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿2﴾ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴿3﴾ مَٰلِكِ يَوْمِ ٱلدِّينِ ﴿4﴾</div>
 
 (2) [All] praise is [due] to Allah, Lord of the worlds - (3) The Entirely Merciful, the Especially Merciful, (4) Sovereign of the Day of Recompense.
@@ -647,9 +579,6 @@ anchor alone), change anything you disagree with, then run
 ## Patience & hardship
 
 ### 2:153 · Al-Baqarah
-
-**Why:** Seek help through patience and prayer; Allah is with the patient.
-**Read with no background:** Patience and prayer are where help comes from.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ ﴿153﴾</div>
 
@@ -676,9 +605,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:155–157 · Al-Baqarah
 
-**Why:** 155 names the trials and "give good news to the patient"; 156 says who they are, 157 what they receive. One thought in three ayat.
-**Read with no background:** Hardship comes to everyone; the patient are blessed.
-
 <div dir="rtl" lang="ar">وَلَنَبْلُوَنَّكُم بِشَىْءٍۢ مِّنَ ٱلْخَوْفِ وَٱلْجُوعِ وَنَقْصٍۢ مِّنَ ٱلْأَمْوَٰلِ وَٱلْأَنفُسِ وَٱلثَّمَرَٰتِ ۗ وَبَشِّرِ ٱلصَّٰبِرِينَ ﴿155﴾ ٱلَّذِينَ إِذَآ أَصَٰبَتْهُم مُّصِيبَةٌۭ قَالُوٓا۟ إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ ﴿156﴾ أُو۟لَٰٓئِكَ عَلَيْهِمْ صَلَوَٰتٌۭ مِّن رَّبِّهِمْ وَرَحْمَةٌۭ ۖ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُهْتَدُونَ ﴿157﴾</div>
 
 (155) And We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient, (156) Who, when disaster strikes them, say, "Indeed we belong to Allah, and indeed to Him we will return." (157) Those are the ones upon whom are blessings from their Lord and mercy. And it is those who are the [rightly] guided.
@@ -701,9 +627,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 39:10 · Az-Zumar
-
-**Why:** The patient are given their reward without measure.
-**Read with no background:** Patience is rewarded without limit.
 
 <div dir="rtl" lang="ar">قُلْ يَٰعِبَادِ ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ رَبَّكُمْ ۚ لِلَّذِينَ أَحْسَنُوا۟ فِى هَٰذِهِ ٱلدُّنْيَا حَسَنَةٌۭ ۗ وَأَرْضُ ٱللَّهِ وَٰسِعَةٌ ۗ إِنَّمَا يُوَفَّى ٱلصَّٰبِرُونَ أَجْرَهُم بِغَيْرِ حِسَابٍۢ ﴿10﴾</div>
 
@@ -732,9 +655,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 3:200 · Aal-i-Imran
 
-**Why:** Be patient, endure, remain steadfast; complete and short.
-**Read with no background:** Stay patient and steady.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱصْبِرُوا۟ وَصَابِرُوا۟ وَرَابِطُوا۟ وَٱتَّقُوا۟ ٱللَّهَ لَعَلَّكُمْ تُفْلِحُونَ ﴿200﴾</div>
 
 (200) O you who have believed, persevere and endure and remain stationed and fear Allah that you may be successful.
@@ -761,9 +681,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 11:115 · Hud
-
-**Why:** Be patient; Allah does not let the reward of those who do good be lost.
-**Read with no background:** No good is ever wasted.
 
 <div dir="rtl" lang="ar">وَٱصْبِرْ فَإِنَّ ٱللَّهَ لَا يُضِيعُ أَجْرَ ٱلْمُحْسِنِينَ ﴿115﴾</div>
 
@@ -793,9 +710,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 12:86 · Yusuf
 
-**Why:** Yaʿqub: I complain of my grief only to Allah. Part of a story; the words stand.
-**Read with no background:** Take your sorrow to God.
-
 <div dir="rtl" lang="ar">قَالَ إِنَّمَآ أَشْكُوا۟ بَثِّى وَحُزْنِىٓ إِلَى ٱللَّهِ وَأَعْلَمُ مِنَ ٱللَّهِ مَا لَا تَعْلَمُونَ ﴿86﴾</div>
 
 (86) He said, "I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know.
@@ -822,9 +736,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 21:35 · Al-Anbya
-
-**Why:** Every soul tastes death; we are tested with good and bad alike.
-**Read with no background:** Both good times and hard times are tests.
 
 <div dir="rtl" lang="ar">كُلُّ نَفْسٍۢ ذَآئِقَةُ ٱلْمَوْتِ ۗ وَنَبْلُوكُم بِٱلشَّرِّ وَٱلْخَيْرِ فِتْنَةًۭ ۖ وَإِلَيْنَا تُرْجَعُونَ ﴿35﴾</div>
 
@@ -856,9 +767,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 3:185 · Aal-i-Imran
 
-**Why:** Every soul will taste death; the worldly life is enjoyment of delusion.
-**Read with no background:** Life is short; what lasts is what comes after.
-
 <div dir="rtl" lang="ar">كُلُّ نَفْسٍۢ ذَآئِقَةُ ٱلْمَوْتِ ۗ وَإِنَّمَا تُوَفَّوْنَ أُجُورَكُمْ يَوْمَ ٱلْقِيَٰمَةِ ۖ فَمَن زُحْزِحَ عَنِ ٱلنَّارِ وَأُدْخِلَ ٱلْجَنَّةَ فَقَدْ فَازَ ۗ وَمَا ٱلْحَيَوٰةُ ٱلدُّنْيَآ إِلَّا مَتَٰعُ ٱلْغُرُورِ ﴿185﴾</div>
 
 (185) Every soul will taste death, and you will only be given your [full] compensation on the Day of Resurrection. So he who is drawn away from the Fire and admitted to Paradise has attained [his desire]. And what is the life of this world except the enjoyment of delusion.
@@ -885,9 +793,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 42:43 · Ash-Shura
-
-**Why:** Whoever is patient and forgives: that is of the matters of resolve.
-**Read with no background:** Patience and forgiveness take real strength.
 
 <div dir="rtl" lang="ar">وَلَمَن صَبَرَ وَغَفَرَ إِنَّ ذَٰلِكَ لَمِنْ عَزْمِ ٱلْأُمُورِ ﴿43﴾</div>
 
@@ -918,9 +823,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 103:1–3 · Al-Asr
 
-**Why:** 1 is an oath and 2 its first half ("mankind is in loss"); 3 begins "Except", so the surah is one thought.
-**Read with no background:** Time is running out for everyone except those who believe, do good, and urge truth and patience.
-
 <div dir="rtl" lang="ar">وَٱلْعَصْرِ ﴿1﴾ إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ ﴿2﴾ إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ ﴿3﴾</div>
 
 (1) By time, (2) Indeed, mankind is in loss, (3) Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.
@@ -940,9 +842,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 52:48 · At-Tur · scene: night
-
-**Why:** Addressed to the Prophet ﷺ, but read by all: be patient, you are in Our eyes, and glorify at rising.
-**Read with no background:** Be patient; you are watched over.
 
 <div dir="rtl" lang="ar">وَٱصْبِرْ لِحُكْمِ رَبِّكَ فَإِنَّكَ بِأَعْيُنِنَا ۖ وَسَبِّحْ بِحَمْدِ رَبِّكَ حِينَ تَقُومُ ﴿48﴾</div>
 
@@ -975,9 +874,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 11:6 · Hud · scene: fields
 
-**Why:** Every creature's provision is upon Allah; He knows where it rests.
-**Read with no background:** Every living thing is provided for.
-
 <div dir="rtl" lang="ar">۞ وَمَا مِن دَآبَّةٍۢ فِى ٱلْأَرْضِ إِلَّا عَلَى ٱللَّهِ رِزْقُهَا وَيَعْلَمُ مُسْتَقَرَّهَا وَمُسْتَوْدَعَهَا ۚ كُلٌّۭ فِى كِتَٰبٍۢ مُّبِينٍۢ ﴿6﴾</div>
 
 (6) And there is no creature on earth but that upon Allah is its provision, and He knows its place of dwelling and place of storage. All is in a clear register.
@@ -1001,9 +897,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 64:11 · At-Taghabun
-
-**Why:** No misfortune strikes except by Allah's permission; whoever believes, He guides his heart.
-**Read with no background:** In hardship, faith steadies the heart.
 
 <div dir="rtl" lang="ar">مَآ أَصَابَ مِن مُّصِيبَةٍ إِلَّا بِإِذْنِ ٱللَّهِ ۗ وَمَن يُؤْمِنۢ بِٱللَّهِ يَهْدِ قَلْبَهُۥ ۚ وَٱللَّهُ بِكُلِّ شَىْءٍ عَلِيمٌۭ ﴿11﴾</div>
 
@@ -1033,9 +926,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 57:22–23 · Al-Hadid
 
-**Why:** 22 says every misfortune is already known; 23 begins "so that you do not despair", giving the reason. One thought.
-**Read with no background:** Do not despair over loss nor gloat over gain.
-
 <div dir="rtl" lang="ar">مَآ أَصَابَ مِن مُّصِيبَةٍۢ فِى ٱلْأَرْضِ وَلَا فِىٓ أَنفُسِكُمْ إِلَّا فِى كِتَٰبٍۢ مِّن قَبْلِ أَن نَّبْرَأَهَآ ۚ إِنَّ ذَٰلِكَ عَلَى ٱللَّهِ يَسِيرٌۭ ﴿22﴾ لِّكَيْلَا تَأْسَوْا۟ عَلَىٰ مَا فَاتَكُمْ وَلَا تَفْرَحُوا۟ بِمَآ ءَاتَىٰكُمْ ۗ وَٱللَّهُ لَا يُحِبُّ كُلَّ مُخْتَالٍۢ فَخُورٍ ﴿23﴾</div>
 
 (22) No disaster strikes upon the earth or among yourselves except that it is in a register before We bring it into being - indeed that, for Allah, is easy - (23) In order that you not despair over what has eluded you and not exult [in pride] over what He has given you. And Allah does not like everyone self-deluded and boastful -
@@ -1063,9 +953,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 6:17 · Al-Anam
 
-**Why:** If Allah touches you with harm, none can remove it but Him; and good is the same.
-**Read with no background:** Only God can lift harm or give good.
-
 <div dir="rtl" lang="ar">وَإِن يَمْسَسْكَ ٱللَّهُ بِضُرٍّۢ فَلَا كَاشِفَ لَهُۥٓ إِلَّا هُوَ ۖ وَإِن يَمْسَسْكَ بِخَيْرٍۢ فَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌۭ ﴿17﴾</div>
 
 (17) And if Allah should touch you with adversity, there is no remover of it except Him. And if He touches you with good - then He is over all things competent.
@@ -1092,9 +979,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 25:58 · Al-Furqan
-
-**Why:** Rely upon the Ever-Living who does not die.
-**Read with no background:** Rely on the One who never dies.
 
 <div dir="rtl" lang="ar">وَتَوَكَّلْ عَلَى ٱلْحَىِّ ٱلَّذِى لَا يَمُوتُ وَسَبِّحْ بِحَمْدِهِۦ ۚ وَكَفَىٰ بِهِۦ بِذُنُوبِ عِبَادِهِۦ خَبِيرًا ﴿58﴾</div>
 
@@ -1125,9 +1009,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 42:19 · Ash-Shura
 
-**Why:** Allah is subtle with His servants; He provides for whom He wills.
-**Read with no background:** God is gentle with us.
-
 <div dir="rtl" lang="ar">ٱللَّهُ لَطِيفٌۢ بِعِبَادِهِۦ يَرْزُقُ مَن يَشَآءُ ۖ وَهُوَ ٱلْقَوِىُّ ٱلْعَزِيزُ ﴿19﴾</div>
 
 (19) Allah is Subtle with His servants; He gives provisions to whom He wills. And He is the Powerful, the Exalted in Might.
@@ -1156,9 +1037,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 35:15 · Fatir
-
-**Why:** O mankind, you are the ones in need of Allah; He is free of need.
-**Read with no background:** We all depend on God.
 
 <div dir="rtl" lang="ar">۞ يَٰٓأَيُّهَا ٱلنَّاسُ أَنتُمُ ٱلْفُقَرَآءُ إِلَى ٱللَّهِ ۖ وَٱللَّهُ هُوَ ٱلْغَنِىُّ ٱلْحَمِيدُ ﴿15﴾</div>
 
@@ -1189,9 +1067,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 26:78–82 · Ash-Shuara
 
-**Why:** Ibrahim describes his Lord: creates and guides, feeds, heals, gives death and life, forgives. 78–82 is one description.
-**Read with no background:** God guides, feeds, heals and forgives.
-
 <div dir="rtl" lang="ar">ٱلَّذِى خَلَقَنِى فَهُوَ يَهْدِينِ ﴿78﴾ وَٱلَّذِى هُوَ يُطْعِمُنِى وَيَسْقِينِ ﴿79﴾ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ ﴿80﴾ وَٱلَّذِى يُمِيتُنِى ثُمَّ يُحْيِينِ ﴿81﴾ وَٱلَّذِىٓ أَطْمَعُ أَن يَغْفِرَ لِى خَطِيٓـَٔتِى يَوْمَ ٱلدِّينِ ﴿82﴾</div>
 
 (78) Who created me, and He [it is who] guides me. (79) And it is He who feeds me and gives me drink. (80) And when I am ill, it is He who cures me (81) And who will cause me to die and then bring me to life (82) And who I aspire that He will forgive me my sin on the Day of Recompense."
@@ -1219,9 +1094,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 28:24 · Al-Qasas
 
-**Why:** Musa, a stranger in need: "My Lord, I am in need of whatever good You send me." The context (watering for the women) is in the ayah itself.
-**Read with no background:** A prayer of someone with nothing, trusting God.
-
 <div dir="rtl" lang="ar">فَسَقَىٰ لَهُمَا ثُمَّ تَوَلَّىٰٓ إِلَى ٱلظِّلِّ فَقَالَ رَبِّ إِنِّى لِمَآ أَنزَلْتَ إِلَىَّ مِنْ خَيْرٍۢ فَقِيرٌۭ ﴿24﴾</div>
 
 (24) So he watered [their flocks] for them; then he went back to the shade and said, "My Lord, indeed I am, for whatever good You would send down to me, in need."
@@ -1248,9 +1120,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 20:25–28 · Ta-Ha · scene: dawn
-
-**Why:** Musa's prayer: expand my chest, ease my task, loosen my tongue, so they understand me. 25–28 is one prayer.
-**Read with no background:** A prayer for courage and clear speech.
 
 <div dir="rtl" lang="ar">قَالَ رَبِّ ٱشْرَحْ لِى صَدْرِى ﴿25﴾ وَيَسِّرْ لِىٓ أَمْرِى ﴿26﴾ وَٱحْلُلْ عُقْدَةًۭ مِّن لِّسَانِى ﴿27﴾ يَفْقَهُوا۟ قَوْلِى ﴿28﴾</div>
 
@@ -1280,9 +1149,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 113:1–5 · Al-Falaq · scene: night
 
-**Why:** The surah of seeking refuge, complete in five ayat.
-**Read with no background:** Seeking God's protection from all harm.
-
 <div dir="rtl" lang="ar">قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ﴿1﴾ مِن شَرِّ مَا خَلَقَ ﴿2﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿3﴾ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ﴿4﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿5﴾</div>
 
 (1) Say, "I seek refuge in the Lord of daybreak (2) From the evil of that which He created (3) And from the evil of darkness when it settles (4) And from the evil of the blowers in knots (5) And from the evil of an envier when he envies."
@@ -1300,9 +1166,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 27:62 · An-Naml
-
-**Why:** Who answers the distressed when he calls? A question that stands alone.
-**Read with no background:** God answers those in distress.
 
 <div dir="rtl" lang="ar">أَمَّن يُجِيبُ ٱلْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ ٱلسُّوٓءَ وَيَجْعَلُكُمْ خُلَفَآءَ ٱلْأَرْضِ ۗ أَءِلَٰهٌۭ مَّعَ ٱللَّهِ ۚ قَلِيلًۭا مَّا تَذَكَّرُونَ ﴿62﴾</div>
 
@@ -1331,9 +1194,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:23–24 · Al-Isra
 
-**Why:** 23 commands goodness to parents and gentle speech; 24 completes it with humility and the prayer for them.
-**Read with no background:** Be gentle and humble with your parents.
-
 <div dir="rtl" lang="ar">۞ وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوٓا۟ إِلَّآ إِيَّاهُ وَبِٱلْوَٰلِدَيْنِ إِحْسَٰنًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ ٱلْكِبَرَ أَحَدُهُمَآ أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَآ أُفٍّۢ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًۭا كَرِيمًۭا ﴿23﴾ وَٱخْفِضْ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحْمَةِ وَقُل رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًۭا ﴿24﴾</div>
 
 (23) And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], "uff," and do not repel them but speak to them a noble word. (24) And lower to them the wing of humility out of mercy and say, "My Lord, have mercy upon them as they brought me up [when I was] small."
@@ -1356,9 +1216,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 25:63 · Al-Furqan
-
-**Why:** The servants of the Most Merciful walk humbly and answer the ignorant with peace.
-**Read with no background:** Walk humbly; answer rudeness with peace.
 
 <div dir="rtl" lang="ar">وَعِبَادُ ٱلرَّحْمَٰنِ ٱلَّذِينَ يَمْشُونَ عَلَى ٱلْأَرْضِ هَوْنًۭا وَإِذَا خَاطَبَهُمُ ٱلْجَٰهِلُونَ قَالُوا۟ سَلَٰمًۭا ﴿63﴾</div>
 
@@ -1387,9 +1244,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 41:34–35 · Fussilat
 
-**Why:** 34: repel evil with what is better and the enemy becomes a friend; 35 says only the patient attain this.
-**Read with no background:** Answer harm with kindness and turn an enemy into a friend.
-
 <div dir="rtl" lang="ar">وَلَا تَسْتَوِى ٱلْحَسَنَةُ وَلَا ٱلسَّيِّئَةُ ۚ ٱدْفَعْ بِٱلَّتِى هِىَ أَحْسَنُ فَإِذَا ٱلَّذِى بَيْنَكَ وَبَيْنَهُۥ عَدَٰوَةٌۭ كَأَنَّهُۥ وَلِىٌّ حَمِيمٌۭ ﴿34﴾ وَمَا يُلَقَّىٰهَآ إِلَّا ٱلَّذِينَ صَبَرُوا۟ وَمَا يُلَقَّىٰهَآ إِلَّا ذُو حَظٍّ عَظِيمٍۢ ﴿35﴾</div>
 
 (34) And not equal are the good deed and the bad. Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend. (35) But none is granted it except those who are patient, and none is granted it except one having a great portion [of good].
@@ -1417,9 +1271,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 49:13 · Al-Hujurat
 
-**Why:** Peoples and tribes made to know one another; the noblest is the most righteous. Reads well to anyone.
-**Read with no background:** All people are equal; what counts is goodness.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلنَّاسُ إِنَّا خَلَقْنَٰكُم مِّن ذَكَرٍۢ وَأُنثَىٰ وَجَعَلْنَٰكُمْ شُعُوبًۭا وَقَبَآئِلَ لِتَعَارَفُوٓا۟ ۚ إِنَّ أَكْرَمَكُمْ عِندَ ٱللَّهِ أَتْقَىٰكُمْ ۚ إِنَّ ٱللَّهَ عَلِيمٌ خَبِيرٌۭ ﴿13﴾</div>
 
 (13) O mankind, indeed We have created you from male and female and made you peoples and tribes that you may know one another. Indeed, the most noble of you in the sight of Allah is the most righteous of you. Indeed, Allah is Knowing and Acquainted.
@@ -1442,9 +1293,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 49:10 · Al-Hujurat
-
-**Why:** The believers are brothers; make peace between them.
-**Read with no background:** Make peace between people.
 
 <div dir="rtl" lang="ar">إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌۭ فَأَصْلِحُوا۟ بَيْنَ أَخَوَيْكُمْ ۚ وَٱتَّقُوا۟ ٱللَّهَ لَعَلَّكُمْ تُرْحَمُونَ ﴿10﴾</div>
 
@@ -1475,9 +1323,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 49:11 · Al-Hujurat
 
-**Why:** Do not ridicule others or call them names; they may be better than you.
-**Read with no background:** Do not mock or insult anyone.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لَا يَسْخَرْ قَوْمٌۭ مِّن قَوْمٍ عَسَىٰٓ أَن يَكُونُوا۟ خَيْرًۭا مِّنْهُمْ وَلَا نِسَآءٌۭ مِّن نِّسَآءٍ عَسَىٰٓ أَن يَكُنَّ خَيْرًۭا مِّنْهُنَّ ۖ وَلَا تَلْمِزُوٓا۟ أَنفُسَكُمْ وَلَا تَنَابَزُوا۟ بِٱلْأَلْقَٰبِ ۖ بِئْسَ ٱلِٱسْمُ ٱلْفُسُوقُ بَعْدَ ٱلْإِيمَٰنِ ۚ وَمَن لَّمْ يَتُبْ فَأُو۟لَٰٓئِكَ هُمُ ٱلظَّٰلِمُونَ ﴿11﴾</div>
 
 (11) O you who have believed, let not a people ridicule [another] people; perhaps they may be better than them; nor let women ridicule [other] women; perhaps they may be better than them. And do not insult one another and do not call each other by [offensive] nicknames. Wretched is the name of disobedience after [one's] faith. And whoever does not repent - then it is those who are the wrongdoers.
@@ -1502,9 +1347,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 49:12 · Al-Hujurat
 
-**Why:** Avoid suspicion, spying and backbiting.
-**Read with no background:** Do not spy on or speak ill of others.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱجْتَنِبُوا۟ كَثِيرًۭا مِّنَ ٱلظَّنِّ إِنَّ بَعْضَ ٱلظَّنِّ إِثْمٌۭ ۖ وَلَا تَجَسَّسُوا۟ وَلَا يَغْتَب بَّعْضُكُم بَعْضًا ۚ أَيُحِبُّ أَحَدُكُمْ أَن يَأْكُلَ لَحْمَ أَخِيهِ مَيْتًۭا فَكَرِهْتُمُوهُ ۚ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ تَوَّابٌۭ رَّحِيمٌۭ ﴿12﴾</div>
 
 (12) O you who have believed, avoid much [negative] assumption. Indeed, some assumption is sin. And do not spy or backbite each other. Would one of you like to eat the flesh of his brother when dead? You would detest it. And fear Allah; indeed, Allah is Accepting of repentance and Merciful.
@@ -1527,9 +1369,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 17:37 · Al-Isra · scene: mountains
-
-**Why:** Do not walk the earth in arrogance; you cannot tear the earth nor reach the mountains in height.
-**Read with no background:** Stay humble.
 
 <div dir="rtl" lang="ar">وَلَا تَمْشِ فِى ٱلْأَرْضِ مَرَحًا ۖ إِنَّكَ لَن تَخْرِقَ ٱلْأَرْضَ وَلَن تَبْلُغَ ٱلْجِبَالَ طُولًۭا ﴿37﴾</div>
 
@@ -1558,9 +1397,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 31:18–19 · Luqman
 
-**Why:** Luqman's counsel: do not turn your cheek in contempt nor walk proudly (18); be moderate in pace and voice (19).
-**Read with no background:** Be humble in how you walk and speak.
-
 <div dir="rtl" lang="ar">وَلَا تُصَعِّرْ خَدَّكَ لِلنَّاسِ وَلَا تَمْشِ فِى ٱلْأَرْضِ مَرَحًا ۖ إِنَّ ٱللَّهَ لَا يُحِبُّ كُلَّ مُخْتَالٍۢ فَخُورٍۢ ﴿18﴾ وَٱقْصِدْ فِى مَشْيِكَ وَٱغْضُضْ مِن صَوْتِكَ ۚ إِنَّ أَنكَرَ ٱلْأَصْوَٰتِ لَصَوْتُ ٱلْحَمِيرِ ﴿19﴾</div>
 
 (18) And do not turn your cheek [in contempt] toward people and do not walk through the earth exultantly. Indeed, Allah does not like everyone self-deluded and boastful. (19) And be moderate in your pace and lower your voice; indeed, the most disagreeable of sounds is the voice of donkeys."
@@ -1587,9 +1423,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 31:17 · Luqman
-
-**Why:** Luqman to his son: pray, enjoin good, forbid wrong, be patient over what befalls you.
-**Read with no background:** A father's advice: pray, do good, be patient.
 
 <div dir="rtl" lang="ar">يَٰبُنَىَّ أَقِمِ ٱلصَّلَوٰةَ وَأْمُرْ بِٱلْمَعْرُوفِ وَٱنْهَ عَنِ ٱلْمُنكَرِ وَٱصْبِرْ عَلَىٰ مَآ أَصَابَكَ ۖ إِنَّ ذَٰلِكَ مِنْ عَزْمِ ٱلْأُمُورِ ﴿17﴾</div>
 
@@ -1619,9 +1452,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:263 · Al-Baqarah
 
-**Why:** A kind word and forgiveness are better than charity followed by hurt.
-**Read with no background:** Kind words matter more than gifts given with insult.
-
 <div dir="rtl" lang="ar">۞ قَوْلٌۭ مَّعْرُوفٌۭ وَمَغْفِرَةٌ خَيْرٌۭ مِّن صَدَقَةٍۢ يَتْبَعُهَآ أَذًۭى ۗ وَٱللَّهُ غَنِىٌّ حَلِيمٌۭ ﴿263﴾</div>
 
 (263) Kind speech and forgiveness are better than charity followed by injury. And Allah is Free of need and Forbearing.
@@ -1648,9 +1478,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:261 · Al-Baqarah · scene: fields
 
-**Why:** Spending in Allah's way is like a grain that grows seven ears of a hundred grains.
-**Read with no background:** Generosity multiplies.
-
 <div dir="rtl" lang="ar">مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍۢ مِّا۟ئَةُ حَبَّةٍۢ ۗ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ ۗ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ ﴿261﴾</div>
 
 (261) The example of those who spend their wealth in the way of Allah is like a seed [of grain] which grows seven spikes; in each spike is a hundred grains. And Allah multiplies [His reward] for whom He wills. And Allah is all-Encompassing and Knowing.
@@ -1674,9 +1501,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 2:274 · Al-Baqarah
-
-**Why:** Those who give by night and day, in secret and openly, have their reward.
-**Read with no background:** Give, openly and in secret.
 
 <div dir="rtl" lang="ar">ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُم بِٱلَّيْلِ وَٱلنَّهَارِ سِرًّۭا وَعَلَانِيَةًۭ فَلَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ وَلَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ ﴿274﴾</div>
 
@@ -1705,11 +1529,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 3:92 · Aal-i-Imran
 
-> ⚑ Inside a flagged range: addressed to the People of the Book.
-
-**Why:** Flagged (People of the Book range) but complete: you will not attain righteousness until you spend from what you love.
-**Read with no background:** Real goodness means giving what you love.
-
 <div dir="rtl" lang="ar">لَن تَنَالُوا۟ ٱلْبِرَّ حَتَّىٰ تُنفِقُوا۟ مِمَّا تُحِبُّونَ ۚ وَمَا تُنفِقُوا۟ مِن شَىْءٍۢ فَإِنَّ ٱللَّهَ بِهِۦ عَلِيمٌۭ ﴿92﴾</div>
 
 (92) Never will you attain the good [reward] until you spend [in the way of Allah] from that which you love. And whatever you spend - indeed, Allah is Knowing of it.
@@ -1733,11 +1552,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 3:133–134 · Aal-i-Imran · scene: green
-
-> ⚑ Inside a flagged range: the battle of Uhud and its aftermath.
-
-**Why:** Flagged (Uhud range) but self-contained: 133 calls to hasten to forgiveness; 134 describes who it is for: those who give, restrain anger and pardon.
-**Read with no background:** Restrain your anger and forgive people.
 
 <div dir="rtl" lang="ar">۞ وَسَارِعُوٓا۟ إِلَىٰ مَغْفِرَةٍۢ مِّن رَّبِّكُمْ وَجَنَّةٍ عَرْضُهَا ٱلسَّمَٰوَٰتُ وَٱلْأَرْضُ أُعِدَّتْ لِلْمُتَّقِينَ ﴿133﴾ ٱلَّذِينَ يُنفِقُونَ فِى ٱلسَّرَّآءِ وَٱلضَّرَّآءِ وَٱلْكَٰظِمِينَ ٱلْغَيْظَ وَٱلْعَافِينَ عَنِ ٱلنَّاسِ ۗ وَٱللَّهُ يُحِبُّ ٱلْمُحْسِنِينَ ﴿134﴾</div>
 
@@ -1763,9 +1577,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 76:8–9 · Al-Insan
-
-**Why:** 8: they feed the poor, the orphan and the captive; 9 gives their words: for the sake of Allah alone, wanting no thanks.
-**Read with no background:** Feed those in need, wanting nothing back.
 
 <div dir="rtl" lang="ar">وَيُطْعِمُونَ ٱلطَّعَامَ عَلَىٰ حُبِّهِۦ مِسْكِينًۭا وَيَتِيمًۭا وَأَسِيرًا ﴿8﴾ إِنَّمَا نُطْعِمُكُمْ لِوَجْهِ ٱللَّهِ لَا نُرِيدُ مِنكُمْ جَزَآءًۭ وَلَا شُكُورًا ﴿9﴾</div>
 
@@ -1798,9 +1609,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:26–27 · Al-Isra
 
-**Why:** 26: give the relative, the poor and the traveller their right, and do not squander; 27 gives the reason squandering is condemned.
-**Read with no background:** Give to those in need; do not waste.
-
 <div dir="rtl" lang="ar">وَءَاتِ ذَا ٱلْقُرْبَىٰ حَقَّهُۥ وَٱلْمِسْكِينَ وَٱبْنَ ٱلسَّبِيلِ وَلَا تُبَذِّرْ تَبْذِيرًا ﴿26﴾ إِنَّ ٱلْمُبَذِّرِينَ كَانُوٓا۟ إِخْوَٰنَ ٱلشَّيَٰطِينِ ۖ وَكَانَ ٱلشَّيْطَٰنُ لِرَبِّهِۦ كَفُورًۭا ﴿27﴾</div>
 
 (26) And give the relative his right, and [also] the poor and the traveler, and do not spend wastefully. (27) Indeed, the wasteful are brothers of the devils, and ever has Satan been to his Lord ungrateful.
@@ -1827,9 +1635,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 17:29 · Al-Isra
-
-**Why:** Neither tight-fisted nor extravagant.
-**Read with no background:** Be balanced with money.
 
 <div dir="rtl" lang="ar">وَلَا تَجْعَلْ يَدَكَ مَغْلُولَةً إِلَىٰ عُنُقِكَ وَلَا تَبْسُطْهَا كُلَّ ٱلْبَسْطِ فَتَقْعُدَ مَلُومًۭا مَّحْسُورًا ﴿29﴾</div>
 
@@ -1858,9 +1663,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 25:67 · Al-Furqan
 
-**Why:** Those who spend neither wastefully nor stingily, but in between.
-**Read with no background:** Spend with moderation.
-
 <div dir="rtl" lang="ar">وَٱلَّذِينَ إِذَآ أَنفَقُوا۟ لَمْ يُسْرِفُوا۟ وَلَمْ يَقْتُرُوا۟ وَكَانَ بَيْنَ ذَٰلِكَ قَوَامًۭا ﴿67﴾</div>
 
 (67) And [they are] those who, when they spend, do so not excessively or sparingly but are ever, between that, [justly] moderate
@@ -1887,9 +1689,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 7:31 · Al-Araf
 
-**Why:** Eat and drink, but do not be excessive.
-**Read with no background:** Enjoy what you have, without excess.
-
 <div dir="rtl" lang="ar">۞ يَٰبَنِىٓ ءَادَمَ خُذُوا۟ زِينَتَكُمْ عِندَ كُلِّ مَسْجِدٍۢ وَكُلُوا۟ وَٱشْرَبُوا۟ وَلَا تُسْرِفُوٓا۟ ۚ إِنَّهُۥ لَا يُحِبُّ ٱلْمُسْرِفِينَ ﴿31﴾</div>
 
 (31) O children of Adam, take your adornment at every masjid, and eat and drink, but be not excessive. Indeed, He likes not those who commit excess.
@@ -1912,9 +1711,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 17:53 · Al-Isra
-
-**Why:** Tell My servants to say what is best; Satan sows discord.
-**Read with no background:** Always choose the kindest words.
 
 <div dir="rtl" lang="ar">وَقُل لِّعِبَادِى يَقُولُوا۟ ٱلَّتِى هِىَ أَحْسَنُ ۚ إِنَّ ٱلشَّيْطَٰنَ يَنزَغُ بَيْنَهُمْ ۚ إِنَّ ٱلشَّيْطَٰنَ كَانَ لِلْإِنسَٰنِ عَدُوًّۭا مُّبِينًۭا ﴿53﴾</div>
 
@@ -1942,11 +1738,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 4:86 · An-Nisa
 
-> ⚑ Inside a flagged range: fighting, hypocrites and migration.
-
-**Why:** Flagged (fighting range) but stands alone: when greeted, return a better greeting or the same.
-**Read with no background:** Return every greeting with a better one.
-
 <div dir="rtl" lang="ar">وَإِذَا حُيِّيتُم بِتَحِيَّةٍۢ فَحَيُّوا۟ بِأَحْسَنَ مِنْهَآ أَوْ رُدُّوهَآ ۗ إِنَّ ٱللَّهَ كَانَ عَلَىٰ كُلِّ شَىْءٍ حَسِيبًا ﴿86﴾</div>
 
 (86) And when you are greeted with a greeting, greet [in return] with one better than it or [at least] return it [in a like manner]. Indeed, Allah is ever, over all things, an Accountant.
@@ -1971,9 +1762,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 61:2–3 · As-Saff
-
-**Why:** 2 asks why you say what you do not do; 3 says how hateful it is to Allah. One thought.
-**Read with no background:** Do what you say.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لِمَ تَقُولُونَ مَا لَا تَفْعَلُونَ ﴿2﴾ كَبُرَ مَقْتًا عِندَ ٱللَّهِ أَن تَقُولُوا۟ مَا لَا تَفْعَلُونَ ﴿3﴾</div>
 
@@ -2003,9 +1791,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 7:199 · Al-Araf
 
-**Why:** Take what is given freely, enjoin good, turn away from the ignorant.
-**Read with no background:** Be easygoing, do good, ignore the foolish.
-
 <div dir="rtl" lang="ar">خُذِ ٱلْعَفْوَ وَأْمُرْ بِٱلْعُرْفِ وَأَعْرِضْ عَنِ ٱلْجَٰهِلِينَ ﴿199﴾</div>
 
 (199) Take what is given freely, enjoin what is good, and turn away from the ignorant.
@@ -2033,9 +1818,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:125 · An-Nahl
 
-**Why:** Call to the way of your Lord with wisdom and good counsel, and argue in the best way.
-**Read with no background:** Speak with wisdom and gentleness.
-
 <div dir="rtl" lang="ar">ٱدْعُ إِلَىٰ سَبِيلِ رَبِّكَ بِٱلْحِكْمَةِ وَٱلْمَوْعِظَةِ ٱلْحَسَنَةِ ۖ وَجَٰدِلْهُم بِٱلَّتِى هِىَ أَحْسَنُ ۚ إِنَّ رَبَّكَ هُوَ أَعْلَمُ بِمَن ضَلَّ عَن سَبِيلِهِۦ ۖ وَهُوَ أَعْلَمُ بِٱلْمُهْتَدِينَ ﴿125﴾</div>
 
 (125) Invite to the way of your Lord with wisdom and good instruction, and argue with them in a way that is best. Indeed, your Lord is most knowing of who has strayed from His way, and He is most knowing of who is [rightly] guided.
@@ -2058,9 +1840,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 50:18 · Qaf
-
-**Why:** Not a word is uttered but there is a watcher ready.
-**Read with no background:** Every word we speak is recorded.
 
 <div dir="rtl" lang="ar">مَّا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌۭ ﴿18﴾</div>
 
@@ -2090,11 +1869,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 24:22 · An-Nur
 
-> ⚑ Inside a flagged range: punishments, the slander, rulings on households.
-
-**Why:** Flagged (slander range); its occasion is known, but the counsel stands: pardon and overlook; would you not love Allah to forgive you?
-**Read with no background:** Forgive others as you hope to be forgiven.
-
 <div dir="rtl" lang="ar">وَلَا يَأْتَلِ أُو۟لُوا۟ ٱلْفَضْلِ مِنكُمْ وَٱلسَّعَةِ أَن يُؤْتُوٓا۟ أُو۟لِى ٱلْقُرْبَىٰ وَٱلْمَسَٰكِينَ وَٱلْمُهَٰجِرِينَ فِى سَبِيلِ ٱللَّهِ ۖ وَلْيَعْفُوا۟ وَلْيَصْفَحُوٓا۟ ۗ أَلَا تُحِبُّونَ أَن يَغْفِرَ ٱللَّهُ لَكُمْ ۗ وَٱللَّهُ غَفُورٌۭ رَّحِيمٌ ﴿22﴾</div>
 
 (22) And let not those of virtue among you and wealth swear not to give [aid] to their relatives and the needy and the emigrants for the cause of Allah, and let them pardon and overlook. Would you not like that Allah should forgive you? And Allah is Forgiving and Merciful.
@@ -2118,9 +1892,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 68:4 · Al-Qalam
-
-**Why:** Addressed to the Prophet ﷺ: you are of a great moral character.
-**Read with no background:** The Prophet's character was great.
 
 <div dir="rtl" lang="ar">وَإِنَّكَ لَعَلَىٰ خُلُقٍ عَظِيمٍۢ ﴿4﴾</div>
 
@@ -2155,9 +1926,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 4:135 · An-Nisa
 
-**Why:** Stand firm for justice even against yourselves, your parents and relatives.
-**Read with no background:** Be just, even against yourself.
-
 <div dir="rtl" lang="ar">۞ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُونُوا۟ قَوَّٰمِينَ بِٱلْقِسْطِ شُهَدَآءَ لِلَّهِ وَلَوْ عَلَىٰٓ أَنفُسِكُمْ أَوِ ٱلْوَٰلِدَيْنِ وَٱلْأَقْرَبِينَ ۚ إِن يَكُنْ غَنِيًّا أَوْ فَقِيرًۭا فَٱللَّهُ أَوْلَىٰ بِهِمَا ۖ فَلَا تَتَّبِعُوا۟ ٱلْهَوَىٰٓ أَن تَعْدِلُوا۟ ۚ وَإِن تَلْوُۥٓا۟ أَوْ تُعْرِضُوا۟ فَإِنَّ ٱللَّهَ كَانَ بِمَا تَعْمَلُونَ خَبِيرًۭا ﴿135﴾</div>
 
 (135) O you who have believed, be persistently standing firm in justice, witnesses for Allah, even if it be against yourselves or parents and relatives. Whether one is rich or poor, Allah is more worthy of both. So follow not [personal] inclination, lest you not be just. And if you distort [your testimony] or refuse [to give it], then indeed Allah is ever, with what you do, Acquainted.
@@ -2180,9 +1948,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 5:8 · Al-Maidah
-
-**Why:** Let not hatred of a people stop you from being just.
-**Read with no background:** Be fair even to those you dislike.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُونُوا۟ قَوَّٰمِينَ لِلَّهِ شُهَدَآءَ بِٱلْقِسْطِ ۖ وَلَا يَجْرِمَنَّكُمْ شَنَـَٔانُ قَوْمٍ عَلَىٰٓ أَلَّا تَعْدِلُوا۟ ۚ ٱعْدِلُوا۟ هُوَ أَقْرَبُ لِلتَّقْوَىٰ ۖ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ خَبِيرٌۢ بِمَا تَعْمَلُونَ ﴿8﴾</div>
 
@@ -2210,9 +1975,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:90 · An-Nahl
 
-**Why:** Allah commands justice, excellence and giving to relatives, and forbids indecency and oppression.
-**Read with no background:** God commands fairness and kindness.
-
 <div dir="rtl" lang="ar">۞ إِنَّ ٱللَّهَ يَأْمُرُ بِٱلْعَدْلِ وَٱلْإِحْسَٰنِ وَإِيتَآئِ ذِى ٱلْقُرْبَىٰ وَيَنْهَىٰ عَنِ ٱلْفَحْشَآءِ وَٱلْمُنكَرِ وَٱلْبَغْىِ ۚ يَعِظُكُمْ لَعَلَّكُمْ تَذَكَّرُونَ ﴿90﴾</div>
 
 (90) Indeed, Allah orders justice and good conduct and giving to relatives and forbids immorality and bad conduct and oppression. He admonishes you that perhaps you will be reminded.
@@ -2235,9 +1997,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 4:58 · An-Nisa
-
-**Why:** Render trusts to their owners and judge with justice.
-**Read with no background:** Give back what is entrusted and judge fairly.
 
 <div dir="rtl" lang="ar">۞ إِنَّ ٱللَّهَ يَأْمُرُكُمْ أَن تُؤَدُّوا۟ ٱلْأَمَٰنَٰتِ إِلَىٰٓ أَهْلِهَا وَإِذَا حَكَمْتُم بَيْنَ ٱلنَّاسِ أَن تَحْكُمُوا۟ بِٱلْعَدْلِ ۚ إِنَّ ٱللَّهَ نِعِمَّا يَعِظُكُم بِهِۦٓ ۗ إِنَّ ٱللَّهَ كَانَ سَمِيعًۢا بَصِيرًۭا ﴿58﴾</div>
 
@@ -2263,9 +2022,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 99:7–8 · Az-Zalzalah
-
-**Why:** 7: an atom's weight of good will be seen; 8: and of evil. The two halves are one statement.
-**Read with no background:** Even the smallest deed counts.
 
 <div dir="rtl" lang="ar">فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًۭا يَرَهُۥ ﴿7﴾ وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍۢ شَرًّۭا يَرَهُۥ ﴿8﴾</div>
 
@@ -2296,9 +2052,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 4:40 · An-Nisa
 
-**Why:** Allah does not wrong anyone an atom's weight; a good deed He multiplies.
-**Read with no background:** God is never unjust; good is multiplied.
-
 <div dir="rtl" lang="ar">إِنَّ ٱللَّهَ لَا يَظْلِمُ مِثْقَالَ ذَرَّةٍۢ ۖ وَإِن تَكُ حَسَنَةًۭ يُضَٰعِفْهَا وَيُؤْتِ مِن لَّدُنْهُ أَجْرًا عَظِيمًۭا ﴿40﴾</div>
 
 (40) Indeed, Allah does not do injustice, [even] as much as an atom's weight; while if there is a good deed, He multiplies it and gives from Himself a great reward.
@@ -2325,9 +2078,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 53:39–40 · An-Najm
-
-**Why:** Man has only what he strives for (39), and his striving will be seen (40).
-**Read with no background:** You will see the results of your own effort.
 
 <div dir="rtl" lang="ar">وَأَن لَّيْسَ لِلْإِنسَٰنِ إِلَّا مَا سَعَىٰ ﴿39﴾ وَأَنَّ سَعْيَهُۥ سَوْفَ يُرَىٰ ﴿40﴾</div>
 
@@ -2358,9 +2108,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:256 · Al-Baqarah
 
-**Why:** There is no compulsion in religion; the right way is clear. Well known and well read by outsiders.
-**Read with no background:** No one may be forced in faith.
-
 <div dir="rtl" lang="ar">لَآ إِكْرَاهَ فِى ٱلدِّينِ ۖ قَد تَّبَيَّنَ ٱلرُّشْدُ مِنَ ٱلْغَىِّ ۚ فَمَن يَكْفُرْ بِٱلطَّٰغُوتِ وَيُؤْمِنۢ بِٱللَّهِ فَقَدِ ٱسْتَمْسَكَ بِٱلْعُرْوَةِ ٱلْوُثْقَىٰ لَا ٱنفِصَامَ لَهَا ۗ وَٱللَّهُ سَمِيعٌ عَلِيمٌ ﴿256﴾</div>
 
 (256) There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong. So whoever disbelieves in Taghut and believes in Allah has grasped the most trustworthy handhold with no break in it. And Allah is Hearing and Knowing.
@@ -2382,9 +2129,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 4:114 · An-Nisa
-
-**Why:** No good in most secret talk except for charity, kindness, or making peace between people.
-**Read with no background:** Use your words to help and to reconcile.
 
 <div dir="rtl" lang="ar">۞ لَّا خَيْرَ فِى كَثِيرٍۢ مِّن نَّجْوَىٰهُمْ إِلَّا مَنْ أَمَرَ بِصَدَقَةٍ أَوْ مَعْرُوفٍ أَوْ إِصْلَٰحٍۭ بَيْنَ ٱلنَّاسِ ۚ وَمَن يَفْعَلْ ذَٰلِكَ ٱبْتِغَآءَ مَرْضَاتِ ٱللَّهِ فَسَوْفَ نُؤْتِيهِ أَجْرًا عَظِيمًۭا ﴿114﴾</div>
 
@@ -2411,9 +2155,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 42:40 · Ash-Shura
-
-**Why:** An evil is repaid with its like, but whoever pardons and reconciles, his reward is with Allah.
-**Read with no background:** Forgiving is better than getting even.
 
 <div dir="rtl" lang="ar">وَجَزَٰٓؤُا۟ سَيِّئَةٍۢ سَيِّئَةٌۭ مِّثْلُهَا ۖ فَمَنْ عَفَا وَأَصْلَحَ فَأَجْرُهُۥ عَلَى ٱللَّهِ ۚ إِنَّهُۥ لَا يُحِبُّ ٱلظَّٰلِمِينَ ﴿40﴾</div>
 
@@ -2444,9 +2185,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 49:6 · Al-Hujurat
 
-**Why:** Verify news from an unreliable source before harming people in ignorance. Has an occasion, but its plain meaning is the whole lesson.
-**Read with no background:** Check news before acting on it.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِن جَآءَكُمْ فَاسِقٌۢ بِنَبَإٍۢ فَتَبَيَّنُوٓا۟ أَن تُصِيبُوا۟ قَوْمًۢا بِجَهَٰلَةٍۢ فَتُصْبِحُوا۟ عَلَىٰ مَا فَعَلْتُمْ نَٰدِمِينَ ﴿6﴾</div>
 
 (6) O you who have believed, if there comes to you a disobedient one with information, investigate, lest you harm a people out of ignorance and become, over what you have done, regretful.
@@ -2473,9 +2211,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:35 · Al-Isra
 
-**Why:** Give full measure and weigh with an even balance.
-**Read with no background:** Be honest in your dealings.
-
 <div dir="rtl" lang="ar">وَأَوْفُوا۟ ٱلْكَيْلَ إِذَا كِلْتُمْ وَزِنُوا۟ بِٱلْقِسْطَاسِ ٱلْمُسْتَقِيمِ ۚ ذَٰلِكَ خَيْرٌۭ وَأَحْسَنُ تَأْوِيلًۭا ﴿35﴾</div>
 
 (35) And give full measure when you measure, and weigh with an even balance. That is the best [way] and best in result.
@@ -2501,9 +2236,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 33:70–71 · Al-Ahzab
 
-**Why:** After the household rulings, and general: speak words of justice (70), and Allah will amend your deeds (71).
-**Read with no background:** Speak truthfully and your deeds will be set right.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَقُولُوا۟ قَوْلًۭا سَدِيدًۭا ﴿70﴾ يُصْلِحْ لَكُمْ أَعْمَٰلَكُمْ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ ۗ وَمَن يُطِعِ ٱللَّهَ وَرَسُولَهُۥ فَقَدْ فَازَ فَوْزًا عَظِيمًا ﴿71﴾</div>
 
 (70) O you who have believed, fear Allah and speak words of appropriate justice. (71) He will [then] amend for you your deeds and forgive you your sins. And whoever obeys Allah and His Messenger has certainly attained a great attainment.
@@ -2525,9 +2257,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 21:47 · Al-Anbya
-
-**Why:** The scales of justice on the Day; no soul is wronged in the least.
-**Read with no background:** No one will be wronged in the least.
 
 <div dir="rtl" lang="ar">وَنَضَعُ ٱلْمَوَٰزِينَ ٱلْقِسْطَ لِيَوْمِ ٱلْقِيَٰمَةِ فَلَا تُظْلَمُ نَفْسٌۭ شَيْـًۭٔا ۖ وَإِن كَانَ مِثْقَالَ حَبَّةٍۢ مِّنْ خَرْدَلٍ أَتَيْنَا بِهَا ۗ وَكَفَىٰ بِنَا حَٰسِبِينَ ﴿47﴾</div>
 
@@ -2556,9 +2285,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 3:190–191 · Aal-i-Imran · scene: night
 
-**Why:** 190 names the signs in the heavens and earth for people of understanding; 191 says who they are and their prayer.
-**Read with no background:** Creation is full of signs for those who reflect.
-
 <div dir="rtl" lang="ar">إِنَّ فِى خَلْقِ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَٰفِ ٱلَّيْلِ وَٱلنَّهَارِ لَءَايَٰتٍۢ لِّأُو۟لِى ٱلْأَلْبَٰبِ ﴿190﴾ ٱلَّذِينَ يَذْكُرُونَ ٱللَّهَ قِيَٰمًۭا وَقُعُودًۭا وَعَلَىٰ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِى خَلْقِ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ رَبَّنَا مَا خَلَقْتَ هَٰذَا بَٰطِلًۭا سُبْحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ ﴿191﴾</div>
 
 (190) Indeed, in the creation of the heavens and the earth and the alternation of the night and the day are signs for those of understanding. (191) Who remember Allah while standing or sitting or [lying] on their sides and give thought to the creation of the heavens and the earth, [saying], "Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire.
@@ -2585,9 +2311,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 36:38–40 · Ya-Sin · scene: space
-
-**Why:** Sun and moon each in its course: 38 the sun, 39 the moon's phases, 40 each swimming in an orbit. One picture.
-**Read with no background:** The sun and moon move in perfect order.
 
 <div dir="rtl" lang="ar">وَٱلشَّمْسُ تَجْرِى لِمُسْتَقَرٍّۢ لَّهَا ۚ ذَٰلِكَ تَقْدِيرُ ٱلْعَزِيزِ ٱلْعَلِيمِ ﴿38﴾ وَٱلْقَمَرَ قَدَّرْنَٰهُ مَنَازِلَ حَتَّىٰ عَادَ كَٱلْعُرْجُونِ ٱلْقَدِيمِ ﴿39﴾ لَا ٱلشَّمْسُ يَنۢبَغِى لَهَآ أَن تُدْرِكَ ٱلْقَمَرَ وَلَا ٱلَّيْلُ سَابِقُ ٱلنَّهَارِ ۚ وَكُلٌّۭ فِى فَلَكٍۢ يَسْبَحُونَ ﴿40﴾</div>
 
@@ -2617,9 +2340,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 30:21 · Ar-Rum
 
-**Why:** Spouses created for tranquillity, with affection and mercy between them.
-**Read with no background:** Love between spouses is a sign of God.
-
 <div dir="rtl" lang="ar">وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ ﴿21﴾</div>
 
 (21) And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought.
@@ -2648,9 +2368,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 30:22 · Ar-Rum
 
-**Why:** The diversity of languages and colours is among His signs.
-**Read with no background:** Our different languages and colours are signs.
-
 <div dir="rtl" lang="ar">وَمِنْ ءَايَٰتِهِۦ خَلْقُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَٱخْتِلَٰفُ أَلْسِنَتِكُمْ وَأَلْوَٰنِكُمْ ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّلْعَٰلِمِينَ ﴿22﴾</div>
 
 (22) And of His signs is the creation of the heavens and the earth and the diversity of your languages and your colors. Indeed in that are signs for those of knowledge.
@@ -2677,9 +2394,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 55:19–20 · Ar-Rahman · scene: sea
-
-**Why:** Two seas meet, with a barrier between them they do not transgress. 19 and 20 are one image.
-**Read with no background:** The meeting of seas is a sign.
 
 <div dir="rtl" lang="ar">مَرَجَ ٱلْبَحْرَيْنِ يَلْتَقِيَانِ ﴿19﴾ بَيْنَهُمَا بَرْزَخٌۭ لَّا يَبْغِيَانِ ﴿20﴾</div>
 
@@ -2710,9 +2424,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 6:59 · Al-Anam · scene: green
 
-**Why:** The keys of the unseen; not a leaf falls but He knows it.
-**Read with no background:** God knows every leaf that falls.
-
 <div dir="rtl" lang="ar">۞ وَعِندَهُۥ مَفَاتِحُ ٱلْغَيْبِ لَا يَعْلَمُهَآ إِلَّا هُوَ ۚ وَيَعْلَمُ مَا فِى ٱلْبَرِّ وَٱلْبَحْرِ ۚ وَمَا تَسْقُطُ مِن وَرَقَةٍ إِلَّا يَعْلَمُهَا وَلَا حَبَّةٍۢ فِى ظُلُمَٰتِ ٱلْأَرْضِ وَلَا رَطْبٍۢ وَلَا يَابِسٍ إِلَّا فِى كِتَٰبٍۢ مُّبِينٍۢ ﴿59﴾</div>
 
 (59) And with Him are the keys of the unseen; none knows them except Him. And He knows what is on the land and in the sea. Not a leaf falls but that He knows it. And no grain is there within the darknesses of the earth and no moist or dry [thing] but that it is [written] in a clear record.
@@ -2737,9 +2448,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 6:97 · Al-Anam · scene: night
-
-**Why:** He made the stars for you to be guided by in darkness. The scene the plan names for this ayah.
-**Read with no background:** The stars are there to guide us.
 
 <div dir="rtl" lang="ar">وَهُوَ ٱلَّذِى جَعَلَ لَكُمُ ٱلنُّجُومَ لِتَهْتَدُوا۟ بِهَا فِى ظُلُمَٰتِ ٱلْبَرِّ وَٱلْبَحْرِ ۗ قَدْ فَصَّلْنَا ٱلْءَايَٰتِ لِقَوْمٍۢ يَعْلَمُونَ ﴿97﴾</div>
 
@@ -2767,9 +2475,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 6:95 · Al-Anam · scene: green
-
-**Why:** He splits the seed and the date-stone; brings the living from the dead.
-**Read with no background:** Life comes from a seed.
 
 <div dir="rtl" lang="ar">۞ إِنَّ ٱللَّهَ فَالِقُ ٱلْحَبِّ وَٱلنَّوَىٰ ۖ يُخْرِجُ ٱلْحَىَّ مِنَ ٱلْمَيِّتِ وَمُخْرِجُ ٱلْمَيِّتِ مِنَ ٱلْحَىِّ ۚ ذَٰلِكُمُ ٱللَّهُ ۖ فَأَنَّىٰ تُؤْفَكُونَ ﴿95﴾</div>
 
@@ -2799,9 +2504,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 21:30 · Al-Anbya · scene: sea
 
-**Why:** From water We made every living thing.
-**Read with no background:** All life comes from water.
-
 <div dir="rtl" lang="ar">أَوَلَمْ يَرَ ٱلَّذِينَ كَفَرُوٓا۟ أَنَّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ كَانَتَا رَتْقًۭا فَفَتَقْنَٰهُمَا ۖ وَجَعَلْنَا مِنَ ٱلْمَآءِ كُلَّ شَىْءٍ حَىٍّ ۖ أَفَلَا يُؤْمِنُونَ ﴿30﴾</div>
 
 (30) Have those who disbelieved not considered that the heavens and the earth were a joined entity, and We separated them and made from water every living thing? Then will they not believe?
@@ -2828,9 +2530,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 21:33 · Al-Anbya · scene: space
-
-**Why:** Night, day, sun and moon, each floating in an orbit.
-**Read with no background:** Everything moves in its orbit.
 
 <div dir="rtl" lang="ar">وَهُوَ ٱلَّذِى خَلَقَ ٱلَّيْلَ وَٱلنَّهَارَ وَٱلشَّمْسَ وَٱلْقَمَرَ ۖ كُلٌّۭ فِى فَلَكٍۢ يَسْبَحُونَ ﴿33﴾</div>
 
@@ -2861,9 +2560,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 31:27 · Luqman · scene: sea
 
-**Why:** If every tree were pens and the sea ink, the words of Allah would not run out.
-**Read with no background:** God's words have no end.
-
 <div dir="rtl" lang="ar">وَلَوْ أَنَّمَا فِى ٱلْأَرْضِ مِن شَجَرَةٍ أَقْلَٰمٌۭ وَٱلْبَحْرُ يَمُدُّهُۥ مِنۢ بَعْدِهِۦ سَبْعَةُ أَبْحُرٍۢ مَّا نَفِدَتْ كَلِمَٰتُ ٱللَّهِ ۗ إِنَّ ٱللَّهَ عَزِيزٌ حَكِيمٌۭ ﴿27﴾</div>
 
 (27) And if whatever trees upon the earth were pens and the sea [was ink], replenished thereafter by seven [more] seas, the words of Allah would not be exhausted. Indeed, Allah is Exalted in Might and Wise.
@@ -2891,9 +2587,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 18:109 · Al-Kahf · scene: sea
 
-**Why:** If the sea were ink for the words of my Lord, it would run dry first.
-**Read with no background:** God's words could never be written out.
-
 <div dir="rtl" lang="ar">قُل لَّوْ كَانَ ٱلْبَحْرُ مِدَادًۭا لِّكَلِمَٰتِ رَبِّى لَنَفِدَ ٱلْبَحْرُ قَبْلَ أَن تَنفَدَ كَلِمَٰتُ رَبِّى وَلَوْ جِئْنَا بِمِثْلِهِۦ مَدَدًۭا ﴿109﴾</div>
 
 (109) Say, "If the sea were ink for [writing] the words of my Lord, the sea would be exhausted before the words of my Lord were exhausted, even if We brought the like of it as a supplement."
@@ -2917,9 +2610,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 41:53 · Fussilat · scene: space
-
-**Why:** Signs in the horizons and within themselves until the truth is clear.
-**Read with no background:** The truth shows in the universe and in ourselves.
 
 <div dir="rtl" lang="ar">سَنُرِيهِمْ ءَايَٰتِنَا فِى ٱلْءَافَاقِ وَفِىٓ أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ ٱلْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُۥ عَلَىٰ كُلِّ شَىْءٍۢ شَهِيدٌ ﴿53﴾</div>
 
@@ -2950,9 +2640,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 51:20–21 · Adh-Dhariyat · scene: mountains
 
-**Why:** Signs on earth for the certain (20), and in yourselves: do you not see? (21).
-**Read with no background:** Look around you, and within you.
-
 <div dir="rtl" lang="ar">وَفِى ٱلْأَرْضِ ءَايَٰتٌۭ لِّلْمُوقِنِينَ ﴿20﴾ وَفِىٓ أَنفُسِكُمْ ۚ أَفَلَا تُبْصِرُونَ ﴿21﴾</div>
 
 (20) And on the earth are signs for the certain [in faith] (21) And in yourselves. Then will you not see?
@@ -2980,9 +2667,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 50:16 · Qaf
-
-**Why:** We created man and know what his soul whispers; We are closer than his jugular vein.
-**Read with no background:** God is closer to us than our own pulse.
 
 <div dir="rtl" lang="ar">وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِۦ نَفْسُهُۥ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ ٱلْوَرِيدِ ﴿16﴾</div>
 
@@ -3012,9 +2696,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 67:3–4 · Al-Mulk · scene: space
 
-**Why:** 3: seven heavens with no flaw, look again; 4 completes the challenge to look twice more.
-**Read with no background:** Look at the sky: you will find no flaw.
-
 <div dir="rtl" lang="ar">ٱلَّذِى خَلَقَ سَبْعَ سَمَٰوَٰتٍۢ طِبَاقًۭا ۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَٰنِ مِن تَفَٰوُتٍۢ ۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍۢ ﴿3﴾ ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًۭا وَهُوَ حَسِيرٌۭ ﴿4﴾</div>
 
 (3) [And] who created seven heavens in layers. You do not see in the creation of the Most Merciful any inconsistency. So return [your] vision [to the sky]; do you see any breaks? (4) Then return [your] vision twice again. [Your] vision will return to you humbled while it is fatigued.
@@ -3042,9 +2723,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 67:19 · Al-Mulk
-
-**Why:** The birds above with wings spread; only the Merciful holds them up.
-**Read with no background:** Who keeps the birds aloft?
 
 <div dir="rtl" lang="ar">أَوَلَمْ يَرَوْا۟ إِلَى ٱلطَّيْرِ فَوْقَهُمْ صَٰٓفَّٰتٍۢ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا ٱلرَّحْمَٰنُ ۚ إِنَّهُۥ بِكُلِّ شَىْءٍۭ بَصِيرٌ ﴿19﴾</div>
 
@@ -3074,9 +2752,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 88:17–20 · Al-Ghashiyah · scene: mountains
 
-**Why:** Look at the camel, the sky, the mountains, the earth: one list of four.
-**Read with no background:** Look at creation around you.
-
 <div dir="rtl" lang="ar">أَفَلَا يَنظُرُونَ إِلَى ٱلْإِبِلِ كَيْفَ خُلِقَتْ ﴿17﴾ وَإِلَى ٱلسَّمَآءِ كَيْفَ رُفِعَتْ ﴿18﴾ وَإِلَى ٱلْجِبَالِ كَيْفَ نُصِبَتْ ﴿19﴾ وَإِلَى ٱلْأَرْضِ كَيْفَ سُطِحَتْ ﴿20﴾</div>
 
 (17) Then do they not look at the camels - how they are created? (18) And at the sky - how it is raised? (19) And at the mountains - how they are erected? (20) And at the earth - how it is spread out?
@@ -3104,9 +2779,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 36:82 · Ya-Sin · scene: space
-
-**Why:** His command, when He wills a thing, is only "Be", and it is.
-**Read with no background:** God only says "Be" and it is.
 
 <div dir="rtl" lang="ar">إِنَّمَآ أَمْرُهُۥٓ إِذَآ أَرَادَ شَيْـًٔا أَن يَقُولَ لَهُۥ كُن فَيَكُونُ ﴿82﴾</div>
 
@@ -3137,9 +2809,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 30:50 · Ar-Rum · scene: green
 
-**Why:** See the traces of Allah's mercy, how He revives the earth after its death.
-**Read with no background:** Rain brings the dead land back to life.
-
 <div dir="rtl" lang="ar">فَٱنظُرْ إِلَىٰٓ ءَاثَٰرِ رَحْمَتِ ٱللَّهِ كَيْفَ يُحْىِ ٱلْأَرْضَ بَعْدَ مَوْتِهَآ ۚ إِنَّ ذَٰلِكَ لَمُحْىِ ٱلْمَوْتَىٰ ۖ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌۭ ﴿50﴾</div>
 
 (50) So observe the effects of the mercy of Allah - how He gives life to the earth after its lifelessness. Indeed, that [same one] will give life to the dead, and He is over all things competent.
@@ -3168,9 +2837,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:68–69 · An-Nahl · scene: fields
 
-**Why:** 68: your Lord inspired the bee; 69 completes it: the drink of varied colours, a healing for people.
-**Read with no background:** The bee and its honey are a sign.
-
 <div dir="rtl" lang="ar">وَأَوْحَىٰ رَبُّكَ إِلَى ٱلنَّحْلِ أَنِ ٱتَّخِذِى مِنَ ٱلْجِبَالِ بُيُوتًۭا وَمِنَ ٱلشَّجَرِ وَمِمَّا يَعْرِشُونَ ﴿68﴾ ثُمَّ كُلِى مِن كُلِّ ٱلثَّمَرَٰتِ فَٱسْلُكِى سُبُلَ رَبِّكِ ذُلُلًۭا ۚ يَخْرُجُ مِنۢ بُطُونِهَا شَرَابٌۭ مُّخْتَلِفٌ أَلْوَٰنُهُۥ فِيهِ شِفَآءٌۭ لِّلنَّاسِ ۗ إِنَّ فِى ذَٰلِكَ لَءَايَةًۭ لِّقَوْمٍۢ يَتَفَكَّرُونَ ﴿69﴾</div>
 
 (68) And your Lord inspired to the bee, "Take for yourself among the mountains, houses, and among the trees and [in] that which they construct. (69) Then eat from all the fruits and follow the ways of your Lord laid down [for you]." There emerges from their bellies a drink, varying in colors, in which there is healing for people. Indeed in that is a sign for a people who give thought.
@@ -3194,9 +2860,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 17:44 · Al-Isra · scene: space
-
-**Why:** The seven heavens and the earth glorify Him; everything glorifies Him, but you do not understand it.
-**Read with no background:** All creation praises God.
 
 <div dir="rtl" lang="ar">تُسَبِّحُ لَهُ ٱلسَّمَٰوَٰتُ ٱلسَّبْعُ وَٱلْأَرْضُ وَمَن فِيهِنَّ ۚ وَإِن مِّن شَىْءٍ إِلَّا يُسَبِّحُ بِحَمْدِهِۦ وَلَٰكِن لَّا تَفْقَهُونَ تَسْبِيحَهُمْ ۗ إِنَّهُۥ كَانَ حَلِيمًا غَفُورًۭا ﴿44﴾</div>
 
@@ -3224,9 +2887,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:70 · Al-Isra
 
-**Why:** We have honoured the children of Adam.
-**Read with no background:** Every human being is honoured.
-
 <div dir="rtl" lang="ar">۞ وَلَقَدْ كَرَّمْنَا بَنِىٓ ءَادَمَ وَحَمَلْنَٰهُمْ فِى ٱلْبَرِّ وَٱلْبَحْرِ وَرَزَقْنَٰهُم مِّنَ ٱلطَّيِّبَٰتِ وَفَضَّلْنَٰهُمْ عَلَىٰ كَثِيرٍۢ مِّمَّنْ خَلَقْنَا تَفْضِيلًۭا ﴿70﴾</div>
 
 (70) And We have certainly honored the children of Adam and carried them on the land and sea and provided for them of the good things and preferred them over much of what We have created, with [definite] preference.
@@ -3251,9 +2911,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 45:13 · Al-Jathiyah · scene: space
-
-**Why:** He has subjected to you all that is in the heavens and earth.
-**Read with no background:** Creation is made to serve us.
 
 <div dir="rtl" lang="ar">وَسَخَّرَ لَكُم مَّا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ جَمِيعًۭا مِّنْهُ ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ ﴿13﴾</div>
 
@@ -3281,9 +2938,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 10:5 · Yunus · scene: space
-
-**Why:** The sun a radiance, the moon a light, with phases to count years.
-**Read with no background:** Sun and moon keep time for us.
 
 <div dir="rtl" lang="ar">هُوَ ٱلَّذِى جَعَلَ ٱلشَّمْسَ ضِيَآءًۭ وَٱلْقَمَرَ نُورًۭا وَقَدَّرَهُۥ مَنَازِلَ لِتَعْلَمُوا۟ عَدَدَ ٱلسِّنِينَ وَٱلْحِسَابَ ۚ مَا خَلَقَ ٱللَّهُ ذَٰلِكَ إِلَّا بِٱلْحَقِّ ۚ يُفَصِّلُ ٱلْءَايَٰتِ لِقَوْمٍۢ يَعْلَمُونَ ﴿5﴾</div>
 
@@ -3313,9 +2967,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 57:3 · Al-Hadid
 
-**Why:** He is the First and the Last, the Outward and the Inward.
-**Read with no background:** God was before all and remains after all.
-
 <div dir="rtl" lang="ar">هُوَ ٱلْأَوَّلُ وَٱلْءَاخِرُ وَٱلظَّٰهِرُ وَٱلْبَاطِنُ ۖ وَهُوَ بِكُلِّ شَىْءٍ عَلِيمٌ ﴿3﴾</div>
 
 (3) He is the First and the Last, the Ascendant and the Intimate, and He is, of all things, Knowing.
@@ -3344,9 +2995,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 78:9–11 · An-Naba · scene: night
 
-**Why:** Sleep made for rest (9), night as a covering (10), day for livelihood (11): one list.
-**Read with no background:** Sleep and night are gifts.
-
 <div dir="rtl" lang="ar">وَجَعَلْنَا نَوْمَكُمْ سُبَاتًۭا ﴿9﴾ وَجَعَلْنَا ٱلَّيْلَ لِبَاسًۭا ﴿10﴾ وَجَعَلْنَا ٱلنَّهَارَ مَعَاشًۭا ﴿11﴾</div>
 
 (9) And made your sleep [a means for] rest (10) And made the night as clothing (11) And made the day for livelihood
@@ -3373,9 +3021,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 82:6–8 · Al-Infitar
-
-**Why:** 6 asks what deceived you about your generous Lord; 7–8 complete it: who created, proportioned and shaped you.
-**Read with no background:** Think of who created you.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلْإِنسَٰنُ مَا غَرَّكَ بِرَبِّكَ ٱلْكَرِيمِ ﴿6﴾ ٱلَّذِى خَلَقَكَ فَسَوَّىٰكَ فَعَدَلَكَ ﴿7﴾ فِىٓ أَىِّ صُورَةٍۢ مَّا شَآءَ رَكَّبَكَ ﴿8﴾</div>
 
@@ -3404,9 +3049,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 95:4–6 · At-Tin
-
-**Why:** 4: created in the best form; 5: then returned to the lowest; 6: except those who believe and do good. One thought.
-**Read with no background:** We were created well; only goodness keeps us there.
 
 <div dir="rtl" lang="ar">لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍۢ ﴿4﴾ ثُمَّ رَدَدْنَٰهُ أَسْفَلَ سَٰفِلِينَ ﴿5﴾ إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍۢ ﴿6﴾</div>
 
@@ -3438,9 +3080,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:21–22 · Al-Baqarah · scene: sea
 
-**Why:** Worship your Lord who created you (21), who made the earth a bed and the sky a canopy and sent rain (22).
-**Read with no background:** The Creator provided the earth, the sky and the rain.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلنَّاسُ ٱعْبُدُوا۟ رَبَّكُمُ ٱلَّذِى خَلَقَكُمْ وَٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ ﴿21﴾ ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ فِرَٰشًۭا وَٱلسَّمَآءَ بِنَآءًۭ وَأَنزَلَ مِنَ ٱلسَّمَآءِ مَآءًۭ فَأَخْرَجَ بِهِۦ مِنَ ٱلثَّمَرَٰتِ رِزْقًۭا لَّكُمْ ۖ فَلَا تَجْعَلُوا۟ لِلَّهِ أَندَادًۭا وَأَنتُمْ تَعْلَمُونَ ﴿22﴾</div>
 
 (21) O mankind, worship your Lord, who created you and those before you, that you may become righteous - (22) [He] who made for you the earth a bed [spread out] and the sky a ceiling and sent down from the sky, rain and brought forth thereby fruits as provision for you. So do not attribute to Allah equals while you know [that there is nothing similar to Him].
@@ -3462,9 +3101,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 10:6 · Yunus · scene: night
-
-**Why:** In the alternation of night and day, and all that Allah created, are signs.
-**Read with no background:** Night and day are signs.
 
 <div dir="rtl" lang="ar">إِنَّ فِى ٱخْتِلَٰفِ ٱلَّيْلِ وَٱلنَّهَارِ وَمَا خَلَقَ ٱللَّهُ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَّقُونَ ﴿6﴾</div>
 
@@ -3496,9 +3132,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 13:28 · Ar-Rad
 
-**Why:** In the remembrance of Allah hearts find rest.
-**Read with no background:** Hearts find peace in remembering God.
-
 <div dir="rtl" lang="ar">ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ ﴿28﴾</div>
 
 (28) Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured."
@@ -3529,11 +3162,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:186 · Al-Baqarah · scene: night
 
-> ⚑ Inside a flagged range: rulings: retaliation, bequests, fasting, Hajj.
-
-**Why:** Flagged (fasting range) but stands alone: I am near; I answer the call of the caller.
-**Read with no background:** God is near and answers prayer.
-
 <div dir="rtl" lang="ar">وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ ﴿186﴾</div>
 
 (186) And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.
@@ -3555,9 +3183,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 40:60 · Ghafir
-
-**Why:** Call upon Me, I will respond. Closes on a warning to the arrogant; Hassan to judge the close.
-**Read with no background:** Pray, and you will be answered.
 
 <div dir="rtl" lang="ar">وَقَالَ رَبُّكُمُ ٱدْعُونِىٓ أَسْتَجِبْ لَكُمْ ۚ إِنَّ ٱلَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِى سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ ﴿60﴾</div>
 
@@ -3582,11 +3207,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 33:41–42 · Al-Ahzab · scene: dawn
-
-> ⚑ Inside a flagged range: the Prophet's household and rulings.
-
-**Why:** Flagged (household range) but general: remember Allah much (41), glorify Him morning and evening (42).
-**Read with no background:** Remember God often, morning and evening.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱذْكُرُوا۟ ٱللَّهَ ذِكْرًۭا كَثِيرًۭا ﴿41﴾ وَسَبِّحُوهُ بُكْرَةًۭ وَأَصِيلًا ﴿42﴾</div>
 
@@ -3616,9 +3236,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 29:45 · Al-Ankabut
 
-**Why:** Prayer restrains from indecency and wrong; the remembrance of Allah is greater.
-**Read with no background:** Prayer keeps us from wrong.
-
 <div dir="rtl" lang="ar">ٱتْلُ مَآ أُوحِىَ إِلَيْكَ مِنَ ٱلْكِتَٰبِ وَأَقِمِ ٱلصَّلَوٰةَ ۖ إِنَّ ٱلصَّلَوٰةَ تَنْهَىٰ عَنِ ٱلْفَحْشَآءِ وَٱلْمُنكَرِ ۗ وَلَذِكْرُ ٱللَّهِ أَكْبَرُ ۗ وَٱللَّهُ يَعْلَمُ مَا تَصْنَعُونَ ﴿45﴾</div>
 
 (45) Recite, [O Muhammad], what has been revealed to you of the Book and establish prayer. Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater. And Allah knows that which you do.
@@ -3644,9 +3261,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 7:55–56 · Al-Araf
 
-**Why:** 55: call upon your Lord humbly and privately; 56: do not corrupt the earth, call Him in fear and hope; His mercy is near.
-**Read with no background:** Pray humbly; God's mercy is near.
-
 <div dir="rtl" lang="ar">ٱدْعُوا۟ رَبَّكُمْ تَضَرُّعًۭا وَخُفْيَةً ۚ إِنَّهُۥ لَا يُحِبُّ ٱلْمُعْتَدِينَ ﴿55﴾ وَلَا تُفْسِدُوا۟ فِى ٱلْأَرْضِ بَعْدَ إِصْلَٰحِهَا وَٱدْعُوهُ خَوْفًۭا وَطَمَعًا ۚ إِنَّ رَحْمَتَ ٱللَّهِ قَرِيبٌۭ مِّنَ ٱلْمُحْسِنِينَ ﴿56﴾</div>
 
 (55) Call upon your Lord in humility and privately; indeed, He does not like transgressors. (56) And cause not corruption upon the earth after its reformation. And invoke Him in fear and aspiration. Indeed, the mercy of Allah is near to the doers of good.
@@ -3664,9 +3278,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 7:205 · Al-Araf · scene: dawn
-
-**Why:** Remember your Lord within yourself, humbly, morning and evening.
-**Read with no background:** Remember God quietly, morning and evening.
 
 <div dir="rtl" lang="ar">وَٱذْكُر رَّبَّكَ فِى نَفْسِكَ تَضَرُّعًۭا وَخِيفَةًۭ وَدُونَ ٱلْجَهْرِ مِنَ ٱلْقَوْلِ بِٱلْغُدُوِّ وَٱلْءَاصَالِ وَلَا تَكُن مِّنَ ٱلْغَٰفِلِينَ ﴿205﴾</div>
 
@@ -3696,9 +3307,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 6:162–163 · Al-Anam
 
-**Why:** 162: my prayer, my sacrifice, my life and my death are for Allah; 163 completes it: no partner, and I am the first to submit.
-**Read with no background:** All of my life is for God.
-
 <div dir="rtl" lang="ar">قُلْ إِنَّ صَلَاتِى وَنُسُكِى وَمَحْيَاىَ وَمَمَاتِى لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ ﴿162﴾ لَا شَرِيكَ لَهُۥ ۖ وَبِذَٰلِكَ أُمِرْتُ وَأَنَا۠ أَوَّلُ ٱلْمُسْلِمِينَ ﴿163﴾</div>
 
 (162) Say, "Indeed, my prayer, my rites of sacrifice, my living and my dying are for Allah, Lord of the worlds. (163) No partner has He. And this I have been commanded, and I am the first [among you] of the Muslims."
@@ -3725,9 +3333,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 73:8 · Al-Muzzammil · scene: night
-
-**Why:** Remember the name of your Lord and devote yourself to Him.
-**Read with no background:** Devote yourself to God.
 
 <div dir="rtl" lang="ar">وَٱذْكُرِ ٱسْمَ رَبِّكَ وَتَبَتَّلْ إِلَيْهِ تَبْتِيلًۭا ﴿8﴾</div>
 
@@ -3758,9 +3363,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 51:56 · Adh-Dhariyat
 
-**Why:** I created jinn and mankind only to worship Me.
-**Read with no background:** We were created to worship.
-
 <div dir="rtl" lang="ar">وَمَا خَلَقْتُ ٱلْجِنَّ وَٱلْإِنسَ إِلَّا لِيَعْبُدُونِ ﴿56﴾</div>
 
 (56) And I did not create the jinn and mankind except to worship Me.
@@ -3787,9 +3389,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 23:1–2 · Al-Muminun
-
-**Why:** Successful are the believers (1), who are humble in their prayer (2). The list continues, but 1–2 is complete.
-**Read with no background:** Success is humble prayer.
 
 <div dir="rtl" lang="ar">قَدْ أَفْلَحَ ٱلْمُؤْمِنُونَ ﴿1﴾ ٱلَّذِينَ هُمْ فِى صَلَاتِهِمْ خَٰشِعُونَ ﴿2﴾</div>
 
@@ -3819,9 +3418,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 94:7–8 · Ash-Sharh
 
-**Why:** When you are free, stand in devotion (7), and to your Lord turn your longing (8).
-**Read with no background:** When your work is done, turn to God.
-
 <div dir="rtl" lang="ar">فَإِذَا فَرَغْتَ فَٱنصَبْ ﴿7﴾ وَإِلَىٰ رَبِّكَ فَٱرْغَب ﴿8﴾</div>
 
 (7) So when you have finished [your duties], then stand up [for worship]. (8) And to your Lord direct [your] longing.
@@ -3850,9 +3446,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 7:180 · Al-Araf
 
-**Why:** The best names belong to Allah, so call Him by them.
-**Read with no background:** Call on God by His beautiful names.
-
 <div dir="rtl" lang="ar">وَلِلَّهِ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ فَٱدْعُوهُ بِهَا ۖ وَذَرُوا۟ ٱلَّذِينَ يُلْحِدُونَ فِىٓ أَسْمَٰٓئِهِۦ ۚ سَيُجْزَوْنَ مَا كَانُوا۟ يَعْمَلُونَ ﴿180﴾</div>
 
 (180) And to Allah belong the best names, so invoke Him by them. And leave [the company of] those who practice deviation concerning His names. They will be recompensed for what they have been doing.
@@ -3875,9 +3468,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 59:22 · Al-Hashr
-
-**Why:** He is Allah, Knower of the unseen and the witnessed, the Entirely and Especially Merciful. The first of the three names-ayat, complete alone.
-**Read with no background:** God knows the seen and unseen, and is the Merciful.
 
 <div dir="rtl" lang="ar">هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ۖ عَٰلِمُ ٱلْغَيْبِ وَٱلشَّهَٰدَةِ ۖ هُوَ ٱلرَّحْمَٰنُ ٱلرَّحِيمُ ﴿22﴾</div>
 
@@ -3914,9 +3504,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 59:24 · Al-Hashr
 
-**Why:** The Creator, the Inventor, the Fashioner; His are the best names; all in the heavens and earth glorify Him. Complete alone.
-**Read with no background:** God the Creator, whom all creation praises.
-
 <div dir="rtl" lang="ar">هُوَ ٱللَّهُ ٱلْخَٰلِقُ ٱلْبَارِئُ ٱلْمُصَوِّرُ ۖ لَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ يُسَبِّحُ لَهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ ﴿24﴾</div>
 
 (24) He is Allah, the Creator, the Inventor, the Fashioner; to Him belong the best names. Whatever is in the heavens and earth is exalting Him. And He is the Exalted in Might, the Wise.
@@ -3944,9 +3531,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 17:110 · Al-Isra
-
-**Why:** Call Him Allah or the Most Merciful; to Him belong the best names. Neither loud nor silent.
-**Read with no background:** God has many beautiful names.
 
 <div dir="rtl" lang="ar">قُلِ ٱدْعُوا۟ ٱللَّهَ أَوِ ٱدْعُوا۟ ٱلرَّحْمَٰنَ ۖ أَيًّۭا مَّا تَدْعُوا۟ فَلَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ وَلَا تَجْهَرْ بِصَلَاتِكَ وَلَا تُخَافِتْ بِهَا وَٱبْتَغِ بَيْنَ ذَٰلِكَ سَبِيلًۭا ﴿110﴾</div>
 
@@ -3976,11 +3560,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:201 · Al-Baqarah
 
-> ⚑ Inside a flagged range: rulings: retaliation, bequests, fasting, Hajj.
-
-**Why:** Flagged (Hajj range) but the best-known duʿāʾ: good in this world and the next.
-**Read with no background:** A prayer for good in this life and the next.
-
 <div dir="rtl" lang="ar">وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ ﴿201﴾</div>
 
 (201) But among them is he who says, "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."
@@ -4007,9 +3586,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 3:8 · Aal-i-Imran
-
-**Why:** Our Lord, do not let our hearts deviate after You guided us.
-**Read with no background:** A prayer to stay guided.
 
 <div dir="rtl" lang="ar">رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ ٱلْوَهَّابُ ﴿8﴾</div>
 
@@ -4041,9 +3617,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 14:40–41 · Ibrahim
 
-**Why:** Ibrahim's prayer: for himself and his descendants to pray (40), and forgiveness for himself, his parents and the believers (41).
-**Read with no background:** A prayer for family and forgiveness.
-
 <div dir="rtl" lang="ar">رَبِّ ٱجْعَلْنِى مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِى ۚ رَبَّنَا وَتَقَبَّلْ دُعَآءِ ﴿40﴾ رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ ﴿41﴾</div>
 
 (40) My Lord, make me an establisher of prayer, and [many] from my descendants. Our Lord, and accept my supplication. (41) Our Lord, forgive me and my parents and the believers the Day the account is established."
@@ -4073,9 +3646,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 25:74 · Al-Furqan
 
-**Why:** Grant us from our spouses and children comfort of our eyes.
-**Read with no background:** A prayer for a happy family.
-
 <div dir="rtl" lang="ar">وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا ﴿74﴾</div>
 
 (74) And those who say, "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous."
@@ -4102,9 +3672,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 18:10 · Al-Kahf
-
-**Why:** The youths of the cave: Our Lord, grant us mercy and set right our affair.
-**Read with no background:** A prayer for mercy and guidance.
 
 <div dir="rtl" lang="ar">إِذْ أَوَى ٱلْفِتْيَةُ إِلَى ٱلْكَهْفِ فَقَالُوا۟ رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحْمَةًۭ وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًۭا ﴿10﴾</div>
 
@@ -4134,9 +3701,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 21:87–88 · Al-Anbya · scene: sea
 
-**Why:** Yunus in the darkness (87), and We answered him and saved him; so We save the believers (88). The second gives the answer. "Thought that We would not decree upon him" can be misread without tafsir; Hassan to judge.
-**Read with no background:** Even from the deepest darkness, prayer is answered.
-
 <div dir="rtl" lang="ar">وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبًۭا فَظَنَّ أَن لَّن نَّقْدِرَ عَلَيْهِ فَنَادَىٰ فِى ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ ﴿87﴾ فَٱسْتَجَبْنَا لَهُۥ وَنَجَّيْنَٰهُ مِنَ ٱلْغَمِّ ۚ وَكَذَٰلِكَ نُۨجِى ٱلْمُؤْمِنِينَ ﴿88﴾</div>
 
 (87) And [mention] the man of the fish, when he went off in anger and thought that We would not decree [anything] upon him. And he called out within the darknesses, "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers." (88) So We responded to him and saved him from the distress. And thus do We save the believers.
@@ -4154,9 +3718,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 62:10 · Al-Jumuah
-
-**Why:** After the prayer, spread through the land, seek bounty, and remember Allah much. A ruling's close, but general.
-**Read with no background:** After prayer, go out and work, remembering God.
 
 <div dir="rtl" lang="ar">فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًۭا لَّعَلَّكُمْ تُفْلِحُونَ ﴿10﴾</div>
 
@@ -4187,9 +3748,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:36 · Al-Isra
 
-**Why:** Do not follow what you have no knowledge of; hearing, sight and heart will be asked.
-**Read with no background:** Do not speak about what you do not know.
-
 <div dir="rtl" lang="ar">وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِۦ عِلْمٌ ۚ إِنَّ ٱلسَّمْعَ وَٱلْبَصَرَ وَٱلْفُؤَادَ كُلُّ أُو۟لَٰٓئِكَ كَانَ عَنْهُ مَسْـُٔولًۭا ﴿36﴾</div>
 
 (36) And do not pursue that of which you have no knowledge. Indeed, the hearing, the sight and the heart - about all those [one] will be questioned.
@@ -4211,9 +3769,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 20:114 · Ta-Ha
-
-**Why:** Opens addressed to the Prophet ﷺ about the revelation; closes "My Lord, increase me in knowledge". Hassan to judge the opening.
-**Read with no background:** Ask God to increase your knowledge.
 
 <div dir="rtl" lang="ar">فَتَعَٰلَى ٱللَّهُ ٱلْمَلِكُ ٱلْحَقُّ ۗ وَلَا تَعْجَلْ بِٱلْقُرْءَانِ مِن قَبْلِ أَن يُقْضَىٰٓ إِلَيْكَ وَحْيُهُۥ ۖ وَقُل رَّبِّ زِدْنِى عِلْمًۭا ﴿114﴾</div>
 
@@ -4240,9 +3795,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 96:1–5 · Al-Alaq
 
-**Why:** The first revelation: read, who taught by the pen, taught man what he did not know. Five ayat, one passage.
-**Read with no background:** Read: God taught us what we did not know.
-
 <div dir="rtl" lang="ar">ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ ﴿1﴾ خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ ﴿2﴾ ٱقْرَأْ وَرَبُّكَ ٱلْأَكْرَمُ ﴿3﴾ ٱلَّذِى عَلَّمَ بِٱلْقَلَمِ ﴿4﴾ عَلَّمَ ٱلْإِنسَٰنَ مَا لَمْ يَعْلَمْ ﴿5﴾</div>
 
 (1) Recite in the name of your Lord who created - (2) Created man from a clinging substance. (3) Recite, and your Lord is the most Generous - (4) Who taught by the pen - (5) Taught man that which he knew not.
@@ -4268,9 +3820,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 55:1–4 · Ar-Rahman
-
-**Why:** The Most Merciful taught the Quran, created man, taught him speech: one opening.
-**Read with no background:** The Merciful taught us to speak.
 
 <div dir="rtl" lang="ar">ٱلرَّحْمَٰنُ ﴿1﴾ عَلَّمَ ٱلْقُرْءَانَ ﴿2﴾ خَلَقَ ٱلْإِنسَٰنَ ﴿3﴾ عَلَّمَهُ ٱلْبَيَانَ ﴿4﴾</div>
 
@@ -4302,9 +3851,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:269 · Al-Baqarah
 
-**Why:** Whoever is given wisdom has been given much good.
-**Read with no background:** Wisdom is a great gift.
-
 <div dir="rtl" lang="ar">يُؤْتِى ٱلْحِكْمَةَ مَن يَشَآءُ ۚ وَمَن يُؤْتَ ٱلْحِكْمَةَ فَقَدْ أُوتِىَ خَيْرًۭا كَثِيرًۭا ۗ وَمَا يَذَّكَّرُ إِلَّآ أُو۟لُوا۟ ٱلْأَلْبَٰبِ ﴿269﴾</div>
 
 (269) He gives wisdom to whom He wills, and whoever has been given wisdom has certainly been given much good. And none will remember except those of understanding.
@@ -4330,9 +3876,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 39:9 · Az-Zumar · scene: night
 
-**Why:** Are those who know equal to those who do not know? Opens with night prayer.
-**Read with no background:** Knowledge makes a difference.
-
 <div dir="rtl" lang="ar">أَمَّنْ هُوَ قَٰنِتٌ ءَانَآءَ ٱلَّيْلِ سَاجِدًۭا وَقَآئِمًۭا يَحْذَرُ ٱلْءَاخِرَةَ وَيَرْجُوا۟ رَحْمَةَ رَبِّهِۦ ۗ قُلْ هَلْ يَسْتَوِى ٱلَّذِينَ يَعْلَمُونَ وَٱلَّذِينَ لَا يَعْلَمُونَ ۗ إِنَّمَا يَتَذَكَّرُ أُو۟لُوا۟ ٱلْأَلْبَٰبِ ﴿9﴾</div>
 
 (9) Is one who is devoutly obedient during periods of the night, prostrating and standing [in prayer], fearing the Hereafter and hoping for the mercy of his Lord, [like one who does not]? Say, "Are those who know equal to those who do not know?" Only they will remember [who are] people of understanding.
@@ -4355,9 +3898,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 39:18 · Az-Zumar
-
-**Why:** Those who listen and follow the best of it.
-**Read with no background:** Listen, and follow what is best.
 
 <div dir="rtl" lang="ar">ٱلَّذِينَ يَسْتَمِعُونَ ٱلْقَوْلَ فَيَتَّبِعُونَ أَحْسَنَهُۥٓ ۚ أُو۟لَٰٓئِكَ ٱلَّذِينَ هَدَىٰهُمُ ٱللَّهُ ۖ وَأُو۟لَٰٓئِكَ هُمْ أُو۟لُوا۟ ٱلْأَلْبَٰبِ ﴿18﴾</div>
 
@@ -4390,9 +3930,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 38:29 · Sad
 
-**Why:** A blessed Book sent down so that they reflect on its verses.
-**Read with no background:** The Quran is to be reflected on.
-
 <div dir="rtl" lang="ar">كِتَٰبٌ أَنزَلْنَٰهُ إِلَيْكَ مُبَٰرَكٌۭ لِّيَدَّبَّرُوٓا۟ ءَايَٰتِهِۦ وَلِيَتَذَكَّرَ أُو۟لُوا۟ ٱلْأَلْبَٰبِ ﴿29﴾</div>
 
 (29) [This is] a blessed Book which We have revealed to you, [O Muhammad], that they might reflect upon its verses and that those of understanding would be reminded.
@@ -4422,9 +3959,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 54:17 · Al-Qamar
 
-**Why:** We have made the Quran easy to remember; is there anyone who will remember?
-**Read with no background:** The Quran is easy to learn.
-
 <div dir="rtl" lang="ar">وَلَقَدْ يَسَّرْنَا ٱلْقُرْءَانَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍۢ ﴿17﴾</div>
 
 (17) And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?
@@ -4452,9 +3986,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 10:57 · Yunus
-
-**Why:** Instruction from your Lord and healing for what is in the hearts.
-**Read with no background:** The Quran heals hearts.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلنَّاسُ قَدْ جَآءَتْكُم مَّوْعِظَةٌۭ مِّن رَّبِّكُمْ وَشِفَآءٌۭ لِّمَا فِى ٱلصُّدُورِ وَهُدًۭى وَرَحْمَةٌۭ لِّلْمُؤْمِنِينَ ﴿57﴾</div>
 
@@ -4485,9 +4016,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 17:82 · Al-Isra
 
-**Why:** We send down of the Quran what is healing and mercy.
-**Read with no background:** The Quran is a healing and a mercy.
-
 <div dir="rtl" lang="ar">وَنُنَزِّلُ مِنَ ٱلْقُرْءَانِ مَا هُوَ شِفَآءٌۭ وَرَحْمَةٌۭ لِّلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ ٱلظَّٰلِمِينَ إِلَّا خَسَارًۭا ﴿82﴾</div>
 
 (82) And We send down of the Qur'an that which is healing and mercy for the believers, but it does not increase the wrongdoers except in loss.
@@ -4512,9 +4040,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 91:7–10 · Ash-Shams
-
-**Why:** By the soul and Who shaped it (7), inspired it with its wickedness and its righteousness (8); successful who purifies it (9), lost who corrupts it (10). One thought.
-**Read with no background:** Whoever purifies his soul succeeds.
 
 <div dir="rtl" lang="ar">وَنَفْسٍۢ وَمَا سَوَّىٰهَا ﴿7﴾ فَأَلْهَمَهَا فُجُورَهَا وَتَقْوَىٰهَا ﴿8﴾ قَدْ أَفْلَحَ مَن زَكَّىٰهَا ﴿9﴾ وَقَدْ خَابَ مَن دَسَّىٰهَا ﴿10﴾</div>
 
@@ -4546,9 +4071,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 18:23–24 · Al-Kahf
 
-**Why:** Never say "I will do it tomorrow" (23) without "if Allah wills" (24). The second completes the first.
-**Read with no background:** Say "God willing" about tomorrow.
-
 <div dir="rtl" lang="ar">وَلَا تَقُولَنَّ لِشَا۟ىْءٍ إِنِّى فَاعِلٌۭ ذَٰلِكَ غَدًا ﴿23﴾ إِلَّآ أَن يَشَآءَ ٱللَّهُ ۚ وَٱذْكُر رَّبَّكَ إِذَا نَسِيتَ وَقُلْ عَسَىٰٓ أَن يَهْدِيَنِ رَبِّى لِأَقْرَبَ مِنْ هَٰذَا رَشَدًۭا ﴿24﴾</div>
 
 (23) And never say of anything, "Indeed, I will do that tomorrow," (24) Except [when adding], "If Allah wills." And remember your Lord when you forget [it] and say, "Perhaps my Lord will guide me to what is nearer than this to right conduct."
@@ -4572,9 +4094,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 112:1–4 · Al-Ikhlas
 
-**Why:** The whole surah of sincerity, four ayat.
-**Read with no background:** God is One.
-
 <div dir="rtl" lang="ar">قُلْ هُوَ ٱللَّهُ أَحَدٌ ﴿1﴾ ٱللَّهُ ٱلصَّمَدُ ﴿2﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿3﴾ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ﴿4﴾</div>
 
 (1) Say, "He is Allah, [who is] One, (2) Allah, the Eternal Refuge. (3) He neither begets nor is born, (4) Nor is there to Him any equivalent."
@@ -4592,9 +4111,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 42:11 · Ash-Shura
-
-**Why:** There is nothing like unto Him; He is the Hearing, the Seeing.
-**Read with no background:** Nothing is like God.
 
 <div dir="rtl" lang="ar">فَاطِرُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ جَعَلَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا وَمِنَ ٱلْأَنْعَٰمِ أَزْوَٰجًۭا ۖ يَذْرَؤُكُمْ فِيهِ ۚ لَيْسَ كَمِثْلِهِۦ شَىْءٌۭ ۖ وَهُوَ ٱلسَّمِيعُ ٱلْبَصِيرُ ﴿11﴾</div>
 
@@ -4622,9 +4138,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 6:103 · Al-Anam
-
-**Why:** Vision does not perceive Him, but He perceives all vision.
-**Read with no background:** God sees all, though no eye sees Him.
 
 <div dir="rtl" lang="ar">لَّا تُدْرِكُهُ ٱلْأَبْصَٰرُ وَهُوَ يُدْرِكُ ٱلْأَبْصَٰرَ ۖ وَهُوَ ٱللَّطِيفُ ٱلْخَبِيرُ ﴿103﴾</div>
 
@@ -4654,9 +4167,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 59:18–19 · Al-Hashr
 
-**Why:** 18: let every soul look to what it has sent ahead for tomorrow; 19: do not be like those who forgot Allah.
-**Read with no background:** Think about what you are preparing for tomorrow.
-
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَلْتَنظُرْ نَفْسٌۭ مَّا قَدَّمَتْ لِغَدٍۢ ۖ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ خَبِيرٌۢ بِمَا تَعْمَلُونَ ﴿18﴾ وَلَا تَكُونُوا۟ كَٱلَّذِينَ نَسُوا۟ ٱللَّهَ فَأَنسَىٰهُمْ أَنفُسَهُمْ ۚ أُو۟لَٰٓئِكَ هُمُ ٱلْفَٰسِقُونَ ﴿19﴾</div>
 
 (18) O you who have believed, fear Allah. And let every soul look to what it has put forth for tomorrow - and fear Allah. Indeed, Allah is Acquainted with what you do. (19) And be not like those who forgot Allah, so He made them forget themselves. Those are the defiantly disobedient.
@@ -4685,9 +4195,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 22:46 · Al-Hajj
 
-**Why:** It is not the eyes that are blind, but the hearts in the breasts.
-**Read with no background:** True blindness is of the heart.
-
 <div dir="rtl" lang="ar">أَفَلَمْ يَسِيرُوا۟ فِى ٱلْأَرْضِ فَتَكُونَ لَهُمْ قُلُوبٌۭ يَعْقِلُونَ بِهَآ أَوْ ءَاذَانٌۭ يَسْمَعُونَ بِهَا ۖ فَإِنَّهَا لَا تَعْمَى ٱلْأَبْصَٰرُ وَلَٰكِن تَعْمَى ٱلْقُلُوبُ ٱلَّتِى فِى ٱلصُّدُورِ ﴿46﴾</div>
 
 (46) So have they not traveled through the earth and have hearts by which to reason and ears by which to hear? For indeed, it is not eyes that are blinded, but blinded are the hearts which are within the breasts.
@@ -4714,9 +4221,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 22:37 · Al-Hajj
-
-**Why:** Neither the meat nor the blood reaches Allah, but your piety does. Its setting is the sacrifice; the meaning is general.
-**Read with no background:** What reaches God is sincerity, not the show.
 
 <div dir="rtl" lang="ar">لَن يَنَالَ ٱللَّهَ لُحُومُهَا وَلَا دِمَآؤُهَا وَلَٰكِن يَنَالُهُ ٱلتَّقْوَىٰ مِنكُمْ ۚ كَذَٰلِكَ سَخَّرَهَا لَكُمْ لِتُكَبِّرُوا۟ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمْ ۗ وَبَشِّرِ ٱلْمُحْسِنِينَ ﴿37﴾</div>
 
@@ -4745,9 +4249,6 @@ anchor alone), change anything you disagree with, then run
 ## Hope & ease
 
 ### 94:5–6 · Ash-Sharh · scene: dawn
-
-**Why:** With hardship comes ease (5), with hardship comes ease (6): the repetition is the message.
-**Read with no background:** After hardship comes ease.
 
 <div dir="rtl" lang="ar">فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿5﴾ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا ﴿6﴾</div>
 
@@ -4778,9 +4279,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 16:97 · An-Nahl
 
-**Why:** Whoever does good, man or woman, with faith, We give a good life.
-**Read with no background:** Goodness leads to a good life.
-
 <div dir="rtl" lang="ar">مَنْ عَمِلَ صَٰلِحًۭا مِّن ذَكَرٍ أَوْ أُنثَىٰ وَهُوَ مُؤْمِنٌۭ فَلَنُحْيِيَنَّهُۥ حَيَوٰةًۭ طَيِّبَةًۭ ۖ وَلَنَجْزِيَنَّهُمْ أَجْرَهُم بِأَحْسَنِ مَا كَانُوا۟ يَعْمَلُونَ ﴿97﴾</div>
 
 (97) Whoever does righteousness, whether male or female, while he is a believer - We will surely cause him to live a good life, and We will surely give them their reward [in the Hereafter] according to the best of what they used to do.
@@ -4803,9 +4301,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 10:62 · Yunus
-
-**Why:** The allies of Allah: no fear upon them, nor will they grieve.
-**Read with no background:** Those close to God have nothing to fear.
 
 <div dir="rtl" lang="ar">أَلَآ إِنَّ أَوْلِيَآءَ ٱللَّهِ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ ﴿62﴾</div>
 
@@ -4834,9 +4329,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 29:69 · Al-Ankabut
-
-**Why:** Those who strive for Us, We will guide them to Our ways.
-**Read with no background:** Whoever strives toward God is guided.
 
 <div dir="rtl" lang="ar">وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ ﴿69﴾</div>
 
@@ -4867,9 +4359,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 18:46 · Al-Kahf · scene: green
 
-**Why:** Wealth and children are adornment; the lasting good deeds are better.
-**Read with no background:** Good deeds outlast everything else.
-
 <div dir="rtl" lang="ar">ٱلْمَالُ وَٱلْبَنُونَ زِينَةُ ٱلْحَيَوٰةِ ٱلدُّنْيَا ۖ وَٱلْبَٰقِيَٰتُ ٱلصَّٰلِحَٰتُ خَيْرٌ عِندَ رَبِّكَ ثَوَابًۭا وَخَيْرٌ أَمَلًۭا ﴿46﴾</div>
 
 (46) Wealth and children are [but] adornment of the worldly life. But the enduring good deeds are better to your Lord for reward and better for [one's] hope.
@@ -4897,9 +4386,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 87:14–17 · Al-Ala
-
-**Why:** Successful who purifies himself (14), remembers and prays (15); you prefer this life (16), but the hereafter is better and lasting (17).
-**Read with no background:** What lasts is better than what passes.
 
 <div dir="rtl" lang="ar">قَدْ أَفْلَحَ مَن تَزَكَّىٰ ﴿14﴾ وَذَكَرَ ٱسْمَ رَبِّهِۦ فَصَلَّىٰ ﴿15﴾ بَلْ تُؤْثِرُونَ ٱلْحَيَوٰةَ ٱلدُّنْيَا ﴿16﴾ وَٱلْءَاخِرَةُ خَيْرٌۭ وَأَبْقَىٰٓ ﴿17﴾</div>
 
@@ -4930,9 +4416,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 89:27–30 · Al-Fajr · scene: dawn
 
-**Why:** O soul at peace, return to your Lord well-pleased and pleasing; enter among My servants and My garden. 27–30 is one address.
-**Read with no background:** A soul at peace returns to its Lord.
-
 <div dir="rtl" lang="ar">يَٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ ﴿27﴾ ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةًۭ مَّرْضِيَّةًۭ ﴿28﴾ فَٱدْخُلِى فِى عِبَٰدِى ﴿29﴾ وَٱدْخُلِى جَنَّتِى ﴿30﴾</div>
 
 (27) [To the righteous it will be said], "O reassured soul, (28) Return to your Lord, well-pleased and pleasing [to Him], (29) And enter among My [righteous] servants (30) And enter My Paradise."
@@ -4961,9 +4444,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 92:5–7 · Al-Layl
-
-**Why:** Who gives and is mindful (5), believes in the best (6): We ease him toward ease (7).
-**Read with no background:** Generosity is met with ease.
 
 <div dir="rtl" lang="ar">فَأَمَّا مَنْ أَعْطَىٰ وَٱتَّقَىٰ ﴿5﴾ وَصَدَّقَ بِٱلْحُسْنَىٰ ﴿6﴾ فَسَنُيَسِّرُهُۥ لِلْيُسْرَىٰ ﴿7﴾</div>
 
@@ -4994,9 +4474,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 79:40–41 · An-Naziat
 
-**Why:** Whoever feared standing before his Lord and restrained his soul (40): Paradise is the refuge (41).
-**Read with no background:** Self-restraint leads to Paradise.
-
 <div dir="rtl" lang="ar">وَأَمَّا مَنْ خَافَ مَقَامَ رَبِّهِۦ وَنَهَى ٱلنَّفْسَ عَنِ ٱلْهَوَىٰ ﴿40﴾ فَإِنَّ ٱلْجَنَّةَ هِىَ ٱلْمَأْوَىٰ ﴿41﴾</div>
 
 (40) But as for he who feared the position of his Lord and prevented the soul from [unlawful] inclination, (41) Then indeed, Paradise will be [his] refuge.
@@ -5026,9 +4503,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 6:160 · Al-Anam
 
-**Why:** A good deed is rewarded ten times; a bad one only with its like.
-**Read with no background:** Good is multiplied; bad is not.
-
 <div dir="rtl" lang="ar">مَن جَآءَ بِٱلْحَسَنَةِ فَلَهُۥ عَشْرُ أَمْثَالِهَا ۖ وَمَن جَآءَ بِٱلسَّيِّئَةِ فَلَا يُجْزَىٰٓ إِلَّا مِثْلَهَا وَهُمْ لَا يُظْلَمُونَ ﴿160﴾</div>
 
 (160) Whoever comes [on the Day of Judgement] with a good deed will have ten times the like thereof [to his credit], and whoever comes with an evil deed will not be recompensed except the like thereof; and they will not be wronged.
@@ -5052,9 +4526,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 55:26–27 · Ar-Rahman
-
-**Why:** All on earth perishes (26), and the Face of your Lord remains (27).
-**Read with no background:** Only God remains.
 
 <div dir="rtl" lang="ar">كُلُّ مَنْ عَلَيْهَا فَانٍۢ ﴿26﴾ وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو ٱلْجَلَٰلِ وَٱلْإِكْرَامِ ﴿27﴾</div>
 
@@ -5084,9 +4555,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 67:2 · Al-Mulk
 
-**Why:** He created death and life to test which of you is best in deed.
-**Read with no background:** Life is a chance to do our best.
-
 <div dir="rtl" lang="ar">ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًۭا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ ﴿2﴾</div>
 
 (2) [He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving -
@@ -5115,9 +4583,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 11:114 · Hud · scene: dawn
 
-**Why:** Prayer at the ends of the day; good deeds remove bad ones.
-**Read with no background:** Good deeds wipe away bad ones.
-
 <div dir="rtl" lang="ar">وَأَقِمِ ٱلصَّلَوٰةَ طَرَفَىِ ٱلنَّهَارِ وَزُلَفًۭا مِّنَ ٱلَّيْلِ ۚ إِنَّ ٱلْحَسَنَٰتِ يُذْهِبْنَ ٱلسَّيِّـَٔاتِ ۚ ذَٰلِكَ ذِكْرَىٰ لِلذَّٰكِرِينَ ﴿114﴾</div>
 
 (114) And establish prayer at the two ends of the day and at the approach of the night. Indeed, good deeds do away with misdeeds. That is a reminder for those who remember.
@@ -5144,11 +4609,6 @@ anchor alone), change anything you disagree with, then run
 
 ### 2:148 · Al-Baqarah
 
-> ⚑ Inside a flagged range: Ibrahim's house, the People of the Book, the change of qiblah.
-
-**Why:** Flagged (qiblah range) but stands alone: each has a direction; race to what is good.
-**Read with no background:** Race each other in doing good.
-
 <div dir="rtl" lang="ar">وَلِكُلٍّۢ وِجْهَةٌ هُوَ مُوَلِّيهَا ۖ فَٱسْتَبِقُوا۟ ٱلْخَيْرَٰتِ ۚ أَيْنَ مَا تَكُونُوا۟ يَأْتِ بِكُمُ ٱللَّهُ جَمِيعًا ۚ إِنَّ ٱللَّهَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌۭ ﴿148﴾</div>
 
 (148) For each [religious following] is a direction toward which it faces. So race to [all that is] good. Wherever you may be, Allah will bring you forth [for judgement] all together. Indeed, Allah is over all things competent.
@@ -5171,11 +4631,6 @@ anchor alone), change anything you disagree with, then run
 </details>
 
 ### 2:195 · Al-Baqarah
-
-> ⚑ Inside a flagged range: rulings: retaliation, bequests, fasting, Hajj.
-
-**Why:** Flagged (spending in Allah's cause): do good; Allah loves the doers of good. The opening is about spending, not fighting.
-**Read with no background:** Do good; God loves those who do good.
 
 <div dir="rtl" lang="ar">وَأَنفِقُوا۟ فِى سَبِيلِ ٱللَّهِ وَلَا تُلْقُوا۟ بِأَيْدِيكُمْ إِلَى ٱلتَّهْلُكَةِ ۛ وَأَحْسِنُوٓا۟ ۛ إِنَّ ٱللَّهَ يُحِبُّ ٱلْمُحْسِنِينَ ﴿195﴾</div>
 
