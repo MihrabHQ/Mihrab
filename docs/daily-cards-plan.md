@@ -3,8 +3,9 @@
 Status: **plan, nothing built.** Written 2026-12-15, revised the same day.
 
 Written to be carried out phase by phase, including by an agent running
-unattended: every decision has a default (§10), and every phase has its
-files and its "done when" (§9). Where a run meets a choice this plan does
+unattended: every decision has a default (§10), every phase has its
+files and its "done when" (§9), and §12 is the step-by-step guide to
+carrying it out. Where a run meets a choice this plan does
 not settle, it does what fits the plan and earlier work, and reports it
 at the end.
 
@@ -296,7 +297,7 @@ anything smaller, and never upscales.
 `lum` and `busy` are what the readability rules in §5 work from, measured
 at build time so the phone does no image analysis.
 
-- **You review every image and video yourself.** The build generates a
+- **You review every image yourself.** The build generates a
   contact sheet, `docs/backgrounds/review.html`, showing every item, both
   crops, its source link, licence, category and tier on
   one page. You mark each one keep or drop in `sources.json`, and
@@ -318,9 +319,9 @@ be deleted and counted in storage.
 
 | Tier | What it holds | Where | Budget |
 |---|---|---|---|
-| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with slow motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 4 MB** added to the app |
-| **Extended** | About 8 photos per category, chosen by you as the best of each | One download | ~25–40 MB, stated exactly by the build |
-| **Full** | The whole photo library | Extended plus one file per category for the rest, so moving up from Extended fetches only what is new | stated by the build; aim ≤ 150 MB |
+| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with slow motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 6 MB** added to the app (8 photos ≈ 3 MB, 192 thumbnails ≈ 2 MB) |
+| **Extended** | 8 photos per category (64), chosen by you as the best of each | One tap | ≈ 25 MB, stated exactly by the build |
+| **Full** | The whole library: up to 24 per category (192) | One tap; moving up from Extended fetches only what is new | ≈ 75 MB, stated exactly by the build |
 
 **There are no video backgrounds** (decided 2026-12-15). The video export
 (§8) is a photo or a generated background with slow motion, plus the
@@ -350,25 +351,23 @@ backgrounds being added later if people ask for them.
 - In the picker, an item from a tier not yet downloaded shows its
   thumbnail with the cloud icon. Tapping it offers that tier, with its
   size. Nothing downloads without that tap.
-- **Big downloads resume, and come in small files.**
-  - Extended is one file of about 40 MB.
-  - Full's remainder is split **one file per category** (aim ≤ 25 MB
-    each). One tap still downloads them all, but a dropped connection
-    costs at most one file.
-  - Every file downloads with **HTTP Range resume**: the `.part` file is
-    kept across an interruption, including the app being killed, and
-    the next attempt asks for `bytes=<have>-`. A server that ignores
-    Range sends the whole file, which is then taken whole.
-  - The piece-by-piece Range fetcher already in `audioStore.ts` is the
-    starting point. It needs one change: its leftover `.part` files are
-    cleared on the next run today, and for the tiers they are kept and
-    resumed.
-  - Every file is checked against its `sha256` before it is moved into
-    place.
-  - The tier counts as installed only when all of its files are, so it
-    is still whole or nothing, and it stays usable offline afterwards.
-  - Files over 2 MB download on Wi-Fi only unless the reader says
-    otherwise, as the hadith updates do.
+- **A tier downloads photo by photo, so there is nothing big to resume.**
+  - A tier is not an archive. It is its photos' crop files, each about
+    150–250 KB, fetched by a small worker pool. This is the pattern the
+    per-ayah audio already uses (`audioStore.ts`): `.part` then move, and
+    **the files already on disk are the resume**.
+  - A dropped connection, or the app being killed, costs at most the few
+    files in flight. The next attempt skips everything already in place.
+    No HTTP Range support is needed.
+  - Every file is checked against the `sha256` in the **bundled**
+    manifest before it is moved into place. The app itself pins what a
+    tier may contain, so no signing key is needed. Adding photos therefore
+    takes an app release, which is also when you review them.
+  - The tier counts as installed only when all of its files are, and it
+    stays usable offline afterwards. Photos already fetched are usable
+    at once, so a half-downloaded tier still shows what it has.
+  - A tier downloads on Wi-Fi only unless the reader says otherwise, as
+    the hadith updates do.
 - The jest gate checks the Standard budget and that every item's tier
   file contains it.
 
@@ -533,8 +532,13 @@ It uses the app's responsive layout (`src/responsive`):
 - Layout per format: in landscape, Arabic on top and translation below.
   With tafsir on, translation and tafsir side by side in two columns.
   RTL-correct throughout (`paddingStart/End`).
-- The build measures every pick × language × format × reference edition,
-  so none of these is discovered on a phone.
+- **Fit is decided in two steps**, because real text measurement needs
+  the real fonts and shaping, which Node does not have:
+  - the build scripts filter by **word caps** (§12.2), a cheap proxy;
+  - a dev-only **fit sweep** (§12.4) lays out every pick × language ×
+    format × riwāyah × reference edition on a device and writes a report.
+    A pick that fails the sweep goes back to you, and nothing is left to
+    be discovered by a reader.
 
 ### 4.4 Controls
 
@@ -558,8 +562,10 @@ It uses the app's responsive layout (`src/responsive`):
 
 ### 4.5 Where it opens
 
-- "Make a card" on the ayah of the day: the Today / Quran card, and the
-  ayah-of-the-day notification.
+- "Make a card" on the ayah of the day's card (`QuranScreen`'s verse of
+  the day) and on the hadith of the day's (`HadithOfDayCard`). The
+  notification keeps opening the Quran screen as it does today, so the
+  button is one tap from there.
 - From the reader's ayah actions, for **any** ayah (D6). Those cards have
   no Recommended row, and their unit is the selected ayah or ayat as the
   reader marked them. The tafsir picker still only offers editions whose
@@ -725,8 +731,9 @@ thresholds, or rule 4 applies and the shadow is on.
   languages (the packs already cover them), so every app language has a
   translation. In place of tafsir, the toggle shows HadeethEnc's
   explanation.
-- **Long hadith are not in the set.** The build measures every candidate
-  in every app language, and a hadith is a candidate only if **both** fit
+- **Long hadith are not in the set.** The build filters every candidate
+  by word caps in every app language (§12.2), the fit sweep confirms it
+  on a device (§12.4), and a hadith is a candidate only if **both** fit
   one card in every format:
   - its translation, with the Arabic;
   - its explanation.
@@ -914,7 +921,7 @@ previewed live in the editor and exported as an MP4.
 
 | Platform | Encoder | Notes |
 |---|---|---|
-| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image or video item, with blur, dim and drift as effects, and the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
+| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image item, with blur, dim and drift as effects, and the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
 | iOS, iPadOS, Mac | **AVFoundation** | `AVMutableComposition` for the ayah audio and the background, `AVVideoComposition` with `CIGaussianBlur` and dim. The text PNGs, credits and highlight copy (a layer with a timed mask over the current word) are timed `CALayer`s through `AVVideoCompositionCoreAnimationTool`, **which works only in export** (`AVAssetExportSession`). An `AVPlayerItem` does not accept it, so the preview cannot use it (§8.5). Exported as H.264/AAC. |
 | Windows / Linux, Web | **WebCodecs** in the hidden export window (desktop) or the page (Web), frames drawn on a canvas from the background and the text PNGs, muxed to MP4 with a small MIT-licensed muxer | **Spike first:** H.264 and AAC encoding is not available in every Chromium build (Linux especially). Accept MP4 where it works; otherwise WebM (VP9/Opus), labelled, because some apps refuse WebM. If neither works on a platform, video is not offered there. |
 
@@ -998,7 +1005,7 @@ entry.
 - the generated backgrounds.
 
 **Done when:**
-- The licence gate and the Standard budget (≤ 4 MB) pass.
+- The licence gate and the Standard budget (≤ 6 MB) pass.
 - Every category has ≥ 4 images, **each marked keep by you** on the
   contact sheet (the agent stops for this).
 - Thumbnails exist for every item in every tier.
@@ -1038,8 +1045,9 @@ download-manager entries, and the picker's "offer this tier" sheet.
 - Extended and Full each count as installed only when complete, show
   their size first, delete cleanly, and work offline afterwards.
 - Moving from Extended to Full fetches only the photos not already there.
-- **A download cut at 85 % resumes from 85 %**, including after the app is
-  killed, and every file is checked against its `sha256`.
+- **A download cut at 85 % continues from there**, including after the
+  app is killed: files in place are skipped, and every file is checked
+  against its `sha256`.
 - Mihrab Web gets Extended from GitHub Pages and does not offer Full.
 - No host outside GitHub Releases / GitHub Pages is contacted, so
   `networkHosts.test.ts` passes with no new host.
@@ -1094,11 +1102,24 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D12 | Word highlighting in the video | on where the reciter has word timings |
 | D13 | Hadith video | not offered |
 | D14 | Longest video from the reader | 10 ayat or 3 minutes |
-| D15 | Who reviews the images and videos | **decided:** you, every item, on the contact sheet. An agent never marks one reviewed |
+| D15 | Who reviews the images | **decided:** you, every item, on the contact sheet. An agent never marks one reviewed |
 | D16 | Download tiers | **decided:** Standard (in the app), Extended (~8 photos per category), Full (the whole library). Photos only: **no video backgrounds** |
+| D17 | Library size | **decided:** 8 categories; Standard 8 photos, Extended 64, Full up to 192. Standard budget ≤ 6 MB |
+| D18 | How a tier downloads | **decided:** photo by photo, as the per-ayah audio does. Files on disk are the resume, so no archives and no HTTP Range |
+| D19 | Tier integrity | **decided:** each file's `sha256` is pinned in the app's bundled manifest. No signing key; new photos arrive with an app release |
+| D20 | Photo format | **decided:** WebP (iOS 15.1 and Android 7 both decode it), built with `sharp` on the Mac only |
+| D21 | Where fit is measured | **decided:** word caps in the build scripts, then a dev-only fit sweep on a device (§12.4). Node cannot measure shaped Arabic |
+| D22 | Arabic layout on the card | **decided:** word by word in a wrapping row, which gives every word's rectangle on every platform |
+| D23 | Sliders in Paper and Soft Glass | **decided:** Paper: tone picks parchment or obsidian, dim and blur off. Soft Glass: blur is the panel's frost, dim its veil |
+| D24 | Where the editor's choices are kept | **decided:** `QuranPrefs.cardEditor`, one new optional field; the background is not remembered |
+| D25 | The notification's tap | **decided:** unchanged; "Make a card" is on the card it opens |
+| D26 | Shipping while unfinished | **decided:** Phase A ships as it lands; the editor sits behind `DAILY_CARDS` until each phase is done |
+| D27 | Order | **decided:** A → B → C → E → F → D → G |
+| D28 | First-pass draft size | **decided:** about 250 proposals for about 120 picks |
+| D29 | Slider and gradients | **decided:** no new dependencies: `PanResponder` and `react-native-svg` |
 
-(D4, a light veil, was dropped: dim is a black veil, and the text tone
-follows it, §5.)
+(D4, a light veil, was dropped: the dim is always a dark veil, tinted
+from the picture (§4.6), and the text tone follows it, §5.)
 
 ---
 
@@ -1144,9 +1165,332 @@ follows it, §5.)
 - **No runtime host from the manifest:** a test that nothing under
   `src/daily/` names a URL, and that the app reads no field of
   `sources.json`.
-- **Resume:** a fake server cut mid-file, then a restart, ends in one
-  correct file, with no restart from zero.
+- **Resume:** a fake server cut after some files, then a restart, fetches
+  only the missing ones, and a file with a wrong hash is never moved
+  into place.
 - **Video text count:** a 10-ayah unit produces no more than one capture
   per screen plus the static ones (credits with wordmark, surah name).
   Highlighting adds none.
 - No snapshot tests: every assertion is explicit, as everywhere in this repo.
+
+---
+
+## 12. Execution guide
+
+How to carry the plan out, step by step. Read AGENTS.md first, as always.
+Where this section and an earlier one differ, this one is the newer.
+
+### 12.1 Ground rules for the run
+
+- **Order:** A → B → C → E → F → D → G. A and B can run side by side,
+  because B waits on photo review and A on ayah picking. D (desktop and
+  Web export) comes after the mobile editor is settled, and G last.
+- **Three stops for Hassan, and only three:**
+  1. Phase A, after the first-pass draft: he picks the ayat.
+  2. Phase B, after the contact sheet: he keeps or drops each photo.
+  3. Phase F, after the hadith review document: he picks the hadith.
+
+  At a stop, the run pushes what is finished, writes what it needs in one
+  short message, and continues with any phase that is not blocked.
+- **Main stays releasable.** Phase A ships as it lands. Everything from
+  Phase C on sits behind one flag, `DAILY_CARDS` in
+  `src/config/features.ts` (new; `false` in release builds until the
+  phase's "done when" holds), so a release can be cut at any time. The
+  flag only hides the entry points (§4.5). No code is left unbuilt or
+  untested behind it.
+- **Commits:** one per step below, pushed in batches so a push does not
+  cut across a CI run in progress. No release, tag or store submission
+  is part of this plan.
+- **Each step ends with** `unset NODE_ENV; npx tsc --noEmit -p .` and the
+  step's own jest file green. Each phase ends with the full jest run,
+  `node scripts/audit-locales.js`, and the F-Droid debug build
+  (`./android/gradlew -p android assembleFdroidDebug
+  -PreactNativeArchitectures=arm64-v8a`).
+- **Strings:** every new key goes into all 13 locales in the same commit
+  (`node scripts/add-locale-key-translated.js`, or `/locale-add`), using
+  the religious-term table of the `locale-translator` agent. Keys live
+  under `dailyCard.*`.
+- **Device checks** are on Hassan's phone through the Play internal
+  track, never `adb install`. The Pixel 2 and the iPhone 13 are used
+  where a phase names them. Simulators run headless.
+
+### 12.2 Constants (one file: `src/daily/constants.ts`)
+
+Starting values. The fit sweep (§12.4) may tune the type sizes, but never
+loosens a cap without Hassan seeing the change.
+
+| Constant | Value |
+|---|---|
+| Longest unit (D1) | 5 ayat |
+| Candidate word caps, reference unit | Arabic ≤ 60 words; reference translation ≤ 90 words |
+| Hadith word caps, every app language | Arabic ≤ 50 words; translation ≤ 70 words; explanation ≤ 110 words |
+| Pages per card | ≤ 6 |
+| Formats (px) | 1080×1920, 1080×1350, 1080×1080, 1920×1080 |
+| Text block | aims ≤ 60 % of the canvas, hard stop 72 % |
+| Arabic : translation size | 2.0 (range 1.8–2.2); line height 2.0 |
+| Type floors (px at export size) | Arabic 44, translation 26, tafsir 24, credits 20 |
+| Ink | translation 0.88, surah name 0.70, wordmark 0.58, resting words in video 0.78 |
+| Contrast | body ≥ 4.5 : 1, Arabic ≥ 3 : 1 |
+| Dim | 0–0.85, default 0.35; blur 0–24 px at export size, default 0 |
+| Grain | 2.5 %, a 128×128 tile from seed `0x4d696872` |
+| Story-safe bands (9:16) | top 14 %, bottom 20 %, side 15 % (checked in Phase G) |
+| Library | 8 categories; Standard 1, Extended 8, Full ≤ 24 photos per category |
+| Photo files | WebP quality 82; portrait 1080×1920, landscape 1920×1080; thumbnail 240 px, quality 70 |
+| Tier downloads | 4 files at a time; mirror tag `data-backgrounds-v1` |
+| Video | 30 fps, H.264 about 6 Mbit/s, AAC 128 kbit/s; opening 0.8 s, hold 1.2 s, cross-fade 350 ms |
+| Drift | zoom 1.00 → 1.06 over the whole video, pan ≤ 2 % toward `focus` |
+| Longest video from the reader (D14) | 10 ayat or 180 s |
+
+### 12.3 Shapes
+
+```ts
+// src/quran/daily-list.json (generated; Ḥafṣ numbering throughout)
+{ note, reviewed: boolean, areas: string[],           // area ids, e.g. "mercy"
+  picks: [{ s: 39, a: 53,                            // the anchor
+            area: "mercy", scene?: "sea",
+            units: { "<editionId>": [from, to] } }] } // only where ≠ [a, a]
+
+// src/daily/types.ts
+type CardSubject =
+  | { kind: 'ayah'; surah: number; from: number; to: number;   // reader's numbering
+      daily?: { area: string; scene?: string } }
+  | { kind: 'hadith'; id: string; daily?: { area: string; scene?: string } };
+
+type CardChoices = {                 // remembered, additive in QuranPrefs.cardEditor
+  format: '9:16' | '4:5' | '1:1' | '16:9' | 'auto';
+  style: 'atmospheric' | 'paper' | 'glass';
+  tone: number | 'auto';             // 0 = black … 1 = white
+  dim: number; blur: number;
+  translation: boolean; tafsir: boolean; tafsirEdition?: string;
+  mode: 'still' | 'video'; reciter?: string };
+```
+
+- `CardChoices` is stored as one new optional field,
+  `QuranPrefs.cardEditor` (`src/quran/quranTypes.ts`), so the settings
+  schema only grows, as AGENTS.md requires. It syncs with the other Quran
+  preferences. The chosen background is not stored.
+- Navigation: one new native-stack screen, `CardEditor: { subject:
+  CardSubject }`, beside `ShareMonth` in `src/navigation/types.ts`,
+  presented full screen.
+
+### 12.4 Phase A — the ayah list
+
+1. **Extract the cycle.** Move `seeded`, `cycleSeed`, `shuffled`,
+   `cycleOrder`, `dayNumber` and `dailyIndex` from `src/hadith/daily.ts`
+   into `src/daily/cycle.ts`. They already take the list's length and
+   areas as arguments, so nothing in them is about hadith.
+   `hadith/daily.ts` keeps its exports and calls it. First write
+   `__tests__/dailyCycleUnchanged.test.ts`: the hadith of the day for the
+   next 400 days, recorded **before** the move, equal after.
+   `__tests__/hadithDaily.test.ts` and `hadithOfDayOnToday.test.ts` stay
+   green untouched.
+2. **Candidates.** `scripts/quran/daily-candidates.js` reads the bundled
+   Arabic and `en.sahih`, and writes `scripts/quran/daily-candidates.json`:
+   every ayah under the word caps, not a *muqaṭṭaʿāt* ayah, and not in the
+   ruled-out list `scripts/quran/daily-excluded.json`. That list holds
+   ranges with a reason each (rulings, fighting, named groups, specific
+   events), is drafted by the run, and is in the review for Hassan to
+   correct.
+3. **Units.** `scripts/quran/tafsir-units.js` downloads each tafsir
+   edition's 114 surah files from the mirror (`data-tafsir-<id>`) into
+   `scripts/quran/.cache/` (gitignored), finds each candidate's group
+   (consecutive identical texts), and writes
+   `scripts/quran/tafsir-units.json`. A group that is only a surah's
+   naming note shared by its first ayat (Muyassar, §0) is detected by the
+   note's heading and not treated as a group.
+4. **First pass.** The run writes `scripts/quran/daily-draft.json`: about
+   **250** proposed picks, each with an area, a one-line reason against
+   §1.2, the proposed unit for the ayah-by-ayah editions with the tafsir
+   words that justify it, and an optional scene. It over-proposes on
+   purpose, so that about 120 survive.
+5. **Review document.** `scripts/quran/daily-list.js --draft` writes
+   `docs/quran/daily-review.md` from the draft (§1.4's shape; the
+   translation shown is `en.sahih`, the tafsir is English Al-Mukhtasar,
+   with the Arabic Al-Mukhtasar beside it).
+6. **STOP 1.** Hassan moves entries from `daily-draft.json` into
+   `scripts/quran/daily-picks.json`, or edits them. Nothing else decides.
+7. **Generate and wire.** `daily-list.js` writes
+   `src/quran/daily-list.json`. `src/quran/dailyAyah.ts` gets
+   `verseOfTheDayRef` (moved from `search.ts`, which re-exports it, so
+   `QuranScreen`, `useVerseOfTheDay` and `notifications/ayahOfDay.ts`
+   change nothing), `dailyAyahUnit(anchor, editionId)` and
+   `unitInRiwayah(unit, riwayah)` (§1.7).
+8. **Tests:** `__tests__/dailyAyahList.test.ts` (integrity, §11) and
+   `__tests__/dailyAyahRiwayah.test.ts` (§11's riwāyah cases, for every
+   pick in every riwāyah).
+9. **Check on a phone:** the Quran screen's verse of the day and the
+   scheduled notification show the same pick for today and tomorrow
+   (`rescheduleAyahOfDay` runs on launch, so notifications already
+   scheduled by the old version are replaced the first time the new one
+   opens).
+
+Until `reviewed` is true, the list ships only if Hassan says so at
+STOP 1. A fallback is not needed: an empty or missing list makes
+`verseOfTheDayRef` fall back to the old function, and a test holds that.
+
+### 12.5 Phase B — backgrounds
+
+1. **Tools.** `sharp` as a devDependency (build only: it is never in the
+   app, and the F-Droid build never runs it, because its outputs are
+   committed or uploaded). Originals live outside the repo, in
+   `~/Mihrab-backgrounds/originals/`.
+2. **Gather.** `scripts/backgrounds/gather.js <source> <query>` queries
+   one source of §2.6 and appends candidates to
+   `scripts/backgrounds/sources.json` with `keep: null`, saving each
+   item's licence evidence. It enforces the licence filter and the size
+   floor, and skips keyword matches for people and animals. Aim for about
+   40 candidates per category, so that 24 survive review.
+3. **Contact sheet.** `scripts/backgrounds/build.js --sheet` writes
+   `docs/backgrounds/review.html` (gitignored; it shows the originals from
+   disk), with both crops as they would be cut, the measured scrim colour
+   as a swatch, and a sample line of text over each at the default dim.
+4. **STOP 2.** Hassan sets `keep: true | false`, the category, and
+   `tier` (`standard` for one per category, `extended` for 8) on each
+   item in `sources.json`. Unmarked items are never built.
+5. **Build.** `scripts/backgrounds/build.js` writes:
+   - `assets/backgrounds/standard/*.webp` and
+     `assets/backgrounds/thumbs/*.webp` (committed);
+   - `assets/backgrounds/manifest.json` (committed), with `lum`, `busy`,
+     `scrim`, sizes and hashes;
+   - `~/Mihrab-backgrounds/out/{extended,full}/*.webp` (not committed).
+6. **Upload.** `scripts/backgrounds/upload.sh` creates or updates the
+   release `data-backgrounds-v1` and uploads each crop as an asset named
+   `<id>-<p|l>.webp` (`gh release upload --clobber`), then verifies every
+   asset's size against the manifest. An item's files never change once
+   published: a changed photo gets a new id.
+7. **Generated backgrounds.** `src/daily/generated.ts`: the six Sky moods
+   (`skyMoods.ts`), four gradients and two quiet patterns, each drawn
+   with `react-native-svg` (already a dependency) and each with a
+   computed `lum` grid and `scrim`.
+8. **Pairing.** `src/daily/pairing.ts`, with
+   `__tests__/dailyBackgrounds.test.ts` (licence gate, budget, hashes of
+   the committed files, tiers, pairing coverage).
+9. **About.** The photo credits go in
+   `AttributionsSettingsScreen.tsx`, generated from the manifest.
+
+### 12.6 Phase C — the editor (mobile and Mac)
+
+Folder `src/daily/card/`. Steps, one commit each:
+
+1. `readability.ts`: pure functions (contrast, the tone rule, the shaped
+   scrim's strength per cell) with `__tests__/dailyReadability.test.ts`
+   (§5's matrix over the committed manifest). No UI yet.
+2. `credits.ts`: the credit lines for any combination, with
+   `__tests__/dailyCredits.test.ts`.
+3. `cardText.ts`: loads the subject's Arabic with `riwayahAyahText` /
+   the bundled text exactly as `AyahActionSheet` does, the translation
+   and the tafsir over `meaningSpan`, and the hadith's text from
+   `hadith/library.ts`.
+4. `CardView.tsx`: the card at a given pixel size. **The Arabic is laid
+   out word by word**: each word is its own `Text` in a wrapping,
+   right-to-left row, and the last word of an ayah shares an unbreakable
+   group with its `ayahMark()`. Arabic shaping never crosses a space, so
+   this draws the same glyphs as one run, and it gives every word's
+   rectangle from `onLayout` on every platform. Phase G's highlighting
+   and its preview both need exactly that.
+5. `fit.ts` + `usePages.ts`: step the type down to the floors, then
+   page (§4.3).
+6. `Slider.tsx` in `src/components/`: one small slider on `PanResponder`,
+   as `ColorPickerModal` already does, with arrow-key support. No new
+   dependency.
+7. `CardEditorScreen.tsx`: layout (§4.2), controls (§4.4), the picker
+   strip (thumbnails only), and the Duo rules.
+8. Styles (§4.6):
+   - **Atmospheric.**
+   - **Paper:** the tone slider's side picks parchment or obsidian; dim
+     and blur are disabled, with a line saying why.
+   - **Soft Glass:** the blur slider sets the panel's frost and the dim
+     slider its veil.
+
+   The scrim and vignette are `react-native-svg` gradients, and the
+   grain is the bundled tile, repeated.
+9. `export.ts`: an off-screen `CardView` at export size → `captureRef`
+   → share or save, plus the shared text. Android saves through
+   MediaStore, iOS with the add-only permission (strings reworded, §7).
+10. Entry points (§4.5), behind `DAILY_CARDS`. `ShareAyahModal` and
+    `ShareHadithModal` are removed only when the flag is turned on.
+11. **The fit sweep:** `src/dev/CardFitSweep.tsx`, a dev-only screen that
+    lays out every pick × app language × format × riwāyah × reference
+    edition off-screen and writes `card-fit-report.json` (what paged,
+    what could not fit). The run executes it on the iOS simulator and on
+    the phone, commits the report's summary to
+    `docs/quran/daily-fit.md`, and brings any failing pick to Hassan.
+12. Device checks (§9 C), then `DAILY_CARDS` on.
+
+### 12.7 Phase E — tiers
+
+1. `src/daily/backgroundStore.ts`, modelled on the per-ayah audio store:
+   `tierStatus`, `downloadTier` (worker pool of 4, `.part` → hash check →
+   move, skip what is in place), `cancelTier`, `deleteTier`, `diskUsage`.
+   Files live under `<Documents>/backgrounds/`, excluded from backups
+   like the other managed stores.
+2. URLs come from `mirrorUrl('data-backgrounds-v1', asset)`. On Mihrab
+   Web the same files come from the site (`/backgrounds/…`), copied in by
+   the web build for the Extended tier only.
+3. The download manager (`QuranDownloadsScreen.tsx`) gets a "Card
+   backgrounds" section with the two tiers, sizes from the manifest.
+4. The picker's cloud icon opens the same offer.
+5. `__tests__/dailyBackgroundStore.test.ts` (§11's resume and hash
+   cases), and `networkHosts.test.ts` unchanged.
+6. `PRIVACY_POLICY.md` EN + SV: the one line of §7.
+
+### 12.8 Phase F — hadith
+
+1. Record HadeethEnc's stated terms in `docs/data-sources.md`.
+2. Extend `scripts/hadith/daily-list.js`: apply the word caps in all 13
+   app languages (from the packs), and write the review document in
+   §1.4's shape with each exclusion and its cause.
+3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
+4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;
+   credits; "Make a card" on `HadithOfDayCard`.
+5. The fit sweep gains the hadith list.
+
+### 12.9 Phase D — desktop and Web
+
+1. Desktop: a new IPC, `capture:offscreen`, in
+   `desktop/electron/services.js`. It opens a hidden `BrowserWindow` at
+   the export size on the app's own card route, waits for fonts and two
+   frames, and captures. `desktop/web/shims/view-shot.js` uses it when
+   `options.width`/`height` are larger than the on-screen node.
+2. Desktop share: the existing save dialog, plus "Copy image".
+3. Web spike (one day at most): draw the card through the same
+   `CardView` in the page and capture it with the browser (an off-screen
+   DOM node rendered to a canvas through an SVG `foreignObject`), then
+   compare it with the desktop capture on 20 test units.
+   - If they match: `bridge.js`'s `capture.rect` gets that
+     implementation, with Web Share or a download.
+   - If they do not: Web offers "Copy text", and the plan records why.
+4. `desktop/README.md` and `MAINTAINING.md` updated.
+
+### 12.10 Phase G — video
+
+1. **Terms gate first:** EveryAyah's and mp3quran's stated terms into
+   `docs/data-sources.md`, and the video reciter list filtered by them.
+   If neither allows it, the phase stops here and reports.
+2. `src/daily/video/timeline.ts` (pure): screens, their audio files from
+   `filesOf`, durations, word times, fades. Tested with
+   `__tests__/dailyVideoTimeline.test.ts` against recorded file lengths.
+3. Preview in the editor (§8.5): the existing player, the `Animated`
+   drift, per-word ink.
+4. `captureScreens.ts`: one PNG per screen plus the statics, with word
+   rectangles from step C4.
+5. TurboModule spec `src/native/specs/NativeMihrabCardVideo.ts`:
+   `export(job: string /* JSON */): Promise<string /* path */>`,
+   `cancel()`, and a progress event. Then:
+   - Android: `MihrabCardVideoModule.kt` on `media3-transformer` and
+     `media3-effect` 1.11.1, registered in `MainApplication.kt`, with keep
+     rules in `proguard-rules.pro` and a row in ARCHITECTURE.md §5.
+   - Apple: `MihrabCardVideo.swift` + `.mm` on AVFoundation.
+   - Both are listed for `__tests__/turboModulesAreTyped.test.ts`.
+6. Save and share the MP4 (MediaStore `Movies/Mihrab`; Photos add-only).
+7. Desktop/Web spike (two days at most): WebCodecs in the hidden window.
+   The outcome is one of §8.4's three, recorded in the plan.
+8. Story-safe bands checked against the platforms' published guidance,
+   and the constants corrected.
+9. Device targets (§8.5) on the three phones, and the Duo check.
+
+### 12.11 What the run reports at the end of each phase
+
+One short message: what shipped, what is behind the flag, test counts,
+what it decided where the plan was silent, and what it needs from
+Hassan. Nothing else.
