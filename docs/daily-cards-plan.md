@@ -8,7 +8,7 @@ files and its "done when" (§9). Where a run meets a choice this plan does
 not settle, it does what fits the plan and earlier work, and reports it
 at the end.
 
-One feature in four parts. Each part ships on its own:
+One feature in five parts. Each part ships on its own:
 
 1. **A hand-picked ayah of the day.** An ayah, joined by the ayat that
    complete its meaning, with the joining taken from the tafsir the
@@ -19,8 +19,8 @@ One feature in four parts. Each part ships on its own:
    runs on, with sliders that cannot make the text unreadable, and every
    source named on the card (§3–§5).
 4. **The hadith of the day** on the same editor (§6).
-
-A video mode like the reference screenshot is a separate, later phase (§8).
+5. **Video**: the card with the unit recited by a reciter the reader
+   chooses, previewed in the app and exported as an MP4 (§8).
 
 ---
 
@@ -35,6 +35,7 @@ A video mode like the reference screenshot is a separate, later phase (§8).
 | Downloads | `src/config/mirrors.ts`, the download manager | GitHub Release assets first, the original host as backup. |
 | Platforms | — | iOS, iPadOS, Android, Mac (Catalyst), Windows/Linux (Electron), Mihrab Web. Desktop and Web are developed together. |
 | Libraries | `package.json` | view-shot, share, blob-util. No video, blur, Skia or slider library. |
+| Recitation | `src/quran/audio/reciters.ts`, `audioStore.ts`, Media3 1.11 on Android | 61 entries: EveryAyah per-ayah MP3s (so each ayah's exact length is known), and whole-surah mp3quran recordings with published ayah times. Word timings for 9 (quran-align, CC BY 4.0). **Every recording belongs to one riwāyah.** |
 
 ### What the tafsir data says about joined ayat (checked 2026-12-15)
 
@@ -206,11 +207,23 @@ are unchanged. A new `dailyAyahUnit(anchor, editionId)` gives the unit.
 ### 2.2 Every image works in both orientations
 
 Each image is stored as **two crops**, portrait 1080×1920 and landscape
-1920×1080, cut at build time around its `focus` point, plus a **small
-thumbnail** (~240 px) for the picker strip. The strip never decodes a
-full-size image. Square and 4:5 cards take the centre of the nearer crop.
-Sources must be big enough for both crops (the build rejects any that
-are not).
+1920×1080, cut at build time around its `focus` point. Square and 4:5
+cards take the centre of the nearer crop. Sources must be big enough for
+both crops (the build rejects any that are not).
+
+**Thumbnails are separate files, and the picker uses nothing else.**
+- Every image and every video gets a small WebP thumbnail (~240 px on
+  its long side, ~10–15 KB), and every video also gets a poster frame.
+- **All thumbnails ship with the app, for every tier**, so the picker can
+  show what is downloadable without a network request. They count
+  toward the size budget.
+- The picker strip decodes **only** thumbnails. A full crop is decoded
+  once, for the card itself, when it is chosen, and released when
+  another is chosen.
+- The picker strip is virtualised, with fixed item sizes, so scrolling
+  through every category never lays out more than what is on screen.
+- A test checks that the picker component's image sources can only be
+  thumbnail paths.
 
 ### 2.3 The manifest
 
@@ -218,8 +231,9 @@ are not).
 `assets/backgrounds/manifest.json`:
 
 ```
-{ id, category,
-  crops: { portrait: {file, sha256, bytes}, landscape: {…}, thumb: {…} },
+{ id, category, kind: "image" | "video", tier: "standard" | "extended" | "full",
+  crops: { portrait: {file, sha256, bytes}, landscape: {…}, thumb: {…}, poster?: {…} },
+  video?: { seconds, fps, loops: bool },      // videos only; H.264, no audio track
   source: { url, author, licence: "CC0-1.0" | "PD-USGov" | "Mihrab", backupUrl },
   lum: { portrait: number[8][8], landscape: number[8][8] },   // mean luminance per cell
   busy: { portrait: number[8][8], landscape: number[8][8] },  // local contrast per cell
@@ -230,9 +244,12 @@ are not).
 `lum` and `busy` are what the readability rules in §5 work from, measured
 at build time so the phone does no image analysis.
 
-- **Contact sheet**: `docs/backgrounds/review.html` is generated, with
-  every image, both crops, its source, its licence and its category on
-  one page. `reviewed` is set from it.
+- **You review every image and video yourself.** The build generates a
+  contact sheet, `docs/backgrounds/review.html`, showing every item, both
+  crops (videos playing), its source link, licence, category and tier on
+  one page. You mark each one keep or drop in `sources.json`, and
+  `reviewed` comes only from that. **An agent never sets `reviewed`**, and
+  the build refuses to ship any item not marked by you.
 - **A jest gate** fails on:
   - a licence outside the allowed set, or a missing source URL;
   - a hash mismatch, or a source too small for its crops;
@@ -241,18 +258,27 @@ at build time so the phone does no image analysis.
 - Attribution for every image is listed in Settings → About, even where
   the licence does not require it.
 
-### 2.4 Three kinds of background
+### 2.4 Three download tiers
 
-1. **Generated** (0 bytes, offline everywhere): the Sky theme's moods
-   (`skyMoods.ts`), soft gradients, quiet geometric patterns. These are
-   always present and are the fallback.
-2. **Bundled starter set**: 8 images, one per category. Budget: **≤ 3 MB**
-   added to the app, checked by the jest gate.
-3. **Category packs**, downloaded per category. They live on Mihrab's
-   GitHub (Release assets, like the hadith packs), with the original
-   host as backup where there is one. They are managed in the **existing
-   download manager**: size shown before downloading, deletable, and
-   counted in storage.
+The tiers are cumulative, and each is one choice in the **existing
+download manager**, which shows its size before downloading and lets it
+be deleted and counted in storage.
+
+| Tier | What it holds | Where | Budget |
+|---|---|---|---|
+| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 4 MB** added to the app |
+| **Extended** | The whole photo library: every category, both crops | One download | ~40 MB, stated exactly by the build |
+| **Full** | Extended plus the **video backgrounds** | One download (the video part is a second file, so moving up from Extended fetches only that) | stated by the build; aim ≤ 400 MB |
+
+- Hosted on Mihrab's GitHub (Release assets, like the hadith packs), with
+  the original host as a backup where there is one.
+- In the picker, an item from a tier not yet downloaded shows its
+  thumbnail with the cloud icon. Tapping it offers that tier, with its
+  size. Nothing downloads without that tap.
+- A tier downloads whole or not at all (atomic, like the hadith packs),
+  and survives offline afterwards.
+- The jest gate checks the Standard budget and that every item's tier
+  file contains it.
 
 ### 2.5 Categories and pairing
 
@@ -287,6 +313,8 @@ are showing**:
 | translation on | the translation's name and translator: "Translation: Saheeh International" |
 | tafsir on | the edition and its author: "Tafsir: Al-Mukhtasar (Tafsir Center)". If its language is not the app's: "(English)" |
 | hadith | collection and number, grade, translation source (§6) |
+| video | the reciter and the recitation's riwāyah: "Recitation: Abu Bakr al-Shatri" |
+| video, word highlighting on | "Word timings: quran-align (CC BY 4.0)", which the licence requires |
 | always | a small Mihrab wordmark (D5) |
 
 - The credits sit in one quiet block at the foot of the card, using the
@@ -324,8 +352,13 @@ It uses the app's responsive layout (`src/responsive`):
 
 ### 4.3 Text on the card
 
-- **Arabic** always, in the app's Quran face, with the `drawableText`
-  fallback. The unit's ayat run on with their ayah-end markers.
+- **Arabic** always, and **exactly as the reader's chosen muṣḥaf shows
+  it**: the same riwāyah (Ḥafṣ, Warsh, Qālūn, …), the same script (Uthmani
+  or IndoPak), and the same face, with the reader's existing fallbacks
+  (`drawableText`). The card takes it from the same source the reader
+  renders from, never from a second copy of the text. The unit's ayat run
+  on with their ayah-end markers. Tajwīd colouring is off on cards, because
+  a single text tone is what keeps them readable (§5) (D10).
 - **Translation** on/off, the reader's translation edition, for the unit.
 - **Tafsir** on/off, the chosen edition (§1.3), for the **unit that
   edition gives** (§1.1).
@@ -346,8 +379,8 @@ It uses the app's responsive layout (`src/responsive`):
 ### 4.4 Controls
 
 - **Background:** category tabs (Recommended first), then thumbnails.
-  Undownloaded packs show the cloud icon, and downloading goes through the
-  download manager.
+  Items from a tier not yet downloaded show the cloud icon (§2.4), and
+  downloading goes through the download manager.
 - **Text tone:** a slider from white to black, through every grey (§5).
 - **Dim:** a black veil, 0–85 %.
 - **Blur:** 0 to max. RN `Image` `blurRadius`, applied to a **downscaled
@@ -423,9 +456,17 @@ the shadow is on.
 - **Text:** the Arabic and the translation, in any of HadeethEnc's
   languages (the packs already cover them), so every app language has a
   translation. In place of tafsir, the toggle shows HadeethEnc's
-  **benefits** (the short points), which fit a card where the full
-  explanation does not. The full explanation can be chosen, and goes onto
-  extra pages under the same rules as §4.3.
+  explanation.
+- **Long hadith are not in the set.** The build measures every candidate
+  in every app language, and a hadith is a candidate only if **both** fit
+  one card in every format:
+  - its translation, with the Arabic;
+  - its explanation.
+
+  Fit is judged at the format's smallest type size (§4.3). A hadith of the
+  day never needs extra pages. The review document shows each excluded
+  hadith with the language and format that excluded it, so a hadith
+  dropped by one long translation is visible, not silent.
 - **Credits:** "Agreed upon: al-Bukhārī & Muslim", the grade, the
   number(s), and "Translation: HadeethEnc".
 - The cycle code is shared (§1.6).
@@ -454,26 +495,117 @@ the shadow is on.
   saves them as `name-1.png…`, which the share shim already does.
 - **Privacy:** nothing leaves the device except through the reader's own
   share action. Opening the editor makes no network request unless a
-  pack is downloaded.
+  tier or the recitation for a video is downloaded, each after the tap
+  that asks for it.
 
 ---
 
-## 8. Later: the video mode (the screenshot)
+## 8. Video recitation
 
-The screenshot is a recitation player: video backgrounds, the ayah synced
-to the audio, and controls.
+The card becomes a video: the unit recited by a reciter the reader
+chooses, one ayah on screen at a time (as in the reference screenshot),
+previewed live in the editor and exported as an MP4.
 
-- The recitation part is largely there already (the Media3 player, the
-  audio store and word timings), and §4.4 brings it into the editor.
-- Moving backgrounds need a video player in the app, and video under
-  §2.1's licence rules. CC0 video is far scarcer than CC0 photographs,
-  and every clip is several MB.
-- **Exporting** video is native encoding: AVFoundation on iOS and Mac,
-  Media3 Transformer on Android (Apache-2.0, fine for F-Droid). **Not
-  ffmpeg.** Desktop and Web would need their own path. This is the most
-  expensive part of the whole feature.
+### 8.1 What the video holds
 
-Decide after Phase C is in people's hands (D8).
+- **Audio: the recitation only.** No music, no sound effects, no added
+  isti'ādha. A short silent lead-in and tail (~0.5 s) with fades.
+- **On screen, per ayah:** the Arabic exactly as the reader's muṣḥaf
+  shows it (§4.3), the translation if it is on, and the header "Surah ·
+  ayah", which changes with each ayah. **Tafsir is not in the video**
+  (D11): it is reading text, and it cannot be read at recitation speed.
+- **Word highlighting** follows the recitation where the reciter has word
+  timings (9 recordings today), and is credited (§3). Elsewhere the ayah
+  simply changes at the ayah boundary.
+- **Credits** on screen throughout, in the quiet block (§3), with the
+  reciter added.
+- **The unit** is the card's unit: the reference unit, or the chosen
+  tafsir's (§1.1), even with tafsir off in the video, so the card and
+  its video always show the same ayat. From the reader, it is the range
+  the reader marked, **capped at 10 ayat or 3 minutes** (D14).
+
+### 8.2 The reciter
+
+- Defaults to the reader's own reciter. Any reciter can be chosen,
+  **but only reciters of the riwāyah the card's Arabic is in.** A Warsh
+  page is recited in Warsh, never a Ḥafṣ voice under Warsh text. If the
+  muṣḥaf's riwāyah has no reciter in the app, video is not offered for
+  it, with a line saying why.
+- Audio comes through the existing audio store (`fetchAyahFile`, the
+  download policy): only the unit's ayat are fetched, after the tap that
+  asks for them, with the size shown, and from the cache if already there.
+- **Timing:**
+  - EveryAyah recordings are one file per ayah, so each ayah's on-screen
+    time is that file's exact length.
+  - mp3quran whole-surah recordings use their published ayah times, cut
+    exactly as the player already cuts them.
+  - Word timings come from the existing quran-align data.
+- **Gate before video ships:** read the stated terms of each audio source
+  (EveryAyah, mp3quran) and record them in `docs/data-sources.md`. A
+  source whose terms forbid redistribution in a user's shared video is
+  not offered in the video reciter picker (it stays in the reader). This
+  follows the content-source rule: the stated terms decide, and no one is
+  asked for permission.
+
+### 8.3 Backgrounds in motion
+
+- **Video backgrounds** (the Full tier), looped seamlessly where the clip
+  is shorter than the recitation (`loops: true` clips only), otherwise
+  cross-faded at the loop point.
+- **A still photo gets a slow drift**: a subtle pan and zoom over the
+  whole video, using the same crop and `focus`.
+- **Generated backgrounds get slow motion**: Sky moods shifting,
+  gradients breathing. They cost 0 bytes.
+- Dim and blur apply to all three, and readability (§5) uses the clip's
+  **worst** `lum`/`busy` cells over all its frames, so the text never
+  turns unreadable mid-video.
+- Video backgrounds are held to §2.1's licence and content rules, and
+  **you review every clip on the contact sheet**, as with images.
+
+### 8.4 How it is made: one text renderer, native encoders
+
+**Text is drawn by the same card renderer, never by the encoder.**
+- For each ayah (and each word-highlight state where timings exist), the
+  card component renders the text layer, transparent everywhere else, to
+  a PNG at the video's size.
+- The encoder only composites: the background (moving, with dim and blur)
+  + the timed text PNGs + the audio.
+- So the Quran face, shaping, riwāyah text, RTL and credits are
+  identical to the still card on every platform, and no encoder ever
+  shapes Arabic.
+
+| Platform | Encoder | Notes |
+|---|---|---|
+| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image or video item, with blur, dim and drift as effects and the text PNGs as timed bitmap overlays; (2) the ayah audio files in order. Preview uses Media3's own composition player, so preview and export are the same pipeline. |
+| iOS, iPadOS, Mac | **AVFoundation** | `AVMutableComposition` for the ayah audio and the background, `AVVideoComposition` with `CIGaussianBlur` and dim, the text PNGs as timed `CALayer`s (`AVVideoCompositionCoreAnimationTool`), exported as H.264/AAC. Preview through `AVPlayer` on the same composition. |
+| Windows / Linux, Web | **WebCodecs** in the hidden export window (desktop) or the page (Web), frames drawn on a canvas from the background and the text PNGs, muxed to MP4 with a small MIT-licensed muxer | **Spike first:** H.264 and AAC encoding is not available in every Chromium build (Linux especially). Accept MP4 where it works; otherwise WebM (VP9/Opus), labelled, because some apps refuse WebM. If neither works on a platform, video is not offered there. |
+
+**Output:** MP4, H.264 + AAC, 30 fps, in the card's format: 1080×1920,
+1080×1350, 1080×1080 or 1920×1080. It is saved to cache, then shared or
+saved: Photos (iOS, add-only), MediaStore `Movies/Mihrab` (Android), or a
+save dialog (desktop).
+
+### 8.5 Preview and export, as a user sees them
+
+- The editor gets a **Still / Video** switch. In Video, the card area
+  plays the preview live, with the reciter picker beside the other
+  controls and the play/scrub bar from the screenshot.
+- Moving backgrounds preview through a **small native looping-video view**
+  (ExoPlayer on Android, `AVPlayerLayer` on Apple, `<video>` on
+  desktop/Web), not a third-party React Native video library.
+- **Export** runs in the background: progress, cancel, the screen kept
+  awake, and the UI never blocked. A cancelled or failed export leaves no
+  partial file.
+- **Targets:** a 30-second 1080p video exports in at most its own length
+  on the Pixel 10 Pro and the iPhone 13, and in at most 3× its length on
+  the Pixel 2, with memory bounded (backgrounds streamed, text PNGs
+  written to cache, not held in memory).
+
+### 8.6 Not in the video
+
+- **Hadith:** no video (D13). There is no recitation, and narrating text
+  over a picture is a different feature.
+- No custom audio, no music, no voice recording.
 
 ---
 
@@ -510,8 +642,10 @@ entry.
 - the generated backgrounds.
 
 **Done when:**
-- The licence gate and size budget pass.
-- Every category has ≥ 4 images, reviewed from the contact sheet.
+- The licence gate and the Standard budget (≤ 4 MB) pass.
+- Every category has ≥ 4 images, **each marked keep by you** on the
+  contact sheet (the agent stops for this).
+- Thumbnails exist for every item in every tier.
 - Every area is paired.
 
 ### C — The editor (mobile and Mac)
@@ -532,21 +666,42 @@ view-shot shim using it, and the web canvas renderer (after the spike).
 **Done when:** desktop exports at full size; Web either matches the
 desktop on the test units or offers text only.
 
-### E — Category packs
-**Files:** mirror Release assets, download-manager entries.
+### E — Download tiers
+**Files:** the Extended and Full tier files as mirror Release assets, the
+download-manager entries, and the picker's "offer this tier" sheet.
 
-**Done when:** a pack downloads, shows its size, deletes, and works
-offline afterwards.
+**Done when:**
+- Extended and Full each download whole or not at all, show their size
+  first, delete cleanly, and work offline afterwards.
+- Moving from Extended to Full fetches only the video part.
 
 ### F — Hadith
 **Done when:**
-- The re-review is done (you decide).
+- The length filter has run in every app language and format, and the
+  review document lists every exclusion with its cause.
+- The re-review is done (you decide; the agent stops for this).
 - Pairing rows exist for the hadith areas.
-- Benefits and explanation follow the fit and page rules.
 - The hadith credits are tested.
 
-### G — Video mode
-Only if D8 says so.
+### G — Video recitation
+**Files:**
+- `src/daily/video/` (the timeline from the unit and the reciter's
+  timings, rendering the text PNGs, export state);
+- Android: a `CardVideoModule.kt` on Media3 Transformer/Effect, plus a
+  looping-video view;
+- Apple: `CardVideo.swift` on AVFoundation, plus a looping-video view
+  (both registered as in ARCHITECTURE.md §5; R8 keep rules);
+- desktop/Web: a WebCodecs encoder after its spike;
+- the audio-source terms in `docs/data-sources.md`.
+
+**Done when:**
+- The audio terms gate is recorded (§8.2).
+- The reciter picker offers only the card's riwāyah.
+- Exports meet §8.5's targets on the Pixel 10 Pro, the Pixel 2 and the
+  iPhone 13.
+- The F-Droid flavour builds with the Media3 additions.
+- Desktop/Web either export MP4, or WebM labelled as such, or do not
+  offer video.
 
 ---
 
@@ -559,9 +714,16 @@ Only if D8 says so.
 | D3 | Animals in backgrounds | none |
 | D5 | Mihrab wordmark on the card | always, small |
 | D6 | Editor from the reader for any ayah | yes, without Recommended |
-| D7 | Who signs off the lists | you; optionally a second reader with knowledge. Phase A **stops** for your picking |
-| D8 | Video mode | after Phase C |
-| D9 | Arabic text on the card | the reader's chosen muṣḥaf text and riwāyah, credited when not Ḥafṣ |
+| D7 | Who signs off the lists | you; optionally a second reader with knowledge. Phases A and F **stop** for your picking |
+| D8 | Video | **in scope** (decided): Phase G, after C |
+| D9 | Arabic text on the card | **decided:** exactly the reader's chosen muṣḥaf (riwāyah, script, face), credited when not Ḥafṣ Uthmani |
+| D10 | Tajwīd colouring on cards | off |
+| D11 | Tafsir in the video | no; the translation only |
+| D12 | Word highlighting in the video | on where the reciter has word timings |
+| D13 | Hadith video | not offered |
+| D14 | Longest video from the reader | 10 ayat or 3 minutes |
+| D15 | Who reviews the images and videos | **decided:** you, every item, on the contact sheet. An agent never marks one reviewed |
+| D16 | Download tiers | **decided:** Standard (in the app), Extended (all photos), Full (photos + videos) |
 
 (D4, a light veil, was dropped: dim is a black veil, and the text tone
 follows it, §5.)
@@ -583,4 +745,15 @@ follows it, §5.)
 - Readability matrix (§5), and credits per toggle (§3).
 - No custom-image path: a test that the editor's image source can only
   be a manifest id or a generated background.
+- The picker decodes thumbnails only (§2.2).
+- Hadith length filter: every listed hadith fits one card in every
+  language and format; the exclusions are listed.
+- Arabic source: the card's Arabic comes from the reader's text provider
+  for the selected muṣḥaf. A test switches the riwāyah and script, and
+  sees the card follow.
+- Video timeline: per-ayah durations equal the audio files' lengths; the
+  reciter list holds only the card's riwāyah; the text PNG for each ayah
+  matches the still card's layout for that ayah.
+- Tiers: every manifest item is in exactly one tier file, and Standard
+  is within budget.
 - No snapshot tests: every assertion is explicit, as everywhere in this repo.
