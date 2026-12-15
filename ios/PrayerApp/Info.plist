@@ -73,9 +73,9 @@
 	<key>NSMotionUsageDescription</key>
 	<string>Motion is used to show the Qibla compass direction.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Mihrab saves the monthly prayer-times image you export to your photo library.</string>
+	<string>Mihrab saves the images you export (a card or the monthly prayer times) to your photo library. It only adds them; it does not look at your photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Mihrab saves the monthly prayer-times image you export to your photo library.</string>
+	<string>Mihrab saves the images you export (a card or the monthly prayer times) to your photo library. It only adds them; it does not look at your photos.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>

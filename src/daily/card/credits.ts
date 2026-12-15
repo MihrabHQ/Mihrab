@@ -71,16 +71,25 @@ export type CreditsInput = AyahCredits | HadithCredits;
 type Options = { t?: TFunction; language?: string };
 
 /** "Al-ʿAṣr · 103:1–3", in the app's own way of naming the surah. */
+/**
+ * A run of Latin digits and punctuation, isolated left-to-right (LRI … PDI,
+ * §4.7). In an Arabic or Urdu line, "103:1–3" otherwise reorders to
+ * "3–103:1" (the first iOS export showed it), and a date to its parts reversed.
+ */
+export function ltr(text: string): string {
+  return `\u2066${text}\u2069`;
+}
+
 export function ayahReference(surah: number, from: number, to: number, language?: string): string {
   const meta = SURAHS[surah - 1];
   const name = meta ? surahName(meta, language) : String(surah);
-  return `${name} · ${surah}:${from === to ? from : `${from}–${to}`}`;
+  return `${name} · ${ltr(`${surah}:${from === to ? from : `${from}–${to}`}`)}`;
 }
 
 function translationLine(ed: QuranTranslationEdition, t: TFunction): string {
   if (ed.source === 'quranenc') {
     const version = QURANENC_VERSIONS[ed.sourceId ?? ed.id];
-    return [ed.label, t('dailyCard.creditSource', { site: QURANENC_SITE }), version ? `v${version}` : null]
+    return [ed.label, t('dailyCard.creditSource', { site: QURANENC_SITE }), version ? ltr(`v${version}`) : null]
       .filter(Boolean)
       .join(' · ');
   }
@@ -120,7 +129,7 @@ export function cardCredits(input: CreditsInput, opts: Options = {}): string[] {
   } else {
     lines.push(input.grade ? `${input.reference} · ${input.grade}` : input.reference);
     const source = t('dailyCard.creditSource', { site: HADEETHENC_SITE });
-    lines.push(input.version ? `${source} · ${input.version}` : source);
+    lines.push(input.version ? `${source} · ${ltr(input.version)}` : source);
   }
   if (input.reciter) lines.push(t('dailyCard.creditRecitation', { name: input.reciter }));
   if (input.reciter && input.wordTimings) lines.push(t('dailyCard.creditWordTimings', { source: QURAN_ALIGN_CREDIT }));

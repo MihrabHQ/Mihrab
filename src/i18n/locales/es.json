@@ -3967,6 +3967,11 @@
     "styleAtmospheric": "Atmosférico",
     "stylePaper": "Papel",
     "styleGlass": "Cristal suave",
-    "paperNoDim": "El papel no tiene imagen, así que atenuar y desenfocar están desactivados. Mueve el tono para una página oscura."
+    "paperNoDim": "El papel no tiene imagen, así que atenuar y desenfocar están desactivados. Mueve el tono para una página oscura.",
+    "share": "Compartir",
+    "saveToGallery": "Guardar en la galería",
+    "saved": "Guardado en Imágenes › Mihrab",
+    "exporting": "Creando la imagen…",
+    "exportFailed": "No se pudo crear la imagen. Inténtalo de nuevo."
   }
 }

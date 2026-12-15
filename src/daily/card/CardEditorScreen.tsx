@@ -27,7 +27,7 @@
  * reviewed) and export (step 9) come next; the controls for them are not
  * shown until they exist.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -44,16 +44,17 @@ import { findTranslationEdition } from '../../quran/translations';
 import { useActiveEdition } from '../../quran/useActiveEdition';
 import { useResponsive } from '../../responsive/breakpoints';
 import { FONTS } from '../../theme/typography';
-import { BLUR_MAX, CARD_FORMATS, CONTRAST, DIM_MAX, INK, type CardFormat } from '../constants';
+import { BLUR_MAX, CARD_FORMATS, DIM_MAX, type CardFormat } from '../constants';
 import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
 import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
 import { loadAyahCardText, loadHadithCardText } from './cardText';
-import { CardView, type CardBlocks, type CardContent } from './CardView';
+import { CardView, type CardContent } from './CardView';
 import { cardCredits } from './credits';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
-import { paperGround } from './paper';
-import { chooseTone, readableTones, textBlock, type Box, type Layer } from './readability';
+import { CardExportStage, ScaledCard, canSaveToGallery, exportLayout, type ExportJob } from './CardExport';
+import { sharedText } from './cardText';
+import { useCardTone } from './useCardTone';
 import { pagesOf, useCardFit } from './useCardFit';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
@@ -192,7 +193,13 @@ export function CardEditorScreen({ route }: Props) {
   const cardW = Math.max(1, Math.floor(fmt.w * scale));
   const cardH = Math.max(1, Math.floor(fmt.h * scale));
 
-  const fit = useCardFit({ width: cardW, height: cardH, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
+  // One layout for the fit, the preview and the export: the card is laid out
+  // at the export's own size and the preview is that layout scaled down. Text
+  // does not lay out in proportion across sizes (the Arabic broke into four
+  // lines on the preview and three in the exported file), so a preview laid
+  // out at its own size would not show the file's line breaks.
+  const layout = exportLayout(fmt);
+  const fit = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
   const pages = content && fit.result ? pagesOf(content, fit.result) : [];
   const [page, setPage] = useState(0);
   useEffect(() => setPage(0), [pages.length, format]);
@@ -212,25 +219,51 @@ export function CardEditorScreen({ route }: Props) {
   const bg = GENERATED_BACKGROUNDS.find(b => b.id === bgId) ?? GENERATED_BACKGROUNDS[0];
 
   // ── Readability (§5) ────────────────────────────────────────────────
-  const [blocks, setBlocks] = useState<CardBlocks | null>(null);
-  useEffect(() => setBlocks(null), [shown, format]);
-  const layers: Layer[] = [];
-  if (blocks?.arabic) layers.push({ box: blocks.arabic, ink: INK.arabic, min: CONTRAST.arabic });
-  if (blocks?.translation) layers.push({ box: blocks.translation, ink: INK.translation, min: CONTRAST.body });
-  if (blocks?.tafsir) layers.push({ box: blocks.tafsir, ink: INK.tafsir, min: CONTRAST.body });
-  if (blocks) layers.push({ box: blocks.credits, ink: INK.credits, min: CONTRAST.body });
-  const block: Box | undefined = blocks ? textBlock(layers.map(l => l.box)) : undefined;
-  // Paper has no picture: §5 measures its flat ground, picked by the side of the tone (§4.6).
   const paper = choices.style === 'paper';
-  const paperSide = choices.tone === 'auto' ? 0 : choices.tone;
-  const scene = block
-    ? paper
-      ? { bg: paperGround(paperSide), dim: 0, block, blurPx: 0, card: fmt }
-      : { bg, dim: choices.dim, block, blurPx: 0, card: fmt }
-    : null;
-  const tone = scene ? chooseTone(choices.tone, scene, layers) : null;
-  const readable = scene ? readableTones(scene, layers) : [];
-  const inkOf = (box: Box | null | undefined) => (box && tone ? tone.inks[layers.findIndex(l => l.box === box)] : undefined);
+  const toned = useCardTone({ bg, style: choices.style, dim: choices.dim, tone: choices.tone, card: fmt });
+  const tone = toned.choice;
+  const readable = toned.readable;
+
+  // ── Export (§7) ─────────────────────────────────────────────────────
+  const [job, setJob] = useState<ExportJob | null>(null);
+  const [exportNote, setExportNote] = useState<string | null>(null);
+  const startExport = (action: 'share' | 'save') => {
+    if (!content || !fit.result || fit.result.kind === 'tooLong' || job) return;
+    const stem =
+      subject.kind === 'ayah'
+        ? `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`
+        : `mihrab-hadith-${subject.id.replace(/[^0-9A-Za-z]/g, '')}`;
+    const arabic = content.arabic.map(a => a.text).join(' ');
+    setExportNote(t('dailyCard.exporting'));
+    setJob({
+      pages,
+      format,
+      style: choices.style,
+      bg,
+      dim: choices.dim,
+      blur: choices.blur,
+      tone: choices.tone,
+      type: fit.result.type,
+      sharedText: sharedText({ arabic, translation: content.translation?.text, tafsir: content.tafsir?.text, credits: content.credits }),
+      stem,
+      action,
+    });
+  };
+  // Development only: `?autoExport=share` on the dev link runs the export
+  // once, when the fit is ready, for headless checks on a simulator.
+  const autoExport = __DEV__ ? route.params.autoExport : undefined;
+  const autoRan = useRef(false);
+  const ready = !!content && !!fit.result && fit.result.kind !== 'tooLong';
+  useEffect(() => {
+    if (!autoExport || autoRan.current || !ready) return;
+    autoRan.current = true;
+    setTimeout(() => startExport(autoExport), 1500);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when ready
+  }, [autoExport, ready]);
+  const onExported = (r: { kind: string }) => {
+    setJob(null);
+    setExportNote(r.kind === 'saved' ? t('dailyCard.saved') : r.kind === 'failed' ? t('dailyCard.exportFailed') : null);
+  };
 
   // ── Controls ────────────────────────────────────────────────────────
   const c = {
@@ -257,22 +290,24 @@ export function CardEditorScreen({ route }: Props) {
     <View style={[styles.preview, { width: wide ? undefined : screen.width }]}>
       {fit.measurer}
       {shown ? (
+        <ScaledCard width={cardW} height={cardH} layout={layout}>
         <CardView
-          width={cardW}
-          height={cardH}
+          width={layout.w}
+          height={layout.h}
           exportWidth={fmt.w}
           background={{ kind: 'generated', bg }}
           dim={choices.dim}
           blur={0}
           tone={tone?.tone ?? 1}
-          inks={{ arabic: inkOf(blocks?.arabic), translation: inkOf(blocks?.translation), tafsir: inkOf(blocks?.tafsir) }}
+          inks={toned.inks}
           shadow={tone?.shadow}
           style={choices.style}
           content={shown}
           type={fit.result && fit.result.kind !== 'tooLong' ? fit.result.type : undefined}
-          block={block}
-          onBlocks={setBlocks}
+          block={toned.block}
+          onBlocks={toned.onBlocks}
         />
+        </ScaledCard>
       ) : (
         <View style={{ width: cardW, height: cardH, backgroundColor: palette.card }} />
       )}
@@ -289,6 +324,31 @@ export function CardEditorScreen({ route }: Props) {
       {fit.result?.kind === 'tooLong' ? <Text style={[styles.note, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
       {fit.result?.kind === 'tafsirTooLong' ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.tafsirTooLong')}</Text> : null}
       {base?.missing ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.riwayahMissing')}</Text> : null}
+      <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={!!job || !fit.result || fit.result.kind === 'tooLong'}
+          onPress={() => startExport('share')}
+          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || !fit.result || fit.result.kind === 'tooLong' ? 0.5 : 1 }]}
+        >
+          <Text style={{ color: palette.onAccent, fontWeight: '600' }}>{t('dailyCard.share')}</Text>
+        </Pressable>
+        {canSaveToGallery ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={!!job || !fit.result || fit.result.kind === 'tooLong'}
+            onPress={() => startExport('save')}
+            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || !fit.result || fit.result.kind === 'tooLong' ? 0.5 : 1 }]}
+          >
+            <Text style={{ color: palette.text, fontWeight: '600' }}>{t('dailyCard.saveToGallery')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {exportNote ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.mutedSolid }]}>
+          {exportNote}
+        </Text>
+      ) : null}
     </View>
   );
 
@@ -382,7 +442,10 @@ export function CardEditorScreen({ route }: Props) {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.bg }, bar ?? null, wide ? styles.wide : null]}>
+    <View style={[styles.root, { backgroundColor: palette.bg }]}>
+      {/* The export is laid out here, behind the opaque editor: drawn at its full size, never seen. */}
+      {job ? <CardExportStage job={job} onDone={onExported} /> : null}
+      <View style={[styles.root, { backgroundColor: palette.bg }, bar ?? null, wide ? styles.wide : null]}>
       {wide ? (
         <>
           <View style={styles.previewWide}>{preview}</View>
@@ -394,6 +457,7 @@ export function CardEditorScreen({ route }: Props) {
           {controls}
         </ScrollView>
       )}
+      </View>
     </View>
   );
 }
@@ -413,4 +477,5 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1 },
   thumb: { width: 48, height: 82, borderWidth: 2, borderRadius: 6, overflow: 'hidden' },
   pager: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  action: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20 },
 });

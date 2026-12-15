@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "Atmosfer",
     "stylePaper": "Kâğıt",
     "styleGlass": "Yumuşak cam",
-    "paperNoDim": "Kâğıtta resim yok, bu yüzden karartma ve bulanıklık kapalı. Koyu sayfa için metin tonunu kaydırın."
+    "paperNoDim": "Kâğıtta resim yok, bu yüzden karartma ve bulanıklık kapalı. Koyu sayfa için metin tonunu kaydırın.",
+    "share": "Paylaş",
+    "saveToGallery": "Galeriye kaydet",
+    "saved": "Resimler › Mihrab içine kaydedildi",
+    "exporting": "Görsel hazırlanıyor…",
+    "exportFailed": "Görsel oluşturulamadı. Tekrar deneyin."
   }
 }

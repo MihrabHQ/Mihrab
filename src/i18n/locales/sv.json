@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "Stämning",
     "stylePaper": "Papper",
     "styleGlass": "Mjukt glas",
-    "paperNoDim": "Papper har ingen bild, så dämpning och oskärpa är av. Flytta tonen för en mörk sida."
+    "paperNoDim": "Papper har ingen bild, så dämpning och oskärpa är av. Flytta tonen för en mörk sida.",
+    "share": "Dela",
+    "saveToGallery": "Spara i galleriet",
+    "saved": "Sparat i Bilder › Mihrab",
+    "exporting": "Skapar bilden…",
+    "exportFailed": "Bilden kunde inte skapas. Försök igen."
   }
 }

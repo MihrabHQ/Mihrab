@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "Suasana",
     "stylePaper": "Kertas",
     "styleGlass": "Kaca lembut",
-    "paperNoDim": "Kertas tidak berfoto, jadi redup dan buram nonaktif. Geser warna teks untuk halaman gelap."
+    "paperNoDim": "Kertas tidak berfoto, jadi redup dan buram nonaktif. Geser warna teks untuk halaman gelap.",
+    "share": "Bagikan",
+    "saveToGallery": "Simpan ke galeri",
+    "saved": "Disimpan di Gambar › Mihrab",
+    "exporting": "Membuat gambar…",
+    "exportFailed": "Gambar tidak dapat dibuat. Coba lagi."
   }
 }

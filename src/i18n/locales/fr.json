@@ -3967,6 +3967,11 @@
     "styleAtmospheric": "Atmosphère",
     "stylePaper": "Papier",
     "styleGlass": "Verre doux",
-    "paperNoDim": "Le papier n’a pas d’image : assombrir et flou sont désactivés. Déplacez la teinte pour une page sombre."
+    "paperNoDim": "Le papier n’a pas d’image : assombrir et flou sont désactivés. Déplacez la teinte pour une page sombre.",
+    "share": "Partager",
+    "saveToGallery": "Enregistrer dans la galerie",
+    "saved": "Enregistré dans Images › Mihrab",
+    "exporting": "Création de l’image…",
+    "exportFailed": "Impossible de créer l’image. Réessayez."
   }
 }

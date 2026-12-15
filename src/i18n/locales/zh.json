@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "氛围",
     "stylePaper": "纸张",
     "styleGlass": "柔光玻璃",
-    "paperNoDim": "纸张没有图片，因此调暗和模糊不可用。移动文字色调可得到深色页面。"
+    "paperNoDim": "纸张没有图片，因此调暗和模糊不可用。移动文字色调可得到深色页面。",
+    "share": "分享",
+    "saveToGallery": "保存到相册",
+    "saved": "已保存到 图片 › Mihrab",
+    "exporting": "正在生成图片…",
+    "exportFailed": "无法生成图片，请重试。"
   }
 }

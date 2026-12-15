@@ -44,7 +44,7 @@ describe('every combination', () => {
             n++;
             const expected = 1 + (r.id !== 'hafs' ? 1 : 0) + (tr ? 1 : 0) + (tf ? 1 : 0) + (reciter ? 1 : 0) + (reciter && wordTimings ? 1 : 0);
             expect(lines).toHaveLength(expected);
-            expect(lines[0]).toMatch(/· 103:1–3$/);
+            expect(lines[0]).toMatch(/· \u2066103:1–3\u2069$/);
             let i = 1;
             if (r.id !== 'hafs') expect(lines[i++]).toMatch(r.reading === 'hafs' ? /^Script: / : /^Reading tradition: /);
             if (tr) {
@@ -52,7 +52,7 @@ describe('every combination', () => {
               expect(line.startsWith(tr.label)).toBe(true);
               if (tr.source === 'quranenc') {
                 expect(line).toContain(QURANENC_SITE);
-                expect(line).toContain(`v${QURANENC_VERSIONS[tr.sourceId ?? tr.id]}`);
+                expect(line).toContain(`\u2066v${QURANENC_VERSIONS[tr.sourceId ?? tr.id]}\u2069`);
               } else {
                 expect(line).toContain(TANZIL_CREDIT);
               }
@@ -84,13 +84,13 @@ describe('every combination', () => {
     expect(cardCredits({ kind: 'hadith', reference: 'Riyad as-Salihin 12', grade: null }, { language: 'en' })).toHaveLength(2);
     // HadeethEnc's terms: name the version republished.
     expect(cardCredits({ kind: 'hadith', reference: 'Sahih Muslim 2564', grade: null, version: '2026-11-25' }, { language: 'en' })[1]).toBe(
-      `Source: ${HADEETHENC_SITE} · 2026-11-25`,
+      `Source: ${HADEETHENC_SITE} · \u20662026-11-25\u2069`,
     );
   });
 
   it('writes a single ayah without a range', () => {
     const lines = cardCredits({ kind: 'ayah', surah: 39, from: 53, to: 53, riwayah: 'hafs', translation: null, tafsir: null }, { language: 'en' });
-    expect(lines).toEqual([expect.stringMatching(/ · 39:53$/)]);
+    expect(lines).toEqual([expect.stringMatching(/ · \u206639:53\u2069$/)]);
   });
 });
 
@@ -117,5 +117,15 @@ describe('in every language', () => {
     }
     expect(warsh.join('\n')).toContain(QURANENC_SITE);
     expect(warsh.join('\n')).toContain(QURAN_ALIGN_CREDIT);
+  });
+});
+
+describe('Latin runs in a right-to-left credit line (§4.7)', () => {
+  it('isolates the ayah reference left-to-right, in every language', () => {
+    const { ayahReference } = require('../src/daily/card/credits');
+    for (const lang of ['ar', 'ur', 'en']) {
+      expect(ayahReference(103, 1, 3, lang)).toMatch(/ · ⁦103:1–3⁩$/);
+      expect(ayahReference(2, 255, 255, lang)).toMatch(/ · ⁦2:255⁩$/);
+    }
   });
 });

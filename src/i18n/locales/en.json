@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "Atmospheric",
     "stylePaper": "Paper",
     "styleGlass": "Soft Glass",
-    "paperNoDim": "Paper has no picture, so dim and blur are off. Move the tone for a dark page."
+    "paperNoDim": "Paper has no picture, so dim and blur are off. Move the tone for a dark page.",
+    "share": "Share",
+    "saveToGallery": "Save to gallery",
+    "saved": "Saved to Pictures › Mihrab",
+    "exporting": "Making the image…",
+    "exportFailed": "Couldn’t make the image. Try again."
   }
 }

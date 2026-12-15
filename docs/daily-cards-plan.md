@@ -1797,6 +1797,30 @@ Folder `src/daily/card/`. Steps, one commit each:
    size inside the card is a fraction of the card's width, so the
    preview and the export are the same layout at two sizes. Android saves through
    MediaStore, iOS with the add-only permission (strings reworded, §7).
+   **Done 2026-12-15** (`card/CardExport.tsx`, `card/useCardTone.ts`):
+   - **One layout, not two sizes.** "The same layout at two sizes" was
+     wrong in practice. Android does not lay text out in proportion: the
+     Arabic of 103:1–3 broke into four lines on the preview and three in
+     the exported file. So the fit, the preview and the export now all lay
+     the card out at the export's own size (`exportLayout`). The preview is
+     that layout scaled down (`ScaledCard`), and it shows the file's line
+     breaks exactly.
+   - The pages are drawn one at a time behind the opaque editor, each
+     toned by `useCardTone` as the preview is, and captured as PNG with no
+     width or height passed. The editor has Share (every page, plus the
+     shared text) and, on Android 10 and later, "Save to gallery" to
+     Pictures › Mihrab through MediaStore, with no permission. On iOS,
+     "Save Image" in the share sheet saves.
+   - The Photos strings in Info.plist and the "Photos and files" section
+     of the privacy policy (EN, SV) now cover cards.
+   - The §4.7 isolates are in: the reference, the QuranEnc version and the
+     HadeethEnc version are wrapped LRI … PDI (`ltr`). The first iOS
+     export in Arabic printed "3–103:1".
+   - Checked: Android API 37, 9:16 saved and 16:9 shared (1080×1920 and
+     1920×1080); iOS 26.4 simulator, 9:16 shared. On the simulator this
+     ran with no tap, through a development-only `?autoExport=share` on
+     the editor's dev link.
+   - Still open: the two landscape columns (§4.7).
 10. Entry points (§4.5), behind `DAILY_CARDS`. `ShareAyahModal` and
     `ShareHadithModal` are removed only when the flag is turned on.
 11. **The fit sweep:** `src/dev/CardFitSweep.tsx`, a dev-only screen that

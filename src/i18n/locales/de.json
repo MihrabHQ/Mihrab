@@ -3964,6 +3964,11 @@
     "styleAtmospheric": "Atmosphärisch",
     "stylePaper": "Papier",
     "styleGlass": "Sanftes Glas",
-    "paperNoDim": "Papier hat kein Bild, daher sind Abdunkeln und Unschärfe aus. Für eine dunkle Seite den Textton verschieben."
+    "paperNoDim": "Papier hat kein Bild, daher sind Abdunkeln und Unschärfe aus. Für eine dunkle Seite den Textton verschieben.",
+    "share": "Teilen",
+    "saveToGallery": "In der Galerie speichern",
+    "saved": "In Bilder › Mihrab gespeichert",
+    "exporting": "Bild wird erstellt…",
+    "exportFailed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
   }
 }

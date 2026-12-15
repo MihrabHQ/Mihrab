@@ -32,7 +32,8 @@ export type RootStackParamList = {
   /** Dev builds only: CardView over the generated backgrounds, captured (src/dev/cardSpike). */
   DevCardPreview: undefined;
   /** The daily card editor (docs/daily-cards-plan.md §4). */
-  CardEditor: { subject: CardSubject };
+  /** `autoExport`: development only, from the dev link's query, to run an export with no tap (headless checks). */
+  CardEditor: { subject: CardSubject; autoExport?: 'share' | 'save' };
   Compass: undefined;
   QuranSurah: {
     surahNumber: number;
