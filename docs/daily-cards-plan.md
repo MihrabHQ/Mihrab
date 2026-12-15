@@ -1724,6 +1724,17 @@ Folder `src/daily/card/`. Steps, one commit each:
 
 5. `fit.ts` + `usePages.ts`: step the type down to the floors, then
    page (§4.3).
+   **Done 2026-12-15** as `card/fit.ts` (the arithmetic, tested in
+   `__tests__/dailyFit.test.ts`) and `card/useCardFit.tsx` (the measuring;
+   `pagesOf` makes the pages). The type steps down a tenth at a time from
+   72 / 36 / 30 / 24 px to the floors, about six steps. The room is the
+   column, capped at 72 % of the card. The tafsir is paged from the lines
+   the whole card's layout reported, so paging costs no extra layout.
+   Checked in the card preview on API 37: a 9:16 card with a tafsir of
+   ~200 words stepped down to fit one page; one three times as long made
+   three pages, split at sentence ends; Āyat al-Kursī with its translation
+   does not fit 1:1 at the floors and is reported `tooLong` (the fit sweep,
+   step 11, will list every such pick and format).
 6. `Slider.tsx` in `src/components/`: one small slider on `PanResponder`,
    as `ColorPickerModal` already does, with arrow-key support. No new
    dependency.

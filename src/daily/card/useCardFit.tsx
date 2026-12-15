@@ -1,0 +1,125 @@
+/**
+ * Fitting a card on the device (docs/daily-cards-plan.md §4.3, §12.6
+ * step 5): the measuring half of `fit.ts`.
+ *
+ * Text can only be measured by laying it out in the real fonts, so the
+ * hook renders the card, unseen, once per step it has to try: first the
+ * whole card (with the tafsir, if on) from the largest type down, then, if
+ * nothing fits, the Arabic and translation alone, and pages the tafsir from
+ * the lines the whole card's layout gave. `decide` makes every choice; this
+ * only feeds it measurements. Each trial is a fresh mount (its `key`), so
+ * nothing measured for one step leaks into the next.
+ *
+ * Returns the result (null while measuring) and the element that does the
+ * measuring, to be rendered anywhere in the tree: it is invisible and
+ * takes no room.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+
+import { MAX_PAGES } from '../constants';
+import { CardView, type CardContent, type CardMeasure } from './CardView';
+import { decide, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
+import { GENERATED_BACKGROUNDS } from '../generated';
+
+type Trial = { phase: 'whole' | 'main'; step: number };
+
+type Measured = { key: string; whole: (number | undefined)[]; main: (number | undefined)[]; lines: (Line[] | null | undefined)[]; room: number | null };
+const empty = (key: string): Measured => ({ key, whole: [], main: [], lines: [], room: null });
+
+export function useCardFit(opts: { width: number; height: number; exportWidth: number; content: CardContent }): {
+  result: FitResult | null;
+  measurer: React.ReactElement | null;
+} {
+  const { width, height, exportWidth, content } = opts;
+  const steps = useMemo(() => typeSteps(), []);
+  // Anything that changes the text or the size starts the measuring over:
+  // what was measured is kept under the key it was measured for, and a
+  // measurement for another key is never read.
+  const contentKey = useMemo(() => JSON.stringify([content, width, height, exportWidth]), [content, width, height, exportWidth]);
+  const [measured, setMeasured] = useState<Measured>(() => empty(contentKey));
+  const current = measured.key === contentKey ? measured : empty(contentKey);
+  const { whole, main, lines, room } = current;
+  useEffect(() => {
+    setMeasured(m => (m.key === contentKey ? m : empty(contentKey)));
+  }, [contentKey]);
+
+  const tafsirText = content.tafsir?.text ?? '';
+  const outcome = useMemo(() => {
+    if (room == null) return 'measure-more' as const;
+    return decide({
+      steps,
+      room,
+      whole,
+      main,
+      hasTafsir: !!content.tafsir,
+      paged: i => {
+        const l = lines[i];
+        if (l === undefined) return undefined;
+        return l ? tafsirPages(tafsirText, l, room, MAX_PAGES - 1) : null;
+      },
+    });
+  }, [content.tafsir, lines, main, room, steps, tafsirText, whole]);
+
+  // What to measure next: the first step whose number the decision is still missing.
+  let trial: Trial | null = null;
+  if (outcome === 'measure-more') {
+    const w = whole.findIndex(v => v === undefined);
+    const firstWhole = w < 0 ? whole.length : w;
+    if (room == null || (firstWhole < steps.length && !whole.slice(0, firstWhole).some(v => v !== undefined && v <= room))) {
+      trial = { phase: 'whole', step: Math.min(firstWhole, steps.length - 1) };
+    } else {
+      const m = main.findIndex(v => v === undefined);
+      trial = { phase: 'main', step: m < 0 ? main.length : m };
+    }
+  }
+
+  const onMeasure = (t: Trial, key: string) => (m: CardMeasure) => {
+    setMeasured(prev => {
+      const cur = prev.key === key ? prev : empty(key);
+      if (key !== contentKey) return prev;
+      const put = <T,>(arr: T[], v: T) => (arr[t.step] !== undefined ? arr : Object.assign([...arr], { [t.step]: v }));
+      return t.phase === 'whole'
+        ? { ...cur, room: cur.room ?? m.room, whole: put(cur.whole, m.used as number | undefined), lines: put(cur.lines, m.tafsirLines as Line[] | null | undefined) }
+        : { ...cur, room: cur.room ?? m.room, main: put(cur.main, m.used as number | undefined) };
+    });
+  };
+
+  const measurer =
+    trial && trial.step < steps.length ? (
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <CardView
+          key={`${contentKey}:${trial.phase}:${trial.step}`}
+          width={width}
+          height={height}
+          exportWidth={exportWidth}
+          background={{ kind: 'generated', bg: GENERATED_BACKGROUNDS[0] }}
+          dim={0}
+          blur={0}
+          tone={1}
+          content={trial.phase === 'whole' ? content : { ...content, tafsir: null }}
+          type={steps[trial.step]}
+          onMeasure={onMeasure(trial, contentKey)}
+        />
+      </View>
+    ) : null;
+
+  return { result: outcome === 'measure-more' ? null : outcome, measurer };
+}
+
+/** The pages a fit result makes: page 1 the ayat (and translation); the rest the tafsir, one range each. */
+export function pagesOf(content: CardContent, result: FitResult): CardContent[] {
+  if (result.kind === 'one') return [content];
+  if (result.kind !== 'pages' || !content.tafsir) return [{ ...content, tafsir: null }];
+  const tafsir = content.tafsir;
+  return [
+    { ...content, tafsir: null },
+    ...result.tafsir.map(([a, b]) => ({
+      ...content,
+      surah: undefined,
+      arabic: [],
+      translation: null,
+      tafsir: { ...tafsir, text: tafsir.text.slice(a, b).trim() },
+    })),
+  ];
+}
