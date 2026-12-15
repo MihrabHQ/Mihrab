@@ -65,6 +65,12 @@ export type AyahCardText = {
   arabic: { ayah: number; text: string }[];
   /** The Ḥafṣ āyahs the translation and tafsir were read over. */
   hafs: [number, number];
+  /**
+   * The riwāyah's text is not on this device (its muṣḥaf was removed, or
+   * not yet hydrated). The card is never drawn with an empty Arabic: the
+   * editor offers to fetch the muṣḥaf, or makes the card in Ḥafṣ.
+   */
+  missing: boolean;
   translation: string | null;
   tafsir: string | null;
 };
@@ -95,8 +101,10 @@ export async function loadAyahCardText(opts: {
   const { surah, from, to, riwayah } = opts;
   const bundled = riwayah === 'hafs' ? (await loadSurah(surah))?.arabic ?? [] : [];
   const arabic: { ayah: number; text: string }[] = [];
+  let missing = false;
   for (let a = from; a <= to; a++) {
     const text = riwayahAyahText(riwayah, surah, a) ?? bundled[a - 1] ?? '';
+    if (!text.trim()) missing = true;
     arabic.push({ ayah: a, text: cardArabic(surah, a, text) });
   }
   const hafs = hafsSpanOf(riwayah, surah, from, to);
@@ -104,7 +112,7 @@ export async function loadAyahCardText(opts: {
     opts.translation ? hafsTranslation(opts.translation, surah, hafs[0], hafs[1]).then(t => t || null) : null,
     opts.tafsir ? hafsTafsir(opts.tafsir, surah, hafs[0], hafs[1]) : null,
   ]);
-  return { kind: 'ayah', arabic, hafs, translation, tafsir };
+  return { kind: 'ayah', arabic, hafs, translation, tafsir, missing };
 }
 
 export async function loadHadithCardText(id: string, appLang: string): Promise<HadithCardText | null> {

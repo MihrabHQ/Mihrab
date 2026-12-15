@@ -626,14 +626,17 @@ principle, it was changed or dropped, and the reason is given.
 - **Sizes:** the Arabic about 1.8–2.2× the translation, with generous
   line height (about 1.9–2.1×). These are starting tokens, tuned against
   the tallest face (IndoPak) so they hold for every script.
-- **Ayah medallions:** for Ḥafṣ in the bundled face, the reader's own
-  `ayahMark()` (the one-glyph `MihrabMedallion` font on Android,
-  AmiriQuran's shaped medallion elsewhere). For a muṣḥaf drawn in its own
-  downloaded face (IndoPak, Warsh, Qālūn, Shuʿbah…), **the face's own
-  medallion**: U+06DD and the number through `printedMarkText`, in that
-  face, as the printed page draws it (D41). That is the print's own mark,
-  and it keeps one face in the line: the spike showed a second face in a
-  line moves its baseline.
+- **Ayah medallions:** the card draws **the medallion the reader's own
+  page draws (D41)**: for a muṣḥaf set from its print's lines
+  (`render: 'unicode-lines'`, IndoPak), the face's own medallion, U+06DD
+  and the number through `printedMarkText`; for Ḥafṣ and every other
+  muṣḥaf, Warsh and the other QPC faces included, `ayahMark()` (the
+  one-glyph `MihrabMedallion` font on Android, AmiriQuran's shaped
+  medallion elsewhere). First written as "the face's own medallion for
+  every downloaded face": the card preview of 2026-12-15 showed the QPC
+  faces draw U+06DD and a number as two half-medallions, cut at the
+  bottom. Their own pages use `ayahMark()`, and step 0's baseline
+  alignment keeps that second face on the line.
 - **Hierarchy by ink:** Arabic at full ink, the translation at about
   88 %. The 88 % is applied **before** the §5 contrast check. If it fails,
   the translation goes back to full ink.
@@ -1302,7 +1305,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D38 | Muṣḥaf marks on a card | **decided:** the ḥizb-quarter mark ۞ is left out; the sajdah mark ۩ stays |
 | D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
 | D40 | Where it is tested | **decided:** correctness on the Android emulator and iOS simulators, headless; real devices only for the speed checks, in one pass at the end of Phases C and G |
-| D41 | The ayah mark on a card in a downloaded face | **decided:** the face's own medallion (U+06DD + number via `printedMarkText`), as the printed page draws it; Ḥafṣ in the bundled face keeps `ayahMark()` |
+| D41 | The ayah mark on a card | **decided (revised 2026-12-15):** the medallion the reader's own page draws: the face's own for a muṣḥaf set from its print's lines (IndoPak), `ayahMark()` for every other, Warsh and the QPC faces included |
 | D42 | A hadith whose explanation is too long for a card | **decided:** offered in its own section of the review; picked, its card has no explanation toggle (81 candidates under D43) |
 | D43 | The hadith pool and caps | **decided with Hassan:** HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report; hadith ≤ 90 words, explanation ≤ 140, in every app language that has it; one id per hadith. 199 + 81 candidates (was 55 + 36 from "Agreed upon" at 70 / 110) |
 
@@ -1662,7 +1665,8 @@ Folder `src/daily/card/`. Steps, one commit each:
    - **Each word carries its own trailing space.** Spacing words by the
      face's measured space ("ا ا" less "اا") fails: the IndoPak face
      measures it as 0 on both platforms, and the words collide.
-   - The face's own medallion (D41) also matches word by word.
+   - The face's own medallion (D41) also matches word by word, where the
+     face shapes it (IndoPak; see D41 for the QPC faces).
 1. `readability.ts`: pure functions (contrast, the tone rule, the shaped
    scrim's strength per cell) with `__tests__/dailyReadability.test.ts`
    (§5's matrix over the committed manifest). No UI yet.
@@ -1707,6 +1711,17 @@ Folder `src/daily/card/`. Steps, one commit each:
    renders the card under an LTR app (English) and an RTL app (Arabic,
    Urdu) and checks that the word order and every word rectangle are
    identical.
+   **Done 2026-12-15** (`CardView.tsx`, `__tests__/dailyCardView.test.tsx`;
+   `src/dev/cardSpike/CardPreviewScreen.tsx` captures five cards, at
+   `mihrab://dev/card-preview`, checked on API 37 and iOS 26.4). The
+   credits sit in their own block at the foot, outside the text column,
+   so a long text never pushes them off. The preview found two faults,
+   both fixed: the grain tile drew once instead of repeating on Android
+   (`resizeMode="repeat"`), so it is tiled by hand; and the QPC faces'
+   medallions were cut at the bottom (D41, revised). A unit whose
+   riwāyah text is not on the device comes back `missing` from
+   `cardText.ts` and is never drawn empty.
+
 5. `fit.ts` + `usePages.ts`: step the type down to the floors, then
    page (§4.3).
 6. `Slider.tsx` in `src/components/`: one small slider on `PanResponder`,

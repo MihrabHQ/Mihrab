@@ -249,6 +249,13 @@ export function RootNavigator() {
           options={{ title: 'Card spike', headerLargeTitle: false }}
         />
       ) : null}
+      {__DEV__ ? (
+        <Stack.Screen
+          name="DevCardPreview"
+          getComponent={() => (require('../dev/cardSpike/CardPreviewScreen') as typeof import('../dev/cardSpike/CardPreviewScreen')).CardPreviewScreen}
+          options={{ title: 'Card preview', headerLargeTitle: false }}
+        />
+      ) : null}
       <Stack.Screen
         name="ShareMonth"
         getComponent={() => (require('../screens/ShareMonthScreen') as typeof import('../screens/ShareMonthScreen')).ShareMonthScreen}

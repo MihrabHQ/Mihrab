@@ -1,0 +1,111 @@
+/**
+ * The card's structure (docs/daily-cards-plan.md §12.6 step 4). Jest cannot
+ * lay out or draw (§12.12), so this holds what the layout rests on; where
+ * the words land is checked on the emulator and simulator.
+ */
+import React from 'react';
+import { I18nManager, StyleSheet, Text, View } from 'react-native';
+import { act, create, type ReactTestInstance } from 'react-test-renderer';
+
+import { CardView, type CardContent } from '../src/daily/card/CardView';
+import { GENERATED_BACKGROUNDS } from '../src/daily/generated';
+
+const content: CardContent = {
+  surah: 103,
+  arabic: [
+    { ayah: 1, text: 'وَٱلْعَصْرِ' },
+    { ayah: 2, text: 'إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ' },
+  ],
+  arabicFont: null,
+  translation: { text: 'By time, indeed mankind is in loss', rtl: false },
+  tafsir: null,
+  credits: ['Al-ʿAṣr · 103:1–2', 'Sahih International · Tanzil Project'],
+};
+
+function render(c: CardContent, appRtl: boolean) {
+  I18nManager.isRTL = appRtl;
+  let r!: ReturnType<typeof create>;
+  act(() => {
+    r = create(
+      <View style={{ direction: appRtl ? 'rtl' : 'ltr' }}>
+        <CardView width={360} height={640} exportWidth={1080} background={{ kind: 'generated', bg: GENERATED_BACKGROUNDS[0] }} dim={0.35} blur={0} tone={1} content={c} />
+      </View>,
+    );
+  });
+  return r;
+}
+
+const flat = (n: ReactTestInstance) => StyleSheet.flatten(n.props.style) ?? {};
+const textOf = (n: ReactTestInstance): string =>
+  n.children.map(ch => (typeof ch === 'string' ? ch : textOf(ch))).join('');
+
+function arabicRow(root: ReactTestInstance) {
+  return root.findAll(n => n.type === View && flat(n).alignItems === 'baseline')[0];
+}
+
+/** The word Texts: the ones that set a size (a mark rides inside with only its face). */
+const wordsOf = (row: ReactTestInstance) => row.findAll(n => n.type === Text && flat(n).fontSize != null);
+
+afterAll(() => {
+  I18nManager.isRTL = false;
+});
+
+describe('the Arabic, word by word', () => {
+  it('is a right-to-left row of its own, aligned on the baseline, never row-reverse', () => {
+    const root = render(content, false).root;
+    const row = arabicRow(root);
+    expect(flat(row)).toMatchObject({ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' });
+    expect(root.findAll(n => flat(n).flexDirection === 'row-reverse')).toHaveLength(0);
+  });
+
+  it('gives every word its own Text with its trailing space, and the mark to each ayah’s last word', () => {
+    const row = arabicRow(render(content, false).root);
+    const ws = wordsOf(row);
+    expect(ws).toHaveLength(5);
+    const texts = ws.map(textOf);
+    expect(texts[0].startsWith('وَٱلْعَصْرِ')).toBe(true);
+    expect(texts[0]).toMatch(/۝|[-]/); // ayah 1's mark (the Android medallion is in the PUA)
+    expect(texts[1]).toBe('إِنَّ ');
+    expect(texts[4].endsWith(' ')).toBe(false); // the last word carries no space
+  });
+
+  it('draws the face\u2019s own medallion only where the reader\u2019s page does (IndoPak, D41)', () => {
+    const indopak = arabicRow(render({ ...content, arabicFont: 'DigitalKhatt IndoPak', faceMark: true }, false).root);
+    const first = wordsOf(indopak)[0];
+    expect(textOf(first)).toContain('\u202E\u06DD');
+    expect(flat(first).fontFamily).toBe('DigitalKhatt IndoPak');
+    // Warsh's face does not shape U+06DD and a number into one medallion: the app's mark.
+    const warsh = arabicRow(render({ ...content, arabicFont: 'KFGQPC Warsh Uthmanic Script' }, false).root);
+    expect(textOf(wordsOf(warsh)[0])).not.toContain('\u202E');
+  });
+
+  it('lays out the same under an English app and an Arabic one', () => {
+    const ltr = JSON.stringify(render(content, false).root.findByType(CardView).props);
+    const rtl = JSON.stringify(render(content, true).root.findByType(CardView).props);
+    expect(rtl).toBe(ltr);
+    const a = render(content, false).toJSON() as { children: unknown[] };
+    const b = render(content, true).toJSON() as { children: unknown[] };
+    expect(JSON.stringify(b.children)).toBe(JSON.stringify(a.children));
+  });
+});
+
+describe('the rest of the card', () => {
+  it('sets the translation’s direction from its edition', () => {
+    const root = render({ ...content, translation: { text: 'بے شک انسان', rtl: true } }, false).root;
+    const t = root.findAll(n => n.type === Text && textOf(n) === 'بے شک انسان')[0];
+    expect(flat(t).writingDirection).toBe('rtl');
+  });
+
+  it('draws every credit line and the wordmark, and nothing for what is not shown', () => {
+    const root = render({ ...content, translation: null }, false).root;
+    const all = root.findAll(n => n.type === Text).map(textOf);
+    for (const line of content.credits) expect(all).toContain(line);
+    expect(all).toContain('Mihrab');
+    expect(all.some(t => t.includes('By time'))).toBe(false);
+  });
+
+  it('draws no surah name on a hadith card', () => {
+    const root = render({ ...content, surah: undefined, arabic: [{ ayah: 0, text: 'إنما الأعمال بالنيات' }] }, false).root;
+    expect(root.findAll(n => n.type === Text && flat(n).fontFamily === 'SurahNames')).toHaveLength(0);
+  });
+});

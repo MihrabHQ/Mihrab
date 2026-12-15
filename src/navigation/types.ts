@@ -28,6 +28,8 @@ export type RootStackParamList = {
   ShareMonth: { year: number; month: number };
   /** Dev builds only: the daily cards' foundation spike (src/dev/cardSpike). */
   DevCardSpike: undefined;
+  /** Dev builds only: CardView over the generated backgrounds, captured (src/dev/cardSpike). */
+  DevCardPreview: undefined;
   Compass: undefined;
   QuranSurah: {
     surahNumber: number;

@@ -97,6 +97,14 @@ describe('loading', () => {
     expect(t.arabic[0].text).toBe('وَٱلْعَصْرِ');
     expect(t.translation).toBeNull();
     expect(t.tafsir).toBeNull();
+    expect(t.missing).toBe(false);
+  });
+
+  it('says so when the riwāyah\u2019s text is not on the device, rather than drawing nothing', async () => {
+    const { riwayahAyahText } = jest.requireMock('../src/quran/riwayahData');
+    riwayahAyahText.mockImplementationOnce(() => null);
+    const t = await loadAyahCardText({ surah: 103, from: 1, to: 1, riwayah: 'warsh', translation: null, tafsir: null });
+    expect(t.missing).toBe(true);
   });
 });
 
