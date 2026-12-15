@@ -32,11 +32,26 @@ Considered and not changed in 2.45.0:
 - **npm advisories rated moderate, and those in tools used only to test** (Jest and what it brings), are listed by the weekly job and not cleared: two of the moderate ones are in native modules, and moving those wants a release of its own.
 - **The Android and Apple builds carry no provenance attestation.** They are built and signed on the maintainer's machine and by Xcode Cloud, not in a GitHub workflow that could attest them. F-Droid builds its own copy from source.
 
+### December 2026: the follow-up's own follow-up
+
+The same reporter reviewed the 2.45.0 changes against the source on 15 December 2026, with the sender binding above first among them. He judged the binding sound for its threat model, and named state around it and three edges of the other fixes. What changed in 2.45.1:
+
+- **The binding note could be lost while its file was acted on.** A bound file read while "this device binds" could not be saved was merged anyway, its removals carried out, and the next round would have taken an unbound file in the same name. Such a file now waits for a round in which the note is kept; nothing in it is merged or acted on before.
+- **A device's binding was not kept while it waited to be accepted.** A bound file read while the device was still pending left no note, so after the accept an unbound file in its name was taken until its next bound one arrived. The pending record now keeps it, and the accept with it.
+- **A device still on an older version was not visible as one.** Its files are still read, unbound, so another accepted device could write in its name. The Sync screen now says so under the device, with what to do: update it. It says so only once a file of that device's has been read.
+- **The desktop app's sync folder was confined by spelling only.** Reading, writing and removing a file there checked its name for separators, so a link put in the shared folder could carry them to a file outside it, and a write went through a fixed `<name>.tmp` that could be planted beforehand as a link. Each now holds the file inside the folder by where links lead (the data folder's guard), a read refuses a link at its last step, and a write goes to a random temporary file created exclusively and is renamed into place. The regression tests reproduce both escapes against the old code.
+- **The size limit held for one form of file only.** A compressed zip entry was held to 48 MB inflated; a stored entry and a plain file are now held to the same. And a file chosen by hand was read whole before its 32 MB limit was looked at, on Android, iOS and the desktop, so the film the limit was there to stop could still exhaust memory; each now checks the size first and reads no further than the limit.
+- **"Kept out of the backup" was the library call's answer, not the file's.** On Apple platforms the mark is now set and then read back from the file, with the cached value dropped, and the plain copy is kept only when the file itself says it is excluded. Checked through the app on the iPhone simulator: the file kept carries `com_apple_backup_excludeItem`.
+
+Considered and not changed in 2.45.1:
+
+- **No size limit on the other downloads.** React Native's `fetch` resolves only once the whole body is in memory, so a check on the declared size in the shared fetch helper would run after the memory was spent; a real bound needs streaming to disk with a running count. The one address a user supplies, a pasted muṣḥaf link, is fetched that way and held to 48 MB (above). The rest come from fixed HTTPS hosts, and most are checked against pinned digests or the signed manifest. Not changed rather than given a check that only looks like one.
+
 ## Thanks
 
 People who reported a vulnerability responsibly, and what came of it. Each is thanked in the release notes and named as a co-author in the history, so they appear among the contributors:
 
-- **Ahmad Al-Khasawneh** ([ahmadkhasawneh92](https://github.com/ahmadkhasawneh92)) — November 2026: sync trusted a device that merely announced itself in the shared folder, and a refused encrypted write fell back to a plaintext copy that Android backups could carry off. Both fixed in 2.37.0 (see "Sync and local storage" above). December 2026, a follow-up review of 2.44.0: sync secrets stored unencrypted by the Android and desktop stores underneath that fix, an imported muṣḥaf checked on one text and shown from another, and a malformed sync file that stopped a round. Fixed in 2.45.0 (see "December 2026" above).
+- **Ahmad Al-Khasawneh** ([ahmadkhasawneh92](https://github.com/ahmadkhasawneh92)) — November 2026: sync trusted a device that merely announced itself in the shared folder, and a refused encrypted write fell back to a plaintext copy that Android backups could carry off. Both fixed in 2.37.0 (see "Sync and local storage" above). December 2026, a follow-up review of 2.44.0: sync secrets stored unencrypted by the Android and desktop stores underneath that fix, an imported muṣḥaf checked on one text and shown from another, and a malformed sync file that stopped a round. Fixed in 2.45.0 (see "December 2026" above). And a review of those fixes: the binding note's persistence and a pending device's binding, the desktop sync folder's confinement, one size limit for every form of import, and the backup mark read back from the file. Fixed in 2.45.1 (see "the follow-up's own follow-up" above).
 
 ## What must not be committed
 
