@@ -26,6 +26,8 @@ export type RootStackParamList = {
   /** `share` opens it on the printable sheet rather than the table. */
   MonthTimes: { share?: boolean } | undefined;
   ShareMonth: { year: number; month: number };
+  /** Dev builds only: the daily cards' foundation spike (src/dev/cardSpike). */
+  DevCardSpike: undefined;
   Compass: undefined;
   QuranSurah: {
     surahNumber: number;

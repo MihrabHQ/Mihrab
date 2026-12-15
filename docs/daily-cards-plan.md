@@ -622,10 +622,14 @@ principle, it was changed or dropped, and the reason is given.
 - **Sizes:** the Arabic about 1.8–2.2× the translation, with generous
   line height (about 1.9–2.1×). These are starting tokens, tuned against
   the tallest face (IndoPak) so they hold for every script.
-- **Ayah medallions come from the reader's own `ayahMark()`**: the
-  one-glyph `MihrabMedallion` font on Android, the face's own shaped
-  medallion elsewhere. The card draws the reader's text (§4.3), so it
-  never names a font for this itself.
+- **Ayah medallions:** for Ḥafṣ in the bundled face, the reader's own
+  `ayahMark()` (the one-glyph `MihrabMedallion` font on Android,
+  AmiriQuran's shaped medallion elsewhere). For a muṣḥaf drawn in its own
+  downloaded face (IndoPak, Warsh, Qālūn, Shuʿbah…), **the face's own
+  medallion**: U+06DD and the number through `printedMarkText`, in that
+  face, as the printed page draws it (D41). That is the print's own mark,
+  and it keeps one face in the line: the spike showed a second face in a
+  line moves its baseline.
 - **Hierarchy by ink:** Arabic at full ink, the translation at about
   88 %. The 88 % is applied **before** the §5 contrast check. If it fails,
   the translation goes back to full ink.
@@ -1278,6 +1282,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D38 | Muṣḥaf marks on a card | **decided:** the ḥizb-quarter mark ۞ is left out; the sajdah mark ۩ stays |
 | D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
 | D40 | Where it is tested | **decided:** correctness on the Android emulator and iOS simulators, headless; real devices only for the speed checks, in one pass at the end of Phases C and G |
+| D41 | The ayah mark on a card in a downloaded face | **decided:** the face's own medallion (U+06DD + number via `printedMarkText`), as the printed page draws it; Ḥafṣ in the bundled face keeps `ayahMark()` |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1377,9 +1382,11 @@ Where this section and an earlier one differ, this one is the newer.
   the religious-term table of the `locale-translator` agent. Keys live
   under `dailyCard.*`.
 - **Where things are tested (D40, 2026-12-15).** Correctness is tested
-  on the **Android emulator** (`Medium_Phone_API_36.1`, run with
-  `-no-window`, `ANDROID_SERIAL=emulator-5554` so nothing reaches the
-  phone) and the **iOS simulators** (iPhone 17, and the iPhone Duo for
+  on the **Android emulators** `Mihrab_Shots_37` (API 37, Pixel 7) and
+  `mihrab_api29` (API 29, the Pixel 2's era), run with `-no-window` and
+  addressed by serial (`emulator-5554`, `-5556`) so nothing reaches the
+  phone. (`Medium_Phone_API_36.1`, named in CLAUDE.md, no longer exists
+  on this Mac.) and the **iOS simulators** (iPhone 17, and the iPhone Duo for
   §4.2), all headless: what loads, what a capture holds, whether the
   word-by-word Arabic matches the single run, layout, RTL, every
   language and format, and that an export plays. That is nearly all of
@@ -1600,6 +1607,31 @@ Folder `src/daily/card/`. Steps, one commit each:
 
    If any of the three fails on a platform, the run stops and reports
    before Phase C continues, because steps 4, 8 and 9 rest on them.
+
+   **Done 2026-12-15: all three pass on API 37, API 29 and iOS 26.4
+   (iPhone 17).** The screen is `src/dev/cardSpike/` (dev builds,
+   `mihrab://dev/card-spike`); `node scripts/daily/spike-compare.js
+   <folder>` reads its captures and prints the numbers. Rerun both after
+   any change to fonts, `react-native-view-shot`, `react-native-svg` or
+   the Image pipeline.
+   - Every capture is exactly 1080×1920. Blur cuts fine detail ~8×, the
+     radial gradient darkens the corners 50 → 11, the grain shows, and a
+     `file://` copy draws the bundled WebP pixel for pixel.
+   - The `file://` copy could not be made with `RNBlobUtil` on the
+     emulator (its NAT cuts streamed downloads, CLAUDE.md §7); RN's
+     `fetch` was used. Phase E's downloads will meet the same thing on
+     the emulator and must be tested through `fetchAyahFile`'s fallback
+     pattern.
+   - **Word by word matches the run only with `alignItems: 'baseline'`
+     on the row.** Top-aligned, every word carrying an ayah mark in a
+     second face sat 10–19 px off the others in IndoPak and Warsh, on both
+     platforms (Ḥafṣ passes either way: the medallion face shares
+     AmiriQuran's metrics). With baseline alignment every word matches
+     its glyphs in the run (correlation ≥ 0.96) within 8 px.
+   - **Each word carries its own trailing space.** Spacing words by the
+     face's measured space ("ا ا" less "اا") fails: the IndoPak face
+     measures it as 0 on both platforms, and the words collide.
+   - The face's own medallion (D41) also matches word by word.
 1. `readability.ts`: pure functions (contrast, the tone rule, the shaped
    scrim's strength per cell) with `__tests__/dailyReadability.test.ts`
    (§5's matrix over the committed manifest). No UI yet.
@@ -1611,8 +1643,9 @@ Folder `src/daily/card/`. Steps, one commit each:
    `hadith/library.ts`.
 4. `CardView.tsx`: the card at a given pixel size. **The Arabic is laid
    out word by word**: each word is its own `Text` in a wrapping,
-   right-to-left row, and the last word of an ayah shares an unbreakable
-   group with its `ayahMark()`. Arabic shaping never crosses a space, so
+   right-to-left row **aligned on the baseline**, each word carrying its
+   own trailing space (step 0), and the last word of an ayah shares an
+   unbreakable group with its mark (§4.6, D41). Arabic shaping never crosses a space, so
    this draws the same glyphs as one run, and it gives every word's
    rectangle from `onLayout` on every platform. Phase G's highlighting
    and its preview both need exactly that.

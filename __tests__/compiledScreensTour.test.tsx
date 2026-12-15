@@ -147,6 +147,7 @@ const SCREENS: Screen[] = [
 const NOT_TOURED: Record<string, string> = {
   Home: 'the tabs themselves; each tab is toured',
   ShareMonth: 'draws a picture off screen and opens the share sheet',
+  DevCardSpike: 'dev builds only: downloads two muṣḥafs and captures pictures (src/dev/cardSpike)',
 };
 
 class Catch extends React.Component<{ children: React.ReactNode; onError: (e: unknown) => void }, { failed: boolean }> {

@@ -341,6 +341,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
        */
       ...(isDesktop ? {} : { Compass: 'qibla' as const }),
       Fasting: 'fasting',
+      /** Dev builds only (src/dev/cardSpike): mihrab://dev/card-spike. */
+      ...(__DEV__ ? { DevCardSpike: 'dev/card-spike' } : {}),
     },
     // Asserted, not inferred: `Home` holds the tab navigator, and its
     // param type (`undefined`, navigation/types.ts) does not say so. React

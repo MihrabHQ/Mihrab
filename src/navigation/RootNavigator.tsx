@@ -242,6 +242,13 @@ export function RootNavigator() {
         getComponent={() => (require('../screens/MonthTimesScreen') as typeof import('../screens/MonthTimesScreen')).MonthTimesScreen}
         options={{ title: t('nav.month'), headerLargeTitle: false, contentStyle: edgeToEdge }}
       />
+      {__DEV__ ? (
+        <Stack.Screen
+          name="DevCardSpike"
+          getComponent={() => (require('../dev/cardSpike/CardSpikeScreen') as typeof import('../dev/cardSpike/CardSpikeScreen')).CardSpikeScreen}
+          options={{ title: 'Card spike', headerLargeTitle: false }}
+        />
+      ) : null}
       <Stack.Screen
         name="ShareMonth"
         getComponent={() => (require('../screens/ShareMonthScreen') as typeof import('../screens/ShareMonthScreen')).ShareMonthScreen}
