@@ -1568,3 +1568,17 @@ Changed the release cycle itself:
   - `.github/workflows/winget.yml`
 
 **Lesson:** two of the "jest failed" aborts were not jest. The script was started with `nohup … &` from an agent's shell, and when that shell's process tree was torn down it took `release.sh` with it, silently, partway through the tests; the jest it had started kept running as orphans, and no `die` line was written. Started from a detached `screen -dmS` session it ran to the end. Start a release from a terminal, or from `screen`/`tmux`, never from a backgrounded child of a shell that will exit. This release also replaced two submissions still in review, which the tool does not do: Play by `node scripts/play-release.js publish` (a new production release supersedes the one in review, and the tool's own later publish then reports "Play already holds versionCode 324", which is expected); the App Store by waiting for the new build to be `VALID`, then cancelling the 2.44.0 review submission (`PATCH reviewSubmissions {canceled: true}`), renaming that same version to 2.45.0 (`PATCH appStoreVersions {versionString}`), and running `appstore-metadata` and `appstore-submit.py 2.45.0`. Cancel only once the new build is valid, so the old one stays in the queue until there is something to replace it. Because 2.44.0 never reached either store, its What's New (Saudi Arabia, Norway, the Maldives…) was never shown to anyone. Xcode Cloud again started no run, and the local iOS route built, validated and uploaded. Its `pod install` reordered `PrivacyInfo.xcprivacy` (same APIs and reasons, checked), which was restored.
+
+## 2.45.1 (325) — 2026-12-15
+
+Ran clean on the first attempt.
+
+Changed the release cycle itself:
+
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release.sh`
+  - `scripts/release/main.ts`
+  - `scripts/release/replacePending.ts`
+  - `scripts/release/stores.ts`
+
+**Lesson:** _(unfilled)_

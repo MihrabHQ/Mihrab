@@ -20,6 +20,16 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    code: 325,
+    version: '2.45.1',
+    date: '2026-12-15',
+    notes: {
+      en: '• Security: fixes from the follow-up review by Ahmad Al-Khasawneh. Sync holds a device to its own files from the moment you accept it, the desktop app\'s sync folder keeps its files inside it, a file you choose is checked for size before it is read, and on iPhone, iPad and Mac the copy kept out of the backup is checked to be out of it.\n• Sync: a device still on an older version of Mihrab says so under its name, so you know to update it.\n• Android: the list of riwayat scrolls every time.',
+      ar: '• الأمان: إصلاحات من المراجعة اللاحقة التي أجراها أحمد الخصاونة. تُلزم المزامنة كل جهاز بملفاته منذ لحظة قبوله، وتُبقي مجلدُ المزامنة في تطبيق الحاسوب ملفاتِه داخله، ويُتحقق من حجم الملف الذي تختاره قبل قراءته، وعلى آيفون وآيباد وماك يُتحقق من أن النسخة المستثناة من النسخ الاحتياطي مستثناة فعلاً.\n• المزامنة: الجهاز الذي ما زال على إصدار أقدم من Mihrab يذكر ذلك تحت اسمه، لتعرف أن عليك تحديثه.\n• أندرويد: قائمة الروايات تُمرَّر في كل مرة.',
+      sv: '• Säkerhet: rättelser efter den uppföljande granskningen av Ahmad Al-Khasawneh. Synken håller en enhet till sina egna filer från det att du godkänner den, datorappens synkmapp håller sina filer inne i mappen, en fil du väljer kontrolleras för storlek innan den läses, och på iPhone, iPad och Mac kontrolleras att kopian som hålls utanför säkerhetskopian verkligen är det.\n• Synk: en enhet som fortfarande har en äldre version av Mihrab säger det under sitt namn, så att du vet att uppdatera den.\n• Android: listan med riwayat går att rulla varje gång.',
+    },
+  },
+  {
     code: 324,
     version: '2.45.0',
     date: '2026-12-14',
