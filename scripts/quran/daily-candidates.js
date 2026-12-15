@@ -31,18 +31,11 @@ const EXCLUDED = path.join(__dirname, 'daily-excluded.json');
 const ARABIC_WORDS = 60;
 const TRANSLATION_WORDS = 90;
 
-const BASMALAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const LETTERS = /^(?:(?:Alif|Lam|Meem|Ra|Kaf|Ha|Ya|'Ayn|Sad|Ta|Seen|Qaf|Nun)[,.]\s*)+/;
 
 const words = s => s.trim().split(/\s+/).filter(Boolean).length;
 
-/** The bundled Arabic, with the basmalah taken off ayah 1 where the files put it in front. */
-function arabicOf(surah) {
-  const file = path.join(ROOT, 'assets', 'quran', 'surahs', `${String(surah).padStart(3, '0')}.json`);
-  const ayat = JSON.parse(fs.readFileSync(file, 'utf8')).arabic.slice();
-  if (surah !== 1 && surah !== 9 && ayat[0].startsWith(BASMALAH)) ayat[0] = ayat[0].slice(BASMALAH.length).trim();
-  return ayat;
-}
+const { surahArabic: arabicOf } = require('./arabic');
 
 function main() {
   const sahih = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'quran', 'translations', 'en.sahih.json'), 'utf8'));

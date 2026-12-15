@@ -1,0 +1,4843 @@
+{
+ "note": "Written by scripts/quran/tafsir-units.js; do not edit.",
+ "editions": [
+  "en-tafisr-ibn-kathir",
+  "en-tafsir-maarif-ul-quran",
+  "ar-tafsir-muyassar",
+  "ar-tafsir-ibn-kathir",
+  "ur-tafseer-ibn-e-kaseer",
+  "bn-tafseer-ibn-e-kaseer",
+  "indonesian-mokhtasar",
+  "id-tafsir-as-saadi",
+  "ar-tafsir-al-mukhtasar",
+  "bengali-mokhtasar",
+  "bn-tafsir-ahsanul-bayaan",
+  "russian-mokhtasar",
+  "id-tafsir-jalalayn",
+  "id-tafsir-muntakhab",
+  "ar-tafseer-al-saddi",
+  "ar-tafsir-al-tabari",
+  "al-muharrar-al-wajiz-ibn-atiyyah",
+  "ur-tafsir-bayan-ul-quran",
+  "bn-tafsir-abu-bakr-zakaria",
+  "ru-tafsir-kuliev-alsaadi",
+  "ru-tafsir-ibne-kahtir",
+  "en-tafsir-al-mukhtasar",
+  "turkish-mokhtasar",
+  "french-mokhtasar",
+  "spanish-mokhtasar",
+  "chinese-mokhtasar",
+  "hindi-mokhtasar"
+ ],
+ "units": {
+  "1:2": {
+   "id-tafsir-as-saadi": [
+    1,
+    7
+   ]
+  },
+  "2:21": {
+   "en-tafisr-ibn-kathir": [
+    21,
+    22
+   ],
+   "ar-tafsir-ibn-kathir": [
+    21,
+    22
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    20,
+    21
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    21,
+    22
+   ],
+   "id-tafsir-as-saadi": [
+    21,
+    22
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    21,
+    22
+   ]
+  },
+  "2:115": {
+   "ur-tafseer-ibn-e-kaseer": [
+    114,
+    116
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    114,
+    115
+   ]
+  },
+  "2:148": {
+   "en-tafsir-maarif-ul-quran": [
+    148,
+    150
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    146,
+    149
+   ]
+  },
+  "2:152": {
+   "en-tafisr-ibn-kathir": [
+    151,
+    152
+   ],
+   "ar-tafsir-ibn-kathir": [
+    151,
+    152
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    151,
+    152
+   ],
+   "id-tafsir-as-saadi": [
+    151,
+    152
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    152,
+    157
+   ]
+  },
+  "2:153": {
+   "en-tafisr-ibn-kathir": [
+    153,
+    154
+   ],
+   "ar-tafsir-ibn-kathir": [
+    153,
+    154
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    153,
+    154
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    152,
+    157
+   ]
+  },
+  "2:155": {
+   "en-tafisr-ibn-kathir": [
+    155,
+    157
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    154,
+    155
+   ],
+   "ar-tafsir-ibn-kathir": [
+    155,
+    157
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    155,
+    157
+   ],
+   "id-tafsir-as-saadi": [
+    155,
+    157
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    152,
+    157
+   ]
+  },
+  "2:186": {
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    185,
+    186
+   ]
+  },
+  "2:195": {
+   "ur-tafseer-ibn-e-kaseer": [
+    193,
+    195
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    195,
+    196
+   ]
+  },
+  "2:201": {
+   "en-tafisr-ibn-kathir": [
+    200,
+    202
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    201,
+    202
+   ],
+   "ar-tafsir-ibn-kathir": [
+    200,
+    202
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    200,
+    202
+   ],
+   "id-tafsir-as-saadi": [
+    198,
+    202
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    199,
+    203
+   ]
+  },
+  "2:256": {
+   "ur-tafseer-ibn-e-kaseer": [
+    255,
+    256
+   ]
+  },
+  "2:261": {
+   "ur-tafseer-ibn-e-kaseer": [
+    260,
+    262
+   ],
+   "id-tafsir-as-saadi": [
+    261,
+    262
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    261,
+    262
+   ]
+  },
+  "2:263": {
+   "en-tafisr-ibn-kathir": [
+    262,
+    264
+   ],
+   "ar-tafsir-ibn-kathir": [
+    262,
+    264
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    263,
+    264
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    262,
+    264
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    263,
+    264
+   ]
+  },
+  "2:269": {
+   "en-tafisr-ibn-kathir": [
+    267,
+    269
+   ],
+   "ar-tafsir-ibn-kathir": [
+    267,
+    269
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    267,
+    269
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    268,
+    269
+   ]
+  },
+  "2:274": {
+   "en-tafisr-ibn-kathir": [
+    272,
+    274
+   ],
+   "ar-tafsir-ibn-kathir": [
+    272,
+    274
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    272,
+    274
+   ],
+   "id-tafsir-as-saadi": [
+    273,
+    274
+   ],
+   "ar-tafseer-al-saddi": [
+    274,
+    276
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    274,
+    275
+   ]
+  },
+  "3:8": {
+   "en-tafisr-ibn-kathir": [
+    7,
+    9
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    8,
+    9
+   ],
+   "ar-tafsir-ibn-kathir": [
+    7,
+    9
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    7,
+    12
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    7,
+    9
+   ],
+   "id-tafsir-as-saadi": [
+    7,
+    8
+   ],
+   "ar-tafsir-al-tabari": [
+    7,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    8,
+    9
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    7,
+    8
+   ]
+  },
+  "3:92": {
+   "ur-tafseer-ibn-e-kaseer": [
+    92,
+    95
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    92,
+    93
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    92,
+    93
+   ]
+  },
+  "3:133": {
+   "en-tafisr-ibn-kathir": [
+    130,
+    136
+   ],
+   "ar-tafsir-ibn-kathir": [
+    130,
+    136
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    133,
+    134
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    130,
+    136
+   ],
+   "id-tafsir-as-saadi": [
+    130,
+    136
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    133,
+    134
+   ]
+  },
+  "3:185": {
+   "en-tafisr-ibn-kathir": [
+    185,
+    186
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    185,
+    186
+   ],
+   "ar-tafsir-ibn-kathir": [
+    185,
+    186
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    183,
+    185
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    185,
+    186
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    184,
+    185
+   ]
+  },
+  "3:190": {
+   "en-tafisr-ibn-kathir": [
+    190,
+    194
+   ],
+   "ar-tafsir-ibn-kathir": [
+    190,
+    194
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    190,
+    194
+   ],
+   "id-tafsir-as-saadi": [
+    190,
+    194
+   ],
+   "ar-tafsir-al-tabari": [
+    189,
+    190
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    188,
+    190
+   ]
+  },
+  "3:200": {
+   "en-tafisr-ibn-kathir": [
+    199,
+    200
+   ],
+   "ar-tafsir-ibn-kathir": [
+    199,
+    200
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    199,
+    200
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    199,
+    200
+   ],
+   "id-tafsir-as-saadi": [
+    199,
+    200
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    199,
+    200
+   ]
+  },
+  "4:40": {
+   "en-tafisr-ibn-kathir": [
+    40,
+    42
+   ],
+   "ar-tafsir-ibn-kathir": [
+    40,
+    42
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    37,
+    40
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    40,
+    42
+   ],
+   "id-tafsir-as-saadi": [
+    40,
+    42
+   ],
+   "ar-tafsir-al-tabari": [
+    39,
+    40
+   ]
+  },
+  "4:58": {
+   "ur-tafseer-ibn-e-kaseer": [
+    58,
+    60
+   ],
+   "id-tafsir-as-saadi": [
+    58,
+    59
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    58,
+    59
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    58,
+    59
+   ]
+  },
+  "4:86": {
+   "en-tafisr-ibn-kathir": [
+    84,
+    87
+   ],
+   "ar-tafsir-ibn-kathir": [
+    84,
+    87
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    84,
+    87
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    84,
+    86
+   ]
+  },
+  "4:110": {
+   "en-tafisr-ibn-kathir": [
+    110,
+    113
+   ],
+   "ar-tafsir-ibn-kathir": [
+    110,
+    113
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    108,
+    110
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    110,
+    113
+   ],
+   "id-tafsir-as-saadi": [
+    105,
+    113
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    108,
+    110
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    108,
+    110
+   ]
+  },
+  "4:114": {
+   "en-tafisr-ibn-kathir": [
+    114,
+    115
+   ],
+   "ar-tafsir-ibn-kathir": [
+    114,
+    115
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    112,
+    114
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    114,
+    115
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    114,
+    116
+   ]
+  },
+  "4:135": {
+   "ur-tafseer-ibn-e-kaseer": [
+    134,
+    137
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    134,
+    135
+   ]
+  },
+  "4:147": {
+   "en-tafisr-ibn-kathir": [
+    144,
+    147
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    145,
+    148
+   ],
+   "ar-tafsir-ibn-kathir": [
+    144,
+    147
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    146,
+    149
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    144,
+    147
+   ],
+   "id-tafsir-as-saadi": [
+    145,
+    147
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    144,
+    147
+   ]
+  },
+  "5:8": {
+   "en-tafisr-ibn-kathir": [
+    7,
+    11
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    8,
+    11
+   ],
+   "ar-tafsir-ibn-kathir": [
+    7,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    7,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    7,
+    8
+   ]
+  },
+  "6:17": {
+   "en-tafisr-ibn-kathir": [
+    17,
+    21
+   ],
+   "ar-tafsir-ibn-kathir": [
+    17,
+    21
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    16,
+    17
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    17,
+    21
+   ],
+   "id-tafsir-as-saadi": [
+    13,
+    20
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    17,
+    18
+   ]
+  },
+  "6:54": {
+   "en-tafisr-ibn-kathir": [
+    50,
+    54
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    54,
+    55
+   ],
+   "ar-tafsir-ibn-kathir": [
+    50,
+    54
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    50,
+    54
+   ],
+   "id-tafsir-as-saadi": [
+    51,
+    55
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    54,
+    55
+   ]
+  },
+  "6:59": {
+   "en-tafisr-ibn-kathir": [
+    55,
+    59
+   ],
+   "ar-tafsir-ibn-kathir": [
+    55,
+    59
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    55,
+    59
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    59,
+    60
+   ]
+  },
+  "6:95": {
+   "en-tafisr-ibn-kathir": [
+    95,
+    97
+   ],
+   "ar-tafsir-ibn-kathir": [
+    95,
+    97
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    93,
+    96
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    95,
+    97
+   ],
+   "id-tafsir-as-saadi": [
+    95,
+    98
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    95,
+    96
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    95,
+    96
+   ]
+  },
+  "6:97": {
+   "en-tafisr-ibn-kathir": [
+    95,
+    97
+   ],
+   "ar-tafsir-ibn-kathir": [
+    95,
+    97
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    97,
+    99
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    95,
+    97
+   ],
+   "id-tafsir-as-saadi": [
+    95,
+    98
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    97,
+    98
+   ]
+  },
+  "6:103": {
+   "en-tafisr-ibn-kathir": [
+    102,
+    103
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    99,
+    103
+   ],
+   "ar-tafsir-ibn-kathir": [
+    102,
+    103
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    101,
+    106
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    102,
+    103
+   ],
+   "id-tafsir-as-saadi": [
+    100,
+    104
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    103,
+    105
+   ]
+  },
+  "6:160": {
+   "ur-tafseer-ibn-e-kaseer": [
+    159,
+    160
+   ],
+   "id-tafsir-as-saadi": [
+    159,
+    160
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    159,
+    160
+   ]
+  },
+  "6:162": {
+   "en-tafisr-ibn-kathir": [
+    161,
+    163
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    162,
+    163
+   ],
+   "ar-tafsir-ibn-kathir": [
+    161,
+    163
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    161,
+    163
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    161,
+    163
+   ],
+   "id-tafsir-as-saadi": [
+    161,
+    165
+   ],
+   "ar-tafsir-al-tabari": [
+    162,
+    163
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    161,
+    163
+   ]
+  },
+  "7:23": {
+   "en-tafisr-ibn-kathir": [
+    22,
+    23
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    19,
+    25
+   ],
+   "ar-tafsir-ibn-kathir": [
+    22,
+    23
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    21,
+    23
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    22,
+    23
+   ],
+   "id-tafsir-as-saadi": [
+    19,
+    23
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    22,
+    23
+   ]
+  },
+  "7:31": {
+   "ur-tafseer-ibn-e-kaseer": [
+    28,
+    31
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    31,
+    32
+   ]
+  },
+  "7:55": {
+   "en-tafisr-ibn-kathir": [
+    55,
+    56
+   ],
+   "ar-tafsir-ibn-kathir": [
+    55,
+    56
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    55,
+    56
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    55,
+    56
+   ],
+   "id-tafsir-as-saadi": [
+    55,
+    56
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    55,
+    56
+   ]
+  },
+  "7:180": {
+   "ur-tafseer-ibn-e-kaseer": [
+    178,
+    183
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    180,
+    181
+   ]
+  },
+  "7:199": {
+   "en-tafisr-ibn-kathir": [
+    199,
+    200
+   ],
+   "ar-tafsir-ibn-kathir": [
+    199,
+    200
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    197,
+    199
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    199,
+    200
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    197,
+    200
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    197,
+    199
+   ]
+  },
+  "7:205": {
+   "en-tafisr-ibn-kathir": [
+    205,
+    206
+   ],
+   "ar-tafsir-ibn-kathir": [
+    205,
+    206
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    203,
+    206
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    205,
+    206
+   ],
+   "id-tafsir-as-saadi": [
+    205,
+    206
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    204,
+    206
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    202,
+    206
+   ]
+  },
+  "10:5": {
+   "en-tafisr-ibn-kathir": [
+    5,
+    6
+   ],
+   "ar-tafsir-ibn-kathir": [
+    5,
+    6
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    4,
+    6
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    5,
+    6
+   ],
+   "id-tafsir-as-saadi": [
+    5,
+    6
+   ],
+   "ar-tafseer-al-saddi": [
+    5,
+    6
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    5,
+    6
+   ]
+  },
+  "10:6": {
+   "en-tafisr-ibn-kathir": [
+    5,
+    6
+   ],
+   "ar-tafsir-ibn-kathir": [
+    5,
+    6
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    4,
+    6
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    5,
+    6
+   ],
+   "id-tafsir-as-saadi": [
+    5,
+    6
+   ],
+   "ar-tafseer-al-saddi": [
+    5,
+    6
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    5,
+    6
+   ]
+  },
+  "10:57": {
+   "en-tafisr-ibn-kathir": [
+    57,
+    58
+   ],
+   "ar-tafsir-ibn-kathir": [
+    57,
+    58
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    56,
+    58
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    57,
+    58
+   ],
+   "id-tafsir-as-saadi": [
+    57,
+    58
+   ],
+   "ar-tafsir-al-tabari": [
+    56,
+    57
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    57,
+    58
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    57,
+    58
+   ]
+  },
+  "10:62": {
+   "en-tafisr-ibn-kathir": [
+    62,
+    64
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    62,
+    63
+   ],
+   "ar-tafsir-ibn-kathir": [
+    62,
+    64
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    60,
+    62
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    62,
+    64
+   ],
+   "id-tafsir-as-saadi": [
+    62,
+    64
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    61,
+    63
+   ]
+  },
+  "11:6": {
+   "ur-tafseer-ibn-e-kaseer": [
+    6,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    5,
+    6
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    5,
+    6
+   ]
+  },
+  "11:114": {
+   "en-tafisr-ibn-kathir": [
+    114,
+    115
+   ],
+   "ar-tafsir-ibn-kathir": [
+    114,
+    115
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    114,
+    115
+   ],
+   "id-tafsir-as-saadi": [
+    114,
+    115
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    112,
+    115
+   ]
+  },
+  "11:115": {
+   "en-tafisr-ibn-kathir": [
+    114,
+    115
+   ],
+   "ar-tafsir-ibn-kathir": [
+    114,
+    115
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    115,
+    116
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    114,
+    115
+   ],
+   "id-tafsir-as-saadi": [
+    114,
+    115
+   ],
+   "ar-tafsir-al-tabari": [
+    115,
+    116
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    112,
+    115
+   ]
+  },
+  "12:86": {
+   "en-tafisr-ibn-kathir": [
+    83,
+    86
+   ],
+   "ar-tafsir-ibn-kathir": [
+    83,
+    86
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    83,
+    86
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    83,
+    86
+   ],
+   "id-tafsir-as-saadi": [
+    84,
+    86
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    84,
+    86
+   ]
+  },
+  "12:87": {
+   "en-tafisr-ibn-kathir": [
+    87,
+    88
+   ],
+   "ar-tafsir-ibn-kathir": [
+    87,
+    88
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    87,
+    88
+   ],
+   "id-tafsir-as-saadi": [
+    87,
+    92
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    87,
+    88
+   ]
+  },
+  "13:28": {
+   "en-tafisr-ibn-kathir": [
+    27,
+    29
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    25,
+    30
+   ],
+   "ar-tafsir-ibn-kathir": [
+    27,
+    29
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    28,
+    29
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    27,
+    29
+   ],
+   "id-tafsir-as-saadi": [
+    27,
+    29
+   ],
+   "ar-tafsir-al-tabari": [
+    28,
+    29
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    25,
+    29
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    27,
+    29
+   ]
+  },
+  "14:7": {
+   "en-tafisr-ibn-kathir": [
+    6,
+    8
+   ],
+   "ar-tafsir-ibn-kathir": [
+    6,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    5,
+    9
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    6,
+    8
+   ],
+   "id-tafsir-as-saadi": [
+    5,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    6,
+    9
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    7,
+    8
+   ]
+  },
+  "14:34": {
+   "en-tafisr-ibn-kathir": [
+    32,
+    34
+   ],
+   "ar-tafsir-ibn-kathir": [
+    32,
+    34
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    32,
+    34
+   ],
+   "id-tafsir-as-saadi": [
+    32,
+    34
+   ],
+   "ar-tafsir-al-tabari": [
+    34,
+    36
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    31,
+    34
+   ]
+  },
+  "14:40": {
+   "en-tafisr-ibn-kathir": [
+    38,
+    41
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    37,
+    41
+   ],
+   "ar-tafsir-ibn-kathir": [
+    38,
+    41
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    39,
+    41
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    38,
+    41
+   ],
+   "id-tafsir-as-saadi": [
+    35,
+    41
+   ],
+   "ar-tafseer-al-saddi": [
+    40,
+    41
+   ],
+   "ar-tafsir-al-tabari": [
+    38,
+    40
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    38,
+    41
+   ]
+  },
+  "15:49": {
+   "en-tafisr-ibn-kathir": [
+    45,
+    50
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    48,
+    71
+   ],
+   "ar-tafsir-muyassar": [
+    49,
+    50
+   ],
+   "ar-tafsir-ibn-kathir": [
+    45,
+    50
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    47,
+    52
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    45,
+    50
+   ],
+   "id-tafsir-as-saadi": [
+    45,
+    50
+   ],
+   "ar-tafsir-al-tabari": [
+    48,
+    50
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    45,
+    50
+   ]
+  },
+  "16:18": {
+   "en-tafisr-ibn-kathir": [
+    14,
+    18
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    17,
+    23
+   ],
+   "ar-tafsir-ibn-kathir": [
+    14,
+    18
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    18,
+    21
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    14,
+    18
+   ],
+   "id-tafsir-as-saadi": [
+    17,
+    23
+   ],
+   "ar-tafsir-al-tabari": [
+    17,
+    18
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    21
+   ]
+  },
+  "16:53": {
+   "en-tafisr-ibn-kathir": [
+    51,
+    55
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    47,
+    57
+   ],
+   "ar-tafsir-ibn-kathir": [
+    51,
+    55
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    53,
+    55
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    51,
+    55
+   ],
+   "id-tafsir-as-saadi": [
+    51,
+    55
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    49,
+    55
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    53,
+    54
+   ]
+  },
+  "16:68": {
+   "en-tafisr-ibn-kathir": [
+    68,
+    69
+   ],
+   "ar-tafsir-ibn-kathir": [
+    68,
+    69
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    67,
+    68
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    68,
+    69
+   ],
+   "id-tafsir-as-saadi": [
+    68,
+    69
+   ],
+   "ar-tafseer-al-saddi": [
+    67,
+    68
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    67,
+    69
+   ]
+  },
+  "16:78": {
+   "en-tafisr-ibn-kathir": [
+    77,
+    79
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    78,
+    79
+   ],
+   "ar-tafsir-ibn-kathir": [
+    77,
+    79
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    76,
+    80
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    77,
+    79
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    76,
+    79
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    78,
+    79
+   ]
+  },
+  "16:90": {
+   "ur-tafseer-ibn-e-kaseer": [
+    89,
+    91
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    90,
+    91
+   ]
+  },
+  "16:97": {
+   "id-tafsir-as-saadi": [
+    95,
+    97
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    94,
+    97
+   ]
+  },
+  "16:125": {
+   "ur-tafseer-ibn-e-kaseer": [
+    122,
+    125
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    125,
+    128
+   ]
+  },
+  "17:23": {
+   "en-tafisr-ibn-kathir": [
+    23,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    23,
+    24
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    22,
+    23
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    23,
+    24
+   ],
+   "id-tafsir-as-saadi": [
+    23,
+    24
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    23,
+    25
+   ]
+  },
+  "17:26": {
+   "en-tafisr-ibn-kathir": [
+    26,
+    28
+   ],
+   "ar-tafsir-ibn-kathir": [
+    26,
+    28
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    25,
+    26
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    26,
+    28
+   ],
+   "id-tafsir-as-saadi": [
+    26,
+    30
+   ],
+   "ar-tafsir-al-tabari": [
+    26,
+    27
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    26,
+    30
+   ]
+  },
+  "17:29": {
+   "en-tafisr-ibn-kathir": [
+    29,
+    30
+   ],
+   "ar-tafsir-ibn-kathir": [
+    29,
+    30
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    28,
+    29
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    29,
+    30
+   ],
+   "id-tafsir-as-saadi": [
+    26,
+    30
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    26,
+    30
+   ]
+  },
+  "17:35": {
+   "en-tafisr-ibn-kathir": [
+    34,
+    35
+   ],
+   "ar-tafsir-ibn-kathir": [
+    34,
+    35
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    34,
+    35
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    34,
+    36
+   ]
+  },
+  "17:36": {
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    34,
+    36
+   ]
+  },
+  "17:37": {
+   "en-tafisr-ibn-kathir": [
+    37,
+    38
+   ],
+   "ar-tafsir-ibn-kathir": [
+    37,
+    38
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    37,
+    38
+   ],
+   "id-tafsir-as-saadi": [
+    37,
+    39
+   ],
+   "ar-tafsir-al-tabari": [
+    37,
+    38
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    37,
+    40
+   ]
+  },
+  "17:44": {
+   "en-tafsir-maarif-ul-quran": [
+    44,
+    46
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    43,
+    44
+   ],
+   "id-tafsir-as-saadi": [
+    41,
+    44
+   ],
+   "ar-tafsir-al-tabari": [
+    43,
+    44
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    41,
+    44
+   ]
+  },
+  "17:53": {
+   "en-tafsir-maarif-ul-quran": [
+    53,
+    54
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    52,
+    53
+   ],
+   "id-tafsir-as-saadi": [
+    53,
+    55
+   ],
+   "ar-tafsir-al-tabari": [
+    52,
+    53
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    52,
+    55
+   ]
+  },
+  "17:70": {
+   "ur-tafseer-ibn-e-kaseer": [
+    70,
+    71
+   ],
+   "ar-tafsir-al-tabari": [
+    70,
+    71
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    70,
+    75
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    70,
+    72
+   ]
+  },
+  "17:82": {
+   "en-tafsir-maarif-ul-quran": [
+    82,
+    83
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    81,
+    82
+   ],
+   "ar-tafsir-al-tabari": [
+    81,
+    82
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    80,
+    84
+   ]
+  },
+  "17:110": {
+   "en-tafisr-ibn-kathir": [
+    110,
+    111
+   ],
+   "ar-tafsir-ibn-kathir": [
+    110,
+    111
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    110,
+    111
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    110,
+    111
+   ],
+   "id-tafsir-as-saadi": [
+    110,
+    111
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    109,
+    111
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    108,
+    110
+   ]
+  },
+  "18:10": {
+   "en-tafisr-ibn-kathir": [
+    9,
+    12
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    9,
+    10
+   ],
+   "ar-tafsir-ibn-kathir": [
+    9,
+    12
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    10,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    9,
+    12
+   ],
+   "id-tafsir-as-saadi": [
+    9,
+    12
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    10,
+    12
+   ]
+  },
+  "18:23": {
+   "en-tafisr-ibn-kathir": [
+    23,
+    24
+   ],
+   "ar-tafsir-muyassar": [
+    23,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    23,
+    24
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    23,
+    24
+   ],
+   "id-tafsir-as-saadi": [
+    23,
+    24
+   ],
+   "ar-tafsir-al-tabari": [
+    22,
+    23
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    22,
+    24
+   ]
+  },
+  "18:46": {
+   "en-tafisr-ibn-kathir": [
+    45,
+    46
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    46,
+    47
+   ],
+   "ar-tafsir-ibn-kathir": [
+    45,
+    46
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    46,
+    47
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    45,
+    46
+   ],
+   "id-tafsir-as-saadi": [
+    45,
+    46
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    45,
+    48
+   ]
+  },
+  "18:109": {
+   "en-tafsir-maarif-ul-quran": [
+    108,
+    109
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    108,
+    110
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    107,
+    110
+   ]
+  },
+  "19:96": {
+   "en-tafisr-ibn-kathir": [
+    96,
+    98
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    96,
+    97
+   ],
+   "ar-tafsir-ibn-kathir": [
+    96,
+    98
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    96,
+    98
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    96,
+    98
+   ],
+   "ar-tafsir-al-tabari": [
+    96,
+    97
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    88,
+    96
+   ]
+  },
+  "20:25": {
+   "en-tafisr-ibn-kathir": [
+    22,
+    35
+   ],
+   "ar-tafsir-muyassar": [
+    25,
+    35
+   ],
+   "ar-tafsir-ibn-kathir": [
+    22,
+    35
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    25,
+    27
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    22,
+    35
+   ],
+   "id-tafsir-as-saadi": [
+    24,
+    36
+   ],
+   "ar-tafsir-al-tabari": [
+    24,
+    30
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    19,
+    35
+   ]
+  },
+  "20:114": {
+   "en-tafisr-ibn-kathir": [
+    113,
+    114
+   ],
+   "ar-tafsir-ibn-kathir": [
+    113,
+    114
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    113,
+    114
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    112,
+    114
+   ]
+  },
+  "21:30": {
+   "en-tafisr-ibn-kathir": [
+    30,
+    33
+   ],
+   "ar-tafsir-ibn-kathir": [
+    30,
+    33
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    30,
+    31
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    30,
+    33
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    29,
+    30
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    28,
+    31
+   ]
+  },
+  "21:33": {
+   "en-tafisr-ibn-kathir": [
+    30,
+    33
+   ],
+   "ar-tafsir-ibn-kathir": [
+    30,
+    33
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    32,
+    35
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    30,
+    33
+   ],
+   "id-tafsir-as-saadi": [
+    31,
+    33
+   ],
+   "ar-tafsir-al-tabari": [
+    32,
+    33
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    31,
+    33
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    33,
+    35
+   ]
+  },
+  "21:35": {
+   "en-tafisr-ibn-kathir": [
+    34,
+    35
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    35,
+    36
+   ],
+   "ar-tafsir-ibn-kathir": [
+    34,
+    35
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    32,
+    35
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    34,
+    35
+   ],
+   "id-tafsir-as-saadi": [
+    34,
+    35
+   ],
+   "ar-tafsir-al-tabari": [
+    34,
+    35
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    34,
+    35
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    33,
+    35
+   ]
+  },
+  "21:47": {
+   "en-tafisr-ibn-kathir": [
+    44,
+    47
+   ],
+   "ar-tafsir-ibn-kathir": [
+    44,
+    47
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    44,
+    47
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    47,
+    50
+   ]
+  },
+  "21:87": {
+   "en-tafisr-ibn-kathir": [
+    87,
+    88
+   ],
+   "ar-tafsir-ibn-kathir": [
+    87,
+    88
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    87,
+    88
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    87,
+    88
+   ],
+   "id-tafsir-as-saadi": [
+    87,
+    88
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    87,
+    88
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    87,
+    88
+   ]
+  },
+  "21:107": {
+   "en-tafisr-ibn-kathir": [
+    105,
+    107
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    107,
+    112
+   ],
+   "ar-tafsir-ibn-kathir": [
+    105,
+    107
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    105,
+    107
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    105,
+    107
+   ],
+   "id-tafsir-as-saadi": [
+    106,
+    112
+   ],
+   "ar-tafsir-al-tabari": [
+    106,
+    107
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    106,
+    109
+   ]
+  },
+  "22:37": {
+   "ur-tafseer-ibn-e-kaseer": [
+    37,
+    41
+   ],
+   "id-tafsir-as-saadi": [
+    36,
+    37
+   ],
+   "ar-tafsir-al-tabari": [
+    37,
+    38
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    36,
+    37
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    36,
+    38
+   ]
+  },
+  "22:46": {
+   "en-tafisr-ibn-kathir": [
+    42,
+    46
+   ],
+   "ar-tafsir-ibn-kathir": [
+    42,
+    46
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    46,
+    47
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    42,
+    46
+   ],
+   "id-tafsir-as-saadi": [
+    42,
+    46
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    45,
+    48
+   ]
+  },
+  "23:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    11
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    1,
+    6
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    11
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    2
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    11
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    11
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    3
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    7
+   ]
+  },
+  "24:22": {
+   "ur-tafseer-ibn-e-kaseer": [
+    19,
+    22
+   ],
+   "id-tafsir-as-saadi": [
+    11,
+    26
+   ],
+   "ar-tafsir-al-tabari": [
+    21,
+    22
+   ]
+  },
+  "25:58": {
+   "en-tafisr-ibn-kathir": [
+    55,
+    60
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    57,
+    58
+   ],
+   "ar-tafsir-ibn-kathir": [
+    55,
+    60
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    58,
+    59
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    55,
+    60
+   ],
+   "id-tafsir-as-saadi": [
+    56,
+    60
+   ],
+   "ar-tafsir-al-tabari": [
+    56,
+    58
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    58,
+    60
+   ]
+  },
+  "25:63": {
+   "en-tafisr-ibn-kathir": [
+    63,
+    67
+   ],
+   "ar-tafsir-ibn-kathir": [
+    63,
+    67
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    60,
+    64
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    63,
+    67
+   ],
+   "id-tafsir-as-saadi": [
+    63,
+    77
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    61,
+    63
+   ]
+  },
+  "25:67": {
+   "en-tafisr-ibn-kathir": [
+    63,
+    67
+   ],
+   "ar-tafsir-ibn-kathir": [
+    63,
+    67
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    63,
+    67
+   ],
+   "id-tafsir-as-saadi": [
+    63,
+    77
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    67,
+    70
+   ]
+  },
+  "25:74": {
+   "en-tafisr-ibn-kathir": [
+    72,
+    74
+   ],
+   "ar-tafsir-ibn-kathir": [
+    72,
+    74
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    73,
+    75
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    72,
+    74
+   ],
+   "id-tafsir-as-saadi": [
+    63,
+    77
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    71,
+    74
+   ]
+  },
+  "26:78": {
+   "en-tafisr-ibn-kathir": [
+    78,
+    82
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    62,
+    83
+   ],
+   "ar-tafsir-muyassar": [
+    75,
+    82
+   ],
+   "ar-tafsir-ibn-kathir": [
+    78,
+    82
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    74,
+    78
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    78,
+    82
+   ],
+   "id-tafsir-as-saadi": [
+    69,
+    104
+   ],
+   "ar-tafsir-al-tabari": [
+    78,
+    82
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    78,
+    87
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    76,
+    78
+   ]
+  },
+  "27:62": {
+   "en-tafsir-maarif-ul-quran": [
+    62,
+    63
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    62,
+    63
+   ],
+   "ar-tafsir-al-tabari": [
+    62,
+    63
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    62,
+    66
+   ]
+  },
+  "28:24": {
+   "en-tafisr-ibn-kathir": [
+    21,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    21,
+    24
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    24,
+    26
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    21,
+    24
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    51
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    22,
+    24
+   ]
+  },
+  "29:45": {
+   "en-tafisr-ibn-kathir": [
+    44,
+    45
+   ],
+   "ar-tafsir-ibn-kathir": [
+    44,
+    45
+   ],
+   "ar-tafsir-al-tabari": [
+    44,
+    45
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    44,
+    45
+   ]
+  },
+  "29:69": {
+   "en-tafisr-ibn-kathir": [
+    67,
+    69
+   ],
+   "ar-tafsir-ibn-kathir": [
+    67,
+    69
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    68,
+    69
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    67,
+    69
+   ],
+   "id-tafsir-as-saadi": [
+    64,
+    69
+   ],
+   "ar-tafseer-al-saddi": {
+    "missing": true
+   },
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    68,
+    69
+   ]
+  },
+  "30:21": {
+   "en-tafisr-ibn-kathir": [
+    20,
+    21
+   ],
+   "ar-tafsir-ibn-kathir": [
+    20,
+    21
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    21,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    20,
+    21
+   ],
+   "id-tafsir-as-saadi": [
+    20,
+    21
+   ],
+   "ar-tafsir-al-tabari": [
+    20,
+    21
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    19,
+    22
+   ]
+  },
+  "30:22": {
+   "en-tafisr-ibn-kathir": [
+    22,
+    23
+   ],
+   "ar-tafsir-ibn-kathir": [
+    22,
+    23
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    21,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    22,
+    23
+   ],
+   "ar-tafsir-al-tabari": [
+    22,
+    24
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    19,
+    22
+   ]
+  },
+  "30:50": {
+   "en-tafisr-ibn-kathir": [
+    48,
+    51
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    47,
+    51
+   ],
+   "ar-tafsir-ibn-kathir": [
+    48,
+    51
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    48,
+    51
+   ],
+   "id-tafsir-as-saadi": [
+    48,
+    50
+   ],
+   "ar-tafsir-al-tabari": [
+    49,
+    50
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    48,
+    50
+   ]
+  },
+  "31:14": {
+   "en-tafisr-ibn-kathir": [
+    13,
+    15
+   ],
+   "ar-tafsir-ibn-kathir": [
+    13,
+    15
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    13,
+    14
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    13,
+    15
+   ],
+   "id-tafsir-as-saadi": [
+    12,
+    19
+   ],
+   "ar-tafsir-al-tabari": [
+    13,
+    14
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    14,
+    15
+   ]
+  },
+  "31:17": {
+   "en-tafisr-ibn-kathir": [
+    16,
+    19
+   ],
+   "ar-tafsir-ibn-kathir": [
+    16,
+    19
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    15,
+    17
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    16,
+    19
+   ],
+   "id-tafsir-as-saadi": [
+    12,
+    19
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    19
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    17,
+    18
+   ]
+  },
+  "31:18": {
+   "en-tafisr-ibn-kathir": [
+    16,
+    19
+   ],
+   "ar-tafsir-ibn-kathir": [
+    16,
+    19
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    18,
+    19
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    16,
+    19
+   ],
+   "id-tafsir-as-saadi": [
+    12,
+    19
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    19
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    17,
+    18
+   ]
+  },
+  "31:27": {
+   "en-tafisr-ibn-kathir": [
+    27,
+    28
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    27,
+    32
+   ],
+   "ar-tafsir-ibn-kathir": [
+    27,
+    28
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    27,
+    28
+   ],
+   "id-tafsir-as-saadi": [
+    25,
+    28
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    27,
+    28
+   ]
+  },
+  "33:41": {
+   "en-tafisr-ibn-kathir": [
+    41,
+    44
+   ],
+   "ar-tafsir-muyassar": [
+    41,
+    42
+   ],
+   "ar-tafsir-ibn-kathir": [
+    41,
+    44
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    40,
+    43
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    41,
+    44
+   ],
+   "id-tafsir-as-saadi": [
+    41,
+    44
+   ],
+   "id-tafsir-muntakhab": [
+    41,
+    42
+   ],
+   "ar-tafsir-al-tabari": [
+    41,
+    44
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    38,
+    44
+   ]
+  },
+  "33:70": {
+   "en-tafisr-ibn-kathir": [
+    70,
+    71
+   ],
+   "ar-tafsir-ibn-kathir": [
+    70,
+    71
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    70,
+    71
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    70,
+    71
+   ],
+   "id-tafsir-as-saadi": [
+    70,
+    71
+   ],
+   "ar-tafsir-al-tabari": [
+    70,
+    71
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    69,
+    71
+   ]
+  },
+  "35:15": {
+   "en-tafisr-ibn-kathir": [
+    15,
+    18
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    14,
+    17
+   ],
+   "ar-tafsir-ibn-kathir": [
+    15,
+    18
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    13,
+    19
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    15,
+    18
+   ],
+   "id-tafsir-as-saadi": [
+    15,
+    18
+   ],
+   "ar-tafsir-al-tabari": [
+    15,
+    18
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    15,
+    18
+   ]
+  },
+  "36:38": {
+   "en-tafisr-ibn-kathir": [
+    37,
+    40
+   ],
+   "ar-tafsir-ibn-kathir": [
+    37,
+    40
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    36,
+    39
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    37,
+    40
+   ],
+   "id-tafsir-as-saadi": [
+    37,
+    40
+   ],
+   "ar-tafsir-al-tabari": [
+    37,
+    38
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    37,
+    40
+   ]
+  },
+  "36:82": {
+   "en-tafisr-ibn-kathir": [
+    81,
+    83
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    82,
+    83
+   ],
+   "ar-tafsir-ibn-kathir": [
+    81,
+    83
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    80,
+    82
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    81,
+    83
+   ],
+   "id-tafsir-as-saadi": [
+    77,
+    83
+   ],
+   "ar-tafsir-al-tabari": [
+    82,
+    83
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    81,
+    83
+   ]
+  },
+  "38:29": {
+   "en-tafisr-ibn-kathir": [
+    27,
+    29
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    28,
+    29
+   ],
+   "ar-tafsir-ibn-kathir": [
+    27,
+    29
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    28,
+    33
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    27,
+    29
+   ],
+   "id-tafsir-as-saadi": [
+    27,
+    29
+   ],
+   "ar-tafsir-al-tabari": [
+    27,
+    29
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    25,
+    29
+   ]
+  },
+  "39:9": {
+   "ur-tafseer-ibn-e-kaseer": [
+    9,
+    10
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    9,
+    10
+   ]
+  },
+  "39:10": {
+   "en-tafisr-ibn-kathir": [
+    10,
+    12
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    10,
+    17
+   ],
+   "ar-tafsir-ibn-kathir": [
+    10,
+    12
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    9,
+    10
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    10,
+    12
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    9,
+    10
+   ]
+  },
+  "39:18": {
+   "en-tafisr-ibn-kathir": [
+    17,
+    18
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    18,
+    20
+   ],
+   "ar-tafsir-muyassar": [
+    17,
+    18
+   ],
+   "ar-tafsir-ibn-kathir": [
+    17,
+    18
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    17,
+    19
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    17,
+    18
+   ],
+   "id-tafsir-as-saadi": [
+    17,
+    18
+   ],
+   "id-tafsir-muntakhab": [
+    17,
+    18
+   ],
+   "ar-tafsir-al-tabari": [
+    16,
+    18
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    18
+   ]
+  },
+  "39:53": {
+   "en-tafisr-ibn-kathir": [
+    53,
+    59
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    53,
+    54
+   ],
+   "ar-tafsir-ibn-kathir": [
+    53,
+    59
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    49,
+    55
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    53,
+    59
+   ],
+   "id-tafsir-as-saadi": [
+    53,
+    59
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    53,
+    55
+   ]
+  },
+  "40:60": {
+   "ur-tafseer-ibn-e-kaseer": [
+    58,
+    62
+   ],
+   "ar-tafsir-al-tabari": [
+    59,
+    60
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    57,
+    60
+   ]
+  },
+  "41:34": {
+   "en-tafisr-ibn-kathir": [
+    33,
+    36
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    34,
+    36
+   ],
+   "ar-tafsir-muyassar": [
+    34,
+    35
+   ],
+   "ar-tafsir-ibn-kathir": [
+    33,
+    36
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    33,
+    36
+   ],
+   "id-tafsir-as-saadi": [
+    34,
+    35
+   ],
+   "ar-tafsir-al-tabari": [
+    33,
+    34
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    31,
+    35
+   ]
+  },
+  "41:53": {
+   "en-tafisr-ibn-kathir": [
+    52,
+    54
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    53,
+    54
+   ],
+   "ar-tafsir-ibn-kathir": [
+    52,
+    54
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    51,
+    53
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    52,
+    54
+   ],
+   "id-tafsir-as-saadi": [
+    52,
+    54
+   ],
+   "ar-tafsir-al-tabari": [
+    52,
+    53
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    51,
+    54
+   ]
+  },
+  "42:11": {
+   "en-tafisr-ibn-kathir": [
+    9,
+    12
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    10,
+    12
+   ],
+   "ar-tafsir-ibn-kathir": [
+    9,
+    12
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    9,
+    12
+   ],
+   "id-tafsir-as-saadi": [
+    10,
+    12
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    10,
+    12
+   ]
+  },
+  "42:19": {
+   "en-tafisr-ibn-kathir": [
+    19,
+    22
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    19,
+    22
+   ],
+   "ar-tafsir-ibn-kathir": [
+    19,
+    22
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    18,
+    21
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    19,
+    22
+   ],
+   "id-tafsir-as-saadi": [
+    19,
+    20
+   ],
+   "ar-tafsir-al-tabari": [
+    19,
+    20
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    17,
+    20
+   ]
+  },
+  "42:40": {
+   "en-tafisr-ibn-kathir": [
+    40,
+    43
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    39,
+    44
+   ],
+   "ar-tafsir-ibn-kathir": [
+    40,
+    43
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    39,
+    41
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    40,
+    43
+   ],
+   "id-tafsir-as-saadi": [
+    40,
+    43
+   ],
+   "ar-tafsir-al-tabari": [
+    39,
+    40
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    39,
+    41
+   ]
+  },
+  "42:43": {
+   "en-tafisr-ibn-kathir": [
+    40,
+    43
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    39,
+    44
+   ],
+   "ar-tafsir-ibn-kathir": [
+    40,
+    43
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    42,
+    43
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    40,
+    43
+   ],
+   "id-tafsir-as-saadi": [
+    40,
+    43
+   ],
+   "ar-tafsir-al-tabari": [
+    43,
+    44
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    42,
+    45
+   ]
+  },
+  "45:13": {
+   "en-tafisr-ibn-kathir": [
+    12,
+    15
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    12,
+    13
+   ],
+   "ar-tafsir-ibn-kathir": [
+    12,
+    15
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    12,
+    15
+   ],
+   "id-tafsir-as-saadi": [
+    12,
+    13
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    12,
+    14
+   ]
+  },
+  "49:6": {
+   "en-tafisr-ibn-kathir": [
+    4,
+    6
+   ],
+   "ar-tafsir-ibn-kathir": [
+    6,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    6,
+    10
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    6,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    4,
+    8
+   ]
+  },
+  "49:10": {
+   "en-tafisr-ibn-kathir": [
+    9,
+    10
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    9,
+    10
+   ],
+   "ar-tafsir-ibn-kathir": [
+    9,
+    10
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    6,
+    10
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    9,
+    10
+   ],
+   "id-tafsir-as-saadi": [
+    9,
+    10
+   ],
+   "ar-tafsir-al-tabari": [
+    10,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    9,
+    10
+   ]
+  },
+  "49:11": {
+   "ur-tafseer-ibn-e-kaseer": [
+    11,
+    12
+   ],
+   "ar-tafsir-al-tabari": [
+    10,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    11,
+    12
+   ]
+  },
+  "49:12": {
+   "ur-tafseer-ibn-e-kaseer": [
+    11,
+    12
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    11,
+    12
+   ]
+  },
+  "49:13": {
+   "ur-tafseer-ibn-e-kaseer": [
+    13,
+    14
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    13,
+    14
+   ]
+  },
+  "50:16": {
+   "en-tafisr-ibn-kathir": [
+    16,
+    22
+   ],
+   "ar-tafsir-ibn-kathir": [
+    16,
+    22
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    16,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    16,
+    22
+   ],
+   "id-tafsir-as-saadi": [
+    16,
+    18
+   ],
+   "ar-tafsir-al-tabari": [
+    15,
+    16
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    21
+   ]
+  },
+  "50:18": {
+   "en-tafisr-ibn-kathir": [
+    16,
+    22
+   ],
+   "ar-tafsir-ibn-kathir": [
+    16,
+    22
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    16,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    16,
+    22
+   ],
+   "id-tafsir-as-saadi": [
+    16,
+    18
+   ],
+   "ar-tafsir-al-tabari": [
+    17,
+    18
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    21
+   ]
+  },
+  "51:20": {
+   "en-tafisr-ibn-kathir": [
+    15,
+    23
+   ],
+   "ar-tafsir-ibn-kathir": [
+    15,
+    23
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    17,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    15,
+    23
+   ],
+   "id-tafsir-as-saadi": [
+    20,
+    23
+   ],
+   "ar-tafsir-al-tabari": [
+    20,
+    22
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    17,
+    26
+   ]
+  },
+  "51:56": {
+   "en-tafisr-ibn-kathir": [
+    52,
+    60
+   ],
+   "ar-tafsir-ibn-kathir": [
+    52,
+    60
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    52,
+    60
+   ],
+   "id-tafsir-as-saadi": [
+    56,
+    58
+   ],
+   "ar-tafsir-al-tabari": [
+    56,
+    57
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    53,
+    60
+   ]
+  },
+  "52:48": {
+   "en-tafisr-ibn-kathir": [
+    44,
+    49
+   ],
+   "ar-tafsir-muyassar": [
+    48,
+    49
+   ],
+   "ar-tafsir-ibn-kathir": [
+    44,
+    49
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    45,
+    49
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    44,
+    49
+   ],
+   "id-tafsir-as-saadi": [
+    47,
+    49
+   ],
+   "ar-tafsir-al-tabari": [
+    48,
+    49
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    45,
+    49
+   ]
+  },
+  "53:39": {
+   "en-tafisr-ibn-kathir": [
+    33,
+    41
+   ],
+   "ar-tafsir-muyassar": [
+    38,
+    39
+   ],
+   "ar-tafsir-ibn-kathir": [
+    33,
+    41
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    35,
+    43
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    33,
+    41
+   ],
+   "id-tafsir-as-saadi": [
+    33,
+    62
+   ],
+   "ar-tafsir-al-tabari": [
+    33,
+    39
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    39,
+    51
+   ]
+  },
+  "54:17": {
+   "en-tafisr-ibn-kathir": [
+    9,
+    17
+   ],
+   "ar-tafsir-ibn-kathir": [
+    9,
+    17
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    16,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    9,
+    17
+   ],
+   "id-tafsir-as-saadi": [
+    9,
+    17
+   ],
+   "ar-tafsir-al-tabari": [
+    15,
+    17
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    9,
+    17
+   ]
+  },
+  "55:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    13
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     2
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    13
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    13
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    13
+   ],
+   "id-tafsir-muntakhab": [
+    1,
+    2
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    5
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    13
+   ]
+  },
+  "55:19": {
+   "en-tafisr-ibn-kathir": [
+    14,
+    25
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    19,
+    21
+   ],
+   "ar-tafsir-muyassar": [
+    19,
+    20
+   ],
+   "ar-tafsir-ibn-kathir": [
+    14,
+    25
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    19,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    14,
+    25
+   ],
+   "id-tafsir-as-saadi": [
+    19,
+    23
+   ],
+   "id-tafsir-muntakhab": [
+    19,
+    20
+   ],
+   "ar-tafsir-al-tabari": [
+    17,
+    21
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    19,
+    28
+   ]
+  },
+  "55:26": {
+   "en-tafisr-ibn-kathir": [
+    26,
+    30
+   ],
+   "ar-tafsir-muyassar": [
+    26,
+    27
+   ],
+   "ar-tafsir-ibn-kathir": [
+    26,
+    30
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    25,
+    30
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    26,
+    30
+   ],
+   "id-tafsir-as-saadi": [
+    26,
+    28
+   ],
+   "id-tafsir-muntakhab": [
+    26,
+    27
+   ],
+   "ar-tafsir-al-tabari": [
+    26,
+    30
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    19,
+    28
+   ]
+  },
+  "55:60": {
+   "en-tafisr-ibn-kathir": [
+    54,
+    61
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    60,
+    63
+   ],
+   "ar-tafsir-muyassar": [
+    60,
+    61
+   ],
+   "ar-tafsir-ibn-kathir": [
+    54,
+    61
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    59,
+    66
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    54,
+    61
+   ],
+   "id-tafsir-as-saadi": [
+    46,
+    78
+   ],
+   "ar-tafsir-al-tabari": [
+    58,
+    61
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    58,
+    69
+   ]
+  },
+  "57:3": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    3
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    3
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    3
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    3
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    6
+   ],
+   "ar-tafsir-al-tabari": [
+    3,
+    4
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    4
+   ]
+  },
+  "57:22": {
+   "en-tafisr-ibn-kathir": [
+    22,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    22,
+    24
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    21,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    22,
+    24
+   ],
+   "id-tafsir-as-saadi": [
+    22,
+    24
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    21,
+    23
+   ]
+  },
+  "59:18": {
+   "en-tafisr-ibn-kathir": [
+    18,
+    20
+   ],
+   "ar-tafsir-ibn-kathir": [
+    18,
+    20
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    18,
+    20
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    18,
+    20
+   ],
+   "id-tafsir-as-saadi": [
+    18,
+    21
+   ],
+   "ar-tafsir-al-tabari": [
+    17,
+    18
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    18,
+    21
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    18,
+    19
+   ]
+  },
+  "59:22": {
+   "en-tafisr-ibn-kathir": [
+    21,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    21,
+    24
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    21,
+    22
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    21,
+    24
+   ],
+   "indonesian-mokhtasar": [
+    22,
+    23
+   ],
+   "id-tafsir-as-saadi": [
+    22,
+    24
+   ],
+   "ar-tafsir-al-mukhtasar": [
+    22,
+    23
+   ],
+   "bengali-mokhtasar": [
+    22,
+    23
+   ],
+   "russian-mokhtasar": [
+    22,
+    23
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    22,
+    24
+   ],
+   "en-tafsir-al-mukhtasar": [
+    22,
+    23
+   ],
+   "french-mokhtasar": [
+    22,
+    23
+   ],
+   "chinese-mokhtasar": [
+    22,
+    23
+   ],
+   "hindi-mokhtasar": [
+    22,
+    23
+   ]
+  },
+  "59:24": {
+   "en-tafisr-ibn-kathir": [
+    21,
+    24
+   ],
+   "ar-tafsir-ibn-kathir": [
+    21,
+    24
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    23,
+    24
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    21,
+    24
+   ],
+   "id-tafsir-as-saadi": [
+    22,
+    24
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    22,
+    24
+   ],
+   "spanish-mokhtasar": [
+    23,
+    24
+   ]
+  },
+  "61:2": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    4
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    2,
+    3
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    4
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    5
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    4
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    3
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    3
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    5
+   ]
+  },
+  "62:10": {
+   "en-tafisr-ibn-kathir": [
+    9,
+    10
+   ],
+   "ar-tafsir-ibn-kathir": [
+    9,
+    10
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    7,
+    10
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    9,
+    10
+   ],
+   "id-tafsir-as-saadi": [
+    9,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    9,
+    11
+   ]
+  },
+  "64:11": {
+   "en-tafisr-ibn-kathir": [
+    11,
+    13
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    11,
+    13
+   ],
+   "ar-tafsir-ibn-kathir": [
+    11,
+    13
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    11,
+    13
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    11,
+    13
+   ],
+   "id-tafsir-as-saadi": [
+    11,
+    13
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    8,
+    11
+   ]
+  },
+  "67:2": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    5
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    5
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    3
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    4
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    2
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    4
+   ]
+  },
+  "67:3": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    5
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    3,
+    4
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    5
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    3
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    4
+   ],
+   "ar-tafsir-al-tabari": [
+    3,
+    4
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    4
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    3,
+    5
+   ]
+  },
+  "67:19": {
+   "en-tafisr-ibn-kathir": [
+    16,
+    19
+   ],
+   "ar-tafsir-muyassar": [
+    19,
+    21
+   ],
+   "ar-tafsir-ibn-kathir": [
+    16,
+    19
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    13,
+    20
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    16,
+    19
+   ],
+   "ar-tafsir-al-tabari": [
+    16,
+    19
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    16,
+    20
+   ]
+  },
+  "68:4": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    7
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     4
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    7
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    8
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    7
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    7
+   ],
+   "ar-tafsir-al-tabari": [
+    4,
+    7
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    11
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    2,
+    4
+   ]
+  },
+  "71:10": {
+   "en-tafisr-ibn-kathir": [
+    5,
+    20
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    4,
+    14
+   ],
+   "ar-tafsir-muyassar": [
+    5,
+    10
+   ],
+   "ar-tafsir-ibn-kathir": [
+    5,
+    20
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    5,
+    20
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    28
+   ],
+   "id-tafsir-muntakhab": [
+    10,
+    12
+   ],
+   "ar-tafsir-al-tabari": [
+    8,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    5,
+    11
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    9,
+    11
+   ]
+  },
+  "73:8": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    9
+   ],
+   "ar-tafsir-muyassar": [
+    8,
+    9
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    9
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    2,
+    10
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    9
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    11
+   ],
+   "ar-tafsir-al-tabari": [
+    8,
+    10
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    10
+   ]
+  },
+  "76:8": {
+   "en-tafisr-ibn-kathir": [
+    4,
+    12
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    8,
+    15
+   ],
+   "ar-tafsir-muyassar": [
+    6,
+    10
+   ],
+   "ar-tafsir-ibn-kathir": [
+    4,
+    12
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    5,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    4,
+    12
+   ],
+   "id-tafsir-as-saadi": [
+    4,
+    31
+   ],
+   "ar-tafsir-al-tabari": [
+    7,
+    9
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    7,
+    13
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    8,
+    10
+   ]
+  },
+  "78:9": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    16
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    16
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    9,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    16
+   ],
+   "id-tafsir-as-saadi": [
+    6,
+    16
+   ],
+   "ar-tafsir-al-tabari": [
+    6,
+    11
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    16
+   ]
+  },
+  "79:40": {
+   "en-tafisr-ibn-kathir": [
+    34,
+    46
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    40,
+    46
+   ],
+   "ar-tafsir-muyassar": [
+    40,
+    41
+   ],
+   "ar-tafsir-ibn-kathir": [
+    34,
+    46
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    35,
+    41
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    34,
+    46
+   ],
+   "indonesian-mokhtasar": [
+    40,
+    41
+   ],
+   "id-tafsir-as-saadi": [
+    34,
+    41
+   ],
+   "ar-tafsir-al-mukhtasar": [
+    40,
+    41
+   ],
+   "bengali-mokhtasar": [
+    40,
+    41
+   ],
+   "russian-mokhtasar": [
+    40,
+    41
+   ],
+   "id-tafsir-muntakhab": [
+    40,
+    41
+   ],
+   "ar-tafsir-al-tabari": [
+    37,
+    46
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    37,
+    46
+   ],
+   "en-tafsir-al-mukhtasar": [
+    40,
+    41
+   ],
+   "turkish-mokhtasar": [
+    40,
+    41
+   ],
+   "french-mokhtasar": [
+    40,
+    41
+   ],
+   "spanish-mokhtasar": [
+    40,
+    41
+   ],
+   "chinese-mokhtasar": [
+    40,
+    41
+   ],
+   "hindi-mokhtasar": [
+    40,
+    41
+   ]
+  },
+  "82:6": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    12
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    6,
+    7
+   ],
+   "ar-tafsir-muyassar": [
+    6,
+    8
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    12
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    5,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    12
+   ],
+   "id-tafsir-as-saadi": [
+    6,
+    12
+   ],
+   "ar-tafsir-al-tabari": [
+    6,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    12
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    4,
+    7
+   ]
+  },
+  "87:14": {
+   "en-tafisr-ibn-kathir": [
+    14,
+    19
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    14,
+    17
+   ],
+   "ar-tafsir-muyassar": [
+    11,
+    15
+   ],
+   "ar-tafsir-ibn-kathir": [
+    14,
+    19
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    12,
+    19
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    14,
+    19
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    19
+   ],
+   "ar-tafsir-al-tabari": [
+    14,
+    15
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    14,
+    19
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    12,
+    14
+   ]
+  },
+  "88:17": {
+   "en-tafisr-ibn-kathir": [
+    17,
+    26
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    17,
+    26
+   ],
+   "ar-tafsir-muyassar": [
+    17,
+    20
+   ],
+   "ar-tafsir-ibn-kathir": [
+    17,
+    26
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    13,
+    19
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    17,
+    26
+   ],
+   "id-tafsir-as-saadi": [
+    17,
+    26
+   ],
+   "ar-tafsir-al-tabari": [
+    17,
+    20
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    12,
+    26
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    17,
+    18
+   ]
+  },
+  "89:27": {
+   "en-tafisr-ibn-kathir": [
+    21,
+    30
+   ],
+   "ar-tafsir-muyassar": [
+    27,
+    30
+   ],
+   "ar-tafsir-ibn-kathir": [
+    21,
+    30
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    25,
+    30
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    21,
+    30
+   ],
+   "id-tafsir-as-saadi": [
+    21,
+    30
+   ],
+   "ar-tafsir-al-tabari": [
+    24,
+    30
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    23,
+    30
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    26,
+    27
+   ]
+  },
+  "91:7": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    10
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     10
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    10
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    3,
+    7
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    10
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    15
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    15
+   ]
+  },
+  "92:5": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    11
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    4,
+    6
+   ],
+   "ar-tafsir-muyassar": [
+    5,
+    7
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    11
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    4,
+    11
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    11
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    21
+   ],
+   "id-tafsir-muntakhab": [
+    5,
+    7
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    10
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    21
+   ]
+  },
+  "94:5": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    8
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    5,
+    6
+   ],
+   "ar-tafsir-muyassar": [
+    5,
+    6
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    8
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    8
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    1,
+    5
+   ]
+  },
+  "94:7": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    8
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    7,
+    8
+   ],
+   "ar-tafsir-muyassar": [
+    7,
+    8
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    8
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    8
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    7,
+    8
+   ]
+  },
+  "95:4": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    8
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     6
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    8
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    6
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    8
+   ]
+  },
+  "96:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    5
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     5
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    5
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    19
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    19
+   ]
+  },
+  "99:7": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    8
+   ],
+   "ar-tafsir-muyassar": [
+    7,
+    8
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    8
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    8
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    8
+   ],
+   "ar-tafseer-al-saddi": [
+    7,
+    8
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    8
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    8
+   ],
+   "ur-tafsir-bayan-ul-quran": [
+    6,
+    7
+   ]
+  },
+  "103:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    3
+   ],
+   "en-tafsir-maarif-ul-quran": [
+    1,
+    3
+   ],
+   "ar-tafsir-muyassar": {
+    "naming": [
+     1,
+     2
+    ]
+   },
+   "ar-tafsir-ibn-kathir": [
+    1,
+    3
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    3
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    3
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    3
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    3
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    3
+   ]
+  },
+  "112:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    4
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    4
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    4
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    4
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    4
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    4
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    4
+   ]
+  },
+  "113:1": {
+   "en-tafisr-ibn-kathir": [
+    1,
+    5
+   ],
+   "ar-tafsir-ibn-kathir": [
+    1,
+    5
+   ],
+   "ur-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "bn-tafseer-ibn-e-kaseer": [
+    1,
+    5
+   ],
+   "id-tafsir-as-saadi": [
+    1,
+    5
+   ],
+   "ar-tafsir-al-tabari": [
+    1,
+    5
+   ],
+   "al-muharrar-al-wajiz-ibn-atiyyah": [
+    1,
+    5
+   ]
+  }
+ }
+}

@@ -71,7 +71,9 @@ async function surahOf(edition, surah) {
   }
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!data) return null;
-  const rows = Array.isArray(data) ? data : data.ayahs ?? [];
+  // Quran.com corpus files are an array of rows; the Tanzil editions are
+  // alquran.cloud's own answer, with the rows under data.ayahs.
+  const rows = Array.isArray(data) ? data : data.ayahs ?? data.data?.ayahs ?? [];
   return rows.map(r => (typeof r === 'string' ? r : r.text ?? '').trim());
 }
 

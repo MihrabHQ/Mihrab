@@ -1,0 +1,2314 @@
+{
+ "note": "The FIRST PASS: a draft for Hassan, never a decision. Written by scripts/quran/daily-draft.js from daily-draft.src.js. Move what passes into daily-picks.json.",
+ "count": 173,
+ "tooLong": 0,
+ "picks": [
+  {
+   "s": 39,
+   "a": 53,
+   "unit": [
+    53,
+    53
+   ],
+   "area": "mercy",
+   "scene": "sea",
+   "why": "The widest promise of forgiveness, addressed to everyone who has wronged himself; complete in one ayah.",
+   "plain": "No one is beyond forgiveness; do not give up on mercy.",
+   "aw": 23,
+   "ew": 34
+  },
+  {
+   "s": 15,
+   "a": 49,
+   "unit": [
+    49,
+    49
+   ],
+   "area": "mercy",
+   "why": "A short, direct declaration of forgiveness and mercy.",
+   "plain": "God is the Forgiving, the Merciful.",
+   "aw": 7,
+   "ew": 15
+  },
+  {
+   "s": 6,
+   "a": 54,
+   "unit": [
+    54,
+    54
+   ],
+   "area": "mercy",
+   "why": "Mercy decreed upon Himself, and forgiveness for whoever does wrong in ignorance and then reforms.",
+   "plain": "Whoever goes wrong and then puts it right is forgiven.",
+   "aw": 29,
+   "ew": 48
+  },
+  {
+   "s": 4,
+   "a": 110,
+   "unit": [
+    110,
+    110
+   ],
+   "area": "mercy",
+   "why": "Whoever wrongs himself and seeks forgiveness finds Allah forgiving; stands without its occasion.",
+   "plain": "Ask for forgiveness and you will find it.",
+   "aw": 13,
+   "ew": 20
+  },
+  {
+   "s": 7,
+   "a": 23,
+   "unit": [
+    23,
+    23
+   ],
+   "area": "mercy",
+   "scene": "dawn",
+   "why": "Adam and Hawwa's prayer for forgiveness: the first repentance, in their own words.",
+   "plain": "A humble prayer: we have wronged ourselves, forgive us.",
+   "aw": 12,
+   "ew": 27
+  },
+  {
+   "s": 19,
+   "a": 96,
+   "unit": [
+    96,
+    96
+   ],
+   "area": "mercy",
+   "why": "The Most Merciful places affection for those who believe and do good.",
+   "plain": "Goodness is answered with love.",
+   "aw": 9,
+   "ew": 18
+  },
+  {
+   "s": 21,
+   "a": 107,
+   "unit": [
+    107,
+    107
+   ],
+   "area": "mercy",
+   "why": "The Prophet ﷺ sent as a mercy to all the worlds; outsiders read it as the message's purpose.",
+   "plain": "The message came as a mercy to everyone.",
+   "aw": 5,
+   "ew": 15
+  },
+  {
+   "s": 4,
+   "a": 147,
+   "unit": [
+    147,
+    147
+   ],
+   "area": "mercy",
+   "why": "Allah does not seek to punish the grateful who believe; gentle and complete.",
+   "plain": "God has no wish to punish those who are thankful.",
+   "aw": 12,
+   "ew": 20
+  },
+  {
+   "s": 2,
+   "a": 115,
+   "unit": [
+    115,
+    115
+   ],
+   "area": "mercy",
+   "scene": "sea",
+   "why": "Inside the flagged range on the People of the Book, but stands alone: wherever you turn, there is the Face of Allah.",
+   "plain": "God is everywhere you turn.",
+   "aw": 14,
+   "ew": 26,
+   "flag": "addressed to the Children of Israel, with their history"
+  },
+  {
+   "s": 12,
+   "a": 87,
+   "unit": [
+    87,
+    87
+   ],
+   "area": "mercy",
+   "why": "Yaʿqub to his sons: do not despair of the mercy of Allah. Part of a story, but the counsel is complete.",
+   "plain": "Never lose hope in God's mercy.",
+   "aw": 21,
+   "ew": 31
+  },
+  {
+   "s": 71,
+   "a": 10,
+   "unit": [
+    10,
+    12
+   ],
+   "area": "mercy",
+   "scene": "green",
+   "why": "Nuh's call to seek forgiveness; 11–12 complete the promise (rain, wealth, children, gardens, rivers) that 10 begins.",
+   "plain": "Asking forgiveness brings blessing.",
+   "aw": 19,
+   "ew": 44
+  },
+  {
+   "s": 14,
+   "a": 7,
+   "unit": [
+    7,
+    7
+   ],
+   "area": "gratitude",
+   "scene": "fields",
+   "why": "If you are grateful I will increase you; the classic statement of gratitude.",
+   "plain": "Thankfulness brings more.",
+   "aw": 12,
+   "ew": 27
+  },
+  {
+   "s": 2,
+   "a": 152,
+   "unit": [
+    152,
+    152
+   ],
+   "area": "gratitude",
+   "why": "Remember Me and I will remember you; be grateful and do not deny Me.",
+   "plain": "Remember God and be thankful.",
+   "aw": 6,
+   "ew": 17
+  },
+  {
+   "s": 14,
+   "a": 34,
+   "unit": [
+    34,
+    34
+   ],
+   "area": "gratitude",
+   "scene": "fields",
+   "why": "The blessings of Allah cannot be counted; closes on man's ingratitude, which is the point.",
+   "plain": "We could never count what we have been given.",
+   "aw": 17,
+   "ew": 32
+  },
+  {
+   "s": 16,
+   "a": 18,
+   "unit": [
+    18,
+    18
+   ],
+   "area": "gratitude",
+   "scene": "green",
+   "why": "The same counting of blessings, closing on forgiveness and mercy instead.",
+   "plain": "Blessings beyond counting, and mercy for our shortfall.",
+   "aw": 11,
+   "ew": 20
+  },
+  {
+   "s": 16,
+   "a": 53,
+   "unit": [
+    53,
+    53
+   ],
+   "area": "gratitude",
+   "why": "Every blessing you have is from Allah; and in distress you turn to Him.",
+   "plain": "Everything good we have is a gift.",
+   "aw": 13,
+   "ew": 22
+  },
+  {
+   "s": 16,
+   "a": 78,
+   "unit": [
+    78,
+    78
+   ],
+   "area": "gratitude",
+   "why": "Born knowing nothing, given hearing, sight and hearts, that you might be grateful.",
+   "plain": "We were given our senses so that we would be thankful.",
+   "aw": 16,
+   "ew": 31
+  },
+  {
+   "s": 31,
+   "a": 14,
+   "unit": [
+    14,
+    14
+   ],
+   "area": "gratitude",
+   "why": "Gratitude to Allah and to one's parents, with the mother's hardship named.",
+   "plain": "Be grateful to God and to your parents.",
+   "aw": 17,
+   "ew": 41
+  },
+  {
+   "s": 55,
+   "a": 60,
+   "unit": [
+    60,
+    60
+   ],
+   "area": "gratitude",
+   "why": "Is the reward for good anything but good? A single question that stands alone.",
+   "plain": "Good deserves good.",
+   "aw": 5,
+   "ew": 8
+  },
+  {
+   "s": 1,
+   "a": 2,
+   "unit": [
+    2,
+    4
+   ],
+   "area": "gratitude",
+   "scene": "dawn",
+   "why": "Al-Fātiḥah's praise: 2–4 is one sentence of praise and attributes before the turn to \"You alone\".",
+   "plain": "Praise belongs to God, Lord of all, the Merciful.",
+   "aw": 9,
+   "ew": 23
+  },
+  {
+   "s": 2,
+   "a": 153,
+   "unit": [
+    153,
+    153
+   ],
+   "area": "patience",
+   "why": "Seek help through patience and prayer; Allah is with the patient.",
+   "plain": "Patience and prayer are where help comes from.",
+   "aw": 11,
+   "ew": 17
+  },
+  {
+   "s": 2,
+   "a": 155,
+   "unit": [
+    155,
+    157
+   ],
+   "area": "patience",
+   "why": "155 names the trials and \"give good news to the patient\"; 156 says who they are, 157 what they receive. One thought in three ayat.",
+   "plain": "Hardship comes to everyone; the patient are blessed.",
+   "aw": 33,
+   "ew": 68
+  },
+  {
+   "s": 39,
+   "a": 10,
+   "unit": [
+    10,
+    10
+   ],
+   "area": "patience",
+   "why": "The patient are given their reward without measure.",
+   "plain": "Patience is rewarded without limit.",
+   "aw": 24,
+   "ew": 37
+  },
+  {
+   "s": 3,
+   "a": 200,
+   "unit": [
+    200,
+    200
+   ],
+   "area": "patience",
+   "why": "Be patient, endure, remain steadfast; complete and short.",
+   "plain": "Stay patient and steady.",
+   "aw": 10,
+   "ew": 19
+  },
+  {
+   "s": 11,
+   "a": 115,
+   "unit": [
+    115,
+    115
+   ],
+   "area": "patience",
+   "why": "Be patient; Allah does not let the reward of those who do good be lost.",
+   "plain": "No good is ever wasted.",
+   "aw": 7,
+   "ew": 19
+  },
+  {
+   "s": 12,
+   "a": 86,
+   "unit": [
+    86,
+    86
+   ],
+   "area": "patience",
+   "why": "Yaʿqub: I complain of my grief only to Allah. Part of a story; the words stand.",
+   "plain": "Take your sorrow to God.",
+   "aw": 13,
+   "ew": 24
+  },
+  {
+   "s": 21,
+   "a": 35,
+   "unit": [
+    35,
+    35
+   ],
+   "area": "patience",
+   "why": "Every soul tastes death; we are tested with good and bad alike.",
+   "plain": "Both good times and hard times are tests.",
+   "aw": 12,
+   "ew": 23
+  },
+  {
+   "s": 3,
+   "a": 185,
+   "unit": [
+    185,
+    185
+   ],
+   "area": "patience",
+   "why": "Every soul will taste death; the worldly life is enjoyment of delusion.",
+   "plain": "Life is short; what lasts is what comes after.",
+   "aw": 26,
+   "ew": 49
+  },
+  {
+   "s": 42,
+   "a": 43,
+   "unit": [
+    43,
+    43
+   ],
+   "area": "patience",
+   "why": "Whoever is patient and forgives: that is of the matters of resolve.",
+   "plain": "Patience and forgiveness take real strength.",
+   "aw": 8,
+   "ew": 15
+  },
+  {
+   "s": 103,
+   "a": 1,
+   "unit": [
+    1,
+    3
+   ],
+   "area": "patience",
+   "why": "1 is an oath and 2 its first half (\"mankind is in loss\"); 3 begins \"Except\", so the surah is one thought.",
+   "plain": "Time is running out for everyone except those who believe, do good, and urge truth and patience.",
+   "aw": 14,
+   "ew": 29
+  },
+  {
+   "s": 52,
+   "a": 48,
+   "unit": [
+    48,
+    48
+   ],
+   "area": "patience",
+   "scene": "night",
+   "why": "Addressed to the Prophet ﷺ, but read by all: be patient, you are in Our eyes, and glorify at rising.",
+   "plain": "Be patient; you are watched over.",
+   "aw": 11,
+   "ew": 29
+  },
+  {
+   "s": 11,
+   "a": 6,
+   "unit": [
+    6,
+    6
+   ],
+   "area": "trust",
+   "scene": "fields",
+   "why": "Every creature's provision is upon Allah; He knows where it rests.",
+   "plain": "Every living thing is provided for.",
+   "aw": 18,
+   "ew": 31
+  },
+  {
+   "s": 64,
+   "a": 11,
+   "unit": [
+    11,
+    11
+   ],
+   "area": "trust",
+   "why": "No misfortune strikes except by Allah's permission; whoever believes, He guides his heart.",
+   "plain": "In hardship, faith steadies the heart.",
+   "aw": 18,
+   "ew": 26
+  },
+  {
+   "s": 57,
+   "a": 22,
+   "unit": [
+    22,
+    23
+   ],
+   "area": "trust",
+   "why": "22 says every misfortune is already known; 23 begins \"so that you do not despair\", giving the reason. One thought.",
+   "plain": "Do not despair over loss nor gloat over gain.",
+   "aw": 38,
+   "ew": 62
+  },
+  {
+   "s": 6,
+   "a": 17,
+   "unit": [
+    17,
+    17
+   ],
+   "area": "trust",
+   "why": "If Allah touches you with harm, none can remove it but Him; and good is the same.",
+   "plain": "Only God can lift harm or give good.",
+   "aw": 18,
+   "ew": 31
+  },
+  {
+   "s": 25,
+   "a": 58,
+   "unit": [
+    58,
+    58
+   ],
+   "area": "trust",
+   "why": "Rely upon the Ever-Living who does not die.",
+   "plain": "Rely on the One who never dies.",
+   "aw": 14,
+   "ew": 29
+  },
+  {
+   "s": 42,
+   "a": 19,
+   "unit": [
+    19,
+    19
+   ],
+   "area": "trust",
+   "why": "Allah is subtle with His servants; He provides for whom He wills.",
+   "plain": "God is gentle with us.",
+   "aw": 10,
+   "ew": 22
+  },
+  {
+   "s": 35,
+   "a": 15,
+   "unit": [
+    15,
+    15
+   ],
+   "area": "trust",
+   "why": "O mankind, you are the ones in need of Allah; He is free of need.",
+   "plain": "We all depend on God.",
+   "aw": 12,
+   "ew": 18
+  },
+  {
+   "s": 26,
+   "a": 78,
+   "unit": [
+    78,
+    82
+   ],
+   "area": "trust",
+   "why": "Ibrahim describes his Lord: creates and guides, feeds, heals, gives death and life, forgives. 78–82 is one description.",
+   "plain": "God guides, feeds, heals and forgives.",
+   "aw": 24,
+   "ew": 61
+  },
+  {
+   "s": 28,
+   "a": 24,
+   "unit": [
+    24,
+    24
+   ],
+   "area": "trust",
+   "why": "Musa, a stranger in need: \"My Lord, I am in need of whatever good You send me.\" The context (watering for the women) is in the ayah itself.",
+   "plain": "A prayer of someone with nothing, trusting God.",
+   "aw": 15,
+   "ew": 32
+  },
+  {
+   "s": 20,
+   "a": 25,
+   "unit": [
+    25,
+    28
+   ],
+   "area": "trust",
+   "scene": "dawn",
+   "why": "Musa's prayer: expand my chest, ease my task, loosen my tongue, so they understand me. 25–28 is one prayer.",
+   "plain": "A prayer for courage and clear speech.",
+   "aw": 14,
+   "ew": 30
+  },
+  {
+   "s": 113,
+   "a": 1,
+   "unit": [
+    1,
+    5
+   ],
+   "area": "trust",
+   "scene": "night",
+   "why": "The surah of seeking refuge, complete in five ayat.",
+   "plain": "Seeking God's protection from all harm.",
+   "aw": 23,
+   "ew": 45
+  },
+  {
+   "s": 27,
+   "a": 62,
+   "unit": [
+    62,
+    62
+   ],
+   "area": "trust",
+   "why": "Who answers the distressed when he calls? A question that stands alone.",
+   "plain": "God answers those in distress.",
+   "aw": 18,
+   "ew": 35
+  },
+  {
+   "s": 17,
+   "a": 23,
+   "unit": [
+    23,
+    24
+   ],
+   "area": "character",
+   "why": "23 commands goodness to parents and gentle speech; 24 completes it with humility and the prayer for them.",
+   "plain": "Be gentle and humble with your parents.",
+   "aw": 39,
+   "ew": 76
+  },
+  {
+   "s": 25,
+   "a": 63,
+   "unit": [
+    63,
+    63
+   ],
+   "area": "character",
+   "why": "The servants of the Most Merciful walk humbly and answer the ignorant with peace.",
+   "plain": "Walk humbly; answer rudeness with peace.",
+   "aw": 12,
+   "ew": 27
+  },
+  {
+   "s": 41,
+   "a": 34,
+   "unit": [
+    34,
+    35
+   ],
+   "area": "character",
+   "why": "34: repel evil with what is better and the enemy becomes a friend; 35 says only the patient attain this.",
+   "plain": "Answer harm with kindness and turn an enemy into a friend.",
+   "aw": 29,
+   "ew": 61
+  },
+  {
+   "s": 49,
+   "a": 13,
+   "unit": [
+    13,
+    13
+   ],
+   "area": "character",
+   "why": "Peoples and tribes made to know one another; the noblest is the most righteous. Reads well to anyone.",
+   "plain": "All people are equal; what counts is goodness.",
+   "aw": 22,
+   "ew": 46
+  },
+  {
+   "s": 49,
+   "a": 10,
+   "unit": [
+    10,
+    10
+   ],
+   "area": "character",
+   "why": "The believers are brothers; make peace between them.",
+   "plain": "Make peace between people.",
+   "aw": 11,
+   "ew": 19
+  },
+  {
+   "s": 49,
+   "a": 11,
+   "unit": [
+    11,
+    11
+   ],
+   "area": "character",
+   "why": "Do not ridicule others or call them names; they may be better than you.",
+   "plain": "Do not mock or insult anyone.",
+   "aw": 42,
+   "ew": 70
+  },
+  {
+   "s": 49,
+   "a": 12,
+   "unit": [
+    12,
+    12
+   ],
+   "area": "character",
+   "why": "Avoid suspicion, spying and backbiting.",
+   "plain": "Do not spy on or speak ill of others.",
+   "aw": 35,
+   "ew": 51
+  },
+  {
+   "s": 17,
+   "a": 37,
+   "unit": [
+    37,
+    37
+   ],
+   "area": "character",
+   "scene": "mountains",
+   "why": "Do not walk the earth in arrogance; you cannot tear the earth nor reach the mountains in height.",
+   "plain": "Stay humble.",
+   "aw": 14,
+   "ew": 25
+  },
+  {
+   "s": 31,
+   "a": 18,
+   "unit": [
+    18,
+    19
+   ],
+   "area": "character",
+   "why": "Luqman's counsel: do not turn your cheek in contempt nor walk proudly (18); be moderate in pace and voice (19).",
+   "plain": "Be humble in how you walk and speak.",
+   "aw": 29,
+   "ew": 48
+  },
+  {
+   "s": 31,
+   "a": 17,
+   "unit": [
+    17,
+    17
+   ],
+   "area": "character",
+   "why": "Luqman to his son: pray, enjoin good, forbid wrong, be patient over what befalls you.",
+   "plain": "A father's advice: pray, do good, be patient.",
+   "aw": 18,
+   "ew": 29
+  },
+  {
+   "s": 2,
+   "a": 263,
+   "unit": [
+    263,
+    263
+   ],
+   "area": "character",
+   "why": "A kind word and forgiveness are better than charity followed by hurt.",
+   "plain": "Kind words matter more than gifts given with insult.",
+   "aw": 13,
+   "ew": 19
+  },
+  {
+   "s": 2,
+   "a": 261,
+   "unit": [
+    261,
+    261
+   ],
+   "area": "character",
+   "scene": "fields",
+   "why": "Spending in Allah's way is like a grain that grows seven ears of a hundred grains.",
+   "plain": "Generosity multiplies.",
+   "aw": 26,
+   "ew": 45
+  },
+  {
+   "s": 2,
+   "a": 274,
+   "unit": [
+    274,
+    274
+   ],
+   "area": "character",
+   "why": "Those who give by night and day, in secret and openly, have their reward.",
+   "plain": "Give, openly and in secret.",
+   "aw": 17,
+   "ew": 38
+  },
+  {
+   "s": 3,
+   "a": 92,
+   "unit": [
+    92,
+    92
+   ],
+   "area": "character",
+   "why": "Flagged (People of the Book range) but complete: you will not attain righteousness until you spend from what you love.",
+   "plain": "Real goodness means giving what you love.",
+   "aw": 16,
+   "ew": 31,
+   "flag": "addressed to the People of the Book"
+  },
+  {
+   "s": 3,
+   "a": 133,
+   "unit": [
+    133,
+    134
+   ],
+   "area": "character",
+   "scene": "green",
+   "why": "Flagged (Uhud range) but self-contained: 133 calls to hasten to forgiveness; 134 describes who it is for: those who give, restrain anger and pardon.",
+   "plain": "Restrain your anger and forgive people.",
+   "aw": 26,
+   "ew": 49,
+   "flag": "the battle of Uhud and its aftermath"
+  },
+  {
+   "s": 76,
+   "a": 8,
+   "unit": [
+    8,
+    9
+   ],
+   "area": "character",
+   "why": "8: they feed the poor, the orphan and the captive; 9 gives their words: for the sake of Allah alone, wanting no thanks.",
+   "plain": "Feed those in need, wanting nothing back.",
+   "aw": 17,
+   "ew": 36
+  },
+  {
+   "s": 17,
+   "a": 26,
+   "unit": [
+    26,
+    27
+   ],
+   "area": "character",
+   "why": "26: give the relative, the poor and the traveller their right, and do not squander; 27 gives the reason squandering is condemned.",
+   "plain": "Give to those in need; do not waste.",
+   "aw": 20,
+   "ew": 35
+  },
+  {
+   "s": 17,
+   "a": 29,
+   "unit": [
+    29,
+    29
+   ],
+   "area": "character",
+   "why": "Neither tight-fisted nor extravagant.",
+   "plain": "Be balanced with money.",
+   "aw": 13,
+   "ew": 21
+  },
+  {
+   "s": 25,
+   "a": 67,
+   "unit": [
+    67,
+    67
+   ],
+   "area": "character",
+   "why": "Those who spend neither wastefully nor stingily, but in between.",
+   "plain": "Spend with moderation.",
+   "aw": 11,
+   "ew": 21
+  },
+  {
+   "s": 7,
+   "a": 31,
+   "unit": [
+    31,
+    31
+   ],
+   "area": "character",
+   "why": "Eat and drink, but do not be excessive.",
+   "plain": "Enjoy what you have, without excess.",
+   "aw": 17,
+   "ew": 26
+  },
+  {
+   "s": 17,
+   "a": 53,
+   "unit": [
+    53,
+    53
+   ],
+   "area": "character",
+   "why": "Tell My servants to say what is best; Satan sows discord.",
+   "plain": "Always choose the kindest words.",
+   "aw": 18,
+   "ew": 25
+  },
+  {
+   "s": 4,
+   "a": 86,
+   "unit": [
+    86,
+    86
+   ],
+   "area": "character",
+   "why": "Flagged (fighting range) but stands alone: when greeted, return a better greeting or the same.",
+   "plain": "Return every greeting with a better one.",
+   "aw": 16,
+   "ew": 34,
+   "flag": "fighting, hypocrites and migration"
+  },
+  {
+   "s": 61,
+   "a": 2,
+   "unit": [
+    2,
+    3
+   ],
+   "area": "character",
+   "why": "2 asks why you say what you do not do; 3 says how hateful it is to Allah. One thought.",
+   "plain": "Do what you say.",
+   "aw": 17,
+   "ew": 30
+  },
+  {
+   "s": 7,
+   "a": 199,
+   "unit": [
+    199,
+    199
+   ],
+   "area": "character",
+   "why": "Take what is given freely, enjoin good, turn away from the ignorant.",
+   "plain": "Be easygoing, do good, ignore the foolish.",
+   "aw": 7,
+   "ew": 15
+  },
+  {
+   "s": 16,
+   "a": 125,
+   "unit": [
+    125,
+    125
+   ],
+   "area": "character",
+   "why": "Call to the way of your Lord with wisdom and good counsel, and argue in the best way.",
+   "plain": "Speak with wisdom and gentleness.",
+   "aw": 25,
+   "ew": 45
+  },
+  {
+   "s": 50,
+   "a": 18,
+   "unit": [
+    18,
+    18
+   ],
+   "area": "character",
+   "why": "Not a word is uttered but there is a watcher ready.",
+   "plain": "Every word we speak is recorded.",
+   "aw": 8,
+   "ew": 16
+  },
+  {
+   "s": 24,
+   "a": 22,
+   "unit": [
+    22,
+    22
+   ],
+   "area": "character",
+   "why": "Flagged (slander range); its occasion is known, but the counsel stands: pardon and overlook; would you not love Allah to forgive you?",
+   "plain": "Forgive others as you hope to be forgiven.",
+   "aw": 29,
+   "ew": 50,
+   "flag": "punishments, the slander, rulings on households"
+  },
+  {
+   "s": 68,
+   "a": 4,
+   "unit": [
+    4,
+    4
+   ],
+   "area": "character",
+   "why": "Addressed to the Prophet ﷺ: you are of a great moral character.",
+   "plain": "The Prophet's character was great.",
+   "aw": 4,
+   "ew": 9
+  },
+  {
+   "s": 4,
+   "a": 135,
+   "unit": [
+    135,
+    135
+   ],
+   "area": "justice",
+   "why": "Stand firm for justice even against yourselves, your parents and relatives.",
+   "plain": "Be just, even against yourself.",
+   "aw": 41,
+   "ew": 67
+  },
+  {
+   "s": 5,
+   "a": 8,
+   "unit": [
+    8,
+    8
+   ],
+   "area": "justice",
+   "why": "Let not hatred of a people stop you from being just.",
+   "plain": "Be fair even to those you dislike.",
+   "aw": 30,
+   "ew": 46
+  },
+  {
+   "s": 16,
+   "a": 90,
+   "unit": [
+    90,
+    90
+   ],
+   "area": "justice",
+   "why": "Allah commands justice, excellence and giving to relatives, and forbids indecency and oppression.",
+   "plain": "God commands fairness and kindness.",
+   "aw": 18,
+   "ew": 28
+  },
+  {
+   "s": 4,
+   "a": 58,
+   "unit": [
+    58,
+    58
+   ],
+   "area": "justice",
+   "why": "Render trusts to their owners and judge with justice.",
+   "plain": "Give back what is entrusted and judge fairly.",
+   "aw": 28,
+   "ew": 36
+  },
+  {
+   "s": 99,
+   "a": 7,
+   "unit": [
+    7,
+    8
+   ],
+   "area": "justice",
+   "why": "7: an atom's weight of good will be seen; 8: and of evil. The two halves are one statement.",
+   "plain": "Even the smallest deed counts.",
+   "aw": 12,
+   "ew": 22
+  },
+  {
+   "s": 4,
+   "a": 40,
+   "unit": [
+    40,
+    40
+   ],
+   "area": "justice",
+   "why": "Allah does not wrong anyone an atom's weight; a good deed He multiplies.",
+   "plain": "God is never unjust; good is multiplied.",
+   "aw": 16,
+   "ew": 30
+  },
+  {
+   "s": 53,
+   "a": 39,
+   "unit": [
+    39,
+    40
+   ],
+   "area": "justice",
+   "why": "Man has only what he strives for (39), and his striving will be seen (40).",
+   "plain": "You will see the results of your own effort.",
+   "aw": 10,
+   "ew": 24
+  },
+  {
+   "s": 2,
+   "a": 256,
+   "unit": [
+    256,
+    256
+   ],
+   "area": "justice",
+   "why": "There is no compulsion in religion; the right way is clear. Well known and well read by outsiders.",
+   "plain": "No one may be forced in faith.",
+   "aw": 27,
+   "ew": 45
+  },
+  {
+   "s": 4,
+   "a": 114,
+   "unit": [
+    114,
+    114
+   ],
+   "area": "justice",
+   "why": "No good in most secret talk except for charity, kindness, or making peace between people.",
+   "plain": "Use your words to help and to reconcile.",
+   "aw": 28,
+   "ew": 47
+  },
+  {
+   "s": 42,
+   "a": 40,
+   "unit": [
+    40,
+    40
+   ],
+   "area": "justice",
+   "why": "An evil is repaid with its like, but whoever pardons and reconciles, his reward is with Allah.",
+   "plain": "Forgiving is better than getting even.",
+   "aw": 16,
+   "ew": 32
+  },
+  {
+   "s": 49,
+   "a": 6,
+   "unit": [
+    6,
+    6
+   ],
+   "area": "justice",
+   "why": "Verify news from an unreliable source before harming people in ignorance. Has an occasion, but its plain meaning is the whole lesson.",
+   "plain": "Check news before acting on it.",
+   "aw": 17,
+   "ew": 32
+  },
+  {
+   "s": 17,
+   "a": 35,
+   "unit": [
+    35,
+    35
+   ],
+   "area": "justice",
+   "why": "Give full measure and weigh with an even balance.",
+   "plain": "Be honest in your dealings.",
+   "aw": 12,
+   "ew": 22
+  },
+  {
+   "s": 17,
+   "a": 36,
+   "unit": [
+    36,
+    36
+   ],
+   "area": "knowledge",
+   "why": "Do not follow what you have no knowledge of; hearing, sight and heart will be asked.",
+   "plain": "Do not speak about what you do not know.",
+   "aw": 17,
+   "ew": 27
+  },
+  {
+   "s": 33,
+   "a": 70,
+   "unit": [
+    70,
+    71
+   ],
+   "area": "justice",
+   "why": "Flagged (household rulings range) but general: speak words of justice (70), and Allah will amend your deeds (71).",
+   "plain": "Speak truthfully and your deeds will be set right.",
+   "aw": 23,
+   "ew": 39
+  },
+  {
+   "s": 3,
+   "a": 190,
+   "unit": [
+    190,
+    191
+   ],
+   "area": "signs",
+   "scene": "night",
+   "why": "190 names the signs in the heavens and earth for people of understanding; 191 says who they are and their prayer.",
+   "plain": "Creation is full of signs for those who reflect.",
+   "aw": 32,
+   "ew": 74
+  },
+  {
+   "s": 36,
+   "a": 38,
+   "unit": [
+    38,
+    40
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "Sun and moon each in its course: 38 the sun, 39 the moon's phases, 40 each swimming in an orbit. One picture.",
+   "plain": "The sun and moon move in perfect order.",
+   "aw": 32,
+   "ew": 65
+  },
+  {
+   "s": 30,
+   "a": 21,
+   "unit": [
+    21,
+    21
+   ],
+   "area": "signs",
+   "why": "Spouses created for tranquillity, with affection and mercy between them.",
+   "plain": "Love between spouses is a sign of God.",
+   "aw": 21,
+   "ew": 39
+  },
+  {
+   "s": 30,
+   "a": 22,
+   "unit": [
+    22,
+    22
+   ],
+   "area": "signs",
+   "why": "The diversity of languages and colours is among His signs.",
+   "plain": "Our different languages and colours are signs.",
+   "aw": 14,
+   "ew": 31
+  },
+  {
+   "s": 55,
+   "a": 19,
+   "unit": [
+    19,
+    20
+   ],
+   "area": "signs",
+   "scene": "sea",
+   "why": "Two seas meet, with a barrier between them they do not transgress. 19 and 20 are one image.",
+   "plain": "The meeting of seas is a sign.",
+   "aw": 7,
+   "ew": 19
+  },
+  {
+   "s": 6,
+   "a": 59,
+   "unit": [
+    59,
+    59
+   ],
+   "area": "signs",
+   "scene": "green",
+   "why": "The keys of the unseen; not a leaf falls but He knows it.",
+   "plain": "God knows every leaf that falls.",
+   "aw": 34,
+   "ew": 61
+  },
+  {
+   "s": 6,
+   "a": 97,
+   "unit": [
+    97,
+    97
+   ],
+   "area": "signs",
+   "scene": "night",
+   "why": "He made the stars for you to be guided by in darkness. The scene the plan names for this ayah.",
+   "plain": "The stars are there to guide us.",
+   "aw": 17,
+   "ew": 35
+  },
+  {
+   "s": 6,
+   "a": 95,
+   "unit": [
+    95,
+    95
+   ],
+   "area": "signs",
+   "scene": "green",
+   "why": "He splits the seed and the date-stone; brings the living from the dead.",
+   "plain": "Life comes from a seed.",
+   "aw": 21,
+   "ew": 34
+  },
+  {
+   "s": 21,
+   "a": 30,
+   "unit": [
+    30,
+    30
+   ],
+   "area": "signs",
+   "scene": "sea",
+   "why": "From water We made every living thing.",
+   "plain": "All life comes from water.",
+   "aw": 20,
+   "ew": 32
+  },
+  {
+   "s": 21,
+   "a": 33,
+   "unit": [
+    33,
+    33
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "Night, day, sun and moon, each floating in an orbit.",
+   "plain": "Everything moves in its orbit.",
+   "aw": 12,
+   "ew": 25
+  },
+  {
+   "s": 31,
+   "a": 27,
+   "unit": [
+    27,
+    27
+   ],
+   "area": "signs",
+   "scene": "sea",
+   "why": "If every tree were pens and the sea ink, the words of Allah would not run out.",
+   "plain": "God's words have no end.",
+   "aw": 22,
+   "ew": 36
+  },
+  {
+   "s": 18,
+   "a": 109,
+   "unit": [
+    109,
+    109
+   ],
+   "area": "signs",
+   "scene": "sea",
+   "why": "If the sea were ink for the words of my Lord, it would run dry first.",
+   "plain": "God's words could never be written out.",
+   "aw": 18,
+   "ew": 37
+  },
+  {
+   "s": 41,
+   "a": 53,
+   "unit": [
+    53,
+    53
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "Signs in the horizons and within themselves until the truth is clear.",
+   "plain": "The truth shows in the universe and in ourselves.",
+   "aw": 20,
+   "ew": 39
+  },
+  {
+   "s": 51,
+   "a": 20,
+   "unit": [
+    20,
+    21
+   ],
+   "area": "signs",
+   "scene": "mountains",
+   "why": "Signs on earth for the certain (20), and in yourselves: do you not see? (21).",
+   "plain": "Look around you, and within you.",
+   "aw": 9,
+   "ew": 19
+  },
+  {
+   "s": 50,
+   "a": 16,
+   "unit": [
+    16,
+    16
+   ],
+   "area": "signs",
+   "why": "We created man and know what his soul whispers; We are closer than his jugular vein.",
+   "plain": "God is closer to us than our own pulse.",
+   "aw": 15,
+   "ew": 24
+  },
+  {
+   "s": 67,
+   "a": 3,
+   "unit": [
+    3,
+    4
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "3: seven heavens with no flaw, look again; 4 completes the challenge to look twice more.",
+   "plain": "Look at the sky: you will find no flaw.",
+   "aw": 30,
+   "ew": 49
+  },
+  {
+   "s": 67,
+   "a": 19,
+   "unit": [
+    19,
+    19
+   ],
+   "area": "signs",
+   "why": "The birds above with wings spread; only the Merciful holds them up.",
+   "plain": "Who keeps the birds aloft?",
+   "aw": 17,
+   "ew": 30
+  },
+  {
+   "s": 88,
+   "a": 17,
+   "unit": [
+    17,
+    20
+   ],
+   "area": "signs",
+   "scene": "mountains",
+   "why": "Look at the camel, the sky, the mountains, the earth: one list of four.",
+   "plain": "Look at creation around you.",
+   "aw": 18,
+   "ew": 41
+  },
+  {
+   "s": 36,
+   "a": 82,
+   "unit": [
+    82,
+    82
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "His command, when He wills a thing, is only \"Be\", and it is.",
+   "plain": "God only says \"Be\" and it is.",
+   "aw": 10,
+   "ew": 18
+  },
+  {
+   "s": 30,
+   "a": 50,
+   "unit": [
+    50,
+    50
+   ],
+   "area": "signs",
+   "scene": "green",
+   "why": "See the traces of Allah's mercy, how He revives the earth after its death.",
+   "plain": "Rain brings the dead land back to life.",
+   "aw": 21,
+   "ew": 37
+  },
+  {
+   "s": 16,
+   "a": 68,
+   "unit": [
+    68,
+    69
+   ],
+   "area": "signs",
+   "scene": "fields",
+   "why": "68: your Lord inspired the bee; 69 completes it: the drink of varied colours, a healing for people.",
+   "plain": "The bee and its honey are a sign.",
+   "aw": 39,
+   "ew": 70
+  },
+  {
+   "s": 17,
+   "a": 44,
+   "unit": [
+    44,
+    44
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "The seven heavens and the earth glorify Him; everything glorifies Him, but you do not understand it.",
+   "plain": "All creation praises God.",
+   "aw": 23,
+   "ew": 43
+  },
+  {
+   "s": 17,
+   "a": 70,
+   "unit": [
+    70,
+    70
+   ],
+   "area": "signs",
+   "why": "We have honoured the children of Adam.",
+   "plain": "Every human being is honoured.",
+   "aw": 18,
+   "ew": 38
+  },
+  {
+   "s": 45,
+   "a": 13,
+   "unit": [
+    13,
+    13
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "He has subjected to you all that is in the heavens and earth.",
+   "plain": "Creation is made to serve us.",
+   "aw": 17,
+   "ew": 32
+  },
+  {
+   "s": 10,
+   "a": 5,
+   "unit": [
+    5,
+    5
+   ],
+   "area": "signs",
+   "scene": "space",
+   "why": "The sun a radiance, the moon a light, with phases to count years.",
+   "plain": "Sun and moon keep time for us.",
+   "aw": 25,
+   "ew": 51
+  },
+  {
+   "s": 57,
+   "a": 3,
+   "unit": [
+    3,
+    3
+   ],
+   "area": "signs",
+   "why": "He is the First and the Last, the Outward and the Inward.",
+   "plain": "God was before all and remains after all.",
+   "aw": 10,
+   "ew": 19
+  },
+  {
+   "s": 78,
+   "a": 9,
+   "unit": [
+    9,
+    11
+   ],
+   "area": "signs",
+   "scene": "night",
+   "why": "Sleep made for rest (9), night as a covering (10), day for livelihood (11): one list.",
+   "plain": "Sleep and night are gifts.",
+   "aw": 9,
+   "ew": 20
+  },
+  {
+   "s": 82,
+   "a": 6,
+   "unit": [
+    6,
+    8
+   ],
+   "area": "signs",
+   "why": "6 asks what deceived you about your generous Lord; 7–8 complete it: who created, proportioned and shaped you.",
+   "plain": "Think of who created you.",
+   "aw": 16,
+   "ew": 28
+  },
+  {
+   "s": 95,
+   "a": 4,
+   "unit": [
+    4,
+    6
+   ],
+   "area": "signs",
+   "why": "4: created in the best form; 5: then returned to the lowest; 6: except those who believe and do good. One thought.",
+   "plain": "We were created well; only goodness keeps us there.",
+   "aw": 19,
+   "ew": 36
+  },
+  {
+   "s": 2,
+   "a": 21,
+   "unit": [
+    21,
+    22
+   ],
+   "area": "signs",
+   "scene": "sea",
+   "why": "Worship your Lord who created you (21), who made the earth a bed and the sky a canopy and sent rain (22).",
+   "plain": "The Creator provided the earth, the sky and the rain.",
+   "aw": 35,
+   "ew": 67
+  },
+  {
+   "s": 10,
+   "a": 6,
+   "unit": [
+    6,
+    6
+   ],
+   "area": "signs",
+   "scene": "night",
+   "why": "In the alternation of night and day, and all that Allah created, are signs.",
+   "plain": "Night and day are signs.",
+   "aw": 14,
+   "ew": 30
+  },
+  {
+   "s": 13,
+   "a": 28,
+   "unit": [
+    28,
+    28
+   ],
+   "area": "remembrance",
+   "why": "In the remembrance of Allah hearts find rest.",
+   "plain": "Hearts find peace in remembering God.",
+   "aw": 12,
+   "ew": 23
+  },
+  {
+   "s": 2,
+   "a": 186,
+   "unit": [
+    186,
+    186
+   ],
+   "area": "remembrance",
+   "scene": "night",
+   "why": "Flagged (fasting range) but stands alone: I am near; I answer the call of the caller.",
+   "plain": "God is near and answers prayer.",
+   "aw": 19,
+   "ew": 46,
+   "flag": "rulings: retaliation, bequests, fasting, Hajj"
+  },
+  {
+   "s": 40,
+   "a": 60,
+   "unit": [
+    60,
+    60
+   ],
+   "area": "remembrance",
+   "why": "Call upon Me, I will respond. Closes on a warning to the arrogant; Hassan to judge the close.",
+   "plain": "Pray, and you will be answered.",
+   "aw": 14,
+   "ew": 23
+  },
+  {
+   "s": 33,
+   "a": 41,
+   "unit": [
+    41,
+    42
+   ],
+   "area": "remembrance",
+   "scene": "dawn",
+   "why": "Flagged (household range) but general: remember Allah much (41), glorify Him morning and evening (42).",
+   "plain": "Remember God often, morning and evening.",
+   "aw": 10,
+   "ew": 16,
+   "flag": "the Prophet's household and rulings"
+  },
+  {
+   "s": 29,
+   "a": 45,
+   "unit": [
+    45,
+    45
+   ],
+   "area": "remembrance",
+   "why": "Prayer restrains from indecency and wrong; the remembrance of Allah is greater.",
+   "plain": "Prayer keeps us from wrong.",
+   "aw": 24,
+   "ew": 35
+  },
+  {
+   "s": 7,
+   "a": 55,
+   "unit": [
+    55,
+    56
+   ],
+   "area": "remembrance",
+   "why": "55: call upon your Lord humbly and privately; 56: do not corrupt the earth, call Him in fear and hope; His mercy is near.",
+   "plain": "Pray humbly; God's mercy is near.",
+   "aw": 25,
+   "ew": 43
+  },
+  {
+   "s": 7,
+   "a": 205,
+   "unit": [
+    205,
+    205
+   ],
+   "area": "remembrance",
+   "scene": "dawn",
+   "why": "Remember your Lord within yourself, humbly, morning and evening.",
+   "plain": "Remember God quietly, morning and evening.",
+   "aw": 16,
+   "ew": 30
+  },
+  {
+   "s": 6,
+   "a": 162,
+   "unit": [
+    162,
+    163
+   ],
+   "area": "remembrance",
+   "why": "162: my prayer, my sacrifice, my life and my death are for Allah; 163 completes it: no partner, and I am the first to submit.",
+   "plain": "All of my life is for God.",
+   "aw": 18,
+   "ew": 40
+  },
+  {
+   "s": 73,
+   "a": 8,
+   "unit": [
+    8,
+    8
+   ],
+   "area": "remembrance",
+   "scene": "night",
+   "why": "Remember the name of your Lord and devote yourself to Him.",
+   "plain": "Devote yourself to God.",
+   "aw": 6,
+   "ew": 15
+  },
+  {
+   "s": 51,
+   "a": 56,
+   "unit": [
+    56,
+    56
+   ],
+   "area": "remembrance",
+   "why": "I created jinn and mankind only to worship Me.",
+   "plain": "We were created to worship.",
+   "aw": 6,
+   "ew": 13
+  },
+  {
+   "s": 23,
+   "a": 1,
+   "unit": [
+    1,
+    2
+   ],
+   "area": "remembrance",
+   "why": "Successful are the believers (1), who are humble in their prayer (2). The list continues, but 1–2 is complete.",
+   "plain": "Success is humble prayer.",
+   "aw": 8,
+   "ew": 14
+  },
+  {
+   "s": 94,
+   "a": 7,
+   "unit": [
+    7,
+    8
+   ],
+   "area": "remembrance",
+   "why": "When you are free, stand in devotion (7), and to your Lord turn your longing (8).",
+   "plain": "When your work is done, turn to God.",
+   "aw": 6,
+   "ew": 19
+  },
+  {
+   "s": 7,
+   "a": 180,
+   "unit": [
+    180,
+    180
+   ],
+   "area": "remembrance",
+   "why": "The best names belong to Allah, so call Him by them.",
+   "plain": "Call on God by His beautiful names.",
+   "aw": 16,
+   "ew": 34
+  },
+  {
+   "s": 59,
+   "a": 22,
+   "unit": [
+    22,
+    22
+   ],
+   "area": "remembrance",
+   "why": "He is Allah, Knower of the unseen and the witnessed, the Entirely and Especially Merciful. The first of the three names-ayat, complete alone.",
+   "plain": "God knows the seen and unseen, and is the Merciful.",
+   "aw": 15,
+   "ew": 25
+  },
+  {
+   "s": 59,
+   "a": 24,
+   "unit": [
+    24,
+    24
+   ],
+   "area": "remembrance",
+   "why": "The Creator, the Inventor, the Fashioner; His are the best names; all in the heavens and earth glorify Him. Complete alone.",
+   "plain": "God the Creator, whom all creation praises.",
+   "aw": 20,
+   "ew": 34
+  },
+  {
+   "s": 17,
+   "a": 110,
+   "unit": [
+    110,
+    110
+   ],
+   "area": "remembrance",
+   "why": "Call Him Allah or the Most Merciful; to Him belong the best names. Neither loud nor silent.",
+   "plain": "God has many beautiful names.",
+   "aw": 24,
+   "ew": 40
+  },
+  {
+   "s": 2,
+   "a": 201,
+   "unit": [
+    201,
+    201
+   ],
+   "area": "remembrance",
+   "why": "Flagged (Hajj range) but the best-known duʿāʾ: good in this world and the next.",
+   "plain": "A prayer for good in this life and the next.",
+   "aw": 14,
+   "ew": 35,
+   "flag": "rulings: retaliation, bequests, fasting, Hajj"
+  },
+  {
+   "s": 3,
+   "a": 8,
+   "unit": [
+    8,
+    8
+   ],
+   "area": "remembrance",
+   "why": "Our Lord, do not let our hearts deviate after You guided us.",
+   "plain": "A prayer to stay guided.",
+   "aw": 16,
+   "ew": 25
+  },
+  {
+   "s": 14,
+   "a": 40,
+   "unit": [
+    40,
+    41
+   ],
+   "area": "remembrance",
+   "why": "Ibrahim's prayer: for himself and his descendants to pray (40), and forgiveness for himself, his parents and the believers (41).",
+   "plain": "A prayer for family and forgiveness.",
+   "aw": 18,
+   "ew": 35
+  },
+  {
+   "s": 25,
+   "a": 74,
+   "unit": [
+    74,
+    74
+   ],
+   "area": "remembrance",
+   "why": "Grant us from our spouses and children comfort of our eyes.",
+   "plain": "A prayer for a happy family.",
+   "aw": 13,
+   "ew": 26
+  },
+  {
+   "s": 18,
+   "a": 10,
+   "unit": [
+    10,
+    10
+   ],
+   "area": "remembrance",
+   "why": "The youths of the cave: Our Lord, grant us mercy and set right our affair.",
+   "plain": "A prayer for mercy and guidance.",
+   "aw": 16,
+   "ew": 26
+  },
+  {
+   "s": 21,
+   "a": 87,
+   "unit": [
+    87,
+    88
+   ],
+   "area": "remembrance",
+   "scene": "sea",
+   "why": "Yunus in the darkness (87), and We answered him and saved him; so We save the believers (88). The second gives the answer. \"Thought that We would not decree upon him\" can be misread without tafsir; Hassan to judge.",
+   "plain": "Even from the deepest darkness, prayer is answered.",
+   "aw": 32,
+   "ew": 64
+  },
+  {
+   "s": 62,
+   "a": 10,
+   "unit": [
+    10,
+    10
+   ],
+   "area": "remembrance",
+   "why": "After the prayer, spread through the land, seek bounty, and remember Allah much. A ruling's close, but general.",
+   "plain": "After prayer, go out and work, remembering God.",
+   "aw": 15,
+   "ew": 26
+  },
+  {
+   "s": 20,
+   "a": 114,
+   "unit": [
+    114,
+    114
+   ],
+   "area": "knowledge",
+   "why": "Opens addressed to the Prophet ﷺ about the revelation; closes \"My Lord, increase me in knowledge\". Hassan to judge the opening.",
+   "plain": "Ask God to increase your knowledge.",
+   "aw": 19,
+   "ew": 36
+  },
+  {
+   "s": 96,
+   "a": 1,
+   "unit": [
+    1,
+    5
+   ],
+   "area": "knowledge",
+   "why": "The first revelation: read, who taught by the pen, taught man what he did not know. Five ayat, one passage.",
+   "plain": "Read: God taught us what we did not know.",
+   "aw": 20,
+   "ew": 38
+  },
+  {
+   "s": 55,
+   "a": 1,
+   "unit": [
+    1,
+    4
+   ],
+   "area": "knowledge",
+   "why": "The Most Merciful taught the Quran, created man, taught him speech: one opening.",
+   "plain": "The Merciful taught us to speak.",
+   "aw": 7,
+   "ew": 12
+  },
+  {
+   "s": 2,
+   "a": 269,
+   "unit": [
+    269,
+    269
+   ],
+   "area": "knowledge",
+   "why": "Whoever is given wisdom has been given much good.",
+   "plain": "Wisdom is a great gift.",
+   "aw": 18,
+   "ew": 27
+  },
+  {
+   "s": 39,
+   "a": 9,
+   "unit": [
+    9,
+    9
+   ],
+   "area": "knowledge",
+   "scene": "night",
+   "why": "Are those who know equal to those who do not know? Opens with night prayer.",
+   "plain": "Knowledge makes a difference.",
+   "aw": 26,
+   "ew": 53
+  },
+  {
+   "s": 39,
+   "a": 18,
+   "unit": [
+    18,
+    18
+   ],
+   "area": "knowledge",
+   "why": "Those who listen and follow the best of it.",
+   "plain": "Listen, and follow what is best.",
+   "aw": 15,
+   "ew": 23
+  },
+  {
+   "s": 38,
+   "a": 29,
+   "unit": [
+    29,
+    29
+   ],
+   "area": "knowledge",
+   "why": "A blessed Book sent down so that they reflect on its verses.",
+   "plain": "The Quran is to be reflected on.",
+   "aw": 9,
+   "ew": 28
+  },
+  {
+   "s": 54,
+   "a": 17,
+   "unit": [
+    17,
+    17
+   ],
+   "area": "knowledge",
+   "why": "We have made the Quran easy to remember; is there anyone who will remember?",
+   "plain": "The Quran is easy to learn.",
+   "aw": 7,
+   "ew": 17
+  },
+  {
+   "s": 10,
+   "a": 57,
+   "unit": [
+    57,
+    57
+   ],
+   "area": "knowledge",
+   "why": "Instruction from your Lord and healing for what is in the hearts.",
+   "plain": "The Quran heals hearts.",
+   "aw": 14,
+   "ew": 27
+  },
+  {
+   "s": 17,
+   "a": 82,
+   "unit": [
+    82,
+    82
+   ],
+   "area": "knowledge",
+   "why": "We send down of the Quran what is healing and mercy.",
+   "plain": "The Quran is a healing and a mercy.",
+   "aw": 14,
+   "ew": 26
+  },
+  {
+   "s": 91,
+   "a": 7,
+   "unit": [
+    7,
+    10
+   ],
+   "area": "knowledge",
+   "why": "By the soul and Who shaped it (7), inspired it with its wickedness and its righteousness (8); successful who purifies it (9), lost who corrupts it (10). One thought.",
+   "plain": "Whoever purifies his soul succeeds.",
+   "aw": 14,
+   "ew": 35
+  },
+  {
+   "s": 18,
+   "a": 23,
+   "unit": [
+    23,
+    24
+   ],
+   "area": "knowledge",
+   "why": "Never say \"I will do it tomorrow\" (23) without \"if Allah wills\" (24). The second completes the first.",
+   "plain": "Say \"God willing\" about tomorrow.",
+   "aw": 25,
+   "ew": 42
+  },
+  {
+   "s": 112,
+   "a": 1,
+   "unit": [
+    1,
+    4
+   ],
+   "area": "knowledge",
+   "why": "The whole surah of sincerity, four ayat.",
+   "plain": "God is One.",
+   "aw": 15,
+   "ew": 24
+  },
+  {
+   "s": 42,
+   "a": 11,
+   "unit": [
+    11,
+    11
+   ],
+   "area": "knowledge",
+   "why": "There is nothing like unto Him; He is the Hearing, the Seeing.",
+   "plain": "Nothing is like God.",
+   "aw": 23,
+   "ew": 39
+  },
+  {
+   "s": 6,
+   "a": 103,
+   "unit": [
+    103,
+    103
+   ],
+   "area": "knowledge",
+   "why": "Vision does not perceive Him, but He perceives all vision.",
+   "plain": "God sees all, though no eye sees Him.",
+   "aw": 10,
+   "ew": 16
+  },
+  {
+   "s": 59,
+   "a": 18,
+   "unit": [
+    18,
+    19
+   ],
+   "area": "knowledge",
+   "why": "18: let every soul look to what it has sent ahead for tomorrow; 19: do not be like those who forgot Allah.",
+   "plain": "Think about what you are preparing for tomorrow.",
+   "aw": 30,
+   "ew": 51
+  },
+  {
+   "s": 22,
+   "a": 46,
+   "unit": [
+    46,
+    46
+   ],
+   "area": "knowledge",
+   "why": "It is not the eyes that are blind, but the hearts in the breasts.",
+   "plain": "True blindness is of the heart.",
+   "aw": 24,
+   "ew": 40
+  },
+  {
+   "s": 22,
+   "a": 37,
+   "unit": [
+    37,
+    37
+   ],
+   "area": "knowledge",
+   "why": "Neither the meat nor the blood reaches Allah, but your piety does. Its setting is the sacrifice; the meaning is general.",
+   "plain": "What reaches God is sincerity, not the show.",
+   "aw": 22,
+   "ew": 47
+  },
+  {
+   "s": 94,
+   "a": 5,
+   "unit": [
+    5,
+    6
+   ],
+   "area": "hope",
+   "scene": "dawn",
+   "why": "With hardship comes ease (5), with hardship comes ease (6): the repetition is the message.",
+   "plain": "After hardship comes ease.",
+   "aw": 8,
+   "ew": 13
+  },
+  {
+   "s": 16,
+   "a": 97,
+   "unit": [
+    97,
+    97
+   ],
+   "area": "hope",
+   "why": "Whoever does good, man or woman, with faith, We give a good life.",
+   "plain": "Goodness leads to a good life.",
+   "aw": 19,
+   "ew": 44
+  },
+  {
+   "s": 10,
+   "a": 62,
+   "unit": [
+    62,
+    62
+   ],
+   "area": "hope",
+   "why": "The allies of Allah: no fear upon them, nor will they grieve.",
+   "plain": "Those close to God have nothing to fear.",
+   "aw": 10,
+   "ew": 17
+  },
+  {
+   "s": 29,
+   "a": 69,
+   "unit": [
+    69,
+    69
+   ],
+   "area": "hope",
+   "why": "Those who strive for Us, We will guide them to Our ways.",
+   "plain": "Whoever strives toward God is guided.",
+   "aw": 10,
+   "ew": 24
+  },
+  {
+   "s": 18,
+   "a": 46,
+   "unit": [
+    46,
+    46
+   ],
+   "area": "hope",
+   "scene": "green",
+   "why": "Wealth and children are adornment; the lasting good deeds are better.",
+   "plain": "Good deeds outlast everything else.",
+   "aw": 14,
+   "ew": 27
+  },
+  {
+   "s": 87,
+   "a": 14,
+   "unit": [
+    14,
+    17
+   ],
+   "area": "hope",
+   "why": "Successful who purifies himself (14), remembers and prays (15); you prefer this life (16), but the hereafter is better and lasting (17).",
+   "plain": "What lasts is better than what passes.",
+   "aw": 15,
+   "ew": 30
+  },
+  {
+   "s": 89,
+   "a": 27,
+   "unit": [
+    27,
+    30
+   ],
+   "area": "hope",
+   "scene": "dawn",
+   "why": "O soul at peace, return to your Lord well-pleased and pleasing; enter among My servants and My garden. 27–30 is one address.",
+   "plain": "A soul at peace returns to its Lord.",
+   "aw": 13,
+   "ew": 29
+  },
+  {
+   "s": 92,
+   "a": 5,
+   "unit": [
+    5,
+    7
+   ],
+   "area": "hope",
+   "why": "Who gives and is mindful (5), believes in the best (6): We ease him toward ease (7).",
+   "plain": "Generosity is met with ease.",
+   "aw": 8,
+   "ew": 20
+  },
+  {
+   "s": 79,
+   "a": 40,
+   "unit": [
+    40,
+    41
+   ],
+   "area": "hope",
+   "why": "Whoever feared standing before his Lord and restrained his soul (40): Paradise is the refuge (41).",
+   "plain": "Self-restraint leads to Paradise.",
+   "aw": 13,
+   "ew": 25
+  },
+  {
+   "s": 6,
+   "a": 160,
+   "unit": [
+    160,
+    160
+   ],
+   "area": "hope",
+   "why": "A good deed is rewarded ten times; a bad one only with its like.",
+   "plain": "Good is multiplied; bad is not.",
+   "aw": 17,
+   "ew": 42
+  },
+  {
+   "s": 55,
+   "a": 26,
+   "unit": [
+    26,
+    27
+   ],
+   "area": "hope",
+   "why": "All on earth perishes (26), and the Face of your Lord remains (27).",
+   "plain": "Only God remains.",
+   "aw": 10,
+   "ew": 20
+  },
+  {
+   "s": 67,
+   "a": 2,
+   "unit": [
+    2,
+    2
+   ],
+   "area": "hope",
+   "why": "He created death and life to test which of you is best in deed.",
+   "plain": "Life is a chance to do our best.",
+   "aw": 12,
+   "ew": 29
+  },
+  {
+   "s": 11,
+   "a": 114,
+   "unit": [
+    114,
+    114
+   ],
+   "area": "hope",
+   "scene": "dawn",
+   "why": "Prayer at the ends of the day; good deeds remove bad ones.",
+   "plain": "Good deeds wipe away bad ones.",
+   "aw": 16,
+   "ew": 32
+  },
+  {
+   "s": 2,
+   "a": 148,
+   "unit": [
+    148,
+    148
+   ],
+   "area": "hope",
+   "why": "Flagged (qiblah range) but stands alone: each has a direction; race to what is good.",
+   "plain": "Race each other in doing good.",
+   "aw": 22,
+   "ew": 38,
+   "flag": "Ibrahim's house, the People of the Book, the change of qiblah"
+  },
+  {
+   "s": 2,
+   "a": 195,
+   "unit": [
+    195,
+    195
+   ],
+   "area": "hope",
+   "why": "Flagged (spending in Allah's cause): do good; Allah loves the doers of good. The opening is about spending, not fighting.",
+   "plain": "Do good; God loves those who do good.",
+   "aw": 16,
+   "ew": 30,
+   "flag": "rulings: retaliation, bequests, fasting, Hajj"
+  },
+  {
+   "s": 21,
+   "a": 47,
+   "unit": [
+    47,
+    47
+   ],
+   "area": "justice",
+   "why": "The scales of justice on the Day; no soul is wronged in the least.",
+   "plain": "No one will be wronged in the least.",
+   "aw": 22,
+   "ew": 43
+  }
+ ]
+}

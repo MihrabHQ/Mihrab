@@ -93,6 +93,8 @@ Judged **ayah by ayah, on the unit it makes**, never by topic. All must hold:
   honesty, justice, kindness to parents and neighbours, humility,
   remembrance, hope, reflection on creation.
 - **Tasteful to someone who is not Muslim** reading it on a friend's story.
+- **Not al-Fātiḥah's basmalah as a unit's start**: it has no ayah of its
+  own in Warsh, Qālūn, al-Dūrī or al-Sūsī (§1.7). The list refuses it.
 - **Out by kind:**
   - rulings (inheritance, divorce, punishments, fighting);
   - polemic about named groups;
@@ -515,7 +517,11 @@ It uses the app's responsive layout (`src/responsive`):
   own ayah numbering, mapped from the stored Ḥafṣ unit as §1.7 says**.
   Without that mapping a Warsh, Baṣrī or Makkī reader gets the wrong ayah
   (the bug #83 fixed in playback). The unit's ayat run
-  on with their ayah-end markers. Tajwīd colouring is off on cards, because
+  on with their ayah-end markers. **The ḥizb-quarter mark ۞ (U+06DE) is
+  left out**: the bundled text opens some ayat with it (39:53 does), and it
+  marks a division of the muṣḥaf, not part of the ayah, so on a card it is
+  only a puzzle. The sajdah mark ۩ (U+06E9) stays: a reader acts on it.
+  Tajwīd colouring is off on cards, because
   a single text tone is what keeps them readable (§5) (D10).
 - **Translation** on/off, the reader's translation edition, for the
   **meaning span** of the ayat shown (`meaningSpan`, §1.7).
@@ -1258,7 +1264,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D25 | The notification's tap | **decided:** unchanged; "Make a card" is on the card it opens |
 | D26 | Shipping while unfinished | **decided:** Phase A ships as it lands; the editor sits behind `DAILY_CARDS` until each phase is done |
 | D27 | Order | **decided:** A → B → C → E → F → D → G |
-| D28 | First-pass draft size | **decided:** about 250 proposals for about 120 picks |
+| D28 | First-pass draft size | **decided:** about 250 proposals for about 120 picks. As built: 173, with nothing padded in |
 | D29 | Slider and gradients | **decided:** no new dependencies: `PanResponder` and `react-native-svg` |
 | D30 | Direction of the card | **decided:** each block takes its own text's direction, independent of the app's; only the credits follow the app's language (§4.7) |
 | D31 | Digits on the card | **decided:** Latin in every language, isolated so references never reorder; the muṣḥaf's own medallions excepted |
@@ -1268,6 +1274,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D35 | Which recordings video uses | **decided:** per-ayah recordings only in the first version (Ḥafṣ, Warsh). Still cards for every riwāyah |
 | D36 | How the video's look is made | **decided:** the card renderer bakes the blurred background and the scrim; encoders only move, layer and time them |
 | D37 | Where layout is tested | **decided:** on a device, in the sweep. Jest tests logic only (§12.12) |
+| D38 | Muṣḥaf marks on a card | **decided:** the ḥizb-quarter mark ۞ is left out; the sajdah mark ۩ stays |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1352,6 +1359,11 @@ Where this section and an earlier one differ, this one is the newer.
 - **Commits:** one per step below, pushed in batches so a push does not
   cut across a CI run in progress. No release, tag or store submission
   is part of this plan.
+- **`unset NODE_ENV` before any `npm` command, not only jest and tsc.**
+  The Mac's shell exports `NODE_ENV=production`, and `npm install` under
+  it prunes every dev dependency (468 packages, Jest included, on
+  2026-12-15). Recovery is `git checkout -- package.json package-lock.json`
+  then `npm ci` with it unset.
 - **Each step ends with** `unset NODE_ENV; npx tsc --noEmit -p .` and the
   step's own jest file green. Each phase ends with the full jest run,
   `node scripts/audit-locales.js`, and the F-Droid debug build
@@ -1398,8 +1410,16 @@ loosens a cap without Hassan seeing the change.
 // src/quran/daily-list.json (generated; Ḥafṣ numbering throughout)
 { note, reviewed: boolean, areas: string[],           // area ids, e.g. "mercy"
   picks: [{ s: 39, a: 53,                            // the anchor
+            unit?: [from, to],                       // only where ≠ [a, a]
             area: "mercy", scene?: "sea",
-            units: { "<editionId>": [from, to] } }] } // only where ≠ [a, a]
+            groups?: { "<editionId>": [from, to] } }] }
+// `unit` is ONE reviewed unit per pick, not one per edition: reviewing the
+// same join thirteen times would be noise. An edition that groups gives the
+// union of `unit` and its group (never less than either); `groups` carries
+// only the groups that widen the unit, read from the mirror by
+// tafsir-units.js, so the app needs no tafsir file to know them. Over the
+// cap, that edition is not offered that day (dailyAyahUnit). As built,
+// 2026-12-15.
 
 // src/daily/types.ts
 type CardSubject =
@@ -1449,8 +1469,11 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    `scripts/quran/tafsir-units.json`. A group that is only a surah's
    naming note shared by its first ayat (Muyassar, §0) is detected by the
    note's heading and not treated as a group.
-4. **First pass.** The run writes `scripts/quran/daily-draft.json`: about
-   **250** proposed picks, each with an area, a one-line reason against
+4. **First pass.** The run writes `scripts/quran/daily-draft.json`
+   (from `daily-draft.src.js`, through `daily-draft.js`, which checks every
+   reference against the text): **173** proposed picks as built, fewer
+   than the 250 aimed for, because weak proposals were left out rather
+   than padded, each with an area, a one-line reason against
    §1.2, the proposed unit for the ayah-by-ayah editions with the tafsir
    words that justify it, and an optional scene. It over-proposes on
    purpose, so that about 120 survive.
@@ -1464,8 +1487,12 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    `src/quran/daily-list.json`. `src/quran/dailyAyah.ts` gets
    `verseOfTheDayRef` (moved from `search.ts`, which re-exports it, so
    `QuranScreen`, `useVerseOfTheDay` and `notifications/ayahOfDay.ts`
-   change nothing), `dailyAyahUnit(anchor, editionId)` and
-   `unitInRiwayah(unit, riwayah)` (§1.7).
+   change nothing), `dailyAyahPick`, `dailyAyahUnit(pick, editionId)`, and
+   the old pick as `anyAyahOfTheDay`. `unitInRiwayah` (§1.7) is in its own
+   module, `src/daily/riwayahUnit.ts`, so the three ayah-count tables load
+   only where a card needs them, not on the notification path. **Done
+   2026-12-15**; it ships safely before the picking, because an empty list
+   gives the old pick exactly as it was.
 8. **Tests:** `__tests__/dailyAyahList.test.ts` (integrity, §11) and
    `__tests__/dailyAyahRiwayah.test.ts` (§11's riwāyah cases, for every
    pick in every riwāyah).

@@ -45,19 +45,9 @@ const AREA_NAMES = {
   character: 'Character', justice: 'Justice & honesty', signs: 'Signs in creation', remembrance: 'Remembrance & prayer',
   knowledge: 'Knowledge & reflection', hope: 'Hope & ease',
 };
-const BASMALAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const surahs = new Map();
-function surah(s) {
-  if (!surahs.has(s)) {
-    const d = read(path.join(ROOT, 'assets', 'quran', 'surahs', `${String(s).padStart(3, '0')}.json`));
-    const ar = d.arabic.slice();
-    if (s !== 1 && s !== 9 && ar[0].startsWith(BASMALAH)) ar[0] = ar[0].slice(BASMALAH.length).trim();
-    surahs.set(s, ar);
-  }
-  return surahs.get(s);
-}
+const { surahArabic: surah } = require('./arabic');
 const tafsirCache = new Map();
 function tafsir(edition, s) {
   const k = `${edition}/${s}`;
@@ -66,7 +56,7 @@ function tafsir(edition, s) {
     let rows = null;
     if (fs.existsSync(f)) {
       const d = JSON.parse(fs.readFileSync(f, 'utf8'));
-      if (d) rows = (Array.isArray(d) ? d : d.ayahs ?? []).map(r => (typeof r === 'string' ? r : r.text ?? '').trim());
+      if (d) rows = (Array.isArray(d) ? d : d.ayahs ?? d.data?.ayahs ?? []).map(r => (typeof r === 'string' ? r : r.text ?? '').trim());
     }
     tafsirCache.set(k, rows);
   }
@@ -195,6 +185,11 @@ function reviewDocument(picks, units, { draft }) {
           const u1 = Math.max(g[1], to);
           L.push(`- \`${ed}\`: groups ${g[0]}–${g[1]} → card ${u0}–${u1}${u1 - u0 + 1 > MAX_UNIT ? ' — **not offered** (over 5)' : ''}`);
         }
+        L.push('');
+      }
+      const gaps = Object.entries(units[`${p.s}:${p.a}`] ?? {}).filter(([, u]) => u && u.missing);
+      if (gaps.length) {
+        L.push(`*No text for this ayah, so not offered that day:* ${gaps.map(([e]) => `\`${e}\``).join(', ')}`);
         L.push('');
       }
       const artefacts = Object.entries(units[`${p.s}:${p.a}`] ?? {}).filter(([, u]) => u && u.naming);
