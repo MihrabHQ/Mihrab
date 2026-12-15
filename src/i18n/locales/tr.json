@@ -2616,6 +2616,7 @@
     "viaAnnounced": "o cihazdan eklendi",
     "lastSeen": "Son eşitleme {{when}}",
     "neverSeen": "Henüz eşitlenmedi",
+    "peerLegacy": "Mihrab'ın eski bir sürümünü kullanıyor. Başka bir cihaz onun adına dosya gönderemesin diye güncelleyin.",
     "remove": "Kaldır",
     "removeTitle": "{{value}} kaldırılsın mı?",
     "removeBody": "Bu cihaz ona göndermeyi ve ondan almayı bırakacak. Bu cihazı orada da kaldırın, yoksa denemeyi sürdürür.",

@@ -2616,6 +2616,7 @@
     "viaAnnounced": "由那台设备添加",
     "lastSeen": "上次同步 {{when}}",
     "neverSeen": "尚未同步",
+    "peerLegacy": "正在使用旧版 Mihrab。请更新它，以免其他设备以它的名义发送文件。",
     "remove": "移除",
     "removeTitle": "移除 {{value}}？",
     "removeBody": "本设备将不再向它发送，也不再接受它发来的内容。也请在那台设备上移除本设备，否则它会一直尝试。",

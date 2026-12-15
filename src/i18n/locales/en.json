@@ -2616,6 +2616,7 @@
     "viaAnnounced": "added from that device",
     "lastSeen": "Last synced {{when}}",
     "neverSeen": "Not synced yet",
+    "peerLegacy": "Running an older Mihrab. Update it so that no other device can send files in its name.",
     "remove": "Remove",
     "removeTitle": "Remove {{value}}?",
     "removeBody": "This device will stop sending to it and stop accepting from it. Remove this device on that one too, or it will keep trying.",

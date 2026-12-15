@@ -467,6 +467,18 @@ export async function peerBinds(pk: string): Promise<boolean> {
   return (await listPeers()).some(p => p.pk === pk && p.binds === true);
 }
 
+/**
+ * A device whose files have been read and none of them bound to it: an
+ * older build. Its files are still read (`folderSync.ts`), but another
+ * accepted device could write one in its name, and the Sync screen says
+ * so beside it (security review follow-up, Dec 2026). Only once a file of
+ * its has been read (`dataAt`): a device accepted a moment ago has sent
+ * nothing yet, and is not called old for it.
+ */
+export function peerIsLegacy(peer: Peer): boolean {
+  return !peer.pending && peer.binds !== true && Boolean(peer.dataAt);
+}
+
 /** Remember that `pk` binds its files. Written once; a no-op after that. */
 export function notePeerBinds(pk: string): Promise<boolean> {
   return mutate(peers => {

@@ -2616,6 +2616,7 @@
     "viaAnnounced": "tillagd från den enheten",
     "lastSeen": "Senast synkad {{when}}",
     "neverSeen": "Inte synkad ännu",
+    "peerLegacy": "Kör en äldre Mihrab. Uppdatera den så att ingen annan enhet kan skicka filer i dess namn.",
     "remove": "Ta bort",
     "removeTitle": "Ta bort {{value}}?",
     "removeBody": "Den här enheten slutar skicka till den och slutar ta emot från den. Ta bort den här enheten på den andra också, annars fortsätter den försöka.",

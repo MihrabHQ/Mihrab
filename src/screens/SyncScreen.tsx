@@ -75,6 +75,7 @@ import {
   forgetPeer,
   listPeers,
   MAX_PEERS,
+  peerIsLegacy,
   renamePeer,
   type Peer,
 } from '../sync/peers';
@@ -226,6 +227,14 @@ function PeerRow({
               })
             : t('sync.neverSeen')}
         </Text>
+        {peerIsLegacy(peer) ? (
+          <Text
+            testID={`sync-legacy-${peer.fingerprint}`}
+            style={[typeStyle('footnote'), { color: palette.muted }]}
+          >
+            {t('sync.peerLegacy')}
+          </Text>
+        ) : null}
       </View>
       <Pressable
         accessibilityRole="button"

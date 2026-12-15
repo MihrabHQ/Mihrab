@@ -70,6 +70,7 @@ import {
   forgetCachedPeers,
   forgetPeer,
   listPeers,
+  peerIsLegacy,
   peerIsStale,
 } from '../src/sync/peers';
 import { forgetCachedRemovals } from '../src/sync/removedPeers';
@@ -538,6 +539,25 @@ describe('a prayer logged on A', () => {
     expect(round.read).toBe(0);
     expect(round.skipped.unreadable).toBe(cutFiles);
     expect(journalOf('A')).toHaveLength(0);
+  });
+
+  it('calls a device legacy only once its files have been read and none was bound (security review follow-up, Dec 2026)', async () => {
+    const folder = memoryFolder();
+    await pairBFromAAndAccept(folder);
+    // Accepted, nothing read from B yet as an accepted device: not legacy.
+    const fresh = (await as('A', () => listPeers()))[0];
+    expect(fresh.binds).toBe(true);
+    expect(peerIsLegacy({ ...fresh, binds: undefined, dataAt: undefined })).toBe(false);
+
+    // A device on an older build: its files are read and none is bound.
+    expect(peerIsLegacy({ ...fresh, binds: undefined, dataAt: '2026-08-22T03:10:00.000Z' })).toBe(true);
+    // Pending is not "legacy": it is not accepted yet.
+    expect(peerIsLegacy({ ...fresh, binds: undefined, dataAt: '2026-08-22T03:10:00.000Z', pending: true })).toBe(false);
+
+    // A real round: B's files bound, as a current build's are.
+    await as('B', () => syncWithFolder(folder));
+    await as('A', () => syncWithFolder(folder));
+    expect((await as('A', () => listPeers())).map(peerIsLegacy)).toEqual([false]);
   });
 
   it('does not duplicate it when the same file is read again', async () => {

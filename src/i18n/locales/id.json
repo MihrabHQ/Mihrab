@@ -2616,6 +2616,7 @@
     "viaAnnounced": "ditambahkan dari perangkat itu",
     "lastSeen": "Terakhir tersinkron {{when}}",
     "neverSeen": "Belum pernah tersinkron",
+    "peerLegacy": "Memakai Mihrab versi lama. Perbarui agar tidak ada perangkat lain yang bisa mengirim berkas atas namanya.",
     "remove": "Hapus",
     "removeTitle": "Hapus {{value}}?",
     "removeBody": "Perangkat ini akan berhenti mengirim ke sana dan berhenti menerima dari sana. Hapus juga perangkat ini di sana, kalau tidak ia akan terus mencoba.",

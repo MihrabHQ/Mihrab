@@ -2617,6 +2617,7 @@
     "viaAnnounced": "ajouté depuis cet appareil",
     "lastSeen": "Dernière synchronisation {{when}}",
     "neverSeen": "Pas encore synchronisé",
+    "peerLegacy": "Utilise une ancienne version de Mihrab. Mettez-le à jour pour qu’aucun autre appareil ne puisse envoyer de fichiers en son nom.",
     "remove": "Retirer",
     "removeTitle": "Retirer {{value}} ?",
     "removeBody": "Cet appareil cessera d’envoyer vers lui et d’accepter ce qui en vient. Retirez aussi cet appareil là-bas, sinon il continuera d’essayer.",
