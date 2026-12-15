@@ -7,7 +7,8 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const { app, dialog, ipcMain, powerSaveBlocker, safeStorage } = require('electron');
-const { inside, readable, roots } = require('./paths');
+const crypto = require('crypto');
+const { contained, inside, readable, roots } = require('./paths');
 
 function jsonFile(name) {
   const file = () => path.join(app.getPath('userData'), name);
@@ -118,11 +119,68 @@ function folder(handle) {
   if (typeof handle !== 'string' || !list.includes(handle)) throw new Error('no access to that folder');
   return handle;
 }
+/**
+ * A file in a sync folder the user granted, by where it IS.
+ *
+ * The folder is shared with other devices through whatever the user syncs
+ * it with, so anything in it may have been put there by someone else —
+ * including a link. Checking the name alone (no separator, not `..`) let a
+ * link in the folder carry a read, a write or a removal to a file outside
+ * it; the path is now held inside the folder by where its links lead, as
+ * the data folder's files are (`paths.js`, `contained`), and the reads and
+ * writes below do not follow a link at the last step either (security
+ * review follow-up, Dec 2026).
+ */
 function entry(handle, name) {
-  if (typeof name !== 'string' || name.includes('/') || name.includes('\\') || name === '..') {
+  if (
+    typeof name !== 'string' ||
+    name.length === 0 ||
+    name === '.' ||
+    name === '..' ||
+    /[\\/\0]/.test(name)
+  ) {
     throw new Error('bad file name');
   }
-  return path.join(folder(handle), name);
+  const base = folder(handle);
+  const file = path.join(base, name);
+  if (!contained(base, file)) throw new Error('outside the sync folder');
+  return file;
+}
+
+/** Where the platform has it, open refuses a link at the last step (ELOOP). */
+const NOFOLLOW = fs.constants.O_NOFOLLOW ?? 0;
+
+async function readEntry(handle, name) {
+  const fh = await fsp.open(entry(handle, name), fs.constants.O_RDONLY | NOFOLLOW);
+  try {
+    return await fh.readFile('utf8');
+  } finally {
+    await fh.close();
+  }
+}
+
+/**
+ * Written to a temporary file of a random name, created exclusively — a
+ * file or a link already at that name makes the write fail rather than be
+ * followed — then renamed over the file, which replaces a link there
+ * rather than writing through it. A fixed `<name>.tmp` could be planted in
+ * the shared folder beforehand as a link to a file outside it.
+ */
+async function writeEntry(handle, name, contents) {
+  const file = entry(handle, name);
+  const tmp = path.join(path.dirname(file), `.${name}.${crypto.randomBytes(8).toString('hex')}.tmp`);
+  const fh = await fsp.open(tmp, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | NOFOLLOW, 0o600);
+  try {
+    try {
+      await fh.writeFile(String(contents), 'utf8');
+    } finally {
+      await fh.close();
+    }
+    await fsp.rename(tmp, file);
+  } catch (e) {
+    await fsp.rm(tmp, { force: true }).catch(() => undefined);
+    throw e;
+  }
 }
 
 /**
@@ -231,17 +289,18 @@ function register(getWindow) {
     return true;
   });
   ipcMain.handle('sync:list', async (_e, handle) => {
+    // Plain files only: a link is not listed, so it is never asked for.
     const names = await fsp.readdir(folder(handle), { withFileTypes: true });
     return names.filter(n => n.isFile()).map(n => n.name);
   });
-  ipcMain.handle('sync:read', (_e, handle, name) => fsp.readFile(entry(handle, name), 'utf8'));
+  ipcMain.handle('sync:read', (_e, handle, name) => readEntry(handle, name));
   ipcMain.handle('sync:write', async (_e, handle, name, contents) => {
-    const f = entry(handle, name);
-    await fsp.writeFile(`${f}.tmp`, String(contents), 'utf8');
-    await fsp.rename(`${f}.tmp`, f);
+    await writeEntry(handle, name, contents);
     return true;
   });
   ipcMain.handle('sync:remove', async (_e, handle, name) => {
+    // `rm` removes a link itself, never what it points at; `entry` has
+    // already refused one that leads out of the folder.
     await fsp.rm(entry(handle, name), { force: true });
     return true;
   });

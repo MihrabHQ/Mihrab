@@ -100,4 +100,4 @@ function readable(p) {
   return resolved;
 }
 
-module.exports = { roots, inside, readable, MAIN_ONLY };
+module.exports = { roots, inside, readable, contained, MAIN_ONLY };
