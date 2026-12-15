@@ -1,0 +1,5 @@
+{
+ "note": "The ayah of the day: Hassan's picks, the only input that decides. Each { s, a, unit?, area, scene? } in Ḥafṣ numbering. Copy from daily-draft.json, edit, then run node scripts/quran/daily-list.js. Set reviewed to true only once the list is signed off.",
+ "reviewed": false,
+ "picks": []
+}

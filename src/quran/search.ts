@@ -138,22 +138,8 @@ export async function searchQuran(
 }
 
 /**
- * Verse of the day — QR-23. Deterministic date-seeded pick over the
- * whole corpus (6236 ayahs): same verse for everyone on the same day,
- * no network, no randomness across re-renders.
+ * Verse of the day: now the hand-picked list's (`dailyAyah.ts`), with the
+ * old pick over the whole Quran while that list is empty. Re-exported here
+ * so its callers did not move.
  */
-export function verseOfTheDayRef(date: Date = new Date()): {
-  surah: number;
-  ayah: number;
-} {
-  const seed =
-    date.getFullYear() * 372 + date.getMonth() * 31 + (date.getDate() - 1);
-  // Multiplicative hash → stable pseudo-uniform pick.
-  const idx = Math.abs((seed * 2654435761) % 6236);
-  let remaining = idx;
-  for (const s of SURAHS) {
-    if (remaining < s.ayahCount) return { surah: s.number, ayah: remaining + 1 };
-    remaining -= s.ayahCount;
-  }
-  return { surah: 1, ayah: 1 };
-}
+export { verseOfTheDayRef } from './dailyAyah';
