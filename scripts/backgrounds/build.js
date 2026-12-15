@@ -355,8 +355,12 @@ async function build() {
   console.log(`${manifest.length} built; in the app ${(inApp / 1e6).toFixed(2)} MB; by tier ${TIERS.map(t => `${t} ${manifest.filter(m => m.tier === t).length}`).join(', ')}`);
 }
 
-const arg = process.argv[2];
-(arg === '--sheet' ? sheet() : arg === '--apply' ? Promise.resolve(apply(process.argv[3])) : build()).catch(e => {
-  console.error(e.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  const arg = process.argv[2];
+  (arg === '--sheet' ? sheet() : arg === '--apply' ? Promise.resolve(apply(process.argv[3])) : build()).catch(e => {
+    console.error(e.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { measure };
