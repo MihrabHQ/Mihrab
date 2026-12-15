@@ -17,9 +17,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-153507035",
@@ -37,9 +40,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-153507047",
@@ -57,9 +63,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-153507161",
@@ -77,9 +86,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-153507190",
@@ -97,9 +109,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-164538127",
@@ -117,9 +132,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-178297645",
@@ -137,9 +155,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-179422077",
@@ -157,9 +178,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-179988447",
@@ -177,9 +201,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-159476261",
@@ -197,9 +224,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-159650798",
@@ -217,9 +247,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-29613822",
@@ -237,9 +270,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-29670417",
@@ -257,9 +293,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-29670419",
@@ -277,9 +316,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-29670438",
@@ -297,13 +339,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-88026569",
-   "category": "night",
+   "category": "sea",
    "w": 8522,
    "h": 5681,
    "title": "Firehole River along the Lone Star Geyser Trail (2) (39320051994).jpg",
@@ -317,13 +362,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-88076042",
-   "category": "night",
+   "category": "sea",
    "w": 3938,
    "h": 2950,
    "title": "Firehole River along Lone Star Geyser Trail (32419628201).jpg",
@@ -337,9 +385,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-89318605",
@@ -357,9 +408,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-89318741",
@@ -377,9 +431,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-89318969",
@@ -397,9 +454,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-84853084",
@@ -417,13 +477,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-128467711",
-   "category": "night",
+   "category": "fields",
    "w": 4032,
    "h": 3024,
    "title": "View from the Fisher Towers Trail (52673528118).jpg",
@@ -437,13 +500,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-128467719",
-   "category": "night",
+   "category": "mountains",
    "w": 3024,
    "h": 4032,
    "title": "Fisher Towers Trail views of a cliff wall (52673319474).jpg",
@@ -457,13 +523,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-159398044",
-   "category": "night",
+   "category": "green",
    "w": 8288,
    "h": 5754,
    "title": "Desert Star (Monoptilon bellioides) (53719344265).jpg",
@@ -477,9 +546,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "p-clarens_night_01",
@@ -498,9 +570,12 @@
     "licenceEvidence": "Poly Haven: every asset CC0 (polyhaven.com/license); the tonemapped JPG of the HDRI, sky only"
    },
    "note": "an equirectangular panorama: crop the sky only, never the stretched horizon",
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "p-clarens_night_02",
@@ -519,9 +594,12 @@
     "licenceEvidence": "Poly Haven: every asset CC0 (polyhaven.com/license); the tonemapped JPG of the HDRI, sky only"
    },
    "note": "an equirectangular panorama: crop the sky only, never the stretched horizon",
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "p-kloppenheim_02",
@@ -540,9 +618,12 @@
     "licenceEvidence": "Poly Haven: every asset CC0 (polyhaven.com/license); the tonemapped JPG of the HDRI, sky only"
    },
    "note": "an equirectangular panorama: crop the sky only, never the stretched horizon",
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "p-kloppenheim_02_puresky",
@@ -561,9 +642,12 @@
     "licenceEvidence": "Poly Haven: every asset CC0 (polyhaven.com/license); the tonemapped JPG of the HDRI, sky only"
    },
    "note": "an equirectangular panorama: crop the sky only, never the stretched horizon",
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "p-kloppenheim_04",
@@ -582,9 +666,12 @@
     "licenceEvidence": "Poly Haven: every asset CC0 (polyhaven.com/license); the tonemapped JPG of the HDRI, sky only"
    },
    "note": "an equirectangular panorama: crop the sky only, never the stretched horizon",
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82167437",
@@ -608,7 +695,7 @@
   },
   {
    "id": "c-82170820",
-   "category": "dawn",
+   "category": "mountains",
    "w": 2816,
    "h": 2112,
    "title": "Cowlitz Chimneys (405abd7802eb44fdb81d83e0297b6fa0).JPG",
@@ -622,9 +709,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82245888",
@@ -642,13 +732,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82252772",
-   "category": "dawn",
+   "category": "mountains",
    "w": 2816,
    "h": 2112,
    "title": "Probably from Burroughs Mountain looking towards Liberty Ridge. (a20377a4adfb4030ac43e84f2dfdbefd).JPG",
@@ -662,13 +755,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82253803",
-   "category": "dawn",
+   "category": "mountains",
    "w": 2816,
    "h": 2112,
    "title": "Clouds obscure landscape. Probably from Burroughs Mountain looking towards Liberty Ridge. (a82b0941dc87422ab4582757da3bc691).JPG",
@@ -682,13 +778,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82255148",
-   "category": "dawn",
+   "category": "mountains",
    "w": 2112,
    "h": 2816,
    "title": "Clouds over mountain with dead tree. (b0350c01476848b6bf3aa223635b308c).JPG",
@@ -702,13 +801,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82255719",
-   "category": "dawn",
+   "category": "mountains",
    "w": 2816,
    "h": 2112,
    "title": "Clouds over flank of Mt Rainier. Possibly upper Berkeley Park. (b225d8f82b4e407188756f4d3fe55b9b).JPG",
@@ -722,9 +824,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82365390",
@@ -742,9 +847,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82368669",
@@ -762,9 +870,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95506353",
@@ -782,9 +893,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95507073",
@@ -802,9 +916,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-119911040",
@@ -822,9 +939,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-148281314",
@@ -842,9 +962,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-162142787",
@@ -862,9 +985,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-162142806",
@@ -882,9 +1008,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-162142968",
@@ -902,9 +1031,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185210247",
@@ -922,9 +1054,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-42092734",
@@ -942,9 +1077,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45676260",
@@ -962,9 +1100,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45676267",
@@ -982,9 +1123,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45676268",
@@ -1002,9 +1146,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45676273",
@@ -1022,9 +1169,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45676274",
@@ -1042,9 +1192,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-61889008",
@@ -1062,9 +1215,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-70786719",
@@ -1082,9 +1238,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-100253377",
@@ -1102,9 +1261,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105647235",
@@ -1122,9 +1284,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-109750152",
@@ -1142,9 +1307,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-140930186",
@@ -1162,9 +1330,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-151490944",
@@ -1182,9 +1353,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-155069529",
@@ -1202,9 +1376,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-169344688",
@@ -1222,9 +1399,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170119370",
@@ -1242,9 +1422,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-172926397",
@@ -1262,9 +1445,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-177385086",
@@ -1282,13 +1468,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-160329788",
-   "category": "sea",
+   "category": "night",
    "w": 4000,
    "h": 2667,
    "title": "Night Skies at Little Sahara (49991333898).jpg",
@@ -1302,9 +1491,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82026407",
@@ -1322,9 +1514,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82505445",
@@ -1362,9 +1557,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-86633150",
@@ -1382,13 +1580,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105846810",
-   "category": "green",
+   "category": "sea",
    "w": 4000,
    "h": 3000,
    "title": "Entrance to Kxngeal Inlet, from Grenville Channel.webp",
@@ -1402,13 +1603,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105936869",
-   "category": "green",
+   "category": "sea",
    "w": 4000,
    "h": 3000,
    "title": "Flock of Barrow's goldeneyes foraging in Klewnuggit Inlet Marine Provincial Park.jpg",
@@ -1422,13 +1626,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105953205",
-   "category": "green",
+   "category": "sea",
    "w": 4000,
    "h": 3000,
    "title": "Brodie Lake falls into Klewnuggit Inlet.webp",
@@ -1442,9 +1649,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105961018",
@@ -1462,9 +1672,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-144979423",
@@ -1482,9 +1695,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-149673600",
@@ -1502,9 +1718,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-149673918",
@@ -1522,9 +1741,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-153570246",
@@ -1542,9 +1764,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170402901",
@@ -1562,9 +1787,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170760823",
@@ -1582,9 +1810,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170760824",
@@ -1602,9 +1833,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170760827",
@@ -1622,9 +1856,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-170760828",
@@ -1642,9 +1879,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72693273",
@@ -1662,9 +1902,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72693828",
@@ -1682,9 +1925,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72693837",
@@ -1702,9 +1948,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72693861",
@@ -1722,9 +1971,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72693866",
@@ -1742,9 +1994,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72694525",
@@ -1762,9 +2017,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72694528",
@@ -1782,9 +2040,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72694558",
@@ -1802,9 +2063,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72694590",
@@ -1822,9 +2086,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72695519",
@@ -1842,9 +2109,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72717017",
@@ -1862,9 +2132,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184062385",
@@ -1882,9 +2155,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184357871",
@@ -1902,9 +2178,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185464196",
@@ -1922,9 +2201,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185476868",
@@ -1942,9 +2224,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185381013",
@@ -1962,9 +2247,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-45365450",
@@ -1982,9 +2270,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-201385357",
@@ -2002,9 +2293,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-201385360",
@@ -2022,9 +2316,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-201385384",
@@ -2042,9 +2339,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-29613778",
@@ -2062,9 +2362,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-50244645",
@@ -2082,9 +2385,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-50695428",
@@ -2102,9 +2408,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-80105826",
@@ -2122,9 +2431,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82449078",
@@ -2162,9 +2474,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-87993727",
@@ -2182,9 +2497,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-87998622",
@@ -2202,9 +2520,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95209524",
@@ -2222,9 +2543,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-102397623",
@@ -2242,9 +2566,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-108158910",
@@ -2262,9 +2589,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-109440201",
@@ -2282,9 +2612,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-109780727",
@@ -2302,9 +2635,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-154059332",
@@ -2322,9 +2658,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-160728493",
@@ -2342,9 +2681,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-160728527",
@@ -2362,9 +2704,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163356787",
@@ -2382,9 +2727,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163361893",
@@ -2402,9 +2750,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163802684",
@@ -2422,9 +2773,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163802937",
@@ -2442,9 +2796,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-24896526",
@@ -2462,9 +2819,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-36057726",
@@ -2482,9 +2842,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-118101752",
@@ -2502,9 +2865,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-138089560",
@@ -2522,9 +2888,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-148053393",
@@ -2542,9 +2911,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-178947230",
@@ -2562,9 +2934,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-46767978",
@@ -2582,9 +2957,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95299099",
@@ -2602,9 +2980,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184359239",
@@ -2622,9 +3003,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184359259",
@@ -2642,9 +3026,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184373531",
@@ -2662,9 +3049,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184375125",
@@ -2682,9 +3072,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184375244",
@@ -2702,9 +3095,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185472240",
@@ -2722,9 +3118,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185475403",
@@ -2742,9 +3141,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163050564",
@@ -2762,9 +3164,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163050579",
@@ -2782,9 +3187,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-39153468",
@@ -2802,9 +3210,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-41107668",
@@ -2822,9 +3233,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-46770859",
@@ -2842,9 +3256,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-47075267",
@@ -2862,9 +3279,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-59017245",
@@ -2882,9 +3302,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-59017287",
@@ -2902,9 +3325,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-59017301",
@@ -2922,9 +3348,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72716461",
@@ -2942,9 +3371,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72716466",
@@ -2962,9 +3394,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72716473",
@@ -2982,9 +3417,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-72716478",
@@ -3002,9 +3440,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184063009",
@@ -3022,9 +3463,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-184580797",
@@ -3042,9 +3486,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185412057",
@@ -3062,9 +3509,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185412091",
@@ -3082,9 +3532,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185412118",
@@ -3102,9 +3555,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185525468",
@@ -3122,9 +3578,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185581289",
@@ -3142,9 +3601,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-162800936",
@@ -3162,9 +3624,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-162860834",
@@ -3182,9 +3647,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163085234",
@@ -3202,13 +3670,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-163088759",
-   "category": "fields",
+   "category": "green",
    "w": 6960,
    "h": 4640,
    "title": "Meadow Anemone Lake Andes Wetland Management District South Dakota (53923253231).jpg",
@@ -3222,9 +3693,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-FWS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-54023821",
@@ -3242,9 +3716,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-54027288",
@@ -3262,9 +3739,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-54027316",
@@ -3282,9 +3762,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-54027318",
@@ -3302,9 +3785,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-59452337",
@@ -3322,9 +3808,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181136599",
@@ -3342,9 +3831,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181136961",
@@ -3362,9 +3854,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181136971",
@@ -3382,9 +3877,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181137309",
@@ -3402,9 +3900,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139510",
@@ -3422,9 +3923,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139523",
@@ -3442,9 +3946,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139621",
@@ -3462,9 +3969,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139653",
@@ -3482,9 +3992,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139896",
@@ -3502,9 +4015,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139927",
@@ -3522,9 +4038,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181139959",
@@ -3542,9 +4061,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181140022",
@@ -3562,9 +4084,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181140209",
@@ -3582,9 +4107,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181140228",
@@ -3602,9 +4130,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-181140506",
@@ -3622,9 +4153,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss045e013851",
@@ -3642,9 +4176,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss058e005282",
@@ -3662,9 +4199,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-as11-44-6553",
@@ -3682,9 +4222,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss066e146457",
@@ -3702,9 +4245,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e159172",
@@ -3722,9 +4268,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss053e023965",
@@ -3742,9 +4291,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e506350",
@@ -3762,9 +4314,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e564695",
@@ -3782,9 +4337,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss070e026402",
@@ -3802,9 +4360,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e142810",
@@ -3822,9 +4383,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e147691",
@@ -3842,9 +4406,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e451023",
@@ -3862,9 +4429,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss065e448792",
@@ -3882,9 +4452,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e117686",
@@ -3902,9 +4475,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss069e092496",
@@ -3922,9 +4498,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss070e051763",
@@ -3942,9 +4521,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss067e272195",
@@ -3962,9 +4544,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss064e023203",
@@ -3982,9 +4567,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss073e0256896",
@@ -4002,9 +4590,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss067e269019",
@@ -4022,9 +4613,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss074e0814088",
@@ -4042,9 +4636,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss068e010113",
@@ -4062,9 +4659,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss066e008713",
@@ -4082,9 +4682,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e159516",
@@ -4102,9 +4705,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss050e034428",
@@ -4122,9 +4728,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e695419",
@@ -4142,9 +4751,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e820937",
@@ -4162,9 +4774,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss070e022660",
@@ -4182,9 +4797,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e161819",
@@ -4202,9 +4820,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss064e023201",
@@ -4222,9 +4843,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e451060",
@@ -4242,9 +4866,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e693961",
@@ -4262,9 +4889,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e030161",
@@ -4282,9 +4912,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss073e0247726",
@@ -4302,9 +4935,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-s123e008018",
@@ -4322,9 +4958,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss067e090349",
@@ -4342,9 +4981,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e364425",
@@ -4362,9 +5004,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss072e487315",
@@ -4382,9 +5027,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss071e378517",
@@ -4402,9 +5050,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "n-iss062e005412",
@@ -4422,9 +5073,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "NASA Image and Video Library; credit fields: (none: NASA); centre JSC"
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper006",
@@ -4442,9 +5096,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper005",
@@ -4462,9 +5119,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper001",
@@ -4482,9 +5142,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper003",
@@ -4502,9 +5165,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper004",
@@ -4522,9 +5188,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Cardboard002",
@@ -4542,9 +5211,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Cardboard004",
@@ -4562,9 +5234,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Paper002",
@@ -4582,9 +5257,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Cardboard001",
@@ -4602,9 +5280,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Cardboard003",
@@ -4622,9 +5303,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete034",
@@ -4642,9 +5326,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster001",
@@ -4662,9 +5349,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster017",
@@ -4682,9 +5372,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster007",
@@ -4702,9 +5395,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster002",
@@ -4722,9 +5418,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete036",
@@ -4742,9 +5441,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster004",
@@ -4762,9 +5464,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster003",
@@ -4782,9 +5487,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete024",
@@ -4802,9 +5510,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete023",
@@ -4822,9 +5533,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster016",
@@ -4842,9 +5556,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete035",
@@ -4862,9 +5579,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster006",
@@ -4882,9 +5602,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster015",
@@ -4902,9 +5625,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete019",
@@ -4922,9 +5648,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster010",
@@ -4942,9 +5671,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete012",
@@ -4962,9 +5694,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster006",
@@ -4982,9 +5717,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete020",
@@ -5002,9 +5740,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Plaster005",
@@ -5022,9 +5763,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster014",
@@ -5042,9 +5786,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster013",
@@ -5062,9 +5809,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster001",
@@ -5082,9 +5832,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster012",
@@ -5102,9 +5855,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster007",
@@ -5122,9 +5878,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster008",
@@ -5142,9 +5901,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster018",
@@ -5162,9 +5924,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster009",
@@ -5182,9 +5947,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-Concrete022",
@@ -5202,9 +5970,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "a-PaintedPlaster004",
@@ -5222,9 +5993,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "ambientCG: every asset CC0 (ambientcg.com/license); the colour map of the 4K JPG set"
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-16836694",
@@ -5242,9 +6016,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96578664",
@@ -5262,9 +6039,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96579571",
@@ -5282,9 +6062,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96579573",
@@ -5302,9 +6085,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96582338",
@@ -5322,9 +6108,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96582360",
@@ -5342,9 +6131,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96582362",
@@ -5362,9 +6154,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96582499",
@@ -5382,9 +6177,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-110707380",
@@ -5402,9 +6200,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-130189212",
@@ -5422,9 +6223,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-148349788",
@@ -5442,9 +6246,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-9480721",
@@ -5462,9 +6269,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-14562082",
@@ -5482,9 +6292,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-17943294",
@@ -5542,9 +6355,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-80418437",
@@ -5562,9 +6378,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-80418442",
@@ -5582,9 +6401,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-80419030",
@@ -5602,9 +6424,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-81058222",
@@ -5622,9 +6447,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-81120030",
@@ -5642,9 +6470,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-81699936",
@@ -5662,9 +6493,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95408150",
@@ -5682,9 +6516,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95408353",
@@ -5702,9 +6539,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-95412330",
@@ -5722,9 +6562,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-101594167",
@@ -5742,9 +6585,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-101598591",
@@ -5762,9 +6608,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-107236233",
@@ -5782,9 +6631,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-119812044",
@@ -5802,9 +6654,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-121873797",
@@ -5822,9 +6677,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-122410230",
@@ -5842,9 +6700,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NOAA}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185455088",
@@ -5862,9 +6723,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185456229",
@@ -5882,9 +6746,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185463825",
@@ -5902,13 +6769,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185588052",
-   "category": "sea",
+   "category": "green",
    "w": 3008,
    "h": 2000,
    "title": "IllegalCannabisGrowSiteRaid-SixRivers-003 (52607280090).jpg",
@@ -5922,9 +6792,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-185588088",
@@ -5942,9 +6815,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-USDA-FS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-159116968",
@@ -5962,9 +6838,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-160226474",
@@ -5982,9 +6861,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-160226502",
@@ -6002,9 +6884,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82944202",
@@ -6042,9 +6927,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82944204",
@@ -6062,9 +6950,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-82944206",
@@ -6102,9 +6993,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480432",
@@ -6122,9 +7016,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480433",
@@ -6142,9 +7039,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480434",
@@ -6162,9 +7062,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480435",
@@ -6182,9 +7085,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480436",
@@ -6202,9 +7108,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
+   "keep": false,
    "tier": null,
-   "focus": null
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-85480437",
@@ -6222,9 +7131,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-39101699",
@@ -6242,9 +7154,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-99857509",
@@ -6262,9 +7177,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105647151",
@@ -6282,9 +7200,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-105647523",
@@ -6302,9 +7223,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-108412502",
@@ -6322,9 +7246,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-46864622",
@@ -6342,9 +7269,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-46864632",
@@ -6362,9 +7292,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-96579421",
@@ -6382,13 +7315,16 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   },
   {
    "id": "c-150812343",
-   "category": "mountains",
+   "category": "green",
    "w": 9248,
    "h": 6944,
    "title": "Blue Ridge Mountain Range Behind Trees.jpg",
@@ -6402,9 +7338,12 @@
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
-   "keep": null,
-   "tier": null,
-   "focus": null
+   "keep": true,
+   "tier": "full",
+   "focus": [
+    0.5,
+    0.5
+   ]
   }
  ]
 }
