@@ -31,7 +31,7 @@ One feature in five parts. Each part ships on its own:
 | Verse of the day | `src/quran/search.ts` `verseOfTheDayRef`, `useVerseOfTheDay.ts` | **Random over all 6,236 ayat** (date-seeded hash). It can open someone's day on a ruling or half a sentence. This is what gets replaced. |
 | Hadith of the day | `src/hadith/daily.ts`, `daily-list.json`, `scripts/hadith/daily-list.js`, `daily-picks.json`, `docs/hadith/daily-review.md` | Rule-drawn candidates, then human picks; 104 picks in 9 areas; a date-seeded **cycle shuffle** that keeps two days running in different areas. `reviewed: false`. **The model to copy.** |
 | Share cards | `src/quran/mushaf/ShareAyahModal.tsx`, `src/screens/hadith/ShareHadithModal.tsx` | A fixed dark card, `react-native-view-shot` → `react-native-share`. |
-| Tafsir | `src/quran/tafsir.ts`, `textSources.ts` | ~25 editions from the Quran.com corpus and Tanzil, mirrored on Mihrab's GitHub. Short tafsir (Al-Mukhtasar) for ar, en, fr, es, id, bn, ru in the app. Upstream also has tr, zh and hi. **No short tafsir for de, sv or ur.** |
+| Tafsir | `src/quran/tafsir.ts`, `textSources.ts` | ~25 editions from the Quran.com corpus and Tanzil, mirrored on Mihrab's GitHub. **Al-Mukhtasar is in the app and mirrored for ar, en, fr, es, id, bn, ru, tr, zh and hi** (`tafsir.ts`; `data-tafsir-<id>` releases with all 114 surahs, checked 2026-12-15). **No short tafsir for de, sv or ur.** |
 | Downloads | `src/config/mirrors.ts`, the download manager | GitHub Release assets first, the original host as backup. |
 | Platforms | — | iOS, iPadOS, Android, Mac (Catalyst), Windows/Linux (Electron), Mihrab Web. Desktop and Web are developed together. |
 | Libraries | `package.json` | view-shot, share, blob-util. No video, blur, Skia or slider library. |
@@ -181,6 +181,48 @@ are unchanged. A new `dailyAyahUnit(anchor, editionId)` gives the unit.
 
 **Phase A (§9) ships this alone, before any images.**
 
+### 1.7 Numbering across riwāyāt
+
+**Everything stored is in the Ḥafṣ (Kufan) count**: anchors, units, the
+tafsir groups, and every translation and tafsir the app reads. The card
+shows the **reader's** muṣḥaf (§4.3). Warsh and Qālūn (Madani count),
+al-Dūrī and al-Sūsī (the print's Basran-named count), and al-Bazzī and
+Qunbul (Makki count) divide the same text into different ayat. So one
+mapping, in one place, sits between the two. It reuses the functions
+that fixed the same bug in playback (#83, `src/quran/riwayahAudio.ts`):
+
+1. **Ḥafṣ unit → the reader's ayat:**
+   `[riwayahAyahOf(r, s, first), riwayahAyahOf(r, s, last, end = true)]`.
+   `end` takes the later half of a split, so the unit keeps its last
+   words.
+2. **The reader's ayat → what is shown beside them:** the union of
+   `meaningSpan(r, s, a)` over every ayah in that range. This is the
+   Ḥafṣ span that the translation and tafsir are keyed by. Where a
+   riwāyah ayah **merges** two Ḥafṣ ayat and only one of them was in the
+   unit, the card shows the whole riwāyah ayah, and the translation and
+   tafsir widen by that one Ḥafṣ ayah. Text is never shown without its
+   meaning beside it, and an ayah is never cut. The widened span must
+   still fit (§4.3), or that riwāyah gets the reference unit with tafsir
+   off, with a line saying why.
+3. **The header uses the reader's own numbers**, with no Ḥafṣ numbers
+   beside them: Warsh shows "Al-Baqarah · 2:284–285" for Ḥafṣ
+   2:285–286. A unit that becomes one riwāyah ayah shows that single
+   number ("· 79:37" where Ḥafṣ has 37–38). The riwāyah is named in the
+   credits (§3), which is what makes the numbers unambiguous.
+4. **Al-Fātiḥah's first ayah** in a count that does not number the
+   basmalah follows `meaningSpan`'s own rule (its meaning is Ḥafṣ 1:2).
+5. **The tafsir edition picker** applies the same mapping to each
+   edition's own unit. An edition whose widened span breaks the cap (D1)
+   is not offered in that riwāyah.
+6. **The day's anchor is the same passage for everyone;** only its
+   numbers differ by riwāyah.
+7. **From the reader** (§4.5), the marked range is already in the
+   reader's numbers. It goes the other way, through `meaningSpan`, for
+   the translation, tafsir and units.
+
+Fit (§4.3) is measured per riwāyah as well as per language and format,
+because the riwāyāt differ in wording and in where ayat break.
+
 ---
 
 ## 2. Backgrounds — the library
@@ -234,7 +276,7 @@ both crops (the build rejects any that are not).
 { id, category, kind: "image" | "video", tier: "standard" | "extended" | "full",
   crops: { portrait: {file, sha256, bytes}, landscape: {…}, thumb: {…}, poster?: {…} },
   video?: { seconds, fps, loops: bool },      // videos only; H.264, no audio track
-  source: { url, author, licence: "CC0-1.0" | "PD-USGov" | "Mihrab", backupUrl },
+  source: { url, author, licence: "CC0-1.0" | "PD-USGov" | "Mihrab" },  // provenance only, never fetched by the app
   lum: { portrait: number[8][8], landscape: number[8][8] },   // mean luminance per cell
   busy: { portrait: number[8][8], landscape: number[8][8] },  // local contrast per cell
   focus: [x, y],
@@ -270,13 +312,45 @@ be deleted and counted in storage.
 | **Extended** | The whole photo library: every category, both crops | One download | ~40 MB, stated exactly by the build |
 | **Full** | Extended plus the **video backgrounds** | One download (the video part is a second file, so moving up from Extended fetches only that) | stated by the build; aim ≤ 400 MB |
 
-- Hosted on Mihrab's GitHub (Release assets, like the hadith packs), with
-  the original host as a backup where there is one.
+- **Hosted only on Mihrab's GitHub Releases. There is no backup host.**
+  NASA, NOAA and Wikimedia have no packaged tier to fall back to anyway,
+  and the app talking to them would be a new network host. That needs
+  `PRIVACY_POLICY.md` (EN + SV), both site pages and the store copy, and
+  `__tests__/networkHosts.test.ts` fails without them (AGENTS.md). Each
+  source URL stays in `sources.json` for provenance and the About
+  credits, and is read only by the build.
+- **Mihrab Web cannot read a GitHub release** (the browser refuses it,
+  the same reason the hadith comes from its original sources there). On
+  the web:
+  - Standard is part of the site.
+  - Extended is served from the site itself (GitHub Pages,
+    `mihrabhq.github.io`, already in the privacy policy), within Pages'
+    size limits.
+  - **Full is not offered on the web**; the video backgrounds are app
+    and desktop only. The web build's own budget is checked like
+    Standard's.
 - In the picker, an item from a tier not yet downloaded shows its
   thumbnail with the cloud icon. Tapping it offers that tier, with its
   size. Nothing downloads without that tap.
-- A tier downloads whole or not at all (atomic, like the hadith packs),
-  and survives offline afterwards.
+- **Big downloads resume, and come in small files.**
+  - Extended is one file of about 40 MB.
+  - Full's video part is split **one file per category** (aim ≤ 60 MB
+    each). One tap still downloads them all, but a dropped connection
+    costs at most one file.
+  - Every file downloads with **HTTP Range resume**: the `.part` file is
+    kept across an interruption, including the app being killed, and
+    the next attempt asks for `bytes=<have>-`. A server that ignores
+    Range sends the whole file, which is then taken whole.
+  - The piece-by-piece Range fetcher already in `audioStore.ts` is the
+    starting point. It needs one change: its leftover `.part` files are
+    cleared on the next run today, and for the tiers they are kept and
+    resumed.
+  - Every file is checked against its `sha256` before it is moved into
+    place.
+  - The tier counts as installed only when all of its files are, so it
+    is still whole or nothing, and it stays usable offline afterwards.
+  - Files over 2 MB download on Wi-Fi only unless the reader says
+    otherwise, as the hadith updates do.
 - The jest gate checks the Standard budget and that every item's tier
   file contains it.
 
@@ -310,12 +384,31 @@ are showing**:
 |---|---|
 | always | Surah name and number, ayah or range: **Al-ʿAṣr · 103:1–3** |
 | Arabic (always) | the text's riwāyah and script where it is not Ḥafṣ Uthmani: "Warsh ʿan Nāfiʿ" (D9) |
-| translation on | the translation's name and translator: "Translation: Saheeh International" |
+| translation on | the translation's name and translator, **plus what its source requires** (below) |
 | tafsir on | the edition and its author: "Tafsir: Al-Mukhtasar (Tafsir Center)". If its language is not the app's: "(English)" |
-| hadith | collection and number, grade, translation source (§6) |
+| hadith | collection and number, grade, and "Source: HadeethEnc.com" (§6) |
 | video | the reciter and the recitation's riwāyah: "Recitation: Abu Bakr al-Shatri" |
 | video, word highlighting on | "Word timings: quran-align (CC BY 4.0)", which the licence requires |
 | always | a small Mihrab wordmark (D5) |
+
+**A card shared outside the app carries the source's own conditions with
+it.** Settings → About is not enough once the text leaves the app. Per
+source, as recorded in `docs/data-sources.md`:
+
+| Source | On the card |
+|---|---|
+| **QuranEnc** editions (`source: 'quranenc'`) | "Source: QuranEnc.com", the translation's name, and **the version** the app read. QuranEnc's conditions also include no modification and keeping the transcript information. |
+| **Tanzil** editions (via alquran.cloud, CC BY 3.0) | the translator, and "Tanzil Project". The licence requires attribution and verbatim copies. |
+| **HadeethEnc** | "Source: HadeethEnc.com". The terms are written into `docs/data-sources.md` in Phase F before anything ships, as QuranEnc's are. |
+| Quran.com tafsir corpus | the edition's name and author, as listed in About |
+
+**Verbatim means verbatim:**
+- A translation is shown as published, **with its footnotes for the
+  unit** where it has them, as the reader shows them. If the footnotes
+  do not fit, that edition is not offered for that card (§4.3); they
+  are never dropped.
+- Tafsir split over pages (§4.3) is split only at sentence ends and is
+  otherwise untouched.
 
 - The credits sit in one quiet block at the foot of the card, using the
   tabular, small type already used for references.
@@ -356,12 +449,16 @@ It uses the app's responsive layout (`src/responsive`):
   it**: the same riwāyah (Ḥafṣ, Warsh, Qālūn, …), the same script (Uthmani
   or IndoPak), and the same face, with the reader's existing fallbacks
   (`drawableText`). The card takes it from the same source the reader
-  renders from, never from a second copy of the text. The unit's ayat run
+  renders from, never from a second copy of the text, **in the reader's
+  own ayah numbering, mapped from the stored Ḥafṣ unit as §1.7 says**.
+  Without that mapping a Warsh, Baṣrī or Makkī reader gets the wrong ayah
+  (the bug #83 fixed in playback). The unit's ayat run
   on with their ayah-end markers. Tajwīd colouring is off on cards, because
   a single text tone is what keeps them readable (§5) (D10).
-- **Translation** on/off, the reader's translation edition, for the unit.
+- **Translation** on/off, the reader's translation edition, for the
+  **meaning span** of the ayat shown (`meaningSpan`, §1.7).
 - **Tafsir** on/off, the chosen edition (§1.3), for the **unit that
-  edition gives** (§1.1).
+  edition gives** (§1.1), mapped the same way.
 - **Fitting:** type sizes step down to a floor per format. **Religious
   text is never cut.** If the tafsir does not fit on one card, it
   continues onto **extra pages**: page 1 has the ayah (and translation),
@@ -468,7 +565,7 @@ the shadow is on.
   hadith with the language and format that excluded it, so a hadith
   dropped by one long translation is visible, not silent.
 - **Credits:** "Agreed upon: al-Bukhārī & Muslim", the grade, the
-  number(s), and "Translation: HadeethEnc".
+  number(s), and "Source: HadeethEnc.com" (§3).
 - The cycle code is shared (§1.6).
 
 ---
@@ -477,7 +574,7 @@ the shadow is on.
 
 | Platform | Capture | Share | Save |
 |---|---|---|---|
-| iOS, iPadOS | view-shot | share sheet | Photos, add-only (new `NSPhotoLibraryAddUsageDescription`) |
+| iOS, iPadOS | view-shot | share sheet | Photos, add-only (`NSPhotoLibraryAddUsageDescription` exists already, but its text names only the monthly image, so it is reworded) |
 | Mac (Catalyst) | view-shot | share sheet | share sheet → Save / Photos |
 | Android | view-shot | share sheet | MediaStore `Pictures/Mihrab`; no permission needed on 10+ |
 | Windows / Linux (Electron) | **new: render the card in a hidden offscreen window at export size**, then capture | a save dialog (the existing share shim) | same, plus copy the image to the clipboard |
@@ -493,6 +590,18 @@ the shadow is on.
   they do not, the web app offers "Copy text" and no image.
 - A multi-page card (§4.3) exports as several files everywhere. Desktop
   saves them as `name-1.png…`, which the share shim already does.
+- **Disclosures that change, in the phase that ships each part, kept
+  exactly true** (AGENTS.md §4):
+  - The iOS Photos strings (`NSPhotoLibraryAddUsageDescription`, and
+    `NSPhotoLibraryUsageDescription` if still used) name "the images and
+    videos you export", not only the monthly image.
+  - `PRIVACY_POLICY.md` "Photos and files" / "Bilder och filer" (EN + SV)
+    adds the cards and videos.
+  - The "Quran content, on request" line adds the card backgrounds (a
+    GitHub release of the Mihrab repository; GitHub Pages on the web).
+  - **No new host is added**, so `__tests__/networkHosts.test.ts` and the
+    site and store copy need no host change. The site and store copy only
+    gain the feature's description when it ships.
 - **Privacy:** nothing leaves the device except through the reader's own
   share action. Opening the editor makes no network request unless a
   tier or the recitation for a video is downloaded, each after the tap
@@ -534,12 +643,21 @@ previewed live in the editor and exported as an MP4.
 - Audio comes through the existing audio store (`fetchAyahFile`, the
   download policy): only the unit's ayat are fetched, after the tap that
   asks for them, with the size shown, and from the cache if already there.
-- **Timing:**
-  - EveryAyah recordings are one file per ayah, so each ayah's on-screen
-    time is that file's exact length.
+- **Timing:** the video runs in the **reader's ayat** (§1.7), and the
+  audio files for each come from `filesOf(riwayah, surah, ayah,
+  afterPrevious)`, exactly as playback queues them (#83).
+  - EveryAyah recordings are cut by the Ḥafṣ count, even Warsh's.
+  - A riwāyah ayah that **merges** Ḥafṣ ayat is on screen for the sum of
+    its files.
+  - A riwāyah ayah that is **split** inside one Ḥafṣ file has no time of
+    its own. Both halves go on **one screen** for that file's length,
+    with the header showing both numbers ("· 2:1–2"). No boundary is ever
+    guessed inside a recording.
   - mp3quran whole-surah recordings use their published ayah times, cut
     exactly as the player already cuts them.
-  - Word timings come from the existing quran-align data.
+  - Word timings come from the existing quran-align data, which is Ḥafṣ
+    only, so word highlighting exists only for Ḥafṣ reciters that have
+    it.
 - **Gate before video ships:** read the stated terms of each audio source
   (EveryAyah, mp3quran) and record them in `docs/data-sources.md`. A
   source whose terms forbid redistribution in a user's shared video is
@@ -565,19 +683,40 @@ previewed live in the editor and exported as an MP4.
 ### 8.4 How it is made: one text renderer, native encoders
 
 **Text is drawn by the same card renderer, never by the encoder.**
-- For each ayah (and each word-highlight state where timings exist), the
-  card component renders the text layer, transparent everywhere else, to
-  a PNG at the video's size.
-- The encoder only composites: the background (moving, with dim and blur)
-  + the timed text PNGs + the audio.
+- **One PNG per screen, cropped to the text block**, not one per word
+  and not full-frame. For each screen (an ayah, or a split pair, §8.2),
+  the card component renders the text block, transparent elsewhere, at
+  export resolution but **only at the block's own size**. It also
+  records the block's position in the frame and the **rectangle of every
+  word**. The reader's line renderer (`MushafTextPage`) already knows
+  each word's horizontal extent on its line, which is how a tap finds its
+  word (`wordAt`). That extent, plus the line's box, is the rectangle.
+- **Word highlighting matches the reader**, which recolours the recited
+  word rather than boxing it. Where the reciter has word timings, each
+  screen gets **one more capture**: the same block with every word in
+  the highlight colour. The encoder shows that copy **only inside the
+  current word's rectangle**, so the word changes colour exactly as it
+  does in the reader.
+- A 10-ayah video is therefore about 10–12 captures (twice that with
+  highlighting), plus one for the credits block, which is static over
+  the whole video. Highlighting never means one capture per word.
+- The encoder composites the background (moving, with dim and blur), the
+  timed text-block PNGs at their positions, the highlight copy clipped to
+  the current word, the credits PNG, and the audio.
 - So the Quran face, shaping, riwāyah text, RTL and credits are
   identical to the still card on every platform, and no encoder ever
   shapes Arabic.
+- Capture is budgeted. About 24 block-sized captures at about 150–300 ms
+  each on the Pixel 2 is 4–7 s, inside §8.5's 3× target for a 30-second
+  video. They are smaller than full-frame, so faster. If measuring on the
+  Pixel 2 shows otherwise, captures run while the encoder starts (the
+  first screens are ready first). Highlighting is never dropped
+  silently.
 
 | Platform | Encoder | Notes |
 |---|---|---|
-| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image or video item, with blur, dim and drift as effects and the text PNGs as timed bitmap overlays; (2) the ayah audio files in order. Preview uses Media3's own composition player, so preview and export are the same pipeline. |
-| iOS, iPadOS, Mac | **AVFoundation** | `AVMutableComposition` for the ayah audio and the background, `AVVideoComposition` with `CIGaussianBlur` and dim, the text PNGs as timed `CALayer`s (`AVVideoCompositionCoreAnimationTool`), exported as H.264/AAC. Preview through `AVPlayer` on the same composition. |
+| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image or video item, with blur, dim and drift as effects, and the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
+| iOS, iPadOS, Mac | **AVFoundation** | `AVMutableComposition` for the ayah audio and the background, `AVVideoComposition` with `CIGaussianBlur` and dim. The text PNGs, credits and highlight copy (a layer with a timed mask over the current word) are timed `CALayer`s through `AVVideoCompositionCoreAnimationTool`, **which works only in export** (`AVAssetExportSession`). An `AVPlayerItem` does not accept it, so the preview cannot use it (§8.5). Exported as H.264/AAC. |
 | Windows / Linux, Web | **WebCodecs** in the hidden export window (desktop) or the page (Web), frames drawn on a canvas from the background and the text PNGs, muxed to MP4 with a small MIT-licensed muxer | **Spike first:** H.264 and AAC encoding is not available in every Chromium build (Linux especially). Accept MP4 where it works; otherwise WebM (VP9/Opus), labelled, because some apps refuse WebM. If neither works on a platform, video is not offered there. |
 
 **Output:** MP4, H.264 + AAC, 30 fps, in the card's format: 1080×1920,
@@ -590,9 +729,22 @@ save dialog (desktop).
 - The editor gets a **Still / Video** switch. In Video, the card area
   plays the preview live, with the reciter picker beside the other
   controls and the play/scrub bar from the screenshot.
-- Moving backgrounds preview through a **small native looping-video view**
-  (ExoPlayer on Android, `AVPlayerLayer` on Apple, `<video>` on
-  desktop/Web), not a third-party React Native video library.
+- **The preview is built the same way on every platform, and is not the
+  export pipeline.**
+  - A **small native looping-video view** (ExoPlayer on Android,
+    `AVPlayerLayer` on Apple, `<video>` on desktop/Web) plays the
+    background, with dim and blur. It is not a third-party React Native
+    video library.
+  - The existing recitation player plays the audio, with `filesOf` as in
+    §8.2.
+  - The **React Native card text** sits on top, switched screen by screen
+    and word by word from the player's position, as the reader's word
+    highlighting already is.
+  - Because the export draws the same text PNGs from the same renderer,
+    what is previewed is what is exported.
+  - Apple's `AVSynchronizedLayer` route was considered. It would preview
+    the `CALayer`s natively, but it gives a second, Apple-only preview,
+    and the shared one needs no native text layer at all.
 - **Export** runs in the background: progress, cancel, the screen kept
   awake, and the UI never blocked. A cancelled or failed export leaves no
   partial file.
@@ -622,14 +774,19 @@ entry.
 - `scripts/quran/daily-candidates.js`, `tafsir-units.js`,
   `daily-list.js`, `daily-picks.json`.
 - `src/quran/daily-list.json`, `src/quran/dailyAyah.ts`
-  (`verseOfTheDayRef`, `dailyAyahUnit`).
+  (`verseOfTheDayRef`, `dailyAyahUnit`, and `unitInRiwayah`: the §1.7
+  mapping, built on `riwayahAyahOf` / `meaningSpan` from
+  `riwayahAudio.ts`, never a second table).
 - `docs/quran/daily-review.md`.
 
 **Done when:**
 - The first pass is drafted and **you have picked** (the agent stops for
   this, D7).
 - `verseOfTheDayRef` returns picks only.
-- The units are right for every edition in the app.
+- The units are right for every edition in the app, and for every
+  riwāyah (§1.7). Every pick is mapped into all four counts the app's
+  riwāyāt use (Kufan, Madani, the Dūrī print's, Makki), and none falls
+  on the wrong ayah.
 - The hadith of the day is unchanged day for day: a test compares the
   next 400 days before and after the extraction.
 
@@ -671,14 +828,21 @@ desktop on the test units or offers text only.
 download-manager entries, and the picker's "offer this tier" sheet.
 
 **Done when:**
-- Extended and Full each download whole or not at all, show their size
-  first, delete cleanly, and work offline afterwards.
-- Moving from Extended to Full fetches only the video part.
+- Extended and Full each count as installed only when complete, show
+  their size first, delete cleanly, and work offline afterwards.
+- Moving from Extended to Full fetches only the video files.
+- **A download cut at 85 % resumes from 85 %**, including after the app is
+  killed, and every file is checked against its `sha256`.
+- Mihrab Web gets Extended from GitHub Pages and does not offer Full.
+- No host outside GitHub Releases / GitHub Pages is contacted, so
+  `networkHosts.test.ts` passes with no new host.
 
 ### F — Hadith
 **Done when:**
 - The length filter has run in every app language and format, and the
   review document lists every exclusion with its cause.
+- HadeethEnc's stated terms are recorded in `docs/data-sources.md`, and
+  the card meets them.
 - The re-review is done (you decide; the agent stops for this).
 - Pairing rows exist for the hadith areas.
 - The hadith credits are tested.
@@ -756,4 +920,24 @@ follows it, §5.)
   matches the still card's layout for that ayah.
 - Tiers: every manifest item is in exactly one tier file, and Standard
   is within budget.
+- **Riwāyah numbering (§1.7), for every riwāyah in the app (four counts):**
+  - Ḥafṣ 2:285–286 is Warsh 2:284–285.
+  - A merge at a unit's edge widens the translation span by exactly that
+    Ḥafṣ ayah (79:37 in Warsh).
+  - A split in the middle of a unit keeps both halves.
+  - Al-Fātiḥah's first ayah takes its meaning from Ḥafṣ 1:2.
+  - The header uses the reader's numbers.
+  - A video screen for a split pair lasts exactly its one file.
+  - The same cases go through `filesOf`, and they agree with playback.
+- **Credits per source (§3):** QuranEnc editions show "QuranEnc.com" and
+  the version; Tanzil editions show "Tanzil Project"; hadith show
+  "Source: HadeethEnc.com"; translation footnotes are present whenever
+  the edition has them for the unit.
+- **No runtime host from the manifest:** a test that nothing under
+  `src/daily/` names a URL, and that the app reads no field of
+  `sources.json`.
+- **Resume:** a fake server cut mid-file, then a restart, ends in one
+  correct file, with no restart from zero.
+- **Video text count:** a 10-ayah unit produces no more than 2 × screens
+  + 1 captures, never one per word.
 - No snapshot tests: every assertion is explicit, as everywhere in this repo.
