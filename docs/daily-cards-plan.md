@@ -1823,6 +1823,42 @@ Folder `src/daily/card/`. Steps, one commit each:
    - Still open: the two landscape columns (§4.7).
 10. Entry points (§4.5), behind `DAILY_CARDS`. `ShareAyahModal` and
     `ShareHadithModal` are removed only when the flag is turned on.
+    **Done 2026-12-15** (`src/config/features.ts`, `src/daily/entry.ts`):
+    - `DAILY_CARDS` is `__DEV__`: on in development builds, off in release.
+    - **The ways in:**
+      - "Make a card" under the open verse of the day. It gives the day's
+        whole unit in the reader's riwāyah, with its area and scene. With
+        no signed-off list yet, it is the old rule's ayah alone, with no
+        area.
+      - "Make a card" on the hadith of the day, with the hadith's area.
+      - "Share as image" in the ayah menu and in the hadith reader opens
+        the editor on **Paper**, the look of the old picture.
+    - **Paper from a share button is not saved as a choice.** The editor's
+      new `style` parameter only says which style the card opens in. The
+      remembered style changes only when the reader picks one, so tapping
+      Share does not change what "Make a card" opens in next time. In the
+      hadith reader the old `fitsACard` gate is lifted while the flag is
+      on: the editor never cuts a hadith either, it pages it or says it
+      is too long.
+    - **Cards from the reader have no Recommended row.** They open on the
+      first category.
+    - **Paper hides the Background picker,** since Paper has no picture.
+    - **The editor sizes itself from its page (`onLayout`), not the
+      window.** It had padded itself clear of the Duo's vertical bar a
+      second time (the navigator already does, AGENTS.md §8), and it was
+      too wide by the column beside the bar and by a half-open
+      foldable's pane padding. It no longer reads the bar. Two older
+      source-scan failures from steps 7 and 9 were fixed with this:
+      `String(palette.…)` on the slider colours, and the file being on
+      the vertical-bar list.
+    - **Checked:** on API 37 the editor opens on Paper from the share
+      path, with no Recommended row, sized to its page. Tests in
+      `dailyEntry.test.ts`.
+    - **Not looked at yet:** the two "Make a card" buttons in place. The
+      emulator's UI dump never settles under the Today sky, and the Duo
+      simulator's "What's new" sheet covers the screen; Metro refuses its
+      debugger socket from a script. Both are for the device checks
+      (step 12).
 11. **The fit sweep:** `src/dev/CardFitSweep.tsx`, a dev-only screen that
     lays out every pick × app language × format × riwāyah × reference
     edition off-screen and writes `card-fit-report.json` (what paged,

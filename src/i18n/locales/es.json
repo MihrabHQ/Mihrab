@@ -3972,6 +3972,7 @@
     "saveToGallery": "Guardar en la galería",
     "saved": "Guardado en Imágenes › Mihrab",
     "exporting": "Creando la imagen…",
-    "exportFailed": "No se pudo crear la imagen. Inténtalo de nuevo."
+    "exportFailed": "No se pudo crear la imagen. Inténtalo de nuevo.",
+    "makeCard": "Crear una tarjeta"
   }
 }

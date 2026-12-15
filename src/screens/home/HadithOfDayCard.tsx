@@ -25,6 +25,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { AGREED_LIST, AGREED_OFFERED } from '../../hadith/catalog';
+import { DAILY_CARDS } from '../../config/features';
+import { dailyHadithCardSubject } from '../../daily/entry';
 import { dailyHadithId } from '../../hadith/daily';
 import { loadItem } from '../../hadith/library';
 import { usePacksReadyKey } from '../../hadith/packs';
@@ -78,6 +80,20 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
         {title}
       </Text>
       <Text style={[styles.from, { color: palette.muted }]}>{t('hadith.daily.from')}</Text>
+      {DAILY_CARDS ? (
+        // Its own Pressable: it claims the touch, so the card's open-in-reader press does not also fire.
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={6}
+          onPress={() => {
+            const subject = dailyHadithCardSubject();
+            if (subject) navigation.navigate('CardEditor', { subject });
+          }}
+          testID="home-hadith-of-day-make-card"
+        >
+          <Text style={[styles.make, { color: palette.accentSolid }]}>{t('dailyCard.makeCard')}</Text>
+        </Pressable>
+      ) : null}
     </Pressable>
   );
 }
@@ -90,4 +106,5 @@ const styles = StyleSheet.create({
   title: { fontSize: TYPE.body.fontSize, lineHeight: TYPE.body.lineHeight },
   from: { fontSize: TYPE.footnote.fontSize },
   pressed: { opacity: 0.6 },
+  make: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', marginTop: SPACING.xs },
 });

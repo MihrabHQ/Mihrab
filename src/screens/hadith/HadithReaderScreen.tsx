@@ -75,6 +75,8 @@ import { TextAction } from '../../quran/downloadsUi';
 import { READING_BASE } from '../../theme/readingText';
 import { MAX_CONTENT_WIDTH, useResponsive } from '../../responsive/breakpoints';
 import { ShareHadithModal, fitsACard } from './ShareHadithModal';
+import { DAILY_CARDS } from '../../config/features';
+import { readerHadithCardSubject } from '../../daily/entry';
 import { MemoGate, ReaderTools } from './ReaderExtras';
 import { refreshHadithPlanReminder } from '../../notifications/hadithReminders';
 import { RADIUS, SPACING } from '../../theme/tokens';
@@ -580,8 +582,18 @@ function HadithReaderScreenPage() {
                   <View style={styles.report}>
                     {/* As a picture, where it can be shown whole on one and the
                         platform can hand a file to a share sheet (not a browser). */}
-                    {Platform.OS !== 'web' && fitsACard(item) ? (
-                      <TextAction label={t('hadith.shareImage')} color={palette.accentSolid} onPress={() => setPicture(true)} />
+                    {/* With the card editor on, it makes the picture (on Paper, §4.5), and
+                        pages or says so where the hadith is too long for one card. */}
+                    {Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item)) ? (
+                      <TextAction
+                        label={t('hadith.shareImage')}
+                        color={palette.accentSolid}
+                        onPress={() =>
+                          DAILY_CARDS
+                            ? navigation.push('CardEditor', { subject: readerHadithCardSubject(item.id), style: 'paper' })
+                            : setPicture(true)
+                        }
+                      />
                     ) : null}
                     {/* The same hadith as its collector has it, with its chain (`seeInBook`). */}
                     {inBook ? (

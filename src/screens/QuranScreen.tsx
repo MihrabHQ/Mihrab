@@ -52,6 +52,8 @@ import { findPageForAyah, pagesForRiwayah, totalPagesForRiwayah } from '../quran
 import { hydrateRiwayahData, useRiwayahAvailability } from '../quran/riwayahData';
 import { warmMushafLayout } from '../quran/mushafLayout';
 import { RIWAYAT, resolveRiwayah } from '../quran/riwayat';
+import { DAILY_CARDS } from '../config/features';
+import { dailyAyahCardSubject } from '../daily/entry';
 import { findSurah, loadSurah, SURAHS, type SurahIndex } from '../quran/quran';
 import { getAyahTranslation } from '../quran/translations';
 import { useActiveEdition } from '../quran/useActiveEdition';
@@ -851,6 +853,17 @@ function QuranScreenPage() {
             </Text>
           ) : null}
           </Pressable>
+          ) : null}
+          {votdOpen && DAILY_CARDS ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={() => navigation.navigate('CardEditor', { subject: dailyAyahCardSubject(listRiwayah) })}
+              testID="quran-votd-make-card">
+              <Text style={[styles.votdShowMore, { color: palette.accentSolid }]}>
+                {t('dailyCard.makeCard')}
+              </Text>
+            </Pressable>
           ) : null}
         </View>
       ) : null}

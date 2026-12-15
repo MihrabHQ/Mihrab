@@ -3969,6 +3969,7 @@
     "saveToGallery": "In der Galerie speichern",
     "saved": "In Bilder › Mihrab gespeichert",
     "exporting": "Bild wird erstellt…",
-    "exportFailed": "Das Bild konnte nicht erstellt werden. Versuche es erneut."
+    "exportFailed": "Das Bild konnte nicht erstellt werden. Versuche es erneut.",
+    "makeCard": "Karte erstellen"
   }
 }

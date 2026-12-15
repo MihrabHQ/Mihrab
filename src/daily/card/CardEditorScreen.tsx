@@ -13,9 +13,12 @@
  * Narrow: the card on top, the controls below. Wide or landscape: the card
  * on the start side at the largest size that fits, the controls in a panel
  * on the end side (§4.7: the editor follows the app's direction; the card
- * follows its content). The iPhone Duo's vertical bar is cleared on its own
- * side only (`useVerticalBarInsets`, AGENTS.md §8), and never reaches the
- * card, which is laid out at its own size.
+ * follows its content). The editor measures the page it is given
+ * (`onLayout`), not the window: the navigator already pads pushed pages
+ * clear of the iPhone Duo's vertical bar and off a half-open foldable's
+ * crease (`RootNavigator`'s `screenLayout`, AGENTS.md §8), and the window
+ * is wider than the page by exactly that much. Until the first layout the
+ * window's size stands in, which is the page's on every other device.
  *
  * ── WHAT IS REMEMBERED ────────────────────────────────────────────────
  *
@@ -34,8 +37,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Slider } from '../../components/Slider';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { solidColor } from '../../theme/appPalette';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
-import { useVerticalBarInsets } from '../../native/VerticalBar';
 import type { RootStackParamList } from '../../navigation/types';
 import { setQuranPrefs, useQuranState } from '../../quran/quranState';
 import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../../quran/riwayat';
@@ -89,10 +92,21 @@ export function nearestReadable(t: number, readable: readonly number[]): number 
   return readable.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
 }
 
-function useChoices(): [CardChoices, (p: Partial<CardChoices>) => void] {
+/**
+ * The remembered choices. `openStyle` (from the way in, §4.5) is the style
+ * this card opens in; it is shown, not saved, until the reader picks a style.
+ */
+function useChoices(openStyle?: CardStyle): [CardChoices, (p: Partial<CardChoices>) => void] {
   const state = useQuranState();
-  const choices = useMemo(() => coerceCardChoices(state.prefs.cardEditor), [state.prefs.cardEditor]);
-  const set = (p: Partial<CardChoices>) => setQuranPrefs({ cardEditor: { ...choices, ...p } });
+  const [override, setOverride] = useState<CardStyle | undefined>(openStyle);
+  const saved = useMemo(() => coerceCardChoices(state.prefs.cardEditor), [state.prefs.cardEditor]);
+  const choices = useMemo(() => (override ? { ...saved, style: override } : saved), [saved, override]);
+  const set = (p: Partial<CardChoices>) => {
+    // Every other change is saved against what is remembered, so opening
+    // on Paper and moving the dim does not make Paper the remembered style.
+    if (p.style) setOverride(undefined);
+    setQuranPrefs({ cardEditor: { ...saved, ...p } });
+  };
   return [choices, set];
 }
 
@@ -101,11 +115,11 @@ export function CardEditorScreen({ route }: Props) {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const rtl = useLayoutRtl();
-  const bar = useVerticalBarInsets();
+  const [page0, setPage0] = useState<{ w: number; h: number } | null>(null);
   const screen = useResponsive();
   const quran = useQuranState();
   const editionId = useActiveEdition();
-  const [choices, setChoices] = useChoices();
+  const [choices, setChoices] = useChoices(route.params.style);
   const lang = i18n.language;
 
   // ── What the card says ──────────────────────────────────────────────
@@ -186,9 +200,12 @@ export function CardEditorScreen({ route }: Props) {
   const format: CardFormat = choices.format === 'auto' ? (screen.isWide && screen.isLandscape ? '16:9' : '9:16') : choices.format;
   const fmt = CARD_FORMATS[format];
   const wide = screen.isWide || screen.isLandscape;
-  const panelWidth = wide ? Math.min(380, screen.width * 0.4) : screen.width;
-  const boxW = (wide ? screen.width - panelWidth : screen.width) - 32;
-  const boxH = wide ? screen.height - 120 : screen.height * 0.55;
+  // The page's own size, as laid out (see LAYOUT above).
+  const pageW = page0?.w ?? screen.width;
+  const pageH = page0?.h ?? screen.height;
+  const panelWidth = wide ? Math.min(380, pageW * 0.4) : pageW;
+  const boxW = (wide ? pageW - panelWidth : pageW) - 32;
+  const boxH = wide ? pageH - 120 : pageH * 0.55;
   const scale = Math.min(boxW / fmt.w, boxH / fmt.h);
   const cardW = Math.max(1, Math.floor(fmt.w * scale));
   const cardH = Math.max(1, Math.floor(fmt.h * scale));
@@ -210,12 +227,14 @@ export function CardEditorScreen({ route }: Props) {
     () => recommendedCategories(subject.daily?.area, subject.daily?.scene),
     [subject.daily?.area, subject.daily?.scene],
   );
-  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>('recommended');
+  // From the reader there is no day's area, and no Recommended row (§4.5).
+  const hasRecommended = !!subject.daily;
+  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>(hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]);
   const inCategory = (c: BackgroundCategory | 'recommended'): GeneratedBackground[] =>
     c === 'recommended'
       ? recommended.flatMap(r => GENERATED_BACKGROUNDS.filter(b => b.category === r))
       : GENERATED_BACKGROUNDS.filter(b => b.category === c);
-  const [bgId, setBgId] = useState(() => inCategory('recommended')[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
+  const [bgId, setBgId] = useState(() => inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
   const bg = GENERATED_BACKGROUNDS.find(b => b.id === bgId) ?? GENERATED_BACKGROUNDS[0];
 
   // ── Readability (§5) ────────────────────────────────────────────────
@@ -267,10 +286,10 @@ export function CardEditorScreen({ route }: Props) {
 
   // ── Controls ────────────────────────────────────────────────────────
   const c = {
-    track: String(palette.border),
+    track: solidColor(palette, 'border'),
     fill: palette.accentSolid,
     thumb: palette.accentSolid,
-    shade: String(palette.muted),
+    shade: palette.mutedSolid,
     label: palette.mutedSolid,
   };
   const label = (key: string) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
@@ -287,7 +306,7 @@ export function CardEditorScreen({ route }: Props) {
   );
 
   const preview = (
-    <View style={[styles.preview, { width: wide ? undefined : screen.width }]}>
+    <View style={[styles.preview, { width: wide ? undefined : pageW }]}>
       {fit.measurer}
       {shown ? (
         <ScaledCard width={cardW} height={cardH} layout={layout}>
@@ -362,9 +381,12 @@ export function CardEditorScreen({ route }: Props) {
       <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices({ style: st }), st))}</View>
       {paper ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.paperNoDim')}</Text> : null}
 
+      {/* Paper has no picture: no background to choose (its note above says so). */}
+      {paper ? null : (
+      <>
       {label('dailyCard.background')}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {chip(category === 'recommended', t('dailyCard.recommended'), () => setCategory('recommended'))}
+        {hasRecommended ? chip(category === 'recommended', t('dailyCard.recommended'), () => setCategory('recommended')) : null}
         {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
@@ -382,6 +404,8 @@ export function CardEditorScreen({ route }: Props) {
           </Pressable>
         ))}
       </ScrollView>
+      </>
+      )}
 
       <View style={styles.between}>
         {label('dailyCard.tone')}
@@ -442,10 +466,16 @@ export function CardEditorScreen({ route }: Props) {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.bg }]}>
+    <View
+      style={[styles.root, { backgroundColor: palette.bg }]}
+      onLayout={e => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        if (!page0 || Math.abs(page0.w - w) > 0.5 || Math.abs(page0.h - h) > 0.5) setPage0({ w, h });
+      }}
+    >
       {/* The export is laid out here, behind the opaque editor: drawn at its full size, never seen. */}
       {job ? <CardExportStage job={job} onDone={onExported} /> : null}
-      <View style={[styles.root, { backgroundColor: palette.bg }, bar ?? null, wide ? styles.wide : null]}>
+      <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null]}>
       {wide ? (
         <>
           <View style={styles.previewWide}>{preview}</View>

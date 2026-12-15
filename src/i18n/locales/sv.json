@@ -3969,6 +3969,7 @@
     "saveToGallery": "Spara i galleriet",
     "saved": "Sparat i Bilder › Mihrab",
     "exporting": "Skapar bilden…",
-    "exportFailed": "Bilden kunde inte skapas. Försök igen."
+    "exportFailed": "Bilden kunde inte skapas. Försök igen.",
+    "makeCard": "Gör ett kort"
   }
 }

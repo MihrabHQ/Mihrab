@@ -62,7 +62,11 @@ describe('a hadith as a picture', () => {
     const modal = fs.readFileSync(path.join(__dirname, '..', 'src/screens/hadith/ShareHadithModal.tsx'), 'utf8');
     expect(modal).not.toMatch(/numberOfLines|ellipsizeMode|\.slice\(|substring/);
     const reader = fs.readFileSync(path.join(__dirname, '..', 'src/screens/hadith/HadithReaderScreen.tsx'), 'utf8');
-    expect(reader).toContain("Platform.OS !== 'web' && fitsACard(item)");
+    // The old picture only where it fits; with the card editor on, the editor
+    // makes it, and it never cuts either: it pages the explanation or says
+    // the text is too long (`decide`, `__tests__/dailyFit.test.ts`).
+    expect(reader).toContain("Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item))");
+    expect(reader).toMatch(/DAILY_CARDS\s*\?\s*navigation\.push\('CardEditor'/);
     expect(reader).toContain('lines={hadithCardLines(item, t)}');
   });
 });

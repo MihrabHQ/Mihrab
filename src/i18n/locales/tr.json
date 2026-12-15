@@ -3969,6 +3969,7 @@
     "saveToGallery": "Galeriye kaydet",
     "saved": "Resimler › Mihrab içine kaydedildi",
     "exporting": "Görsel hazırlanıyor…",
-    "exportFailed": "Görsel oluşturulamadı. Tekrar deneyin."
+    "exportFailed": "Görsel oluşturulamadı. Tekrar deneyin.",
+    "makeCard": "Kart oluştur"
   }
 }

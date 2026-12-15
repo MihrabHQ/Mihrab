@@ -3969,6 +3969,7 @@
     "saveToGallery": "保存到相册",
     "saved": "已保存到 图片 › Mihrab",
     "exporting": "正在生成图片…",
-    "exportFailed": "无法生成图片，请重试。"
+    "exportFailed": "无法生成图片，请重试。",
+    "makeCard": "制作卡片"
   }
 }

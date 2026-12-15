@@ -3969,6 +3969,7 @@
     "saveToGallery": "Simpan ke galeri",
     "saved": "Disimpan di Gambar › Mihrab",
     "exporting": "Membuat gambar…",
-    "exportFailed": "Gambar tidak dapat dibuat. Coba lagi."
+    "exportFailed": "Gambar tidak dapat dibuat. Coba lagi.",
+    "makeCard": "Buat kartu"
   }
 }
