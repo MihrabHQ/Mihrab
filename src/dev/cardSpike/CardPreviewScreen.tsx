@@ -18,6 +18,7 @@ import { cardArabic } from '../../daily/card/cardText';
 import type { FitResult } from '../../daily/card/fit';
 import { chooseTone, textBlock, type Box, type Layer, type ToneChoice } from '../../daily/card/readability';
 import { pagesOf, useCardFit } from '../../daily/card/useCardFit';
+import { paperGround } from '../../daily/card/paper';
 import { GENERATED_BACKGROUNDS } from '../../daily/generated';
 import { loadSurah } from '../../quran/quran';
 import { downloadRiwayah } from '../../quran/riwayahDownload';
@@ -39,6 +40,8 @@ type Case = {
   to: number;
   dim: number;
   tafsir?: string;
+  style?: 'atmospheric' | 'paper' | 'glass';
+  tone?: number;
 };
 
 // A tafsir long enough that it has to page (English Al-Mukhtasar's words on al-ʿAṣr, repeated for length).
@@ -55,6 +58,10 @@ const CASES: Case[] = [
   { name: 'indopak-11-paper', format: '1:1', bg: 11, riwayah: 'indopak', surah: 112, from: 1, to: 4, dim: 0 },
   { name: 'hafs-916-tafsir', format: '9:16', bg: 1, riwayah: 'hafs', surah: 103, from: 1, to: 3, dim: 0.35, tafsir: LONG_TAFSIR },
   { name: 'hafs-11-long', format: '1:1', bg: 6, riwayah: 'hafs', surah: 2, from: 255, to: 255, dim: 0.35 },
+  { name: 'paper-916-light', format: '9:16', bg: 0, riwayah: 'hafs', surah: 39, from: 53, to: 53, dim: 0, style: 'paper' },
+  { name: 'paper-45-dark', format: '4:5', bg: 0, riwayah: 'warsh', surah: 103, from: 1, to: 3, dim: 0, style: 'paper', tone: 1 },
+  { name: 'glass-916-dawn', format: '9:16', bg: 1, riwayah: 'hafs', surah: 94, from: 5, to: 6, dim: 0.45, style: 'glass' },
+  { name: 'glass-169-lattice', format: '16:9', bg: 10, riwayah: 'hafs', surah: 103, from: 1, to: 3, dim: 0.5, style: 'glass' },
   { name: 'hafs-916-pages', format: '9:16', bg: 3, riwayah: 'hafs', surah: 103, from: 1, to: 3, dim: 0.35, tafsir: `${LONG_TAFSIR} ${LONG_TAFSIR} ${LONG_TAFSIR}` },
 ];
 
@@ -82,7 +89,8 @@ function Page({ c, page, n, content, result, onReady }: { c: Case; page: number;
 
   useEffect(() => {
     if (!blocks || !block) return;
-    setChoice(chooseTone('auto', { bg, dim: c.dim, block, blurPx: 0, card: fmt }, layers));
+    const ground = c.style === 'paper' ? paperGround(c.tone ?? 0) : bg;
+    setChoice(chooseTone(c.tone ?? 'auto', { bg: ground, dim: c.style === 'paper' ? 0 : c.dim, block, blurPx: 0, card: fmt }, layers));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks]);
 
@@ -103,6 +111,7 @@ function Page({ c, page, n, content, result, onReady }: { c: Case; page: number;
         tone={choice?.tone ?? 1}
         inks={{ arabic: inkOf(blocks?.arabic), translation: inkOf(blocks?.translation), tafsir: inkOf(blocks?.tafsir) }}
         shadow={choice?.shadow}
+        style={c.style}
         content={content}
         type={type}
         block={block}

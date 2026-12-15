@@ -1773,6 +1773,23 @@ Folder `src/daily/card/`. Steps, one commit each:
 
    The scrim and vignette are `react-native-svg` gradients, and the
    grain is the bundled tile, repeated.
+   **Done 2026-12-15** (`CardView`'s `style`; `card/paper.ts`; the style
+   control in the editor; tests in `dailyCardView.test.tsx`; looked at in
+   the card preview on API 37):
+   - **Paper:** parchment `#f3ecdd` under dark text, obsidian `#16181d`
+     under light; a double hairline frame at 32 % ink; §5 measures the
+     flat ground (`paperGround`), so "Auto" is black on parchment. Dim and
+     blur are disabled with a line saying why.
+   - **Soft Glass:** the picture sharp; a rounded panel round every text,
+     credits included, holding the same picture blurred (the blur slider,
+     at least 12 px) under a veil of its scrim hue (the dim slider). §5
+     measures it as the dim at full strength over the text, which is what
+     it is. The panel is kept inside the card (it ran off the foot of a
+     16:9 card in the first preview).
+   - The corner accent is drawn when `accent` is set; the editor sets it
+     once the seasonal treatment (Eid, Laylat al-Qadr, "Seasonal
+     touches") is read on that screen, which needs the day's prayer
+     times: not yet wired.
 9. `export.ts`: a `CardView` laid out at **export pixels ÷ the device's
    pixel ratio** (so the capture is exactly 1080×1920 and the like; this
    is how `ShareMonthScreen` already gets its size, by layout and not by

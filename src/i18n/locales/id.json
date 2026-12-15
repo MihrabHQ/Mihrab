@@ -3959,6 +3959,11 @@
     "pageLabel": "Halaman {{n}} dari {{total}}",
     "tooLong": "Terlalu panjang untuk format ini. Coba yang lain.",
     "tafsirTooLong": "Tafsir ini terlalu panjang untuk kartu dengan format ini.",
-    "riwayahMissing": "Teks mushaf Anda tidak ada di perangkat ini, jadi kartu menampilkan Hafs."
+    "riwayahMissing": "Teks mushaf Anda tidak ada di perangkat ini, jadi kartu menampilkan Hafs.",
+    "style": "Gaya",
+    "styleAtmospheric": "Suasana",
+    "stylePaper": "Kertas",
+    "styleGlass": "Kaca lembut",
+    "paperNoDim": "Kertas tidak berfoto, jadi redup dan buram nonaktif. Geser warna teks untuk halaman gelap."
   }
 }

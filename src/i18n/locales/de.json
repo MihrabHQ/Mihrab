@@ -3959,6 +3959,11 @@
     "pageLabel": "Seite {{n}} von {{total}}",
     "tooLong": "Zu lang für dieses Format. Versuche ein anderes.",
     "tafsirTooLong": "Dieser Tafsir ist für eine Karte in diesem Format zu lang.",
-    "riwayahMissing": "Der Text deines Muṣḥaf ist nicht auf diesem Gerät, daher zeigt die Karte Ḥafṣ."
+    "riwayahMissing": "Der Text deines Muṣḥaf ist nicht auf diesem Gerät, daher zeigt die Karte Ḥafṣ.",
+    "style": "Stil",
+    "styleAtmospheric": "Atmosphärisch",
+    "stylePaper": "Papier",
+    "styleGlass": "Sanftes Glas",
+    "paperNoDim": "Papier hat kein Bild, daher sind Abdunkeln und Unschärfe aus. Für eine dunkle Seite den Textton verschieben."
   }
 }

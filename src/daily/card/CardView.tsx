@@ -36,7 +36,7 @@
  */
 import React, { useCallback, useRef } from 'react';
 import { Image, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
@@ -44,6 +44,8 @@ import { SURAH_HEADER_FONT, surahHeaderGlyph } from '../../quran/surahHeaderGlyp
 import { FONTS } from '../../theme/typography';
 import { GRAIN, INK, SCRIM_EDGE } from '../constants';
 import type { GeneratedBackground } from '../generated';
+import type { CardStyle } from '../types';
+import { PAPER } from './paper';
 import { START_TYPE, textRoom, type Line } from './fit';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
 import type { Box } from './readability';
@@ -104,6 +106,10 @@ export type CardViewProps = {
   onBlocks?: (blocks: CardBlocks) => void;
   /** For the fitting: the room the text has, how much it uses, and the tafsir's lines. */
   onMeasure?: (m: CardMeasure) => void;
+  /** §4.6: Atmospheric (default), Paper, or Soft Glass. */
+  style?: CardStyle;
+  /** The geometric corner accent on Paper: only on Eid and Laylat al-Qadr, with seasonal touches on (§4.6). */
+  accent?: boolean;
 };
 
 const DEFAULT_BLOCK: Box = { x: 0.08, y: 0.08, w: 0.84, h: 0.86 };
@@ -134,6 +140,34 @@ function Grain({ width, height, tile }: { width: number; height: number; tile: n
   );
 }
 
+/** Paper's seasonal corner accent: a small eight-pointed star in each corner, inside the frame. */
+function CornerAccents({ width, size, color }: { width: number; size: number; color: string }) {
+  const inset = 0.06 * width;
+  const star = (cx: number, cy: number) => {
+    const r = size / 2;
+    const sq = (rot: number) =>
+      [0, 1, 2, 3]
+        .map(k => {
+          const a = rot + (k * Math.PI) / 2;
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        })
+        .join(' ');
+    return [sq(0), sq(Math.PI / 4)];
+  };
+  const c = inset + size / 2;
+  const centres = [
+    [c, c],
+    [width - c, c],
+  ];
+  return (
+    <Svg style={StyleSheet.absoluteFill}>
+      {centres.flatMap(([x, y], i) =>
+        star(x, y).map((pts, j) => <Polygon key={`${i}-${j}`} points={pts} fill="none" stroke={color} strokeWidth={Math.max(1, size / 40)} />),
+      )}
+    </Svg>
+  );
+}
+
 function grey(tone: number, ink: number): string {
   const v = Math.round(Math.max(0, Math.min(1, tone)) * 255);
   return `rgba(${v},${v},${v},${ink})`;
@@ -154,6 +188,8 @@ type Area = { x: number; y: number; w: number; h: number };
 export function CardView(props: CardViewProps) {
   const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure } = props;
   const type = props.type ?? START_TYPE;
+  const style: CardStyle = props.style ?? 'atmospheric';
+  const paperDark = tone >= 0.5;
   const block = props.block ?? DEFAULT_BLOCK;
   const inks = { arabic: INK.arabic, translation: INK.translation, tafsir: INK.tafsir, credits: INK.credits, ...props.inks };
   const k = width / exportWidth; // export px → layout points
@@ -222,14 +258,38 @@ export function CardView(props: CardViewProps) {
   );
   const inner = Math.min(1, Math.hypot((block.w / 2) * width, (block.h / 2) * height) / far);
 
+  // The picture, at the card's size, placed at (x, y): the whole card, or
+  // the Soft Glass panel's window onto it.
+  const drawBackground = (x: number, y: number, blurPx: number) =>
+    background.kind === 'generated' ? (
+      <View style={{ position: 'absolute', left: x, top: y, width, height }}>
+        <GeneratedBackgroundView bg={background.bg} width={width} height={height} />
+      </View>
+    ) : (
+      <Image source={background.source} style={{ position: 'absolute', left: x, top: y, width, height }} blurRadius={blurPx > 0 ? u(blurPx) : 0} resizeMode="cover" />
+    );
+  // The Soft Glass panel: the text block and a margin round it, kept inside
+  // the card (in 16:9 the credits sit near the foot, and the panel ran off
+  // the edge in the first preview). The text is inside the column, which is
+  // inside these bounds, so the panel still covers all of it.
+  const pad = 0.03 * Math.min(width, height);
+  const edge = 0.02 * Math.min(width, height);
+  const px0 = Math.max(edge, block.x * width - pad);
+  const py0 = Math.max(edge, block.y * height - pad);
+  const px1 = Math.min(width - edge, (block.x + block.w) * width + pad);
+  const py1 = Math.min(height - edge, (block.y + block.h) * height + pad);
+  const panel = { x: px0, y: py0, w: px1 - px0, h: py1 - py0 };
+
   return (
     <View style={{ width, height, overflow: 'hidden', backgroundColor: '#000' }} collapsable={false}>
-      {background.kind === 'generated' ? (
-        <GeneratedBackgroundView bg={background.bg} width={width} height={height} />
+      {style === 'paper' ? (
+        // Paper: no photo; the ground is parchment under dark text and
+        // obsidian under light (the tone slider's side picks it, §4.6).
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: paperDark ? PAPER.obsidian : PAPER.parchment }]} />
       ) : (
-        <Image source={background.source} style={{ position: 'absolute', width, height }} blurRadius={blur > 0 ? u(blur) : 0} resizeMode="cover" />
+        drawBackground(0, 0, style === 'glass' ? 0 : blur)
       )}
-      {dim > 0 ? (
+      {style === 'atmospheric' && dim > 0 ? (
         <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
           <Defs>
             <RadialGradient id="scrim" cx={cx * width} cy={cy * height} rx={far} ry={far} fx={cx * width} fy={cy * height} gradientUnits="userSpaceOnUse">
@@ -240,6 +300,40 @@ export function CardView(props: CardViewProps) {
           </Defs>
           <Rect x={0} y={0} width={width} height={height} fill="url(#scrim)" />
         </Svg>
+      ) : null}
+      {style === 'glass' ? (
+        // Soft Glass: the picture stays sharp; behind the text, a frosted
+        // panel: the same picture, blurred (the blur slider) under a veil
+        // of its own dark hue (the dim slider). The panel covers every text,
+        // credits included, so §5 measures it as the dim at full strength.
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: panel.x,
+            top: panel.y,
+            width: panel.w,
+            height: panel.h,
+            borderRadius: u(36),
+            overflow: 'hidden',
+            borderWidth: Math.max(1, u(2)),
+            borderColor: tone > 0.5 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)',
+          }}
+        >
+          {drawBackground(-panel.x, -panel.y, Math.max(blur, 12))}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: scrimColor, opacity: dim }]} />
+        </View>
+      ) : null}
+      {style === 'paper' ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          {[0.035, 0.047].map(f => (
+            <View
+              key={f}
+              style={{ position: 'absolute', left: f * width, right: f * width, top: f * width, bottom: f * width, borderWidth: Math.max(1, u(2)), borderColor: color(0.32) }}
+            />
+          ))}
+          {props.accent ? <CornerAccents width={width} size={u(64)} color={color(0.32)} /> : null}
+        </View>
       ) : null}
       <Grain width={width} height={height} tile={u(GRAIN.tile)} />
 

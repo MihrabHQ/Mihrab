@@ -3959,6 +3959,11 @@
     "pageLabel": "Sida {{n}} av {{total}}",
     "tooLong": "För långt för det här formatet. Prova ett annat.",
     "tafsirTooLong": "Den här tafsiren är för lång för ett kort i det här formatet.",
-    "riwayahMissing": "Texten för din muṣḥaf finns inte på enheten, så kortet visar Ḥafṣ."
+    "riwayahMissing": "Texten för din muṣḥaf finns inte på enheten, så kortet visar Ḥafṣ.",
+    "style": "Stil",
+    "styleAtmospheric": "Stämning",
+    "stylePaper": "Papper",
+    "styleGlass": "Mjukt glas",
+    "paperNoDim": "Papper har ingen bild, så dämpning och oskärpa är av. Flytta tonen för en mörk sida."
   }
 }

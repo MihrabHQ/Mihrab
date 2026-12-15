@@ -109,3 +109,46 @@ describe('the rest of the card', () => {
     expect(root.findAll(n => n.type === Text && flat(n).fontFamily === 'SurahNames')).toHaveLength(0);
   });
 });
+
+import { GeneratedBackgroundView } from '../src/daily/card/GeneratedBackgroundView';
+import { paperGround, PAPER } from '../src/daily/card/paper';
+import { chooseTone, luminanceOf } from '../src/daily/card/readability';
+
+describe('the three styles (§4.6)', () => {
+  function renderStyle(style: 'atmospheric' | 'paper' | 'glass', tone = 1) {
+    let r!: ReturnType<typeof create>;
+    act(() => {
+      r = create(
+        <CardView width={360} height={640} exportWidth={1080} background={{ kind: 'generated', bg: GENERATED_BACKGROUNDS[0] }} dim={0.35} blur={0} tone={tone} content={content} style={style} />,
+      );
+    });
+    return r.root;
+  }
+
+  it('Atmospheric draws the picture full-bleed', () => {
+    expect(renderStyle('atmospheric').findAllByType(GeneratedBackgroundView)).toHaveLength(1);
+  });
+
+  it('Paper draws no picture: parchment under dark text, obsidian under light, inside a double frame', () => {
+    const dark = renderStyle('paper', 0);
+    expect(dark.findAllByType(GeneratedBackgroundView)).toHaveLength(0);
+    expect(dark.findAll(n => flat(n).backgroundColor === PAPER.parchment).length).toBeGreaterThan(0);
+    expect(dark.findAll(n => flat(n).borderWidth != null && flat(n).left != null && n.type === View)).toHaveLength(2);
+    const light = renderStyle('paper', 1);
+    expect(light.findAll(n => flat(n).backgroundColor === PAPER.obsidian).length).toBeGreaterThan(0);
+  });
+
+  it('Soft Glass keeps the picture sharp and draws it again, frosted, in the panel behind the text', () => {
+    expect(renderStyle('glass').findAllByType(GeneratedBackgroundView)).toHaveLength(2);
+  });
+
+  it('measures Paper as its own ground: auto is black on parchment, and a light tone reads on obsidian', () => {
+    const block = { x: 0.1, y: 0.2, w: 0.8, h: 0.6 };
+    const layers = [{ box: block, ink: 0.88, min: 4.5 }];
+    const card = { w: 1080, h: 1920 };
+    expect(chooseTone('auto', { bg: paperGround(0), dim: 0, block, blurPx: 0, card }, layers).tone).toBe(0);
+    expect(chooseTone(0.9, { bg: paperGround(0.9), dim: 0, block, blurPx: 0, card }, layers)).toMatchObject({ tone: 0.9, moved: false });
+    expect(luminanceOf(PAPER.parchment)).toBeGreaterThan(0.8);
+    expect(luminanceOf(PAPER.obsidian)).toBeLessThan(0.02);
+  });
+});

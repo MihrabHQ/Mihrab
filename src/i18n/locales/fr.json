@@ -3962,6 +3962,11 @@
     "pageLabel": "Page {{n}} sur {{total}}",
     "tooLong": "Trop long pour ce format. Essayez-en un autre.",
     "tafsirTooLong": "Ce tafsir est trop long pour une carte dans ce format.",
-    "riwayahMissing": "Le texte de votre muṣḥaf n’est pas sur cet appareil : la carte affiche Ḥafṣ."
+    "riwayahMissing": "Le texte de votre muṣḥaf n’est pas sur cet appareil : la carte affiche Ḥafṣ.",
+    "style": "Style",
+    "styleAtmospheric": "Atmosphère",
+    "stylePaper": "Papier",
+    "styleGlass": "Verre doux",
+    "paperNoDim": "Le papier n’a pas d’image : assombrir et flou sont désactivés. Déplacez la teinte pour une page sombre."
   }
 }

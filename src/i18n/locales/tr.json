@@ -3959,6 +3959,11 @@
     "pageLabel": "Sayfa {{n}} / {{total}}",
     "tooLong": "Bu biçim için çok uzun. Başka birini deneyin.",
     "tafsirTooLong": "Bu tefsir bu biçimdeki bir kart için çok uzun.",
-    "riwayahMissing": "Mushafınızın metni bu cihazda yok, bu yüzden kart Hafs gösteriyor."
+    "riwayahMissing": "Mushafınızın metni bu cihazda yok, bu yüzden kart Hafs gösteriyor.",
+    "style": "Stil",
+    "styleAtmospheric": "Atmosfer",
+    "stylePaper": "Kâğıt",
+    "styleGlass": "Yumuşak cam",
+    "paperNoDim": "Kâğıtta resim yok, bu yüzden karartma ve bulanıklık kapalı. Koyu sayfa için metin tonunu kaydırın."
   }
 }

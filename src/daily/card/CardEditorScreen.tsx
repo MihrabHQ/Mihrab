@@ -47,17 +47,23 @@ import { FONTS } from '../../theme/typography';
 import { BLUR_MAX, CARD_FORMATS, CONTRAST, DIM_MAX, INK, type CardFormat } from '../constants';
 import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
-import { coerceCardChoices, type CardChoices, type CardSubject } from '../types';
+import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
 import { loadAyahCardText, loadHadithCardText } from './cardText';
 import { CardView, type CardBlocks, type CardContent } from './CardView';
 import { cardCredits } from './credits';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
+import { paperGround } from './paper';
 import { chooseTone, readableTones, textBlock, type Box, type Layer } from './readability';
 import { pagesOf, useCardFit } from './useCardFit';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
 const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
+const STYLES: [CardStyle, string][] = [
+  ['atmospheric', 'dailyCard.styleAtmospheric'],
+  ['paper', 'dailyCard.stylePaper'],
+  ['glass', 'dailyCard.styleGlass'],
+];
 const RTL_LANGS = new Set(['ar', 'ur', 'fa', 'he', 'ps', 'ku']);
 
 /** The unreadable parts of the tone track, as [from, to] stretches, from the readable tones (steps of 1/50). */
@@ -214,7 +220,14 @@ export function CardEditorScreen({ route }: Props) {
   if (blocks?.tafsir) layers.push({ box: blocks.tafsir, ink: INK.tafsir, min: CONTRAST.body });
   if (blocks) layers.push({ box: blocks.credits, ink: INK.credits, min: CONTRAST.body });
   const block: Box | undefined = blocks ? textBlock(layers.map(l => l.box)) : undefined;
-  const scene = block ? { bg, dim: choices.dim, block, blurPx: 0, card: fmt } : null;
+  // Paper has no picture: §5 measures its flat ground, picked by the side of the tone (§4.6).
+  const paper = choices.style === 'paper';
+  const paperSide = choices.tone === 'auto' ? 0 : choices.tone;
+  const scene = block
+    ? paper
+      ? { bg: paperGround(paperSide), dim: 0, block, blurPx: 0, card: fmt }
+      : { bg, dim: choices.dim, block, blurPx: 0, card: fmt }
+    : null;
   const tone = scene ? chooseTone(choices.tone, scene, layers) : null;
   const readable = scene ? readableTones(scene, layers) : [];
   const inkOf = (box: Box | null | undefined) => (box && tone ? tone.inks[layers.findIndex(l => l.box === box)] : undefined);
@@ -254,6 +267,7 @@ export function CardEditorScreen({ route }: Props) {
           tone={tone?.tone ?? 1}
           inks={{ arabic: inkOf(blocks?.arabic), translation: inkOf(blocks?.translation), tafsir: inkOf(blocks?.tafsir) }}
           shadow={tone?.shadow}
+          style={choices.style}
           content={shown}
           type={fit.result && fit.result.kind !== 'tooLong' ? fit.result.type : undefined}
           block={block}
@@ -283,6 +297,10 @@ export function CardEditorScreen({ route }: Props) {
     <ScrollView style={{ width: wide ? panelWidth : undefined }} contentContainerStyle={styles.panel}>
       {label('dailyCard.format')}
       <View style={styles.row}>{FORMATS.map(f => chip(format === f, f, () => setChoices({ format: f })))}</View>
+
+      {label('dailyCard.style')}
+      <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices({ style: st }), st))}</View>
+      {paper ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.paperNoDim')}</Text> : null}
 
       {label('dailyCard.background')}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
@@ -333,6 +351,7 @@ export function CardEditorScreen({ route }: Props) {
         accessibilityLabel={t('dailyCard.dim')}
         valueText={v => `${Math.round(v * DIM_MAX * 100)} %`}
         colors={c}
+        disabled={paper}
       />
 
       {label('dailyCard.blur')}
