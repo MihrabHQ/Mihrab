@@ -19,6 +19,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { cycleOrder } from '../src/daily/cycle';
 import { DAILY_AREAS, DAILY_IDS, dailyHadithId, dailyIndex, dayNumber } from '../src/hadith/daily';
 
 const FIXTURE = path.join(__dirname, 'fixtures', 'dailyCycle400.json');
@@ -69,5 +70,18 @@ describe('the cycle after its move', () => {
     const first = cycle * rec.ids.length;
     const seen = new Set(Array.from({ length: rec.ids.length }, (_, i) => dailyIndex(first + i, rec.ids.length, rec.areas)));
     expect(seen.size).toBe(rec.ids.length);
+  });
+
+  it('keeps two lists of one length apart: each gets the order of its own areas', () => {
+    // The hadith's list and the ayah's share the cycle. With one length and
+    // different areas, asking for one and then the other must not hand the
+    // second the first one's remembered order.
+    const a = Array.from({ length: 30 }, (_, i) => String(i % 3));
+    const b = Array.from({ length: 30 }, (_, i) => String(Math.floor(i / 10)));
+    const alone = { a: [...cycleOrder(5, 30, [...a])], b: [...cycleOrder(5, 30, [...b])] };
+    expect(alone.a).not.toEqual(alone.b);
+    expect([...cycleOrder(5, 30, a)]).toEqual(alone.a);
+    expect([...cycleOrder(5, 30, b)]).toEqual(alone.b);
+    expect([...cycleOrder(5, 30, a)]).toEqual(alone.a);
   });
 });
