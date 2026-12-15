@@ -450,7 +450,7 @@ source, as recorded in `docs/data-sources.md`:
 |---|---|
 | **QuranEnc** editions (`source: 'quranenc'`) | "Source: QuranEnc.com", the translation's name, and **the version** the app read. QuranEnc's conditions also include no modification and keeping the transcript information. |
 | **Tanzil** editions (via alquran.cloud, CC BY 3.0) | the translator, and "Tanzil Project". The licence requires attribution and verbatim copies. |
-| **HadeethEnc** | "Source: HadeethEnc.com". The terms are written into `docs/data-sources.md` in Phase F before anything ships, as QuranEnc's are. |
+| **HadeethEnc** | "Source: HadeethEnc.com" and the version read (the pack's retrieval date). The terms are in `docs/data-sources.md` (recorded 2026-12-15). |
 | Quran.com tafsir corpus | the edition's name and author, as listed in About |
 
 **Verbatim means verbatim:**
@@ -1287,6 +1287,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
 | D40 | Where it is tested | **decided:** correctness on the Android emulator and iOS simulators, headless; real devices only for the speed checks, in one pass at the end of Phases C and G |
 | D41 | The ayah mark on a card in a downloaded face | **decided:** the face's own medallion (U+06DD + number via `printedMarkText`), as the printed page draws it; Ḥafṣ in the bundled face keeps `ayahMark()` |
+| D42 | A hadith whose explanation is too long for a card | **decided:** offered in its own section of the review; picked, its card has no explanation toggle. Only 55 pass both caps, so without this the list would be short |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1735,12 +1736,31 @@ Folder `src/daily/card/`. Steps, one commit each:
 1. Record HadeethEnc's stated terms in `docs/data-sources.md`. Confirm
    what `HadithOfDayCard` shows when the day's hadith is missing in the
    reader's language, and keep that behaviour for the card.
+   **Terms recorded 2026-12-15.** They ask for the version to be named
+   when a translation is republished, which §3 had not provided for: the
+   hadith credit line now carries the pack's retrieval date, the version
+   the API offered ("Source: HadeethEnc.com · 2026-11-25", `hencVersion`).
 2. Extend `scripts/hadith/daily-list.js`: draw candidates from the whole
    "Agreed upon" list (`src/hadith/agreed.json`), apply the word caps in
    each app language that has the hadith (the 13 `henc.all.<lang>.json`
    packs from `data-hadith-v1`), then the existing topic rule. Write the
    review document in §1.4's shape, with each exclusion and its cause and
    the languages each candidate exists in.
+   **Done 2026-12-15, as a separate script**,
+   `scripts/hadith/daily-card-candidates.js` → `docs/hadith/daily-card-review.md`
+   and `scripts/hadith/daily-card-draft.json`. Changing `daily-list.js`'s
+   rule now would fail its build on today's picks (72 of them no longer
+   fit), so the shipped list stays as it is until STOP 3; then
+   `daily-list.js` takes the caps as its rule. Measured on the
+   2026-11-25 packs:
+   - 1,243 "Agreed upon"; 234 through the topic rule;
+   - **55** fit one card with their explanation in every language that has
+     them (16 in all 13); of today's 104 picks, 32;
+   - **36 more** fit without their explanation (D42), 20 of them picks;
+   - 52 of today's picks fit no card in some language; the review lists
+     each with every cause.
+   55 is under the 60–90 §6 expected, which is why D42 offers the second
+   group rather than leaving the list short.
 3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
 4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;
    credits; "Make a card" on `HadithOfDayCard`.

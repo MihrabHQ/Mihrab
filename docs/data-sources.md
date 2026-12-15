@@ -1100,3 +1100,25 @@ storage there).
 | The ontology of concepts | Not in the repository; only on the website | A published data file |
 | Tarteel's library (QUL): word-by-word in ten more languages, mutashābihāt, themes, topics | Every resource page says "Licence: Not yet confirmed", and a download needs an account | A licence stated on the resource's page |
 | `mustafa0x/quran-morphology` (Arabic-script fork with fixes) | No licence on the fork | Useful as a reference for the Arabic terms only; do not ship its files |
+
+## HadeethEnc — the terms a shared card must meet (recorded 2026-12-15)
+
+The hadith packs (`scripts/hadith/build-packs.js`) are HadeethEnc.com's
+translations, explanations, grades and topics, republished unmodified.
+A daily card shared outside the app republishes them again, so the card
+must meet HadeethEnc's own conditions, read on 2026-12-15 from the
+"Terms and Policies" of <https://hadeethenc.com/en> and the API's overview
+(<https://documenter.getpostman.com/view/5211979/TVev3j7q>):
+
+| Condition (HadeethEnc's) | How the card meets it |
+|---|---|
+| No modification, addition or deletion of the content | The text is drawn exactly as the pack holds it. A hadith whose translation or explanation does not fit one card is not a candidate (docs/daily-cards-plan.md §6); nothing is shortened to fit |
+| Clearly refer to the publisher and source (HadeethEnc.com) | "Source: HadeethEnc.com" on every hadith card and in its shared text (`src/daily/card/credits.ts`) |
+| Mention the version number when republishing a translation | The pack's retrieval date, which is the version the API offered (`hencVersion` in `src/hadith/library.ts`), after the source: "Source: HadeethEnc.com · 2026-11-25" |
+| Keep the translation's version information with it | The same line, on the card and in the shared text |
+| Notify HadeethEnc of any note on a translation | A process matter: notes go to HadeethEnc, never into the text |
+| Keep to the latest version | The packs are rebuilt and replaced as before (`packUpdates.ts`); a card reads whatever pack the device holds |
+| No inappropriate advertisements beside the content; translations stay free | The app has no advertising and nothing behind a paywall |
+
+The same shape of terms governs QuranEnc's translations (same publisher,
+IslamHouse), which the cards meet the same way (`quranencVersions.ts`).

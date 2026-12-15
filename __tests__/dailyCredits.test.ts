@@ -82,6 +82,10 @@ describe('every combination', () => {
       `Source: ${HADEETHENC_SITE}`,
     ]);
     expect(cardCredits({ kind: 'hadith', reference: 'Riyad as-Salihin 12', grade: null }, { language: 'en' })).toHaveLength(2);
+    // HadeethEnc's terms: name the version republished.
+    expect(cardCredits({ kind: 'hadith', reference: 'Sahih Muslim 2564', grade: null, version: '2026-11-25' }, { language: 'en' })[1]).toBe(
+      `Source: ${HADEETHENC_SITE} · 2026-11-25`,
+    );
   });
 
   it('writes a single ayah without a range', () => {

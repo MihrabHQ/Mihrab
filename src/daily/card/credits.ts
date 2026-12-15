@@ -13,6 +13,7 @@
  *   tafsir           its name, its language where it is not the app's, and
  *                    Tanzil's or QuranEnc's line where it comes from them
  *   hadith           collection and number, grade, "Source: HadeethEnc.com"
+ *                    and the version read, as HadeethEnc's terms ask
  *   video            the reciter; with word highlighting, quran-align (its
  *                    licence, CC BY 4.0, requires it)
  *
@@ -61,6 +62,8 @@ export type HadithCredits = Common & {
   reference: string;
   /** The grade as the app shows it, or null where there is none. */
   grade: string | null;
+  /** HadeethEnc's version of the text shown (`hencVersion`): its terms ask that it be named. */
+  version?: string | null;
 };
 
 export type CreditsInput = AyahCredits | HadithCredits;
@@ -116,7 +119,8 @@ export function cardCredits(input: CreditsInput, opts: Options = {}): string[] {
     if (input.tafsir) lines.push(tafsirLine(input.tafsir, t, language));
   } else {
     lines.push(input.grade ? `${input.reference} · ${input.grade}` : input.reference);
-    lines.push(t('dailyCard.creditSource', { site: HADEETHENC_SITE }));
+    const source = t('dailyCard.creditSource', { site: HADEETHENC_SITE });
+    lines.push(input.version ? `${source} · ${input.version}` : source);
   }
   if (input.reciter) lines.push(t('dailyCard.creditRecitation', { name: input.reciter }));
   if (input.reciter && input.wordTimings) lines.push(t('dailyCard.creditWordTimings', { source: QURAN_ALIGN_CREDIT }));

@@ -72,7 +72,7 @@ const EXCLUDE = [
 ];
 // daily-rule:end
 
-function candidates(agreedIds, en, tree) {
+function candidates(agreedIds, en, tree, longest = LONGEST) {
   const parent = new Map(tree.items.map(r => [r[0], r[1]]));
   const name = new Map(tree.items.map(r => [r[0], r[2]]));
   const under = (id, set) => {
@@ -85,7 +85,7 @@ function candidates(agreedIds, en, tree) {
   const out = [];
   for (const id of agreedIds) {
     const e = byId.get(id);
-    if (!e || typeof e.h !== 'string' || e.h.length > LONGEST) continue;
+    if (!e || typeof e.h !== 'string' || e.h.length > longest) continue;
     const tags = Array.isArray(e.c) ? e.c : [];
     if (tags.some(t => under(t, exclude))) continue;
     if (!tags.some(t => under(t, include))) continue;

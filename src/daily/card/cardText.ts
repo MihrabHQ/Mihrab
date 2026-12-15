@@ -22,7 +22,7 @@ import { loadSurah } from '../../quran/quran';
 import { meaningSpan } from '../../quran/riwayahAudio';
 import { riwayahAyahText } from '../../quran/riwayahData';
 import type { RiwayahId } from '../../quran/riwayat';
-import { loadItem } from '../../hadith/library';
+import { hencVersion, loadItem } from '../../hadith/library';
 
 const MARKS = /[ً-ٰٟۖ-ۭ]/g;
 const BASMALAH = 'بسم الله الرحمن الرحيم';
@@ -79,6 +79,8 @@ export type HadithCardText = {
   explanation: string | null;
   attribution: string | null;
   grade: string | null;
+  /** The HadeethEnc version the translation (or, with none, the Arabic) was read at. */
+  version: string | null;
 };
 
 export async function loadAyahCardText(opts: {
@@ -116,6 +118,7 @@ export async function loadHadithCardText(id: string, appLang: string): Promise<H
     explanation: item.explanation ?? null,
     attribution: item.attribution ?? null,
     grade: item.grade ?? null,
+    version: item.source === 'hadeethenc' ? await hencVersion(item.textLang ?? 'ar') : null,
   };
 }
 

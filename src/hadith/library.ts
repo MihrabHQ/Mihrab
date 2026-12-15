@@ -117,6 +117,20 @@ async function indexOf(keys: PackKey[]): Promise<Map<string, HencEntry>> {
   return out;
 }
 
+/**
+ * The version of a language's HadeethEnc text on this device: the date its
+ * pack was read from the API (`build-packs.js` writes it into every pack).
+ * HadeethEnc asks that the version be named wherever a translation is
+ * republished, which a shared daily card is (docs/data-sources.md). Null
+ * when the language's whole pack is not on the device.
+ */
+export async function hencVersion(lang: string): Promise<string | null> {
+  const key = hencPackKey(WHOLE_PACK, lang);
+  if (!readyPackKeys().includes(key)) return null;
+  const pack = await loadPack<HencPack>(key);
+  return pack?.retrieved ?? null;
+}
+
 export function hencIndex(appLang: string): Promise<HencIndex> {
   const langs = packLangs(appLang);
   const keys = langs.map(readyHencKeys);
