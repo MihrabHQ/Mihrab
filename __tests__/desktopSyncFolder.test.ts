@@ -16,12 +16,13 @@ import path from 'path';
 type Handler = (event: unknown, ...args: unknown[]) => unknown;
 const mockHandlers = new Map<string, Handler>();
 let mockUserData = '';
+let mockPicked: string[] = [];
 
 jest.mock(
   'electron',
   () => ({
     app: { getPath: () => mockUserData, isPackaged: false },
-    dialog: {},
+    dialog: { showOpenDialog: async () => ({ canceled: mockPicked.length === 0, filePaths: mockPicked }) },
     powerSaveBlocker: {},
     ipcMain: { handle: (name: string, fn: Handler) => mockHandlers.set(name, fn), on: () => {} },
     safeStorage: {
@@ -123,5 +124,55 @@ describe('the sync folder', () => {
     await call('sync:write', via, NAME, '{"a":1}');
     expect(fs.readFileSync(path.join(shared, NAME), 'utf8')).toBe('{"a":1}');
     expect(await call('sync:read', via, NAME)).toBe('{"a":1}');
+  });
+});
+
+describe('a file chosen by hand', () => {
+  it('is refused past the limit without being read, and says so in a form that crosses IPC', async () => {
+    const film = path.join(outside, 'film.mp4');
+    // Sparse: the size without the bytes, so the test costs no disk.
+    fs.closeSync(fs.openSync(film, 'w'));
+    fs.truncateSync(film, 33 * 1024 * 1024);
+    mockPicked = [film];
+    const readFile = jest.spyOn(fs.promises, 'readFile');
+    try {
+      expect(await call('sync:pickFile')).toEqual({ tooLarge: true, size: 33 * 1024 * 1024 });
+      expect(readFile).not.toHaveBeenCalled();
+    } finally {
+      readFile.mockRestore();
+      mockPicked = [];
+    }
+  });
+
+  it('is read when it fits', async () => {
+    const backup = path.join(outside, 'backup.json');
+    fs.writeFileSync(backup, '{"ok":true}');
+    mockPicked = [backup];
+    try {
+      expect(await call('sync:pickFile')).toEqual({ name: 'backup.json', base64: Buffer.from('{"ok":true}').toString('base64') });
+    } finally {
+      mockPicked = [];
+    }
+  });
+});
+
+
+describe('the app side of the desktop picker', () => {
+  it('turns the main process\'s "too large" into the phones\' too_large rejection', async () => {
+    jest.resetModules();
+    jest.doMock('../desktop/web/shims/desktop', () => ({
+      desktop: () => ({ syncFolder: { pickFile: async () => ({ tooLarge: true, size: 34_000_000 }) } }),
+    }));
+    const { SyncFolder } = require('../desktop/web/native/syncFolder');
+    await expect(SyncFolder.pickFile()).rejects.toMatchObject({ code: 'too_large' });
+  });
+
+  it('passes a file that fits straight through', async () => {
+    jest.resetModules();
+    jest.doMock('../desktop/web/shims/desktop', () => ({
+      desktop: () => ({ syncFolder: { pickFile: async () => ({ name: 'a.json', base64: 'e30=' }) } }),
+    }));
+    const { SyncFolder } = require('../desktop/web/native/syncFolder');
+    expect(await SyncFolder.pickFile()).toEqual({ name: 'a.json', base64: 'e30=' });
   });
 });

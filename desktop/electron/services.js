@@ -147,6 +147,9 @@ function entry(handle, name) {
   return file;
 }
 
+/** A file chosen by hand: the phones' limit (SyncFolderModule.kt, SyncFolder.swift). */
+const MAX_PICKED_BYTES = 32 * 1024 * 1024;
+
 /** Where the platform has it, open refuses a link at the last step (ELOOP). */
 const NOFOLLOW = fs.constants.O_NOFOLLOW ?? 0;
 
@@ -312,7 +315,14 @@ function register(getWindow) {
       filters: fileFilters('.json'),
     });
     if (canceled || !filePaths[0]) return null;
+    // The size before the read, as the phones do: a mis-click on a film
+    // is not read into memory to find out it is too large (security
+    // review follow-up, Dec 2026). Returned, not thrown: an error's
+    // `code` does not survive IPC, and the app words this case itself.
+    const { size } = await fsp.stat(filePaths[0]);
+    if (size > MAX_PICKED_BYTES) return { tooLarge: true, size };
     const buf = await fsp.readFile(filePaths[0]);
+    if (buf.length > MAX_PICKED_BYTES) return { tooLarge: true, size: buf.length };
     return { name: path.basename(filePaths[0]), base64: buf.toString('base64') };
   });
 }

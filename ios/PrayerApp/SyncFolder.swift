@@ -85,6 +85,20 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
    */
   private static let maxPickedBytes = 32 * 1024 * 1024
 
+  /// Up to `max` bytes of the file, or nil when it holds more. Never holds
+  /// more than `max` + one chunk, whatever the file's reported size says.
+  static func readAtMost(_ url: URL, _ max: Int) throws -> Data? {
+    let handle = try FileHandle(forReadingFrom: url)
+    defer { try? handle.close() }
+    var out = Data()
+    while true {
+      guard let chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty else { break }
+      out.append(chunk)
+      if out.count > max { return nil }
+    }
+    return out
+  }
+
   /// Handle for "the app's own Documents directory".
   private static let appFolderHandle = "app:documents"
 
@@ -240,9 +254,16 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     do {
-      let data = try Data(contentsOf: url)
-      guard data.count <= Self.maxPickedBytes else {
-        waiting.reject("too_large", "that file is \(data.count) bytes", nil)
+      // The size before the read, then a read that stops one byte past the
+      // limit: `Data(contentsOf:)` took the whole file into memory BEFORE
+      // the size was looked at, so the film this is here to stop could
+      // still exhaust memory on the way (security review follow-up, Dec 2026).
+      if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > Self.maxPickedBytes {
+        waiting.reject("too_large", "that file is \(size) bytes", nil)
+        return
+      }
+      guard let data = try Self.readAtMost(url, Self.maxPickedBytes) else {
+        waiting.reject("too_large", "that file is over \(Self.maxPickedBytes) bytes", nil)
         return
       }
       waiting.resolve([

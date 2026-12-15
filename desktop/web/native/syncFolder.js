@@ -21,5 +21,15 @@ export const SyncFolder = {
   read: async (handle, name) => need().read(handle, name),
   write: async (handle, name, contents) => need().write(handle, name, contents),
   remove: async (handle, name) => need().remove(handle, name),
-  pickFile: async () => need().pickFile(),
+  // The main process says "too large" as a result (an error's `code` does
+  // not cross IPC); the app expects the phones' `too_large` rejection.
+  pickFile: async () => {
+    const picked = await need().pickFile();
+    if (picked && picked.tooLarge) {
+      const e = new Error(`that file is ${picked.size} bytes`);
+      e.code = 'too_large';
+      throw e;
+    }
+    return picked;
+  },
 };

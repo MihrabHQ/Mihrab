@@ -294,15 +294,21 @@ class SyncFolderModule(private val reactContext: ReactApplicationContext) :
       return
     }
     try {
-      val bytes = resolver.openInputStream(uri)?.use { it.readBytes() }
-      if (bytes == null) {
+      // Only to keep a mis-tap on a film from taking the process down with
+      // it. Ten times the size of the largest muṣḥaf this can accept.
+      //
+      // Read no further than the limit: `readBytes()` took the whole file
+      // into memory BEFORE the size was looked at, so the film it was there
+      // to stop could still exhaust memory on the way (security review
+      // follow-up, Dec 2026).
+      val stream = resolver.openInputStream(uri)
+      if (stream == null) {
         promise.reject("unreadable", "could not open that file")
         return
       }
-      // Only to keep a mis-tap on a film from taking the process down with
-      // it. Ten times the size of the largest muṣḥaf this can accept.
-      if (bytes.size > MAX_PICKED_BYTES) {
-        promise.reject("too_large", "that file is ${bytes.size} bytes")
+      val bytes = stream.use { readAtMost(it, MAX_PICKED_BYTES) }
+      if (bytes == null) {
+        promise.reject("too_large", "that file is over $MAX_PICKED_BYTES bytes")
         return
       }
       val out = Arguments.createMap()
@@ -880,6 +886,25 @@ class SyncFolderModule(private val reactContext: ReactApplicationContext) :
      * how it says no.
      */
     private const val MAX_PICKED_BYTES = 32 * 1024 * 1024
+
+    /**
+     * Up to `max` bytes of the stream, or null when it holds more. Reads in
+     * chunks and stops one byte past the limit, so nothing larger than the
+     * limit is ever held.
+     */
+    internal fun readAtMost(input: java.io.InputStream, max: Int): ByteArray? {
+      val out = java.io.ByteArrayOutputStream()
+      val chunk = ByteArray(64 * 1024)
+      var total = 0L
+      while (true) {
+        val n = input.read(chunk)
+        if (n < 0) break
+        total += n
+        if (total > max) return null
+        out.write(chunk, 0, n)
+      }
+      return out.toByteArray()
+    }
 
     /** What the file is. Providers may still choose their own extension. */
     private const val MIME = "application/json"

@@ -250,3 +250,37 @@ describe('an archive that claims or hides a great size (security review, Dec 202
     expect(unzip(entry('a.json', strToU8(text), 3))).toMatchObject({ ok: true, text });
   });
 });
+
+describe('one size policy, whatever the form (security review follow-up, Dec 2026)', () => {
+  const { MAX_INFLATED_BYTES } = require('../src/quran/mushafFile');
+  /** One STORED entry: the bytes as they are, the sizes as given. */
+  function stored(name: string, raw: Uint8Array): Uint8Array {
+    const nameBytes = strToU8(name);
+    const out = new Uint8Array(30 + nameBytes.length + raw.length);
+    const v = new DataView(out.buffer);
+    v.setUint32(0, 0x04034b50, true);
+    v.setUint16(8, 0, true);
+    v.setUint32(18, raw.length, true);
+    v.setUint32(22, raw.length, true);
+    v.setUint16(26, nameBytes.length, true);
+    out.set(nameBytes, 30);
+    out.set(raw, 30 + nameBytes.length);
+    return out;
+  }
+
+  it('refuses a stored entry past the limit', () => {
+    const big = stored('a.json', new Uint8Array(MAX_INFLATED_BYTES + 1).fill(0x20));
+    expect(unzipFirstJson(big)).toMatchObject({ ok: false, key: 'quran.riwayahTooLarge' });
+  });
+
+  it('refuses a plain file past the limit', () => {
+    const big = new Uint8Array(MAX_INFLATED_BYTES + 1).fill(0x20);
+    expect(mushafTextFromFile('a.json', big)).toMatchObject({ ok: false, key: 'quran.riwayahTooLarge' });
+  });
+
+  it('still reads a stored entry and a plain file at the limit', () => {
+    const atLimit = new Uint8Array(MAX_INFLATED_BYTES).fill(0x20);
+    expect(unzipFirstJson(stored('a.json', atLimit))).toMatchObject({ ok: true });
+    expect(mushafTextFromFile('a.json', atLimit)).toMatchObject({ ok: true });
+  });
+});

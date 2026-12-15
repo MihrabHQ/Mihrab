@@ -137,6 +137,10 @@ export function unzipFirstJson(bytes: Uint8Array): MushafFileResult {
     if (/\.json$/i.test(name) && !name.endsWith('/')) {
       const data = bytes.subarray(dataStart, dataStart + compressed);
       if (method === METHOD_STORED) {
+        // Stored, not compressed: the bytes are already all here, but the
+        // size policy is one policy, whatever the entry's method
+        // (security review follow-up, Dec 2026).
+        if (compressed > MAX_INFLATED_BYTES || data.length > MAX_INFLATED_BYTES) return tooLarge(name);
         return { ok: true, text: utf8Decode(data), from: name };
       }
       if (method !== METHOD_DEFLATE) {
@@ -199,5 +203,7 @@ export function mushafTextFromFile(
   // really a zip is commoner than it sounds, and the reverse costs nothing
   // to allow.
   if (looksLikeZip(bytes)) return unzipFirstJson(bytes);
+  // A plain file is held to the same size as what a zip may inflate to.
+  if (bytes.length > MAX_INFLATED_BYTES) return tooLarge(name);
   return { ok: true, text: utf8Decode(bytes), from: name };
 }
