@@ -373,19 +373,55 @@ jobs:
           gh release edit desktop-preview --prerelease --latest=false \
             --notes "Installers for testing the Windows and Linux app, built from $(git rev-parse --short HEAD) on $(date -u +%Y-%m-%d). Install and remove with one command: see [desktop/README.md](https://github.com/MihrabHQ/Mihrab/blob/main/desktop/README.md)."
 
-  # winget: the release's installers proposed to microsoft/winget-pkgs as
-  # MihrabHQ.Mihrab, after winget itself has installed, started and removed
-  # them (winget.yml). Scoop needs nothing from here: MihrabHQ/scoop-bucket
-  # follows the releases on its own, hourly.
-  winget:
+  # The channels that follow a release in repositories of their own, started
+  # the moment the installers are attached rather than left to their
+  # schedules: MihrabHQ/packages (apt, dnf, zypper, pacman), MihrabHQ/scoop-
+  # bucket and MihrabHQ.github.io (Mihrab Web). Each is "hourly", and GitHub
+  # runs a busy schedule when it gets to it: on 15 December 2026 all three
+  # still served the release before, and the repositories the one before
+  # that, sixteen hours on. Their own schedules stay, as the second chance.
+  #
+  # Every leg of `build` has attached its installers by the time this runs,
+  # so the release they read is complete. The token is the automation App's,
+  # for those three repositories only; an App not installed on them is a
+  # warning naming the fix, never a failed release.
+  #
+  # winget: the Store's package (`winget install 9N43KNMJHBWV`) is the way
+  # in. MihrabHQ.Mihrab was proposed to microsoft/winget-pkgs from 2.42.0 to
+  # 2.45.0 and never merged, so it is no longer proposed.
+  downstream:
     needs: build
     if: github.ref_type == 'tag' && vars.DESKTOP_RELEASE == 'true'
-    uses: ./.github/workflows/winget.yml
-    with:
-      version: ${{ github.ref_name }}
-      submit: true
-    secrets:
-      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The App's token, for the three repositories
+        id: apptoken
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
+          owner: MihrabHQ
+          repositories: packages,scoop-bucket,MihrabHQ.github.io
+      - name: Start them
+        env:
+          GH_TOKEN: ${{ steps.apptoken.outputs.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::no token for MihrabHQ/packages, scoop-bucket and MihrabHQ.github.io: add them to the mihrab-automation App's repositories (Organization settings > GitHub Apps). Their hourly schedules will still pick the release up."
+            exit 0
+          fi
+          for target in packages:publish.yml scoop-bucket:update.yml MihrabHQ.github.io:publish.yml; do
+            repo="MihrabHQ/${target%%:*}"
+            workflow="${target#*:}"
+            if gh workflow run "$workflow" -R "$repo"; then
+              echo "started $repo $workflow"
+            else
+              echo "::warning::could not start $repo $workflow: its schedule will pick the release up"
+            fi
+          done
+          exit 0
 
   # The package managers' way in, proved on the files this run built: the apt,
   # dnf and pacman repositories and the AUR recipe exactly as MihrabHQ/packages

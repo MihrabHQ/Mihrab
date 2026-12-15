@@ -400,12 +400,21 @@ person here: the Microsoft Store submission. What a `v*` tag sets going:
 | Channel | How it gets the release | When |
 |---|---|---|
 | GitHub release | `.github/workflows/desktop.yml` builds on real Windows and Linux runners, launches and installs each package, and attaches `Mihrab-X.Y.Z-win-{x64,arm64}.exe`, `-linux-{x86_64,arm64}.AppImage`, `-linux-{amd64,arm64}.deb` and `-linux-{x86_64,aarch64}.rpm` to the release `release.sh` publishes | about 40 minutes after the tag |
-| apt, dnf, zypper, pacman | `MihrabHQ/packages` (`publish.yml`, hourly) takes the deb and rpm from the latest release, builds the repositories with that tag's `desktop/packaging/`, signs them and serves them at mihrabhq.github.io/packages | within the hour after the installers |
+| apt, dnf, zypper, pacman | `MihrabHQ/packages` (`publish.yml`), started by the tag's Desktop run once the installers are attached, and hourly as a second chance, takes the deb and rpm from the latest release, builds the repositories with that tag's `desktop/packaging/`, signs them and serves them at mihrabhq.github.io/packages | minutes after the installers |
 | AUR `mihrab-bin` | the same run, once `AUR_SSH_KEY` is set there — not yet: there is no AUR account | — |
 | Microsoft Store | **by hand**, like Play. The release fetches the tag's `.appx` packages (x64 and arm64) and `whats-new-{en,sv,ar}.txt` into `~/Downloads/mihrab-store-<version>` once the Desktop run is green, and its summary names the files; upload them in Partner Center as a new submission | once the Desktop run is green, then certification |
-| Scoop | `MihrabHQ/scoop-bucket` (`update.yml`, hourly) points `bucket/mihrab.json` at the latest release once its `.exe` installers are attached, installs, starts and removes it on x64 and Arm64 Windows runners, and pushes only then | within the hour after the installers |
-| winget `MihrabHQ.Mihrab` | `.github/workflows/winget.yml`, called by the tag's Desktop run after the installers are attached: manifests (`desktop/packaging/winget/`) validated and installed with winget, then a pull request to `microsoft/winget-pkgs` from the fork of the `WINGET_TOKEN` account. Microsoft's validation and a moderator merge it | the PR right after the installers; live after Microsoft merges it, usually days. `winget install 9N43KNMJHBWV` (the Store's package) needs nothing |
-| Mihrab Web | `MihrabHQ.github.io` (`publish.yml`, hourly) builds the web app from the latest release's tag, reusing the Qur'an files it already serves, fetches the Hadith packs from `data-hadith-v1` (reusing those it already serves when their SHA-256 matches), and writes the tag to `version.txt` | within the hour after the release |
+| Scoop | `MihrabHQ/scoop-bucket` (`update.yml`), started by the tag's Desktop run once the installers are attached, and hourly as a second chance, points `bucket/mihrab.json` at the latest release once its `.exe` installers are attached, installs, starts and removes it on x64 and Arm64 Windows runners, and pushes only then | minutes after the installers |
+| winget | the Store's package: `winget install 9N43KNMJHBWV` installs and updates from the Microsoft Store, so it follows the Store submission. (`MihrabHQ.Mihrab` was proposed to microsoft/winget-pkgs from 2.42.0 to 2.45.0, never merged, and is no longer proposed.) | with the Store |
+| Mihrab Web | `MihrabHQ.github.io` (`publish.yml`), started by the tag's Desktop run once the installers are attached, and hourly as a second chance, builds the web app from the latest release's tag, reusing the Qur'an files it already serves, fetches the Hadith packs from `data-hadith-v1` (reusing those it already serves when their SHA-256 matches), and writes the tag to `version.txt` | minutes after the installers |
+
+**Started, not waited for.** "Hourly" is GitHub's word, not its promise: a
+busy schedule runs when it gets to it, and on 15 December 2026 the
+repositories, Scoop and the web all still served earlier releases many hours
+on. So the tag's Desktop run starts all three itself (`downstream` in
+`desktop.yml`) with the mihrab-automation App's token. That App has to be
+installed on MihrabHQ/packages, MihrabHQ/scoop-bucket and
+MihrabHQ.github.io (Organization settings › GitHub Apps); without it the job
+warns and the schedules are the only way in, as before.
 
 The installers are attached only while the repository variable
 `DESKTOP_RELEASE` is `true` (Settings → Secrets and variables → Actions →

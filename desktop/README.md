@@ -37,20 +37,16 @@ anyway), and nothing updates it. The ways round that, besides the Store:
 - **Scoop** — [MihrabHQ/scoop-bucket](https://github.com/MihrabHQ/scoop-bucket).
   Scoop unpacks the app from the installer instead of running it (no
   SmartScreen), and `scoop update` updates it. The bucket follows the
-  releases by itself: hourly, a newer release with its installers attached is
+  releases: the tag's Desktop run starts it the moment the installers are
+  attached (the `downstream` job in `desktop.yml`), and it also runs hourly
+  as a second chance. A newer release with its installers attached is
   installed, started and removed on x64 and Arm64 Windows runners there, and
   only then pushed.
-- **winget** — `winget install 9N43KNMJHBWV` is the Store's package.
-  `MihrabHQ.Mihrab`, the installer itself, is proposed to
-  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) by
-  `.github/workflows/winget.yml` on every release tag (called from
-  `desktop.yml` once the installers are attached): manifests from
-  `packaging/winget/make-manifests.js`, validated, installed, started and
-  removed with winget on a Windows runner, then a pull request from the fork
-  of the account whose token is the `WINGET_TOKEN` secret
-  (`packaging/winget/submit.sh`). Without the secret the run checks the
-  manifests and says it did not submit; Actions → winget → Run workflow does
-  the same for any released version.
+- **winget** — `winget install 9N43KNMJHBWV`, the Store's own package, which
+  Microsoft keeps up to date with the Store. The installer was proposed to
+  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) as
+  `MihrabHQ.Mihrab` from 2.42.0 to 2.45.0; none of those pull requests was
+  merged, and it is no longer proposed.
 
 ## Linux package managers
 
