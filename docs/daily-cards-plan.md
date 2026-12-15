@@ -1606,6 +1606,15 @@ STOP 1. A fallback is not needed: an empty or missing list makes
    (`skyMoods.ts`), four gradients and two quiet patterns, each drawn
    with `react-native-svg` (already a dependency) and each with a
    computed `lum` grid and `scrim`.
+   **Done 2026-12-15**: the skies are the realistic track's moods
+   (night → night, dawn and sunset → dawn, morning → fields, midday → sea,
+   golden → mountains); indigo, sea, green and sand grounds; an eight-fold
+   lattice at 14–16 % over ink and over paper (textures). Drawn by
+   `card/GeneratedBackgroundView.tsx`. A pattern's measured cells
+   alternate ground and line, so a text always meets both extremes.
+   `__tests__/dailyGenerated.test.ts` holds every one readable undimmed
+   and at the strongest dim, in every format.
+
 8. **Pairing.** `src/daily/pairing.ts`, with
    `__tests__/dailyBackgrounds.test.ts` (licence gate, budget, hashes of
    the committed files, tiers, pairing coverage).
