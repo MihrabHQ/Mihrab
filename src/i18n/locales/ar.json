@@ -3982,5 +3982,13 @@
     "errorNeedsDownload": "لا يوجد اتصال، وهذه التلاوة غير محمّلة.",
     "hifzAll": "كل مراجعة اليوم",
     "recent": "استُمع إليه مؤخرًا"
+  },
+  "dailyCard": {
+    "creditReading": "الرواية: {{name}}",
+    "creditScript": "الخط: {{name}}",
+    "creditSource": "المصدر: {{site}}",
+    "creditTafsir": "التفسير: {{name}}",
+    "creditRecitation": "التلاوة: {{name}}",
+    "creditWordTimings": "توقيت الكلمات: {{source}}"
   }
 }

@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "Keine Verbindung, und diese Rezitation ist nicht heruntergeladen.",
     "hifzAll": "Alles, was heute zu wiederholen ist",
     "recent": "Zuletzt gehört"
+  },
+  "dailyCard": {
+    "creditReading": "Lesart: {{name}}",
+    "creditScript": "Schrift: {{name}}",
+    "creditSource": "Quelle: {{site}}",
+    "creditTafsir": "Tafsir: {{name}}",
+    "creditRecitation": "Rezitation: {{name}}",
+    "creditWordTimings": "Wortzeiten: {{source}}"
   }
 }

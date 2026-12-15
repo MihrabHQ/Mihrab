@@ -24,27 +24,15 @@ import { QURAN_TRANSLATIONS, QURAN_TRANSLITERATIONS } from '../../../quran/trans
 import { TEXT_SOURCES } from '../../../quran/textSources';
 import { transliterationCorrectionCount } from '../../../quran/transliterationCorrections';
 import { TAFSIR_EDITIONS } from '../../../quran/tafsir';
+import { QURANENC_VERSIONS } from '../../../quran/quranencVersions';
 
 /**
  * The counts and the QuranEnc versions come from the registries, so a
  * new edition is credited the day it is added. QuranEnc asks that the
- * version read be named: these are the versions the editions were checked
- * against when they were added (2026-11-05), the same text the app reads
- * live, since the API serves its current revision.
+ * version read be named (`quranencVersions.ts`).
  */
 const TANZIL_TRANSLATIONS = QURAN_TRANSLATIONS.filter(e => !e.source || e.source === 'tanzil');
 const QURANENC_TRANSLATIONS = QURAN_TRANSLATIONS.filter(e => e.source === 'quranenc');
-const QURANENC_VERSIONS: Record<string, string> = {
-  english_rwwad: '1.0.20',
-  swedish_rwwad: '1.0.2',
-  hindi_omari: '1.1.5',
-  french_rashid: '1.0.3',
-  spanish_montada_eu: '1.0.1',
-  german_rwwad: '1.0.16',
-  indonesian_affairs: '1.0.1',
-  indonesian_complex: '1.0.1',
-  chinese_makin: '1.0.2',
-};
 const QURANCOM_TAFSIR = TAFSIR_EDITIONS.filter(e => !e.source || e.source === 'quran.com');
 const TANZIL_TAFSIR = TAFSIR_EDITIONS.filter(e => e.source === 'tanzil');
 

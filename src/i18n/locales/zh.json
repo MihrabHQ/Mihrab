@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "没有网络连接，且此诵读尚未下载。",
     "hifzAll": "今日全部复习",
     "recent": "最近播放"
+  },
+  "dailyCard": {
+    "creditReading": "诵读传统：{{name}}",
+    "creditScript": "字体：{{name}}",
+    "creditSource": "来源：{{site}}",
+    "creditTafsir": "经注：{{name}}",
+    "creditRecitation": "诵读：{{name}}",
+    "creditWordTimings": "逐词时间：{{source}}"
   }
 }

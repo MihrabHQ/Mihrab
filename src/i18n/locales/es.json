@@ -3927,5 +3927,13 @@
     "errorNeedsDownload": "Sin conexión, y esta recitación no está descargada.",
     "hifzAll": "Todo el repaso de hoy",
     "recent": "Escuchado recientemente"
+  },
+  "dailyCard": {
+    "creditReading": "Tradición de lectura: {{name}}",
+    "creditScript": "Escritura: {{name}}",
+    "creditSource": "Fuente: {{site}}",
+    "creditTafsir": "Tafsir: {{name}}",
+    "creditRecitation": "Recitación: {{name}}",
+    "creditWordTimings": "Tiempos de las palabras: {{source}}"
   }
 }

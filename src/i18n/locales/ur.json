@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "کنکشن نہیں ہے، اور یہ تلاوت ڈاؤن لوڈ نہیں ہے۔",
     "hifzAll": "آج کی پوری منزل",
     "recent": "حال ہی میں سنا گیا"
+  },
+  "dailyCard": {
+    "creditReading": "روایت: {{name}}",
+    "creditScript": "رسم الخط: {{name}}",
+    "creditSource": "ماخذ: {{site}}",
+    "creditTafsir": "تفسیر: {{name}}",
+    "creditRecitation": "تلاوت: {{name}}",
+    "creditWordTimings": "الفاظ کا وقت: {{source}}"
   }
 }

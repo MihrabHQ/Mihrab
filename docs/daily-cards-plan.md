@@ -1647,6 +1647,14 @@ Folder `src/daily/card/`. Steps, one commit each:
    reach of a text count as behind it.
 2. `credits.ts`: the credit lines for any combination, with
    `__tests__/dailyCredits.test.ts`.
+   **Done 2026-12-15.** The reading line uses the app's own name for the
+   riwāyah (`quran.riwayahWarsh`: "Warsh"), labelled "Reading tradition:",
+   and IndoPak is "Script: IndoPak", since it is Ḥafṣ in another script.
+   QuranEnc's versions moved to `src/quran/quranencVersions.ts`, which
+   Settings → About now reads too, so the two cannot disagree; a test
+   fails if a QuranEnc edition is added without one. Tafsir in another
+   language than the app's is followed by that language's own name
+   (`languageLabel`).
 3. `cardText.ts`: loads the subject's Arabic with `riwayahAyahText` /
    the bundled text exactly as `AyahActionSheet` does, the translation
    and the tafsir over `meaningSpan`, and the hadith's text from

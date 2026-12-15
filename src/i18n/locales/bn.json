@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "সংযোগ নেই, আর এই তিলাওয়াত ডাউনলোড করা নেই।",
     "hifzAll": "আজকের সব পুনরাবৃত্তি",
     "recent": "সম্প্রতি শোনা"
+  },
+  "dailyCard": {
+    "creditReading": "রিওয়ায়াত: {{name}}",
+    "creditScript": "লিপি: {{name}}",
+    "creditSource": "সূত্র: {{site}}",
+    "creditTafsir": "তাফসীর: {{name}}",
+    "creditRecitation": "তিলাওয়াত: {{name}}",
+    "creditWordTimings": "শব্দের সময়: {{source}}"
   }
 }

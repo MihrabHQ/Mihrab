@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "Ingen anslutning, och den här recitationen är inte nedladdad.",
     "hifzAll": "All dagens repetition",
     "recent": "Nyligen spelat"
+  },
+  "dailyCard": {
+    "creditReading": "Läsart: {{name}}",
+    "creditScript": "Skrift: {{name}}",
+    "creditSource": "Källa: {{site}}",
+    "creditTafsir": "Tafsir: {{name}}",
+    "creditRecitation": "Recitation: {{name}}",
+    "creditWordTimings": "Ordtider: {{source}}"
   }
 }

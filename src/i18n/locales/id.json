@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "Tidak ada koneksi, dan tilawah ini belum diunduh.",
     "hifzAll": "Semua murajaah hari ini",
     "recent": "Baru saja didengar"
+  },
+  "dailyCard": {
+    "creditReading": "Riwayat: {{name}}",
+    "creditScript": "Tulisan: {{name}}",
+    "creditSource": "Sumber: {{site}}",
+    "creditTafsir": "Tafsir: {{name}}",
+    "creditRecitation": "Tilawah: {{name}}",
+    "creditWordTimings": "Waktu kata: {{source}}"
   }
 }

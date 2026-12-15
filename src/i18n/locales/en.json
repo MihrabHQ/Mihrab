@@ -3924,5 +3924,13 @@
     "errorNeedsDownload": "No connection, and this recitation is not downloaded.",
     "hifzAll": "All of today's revision",
     "recent": "Recently played"
+  },
+  "dailyCard": {
+    "creditReading": "Reading tradition: {{name}}",
+    "creditScript": "Script: {{name}}",
+    "creditSource": "Source: {{site}}",
+    "creditTafsir": "Tafsir: {{name}}",
+    "creditRecitation": "Recitation: {{name}}",
+    "creditWordTimings": "Word timings: {{source}}"
   }
 }

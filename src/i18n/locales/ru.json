@@ -4033,5 +4033,13 @@
     "errorNeedsDownload": "Нет соединения, и это чтение не загружено.",
     "hifzAll": "Всё повторение на сегодня",
     "recent": "Недавно прослушанное"
+  },
+  "dailyCard": {
+    "creditReading": "Традиция чтения: {{name}}",
+    "creditScript": "Начертание: {{name}}",
+    "creditSource": "Источник: {{site}}",
+    "creditTafsir": "Тафсир: {{name}}",
+    "creditRecitation": "Чтение: {{name}}",
+    "creditWordTimings": "Тайминг слов: {{source}}"
   }
 }
