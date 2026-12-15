@@ -306,9 +306,6 @@ jest.mock('react-native-blob-util', () => {
       config: jest.fn(() => ({
         fetch: jest.fn(async () => ({ info: () => ({ status: 200 }) })),
       })),
-      // iOS only on a device; `unprotectedStore.ts` keeps a plain copy only
-      // when this succeeds.
-      ios: { excludeFromBackupKey: jest.fn(async () => undefined) },
     },
     __files: files,
   };

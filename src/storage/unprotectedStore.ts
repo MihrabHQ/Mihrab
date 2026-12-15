@@ -27,6 +27,8 @@
  */
 import { Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { nativeModule } from '../native/nativeModule';
+import NativeSyncFolder from '../native/specs/NativeSyncFolder';
 import { quiet } from '../utils/quiet';
 
 function folder(): string {
@@ -78,19 +80,25 @@ export async function unprotectedSet(key: string, value: string): Promise<void> 
   }
 }
 
-/** Mark a file as not for backup. False when that could not be done. */
+/**
+ * Mark a file as not for backup, and know that it took. False when the
+ * file does not say it is excluded afterwards, or when nothing can ask.
+ *
+ * The native side sets the mark and then reads it back from the file
+ * (`SyncFolder.swift`, `excludeFromBackup`). Until this the answer was the
+ * library call's: a call that resolved was taken as a file that was
+ * excluded (security review follow-up, December 2026). A build without the
+ * native method has no way to know, and is answered false: the copy is not
+ * kept.
+ */
 async function excludedFromBackup(path: string): Promise<boolean> {
-  const ios = (ReactNativeBlobUtil as { ios?: { excludeFromBackupKey?: (p: string) => Promise<unknown> } }).ios;
-  if (typeof ios?.excludeFromBackupKey !== 'function') return false;
+  // Through `nativeModule`, as every caller of a contract goes: a method
+  // only iOS implements is not handed to Android at all.
+  const check: ((p: string) => Promise<boolean>) | undefined = nativeModule(NativeSyncFolder, 'SyncFolder')?.excludeFromBackup;
+  if (typeof check !== 'function') return false;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      // The library makes a URL of "file://" + this and asks nothing of
-      // the result: a path it cannot parse (a space) gave it no URL, no
-      // error, and a success that had done nothing; a "%" in a name was
-      // decoded into another file's name. Each segment is escaped, so the
-      // URL names exactly the file on disk.
-      await ios.excludeFromBackupKey(path.split('/').map(encodeURIComponent).join('/'));
-      return true;
+      if ((await check(path)) === true) return true;
     } catch (quietError) {
       quiet('storage/unprotectedStore', quietError);
     }

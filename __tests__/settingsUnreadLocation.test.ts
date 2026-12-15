@@ -15,6 +15,11 @@ import {
 } from '../src/settings/storage';
 import { applyLocationProviders } from '../src/settings/locationProviders';
 import type { LocationPreset } from '../src/settings/types';
+
+// The plain fallback on iOS (the platform under Jest) is kept only once the
+// file says it is out of the backup (unprotectedStore.ts): the native check,
+// stood in where `nativeModule()` looks for it under Jest.
+require('react-native').NativeModules.SyncFolder = { excludeFromBackup: jest.fn(async () => true) };
 const Enc = require('../src/native/SecureStore');
 
 const KEY = 'prayerapp.settings.v1';

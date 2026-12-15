@@ -24,6 +24,11 @@ import {
 import { loadSettings, saveSettings } from '../src/settings/storage';
 import { DEFAULT_SETTINGS, type LocationPreset } from '../src/settings/types';
 
+// The plain fallback on iOS (the platform under Jest) is kept only once the
+// file says it is out of the backup (unprotectedStore.ts): the native check,
+// stood in where `nativeModule()` looks for it under Jest.
+require('react-native').NativeModules.SyncFolder = { excludeFromBackup: jest.fn(async () => true) };
+
 const SECURE_KEY = 'prayerapp.location.v1';
 const FALLBACK_KEY = 'prayerapp.location.fallback.v1';
 const FALLBACK_FILE = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/unprotected/${encodeURIComponent(FALLBACK_KEY)}`;

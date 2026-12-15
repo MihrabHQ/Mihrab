@@ -283,6 +283,36 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
   }
 
   /// Whether a folder chosen earlier can still be reached.
+  /**
+   Mark a file as not for backup, and say whether the file now SAYS so.
+
+   The plain copy of an ordinary record is kept only out of the backup
+   (`unprotectedStore.ts`). The mark used to be set through a library call
+   whose success was taken as the answer; the file itself is now asked,
+   with the cached value thrown away first so the answer is the file's and
+   not the URL's memory of what was just set (security review follow-up,
+   December 2026). Never rejects: any failure is `false`, and false means
+   the copy is not kept.
+   */
+  @objc(excludeFromBackup:resolver:rejecter:)
+  func excludeFromBackup(
+    _ path: String,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    var url = URL(fileURLWithPath: path)
+    do {
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try url.setResourceValues(values)
+      url.removeAllCachedResourceValues()
+      let read = try url.resourceValues(forKeys: [.isExcludedFromBackupKey])
+      resolve(read.isExcludedFromBackup == true)
+    } catch {
+      resolve(false)
+    }
+  }
+
   @objc(hasAccess:resolver:rejecter:)
   func hasAccess(
     _ handle: NSString,

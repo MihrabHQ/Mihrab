@@ -57,6 +57,7 @@ export const ANDROID_ONLY: Record<string, readonly string[]> = {
 /** Methods only iOS implements, by module. Hidden on Android. */
 export const IOS_ONLY: Record<string, readonly string[]> = {
   MihrabRecite: ['requestPermission'],
+  SyncFolder: ['excludeFromBackup'],
   BackgroundLocation: ['requestAlways', 'takePending', 'finish'],
   PrayerWidget: ['setWidgetHighlightDynamic', 'setIosWidgetHighlightAppearance'],
 };

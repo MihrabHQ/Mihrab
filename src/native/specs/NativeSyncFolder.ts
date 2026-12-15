@@ -17,6 +17,13 @@ export interface Spec extends TurboModule {
   read(handle: string, name: string): Promise<string | null>;
   write(handle: string, name: string, contents: string): Promise<void>;
   remove(handle: string, name: string): Promise<void>;
+  /**
+   * iOS: mark a file in the app's own container as not for backup, then
+   * read the mark back; true only when the file says it is excluded.
+   * iOS only (`nativeModule.ts`, IOS_ONLY): Android keeps files out of
+   * backups by its backup rules, not by a mark on each file.
+   */
+  excludeFromBackup?: (path: string) => Promise<boolean>;
 }
 
 export default TurboModuleRegistry.get<Spec>('SyncFolder');

@@ -54,6 +54,11 @@ RCT_EXPORT_MODULE(SyncFolder)
   [self remove:handle name:name resolver:resolve rejecter:reject];
 }
 
+- (void)excludeFromBackup:(NSString *)path resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  [self excludeFromBackup:path resolver:resolve rejecter:reject];
+}
+
 // Not on this platform (the contract is one for all of them): saveFile.
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params
