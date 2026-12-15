@@ -196,7 +196,13 @@ that fixed the same bug in playback (#83, `src/quran/riwayahAudio.ts`):
    `end` takes the later half of a split, so the unit keeps its last
    words.
 2. **The reader's ayat → what is shown beside them:** the union of
-   `meaningSpan(r, s, a)` over every ayah in that range. This is the
+   `meaningSpan(r, s, a)` over every ayah in that range. `meaningSpan`
+   is already exported from `riwayahAudio.ts` (added in `bea1fab6`,
+   2026-12-14) and is what the ayah sheet's translation uses today
+   (`AyahActionSheet.tsx`). It is `hafsSpan` plus al-Fātiḥah's one case:
+   both the Madani and the Basri maps record 1:1 as Ḥafṣ `[1, 2]`, and
+   `meaningSpan` trims that to `[2, 2]`. Use it as it is, with no wrapper
+   and no second table. This is the
    Ḥafṣ span that the translation and tafsir are keyed by. Where a
    riwāyah ayah **merges** two Ḥafṣ ayat and only one of them was in the
    unit, the card shows the whole riwāyah ayah, and the translation and
@@ -442,6 +448,19 @@ It uses the app's responsive layout (`src/responsive`):
   Keyboard: Escape closes, ⌘/Ctrl-S saves, ⌘/Ctrl-C copies the image
   where the platform can.
 - Rotating, or resizing the window, keeps every choice.
+- **The iPhone vertical bar (iPhone Duo, AGENTS.md §8).** The editor
+  draws the card edge to edge, so the navigators' default padding does
+  not cover it:
+  - It takes the bar's side only, through `useVerticalBarInsets()`, never
+    `Math.max(insets.left, insets.right)` on both sides.
+  - The landscape side panel and the editor's own buttons sit clear of
+    the bar's column, not under it.
+  - Every bar-specific value is `vbar ? <new> : <what the shared layout
+    does>`, and no shared padding or width is retuned for the Duo.
+  - **The bar never reaches the exported image or video.** Exports are
+    laid out at their fixed pixel size, independent of the screen and
+    its insets. A test renders an export with a bar present and with none,
+    and compares them byte for byte.
 
 ### 4.3 Text on the card
 
@@ -697,6 +716,23 @@ previewed live in the editor and exported as an MP4.
   the highlight colour. The encoder shows that copy **only inside the
   current word's rectangle**, so the word changes colour exactly as it
   does in the reader.
+- **The clip rectangle is padded**, so no mark is cut mid-highlight:
+  - **Vertically**, the whole line box plus a pad above and below for
+    tall and deep marks (maddah, shaddah with its vowel, kasrah under a
+    descender). The pad is measured from the face's own ascent and
+    descent, not a fixed number of pixels.
+  - **Horizontally**, a few pixels of bleed on each side for swashes and
+    marks that overhang the word's advance.
+  - **The pad never reaches a neighbour.** The highlight copy has every
+    word in the highlight colour, so any pad over a neighbouring word
+    would recolour it. Each pad therefore stops at the midpoint between
+    the active word and the word beside it on the same line. Vertically,
+    it stops at the midpoint to the line above or below. Within those
+    limits it takes the full bleed.
+  - A test renders the words with the deepest and tallest marks in each
+    supported face. It checks that no ink pixel of the active word falls
+    outside its padded rectangle, and that no ink pixel of any other word
+    falls inside it.
 - A 10-ayah video is therefore about 10–12 captures (twice that with
   highlighting), plus one for the credits block, which is static over
   the whole video. Highlighting never means one capture per word.
@@ -814,7 +850,15 @@ locale keys.
 - §5's test matrix passes, and the credits test passes.
 - Every pick × language × format fits, or pages, or is marked.
 - Exports are checked on the Pixel 10 Pro, the Pixel 2 (blur speed) and
-  the iPhone.
+  the iPhone 13.
+- **The editor is checked on the iPhone Duo simulator (iOS 27.1)**, in
+  portrait and in landscape with the side panel (AGENTS.md §8):
+  - nothing sits under the vertical bar's column;
+  - the bar costs its width once, on its own side;
+  - the export is identical with and without the bar.
+
+  `__tests__/verticalBarIsDuoOnly.test.ts` stays green. Each commit that
+  touches the editor says whether it was checked on the Duo.
 
 ### D — Desktop and Web export
 **Files:** an offscreen-window capture IPC in `desktop/electron/`, the
@@ -863,6 +907,8 @@ download-manager entries, and the picker's "offer this tier" sheet.
 - The reciter picker offers only the card's riwāyah.
 - Exports meet §8.5's targets on the Pixel 10 Pro, the Pixel 2 and the
   iPhone 13.
+- The video editor's preview and scrub bar are checked on the iPhone Duo
+  simulator (iOS 27.1) in both orientations, as for Phase C.
 - The F-Droid flavour builds with the Media3 additions.
 - Desktop/Web either export MP4, or WebM labelled as such, or do not
   offer video.
