@@ -1298,7 +1298,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D31 | Digits on the card | **decided:** Latin in every language, isolated so references never reorder; the muṣḥaf's own medallions excepted |
 | D32 | Story-safe side band | **decided:** cleared on both sides, so one card is right for LTR and RTL viewers |
 | D33 | Hadith length, given that packs differ by language | **decided:** judged in each app language that has the hadith; candidates redrawn from the whole "Agreed upon" pool under the caps (146 pass) |
-| D34 | Recitation in shared videos, with EveryAyah stating no terms | **default, Hassan's to overrule at the start of Phase G:** offered, reciter credited, on the same footing as the reader's audio |
+| D34 | Recitation in shared videos, with EveryAyah stating no terms | **decided (Hassan, 2026-12-15):** offered, reciter credited, on the same footing as the reader's audio. EveryAyah re-read that day: still no terms (`docs/data-sources.md`) |
 | D35 | Which recordings video uses | **decided:** per-ayah recordings only in the first version (Ḥafṣ, Warsh). Still cards for every riwāyah |
 | D36 | How the video's look is made | **decided:** the card renderer bakes the blurred background and the scrim; encoders only move, layer and time them |
 | D37 | Where layout is tested | **decided:** on a device, in the sweep. Jest tests logic only (§12.12) |
@@ -1968,6 +1968,9 @@ Folder `src/daily/card/`. Steps, one commit each:
 1. **Terms first:** record in `docs/data-sources.md` that EveryAyah
    states none (§8.2), re-read its site that day, and ask Hassan to
    confirm D34 before any video code is written.
+   **Done 2026-12-15:** re-read that day (no terms; only a "Contact Us"
+   to the Quran.com help desk), recorded in `docs/data-sources.md`, and
+   D34 confirmed by Hassan.
 1a. **Encoder spikes, before the timeline** (one day each, at most):
    - *Android:* a Transformer `Composition` from one still image with a
      time-varying `MatrixTransformation`, one static overlay, one

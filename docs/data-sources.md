@@ -1122,3 +1122,31 @@ must meet HadeethEnc's own conditions, read on 2026-12-15 from the
 
 The same shape of terms governs QuranEnc's translations (same publisher,
 IslamHouse), which the cards meet the same way (`quranencVersions.ts`).
+
+## EveryAyah — recitation in shared videos (recorded 2026-12-15)
+
+The card videos (docs/daily-cards-plan.md §8) put a reciter's per-ayah
+recordings under the card and let the reader share the MP4. The
+recordings are the reader's own: Ḥafṣ from EveryAyah's `data/` folders,
+Warsh from `data/warsh/` (above).
+
+**What EveryAyah states.** Nothing. Its front page was read on 2026-12-15:
+no licence, terms of use, copyright notice or condition on the audio, and
+no page named terms, licence, copyright or about. Its only link of that
+kind is "Contact Us", which goes to the Quran.com help desk
+(`quran.zendesk.com`). So nothing forbids this use, and nothing grants it.
+
+**The decision (D34, confirmed by Hassan 2026-12-15).** Video is offered
+on the same footing as the reader's audio today:
+
+| What | How |
+|---|---|
+| Who makes it | The reader, on their own device, from recordings the app already plays |
+| Who distributes it | The reader, through their share sheet; the app hosts and sends nothing |
+| Credit | The reciter's name on screen and in the shared text, beside the card's other credits |
+| Which recordings | Per-ayah only (D35): the Ḥafṣ and Warsh reciters the reader offers |
+
+This is a judgement, not a clearance. If EveryAyah, or the reciter of a
+recording, states terms that forbid it, that reciter leaves the video
+picker and stays in the reader. Re-read the site when video ships and at
+each release that touches it, and note the date here.
