@@ -1388,6 +1388,15 @@ Folder `src/daily/card/`. Steps, one commit each:
    this draws the same glyphs as one run, and it gives every word's
    rectangle from `onLayout` on every platform. Phase G's highlighting
    and its preview both need exactly that.
+   **Set `direction: 'rtl'` on the Arabic container itself**, and use
+   plain `flexDirection: 'row'` inside it. The app puts `direction:
+   'rtl'` on the whole tree for Arabic and Urdu (`AppNavigationRoot`), so
+   a row that relies on the app's direction, or on `row-reverse`, comes
+   out mirrored in one of the two. The translation's container sets its
+   own direction from the edition's `rtl` flag in the same way. A test
+   renders the card under an LTR app (English) and an RTL app (Arabic,
+   Urdu) and checks that the word order and every word rectangle are
+   identical.
 5. `fit.ts` + `usePages.ts`: step the type down to the floors, then
    page (§4.3).
 6. `Slider.tsx` in `src/components/`: one small slider on `PanResponder`,
@@ -1456,7 +1465,16 @@ Folder `src/daily/card/`. Steps, one commit each:
 3. Web spike (one day at most): draw the card through the same
    `CardView` in the page and capture it with the browser (an off-screen
    DOM node rendered to a canvas through an SVG `foreignObject`), then
-   compare it with the desktop capture on 20 test units.
+   compare it with the desktop capture on 20 test units. Two known traps:
+   - a `foreignObject` does not see the page's `@font-face` rules, so the
+     Quran face, `SurahNames` and the riwāyah faces silently fall back to
+     system fonts unless each is **inlined as a `data:` URI** in the
+     SVG's own `<style>`. The comparison must include a Warsh and an
+     IndoPak unit, so a fallback cannot pass unnoticed;
+   - Safari can **taint the canvas** for a `foreignObject` image, and then
+     nothing can be read back. Test Safari and iOS Safari by name.
+
+   A fallback font or a tainted canvas counts as "do not match".
    - If they match: `bridge.js`'s `capture.rect` gets that
      implementation, with Web Share or a download.
    - If they do not: Web offers "Copy text", and the plan records why.
@@ -1478,7 +1496,8 @@ Folder `src/daily/card/`. Steps, one commit each:
    `export(job: string /* JSON */): Promise<string /* path */>`,
    `cancel()`, and a progress event. Then:
    - Android: `MihrabCardVideoModule.kt` on `media3-transformer` and
-     `media3-effect` 1.11.1, registered in `MainApplication.kt`, with keep
+     `media3-effect` 1.11.1, registered in `MihrabPackage.kt` in **both**
+     places (the name → module lookup and the name → class map), with keep
      rules in `proguard-rules.pro` and a row in ARCHITECTURE.md §5.
    - Apple: `MihrabCardVideo.swift` + `.mm` on AVFoundation.
    - Both are listed for `__tests__/turboModulesAreTyped.test.ts`.
