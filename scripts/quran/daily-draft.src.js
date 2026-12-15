@@ -108,7 +108,7 @@ module.exports = [
   [49, 6, 6, 6, 'justice', null, 'Verify news from an unreliable source before harming people in ignorance. Has an occasion, but its plain meaning is the whole lesson.', 'Check news before acting on it.'],
   [17, 35, 35, 35, 'justice', null, 'Give full measure and weigh with an even balance.', 'Be honest in your dealings.'],
   [17, 36, 36, 36, 'knowledge', null, 'Do not follow what you have no knowledge of; hearing, sight and heart will be asked.', 'Do not speak about what you do not know.'],
-  [33, 70, 70, 71, 'justice', null, 'Flagged (household rulings range) but general: speak words of justice (70), and Allah will amend your deeds (71).', 'Speak truthfully and your deeds will be set right.'],
+  [33, 70, 70, 71, 'justice', null, 'After the household rulings, and general: speak words of justice (70), and Allah will amend your deeds (71).', 'Speak truthfully and your deeds will be set right.'],
 
   // ── Signs in creation ──────────────────────────────────────────────────
   [3, 190, 190, 191, 'signs', 'night', '190 names the signs in the heavens and earth for people of understanding; 191 says who they are and their prayer.', 'Creation is full of signs for those who reflect.'],

@@ -2501,7 +2501,7 @@ anchor alone), change anything you disagree with, then run
 
 ### 33:70–71 · Al-Ahzab
 
-**Why:** Flagged (household rulings range) but general: speak words of justice (70), and Allah will amend your deeds (71).
+**Why:** After the household rulings, and general: speak words of justice (70), and Allah will amend your deeds (71).
 **Read with no background:** Speak truthfully and your deeds will be set right.
 
 <div dir="rtl" lang="ar">يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَقُولُوا۟ قَوْلًۭا سَدِيدًۭا ﴿70﴾ يُصْلِحْ لَكُمْ أَعْمَٰلَكُمْ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ ۗ وَمَن يُطِعِ ٱللَّهَ وَرَسُولَهُۥ فَقَدْ فَازَ فَوْزًا عَظِيمًا ﴿71﴾</div>

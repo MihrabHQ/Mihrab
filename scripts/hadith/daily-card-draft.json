@@ -565,27 +565,6 @@
    "explanation": true
   },
   {
-   "id": "66524",
-   "area": "269",
-   "langs": [
-    "en",
-    "sv",
-    "ar",
-    "bn",
-    "de",
-    "es",
-    "fr",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": false,
-   "explanation": true
-  },
-  {
    "id": "5383",
    "area": "12",
    "langs": [
@@ -3131,48 +3110,6 @@
    "explanation": true
   },
   {
-   "id": "66520",
-   "area": "266",
-   "langs": [
-    "en",
-    "sv",
-    "ar",
-    "bn",
-    "de",
-    "es",
-    "fr",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": false,
-   "explanation": true
-  },
-  {
-   "id": "66523",
-   "area": "266",
-   "langs": [
-    "en",
-    "sv",
-    "ar",
-    "bn",
-    "de",
-    "es",
-    "fr",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": false,
-   "explanation": true
-  },
-  {
    "id": "3473",
    "area": "265",
    "langs": [
@@ -3307,26 +3244,6 @@
     "sv",
     "ar",
     "bn",
-    "es",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": false,
-   "explanation": true
-  },
-  {
-   "id": "5020",
-   "area": "265",
-   "langs": [
-    "en",
-    "sv",
-    "ar",
-    "bn",
-    "de",
     "es",
     "hi",
     "id",
@@ -4208,24 +4125,6 @@
     "en",
     "ar",
     "bn",
-    "es",
-    "fr",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": false,
-   "explanation": false
-  },
-  {
-   "id": "11282",
-   "area": "367",
-   "langs": [
-    "en",
-    "ar",
     "es",
     "fr",
     "hi",

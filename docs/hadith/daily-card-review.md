@@ -11,13 +11,14 @@ well to someone with no background.
 
 ## Summary
 
-- The pool (D43): HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report: 1651 (of them "Agreed upon": 849). Through the topic rule: 522.
-- Fit one card in every language that has them (hadith ≤ 90 words, explanation ≤ 140; Chinese characters ÷ 2): **203**.
-- Whose hadith fits but whose explanation does not, offered with the explanation off (D42): **82**.
+- The same hadith under two ids, the second set aside (one per hadith): 6.
+- The pool (D43): HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report: 1651 (of them "Agreed upon": 849). Through the topic rule: 516.
+- Fit one card in every language that has them (hadith ≤ 90 words, explanation ≤ 140; Chinese characters ÷ 2): **199**.
+- Whose hadith fits but whose explanation does not, offered with the explanation off (D42): **81**.
 - Of today's 104 picks: 50 fit with their explanation, 24 without it, 30 are too long somewhere, 0 no longer pass the topic rule.
-- In all 13 app languages: 51 of the 203. The rest show English to readers whose language lacks them, as the hadith of the day does today.
+- In all 13 app languages: 48 of the 199. The rest show English to readers whose language lacks them, as the hadith of the day does today.
 
-## Candidates (203)
+## Candidates (199)
 
 Today’s picks are marked **[picked]**.
 
@@ -362,19 +363,6 @@ Topics: Pre-Islamic Prophets and Messengers, peace be upon them · languages: 12
 Explanation (HadeethEnc):
 
 > The Messenger of Allah (ﷺ) clarified to us that when he forbade us from something, we should avoid it without exception, and when he enjoined us to do something, we should do as much of it as we can. Then, he warned us not to become like some of the past nations, who burdened their prophets with excessive questioning and disagreed with them, and so Allah punished them with various kinds of destruction and ruin. Therefore, we should not be like them lest we be ruined as they were ruined.
-
-### 66524 · tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: "Say: I believe in Allah, then remain steadfast
-
-Reported by: Narrated by Muslim
-Topics: Belief in Allah the Mighty and Majestic; Purification of Souls · languages: 13/13 (en sv ar bn de es fr hi id ru tr ur zh) · grade: Authentic
-
-> عَنْ أَبِي عَمْرٍو- وَقِيلَ: أَبِي عَمْرَةَ-، سُفْيَانَ بْنِ عَبْدِ اللَّهِ رَضِيَ اللَّهُ عَنْهُ قَالَ: قُلْتُ: يَا رَسُولَ اللهِ، قُلْ لِي فِي الْإِسْلَامِ قَوْلًا لَا أَسْأَلُ عَنْهُ أَحَدًا غَيْرَكَ، قَالَ: «قُلْ: آمَنْتُ بِاللهِ، ثُمَّ اسْتَقِمْ».
-
-> Abu ‘Amr—and it was said: Abu ‘Amrah—Sufyān ibn ‘Abdullah (may Allah be pleased with him) reported: I said: O Messenger of Allah, tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: "Say: I believe in Allah, then remain steadfast."
-
-Explanation (HadeethEnc):
-
-> Sufyān ibn ‘Abdullah, the Prophet's Companion, (may Allah be pleased with him) asked the Prophet (may Allah's peace and blessings be upon him) to teach him a comprehensive statement that comprises all the meanings of Islam so as to adhere to it and ask no one else about it. The Prophet (may Allah's peace and blessings be upon him) said to him: Say: I believe in Allah as the only deity, and I believe that He is my Lord, my God, my Creator, and the only God Who is truly worthy of my worship, with no partner. Then, submit to Allah and obey Him by performing what He has enjoined, avoiding what He has forbidden, and remaining steadfast on that.
 
 ### 5383 · Read the Qur’an, as it will come as an intercessor for its companions on the Day of Resurrection
 
@@ -2159,32 +2147,6 @@ Explanation (HadeethEnc):
 
 > The Prophet (ﷺ) passed away without leaving behind a single silver dirham or gold dinar, nor a male or female slave, nor a sheep, camel, or any worldly possession—except his white mule, which he used to ride, his weapon which he used to carry, and a piece of land he had endowed during his lifetime for the wayfarer.
 
-### 66520 · None of you believes until he loves for his brother what he loves for himself
-
-Reported by: Agreed upon · "Agreed upon"
-Topics: Praiseworthy Morals · languages: 13/13 (en sv ar bn de es fr hi id ru tr ur zh) · grade: Authentic
-
-> عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللَّهُ عَنْهُ -خَادِمِ رَسُولِ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ- عَنْ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «لاَ يُؤْمِنُ أَحَدُكُمْ، حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ»
-
-> Abu Hamzah Anas ibn Mālik (may Allah be pleased with him)—the servant of the Messenger of Allah (ﷺ)—reported that the Prophet (ﷺ) said: "None of you believes until he loves for his brother what he loves for himself."
-
-Explanation (HadeethEnc):
-
-> The Prophet (may Allah's peace and blessings be upon him) pointed out that no Muslim attains complete Imān until he loves for his brother what he loves for himself, among the acts of worship and types of goodness in terms of the religion and the life of this world, and hates for his brother what he hates for himself. If he sees a deficiency in the religious commitment of his brother, he strives to reform it, and if he finds goodness in him, he guides and helps him and renders sincere advice to him as regards his religious and worldly matters.
-
-### 66523 · Verily, some of what reached people from the speech of the early prophets: If you feel no shame, then do whatever you wish
-
-Reported by: Narrated by Al-Bukhāri
-Topics: Praiseworthy Morals · languages: 13/13 (en sv ar bn de es fr hi id ru tr ur zh) · grade: Authentic
-
-> عَنْ أَبِي مَسْعُودٍ عُقْبَةَ بْنِ عَمْرٍو الأَنْصَارِيِّ البَدْرِيِّ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ: «إِنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلاَمِ النُّبُوَّةِ الأُولَى: إِذَا لَمْ تَسْتَحْيِ فَاصْنَعْ مَا شِئْتَ».
-
-> Abu Mas‘ūd ‘Uqbah ibn ‘Amr al-Ansāri al-Badri (may Allah be pleased with him) reported: "Verily, some of what reached people from the speech of the early prophets: If you feel no shame, then do whatever you wish."
-
-Explanation (HadeethEnc):
-
-> The Prophet (may Allah's peace and blessings be upon him) informed that among the teachings of the early prophets that were circulated among people and passed from one generation to another until reaching the early generation of this Ummah: Consider what you want to do and do it if it is not something to feel ashamed of; but leave it if it is something you feel ashamed of. Modesty prevents committing villainous deeds, and one who has no share of modesty will indulge in all types of immoral and evil deeds.
-
 ### 3473 · Never have I heard ‘Umar saying about something: I think it to be so-and-so, but it proved to be as he had thought
 
 Reported by: Narrated by Bukhari
@@ -2292,19 +2254,6 @@ Explanation (HadeethEnc):
 > "piety", i.e., adhering to commands and avoiding prohibitions,
 >
 > "chastity", i.e., refraining from what is unlawful or unsuitable of words or deeds, "and self-sufficiency", i.e., being free from want of others, and needing none but one's Lord, the Almighty.
-
-### 5020 · Worship at times of chaos is like emigration to me
-
-Reported by: Narrated by Muslim
-Topics: Merits of Good Deeds · languages: 12/13 (en sv ar bn de es hi id ru tr ur zh) · grade: Authentic
-
-> عَنْ مَعْقِلِ بْنِ يَسَارٍ رضي الله عنه أَنَّ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «الْعِبَادَةُ فِي الْهَرْجِ كَهِجْرَةٍ إِلَيَّ».
-
-> Ma‘qil ibn Yasār (may Allah be pleased with him) reported that the Messenger of Allah (may Allah's peace and blessings be upon him) said: "Worship at times of chaos is like emigration to me."
-
-Explanation (HadeethEnc):
-
-> The Prophet (may Allah's peace and blessings be upon him) guided to worship and adherence to it during times of chaos, killing, and turmoil. He clarified that the reward for such worship is like that of emigration to the Prophet (may Allah's peace and blessings be upon him), as people are often heedless of worship and distracted from it, and only a few dedicate themselves to it.
 
 ### 5280 · When any of you yawns, let him put his hand over his mouth, for indeed, the devil enters
 
@@ -2750,7 +2699,7 @@ Explanation (HadeethEnc):
 
 > During the time of the Messenger of Allah (may Allah’s peace and blessings be upon him), the moon split into two separate pieces each piece in a place. Thereupon, the Messenger of Allah (may Allah’s peace and blessings be upon him) said: "O Allah, bear witness to this!" i.e. O Allah, bear witness to the fact that I showed them a sign and a miracle that proves my prophet-hood.
 
-## Candidates without their explanation (82, D42)
+## Candidates without their explanation (81, D42)
 
 The hadith fits a card in every language; HadeethEnc’s explanation does not, so a
 card of one of these offers no explanation toggle.
@@ -2894,16 +2843,6 @@ Explanation too long: en explanation 191 words; bn explanation 181 words; es exp
 > ‘Abdullāh ibn ‘Umar (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) prohibited Wisāl (continuous fasting for two days). So they said to him: "But you practice Wisāl!" He said: "I am not like you. I am provided with food and drink (by my Lord)."
 >
 > The narration reported by Abu Sa‘īd al-Khudri (may Allah be pleased with him) reads: "... so whoever of you wishes to practice Wisāl, let him do so until the pre-dawn time.”
-
-### 11282 · The Messenger of Allah (may Allah's peace and blessings be upon him) would give up a deed, even though he liked to perform it, for fear that people would follow him and perform it, and it would thus become obligatory for them
-
-Reported by: Narrated by Bukhari & Muslim · "Agreed upon"
-Topics: Forenoon Prayer; Prophet's Mercy · languages: 10/13 (en ar es fr hi id ru tr ur zh) · grade: Authentic hadith
-Explanation too long: es explanation 159 words
-
-> عن عائشة رضي الله عنها ، قالت: «إنْ كان رسول الله صلى الله عليه وسلم لَيَدَعُ العمل، وهو يُحِبُّ أن يعملَ به خَشْيَة أن يعملَ به الناس، فَيُفْرَضَ عليهم، وما سَبَّح رسول الله صلى الله عليه وسلم سُبْحَة الضُّحى قَطُّ وإنِّي لَأُسَبِّحُهَا».
-
-> ‘Ā’ishah (may Allah be pleased with her) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) would give up a deed, even though he liked to perform it, for fear that people would follow him and perform it, and it would thus become obligatory for them. The Prophet (may Allah's peace and blessings be upon him) never prayed the Duha prayer, but I offer it.
 
 ### 3022 · The Messenger of Allah (may Allah’s peace and blessings be upon him) entered Makkah from Kadā', from the upper mountain pass which is in Al-Bat-hā', and exited from the lower mountain pass.
 
@@ -3624,7 +3563,18 @@ Explanation too long: en explanation 163 words; es explanation 150 words; fr exp
 | 6078 | What is the matter with those people who said such-and-such? But indeed, I pray and sleep, I fast and break the fast, and I marry women. Whoever turns away from my Sunnah does not belong to me | en hadith 106 words | en hadith 106 words; en explanation 234 words; sv hadith 112 words; sv explanation 212 words; bn hadith 97 words; bn explanation 183 words; de hadith 124 words; de explanation 243 words; es hadith 125 words; es explanation 328 words; hi hadith 145 words; hi explanation 261 words; id explanation 192 words; ru hadith 129 words; ru explanation 212 words; tr hadith 99 words; tr explanation 175 words; ur hadith 150 words; ur explanation 293 words; zh explanation 151 (chars ÷ 2) |
 | 6389 | The Messenger of Allah (may Allah's peace and blessings be upon him) was never given a choice between two things except that he would choose the easier of the two unless it were a sin. If it were a sin, he would be the farthest of people from it | en hadith 95 words | en hadith 95 words; en explanation 148 words; de hadith 100 words; es hadith 107 words; hi hadith 103 words; hi explanation 145 words; ur hadith 101 words; ur explanation 147 words |
 
-## Too long for one card (207 more, not picked today)
+## The same hadith under another id (6, not candidates)
+
+| set aside | kept | title |
+|---|---|---|
+| 11282 | 4228 | The Messenger of Allah (may Allah's peace and blessings be upon him) would give up a deed, even though he liked to perform it, for fear that people would follow him and perform it, and it would thus become obligatory for them |
+| 66520 | 4717 | None of you believes until he loves for his brother what he loves for himself |
+| 66524 | 65018 | tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: "Say: I believe in Allah, then remain steadfast |
+| 66523 | 4559 | Verily, some of what reached people from the speech of the early prophets: If you feel no shame, then do whatever you wish |
+| 66540 | 4308 | Righteousness is good character, and sin is what wavers in your heart, and you dislike that people know about it |
+| 5020 | 3592 | Worship at times of chaos is like emigration to me |
+
+## Too long for one card (206 more, not picked today)
 
 | id | title | first cause |
 |---|---|---|
@@ -3791,7 +3741,6 @@ Explanation too long: en explanation 163 words; es explanation 150 words; fr exp
 | 65783 | Leave it, for it is disgraceful | en hadith 176 words |
 | 66511 | Verily, the reward of deeds depends on intentions, and each person will be rewarded according to what he intended | en hadith 95 words |
 | 66515 | Verily, the lawful is clear, and the unlawful is clear | en hadith 139 words |
-| 66540 | Righteousness is good character, and sin is what wavers in your heart, and you dislike that people know about it | en hadith 119 words |
 | 3073 | Today, I shall be the gatekeeper of the Messenger of Allah (may Allah's peace and blessings be upon him). Abu Bakr (may Allah be pleased with him) came and pushed the door and I said: "Who is it?" He said: "This is Abu Bakr." I said: "Wait, please." I went and said: "O Messenger of Allah, Abu Bakr seeks permission to come in." He said: "Let him in and give him glad tidings of Paradise." | en hadith 690 words |
 | 3436 | Whenever reinforcements from the people of Yemen came to ‘Umar ibn al-Khattāb (may Allah be pleased with him), he would ask them: Is Uways ibn ‘Āmir amongst you? | en hadith 635 words |
 | 3493 | The finest form of dutifulness is maintaining relations with those whom one’s father loved | en hadith 302 words |

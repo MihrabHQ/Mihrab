@@ -33,6 +33,14 @@
  *     out for everyone; the review names the language that excluded it.
  *   • A hadith that fits everywhere but whose explanation does not is
  *     listed apart (D42): picked, its card offers no explanation.
+ *   • ONE ID PER HADITH. HadeethEnc holds some hadith twice under two ids
+ *     (a review on 2026-12-15 found 65018 / 66524; the script then found
+ *     five pairs). Two ids are the same hadith when the Prophet's words
+ *     (the Arabic inside «…», or the whole text where there are none),
+ *     letters only, are identical, or their English titles are. The one
+ *     kept is today's pick if either is, else the "Agreed upon" one, else
+ *     the first in HadeethEnc's order; the other is listed as a duplicate
+ *     and is not a candidate, so the cycle cannot show it twice.
  * English must have it (the app's fallback language).
  */
 'use strict';
@@ -86,6 +94,13 @@ function tooLong(id, packs) {
   return causes;
 }
 
+const letters = s => String(s ?? '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').replace(/[^\p{L}]/gu, '');
+/** The Prophet's words, letters only: the Arabic inside «…», or all of it. */
+const matnKey = h => {
+  const m = String(h ?? '').match(/«([^»]+)»/);
+  return letters(m ? m[1] : h);
+};
+
 const cell = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const quote = s => String(s ?? '').trim().split(/\r?\n/).filter(l => l.trim()).map(l => `> ${l.trim()}`).join('\n>\n');
 const causeText = c => `${c.lang} ${c.field} ${c.n}${c.lang === 'zh' ? ' (chars ÷ 2)' : ' words'}`;
@@ -95,6 +110,7 @@ function main() {
   const withheld = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'hadith', 'withheld.json'), 'utf8')).henc ?? []);
   const agreedSet = new Set(agreed);
   const picks = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'daily-picks.json'), 'utf8')).picks);
+
   const en = load('henc/all/en.json');
   const tree = load('categories/en.json');
   const packs = {};
@@ -106,7 +122,18 @@ function main() {
     return a && String(a.g ?? '').trim() === SAHIH && TWO_SAHIHS.test(String(a.a ?? '')) && !withheld.has(id);
   };
   const pool = en.entries.map(e => e.id).filter(inPool);
-  const byTopic = candidates(pool, en, tree, Infinity);
+  const topical = candidates(pool, en, tree, Infinity);
+  // One id per hadith.
+  const rank = c => (picks.has(c.id) ? 0 : agreedSet.has(c.id) ? 1 : 2);
+  const keyOf = new Map();
+  const dupOf = new Map();
+  for (const c of [...topical].sort((a, b) => rank(a) - rank(b))) {
+    const keys = [`m:${matnKey(packs.ar.get(c.id)?.h)}`, `t:${letters(c.title).toLowerCase()}`].filter(k => k.length > 4);
+    const seen = keys.map(k => keyOf.get(k)).find(Boolean);
+    if (seen) dupOf.set(c.id, seen);
+    else for (const k of keys) keyOf.set(k, c.id);
+  }
+  const byTopic = topical.filter(c => !dupOf.has(c.id));
   const pass = [];
   const noExplanation = [];
   const fail = [];
@@ -148,6 +175,7 @@ function main() {
   L.push('');
   L.push('## Summary');
   L.push('');
+  L.push(`- The same hadith under two ids, the second set aside (one per hadith): ${dupOf.size}.`);
   L.push(`- The pool (D43): HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report: ${pool.length} (of them "Agreed upon": ${pool.filter(id => agreedSet.has(id)).length}). Through the topic rule: ${byTopic.length}.`);
   L.push(`- Fit one card in every language that has them (hadith ≤ ${HADITH_WORDS} words, explanation ≤ ${EXPLANATION_WORDS}; Chinese characters ÷ 2): **${pass.length}**.`);
   L.push(`- Whose hadith fits but whose explanation does not, offered with the explanation off (D42): **${noExplanation.length}**.`);
@@ -202,6 +230,12 @@ function main() {
     L.push(gonePicks.join(', '));
   }
   L.push('');
+  L.push(`## The same hadith under another id (${dupOf.size}, not candidates)`);
+  L.push('');
+  L.push('| set aside | kept | title |');
+  L.push('|---|---|---|');
+  for (const [dup, kept] of dupOf) L.push(`| ${dup}${picks.has(dup) ? ' (picked today)' : ''} | ${kept} | ${cell(en.entries.find(e => e.id === dup)?.t)} |`);
+  L.push('');
   L.push(`## Too long for one card (${fail.length - lostPicks.length} more, not picked today)`);
   L.push('');
   L.push('| id | title | first cause |');
@@ -213,7 +247,7 @@ function main() {
   fs.writeFileSync(REVIEW, L.join('\n'));
   fs.writeFileSync(DRAFT, `${JSON.stringify(draft, null, 1)}\n`);
   console.log(
-    `pool ${pool.length} · ${byTopic.length} by topic · ${pass.length} fit a card (${inAll} in all 13) · ${noExplanation.length} without explanation · picks kept ${keptPicks.length}+${keptBare.length}, too long ${lostPicks.length}, off-topic ${gonePicks.length}`,
+    `pool ${pool.length} · ${byTopic.length} by topic (${dupOf.size} duplicates set aside) · ${pass.length} fit a card (${inAll} in all 13) · ${noExplanation.length} without explanation · picks kept ${keptPicks.length}+${keptBare.length}, too long ${lostPicks.length}, off-topic ${gonePicks.length}`,
   );
   console.log(`wrote ${path.relative(ROOT, REVIEW)} and ${path.relative(ROOT, DRAFT)}`);
 }
