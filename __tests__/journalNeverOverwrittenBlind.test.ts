@@ -62,6 +62,11 @@ import {
 import { logPrayerOnTime } from '../src/notifications/prayerLogAction';
 import { logAllPrayersOnTime } from '../src/notifications/endOfDayLog';
 
+// The plain fallback on iOS (the platform under Jest) is kept only once the
+// file says it is out of the backup (unprotectedStore.ts): the native check,
+// stood in where `nativeModule()` looks for it under Jest.
+require('react-native').NativeModules.SyncFolder = { excludeFromBackup: jest.fn(async () => true) };
+
 const enc = EncryptedStorage as jest.Mocked<typeof EncryptedStorage>;
 const WEDGED = new Error('KeyStoreException: Failed to unwrap key');
 

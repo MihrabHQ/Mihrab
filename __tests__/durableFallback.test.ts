@@ -28,6 +28,11 @@ import {
 } from '../src/storage/durableWrite';
 import { SENSITIVE_KEYS, SYNC_SECRET_KEY } from '../src/storage/sensitiveKeys';
 
+// The plain fallback on iOS (the platform under Jest) is kept only once the
+// file says it is out of the backup (unprotectedStore.ts): the native check,
+// stood in where `nativeModule()` looks for it under Jest.
+require('react-native').NativeModules.SyncFolder = { excludeFromBackup: jest.fn(async () => true) };
+
 jest.mock('../src/native/SecureStore', () => ({
   __esModule: true,
   default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
