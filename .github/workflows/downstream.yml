@@ -1,0 +1,54 @@
+name: Downstream
+
+# Start the channels that follow a release in repositories of their own:
+# MihrabHQ/packages (apt, dnf, zypper, pacman), MihrabHQ/scoop-bucket and
+# MihrabHQ.github.io (Mihrab Web). Called by the tag's Desktop run once every
+# installer is attached (desktop.yml, `downstream`); Actions › Downstream ›
+# Run workflow does the same by hand, to catch a channel up or to try this.
+#
+# Each also runs on its own hourly schedule, but GitHub runs a busy schedule
+# when it gets to it: on 15 December 2026 all three still served earlier
+# releases many hours on. The schedules stay, as the second chance.
+#
+# The token is the mihrab-automation App's, for those three repositories
+# only (the App is installed on them). Anything short of a started run is a
+# warning, never a failed release: the schedules will still come.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The App's token, for the three repositories
+        id: apptoken
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ vars.MIHRAB_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MIHRAB_APP_PRIVATE_KEY }}
+          owner: MihrabHQ
+          repositories: packages,scoop-bucket,MihrabHQ.github.io
+      - name: Start them
+        env:
+          GH_TOKEN: ${{ steps.apptoken.outputs.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::no token for MihrabHQ/packages, scoop-bucket and MihrabHQ.github.io: the mihrab-automation App must be installed on them (Organization settings > GitHub Apps). Their hourly schedules will still pick the release up."
+            exit 0
+          fi
+          for target in packages:publish.yml scoop-bucket:update.yml MihrabHQ.github.io:publish.yml; do
+            repo="MihrabHQ/${target%%:*}"
+            workflow="${target#*:}"
+            if gh workflow run "$workflow" -R "$repo"; then
+              echo "started $repo $workflow" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::could not start $repo $workflow: its schedule will pick the release up"
+            fi
+          done
