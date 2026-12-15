@@ -235,9 +235,9 @@ because the riwāyāt differ in wording and in where ayat break.
 
 ### 2.1 What may be in a picture
 
-- **Licence:** only **CC0 / public domain** (e.g. NASA, NOAA, US National
-  Park Service, Wikimedia Commons files *individually* marked CC0 or PD),
-  or **Mihrab's own** (photos you take yourself, or generated, §2.3).
+- **Licence:** only **CC0 / public domain**, from the sources in §2.6
+  and on the terms written there, or **Mihrab's own** (photos you take
+  yourself, or generated, §2.4).
   - **Not Unsplash**: its licence excludes compiling its photos into a
     similar service, and an in-app background gallery is close enough to
     that to be a risk.
@@ -257,11 +257,13 @@ because the riwāyāt differ in wording and in where ayat break.
 Each image is stored as **two crops**, portrait 1080×1920 and landscape
 1920×1080, cut at build time around its `focus` point. Square and 4:5
 cards take the centre of the nearer crop. Sources must be big enough for
-both crops (the build rejects any that are not).
+both crops: **the short side at least 1920 px** (in practice look for
+2500 px and up, which leaves room for the `focus` point). The build rejects
+anything smaller, and never upscales.
 
 **Thumbnails are separate files, and the picker uses nothing else.**
-- Every image and every video gets a small WebP thumbnail (~240 px on
-  its long side, ~10–15 KB), and every video also gets a poster frame.
+- Every image gets a small WebP thumbnail (~240 px on its long side,
+  ~10–15 KB).
 - **All thumbnails ship with the app, for every tier**, so the picker can
   show what is downloadable without a network request. They count
   toward the size budget.
@@ -279,10 +281,11 @@ both crops (the build rejects any that are not).
 `assets/backgrounds/manifest.json`:
 
 ```
-{ id, category, kind: "image" | "video", tier: "standard" | "extended" | "full",
-  crops: { portrait: {file, sha256, bytes}, landscape: {…}, thumb: {…}, poster?: {…} },
-  video?: { seconds, fps, loops: bool },      // videos only; H.264, no audio track
-  source: { url, author, licence: "CC0-1.0" | "PD-USGov" | "Mihrab" },  // provenance only, never fetched by the app
+{ id, category, tier: "standard" | "extended" | "full",
+  crops: { portrait: {file, sha256, bytes}, landscape: {…}, thumb: {…} },
+  source: { url, author, institution,          // provenance only, never fetched by the app
+            licence: "CC0-1.0" | "PD-USGov" | "PDM-1.0" | "Mihrab",
+            retrieved, licenceEvidence },      // the page text or API field that states the licence (§2.6)
   lum: { portrait: number[8][8], landscape: number[8][8] },   // mean luminance per cell
   busy: { portrait: number[8][8], landscape: number[8][8] },  // local contrast per cell
   scrim: "#0B1221",            // the picture's own dark hue, measured: the tint of its dim (§4.6)
@@ -295,7 +298,7 @@ at build time so the phone does no image analysis.
 
 - **You review every image and video yourself.** The build generates a
   contact sheet, `docs/backgrounds/review.html`, showing every item, both
-  crops (videos playing), its source link, licence, category and tier on
+  crops, its source link, licence, category and tier on
   one page. You mark each one keep or drop in `sources.json`, and
   `reviewed` comes only from that. **An agent never sets `reviewed`**, and
   the build refuses to ship any item not marked by you.
@@ -315,9 +318,17 @@ be deleted and counted in storage.
 
 | Tier | What it holds | Where | Budget |
 |---|---|---|---|
-| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 4 MB** added to the app |
-| **Extended** | The whole photo library: every category, both crops | One download | ~40 MB, stated exactly by the build |
-| **Full** | Extended plus the **video backgrounds** | One download (the video part is a second file, so moving up from Extended fetches only that) | stated by the build; aim ≤ 400 MB |
+| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with slow motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 4 MB** added to the app |
+| **Extended** | About 8 photos per category, chosen by you as the best of each | One download | ~25–40 MB, stated exactly by the build |
+| **Full** | The whole photo library | Extended plus one file per category for the rest, so moving up from Extended fetches only what is new | stated by the build; aim ≤ 150 MB |
+
+**There are no video backgrounds** (decided 2026-12-15). The video export
+(§8) is a photo or a generated background with slow motion, plus the
+recitation. CC0 video with no people is scarce and heavy, would mean
+reviewing every clip frame by frame, and would need a looping-video
+player on every platform. A still is measured once for readability, and
+the exported video is far smaller to share. Nothing here stops video
+backgrounds being added later if people ask for them.
 
 - **Hosted only on Mihrab's GitHub Releases. There is no backup host.**
   NASA, NOAA and Wikimedia have no packaged tier to fall back to anyway,
@@ -333,15 +344,15 @@ be deleted and counted in storage.
   - Extended is served from the site itself (GitHub Pages,
     `mihrabhq.github.io`, already in the privacy policy), within Pages'
     size limits.
-  - **Full is not offered on the web**; the video backgrounds are app
-    and desktop only. The web build's own budget is checked like
-    Standard's.
+  - **Full is not offered on the web**, to keep the site within Pages'
+    limits; the app and desktop have it. The web build's own budget is
+    checked like Standard's.
 - In the picker, an item from a tier not yet downloaded shows its
   thumbnail with the cloud icon. Tapping it offers that tier, with its
   size. Nothing downloads without that tap.
 - **Big downloads resume, and come in small files.**
   - Extended is one file of about 40 MB.
-  - Full's video part is split **one file per category** (aim ≤ 60 MB
+  - Full's remainder is split **one file per category** (aim ≤ 25 MB
     each). One tap still downloads them all, but a dropped connection
     costs at most one file.
   - Every file downloads with **HTTP Range resume**: the `.part` file is
@@ -379,6 +390,38 @@ comes first, then its area's categories. In the picker, those come first
 and are labelled **Recommended**. Every category is open to choose.
 **No custom photos.** There is no code path that loads an image from
 outside the manifest.
+
+### 2.6 Where the photos come from
+
+These sources are read **only by the build** (`scripts/backgrounds/`),
+on your Mac, to gather candidates for the contact sheet. The app never
+contacts any of them (§2.4), so none is a new network host.
+
+| Source | Licence to accept | Best for | How the build reads it | Watch for |
+|---|---|---|---|---|
+| **NASA Image and Video Library** (`images-api.nasa.gov`), **NASA Earth Observatory** | PD-USGov | Space, Night sky, Sea, Mountains & desert | REST search API | Partner images (ESA, JAXA, universities, photographers) are **not** public domain: accept only items whose credit line is NASA alone. No NASA insignia, no astronauts or people. |
+| **US National Park Service NPGallery** | PD-USGov | Mountains & desert, Dawn, Night sky, Rain & green, Sea | Search with the Public Domain filter | Many NPGallery items are copyrighted contributions: accept only items marked Public Domain on their own record. |
+| **NOAA Photo Library** | PD-USGov | Sea, Dawn, Rain & green (clouds, horizons, storms) | Direct, or its Flickr account | Some are credited to outside photographers: NOAA credit only. |
+| **BLM, US Forest Service, US Fish & Wildlife Service** (their Flickr accounts, FWS Digital Library) | PD-USGov | Mountains & desert, Fields & light, Rain & green, Dawn | Flickr API, licence **8** | Wildlife is the main subject of many FWS photos: no animals (D3). |
+| **Wikimedia Commons** (Featured Pictures, Quality Images) | **CC0-1.0 or a PD-USGov tag only** | All eight categories | MediaWiki API, by category and `minwidth` | Most Featured Pictures are CC BY-SA, which is **not** accepted: filter on the file's own licence template, never on the gallery it is in. |
+| **ambientCG**, **Poly Haven** | CC0-1.0 (whole site) | Calm textures (paper, plaster, stone, sand, linen); skies | JSON APIs | Poly Haven skies are HDRI panoramas: a crop of the sky only, never the stretched horizon, and no buildings in it. |
+| **Rawpixel public-domain collection**, **National Gallery of Art Open Access** | CC0-1.0 | Calm textures, muted botanicals, classical skies | Direct download | Mostly artworks: §2.1 rules out figurative art, people and other faiths' symbols, so only textures, plants and skies. Rawpixel's own enhanced or premium versions are **not** CC0: only items its page marks CC0. |
+| **Flickr** search | licence **9** (CC0) only; **10** (Public Domain Mark) only from institutional accounts; **8** (US Government Work) | Night sky, Fields, Sea, Rain & green | `flickr.photos.search` | **Licence 7 is "No known copyright restrictions"** (Flickr Commons archives), not US Government Work, and is **not** accepted. CC0 or PDM applied by individual uploaders is sometimes wrong (someone else's photo relabelled), so prefer the institutional sources above. |
+
+**Rules for every candidate, enforced by the build and by you:**
+- The licence is read from **the item's own record**, never assumed from
+  the site or collection, and is saved in `licenceEvidence` with the
+  date it was read.
+- **PDM-1.0** is accepted only from an institution stating the work is
+  public domain, because a mark is a claim, not a licence.
+- The short side is at least 1920 px (§2.2).
+- §2.1's content rules (no people, no animals, nothing inappropriate,
+  calm) are **yours to judge on the contact sheet**. The build can
+  pre-filter by keyword ("person", "visitor", "ranger", animal names) to
+  save your time, but it never marks anything as reviewed.
+- The jest gate rejects any manifest item whose licence is outside
+  `CC0-1.0 | PD-USGov | PDM-1.0 | Mihrab`, or whose `licenceEvidence` is
+  missing.
 
 ---
 
@@ -804,18 +847,14 @@ previewed live in the editor and exported as an MP4.
 
 ### 8.3 Backgrounds in motion
 
-- **Video backgrounds** (the Full tier), looped seamlessly where the clip
-  is shorter than the recitation (`loops: true` clips only), otherwise
-  cross-faded at the loop point.
 - **A still photo gets a slow drift**: a subtle pan and zoom over the
   whole video, using the same crop and `focus`.
 - **Generated backgrounds get slow motion**: Sky moods shifting,
   gradients breathing. They cost 0 bytes.
-- Dim and blur apply to all three, and readability (§5) uses the clip's
-  **worst** `lum`/`busy` cells over all its frames, so the text never
-  turns unreadable mid-video.
-- Video backgrounds are held to §2.1's licence and content rules, and
-  **you review every clip on the contact sheet**, as with images.
+- Dim and blur apply to both. Readability (§5) uses the **worst**
+  `lum`/`busy` cells over the whole drift path (every cell the crop
+  passes through), so the text never turns unreadable mid-video.
+- There are **no video backgrounds** (§2.4).
 
 ### 8.4 How it is made: one text renderer, native encoders
 
@@ -891,10 +930,10 @@ save dialog (desktop).
   controls and the play/scrub bar from the screenshot.
 - **The preview is built the same way on every platform, and is not the
   export pipeline.**
-  - A **small native looping-video view** (ExoPlayer on Android,
-    `AVPlayerLayer` on Apple, `<video>` on desktop/Web) plays the
-    background, with dim and blur. It is not a third-party React Native
-    video library.
+  - The background is the card's own image, with dim and blur, and the
+    drift as a transform animation (a native-driver `Animated` transform,
+    so it stays smooth on the Pixel 2). No video player is needed for the
+    preview, and no third-party React Native video library.
   - The existing recitation player plays the audio, with `filesOf` as in
     §8.2.
   - The **React Native card text** sits on top, switched screen by screen
@@ -998,7 +1037,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 **Done when:**
 - Extended and Full each count as installed only when complete, show
   their size first, delete cleanly, and work offline afterwards.
-- Moving from Extended to Full fetches only the video files.
+- Moving from Extended to Full fetches only the photos not already there.
 - **A download cut at 85 % resumes from 85 %**, including after the app is
   killed, and every file is checked against its `sha256`.
 - Mihrab Web gets Extended from GitHub Pages and does not offer Full.
@@ -1019,9 +1058,8 @@ download-manager entries, and the picker's "offer this tier" sheet.
 **Files:**
 - `src/daily/video/` (the timeline from the unit and the reciter's
   timings, rendering the text PNGs, export state);
-- Android: a `CardVideoModule.kt` on Media3 Transformer/Effect, plus a
-  looping-video view;
-- Apple: `CardVideo.swift` on AVFoundation, plus a looping-video view
+- Android: a `CardVideoModule.kt` on Media3 Transformer/Effect;
+- Apple: `CardVideo.swift` on AVFoundation
   (both registered as in ARCHITECTURE.md §5; R8 keep rules);
 - desktop/Web: a WebCodecs encoder after its spike;
 - the audio-source terms in `docs/data-sources.md`.
@@ -1057,7 +1095,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D13 | Hadith video | not offered |
 | D14 | Longest video from the reader | 10 ayat or 3 minutes |
 | D15 | Who reviews the images and videos | **decided:** you, every item, on the contact sheet. An agent never marks one reviewed |
-| D16 | Download tiers | **decided:** Standard (in the app), Extended (all photos), Full (photos + videos) |
+| D16 | Download tiers | **decided:** Standard (in the app), Extended (~8 photos per category), Full (the whole library). Photos only: **no video backgrounds** |
 
 (D4, a light veil, was dropped: dim is a black veil, and the text tone
 follows it, §5.)
