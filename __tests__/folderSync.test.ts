@@ -19,6 +19,8 @@ const mockDevices: Record<string, Store> = {
   B: { secure: new Map(), plain: new Map() },
 };
 let mockActive = 'A';
+/** Set to make saving the list of devices fail, as a full or locked store does. */
+let mockPeersUnwritable = false;
 
 jest.mock('../src/storage/durableWrite', () => ({
   // The store announces writes; `recordChanged` subscribes on import.
@@ -28,6 +30,7 @@ jest.mock('../src/storage/durableWrite', () => ({
     async (k: string) => mockDevices[mockActive].secure.get(k) ?? null,
   ),
   durableEncryptedSet: jest.fn(async (k: string, v: string) => {
+    if (mockPeersUnwritable && k === 'prayerapp.sync.peers.v1') throw new Error('store unwritable');
     mockDevices[mockActive].secure.set(k, v);
   }),
 }));
@@ -470,6 +473,71 @@ describe('a prayer logged on A', () => {
     await as('A', () => syncWithFolder(folder));
     expect((await as('B', () => syncWithFolder(folder))).read).toBe(1);
     expect(journalOf('B')).toHaveLength(1);
+  });
+
+  it('does not act on a bound file until "this device binds" is saved (security review follow-up, Dec 2026)', async () => {
+    const folder = memoryFolder();
+    await pairBFromAAndAccept(folder);
+    await as('B', () => syncWithFolder(folder));
+    mockDevices.A.secure.set(
+      JOURNAL_KEY,
+      JSON.stringify([{ date: '2026-08-22', prayer: 'Fajr', status: 'on-time', loggedAt: '2026-08-22T03:10:00.000Z' }]),
+    );
+    await as('A', () => syncWithFolder(folder));
+
+    // B cannot save that A binds: A's file is left for the next round,
+    // its record not merged — not merged with the note lost.
+    mockPeersUnwritable = true;
+    try {
+      const round = await as('B', () => syncWithFolder(folder));
+      expect(round.read).toBe(0);
+      expect(round.skipped.unreadable).toBe(1);
+    } finally {
+      mockPeersUnwritable = false;
+    }
+    expect(journalOf('B')).toHaveLength(0);
+    expect((await as('B', () => listPeers())).map(p => p.binds)).toEqual([undefined]);
+
+    // The store writable again: the note is kept, then the file is read.
+    expect((await as('B', () => syncWithFolder(folder))).read).toBe(1);
+    expect((await as('B', () => listPeers())).map(p => p.binds)).toEqual([true]);
+    expect(journalOf('B')).toHaveLength(1);
+  });
+
+  it('holds a device to binding from its accept when its pending file was bound (security review follow-up, Dec 2026)', async () => {
+    const folder = memoryFolder();
+    await pairBFromA();
+    await as('B', () => syncWithFolder(folder));
+    // A sees B waiting. B's file is bound, and A keeps that while it waits.
+    await as('A', () => syncWithFolder(folder));
+    const [waiting] = await as('A', () => listPeers());
+    expect(waiting).toMatchObject({ pending: true, binds: true });
+    expect(await as('A', () => acceptPeer(waiting.pk))).toBe(true);
+    expect((await as('A', () => listPeers()))[0]).toMatchObject({ binds: true });
+    expect((await as('A', () => listPeers()))[0].pending).toBeUndefined();
+
+    // Every file of B's with its binding cut off (its sync file and the
+    // invite it seals to A), before A has read a bound file from B as an
+    // accepted device: refused all the same.
+    mockDevices.B.secure.set(
+      JOURNAL_KEY,
+      JSON.stringify([{ date: '2026-08-23', prayer: 'Asr', status: 'on-time', loggedAt: '2026-08-23T13:10:00.000Z' }]),
+    );
+    await as('B', () => syncWithFolder(folder));
+    const keyOfB = toBase64(await publicKeyOf('B'));
+    let cutFiles = 0;
+    for (const [name, text] of [...folder.files.entries()]) {
+      const file = JSON.parse(text);
+      if (file.sender?.pk !== keyOfB) continue;
+      const cut = { ...file, keys: file.keys.map(({ bind: _b, bn: _n, ...k }: Record<string, unknown>) => k) };
+      folder.files.set(name, JSON.stringify(cut));
+      cutFiles++;
+    }
+    expect(cutFiles).toBeGreaterThan(0);
+    const round = await as('A', () => syncWithFolder(folder));
+    expect(round.read).toBe(0);
+    expect(round.skipped.unreadable).toBe(cutFiles);
+    expect(journalOf('A')).toHaveLength(0);
   });
 
   it('does not duplicate it when the same file is read again', async () => {

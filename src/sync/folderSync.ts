@@ -405,6 +405,10 @@ export async function syncWithFolder(
         name: result.senderName,
         now: options.now,
         ...(builtAt ? { announcedAt: builtAt } : {}),
+        // Remembered while it waits, so that the moment it is accepted an
+        // unbound file in its name is refused — not only after its next
+        // bound file has been read (security review follow-up, Dec 2026).
+        ...(result.bound ? { binds: true } : {}),
       });
       if ((await listPeers()).length > before) learned++;
       skipped.pending++;
@@ -419,12 +423,21 @@ export async function syncWithFolder(
     // unbound one in its name is not its own — another accepted device
     // holding the content key could have written it — and is left alone,
     // before its removals or its record are acted on.
+    //
+    // THE NOTE IS KEPT BEFORE THE FILE IS ACTED ON. A bound file read while
+    // "this device binds" could not be saved used to be merged anyway, its
+    // removals carried out, and the next round would take an unbound file
+    // in the same name as before — the very file the binding exists to
+    // refuse. So the file waits for a round in which the note is kept
+    // (security review follow-up, Dec 2026). It is still in the folder:
+    // nothing is lost by reading it next time.
     if (result.bound) {
       try {
         await notePeerBinds(from);
       } catch (quietError) {
         quiet('sync/folderSync', quietError);
-        // Not remembered this round; the file itself is still good.
+        skipped.unreadable++;
+        continue;
       }
     } else if (await peerBinds(from)) {
       skipped.unreadable++;

@@ -343,6 +343,14 @@ export async function notePeerSeen(input: {
    * `dataAt` (that would mark it merged). Compared with a removal only.
    */
   announcedAt?: string;
+  /**
+   * The file it sent was bound to it (`envelope.ts`, `bindingDigest`).
+   * Kept on a PENDING row too, and through `acceptPeer`, so that a device
+   * accepted after sending a bound file is held to binding from the first
+   * file read after the accept. Only ever set, never cleared: one bound
+   * file is proof the device's build binds.
+   */
+  binds?: boolean;
 }): Promise<Peer | null> {
   if (input.publicKey.length !== KEY_BYTES) return null;
   const pk = toBase64(input.publicKey);
@@ -407,6 +415,7 @@ export async function notePeerSeen(input: {
         // side showed the real one. How a pairing was made says nothing
         // about whose word the name is.
         ...(input.name && !existing.renamedHere ? { name: input.name } : {}),
+        ...(input.binds ? { binds: true } : {}),
       };
       return {
         peers: peers.map(p => (p.pk === pk ? updated : p)),
@@ -423,6 +432,7 @@ export async function notePeerSeen(input: {
       ...(freshest(undefined) ? { dataAt: freshest(undefined) } : {}),
       via: 'announced',
       pending: true,
+      ...(input.binds ? { binds: true } : {}),
     };
     return { peers: [...peers, peer], result: peer };
   });
