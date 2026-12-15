@@ -42,7 +42,7 @@ import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
 import { SURAH_HEADER_FONT, surahHeaderGlyph } from '../../quran/surahHeaderGlyph';
 import { FONTS } from '../../theme/typography';
-import { GRAIN, INK, SCRIM_EDGE } from '../constants';
+import { GRAIN, INK, SCRIM_EDGE, STORY_SAFE } from '../constants';
 import type { GeneratedBackground } from '../generated';
 import type { CardStyle } from '../types';
 import { PAPER } from './paper';
@@ -131,6 +131,11 @@ const DEFAULT_BLOCK: Box = { x: 0.08, y: 0.08, w: 0.84, h: 0.86 };
 const SIDE = 0.08;
 const TOP = 0.08;
 const FOOT = 0.04;
+
+/** The margins for a card of this shape: 9:16 keeps clear of the story apps' own bars (STORY_SAFE). */
+export function cardMargins(width: number, height: number): { side: number; top: number; foot: number } {
+  return height / width > 1.7 ? { side: STORY_SAFE.side, top: STORY_SAFE.top, foot: STORY_SAFE.bottom } : { side: SIDE, top: TOP, foot: FOOT };
+}
 
 /**
  * The grain, tiled by hand: `resizeMode="repeat"` drew a single tile on
@@ -281,7 +286,8 @@ export function CardView(props: CardViewProps) {
   };
 
   // The column ends above the credits: their lines, the wordmark, and a gap.
-  const footHeight = FOOT * height + u(type.credits * 1.4) * (content.credits.length + 1) + u(56);
+  const m = cardMargins(width, height);
+  const footHeight = m.foot * height + u(type.credits * 1.4) * (content.credits.length + 1) + u(56);
   const scrimColor = background.kind === 'generated' ? background.bg.scrim : background.scrim;
   const cx = block.x + block.w / 2;
   const cy = block.y + block.h / 2;
@@ -376,7 +382,7 @@ export function CardView(props: CardViewProps) {
       {textToo ? (
       <>
       <View
-        style={{ position: 'absolute', left: SIDE * width, right: SIDE * width, top: TOP * height, bottom: footHeight, justifyContent: 'center' }}
+        style={{ position: 'absolute', left: m.side * width, right: m.side * width, top: m.top * height, bottom: footHeight, justifyContent: 'center' }}
         onLayout={e => {
           place('column')(e);
           reportWords();
@@ -481,7 +487,7 @@ export function CardView(props: CardViewProps) {
       </View>
 
       {/* The credits: one quiet block at the foot (§3), outside the column so a long text never pushes them off. */}
-      <View style={{ position: 'absolute', left: SIDE * width, right: SIDE * width, bottom: FOOT * height }} onLayout={place('foot')}>
+      <View style={{ position: 'absolute', left: m.side * width, right: m.side * width, bottom: m.foot * height }} onLayout={place('foot')}>
         <View onLayout={measure('credits')}>
           {content.credits.map((line, i) => (
             <Text

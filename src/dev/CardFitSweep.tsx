@@ -14,7 +14,8 @@
  *   - `riwayah`: every pick × each riwāyah × every format, English;
  *   - `tafsir`:  every pick × each language's first tafsir edition, 9:16 and 1:1.
  * Query: `pass` (lang | riwayah | tafsir), optional `langs`, `riwayat`,
- * `formats` (comma lists) and `limit` (picks).
+ * `formats` (comma lists), `limit` (picks) and `tag` (appended to the
+ * report's name).
  *
  * Writes `<Documents>/card-fit-<pass>.json` as it goes and logs
  * `FITSWEEP progress n/N` and `FITSWEEP done`. `scripts/daily/fit-summary.js`
@@ -98,7 +99,8 @@ export function CardFitSweep({ route }: Props) {
   const rows = useRef<Row[]>([]);
   const current = useRef<{ missing?: boolean }>({}).current;
   const [status, setStatus] = useState('preparing');
-  const path = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/card-fit-${pass}.json`;
+  // `tag` names a re-run (e.g. the 9:16 cases again after a layout change) apart from the first.
+  const path = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/card-fit-${pass}${route.params?.tag ?? ''}.json`;
 
   const save = async (done: boolean) => {
     await ReactNativeBlobUtil.fs.writeFile(path, JSON.stringify({ pass, done, total: all.length, rows: rows.current }), 'utf8');

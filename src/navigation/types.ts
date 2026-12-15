@@ -32,7 +32,7 @@ export type RootStackParamList = {
   /** Dev builds only: CardView over the generated backgrounds, captured (src/dev/cardSpike). */
   DevCardPreview: undefined;
   DevVideoSpike: undefined;
-  DevFitSweep: { pass?: string; langs?: string; riwayat?: string; formats?: string; limit?: string } | undefined;
+  DevFitSweep: { pass?: string; langs?: string; riwayat?: string; formats?: string; limit?: string; tag?: string } | undefined;
   /** The daily card editor (docs/daily-cards-plan.md §4). */
     /**
    * `style`: the style this card opens in, without changing the remembered

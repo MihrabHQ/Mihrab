@@ -2042,6 +2042,15 @@ Folder `src/daily/card/`. Steps, one commit each:
    The outcome is one of §8.4's three, recorded in the plan.
 8. Story-safe bands checked against the platforms' published guidance,
    and the constants corrected.
+   **Done 2026-12-16** (`STORY_SAFE` in `src/daily/constants.ts`,
+   `cardMargins` in `CardView`): checked against Meta's Stories-ad
+   guidance (about 14 % clear at the top, 20 % at the foot), Instagram's
+   organic rule of thumb (the top and bottom 250 of 1920 px) and TikTok's
+   In-Feed files (240 px at the top; a button column down one side, on the
+   left in right-to-left layouts). The working values stand: 14 % top,
+   20 % foot, 15 % both sides, for 9:16 stills and videos alike. 2:255 with
+   its translation still fits. The fit sweep's 9:16 cases are re-run under
+   the new margins (report tag `-story`).
 9. Device targets (§8.5) on the three phones, and the Duo check.
 
 ### 12.11 What the run reports at the end of each phase

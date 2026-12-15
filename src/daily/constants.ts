@@ -44,3 +44,16 @@ export const BLUR_DEFAULT = 0;
 export const SCRIM_EDGE = 0.45;
 
 export const GRAIN = { opacity: 0.025, tile: 128, seed: 0x4d696872 } as const;
+
+/**
+ * Story-safe bands for 9:16, still and video (§4.6, D32), as fractions of
+ * the card: where Instagram, TikTok and WhatsApp lay their own buttons and
+ * reply bars over a story. Checked 2026-12-16 against the published
+ * guidance: Meta's Stories ads ask for about 14 % clear at the top and 20 %
+ * at the foot; Instagram's organic rule of thumb is the top and bottom
+ * 250 px of 1920 (13 %); TikTok's In-Feed files reserve 240 px at the top
+ * and a column of buttons down one side, on the left in right-to-left
+ * layouts. So: 14 % at the top, 20 % at the foot, and 15 % on both sides,
+ * so one card is right for left-to-right and right-to-left viewers.
+ */
+export const STORY_SAFE = { top: 0.14, bottom: 0.2, side: 0.15 } as const;
