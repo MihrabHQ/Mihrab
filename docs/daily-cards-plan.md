@@ -1167,8 +1167,9 @@ locale keys.
 **Done when:**
 - §5's test matrix passes, and the credits test passes.
 - Every pick × language × format fits, or pages, or is marked.
-- Exports are checked on the Pixel 10 Pro, the Pixel 2 (blur speed) and
-  the iPhone 13.
+- Exports are checked on the emulator and the simulator for content;
+  the blur's speed once on the Pixel 2, in the end-of-phase device pass
+  (D40).
 - **The editor is checked on the iPhone Duo simulator (iOS 27.1)**, in
   portrait and in landscape with the side panel (AGENTS.md §8):
   - nothing sits under the vertical bar's column;
@@ -1276,6 +1277,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D37 | Where layout is tested | **decided:** on a device, in the sweep. Jest tests logic only (§12.12) |
 | D38 | Muṣḥaf marks on a card | **decided:** the ḥizb-quarter mark ۞ is left out; the sajdah mark ۩ stays |
 | D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
+| D40 | Where it is tested | **decided:** correctness on the Android emulator and iOS simulators, headless; real devices only for the speed checks, in one pass at the end of Phases C and G |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1374,9 +1376,22 @@ Where this section and an earlier one differ, this one is the newer.
   (`node scripts/add-locale-key-translated.js`, or `/locale-add`), using
   the religious-term table of the `locale-translator` agent. Keys live
   under `dailyCard.*`.
-- **Device checks** are on Hassan's phone through the Play internal
-  track, never `adb install`. The Pixel 2 and the iPhone 13 are used
-  where a phase names them. Simulators run headless.
+- **Where things are tested (D40, 2026-12-15).** Correctness is tested
+  on the **Android emulator** (`Medium_Phone_API_36.1`, run with
+  `-no-window`, `ANDROID_SERIAL=emulator-5554` so nothing reaches the
+  phone) and the **iOS simulators** (iPhone 17, and the iPhone Duo for
+  §4.2), all headless: what loads, what a capture holds, whether the
+  word-by-word Arabic matches the single run, layout, RTL, every
+  language and format, and that an export plays. That is nearly all of
+  it. **Speed is the one thing they cannot measure**: the emulator draws
+  with the Mac's GPU and the simulator is the Mac, so a blur or an
+  encode that is instant there says nothing about a 2017 phone. The
+  timing checks (blur on the Pixel 2, the encoders' 3× target) are
+  collected into **one real-device pass at the end of Phase C and of
+  Phase G**, through the Play internal track for Hassan's phone, never
+  `adb install` there. Until then the editor is built so that it stays
+  correct if a device turns out slow (the blur is precomputed per crop,
+  captures are sequential).
 
 ### 12.2 Constants (one file: `src/daily/constants.ts`)
 
@@ -1570,7 +1585,8 @@ STOP 1. A fallback is not needed: an empty or missing list makes
 Folder `src/daily/card/`. Steps, one commit each:
 
 0. **Foundation spike (half a day), before anything is built on it.** A
-   throwaway screen, on the Pixel 2, the phone and the iPhone 13:
+   throwaway screen, on the Android emulator and the iPhone 17
+   simulator (D40):
    - a bundled WebP through `require`, and one from a `file://` path;
    - `captureRef` of a view holding an `Image` with `blurRadius`, an
      SVG radial gradient, and the repeated grain tile, at exactly
