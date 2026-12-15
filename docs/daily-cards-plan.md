@@ -1199,7 +1199,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 
 ### F — Hadith
 **Done when:**
-- The length filter has run in every app language and format, and the
+- The length filter has run in each app language that has the hadith, and the
   review document lists every exclusion with its cause.
 - HadeethEnc's stated terms are recorded in `docs/data-sources.md`, and
   the card meets them.
@@ -1218,7 +1218,8 @@ download-manager entries, and the picker's "offer this tier" sheet.
 - the audio-source terms in `docs/data-sources.md`.
 
 **Done when:**
-- The audio terms gate is recorded (§8.2).
+- Hassan has confirmed D34, the audio terms are recorded (§8.2), and both
+  encoder spikes met their targets.
 - The reciter picker offers only the card's riwāyah.
 - Exports meet §8.5's targets on the Pixel 10 Pro, the Pixel 2 and the
   iPhone 13.
@@ -1292,8 +1293,8 @@ from the picture (§4.6), and the text tone follows it, §5.)
 - No custom-image path: a test that the editor's image source can only
   be a manifest id or a generated background.
 - The picker decodes thumbnails only (§2.2).
-- Hadith length filter: every listed hadith fits one card in every
-  language and format; the exclusions are listed.
+- Hadith length filter: every listed hadith is within the caps in each
+  app language that has it; the exclusions are listed.
 - Arabic source: the card's Arabic comes from the reader's text provider
   for the selected muṣḥaf. A test switches the riwāyah and script, and
   sees the card follow.
