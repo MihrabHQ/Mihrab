@@ -79,6 +79,7 @@
     "patch-package": "^8.0.1",
     "prettier": "2.8.8",
     "react-test-renderer": "19.3.0",
+    "sharp": "^0.34.5",
     "typescript": "^5.8.3"
   },
   "engines": {

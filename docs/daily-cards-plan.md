@@ -300,7 +300,7 @@ anything smaller, and never upscales.
 at build time so the phone does no image analysis.
 
 - **You review every image yourself.** The build generates a
-  contact sheet, `docs/backgrounds/review.html`, showing every item, both
+  contact sheet, `~/Mihrab-backgrounds/review.html`, showing every item, both
   crops, its source link, licence, category and tier on
   one page. You mark each one keep or drop in `sources.json`, and
   `reviewed` comes only from that. **An agent never sets `reviewed`**, and
@@ -381,8 +381,8 @@ backgrounds being added later if people ask for them.
 | Dawn & sunrise | Hope, Trust |
 | Sea & water | Mercy, Signs |
 | Rain & green | Mercy, Gratitude |
-| Mountains & desert | Patience, Trust |
-| Fields & light | Gratitude, Character |
+| Mountains & desert | Patience, Trust, Justice |
+| Fields & light | Gratitude, Character, Justice |
 | Space (NASA) | Signs, Knowledge |
 | Calm textures | everything (the fallback) |
 
@@ -1275,6 +1275,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D36 | How the video's look is made | **decided:** the card renderer bakes the blurred background and the scrim; encoders only move, layer and time them |
 | D37 | Where layout is tested | **decided:** on a device, in the sweep. Jest tests logic only (§12.12) |
 | D38 | Muṣḥaf marks on a card | **decided:** the ḥizb-quarter mark ۞ is left out; the sajdah mark ۩ stays |
+| D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1512,16 +1513,31 @@ STOP 1. A fallback is not needed: an empty or missing list makes
    app, and the F-Droid build never runs it, because its outputs are
    committed or uploaded). Originals live outside the repo, in
    `~/Mihrab-backgrounds/originals/`.
-2. **Gather.** `scripts/backgrounds/gather.js <source> <query>` queries
-   one source of §2.6 and appends candidates to
+2. **Gather.** `scripts/backgrounds/gather.js [category…]` queries the
+   sources of §2.6 for each category and appends candidates to
    `scripts/backgrounds/sources.json` with `keep: null`, saving each
    item's licence evidence. It enforces the licence filter and the size
    floor, and skips keyword matches for people and animals. Aim for about
    40 candidates per category, so that 24 survive review.
+   **As built (2026-12-15):** the US-government photo libraries are read
+   through Wikimedia Commons by licence template (`Cc-zero`,
+   `PD-USGov-NPS`, `PD-USGov-NOAA`, `PD-USGov-USDA-FS`, `PD-USGov-BLM`,
+   `PD-USGov-FWS`), plus NASA's own API, ambientCG and Poly Haven. The
+   NPGallery and Flickr routes are not used: NPGallery has no search API,
+   and Flickr needs an API key. Commons answers a busy moment with an
+   error object, not a failed request; the gatherer retries those, since
+   skipping them silently once left sea with one candidate. The same
+   picture uploaded twice (a NARA scan as `.tif` and `.jpg`) counts once.
+   320 candidates, 40 in each category.
 3. **Contact sheet.** `scripts/backgrounds/build.js --sheet` writes
-   `docs/backgrounds/review.html` (gitignored; it shows the originals from
-   disk), with both crops as they would be cut, the measured scrim colour
-   as a swatch, and a sample line of text over each at the default dim.
+   `~/Mihrab-backgrounds/review.html` (outside the repo; it shows the
+   previews from disk). Keep/drop, tier, category and a click-to-set focus
+   are set on the sheet, which exports `background-decisions.json`;
+   `build.js --apply <file>` writes them into `sources.json`. The sheet
+   shows both crops as they would be cut over the preview, the focus
+   dot, the measured scrim colour as a swatch, and the licence evidence.
+   No sample text: §5 keeps any card readable, so the sheet is for
+   judging the picture.
 4. **STOP 2.** Hassan sets `keep: true | false`, the category, and
    `tier` (`standard` for one per category, `extended` for 8) on each
    item in `sources.json`. Unmarked items are never built.
