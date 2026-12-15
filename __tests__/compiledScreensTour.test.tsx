@@ -150,6 +150,7 @@ const NOT_TOURED: Record<string, string> = {
   DevCardSpike: 'dev builds only: downloads two muṣḥafs and captures pictures (src/dev/cardSpike)',
   DevCardPreview: 'dev builds only: captures cards to files (src/dev/cardSpike)',
   DevVideoSpike: 'dev builds only: the Android encoder spike (src/dev/videoSpike)',
+  DevFitSweep: 'dev builds only: lays out every pick to measure fit (src/dev/CardFitSweep)',
   CardEditor: 'needs a subject and lays out cards it measures; rendered in __tests__/dailyCardEditor.test.tsx',
 };
 

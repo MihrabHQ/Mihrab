@@ -110,7 +110,21 @@ export type CardViewProps = {
   style?: CardStyle;
   /** The geometric corner accent on Paper: only on Eid and Laylat al-Qadr, with seasonal touches on (§4.6). */
   accent?: boolean;
+  /**
+   * What to draw, for the video (§8, D36): the whole card (default); its
+   * text alone on a transparent ground, the screen layer the encoder puts
+   * over the drifting background; or one Arabic word alone, in `highlight`,
+   * every other text transparent but laid out the same, so the word sits
+   * exactly where the text layer has it.
+   */
+  layer?: 'card' | 'background' | 'text' | { word: number };
+  /** The highlighted word's ink, for `layer: { word }`. */
+  highlight?: string;
+  /** Each Arabic word: its ayah, its token within that ayah, and its rectangle on the card in layout points. */
+  onWords?: (words: CardWord[]) => void;
 };
+
+export type CardWord = { ayah: number; token: number; x: number; y: number; w: number; h: number };
 
 const DEFAULT_BLOCK: Box = { x: 0.08, y: 0.08, w: 0.84, h: 0.86 };
 /** The text's side margins, its top, and the band the credits sit in at the foot, as fractions of the card. */
@@ -195,8 +209,15 @@ export function CardView(props: CardViewProps) {
   const k = width / exportWidth; // export px → layout points
   const u = (px: number) => px * k;
 
-  const color = (ink: number) => grey(tone, ink);
-  const shadow = props.shadow
+  const layer = props.layer ?? 'card';
+  // The ground (picture, scrim, panel, frame, grain): the card, or its
+  // background alone for the video, whose text the encoder lays over it.
+  const card = layer === 'card' || layer === 'background';
+  const textToo = layer !== 'background';
+  const onlyWord = typeof layer === 'object' ? layer.word : -1;
+  // In a word layer every text keeps its place but not its ink.
+  const color = (ink: number) => (onlyWord >= 0 ? 'transparent' : grey(tone, ink));
+  const shadow = props.shadow && onlyWord < 0
     ? { textShadowColor: tone > 0.5 ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.55)', textShadowRadius: u(10), textShadowOffset: { width: 0, height: 0 } }
     : null;
 
@@ -235,14 +256,29 @@ export function CardView(props: CardViewProps) {
   const measure = (key: keyof CardBlocks) => (e: LayoutChangeEvent) => {
     rects.current[key] = rectOf(e);
     report();
+    if (key === 'arabic') reportWords();
   };
 
   const faceMark = content.faceMark === true && content.arabicFont != null;
   const arabicFamily = content.arabicFont ?? FONTS.arabicQuran;
   const arabicSize = u(type.arabic);
   const allWords = content.arabic.flatMap(a =>
-    words(a.text).map((w, i, list) => ({ w, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
+    words(a.text).map((w, i, list) => ({ w, ayah: a.ayah, token: i, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
   );
+
+  // Each word's rectangle: its place in the row, the row's in the Arabic
+  // block, the block's in the column (§8: the video lights words there).
+  const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
+  const reportWords = () => {
+    const { column, inner } = at.current;
+    const arabic = rects.current.arabic;
+    const { row, words: ws } = wordAt.current;
+    if (!props.onWords || !column || !inner || !arabic || !row) return;
+    if (ws.length < allWords.length || ws.some(w => !w)) return;
+    const ox = column.x + inner.x + arabic.x + row.x;
+    const oy = column.y + inner.y + arabic.y + row.y;
+    props.onWords(allWords.map((x, i) => ({ ayah: x.ayah, token: x.token, x: ox + ws[i]!.x, y: oy + ws[i]!.y, w: ws[i]!.w, h: ws[i]!.h })));
+  };
 
   // The column ends above the credits: their lines, the wordmark, and a gap.
   const footHeight = FOOT * height + u(type.credits * 1.4) * (content.credits.length + 1) + u(56);
@@ -281,15 +317,15 @@ export function CardView(props: CardViewProps) {
   const panel = { x: px0, y: py0, w: px1 - px0, h: py1 - py0 };
 
   return (
-    <View style={{ width, height, overflow: 'hidden', backgroundColor: '#000' }} collapsable={false}>
-      {style === 'paper' ? (
+    <View style={{ width, height, overflow: 'hidden', backgroundColor: card ? '#000' : 'transparent' }} collapsable={false}>
+      {!card ? null : style === 'paper' ? (
         // Paper: no photo; the ground is parchment under dark text and
         // obsidian under light (the tone slider's side picks it, §4.6).
         <View style={[StyleSheet.absoluteFill, { backgroundColor: paperDark ? PAPER.obsidian : PAPER.parchment }]} />
       ) : (
         drawBackground(0, 0, style === 'glass' ? 0 : blur)
       )}
-      {style === 'atmospheric' && dim > 0 ? (
+      {card && style === 'atmospheric' && dim > 0 ? (
         <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
           <Defs>
             <RadialGradient id="scrim" cx={cx * width} cy={cy * height} rx={far} ry={far} fx={cx * width} fy={cy * height} gradientUnits="userSpaceOnUse">
@@ -301,7 +337,7 @@ export function CardView(props: CardViewProps) {
           <Rect x={0} y={0} width={width} height={height} fill="url(#scrim)" />
         </Svg>
       ) : null}
-      {style === 'glass' ? (
+      {card && style === 'glass' ? (
         // Soft Glass: the picture stays sharp; behind the text, a frosted
         // panel: the same picture, blurred (the blur slider) under a veil
         // of its own dark hue (the dim slider). The panel covers every text,
@@ -324,7 +360,7 @@ export function CardView(props: CardViewProps) {
           <View style={[StyleSheet.absoluteFill, { backgroundColor: scrimColor, opacity: dim }]} />
         </View>
       ) : null}
-      {style === 'paper' ? (
+      {card && style === 'paper' ? (
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {[0.035, 0.047].map(f => (
             <View
@@ -335,10 +371,23 @@ export function CardView(props: CardViewProps) {
           {props.accent ? <CornerAccents width={width} size={u(64)} color={color(0.32)} /> : null}
         </View>
       ) : null}
-      <Grain width={width} height={height} tile={u(GRAIN.tile)} />
+      {card ? <Grain width={width} height={height} tile={u(GRAIN.tile)} /> : null}
 
-      <View style={{ position: 'absolute', left: SIDE * width, right: SIDE * width, top: TOP * height, bottom: footHeight, justifyContent: 'center' }} onLayout={place('column')}>
-        <View onLayout={place('inner')}>
+      {textToo ? (
+      <>
+      <View
+        style={{ position: 'absolute', left: SIDE * width, right: SIDE * width, top: TOP * height, bottom: footHeight, justifyContent: 'center' }}
+        onLayout={e => {
+          place('column')(e);
+          reportWords();
+        }}
+      >
+        <View
+          onLayout={e => {
+            place('inner')(e);
+            reportWords();
+          }}
+        >
           {content.arabic.length ? (
             <View onLayout={measure('arabic')}>
               {content.surah ? (
@@ -350,12 +399,34 @@ export function CardView(props: CardViewProps) {
                   {surahHeaderGlyph(content.surah)}
                 </Text>
               ) : null}
-              <View style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' }}>
+              <View
+                style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' }}
+                onLayout={
+                  props.onWords
+                    ? e => {
+                        wordAt.current.row = rectOf(e);
+                        reportWords();
+                      }
+                    : undefined
+                }
+              >
                 {allWords.map((x, i) => {
                   const last = i === allWords.length - 1;
                   const m = x.mark ? markFor(x.mark, faceMark) : null;
+                  const ink = i === onlyWord ? props.highlight ?? grey(tone, 1) : color(inks.arabic);
                   return (
-                    <Text key={i} style={{ fontFamily: arabicFamily, fontSize: arabicSize, lineHeight: arabicSize * 2, color: color(inks.arabic), writingDirection: 'rtl', ...shadow }}>
+                    <Text
+                      key={i}
+                      onLayout={
+                        props.onWords
+                          ? e => {
+                              wordAt.current.words[i] = rectOf(e);
+                              reportWords();
+                            }
+                          : undefined
+                      }
+                      style={{ fontFamily: arabicFamily, fontSize: arabicSize, lineHeight: arabicSize * 2, color: ink, writingDirection: 'rtl', ...shadow }}
+                    >
                       {x.w}
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
                       {last ? '' : ' '}
@@ -423,6 +494,8 @@ export function CardView(props: CardViewProps) {
           <Text style={{ fontSize: u(type.credits), marginTop: u(10), color: color(INK.wordmark), textAlign: 'center', letterSpacing: u(2) }}>Mihrab</Text>
         </View>
       </View>
+      </>
+      ) : null}
     </View>
   );
 }

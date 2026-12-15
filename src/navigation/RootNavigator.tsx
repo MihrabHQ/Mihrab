@@ -268,6 +268,13 @@ export function RootNavigator() {
           options={{ title: 'Video spike', headerLargeTitle: false }}
         />
       ) : null}
+      {__DEV__ ? (
+        <Stack.Screen
+          name="DevFitSweep"
+          getComponent={() => (require('../dev/CardFitSweep') as typeof import('../dev/CardFitSweep')).CardFitSweep}
+          options={{ title: 'Fit sweep', headerLargeTitle: false }}
+        />
+      ) : null}
       <Stack.Screen
         name="ShareMonth"
         getComponent={() => (require('../screens/ShareMonthScreen') as typeof import('../screens/ShareMonthScreen')).ShareMonthScreen}

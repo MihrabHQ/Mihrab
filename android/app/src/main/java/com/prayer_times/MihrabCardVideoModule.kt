@@ -3,11 +3,13 @@ package com.prayer_times
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.OverlaySettings
@@ -31,6 +33,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.google.common.collect.ImmutableList
+import com.google.common.collect.ImmutableSet
 import com.prayer_times.specs.NativeMihrabCardVideoSpec
 import java.io.File
 import org.json.JSONObject
@@ -103,6 +106,26 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Each file's length in ms, or -1: JavaScript cannot read an MP3's length (the timeline needs it). */
+  override fun durations(paths: String, promise: Promise) {
+    Thread {
+      val list = org.json.JSONArray(paths)
+      val out = Arguments.createArray()
+      for (i in 0 until list.length()) {
+        val r = MediaMetadataRetriever()
+        try {
+          r.setDataSource(list.getString(i).removePrefix("file://"))
+          out.pushDouble(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toDoubleOrNull() ?: -1.0)
+        } catch (e: Exception) {
+          out.pushDouble(-1.0)
+        } finally {
+          r.release()
+        }
+      }
+      promise.resolve(out)
+    }.start()
+  }
+
   private fun start(job: JSONObject, promise: Promise) {
     val width = job.getInt("width")
     val height = job.getInt("height")
@@ -169,7 +192,15 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
             .build(),
         )
       }
-      sequences.add(EditedMediaItemSequence.Builder(clips).build())
+      // The opening breath (§8.1): the recitation starts after a silence.
+      val gapUs = job.optLong("audioStartMs", 0L) * 1000
+      sequences.add(
+        if (gapUs > 0) {
+          EditedMediaItemSequence.Builder(ImmutableSet.of(C.TRACK_TYPE_AUDIO)).addGap(gapUs).addItems(clips).build()
+        } else {
+          EditedMediaItemSequence.Builder(clips).build()
+        },
+      )
     }
 
     val composition = Composition.Builder(sequences).build()
@@ -222,7 +253,15 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
    */
   @OptIn(UnstableApi::class)
   private class Layer(spec: org.json.JSONArray, private val width: Int, private val height: Int) : BitmapOverlay() {
-    private class Item(val path: String, val startUs: Long, val endUs: Long, val x: Float, val y: Float)
+    private class Item(val path: String, val startUs: Long, val endUs: Long, val x: Float, val y: Float, val fadeInUs: Long, val fadeOutUs: Long) {
+      /** 1 while shown, ramping over the fades (the cross-fade between screens, §8.1). */
+      fun alpha(t: Long): Float {
+        var a = 1f
+        if (fadeInUs > 0 && t < startUs + fadeInUs) a = minOf(a, (t - startUs).toFloat() / fadeInUs)
+        if (fadeOutUs > 0 && t > endUs - fadeOutUs) a = minOf(a, (endUs - t).toFloat() / fadeOutUs)
+        return a.coerceIn(0f, 1f)
+      }
+    }
 
     private val items = (0 until spec.length()).map {
       val p = spec.getJSONObject(it)
@@ -232,6 +271,8 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
         p.getLong("endMs") * 1000,
         p.optDouble("x", 0.0).toFloat(),
         p.optDouble("y", 0.0).toFloat(),
+        p.optLong("fadeInMs", 0L) * 1000,
+        p.optLong("fadeOutMs", 0L) * 1000,
       )
     }
     private val decoded = HashMap<Int, Bitmap>()
@@ -259,6 +300,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
       return StaticOverlaySettings.Builder()
         .setOverlayFrameAnchor(-1f, 1f)
         .setBackgroundFrameAnchor(2f * it.x / width - 1f, 1f - 2f * it.y / height)
+        .setAlphaScale(it.alpha(presentationTimeUs))
         .build()
     }
   }

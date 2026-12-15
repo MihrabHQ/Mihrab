@@ -347,6 +347,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
             DevCardSpike: 'dev/card-spike',
             DevCardPreview: 'dev/card-preview',
             DevVideoSpike: 'dev/video-spike',
+            DevFitSweep: 'dev/fit-sweep',
             // mihrab://dev/card-editor/<JSON subject, URI-encoded>, for driving the editor headless.
             CardEditor: { path: 'dev/card-editor/:subject', parse: { subject: (s: string) => JSON.parse(decodeURIComponent(s)) }, stringify: { subject: (v: unknown) => encodeURIComponent(JSON.stringify(v)) } },
           }

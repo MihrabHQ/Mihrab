@@ -3973,6 +3973,16 @@
     "saved": "Guardado en Imágenes › Mihrab",
     "exporting": "Creando la imagen…",
     "exportFailed": "No se pudo crear la imagen. Inténtalo de nuevo.",
-    "makeCard": "Crear una tarjeta"
+    "makeCard": "Crear una tarjeta",
+    "still": "Imagen",
+    "video": "Vídeo",
+    "reciter": "Recitador",
+    "videoNoReciter": "En la app ningún recitador de esta riwaya recita aleya por aleya, así que no hay vídeo para ella.",
+    "videoTooLong": "Un vídeo admite como máximo 10 aleyas o 3 minutos.",
+    "videoAudio": "Obteniendo la recitación… {{done}}/{{of}}",
+    "videoDrawing": "Dibujando el vídeo… {{done}}/{{of}}",
+    "videoEncoding": "Creando el vídeo… {{percent}} %",
+    "videoSaved": "Guardado en Películas › Mihrab",
+    "videoFailed": "No se pudo crear el vídeo. Inténtalo de nuevo."
   }
 }

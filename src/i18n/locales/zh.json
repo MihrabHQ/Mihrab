@@ -3970,6 +3970,16 @@
     "saved": "已保存到 图片 › Mihrab",
     "exporting": "正在生成图片…",
     "exportFailed": "无法生成图片，请重试。",
-    "makeCard": "制作卡片"
+    "makeCard": "制作卡片",
+    "still": "图片",
+    "video": "视频",
+    "reciter": "诵读者",
+    "videoNoReciter": "应用中没有逐节诵读此传本的诵读者，因此无法制作视频。",
+    "videoTooLong": "一个视频最多容纳 10 节经文或 3 分钟。",
+    "videoAudio": "正在获取诵读… {{done}}/{{of}}",
+    "videoDrawing": "正在绘制视频… {{done}}/{{of}}",
+    "videoEncoding": "正在生成视频… {{percent}}%",
+    "videoSaved": "已保存到 影片 › Mihrab",
+    "videoFailed": "无法生成视频，请重试。"
   }
 }

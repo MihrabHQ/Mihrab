@@ -37,6 +37,8 @@
 @property (nonatomic) double endMs;
 @property (nonatomic) double x;
 @property (nonatomic) double y;
+@property (nonatomic) double fadeInMs;
+@property (nonatomic) double fadeOutMs;
 @end
 @implementation MCVPicture
 @end
@@ -118,6 +120,25 @@ RCT_EXPORT_MODULE(MihrabCardVideo)
   _cancelled = YES;
 }
 
+/// Each file's length in ms, or -1 (JavaScript cannot read an MP3's length; the timeline needs it).
+- (void)durations:(NSString *)pathsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+    NSArray *paths = [NSJSONSerialization JSONObjectWithData:[pathsJson dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+    if (![paths isKindOfClass:[NSArray class]]) paths = @[];
+    NSMutableArray *out = [NSMutableArray arrayWithCapacity:paths.count];
+    for (NSString *p in paths) {
+      AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:MCVPlain(p)] options:@{AVURLAssetPreferPreciseDurationAndTimingKey : @YES}];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+      CMTime d = asset.duration;
+#pragma clang diagnostic pop
+      [out addObject:@(CMTIME_IS_NUMERIC(d) && CMTimeGetSeconds(d) > 0 ? round(CMTimeGetSeconds(d) * 1000.0) : -1)];
+    }
+    resolve(out);
+  });
+}
+
 - (void)run:(NSDictionary *)j resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
   const NSInteger W = [j[@"width"] integerValue];
@@ -139,6 +160,8 @@ RCT_EXPORT_MODULE(MihrabCardVideo)
       pic.endMs = [p[@"endMs"] doubleValue];
       pic.x = [p[@"x"] doubleValue];
       pic.y = [p[@"y"] doubleValue];
+      pic.fadeInMs = [p[@"fadeInMs"] doubleValue];
+      pic.fadeOutMs = [p[@"fadeOutMs"] doubleValue];
       [pics addObject:pic];
     }
     [layers addObject:pics];
@@ -199,7 +222,9 @@ RCT_EXPORT_MODULE(MihrabCardVideo)
   if (audio.count > 0) {
     AVMutableComposition *comp = [AVMutableComposition composition];
     AVMutableCompositionTrack *track = [comp addMutableTrackWithMediaType:AVMediaTypeAudio preferredTrackID:kCMPersistentTrackID_Invalid];
-    CMTime cursor = kCMTimeZero;
+    // The opening breath (§8.1): the recitation starts after a silence.
+    CMTime cursor = CMTimeMakeWithSeconds([j[@"audioStartMs"] doubleValue] / 1000.0, 600);
+    if (CMTimeGetSeconds(cursor) > 0) [track insertEmptyTimeRange:CMTimeRangeMake(kCMTimeZero, cursor)];
     for (NSString *p in audio) {
       AVURLAsset *asset = [AVURLAsset URLAssetWithURL:[NSURL fileURLWithPath:MCVPlain(p)] options:@{AVURLAssetPreferPreciseDurationAndTimingKey : @YES}];
 #pragma clang diagnostic push
@@ -310,7 +335,14 @@ RCT_EXPORT_MODULE(MihrabCardVideo)
           if (held) {
             CGImageRef img = (__bridge CGImageRef)held;
             const double iw = CGImageGetWidth(img), ih = CGImageGetHeight(img);
+            // The cross-fade between screens (§8.1): ramp over the picture's own fades.
+            double alpha = 1;
+            if (pic.fadeInMs > 0 && tMs < pic.startMs + pic.fadeInMs) alpha = MIN(alpha, (tMs - pic.startMs) / pic.fadeInMs);
+            if (pic.fadeOutMs > 0 && tMs > pic.endMs - pic.fadeOutMs) alpha = MIN(alpha, (pic.endMs - tMs) / pic.fadeOutMs);
+            CGContextSaveGState(ctx);
+            CGContextSetAlpha(ctx, MAX(0, MIN(1, alpha)));
             CGContextDrawImage(ctx, CGRectMake(pic.x, H - pic.y - ih, iw, ih), img);
+            CGContextRestoreGState(ctx);
           }
           break; // a layer shows one picture at a time
         }

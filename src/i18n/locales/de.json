@@ -3970,6 +3970,16 @@
     "saved": "In Bilder › Mihrab gespeichert",
     "exporting": "Bild wird erstellt…",
     "exportFailed": "Das Bild konnte nicht erstellt werden. Versuche es erneut.",
-    "makeCard": "Karte erstellen"
+    "makeCard": "Karte erstellen",
+    "still": "Bild",
+    "video": "Video",
+    "reciter": "Rezitator",
+    "videoNoReciter": "In der App rezitiert in dieser Riwaya niemand Vers für Vers, daher gibt es dafür kein Video.",
+    "videoTooLong": "Ein Video fasst höchstens 10 Verse oder 3 Minuten.",
+    "videoAudio": "Rezitation wird geladen… {{done}}/{{of}}",
+    "videoDrawing": "Video wird gezeichnet… {{done}}/{{of}}",
+    "videoEncoding": "Video wird erstellt… {{percent}} %",
+    "videoSaved": "In Filme › Mihrab gespeichert",
+    "videoFailed": "Das Video konnte nicht erstellt werden. Versuche es erneut."
   }
 }

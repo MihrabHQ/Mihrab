@@ -29,6 +29,12 @@ export interface Spec extends TurboModule {
   progress(): Promise<number>;
   /** Stop the running export; its promise rejects with "cancelled". */
   cancel(): void;
+  /**
+   * Each file's length in ms, in order, or -1 for one that cannot be read
+   * (JavaScript cannot read an MP3's length; the timeline needs them).
+   * `paths` is a JSON array of paths, like the job.
+   */
+  durations(paths: string): Promise<Object>;
 }
 
 export default TurboModuleRegistry.get<Spec>('MihrabCardVideo');

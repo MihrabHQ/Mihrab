@@ -41,23 +41,23 @@ import { solidColor } from '../../theme/appPalette';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import type { RootStackParamList } from '../../navigation/types';
 import { setQuranPrefs, useQuranState } from '../../quran/quranState';
-import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../../quran/riwayat';
+import { resolveRiwayah } from '../../quran/riwayat';
 import { findTafsirEdition, resolveTafsirEdition, tafsirEditionsForLocale } from '../../quran/tafsir';
-import { findTranslationEdition } from '../../quran/translations';
 import { useActiveEdition } from '../../quran/useActiveEdition';
 import { useResponsive } from '../../responsive/breakpoints';
-import { FONTS } from '../../theme/typography';
 import { BLUR_MAX, CARD_FORMATS, DIM_MAX, type CardFormat } from '../constants';
 import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
 import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
-import { loadAyahCardText, loadHadithCardText } from './cardText';
+import { composeCard, loadCardBase, type CardBase } from './cardContent';
 import { CardView, type CardContent } from './CardView';
-import { cardCredits } from './credits';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
 import { CardExportStage, ScaledCard, canSaveToGallery, exportLayout, type ExportJob } from './CardExport';
 import { sharedText } from './cardText';
 import { useCardTone } from './useCardTone';
+import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, type VideoStep } from '../video/CardVideoStage';
+import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
+import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
@@ -68,7 +68,6 @@ const STYLES: [CardStyle, string][] = [
   ['paper', 'dailyCard.stylePaper'],
   ['glass', 'dailyCard.styleGlass'],
 ];
-const RTL_LANGS = new Set(['ar', 'ur', 'fa', 'he', 'ps', 'ku']);
 
 /** The unreadable parts of the tone track, as [from, to] stretches, from the readable tones (steps of 1/50). */
 export function unreadableStretches(readable: readonly number[]): [number, number][] {
@@ -128,73 +127,27 @@ export function CardEditorScreen({ route }: Props) {
     () => (choices.tafsirEdition ? findTafsirEdition(choices.tafsirEdition) : undefined) ?? resolveTafsirEdition(quran.prefs.tafsirEditionId, lang),
     [choices.tafsirEdition, lang, quran.prefs.tafsirEditionId],
   );
-  const [base, setBase] = useState<(Omit<CardContent, 'credits'> & { creditsKey: string; missing?: boolean; hadith?: { reference: string; grade: string | null; version: string | null } }) | null>(null);
+  const [base, setBase] = useState<CardBase | null>(null);
 
   useEffect(() => {
     let live = true;
-    (async () => {
-      if (subject.kind === 'ayah') {
-        let r = riwayah;
-        let text = await loadAyahCardText({ surah: subject.surah, from: subject.from, to: subject.to, riwayah: r, translation: editionId, tafsir: tafsirEdition.id });
-        let missing = false;
-        if (text.missing && r !== 'hafs') {
-          missing = true;
-          r = 'hafs';
-          text = await loadAyahCardText({ surah: subject.surah, from: subject.from, to: subject.to, riwayah: r, translation: editionId, tafsir: tafsirEdition.id });
-        }
-        const def = riwayahById(r);
-        const tr = findTranslationEdition(editionId);
-        if (!live) return;
-        setBase({
-          surah: subject.surah,
-          arabic: text.arabic,
-          arabicFont: r === 'hafs' ? null : riwayahTextFontFamily(r),
-          faceMark: def.render === 'unicode-lines',
-          translation: text.translation ? { text: text.translation, rtl: !!tr?.rtl } : null,
-          tafsir: text.tafsir ? { text: text.tafsir, rtl: tafsirEdition.rtl } : null,
-          creditsKey: `${r}`,
-          missing,
-        });
-      } else {
-        const h = await loadHadithCardText(subject.id, lang);
-        if (!live || !h) return;
-        setBase({
-          arabic: [{ ayah: 0, text: h.arabic }],
-          arabicFont: FONTS.arabicBody,
-          translation: h.translation ? { text: h.translation, rtl: RTL_LANGS.has((h.textLang ?? '').slice(0, 2)) } : null,
-          tafsir: h.explanation ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,
-          creditsKey: 'hadith',
-          hadith: { reference: h.attribution ?? '', grade: h.grade, version: h.version },
-        });
-      }
-    })().catch(() => undefined);
+    void loadCardBase(subject, { riwayah, translationId: editionId, tafsir: tafsirEdition, language: lang })
+      .then(b => {
+        if (live && b) setBase(b);
+      })
+      .catch(() => undefined);
     return () => {
       live = false;
     };
   }, [subject, riwayah, editionId, tafsirEdition, lang]);
 
-  const content: CardContent | null = useMemo(() => {
-    if (!base) return null;
-    const translation = choices.translation ? base.translation ?? null : null;
-    const tafsir = choices.tafsir ? base.tafsir ?? null : null;
-    const credits =
-      subject.kind === 'ayah'
-        ? cardCredits(
-            {
-              kind: 'ayah',
-              surah: subject.surah,
-              from: subject.from,
-              to: subject.to,
-              riwayah: base.missing ? 'hafs' : riwayah,
-              translation: translation ? findTranslationEdition(editionId) ?? null : null,
-              tafsir: tafsir ? tafsirEdition : null,
-            },
-            { language: lang },
-          )
-        : cardCredits({ kind: 'hadith', reference: base.hadith?.reference ?? '', grade: base.hadith?.grade ?? null, version: base.hadith?.version }, { language: lang });
-    const { creditsKey: _k, missing: _m, hadith: _h, ...rest } = base;
-    return { ...rest, translation, tafsir, credits };
-  }, [base, choices.tafsir, choices.translation, editionId, lang, riwayah, subject, tafsirEdition]);
+  const content: CardContent | null = useMemo(
+    () =>
+      base
+        ? composeCard(subject, base, { translation: choices.translation, tafsir: choices.tafsir, translationId: editionId, tafsirEdition, language: lang })
+        : null,
+    [base, choices.tafsir, choices.translation, editionId, lang, subject, tafsirEdition],
+  );
 
   // ── The format and the preview's size ───────────────────────────────
   const format: CardFormat = choices.format === 'auto' ? (screen.isWide && screen.isLandscape ? '16:9' : '9:16') : choices.format;
@@ -284,6 +237,77 @@ export function CardEditorScreen({ route }: Props) {
     setExportNote(r.kind === 'saved' ? t('dailyCard.saved') : r.kind === 'failed' ? t('dailyCard.exportFailed') : null);
   };
 
+  // ── Video (§8) ──────────────────────────────────────────────────────
+  // Ayat only (a hadith has no recitation), in the riwāyah the card's Arabic
+  // is really in, by a reciter of that riwāyah who recites ayah by ayah.
+  const cardRiwayah = base?.riwayah ?? riwayah;
+  const reciters = subject.kind === 'ayah' ? videoReciters(cardRiwayah) : [];
+  const videoOn = subject.kind === 'ayah' && choices.mode === 'video';
+  const reciter =
+    reciters.find(r => r.id === choices.reciter) ?? (subject.kind === 'ayah' ? defaultVideoReciter(cardRiwayah, quran.prefs.reciterId) : null);
+  const tooManyAyat = subject.kind === 'ayah' && subject.to - subject.from + 1 > MAX_AYAT;
+  const [videoJob, setVideoJob] = useState<VideoJob | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
+  const startVideo = async (action: 'share' | 'save') => {
+    if (subject.kind !== 'ayah' || !reciter || !content || !fit.result || fit.result.kind === 'tooLong' || videoBusy || job) return;
+    setVideoBusy(true);
+    try {
+      setExportNote(t('dailyCard.videoAudio', { done: 0, of: '…' }));
+      const prepared = await prepareVideo({
+        riwayah: cardRiwayah,
+        surah: subject.surah,
+        from: subject.from,
+        to: subject.to,
+        reciterId: reciter.id,
+        onFile: (done, of) => setExportNote(t('dailyCard.videoAudio', { done, of })),
+      });
+      if (prepared.timeline.over) {
+        setExportNote(t('dailyCard.videoTooLong'));
+        setVideoBusy(false);
+        return;
+      }
+      // Each screen: its own ayat, their translation, the header and the
+      // credits with the reciter. No tafsir in a video (D11).
+      const video = { reciter: reciter.name, wordTimings: prepared.wordTimings };
+      const screens: CardContent[] = [];
+      for (const sc of prepared.timeline.screens) {
+        const sub = { kind: 'ayah' as const, surah: subject.surah, from: sc.ayat[0], to: sc.ayat[sc.ayat.length - 1] };
+        const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: editionId, tafsir: tafsirEdition, language: lang });
+        if (!b) throw new Error('no text');
+        screens.push(composeCard(sub, b, { translation: choices.translation, tafsir: false, translationId: editionId, tafsirEdition, language: lang, video }));
+      }
+      const light = (tone?.tone ?? 1) >= 0.5;
+      setVideoJob({
+        prepared,
+        screens,
+        format,
+        style: choices.style,
+        bg,
+        dim: choices.dim,
+        blur: choices.blur,
+        tone: tone?.tone ?? 1,
+        inks: toned.inks,
+        shadow: tone?.shadow,
+        block: toned.block,
+        type: fit.result.type,
+        highlight: light ? '#F2CC6B' : '#8A5A00',
+        sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
+        stem: `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`,
+        action,
+      });
+    } catch (e) {
+      setExportNote(t('dailyCard.videoFailed'));
+      setVideoBusy(false);
+    }
+  };
+  const onVideoStep = (st: VideoStep) =>
+    setExportNote(st.kind === 'drawing' ? t('dailyCard.videoDrawing', { done: st.done, of: st.of }) : t('dailyCard.videoEncoding', { percent: Math.round(st.percent) }));
+  const onVideoDone = (r: VideoDone) => {
+    setVideoJob(null);
+    setVideoBusy(false);
+    setExportNote(r.kind === 'saved' ? t('dailyCard.videoSaved') : r.kind === 'failed' ? t('dailyCard.videoFailed') : null);
+  };
+
   // ── Controls ────────────────────────────────────────────────────────
   const c = {
     track: solidColor(palette, 'border'),
@@ -346,23 +370,25 @@ export function CardEditorScreen({ route }: Props) {
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
-          disabled={!!job || !fit.result || fit.result.kind === 'tooLong'}
-          onPress={() => startExport('share')}
-          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || !fit.result || fit.result.kind === 'tooLong' ? 0.5 : 1 }]}
+          disabled={!!job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+          onPress={() => (videoOn ? void startVideo('share') : startExport('share'))}
+          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
         >
           <Text style={{ color: palette.onAccent, fontWeight: '600' }}>{t('dailyCard.share')}</Text>
         </Pressable>
-        {canSaveToGallery ? (
+        {(videoOn ? canSaveVideoToGallery : canSaveToGallery) ? (
           <Pressable
             accessibilityRole="button"
-            disabled={!!job || !fit.result || fit.result.kind === 'tooLong'}
-            onPress={() => startExport('save')}
-            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || !fit.result || fit.result.kind === 'tooLong' ? 0.5 : 1 }]}
+            disabled={!!job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+            onPress={() => (videoOn ? void startVideo('save') : startExport('save'))}
+            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
           >
             <Text style={{ color: palette.text, fontWeight: '600' }}>{t('dailyCard.saveToGallery')}</Text>
           </Pressable>
         ) : null}
       </View>
+      {videoOn && !reciter ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.videoNoReciter')}</Text> : null}
+      {videoOn && tooManyAyat ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.videoTooLong')}</Text> : null}
       {exportNote ? (
         <Text accessibilityLiveRegion="polite" style={[styles.note, { color: palette.mutedSolid }]}>
           {exportNote}
@@ -374,6 +400,21 @@ export function CardEditorScreen({ route }: Props) {
   const tafsirChoices = subject.kind === 'ayah' ? tafsirEditionsForLocale(lang) : [];
   const controls = (
     <ScrollView style={{ width: wide ? panelWidth : undefined }} contentContainerStyle={styles.panel}>
+      {subject.kind === 'ayah' ? (
+        <View style={styles.row}>
+          {chip(!videoOn, t('dailyCard.still'), () => setChoices({ mode: 'still' }), 'still')}
+          {chip(videoOn, t('dailyCard.video'), () => setChoices({ mode: 'video' }), 'video')}
+        </View>
+      ) : null}
+      {videoOn && reciters.length > 0 ? (
+        <>
+          {label('dailyCard.reciter')}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+            {reciters.map(r => chip(r.id === reciter?.id, r.name, () => setChoices({ reciter: r.id }), r.id))}
+          </ScrollView>
+        </>
+      ) : null}
+
       {label('dailyCard.format')}
       <View style={styles.row}>{FORMATS.map(f => chip(format === f, f, () => setChoices({ format: f })))}</View>
 
@@ -475,6 +516,7 @@ export function CardEditorScreen({ route }: Props) {
     >
       {/* The export is laid out here, behind the opaque editor: drawn at its full size, never seen. */}
       {job ? <CardExportStage job={job} onDone={onExported} /> : null}
+      {videoJob ? <CardVideoStage job={videoJob} onStep={onVideoStep} onDone={onVideoDone} /> : null}
       <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null]}>
       {wide ? (
         <>

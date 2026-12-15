@@ -3973,6 +3973,16 @@
     "saved": "Enregistré dans Images › Mihrab",
     "exporting": "Création de l’image…",
     "exportFailed": "Impossible de créer l’image. Réessayez.",
-    "makeCard": "Créer une carte"
+    "makeCard": "Créer une carte",
+    "still": "Image",
+    "video": "Vidéo",
+    "reciter": "Récitant",
+    "videoNoReciter": "Aucun récitant de cette riwaya ne récite verset par verset dans l’app ; il n’y a donc pas de vidéo pour elle.",
+    "videoTooLong": "Une vidéo contient au plus 10 versets ou 3 minutes.",
+    "videoAudio": "Récupération de la récitation… {{done}}/{{of}}",
+    "videoDrawing": "Dessin de la vidéo… {{done}}/{{of}}",
+    "videoEncoding": "Création de la vidéo… {{percent}} %",
+    "videoSaved": "Enregistré dans Films › Mihrab",
+    "videoFailed": "Impossible de créer la vidéo. Réessayez."
   }
 }

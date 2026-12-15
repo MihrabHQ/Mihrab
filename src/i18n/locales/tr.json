@@ -3970,6 +3970,16 @@
     "saved": "Resimler › Mihrab içine kaydedildi",
     "exporting": "Görsel hazırlanıyor…",
     "exportFailed": "Görsel oluşturulamadı. Tekrar deneyin.",
-    "makeCard": "Kart oluştur"
+    "makeCard": "Kart oluştur",
+    "still": "Görsel",
+    "video": "Video",
+    "reciter": "Kâri",
+    "videoNoReciter": "Uygulamada bu rivayette ayet ayet okuyan bir kâri yok; bu yüzden video yapılamıyor.",
+    "videoTooLong": "Bir video en fazla 10 ayet ya da 3 dakika alır.",
+    "videoAudio": "Tilavet alınıyor… {{done}}/{{of}}",
+    "videoDrawing": "Video çiziliyor… {{done}}/{{of}}",
+    "videoEncoding": "Video hazırlanıyor… %{{percent}}",
+    "videoSaved": "Filmler › Mihrab içine kaydedildi",
+    "videoFailed": "Video oluşturulamadı. Tekrar deneyin."
   }
 }

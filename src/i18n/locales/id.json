@@ -3970,6 +3970,16 @@
     "saved": "Disimpan di Gambar › Mihrab",
     "exporting": "Membuat gambar…",
     "exportFailed": "Gambar tidak dapat dibuat. Coba lagi.",
-    "makeCard": "Buat kartu"
+    "makeCard": "Buat kartu",
+    "still": "Gambar",
+    "video": "Video",
+    "reciter": "Qari",
+    "videoNoReciter": "Tidak ada qari riwayat ini di aplikasi yang membaca ayat per ayat, jadi tidak ada video untuknya.",
+    "videoTooLong": "Satu video memuat paling banyak 10 ayat atau 3 menit.",
+    "videoAudio": "Mengambil bacaan… {{done}}/{{of}}",
+    "videoDrawing": "Menggambar video… {{done}}/{{of}}",
+    "videoEncoding": "Membuat video… {{percent}}%",
+    "videoSaved": "Disimpan di Film › Mihrab",
+    "videoFailed": "Video tidak dapat dibuat. Coba lagi."
   }
 }

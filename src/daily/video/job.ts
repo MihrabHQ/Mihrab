@@ -16,8 +16,12 @@ export type Drift = {
   y: number;
 };
 
-/** One picture in a layer, shown from `startMs` to `endMs`, its top-left corner at (x, y). */
-export type TimedPicture = { path: string; startMs: number; endMs: number; x: number; y: number };
+/**
+ * One picture in a layer, shown from `startMs` to `endMs`, its top-left
+ * corner at (x, y). It fades in over its first `fadeInMs` and out over its
+ * last `fadeOutMs` (0 or absent: it cuts).
+ */
+export type TimedPicture = { path: string; startMs: number; endMs: number; x: number; y: number; fadeInMs?: number; fadeOutMs?: number };
 
 export type CardVideoJob = {
   width: number;
@@ -32,8 +36,9 @@ export type CardVideoJob = {
    * highlighted word in another.
    */
   layers: TimedPicture[][];
-  /** The recordings, played one after another from the start. */
+  /** The recordings, played one after another from `audioStartMs` (0 if absent). */
   audio: string[];
+  audioStartMs?: number;
   /** The file name in the cache, e.g. `mihrab-103-1-3.mp4`. */
   name: string;
 };

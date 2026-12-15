@@ -3970,6 +3970,16 @@
     "saved": "Saved to Pictures › Mihrab",
     "exporting": "Making the image…",
     "exportFailed": "Couldn’t make the image. Try again.",
-    "makeCard": "Make a card"
+    "makeCard": "Make a card",
+    "still": "Still",
+    "video": "Video",
+    "reciter": "Reciter",
+    "videoNoReciter": "No reciter in this riwayah recites ayah by ayah in the app, so there is no video for it.",
+    "videoTooLong": "A video holds up to 10 ayat or 3 minutes.",
+    "videoAudio": "Getting the recitation… {{done}}/{{of}}",
+    "videoDrawing": "Drawing the video… {{done}}/{{of}}",
+    "videoEncoding": "Making the video… {{percent}}%",
+    "videoSaved": "Saved to Movies › Mihrab",
+    "videoFailed": "Couldn’t make the video. Try again."
   }
 }

@@ -3970,6 +3970,16 @@
     "saved": "Sparat i Bilder › Mihrab",
     "exporting": "Skapar bilden…",
     "exportFailed": "Bilden kunde inte skapas. Försök igen.",
-    "makeCard": "Gör ett kort"
+    "makeCard": "Gör ett kort",
+    "still": "Bild",
+    "video": "Video",
+    "reciter": "Recitatör",
+    "videoNoReciter": "Ingen recitatör i den här riwayan reciterar vers för vers i appen, så det finns ingen video för den.",
+    "videoTooLong": "En video rymmer högst 10 verser eller 3 minuter.",
+    "videoAudio": "Hämtar reciteringen… {{done}}/{{of}}",
+    "videoDrawing": "Ritar videon… {{done}}/{{of}}",
+    "videoEncoding": "Skapar videon… {{percent}} %",
+    "videoSaved": "Sparad i Filmer › Mihrab",
+    "videoFailed": "Videon kunde inte skapas. Försök igen."
   }
 }
