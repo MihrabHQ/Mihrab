@@ -1738,6 +1738,12 @@ Folder `src/daily/card/`. Steps, one commit each:
 6. `Slider.tsx` in `src/components/`: one small slider on `PanResponder`,
    as `ColorPickerModal` already does, with arrow-key support. No new
    dependency.
+   **Done 2026-12-15** (`__tests__/slider.test.tsx`: the maths in both
+   directions, the screen-reader steps, the arrow keys, Home and End).
+   Shaded stretches are drawn as unavailable and `settle` says where the
+   thumb rests when let go; the tone track can be drawn as a black-to-white
+   gradient with labelled ends. The responder is made with `useConst`, as
+   in `ColorPickerModal`, so the React Compiler takes the component.
 7. `CardEditorScreen.tsx`: layout (§4.2), controls (§4.4), the picker
    strip (thumbnails only), and the Duo rules.
 8. Styles (§4.6):
