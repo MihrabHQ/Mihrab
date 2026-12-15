@@ -1,3 +1,4 @@
+import type { CardChoices } from '../daily/types';
 /**
  * THE SHAPE OF THE QURAN BLOB — the types `mihrab.quran.v1` is made of.
  *
@@ -598,6 +599,13 @@ export type QuranPrefs = {
    * spinner.
    */
   tilawahShowPage: boolean;
+  /**
+   * The daily card editor's choices: format, style, tone, dim, blur, the
+   * toggles (docs/daily-cards-plan.md §4.4, §12.3). Additive and optional:
+   * absent until the editor is first used; read through
+   * `coerceCardChoices`, so a blob from another build cannot break it.
+   */
+  cardEditor?: CardChoices;
 };
 
 export type QuranState = {

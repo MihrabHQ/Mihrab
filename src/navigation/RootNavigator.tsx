@@ -242,6 +242,11 @@ export function RootNavigator() {
         getComponent={() => (require('../screens/MonthTimesScreen') as typeof import('../screens/MonthTimesScreen')).MonthTimesScreen}
         options={{ title: t('nav.month'), headerLargeTitle: false, contentStyle: edgeToEdge }}
       />
+      <Stack.Screen
+        name="CardEditor"
+        getComponent={() => (require('../daily/card/CardEditorScreen') as typeof import('../daily/card/CardEditorScreen')).CardEditorScreen}
+        options={{ title: t('dailyCard.editorTitle'), headerLargeTitle: false }}
+      />
       {__DEV__ ? (
         <Stack.Screen
           name="DevCardSpike"

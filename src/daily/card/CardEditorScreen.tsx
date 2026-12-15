@@ -1,0 +1,397 @@
+/**
+ * The card editor (docs/daily-cards-plan.md §4.2, §4.4, §12.6 step 7).
+ *
+ * One card, previewed at the largest size the screen allows, and the
+ * controls that change it: format, background (Recommended first), text
+ * tone, dim, blur, and the translation and tafsir toggles. Everything the
+ * card shows goes through the same pieces the export will use: the text
+ * from `cardText`, the credits from `credits`, the fitting from
+ * `useCardFit`, the tone from §5's `chooseTone`.
+ *
+ * ── LAYOUT ────────────────────────────────────────────────────────────
+ *
+ * Narrow: the card on top, the controls below. Wide or landscape: the card
+ * on the start side at the largest size that fits, the controls in a panel
+ * on the end side (§4.7: the editor follows the app's direction; the card
+ * follows its content). The iPhone Duo's vertical bar is cleared on its own
+ * side only (`useVerticalBarInsets`, AGENTS.md §8), and never reaches the
+ * card, which is laid out at its own size.
+ *
+ * ── WHAT IS REMEMBERED ────────────────────────────────────────────────
+ *
+ * The format, tone, dim, blur and toggles, in `QuranPrefs.cardEditor`
+ * (read through `coerceCardChoices`). The background is chosen fresh each
+ * time, from Recommended.
+ *
+ * Paper and Soft Glass (step 8), the photo library (Phase B, once
+ * reviewed) and export (step 9) come next; the controls for them are not
+ * shown until they exist.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
+
+import { Slider } from '../../components/Slider';
+import { useAppPalette } from '../../hooks/useAppPalette';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
+import { useVerticalBarInsets } from '../../native/VerticalBar';
+import type { RootStackParamList } from '../../navigation/types';
+import { setQuranPrefs, useQuranState } from '../../quran/quranState';
+import { resolveRiwayah, riwayahById, riwayahTextFontFamily } from '../../quran/riwayat';
+import { findTafsirEdition, resolveTafsirEdition, tafsirEditionsForLocale } from '../../quran/tafsir';
+import { findTranslationEdition } from '../../quran/translations';
+import { useActiveEdition } from '../../quran/useActiveEdition';
+import { useResponsive } from '../../responsive/breakpoints';
+import { FONTS } from '../../theme/typography';
+import { BLUR_MAX, CARD_FORMATS, CONTRAST, DIM_MAX, INK, type CardFormat } from '../constants';
+import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
+import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
+import { coerceCardChoices, type CardChoices, type CardSubject } from '../types';
+import { loadAyahCardText, loadHadithCardText } from './cardText';
+import { CardView, type CardBlocks, type CardContent } from './CardView';
+import { cardCredits } from './credits';
+import { GeneratedBackgroundView } from './GeneratedBackgroundView';
+import { chooseTone, readableTones, textBlock, type Box, type Layer } from './readability';
+import { pagesOf, useCardFit } from './useCardFit';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
+
+const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
+const RTL_LANGS = new Set(['ar', 'ur', 'fa', 'he', 'ps', 'ku']);
+
+/** The unreadable parts of the tone track, as [from, to] stretches, from the readable tones (steps of 1/50). */
+export function unreadableStretches(readable: readonly number[]): [number, number][] {
+  const out: [number, number][] = [];
+  const ok = new Set(readable.map(t => Math.round(t * 50)));
+  let start = -1;
+  for (let i = 0; i <= 51; i++) {
+    const bad = i <= 50 && !ok.has(i);
+    if (bad && start < 0) start = i;
+    if (!bad && start >= 0) {
+      out.push([Math.max(0, (start - 0.5) / 50), Math.min(1, (i - 0.5) / 50)]);
+      start = -1;
+    }
+  }
+  return out;
+}
+
+/** The nearest readable tone to `t`, or `t` where none reads (§5 rule 4 then decides). */
+export function nearestReadable(t: number, readable: readonly number[]): number {
+  if (!readable.length) return t;
+  return readable.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
+}
+
+function useChoices(): [CardChoices, (p: Partial<CardChoices>) => void] {
+  const state = useQuranState();
+  const choices = useMemo(() => coerceCardChoices(state.prefs.cardEditor), [state.prefs.cardEditor]);
+  const set = (p: Partial<CardChoices>) => setQuranPrefs({ cardEditor: { ...choices, ...p } });
+  return [choices, set];
+}
+
+export function CardEditorScreen({ route }: Props) {
+  const subject: CardSubject = route.params.subject;
+  const { t, i18n } = useTranslation();
+  const { palette } = useAppPalette();
+  const rtl = useLayoutRtl();
+  const bar = useVerticalBarInsets();
+  const screen = useResponsive();
+  const quran = useQuranState();
+  const editionId = useActiveEdition();
+  const [choices, setChoices] = useChoices();
+  const lang = i18n.language;
+
+  // ── What the card says ──────────────────────────────────────────────
+  const riwayah = resolveRiwayah(quran.prefs.riwayah);
+  const tafsirEdition = useMemo(
+    () => (choices.tafsirEdition ? findTafsirEdition(choices.tafsirEdition) : undefined) ?? resolveTafsirEdition(quran.prefs.tafsirEditionId, lang),
+    [choices.tafsirEdition, lang, quran.prefs.tafsirEditionId],
+  );
+  const [base, setBase] = useState<(Omit<CardContent, 'credits'> & { creditsKey: string; missing?: boolean; hadith?: { reference: string; grade: string | null; version: string | null } }) | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      if (subject.kind === 'ayah') {
+        let r = riwayah;
+        let text = await loadAyahCardText({ surah: subject.surah, from: subject.from, to: subject.to, riwayah: r, translation: editionId, tafsir: tafsirEdition.id });
+        let missing = false;
+        if (text.missing && r !== 'hafs') {
+          missing = true;
+          r = 'hafs';
+          text = await loadAyahCardText({ surah: subject.surah, from: subject.from, to: subject.to, riwayah: r, translation: editionId, tafsir: tafsirEdition.id });
+        }
+        const def = riwayahById(r);
+        const tr = findTranslationEdition(editionId);
+        if (!live) return;
+        setBase({
+          surah: subject.surah,
+          arabic: text.arabic,
+          arabicFont: r === 'hafs' ? null : riwayahTextFontFamily(r),
+          faceMark: def.render === 'unicode-lines',
+          translation: text.translation ? { text: text.translation, rtl: !!tr?.rtl } : null,
+          tafsir: text.tafsir ? { text: text.tafsir, rtl: tafsirEdition.rtl } : null,
+          creditsKey: `${r}`,
+          missing,
+        });
+      } else {
+        const h = await loadHadithCardText(subject.id, lang);
+        if (!live || !h) return;
+        setBase({
+          arabic: [{ ayah: 0, text: h.arabic }],
+          arabicFont: FONTS.arabicBody,
+          translation: h.translation ? { text: h.translation, rtl: RTL_LANGS.has((h.textLang ?? '').slice(0, 2)) } : null,
+          tafsir: h.explanation ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,
+          creditsKey: 'hadith',
+          hadith: { reference: h.attribution ?? '', grade: h.grade, version: h.version },
+        });
+      }
+    })().catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [subject, riwayah, editionId, tafsirEdition, lang]);
+
+  const content: CardContent | null = useMemo(() => {
+    if (!base) return null;
+    const translation = choices.translation ? base.translation ?? null : null;
+    const tafsir = choices.tafsir ? base.tafsir ?? null : null;
+    const credits =
+      subject.kind === 'ayah'
+        ? cardCredits(
+            {
+              kind: 'ayah',
+              surah: subject.surah,
+              from: subject.from,
+              to: subject.to,
+              riwayah: base.missing ? 'hafs' : riwayah,
+              translation: translation ? findTranslationEdition(editionId) ?? null : null,
+              tafsir: tafsir ? tafsirEdition : null,
+            },
+            { language: lang },
+          )
+        : cardCredits({ kind: 'hadith', reference: base.hadith?.reference ?? '', grade: base.hadith?.grade ?? null, version: base.hadith?.version }, { language: lang });
+    const { creditsKey: _k, missing: _m, hadith: _h, ...rest } = base;
+    return { ...rest, translation, tafsir, credits };
+  }, [base, choices.tafsir, choices.translation, editionId, lang, riwayah, subject, tafsirEdition]);
+
+  // ── The format and the preview's size ───────────────────────────────
+  const format: CardFormat = choices.format === 'auto' ? (screen.isWide && screen.isLandscape ? '16:9' : '9:16') : choices.format;
+  const fmt = CARD_FORMATS[format];
+  const wide = screen.isWide || screen.isLandscape;
+  const panelWidth = wide ? Math.min(380, screen.width * 0.4) : screen.width;
+  const boxW = (wide ? screen.width - panelWidth : screen.width) - 32;
+  const boxH = wide ? screen.height - 120 : screen.height * 0.55;
+  const scale = Math.min(boxW / fmt.w, boxH / fmt.h);
+  const cardW = Math.max(1, Math.floor(fmt.w * scale));
+  const cardH = Math.max(1, Math.floor(fmt.h * scale));
+
+  const fit = useCardFit({ width: cardW, height: cardH, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
+  const pages = content && fit.result ? pagesOf(content, fit.result) : [];
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [pages.length, format]);
+  const shown = pages[Math.min(page, pages.length - 1)];
+
+  // ── Background ──────────────────────────────────────────────────────
+  const recommended = useMemo(
+    () => recommendedCategories(subject.daily?.area, subject.daily?.scene),
+    [subject.daily?.area, subject.daily?.scene],
+  );
+  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>('recommended');
+  const inCategory = (c: BackgroundCategory | 'recommended'): GeneratedBackground[] =>
+    c === 'recommended'
+      ? recommended.flatMap(r => GENERATED_BACKGROUNDS.filter(b => b.category === r))
+      : GENERATED_BACKGROUNDS.filter(b => b.category === c);
+  const [bgId, setBgId] = useState(() => inCategory('recommended')[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
+  const bg = GENERATED_BACKGROUNDS.find(b => b.id === bgId) ?? GENERATED_BACKGROUNDS[0];
+
+  // ── Readability (§5) ────────────────────────────────────────────────
+  const [blocks, setBlocks] = useState<CardBlocks | null>(null);
+  useEffect(() => setBlocks(null), [shown, format]);
+  const layers: Layer[] = [];
+  if (blocks?.arabic) layers.push({ box: blocks.arabic, ink: INK.arabic, min: CONTRAST.arabic });
+  if (blocks?.translation) layers.push({ box: blocks.translation, ink: INK.translation, min: CONTRAST.body });
+  if (blocks?.tafsir) layers.push({ box: blocks.tafsir, ink: INK.tafsir, min: CONTRAST.body });
+  if (blocks) layers.push({ box: blocks.credits, ink: INK.credits, min: CONTRAST.body });
+  const block: Box | undefined = blocks ? textBlock(layers.map(l => l.box)) : undefined;
+  const scene = block ? { bg, dim: choices.dim, block, blurPx: 0, card: fmt } : null;
+  const tone = scene ? chooseTone(choices.tone, scene, layers) : null;
+  const readable = scene ? readableTones(scene, layers) : [];
+  const inkOf = (box: Box | null | undefined) => (box && tone ? tone.inks[layers.findIndex(l => l.box === box)] : undefined);
+
+  // ── Controls ────────────────────────────────────────────────────────
+  const c = {
+    track: String(palette.border),
+    fill: palette.accentSolid,
+    thumb: palette.accentSolid,
+    shade: String(palette.muted),
+    label: palette.mutedSolid,
+  };
+  const label = (key: string) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
+  const chip = (on: boolean, text: string, onPress: () => void, key?: string) => (
+    <Pressable
+      key={key ?? text}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      style={[styles.chip, { backgroundColor: on ? palette.accentBg : palette.controlBg, borderColor: on ? palette.accentSolid : 'transparent' }]}
+    >
+      <Text style={{ color: on ? palette.accentSolid : palette.text }}>{text}</Text>
+    </Pressable>
+  );
+
+  const preview = (
+    <View style={[styles.preview, { width: wide ? undefined : screen.width }]}>
+      {fit.measurer}
+      {shown ? (
+        <CardView
+          width={cardW}
+          height={cardH}
+          exportWidth={fmt.w}
+          background={{ kind: 'generated', bg }}
+          dim={choices.dim}
+          blur={0}
+          tone={tone?.tone ?? 1}
+          inks={{ arabic: inkOf(blocks?.arabic), translation: inkOf(blocks?.translation), tafsir: inkOf(blocks?.tafsir) }}
+          shadow={tone?.shadow}
+          content={shown}
+          type={fit.result && fit.result.kind !== 'tooLong' ? fit.result.type : undefined}
+          block={block}
+          onBlocks={setBlocks}
+        />
+      ) : (
+        <View style={{ width: cardW, height: cardH, backgroundColor: palette.card }} />
+      )}
+      {pages.length > 1 ? (
+        <View style={styles.pager}>
+          {pages.map((_, i) =>
+            chip(i === page, `${i + 1}`, () => setPage(i), `p${i}`),
+          )}
+          <Text accessibilityLiveRegion="polite" style={{ color: palette.mutedSolid }}>
+            {t('dailyCard.pageLabel', { n: page + 1, total: pages.length })}
+          </Text>
+        </View>
+      ) : null}
+      {fit.result?.kind === 'tooLong' ? <Text style={[styles.note, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
+      {fit.result?.kind === 'tafsirTooLong' ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.tafsirTooLong')}</Text> : null}
+      {base?.missing ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.riwayahMissing')}</Text> : null}
+    </View>
+  );
+
+  const tafsirChoices = subject.kind === 'ayah' ? tafsirEditionsForLocale(lang) : [];
+  const controls = (
+    <ScrollView style={{ width: wide ? panelWidth : undefined }} contentContainerStyle={styles.panel}>
+      {label('dailyCard.format')}
+      <View style={styles.row}>{FORMATS.map(f => chip(format === f, f, () => setChoices({ format: f })))}</View>
+
+      {label('dailyCard.background')}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {chip(category === 'recommended', t('dailyCard.recommended'), () => setCategory('recommended'))}
+        {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
+      </ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {inCategory(category).map(b => (
+          <Pressable
+            key={b.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: b.id === bgId }}
+            accessibilityLabel={`${t(`dailyCard.cat${b.category[0].toUpperCase()}${b.category.slice(1)}`)} ${b.id}`}
+            onPress={() => setBgId(b.id)}
+            style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
+          >
+            {/* The drawing is absolutely placed, so the button is given its size. */}
+            <GeneratedBackgroundView bg={b} width={44} height={78} />
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <View style={styles.between}>
+        {label('dailyCard.tone')}
+        {chip(choices.tone === 'auto', t('dailyCard.toneAuto'), () => setChoices({ tone: 'auto' }))}
+      </View>
+      <Slider
+        value={tone?.tone ?? 1}
+        onChange={v => setChoices({ tone: v })}
+        settle={v => nearestReadable(v, readable)}
+        rtl={rtl}
+        step={0.02}
+        shaded={unreadableStretches(readable)}
+        gradient={['#000000', '#ffffff']} // tokens-ok-line: the tone track is black to white by definition
+        ends={[t('dailyCard.toneBlack'), t('dailyCard.toneWhite')]}
+        accessibilityLabel={t('dailyCard.tone')}
+        valueText={v => `${Math.round(v * 100)} %`}
+        colors={c}
+      />
+      {tone?.moved ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.toneMoved')}</Text> : null}
+      {tone?.suggestDim ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.addDim')}</Text> : null}
+
+      {label('dailyCard.dim')}
+      <Slider
+        value={choices.dim / DIM_MAX}
+        onChange={v => setChoices({ dim: Math.round(v * DIM_MAX * 100) / 100 })}
+        rtl={rtl}
+        accessibilityLabel={t('dailyCard.dim')}
+        valueText={v => `${Math.round(v * DIM_MAX * 100)} %`}
+        colors={c}
+      />
+
+      {label('dailyCard.blur')}
+      <Slider
+        value={choices.blur / BLUR_MAX}
+        onChange={v => setChoices({ blur: Math.round(v * BLUR_MAX) })}
+        rtl={rtl}
+        accessibilityLabel={t('dailyCard.blur')}
+        colors={c}
+        disabled
+      />
+      <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.blurPhotosOnly')}</Text>
+
+      <View style={styles.between}>
+        {label('dailyCard.translation')}
+        <Switch value={choices.translation} onValueChange={v => setChoices({ translation: v })} accessibilityLabel={t('dailyCard.translation')} />
+      </View>
+      <View style={styles.between}>
+        {label(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')}
+        <Switch value={choices.tafsir} onValueChange={v => setChoices({ tafsir: v })} accessibilityLabel={t(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')} />
+      </View>
+      {choices.tafsir && tafsirChoices.length > 1 ? (
+        <View style={[styles.row, styles.wrap]}>
+          {tafsirChoices.map(ed => chip(ed.id === tafsirEdition.id, ed.label, () => setChoices({ tafsirEdition: ed.id }), ed.id))}
+        </View>
+      ) : null}
+    </ScrollView>
+  );
+
+  return (
+    <View style={[styles.root, { backgroundColor: palette.bg }, bar ?? null, wide ? styles.wide : null]}>
+      {wide ? (
+        <>
+          <View style={styles.previewWide}>{preview}</View>
+          {controls}
+        </>
+      ) : (
+        <ScrollView contentContainerStyle={styles.narrow}>
+          {preview}
+          {controls}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  wide: { flexDirection: 'row' },
+  narrow: { paddingBottom: 32 },
+  preview: { alignItems: 'center', paddingVertical: 16, gap: 8 },
+  previewWide: { flex: 1, justifyContent: 'center' },
+  panel: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
+  label: { fontSize: 15, fontWeight: '600' },
+  note: { fontSize: 13 },
+  row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  wrap: { flexWrap: 'wrap' },
+  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1 },
+  thumb: { width: 48, height: 82, borderWidth: 2, borderRadius: 6, overflow: 'hidden' },
+  pager: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+});

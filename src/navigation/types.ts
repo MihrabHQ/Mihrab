@@ -1,3 +1,4 @@
+import type { CardSubject } from '../daily/types';
 import type { DuaCategory } from '../duas/duas';
 
 /** The two pages of the Dhikr tab: the counter, and the library. */
@@ -30,6 +31,8 @@ export type RootStackParamList = {
   DevCardSpike: undefined;
   /** Dev builds only: CardView over the generated backgrounds, captured (src/dev/cardSpike). */
   DevCardPreview: undefined;
+  /** The daily card editor (docs/daily-cards-plan.md §4). */
+  CardEditor: { subject: CardSubject };
   Compass: undefined;
   QuranSurah: {
     surahNumber: number;

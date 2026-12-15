@@ -342,7 +342,14 @@ export const linking: LinkingOptions<RootStackParamList> = {
       ...(isDesktop ? {} : { Compass: 'qibla' as const }),
       Fasting: 'fasting',
       /** Dev builds only (src/dev/cardSpike): mihrab://dev/card-spike. */
-      ...(__DEV__ ? { DevCardSpike: 'dev/card-spike', DevCardPreview: 'dev/card-preview' } : {}),
+      ...(__DEV__
+        ? {
+            DevCardSpike: 'dev/card-spike',
+            DevCardPreview: 'dev/card-preview',
+            // mihrab://dev/card-editor/<JSON subject, URI-encoded>, for driving the editor headless.
+            CardEditor: { path: 'dev/card-editor/:subject', parse: { subject: (s: string) => JSON.parse(decodeURIComponent(s)) }, stringify: { subject: (v: unknown) => encodeURIComponent(JSON.stringify(v)) } },
+          }
+        : {}),
     },
     // Asserted, not inferred: `Home` holds the tab navigator, and its
     // param type (`undefined`, navigation/types.ts) does not say so. React

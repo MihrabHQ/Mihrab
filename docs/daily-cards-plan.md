@@ -1746,6 +1746,24 @@ Folder `src/daily/card/`. Steps, one commit each:
    in `ColorPickerModal`, so the React Compiler takes the component.
 7. `CardEditorScreen.tsx`: layout (§4.2), controls (§4.4), the picker
    strip (thumbnails only), and the Duo rules.
+   **Done 2026-12-15, first version** (`src/daily/card/CardEditorScreen.tsx`,
+   route `CardEditor`, dev link `mihrab://dev/card-editor/<subject JSON>`;
+   `__tests__/dailyCardEditor.test.tsx`). Format, background (Recommended
+   first, then the eight categories, over the generated backgrounds), the
+   tone slider (black to white, its unreadable part shaded, letting go
+   there settles on the nearest readable tone, "Auto" to follow the
+   background), dim, blur (disabled until there are photos), translation
+   and tafsir (the explanation for a hadith) with the tafsir edition. The
+   choices are kept in `QuranPrefs.cardEditor` (`coerceCardChoices`).
+   Narrow: card on top; wide or landscape: card on the start side, panel on
+   the end side; the Duo bar cleared on its own side. Pages show as
+   numbered chips. A muṣḥaf whose text is not on the device falls back to
+   Ḥafṣ with a line saying so. 25 new strings, in all 13 languages.
+   Checked by touch on API 37. Still to come in this step: the tafsir
+   edition list limited to editions whose unit matches the card (today it
+   offers the app language's and English; `hafsTafsir` joins a shared
+   passage once), and the story-safe bands; the style control waits for
+   step 8, export for step 9.
 8. Styles (§4.6):
    - **Atmospheric.**
    - **Paper:** the tone slider's side picks parchment or obsidian; dim

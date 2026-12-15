@@ -18,6 +18,10 @@
  * go there calls `settle` for where it should rest (the nearest readable
  * tone), so a limit feels like an edge, not a dropped touch.
  *
+ * The track is inset by half the thumb at each end, so the thumb sits
+ * wholly on the control at 0 and at 1 (it hung half off the edge in the
+ * editor's first build); touches are read against the inset track.
+ *
  * Accessible as `adjustable`, with increment and decrement; on the desktop
  * and the web, the arrow keys move it by `step`, Home and End to its ends.
  */
@@ -105,14 +109,14 @@ export function Slider(props: SliderProps) {
         // A sheet or a scroll view above must not take the drag away mid-slide.
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: e => {
-          latest.current.onChange(valueAt(e.nativeEvent.locationX, widthRef.current, latest.current.rtl));
+          latest.current.onChange(valueAt(e.nativeEvent.locationX - THUMB / 2, widthRef.current, latest.current.rtl));
         },
         onPanResponderMove: e => {
-          latest.current.onChange(valueAt(e.nativeEvent.locationX, widthRef.current, latest.current.rtl));
+          latest.current.onChange(valueAt(e.nativeEvent.locationX - THUMB / 2, widthRef.current, latest.current.rtl));
         },
         onPanResponderRelease: e => {
           const p = latest.current;
-          const raw = valueAt(e.nativeEvent.locationX, widthRef.current, p.rtl);
+          const raw = valueAt(e.nativeEvent.locationX - THUMB / 2, widthRef.current, p.rtl);
           const v = p.settle ? p.settle(raw) : raw;
           p.onChange(v);
           p.onRelease?.(v);
@@ -129,12 +133,14 @@ export function Slider(props: SliderProps) {
   };
 
   const onLayout = (e: LayoutChangeEvent) => {
-    const w = e.nativeEvent.layout.width;
+    // The track's own width: the box less half a thumb at each end.
+    const w = Math.max(0, e.nativeEvent.layout.width - THUMB);
     widthRef.current = w;
     setWidth(w);
   };
 
-  const thumbLeft = positionOf(value, width, rtl) - THUMB / 2;
+  // Relative to the box: the track starts half a thumb in, so the thumb's left edge is the position itself.
+  const thumbLeft = positionOf(value, width, rtl);
   const fillFrom = rtl ? positionOf(value, width, rtl) : 0;
   const fillWidth = rtl ? width - fillFrom : positionOf(value, width, rtl);
   // Keyboard on the desktop and the web (react-native-web passes onKeyDown to the element).
@@ -211,7 +217,7 @@ function GradientTrack({ from, to, rtl }: { from: string; to: string; rtl: boole
 }
 
 const styles = StyleSheet.create({
-  box: { height: 40, justifyContent: 'center' },
+  box: { height: 40, justifyContent: 'center', paddingHorizontal: THUMB / 2 },
   track: { height: TRACK, borderRadius: TRACK / 2, overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, bottom: 0 },
   shade: { position: 'absolute', top: 0, bottom: 0, opacity: 0.6 },
