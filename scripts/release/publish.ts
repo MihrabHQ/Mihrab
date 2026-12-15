@@ -519,13 +519,23 @@ export async function installAsUser(ctx: Ctx, rel: Release): Promise<void> {
   r.ok('I', 'Gatekeeper: notarized, ticket stapled');
   // No launch anywhere above. If this is registered, the cask's postflight
   // did it — the whole widget fix, proven on a real install.
-  if (!(await ctx.io.exec.run('pluginkit', ['-m', '-i', WIDGET_EXT_ID])).stdout.trim()) {
-    r.stop(
-      'I',
-      `the widget extension is NOT registered after a real install — the cask postflight did not do its job, and every Mac upgrading to ${rel.version} loses its widgets`,
-    );
+  //
+  // Asked twice, fifteen seconds apart. Replacing the app deletes the old
+  // bundle and macOS drops the extension's record a few seconds LATER, after
+  // the postflight has registered it (measured 2026-12-15: gone for five
+  // seconds, then back). A single look the instant brew returns can land on
+  // either side of that, so it proved nothing in either direction; the
+  // second look is what a user's Mac sees once the install has settled.
+  const registered = async () => Boolean((await ctx.io.exec.run('pluginkit', ['-m', '-i', WIDGET_EXT_ID])).stdout.trim());
+  const lost = `the cask postflight did not do its job, and every Mac upgrading to ${rel.version} loses its widgets`;
+  if (!(await registered())) {
+    r.stop('I', `the widget extension is NOT registered after a real install — ${lost}`);
   }
-  r.ok('I', 'widget extension registered by the cask, with no launch');
+  await ctx.io.clock.sleep(15_000);
+  if (!(await registered())) {
+    r.stop('I', `the widget extension was registered when brew returned and is GONE 15 s later — ${lost}`);
+  }
+  r.ok('I', 'widget extension registered by the cask, with no launch, and still there 15 s on');
 }
 
 // ── C — THE RELEASE COMMIT'S OWN CI. Waited for, not left to a mail. ──
