@@ -58,6 +58,7 @@ import { GeneratedBackgroundView } from './GeneratedBackgroundView';
 import { CardExportStage, ScaledCard, canSaveToGallery, exportLayout, type ExportJob } from './CardExport';
 import { sharedText } from './cardText';
 import { useCardTone } from './useCardTone';
+import { computeSeasonalTreatment } from '../../seasonal/treatments';
 import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, type VideoStep } from '../video/CardVideoStage';
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
 import { MAX_AYAT } from '../video/timeline';
@@ -209,6 +210,13 @@ export function CardEditorScreen({ route }: Props) {
 
   // ── Readability (§5) ────────────────────────────────────────────────
   const paper = choices.style === 'paper';
+  // Paper's corner accent: on Eid and the odd nights of the last ten (§4.6).
+  // The seasonal flags work without the day's prayer times, from the Hijri
+  // date and the Ramadan module's own evening and morning hours.
+  const accent = useMemo(() => {
+    const season = computeSeasonalTreatment({}, undefined, new Date());
+    return season.eid != null || season.laylatAlQadrCandidate;
+  }, []);
   const toned = useCardTone({ bg, style: choices.style, dim: choices.dim, tone: choices.tone, card: fmt });
   const tone = toned.choice;
   const readable = toned.readable;
@@ -233,6 +241,7 @@ export function CardEditorScreen({ route }: Props) {
       blur: choices.blur,
       tone: choices.tone,
       type: fit.result.type,
+      accent,
       sharedText: sharedText({ arabic, translation: content.translation?.text, tafsir: content.tafsir?.text, credits: content.credits }),
       stem,
       action,
@@ -307,6 +316,7 @@ export function CardEditorScreen({ route }: Props) {
         shadow: tone?.shadow,
         block: toned.block,
         type: fit.result.type,
+        accent,
         highlight: light ? '#F2CC6B' : '#8A5A00',
         sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
         stem: `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`,
@@ -362,6 +372,7 @@ export function CardEditorScreen({ route }: Props) {
           inks={toned.inks}
           shadow={tone?.shadow}
           style={choices.style}
+          accent={accent}
           content={shown}
           type={fit.result && fit.result.kind !== 'tooLong' ? fit.result.type : undefined}
           block={toned.block}

@@ -1768,6 +1768,10 @@ Folder `src/daily/card/`. Steps, one commit each:
    offers the app language's and English; `hafsTafsir` joins a shared
    passage once), and the story-safe bands; the style control waits for
    step 8, export for step 9.
+   **Both done 2026-12-16:** a daily card offers only the editions whose
+   group, joined with the pick's unit, stays within five
+   (`offeredTafsirEditions`), and with the tafsir on shows that group's
+   ayat (`cardUnitFor`); the story-safe bands are in (§12.10 step 8).
 8. Styles (§4.6):
    - **Atmospheric.**
    - **Paper:** the tone slider's side picks parchment or obsidian; dim
@@ -1790,10 +1794,13 @@ Folder `src/daily/card/`. Steps, one commit each:
      measures it as the dim at full strength over the text, which is what
      it is. The panel is kept inside the card (it ran off the foot of a
      16:9 card in the first preview).
-   - The corner accent is drawn when `accent` is set; the editor sets it
-     once the seasonal treatment (Eid, Laylat al-Qadr, "Seasonal
-     touches") is read on that screen, which needs the day's prayer
-     times: not yet wired.
+   - The corner accent is drawn when `accent` is set. **Wired
+     2026-12-16:** the editor reads `computeSeasonalTreatment` itself, on
+     Eid and the odd nights of the last ten. It needs no prayer times:
+     Eid is the Hijri date, and the nights use the Ramadan module's own
+     evening and morning hours when no times are given. There is no
+     "Seasonal touches" setting any more, so nothing else gates it. The
+     still export and the video carry it too.
 9. `export.ts`: a `CardView` laid out at **export pixels ÷ the device's
    pixel ratio** (so the capture is exactly 1080×1920 and the like; this
    is how `ShareMonthScreen` already gets its size, by layout and not by
