@@ -11,7 +11,7 @@ export type CardSubject =
       /** The reader's own numbering (§1.7). */
       from: number;
       to: number;
-      daily?: { area: string; scene?: string };
+      daily?: { area: string; scene?: string; anchor?: number };
     }
   | { kind: 'hadith'; id: string; daily?: { area: string; scene?: string } };
 

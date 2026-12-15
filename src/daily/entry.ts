@@ -8,7 +8,7 @@
  * Recommended row.
  */
 import { DAILY_AREAS, DAILY_IDS, dailyHadithId } from '../hadith/daily';
-import { anyAyahOfTheDay, dailyAyahPick, dailyAyahUnit } from '../quran/dailyAyah';
+import { anyAyahOfTheDay, dailyAyahPick, dailyAyahUnit, type DailyAyahPick } from '../quran/dailyAyah';
 import type { RiwayahId } from '../quran/riwayat';
 import { unitInRiwayah } from './riwayahUnit';
 import type { CardSubject } from './types';
@@ -24,7 +24,7 @@ export function dailyAyahCardSubject(riwayah: RiwayahId, date: Date = new Date()
   }
   const { from, to } = dailyAyahUnit(pick);
   const u = unitInRiwayah(riwayah, pick.s, from, to);
-  return { kind: 'ayah', surah: pick.s, from: u.from, to: u.to, daily: { area: pick.area, ...(pick.scene ? { scene: pick.scene } : {}) } };
+  return { kind: 'ayah', surah: pick.s, from: u.from, to: u.to, daily: { area: pick.area, anchor: pick.a, ...(pick.scene ? { scene: pick.scene } : {}) } };
 }
 
 /** The hadith of the day as a card, with its subject area, or null while the list is empty. */
@@ -44,4 +44,30 @@ export function readerAyahCardSubject(surah: number, from: number, to: number = 
 /** Any hadith from the reader. */
 export function readerHadithCardSubject(id: string): CardSubject {
   return { kind: 'hadith', id };
+}
+
+/**
+ * The tafsir editions a daily card offers: those whose commentary's ayat,
+ * joined with the pick's unit, stay within the cap (§1.1, D1). Any card that
+ * is not the day's (no pick) offers them all.
+ */
+export function offeredTafsirEditions<E extends { id: string }>(pick: DailyAyahPick | undefined, editions: readonly E[]): E[] {
+  return pick ? editions.filter(e => dailyAyahUnit(pick, e.id).offered) : [...editions];
+}
+
+/**
+ * The ayat a card shows: those asked for, or, with the tafsir on, the union
+ * with the group the chosen edition explains together, in the reader's
+ * numbers (§1.1, §1.7). The video shows the same ayat as its card.
+ */
+export function cardUnitFor(
+  asked: CardSubject,
+  pick: DailyAyahPick | undefined,
+  opts: { tafsirOn: boolean; editionId: string; riwayah: RiwayahId },
+): CardSubject {
+  if (asked.kind !== 'ayah' || !pick || !opts.tafsirOn) return asked;
+  const u = dailyAyahUnit(pick, opts.editionId);
+  if (!u.offered) return asked;
+  const r = unitInRiwayah(opts.riwayah, asked.surah, u.from, u.to);
+  return r.from === asked.from && r.to === asked.to ? asked : { ...asked, from: r.from, to: r.to };
 }

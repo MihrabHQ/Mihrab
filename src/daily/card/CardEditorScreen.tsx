@@ -50,6 +50,9 @@ import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
 import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
 import { composeCard, loadCardBase, type CardBase } from './cardContent';
+import DAILY_LIST from '../../quran/daily-list.json';
+import type { DailyAyahPick } from '../../quran/dailyAyah';
+import { cardUnitFor, offeredTafsirEditions } from '../entry';
 import { CardView, type CardContent } from './CardView';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
 import { CardExportStage, ScaledCard, canSaveToGallery, exportLayout, type ExportJob } from './CardExport';
@@ -110,7 +113,7 @@ function useChoices(openStyle?: CardStyle): [CardChoices, (p: Partial<CardChoice
 }
 
 export function CardEditorScreen({ route }: Props) {
-  const subject: CardSubject = route.params.subject;
+  const asked: CardSubject = route.params.subject;
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const rtl = useLayoutRtl();
@@ -123,9 +126,23 @@ export function CardEditorScreen({ route }: Props) {
 
   // ── What the card says ──────────────────────────────────────────────
   const riwayah = resolveRiwayah(quran.prefs.riwayah);
-  const tafsirEdition = useMemo(
-    () => (choices.tafsirEdition ? findTafsirEdition(choices.tafsirEdition) : undefined) ?? resolveTafsirEdition(quran.prefs.tafsirEditionId, lang),
-    [choices.tafsirEdition, lang, quran.prefs.tafsirEditionId],
+  // The day's pick behind a daily card: its tafsir editions are offered only
+  // where their commentary's ayat make a unit within the cap (§1.1, D1), and
+  // the card shows the ayat the chosen edition explains together.
+  const pick = useMemo(
+    () => (asked.kind === 'ayah' && asked.daily?.anchor ? (DAILY_LIST.picks as unknown as DailyAyahPick[]).find(p => p.s === asked.surah && p.a === asked.daily!.anchor) : undefined),
+    [asked],
+  );
+  const tafsirEdition = useMemo(() => {
+    const chosen = (choices.tafsirEdition ? findTafsirEdition(choices.tafsirEdition) : undefined) ?? resolveTafsirEdition(quran.prefs.tafsirEditionId, lang);
+    if (offeredTafsirEditions(pick, [chosen]).length) return chosen;
+    return offeredTafsirEditions(pick, tafsirEditionsForLocale(lang))[0] ?? chosen;
+  }, [choices.tafsirEdition, lang, pick, quran.prefs.tafsirEditionId]);
+  // What the card shows: the ayat asked for, or, with the tafsir on, the
+  // union with the group its edition explains together, in the reader's numbers.
+  const subject: CardSubject = useMemo(
+    () => cardUnitFor(asked, pick, { tafsirOn: choices.tafsir, editionId: tafsirEdition.id, riwayah }),
+    [asked, choices.tafsir, pick, riwayah, tafsirEdition.id],
   );
   const [base, setBase] = useState<CardBase | null>(null);
 
@@ -397,7 +414,7 @@ export function CardEditorScreen({ route }: Props) {
     </View>
   );
 
-  const tafsirChoices = subject.kind === 'ayah' ? tafsirEditionsForLocale(lang) : [];
+  const tafsirChoices = subject.kind === 'ayah' ? offeredTafsirEditions(pick, tafsirEditionsForLocale(lang)) : [];
   const controls = (
     <ScrollView style={{ width: wide ? panelWidth : undefined }} contentContainerStyle={styles.panel}>
       {subject.kind === 'ayah' ? (
