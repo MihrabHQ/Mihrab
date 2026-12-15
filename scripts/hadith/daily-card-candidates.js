@@ -14,19 +14,25 @@
  *
  * ── THE RULE ───────────────────────────────────────────────────────────
  *
- * From the WHOLE "Agreed upon" list (agreed.json), a candidate
+ * THE POOL (D43, 2026-12-15): every HadeethEnc entry whose Arabic grade is
+ * exactly "صحيح" and whose Arabic attribution names al-Bukhārī or Muslim
+ * ("رواه البخاري", "رواه مسلم", "متفق عليه", with or without another
+ * book beside them). "Agreed upon" alone (both, unqualified) left 90
+ * candidates at these caps; this pool leaves about 200. A candidate
  *   • passes daily-list.js's topic rule (INCLUDE / EXCLUDE), with no
  *     length limit of its own;
  *   • is not withheld (src/hadith/withheld.json);
  *   • and, in EVERY app language whose pack has it (the Arabic pack
  *     included), its hadith is ≤ HADITH_WORDS words and its explanation
  *     ≤ EXPLANATION_WORDS — Chinese counted as characters ÷ 2 (§12.2).
+ *     90 is the ayah card's own cap on its translation: HadeethEnc's
+ *     English opens with the chain ("Abu Hurayrah (may Allah be pleased
+ *     with him) reported that the Messenger of Allah (may Allah's peace and
+ *     blessings be upon him) said:", ~20 words), which may not be cut.
  *     A card never pages a hadith, so a hadith one language cannot fit is
  *     out for everyone; the review names the language that excluded it.
  *   • A hadith that fits everywhere but whose explanation does not is
- *     listed apart (D42): picked, its card offers no explanation. Only 55
- *     pass both caps after the topic rule (2026-12-15), below the 60–90
- *     the plan expected; these add 36.
+ *     listed apart (D42): picked, its card offers no explanation.
  * English must have it (the app's fallback language).
  */
 'use strict';
@@ -43,8 +49,11 @@ const REVIEW = path.join(ROOT, 'docs', 'hadith', 'daily-card-review.md');
 const DRAFT = path.join(__dirname, 'daily-card-draft.json');
 
 const APP_LANGS = ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ru', 'tr', 'ur', 'zh'];
-const HADITH_WORDS = 70;
-const EXPLANATION_WORDS = 110;
+const HADITH_WORDS = 90;
+const EXPLANATION_WORDS = 140;
+/** The two Ṣaḥīḥs, named in an entry's Arabic attribution. */
+const TWO_SAHIHS = /البخاري|مسلم|متفق عليه/;
+const SAHIH = 'صحيح';
 
 /** Words, or for Chinese, characters (no spaces or punctuation) ÷ 2. */
 function length(text, lang) {
@@ -84,13 +93,20 @@ const causeText = c => `${c.lang} ${c.field} ${c.n}${c.lang === 'zh' ? ' (chars 
 function main() {
   const agreed = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'hadith', 'agreed.json'), 'utf8')).ids;
   const withheld = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'hadith', 'withheld.json'), 'utf8')).henc ?? []);
+  const agreedSet = new Set(agreed);
   const picks = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'daily-picks.json'), 'utf8')).picks);
   const en = load('henc/all/en.json');
   const tree = load('categories/en.json');
   const packs = {};
   for (const lang of APP_LANGS) packs[lang] = new Map(load(`henc/all/${lang}.json`).entries.map(e => [e.id, e]));
 
-  const byTopic = candidates(agreed, en, tree, Infinity).filter(c => !withheld.has(c.id));
+  // The pool, in HadeethEnc's own order (the English pack's).
+  const inPool = id => {
+    const a = packs.ar.get(id);
+    return a && String(a.g ?? '').trim() === SAHIH && TWO_SAHIHS.test(String(a.a ?? '')) && !withheld.has(id);
+  };
+  const pool = en.entries.map(e => e.id).filter(inPool);
+  const byTopic = candidates(pool, en, tree, Infinity);
   const pass = [];
   const noExplanation = [];
   const fail = [];
@@ -105,7 +121,7 @@ function main() {
 
   const draft = {
     note: 'Candidates for the hadith of the day on cards (docs/daily-cards-plan.md §6). Written by scripts/hadith/daily-card-candidates.js; Hassan picks from them into scripts/hadith/daily-picks.json. Not read by the app.',
-    rule: { include: INCLUDE, exclude: EXCLUDE, hadithWords: HADITH_WORDS, explanationWords: EXPLANATION_WORDS, languages: APP_LANGS },
+    rule: { pool: 'HadeethEnc, graded صحيح, reported by al-Bukhārī or Muslim', include: INCLUDE, exclude: EXCLUDE, hadithWords: HADITH_WORDS, explanationWords: EXPLANATION_WORDS, languages: APP_LANGS },
     retrieved: en.retrieved,
     candidates: [
       ...pass.map(c => ({ id: c.id, area: c.area, langs: c.langs, picked: picks.has(c.id), explanation: true })),
@@ -117,6 +133,7 @@ function main() {
   const keptBare = noExplanation.filter(c => picks.has(c.id));
   const lostPicks = fail.filter(c => picks.has(c.id));
   const gonePicks = [...picks].filter(id => !byTopic.some(c => c.id === id));
+  void agreed;
   const L = [];
   L.push('# The hadith of the day on cards — for review (STOP 3)');
   L.push('');
@@ -131,7 +148,7 @@ function main() {
   L.push('');
   L.push('## Summary');
   L.push('');
-  L.push(`- "Agreed upon": ${agreed.length}. Through the topic rule: ${byTopic.length}.`);
+  L.push(`- The pool (D43): HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report: ${pool.length} (of them "Agreed upon": ${pool.filter(id => agreedSet.has(id)).length}). Through the topic rule: ${byTopic.length}.`);
   L.push(`- Fit one card in every language that has them (hadith ≤ ${HADITH_WORDS} words, explanation ≤ ${EXPLANATION_WORDS}; Chinese characters ÷ 2): **${pass.length}**.`);
   L.push(`- Whose hadith fits but whose explanation does not, offered with the explanation off (D42): **${noExplanation.length}**.`);
   L.push(`- Of today's ${picks.size} picks: ${keptPicks.length} fit with their explanation, ${keptBare.length} without it, ${lostPicks.length} are too long somewhere, ${gonePicks.length} no longer pass the topic rule.`);
@@ -145,6 +162,7 @@ function main() {
       L.push('');
       L.push(`### ${c.id}${picks.has(c.id) ? ' **[picked]**' : ''} · ${cell(c.title)}`);
       L.push('');
+      L.push(`Reported by: ${cell(e.a ?? ar?.a ?? '')}${agreedSet.has(c.id) ? ' · "Agreed upon"' : ''}`);
       L.push(`Topics: ${cell(c.topics.join('; '))} · languages: ${c.langs.length}/13 (${c.langs.join(' ')})${e.g ? ` · grade: ${cell(e.g)}` : ''}`);
       if (!withExplanation) L.push(`Explanation too long: ${c.causes.map(causeText).join('; ')}`);
       L.push('');
@@ -195,7 +213,7 @@ function main() {
   fs.writeFileSync(REVIEW, L.join('\n'));
   fs.writeFileSync(DRAFT, `${JSON.stringify(draft, null, 1)}\n`);
   console.log(
-    `${agreed.length} agreed · ${byTopic.length} by topic · ${pass.length} fit a card (${inAll} in all 13) · ${noExplanation.length} without explanation · picks kept ${keptPicks.length}+${keptBare.length}, too long ${lostPicks.length}, off-topic ${gonePicks.length}`,
+    `pool ${pool.length} · ${byTopic.length} by topic · ${pass.length} fit a card (${inAll} in all 13) · ${noExplanation.length} without explanation · picks kept ${keptPicks.length}+${keptBare.length}, too long ${lostPicks.length}, off-topic ${gonePicks.length}`,
   );
   console.log(`wrote ${path.relative(ROOT, REVIEW)} and ${path.relative(ROOT, DRAFT)}`);
 }

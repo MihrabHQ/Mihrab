@@ -1,6 +1,7 @@
 {
  "note": "Candidates for the hadith of the day on cards (docs/daily-cards-plan.md §6). Written by scripts/hadith/daily-card-candidates.js; Hassan picks from them into scripts/hadith/daily-picks.json. Not read by the app.",
  "rule": {
+  "pool": "HadeethEnc, graded صحيح, reported by al-Bukhārī or Muslim",
   "include": [
    "265",
    "266",
@@ -46,8 +47,8 @@
    "73",
    "74"
   ],
-  "hadithWords": 70,
-  "explanationWords": 110,
+  "hadithWords": 90,
+  "explanationWords": 140,
   "languages": [
    "en",
    "sv",
@@ -67,8 +68,322 @@
  "retrieved": "2026-11-25",
  "candidates": [
   {
+   "id": "3272",
+   "area": "62",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4947",
+   "area": "62",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65018",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65038",
+   "area": "64",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3393",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3624",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3711",
+   "area": "62",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "3776",
    "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5445",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "11148",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65036",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65050",
+   "area": "62",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3131",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3219",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3594",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3754",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4925",
+   "area": "265",
    "langs": [
     "en",
     "ar",
@@ -98,6 +413,93 @@
     "id",
     "ru",
     "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5824",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8268",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "10860",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "10995",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "10996",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
     "ur",
     "zh"
    ],
@@ -143,6 +545,106 @@
    "explanation": true
   },
   {
+   "id": "66517",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "66524",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5383",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8342",
+   "area": "63",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3591",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "3063",
    "area": "367",
    "langs": [
@@ -183,8 +685,142 @@
    "explanation": true
   },
   {
+   "id": "4829",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5442",
    "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6259",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65092",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3030",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3226",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5806",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5817",
+   "area": "367",
    "langs": [
     "en",
     "ar",
@@ -222,6 +858,48 @@
    "explanation": true
   },
   {
+   "id": "3475",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3581",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "3701",
    "area": "265",
    "langs": [
@@ -239,6 +917,194 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3702",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3716",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4304",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4709",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4935",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4939",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5331",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5346",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5348",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -307,6 +1173,48 @@
   {
    "id": "5372",
    "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5382",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5437",
+   "area": "266",
    "langs": [
     "en",
     "sv",
@@ -431,6 +1339,111 @@
    "explanation": true
   },
   {
+   "id": "5518",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5545",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5733",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5796",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5798",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5803",
    "area": "266",
    "langs": [
@@ -494,6 +1507,27 @@
    "explanation": true
   },
   {
+   "id": "5932",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5953",
    "area": "269",
    "langs": [
@@ -511,6 +1545,68 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "6211",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8945",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "58122",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -553,6 +1649,122 @@
    "explanation": true
   },
   {
+   "id": "3055",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3162",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3231",
+   "area": "268",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3361",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3370",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3445",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "3479",
    "area": "267",
    "langs": [
@@ -569,6 +1781,105 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3718",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3719",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3779",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3850",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4220",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -591,7 +1902,166 @@
    "explanation": true
   },
   {
+   "id": "4243",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4318",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4559",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4717",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "4797",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4808",
+   "area": "268",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "4966",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5333",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5357",
    "area": "267",
    "langs": [
     "en",
@@ -628,6 +2098,63 @@
    "explanation": true
   },
   {
+   "id": "5454",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5463",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5732",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5808",
    "area": "267",
    "langs": [
@@ -646,6 +2173,44 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5910",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6009",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -668,6 +2233,44 @@
    "explanation": true
   },
   {
+   "id": "8352",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8886",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "8930",
    "area": "267",
    "langs": [
@@ -687,7 +2290,210 @@
    "explanation": true
   },
   {
+   "id": "8946",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "58257",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65053",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "66221",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "hi",
+    "id",
+    "tr"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "2935",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3002",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3130",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3141",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3558",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3584",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3625",
+   "area": "268",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3757",
    "area": "267",
    "langs": [
     "en",
@@ -762,6 +2568,24 @@
    "explanation": true
   },
   {
+   "id": "4244",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "4928",
    "area": "266",
    "langs": [
@@ -778,6 +2602,119 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "4963",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5349",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5350",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5352",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5440",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5451",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -800,8 +2737,156 @@
    "explanation": true
   },
   {
+   "id": "5458",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5497",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5734",
    "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "5797",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5912",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6057",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6103",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6984",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8350",
+   "area": "269",
    "langs": [
     "en",
     "ar",
@@ -838,8 +2923,136 @@
    "explanation": true
   },
   {
+   "id": "8875",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8877",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8878",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8895",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8902",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "58112",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "58192",
    "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "58193",
+   "area": "269",
    "langs": [
     "en",
     "ar",
@@ -902,6 +3115,172 @@
    "explanation": true
   },
   {
+   "id": "65821",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "66520",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "66523",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3473",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3775",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5807",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "10971",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "ru",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3433",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3592",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "8354",
    "area": "269",
    "langs": [
@@ -921,7 +3300,106 @@
    "explanation": true
   },
   {
+   "id": "3596",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5020",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5280",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "5370",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5495",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5936",
    "area": "267",
    "langs": [
     "en",
@@ -958,6 +3436,23 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "66219",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -999,6 +3494,64 @@
    "explanation": true
   },
   {
+   "id": "5913",
+   "area": "12",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "6208",
+   "area": "12",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "65448",
+   "area": "12",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "id",
+    "ru",
+    "tr",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "6180",
    "area": "367",
    "langs": [
@@ -1009,6 +3562,47 @@
     "de",
     "es",
     "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "8265",
+   "area": "367",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "3060",
+   "area": "367",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
     "hi",
     "id",
     "ru",
@@ -1040,6 +3634,25 @@
    "explanation": true
   },
   {
+   "id": "3177",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "3220",
    "area": "367",
    "langs": [
@@ -1048,6 +3661,43 @@
     "ar",
     "bn",
     "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4970",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "5320",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
     "es",
     "fr",
     "hi",
@@ -1077,6 +3727,43 @@
     "zh"
    ],
    "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "2990",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "4221",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": true
   },
   {
@@ -1118,6 +3805,98 @@
    "explanation": true
   },
   {
+   "id": "4249",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4251",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "4293",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4296",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "10968",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
    "id": "65812",
    "area": "367",
    "langs": [
@@ -1134,7 +3913,172 @@
    "explanation": true
   },
   {
-   "id": "10860",
+   "id": "66272",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "4226",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "4230",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": true
+  },
+  {
+   "id": "8298",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": true
+  },
+  {
+   "id": "3573",
+   "area": "63",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "3369",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "6212",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "10115",
+   "area": "63",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "10120",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "10861",
    "area": "62",
    "langs": [
     "en",
@@ -1146,6 +4090,22 @@
     "ru",
     "ur",
     "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "65231",
+   "area": "62",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur"
    ],
    "picked": true,
    "explanation": false
@@ -1203,13 +4163,71 @@
    "explanation": false
   },
   {
-   "id": "3030",
-   "area": "265",
+   "id": "6179",
+   "area": "367",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "3125",
+   "area": "266",
    "langs": [
     "en",
     "ar",
     "bn",
     "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "4524",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "11282",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
     "hi",
     "id",
     "ru",
@@ -1227,6 +4245,48 @@
     "en",
     "ar",
     "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3044",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3331",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
     "es",
     "fr",
     "hi",
@@ -1261,6 +4321,68 @@
    "explanation": false
   },
   {
+   "id": "3753",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "5332",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "5475",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
    "id": "6274",
    "area": "12",
    "langs": [
@@ -1282,7 +4404,67 @@
    "explanation": false
   },
   {
-   "id": "3445",
+   "id": "3127",
+   "area": "269",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "3360",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3574",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3876",
    "area": "269",
    "langs": [
     "en",
@@ -1301,7 +4483,27 @@
    "explanation": false
   },
   {
-   "id": "4717",
+   "id": "4177",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "4308",
    "area": "266",
    "langs": [
     "en",
@@ -1318,12 +4520,108 @@
     "ur",
     "zh"
    ],
-   "picked": true,
+   "picked": false,
    "explanation": false
   },
   {
-   "id": "5333",
+   "id": "5347",
+   "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5374",
    "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5384",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5402",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5482",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5488",
+   "area": "268",
    "langs": [
     "en",
     "sv",
@@ -1363,8 +4661,144 @@
    "explanation": false
   },
   {
+   "id": "5787",
+   "area": "266",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5882",
+   "area": "268",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5915",
+   "area": "268",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5942",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "6209",
+   "area": "266",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
    "id": "6379",
    "area": "267",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "6829",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "8904",
+   "area": "266",
    "langs": [
     "en",
     "sv",
@@ -1401,7 +4835,7 @@
    "explanation": false
   },
   {
-   "id": "58257",
+   "id": "58119",
    "area": "267",
    "langs": [
     "en",
@@ -1418,8 +4852,8 @@
    "explanation": false
   },
   {
-   "id": "3141",
-   "area": "269",
+   "id": "3043",
+   "area": "265",
    "langs": [
     "en",
     "ar",
@@ -1433,7 +4867,7 @@
     "ur",
     "zh"
    ],
-   "picked": true,
+   "picked": false,
    "explanation": false
   },
   {
@@ -1442,6 +4876,44 @@
    "langs": [
     "en",
     "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3463",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3466",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
     "es",
     "fr",
     "hi",
@@ -1474,6 +4946,79 @@
    "explanation": false
   },
   {
+   "id": "3715",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3908",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "4828",
+   "area": "268",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5142",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
    "id": "5338",
    "area": "267",
    "langs": [
@@ -1493,7 +5038,7 @@
    "explanation": false
   },
   {
-   "id": "5350",
+   "id": "5647",
    "area": "267",
    "langs": [
     "en",
@@ -1508,26 +5053,7 @@
     "ur",
     "zh"
    ],
-   "picked": true,
-   "explanation": false
-  },
-  {
-   "id": "5352",
-   "area": "267",
-   "langs": [
-    "en",
-    "ar",
-    "bn",
-    "es",
-    "fr",
-    "hi",
-    "id",
-    "ru",
-    "tr",
-    "ur",
-    "zh"
-   ],
-   "picked": true,
+   "picked": false,
    "explanation": false
   },
   {
@@ -1605,7 +5131,45 @@
    "explanation": false
   },
   {
-   "id": "58112",
+   "id": "8316",
+   "area": "269",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": true,
+   "explanation": false
+  },
+  {
+   "id": "8900",
+   "area": "265",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "58113",
    "area": "267",
    "langs": [
     "en",
@@ -1622,19 +5186,33 @@
    "explanation": false
   },
   {
-   "id": "66520",
-   "area": "266",
+   "id": "58114",
+   "area": "267",
    "langs": [
     "en",
-    "sv",
     "ar",
-    "bn",
-    "de",
-    "es",
     "fr",
     "hi",
     "id",
     "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "5469",
+   "area": "267",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
     "tr",
     "ur",
     "zh"
@@ -1651,6 +5229,26 @@
     "bn",
     "es",
     "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "4809",
+   "area": "265",
+   "langs": [
+    "en",
+    "sv",
+    "ar",
+    "bn",
+    "de",
+    "es",
     "hi",
     "id",
     "ru",
@@ -1681,8 +5279,8 @@
    "explanation": false
   },
   {
-   "id": "5936",
-   "area": "267",
+   "id": "5449",
+   "area": "269",
    "langs": [
     "en",
     "sv",
@@ -1701,8 +5299,8 @@
    "explanation": false
   },
   {
-   "id": "3018",
-   "area": "367",
+   "id": "5470",
+   "area": "268",
    "langs": [
     "en",
     "sv",
@@ -1717,11 +5315,98 @@
     "ur",
     "zh"
    ],
-   "picked": true,
+   "picked": false,
    "explanation": false
   },
   {
-   "id": "3060",
+   "id": "10114",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "6828",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "10119",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "10850",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "65787",
+   "area": "12",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "id",
+    "tr"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "3018",
    "area": "367",
    "langs": [
     "en",
@@ -1761,6 +5446,25 @@
    "explanation": false
   },
   {
+   "id": "3443",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
+   "explanation": false
+  },
+  {
    "id": "5210",
    "area": "367",
    "langs": [
@@ -1779,7 +5483,7 @@
    "explanation": false
   },
   {
-   "id": "5320",
+   "id": "5655",
    "area": "367",
    "langs": [
     "en",
@@ -1798,13 +5502,14 @@
    "explanation": false
   },
   {
-   "id": "2990",
+   "id": "6216",
    "area": "367",
    "langs": [
     "en",
     "ar",
     "bn",
     "es",
+    "fr",
     "hi",
     "id",
     "ru",
@@ -1812,7 +5517,26 @@
     "ur",
     "zh"
    ],
-   "picked": true,
+   "picked": false,
+   "explanation": false
+  },
+  {
+   "id": "6391",
+   "area": "367",
+   "langs": [
+    "en",
+    "ar",
+    "bn",
+    "es",
+    "fr",
+    "hi",
+    "id",
+    "ru",
+    "tr",
+    "ur",
+    "zh"
+   ],
+   "picked": false,
    "explanation": false
   }
  ]

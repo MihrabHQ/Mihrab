@@ -33,6 +33,24 @@ export const AREA_CATEGORIES: Readonly<Record<AyahArea, readonly BackgroundCateg
   hope: ['dawn'],
 };
 
+/**
+ * The hadith of the day's areas: HadeethEnc topic ids, one level below the
+ * root of its tree (`scripts/hadith/daily-list.js` names each pick's), with
+ * the background categories that suit them (plan §6, decided 2026-12-15).
+ */
+export const HADITH_AREA_CATEGORIES: Readonly<Record<string, readonly BackgroundCategory[]>> = {
+  '265': ['fields', 'dawn'], // Virtues
+  '266': ['fields'], // Jurisprudence of Ethics (character)
+  '267': ['fields', 'green'], // Shariah-approved Manners
+  '268': ['night', 'dawn'], // Supplications and Remembrance of Allah
+  '269': ['mountains', 'sea'], // Heart-Softeners and Sermons
+  '367': ['mountains', 'dawn'], // The Prophet's Biography (the desert, the journey)
+  '62': ['dawn', 'mountains'], // Belief in the Messengers
+  '63': ['night', 'space'], // Belief in the Last Day
+  '64': ['mountains', 'night'], // Belief in the Divine Decree
+  '12': ['night', 'dawn'], // Excellence of the Qur'an
+};
+
 export function isBackgroundCategory(c: unknown): c is BackgroundCategory {
   return typeof c === 'string' && (BACKGROUND_CATEGORIES as readonly string[]).includes(c);
 }
@@ -49,7 +67,8 @@ export function recommendedCategories(area: string | undefined, scene?: string):
     if (isBackgroundCategory(c) && !out.includes(c)) out.push(c);
   };
   add(scene);
-  for (const c of (area && (AREA_CATEGORIES as Record<string, readonly BackgroundCategory[]>)[area]) || []) add(c);
+  const table = AREA_CATEGORIES as Record<string, readonly BackgroundCategory[]>;
+  for (const c of (area && (table[area] ?? HADITH_AREA_CATEGORIES[area])) || []) add(c);
   add('textures');
   return out;
 }

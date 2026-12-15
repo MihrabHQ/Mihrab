@@ -869,16 +869,30 @@ thresholds, or rule 4 applies and the shadow is on.
   day never needs extra pages. The review document shows each excluded
   hadith with the language and format that excluded it, so a hadith
   dropped by one long translation is visible, not silent.
-- **What the caps leave** (same measurement): 32 of the 104 picks pass
-  both caps. That is too few, so **the candidates are drawn again from
-  the whole "Agreed upon" pool** (1,243 hadith), where **146** pass both
-  caps. The topic rule and your review then choose from those. Expect a
-  list of roughly 60–90. Under the caps on the hadith alone, with no cap
-  on the explanation, 299 pass; that is the lever if the list comes out
-  too short, and the explanation toggle would then be off for the long
-  ones.
-- **Credits:** "Agreed upon: al-Bukhārī & Muslim", the grade, the
-  number(s), and "Source: HadeethEnc.com" (§3).
+- **The pool and the caps (D43, decided with Hassan 2026-12-15).** At
+  the first caps (70 / 110 words) and "Agreed upon" alone, only 55
+  candidates survived the topic rule, too few. So:
+  - **the pool is every HadeethEnc entry graded ṣaḥīḥ that al-Bukhārī or
+    Muslim reports** (its Arabic attribution names either, with or
+    without another book): 1,651 entries, 849 of them "Agreed upon";
+  - **the caps are 90 words for the hadith and 140 for the explanation**.
+    90 is the ayah card's own cap on its translation; HadeethEnc's
+    English opens with the chain (~20 words), which may not be cut.
+  - Result on the 2026-11-25 packs: 522 through the topic rule, **203 fit
+    one card with their explanation** (51 in all 13 languages), and
+    **82 more without it** (D42). Of today's 104 picks, 50 fit with their
+    explanation, 24 without, 30 do not fit.
+  - Wider pools were measured and not taken: every ṣaḥīḥ entry (266 + 123)
+    adds hadith reported only by Abū Dāwūd, at-Tirmidhī or Aḥmad; ṣaḥīḥ
+    and ḥasan (296 + 129) adds a second grade to explain on a daily card.
+  - **Not random:** each candidate still passes the topic rule and is
+    picked by hand. A sample of 30 of the additions read as about 22
+    suitable and 7 not (a punishment, a heavy scene of the Fire, a ruling,
+    the merits of named Companions…), as with today's list: the topic
+    tags cannot tell them apart, the review does.
+- **Credits:** who reported it, as HadeethEnc's attribution says (not
+  every pick is "Agreed upon" any more, D43), the grade, and "Source:
+  HadeethEnc.com" with the version (§3).
 - The cycle code is shared (§1.6).
 
 ---
@@ -1287,7 +1301,8 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D39 | Backgrounds for the Justice area | **decided:** mountains, then fields (§2.5's table had no row for it); textures after both, as for every area |
 | D40 | Where it is tested | **decided:** correctness on the Android emulator and iOS simulators, headless; real devices only for the speed checks, in one pass at the end of Phases C and G |
 | D41 | The ayah mark on a card in a downloaded face | **decided:** the face's own medallion (U+06DD + number via `printedMarkText`), as the printed page draws it; Ḥafṣ in the bundled face keeps `ayahMark()` |
-| D42 | A hadith whose explanation is too long for a card | **decided:** offered in its own section of the review; picked, its card has no explanation toggle. Only 55 pass both caps, so without this the list would be short |
+| D42 | A hadith whose explanation is too long for a card | **decided:** offered in its own section of the review; picked, its card has no explanation toggle (82 candidates under D43) |
+| D43 | The hadith pool and caps | **decided with Hassan:** HadeethEnc entries graded ṣaḥīḥ that al-Bukhārī or Muslim report; hadith ≤ 90 words, explanation ≤ 140, in every app language that has it. 203 + 82 candidates (was 55 + 36 from "Agreed upon" at 70 / 110) |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1414,7 +1429,7 @@ loosens a cap without Hassan seeing the change.
 |---|---|
 | Longest unit (D1) | 5 ayat |
 | Candidate word caps, reference unit | Arabic ≤ 60 words; reference translation ≤ 90 words |
-| Hadith word caps, in each app language that has the hadith | translation ≤ 70 words; explanation ≤ 110 words (Chinese: characters ÷ 2) |
+| Hadith word caps, in each app language that has the hadith | hadith ≤ 90 words; explanation ≤ 140 words (Chinese: characters ÷ 2) (D43) |
 | Pages per card | ≤ 6 |
 | Formats (px) | 1080×1920, 1080×1350, 1080×1080, 1920×1080 |
 | Text block | aims ≤ 60 % of the canvas, hard stop 72 % |
@@ -1759,11 +1774,17 @@ Folder `src/daily/card/`. Steps, one commit each:
    - **36 more** fit without their explanation (D42), 20 of them picks;
    - 52 of today's picks fit no card in some language; the review lists
      each with every cause.
-   55 is under the 60–90 §6 expected, which is why D42 offers the second
-   group rather than leaving the list short.
+   55 was too few: **D43 widened the pool and raised the caps the same
+   day** (§6): now 1,651 in the pool, 522 by topic, **203 + 82**. The
+   review shows each candidate's attribution and whether it is "Agreed
+   upon". After STOP 3, `daily-list.js` takes this pool and these caps as
+   its rule; `src/hadith/daily.ts` already takes any HadeethEnc id.
 3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
 4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;
    credits; "Make a card" on `HadithOfDayCard`.
+   **Areas, subject and credits done 2026-12-15** (`HADITH_AREA_CATEGORIES`,
+   `loadHadithCardText`, the hadith credit line); "Make a card" waits for
+   the editor.
 5. The fit sweep gains the hadith list.
 
 ### 12.9 Phase D — desktop and Web

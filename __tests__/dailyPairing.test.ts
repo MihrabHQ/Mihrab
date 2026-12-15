@@ -2,11 +2,14 @@ import {
   AREA_CATEGORIES,
   AYAH_AREAS,
   BACKGROUND_CATEGORIES,
+  HADITH_AREA_CATEGORIES,
   recommendedCategories,
 } from '../src/daily/pairing';
 
 const list = require('../src/quran/daily-list.json');
 const draft = require('../scripts/quran/daily-draft.json');
+const hadithList = require('../src/hadith/daily-list.json');
+const hadithDraft = require('../scripts/hadith/daily-card-draft.json');
 
 describe('background pairing (plan §2.5)', () => {
   it('pairs every ayah area the list tooling knows, and no other', () => {
@@ -35,5 +38,13 @@ describe('background pairing (plan §2.5)', () => {
       expect(AYAH_AREAS).toContain(p.area);
       if (p.scene) expect(BACKGROUND_CATEGORIES).toContain(p.scene);
     }
+  });
+
+  it('pairs every hadith area, today\u2019s list and the cards\u2019 candidates alike', () => {
+    const areas = new Set<string>([...hadithList.areas, ...hadithDraft.candidates.map((c: { area: string }) => c.area)]);
+    for (const a of areas) expect({ a, cats: HADITH_AREA_CATEGORIES[a]?.length ?? 0 }).toMatchObject({ cats: expect.any(Number) });
+    expect([...areas].filter(a => !HADITH_AREA_CATEGORIES[a])).toEqual([]);
+    for (const cats of Object.values(HADITH_AREA_CATEGORIES)) for (const c of cats) expect(BACKGROUND_CATEGORIES).toContain(c);
+    expect(recommendedCategories('269')).toEqual(['mountains', 'sea', 'textures']);
   });
 });
