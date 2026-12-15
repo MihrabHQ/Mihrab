@@ -285,6 +285,7 @@ both crops (the build rejects any that are not).
   source: { url, author, licence: "CC0-1.0" | "PD-USGov" | "Mihrab" },  // provenance only, never fetched by the app
   lum: { portrait: number[8][8], landscape: number[8][8] },   // mean luminance per cell
   busy: { portrait: number[8][8], landscape: number[8][8] },  // local contrast per cell
+  scrim: "#0B1221",            // the picture's own dark hue, measured: the tint of its dim (§4.6)
   focus: [x, y],
   reviewed: bool }
 ```
@@ -498,7 +499,9 @@ It uses the app's responsive layout (`src/responsive`):
   Items from a tier not yet downloaded show the cloud icon (§2.4), and
   downloading goes through the download manager.
 - **Text tone:** a slider from white to black, through every grey (§5).
-- **Dim:** a black veil, 0–85 %.
+- **Style:** Atmospheric (default), Paper, or Soft Glass (§4.6). This is
+  one segmented control, not more sliders.
+- **Dim:** a veil, 0–85 %, tinted and shaped as §4.6 says.
 - **Blur:** 0 to max. RN `Image` `blurRadius`, applied to a **downscaled
   copy**. A blurred image looks the same at a quarter of the size, and a
   full 1080×1920 blur is heavy on Android. Check on the Pixel 2.
@@ -518,8 +521,106 @@ It uses the app's responsive layout (`src/responsive`):
   no Recommended row, and their unit is the selected ayah or ayat as the
   reader marked them. The tafsir picker still only offers editions whose
   unit matches the ayat on the card.
-- The existing `ShareAyahModal` / `ShareHadithModal` become the editor's
-  "Plain" background, so there is one share path.
+- The existing `ShareAyahModal` / `ShareHadithModal` give way to the
+  editor's **Paper** style (§4.6), so there is one share path.
+
+### 4.6 The look
+
+The aim is a card that feels like a page of a muṣḥaf over a quiet
+scene, not text pasted on a photo. Every rule below sits inside §5
+(readability) and the design principles. Where a suggestion broke a
+principle, it was changed or dropped, and the reason is given.
+
+**Light and atmosphere**
+- **The dim is tinted, not black.** Each picture's own dark hue is
+  measured at build time (`scrim` in the manifest, §2.3): deep indigo
+  under a night sky or sea, warm brown under desert and dawn, deep green
+  under rain and fields. A flat black veil muddies all three. Generated
+  backgrounds carry their own. This is the picture's colour made darker,
+  not a new accent colour, so principle 4 holds.
+- **The dim is shaped**: strongest behind the text block, easing toward
+  the edges and the horizon, so the light in the scene still shows around
+  the words. §5 measures the scrim at its real strength under each text
+  cell, so the shape can never make text unreadable.
+- **Dim still turns the text white**, as §5 says. A tinted scrim is dark
+  in the same way a black one is.
+- **Fine grain on still cards (2–3 %)**, procedural, so it costs no
+  bytes. It removes the banding of 8-bit gradients on generated
+  backgrounds and takes the flat digital edge off photos. It comes from
+  a **fixed seed**, so the same card exports identically every time (the
+  exports are compared byte for byte, §4.2). **Not in video:** frozen
+  grain looks wrong under motion, and moving grain is restless and
+  inflates the file. Video gets a fine ordered dither on gradients
+  instead.
+
+**Typography and framing**
+- **The surah's calligraphic name** (`SurahNames.ttf`, already on every
+  platform), quiet at about 65–75 % ink, centred above the Arabic, as a
+  muṣḥaf heads a surah. It is calligraphy for the Quran, so principle 2
+  holds. The text reference stays in the credits for readers who cannot
+  read it. **Ayah cards only:** a hadith has no surah, and its card names
+  its collection in the credits.
+- **Room to breathe:** the text block **aims** for at most 60 % of the
+  canvas. It may grow to about 72 % before the fitting (§4.3) steps the
+  type down or continues onto a page. A hard 60 % would push too many
+  units onto extra pages or make their tafsir unavailable.
+- **Sizes:** the Arabic about 1.8–2.2× the translation, with generous
+  line height (about 1.9–2.1×). These are starting tokens, tuned against
+  the tallest face (IndoPak) so they hold for every script.
+- **Ayah medallions come from the reader's own `ayahMark()`**: the
+  one-glyph `MihrabMedallion` font on Android, the face's own shaped
+  medallion elsewhere. The card draws the reader's text (§4.3), so it
+  never names a font for this itself.
+- **Hierarchy by ink:** Arabic at full ink, the translation at about
+  88 %. The 88 % is applied **before** the §5 contrast check. If it fails,
+  the translation goes back to full ink.
+- **Between the Arabic and the translation, a thin hairline** (about
+  48 px, quiet). **No ۞ or other Quranic mark as an ornament:** ۞ marks
+  ḥizb quarters in the muṣḥaf, and using it as decoration on a card is a
+  misuse of it.
+
+**Three styles** (the control in §4.4), each under §5:
+- **Atmospheric** (default): the background full-bleed, with the tinted,
+  shaped dim.
+- **Paper**: a warm parchment or deep obsidian ground, no photo, with a
+  double hairline frame. It is the one share path of §4.5, and
+  suits a long translation or tafsir, where a photo distracts. **A
+  geometric corner accent appears only on Eid and Laylat al-Qadr**, as a
+  seasonal touch under Settings → Display → "Seasonal touches". Principle
+  2 allows geometric motifs only as accents on such days, never on every
+  card.
+- **Soft Glass**: the background sharp, with a frosted panel behind the
+  text. The panel is a blurred, cropped copy of the same background
+  (the downscaled blur, §4.4) plus a light veil, so view-shot and every
+  encoder capture it like any image. §5 reads the panel's own luminance.
+
+**Pages after the first** (§4.3):
+- The first page stays pure: the surah name, Arabic and translation.
+- Pages 2 and after deepen the scrim a little, for reading comfort.
+  Each repeats the reference at the top ("Al-ʿAṣr · 103:1–3") and shows
+  a quiet "1 / 3" in tabular figures at the foot.
+- **Every page keeps the credits.** WhatsApp and others forward single
+  images, and a page without its sources would travel alone.
+- *Not taken:* panning the crop across pages. A three-page pan needs a
+  source about three times as wide as the portrait crop, and that
+  storage is not worth the effect.
+
+**Story-safe layout (9:16).** Instagram, TikTok and WhatsApp cover parts
+of a 9:16 story with their own buttons and reply bars: a band at the
+top, a deeper one at the foot, and a strip down one side. In 9:16, still
+and video:
+- the text block sits a little above the optical centre;
+- the credits and wordmark sit above the bottom band.
+
+The bands are constants in one file, kept adjustable. **Phase G checks
+them against the platforms' own published guidance** rather than taking
+any figure on trust. The working values are roughly 14 % at the top,
+20 % at the foot and 15 % down one side.
+
+**The wordmark** (D5): the **existing** Mihrab mark, not a new design,
+small, at about 55–60 % ink, beside the credits and inside the safe zone.
+It is quiet enough that it reads as a signature, not an advert. The
+credits next to it stay at full readable ink (§5).
 
 ---
 
@@ -552,10 +653,18 @@ and dim, taking the **worst** cell, not the average.
    arithmetic, so sliding is smooth.
 6. Generated backgrounds have their own `lum` grid, computed when they are
    made.
+7. **What is measured is what is drawn**: the scrim in its tint and at
+   its shaped strength under each text cell, the Soft Glass panel's own
+   luminance, and each text's ink after its opacity (the translation's
+   88 %, resting words in video at 78 %, the surah name at 65–75 %).
+   Anything that fails its threshold is raised to full ink before the
+   tone is moved. The wordmark is the one element exempt, being a
+   signature, not content. The credits beside it are not exempt.
 
 Tests: for every manifest image × crop × format, and dim from 0 to 85 %
-in steps, the chosen tone meets the thresholds, or rule 4 applies and
-the shadow is on.
+in steps, and every style (Atmospheric, Paper, Soft Glass) with its
+tinted, shaped scrim, the chosen tone and every ink opacity meet the
+thresholds, or rule 4 applies and the shadow is on.
 
 ---
 
@@ -637,7 +746,16 @@ previewed live in the editor and exported as an MP4.
 ### 8.1 What the video holds
 
 - **Audio: the recitation only.** No music, no sound effects, no added
-  isti'ādha. A short silent lead-in and tail (~0.5 s) with fades.
+  isti'ādha.
+- **Pacing:**
+  - **An opening breath of 0.8 s.** The background is already drifting,
+    and the calligraphic surah name (§4.6) fades in before the first word
+    is recited.
+  - **A hold of 1.2 s at the end**, so the last ayah lingers instead of
+    cutting off.
+  - **A 300–400 ms cross-fade between screens.** It starts **as the next
+    ayah's audio starts**, never before, so no text is on screen ahead of
+    its recitation. The outgoing screen fades over the same span.
 - **On screen, per ayah:** the Arabic exactly as the reader's muṣḥaf
   shows it (§4.3), the translation if it is on, and the header "Surah ·
   ayah", which changes with each ayah. **Tafsir is not in the video**
@@ -710,12 +828,14 @@ previewed live in the editor and exported as an MP4.
   word**. The reader's line renderer (`MushafTextPage`) already knows
   each word's horizontal extent on its line, which is how a tap finds its
   word (`wordAt`). That extent, plus the line's box, is the rectangle.
-- **Word highlighting matches the reader**, which recolours the recited
-  word rather than boxing it. Where the reciter has word timings, each
-  screen gets **one more capture**: the same block with every word in
-  the highlight colour. The encoder shows that copy **only inside the
-  current word's rectangle**, so the word changes colour exactly as it
-  does in the reader.
+- **Word highlighting is by ink, not by a new colour.** Resting words
+  sit at about 78 % ink, and the recited word at full ink, so it comes
+  forward quietly. This is not karaoke, and there is no gold, because a
+  second accent colour is what principle 4 rules out. It needs **no
+  second capture**: the encoder draws the screen's one PNG at 78 %, and
+  the **same PNG at 100 %, shown only inside the current word's
+  rectangle**. The 78 % must pass the Arabic threshold of §5. If it does
+  not, the resting ink rises until it does.
 - **The clip rectangle is padded**, so no mark is cut mid-highlight:
   - **Vertically**, the whole line box plus a pad above and below for
     tall and deep marks (maddah, shaddah with its vowel, kasrah under a
@@ -723,9 +843,9 @@ previewed live in the editor and exported as an MP4.
     descent, not a fixed number of pixels.
   - **Horizontally**, a few pixels of bleed on each side for swashes and
     marks that overhang the word's advance.
-  - **The pad never reaches a neighbour.** The highlight copy has every
-    word in the highlight colour, so any pad over a neighbouring word
-    would recolour it. Each pad therefore stops at the midpoint between
+  - **The pad never reaches a neighbour.** The full-ink copy has every
+    word in it, so any pad over a neighbouring word would bring that
+    word forward too. Each pad therefore stops at the midpoint between
     the active word and the word beside it on the same line. Vertically,
     it stops at the midpoint to the line above or below. Within those
     limits it takes the full bleed.
@@ -733,18 +853,22 @@ previewed live in the editor and exported as an MP4.
     supported face. It checks that no ink pixel of the active word falls
     outside its padded rectangle, and that no ink pixel of any other word
     falls inside it.
-- A 10-ayah video is therefore about 10–12 captures (twice that with
-  highlighting), plus one for the credits block, which is static over
-  the whole video. Highlighting never means one capture per word.
-- The encoder composites the background (moving, with dim and blur), the
-  timed text-block PNGs at their positions, the highlight copy clipped to
-  the current word, the credits PNG, and the audio.
+- A 10-ayah video is therefore about 10–12 captures, plus one for the
+  credits block and wordmark, which are static over the whole video, and
+  one for the surah name. Highlighting adds none.
+- The encoder composites the background (moving, with the tinted, shaped
+  dim and blur, and a fine dither on gradients but no grain, §4.6), the
+  timed text-block PNGs at their positions with their cross-fades, the
+  same PNG at full ink clipped to the current word, the static PNGs, and
+  the audio.
+- **Story-safe layout** (§4.6) applies to the 9:16 video exactly as to
+  the still card.
 - So the Quran face, shaping, riwāyah text, RTL and credits are
   identical to the still card on every platform, and no encoder ever
   shapes Arabic.
-- Capture is budgeted. About 24 block-sized captures at about 150–300 ms
-  each on the Pixel 2 is 4–7 s, inside §8.5's 3× target for a 30-second
-  video. They are smaller than full-frame, so faster. If measuring on the
+- Capture is budgeted. About 12–14 block-sized captures at about
+  150–300 ms each on the Pixel 2 is 2–4 s, inside §8.5's 3× target for a
+  30-second video. They are smaller than full-frame, so faster. If measuring on the
   Pixel 2 shows otherwise, captures run while the encoder starts (the
   first screens are ready first). Highlighting is never dropped
   silently.
@@ -984,6 +1108,7 @@ follows it, §5.)
   `sources.json`.
 - **Resume:** a fake server cut mid-file, then a restart, ends in one
   correct file, with no restart from zero.
-- **Video text count:** a 10-ayah unit produces no more than 2 × screens
-  + 1 captures, never one per word.
+- **Video text count:** a 10-ayah unit produces no more than one capture
+  per screen plus the static ones (credits with wordmark, surah name).
+  Highlighting adds none.
 - No snapshot tests: every assertion is explicit, as everywhere in this repo.
