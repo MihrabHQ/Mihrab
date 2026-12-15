@@ -2,226 +2,6 @@
  "note": "Background candidates and Hassan's decisions (docs/daily-cards-plan.md §2). gather.js appends candidates with keep: null; only Hassan sets keep, tier, category and focus (through the contact sheet, build.js --apply). Never fetched by the app.",
  "items": [
   {
-   "id": "c-58854860",
-   "category": "night",
-   "w": 7793,
-   "h": 5662,
-   "title": "Starry sky over the Tatras (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Starry_sky_over_the_Tatras_%28Unsplash%29.jpg/1920px-Starry_sky_over_the_Tatras_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Starry_sky_over_the_Tatras_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/68/Starry_sky_over_the_Tatras_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Štefan Štefančík cikstefan",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61647554",
-   "category": "night",
-   "w": 5184,
-   "h": 3296,
-   "title": "Sublime purple night sky (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Sublime_purple_night_sky_%28Unsplash%29.jpg/1920px-Sublime_purple_night_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Sublime_purple_night_sky_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/02/Sublime_purple_night_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Vincentiu Solomon vincentiu",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61650909",
-   "category": "night",
-   "w": 3800,
-   "h": 2533,
-   "title": "Starry sky over rough mountains (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Starry_sky_over_rough_mountains_%28Unsplash%29.jpg/1920px-Starry_sky_over_rough_mountains_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Starry_sky_over_rough_mountains_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Starry_sky_over_rough_mountains_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Korney Violin reka",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61867107",
-   "category": "night",
-   "w": 5256,
-   "h": 3504,
-   "title": "Starry sky transition at Nipton (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Starry_sky_transition_at_Nipton_%28Unsplash%29.jpg/1920px-Starry_sky_transition_at_Nipton_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Starry_sky_transition_at_Nipton_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/5/50/Starry_sky_transition_at_Nipton_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Ryan Hafey ryanhafey",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61870526",
-   "category": "night",
-   "w": 2159,
-   "h": 2080,
-   "title": "Starry Sky Colorado (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Starry_Sky_Colorado_%28Unsplash%29.jpg/1920px-Starry_Sky_Colorado_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Starry_Sky_Colorado_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/64/Starry_Sky_Colorado_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "thomas shellberg tshellberg",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61877724",
-   "category": "night",
-   "w": 6000,
-   "h": 4000,
-   "title": "Over a lake on a starry night (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Over_a_lake_on_a_starry_night_%28Unsplash%29.jpg/1920px-Over_a_lake_on_a_starry_night_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Over_a_lake_on_a_starry_night_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Over_a_lake_on_a_starry_night_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Tyson Dudley ty_dudley",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61878261",
-   "category": "night",
-   "w": 3880,
-   "h": 2586,
-   "title": "Star Night Sky Ravine (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Star_Night_Sky_Ravine_%28Unsplash%29.jpg/1920px-Star_Night_Sky_Ravine_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Star_Night_Sky_Ravine_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Star_Night_Sky_Ravine_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Mark Basarab ignitedit",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61889112",
-   "category": "night",
-   "w": 4272,
-   "h": 2784,
-   "title": "Purple starry sky (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Purple_starry_sky_%28Unsplash%29.jpg/1920px-Purple_starry_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Purple_starry_sky_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/06/Purple_starry_sky_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Dawid Zawiła davealmine",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61891299",
-   "category": "night",
-   "w": 6000,
-   "h": 4000,
-   "title": "Clear night sky over tents (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Clear_night_sky_over_tents_%28Unsplash%29.jpg/1920px-Clear_night_sky_over_tents_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Clear_night_sky_over_tents_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/9/92/Clear_night_sky_over_tents_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Văn Ngọc Tăng langthangdaydo",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61896138",
-   "category": "night",
-   "w": 5760,
-   "h": 3840,
-   "title": "Night sky (Unsplash Y1JfOKLlYJw).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Night_sky_%28Unsplash_Y1JfOKLlYJw%29.jpg/1920px-Night_sky_%28Unsplash_Y1JfOKLlYJw%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Night_sky_(Unsplash_Y1JfOKLlYJw).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/3/35/Night_sky_%28Unsplash_Y1JfOKLlYJw%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Christopher Burns christopher__burns",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61915977",
-   "category": "night",
-   "w": 3648,
-   "h": 4864,
-   "title": "Starry sky foggy night (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Starry_sky_foggy_night_%28Unsplash%29.jpg/1920px-Starry_sky_foggy_night_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Starry_sky_foggy_night_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/64/Starry_sky_foggy_night_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Martin Sattler martinsattler",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
    "id": "c-73619296",
    "category": "night",
    "w": 2048,
@@ -1267,46 +1047,6 @@
    "focus": null
   },
   {
-   "id": "c-61650799",
-   "category": "dawn",
-   "w": 5472,
-   "h": 3648,
-   "title": "Sunrise over Yosemite (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunrise_over_Yosemite_%28Unsplash%29.jpg/1920px-Sunrise_over_Yosemite_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Sunrise_over_Yosemite_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Sunrise_over_Yosemite_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Yang Song starsy",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61760871",
-   "category": "dawn",
-   "w": 2848,
-   "h": 2848,
-   "title": "Sunset over snow capped Ciucas Peak (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Sunset_over_snow_capped_Ciucas_Peak_%28Unsplash%29.jpg/1920px-Sunset_over_snow_capped_Ciucas_Peak_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Sunset_over_snow_capped_Ciucas_Peak_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Sunset_over_snow_capped_Ciucas_Peak_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "David Marcu davidmarcu",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
    "id": "c-61889008",
    "category": "dawn",
    "w": 5616,
@@ -1317,66 +1057,6 @@
     "url": "https://commons.wikimedia.org/wiki/File:Sunrise_over_the_mountains.jpg",
     "original": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Sunrise_over_the_mountains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
     "author": "Kevin Delvecchio kevindelvecchio",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61898282",
-   "category": "dawn",
-   "w": 6000,
-   "h": 4000,
-   "title": "Sunrise over Le Parmelan (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Sunrise_over_Le_Parmelan_%28Unsplash%29.jpg/1920px-Sunrise_over_Le_Parmelan_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Sunrise_over_Le_Parmelan_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/7/74/Sunrise_over_Le_Parmelan_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Maxime Gilbert mxm_gilbert",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61920932",
-   "category": "dawn",
-   "w": 4570,
-   "h": 3047,
-   "title": "Mountain sunrise (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Mountain_sunrise_%28Unsplash%29.jpg/1920px-Mountain_sunrise_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Mountain_sunrise_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/8/85/Mountain_sunrise_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Alice Donovan Rouse alicekat",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-62046920",
-   "category": "dawn",
-   "w": 8196,
-   "h": 5464,
-   "title": "Sunrise Bettmerhorn snowy mountains (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Sunrise_Bettmerhorn_snowy_mountains_%28Unsplash%29.jpg/1920px-Sunrise_Bettmerhorn_snowy_mountains_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Sunrise_Bettmerhorn_snowy_mountains_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Sunrise_Bettmerhorn_snowy_mountains_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Sam Ferrara samferrara",
     "institution": null,
     "licence": "CC0-1.0",
     "retrieved": "2026-12-15",
@@ -2307,66 +1987,6 @@
    "focus": null
   },
   {
-   "id": "c-61650794",
-   "category": "green",
-   "w": 3264,
-   "h": 2448,
-   "title": "Fog descending on a pine forest (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Fog_descending_on_a_pine_forest_%28Unsplash%29.jpg/1920px-Fog_descending_on_a_pine_forest_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Fog_descending_on_a_pine_forest_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/3/31/Fog_descending_on_a_pine_forest_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Pacific Austin _pacifist",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-61769724",
-   "category": "green",
-   "w": 5472,
-   "h": 3648,
-   "title": "Mist around a forest (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Mist_around_a_forest_%28Unsplash%29.jpg/1920px-Mist_around_a_forest_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Mist_around_a_forest_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Mist_around_a_forest_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Austin Schmid schmidy",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-62280226",
-   "category": "green",
-   "w": 3500,
-   "h": 2017,
-   "title": "Old barn in a misty field (Unsplash kF3EpcSjGc4).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Old_barn_in_a_misty_field_%28Unsplash_kF3EpcSjGc4%29.jpg/1920px-Old_barn_in_a_misty_field_%28Unsplash_kF3EpcSjGc4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Old_barn_in_a_misty_field_(Unsplash_kF3EpcSjGc4).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Old_barn_in_a_misty_field_%28Unsplash_kF3EpcSjGc4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Fritz Bielmeier fritzbielmeier",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
    "id": "c-201385357",
    "category": "green",
    "w": 4000,
@@ -2857,26 +2477,6 @@
     "url": "https://commons.wikimedia.org/wiki/File:Rio_Alhama_canyon,_Alhama_de_Granada,_Andalusia,_Spain.jpg",
     "original": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Rio_Alhama_canyon%2C_Alhama_de_Granada%2C_Andalusia%2C_Spain.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
     "author": "Jebulon",
-    "institution": null,
-    "licence": "CC0-1.0",
-    "retrieved": "2026-12-15",
-    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
-   },
-   "keep": null,
-   "tier": null,
-   "focus": null
-  },
-  {
-   "id": "c-62184858",
-   "category": "mountains",
-   "w": 3619,
-   "h": 2413,
-   "title": "Bryce Canyon After Snow (Unsplash).jpg",
-   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bryce_Canyon_After_Snow_%28Unsplash%29.jpg/1920px-Bryce_Canyon_After_Snow_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-   "source": {
-    "url": "https://commons.wikimedia.org/wiki/File:Bryce_Canyon_After_Snow_(Unsplash).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/1/16/Bryce_Canyon_After_Snow_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-    "author": "Emanuel Hahn hahnbo",
     "institution": null,
     "licence": "CC0-1.0",
     "retrieved": "2026-12-15",
@@ -6401,6 +6001,406 @@
     "licence": "PD-USGov",
     "retrieved": "2026-12-15",
     "licenceEvidence": "Commons template {{PD-USGov-BLM}}; LicenseShortName \"Public domain\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-82944202",
+   "category": "night",
+   "w": 3648,
+   "h": 5472,
+   "title": "Stars and Milky Way at Holma Marina 1.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Stars_and_Milky_Way_at_Holma_Marina_1.jpg/1920px-Stars_and_Milky_Way_at_Holma_Marina_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_at_Holma_Marina_1.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Stars_and_Milky_Way_at_Holma_Marina_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-82944203",
+   "category": "night",
+   "w": 3648,
+   "h": 5472,
+   "title": "Stars and Milky Way at Holma Marina 3.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Stars_and_Milky_Way_at_Holma_Marina_3.jpg/1920px-Stars_and_Milky_Way_at_Holma_Marina_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_at_Holma_Marina_3.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Stars_and_Milky_Way_at_Holma_Marina_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-82944204",
+   "category": "night",
+   "w": 3648,
+   "h": 5472,
+   "title": "Stars and Milky Way at Holma Marina 2.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Stars_and_Milky_Way_at_Holma_Marina_2.jpg/1920px-Stars_and_Milky_Way_at_Holma_Marina_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_at_Holma_Marina_2.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Stars_and_Milky_Way_at_Holma_Marina_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-82944206",
+   "category": "night",
+   "w": 3648,
+   "h": 5472,
+   "title": "Stars and Milky Way at Holma Marina 4.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Stars_and_Milky_Way_at_Holma_Marina_4.jpg/1920px-Stars_and_Milky_Way_at_Holma_Marina_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_at_Holma_Marina_4.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Stars_and_Milky_Way_at_Holma_Marina_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480431",
+   "category": "night",
+   "w": 5406,
+   "h": 3604,
+   "title": "Stars and Milky Way over Åbyfjorden 2.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Stars_and_Milky_Way_over_%C3%85byfjorden_2.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_2.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Stars_and_Milky_Way_over_%C3%85byfjorden_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480432",
+   "category": "night",
+   "w": 5452,
+   "h": 3635,
+   "title": "Stars and Milky Way over Åbyfjorden 1.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Stars_and_Milky_Way_over_%C3%85byfjorden_1.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_1.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Stars_and_Milky_Way_over_%C3%85byfjorden_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480433",
+   "category": "night",
+   "w": 3648,
+   "h": 5472,
+   "title": "Stars and Milky Way over Åbyfjorden 3.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Stars_and_Milky_Way_over_%C3%85byfjorden_3.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_3.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/0/08/Stars_and_Milky_Way_over_%C3%85byfjorden_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480434",
+   "category": "night",
+   "w": 3590,
+   "h": 5385,
+   "title": "Stars and Milky Way over Åbyfjorden 4.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Stars_and_Milky_Way_over_%C3%85byfjorden_4.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_4.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Stars_and_Milky_Way_over_%C3%85byfjorden_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480435",
+   "category": "night",
+   "w": 3602,
+   "h": 5402,
+   "title": "Stars and Milky Way over Åbyfjorden 5.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Stars_and_Milky_Way_over_%C3%85byfjorden_5.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_5.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Stars_and_Milky_Way_over_%C3%85byfjorden_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480436",
+   "category": "night",
+   "w": 3617,
+   "h": 5050,
+   "title": "Stars and Milky Way over Åbyfjorden 6.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Stars_and_Milky_Way_over_%C3%85byfjorden_6.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_6.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/81/Stars_and_Milky_Way_over_%C3%85byfjorden_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-85480437",
+   "category": "night",
+   "w": 3628,
+   "h": 5456,
+   "title": "Stars and Milky Way over Åbyfjorden 7.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Stars_and_Milky_Way_over_%C3%85byfjorden_7.jpg/1920px-Stars_and_Milky_Way_over_%C3%85byfjorden_7.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_7.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/20/Stars_and_Milky_Way_over_%C3%85byfjorden_7.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "W.carter",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-39101699",
+   "category": "dawn",
+   "w": 4608,
+   "h": 3456,
+   "title": "Late Winter Sunrise on Lake Okanagan.JPG",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Late_Winter_Sunrise_on_Lake_Okanagan.JPG/1920px-Late_Winter_Sunrise_on_Lake_Okanagan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Late_Winter_Sunrise_on_Lake_Okanagan.JPG",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/2/21/Late_Winter_Sunrise_on_Lake_Okanagan.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Extemporalist",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-99857509",
+   "category": "dawn",
+   "w": 5449,
+   "h": 2803,
+   "title": "Misty light on the sunrise (49639040272).jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Misty_light_on_the_sunrise_%2849639040272%29.jpg/1920px-Misty_light_on_the_sunrise_%2849639040272%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Misty_light_on_the_sunrise_(49639040272).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Misty_light_on_the_sunrise_%2849639040272%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Angelo Brathot from Sologne-France",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-105647151",
+   "category": "dawn",
+   "w": 3992,
+   "h": 2242,
+   "title": "Sky Clouds Atmosphere.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Sky_Clouds_Atmosphere.jpg/1920px-Sky_Clouds_Atmosphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Sky_Clouds_Atmosphere.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/4/42/Sky_Clouds_Atmosphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Unknown author Unknown author",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-105647523",
+   "category": "dawn",
+   "w": 5184,
+   "h": 3456,
+   "title": "Sky Clouds and Atmosphere.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sky_Clouds_and_Atmosphere.jpg/1920px-Sky_Clouds_and_Atmosphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Sky_Clouds_and_Atmosphere.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Sky_Clouds_and_Atmosphere.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Unknown author Unknown author",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-108412502",
+   "category": "dawn",
+   "w": 5909,
+   "h": 3945,
+   "title": "Grand Turk Sunrise (46733448141).jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Grand_Turk_Sunrise_%2846733448141%29.jpg/1920px-Grand_Turk_Sunrise_%2846733448141%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Grand_Turk_Sunrise_(46733448141).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Grand_Turk_Sunrise_%2846733448141%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Mustang Joe",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-46864622",
+   "category": "green",
+   "w": 5184,
+   "h": 3456,
+   "title": "Rain Forest Trail (14699499033).jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Rain_Forest_Trail_%2814699499033%29.jpg/1920px-Rain_Forest_Trail_%2814699499033%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Rain_Forest_Trail_(14699499033).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/1/14/Rain_Forest_Trail_%2814699499033%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Mount Rainier National Park from Ashford, WA, United States",
+    "institution": "NPS",
+    "licence": "PD-USGov",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-46864632",
+   "category": "green",
+   "w": 5184,
+   "h": 3456,
+   "title": "Rain Forest Trail (14492998429).jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Rain_Forest_Trail_%2814492998429%29.jpg/1920px-Rain_Forest_Trail_%2814492998429%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Rain_Forest_Trail_(14492998429).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Rain_Forest_Trail_%2814492998429%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Mount Rainier National Park from Ashford, WA, United States",
+    "institution": "NPS",
+    "licence": "PD-USGov",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-96579421",
+   "category": "green",
+   "w": 3008,
+   "h": 2000,
+   "title": "Nurse Log Hoh Trail rain forest NPS Photo MP1 (23074100775).jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Nurse_Log_Hoh_Trail_rain_forest_NPS_Photo_MP1_%2823074100775%29.jpg/1920px-Nurse_Log_Hoh_Trail_rain_forest_NPS_Photo_MP1_%2823074100775%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Nurse_Log_Hoh_Trail_rain_forest_NPS_Photo_MP1_(23074100775).jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Nurse_Log_Hoh_Trail_rain_forest_NPS_Photo_MP1_%2823074100775%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "Olympic National Park",
+    "institution": "NPS",
+    "licence": "PD-USGov",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{PD-USGov-NPS}}; LicenseShortName \"Public domain\""
+   },
+   "keep": null,
+   "tier": null,
+   "focus": null
+  },
+  {
+   "id": "c-150812343",
+   "category": "mountains",
+   "w": 9248,
+   "h": 6944,
+   "title": "Blue Ridge Mountain Range Behind Trees.jpg",
+   "preview": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Blue_Ridge_Mountain_Range_Behind_Trees.jpg/1920px-Blue_Ridge_Mountain_Range_Behind_Trees.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "source": {
+    "url": "https://commons.wikimedia.org/wiki/File:Blue_Ridge_Mountain_Range_Behind_Trees.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Blue_Ridge_Mountain_Range_Behind_Trees.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "author": "LakesideMiners",
+    "institution": null,
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-15",
+    "licenceEvidence": "Commons template {{Cc-zero}}; LicenseShortName \"CC0\""
    },
    "keep": null,
    "tier": null,

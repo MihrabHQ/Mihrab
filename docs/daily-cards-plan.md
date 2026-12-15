@@ -1543,6 +1543,9 @@ STOP 1. A fallback is not needed: an empty or missing list makes
    error object, not a failed request; the gatherer retries those, since
    skipping them silently once left sea with one candidate. The same
    picture uploaded twice (a NARA scan as `.tif` and `.jpg`) counts once.
+   Commons files that came from Unsplash are skipped even when tagged
+   `{{Cc-zero}}` (§2.1): pre-June-2017 Unsplash photos were CC0, but
+   whether one predates the change rests on the uploader's word.
    320 candidates, 40 in each category.
 3. **Contact sheet.** `scripts/backgrounds/build.js --sheet` writes
    `~/Mihrab-backgrounds/review.html` (outside the repo; it shows the

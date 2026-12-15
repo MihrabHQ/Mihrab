@@ -70,6 +70,7 @@ const PLAN = {
 const PEOPLE = /\b(people|person|persons|man|men|woman|women|child|children|kid|kids|girl|boy|visitor|visitors|tourist|tourists|hiker|hikers|ranger|rangers|crowd|portrait|selfie|silhouette|family|camper|campers|kayak|climber|cyclist|biker|fisherman|worker|workers|volunteer|volunteers|student|students|astronaut|astronauts|crew|team|engineer|technician|wedding|swimmer|surfer|runner)\b/i;
 const ANIMALS = /\b(bird|birds|deer|elk|moose|bear|horse|horses|cow|cows|cattle|dog|cat|bison|buffalo|sheep|goat|fish|whale|seal|seals|sea lion|wolf|fox|insect|butterfly|bee|camel|eagle|owl|gull|gulls|pelican|duck|geese|goose|heron|turtle|lizard|snake|frog|coyote|squirrel|rabbit|wildlife|animal|animals)\b/i;
 const OTHER = /\b(church|cathedral|chapel|temple|mosque|cross|crucifix|statue|sculpture|monument|flag|flags|logo|sign|signs|graffiti|text|poster|car|cars|truck|bus|tent|cabin|house|houses|building|buildings|bridge|tower|lighthouse|ship|boat|boats|antenna|satellite dish|rocket|launch|shuttle|spacecraft|space station module|solar panel)\b/i;
+const UNSPLASH = /unsplash/i;
 const screen = text => PEOPLE.test(text) || ANIMALS.test(text) || OTHER.test(text);
 const NASA_CREDIT = /^\s*NASA(\s*\/\s*[A-Z]{2,6})*\s*$/;
 
@@ -138,6 +139,10 @@ async function commons(category, query) {
       const cats = (p.categories ?? []).map(c => c.title).join(' ');
       const text = `${p.title} ${strip(meta.ImageDescription?.value)} ${strip(meta.ObjectName?.value)} ${cats}`;
       if (screen(text)) continue;
+      // Plan §2.1: not Unsplash. Photos uploaded there before June 2017 were
+      // CC0 and Commons tags them so, but whether one predates the change
+      // rests on the uploader's word, and the rule is meant to leave no doubt.
+      if (UNSPLASH.test(`${text} ${strip(meta.Credit?.value)} ${strip(meta.Artist?.value)}`)) continue;
       out.push({
         id: `c-${p.pageid}`,
         category,
