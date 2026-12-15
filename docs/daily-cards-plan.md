@@ -832,14 +832,21 @@ thresholds, or rule 4 applies and the shadow is on.
   with no background.
 - The hadith areas get **their own rows** in `pairing.ts`, and picks may
   carry a `scene`.
-- **Text:** the Arabic and the translation, in any of HadeethEnc's
-  languages (the packs already cover them), so every app language has a
-  translation. In place of tafsir, the toggle shows HadeethEnc's
-  explanation.
+- **Text:** the Arabic and the translation in the reader's hadith
+  language, where HadeethEnc has that hadith in it. In place of tafsir,
+  the toggle shows HadeethEnc's explanation.
+- **Not every hadith exists in every language** (measured 2026-12-15 on
+  the published packs). Of today's 104 picks, English and Arabic have
+  all 104, but French has 69, Swedish 49 and German 45. Only 24 are in
+  all 13 app languages. So "in every app language" cannot be the rule:
+  length is judged **in each app language that has the hadith**. A
+  reader whose language lacks the day's hadith gets what the hadith of
+  the day card already shows them today for a missing entry (Phase F
+  step 1 confirms what that is and keeps it).
 - **Long hadith are not in the set.** The build filters every candidate
-  by word caps in every app language (§12.2), the fit sweep confirms it
-  on a device (§12.4), and a hadith is a candidate only if **both** fit
-  one card in every format:
+  by word caps in every app language that has it (§12.2), the fit sweep
+  confirms it on a device, and a hadith is a candidate only if **both**
+  fit one card in every format:
   - its translation, with the Arabic;
   - its explanation.
 
@@ -847,6 +854,14 @@ thresholds, or rule 4 applies and the shadow is on.
   day never needs extra pages. The review document shows each excluded
   hadith with the language and format that excluded it, so a hadith
   dropped by one long translation is visible, not silent.
+- **What the caps leave** (same measurement): 32 of the 104 picks pass
+  both caps. That is too few, so **the candidates are drawn again from
+  the whole "Agreed upon" pool** (1,243 hadith), where **146** pass both
+  caps. The topic rule and your review then choose from those. Expect a
+  list of roughly 60–90. Under the caps on the hadith alone, with no cap
+  on the explanation, 299 pass; that is the lever if the list comes out
+  too short, and the explanation toggle would then be off for the long
+  ones.
 - **Credits:** "Agreed upon: al-Bukhārī & Muslim", the grade, the
   number(s), and "Source: HadeethEnc.com" (§3).
 - The cycle code is shared (§1.6).
@@ -927,6 +942,20 @@ previewed live in the editor and exported as an MP4.
 
 ### 8.2 The reciter
 
+- **Per-ayah recordings only**, in the first version. Checked in
+  `reciters.ts` on 2026-12-15:
+
+  | Riwāyah | Per-ayah recordings | Video |
+  |---|---|---|
+  | Ḥafṣ | 42 (9 with word timings) | yes |
+  | Warsh | 2 | yes |
+  | Qālūn, Shuʿbah | none; whole-surah files only | not in the first version |
+  | al-Dūrī, al-Sūsī, al-Bazzī, Qunbul | no recordings in the app | no |
+
+  A whole-surah file would mean downloading a surah of up to 100 MB or
+  more to make a 20-second video, and cutting inside it. That waits.
+  Where video is not offered, the Still card still is, and the editor
+  says why in one line.
 - Defaults to the reader's own reciter. Any reciter can be chosen,
   **but only reciters of the riwāyah the card's Arabic is in.** A Warsh
   page is recited in Warsh, never a Ḥafṣ voice under Warsh text. If the
@@ -950,19 +979,30 @@ previewed live in the editor and exported as an MP4.
   - Word timings come from the existing quran-align data, which is Ḥafṣ
     only, so word highlighting exists only for Ḥafṣ reciters that have
     it.
-- **Gate before video ships:** read the stated terms of each audio source
-  (EveryAyah, mp3quran) and record them in `docs/data-sources.md`. A
-  source whose terms forbid redistribution in a user's shared video is
-  not offered in the video reciter picker (it stays in the reader). This
-  follows the content-source rule: the stated terms decide, and no one is
-  asked for permission.
+- **The audio's terms.** EveryAyah's site **states no licence or terms
+  at all** (its front page was read on 2026-12-15). So there is nothing
+  that forbids this use, and nothing that grants it. The default taken
+  (D34): video is offered on the same footing as the reader's audio
+  today, with the reciter credited on screen; the video is made on the
+  reader's device and shared by the reader, and the app distributes
+  nothing. This is recorded in `docs/data-sources.md` with the date. **It
+  is a judgement, not a clearance, and it is Hassan's to overrule** at
+  the start of Phase G. If a source later states terms that forbid it,
+  its reciters leave the video picker and stay in the reader.
 
 ### 8.3 Backgrounds in motion
 
-- **A still photo gets a slow drift**: a subtle pan and zoom over the
-  whole video, using the same crop and `focus`.
-- **Generated backgrounds get slow motion**: Sky moods shifting,
-  gradients breathing. They cost 0 bytes.
+- **Every background gets the same slow drift**: a subtle pan and zoom
+  over the whole video, using the same crop and `focus`. Generated
+  backgrounds drift like photos; they are not animated separately, so
+  the encoders have one kind of background.
+- **The background is baked once.** The card renderer captures the
+  photo with its blur already applied, at 1.06× the video's size, so the
+  zoom never upscales. The encoder only moves that one bitmap. The
+  shaped scrim is captured once as its own static full-frame layer,
+  because it belongs to the text block and must not drift. **No encoder
+  blurs, dims or tints anything**, so the still card and the video
+  cannot differ in their look.
 - Dim and blur apply to both. Readability (§5) uses the **worst**
   `lum`/`busy` cells over the whole drift path (every cell the crop
   passes through), so the text never turns unreadable mid-video.
@@ -1026,8 +1066,8 @@ previewed live in the editor and exported as an MP4.
 
 | Platform | Encoder | Notes |
 |---|---|---|
-| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image item, with blur, dim and drift as effects, and the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
-| iOS, iPadOS, Mac | **AVFoundation** | `AVMutableComposition` for the ayah audio and the background, `AVVideoComposition` with `CIGaussianBlur` and dim. The text PNGs, credits and highlight copy (a layer with a timed mask over the current word) are timed `CALayer`s through `AVVideoCompositionCoreAnimationTool`, **which works only in export** (`AVAssetExportSession`). An `AVPlayerItem` does not accept it, so the preview cannot use it (§8.5). Exported as H.264/AAC. |
+| Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image item, with the drift as its only effect, and the scrim, the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
+| iOS, iPadOS, Mac | **AVFoundation** (the route below, or `AVAssetWriter` drawing each frame, whichever the spike in §12.10 picks) | `AVMutableComposition` for the ayah audio and the background. The text PNGs, credits and highlight copy (a layer with a timed mask over the current word) are timed `CALayer`s through `AVVideoCompositionCoreAnimationTool`, **which works only in export** (`AVAssetExportSession`). An `AVPlayerItem` does not accept it, so the preview cannot use it (§8.5). Exported as H.264/AAC. |
 | Windows / Linux, Web | **WebCodecs** in the hidden export window (desktop) or the page (Web), frames drawn on a canvas from the background and the text PNGs, muxed to MP4 with a small MIT-licensed muxer | **Spike first:** H.264 and AAC encoding is not available in every Chromium build (Linux especially). Accept MP4 where it works; otherwise WebM (VP9/Opus), labelled, because some apps refuse WebM. If neither works on a platform, video is not offered there. |
 
 **Output:** MP4, H.264 + AAC, 30 fps, in the card's format: 1080×1920,
@@ -1225,6 +1265,11 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D30 | Direction of the card | **decided:** each block takes its own text's direction, independent of the app's; only the credits follow the app's language (§4.7) |
 | D31 | Digits on the card | **decided:** Latin in every language, isolated so references never reorder; the muṣḥaf's own medallions excepted |
 | D32 | Story-safe side band | **decided:** cleared on both sides, so one card is right for LTR and RTL viewers |
+| D33 | Hadith length, given that packs differ by language | **decided:** judged in each app language that has the hadith; candidates redrawn from the whole "Agreed upon" pool under the caps (146 pass) |
+| D34 | Recitation in shared videos, with EveryAyah stating no terms | **default, Hassan's to overrule at the start of Phase G:** offered, reciter credited, on the same footing as the reader's audio |
+| D35 | Which recordings video uses | **decided:** per-ayah recordings only in the first version (Ḥafṣ, Warsh). Still cards for every riwāyah |
+| D36 | How the video's look is made | **decided:** the card renderer bakes the blurred background and the scrim; encoders only move, layer and time them |
+| D37 | Where layout is tested | **decided:** on a device, in the sweep. Jest tests logic only (§12.12) |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1331,7 +1376,7 @@ loosens a cap without Hassan seeing the change.
 |---|---|
 | Longest unit (D1) | 5 ayat |
 | Candidate word caps, reference unit | Arabic ≤ 60 words; reference translation ≤ 90 words |
-| Hadith word caps, every app language | Arabic ≤ 50 words; translation ≤ 70 words; explanation ≤ 110 words |
+| Hadith word caps, in each app language that has the hadith | translation ≤ 70 words; explanation ≤ 110 words (Chinese: characters ÷ 2) |
 | Pages per card | ≤ 6 |
 | Formats (px) | 1080×1920, 1080×1350, 1080×1080, 1920×1080 |
 | Text block | aims ≤ 60 % of the canvas, hard stop 72 % |
@@ -1455,7 +1500,10 @@ STOP 1. A fallback is not needed: an empty or missing list makes
 4. **STOP 2.** Hassan sets `keep: true | false`, the category, and
    `tier` (`standard` for one per category, `extended` for 8) on each
    item in `sources.json`. Unmarked items are never built.
-5. **Build.** `scripts/backgrounds/build.js` writes:
+5. **Build.** `scripts/backgrounds/build.js` writes (and also
+   `src/daily/backgroundAssets.generated.ts`, the static `require` of
+   every thumbnail and Standard photo, since Metro cannot `require` a
+   computed path):
    - `assets/backgrounds/standard/*.webp` and
      `assets/backgrounds/thumbs/*.webp` (committed);
    - `assets/backgrounds/manifest.json` (committed), with `lum`, `busy`,
@@ -1480,6 +1528,18 @@ STOP 1. A fallback is not needed: an empty or missing list makes
 
 Folder `src/daily/card/`. Steps, one commit each:
 
+0. **Foundation spike (half a day), before anything is built on it.** A
+   throwaway screen, on the Pixel 2, the phone and the iPhone 13:
+   - a bundled WebP through `require`, and one from a `file://` path;
+   - `captureRef` of a view holding an `Image` with `blurRadius`, an
+     SVG radial gradient, and the repeated grain tile, at exactly
+     1080×1920;
+   - the same ayah drawn as one text run and word by word, in Ḥafṣ
+     Uthmani, IndoPak and Warsh, captured and compared. They must match
+     except for line breaks.
+
+   If any of the three fails on a platform, the run stops and reports
+   before Phase C continues, because steps 4, 8 and 9 rest on them.
 1. `readability.ts`: pure functions (contrast, the tone rule, the shaped
    scrim's strength per cell) with `__tests__/dailyReadability.test.ts`
    (§5's matrix over the committed manifest). No UI yet.
@@ -1521,8 +1581,12 @@ Folder `src/daily/card/`. Steps, one commit each:
 
    The scrim and vignette are `react-native-svg` gradients, and the
    grain is the bundled tile, repeated.
-9. `export.ts`: an off-screen `CardView` at export size → `captureRef`
-   → share or save, plus the shared text. Android saves through
+9. `export.ts`: a `CardView` laid out at **export pixels ÷ the device's
+   pixel ratio** (so the capture is exactly 1080×1920 and the like; this
+   is how `ShareMonthScreen` already gets its size, by layout and not by
+   scaling) → `captureRef` → share or save, plus the shared text. Every
+   size inside the card is a fraction of the card's width, so the
+   preview and the export are the same layout at two sizes. Android saves through
    MediaStore, iOS with the add-only permission (strings reworded, §7).
 10. Entry points (§4.5), behind `DAILY_CARDS`. `ShareAyahModal` and
     `ShareHadithModal` are removed only when the flag is turned on.
@@ -1553,10 +1617,15 @@ Folder `src/daily/card/`. Steps, one commit each:
 
 ### 12.8 Phase F — hadith
 
-1. Record HadeethEnc's stated terms in `docs/data-sources.md`.
-2. Extend `scripts/hadith/daily-list.js`: apply the word caps in all 13
-   app languages (from the packs), and write the review document in
-   §1.4's shape with each exclusion and its cause.
+1. Record HadeethEnc's stated terms in `docs/data-sources.md`. Confirm
+   what `HadithOfDayCard` shows when the day's hadith is missing in the
+   reader's language, and keep that behaviour for the card.
+2. Extend `scripts/hadith/daily-list.js`: draw candidates from the whole
+   "Agreed upon" list (`src/hadith/agreed.json`), apply the word caps in
+   each app language that has the hadith (the 13 `henc.all.<lang>.json`
+   packs from `data-hadith-v1`), then the existing topic rule. Write the
+   review document in §1.4's shape, with each exclusion and its cause and
+   the languages each candidate exists in.
 3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
 4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;
    credits; "Make a card" on `HadithOfDayCard`.
@@ -1601,11 +1670,27 @@ Folder `src/daily/card/`. Steps, one commit each:
 
 ### 12.10 Phase G — video
 
-1. **Terms gate first:** EveryAyah's and mp3quran's stated terms into
-   `docs/data-sources.md`, and the video reciter list filtered by them.
-   If neither allows it, the phase stops here and reports.
+1. **Terms first:** record in `docs/data-sources.md` that EveryAyah
+   states none (§8.2), re-read its site that day, and ask Hassan to
+   confirm D34 before any video code is written.
+1a. **Encoder spikes, before the timeline** (one day each, at most):
+   - *Android:* a Transformer `Composition` from one still image with a
+     time-varying `MatrixTransformation`, one static overlay, one
+     overlay whose bitmap changes with time (`getBitmap(presentationTimeUs)`
+     returning a word-sized crop), and two MP3 files in sequence. Export
+     10 s at 1080×1920 on the Pixel 2 and time it.
+   - *Apple:* the same 10 s made with **`AVAssetWriter`**, drawing each
+     frame with Core Graphics (the background under an affine transform,
+     then the layers) and appending the audio through an
+     `AVMutableComposition`. This avoids the Core Animation tool, which
+     needs a real video track underneath and works only in export. Time
+     it on the iPhone 13.
+   - Each spike either meets §8.5's target or the phase reports what it
+     found before going further.
 2. `src/daily/video/timeline.ts` (pure): screens, their audio files from
-   `filesOf`, durations, word times, fades. Tested with
+   `filesOf`, durations, word times, fades. The durations come from a
+   native `probeDurations(paths)` on the same module, because JavaScript
+   cannot read an MP3's length. Tested with
    `__tests__/dailyVideoTimeline.test.ts` against recorded file lengths.
 3. Preview in the editor (§8.5): the existing player, the `Animated`
    drift, per-word ink.
@@ -1632,3 +1717,68 @@ Folder `src/daily/card/`. Steps, one commit each:
 One short message: what shipped, what is behind the flag, test counts,
 what it decided where the plan was silent, and what it needs from
 Hassan. Nothing else.
+
+### 12.12 What jest can prove, and what only a device can
+
+Jest runs no layout and no rendering: `onLayout` never fires, text is
+never measured, and nothing is drawn. So every check in this plan belongs
+to one of two places, and a check must not be written in the wrong one
+and then pass by proving nothing.
+
+| Jest (pure logic, every push) | The device sweep (`src/dev/CardFitSweep.tsx`, each phase) |
+|---|---|
+| Lists: integrity, cycle, riwāyah mapping, `filesOf` agreement | Fit: every pick × language × format × riwāyah × edition fits, pages, or is marked |
+| Readability arithmetic over the manifest's numbers | Word rectangles: no ink of the active word outside its padded rectangle, none of a neighbour inside it |
+| Credits per toggle and per source; number isolation as strings | Direction: the same card under an English and an Arabic app has identical Arabic and translation rectangles |
+| Direction as **props**: each block's `direction`, alignment, column side | The export is the same bytes with and without the Duo's bar, and across two runs (the fixed-seed grain) |
+| Slider maths in LTR and RTL | Blur, gradient and grain are in the captured image |
+| Manifest, licence gate, tiers, budgets, hashes | Capture counts and export times for video |
+| Download store: resume and hash refusal, with a fake server | |
+| Video timeline against recorded durations | |
+
+- The sweep writes one JSON report per run. The run commits a summary
+  (`docs/quran/daily-fit.md`), and a failing row blocks the phase.
+- It runs on the iOS simulator (headless) and on the phone, and on the
+  Pixel 2 where a phase names it. It is dev-only and is not in release
+  builds.
+- Wherever an earlier section says "a test checks" about rectangles,
+  pixels or bytes, it means the sweep.
+
+### 12.13 What this plan rests on, and how sure each part is
+
+Checked against the code or the real data on 2026-12-15:
+
+| Assumption | Checked how | Result |
+|---|---|---|
+| Tafsir groups can be read from the mirror | Downloaded Ibn Kathir 93 and 103 from `data-tafsir-…` | Same shape as upstream; identical consecutive texts are groups |
+| Al-Mukhtasar exists for ten app languages | `tafsir.ts` and the ten releases | All in the app, 114 surahs each |
+| `meaningSpan`, `riwayahAyahOf`, `filesOf` exist | `riwayahAudio.ts` on `main` | Yes; the ayah sheet already uses `meaningSpan` |
+| The cycle code is not hadith-specific | `hadith/daily.ts` | Its functions take length and areas as arguments |
+| Hadith exist in every app language | The 13 published packs | **False.** Fixed in §6 |
+| The hadith caps leave enough | Same packs | 32 of 104 picks; 146 of the whole pool. Fixed in §6 |
+| Every riwāyah has a reciter for video | `reciters.ts` | **False.** Ḥafṣ and Warsh only. Fixed in §8.2 |
+| The audio's terms allow sharing | EveryAyah's site | **None stated.** D34 |
+| New Android modules register in `MihrabPackage.kt` | The file | Yes, in two places |
+| The app's direction is on the root view | `AppNavigationRoot.tsx` | Yes; `foreignText.ts` already handles mixed direction |
+| The Photos add-only permission exists | `Info.plist` | Yes; only its wording changes |
+| Exact-size capture by layout | `ShareMonthScreen` | It already sizes its export by layout |
+| Mihrab Web cannot read a release | `PRIVACY_POLICY.md` | Stated there; Pages is used instead |
+| WebKit refuses the web capture route | WebKit's bug tracker | An open bug; expected to fail in Safari |
+
+Not yet proven, each with the step that proves it **before** anything
+is built on top:
+
+| Unknown | Proven by |
+|---|---|
+| view-shot captures blur, SVG gradients and the grain tile at exact size on all three phones | §12.6 step 0 |
+| Word-by-word Arabic draws the same glyphs as one run, in every face | §12.6 step 0 |
+| WebP loads from the bundle and from a file on every platform | §12.6 step 0 |
+| Media3 can make the video as described, fast enough on the Pixel 2 | §12.10 step 1a |
+| `AVAssetWriter` can do the same on the iPhone 13 | §12.10 step 1a |
+| Enough good CC0 photos exist with no people: 24 per category | Phase B's gather. If a category falls short, it ships with what passed review (at least 4), and the tiers shrink to fit |
+| Enough ayat pass the bar: about 120 | STOP 1. The cycle works at any length, so fewer picks is a shorter cycle, not a failure |
+| The story-safe bands are right | §12.10 step 8 |
+| Desktop and Web can encode MP4 | §12.10 step 7, time-boxed |
+
+If a spike fails, the run stops that phase and reports. It does not
+build around the failure on its own.
