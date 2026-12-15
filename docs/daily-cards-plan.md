@@ -531,7 +531,7 @@ It uses the app's responsive layout (`src/responsive`):
   why (Ibn Kathir on 93:1–11 is the case this exists for).
 - Layout per format: in landscape, Arabic on top and translation below.
   With tafsir on, translation and tafsir side by side in two columns.
-  RTL-correct throughout (`paddingStart/End`).
+  Direction is set per block, as §4.7 says.
 - **Fit is decided in two steps**, because real text measurement needs
   the real fonts and shaping, which Node does not have:
   - the build scripts filter by **word caps** (§12.2), a cheap proxy;
@@ -664,12 +664,117 @@ and video:
 The bands are constants in one file, kept adjustable. **Phase G checks
 them against the platforms' own published guidance** rather than taking
 any figure on trust. The working values are roughly 14 % at the top,
-20 % at the foot and 15 % down one side.
+20 % at the foot and 15 % down each side (both sides, §4.7).
 
 **The wordmark** (D5): the **existing** Mihrab mark, not a new design,
 small, at about 55–60 % ink, beside the credits and inside the safe zone.
 It is quiet enough that it reads as a signature, not an advert. The
 credits next to it stay at full readable ink (§5).
+
+### 4.7 Direction: LTR and RTL
+
+Two directions are in play, and they are kept apart:
+
+- **The editor's interface follows the app** (`useLayoutRtl()`, never
+  `I18nManager.isRTL`, AGENTS.md). It mirrors for Arabic and Urdu.
+- **The card follows its content.** Each block on it has the direction
+  of its own text, whatever the app's language. The same ayah with the
+  same translation is laid out the same in an English app and an Arabic
+  one. Only the credits' wording (the app's language) differs.
+
+The app sets `direction` on its root view, so everything inherits it
+unless told otherwise. Every block on the card therefore **sets its own
+direction explicitly** and never inherits.
+
+**On the card**
+
+| Block | Direction | Alignment |
+|---|---|---|
+| Surah name (calligraphic) | — | centred |
+| Arabic (ayah or hadith) | always RTL, set on its own container (§12.6 step 4) | centred lines |
+| Translation | the edition's `rtl` flag (`translations.ts`): RTL for Urdu, LTR for the rest | centred on one page; its own start side when it runs to a second page |
+| Tafsir or explanation | the edition's `rtl` flag (`tafsir.ts`) | its own start side, because it is paragraphs |
+| Credits | the app language's direction | start side; the wordmark on the end side |
+| Reference at the top of pages 2+, and "1 / 3" | the app language's direction | centred |
+
+- **Text whose direction differs from the layout's goes through the
+  existing `foreignText()` / `ownSideAlign()`** (`src/i18n/foreignText.ts`).
+  That module already handles the three things this needs:
+  `writingDirection` (iOS), a directional isolate (Android), and the
+  `textAlign` value that lands on the text's own side on both. An English
+  tafsir under an Arabic app, or an Urdu translation under an English
+  one, is exactly its case. No second helper is written.
+- **Numbers never reorder.** A reference such as "103:1–3", a hadith
+  number and "1 / 3" are each wrapped in a left-to-right isolate (`LRI …
+  PDI`), so an RTL line cannot turn "103:1–3" into "3–103:1". Digits on
+  the card are **Latin in every language**, as the app's clock times are
+  (the Arabic text's own ayah medallions excepted, since they are part
+  of the muṣḥaf's text).
+- **Each credit line is isolated** as a whole, in the direction of the
+  app's language. A Latin name inside an Arabic line ("QuranEnc.com",
+  "Tanzil Project", "Mihrab") is isolated left-to-right, so its
+  punctuation stays with it.
+- **Two columns in landscape** (translation beside tafsir, §4.3): the
+  translation is on the **start side of the translation's own
+  direction** (left for English, right for Urdu) and the tafsir on the
+  other. Each column keeps its own direction and alignment. Where the
+  two differ in direction (an Arabic tafsir beside an English
+  translation), nothing else changes.
+- **Centred, so it cannot mirror wrongly:** the surah name, the hairline,
+  and the text block as a whole.
+- **The story-safe side band applies to both sides** (15 % each) in
+  9:16. Platforms put their buttons on the right in LTR and may mirror
+  them in RTL, and a card is shared to people in either. Clearing both
+  sides makes the card right for both, and keeps the block centred.
+- **Physical, never mirrored:** the photo (a mirrored coastline or star
+  field would be a false picture), its `focus` and crop, the drift's
+  pan, the shaped scrim, the grain, and every word rectangle handed to a
+  video encoder. Rectangles are measured in the card's own pixel
+  coordinates from its left edge, in every language.
+
+**In the editor**
+
+- All spacing uses `paddingStart/End` and `marginStart/End`. The only
+  physical values are the Duo's bar (§4.2), marked `// rtl-safe`.
+- **The side panel** in landscape is on the end side: right in LTR, left
+  in RTL. The card preview takes the start side.
+- **Sliders** run from the start side: the minimum is on the left in
+  LTR and on the right in RTL. The `PanResponder` maths takes the
+  direction as an argument (`value = rtl ? 1 − x/width : x/width`), and
+  the shaded unreadable part of the tone track flips with it. Arrow
+  keys: the key pointing toward the end side increases.
+- **The tone slider's ends** are labelled (black at the start, white at
+  the end), not left to position alone.
+- **The picker strip, category tabs and the style control** start from
+  the start side and scroll toward the end side. Recommended is first in
+  reading order in both.
+- **The video scrub bar** follows whatever the app's existing recitation
+  progress bar does (`RecitationControls`), so the two never disagree on
+  one screen.
+- **Desktop and Web:** the page body carries the app's direction
+  (`AppNavigationRoot` sets it), and the hidden export window (§12.9)
+  must set the same before it captures. A card's blocks set their own
+  direction, so a wrong body direction would only misplace the credits,
+  and the test below catches that.
+
+**Tests** (`__tests__/dailyCardDirection.test.tsx`):
+- The same subject and choices rendered under an English app and under an
+  Arabic app: the Arabic words' order and rectangles, the translation's
+  rectangles and the photo crop are **identical**. Only the credits
+  block differs, and it is on the opposite side.
+- An Urdu translation under an English app, and an English tafsir under
+  an Arabic app, each align to their own start side, with the final
+  full stop at the end of the last line and not at its start.
+- "103:1–3" and "1 / 3" read the same, character for character, in an
+  RTL credits line.
+- Landscape columns: English translation on the left, Urdu on the right.
+- Slider maths: the same touch at 25 % of the width gives 0.25 in LTR
+  and 0.75 in RTL, and the arrow keys follow.
+- No `Left`/`Right` style keys under `src/daily/` without an `rtl-safe`
+  marker (`__tests__/rtlAudit.regression.test.ts` already checks this;
+  confirm that it scans the new folder).
+- Device check in Phase C: one card in an English app and one in an
+  Arabic app on the phone, and the editor in both, including landscape.
 
 ---
 
@@ -1117,6 +1222,9 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D27 | Order | **decided:** A → B → C → E → F → D → G |
 | D28 | First-pass draft size | **decided:** about 250 proposals for about 120 picks |
 | D29 | Slider and gradients | **decided:** no new dependencies: `PanResponder` and `react-native-svg` |
+| D30 | Direction of the card | **decided:** each block takes its own text's direction, independent of the app's; only the credits follow the app's language (§4.7) |
+| D31 | Digits on the card | **decided:** Latin in every language, isolated so references never reorder; the muṣḥaf's own medallions excepted |
+| D32 | Story-safe side band | **decided:** cleared on both sides, so one card is right for LTR and RTL viewers |
 
 (D4, a light veil, was dropped: the dim is always a dark veil, tinted
 from the picture (§4.6), and the text tone follows it, §5.)
@@ -1233,7 +1341,7 @@ loosens a cap without Hassan seeing the change.
 | Contrast | body ≥ 4.5 : 1, Arabic ≥ 3 : 1 |
 | Dim | 0–0.85, default 0.35; blur 0–24 px at export size, default 0 |
 | Grain | 2.5 %, a 128×128 tile from seed `0x4d696872` |
-| Story-safe bands (9:16) | top 14 %, bottom 20 %, side 15 % (checked in Phase G) |
+| Story-safe bands (9:16) | top 14 %, bottom 20 %, each side 15 % (checked in Phase G) |
 | Library | 8 categories; Standard 1, Extended 8, Full ≤ 24 photos per category |
 | Photo files | WebP quality 82; portrait 1080×1920, landscape 1920×1080; thumbnail 240 px, quality 70 |
 | Tier downloads | 4 files at a time; mirror tag `data-backgrounds-v1` |
