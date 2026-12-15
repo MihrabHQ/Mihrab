@@ -55,6 +55,7 @@ class MihrabPackage : BaseReactPackage() {
         "FullScreenAlarm" -> FullScreenAlarmModule(reactContext)
         "GarminWatch" -> GarminWatchModule(reactContext)
         "MihrabAppIcon" -> AppIconModule(reactContext)
+        "MihrabCardVideo" -> MihrabCardVideoModule(reactContext)
         "MihrabClipboard" -> MihrabClipboardModule(reactContext)
         "MihrabFoldPosture" -> FoldPostureModule(reactContext)
         "MihrabLaunchSnapshot" -> LaunchSnapshotModule(reactContext)
@@ -103,6 +104,7 @@ class MihrabPackage : BaseReactPackage() {
             "FullScreenAlarm" to FullScreenAlarmModule::class.java,
             "GarminWatch" to GarminWatchModule::class.java,
             "MihrabAppIcon" to AppIconModule::class.java,
+            "MihrabCardVideo" to MihrabCardVideoModule::class.java,
             "MihrabClipboard" to MihrabClipboardModule::class.java,
             "MihrabFoldPosture" to FoldPostureModule::class.java,
             "MihrabLaunchSnapshot" to LaunchSnapshotModule::class.java,

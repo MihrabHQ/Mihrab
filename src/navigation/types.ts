@@ -31,6 +31,7 @@ export type RootStackParamList = {
   DevCardSpike: undefined;
   /** Dev builds only: CardView over the generated backgrounds, captured (src/dev/cardSpike). */
   DevCardPreview: undefined;
+  DevVideoSpike: undefined;
   /** The daily card editor (docs/daily-cards-plan.md §4). */
     /**
    * `style`: the style this card opens in, without changing the remembered

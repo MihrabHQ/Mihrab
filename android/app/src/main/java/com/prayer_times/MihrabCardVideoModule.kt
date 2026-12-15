@@ -1,0 +1,269 @@
+package com.prayer_times
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.OverlaySettings
+import androidx.media3.common.audio.SonicAudioProcessor
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.BitmapOverlay
+import androidx.media3.effect.MatrixTransformation
+import androidx.media3.effect.OverlayEffect
+import androidx.media3.effect.Presentation
+import androidx.media3.effect.StaticOverlaySettings
+import androidx.media3.effect.TextureOverlay
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
+import androidx.media3.transformer.Effects
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
+import androidx.media3.transformer.Transformer
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.google.common.collect.ImmutableList
+import com.prayer_times.specs.NativeMihrabCardVideoSpec
+import java.io.File
+import org.json.JSONObject
+
+/**
+ * A card video, made on this device (docs/daily-cards-plan.md §8).
+ *
+ * WHAT IT IS GIVEN. Pictures the app has already drawn, at the output's
+ * size, and recordings already on the device: the background (its blur
+ * and scrim baked in, D36), text layers that change at set times, and the
+ * ayah MP3s in order. It moves, layers and times them; it draws nothing.
+ * The job is `src/daily/video/job.ts`'s `CardVideoJob`, as JSON.
+ *
+ * WHY MEDIA3 TRANSFORMER. It is the same Media3 release as the reader's
+ * player (1.11.1, Apache-2.0, no Google Play Services, so the F-Droid
+ * flavour is unchanged), and it encodes with the platform's own MediaCodec
+ * on the GPU path: a still image becomes the video sequence, a
+ * `MatrixTransformation` gives it the slow drift, an `OverlayEffect` draws
+ * the layers, and the recordings are a second, audio-only sequence.
+ *
+ * ONE AT A TIME, ON THE MAIN LOOPER. Transformer must be used from one
+ * thread with a Looper; the main one is what its own samples use, and
+ * the encoding itself runs on Transformer's internal threads.
+ */
+@OptIn(UnstableApi::class)
+class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
+  NativeMihrabCardVideoSpec(reactContext) {
+
+  override fun getName(): String = NAME
+
+  private val main = Handler(Looper.getMainLooper())
+  private var running: Transformer? = null
+  private var pending: Promise? = null
+
+  override fun make(job: String, promise: Promise) {
+    main.post {
+      if (running != null) {
+        promise.reject("E_BUSY", "a card video is already being made")
+        return@post
+      }
+      try {
+        start(JSONObject(job), promise)
+      } catch (e: Exception) {
+        running = null
+        pending = null
+        promise.reject("E_JOB", e.message ?: e.toString(), e)
+      }
+    }
+  }
+
+  override fun progress(promise: Promise) {
+    main.post {
+      val t = running
+      if (t == null) {
+        promise.resolve(-1.0)
+        return@post
+      }
+      val holder = ProgressHolder()
+      val state = t.getProgress(holder)
+      promise.resolve(if (state == Transformer.PROGRESS_STATE_AVAILABLE) holder.progress.toDouble() else 0.0)
+    }
+  }
+
+  override fun cancel() {
+    main.post {
+      running?.cancel()
+      running = null
+      pending?.reject("E_CANCELLED", "cancelled")
+      pending = null
+    }
+  }
+
+  private fun start(job: JSONObject, promise: Promise) {
+    val width = job.getInt("width")
+    val height = job.getInt("height")
+    val fps = job.optDouble("fps", 30.0).toFloat()
+    val durationMs = job.getLong("durationMs")
+    val bg = job.getJSONObject("background")
+    val from = drift(bg.getJSONObject("from"))
+    val to = drift(bg.getJSONObject("to"))
+    val durationUs = durationMs * 1000
+
+    // The drift, eased: a scale about the centre and a move, in the
+    // normalised device coordinates the effect works in (−1…1 across).
+    val move = MatrixTransformation { t ->
+      val p = (t.toDouble() / durationUs).coerceIn(0.0, 1.0)
+      val e = (0.5 - 0.5 * Math.cos(Math.PI * p)).toFloat()
+      val s = from[0] + (to[0] - from[0]) * e
+      val x = from[1] + (to[1] - from[1]) * e
+      val y = from[2] + (to[2] - from[2]) * e
+      Matrix().apply {
+        postScale(s, s)
+        postTranslate(x * 2f, -y * 2f)
+      }
+    }
+
+    val overlays = ArrayList<TextureOverlay>()
+    val layers = job.optJSONArray("layers")
+    if (layers != null) {
+      for (i in 0 until layers.length()) {
+        overlays.add(Layer(layers.getJSONArray(i), width, height))
+      }
+    }
+
+    val videoEffects = ArrayList<androidx.media3.common.Effect>()
+    // The background fills the frame (cropped to it), then drifts; the
+    // text is drawn after, so it stays still.
+    videoEffects.add(Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT_WITH_CROP))
+    videoEffects.add(move)
+    if (overlays.isNotEmpty()) videoEffects.add(OverlayEffect(ImmutableList.copyOf(overlays)))
+
+    val image = MediaItem.Builder()
+      .setUri(Uri.fromFile(File(bg.getString("path").removePrefix("file://"))))
+      .setImageDurationMs(durationMs)
+      .build()
+    val picture = EditedMediaItem.Builder(image)
+      .setFrameRate(fps.toInt())
+      .setEffects(Effects(ImmutableList.of(), videoEffects))
+      .build()
+
+    val sequences = ArrayList<EditedMediaItemSequence>()
+    sequences.add(EditedMediaItemSequence.Builder(ImmutableList.of(picture)).build())
+
+    val audio = job.optJSONArray("audio")
+    if (audio != null && audio.length() > 0) {
+      val clips = ArrayList<EditedMediaItem>()
+      for (i in 0 until audio.length()) {
+        val f = File(audio.getString(i).removePrefix("file://"))
+        // The recordings are often 22.05 kHz; the shared file is 44.1 kHz,
+        // which is what the apps it goes to expect.
+        val resample = SonicAudioProcessor().apply { setOutputSampleRateHz(44100) }
+        clips.add(
+          EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(f)))
+            .setRemoveVideo(true)
+            .setEffects(Effects(ImmutableList.of<androidx.media3.common.audio.AudioProcessor>(resample), ImmutableList.of()))
+            .build(),
+        )
+      }
+      sequences.add(EditedMediaItemSequence.Builder(clips).build())
+    }
+
+    val composition = Composition.Builder(sequences).build()
+    val outDir = File(reactApplicationContext.cacheDir, "card-video").apply { mkdirs() }
+    val name = job.optString("name", "card.mp4").replace(Regex("[^A-Za-z0-9._-]"), "")
+    val out = File(outDir, if (name.endsWith(".mp4")) name else "$name.mp4")
+    if (out.exists()) out.delete()
+
+    val began = SystemClock.elapsedRealtime()
+    val transformer = Transformer.Builder(reactApplicationContext)
+      .setLooper(Looper.getMainLooper())
+      .setVideoMimeType(MimeTypes.VIDEO_H264)
+      .setAudioMimeType(MimeTypes.AUDIO_AAC)
+      // A 9:16 card is stored as 1080×1920, not as 1920×1080 with a
+      // rotation flag (Media3's default), which not every app it is shared
+      // to reads.
+      .setPortraitEncodingEnabled(true)
+      .addListener(object : Transformer.Listener {
+        override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+          running = null
+          pending = null
+          promise.resolve(Arguments.createMap().apply {
+            putString("path", out.absolutePath)
+            putDouble("durationMs", exportResult.durationMs.toDouble())
+            putDouble("elapsedMs", (SystemClock.elapsedRealtime() - began).toDouble())
+            putDouble("bytes", out.length().toDouble())
+          })
+        }
+
+        override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+          running = null
+          pending = null
+          promise.reject("E_EXPORT", exportException.message ?: exportException.errorCodeName, exportException)
+        }
+      })
+      .build()
+    running = transformer
+    pending = promise
+    transformer.start(composition, out.absolutePath)
+  }
+
+  private fun drift(o: JSONObject): FloatArray =
+    floatArrayOf(o.optDouble("scale", 1.0).toFloat(), o.optDouble("x", 0.0).toFloat(), o.optDouble("y", 0.0).toFloat())
+
+  /**
+   * One layer: at each frame, the picture whose time it is, at its place,
+   * or nothing. A picture is decoded the first time it is needed and the
+   * same Bitmap is returned while it shows, so the texture is uploaded
+   * once per change, not once per frame.
+   */
+  @OptIn(UnstableApi::class)
+  private class Layer(spec: org.json.JSONArray, private val width: Int, private val height: Int) : BitmapOverlay() {
+    private class Item(val path: String, val startUs: Long, val endUs: Long, val x: Float, val y: Float)
+
+    private val items = (0 until spec.length()).map {
+      val p = spec.getJSONObject(it)
+      Item(
+        p.getString("path").removePrefix("file://"),
+        p.getLong("startMs") * 1000,
+        p.getLong("endMs") * 1000,
+        p.optDouble("x", 0.0).toFloat(),
+        p.optDouble("y", 0.0).toFloat(),
+      )
+    }
+    private val decoded = HashMap<Int, Bitmap>()
+    private val empty: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    private var shown = -1
+
+    private fun at(t: Long): Int = items.indexOfFirst { t >= it.startUs && t < it.endUs }
+
+    override fun getBitmap(presentationTimeUs: Long): Bitmap {
+      val i = at(presentationTimeUs)
+      if (i != shown) {
+        // Only the picture on show is kept: a long passage's screens are not all held at once.
+        decoded.keys.filter { it != i }.forEach { decoded.remove(it)?.recycle() }
+        shown = i
+      }
+      if (i < 0) return empty
+      return decoded.getOrPut(i) { BitmapFactory.decodeFile(items[i].path) ?: empty }
+    }
+
+    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
+      val i = at(presentationTimeUs)
+      if (i < 0) return StaticOverlaySettings.Builder().build()
+      val it = items[i]
+      // The picture's top-left corner on the frame's point (x, y), in pixels.
+      return StaticOverlaySettings.Builder()
+        .setOverlayFrameAnchor(-1f, 1f)
+        .setBackgroundFrameAnchor(2f * it.x / width - 1f, 1f - 2f * it.y / height)
+        .build()
+    }
+  }
+
+  companion object {
+    const val NAME = "MihrabCardVideo"
+  }
+}

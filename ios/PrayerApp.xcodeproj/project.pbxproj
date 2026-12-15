@@ -26,6 +26,7 @@
 		2A9B8C7D6E5F4A3B2C1D0E9F /* AppVersion.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */; };
 		2A9B8C7D6E5F4A3B2C1D1A02 /* SystemClock.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */; };
 		2C5CEB29AC508FCD14DF3B46 /* MushafLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF43166B10774D1533521FC /* MushafLine.swift */; };
+		2D8A62EBF3085E762015BDFB /* MihrabCardVideo.mm in Sources */ = {isa = PBXBuildFile; fileRef = CBFB81A46A6B038E493FD692 /* MihrabCardVideo.mm */; };
 		33D4CD3C7FCC01FC84056305 /* WidgetPayloadV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDC072298C265946EC98634 /* WidgetPayloadV1.swift */; };
 		37D15FA5E74D21D28912B1F5 /* MihrabPdf.mm in Sources */ = {isa = PBXBuildFile; fileRef = 50389E90A42E0098E297B71D /* MihrabPdf.mm */; };
 		39BF1A850BC7A342EB4C8F4D /* MihrabCarPlay.mm in Sources */ = {isa = PBXBuildFile; fileRef = 7847D9FB1718617C6C8FF786 /* MihrabCarPlay.mm */; };
@@ -276,6 +277,7 @@
 		C2D3E4F5A6B7C8D9E0F1A2B3 /* AudioRouteWatcher.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = AudioRouteWatcher.mm; path = PrayerApp/AudioRouteWatcher.mm; sourceTree = "<group>"; };
 		C4514D17D8BECDC315F8C7EF /* CarPlaySceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CarPlaySceneDelegate.swift; path = PrayerApp/CarPlaySceneDelegate.swift; sourceTree = "<group>"; };
 		CB4D857AA2ED576723B598E1 /* adhan_hafez.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_hafez.caf; path = PrayerApp/adhan_hafez.caf; sourceTree = "<group>"; };
+		CBFB81A46A6B038E493FD692 /* MihrabCardVideo.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabCardVideo.mm; path = PrayerApp/MihrabCardVideo.mm; sourceTree = "<group>"; };
 		CE7D0E2116402CF3BC73A498 /* MihrabLaunchSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MihrabLaunchSnapshot.swift; path = PrayerApp/MihrabLaunchSnapshot.swift; sourceTree = "<group>"; };
 		CE9E49272B22B1425383AC48 /* adhan_saber.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_saber.caf; path = PrayerApp/adhan_saber.caf; sourceTree = "<group>"; };
 		D4E5F6A7B8C9D0E1F2A3B4C5 /* AudioRouteWatcher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AudioRouteWatcher.swift; path = PrayerApp/AudioRouteWatcher.swift; sourceTree = "<group>"; };
@@ -483,6 +485,7 @@
 				90133274DEC9172C912217E1 /* MihrabCarPlay.swift */,
 				7847D9FB1718617C6C8FF786 /* MihrabCarPlay.mm */,
 				C4514D17D8BECDC315F8C7EF /* CarPlaySceneDelegate.swift */,
+				CBFB81A46A6B038E493FD692 /* MihrabCardVideo.mm */,
 			);
 			name = PrayerApp;
 			sourceTree = "<group>";
@@ -916,6 +919,7 @@
 				575E9602CDABDD4262E007E2 /* MihrabCarPlay.swift in Sources */,
 				39BF1A850BC7A342EB4C8F4D /* MihrabCarPlay.mm in Sources */,
 				B08A8686D616581019AA2880 /* CarPlaySceneDelegate.swift in Sources */,
+				2D8A62EBF3085E762015BDFB /* MihrabCardVideo.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

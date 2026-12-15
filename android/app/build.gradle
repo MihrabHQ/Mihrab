@@ -501,6 +501,12 @@ dependencies {
     // Play Services in either.
     implementation "androidx.media3:media3-exoplayer:1.11.1"
     implementation "androidx.media3:media3-session:1.11.1"
+    // Card videos (docs/daily-cards-plan.md §8): the same Media3 release.
+    // Transformer encodes on the device with the platform's MediaCodec;
+    // Effect draws the drift and the text layers on the GPU. Apache-2.0,
+    // AndroidX, no Google Play Services.
+    implementation "androidx.media3:media3-transformer:1.11.1"
+    implementation "androidx.media3:media3-effect:1.11.1"
     /**
      * Stays at 1.12.0. 1.13.0 was tried for the Android 15 edge-to-edge
      * deprecations Play Console flags and does not fix them: its

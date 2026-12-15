@@ -1985,6 +1985,36 @@ Folder `src/daily/card/`. Steps, one commit each:
      it on the iPhone 13.
    - Each spike either meets §8.5's target or the phase reports what it
      found before going further.
+   **Done for correctness 2026-12-15; the timings wait for the phones.**
+   Both spikes are the real module's first version (`MihrabCardVideo`,
+   `make(job)`, the job in `src/daily/video/job.ts`), driven by the
+   dev-only `mihrab://dev/video-spike`: 10 s at 1080×1920, a generated
+   background drifting 1.00 → 1.08, a text layer of two screens, a
+   word-sized layer that changes three times, and 103:1–2 (Husary) one
+   after another.
+   - *Android* (API 37 emulator): 7.5 s. As planned, except that the
+     overlay changes by layer (one `BitmapOverlay` per layer, returning
+     whichever picture is due) rather than by cropping one sheet. Two
+     fixes from the first file: Media3 stores portrait as 1920×1080 with
+     a −90° flag unless `setPortraitEncodingEnabled(true)`, and the
+     recordings are 22.05 kHz, so `SonicAudioProcessor` resamples to
+     44.1 kHz.
+   - *Apple* (iPhone 17 simulator, iOS 26.4): 12.6 s, `AVAssetWriter` +
+     Core Graphics, the recordings joined in an `AVMutableComposition` and
+     read back as PCM. Both files: 1080×1920 H.264, 30 fps, AAC 44.1 kHz
+     stereo, the same loudness (mean −28 dB, peak −8.6 dB), every layer
+     where and when the job put it (frames checked at 0.2, 1, 2.5, 6 and
+     9.8 s).
+   - The contract's method is `make`, not `export`: `export` is a C++
+     keyword and the iOS side is Objective-C++.
+   - **Lesson for `captureScreens.ts`:** give every captured view an
+     explicit size. In a right-to-left app, a wrapper without one
+     stretched to the stage's width and put the word box at its far end,
+     off the frame (the first iOS run).
+   - Progress is polled (`progress()`), not an event; simpler, and enough
+     for a bar.
+   - **Still to do for this step:** time both on the real phones (§8.5:
+     the Pixel 2 and the iPhone 13, or whatever Hassan has).
 2. `src/daily/video/timeline.ts` (pure): screens, their audio files from
    `filesOf`, durations, word times, fades. The durations come from a
    native `probeDurations(paths)` on the same module, because JavaScript
