@@ -319,12 +319,12 @@ be deleted and counted in storage.
 
 | Tier | What it holds | Where | Budget |
 |---|---|---|---|
-| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes, with slow motion for video), one photo per category, and **every tier's thumbnails** | In the app | **≤ 6 MB** added to the app (8 photos ≈ 3 MB, 192 thumbnails ≈ 2 MB) |
+| **Standard** | The generated backgrounds (Sky moods, gradients, quiet patterns: 0 bytes), one photo per category, and **every tier's thumbnails** | In the app | **≤ 6 MB** added to the app (8 photos ≈ 3 MB, 192 thumbnails ≈ 2 MB) |
 | **Extended** | 8 photos per category (64), chosen by you as the best of each | One tap | ≈ 25 MB, stated exactly by the build |
 | **Full** | The whole library: up to 24 per category (192) | One tap; moving up from Extended fetches only what is new | ≈ 75 MB, stated exactly by the build |
 
 **There are no video backgrounds** (decided 2026-12-15). The video export
-(§8) is a photo or a generated background with slow motion, plus the
+(§8) is a photo or a generated background with a slow drift, plus the
 recitation. CC0 video with no people is scarce and heavy, would mean
 reviewing every clip frame by frame, and would need a looping-video
 player on every platform. A still is measured once for readability, and
@@ -368,8 +368,8 @@ backgrounds being added later if people ask for them.
     at once, so a half-downloaded tier still shows what it has.
   - A tier downloads on Wi-Fi only unless the reader says otherwise, as
     the hadith updates do.
-- The jest gate checks the Standard budget and that every item's tier
-  file contains it.
+- The jest gate checks the Standard budget and that every item belongs
+  to exactly one tier.
 
 ### 2.5 Categories and pairing
 
@@ -431,7 +431,7 @@ are showing**:
 
 | Shown | Credit line (localised) |
 |---|---|
-| always | Surah name and number, ayah or range: **Al-ʿAṣr · 103:1–3** |
+| ayah cards, always | Surah name and number, ayah or range: **Al-ʿAṣr · 103:1–3** |
 | Arabic (always) | the text's riwāyah and script where it is not Ḥafṣ Uthmani: "Warsh ʿan Nāfiʿ" (D9) |
 | translation on | the translation's name and translator, **plus what its source requires** (below) |
 | tafsir on | the edition and its author: "Tafsir: Al-Mukhtasar (Tafsir Center)". If its language is not the app's: "(English)" |
@@ -502,8 +502,8 @@ It uses the app's responsive layout (`src/responsive`):
     does>`, and no shared padding or width is retuned for the Duo.
   - **The bar never reaches the exported image or video.** Exports are
     laid out at their fixed pixel size, independent of the screen and
-    its insets. A test renders an export with a bar present and with none,
-    and compares them byte for byte.
+    its insets. The device sweep exports with a bar present and with none,
+    and compares them byte for byte (§12.12).
 
 ### 4.3 Text on the card
 
@@ -535,7 +535,7 @@ It uses the app's responsive layout (`src/responsive`):
 - **Fit is decided in two steps**, because real text measurement needs
   the real fonts and shaping, which Node does not have:
   - the build scripts filter by **word caps** (§12.2), a cheap proxy;
-  - a dev-only **fit sweep** (§12.4) lays out every pick × language ×
+  - a dev-only **fit sweep** (§12.6 step 11) lays out every pick × language ×
     format × riwāyah × reference edition on a device and writes a report.
     A pick that fails the sweep goes back to you, and nothing is left to
     be discovered by a reader.
@@ -597,10 +597,10 @@ principle, it was changed or dropped, and the reason is given.
   bytes. It removes the banding of 8-bit gradients on generated
   backgrounds and takes the flat digital edge off photos. It comes from
   a **fixed seed**, so the same card exports identically every time (the
-  exports are compared byte for byte, §4.2). **Not in video:** frozen
-  grain looks wrong under motion, and moving grain is restless and
-  inflates the file. Video gets a fine ordered dither on gradients
-  instead.
+  exports are compared byte for byte, §4.2). **In video** the grain is
+  part of the baked background (§8.3), so it drifts with the picture
+  like the photo's own texture. It is never a frozen layer over a moving
+  picture, and never animated.
 
 **Typography and framing**
 - **The surah's calligraphic name** (`SurahNames.ttf`, already on every
@@ -757,7 +757,8 @@ direction explicitly** and never inherits.
   direction, so a wrong body direction would only misplace the credits,
   and the test below catches that.
 
-**Tests** (`__tests__/dailyCardDirection.test.tsx`):
+**Tests** (`__tests__/dailyCardDirection.test.tsx` for props, strings
+and maths; the device sweep for rectangles, §12.12):
 - The same subject and choices rendered under an English app and under an
   Arabic app: the Arabic words' order and rectangles, the translation's
   rectangles and the photo crop are **identical**. Only the credits
@@ -876,7 +877,7 @@ thresholds, or rule 4 applies and the shadow is on.
 | Mac (Catalyst) | view-shot | share sheet | share sheet → Save / Photos |
 | Android | view-shot | share sheet | MediaStore `Pictures/Mihrab`; no permission needed on 10+ |
 | Windows / Linux (Electron) | **new: render the card in a hidden offscreen window at export size**, then capture | a save dialog (the existing share shim) | same, plus copy the image to the clipboard |
-| Mihrab Web | **new: no capture exists** (`bridge.js` throws). Draw the card to a canvas from the same layout data | Web Share with files where the browser has it | a download |
+| Mihrab Web | **new: no capture exists** (`bridge.js` throws). The route and its expected limits are in §12.9 step 3 | Web Share with files where the browser has it | a download |
 
 - **Exports are full size on every platform.** The desktop capture today
   (`capture:rect`) copies the on-screen pixels and resizes them, so a
@@ -974,8 +975,6 @@ previewed live in the editor and exported as an MP4.
     its own. Both halves go on **one screen** for that file's length,
     with the header showing both numbers ("· 2:1–2"). No boundary is ever
     guessed inside a recording.
-  - mp3quran whole-surah recordings use their published ayah times, cut
-    exactly as the player already cuts them.
   - Word timings come from the existing quran-align data, which is Ḥafṣ
     only, so word highlighting exists only for Ḥafṣ reciters that have
     it.
@@ -1016,9 +1015,8 @@ previewed live in the editor and exported as an MP4.
   the card component renders the text block, transparent elsewhere, at
   export resolution but **only at the block's own size**. It also
   records the block's position in the frame and the **rectangle of every
-  word**. The reader's line renderer (`MushafTextPage`) already knows
-  each word's horizontal extent on its line, which is how a tap finds its
-  word (`wordAt`). That extent, plus the line's box, is the rectangle.
+  word**, which the card has from laying the Arabic out word by word
+  (§12.6 step 4).
 - **Word highlighting is by ink, not by a new colour.** Resting words
   sit at about 78 % ink, and the recited word at full ink, so it comes
   forward quietly. This is not karaoke, and there is no gold, because a
@@ -1047,9 +1045,8 @@ previewed live in the editor and exported as an MP4.
 - A 10-ayah video is therefore about 10–12 captures, plus one for the
   credits block and wordmark, which are static over the whole video, and
   one for the surah name. Highlighting adds none.
-- The encoder composites the background (moving, with the tinted, shaped
-  dim and blur, and a fine dither on gradients but no grain, §4.6), the
-  timed text-block PNGs at their positions with their cross-fades, the
+- The encoder composites the baked background (moving, §8.3), the static
+  scrim layer, the timed text-block PNGs at their positions with their cross-fades, the
   same PNG at full ink clipped to the current word, the static PNGs, and
   the audio.
 - **Story-safe layout** (§4.6) applies to the 9:16 video exactly as to
@@ -1067,7 +1064,7 @@ previewed live in the editor and exported as an MP4.
 | Platform | Encoder | Notes |
 |---|---|---|
 | Android | **Media3 Transformer + Effect** (`media3-transformer`, `media3-effect`, the same 1.11 version as the player; Apache-2.0, fine for F-Droid) | A Composition with **two sequences**, because every item in a sequence must have the same tracks: (1) the background as an image item, with the drift as its only effect, and the scrim, the text-block PNGs, credits and clipped highlight copy as timed overlays; (2) the ayah audio files in order. |
-| iOS, iPadOS, Mac | **AVFoundation** (the route below, or `AVAssetWriter` drawing each frame, whichever the spike in §12.10 picks) | `AVMutableComposition` for the ayah audio and the background. The text PNGs, credits and highlight copy (a layer with a timed mask over the current word) are timed `CALayer`s through `AVVideoCompositionCoreAnimationTool`, **which works only in export** (`AVAssetExportSession`). An `AVPlayerItem` does not accept it, so the preview cannot use it (§8.5). Exported as H.264/AAC. |
+| iOS, iPadOS, Mac | **AVFoundation: `AVAssetWriter`**, drawing each frame with Core Graphics | Each frame: the baked background under the drift's transform, the scrim, the current screen's PNG at its fade and ink, the same PNG clipped to the current word, and the static PNGs. The ayah audio is joined in an `AVMutableComposition` and written to the same file. H.264/AAC. The Core Animation export tool is **not** used: it needs a real video track underneath, and works only in export. The spike (§12.10 step 1a) proves the speed. |
 | Windows / Linux, Web | **WebCodecs** in the hidden export window (desktop) or the page (Web), frames drawn on a canvas from the background and the text PNGs, muxed to MP4 with a small MIT-licensed muxer | **Spike first:** H.264 and AAC encoding is not available in every Chromium build (Linux especially). Accept MP4 where it works; otherwise WebM (VP9/Opus), labelled, because some apps refuse WebM. If neither works on a platform, video is not offered there. |
 
 **Output:** MP4, H.264 + AAC, 30 fps, in the card's format: 1080×1920,
@@ -1121,7 +1118,7 @@ entry.
 ### A — The ayah list (ships alone)
 **Files:**
 - `src/daily/cycle.ts`, extracted from `src/hadith/daily.ts`; the hadith's
-  tests move with it.
+  tests stay where they are and stay green untouched.
 - `scripts/quran/daily-candidates.js`, `tafsir-units.js`,
   `daily-list.js`, `daily-picks.json`.
 - `src/quran/daily-list.json`, `src/quran/dailyAyah.ts`
@@ -1183,7 +1180,7 @@ view-shot shim using it, and the web canvas renderer (after the spike).
 desktop on the test units or offers text only.
 
 ### E — Download tiers
-**Files:** the Extended and Full tier files as mirror Release assets, the
+**Files:** the Extended and Full photos as mirror Release assets, the
 download-manager entries, and the picker's "offer this tier" sheet.
 
 **Done when:**
@@ -1211,9 +1208,9 @@ download-manager entries, and the picker's "offer this tier" sheet.
 **Files:**
 - `src/daily/video/` (the timeline from the unit and the reciter's
   timings, rendering the text PNGs, export state);
-- Android: a `CardVideoModule.kt` on Media3 Transformer/Effect;
-- Apple: `CardVideo.swift` on AVFoundation
-  (both registered as in ARCHITECTURE.md §5; R8 keep rules);
+- Android: `MihrabCardVideoModule.kt` on Media3 Transformer/Effect;
+- Apple: `MihrabCardVideo.swift` on AVFoundation
+  (registration and keep rules as §12.10 step 5 says);
 - desktop/Web: a WebCodecs encoder after its spike;
 - the audio-source terms in `docs/data-sources.md`.
 
@@ -1254,7 +1251,7 @@ download-manager entries, and the picker's "offer this tier" sheet.
 | D18 | How a tier downloads | **decided:** photo by photo, as the per-ayah audio does. Files on disk are the resume, so no archives and no HTTP Range |
 | D19 | Tier integrity | **decided:** each file's `sha256` is pinned in the app's bundled manifest. No signing key; new photos arrive with an app release |
 | D20 | Photo format | **decided:** WebP (iOS 15.1 and Android 7 both decode it), built with `sharp` on the Mac only |
-| D21 | Where fit is measured | **decided:** word caps in the build scripts, then a dev-only fit sweep on a device (§12.4). Node cannot measure shaped Arabic |
+| D21 | Where fit is measured | **decided:** word caps in the build scripts, then a dev-only fit sweep on a device (§12.6 step 11). Node cannot measure shaped Arabic |
 | D22 | Arabic layout on the card | **decided:** word by word in a wrapping row, which gives every word's rectangle on every platform |
 | D23 | Sliders in Paper and Soft Glass | **decided:** Paper: tone picks parchment or obsidian, dim and blur off. Soft Glass: blur is the panel's frost, dim its veil |
 | D24 | Where the editor's choices are kept | **decided:** `QuranPrefs.cardEditor`, one new optional field; the background is not remembered |
