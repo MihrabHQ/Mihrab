@@ -1471,8 +1471,19 @@ Folder `src/daily/card/`. Steps, one commit each:
      system fonts unless each is **inlined as a `data:` URI** in the
      SVG's own `<style>`. The comparison must include a Warsh and an
      IndoPak unit, so a fallback cannot pass unnoticed;
-   - Safari can **taint the canvas** for a `foreignObject` image, and then
-     nothing can be read back. Test Safari and iOS Safari by name.
+   - **WebKit taints the canvas** when an SVG image containing a
+     `foreignObject` is drawn into it, so nothing can be read back
+     (WebKit bug 156176, still open when checked on 2026-12-15; Chrome
+     and Firefox allow it). Expect this route to **fail in Safari and in
+     every iOS browser**, and test them by name.
+   - Safari has also been reported to ignore a `data:`-URI font inside a
+     canvas even where the page shows it, so an inlined font is not proof
+     on WebKit either.
+
+   So the likely outcome is: image export in Chromium and Firefox, "Copy
+   text" on Safari and iOS. That is acceptable, since iPhone and iPad
+   users have the app. Offer the image only where a self-test at startup
+   (draw one known word, read a pixel back) passes.
 
    A fallback font or a tainted canvas counts as "do not match".
    - If they match: `bridge.js`'s `capture.rect` gets that
