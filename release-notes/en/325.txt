@@ -1,0 +1,3 @@
+• Security: fixes from the follow-up review by Ahmad Al-Khasawneh. Sync holds a device to its own files from the moment you accept it, the desktop app's sync folder keeps its files inside it, a file you choose is checked for size before it is read, and on iPhone, iPad and Mac the copy kept out of the backup is checked to be out of it.
+• Sync: a device still on an older version of Mihrab says so under its name, so you know to update it.
+• Android: the list of riwayat scrolls every time.
