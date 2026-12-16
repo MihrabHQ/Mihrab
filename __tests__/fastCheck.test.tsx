@@ -166,8 +166,20 @@ describe('today’s check, carried onto the next card after Isha', () => {
     const fs = require('fs') as typeof import('fs');
     const path = require('path') as typeof import('path');
     const card = fs.readFileSync(path.join(__dirname, '../src/screens/home/TodayCard.tsx'), 'utf8');
-    expect(card.match(/fastCheck\.carriedFor\(offset, dayAt\(offset - 1\), dayTimings\)/g)).toHaveLength(2);
+    // Once for the card, above the pages — never on one day's page, which
+    // made that page a line taller than the others (the table changed size
+    // as the days were swiped).
+    expect(card.match(/fastCheck\.carriedFor\(/g)).toHaveLength(2);
+    expect(card).toContain('(landing === 1 ? fastCheck.carriedFor(1, dayAt(0), dayAt(1)) : null) ??');
+    expect(card).toContain('fastCheck.carriedFor(0, dayAt(-1), dayAt(0));');
+    const renderDay = card.slice(card.indexOf('const renderDay = '), card.indexOf('const carriedFast ='));
+    expect(renderDay).not.toContain('CarriedFastLine');
+    const rows = card.slice(card.indexOf('const sheetRows = '), card.indexOf('const liveSheetRows'));
+    expect(rows).not.toContain('carried');
+    expect(card).toContain('{carriedFast ? <CarriedFastLine label={carriedFast.label} fast={carriedFast.fast} /> : null}');
     const sheet = fs.readFileSync(path.join(__dirname, '../src/screens/home/TodayTimesSheet.tsx'), 'utf8');
-    expect(sheet).toContain('<CarriedFastLine label={carried.name} fast={carried.fast} />');
+    expect(sheet).toContain('{carried ? <CarriedFastLine label={carried.label} fast={carried.fast} /> : null}');
+    const dayRows = sheet.slice(sheet.indexOf('function DayRows('), sheet.indexOf('function DayPager('));
+    expect(dayRows).not.toContain('CarriedFastLine');
   });
 });

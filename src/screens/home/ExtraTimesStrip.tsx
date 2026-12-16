@@ -21,7 +21,7 @@ import type { PrayerAlertMode } from '../../settings/alertModes';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, labelLineHeight } from '../../theme/typography';
-import { AlertModeButton } from './AlertModeButton';
+import { AlertModeButton, AlertModeRoom } from './AlertModeButton';
 import { LOG_CHECK_SIZE } from './LogCheck';
 import { STRIP_PAD, type HomeTier } from './homeBudget';
 
@@ -40,6 +40,11 @@ export type ExtraTimeItem = {
   onCycleAlertMode?: () => void;
   /** Its alert differs from the standing setting, this once. */
   emphasised?: boolean;
+  /**
+   * No bell, but its room: another day's strip keeps the width today's
+   * bells take, so the two wrap at the same place and stand as tall.
+   */
+  bellRoom?: boolean;
 };
 
 /**
@@ -56,6 +61,8 @@ export type StripLead = {
   text: string;
   /** The whole sentence, with the prayer's name, for a screen reader. */
   label: string;
+  /** Its room without its words: a tag that has gone from today's page. */
+  hidden?: boolean;
 };
 
 type Props = {
@@ -80,8 +87,10 @@ function ExtraTimesStripImpl({ lead, items, hasCheckColumn = false, isLast = fal
       <View style={styles.items}>
         {lead ? (
           <Text
-            style={[styles.lead, { color: palette.muted }]}
+            style={[styles.lead, { color: palette.muted }, lead.hidden && styles.held]}
             numberOfLines={1}
+            accessibilityElementsHidden={lead.hidden}
+            importantForAccessibility={lead.hidden ? 'no-hide-descendants' : 'auto'}
             accessibilityLabel={lead.label}
             maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
             testID={`daruri-${lead.prayerKey}`}>
@@ -133,6 +142,10 @@ function ExtraTimesStripImpl({ lead, items, hasCheckColumn = false, isLast = fal
                     compact
                   />
                 </View>
+              ) : item.bellRoom ? (
+                <View style={styles.bellBox}>
+                  <AlertModeRoom compact />
+                </View>
               ) : null}
             </View>
           );
@@ -182,8 +195,12 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     maxWidth: '100%',
   },
+  held: { opacity: 0 },
   label: { flexDirection: 'row', alignItems: 'center' },
-  dot: { width: 5, height: 5, borderRadius: RADIUS.xs, marginEnd: SPACING.xs },
+  // Out of the line's measure, in the gap before the name: a dot that took
+  // width could push the last item of today's strip onto a second line the
+  // moment a time was aimed at.
+  dot: { position: 'absolute', start: -SPACING.xs, top: '50%', marginTop: -2.5, width: 5, height: 5, borderRadius: RADIUS.xs },
   name: { fontSize: TYPE.footnote.fontSize, lineHeight: LINE, fontStyle: 'italic' },
   time: { fontSize: TYPE.footnote.fontSize, lineHeight: LINE, marginStart: SPACING.xs },
   // The bell is taller than the line; it overflows into the strip's

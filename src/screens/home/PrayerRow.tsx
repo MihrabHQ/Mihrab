@@ -8,7 +8,7 @@ import {
 } from '../../theme/textScale';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { ROW_PAD, type HomeTier } from './homeBudget';
-import { AlertModeButton } from './AlertModeButton';
+import { AlertModeButton, AlertModeRoom } from './AlertModeButton';
 import { AlertOverrideChip } from './AlertOverrideChip';
 import { LogCheck, LOG_CHECK_SIZE } from './LogCheck';
 import type { JournalPrayer, LoggedStatus } from '../../journal/journal';
@@ -155,6 +155,12 @@ type PrayerRowProps = {
    */
   daruriInStrip?: boolean;
   /**
+   * The tag's room without the tag: drawn clear and silent. Today's page
+   * holds the line of a second time whose window has closed, so it stays
+   * the height of every other day's (TodayCard, `renderDay`).
+   */
+  daruriHidden?: boolean;
+  /**
    * The check at the leading edge — today's five salāh only. `log` says
    * what today's journal holds for this prayer and where the clock is in
    * its window; `onToggleLog` records or un-records it (quickLog.ts).
@@ -189,6 +195,12 @@ type PrayerRowProps = {
    */
   hasCheckColumn?: boolean;
   /**
+   * No bell, but its room: another day's row keeps the width today's bell
+   * takes, so the name's line is as wide on every day — the second time's
+   * tag sits where it does today, and wraps on the same days or on none.
+   */
+  alertRoom?: boolean;
+  /**
    * The page's size (homeBudget.ts). Roomy rows breathe a little more;
    * compact rows lose the air between them and keep the Mālikī line on
    * the current row alone — the one the eye is on — where the others'
@@ -218,10 +230,12 @@ function PrayerRowImpl({
   daruriBelow = false,
   onDaruriWrap,
   daruriInStrip = false,
+  daruriHidden = false,
   log,
   onToggleLog,
   fast,
   hasCheckColumn = false,
+  alertRoom = false,
   tier = 'comfortable',
 }: PrayerRowProps) {
   const { t } = useTranslation();
@@ -311,21 +325,22 @@ function PrayerRowImpl({
             {isSecondary ? `\u2009${t(`prayer.${prayerKey}`)}\u2009` : t(`prayer.${prayerKey}`)}
           </Text>
           {fast ? (
-            // In the line's own box, as the check and the bell are: the
-            // pill is taller than the line of text, and Maghrib's row on a
-            // day that carried it (today and the days before, in Ramadan)
-            // stood 3 dp taller than on a day that did not. The table
-            // changed size as the day was paged, and the hero with it.
-            <View style={styles.lineBox}>
-              <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
-            </View>
+            // The pill is shorter than the name's line at every text size
+            // (FastCheck, `pill`), so Maghrib's row on a day that carries
+            // it — today and the days before, in Ramadan — is the height
+            // of the same row on a day that does not. It was 3 dp taller,
+            // and the table changed size as the day was paged. Not in a
+            // `lineBox`: that box does not grow with the text size, and at
+            // a large one it cut the pill's lower edge off.
+            <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
           ) : null}
           {log?.jam ? (
             <JamButton prayer={prayerKey as JournalPrayer} withPrayer={log.jam.with} palette={palette} onPress={log.jam.onPress} />
           ) : null}
           {daruriAt && !daruriBelow ? (
             <Text
-              style={[styles.daruri, { color: palette.muted }]}
+              style={[styles.daruri, { color: palette.muted }, daruriHidden && styles.held]}
+              {...(daruriHidden ? HELD : null)}
               // Wrapped onto a line of its own: it does not fit here. The
               // card moves every row's tag under its name.
               // "Wrapped" is a whole line down, not a few points: the tag
@@ -366,7 +381,8 @@ function PrayerRowImpl({
             small phone read as the other four having no second time. */}
         {daruriAt && daruriBelow && !daruriInStrip ? (
         <Text
-            style={[styles.daruri, styles.daruriBelow, { color: palette.muted }]}
+            style={[styles.daruri, styles.daruriBelow, { color: palette.muted }, daruriHidden && styles.held]}
+            {...(daruriHidden ? HELD : null)}
             numberOfLines={1}
             accessibilityLabel={t(
               daruriPhase === 'second' ? 'prayer.secondTimeUntil' : 'prayer.firstTimeUntil',
@@ -424,6 +440,10 @@ function PrayerRowImpl({
               // set differently is what stands out (redesign-plan §3.1).
               emphasised={!!overrideMode}
             />
+          </View>
+        ) : alertRoom ? (
+          <View style={styles.lineBox}>
+            <AlertModeRoom />
           </View>
         ) : null}
         {/* Only for a row the user aimed at. The next prayer is already
@@ -510,6 +530,13 @@ function PrayerRowImpl({
 export const PrayerRow = memo(PrayerRowImpl);
 
 /** A tag this far down its line box is on a second line (three quarters of the name's line). */
+/** Room kept for something not shown: not drawn, not read, not pressed. */
+const HELD = {
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants' as const,
+  pointerEvents: 'none' as const,
+};
+
 export const WRAPPED_FROM = labelLineHeight(TYPE.title3.fontSize) * 0.75;
 
 const styles = StyleSheet.create({
@@ -578,6 +605,7 @@ const styles = StyleSheet.create({
     // And the tag keeps its distance from the bell, for the same reason.
     marginEnd: SPACING.lg,
   },
+  held: { opacity: 0 },
   daruriBelow: {
     marginTop: 2,
     marginStart: 0,

@@ -58,6 +58,6 @@ describe('the page\'s settled sizes', () => {
       expect(card).toContain(part);
     }
     expect(card).toMatch(/useState\(kept\?\.heroH \?\? 0\)/);
-    expect(card).toMatch(/rememberTodayLayout\(layoutKey, \{ table: landedHeight \}\)/);
+    expect(card).toMatch(/rememberTodayLayout\(layoutKey, \{ table: tableHeight \}\)/);
   });
 });

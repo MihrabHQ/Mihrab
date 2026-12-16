@@ -56,13 +56,13 @@ export type TimesSheetRow = {
    * same number twice on a sheet of five lines. `label` is how it is read
    * aloud.
    */
-  tag?: { text: string; label: string };
+  tag?: { text: string; label: string; hidden?: boolean };
   /**
    * Fajr's second time, said FIRST on the line this time is on — Sunrise's:
    * it falls before sunrise, and the line is there either way, so Fajr's row
    * does not grow for it.
    */
-  lead?: { text: string; label: string };
+  lead?: { text: string; label: string; hidden?: boolean };
   /**
    * How this time announces itself, and the tap that changes it — the full
    * page's bell, on today's rows only (a tap on another day's would change
@@ -90,13 +90,6 @@ export type TimesSheetRow = {
 export type TimesSheetDay = { offset: number; rows: TimesSheetRow[] };
 
 /**
- * A row with this key is not a time: it is the day before's fast, carried
- * onto this day after Isha (`CarriedFastLine`), drawn above the rows with
- * its `name` as the label and its `fast` as the pill.
- */
-export const CARRIED_FAST_KEY = 'carried-fast';
-
-/**
  * The day's times, one tap away — the minimal Today's table
  * (settings.minimalUi). The page keeps the countdown and nothing else;
  * a tap or a drag up on it opens this: the full page's day bar in
@@ -115,6 +108,7 @@ function TodayTimesSheetImpl({
   hint,
   rows,
   days,
+  carried,
   offset = 0,
   onTurn,
   isToday,
@@ -148,6 +142,14 @@ function TodayTimesSheetImpl({
    * table is; without, the one day's `rows` are drawn on their own.
    */
   days?: TimesSheetDay[];
+  /**
+   * Ramadan: the day before's fast, still to be answered after its card
+   * has turned (`carriedFast`). Above the pages, not on one of them: on
+   * the one day's page it pushed that day's rows a line below every other
+   * day's, and the sheet — as tall as its tallest page — grew by that line
+   * once the page was built.
+   */
+  carried?: { label: string; fast: { state: FastState; ready: boolean; onPress: () => void } } | null;
   /** The day on show, as an offset from today. */
   offset?: number;
   /** A swipe settled on another day. */
@@ -258,6 +260,7 @@ function TodayTimesSheetImpl({
             <Chevron color={muted} back={rtl} />
           </Pressable>
         </View>
+        {carried ? <CarriedFastLine label={carried.label} fast={carried.fast} /> : null}
         {days && onTurn && days.length > 1 ? (
           <DayPager days={days} offset={offset} onTurn={onTurn} rtl={rtl} />
         ) : (
@@ -404,10 +407,8 @@ function QiblaDoor({ bearing, onPress, muted }: { bearing: number; onPress?: () 
 }
 
 /** One day's rows: the check, the name, the time. */
-function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: ReadonlySet<string> }) {
+function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: ReadonlySet<string> }) {
   const { palette } = useAppPalette();
-  const carried = given.find(r => r.key === CARRIED_FAST_KEY);
-  const rows = carried ? given.filter(r => r !== carried) : given;
   // The prayers are the sheet's rows. The times that are not prayers —
   // Sunrise, Islamic Midnight, the thirds of the night — were rows as
   // tall, with an empty place where a check would be: on a sheet whose
@@ -423,7 +424,6 @@ function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: 
   }
   return (
     <View style={styles.rows}>
-      {carried?.fast ? <CarriedFastLine label={carried.name} fast={carried.fast} /> : null}
       {groups.map(group => {
         if (group.kind === 'aside') {
           // Fajr's second time leads the line it shares with Sunrise.
@@ -439,8 +439,10 @@ function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: 
             <View key={group.rows.map(r => r.key).join('+')} style={styles.aside} testID="sheet-extra-times">
               {lead ? (
                 <Text
-                  style={[styles.asideText, tabularNumeralStyle, { color: palette.muted }]}
+                  style={[styles.asideText, tabularNumeralStyle, { color: palette.muted }, lead.hidden && styles.held]}
                   maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
+                  accessibilityElementsHidden={lead.hidden}
+                  importantForAccessibility={lead.hidden ? 'no-hide-descendants' : 'auto'}
                   accessibilityLabel={lead.label}
                   testID="sheet-lead">
                   {'\u2009'}
@@ -518,6 +520,7 @@ function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: 
               </Text>
               {row.fast ? (
                 <FastCheck
+                  tight
                   state={row.fast.state}
                   ready={row.fast.ready}
                   palette={palette}
@@ -529,9 +532,11 @@ function DayRows({ rows: given, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: 
               ) : null}
               {row.tag ? (
                 <Text
-                  style={[styles.tag, tabularNumeralStyle, { color: palette.muted }]}
+                  style={[styles.tag, tabularNumeralStyle, { color: palette.muted }, row.tag.hidden && styles.held]}
                   numberOfLines={1}
                   maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
+                  accessibilityElementsHidden={row.tag.hidden}
+                  importantForAccessibility={row.tag.hidden ? 'no-hide-descendants' : 'auto'}
                   accessibilityLabel={row.tag.label}
                   testID={`sheet-tag-${row.key}`}>
                   {row.tag.text}
@@ -770,6 +775,8 @@ const styles = StyleSheet.create({
   pager: { marginHorizontal: -SPACING.lg, direction: 'ltr' },
   page: { paddingHorizontal: SPACING.lg },
   pageLtr: { direction: 'ltr' },
+  // Room kept for a second time that has gone from today: see TodayCard.
+  held: { opacity: 0 },
   pageRtl: { direction: 'rtl' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: SPACING.xs, gap: SPACING.sm },
   check: { width: LOG_CHECK_SIZE, height: LOG_CHECK_SIZE, alignItems: 'center', justifyContent: 'center' },

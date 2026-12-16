@@ -100,7 +100,6 @@ import {
   type PanGestureHandlerEventPayload,
 } from 'react-native-gesture-handler';
 import {
-  CARRIED_FAST_KEY,
   TodayTimesSheet,
   type TimesSheetDay,
   type TimesSheetRow,
@@ -665,7 +664,21 @@ function TodayCardImpl({
     setPageWidth(prev => (prev === w ? prev : w));
   }, []);
   /**
-   * ── THE PAGER IS AS TALL AS THE DAY ON SHOW ──────────────────────────
+   * ── EVERY DAY IS ONE HEIGHT ──────────────────────────────────────────
+   *
+   * What follows was the rule before, and it is why each page still
+   * reports its height. It left the table a different size on different
+   * days — a few dp for a pill, a line for a tag, forty for the carried
+   * fast — and the table changed size, and the hero with it, every time
+   * the days were swiped. Now every page is LAID OUT as today's is
+   * (`renderDay`: the check column, the bells' room and the room of a tag
+   * that has gone are held on every day; the carried fast is above the
+   * pages), so the pages measure the same and the launch does not settle;
+   * and the list is held to the tallest of them, so the one line that can
+   * still be on a single day — an alert overridden "just this once" —
+   * holds its room on the other thirteen instead of moving them.
+   *
+   * ── (AS IT WAS) THE PAGER IS AS TALL AS THE DAY ON SHOW ──────────────
    *
    * A horizontal list is as tall as its tallest page, and the pages are
    * not all one height: a row with a line under it — an alert overridden
@@ -691,10 +704,14 @@ function TodayCardImpl({
       return prev[offset] === h ? prev : { ...prev, [offset]: h };
     });
   }, []);
-  const landedHeight = pageHeights[landedAtMount];
+  /** The tallest page: the height every day's table is held to. */
+  const tableHeight = useMemo(() => {
+    const all = Object.values(pageHeights);
+    return all.length ? Math.max(...all) : undefined;
+  }, [pageHeights]);
   useEffect(() => {
-    if (layoutKey && landedHeight) rememberTodayLayout(layoutKey, { table: landedHeight });
-  }, [layoutKey, landedHeight]);
+    if (layoutKey && tableHeight) rememberTodayLayout(layoutKey, { table: tableHeight });
+  }, [layoutKey, tableHeight]);
   const pagerRef = useRef<FlatList<TimingsMap>>(null);
   /** Where a page sits along the scroll axis — see `pagerPosition`. */
   const pagePosition = useCallback(
@@ -1433,11 +1450,23 @@ function TodayCardImpl({
     const timePeers = timePeersFor(dayTimings, fullRows);
     const daruriRows: Record<
       string,
-      { phase: 'first' | 'second'; at: string; approx: boolean } | null
+      { phase: 'first' | 'second'; at: string; approx: boolean; hidden?: boolean } | null
     > = {};
     for (const key of rows) {
       const daruriKey = `${key}Daruri` as DaruriKey;
       if (!dayTimings[daruriKey]) continue;
+      const first = {
+        phase: 'first' as const,
+        at: dayTimings[daruriKey],
+        approx: DARURI_CONFIDENCE[daruriKey] === 'modelled',
+      };
+      // TODAY'S PAGE KEEPS THE ROOM OF A TAG THAT HAS GONE. Today's tags
+      // follow the clock and leave once their window has closed; every
+      // other day's are all there. Where the tags sit under the names (a
+      // narrow phone, large type) each one is a line, so today's page
+      // lost a line per prayer as the day went on and the table changed
+      // height as the days were swiped. `hidden` draws nothing and says
+      // nothing, and takes the same room.
       daruriRows[key] = isToday
         ? daruriRowState(
             week,
@@ -1446,12 +1475,8 @@ function TodayCardImpl({
             logNow,
             isSalah(key) && quickLog.statusOf(key) != null,
             dayClock,
-          )
-        : {
-            phase: 'first',
-            at: dayTimings[daruriKey],
-            approx: DARURI_CONFIDENCE[daruriKey] === 'modelled',
-          };
+          ) ?? { ...first, hidden: true }
+        : first;
     }
     // Fajr's tag rides on Sunrise's strip once the tags have left the
     // names' line: the strip is there either way, so Fajr's row need not
@@ -1486,6 +1511,7 @@ function TodayCardImpl({
         daruriAt={daruriRows[key]?.at}
         daruriPhase={daruriRows[key]?.phase}
         daruriApprox={daruriRows[key]?.approx}
+        daruriHidden={daruriRows[key]?.hidden}
         // Only on today's card. On yesterday's or tomorrow's the
         // control would still change a setting for every day, which
         // is not what a tap on a past row looks like it does.
@@ -1502,6 +1528,7 @@ function TodayCardImpl({
             : undefined
         }
         onCycleAlertMode={isToday ? () => cycleAlertMode(key) : undefined}
+        alertRoom={!isToday}
         // Not gated on `isToday`: this one belongs to an instant, and
         // after Isha that instant is on tomorrow's card.
         overrideMode={overrideKey === key ? override?.mode : undefined}
@@ -1534,14 +1561,15 @@ function TodayCardImpl({
             : undefined
         }
         fast={fastCheck.fastFor(key, offset, dayTimings)}
-        hasCheckColumn={loggable}
+        // On every day, the days ahead too, which have nothing to check:
+        // without it their names began a column earlier and their strips
+        // had that much more room, so a strip that took two lines today
+        // took one tomorrow. Every page is laid out as today's is.
+        hasCheckColumn
         tier={fullBleed ? tier : 'comfortable'}
       />
     );
-    // Ramadan: the fast of the day before, carried onto this card after
-    // that day's card has turned, until the moment the user chose.
-    const carried = fastCheck.carriedFor(offset, dayAt(offset - 1), dayTimings);
-    const drawn = groups.map((group, index) => {
+    return groups.map((group, index) => {
       const last = index === groups.length - 1;
       if (group.kind === 'row') {
         // No hairline between a prayer and the strip under it: Sunrise
@@ -1555,6 +1583,7 @@ function TodayCardImpl({
             fajrTag && fajrTagInStrip(index - 1)
               ? {
                   prayerKey: 'Fajr',
+                  hidden: fajrTag.hidden,
                   text: t(fajrTag.phase === 'second' ? 'prayer.secondTimeShort' : 'prayer.firstTimeShort', {
                     time: `\u2068${fajrTag.approx ? '~' : ''}${clock(fajrTag.at)}\u2069`,
                     interpolation: { escapeValue: false },
@@ -1570,7 +1599,7 @@ function TodayCardImpl({
                 }
               : undefined
           }
-          hasCheckColumn={loggable}
+          hasCheckColumn
           isLast={last}
           tier={fullBleed ? tier : 'comfortable'}
           items={group.keys.map(key => ({
@@ -1585,14 +1614,35 @@ function TodayCardImpl({
             alertMode: isToday ? (overrideKey === key && override ? override.mode : alertModeOf(key)) : undefined,
             onCycleAlertMode: isToday ? () => cycleAlertMode(key) : undefined,
             emphasised: overrideKey === key && !!override,
+            // Another day has no bells; it keeps their room, or today's
+            // strip wraps where the others do not.
+            bellRoom: !isToday,
           }))}
         />
       );
     });
-    return carried
-      ? [<CarriedFastLine key="carried-fast" label={carried.label} fast={carried.fast} />, ...drawn]
-      : drawn;
   };
+
+  /**
+   * Ramadan: the fast of the day before, carried past its own card's turn
+   * (after Isha, the card is on tomorrow) until the moment the user chose.
+   *
+   * ONE LINE FOR THE CARD, NOT A LINE ON ONE DAY'S PAGE. It was the first
+   * thing on the page of the day it was carried onto, so that page alone
+   * stood 40 dp taller than the thirteen beside it: every evening of
+   * Ramadan the table grew as the days were swiped onto tomorrow and
+   * shrank as they left it, the hero above answering each time. It names
+   * the fast it is about ("Today's fast", or its date), so it reads the
+   * same over any day — and above the pages it moves none of them.
+   *
+   * Only once the card has turned (`landing`): with the night's times
+   * shown the card stays on today past Isha, Maghrib's row is still in
+   * front of the reader with the check on it, and a line above it would
+   * say the same thing twice.
+   */
+  const carriedFast =
+    (landing === 1 ? fastCheck.carriedFor(1, dayAt(0), dayAt(1)) : null) ??
+    fastCheck.carriedFor(0, dayAt(-1), dayAt(0));
 
   /**
    * The minimal sheet's rows for a day: the same record `renderDay` draws,
@@ -1618,11 +1668,14 @@ function TodayCardImpl({
     const secondTime = (key: 'Fajr' | 'Asr' | 'Isha') => {
       const daruriKey = `${key}Daruri` as DaruriKey;
       if (!dayTimings[daruriKey]) return undefined;
-      const state = isToday
+      const first = { phase: 'first' as const, at: dayTimings[daruriKey] as string, approx: DARURI_CONFIDENCE[daruriKey] === 'modelled' };
+      // A tag that has gone from today keeps its room, as on the full page.
+      const shown = isToday
         ? daruriRowState(week, logNow, daruriKey, logNow, quickLog.statusOf(key) != null, dayClock)
-        : { phase: 'first' as const, at: dayTimings[daruriKey] as string, approx: DARURI_CONFIDENCE[daruriKey] === 'modelled' };
-      if (!state) return undefined;
+        : first;
+      const state = shown ?? first;
       return {
+        hidden: !shown,
         text: t(state.phase === 'second' ? 'prayer.secondTimeShort' : 'prayer.firstTimeShort', {
           time: `\u2068${state.approx ? '~' : ''}${clock(state.at)}\u2069`,
           interpolation: { escapeValue: false },
@@ -1636,12 +1689,7 @@ function TodayCardImpl({
     // Fajr's rides on Sunrise's line, first on it; on Fajr's own row only
     // where Sunrise is not shown.
     const sunriseShown = rows.includes('Sunrise');
-    // The day before's fast, carried here after Isha, as on the full page.
-    const carried = fastCheck.carriedFor(offset, dayAt(offset - 1), dayTimings);
-    const carriedRow: TimesSheetRow[] = carried
-      ? [{ key: CARRIED_FAST_KEY, name: carried.label, time: '', secondary: false, lit: false, fast: carried.fast }]
-      : [];
-    return [...carriedRow, ...rows.map(key => ({
+    return rows.map(key => ({
       key,
       name: t(`prayer.${key}`),
       time: clock(dayTimings[key] as string),
@@ -1668,7 +1716,7 @@ function TodayCardImpl({
             }
           : undefined,
       fast: fastCheck.fastFor(key, offset, dayTimings),
-    }))];
+    }));
   };
 
   // The sheet's rows only while it is open: they were rebuilt every second
@@ -2046,6 +2094,7 @@ function TodayCardImpl({
         </View>
 
         <View onLayout={onTableLayout}>
+          {carriedFast ? <CarriedFastLine label={carriedFast.label} fast={carriedFast.fast} /> : null}
           {pageWidth > 0 && pagerMayMount ? (
             <FlatList
               ref={pagerRef}
@@ -2072,7 +2121,7 @@ function TodayCardImpl({
               // Not the day on show: see "WHERE THE PAGER OPENS".
               contentOffset={openingOffset}
               // Left to right whatever the language: see `pagerPosition`.
-              style={[styles.pager, pageHeights[selected] != null && { height: pageHeights[selected] }]}
+              style={[styles.pager, tableHeight != null && { height: tableHeight }]}
               contentContainerStyle={styles.pagerContent}
               data={rtl ? pagesReversed : pages}
               keyExtractor={(_, position) =>
@@ -2108,8 +2157,10 @@ function TodayCardImpl({
             // Before the page has been measured (the first frame, and a
             // test renderer) there is no pager — so draw the day the card
             // is on, not today, or an evening open would show today's
-            // rows for a frame under a bar already saying tomorrow.
-            renderDay(selected)
+            // rows for a frame under a bar already saying tomorrow. In
+            // the pager's room, so the table is the same height when the
+            // pager takes its place.
+            <View style={tableHeight != null ? { minHeight: tableHeight } : undefined}>{renderDay(selected)}</View>
           )}
         </View>
       </View>
@@ -2143,6 +2194,7 @@ function TodayCardImpl({
           hint={hint}
           rows={sheetRowsShown}
           days={sheetDaysShown}
+          carried={carriedFast}
           offset={sheetOffset}
           onTurn={setSheetOffset}
           isToday={sheetOffset === 0}

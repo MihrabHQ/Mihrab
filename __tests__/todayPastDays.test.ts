@@ -125,8 +125,12 @@ describe('the pages', () => {
     // `dayRollsOverAfterLastTime.test.tsx` for the rule itself.
     expect(card).toMatch(/initialScrollIndex=\{pagePosition\(todayIndex \+ selected\)\}/);
     expect(card).toMatch(/const offset = pagePosition\(index\) - todayIndex;[\s\S]{0,400}renderDay\(offset\)/);
-    // And the list is as tall as the page on show, not the tallest day.
-    expect(card).toMatch(/pageHeights\[selected\] != null && \{ height: pageHeights\[selected\] \}/);
+    // And the list is one height on every day: the tallest page's, never
+    // the height of whichever day is on show (the table changed size as
+    // the days were swiped).
+    expect(card).toMatch(/Math\.max\(\.\.\.all\)/);
+    expect(card).toMatch(/tableHeight != null && \{ height: tableHeight \}/);
+    expect(card).not.toMatch(/height: pageHeights\[selected\]/);
   });
 
   it('keep the selection as an offset from today, negative behind it', () => {
