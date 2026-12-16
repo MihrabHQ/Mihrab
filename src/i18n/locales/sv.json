@@ -3522,7 +3522,9 @@
     },
     "commentary": {
       "jami": "Ibn Rajabs kommentar (arabiska)"
-    }
+    },
+    "shareTextHelp": "Hadithen, dess översättning och källa",
+    "shareImageHelp": "Ett kort med hadithen"
   },
   "crash": {
     "offerTitle": "Mihrab stängdes oväntat",

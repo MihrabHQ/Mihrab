@@ -3523,7 +3523,9 @@
     },
     "commentary": {
       "jami": "Commentaire d'Ibn Rajab (arabe)"
-    }
+    },
+    "shareTextHelp": "Le hadith, sa traduction et sa source",
+    "shareImageHelp": "Une carte avec le hadith"
   },
   "crash": {
     "offerTitle": "Mihrab s’est fermé de façon inattendue",

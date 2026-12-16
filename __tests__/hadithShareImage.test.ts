@@ -66,7 +66,11 @@ describe('a hadith as a picture', () => {
     // makes it, and it never cuts either: it pages the explanation or says
     // the text is too long (`decide`, `__tests__/dailyFit.test.ts`).
     expect(reader).toContain("Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item))");
-    expect(reader).toMatch(/DAILY_CARDS\s*\?\s*navigation\.push\('CardEditor'/);
+    expect(reader).toMatch(/if \(DAILY_CARDS\) navigation\.push\('CardEditor'/);
+    // One Share in the bar: it asks text or picture where a picture can be
+    // made, and shares the text straight away where it cannot.
+    expect(reader).toContain('canPicture ? setShareChoice(true) : shareAsText()');
+    expect(reader).not.toContain("t('hadith.shareImage')");
     expect(reader).toContain('lines={hadithCardLines(item, t)}');
   });
 });

@@ -3522,7 +3522,9 @@
     },
     "commentary": {
       "jami": "伊本·拉哲卜的注释（阿拉伯文）"
-    }
+    },
+    "shareTextHelp": "圣训、译文及出处",
+    "shareImageHelp": "印有此圣训的卡片"
   },
   "crash": {
     "offerTitle": "Mihrab 意外关闭",

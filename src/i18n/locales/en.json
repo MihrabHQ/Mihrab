@@ -3522,7 +3522,9 @@
     },
     "commentary": {
       "jami": "Ibn Rajab's commentary (Arabic)"
-    }
+    },
+    "shareTextHelp": "The hadith, its translation and its source",
+    "shareImageHelp": "A card with the hadith on it"
   },
   "crash": {
     "offerTitle": "Mihrab closed unexpectedly",

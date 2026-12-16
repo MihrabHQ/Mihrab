@@ -76,6 +76,7 @@ import { READING_BASE } from '../../theme/readingText';
 import { MAX_CONTENT_WIDTH, useResponsive } from '../../responsive/breakpoints';
 import { ShareHadithModal, fitsACard } from './ShareHadithModal';
 import { DAILY_CARDS } from '../../config/features';
+import { ChoiceSheet } from '../../components/ui/ChoiceSheet';
 import { readerHadithCardSubject } from '../../daily/entry';
 import { MemoGate, ReaderTools } from './ReaderExtras';
 import { refreshHadithPlanReminder } from '../../notifications/hadithReminders';
@@ -173,6 +174,7 @@ function HadithReaderScreenPage() {
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [picture, setPicture] = useState(false);
+  const [shareChoice, setShareChoice] = useState(false);
   // Read from the Memorising list, the text waits to be asked for (`MemoGate`).
   const [recalled, setRecalled] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -214,6 +216,26 @@ function HadithReaderScreenPage() {
   const prev = at > 0 ? ids[at - 1] : null;
   const next = at >= 0 && at < ids.length - 1 ? ids[at + 1] : null;
   const go = (to: string) => navigation.setParams({ id: to, list });
+
+  /**
+   * Sharing (2026-12-16): one Share in the bar, offering the text or a
+   * picture, as the Quran's does. The picture had its own link under the
+   * hadith and the bar's Share sent only text, so the two looked like two
+   * different features.
+   *
+   * A picture is offered where it can be made: not in a browser (no file
+   * for a share sheet), and, without the card editor, only where the old
+   * picture holds the hadith whole. The editor pages or says so itself.
+   */
+  const canPicture = !!item && Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item));
+  const shareAsText = () => {
+    if (item) void Share.share({ message: hadithShareText(item, t) }).catch(() => undefined);
+  };
+  const sharePicture = () => {
+    if (!item) return;
+    if (DAILY_CARDS) navigation.push('CardEditor', { subject: readerHadithCardSubject(item.id), style: 'paper' });
+    else setPicture(true);
+  };
 
   const read = isRead(rec, id);
   const marked = isBookmarked(rec, id);
@@ -580,21 +602,6 @@ function HadithReaderScreenPage() {
                     />
                   </View>
                   <View style={styles.report}>
-                    {/* As a picture, where it can be shown whole on one and the
-                        platform can hand a file to a share sheet (not a browser). */}
-                    {/* With the card editor on, it makes the picture (on Paper, §4.5), and
-                        pages or says so where the hadith is too long for one card. */}
-                    {Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item)) ? (
-                      <TextAction
-                        label={t('hadith.shareImage')}
-                        color={palette.accentSolid}
-                        onPress={() =>
-                          DAILY_CARDS
-                            ? navigation.push('CardEditor', { subject: readerHadithCardSubject(item.id), style: 'paper' })
-                            : setPicture(true)
-                        }
-                      />
-                    ) : null}
                     {/* The same hadith as its collector has it, with its chain (`seeInBook`). */}
                     {inBook ? (
                       <TextAction
@@ -651,7 +658,9 @@ function HadithReaderScreenPage() {
                 />
                 <BarButton
                   label={t('hadith.share')}
-                  onPress={() => void Share.share({ message: hadithShareText(item, t) }).catch(() => undefined)}
+                  // One Share, as in the Quran: the text or a picture, asked
+                  // when a picture can be made; the text straight away when not.
+                  onPress={() => (canPicture ? setShareChoice(true) : shareAsText())}
                   icon={<ShareIcon size={22} color={palette.muted} />}
                 />
                 <BarButton
@@ -662,6 +671,29 @@ function HadithReaderScreenPage() {
                 />
               </Column>
             </View>
+          ) : null}
+
+          {item ? (
+            <ChoiceSheet
+              visible={shareChoice}
+              onClose={() => setShareChoice(false)}
+              title={t('hadith.share')}
+              subject={item.title}
+              choices={[
+                {
+                  id: 'text',
+                  title: t('quran.shareAsText', 'Share the text'),
+                  subtitle: t('hadith.shareTextHelp'),
+                  onPress: () => shareAsText(),
+                },
+                {
+                  id: 'image',
+                  title: t('quran.shareAsImage', 'Share as image'),
+                  subtitle: t('hadith.shareImageHelp'),
+                  onPress: () => sharePicture(),
+                },
+              ]}
+            />
           ) : null}
 
           <NoteEditor

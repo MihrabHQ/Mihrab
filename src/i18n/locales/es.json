@@ -3523,7 +3523,9 @@
     },
     "commentary": {
       "jami": "Comentario de Ibn Rayab (árabe)"
-    }
+    },
+    "shareTextHelp": "El hadiz, su traducción y su fuente",
+    "shareImageHelp": "Una tarjeta con el hadiz"
   },
   "crash": {
     "offerTitle": "Mihrab se cerró inesperadamente",
