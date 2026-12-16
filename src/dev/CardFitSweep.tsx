@@ -131,7 +131,7 @@ export function CardFitSweep({ route }: Props) {
       console.log(`FITSWEEP start ${pass} ${all.length}`);
       setI(0);
     })().catch(e => console.log(`FITSWEEP failed ${String(e)}`));
-  }, [all, pass]);
+  }, [all, pass, path]);
 
   // Each case: its text, then a fresh probe. A case already measured is
   // skipped: Fast Refresh re-runs the effects when a file the sweep uses

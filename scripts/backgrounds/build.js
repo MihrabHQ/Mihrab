@@ -362,7 +362,6 @@ async function build() {
   const std = manifest.filter(m => m.tier === 'standard');
   const lines = [
     '// Written by scripts/backgrounds/build.js; do not edit. Metro needs literal paths.',
-    '/* eslint-disable */',
     'export const THUMBS: Record<string, number> = {',
     ...manifest.map(m => `  '${m.id}': require('../../assets/backgrounds/thumbs/${m.id}.webp'),`),
     '};',

@@ -1,5 +1,4 @@
 // Written by scripts/backgrounds/build.js; do not edit. Metro needs literal paths.
-/* eslint-disable */
 export const THUMBS: Record<string, number> = {
   'c-153507035': require('../../assets/backgrounds/thumbs/c-153507035.webp'),
   'c-153507047': require('../../assets/backgrounds/thumbs/c-153507047.webp'),
