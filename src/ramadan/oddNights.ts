@@ -54,7 +54,8 @@ export function ramadanRowsOnToday(
   oddAlertOn: boolean,
 ): { question: number; countdown: boolean; night: boolean } {
   return {
-    question: (r.question ? 1 : 0) + (oddNightAskDue(r, oddAlertOn, []) ? 1 : 0),
+    // The Ramadan question is a notice over the page, not a row of it.
+    question: oddNightAskDue(r, oddAlertOn, []) ? 1 : 0,
     countdown: r.ramadanIslamicDay && r.phase !== 'pending-end',
     night: oddNightNumber(r) != null,
   };

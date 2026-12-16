@@ -140,16 +140,17 @@ describe('HomeScreen integration (tasks #45–#47)', () => {
 
 describe("Ramadan on the phone's Today is rows of the page, not a card on it", () => {
   const CARD = fs.readFileSync(path.join(SRC, 'home', 'RamadanCountdownCard.tsx'), 'utf-8');
-  const ROW = fs.readFileSync(path.join(SRC, 'home', 'RamadanQuestionRow.tsx'), 'utf-8');
 
   test('the phone page asks for the bare rows; the dashboard and the book keep the cards', () => {
     expect(HOME).toMatch(/ramadanRows\(fullBleed\)/);
     expect(HOME).toMatch(/const ramadanCard = ramadanRows\(false\)/);
-    expect(HOME).toMatch(/<RamadanQuestionRow bare=\{bare\}/);
+    // The question is no row of the page: a notice over it (ramadanNote).
+    expect(fs.existsSync(path.join(SRC, 'home', 'RamadanQuestionRow.tsx'))).toBe(false);
+    expect(HOME).not.toMatch(/RamadanQuestionRow/);
   });
 
   test('both draw the row edge to edge under a hairline, at the prayer rows\' inset', () => {
-    for (const src of [CARD, ROW]) {
+    for (const src of [CARD]) {
       expect(src).toMatch(/marginHorizontal: -HOME_SCREEN_PADDING/);
       expect(src).toMatch(/borderTopWidth: StyleSheet\.hairlineWidth/);
       expect(src).toMatch(/paddingHorizontal: HOME_SCREEN_PADDING \+ SPACING\.sm/);

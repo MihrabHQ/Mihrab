@@ -132,7 +132,8 @@ describe('the wiring', () => {
   it('puts the lead before the prayer on the caption, and the rows in the sheet', () => {
     expect(read('src/screens/home/HeroToday.tsx')).toContain('captionLead?.[target.name]');
     const home = read('src/screens/HomeScreen.tsx');
-    expect(home).toContain('onMinimalFooterPress = () => requestRamadanAsk()');
+    // The question is a notice over the page now, on Minimal as on the full page.
+    expect(home).not.toContain('onMinimalFooterPress');
     expect(home).toMatch(/timesSheetExtra=\{\s*minimal/);
   });
   it.each('en sv ar bn de es fr hi id ru tr ur zh'.split(' '))('has "Imsak" in %s, the word the setting uses', l => {

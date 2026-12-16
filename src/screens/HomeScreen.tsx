@@ -76,7 +76,7 @@ import { minimalRamadan } from '../ramadan/minimalRamadan';
 import { usePracticeHistory } from '../practice/practiceStore';
 import { fastStateOf, findFastEntry } from '../fasting/fasting';
 import { fastExcusedFn } from '../excused/excusedRamadan';
-import { requestRamadanAsk } from '../ramadan/askRequest';
+import { onRamadanAskRequest, ramadanAskRequested, takeRamadanAskRequest } from '../ramadan/askRequest';
 import { ramadanToday } from '../ramadan/ramadanYear';
 import { combineLocalDateAndTime as ramadanClockAt, eventAt as ramadanEventAt, startOfLocalDay as ramadanDayStart } from '../utils/prayerTimes';
 import { ramadanRows as ramadanRowsInForce } from '../ramadan/ramadanSettings';
@@ -116,7 +116,9 @@ import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
 import { IqamahRow } from './home/IqamahRow';
 import { OddNightRows } from './home/OddNightRows';
-import { RamadanQuestionRow } from './home/RamadanQuestionRow';
+import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
+import { useRamadanQuestion } from './ramadan/useRamadanQuestion';
+import { announcedSentence } from '../ramadan/announcedSentence';
 import { EidScreenHost } from './ramadan/EidScreen';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
 import { HOME_SCREEN_PADDING } from './home/tokens';
@@ -609,25 +611,6 @@ export function HomeScreen() {
     if (freshness.status === 'ok') bringBackNotice('location');
   }, [freshness.status]);
   const retryLocation = useCallback(() => retry(true), [retry]);
-  const hasBanner =
-    locationNote != null ||
-    (state.phase === 'ready' && state.usingLocalFallback === true) ||
-    exactAlarmDenied ||
-    notifPermDenied ||
-    fullScreenBlocked ||
-    timezoneShift != null ||
-    methodNote != null ||
-    zoneNote != null;
-  /**
-   * On the phone the notices are cards OVER the page, under the status
-   * bar (PermissionBanners, `floating`): the sky stays under the bar and
-   * nothing on the page moves for them. In the column above the hero —
-   * where they still stand on a dashboard, a desktop window and a folded
-   * book, which have the room — a notice pushed the whole page down by
-   * its height.
-   */
-  const floatBanners = !isDashboard && !desktopLayout && !isRoomy && !book;
-  const bannerInFlow = hasBanner && !floatBanners;
   const [nextInfoState, setNextInfo] = useState<{ name: string; at: Date } | null>(
     null,
   );
@@ -659,17 +642,6 @@ export function HomeScreen() {
         listener: tabBarScroll.onScroll,
       }),
     [scrollY, tabBarScroll.onScroll],
-  );
-  // The hero's lines fade as they come up under the status bar — only
-  // where the hero runs under it: the phone's full-bleed page, with no
-  // notice in the flow above it (the conditions `HomeStatusBand` has).
-  const barFade = useMemo(
-    () =>
-      !isDashboard && !desktopLayout && !bannerInFlow && insets.top > 0
-        ? { scrollY, insetTop: insets.top }
-        : null,
-    // `desktopLayout` is a module constant: it never changes, so it is no input.
-    [isDashboard, bannerInFlow, insets.top, scrollY],
   );
   // Focus + foreground; see the watchdog effect below and useIsActive.
   const homeActive = useIsActive();
@@ -1033,6 +1005,70 @@ export function HomeScreen() {
         : undefined,
     };
   }, [state, view]);
+  /**
+   * RAMADAN'S QUESTION, AS A NOTICE (PermissionBanners, `ramadanNote`):
+   * asked once for the page, its sheet drawn here, and opened by the
+   * notice's button or by a tapped question notification (`askRequest`).
+   */
+  const ramadanQ = useRamadanQuestion(phoneView?.today ?? (state.phase === 'ready' ? state.today : undefined));
+  const { askable: ramadanAskable, open: openRamadanQuestion } = ramadanQ;
+  useEffect(() => {
+    if (!ramadanAskable) return undefined;
+    const take = () => {
+      if (ramadanAskRequested() && takeRamadanAskRequest()) openRamadanQuestion();
+    };
+    take();
+    return onRamadanAskRequest(take);
+  }, [ramadanAskable, openRamadanQuestion]);
+  const ramadanNote = ramadanQ.question
+    ? {
+        text:
+          ramadanQ.question.kind === 'start'
+            ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
+            : t('ramadan.askEndTitle', 'Eid, or the 30th day?'),
+        action: t('ramadan.rowAnswer', 'Answer'),
+        onAction: openRamadanQuestion,
+        question: true,
+      }
+    : ramadanQ.announced
+      ? {
+          text: announcedSentence(ramadanQ.announced, t, i18n.language),
+          action: t('ramadan.announcedChange', 'Change'),
+          onAction: openRamadanQuestion,
+          question: false,
+        }
+      : null;
+  const hasBanner =
+    locationNote != null ||
+    (state.phase === 'ready' && state.usingLocalFallback === true) ||
+    exactAlarmDenied ||
+    notifPermDenied ||
+    fullScreenBlocked ||
+    timezoneShift != null ||
+    methodNote != null ||
+    zoneNote != null ||
+    ramadanNote != null;
+  /**
+   * On the phone the notices are cards OVER the page, under the status
+   * bar (PermissionBanners, `floating`): the sky stays under the bar and
+   * nothing on the page moves for them. In the column above the hero —
+   * where they still stand on a dashboard, a desktop window and a folded
+   * book, which have the room — a notice pushed the whole page down by
+   * its height.
+   */
+  const floatBanners = !isDashboard && !desktopLayout && !isRoomy && !book;
+  const bannerInFlow = hasBanner && !floatBanners;
+  // The hero's lines fade as they come up under the status bar — only
+  // where the hero runs under it: the phone's full-bleed page, with no
+  // notice in the flow above it (the conditions `HomeStatusBand` has).
+  const barFade = useMemo(
+    () =>
+      !isDashboard && !desktopLayout && !bannerInFlow && insets.top > 0
+        ? { scrollY, insetTop: insets.top }
+        : null,
+    // `desktopLayout` is a module constant: it never changes, so it is no input.
+    [isDashboard, bannerInFlow, insets.top, scrollY],
+  );
 
   const loadedDateKeyRef = useRef<string | null>(null);
   const loadedTzOffsetRef = useRef<number | null>(null);
@@ -2065,20 +2101,11 @@ export function HomeScreen() {
     }
   }
   let minimalCaptionLead: Record<string, string | undefined> | undefined;
-  let onMinimalFooterPress: (() => void) | undefined;
   if (minimal) {
-    const { night, question } = ramadanOnMinimal;
+    const { night } = ramadanOnMinimal;
     minimalCaptionLead = heroLead;
-    if (question) {
-      // The one evening the footer is a door: it asks, and a tap answers.
-      minimalFooter = `${
-        question === 'start'
-          ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
-          : t('ramadan.askEndTitle', 'Eid, or the 30th day?')
-      } · ${t('ramadan.rowAnswer', 'Answer')}`;
-      // Not the function itself: a press hands its event over as `now`.
-      onMinimalFooterPress = () => requestRamadanAsk();
-    } else if (night != null) {
+    // The question is a notice over the page now (`ramadanNote`).
+    if (night != null) {
       minimalFooter = [
         cityOf(locationLabel),
         `★ ${t('ramadan.nightOf', { night, defaultValue: 'Night {{night}} of Ramadan' })}`,
@@ -2254,6 +2281,7 @@ export function HomeScreen() {
         methodNote,
         zoneNote,
         locationNote,
+        ramadanNote,
       }) && !floatBanners ? (
         <View
           style={
@@ -2274,6 +2302,7 @@ export function HomeScreen() {
             onDismissZoneNote={dismissZoneNote}
             locationNote={locationNote}
             onRetryLocation={retryLocation}
+            ramadanNote={ramadanNote}
             onDismissTimezoneShift={() => {
               // Both halves: the module stops offering it to the next load,
               // and this screen stops drawing it now.
@@ -2319,7 +2348,6 @@ export function HomeScreen() {
             onOpenSettings={handleOpenSettings}
             minimal={minimal}
             footer={minimalFooter}
-            onFooterPress={onMinimalFooterPress}
             captionLead={minimal ? minimalCaptionLead : heroLead}
             suhoorEndsAt={suhoorEndsAt}
             timesSheetExtra={
@@ -2335,7 +2363,6 @@ export function HomeScreen() {
                         baseDate={state.baseDate}
                         dayClock={state.clock}
                       />
-                      <RamadanQuestionRow bare today={phoneView?.today ?? state.today} />
                       <OddNightRows bare today={phoneView?.today ?? state.today} />
                       <RamadanCountdownCard
                         today={phoneView?.today ?? state.today}
@@ -2399,7 +2426,6 @@ export function HomeScreen() {
               baseDate={state.baseDate}
               dayClock={state.clock}
             />
-            <RamadanQuestionRow bare={bare} today={phoneView?.today ?? state.today} />
             {/* The odd nights: the offer of the reminder as the last ten
                 approach, and the night itself from its Maghrib. */}
             <OddNightRows bare={bare} today={phoneView?.today ?? state.today} />
@@ -2534,13 +2560,7 @@ export function HomeScreen() {
               {/* Minimal: the page is the hero; the Quran door is on its
                   own tab, and Ramadan's countdown waits for the full page. */}
               {minimal ? null : quranShortcut}
-              {/* Minimal has no Ramadan card, but a tapped question notice
-                  must still open its sheet (`sheetOnly`). */}
-              {minimal ? (
-                <RamadanQuestionRow sheetOnly today={phoneView?.today ?? state.today} />
-              ) : (
-                ramadanRows(fullBleed)
-              )}
+              {minimal ? null : ramadanRows(fullBleed)}
             </View>
           </>
         );
@@ -2629,6 +2649,7 @@ export function HomeScreen() {
           onDismissZoneNote={dismissZoneNote}
           locationNote={locationNote}
           onRetryLocation={retryLocation}
+          ramadanNote={ramadanNote}
           onDismissTimezoneShift={() => {
             clearTimezoneShiftNotice();
             setTzNoticeDismissedAt(timezoneShift?.at ?? Date.now());
@@ -2636,6 +2657,8 @@ export function HomeScreen() {
         />
       </View>
     ) : null}
+    {/* Ramadan's question, opened from its notice (`ramadanNote`). */}
+    <RamadanChoiceSheet {...ramadanQ.sheet} />
     {/* Draws nothing but on the days of Eid, once (T9) — in every layout. */}
     <EidScreenHost />
     </View>

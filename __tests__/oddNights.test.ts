@@ -136,6 +136,7 @@ describe("Ramadan's rows are in Today's budget", () => {
 
   test('which rows are showing, by the rows’ own conditions', () => {
     expect(ramadanRowsOnToday(at(15, 12), false)).toEqual({ question: 0, countdown: true, night: false });
+    // The odd-night reminder's offer; Ramadan's own question is a notice, not a row.
     expect(ramadanRowsOnToday(at(19, 12), false)).toEqual({ question: 1, countdown: true, night: false });
     expect(ramadanRowsOnToday(at(19, 12), true)).toEqual({ question: 0, countdown: true, night: false });
     expect(ramadanRowsOnToday(at(20, 21), false)).toEqual({ question: 0, countdown: true, night: true });

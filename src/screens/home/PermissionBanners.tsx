@@ -83,6 +83,19 @@ type PermissionBannersProps = {
   locationNote?: string | null;
   onRetryLocation?: () => void;
   /**
+   * Ramadan's question, when the month's start or end is undecided — "Has
+   * Ramadan been announced?" from Maghrib the evening before, "Eid, or the
+   * 30th day?" from Maghrib on the 29th and the day after. It was a row
+   * of the page under the times, easy to scroll past on the one evening
+   * it mattered. Here it is a notice with no close: its button is the
+   * answer, and it goes when it is answered or its moment passes.
+   *
+   * After an announcement the user follows, the same place says what was
+   * announced, with Change; that one is news, not a question, and can be
+   * put away.
+   */
+  ramadanNote?: { text: string; action: string; onAction: () => void; question: boolean } | null;
+  /**
    * The status bar's height, when these are the first thing on a page
    * that runs to the top edge of the screen — the phone's Today.
    *
@@ -129,9 +142,11 @@ export function permissionBannersShown(p: {
   methodNote?: unknown;
   zoneNote?: unknown;
   locationNote?: unknown;
+  ramadanNote?: unknown;
 }): boolean {
   return Boolean(
     p.locationNote ||
+      p.ramadanNote ||
       p.usingLocalFallback ||
       p.exactAlarmDenied ||
       p.notifPermDenied ||
@@ -156,6 +171,7 @@ function PermissionBannersImpl({
   onDismissZoneNote,
   locationNote,
   onRetryLocation,
+  ramadanNote,
   topInset = 0,
   floating = false,
 }: PermissionBannersProps) {
@@ -196,6 +212,7 @@ function PermissionBannersImpl({
       methodNote,
       zoneNote,
       locationNote,
+      ramadanNote,
     })
   ) {
     return null;
@@ -238,6 +255,17 @@ function PermissionBannersImpl({
   const notices: Notice[] = [];
   if (locationNote && !away('location')) {
     notices.push({ key: 'location', text: locationNote, action: t('common.retry'), onAction: onRetryLocation, closable: true });
+  }
+  // Second: a question only the reader can answer, and one evening long.
+  // No close on the question — answering is the way it goes.
+  if (ramadanNote && !(ramadanNote.question === false && away('ramadanAnnounced'))) {
+    notices.push({
+      key: ramadanNote.question ? 'ramadanQuestion' : 'ramadanAnnounced',
+      text: ramadanNote.text,
+      action: ramadanNote.action,
+      onAction: ramadanNote.onAction,
+      closable: !ramadanNote.question,
+    });
   }
   if (timezoneShift) {
     notices.push({
