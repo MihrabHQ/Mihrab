@@ -3990,6 +3990,8 @@
     "videoFailed": "Video tidak dapat dibuat. Coba lagi.",
     "photoNotDownloaded": "belum diunduh",
     "photoOfferTitle": "Unduh lebih banyak latar?",
-    "photoOfferBody": "Foto ini datang bersama {{count}} foto lain ({{size}}), diunduh dari GitHub milik Mihrab. Anda dapat menghapusnya di Pengaturan → Unduhan."
+    "photoOfferBody": "Foto ini datang bersama {{count}} foto lain ({{size}}), diunduh dari GitHub milik Mihrab. Anda dapat menghapusnya di Pengaturan → Unduhan.",
+    "shapeTooLong": "Terlalu panjang untuk {{shapes}}.",
+    "splitAyat": "Terlalu panjang untuk satu kartu dalam bentuk apa pun, jadi dibagi menjadi dua kartu di antara ayat."
   }
 }

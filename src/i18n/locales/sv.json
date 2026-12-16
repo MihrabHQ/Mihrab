@@ -3990,6 +3990,8 @@
     "videoFailed": "Videon kunde inte skapas. Försök igen.",
     "photoNotDownloaded": "inte nedladdad",
     "photoOfferTitle": "Ladda ner fler bakgrunder?",
-    "photoOfferBody": "Fotot kommer med {{count}} andra ({{size}}), nedladdade från Mihrabs eget GitHub. Du kan ta bort dem under Inställningar → Nedladdningar."
+    "photoOfferBody": "Fotot kommer med {{count}} andra ({{size}}), nedladdade från Mihrabs eget GitHub. Du kan ta bort dem under Inställningar → Nedladdningar.",
+    "shapeTooLong": "För lång för {{shapes}}.",
+    "splitAyat": "För lång för ett kort i alla format, så den delas på två kort, mellan verserna."
   }
 }

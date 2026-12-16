@@ -3993,6 +3993,8 @@
     "videoFailed": "No se pudo crear el vídeo. Inténtalo de nuevo.",
     "photoNotDownloaded": "sin descargar",
     "photoOfferTitle": "¿Descargar más fondos?",
-    "photoOfferBody": "Esta foto viene con otras {{count}} ({{size}}), descargadas del GitHub de Mihrab. Puedes borrarlas en Ajustes → Descargas."
+    "photoOfferBody": "Esta foto viene con otras {{count}} ({{size}}), descargadas del GitHub de Mihrab. Puedes borrarlas en Ajustes → Descargas.",
+    "shapeTooLong": "Demasiado largo para {{shapes}}.",
+    "splitAyat": "Es demasiado largo para una tarjeta en cualquier formato, así que va en dos, divididas entre aleyas."
   }
 }

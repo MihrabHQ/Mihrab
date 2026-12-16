@@ -3990,6 +3990,8 @@
     "videoFailed": "Video oluşturulamadı. Tekrar deneyin.",
     "photoNotDownloaded": "indirilmedi",
     "photoOfferTitle": "Daha fazla arka plan indirilsin mi?",
-    "photoOfferBody": "Bu fotoğraf {{count}} fotoğrafla birlikte ({{size}}) Mihrab’ın kendi GitHub’ından indirilir. Ayarlar → İndirilenler’den silebilirsiniz."
+    "photoOfferBody": "Bu fotoğraf {{count}} fotoğrafla birlikte ({{size}}) Mihrab’ın kendi GitHub’ından indirilir. Ayarlar → İndirilenler’den silebilirsiniz.",
+    "shapeTooLong": "{{shapes}} için fazla uzun.",
+    "splitAyat": "Hiçbir biçimde tek karta sığmıyor; ayetler arasından bölünerek iki karta yerleştirildi."
   }
 }

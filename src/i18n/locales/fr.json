@@ -3993,6 +3993,8 @@
     "videoFailed": "Impossible de créer la vidéo. Réessayez.",
     "photoNotDownloaded": "non téléchargée",
     "photoOfferTitle": "Télécharger plus d’arrière-plans ?",
-    "photoOfferBody": "Cette photo est livrée avec {{count}} autres ({{size}}), téléchargées depuis le GitHub de Mihrab. Vous pouvez les supprimer dans Réglages → Téléchargements."
+    "photoOfferBody": "Cette photo est livrée avec {{count}} autres ({{size}}), téléchargées depuis le GitHub de Mihrab. Vous pouvez les supprimer dans Réglages → Téléchargements.",
+    "shapeTooLong": "Trop long pour {{shapes}}.",
+    "splitAyat": "Trop long pour une seule carte quel que soit le format : il tient sur deux cartes, coupé entre les versets."
   }
 }

@@ -3990,6 +3990,8 @@
     "videoFailed": "Das Video konnte nicht erstellt werden. Versuche es erneut.",
     "photoNotDownloaded": "nicht geladen",
     "photoOfferTitle": "Weitere Hintergründe laden?",
-    "photoOfferBody": "Dieses Foto kommt mit {{count}} weiteren ({{size}}), geladen von Mihrabs eigenem GitHub. Du kannst sie unter Einstellungen → Downloads löschen."
+    "photoOfferBody": "Dieses Foto kommt mit {{count}} weiteren ({{size}}), geladen von Mihrabs eigenem GitHub. Du kannst sie unter Einstellungen → Downloads löschen.",
+    "shapeTooLong": "Zu lang für {{shapes}}.",
+    "splitAyat": "In keinem Format passt es auf eine Karte, daher steht es auf zwei Karten, zwischen den Versen geteilt."
   }
 }

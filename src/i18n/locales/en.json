@@ -3990,6 +3990,8 @@
     "videoFailed": "Couldn’t make the video. Try again.",
     "photoNotDownloaded": "not downloaded",
     "photoOfferTitle": "Download more backgrounds?",
-    "photoOfferBody": "This photo comes with {{count}} others ({{size}}), downloaded from Mihrab’s own GitHub. You can delete them in Settings → Downloads."
+    "photoOfferBody": "This photo comes with {{count}} others ({{size}}), downloaded from Mihrab’s own GitHub. You can delete them in Settings → Downloads.",
+    "shapeTooLong": "Too long for {{shapes}}.",
+    "splitAyat": "Too long for one card in any shape, so it is on two cards, divided between ayat."
   }
 }

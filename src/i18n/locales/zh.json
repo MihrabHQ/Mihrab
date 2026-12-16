@@ -3990,6 +3990,8 @@
     "videoFailed": "无法生成视频，请重试。",
     "photoNotDownloaded": "未下载",
     "photoOfferTitle": "下载更多背景？",
-    "photoOfferBody": "此照片与另外 {{count}} 张（{{size}}）一起从 Mihrab 自己的 GitHub 下载。可在 设置 → 下载 中删除。"
+    "photoOfferBody": "此照片与另外 {{count}} 张（{{size}}）一起从 Mihrab 自己的 GitHub 下载。可在 设置 → 下载 中删除。",
+    "shapeTooLong": "内容过长，无法放入 {{shapes}}。",
+    "splitAyat": "任何尺寸都放不进一张卡片，因此在经文之间分成两张卡片。"
   }
 }

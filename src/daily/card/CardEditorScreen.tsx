@@ -63,6 +63,8 @@ import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, t
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
+import { shapeFor, smallerType, splitPoint } from './shapes';
+import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { CloudDownloadIcon } from '../../theme/icons';
 import { formatBytes } from '../../quran/downloadsUi';
@@ -175,7 +177,13 @@ export function CardEditorScreen({ route }: Props) {
   );
 
   // ── The format and the preview's size ───────────────────────────────
-  const format: CardFormat = choices.format === 'auto' ? (screen.isWide && screen.isLandscape ? '16:9' : '9:16') : choices.format;
+  const wanted: CardFormat = choices.format === 'auto' ? (screen.isWide && screen.isLandscape ? '16:9' : '9:16') : choices.format;
+  // The shapes this card's text was found too long for (shapes.ts): kept
+  // for this text only, and never saved — the next card asks again.
+  const textKey = useMemo(() => (content ? JSON.stringify([content.arabic, content.translation, content.tafsir]) : ''), [content]);
+  const [tooLongIn, setTooLongIn] = useState<{ key: string; formats: CardFormat[] }>({ key: '', formats: [] });
+  const tooLongNow = tooLongIn.key === textKey ? tooLongIn.formats : [];
+  const { format, noShapeFits } = shapeFor(wanted, tooLongNow);
   const fmt = CARD_FORMATS[format];
   const wide = screen.isWide || screen.isLandscape;
   // The page's own size, as laid out (see LAYOUT above).
@@ -195,7 +203,56 @@ export function CardEditorScreen({ route }: Props) {
   // out at its own size would not show the file's line breaks.
   const layout = exportLayout(fmt);
   const fit = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: content ?? { arabic: [], arabicFont: null, credits: [] } });
-  const pages = content && fit.result ? pagesOf(content, fit.result) : [];
+  useEffect(() => {
+    if (fit.result?.kind !== 'tooLong' || !textKey) return;
+    setTooLongIn(prev => {
+      const cur = prev.key === textKey ? prev.formats : [];
+      return cur.includes(format) ? prev : { key: textKey, formats: [...cur, format] };
+    });
+  }, [fit.result, format, textKey]);
+
+  // No shape holds it: two cards, split between ayat, in the shape asked
+  // for (shapes.ts). Not with the tafsir on, which pages on its own.
+  const splitAt = noShapeFits && subject.kind === 'ayah' && !choices.tafsir && content ? splitPoint(content.arabic) : null;
+  const [partBases, setPartBases] = useState<{ key: string; a: CardBase; b: CardBase } | null>(null);
+  const partKey = splitAt != null ? `${textKey}|${splitAt}` : '';
+  const partSubjects = useMemo((): [CardSubject, CardSubject] | null => {
+    if (splitAt == null || subject.kind !== 'ayah') return null;
+    return [
+      { ...subject, to: splitAt - 1 },
+      { ...subject, from: splitAt },
+    ];
+  }, [splitAt, subject]);
+  useEffect(() => {
+    if (!partSubjects || !partKey) return;
+    let live = true;
+    const opts = { riwayah, translationId: editionId, tafsir: tafsirEdition, language: lang };
+    void Promise.all([loadCardBase(partSubjects[0], opts), loadCardBase(partSubjects[1], opts)])
+      .then(([a, b]) => {
+        if (live && a && b) setPartBases({ key: partKey, a, b });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [partSubjects, partKey, riwayah, editionId, tafsirEdition, lang]);
+  const parts = useMemo((): [CardContent, CardContent] | null => {
+    if (!partSubjects || !partBases || partBases.key !== partKey) return null;
+    const opts = { translation: choices.translation, tafsir: false, translationId: editionId, tafsirEdition, language: lang };
+    return [composeCard(partSubjects[0], partBases.a, opts), composeCard(partSubjects[1], partBases.b, opts)];
+  }, [partSubjects, partBases, partKey, choices.translation, editionId, tafsirEdition, lang]);
+  const EMPTY: CardContent = { arabic: [], arabicFont: null, credits: [] };
+  const fitA = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[0] ?? EMPTY });
+  const fitB = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[1] ?? EMPTY });
+  const split = splitAt != null;
+  const result: FitResult | null = split
+    ? parts && fitA.result && fitB.result
+      ? fitA.result.kind === 'one' && fitB.result.kind === 'one'
+        ? { kind: 'one', type: smallerType(fitA.result.type, fitB.result.type) }
+        : { kind: 'tooLong' }
+      : null
+    : fit.result;
+  const pages = split ? (parts && result?.kind === 'one' ? parts : []) : content && result ? pagesOf(content, result) : [];
   const [page, setPage] = useState(0);
   useEffect(() => setPage(0), [pages.length, format]);
   const shown = pages[Math.min(page, pages.length - 1)];
@@ -276,7 +333,7 @@ export function CardEditorScreen({ route }: Props) {
   const [job, setJob] = useState<ExportJob | null>(null);
   const [exportNote, setExportNote] = useState<string | null>(null);
   const startExport = (action: 'share' | 'save') => {
-    if (!content || !fit.result || fit.result.kind === 'tooLong' || job) return;
+    if (!content || !result || result.kind === 'tooLong' || job) return;
     const stem =
       subject.kind === 'ayah'
         ? `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`
@@ -291,7 +348,7 @@ export function CardEditorScreen({ route }: Props) {
       dim: choices.dim,
       blur: bg.kind === 'photo' ? choices.blur : 0,
       tone: choices.tone,
-      type: fit.result.type,
+      type: result.type,
       accent,
       sharedText: sharedText({ arabic, translation: content.translation?.text, tafsir: content.tafsir?.text, credits: content.credits }),
       stem,
@@ -302,7 +359,7 @@ export function CardEditorScreen({ route }: Props) {
   // once, when the fit is ready, for headless checks on a simulator.
   const autoExport = __DEV__ ? route.params.autoExport : undefined;
   const autoRan = useRef(false);
-  const ready = !!content && !!fit.result && fit.result.kind !== 'tooLong';
+  const ready = !!content && !!result && result.kind !== 'tooLong';
   useEffect(() => {
     if (!autoExport || autoRan.current || !ready) return;
     autoRan.current = true;
@@ -326,7 +383,7 @@ export function CardEditorScreen({ route }: Props) {
   const [videoJob, setVideoJob] = useState<VideoJob | null>(null);
   const [videoBusy, setVideoBusy] = useState(false);
   const startVideo = async (action: 'share' | 'save') => {
-    if (subject.kind !== 'ayah' || !reciter || !content || !fit.result || fit.result.kind === 'tooLong' || videoBusy || job) return;
+    if (subject.kind !== 'ayah' || !reciter || !content || !result || result.kind === 'tooLong' || videoBusy || job) return;
     setVideoBusy(true);
     try {
       setExportNote(t('dailyCard.videoAudio', { done: 0, of: '…' }));
@@ -366,7 +423,7 @@ export function CardEditorScreen({ route }: Props) {
         inks: toned.inks,
         shadow: tone?.shadow,
         block: toned.block,
-        type: fit.result.type,
+        type: result.type,
         accent,
         highlight: light ? '#F2CC6B' : '#8A5A00',
         sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
@@ -410,6 +467,8 @@ export function CardEditorScreen({ route }: Props) {
   const preview = (
     <View style={[styles.preview, { width: wide ? undefined : pageW }]}>
       {fit.measurer}
+      {split ? fitA.measurer : null}
+      {split ? fitB.measurer : null}
       {shown ? (
         <ScaledCard width={cardW} height={cardH} layout={layout}>
         <CardView
@@ -425,7 +484,7 @@ export function CardEditorScreen({ route }: Props) {
           style={choices.style}
           accent={accent}
           content={shown}
-          type={fit.result && fit.result.kind !== 'tooLong' ? fit.result.type : undefined}
+          type={result && result.kind !== 'tooLong' ? result.type : undefined}
           block={toned.block}
           onBlocks={toned.onBlocks}
         />
@@ -443,24 +502,25 @@ export function CardEditorScreen({ route }: Props) {
           </Text>
         </View>
       ) : null}
-      {fit.result?.kind === 'tooLong' ? <Text style={[styles.note, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
-      {fit.result?.kind === 'tafsirTooLong' ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.tafsirTooLong')}</Text> : null}
+      {result?.kind === 'tooLong' ? <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
+      {split && result?.kind === 'one' ? <Text style={[styles.note, styles.previewNote, { color: palette.mutedSolid }]}>{t('dailyCard.splitAyat')}</Text> : null}
+      {result?.kind === 'tafsirTooLong' ? <Text style={[styles.note, styles.previewNote, { color: palette.mutedSolid }]}>{t('dailyCard.tafsirTooLong')}</Text> : null}
       {base?.missing ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.riwayahMissing')}</Text> : null}
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
-          disabled={!!job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+          disabled={!!job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
           onPress={() => (videoOn ? void startVideo('share') : startExport('share'))}
-          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
+          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
         >
           <Text style={{ color: palette.onAccent, fontWeight: '600' }}>{t('dailyCard.share')}</Text>
         </Pressable>
         {(videoOn ? canSaveVideoToGallery : canSaveToGallery) ? (
           <Pressable
             accessibilityRole="button"
-            disabled={!!job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+            disabled={!!job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
             onPress={() => (videoOn ? void startVideo('save') : startExport('save'))}
-            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || videoBusy || !fit.result || fit.result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
+            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
           >
             <Text style={{ color: palette.text, fontWeight: '600' }}>{t('dailyCard.saveToGallery')}</Text>
           </Pressable>
@@ -495,7 +555,20 @@ export function CardEditorScreen({ route }: Props) {
       ) : null}
 
       {label('dailyCard.format')}
-      <View style={styles.row}>{FORMATS.map(f => chip(format === f, f, () => setChoices({ format: f })))}</View>
+      <View style={styles.row}>
+        {FORMATS.map(f => {
+          // A shape this text is too long for is shown but cannot be chosen.
+          const out = !noShapeFits && tooLongNow.includes(f);
+          return (
+            <View key={f} style={out ? styles.shapeOut : null} accessibilityElementsHidden={out} importantForAccessibility={out ? 'no-hide-descendants' : 'auto'}>
+              {chip(format === f, f, () => (out ? undefined : setChoices({ format: f })))}
+            </View>
+          );
+        })}
+      </View>
+      {!noShapeFits && tooLongNow.length ? (
+        <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.shapeTooLong', { shapes: tooLongNow.join(', ') })}</Text>
+      ) : null}
 
       {label('dailyCard.style')}
       <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices({ style: st }), st))}</View>
@@ -664,6 +737,8 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1 },
   thumb: { width: 48, height: 82, borderWidth: 2, borderRadius: 6, overflow: 'hidden' },
   photoThumb: { width: 44, height: 78 },
+  shapeOut: { opacity: 0.35 },
+  previewNote: { paddingHorizontal: 16, textAlign: 'center' },
   photoMissing: { opacity: 0.5 },
   cloud: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   pager: { flexDirection: 'row', gap: 6, alignItems: 'center' },
