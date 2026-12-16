@@ -341,9 +341,12 @@ suit the cards: calm ones, moving ones, and Islamic-inspired ones.
   as undecided; like every other picture, one is built only when `keep` is
   set. The first 21 were kept as Standard on Hassan's instruction to add
   them, and are his to drop on the review sheet.
-- They add 5.2 MB to the app, which takes Standard past the budget in
-  §2.4 (14.4 MB of backgrounds in the app in all). Moving some to Extended
-  is one decision on the sheet.
+- **They are the only pictures in the app** (decided 2026-12-16, to save
+  space). The 17 photographs that were Standard moved to Extended, so
+  Standard is the drawn backgrounds of §2.4 and these 21: 6.1 MB in the
+  app with every tier's thumbnails, where it was 14.4 MB. Extended is 66
+  photographs and Full 123 more. The editor opens on one of these, and
+  lists what is on the phone before what is still to download.
 
 ### 2.4 Three download tiers
 
