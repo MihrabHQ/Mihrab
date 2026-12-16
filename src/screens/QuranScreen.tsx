@@ -28,6 +28,7 @@ import {
   type NativeSyntheticEvent,
   type ScrollViewInstance,
   Pressable,
+  Share,
   StyleSheet,
   Switch,
   Text,
@@ -54,6 +55,9 @@ import { warmMushafLayout } from '../quran/mushafLayout';
 import { RIWAYAT, resolveRiwayah } from '../quran/riwayat';
 import { DAILY_CARDS } from '../config/features';
 import { dailyAyahCardSubject } from '../daily/entry';
+import { ChoiceSheet } from '../components/ui/ChoiceSheet';
+import { ShareAyahRangeSheet } from '../quran/mushaf/ShareAyahRangeSheet';
+import { ayahShareText, ayahWithTafsirShareText } from '../share/shareText';
 import { findSurah, loadSurah, SURAHS, type SurahIndex } from '../quran/quran';
 import { getAyahTranslation } from '../quran/translations';
 import { useActiveEdition } from '../quran/useActiveEdition';
@@ -397,6 +401,37 @@ function QuranScreenPage() {
       cancelled = true;
     };
   }, [votdOn, votdMode, votdRef, i18n.language, quran.prefs.tafsirEditionId]);
+
+  // ── Sharing the ayah of the day, as the reader shares an ayah ───────
+  const [votdShareOpen, setVotdShareOpen] = useState(false);
+  const [votdRangeOpen, setVotdRangeOpen] = useState(false);
+  const votdReference = `${votdSurah?.romanized ?? ''} ${votdRef.surah}:${votdRef.ayah}`;
+  const votdTafsirEdition = resolveTafsirEdition(quran.prefs.tafsirEditionId, (i18n.language || 'en').slice(0, 2));
+  const shareVotdText = async () => {
+    // Fetched if the card has not shown it yet: a message sent with the
+    // translation missing cannot be corrected (the reader's rule).
+    const translation = votdTranslation || (await getAyahTranslation(edition, votdRef.surah, votdRef.ayah).catch(() => ''));
+    try {
+      await Share.share({ message: ayahShareText({ arabic: votdArabic, translation, reference: votdReference }) });
+    } catch {
+      /* cancelled */
+    }
+  };
+  const shareVotdWithTafsir = async () => {
+    const ed = votdTafsirEdition;
+    const text = ed ? votdTafsir ?? (await loadTafsir(ed.id, votdRef.surah, votdRef.ayah).catch(() => null)) : null;
+    if (!ed || !text) {
+      // Nothing to send: open the ayah's tafsir in the reader, where its own
+      // loader and empty state are, rather than sending an empty explanation.
+      navigation.navigate('QuranSurah', { surahNumber: votdRef.surah, scrollToAyah: votdRef.ayah, tafsirAyah: votdRef.ayah });
+      return;
+    }
+    try {
+      await Share.share({ message: ayahWithTafsirShareText({ arabic: votdArabic, tafsir: text, edition: ed.label, reference: votdReference }) });
+    } catch {
+      /* cancelled */
+    }
+  };
 
   const openSurah = (
     surahNumber: number,
@@ -854,17 +889,70 @@ function QuranScreenPage() {
           ) : null}
           </Pressable>
           ) : null}
-          {votdOpen && DAILY_CARDS ? (
+          {votdOpen ? (
+            // The reader's share, here too (2026-12-16): the text, with the
+            // tafsir, as an image, or several ayahs. It offered only a card.
             <Pressable
               accessibilityRole="button"
               hitSlop={6}
-              onPress={() => navigation.navigate('CardEditor', { subject: dailyAyahCardSubject(listRiwayah) })}
-              testID="quran-votd-make-card">
+              onPress={() => setVotdShareOpen(true)}
+              testID="quran-votd-share">
               <Text style={[styles.votdShowMore, { color: palette.accentSolid }]}>
-                {t('dailyCard.makeCard')}
+                {t('common.share', 'Share')}
               </Text>
             </Pressable>
           ) : null}
+          <ChoiceSheet
+            visible={votdShareOpen}
+            onClose={() => setVotdShareOpen(false)}
+            title={t('common.share', 'Share')}
+            subject={votdReference}
+            choices={[
+              {
+                id: 'text',
+                title: t('quran.shareAsText', 'Share the text'),
+                subtitle: t('quran.shareAsTextHelp', 'The ayah, your translation and the reference'),
+                onPress: () => void shareVotdText(),
+              },
+              {
+                id: 'tafsir',
+                title: t('quran.shareWithTafsir', 'Share with the tafsir'),
+                subtitle: t('quran.shareWithTafsirHelp', {
+                  defaultValue: 'The ayah and {{edition}}, instead of the translation',
+                  edition: votdTafsirEdition?.label ?? '',
+                }),
+                onPress: () => void shareVotdWithTafsir(),
+              },
+              ...(DAILY_CARDS
+                ? [
+                    {
+                      id: 'image',
+                      title: t('quran.shareAsImage', 'Share as image'),
+                      // The day's card shows the day's whole passage, as "Make a card" did.
+                      subtitle: t('dailyCard.makeCard'),
+                      onPress: () => navigation.navigate('CardEditor', { subject: dailyAyahCardSubject(listRiwayah) }),
+                    },
+                  ]
+                : []),
+              {
+                id: 'range',
+                title: t('quran.shareRange', 'Several ayahs'),
+                subtitle: t('quran.shareRangeHelp', {
+                  defaultValue: 'From this ayah on in {{surah}}, to share or to copy',
+                  surah: votdSurah?.romanized ?? '',
+                }),
+                onPress: () => setVotdRangeOpen(true),
+              },
+            ]}
+          />
+          <ShareAyahRangeSheet
+            visible={votdRangeOpen}
+            onClose={() => setVotdRangeOpen(false)}
+            surah={votdRef.surah}
+            ayah={votdRef.ayah}
+            riwayah="hafs"
+            edition={edition}
+          />
         </View>
       ) : null}
 
