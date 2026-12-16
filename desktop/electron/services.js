@@ -153,10 +153,34 @@ const MAX_PICKED_BYTES = 32 * 1024 * 1024;
 /** Where the platform has it, open refuses a link at the last step (ELOOP). */
 const NOFOLLOW = fs.constants.O_NOFOLLOW ?? 0;
 
+/**
+ * The most a file in the sync folder may weigh and still be read: the app's
+ * `MAX_ENVELOPE_BYTES` (`src/sync/envelope.ts`), the phones' number too. A
+ * real envelope is hundreds of kilobytes.
+ */
+const MAX_ENVELOPE_BYTES = 16 * 1024 * 1024;
+
+/**
+ * The folder is shared, and a file in it is not ours until it has opened as
+ * one: refused by its stated size first, then read in chunks that stop at
+ * the limit, since a size is only what was true when it was asked.
+ */
 async function readEntry(handle, name) {
   const fh = await fsp.open(entry(handle, name), fs.constants.O_RDONLY | NOFOLLOW);
   try {
-    return await fh.readFile('utf8');
+    const tooLarge = () => new Error(`too large: ${name} is over ${MAX_ENVELOPE_BYTES} bytes`);
+    if ((await fh.stat()).size > MAX_ENVELOPE_BYTES) throw tooLarge();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      const chunk = Buffer.allocUnsafe(64 * 1024);
+      const { bytesRead } = await fh.read(chunk, 0, chunk.length, null);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+      if (total > MAX_ENVELOPE_BYTES) throw tooLarge();
+      chunks.push(chunk.subarray(0, bytesRead));
+    }
+    return Buffer.concat(chunks, total).toString('utf8');
   } finally {
     await fh.close();
   }

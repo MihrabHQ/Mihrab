@@ -64,7 +64,7 @@ import { getDeviceIdentity } from './deviceIdentity';
 import { getDeviceName } from './deviceName';
 import { forgetPeer, isTrustedPeer, listPeers, notePeerBinds, notePeerSeen, peerBinds, recipientKeys } from './peers';
 import { listRemovals } from './removedPeers';
-import { open, seal } from './envelope';
+import { MAX_ENVELOPE_BYTES, open, seal } from './envelope';
 import { quiet } from '../utils/quiet';
 
 /**
@@ -349,10 +349,16 @@ export async function syncWithFolder(
     const guessed = !listed.includes(name);
     let parsed: unknown;
     try {
-      parsed = JSON.parse(await folder.read(name));
+      // The native readers refuse a file past the limit before holding it
+      // (`MAX_ENVELOPE_BYTES`); this is the same refusal for a folder whose
+      // reader has none, before the text is parsed. Characters never
+      // outnumber bytes, so nothing within the limit is turned away.
+      const text = await folder.read(name);
+      if (text.length > MAX_ENVELOPE_BYTES) throw new Error(`${name} is over ${MAX_ENVELOPE_BYTES} bytes`);
+      parsed = JSON.parse(text);
     } catch (quietError) {
       quiet('sync/folderSync', quietError);
-      // Unreadable or half-written. The writer will finish and we will see
+      // Unreadable, half-written, or too large to be one of ours. The writer will finish and we will see
       // it next round; there is nothing useful to do now and nothing to
       // tell the user, who did not put this file here by hand.
       if (!guessed) skipped.notOurs++;

@@ -456,14 +456,19 @@ class SyncFolderModule(private val reactContext: ReactApplicationContext) :
         return
       }
       val uri = DocumentsContract.buildDocumentUriUsingTree(treeOf(tree), documentId)
-      val text = resolver.openInputStream(uri)?.use { stream ->
-        stream.bufferedReader(Charsets.UTF_8).readText()
-      }
-      if (text == null) {
+      val stream = resolver.openInputStream(uri)
+      if (stream == null) {
         promise.reject("unreadable", "could not open $name")
         return
       }
-      promise.resolve(text)
+      // In chunks, and no further than the limit: the folder is shared, and
+      // a file in it is not ours until it has opened as one.
+      val bytes = stream.use { readAtMost(it, MAX_ENVELOPE_BYTES) }
+      if (bytes == null) {
+        promise.reject("too_large", "$name is over $MAX_ENVELOPE_BYTES bytes")
+        return
+      }
+      promise.resolve(String(bytes, Charsets.UTF_8))
     } catch (t: Throwable) {
       promise.reject("unreadable", "could not read $name", t)
     }
@@ -886,6 +891,13 @@ class SyncFolderModule(private val reactContext: ReactApplicationContext) :
      * how it says no.
      */
     private const val MAX_PICKED_BYTES = 32 * 1024 * 1024
+
+    /**
+     * The most a file in the sync folder may weigh and still be read: the
+     * app's `MAX_ENVELOPE_BYTES` (`src/sync/envelope.ts`), and the same
+     * number on every platform. A real envelope is hundreds of kilobytes.
+     */
+    private const val MAX_ENVELOPE_BYTES = 16 * 1024 * 1024
 
     /**
      * Up to `max` bytes of the stream, or null when it holds more. Reads in

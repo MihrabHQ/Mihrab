@@ -45,6 +45,20 @@ import {
 export const ENVELOPE_FORMAT = 'mihrab.envelope';
 export const ENVELOPE_VERSION = 1;
 
+/**
+ * The most a file in the sync folder may weigh and still be read.
+ *
+ * The folder is shared, so a file in it may be anyone's (security review
+ * follow-up, Dec 2026). A real envelope is years of journal for every
+ * accepted device and runs to hundreds of kilobytes; this is a ceiling a
+ * real one never meets, so that a file planted there is turned away by the
+ * native readers before it is held in memory, not after. One number, and
+ * the readers carry the same one (`SyncFolderModule.kt`,
+ * `SyncFolder.swift`, `desktop/electron/services.js`):
+ * `__tests__/syncEnvelopeLimit.test.ts` fails when they part.
+ */
+export const MAX_ENVELOPE_BYTES = 16 * 1024 * 1024;
+
 /** Who sent this, in the clear, so an unknown device can introduce itself. */
 export type EnvelopeSender = {
   /** base64 X25519 public key. */

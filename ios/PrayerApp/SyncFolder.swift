@@ -85,6 +85,11 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
    */
   private static let maxPickedBytes = 32 * 1024 * 1024
 
+  /// The most a file in the sync folder may weigh and still be read: the
+  /// app's `MAX_ENVELOPE_BYTES` (`src/sync/envelope.ts`), the same number
+  /// on every platform. A real envelope is hundreds of kilobytes.
+  private static let maxEnvelopeBytes = 16 * 1024 * 1024
+
   /// Up to `max` bytes of the file, or nil when it holds more. Never holds
   /// more than `max` + one chunk, whatever the file's reported size says.
   static func readAtMost(_ url: URL, _ max: Int) throws -> Data? {
@@ -398,14 +403,30 @@ class SyncFolder: NSObject, UIDocumentPickerDelegate {
     withFolder(handle, reject) { folder in
       let file = folder.appendingPathComponent(name as String)
       var text: String?
+      var tooLarge = false
       var failure: NSError?
       var thrown: Error?
       NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &failure) { url in
         do {
-          text = try String(contentsOf: url, encoding: .utf8)
+          // The folder is shared, and a file in it is not ours until it has
+          // opened as one: by its stated size first, then in chunks that
+          // stop at the limit, since a size is only what was true when asked.
+          if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > Self.maxEnvelopeBytes {
+            tooLarge = true
+            return
+          }
+          guard let data = try Self.readAtMost(url, Self.maxEnvelopeBytes) else {
+            tooLarge = true
+            return
+          }
+          text = String(data: data, encoding: .utf8)
         } catch {
           thrown = error
         }
+      }
+      if tooLarge {
+        reject("too_large", "\(name) is over \(Self.maxEnvelopeBytes) bytes", nil)
+        return
       }
       guard let contents = text else {
         reject("unreadable", "could not read \(name)", failure ?? (thrown as? NSError))

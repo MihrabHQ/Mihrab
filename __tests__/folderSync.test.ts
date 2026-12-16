@@ -445,6 +445,43 @@ describe('a prayer logged on A', () => {
     expect(journalOf('B')).toHaveLength(1);
   });
 
+  it('still arrives when a file past the size limit sits in the folder beside it, which is never parsed (security review, Dec 2026)', async () => {
+    const { MAX_ENVELOPE_BYTES } = require('../src/sync/envelope');
+    const folder = memoryFolder();
+    await pairBFromAAndAccept(folder);
+    mockDevices.A.secure.set(
+      JOURNAL_KEY,
+      JSON.stringify([{ date: '2026-08-22', prayer: 'Fajr', status: 'on-time', loggedAt: '2026-08-22T03:10:00.000Z' }]),
+    );
+    await as('B', () => syncWithFolder(folder));
+    await as('A', () => syncWithFolder(folder));
+
+    // One the reader let through whole, and one the reader refused: both
+    // are that file's alone, and both are read BEFORE the real one.
+    const real = [...folder.files.entries()];
+    folder.files.clear();
+    folder.files.set(`${SYNC_FILE_PREFIX}0000huge.sync.json`, ' '.repeat(MAX_ENVELOPE_BYTES + 1));
+    for (const [name, text] of real) folder.files.set(name, text);
+    const refused = `${SYNC_FILE_PREFIX}0000refused.sync.json`;
+    const guarded: SyncFolder = {
+      ...folder,
+      list: async () => [refused, ...(await folder.list())],
+      read: async name => {
+        if (name === refused) throw Object.assign(new Error('too large'), { code: 'too_large' });
+        return folder.read(name);
+      },
+    };
+
+    const parse = jest.spyOn(JSON, 'parse');
+    const roundB = await as('B', () => syncWithFolder(guarded));
+    const parsedHuge = parse.mock.calls.some(([t]) => typeof t === 'string' && t.length > MAX_ENVELOPE_BYTES);
+    parse.mockRestore();
+    expect(parsedHuge).toBe(false);
+    expect(roundB.skipped.notOurs).toBe(2);
+    expect(roundB.read).toBe(1);
+    expect(journalOf('B')).toHaveLength(1);
+  });
+
   it('refuses a file in a device’s name without its binding, once that device has sent a bound one (security review, Dec 2026)', async () => {
     const folder = memoryFolder();
     await pairBFromAAndAccept(folder);

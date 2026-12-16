@@ -72,6 +72,30 @@ describe('the sync folder', () => {
     expect(await call('sync:list', shared)).toEqual([]);
   });
 
+  it('refuses a file past the envelope limit by its size, and goes on reading the others (security review, Dec 2026)', async () => {
+    const { MAX_ENVELOPE_BYTES } = require('../src/sync/envelope');
+    const huge = 'mihrab-0000HUGE0000.sync.json';
+    // Sparse: the size is what is refused, and nothing of it is written or read.
+    const fd = fs.openSync(path.join(shared, huge), 'w');
+    fs.ftruncateSync(fd, MAX_ENVELOPE_BYTES + 1);
+    fs.closeSync(fd);
+    await call('sync:write', shared, NAME, '{"a":1}');
+    const before = process.memoryUsage().arrayBuffers;
+    await expect(call('sync:read', shared, huge)).rejects.toThrow(/too large/);
+    expect(process.memoryUsage().arrayBuffers - before).toBeLessThan(MAX_ENVELOPE_BYTES / 2);
+    expect(await call('sync:read', shared, NAME)).toBe('{"a":1}');
+    // At the limit exactly, it is read: the limit is a ceiling, not a guess at what is ours.
+    const edge = 'mihrab-0000EDGE0000.sync.json';
+    fs.writeFileSync(path.join(shared, edge), Buffer.alloc(MAX_ENVELOPE_BYTES, 0x20));
+    expect(((await call('sync:read', shared, edge)) as string).length).toBe(MAX_ENVELOPE_BYTES);
+  });
+
+  it('reads text whole across its chunks, multi-byte characters and all', async () => {
+    const text = JSON.stringify({ note: 'بسم الله '.repeat(20_000) });
+    await call('sync:write', shared, NAME, text);
+    expect(await call('sync:read', shared, NAME)).toBe(text);
+  });
+
   it('will not read, write or remove through a link that leads out of the folder', async () => {
     fs.symlinkSync(path.join(outside, 'precious.txt'), path.join(shared, NAME));
     await expect(call('sync:read', shared, NAME)).rejects.toThrow();
