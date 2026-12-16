@@ -500,6 +500,17 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
     }
     private val decoded = HashMap<Int, Bitmap>()
     private val empty: Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+
+    /**
+     * NOT PREMULTIPLIED. The overlay is blended as straight alpha, and a
+     * Bitmap is decoded premultiplied unless told otherwise, so every
+     * pixel that was partly transparent had its alpha applied twice: white
+     * at 78 % came out at 61 % (152 where 203 was due, measured over a
+     * 29:69 video, Dec 2026). The translation, the surah's name and the
+     * wordmark — every text drawn at less than full ink — were dimmer in a
+     * video than on the same card as a picture, and every edge a shade dark.
+     */
+    private val STRAIGHT_ALPHA = BitmapFactory.Options().apply { inPremultiplied = false }
     private var shown = -1
 
     private fun at(t: Long): Int = items.indexOfFirst { t >= it.startUs && t < it.endUs }
@@ -512,7 +523,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
         shown = i
       }
       if (i < 0) return empty
-      return decoded.getOrPut(i) { BitmapFactory.decodeFile(items[i].path) ?: empty }
+      return decoded.getOrPut(i) { BitmapFactory.decodeFile(items[i].path, STRAIGHT_ALPHA) ?: empty }
     }
 
     override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {

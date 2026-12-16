@@ -123,3 +123,24 @@ describe('the look of a card (Dec 2026)', () => {
     expect(src).toContain('type.arabic >= START_TYPE.arabic && allWords.some(');
   });
 });
+
+describe('the video\'s layers of one card', () => {
+  const stage = fs.readFileSync(path.join(__dirname, '..', 'src/daily/video/CardVideoStage.tsx'), 'utf8');
+  const kotlin = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/prayer_times/MihrabCardVideoModule.kt'), 'utf8');
+
+  it('never ask Android for a transparent text colour, which it draws black', () => {
+    expect(src).toContain("const INKLESS = 'rgba(255,255,255,0.004)';");
+    expect(src).not.toMatch(/inkless \? 'transparent'/);
+  });
+
+  it('rest the Arabic a little dimmed only where there are words to light, and bring the recited back to full ink', () => {
+    expect(stage).toContain('const inks = tl.words.length ? { ...job.inks, arabic: fullInk * INK.restingWord } : job.inks;');
+    expect(stage).toContain('layer={{ upTo: index }} trailInk={fullInk}');
+    expect(stage).toContain('layer={{ word: index }} highlight={job.highlight} glow');
+  });
+
+  it('are blended on Android as the straight alpha they are', () => {
+    expect(kotlin).toContain('BitmapFactory.Options().apply { inPremultiplied = false }');
+    expect(kotlin).toContain('BitmapFactory.decodeFile(items[i].path, STRAIGHT_ALPHA)');
+  });
+});

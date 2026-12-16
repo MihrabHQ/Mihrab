@@ -61,6 +61,7 @@ import { useCardTone } from './useCardTone';
 import { computeSeasonalTreatment } from '../../seasonal/treatments';
 import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, type VideoStep } from '../video/CardVideoStage';
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
+import { highlightFor } from '../video/highlight';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
 import { useHadithLanguage } from '../../hadith/hadithLang';
@@ -480,7 +481,7 @@ export function CardEditorScreen({ route }: Props) {
         block: toned.block,
         type: result.type,
         accent,
-        highlight: light ? '#F2CC6B' : '#8A5A00',
+        highlight: highlightFor(light, choices.style === 'paper' ? undefined : bg.scrim),
         sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
         stem: `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`,
         action,

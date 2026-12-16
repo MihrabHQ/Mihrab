@@ -25,7 +25,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import NativeMihrabCardVideo from '../../native/specs/NativeMihrabCardVideo';
 import { countedWordIndices } from '../../quran/audio/countedWords';
-import { CARD_FORMATS, type CardFormat } from '../constants';
+import { CARD_FORMATS, INK, type CardFormat } from '../constants';
 import type { CardStyle } from '../types';
 import { exportLayout } from '../card/CardExport';
 import { CardView, type CardContent, type CardType, type CardWord } from '../card/CardView';
@@ -63,7 +63,15 @@ export type VideoDone = { kind: 'shared' | 'saved' | 'cancelled' } | { kind: 'fa
 export const canSaveVideoToGallery = Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version >= 29;
 
 type ViewEl = React.ComponentRef<typeof View>;
-type Shot = { kind: 'background' } | { kind: 'screen'; i: number } | { kind: 'word'; i: number };
+type Shot = { kind: 'background' } | { kind: 'screen'; i: number } | { kind: 'word'; i: number } | { kind: 'trail'; i: number };
+type Placed = { path: string; x: number; y: number };
+
+/** `r` grown by `pad` each way and kept inside the card. */
+function grown(r: { x: number; y: number; w: number; h: number }, padX: number, padY: number, w: number, h: number) {
+  const x = Math.max(0, Math.floor(r.x - padX));
+  const y = Math.max(0, Math.floor(r.y - padY));
+  return { x, y, w: Math.min(w, Math.ceil(r.x + r.w + padX)) - x, h: Math.min(h, Math.ceil(r.y + r.h + padY)) - y };
+}
 
 const tokens = (text: string) => text.trim().split(/\s+/).filter(Boolean);
 
@@ -80,12 +88,25 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
   const { w, h } = exportLayout(fmt);
   const ratio = PixelRatio.get();
   const tl = job.prepared.timeline;
-  const shots: Shot[] = [{ kind: 'background' }, ...tl.screens.map((_, i) => ({ kind: 'screen' as const, i })), ...tl.words.map((_, i) => ({ kind: 'word' as const, i }))];
+  const shots: Shot[] = [
+    { kind: 'background' },
+    ...tl.screens.map((_, i) => ({ kind: 'screen' as const, i })),
+    ...tl.words.map((_, i) => ({ kind: 'word' as const, i })),
+    ...tl.words.map((_, i) => ({ kind: 'trail' as const, i })),
+  ];
+  // With words to light, the Arabic rests a little dimmed and what has been
+  // recited comes back to its full ink (`highlight.ts`). With none — a
+  // reciter without word timings — it is the card as it is.
+  const fullInk = job.inks.arabic ?? INK.arabic;
+  const inks = tl.words.length ? { ...job.inks, arabic: fullInk * INK.restingWord } : job.inks;
+  // The Arabic's size in layout points: the room a word's halo and its marks need round its rectangle.
+  const arabicPt = ((job.type?.arabic ?? 72) * w) / fmt.w;
   const [n, setN] = useState(0);
   const ref = useRef<ViewEl>(null);
-  const out = useRef<{ background?: string; screens: string[]; words: ({ path: string; x: number; y: number } | null)[]; rects: CardWord[][] }>({
+  const out = useRef<{ background?: string; screens: string[]; words: (Placed | null)[]; trail: (Placed | null)[]; rects: CardWord[][] }>({
     screens: [],
     words: [],
+    trail: [],
     rects: [],
   });
   const finished = useRef(false);
@@ -99,10 +120,24 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
 
   const shot = shots[n];
   // A word with no rectangle on its screen (or a screen that reported none) is skipped, not guessed.
-  const wordRect = shot?.kind === 'word' ? (() => {
+  const wordRect = shot?.kind === 'word' || shot?.kind === 'trail' ? (() => {
     const tw = tl.words[shot.i];
     return cardWordFor(job.screens[tw.screen], out.current.rects[tw.screen] ?? [], tl.surah, tw.hafsAyah, tw.word);
   })() : null;
+  // What is captured for it: the word with room for its halo and its marks;
+  // or, for the trail, the whole of its screen's Arabic.
+  const area = !wordRect || !shot || (shot.kind !== 'word' && shot.kind !== 'trail')
+    ? null
+    : shot.kind === 'word'
+      ? grown(wordRect, arabicPt * 0.45, arabicPt * 0.75, w, h)
+      : (() => {
+          const all = out.current.rects[tl.words[shot.i].screen] ?? [];
+          const x0 = Math.min(...all.map(r => r.x));
+          const y0 = Math.min(...all.map(r => r.y));
+          const x1 = Math.max(...all.map(r => r.x + r.w));
+          const y1 = Math.max(...all.map(r => r.y + r.h));
+          return grown({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, arabicPt * 0.2, arabicPt * 0.75, w, h);
+        })();
 
   useEffect(() => {
     if (finished.current) return;
@@ -111,8 +146,8 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
       return;
     }
     onStep({ kind: 'drawing', done: n, of: shots.length });
-    if (shot.kind === 'word' && !wordRect) {
-      out.current.words[shot.i] = null;
+    if ((shot.kind === 'word' || shot.kind === 'trail') && !area) {
+      (shot.kind === 'word' ? out.current.words : out.current.trail)[shot.i] = null;
       setN(x => x + 1);
       return;
     }
@@ -124,7 +159,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
         const path = tmp.replace(/^file:\/\//, '');
         if (shot.kind === 'background') out.current.background = path;
         else if (shot.kind === 'screen') out.current.screens[shot.i] = path;
-        else out.current.words[shot.i] = { path, x: Math.round(wordRect!.x * ratio), y: Math.round(wordRect!.y * ratio) };
+        else (shot.kind === 'word' ? out.current.words : out.current.trail)[shot.i] = { path, x: Math.round(area!.x * ratio), y: Math.round(area!.y * ratio) };
         setReady(false);
         setN(x => x + 1);
       } catch (e) {
@@ -142,7 +177,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
       const o = out.current;
       const made = jobFromTimeline(
         tl,
-        { background: o.background!, screens: o.screens, words: tl.words.map((_, i) => o.words[i] ?? null) },
+        { background: o.background!, screens: o.screens, words: tl.words.map((_, i) => o.words[i] ?? null), trail: tl.words.map((_, i) => o.trail[i] ?? null) },
         { width: fmt.w, height: fmt.h, audio: job.prepared.audio, name: `${job.stem}.mp4` },
       );
       const poll = setInterval(() => {
@@ -184,7 +219,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
     dim: job.dim,
     blur: job.blur,
     tone: job.tone,
-    inks: job.inks,
+    inks,
     shadow: job.shadow,
     style: job.style,
     accent: job.accent,
@@ -214,14 +249,18 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
       </View>
     );
   } else {
-    const r = wordRect!;
+    const r = area!;
     const tw = tl.words[shot.i];
     const content = job.screens[tw.screen];
-    const index = (out.current.rects[tw.screen] ?? []).indexOf(r);
+    const index = (out.current.rects[tw.screen] ?? []).indexOf(wordRect!);
     body = (
       <View ref={ref} collapsable={false} style={{ width: r.w, height: r.h, overflow: 'hidden' }}>
         <View style={{ position: 'absolute', left: -r.x, top: -r.y, width: w, height: h }}>
-          <CardView key={`w${shot.i}`} {...common} layer={{ word: index }} highlight={job.highlight} content={content} />
+          {shot.kind === 'word' ? (
+            <CardView key={`w${shot.i}`} {...common} layer={{ word: index }} highlight={job.highlight} glow content={content} />
+          ) : (
+            <CardView key={`t${shot.i}`} {...common} layer={{ upTo: index }} trailInk={fullInk} content={content} />
+          )}
         </View>
       </View>
     );

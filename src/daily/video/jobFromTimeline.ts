@@ -4,14 +4,24 @@
  *
  * LAYERS. A layer shows one picture at a time, and a cross-fade needs the
  * outgoing and incoming screens at once, so the screens alternate between
- * two layers (even, odd). The highlighted word is a third layer above
- * them: each word its own small picture, at its rectangle on its screen,
- * shown while it is recited, with no fade (the ink follows the voice).
+ * two layers (even, odd).
+ *
+ * THE TRAIL. Over a screen's resting text lies what has been recited of
+ * it: one picture per word, of every Arabic word up to that one at full
+ * ink, shown from that word's start to the next one's. A screen's last
+ * stays until the screen goes and fades with it, so the trails alternate
+ * between two layers as the screens do.
+ *
+ * THE LIT WORD is above them all: each word its own small picture, at its
+ * rectangle on its screen, coming up as it is recited and lingering a
+ * moment after (`WORD_FADE`). One word's going overlaps the next one's
+ * coming, so they alternate between two layers too.
  *
  * THE DRIFT (§8.3). Every background gets the same slow pan and zoom over
  * the whole video, toward its `focus` where it has one.
  */
 import type { CardVideoJob, Drift, TimedPicture } from './job';
+import { WORD_FADE } from './highlight';
 import type { Timeline } from './timeline';
 
 /** How far the background zooms in over a video (1 = not at all). */
@@ -24,6 +34,8 @@ export type CapturedScreens = {
   screens: string[];
   /** Per timeline word (same order as `tl.words`), its highlighted picture and where it goes, or null. */
   words?: ({ path: string; x: number; y: number } | null)[];
+  /** Per timeline word, the picture of its screen's Arabic recited up to it, and where it goes, or null. */
+  trail?: ({ path: string; x: number; y: number } | null)[];
 };
 
 /** The drift, from the frame as it is to `DRIFT_ZOOM`, moving a little toward the focus (0–1 each way). */
@@ -52,15 +64,47 @@ export function jobFromTimeline(
       fadeOutMs: s.fadeOutMs,
     });
   });
-  const words: TimedPicture[] = [];
+  const lit: [TimedPicture[], TimedPicture[]] = [[], []];
+  const trail: [TimedPicture[], TimedPicture[]] = [[], []];
+  let shown = 0;
   tl.words.forEach((w, i) => {
-    const p = pictures.words?.[i];
+    const screen = tl.screens[w.screen];
     // A word is lit from its own start, never before its screen's: a first
     // word shorter than the cross-fade is still lit while the screen comes in.
-    const startMs = Math.max(w.startMs, tl.screens[w.screen].startMs);
-    if (p && w.endMs > startMs) words.push({ path: p.path, startMs, endMs: w.endMs, x: p.x, y: p.y });
+    const startMs = Math.max(w.startMs, screen.startMs);
+    if (w.endMs <= startMs) return;
+    const p = pictures.words?.[i];
+    if (p) {
+      // It lingers a moment after the voice has left it, but not past its screen.
+      const endMs = Math.min(w.endMs + WORD_FADE.outMs, Math.max(w.endMs, screen.endMs));
+      const span = endMs - startMs;
+      lit[shown++ % 2].push({
+        path: p.path,
+        startMs,
+        endMs,
+        x: p.x,
+        y: p.y,
+        fadeInMs: Math.min(WORD_FADE.inMs, Math.floor(span / 3)),
+        fadeOutMs: Math.min(WORD_FADE.outMs, Math.floor(span / 2)),
+      });
+    }
+    const t = pictures.trail?.[i];
+    if (t) {
+      // Until the next word of the same screen that has a trail of its own; the last, until the screen goes.
+      let next: number | null = null;
+      for (let k = i + 1; k < tl.words.length && tl.words[k].screen === w.screen; k++) {
+        if (pictures.trail?.[k] && tl.words[k].endMs > tl.words[k].startMs) {
+          next = Math.max(tl.words[k].startMs, screen.startMs);
+          break;
+        }
+      }
+      const endMs = next ?? screen.endMs;
+      if (endMs > startMs) {
+        trail[w.screen % 2].push({ path: t.path, startMs, endMs, x: t.x, y: t.y, ...(next == null && screen.fadeOutMs ? { fadeOutMs: Math.min(screen.fadeOutMs, endMs - startMs) } : null) });
+      }
+    }
   });
-  const layers = [even, odd, words].filter(l => l.length > 0);
+  const layers = [even, odd, ...trail, ...lit].filter(l => l.length > 0);
   return {
     width: opts.width,
     height: opts.height,

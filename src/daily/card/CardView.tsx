@@ -124,7 +124,15 @@ export type CardViewProps = {
    * every other text transparent but laid out the same, so the word sits
    * exactly where the text layer has it.
    */
-  layer?: 'card' | 'background' | 'text' | { word: number };
+  layer?: 'card' | 'background' | 'text' | { word: number } | { upTo: number };
+  /**
+   * `layer: { upTo }`, for the video's trail: the Arabic words up to and
+   * including that one, at `trailInk`, and nothing else — what has been
+   * recited, to lie over the resting text.
+   */
+  trailInk?: number;
+  /** A soft halo of the highlight's own colour round the lit word (`layer: { word }`). */
+  glow?: boolean;
   /** The highlighted word's ink, for `layer: { word }`. */
   highlight?: string;
   /** Each Arabic word: its ayah, its token within that ayah, and its rectangle on the card in layout points. */
@@ -200,6 +208,8 @@ function CornerAccents({ width, size, color }: { width: number; size: number; co
     </Svg>
   );
 }
+
+const INKLESS = 'rgba(255,255,255,0.004)';
 
 function grey(tone: number, ink: number): string {
   const v = Math.round(Math.max(0, Math.min(1, tone)) * 255);
@@ -288,10 +298,17 @@ export function CardView(props: CardViewProps) {
   // background alone for the video, whose text the encoder lays over it.
   const card = layer === 'card' || layer === 'background';
   const textToo = layer !== 'background';
-  const onlyWord = typeof layer === 'object' ? layer.word : -1;
-  // In a word layer every text keeps its place but not its ink.
-  const color = (ink: number) => (onlyWord >= 0 ? 'transparent' : grey(tone, ink));
-  const shadow = props.shadow && onlyWord < 0
+  const onlyWord = typeof layer === 'object' && 'word' in layer ? layer.word : -1;
+  const upTo = typeof layer === 'object' && 'upTo' in layer ? layer.upTo : -1;
+  // In a word layer, or the trail's, every text keeps its place but not its ink.
+  const inkless = onlyWord >= 0 || upTo >= 0;
+  // NOT 'transparent'. On Android a Text whose colour is 0x00000000 is drawn
+  // in the default colour, black: the trail's first pictures had every word
+  // not yet recited, and the surah's name, in solid black (the word layer
+  // always had them too, outside the word-sized picture it was cut to).
+  // One part in 255 of white is a colour, and is not seen.
+  const color = (ink: number) => (inkless ? INKLESS : grey(tone, ink));
+  const shadow = props.shadow && !inkless
     ? { textShadowColor: tone > 0.5 ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.55)', textShadowRadius: u(10), textShadowOffset: { width: 0, height: 0 } }
     : null;
 
@@ -552,7 +569,14 @@ export function CardView(props: CardViewProps) {
                   const last = i === allWords.length - 1;
                   const m = x.mark ? markFor(x.mark, faceMark) : null;
                   const lead = i < leadIn;
-                  const ink = i === onlyWord ? props.highlight ?? grey(tone, 1) : color(lead ? inks.arabic * LEAD_IN.ink : inks.arabic);
+                  const lit = i === onlyWord;
+                  const ink = lit
+                    ? props.highlight ?? grey(tone, 1)
+                    : upTo >= 0 && i <= upTo
+                      ? grey(tone, (props.trailInk ?? 1) * (lead ? LEAD_IN.ink : 1))
+                      : color(lead ? inks.arabic * LEAD_IN.ink : inks.arabic);
+                  // The halo: the word's own colour, soft, so it looks lit and not recoloured.
+                  const halo = lit && props.glow && props.highlight ? { textShadowColor: props.highlight, textShadowRadius: arabicSize * 0.28, textShadowOffset: { width: 0, height: 0 } } : null;
                   return (
                     <React.Fragment key={i}>
                     <Text
@@ -568,7 +592,7 @@ export function CardView(props: CardViewProps) {
                             }
                           : undefined
                       }
-                      style={{ fontFamily: arabicFamily, fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize, lineHeight: rowHeight, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow }}
+                      style={{ fontFamily: arabicFamily, fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize, lineHeight: rowHeight, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow, ...halo }}
                     >
                       {x.w}
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
