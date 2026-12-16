@@ -47,6 +47,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 class MihrabPackage : BaseReactPackage() {
   override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? =
       when (name) {
+        "AdhanPlayer" -> AdhanPlayerModule(reactContext)
         "AppVersion" -> AppVersionModule(reactContext)
         "BackgroundLocation" -> BackgroundLocationModule(reactContext)
         "CompassModule" -> CompassModule(reactContext)
@@ -96,6 +97,7 @@ class MihrabPackage : BaseReactPackage() {
   private companion object {
     val MODULES: List<Pair<String, Class<out NativeModule>>> =
         listOf(
+            "AdhanPlayer" to AdhanPlayerModule::class.java,
             "AppVersion" to AppVersionModule::class.java,
             "BackgroundLocation" to BackgroundLocationModule::class.java,
             "CompassModule" to CompassModule::class.java,

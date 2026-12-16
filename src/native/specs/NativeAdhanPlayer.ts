@@ -1,6 +1,7 @@
 /**
  * `AdhanPlayer` as JavaScript sees it — the contract the native module is
- * generated against (README.md in this folder). iPhone, iPad and Mac only.
+ * generated against (README.md in this folder). iPhone, iPad and Mac; on Android the sound
+ * picker's preview alone (`AdhanPlayerModule.kt`).
  * A method marked `?` exists on one platform only.
  */
 import type { TurboModule } from 'react-native';

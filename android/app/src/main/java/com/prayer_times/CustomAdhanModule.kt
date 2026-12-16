@@ -423,6 +423,8 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
   private fun describe(file: File, name: String): WritableMap =
       Arguments.createMap().apply {
         putString("name", name)
+        // For the picker's preview, which plays the file itself (`AdhanPlayerModule`).
+        putString("path", file.absolutePath)
         putString("token", tokenOf(file))
         putString("channelId", channelIdFor(tokenOf(file)))
         putDouble("bytes", file.length().toDouble())

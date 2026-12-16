@@ -49,7 +49,7 @@ import { adhanVoiceInUse } from '../settings/adhanVoice';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
 import { JOURNAL_LOG_ACTION_ID } from './prayerLogAction';
-import { AdhanPlayer } from '../native/AdhanPlayer';
+import { AdhanPlayer, AdhanPreview } from '../native/AdhanPlayer';
 import { getNextAlertOverride, overrideAppliesTo } from './adhanMute';
 import { fullScreenAlarmAndroid, fullScreenAlarmData } from './fullScreenAlarm';
 import {
@@ -400,6 +400,23 @@ export async function previewAdhanSound(
     return;
   }
 
+  // Android: in the app as well, as media. It was a notification on the
+  // adhan's own channel, and a phone on vibrate plays no notification
+  // sound: the "Adhan preview" card came down and nothing was heard
+  // (reported from a Pixel 7 Pro, Dec 2026). The notification below is
+  // what is left for a build without the player, or a sound it cannot open.
+  if (Platform.OS === 'android' && soundId !== 'default') {
+    let started = false;
+    if (soundId === 'custom') {
+      const imported = await syncCustomAdhan();
+      if (imported?.path) started = await AdhanPreview.playPath(imported.path);
+    } else {
+      const resource = getNotificationSoundOption(soundId).androidSound;
+      if (resource) started = await AdhanPreview.play(resource);
+    }
+    if (started) return;
+  }
+
   await ensureChannel(soundId);
   const targets = resolveSoundTargets(soundId);
 
@@ -430,6 +447,7 @@ export async function stopAdhanPreview(): Promise<void> {
     _previewCancelTimeout = null;
   }
   void AdhanPlayer.stop();
+  void AdhanPreview.stop();
   await notifee.cancelNotification(PREVIEW_NOTIFICATION_ID).catch(() => {});
 }
 

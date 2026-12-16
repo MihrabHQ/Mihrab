@@ -83,3 +83,37 @@ export const AdhanPlayer = {
     return native.isPlaying().catch(() => false);
   },
 };
+
+/**
+ * Android: the picker's ▶, played in the app (`AdhanPlayerModule.kt`).
+ *
+ * Separate from `AdhanPlayer` above on purpose. That one is the adhan AT
+ * ITS TIME, which on Android the notification channel already plays whole,
+ * so every call to it there must stay a no-op or the adhan would be heard
+ * twice. This is the preview alone: it was a notification on the adhan's
+ * channel, and a phone on vibrate plays no notification sound, so the card
+ * came down and nothing was heard (reported Dec 2026). Absent on a build
+ * without the native side, every call answers false and the caller falls
+ * back to the notification.
+ */
+const previewNative: AdhanPlayerNative | undefined =
+  Platform.OS === 'android'
+    ? (nativeModule(NativeAdhanPlayer, 'AdhanPlayer') as AdhanPlayerNative | undefined)
+    : undefined;
+
+export const AdhanPreview = {
+  /** A bundled adhan by its `res/raw` name. True once it has started. */
+  play(name: string): Promise<boolean> {
+    if (!previewNative) return Promise.resolve(false);
+    return previewNative.play(name).catch(() => false);
+  },
+  /** The imported recording, by its path. True once it has started. */
+  playPath(path: string): Promise<boolean> {
+    if (!previewNative) return Promise.resolve(false);
+    return previewNative.playPath(path).catch(() => false);
+  },
+  stop(): Promise<boolean> {
+    if (!previewNative) return Promise.resolve(false);
+    return previewNative.stop().then(() => true, () => false);
+  },
+};
