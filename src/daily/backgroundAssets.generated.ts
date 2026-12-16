@@ -22,7 +22,6 @@ export const THUMBS: Record<string, number> = {
   'c-89318605': require('../../assets/backgrounds/thumbs/c-89318605.webp'),
   'c-89318741': require('../../assets/backgrounds/thumbs/c-89318741.webp'),
   'c-89318969': require('../../assets/backgrounds/thumbs/c-89318969.webp'),
-  'm-aurora-lake': require('../../assets/backgrounds/thumbs/m-aurora-lake.webp'),
   'm-crescent-dusk': require('../../assets/backgrounds/thumbs/m-crescent-dusk.webp'),
   'm-dunes-starlight': require('../../assets/backgrounds/thumbs/m-dunes-starlight.webp'),
   'c-100253377': require('../../assets/backgrounds/thumbs/c-100253377.webp'),
@@ -212,7 +211,6 @@ export const THUMBS: Record<string, number> = {
   'm-zellige': require('../../assets/backgrounds/thumbs/m-zellige.webp'),
 };
 export const STANDARD: Record<string, { portrait: number; landscape: number }> = {
-  'm-aurora-lake': { portrait: require('../../assets/backgrounds/standard/m-aurora-lake-p.webp'), landscape: require('../../assets/backgrounds/standard/m-aurora-lake-l.webp') },
   'm-crescent-dusk': { portrait: require('../../assets/backgrounds/standard/m-crescent-dusk-p.webp'), landscape: require('../../assets/backgrounds/standard/m-crescent-dusk-l.webp') },
   'm-dunes-starlight': { portrait: require('../../assets/backgrounds/standard/m-dunes-starlight-p.webp'), landscape: require('../../assets/backgrounds/standard/m-dunes-starlight-l.webp') },
   'm-maghrib-skyline': { portrait: require('../../assets/backgrounds/standard/m-maghrib-skyline-p.webp'), landscape: require('../../assets/backgrounds/standard/m-maghrib-skyline-l.webp') },

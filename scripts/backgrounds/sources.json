@@ -7561,29 +7561,6 @@
    ]
   },
   {
-   "id": "m-aurora-lake",
-   "category": "night",
-   "w": 2160,
-   "h": 3840,
-   "title": "Northern lights over a lake",
-   "source": {
-    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
-    "original": null,
-    "author": "Mihrab",
-    "institution": null,
-    "licence": "Mihrab",
-    "retrieved": "2026-12-16",
-    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (aurora_lake); Mihrab's own work, with no third-party material."
-   },
-   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
-   "keep": true,
-   "tier": "standard",
-   "focus": [
-    0.5,
-    0.5
-   ]
-  },
-  {
    "id": "m-moon-path",
    "category": "sea",
    "w": 2160,

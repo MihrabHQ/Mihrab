@@ -1,4 +1,4 @@
-"""More skies: light through cloud, the aurora, the moon on the sea, forest, nebula, peaks, cloud from above."""
+"""More skies: light through cloud, the moon on the sea, forest, nebula, peaks, cloud from above."""
 import numpy as np
 from scipy import ndimage
 from core import (add, below, blur, disc, field, lin, line, over, ramp, shapes, smooth, stars, step, vgrad,
@@ -35,34 +35,6 @@ def light_breaks(cv):
     img = add(img, '#ffe0aa', pool * (0.05 + glint * 0.30))
     img = over(img, '#77818e', np.exp(-((cv.Y - hz) / 0.010) ** 2) * 0.4)
     return vignette(cv, img, 0.32)
-
-
-def aurora_lake(cv):
-    """The northern lights over a still lake."""
-    hz = cv.pick(0.68, 0.66)
-    sky = vgrad(cv, [(0, '#02060f'), (0.45, '#051426'), (hz, '#0b2634'), (1, '#0b2634')])
-    sky += stars(cv, 31, 3800, 0, hz, bright=0.9) * step(hz, hz - 0.15, cv.Y)[..., None]
-    rays = field(cv, 33, beta=3.0, sx=0.5, sy=9.0, kmin=4)
-    rays = 0.35 + 0.65 * smooth(0.5 + 0.35 * rays)
-    glow = cv.zeros()
-    for j, (base, wave, length, gain, span) in enumerate(cv.pick(
-            [(0.50, 0.07, 0.17, 0.75, 1.2), (0.36, 0.05, 0.13, 0.40, 0.8), (0.60, 0.03, 0.08, 0.30, 1.7)],
-            [(0.47, 0.09, 0.20, 0.75, 1.0), (0.30, 0.06, 0.15, 0.40, 0.7), (0.57, 0.04, 0.10, 0.30, 1.5)])):
-        edge = base + wave * line(cv.W, 340 + j * 7, beta=3.6, K=10, span=span)
-        dy = edge[None, :] - cv.Y                                   # above the lower edge: positive
-        prof = np.where(dy > 0, np.exp(-np.clip(dy, 0, None) / length), np.exp(-(dy / 0.012) ** 2))
-        env = smooth(0.45 + 0.6 * line(cv.W, 350 + j * 7, beta=3.2, K=8, span=span))[None, :]
-        h = np.clip(dy / (length * 2.2), 0, 1)
-        col = ramp(h, [(0, '#49ffa0'), (0.30, '#2fe0b0'), (0.62, '#3f8fe8'), (1, '#9a55e0')])
-        glow += col * (prof * env * rays * gain)[..., None]
-    glow = blur(glow, 2.5 * cv.u) * 0.42 + blur(glow, 22 * cv.u) * 0.28
-    sky = sky + glow * step(hz, hz - 0.03, cv.Y)[..., None]
-    shore = skyline(cv, 371, hz + 0.004, cv.pick(0.055, 0.07), rough=0.35, span=1.3)
-    far = skyline(cv, 381, hz + 0.004, cv.pick(0.030, 0.04), rough=0.2, span=2.1)
-    sky = over(sky, '#0a1c26', below(cv, far) * 0.92)
-    sky = over(sky, '#02080d', below(cv, shore))
-    img = water(cv, sky, hz, 39, rough=0.55, dark=0.82, tint='#04121a', tint_amount=0.25, squash=cv.pick(1.25, 1.15))
-    return vignette(cv, img, 0.22)
 
 
 def moon_path(cv):
@@ -193,7 +165,6 @@ def rain_hills(cv):
 
 SCENES = {
     'm-light-breaks': (light_breaks, 'fields', 'Light through a break in the cloud'),
-    'm-aurora-lake': (aurora_lake, 'night', 'Northern lights over a lake'),
     'm-moon-path': (moon_path, 'sea', "The moon's road on the sea"),
     'm-misty-forest': (misty_forest, 'green', 'Firs in the morning mist'),
     'm-nebula': (nebula, 'space', 'A nebula'),
