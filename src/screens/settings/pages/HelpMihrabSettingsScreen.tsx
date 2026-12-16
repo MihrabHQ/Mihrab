@@ -18,11 +18,13 @@
  *      already on the shareable sheet — `mihrab://month?share=1`, the
  *      same in-app link anything else can use — with the month switcher
  *      and the share buttons beside it.
+ *   4. Following the project: its Instagram account, where releases are
+ *      announced. A link; the app reads nothing from it.
  *
  * "Rate Mihrab" used to be the first row of About. It moved here with the
  * other two rather than staying as a duplicate.
  */
-import { Share, StyleSheet, Text } from 'react-native';
+import { Linking, Share, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +35,7 @@ import {
   ratingPlaces,
   type RatingPlace,
 } from '../../../polish/rateApp';
-import { MIHRAB_WEBSITE } from '../../../config/links';
+import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_NAME, MIHRAB_WEBSITE } from '../../../config/links';
 import {
   SettingsBlock,
   SettingsGroup,
@@ -157,6 +159,20 @@ export function HelpMihrabSettingsScreen() {
           "Send it to the people you love, or print copies to hand out at your mosque, to family and to neighbours. Every sheet carries Mihrab's address, so whoever it reaches can find the app.",
         )}
       </Text>
+
+      <SettingsGroup title={t('helpMihrab.followTitle', 'Follow Mihrab')}>
+        <SettingsLinkRow
+          testID="help-mihrab-instagram"
+          title={MIHRAB_INSTAGRAM_NAME}
+          help={t(
+            'helpMihrab.followRowHelp',
+            'New features are announced at @mihrabhq. Following helps other people find the app.',
+          )}
+          onPress={() => {
+            void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+          }}
+        />
+      </SettingsGroup>
 
       {/* The way in from Today, and the way to put it away again — from
           the page it leads to, so whoever is bothered by it finds the

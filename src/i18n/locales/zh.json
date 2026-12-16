@@ -2950,7 +2950,9 @@
     "ratePlayElsewhereHelp": "大多数人是在 Google Play 上发现 Mihrab 的。如果你有 Google 账号，无论从哪里安装，在那里评分都会有帮助。",
     "homeTitle": "在“今天”页面",
     "homeToggle": "在“今天”页面显示爱心",
-    "homeToggleHelp": "倒计时旁的小爱心，点按即可打开本页。"
+    "homeToggleHelp": "倒计时旁的小爱心，点按即可打开本页。",
+    "followTitle": "关注 Mihrab",
+    "followRowHelp": "新功能会在 @mihrabhq 发布。你的关注能帮助更多人找到这款应用。"
   },
   "featuresOffer": {
     "title": "有些功能在你开启之前是关闭的",
@@ -4008,5 +4010,12 @@
     "tafsirNone": "手机上的{{edition}}没有这些经文的注释。请选择其他经注，或联网在古兰经中阅读一次。",
     "explanationNone": "此圣训卡片没有解释：解释过长放不进卡片，或您的圣训语言中没有。",
     "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。"
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab 现已入驻 Instagram",
+    "bodyNews": "关注 @mihrabhq，第一时间了解新功能。你的关注也能帮助更多人找到这款应用。",
+    "titleNew": "在 Instagram 上关注 Mihrab",
+    "bodyNew": "如果 Mihrab 对你有帮助，新功能会在 @mihrabhq 发布。你的关注也能帮助更多人找到这款应用。",
+    "open": "打开 Instagram"
   }
 }

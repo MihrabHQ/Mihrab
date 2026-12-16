@@ -20,5 +20,17 @@ export const MIHRAB_WEBSITE_LABEL = 'mihrab.elghamri.se';
 /** Where people write to the project: the address the privacy policy gives. */
 export const MIHRAB_CONTACT = 'mihrab@elghamri.se';
 
+/**
+ * The project's Instagram account. A link the phone opens; the app fetches
+ * nothing from it and sends nothing to it.
+ */
+export const MIHRAB_INSTAGRAM = 'https://www.instagram.com/mihrabhq';
+
+/** The handle, as people know it. */
+export const MIHRAB_INSTAGRAM_HANDLE = '@mihrabhq';
+
+/** The service's own name, the same in every language. */
+export const MIHRAB_INSTAGRAM_NAME = 'Instagram';
+
 /** The source. Still linked from the attributions, where it belongs. */
 export const MIHRAB_REPO = 'https://github.com/MihrabHQ/Mihrab';

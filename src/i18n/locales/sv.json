@@ -2950,7 +2950,9 @@
     "ratePlayElsewhereHelp": "De flesta hittar Mihrab på Google Play. Har du ett Google-konto hjälper ett betyg där, var du än installerade appen ifrån.",
     "homeTitle": "På Idag-skärmen",
     "homeToggle": "Visa hjärtat på Idag",
-    "homeToggleHelp": "Det lilla hjärtat bredvid nedräkningen som öppnar den här sidan."
+    "homeToggleHelp": "Det lilla hjärtat bredvid nedräkningen som öppnar den här sidan.",
+    "followTitle": "Följ Mihrab",
+    "followRowHelp": "Nya funktioner presenteras på @mihrabhq. Att du följer hjälper andra att hitta appen."
   },
   "featuresOffer": {
     "title": "Några funktioner är avstängda tills du ber om dem",
@@ -4008,5 +4010,12 @@
     "tafsirNone": "{{edition}} har ingen kommentar till de här verserna på telefonen. Välj en annan, eller läs dem en gång i Koranen med internetanslutning.",
     "explanationNone": "Den här hadithens kort har ingen förklaring: den är för lång för ett kort, eller finns inte på ditt hadithspråk.",
     "videoNoTafsir": "Videor visar verserna och översättningen; tafsiren är för stillbildskort."
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab finns nu på Instagram",
+    "bodyNews": "Följ @mihrabhq för att få veta när nya funktioner kommer. Att du följer hjälper också andra att hitta appen.",
+    "titleNew": "Följ Mihrab på Instagram",
+    "bodyNew": "Om du har haft nytta av Mihrab: på @mihrabhq berättar vi om nya funktioner. Att du följer hjälper också andra att hitta appen.",
+    "open": "Öppna Instagram"
   }
 }

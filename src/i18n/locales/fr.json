@@ -2951,7 +2951,9 @@
     "ratePlayElsewhereHelp": "La plupart des gens trouvent Mihrab sur Google Play. Si vous avez un compte Google, une note là-bas aide, d’où que vous l’ayez installée.",
     "homeTitle": "Sur l’écran Aujourd’hui",
     "homeToggle": "Afficher le cœur sur Aujourd’hui",
-    "homeToggleHelp": "Le petit cœur à côté du compte à rebours qui ouvre cette page."
+    "homeToggleHelp": "Le petit cœur à côté du compte à rebours qui ouvre cette page.",
+    "followTitle": "Suivre Mihrab",
+    "followRowHelp": "Les nouveautés sont annoncées sur @mihrabhq. Vous abonner aide d’autres personnes à trouver l’app."
   },
   "featuresOffer": {
     "title": "Certaines fonctions sont désactivées tant que vous ne les demandez pas",
@@ -4011,5 +4013,12 @@
     "tafsirNone": "{{edition}} n’a pas de commentaire pour ces versets sur ce téléphone. Choisissez-en un autre, ou lisez-les une fois dans le Coran avec une connexion internet.",
     "explanationNone": "La carte de ce hadith n’a pas d’explication : elle est trop longue pour une carte, ou absente dans votre langue des hadiths.",
     "videoNoTafsir": "Les vidéos montrent les versets et la traduction ; le tafsir est pour les cartes fixes."
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab est maintenant sur Instagram",
+    "bodyNews": "Suivez @mihrabhq pour être informé des nouveautés dès leur sortie. Vous abonner aide aussi d’autres personnes à trouver l’app.",
+    "titleNew": "Suivez Mihrab sur Instagram",
+    "bodyNew": "Si Mihrab vous a été utile, c’est sur @mihrabhq que les nouveautés sont annoncées. Vous abonner aide aussi d’autres personnes à trouver l’app.",
+    "open": "Ouvrir Instagram"
   }
 }

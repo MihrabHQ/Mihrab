@@ -25,6 +25,7 @@ const LINK_ONLY: Record<string, string> = {
   'mp3quran.net': 'attribution link (the audio comes from cdn.mp3quran.net)',
   'huggingface.co': 'attribution link (the Recite model comes from GitHub, pinned)',
   'mihrab.elghamri.se': 'the website, opened from About',
+  'www.instagram.com': "the project's account, opened from About, Help Mihrab and the home screen's one-time sheet",
   'play.google.com': 'Rate, opens the store',
   'apps.apple.com': 'Rate, opens the store',
 };

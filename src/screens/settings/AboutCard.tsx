@@ -21,7 +21,13 @@ import {
   SettingsLinkRow,
   SettingsToggleRow,
 } from './SettingsGroup';
-import { MIHRAB_WEBSITE, MIHRAB_WEBSITE_LABEL } from '../../config/links';
+import {
+  MIHRAB_INSTAGRAM,
+  MIHRAB_INSTAGRAM_HANDLE,
+  MIHRAB_INSTAGRAM_NAME,
+  MIHRAB_WEBSITE,
+  MIHRAB_WEBSITE_LABEL,
+} from '../../config/links';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { clearCrash, loadPendingCrash, type PendingCrash } from '../../crash/crashReport';
@@ -234,6 +240,17 @@ function AboutCardImpl() {
             void Linking.openURL(MIHRAB_WEBSITE);
           }}>
           {MIHRAB_WEBSITE_LABEL}
+        </Text>
+        {/* And where the project speaks: the account, by its handle. */}
+        <Text
+          testID="about-instagram"
+          accessibilityRole="link"
+          accessibilityLabel={`${MIHRAB_INSTAGRAM_NAME} ${MIHRAB_INSTAGRAM_HANDLE}`}
+          style={[styles.versionLink, { color: palette.accent }]}
+          onPress={() => {
+            void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+          }}>
+          {`${MIHRAB_INSTAGRAM_NAME} ${MIHRAB_INSTAGRAM_HANDLE}`}
         </Text>
       </View>
 

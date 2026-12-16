@@ -27,7 +27,7 @@
  *   need permissions, so the person picks what they want.
  */
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
 import { Group } from '../components/ui/Group';
@@ -42,6 +42,8 @@ import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
 import { solidColor } from '../theme/appPalette';
+import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_HANDLE } from '../config/links';
+import { INSTAGRAM_NEW_SINCE_KEY, INSTAGRAM_TOLD_KEY, instagramRidesWithAlertsOffer } from './instagramTurn';
 
 export type HomeFeature = 'fullScreen' | 'silence' | 'liveActivity';
 
@@ -105,6 +107,8 @@ export function markWalkthroughFinished(now: number = Date.now()): void {
     [FULL_SCREEN_ASKED_KEY, '1'],
     [SKY_ASKED_KEY, '1'],
     [NOT_BEFORE_KEY, String(now + AFTER_WALKTHROUGH_MS)],
+    // A new install: invited to Instagram later, and in other words (instagramTurn.ts).
+    [INSTAGRAM_NEW_SINCE_KEY, String(now)],
   ]).catch(() => undefined);
 }
 
@@ -145,6 +149,9 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
   );
   const [features, setFeatures] = useState<HomeFeature[]>([]);
   const [visible, setVisible] = useState(false);
+  // The news that Mihrab is on Instagram, as one line at the foot of this
+  // sheet, for somebody who would otherwise get a sheet about it later.
+  const [instagram, setInstagram] = useState(false);
   const [picked, setPicked] = useState<Record<HomeFeature, boolean>>({
     fullScreen: false,
     silence: false,
@@ -158,7 +165,7 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
     if (!ready) return undefined;
     let live = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    AsyncStorage.multiGet([OFFER_KEY, FULL_SCREEN_ASKED_KEY, NOT_BEFORE_KEY])
+    AsyncStorage.multiGet([OFFER_KEY, FULL_SCREEN_ASKED_KEY, NOT_BEFORE_KEY, INSTAGRAM_TOLD_KEY, INSTAGRAM_NEW_SINCE_KEY])
       .then(rows => {
         const got = Object.fromEntries(rows) as Record<string, string | null>;
         if (!live || got[OFFER_KEY]) return;
@@ -181,6 +188,9 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
         timer = setTimeout(() => {
           if (!live) return;
           setFeatures(offer);
+          setInstagram(
+            instagramRidesWithAlertsOffer(got[INSTAGRAM_TOLD_KEY] === '1', got[INSTAGRAM_NEW_SINCE_KEY] ?? null),
+          );
           setVisible(true);
         }, OFFER_DELAY_MS);
       })
@@ -196,6 +206,8 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
   const close = () => {
     setVisible(false);
     AsyncStorage.setItem(OFFER_KEY, '1').catch(() => undefined);
+    // Shown the line, so told: no sheet of its own on a later launch.
+    if (instagram) AsyncStorage.setItem(INSTAGRAM_TOLD_KEY, '1').catch(() => undefined);
   };
 
   const turnOn = async () => {
@@ -271,6 +283,18 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
             {any ? t('quran.featuresOfferTurnOn') : t('onboarding.notNow')}
           </Text>
         </Pressable>
+        {instagram ? (
+          <Group>
+            <Row
+              testID="home-offer-instagram"
+              title={t('instagramOffer.titleNews')}
+              subtitle={MIHRAB_INSTAGRAM_HANDLE}
+              onPress={() => {
+                void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+              }}
+            />
+          </Group>
+        ) : null}
       </View>
     </ResponsiveModal>
   );

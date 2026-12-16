@@ -2951,7 +2951,9 @@
     "ratePlayElsewhereHelp": "La mayoría encuentra Mihrab en Google Play. Si tienes una cuenta de Google, una valoración allí ayuda, la hayas instalado desde donde sea.",
     "homeTitle": "En la pantalla Hoy",
     "homeToggle": "Mostrar el corazón en Hoy",
-    "homeToggleHelp": "El pequeño corazón junto a la cuenta atrás que abre esta página."
+    "homeToggleHelp": "El pequeño corazón junto a la cuenta atrás que abre esta página.",
+    "followTitle": "Sigue a Mihrab",
+    "followRowHelp": "Las novedades se anuncian en @mihrabhq. Seguirla ayuda a que otras personas encuentren la app."
   },
   "featuresOffer": {
     "title": "Algunas funciones están desactivadas hasta que las pidas",
@@ -4011,5 +4013,12 @@
     "tafsirNone": "{{edition}} no tiene comentario para estas aleyas en el teléfono. Elige otro, o léelas una vez en el Corán con conexión a internet.",
     "explanationNone": "La tarjeta de este hadiz no tiene explicación: es demasiado larga para una tarjeta o no está en tu idioma de hadices.",
     "videoNoTafsir": "Los vídeos muestran las aleyas y la traducción; el tafsir es para tarjetas fijas."
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab ya está en Instagram",
+    "bodyNews": "Sigue a @mihrabhq para enterarte de las novedades en cuanto salgan. Seguirla también ayuda a que otras personas encuentren la app.",
+    "titleNew": "Sigue a Mihrab en Instagram",
+    "bodyNew": "Si Mihrab te ha sido útil, en @mihrabhq se anuncian las novedades. Seguirla también ayuda a que otras personas encuentren la app.",
+    "open": "Abrir Instagram"
   }
 }

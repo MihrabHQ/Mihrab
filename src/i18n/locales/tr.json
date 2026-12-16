@@ -2950,7 +2950,9 @@
     "ratePlayElsewhereHelp": "Çoğu kişi Mihrab'ı Google Play'de bulur. Google hesabınız varsa, uygulamayı nereden almış olursanız olun orada puan vermek yardımcı olur.",
     "homeTitle": "Bugün ekranında",
     "homeToggle": "Bugün ekranında kalbi göster",
-    "homeToggleHelp": "Geri sayımın yanındaki, bu sayfayı açan küçük kalp."
+    "homeToggleHelp": "Geri sayımın yanındaki, bu sayfayı açan küçük kalp.",
+    "followTitle": "Mihrab'ı takip edin",
+    "followRowHelp": "Yeni özellikler @mihrabhq hesabında duyurulur. Takip etmeniz, başkalarının uygulamayı bulmasına yardımcı olur."
   },
   "featuresOffer": {
     "title": "Bazı özellikler siz isteyene kadar kapalıdır",
@@ -4008,5 +4010,12 @@
     "tafsirNone": "{{edition}} bu ayetler için telefonda tefsir içermiyor. Başka birini seçin ya da Kuran’da internet bağlantısıyla bir kez okuyun.",
     "explanationNone": "Bu hadisin kartında açıklama yok: karta sığmayacak kadar uzun ya da hadis dilinizde bulunmuyor.",
     "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir."
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab artık Instagram'da",
+    "bodyNews": "Yeni özellikleri çıkar çıkmaz öğrenmek için @mihrabhq hesabını takip edin. Takip etmeniz, başkalarının da uygulamayı bulmasına yardımcı olur.",
+    "titleNew": "Mihrab'ı Instagram'da takip edin",
+    "bodyNew": "Mihrab işinize yaradıysa, yeni özellikler @mihrabhq hesabında duyurulur. Takip etmeniz, başkalarının da uygulamayı bulmasına yardımcı olur.",
+    "open": "Instagram'ı aç"
   }
 }

@@ -2950,7 +2950,9 @@
     "ratePlayElsewhereHelp": "Kebanyakan orang menemukan Mihrab di Google Play. Jika Anda punya akun Google, nilai di sana membantu, dari mana pun Anda memasangnya.",
     "homeTitle": "Di layar Hari ini",
     "homeToggle": "Tampilkan hati di Hari ini",
-    "homeToggleHelp": "Hati kecil di samping hitung mundur yang membuka halaman ini."
+    "homeToggleHelp": "Hati kecil di samping hitung mundur yang membuka halaman ini.",
+    "followTitle": "Ikuti Mihrab",
+    "followRowHelp": "Fitur baru diumumkan di @mihrabhq. Mengikutinya membantu orang lain menemukan aplikasi ini."
   },
   "featuresOffer": {
     "title": "Beberapa fitur nonaktif sampai Anda memintanya",
@@ -4008,5 +4010,12 @@
     "tafsirNone": "{{edition}} tidak punya tafsir untuk ayat-ayat ini di ponsel. Pilih yang lain, atau baca sekali di Al-Qur’an dengan koneksi internet.",
     "explanationNone": "Kartu hadis ini tidak punya penjelasan: terlalu panjang untuk kartu, atau tidak ada dalam bahasa hadis Anda.",
     "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar."
+  },
+  "instagramOffer": {
+    "titleNews": "Mihrab kini ada di Instagram",
+    "bodyNews": "Ikuti @mihrabhq untuk mengetahui fitur baru begitu dirilis. Mengikutinya juga membantu orang lain menemukan aplikasi ini.",
+    "titleNew": "Ikuti Mihrab di Instagram",
+    "bodyNew": "Jika Mihrab bermanfaat bagi Anda, fitur baru diumumkan di @mihrabhq. Mengikutinya juga membantu orang lain menemukan aplikasi ini.",
+    "open": "Buka Instagram"
   }
 }

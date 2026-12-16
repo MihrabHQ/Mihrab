@@ -138,6 +138,7 @@ import { rescheduleRamadanAlerts } from '../notifications/ramadanAlerts';
 import { HomeFeaturesOffer } from '../home/HomeFeaturesOffer';
 import { WebBookmarkOffer } from '../home/WebBookmarkOffer';
 import { SkyThemeOffer } from '../home/SkyThemeOffer';
+import { InstagramOffer } from '../home/InstagramOffer';
 import {
   ChangelogSheet,
   pendingChangelog,
@@ -2531,6 +2532,14 @@ export function HomeScreen() {
         }
       />
       <SkyThemeOffer
+        ready={
+          hydrated &&
+          settings.onboardingComplete &&
+          changelogSince === null &&
+          !changelogShown
+        }
+      />
+      <InstagramOffer
         ready={
           hydrated &&
           settings.onboardingComplete &&

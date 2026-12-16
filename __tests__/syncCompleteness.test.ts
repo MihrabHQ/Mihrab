@@ -216,6 +216,14 @@ const STAYS: Record<string, string> = {
     'theme, once, to somebody from before it (src/home/SkyThemeOffer.tsx). ' +
     'The theme itself is a setting, which travels; a new phone with Sky on ' +
     'is never asked, and one without may as well be asked once',
+  'mihrab.instagramOffer.v1':
+    'describes this phone — whether it has said, once, that Mihrab is on ' +
+    'Instagram (src/home/InstagramOffer.tsx, or the line in the alerts ' +
+    'offer). Nothing of the user’s; a second phone may as well say it once',
+  'mihrab.instagramOffer.newSince.v1':
+    'describes this phone — when the first-run walkthrough finished here, ' +
+    'so a new install is invited a week later and in other words ' +
+    '(src/home/instagramTurn.ts)',
   'mihrab.homeFeaturesOffer.notBefore.v1':
     'describes this phone — a day’s hold after the walkthrough finished, ' +
     'so the offer is not a second welcome',
