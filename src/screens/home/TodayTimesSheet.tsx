@@ -398,6 +398,10 @@ function QiblaDoor({ bearing, onPress, muted }: { bearing: number; onPress?: () 
 /** One day's rows: the check, the name, the time. */
 function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: ReadonlySet<string> }) {
   const { palette } = useAppPalette();
+  // A day ahead has nothing to check: no column is held for it, and the
+  // names begin at the sheet's edge. The quiet lines keep the column's
+  // width at their end, so they wrap where today's do.
+  const checks = rows.some(r => r.log);
   // The prayers are the sheet's rows. The times that are not prayers —
   // Sunrise, Islamic Midnight, the thirds of the night — were rows as
   // tall, with an empty place where a check would be: on a sheet whose
@@ -425,7 +429,7 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
           // (`bellRoom`), so it is laid out as today's: no dots there either.
           const dots = !group.rows.some(r => r.alert || bellRoom?.has(r.key));
           return (
-            <View key={group.rows.map(r => r.key).join('+')} style={styles.aside} testID="sheet-extra-times">
+            <View key={group.rows.map(r => r.key).join('+')} style={[styles.aside, !checks && styles.asideNoChecks]} testID="sheet-extra-times">
               {lead ? (
                 <Text
                   style={[styles.asideText, tabularNumeralStyle, { color: palette.muted }, lead.hidden && styles.held]}
@@ -485,6 +489,7 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
             style={styles.row}>
             {/* The check, or its room: the names line up whether or not
                 a row can be logged (Sunrise cannot). */}
+            {checks ? (
             <View style={styles.check}>
               {row.log ? (
                 <LogCheck
@@ -498,6 +503,7 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
                 />
               ) : null}
             </View>
+            ) : null}
             {/* The name, and a second time beside it where the row has one:
                 toward the time while there is room on the line, under the
                 name's line when there is not (a wide clock, large type). */}
@@ -784,6 +790,7 @@ const styles = StyleSheet.create({
     columnGap: SPACING.sm,
     marginStart: LOG_CHECK_SIZE + SPACING.sm - 3,
   },
+  asideNoChecks: { marginStart: -3, marginEnd: LOG_CHECK_SIZE + SPACING.sm },
   asideItem: { flexDirection: 'row', alignItems: 'center', columnGap: SPACING.xs },
   asideText: {
     fontSize: TYPE.footnote.fontSize,

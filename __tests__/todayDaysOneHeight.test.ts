@@ -25,9 +25,17 @@ const renderDay = card.slice(card.indexOf('const renderDay = '), card.indexOf('/
 const sheetRows = card.slice(card.indexOf('const sheetRows = '), card.indexOf('const liveSheetRows'));
 
 describe('every page is laid out as today\'s is', () => {
-  it('the check column is held on every day, the days ahead too', () => {
-    expect(renderDay).not.toMatch(/hasCheckColumn=\{/);
-    expect(renderDay.match(/\n\s+hasCheckColumn\n/g)).toHaveLength(2);
+  it('a day ahead has no check column, and its strips still wrap where today\'s do', () => {
+    expect(renderDay.match(/hasCheckColumn=\{loggable\}/g)).toHaveLength(2);
+    expect(renderDay).toContain('checkRoomAtEnd={!loggable}');
+    // The column's whole width (the slot and its margin), at the strip's end.
+    expect(strip).toContain('{!hasCheckColumn && checkRoomAtEnd ? <View style={styles.checkRoom} /> : null}');
+    expect(strip).toMatch(/checkSlot: \{ width: LOG_CHECK_SIZE, marginEnd: SPACING\.md \},\s*checkRoom: \{ width: LOG_CHECK_SIZE \+ SPACING\.md \},/);
+    // Minimal's sheet: no column on a day with nothing to log, the same width kept.
+    expect(sheet).toContain('const checks = rows.some(r => r.log);');
+    expect(sheet).toContain('!checks && styles.asideNoChecks');
+    expect(sheet).toMatch(/aside: \{[\s\S]{0,160}marginStart: LOG_CHECK_SIZE \+ SPACING\.sm - 3,/);
+    expect(sheet).toContain('asideNoChecks: { marginStart: -3, marginEnd: LOG_CHECK_SIZE + SPACING.sm },');
   });
 
   it('another day keeps the room of today\'s bells, on its rows and in its strips', () => {

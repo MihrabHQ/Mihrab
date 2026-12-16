@@ -1594,11 +1594,12 @@ function TodayCardImpl({
             : undefined
         }
         fast={fastCheck.fastFor(key, offset, dayTimings)}
-        // On every day, the days ahead too, which have nothing to check:
-        // without it their names began a column earlier and their strips
-        // had that much more room, so a strip that took two lines today
-        // took one tomorrow. Every page is laid out as today's is.
-        hasCheckColumn
+        // NO CHECK COLUMN ON A DAY AHEAD: it has nothing to check until it
+        // is today, and the held column was a gap at the start of every
+        // row. The names and tags take that room. The page still stands
+        // as tall as today's: a row's height does not depend on its
+        // width, and the strips keep today's width (`checkRoomAtEnd`).
+        hasCheckColumn={loggable}
         tier={fullBleed ? tier : 'comfortable'}
       />
     );
@@ -1632,7 +1633,11 @@ function TodayCardImpl({
                 }
               : undefined
           }
-          hasCheckColumn
+          hasCheckColumn={loggable}
+          // The column's width, kept at the strip's END on a day ahead: with
+          // the whole line to itself a strip that takes two lines today took
+          // one tomorrow, and the table changed height as the day was paged.
+          checkRoomAtEnd={!loggable}
           isLast={last}
           tier={fullBleed ? tier : 'comfortable'}
           items={group.keys.map(key => ({

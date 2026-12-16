@@ -192,15 +192,14 @@ describe('the row and the card', () => {
   const check = read('src/screens/home/LogCheck.tsx');
   const quick = read('src/journal/quickLog.ts');
 
-  it('holds the check slot on every day\'s rows, so the names stand in one column as the days are swiped', () => {
+  it('holds the check slot on the days that can be logged; a day ahead gives the room to its rows', () => {
     expect(row).toMatch(/<LogCheck[\s\S]*?\/>\s*<\/View>\s*\) : hasCheckColumn \? \(\s*<View style=\{styles\.checkSlot\} \/>\s*\) : null\}/);
     expect(row).toMatch(/checkSlot: \{ width: LOG_CHECK_SIZE, marginEnd: SPACING\.md \}/);
-    // It was held on today and the days behind only (`hasCheckColumn=
-    // {loggable}`): a day ahead began its names a column earlier and gave
-    // its strips that much more room, so it wrapped differently and stood a
-    // different height (todayDaysOneHeight.test.ts).
-    expect(card).not.toMatch(/hasCheckColumn=\{loggable\}/);
-    expect(card.match(/\n\s+hasCheckColumn\n/g)).toHaveLength(2);
+    // A day ahead has no column (a gap where nothing can be checked yet);
+    // its strips keep the column's width at their end, so the page stands
+    // as tall as today's (todayDaysOneHeight.test.ts).
+    expect(card.match(/hasCheckColumn=\{loggable\}/g)).toHaveLength(2);
+    expect(card).toContain('checkRoomAtEnd={!loggable}');
   });
 
   it('offers the check on today’s and the past days’ salāh, never on a day ahead', () => {

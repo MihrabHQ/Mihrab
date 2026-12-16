@@ -71,11 +71,16 @@ type Props = {
   items: readonly ExtraTimeItem[];
   /** The card has a check column: the strip starts where the names do. */
   hasCheckColumn?: boolean;
+  /**
+   * No check column, but its width held at the strip's end, so the items
+   * wrap exactly where they do on a day that has the column (today).
+   */
+  checkRoomAtEnd?: boolean;
   isLast?: boolean;
   tier?: HomeTier;
 };
 
-function ExtraTimesStripImpl({ lead, items, hasCheckColumn = false, isLast = false, tier = 'comfortable' }: Props) {
+function ExtraTimesStripImpl({ lead, items, hasCheckColumn = false, checkRoomAtEnd = false, isLast = false, tier = 'comfortable' }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   return (
@@ -151,6 +156,7 @@ function ExtraTimesStripImpl({ lead, items, hasCheckColumn = false, isLast = fal
           );
         })}
       </View>
+      {!hasCheckColumn && checkRoomAtEnd ? <View style={styles.checkRoom} /> : null}
     </View>
   );
 }
@@ -174,6 +180,7 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
   },
   checkSlot: { width: LOG_CHECK_SIZE, marginEnd: SPACING.md },
+  checkRoom: { width: LOG_CHECK_SIZE + SPACING.md },
   items: {
     flex: 1,
     flexDirection: 'row',
