@@ -24,6 +24,7 @@ import { mkdirDeep } from '../quran/mushafDownload';
 import { quiet } from '../utils/quiet';
 import { hadithMirrorUrl, refreshPacks } from './packs';
 import { libraryPdfOrigin } from './libraryPdfOrigin';
+import { overCap } from '../utils/downloadCap';
 
 /** What the manifest says of a book's file. */
 export type LibraryPdfEntry = { bytes: number; sha256: string; pages: number };
@@ -89,16 +90,29 @@ export function clearLibraryPdfWaiting(id: string): void {
   if (!running.has(id) && libraryPdfStatus(id).state === 'downloading') set(id, ABSENT);
 }
 
-/** The publisher's own file, straight onto the disk. The status it answered with; 0 when it did not. */
-async function fromPublisher(url: string, tmp: string, job: { cancelled: boolean; abort?: () => void }, onProgress: (received: number) => void): Promise<number> {
+/**
+ * The publisher's own file, straight onto the disk. The status it answered with; 0 when it did not — or when
+ * it brought or announced more than `max` bytes, the book's size, at which the transfer is stopped (`overCap`).
+ */
+async function fromPublisher(url: string, tmp: string, job: { cancelled: boolean; abort?: () => void }, max: number, onProgress: (received: number) => void): Promise<number> {
   await ReactNativeBlobUtil.fs.unlink(tmp).catch(() => undefined);
   const task = ReactNativeBlobUtil.config({ path: tmp, overwrite: true, timeout: 300_000 }).fetch('GET', url);
   job.abort = () => {
     void task.cancel?.();
   };
-  task.progress?.({ interval: 250 }, received => onProgress(Number(received)));
+  let over = false;
+  task.progress?.({ interval: 250 }, (received, total) => {
+    if (over) return;
+    if (overCap(received, total, max)) {
+      over = true;
+      void task.cancel?.();
+      return;
+    }
+    onProgress(Number(received));
+  });
   try {
-    return (await task).info().status;
+    const status = (await task).info().status;
+    return over ? 0 : status;
   } catch (e) {
     quiet('hadith/libraryPdf', e);
     return 0;
@@ -213,7 +227,17 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
     job.abort = () => {
       void task.cancel?.();
     };
+    // The book's size is known before a byte of it is asked for, so the transfer is held to it as it runs
+    // (`overCap`): more than the book, held or announced, and it is stopped there instead of being measured
+    // once it has all been written. A part gone on from counts toward it.
+    let over = false;
     task.progress?.({ interval: 250 }, (received, total) => {
+      if (over) return;
+      if (overCap(received, total, want.bytes, from)) {
+        over = true;
+        void task.cancel?.();
+        return;
+      }
       const all = from ? want.bytes : Number(total) > 0 ? Number(total) : want.bytes;
       if (!job.cancelled) set(id, { state: 'downloading', progress: Math.min(1, (from + Number(received)) / all) });
     });
@@ -226,6 +250,15 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
     if (job.cancelled) {
       set(id, ABSENT);
       return false;
+    }
+    // Stopped for bringing too much: nothing of it is a part to go on from. From its beginning, our copy has
+    // shown itself not to be the book, and the ordinary request below — the same file, held whole in memory —
+    // is not made; the publisher's own is still tried, under the same limit. Going on from a part, it is the
+    // answer to `Range` that was wrong, which the lines below already treat as a file to fetch afresh.
+    const oversized = over && !from;
+    if (over) {
+      await ReactNativeBlobUtil.fs.unlink(tmp).catch(() => undefined);
+      status = 0;
     }
     // Asked for the rest and answered with it (206), the file is whole now if all went well. Answered any
     // other way — the whole file again, an error — what is here is not a part to trust: it is thrown away
@@ -240,7 +273,7 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
     // The streaming transfer is the one to want, and on some networks every request through it dies (the
     // Android emulator's, some proxies: the audio and the fonts learned this first). There the file comes by
     // an ordinary request instead, held in memory for the length of one write.
-    if (status !== 200) {
+    if (status !== 200 && !oversized) {
       // To a file of its own: a part the streaming transfer brought is kept beside it, to go on from if this
       // fails too.
       const whole = `${tmp}.r`;
@@ -263,7 +296,7 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
     const origin = status !== 200 && !job.cancelled ? libraryPdfOrigin(id) : null;
     if (origin) {
       const other = `${tmp}.o`;
-      const got = await fromPublisher(origin.url, other, job, received => {
+      const got = await fromPublisher(origin.url, other, job, want.bytes, received => {
         if (!job.cancelled) set(id, { state: 'downloading', progress: Math.min(1, received / want.bytes) });
       });
       if (!job.cancelled && got === 200 && (await sizeOf(other)) === want.bytes) {
@@ -281,7 +314,7 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
     if (status !== 200) {
       // A part came and the connection went: it is kept, and the next try goes on from it.
       keep = ((await sizeOf(tmp)) ?? 0) > 0;
-      set(id, { state: 'failed', why: 'network' });
+      set(id, { state: 'failed', why: oversized ? 'file' : 'network' });
       return false;
     }
     // What came is the book only if it is the file the manifest names.

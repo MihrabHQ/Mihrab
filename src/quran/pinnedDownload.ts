@@ -17,6 +17,7 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { CONTENT_DEADLINES, fetchContentOnce, withDownloadDeadline } from './contentNetwork';
 import type { RiwayahInstallResult } from './riwayahDownload';
+import { overCap } from '../utils/downloadCap';
 
 /** A file the app will accept only as the exact bytes recorded here. */
 export type PinnedFile = {
@@ -33,6 +34,12 @@ export function pinnedFail(key: string, fallback: string, detail?: string): Pinn
 }
 
 export class Cancelled extends Error {}
+/** More arrived, or was announced, than the file is. The word "bytes" is what `fetchPinned` reads. */
+export class TooLarge extends Error {
+  constructor(max: number) {
+    super(`more than the expected ${max} bytes`);
+  }
+}
 export class ServerSaidNo extends Error {
   constructor(public status: number) {
     super(`HTTP ${status}`);
@@ -43,11 +50,18 @@ export class ServerSaidNo extends Error {
  * One file to disk, over the streaming downloader, or RN's own fetch
  * where the streaming path fails (as it does on some networks — see
  * `mushafFontStore`). Throws on anything but a 200 that lands.
+ *
+ * `maxBytes`, where the size is known beforehand: the streaming transfer
+ * is cancelled as soon as it holds or announces more (`overCap`), and the
+ * slower transport is not then tried — it would hold the same file whole
+ * in memory. That transport buffers before the app sees anything, so there
+ * the limit can only refuse what was announced or what arrived.
  */
 export async function downloadTo(
   url: string,
   path: string,
   signal: AbortSignal | undefined,
+  maxBytes?: number,
 ): Promise<void> {
   if (signal?.aborted) throw new Cancelled();
   await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
@@ -64,27 +78,51 @@ export async function downloadTo(
       }
     };
     signal?.addEventListener('abort', onAbort);
+    let over = false;
     try {
-      const res = await withDownloadDeadline(
+      const landing = withDownloadDeadline(
         (task = ReactNativeBlobUtil.config({ path, overwrite: true }).fetch('GET', url)),
         CONTENT_DEADLINES.indopakFile,
         url,
       );
+      if (maxBytes != null) {
+        const running = task;
+        running.progress?.({ interval: 250 }, (received, total) => {
+          if (over || !overCap(received, total, maxBytes)) return;
+          over = true;
+          try {
+            running.cancel(() => undefined);
+          } catch {
+            // Already settled.
+          }
+        });
+      }
+      const res = await landing;
+      if (over) throw new TooLarge(maxBytes ?? 0);
       const status = res.info().status;
       if (status !== 200) throw new ServerSaidNo(status);
       return;
+    } catch (e) {
+      if (over) throw new TooLarge(maxBytes ?? 0);
+      throw e;
     } finally {
       signal?.removeEventListener('abort', onAbort);
     }
   } catch (e) {
     if (signal?.aborted) throw new Cancelled();
+    if (e instanceof TooLarge) {
+      await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
+      throw e;
+    }
     if (e instanceof ServerSaidNo) throw e;
     // The streaming transport failed; the slower one gets one try.
   }
   await ReactNativeBlobUtil.fs.unlink(path).catch(() => undefined);
   const response = await fetchContentOnce(url, { signal }, CONTENT_DEADLINES.indopakFile);
   if (!response.ok) throw new ServerSaidNo(response.status);
+  if (maxBytes != null && Number(response.headers?.get?.('content-length')) > maxBytes) throw new TooLarge(maxBytes);
   const blob = await response.blob();
+  if (maxBytes != null && blob.size > maxBytes) throw new TooLarge(maxBytes);
   const base64 = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('read failed'));
@@ -125,7 +163,7 @@ export async function fetchPinned(
   for (const { url, tries } of hosts) {
     for (let i = 0; i < tries; i++) {
       try {
-        await downloadTo(url, path, signal);
+        await downloadTo(url, path, signal, file.bytes);
         const wrong = await pinMismatch(path, file);
         if (!wrong) return { from: url };
         last = new Error(wrong);

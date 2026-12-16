@@ -54,4 +54,21 @@ function answerSigned(url) {
   return text == null ? null : { ok: true, status: 200, text: async () => text, json: async () => JSON.parse(text) };
 }
 
-module.exports = { TEST_KEYS, signatureText, mockManifestKeys, ANY_SHA, answerSigned, MANIFEST_URL };
+/**
+ * `src/utils/boundedText` by the plain request alone, for tests that script
+ * every streaming transfer themselves (which pack, when it finishes) and
+ * answer the manifest through `fetchWithRetry` or `fetch`. The bounded
+ * transfer itself is `__tests__/downloadCap.test.ts`'s.
+ *
+ *   jest.mock('../src/utils/boundedText', () => require('../jest/signedManifest').mockBoundedTextByRequest());
+ */
+function mockBoundedTextByRequest() {
+  return {
+    fetchBoundedText: async (url, _max, timeoutMs) => {
+      const res = await require('../src/utils/fetchWithRetry').fetchWithRetry(url, undefined, { maxAttempts: 2, timeoutMs });
+      return res.ok ? res.text() : null;
+    },
+  };
+}
+
+module.exports = { TEST_KEYS, signatureText, mockManifestKeys, mockBoundedTextByRequest, ANY_SHA, answerSigned, MANIFEST_URL };

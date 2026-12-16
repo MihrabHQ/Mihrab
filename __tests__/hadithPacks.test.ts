@@ -16,6 +16,7 @@ type Answer = (url: string) => Promise<{ ok: boolean; status: number; json: () =
 const mockRequests: string[] = [];
 const mockNet: { answer: Answer } = { answer: async () => ({ ok: false, status: 404, json: async () => null }) };
 
+jest.mock('../src/utils/boundedText', () => require('../jest/signedManifest').mockBoundedTextByRequest());
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn((url: string) => {
     // A signed manifest naming every pack fetched here; which file a pack

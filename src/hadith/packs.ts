@@ -61,6 +61,7 @@ import { hadithAssetName, MIRROR_TAGS, mirrorUrl } from '../config/mirrors';
 import { IS_WEB_APP } from '../config/webApp';
 import { mkdirDeep } from '../quran/mushafDownload';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { fetchBoundedText } from '../utils/boundedText';
 import { quiet } from '../utils/quiet';
 import { ALL_BOOKS } from './bookGrades';
 import { buildFromOrigin } from './origin';
@@ -564,6 +565,16 @@ export async function deletePack(key: PackKey): Promise<void> {
 let manifest: Promise<Manifest | null> | null = null;
 
 /**
+ * The most the manifest and its signature may weigh. The manifest is some
+ * thirty kilobytes and the signature 135 bytes; these are ceilings neither
+ * meets, there because both are asked for on every update check and a
+ * signature is only checked once the text it signs has been received
+ * (security review follow-up, Dec 2026).
+ */
+export const MANIFEST_MAX_BYTES = 1024 * 1024;
+export const MANIFEST_SIGNATURE_MAX_BYTES = 4 * 1024;
+
+/**
  * Our copy's manifest, once per process — or again when `fresh`, which is
  * the update check asking what we publish NOW. Null offline or in a
  * browser: sizes are then unknown.
@@ -580,17 +591,15 @@ export function fetchManifest(fresh = false): Promise<Manifest | null> {
   if (!manifest) {
     manifest = (async () => {
       try {
-        const options = { maxAttempts: 2, timeoutMs: 15_000 };
-        const [res, sig] = await Promise.all([
-          fetchWithRetry(hadithMirrorUrl('manifest.json'), undefined, options),
-          fetchWithRetry(hadithMirrorUrl('manifest.json.sig'), undefined, options),
+        const [text, sig] = await Promise.all([
+          fetchBoundedText(hadithMirrorUrl('manifest.json'), MANIFEST_MAX_BYTES, 15_000),
+          fetchBoundedText(hadithMirrorUrl('manifest.json.sig'), MANIFEST_SIGNATURE_MAX_BYTES, 15_000),
         ]);
-        if (!res.ok || !sig.ok) {
+        if (text == null || sig == null) {
           manifest = null;
           return null;
         }
-        const text = await res.text();
-        if (!manifestSigned(text, JSON.parse(await sig.text()))) {
+        if (!manifestSigned(text, JSON.parse(sig))) {
           manifest = null;
           return null;
         }

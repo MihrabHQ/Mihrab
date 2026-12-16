@@ -4,6 +4,7 @@
  */
 import crypto from 'crypto';
 
+jest.mock('../src/utils/boundedText', () => require('../jest/signedManifest').mockBoundedTextByRequest());
 jest.mock('../src/hadith/manifestKeys', () => require('../jest/signedManifest').mockManifestKeys());
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import * as Origin from '../src/hadith/libraryPdfOrigin';
