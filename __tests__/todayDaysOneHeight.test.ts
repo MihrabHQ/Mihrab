@@ -74,7 +74,11 @@ describe('and the list is held to one height', () => {
     expect(card).toContain('style={[styles.pager, tableHeight != null && { height: tableHeight }]}');
   });
 
-  it('the plain day that stands in before the pager has the same room', () => {
-    expect(card).toContain('<View style={tableHeight != null ? { minHeight: tableHeight } : undefined}>{renderDay(selected)}</View>');
+  it('the plain day that stands in before the pager is its own height, not a kept one', () => {
+    // Held to the height kept from the last launch, a stale one showed as
+    // a blank band under Isha for the whole launch run (2.45.1 (338), the
+    // first launch after a build that measured the page differently).
+    expect(card).not.toMatch(/minHeight: tableHeight/);
+    expect(card).toMatch(/\) : \(\s*(\/\/[^\n]*\n\s*)+renderDay\(selected\)\s*\)\}/);
   });
 });

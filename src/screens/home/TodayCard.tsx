@@ -2157,10 +2157,19 @@ function TodayCardImpl({
             // Before the page has been measured (the first frame, and a
             // test renderer) there is no pager — so draw the day the card
             // is on, not today, or an evening open would show today's
-            // rows for a frame under a bar already saying tomorrow. In
-            // the pager's room, so the table is the same height when the
-            // pager takes its place.
-            <View style={tableHeight != null ? { minHeight: tableHeight } : undefined}>{renderDay(selected)}</View>
+            // rows for a frame under a bar already saying tomorrow.
+            //
+            // AT ITS OWN HEIGHT, never the height kept from the last
+            // launch. It was held to that for a build (`minHeight`), and
+            // the kept height is only as good as the launch it came from:
+            // one written when the table was taller — by a build that
+            // counted the carried fast in the page, 48 dp on a Pixel 10
+            // Pro — stood as a blank band under Isha for the whole of the
+            // launch run, until the pager mounted and measured. The pages
+            // are one height now, so the day standing in is already the
+            // pager's height; and where it is not, the table growing a
+            // line when the pager arrives is the smaller fault.
+            renderDay(selected)
           )}
         </View>
       </View>
