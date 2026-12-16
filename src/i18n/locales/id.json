@@ -683,7 +683,9 @@
     "ishraqRule_minutes": "{{minutes}} menit setelah matahari terbit",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester dan Darul Ifta Birmingham menyebut 15–20 menit.",
     "ishraqRule_minutes15Source": "Mufti Wilayah Persekutuan, Malaysia: 12–15 menit.",
-    "ishraqRuleNote": "Tidak ada sumber yang menyebut tinggi tombak sebagai angka tersendiri; ini adalah penafsirannya. Jika sumber memberi rentang, yang dipakai adalah batas yang lebih akhir."
+    "ishraqRuleNote": "Tidak ada sumber yang menyebut tinggi tombak sebagai angka tersendiri; ini adalah penafsirannya. Jika sumber memberi rentang, yang dipakai adalah batas yang lebih akhir.",
+    "fastCheckOutsideRamadan": "Tombol puasa di luar Ramadan",
+    "fastCheckOutsideRamadanHelp": "Menampilkan tombol puasa di baris Magrib pada hari lain juga, untuk puasa sunah dan qadha. Tidak pada dua hari raya dan hari-hari Tasyrik."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

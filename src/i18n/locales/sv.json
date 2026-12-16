@@ -683,7 +683,9 @@
     "ishraqRule_minutes": "{{minutes}} minuter efter soluppgången",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester och Darul Ifta Birmingham anger 15–20 minuter.",
     "ishraqRule_minutes15Source": "Muftin för de federala territorierna, Malaysia: 12–15 minuter.",
-    "ishraqRuleNote": "Ingen källa anger spjutlängden som en egen siffra; det här är tolkningar av den. Där en källa anger ett intervall används den senare tiden."
+    "ishraqRuleNote": "Ingen källa anger spjutlängden som en egen siffra; det här är tolkningar av den. Där en källa anger ett intervall används den senare tiden.",
+    "fastCheckOutsideRamadan": "Fasteknapp utanför ramadan",
+    "fastCheckOutsideRamadanHelp": "Visar fasteknappen på Maghrib-raden även andra dagar, för frivillig fasta och fasta som tas igen. Inte under Eid eller Tashriq-dagarna."
   },
   "locationSetup": {
     "headline": "Ange din plats",

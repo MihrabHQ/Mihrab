@@ -683,7 +683,9 @@
     "ishraqRule_minutes": "{{minutes}} Minuten nach Sonnenaufgang",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester und Darul Ifta Birmingham nennen 15–20 Minuten.",
     "ishraqRule_minutes15Source": "Mufti der Bundesterritorien, Malaysia: 12–15 Minuten.",
-    "ishraqRuleNote": "Keine Quelle gibt die Speerlänge als eigene Zahl an; dies sind Auslegungen. Nennt eine Quelle eine Spanne, gilt das spätere Ende."
+    "ishraqRuleNote": "Keine Quelle gibt die Speerlänge als eigene Zahl an; dies sind Auslegungen. Nennt eine Quelle eine Spanne, gilt das spätere Ende.",
+    "fastCheckOutsideRamadan": "Fasten-Schaltfläche außerhalb des Ramadan",
+    "fastCheckOutsideRamadanHelp": "Zeigt die Fasten-Schaltfläche in der Maghrib-Zeile auch an anderen Tagen, für freiwilliges und nachgeholtes Fasten. Nicht an den Festtagen und den Taschrik-Tagen."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

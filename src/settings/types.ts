@@ -415,6 +415,13 @@ export type PrayerAppSettings = {
   ramadanOddNightAlert: boolean;
   /** "N days to make up", on the Monday/Thursday reminder and 30 days before Ramadan. */
   fastMakeUpReminder: boolean;
+  /**
+   * The Fast button on Maghrib's row on days outside Ramadan too, for a
+   * voluntary or make-up fast (`ramadan/fastCheck.ts`,
+   * `voluntaryFastCheckShown`). Off by default: outside Ramadan most days
+   * are not fasted, and a button on every one of them is noise.
+   */
+  fastCheckOutsideRamadan: boolean;
   /** Android prayer-times widget: the text colour, #RRGGBB. Secondary text
    *  is the same colour, faded. */
   androidWidgetTextColor: string;
@@ -1028,6 +1035,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   ramadanSuhoorLeadMinutes: 45,
   ramadanOddNightAlert: false,
   fastMakeUpReminder: false,
+  fastCheckOutsideRamadan: false,
   androidWidgetTextColor: '#E8EAED',
   androidWidgetShowLocation: true,
   androidWidgetShowCountdown: true,

@@ -19,7 +19,7 @@
  * of its daylight, and the check after Maghrib is on that date's card.
  */
 import type { RamadanOptions } from './ramadanSettings';
-import { addDaysKey, daysBetween, ramadanDayOfDate, ramadanYearFor } from './ramadanYear';
+import { daysBetween, ramadanDayOfDate, ramadanYearFor } from './ramadanYear';
 import { gregorianToHijri } from '../hijri/convert';
 import type { FastState } from '../fasting/fasting';
 
@@ -70,6 +70,27 @@ export function coerceFastCheckUntil(value: unknown): FastCheckUntil {
   return FAST_CHECK_UNTIL.includes(value as FastCheckUntil)
     ? (value as FastCheckUntil)
     : DEFAULT_FAST_CHECK_UNTIL;
+}
+
+/**
+ * The Fast button on a day OUTSIDE Ramadan, for someone who asked for it
+ * (settings, `fastCheckOutsideRamadan`): the card's day, today or before
+ * it — never a day still to come, never a day of Ramadan (those have the
+ * check above, or none while the day is undecided), and never one of the
+ * days no fast is kept on (`noFastDay`: the two Eids, the days of Tashriq).
+ *
+ * A tap marks the day fasted — a voluntary fast, or the user is asked
+ * which when a make-up fast would pay a day owed; a second tap un-marks
+ * it. There is no "not fasted" here: no fast was owed.
+ */
+export function voluntaryFastCheckShown(
+  date: string,
+  today: string,
+  opts: RamadanOptions,
+  noFastDay: boolean,
+): boolean {
+  if (date > today || noFastDay) return false;
+  return ramadanDayOfDate(date, opts, today) == null;
 }
 
 export function fastCheckTap(mode: FastCheckMode, state: FastState): FastCheckTap {

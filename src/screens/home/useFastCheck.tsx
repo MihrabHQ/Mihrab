@@ -7,10 +7,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePrayerSettings } from '../../context/PrayerSettingsContext';
 import { usePracticeHistory, dayKey } from '../../practice/practiceStore';
-import { fastStateOf, findFastEntry } from '../../fasting/fasting';
+import { fastStateOf, findFastEntry, isNoFastDate } from '../../fasting/fasting';
+import { fastBalance, makeUpCountsOn } from '../../fasting/balance';
 import { writeFastCleared, writeFasted, writeNotFasted } from '../../fasting/fastWrites';
 import {
   fastCheckMode,
+  voluntaryFastCheckShown,
   fastCheckTap,
   type FastCheckMode,
 } from '../../ramadan/fastCheck';
@@ -31,6 +33,8 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const store = usePracticeHistory();
   const fastExcused = useMemo(() => fastExcusedFn(store.excused), [store.excused]);
   const [asking, setAsking] = useState<{ date: string; answers: readonly Answer[]; today: boolean } | null>(null);
+  /** Outside Ramadan: "make-up or voluntary?", asked for this date. */
+  const [askingKind, setAskingKind] = useState<string | null>(null);
   const opts = useMemo(
     () =>
       inCalendar(hijriVersion, () => ({
@@ -61,6 +65,35 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
     [logNow, store.fasts, store.hydrated],
   );
 
+  /**
+   * The pill outside Ramadan (`fastCheckOutsideRamadan`): a tap marks the
+   * day fasted, asking which fast it was when a make-up one would pay a
+   * day owed — the Log's own question, and its own rule for asking it.
+   */
+  const outside = settings.fastCheckOutsideRamadan;
+  // The day, not the second: the balance does not move within one.
+  const todayKey = dayKey(logNow);
+  const makeUp = useMemo(
+    () => (outside ? fastBalance(store.fasts, opts, todayKey) : null),
+    [outside, store.fasts, opts, todayKey],
+  );
+  const voluntaryPillFor = useCallback(
+    (date: string) => {
+      const state = fastStateOf(findFastEntry(store.fasts, date));
+      return {
+        state,
+        ready: store.hydrated,
+        onPress: () => {
+          if (!store.hydrated) return;
+          if (state !== 'blank') void writeFastCleared(date);
+          else if (makeUp && makeUpCountsOn(makeUp, date)) setAskingKind(date);
+          else void writeFasted(date, 'voluntary');
+        },
+      };
+    },
+    [store.fasts, store.hydrated, makeUp],
+  );
+
   /** The `fast` prop for Maghrib's row on the card `offset` days from today. */
   const fastFor = useCallback(
     (key: string, offset: number, dayTimings: TimingsMap) => {
@@ -71,9 +104,12 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
       const maghrib = dayTimings.Maghrib ? eventAt('Maghrib', dayTimings, dayStart, dayClock ?? undefined) : null;
       // A day an excused period touches asks nothing about its fast (§4.7).
       const mode = fastCheckMode(date, today, logNow, maghrib, opts, fastExcused(date));
-      return mode ? pillFor(date, mode) : undefined;
+      if (mode) return pillFor(date, mode);
+      return outside && voluntaryFastCheckShown(date, today, opts, isNoFastDate(dayStart))
+        ? voluntaryPillFor(date)
+        : undefined;
     },
-    [logNow, dayClock, opts, pillFor, fastExcused],
+    [logNow, dayClock, opts, pillFor, fastExcused, outside, voluntaryPillFor],
   );
 
   const question: ChoiceSheetQuestion<Answer> | null = asking
@@ -106,6 +142,22 @@ export function useFastCheck(logNow: Date, dayClock?: string | null) {
 
   const sheet = asking ? (
     <RamadanChoiceSheet question={question} onAnswer={onAnswer} onCancel={() => setAsking(null)} />
+  ) : askingKind ? (
+    <RamadanChoiceSheet
+      question={{
+        title: t('fasting.kindTitle', 'Which fast was it?'),
+        body: t('fasting.kindBody'),
+        answers: [
+          { id: 'qadha' as const, label: t('fasting.kindQadha', 'A make-up fast') },
+          { id: 'voluntary' as const, label: t('fasting.kindVoluntary', 'A voluntary fast') },
+        ],
+      }}
+      onAnswer={kind => {
+        void writeFasted(askingKind, kind);
+        setAskingKind(null);
+      }}
+      onCancel={() => setAskingKind(null)}
+    />
   ) : null;
 
   return { fastFor, sheet };

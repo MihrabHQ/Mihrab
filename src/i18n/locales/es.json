@@ -684,7 +684,9 @@
     "ishraqRule_minutes": "{{minutes}} minutos después del amanecer",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester y Darul Ifta Birmingham indican 15–20 minutos.",
     "ishraqRule_minutes15Source": "Muftí de los Territorios Federales, Malasia: 12–15 minutos.",
-    "ishraqRuleNote": "Ninguna fuente da la altura de una lanza como una cifra propia; estas son lecturas de ella. Si una fuente da un intervalo, se usa el final más tardío."
+    "ishraqRuleNote": "Ninguna fuente da la altura de una lanza como una cifra propia; estas son lecturas de ella. Si una fuente da un intervalo, se usa el final más tardío.",
+    "fastCheckOutsideRamadan": "Botón de ayuno fuera de Ramadán",
+    "fastCheckOutsideRamadanHelp": "Muestra el botón de ayuno en la fila de Maghrib también otros días, para ayunos voluntarios y de recuperación. No en los Eid ni en los días de Tashriq."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

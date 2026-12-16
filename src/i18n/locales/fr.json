@@ -684,7 +684,9 @@
     "ishraqRule_minutes": "{{minutes}} minutes après le lever du soleil",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester et Darul Ifta Birmingham donnent 15 à 20 minutes.",
     "ishraqRule_minutes15Source": "Mufti des Territoires fédéraux, Malaisie : 12 à 15 minutes.",
-    "ishraqRuleNote": "Aucune source ne donne la longueur de lance comme un chiffre en soi ; ce sont des lectures. Quand une source donne une fourchette, on retient la borne la plus tardive."
+    "ishraqRuleNote": "Aucune source ne donne la longueur de lance comme un chiffre en soi ; ce sont des lectures. Quand une source donne une fourchette, on retient la borne la plus tardive.",
+    "fastCheckOutsideRamadan": "Bouton de jeûne hors Ramadan",
+    "fastCheckOutsideRamadanHelp": "Affiche le bouton de jeûne sur la ligne du Maghrib les autres jours aussi, pour les jeûnes surérogatoires et de rattrapage. Pas pendant les Aïds ni les jours de Tachriq."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

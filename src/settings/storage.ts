@@ -641,6 +641,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.ramadanSuhoorLeadMinutes = coerceSuhoorLead(parsed.ramadanSuhoorLeadMinutes);
   merged.ramadanOddNightAlert = parsed.ramadanOddNightAlert === true;
   merged.fastMakeUpReminder = parsed.fastMakeUpReminder === true;
+  merged.fastCheckOutsideRamadan = parsed.fastCheckOutsideRamadan === true;
   merged.androidWidgetTextColor = coerceHexColor(
     parsed.androidWidgetTextColor,
     DEFAULT_SETTINGS.androidWidgetTextColor,

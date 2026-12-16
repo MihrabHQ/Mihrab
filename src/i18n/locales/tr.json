@@ -683,7 +683,9 @@
     "ishraqRule_minutes": "Güneş doğduktan {{minutes}} dakika sonra",
     "ishraqRule_minutes20Source": "Darul Uloom Deoband. Darul Iftaa Leicester ve Darul Ifta Birmingham 15–20 dakika der.",
     "ishraqRule_minutes15Source": "Malezya Federal Bölgeler Müftülüğü: 12–15 dakika.",
-    "ishraqRuleNote": "Hiçbir kaynak mızrak boyunu kendi başına bir sayı olarak vermez; bunlar onun yorumlarıdır. Bir kaynak aralık verdiğinde geç olan uç alınır."
+    "ishraqRuleNote": "Hiçbir kaynak mızrak boyunu kendi başına bir sayı olarak vermez; bunlar onun yorumlarıdır. Bir kaynak aralık verdiğinde geç olan uç alınır.",
+    "fastCheckOutsideRamadan": "Ramazan dışında oruç düğmesi",
+    "fastCheckOutsideRamadanHelp": "Oruç düğmesini diğer günlerde de Akşam satırında gösterir; nafile ve kaza oruçları için. Bayramlarda ve teşrik günlerinde gösterilmez."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

@@ -203,6 +203,14 @@ function RamadanDatesCardImpl() {
           />
         </>
       ) : null}
+      {/* The Fast button on Maghrib's row on other days too
+          (`ramadan/fastCheck.ts`, `voluntaryFastCheckShown`). */}
+      <SettingsToggleRow
+        title={t('settings.fastCheckOutsideRamadan', 'Fast button outside Ramadan')}
+        help={t('settings.fastCheckOutsideRamadanHelp')}
+        value={settings.fastCheckOutsideRamadan}
+        onValueChange={v => updateSettings({ fastCheckOutsideRamadan: v })}
+      />
       {picking ? (
         <RamadanChoiceSheet question={question} onAnswer={onAnswer} onCancel={() => setPicking(null)} />
       ) : null}
