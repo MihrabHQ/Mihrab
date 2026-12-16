@@ -8,6 +8,14 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.media.AudioFormat
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import java.io.ByteArrayOutputStream
+import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import android.graphics.ColorSpace
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.GlUtil
@@ -86,17 +94,152 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
 
   override fun make(job: String, promise: Promise) {
     main.post {
-      if (running != null) {
+      if (running != null || pending != null) {
         promise.reject("E_BUSY", "a card video is already being made")
         return@post
       }
-      try {
-        start(JSONObject(job), promise, safe = false)
-      } catch (e: Exception) {
-        running = null
-        pending = null
-        promise.reject("E_JOB", e.message ?: e.toString(), e)
+      // Held from now: the decoding below takes a moment, and a second
+      // tap must not start a second video meanwhile.
+      pending = promise
+      Thread {
+        try {
+          val parsed = withDecodedAudio(JSONObject(job))
+          main.post {
+            if (pending !== promise) return@post // cancelled while decoding
+            try {
+              start(parsed, promise, safe = false)
+            } catch (e: Exception) {
+              running = null
+              pending = null
+              promise.reject("E_JOB", e.message ?: e.toString(), e)
+            }
+          }
+        } catch (e: Exception) {
+          Log.e(TAG, "decoding the recitation failed", e)
+          main.post {
+            if (pending === promise) pending = null
+            promise.reject("E_AUDIO", e.message ?: e.toString(), e)
+          }
+        }
+      }.start()
+    }
+  }
+
+  /**
+   * The job with each recitation file decoded to a WAV in the cache.
+   *
+   * Media3 was handed the MP3s as they are, and on a Pixel 10 Pro every
+   * card video failed: "Unexpected duration change: old=10909333,
+   * new=10866666". An MP3's length is an estimate until it has been read to
+   * the end, and Transformer refuses a length that changes mid-export; the
+   * recitation files already on that phone were of the kind whose estimate
+   * moves, the freshly fetched ones on the emulator were not. A WAV states
+   * its length exactly. Decoded with the platform's own decoder, here, on a
+   * worker thread (an ayah is a few hundred kilobytes of PCM).
+   */
+  private fun withDecodedAudio(job: JSONObject): JSONObject {
+    val audio = job.optJSONArray("audio") ?: return job
+    val dir = File(reactApplicationContext.cacheDir, "card-video-audio").apply { mkdirs() }
+    dir.listFiles()?.forEach { it.delete() }
+    val out = org.json.JSONArray()
+    for (i in 0 until audio.length()) {
+      val src = File(audio.getString(i).removePrefix("file://"))
+      val dst = File(dir, "a$i.wav")
+      decodeToWav(src, dst)
+      out.put(dst.absolutePath)
+    }
+    return JSONObject(job.toString()).put("audio", out)
+  }
+
+  private fun decodeToWav(src: File, dst: File) {
+    val extractor = MediaExtractor()
+    extractor.setDataSource(src.absolutePath)
+    var track = -1
+    for (t in 0 until extractor.trackCount) {
+      if (extractor.getTrackFormat(t).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) {
+        track = t
+        break
       }
+    }
+    if (track < 0) {
+      extractor.release()
+      throw IllegalArgumentException("no audio in ${src.name}")
+    }
+    extractor.selectTrack(track)
+    val format = extractor.getTrackFormat(track)
+    val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
+    var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+    var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+    var encoding = AudioFormat.ENCODING_PCM_16BIT
+    val pcm = ByteArrayOutputStream()
+    try {
+      codec.configure(format, null, null, 0)
+      codec.start()
+      val info = MediaCodec.BufferInfo()
+      var inputDone = false
+      var outputDone = false
+      while (!outputDone) {
+        if (!inputDone) {
+          val i = codec.dequeueInputBuffer(10_000)
+          if (i >= 0) {
+            val n = extractor.readSampleData(codec.getInputBuffer(i)!!, 0)
+            if (n < 0) {
+              codec.queueInputBuffer(i, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+              inputDone = true
+            } else {
+              codec.queueInputBuffer(i, 0, n, extractor.sampleTime, 0)
+              extractor.advance()
+            }
+          }
+        }
+        val o = codec.dequeueOutputBuffer(info, 10_000)
+        if (o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+          val f = codec.outputFormat
+          rate = f.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+          channels = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+          if (f.containsKey(MediaFormat.KEY_PCM_ENCODING)) encoding = f.getInteger(MediaFormat.KEY_PCM_ENCODING)
+        } else if (o >= 0) {
+          if (info.size > 0) {
+            val buf = codec.getOutputBuffer(o)!!
+            buf.position(info.offset)
+            buf.limit(info.offset + info.size)
+            val bytes = ByteArray(info.size)
+            buf.get(bytes)
+            pcm.write(if (encoding == AudioFormat.ENCODING_PCM_FLOAT) floatToPcm16(bytes) else bytes)
+          }
+          codec.releaseOutputBuffer(o, false)
+          if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
+        }
+      }
+    } finally {
+      try { codec.stop() } catch (_: Exception) {}
+      codec.release()
+      extractor.release()
+    }
+    writeWav(dst, pcm.toByteArray(), rate, channels)
+  }
+
+  private fun floatToPcm16(bytes: ByteArray): ByteArray {
+    val floats = ByteBuffer.wrap(bytes).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    val out = ByteBuffer.allocate(floats.remaining() * 2).order(ByteOrder.LITTLE_ENDIAN)
+    while (floats.hasRemaining()) {
+      val v = (floats.get().coerceIn(-1f, 1f) * 32767f).toInt()
+      out.putShort(v.toShort())
+    }
+    return out.array()
+  }
+
+  /** A 16-bit PCM WAV: the 44-byte header, then the samples. */
+  private fun writeWav(dst: File, data: ByteArray, rate: Int, channels: Int) {
+    val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+    header.put("RIFF".toByteArray(Charsets.US_ASCII)).putInt(36 + data.size)
+    header.put("WAVE".toByteArray(Charsets.US_ASCII))
+    header.put("fmt ".toByteArray(Charsets.US_ASCII)).putInt(16).putShort(1).putShort(channels.toShort())
+    header.putInt(rate).putInt(rate * channels * 2).putShort((channels * 2).toShort()).putShort(16)
+    header.put("data".toByteArray(Charsets.US_ASCII)).putInt(data.size)
+    FileOutputStream(dst).use {
+      it.write(header.array())
+      it.write(data)
     }
   }
 
