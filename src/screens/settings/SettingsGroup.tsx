@@ -104,7 +104,7 @@ export function SettingsGroup({
         // when it is an essay (redesign-plan P7). Titled by the group.
         <HelpText
           text={footer}
-          title={title ?? footer.slice(0, 40)}
+          title={title}
           style={styles.groupFooter}
           color={palette.muted}
         />

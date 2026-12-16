@@ -12,6 +12,12 @@
  * The bug: leaving the mushaf reader (back / swipe / the Mushaf⇄Tafsir toggle)
  * tore the ayah action sheet down mid-presentation.
  */
+// The sheets keep clear of the system navigation; no window here to have any.
+jest.mock('../src/navigation/tabBarInset', () => ({
+  ...jest.requireActual('../src/navigation/tabBarInset'),
+  useSystemNavigationReserve: () => 0,
+}));
+
 import React, { act, useCallback, useState } from 'react';
 import { create, type ReactTestRenderer } from 'react-test-renderer';
 import { Modal, Text, View } from 'react-native';

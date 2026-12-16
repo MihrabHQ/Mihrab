@@ -77,6 +77,7 @@ import { useSheetSides } from '../../responsive/sheetSides';
 import { formatBytes } from '../downloadsUi';
 import { IS_WEB_APP } from '../../config/webApp';
 import { solidColor } from '../../theme/appPalette';
+import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 
 /**
  * A trash can, drawn.
@@ -114,6 +115,9 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
   // not resize for the keyboard. `bottom` rather than padding: this
   // sheet is absolutely positioned, so lifting it IS moving `bottom`.
   const keyboardInset = useKeyboardInset();
+  // To the window's bottom edge, behind the system's navigation: the last
+  // reciter keeps clear of three buttons. The keyboard, when up, covers them.
+  const navigationReserve = useSystemNavigationReserve();
   const prefs = useQuranPrefs();
   const playback = usePlaybackStatus();
   const [query, setQuery] = useState('');
@@ -453,7 +457,11 @@ export function ReciterPickerSheet({ visible, onClose }: Props) {
         style={[
           styles.sheet,
           sides,
-          { backgroundColor: palette.card, bottom: keyboardInset },
+          {
+            backgroundColor: palette.card,
+            bottom: keyboardInset,
+            paddingBottom: SPACING.xl + (keyboardInset > 0 ? 0 : navigationReserve),
+          },
         ]}
       >
         <Text style={[styles.title, { color: palette.text }]}>

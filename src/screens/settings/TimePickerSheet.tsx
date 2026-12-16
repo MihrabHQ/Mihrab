@@ -14,6 +14,7 @@ import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useSheetSides } from '../../responsive/sheetSides';
+import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
 
 /**
  * The controls themselves, without a sheet around them — an hour
@@ -115,6 +116,10 @@ export function TimePickerSheet({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const sides = useSheetSides();
+  // The sheet runs to the window's bottom edge, behind the system's
+  // navigation: under three buttons "Done" sat half beneath them
+  // (reported on a Pixel 7 Pro, Dec 2026).
+  const navigationReserve = useSystemNavigationReserve();
   return (
     <Modal
       visible={visible}
@@ -126,7 +131,12 @@ export function TimePickerSheet({
         accessibilityLabel={t('common.close', 'Close')}
         onPress={onClose}
       />
-      <View style={[styles.sheet, sides, { backgroundColor: palette.card }]}>
+      <View
+        style={[
+          styles.sheet,
+          sides,
+          { backgroundColor: palette.card, paddingBottom: SPACING.xxl + navigationReserve },
+        ]}>
         <Text style={[styles.title, { color: palette.text }]}>
           {t('settings.ayahOfDayTime', 'Notification time')}
         </Text>

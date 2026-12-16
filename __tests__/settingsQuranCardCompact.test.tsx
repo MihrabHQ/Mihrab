@@ -16,6 +16,11 @@ import * as React from 'react';
 import { act } from 'react';
 import { create, type ReactTestRenderer } from 'react-test-renderer';
 
+// The sheets keep clear of the system navigation; no window here to have any.
+jest.mock('../src/navigation/tabBarInset', () => ({
+  ...jest.requireActual('../src/navigation/tabBarInset'),
+  useSystemNavigationReserve: () => 0,
+}));
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({
     isDark: false,

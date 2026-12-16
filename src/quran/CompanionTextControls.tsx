@@ -36,6 +36,7 @@ import { RADIUS, SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
 import { useSheetSides } from '../responsive/sheetSides';
 import { TransliterationSwitch } from './TransliterationSwitch';
+import { useSystemNavigationReserve } from '../navigation/tabBarInset';
 
 export type CompanionMode = 'translation' | 'tafsir';
 
@@ -274,6 +275,9 @@ export function CompanionTextSheet({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const sides = useSheetSides();
+  // To the window's bottom edge, behind the system's navigation: the last
+  // row keeps clear of three buttons.
+  const navigationReserve = useSystemNavigationReserve();
   return (
     <Modal
       visible={visible}
@@ -288,7 +292,12 @@ export function CompanionTextSheet({
         accessibilityLabel={t('common.close', 'Close')}
         onPress={onClose}
       />
-      <View style={[styles.sheet, sides, { backgroundColor: palette.card }]}>
+      <View
+        style={[
+          styles.sheet,
+          sides,
+          { backgroundColor: palette.card, paddingBottom: SPACING.xxl + navigationReserve },
+        ]}>
         <Text style={[styles.title, { color: palette.text }]}>
           {t('quran.companionTitle', 'Under each verse')}
         </Text>

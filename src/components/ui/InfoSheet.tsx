@@ -34,7 +34,8 @@ export function InfoSheet({
 }: {
   visible: boolean;
   onClose: () => void;
-  title: string;
+  /** Left out, the sheet is its text alone: a heading cut from the text's own first words said nothing. */
+  title?: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -42,7 +43,7 @@ export function InfoSheet({
   return (
     <ResponsiveModal visible={visible} onClose={onClose} closeLabel={t('common.close', 'Close')}>
       <View style={styles.sheet}>
-        <Text style={[typeStyle('title3'), { color: palette.text }]}>{title}</Text>
+        {title ? <Text style={[typeStyle('title3'), { color: palette.text }]}>{title}</Text> : null}
         <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
           {typeof children === 'string' ? (
             <Text style={[typeStyle('body'), { color: palette.text }]}>{children}</Text>
@@ -65,7 +66,7 @@ export function InfoSheet({
 }
 
 /** The ⓘ that opens one. Owns its own open state so a row can drop it in. */
-export function InfoButton({ title, body }: { title: string; body: string }) {
+export function InfoButton({ title, body }: { title?: string; body: string }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const [open, setOpen] = useState(false);
@@ -103,8 +104,8 @@ function HelpTextImpl({
   style,
 }: {
   text: string;
-  /** The sheet's title — the row's own title. */
-  title: string;
+  /** The sheet's title — the row's own title. A group with none has a sheet with none. */
+  title?: string;
   color: ColorValue;
   style?: object;
 }) {
