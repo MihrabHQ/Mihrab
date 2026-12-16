@@ -51,6 +51,8 @@ import { GeneratedBackgroundView } from './GeneratedBackgroundView';
 import type { Box } from './readability';
 
 const GRAIN_TILE = require('./grain.png');
+/** How far the dim is drawn past each edge of the card, px at the export size. */
+export const SCRIM_OVER = 8;
 
 export type CardBackground =
   | { kind: 'generated'; bg: GeneratedBackground }
@@ -524,15 +526,19 @@ export function CardView(props: CardViewProps) {
         drawBackground(0, 0, style === 'glass' ? 0 : blur)
       )}
       {card && style === 'atmospheric' && dim > 0 ? (
-        <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        // Drawn a little past every edge (the card clips it). At exactly
+        // the card's size, the scaled preview rounded the drawing a pixel
+        // short of the picture under it, and the picture showed undimmed
+        // down the right-hand edge (2026-12-16).
+        <Svg width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} style={{ position: 'absolute', left: -SCRIM_OVER, top: -SCRIM_OVER }}>
           <Defs>
-            <RadialGradient id="scrim" cx={cx * width} cy={cy * height} rx={ax * reach} ry={ay * reach} fx={cx * width} fy={cy * height} gradientUnits="userSpaceOnUse">
+            <RadialGradient id="scrim" cx={cx * width + SCRIM_OVER} cy={cy * height + SCRIM_OVER} rx={ax * reach} ry={ay * reach} fx={cx * width + SCRIM_OVER} fy={cy * height + SCRIM_OVER} gradientUnits="userSpaceOnUse">
               <Stop offset={0} stopColor={scrimColor} stopOpacity={dim} />
               <Stop offset={inner} stopColor={scrimColor} stopOpacity={dim} />
               <Stop offset={1} stopColor={scrimColor} stopOpacity={dim * SCRIM_EDGE} />
             </RadialGradient>
           </Defs>
-          <Rect x={0} y={0} width={width} height={height} fill="url(#scrim)" />
+          <Rect x={0} y={0} width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} fill="url(#scrim)" />
         </Svg>
       ) : null}
       {card && style === 'glass' ? (
