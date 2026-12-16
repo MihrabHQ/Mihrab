@@ -38,11 +38,27 @@ import app.notifee.core.model.NotificationAndroidModel;
  * (reported on EMUI, which also shows a summary as a card of its own). So the summary says what
  * the newest notification says, and after every clear the app makes, {@link #tidy} takes it away
  * when nothing is left under it, or points it at the newest one that is.
+ *
+ * <p>AND IT LEAVES WITH THE LAST OF THEM. Nearly every alert clears itself on a timer
+ * ({@code timeoutAfter}: a prayer's alert goes when the next prayer comes), and that is the
+ * system's doing: no call of the app's runs, so no tidy does, and the summary was left over
+ * nothing. That is the card in the report, 57 minutes after Maghrib. So the summary is given a
+ * timer of its own, to just past the last moment any notification under it will still be there
+ * ({@link #life}); the system takes it away then, with the app asleep or gone. While the app is
+ * alive it also looks again each time one of them is due to go, so the summary's words move to
+ * the newest that is left.
  */
 public final class MihrabGroup {
   static final String KEY = "mihrab.notifications";
   private static final String SUMMARY_TAG = "mihrab.notifications.summary";
   private static final int SUMMARY_ID = 0x4d494852; // "MIHR"
+  /** The summary outlives its last notification by this much, so the two never race. */
+  private static final long AFTER_LAST_MS = 2_000;
+  /**
+   * The summary's timer when a notification under it has none. Always set, never left off: a
+   * summary posted again without a timer does not, on every Android, lose the one it had.
+   */
+  private static final long NO_END_MS = 30L * 24 * 60 * 60 * 1000;
 
   private MihrabGroup() {}
 
@@ -54,9 +70,65 @@ public final class MihrabGroup {
         && !android.getAsForegroundService();
   }
 
-  /** The group's summary, leading where [newest] does. */
+  /** When this notification clears itself, given when it was posted; never: Long.MAX_VALUE. */
+  static long endOf(Notification n, long postedAt) {
+    long after = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? n.getTimeoutAfter() : 0;
+    return after > 0 ? postedAt + after : Long.MAX_VALUE;
+  }
+
+  /**
+   * How long the summary stays from {@code now}: to just past the last end among {@code ends},
+   * the moments its notifications clear themselves. Pure, for the reasoning: one that never ends
+   * (Long.MAX_VALUE) or an empty list gives the long stop.
+   */
+  static long life(long[] ends, long now) {
+    long last = 0;
+    for (long end : ends) {
+      if (end == Long.MAX_VALUE) return NO_END_MS;
+      last = Math.max(last, end);
+    }
+    if (ends.length == 0) return NO_END_MS;
+    return Math.min(NO_END_MS, Math.max(AFTER_LAST_MS, last - now + AFTER_LAST_MS));
+  }
+
+  /** The group's summary, leading where [newest] does. Called as [newest] is posted. */
   static void summarise(Context context, Notification newest) {
+    summarise(context, newest, true);
+  }
+
+  /**
+   * {@code fresh}: [newest] is being posted now and may not be listed yet, so its own timer is
+   * counted from this moment; otherwise it is one of the listed and counted there.
+   */
+  private static void summarise(Context context, Notification newest, boolean fresh) {
     try {
+      long now = System.currentTimeMillis();
+      java.util.ArrayList<Long> ends = new java.util.ArrayList<>();
+      if (fresh) ends.add(endOf(newest, now));
+      long soonest = Long.MAX_VALUE;
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        NotificationManager manager =
+            (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+          for (StatusBarNotification sbn : manager.getActiveNotifications()) {
+            Notification n = sbn.getNotification();
+            if (n == null || !KEY.equals(n.getGroup())) continue;
+            if (SUMMARY_TAG.equals(sbn.getTag()) && sbn.getId() == SUMMARY_ID) continue;
+            long end = endOf(n, sbn.getPostTime());
+            ends.add(end);
+            if (end > now) soonest = Math.min(soonest, end);
+          }
+        }
+      }
+      long[] all = new long[ends.size()];
+      for (int i = 0; i < all.length; i++) all[i] = ends.get(i);
+      if (fresh) soonest = Math.min(soonest, all[0]);
+      // While the app lives: when the first of them goes, point the summary at what is left.
+      if (soonest != Long.MAX_VALUE && soonest - now < NO_END_MS) {
+        final Context app = context.getApplicationContext();
+        new Handler(Looper.getMainLooper())
+            .postDelayed(() -> tidyNow(app, Collections.emptySet()), soonest - now + AFTER_LAST_MS / 2);
+      }
       NotificationCompat.Builder summary =
           new NotificationCompat.Builder(context, channelOf(newest))
               .setGroup(KEY)
@@ -71,7 +143,9 @@ public final class MihrabGroup {
               .setVisibility(newest.visibility)
               .setColor(newest.color)
               .setShowWhen(true)
-              .setWhen(newest.when);
+              .setWhen(newest.when)
+              // gone with the last of them, by the system's own clock (see the class comment)
+              .setTimeoutAfter(life(all, now));
       // Its own words, the newest one's: where a launcher shows the summary as a card of its own
       // (EMUI does), it reads as that notification and not as an empty card.
       if (newest.extras != null) {
@@ -134,7 +208,7 @@ public final class MihrabGroup {
       if (newest == null) {
         NotificationManagerCompat.from(context).cancel(SUMMARY_TAG, SUMMARY_ID);
       } else {
-        summarise(context, newest.getNotification());
+        summarise(context, newest.getNotification(), false);
       }
     } catch (Throwable ignored) {
       // Left as it was: a summary over notifications that are still there is no harm.
