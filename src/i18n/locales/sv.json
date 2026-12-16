@@ -4013,7 +4013,8 @@
     "videoNoTafsir": "Videor visar verserna och översättningen; tafsiren är för stillbildskort.",
     "textLanguage": "Översättningens språk",
     "catStandard": "Standard",
-    "catAll": "Alla"
+    "catAll": "Alla",
+    "hadithLangNotHere": "Hadither på {{language}} finns inte på den här telefonen än. Ladda ned dem för att göra kortet på det språket."
   },
   "instagramOffer": {
     "titleNews": "Mihrab finns nu på Instagram",

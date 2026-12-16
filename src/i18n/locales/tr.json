@@ -4013,7 +4013,8 @@
     "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir.",
     "textLanguage": "Çevirinin dili",
     "catStandard": "Standart",
-    "catAll": "Tümü"
+    "catAll": "Tümü",
+    "hadithLangNotHere": "{{language}} dilindeki hadisler henüz bu telefonda yok. Kartı o dilde yapmak için indirin."
   },
   "instagramOffer": {
     "titleNews": "Mihrab artık Instagram'da",

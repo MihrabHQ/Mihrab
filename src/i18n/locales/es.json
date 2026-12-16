@@ -4016,7 +4016,8 @@
     "videoNoTafsir": "Los vídeos muestran las aleyas y la traducción; el tafsir es para tarjetas fijas.",
     "textLanguage": "Idioma de la traducción",
     "catStandard": "Estándar",
-    "catAll": "Todos"
+    "catAll": "Todos",
+    "hadithLangNotHere": "Los hadices en {{language}} aún no están en este teléfono. Descárgalos para hacer la tarjeta en ese idioma."
   },
   "instagramOffer": {
     "titleNews": "Mihrab ya está en Instagram",

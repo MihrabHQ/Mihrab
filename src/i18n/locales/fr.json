@@ -4016,7 +4016,8 @@
     "videoNoTafsir": "Les vidéos montrent les versets et la traduction ; le tafsir est pour les cartes fixes.",
     "textLanguage": "Langue de la traduction",
     "catStandard": "Standard",
-    "catAll": "Tous"
+    "catAll": "Tous",
+    "hadithLangNotHere": "Les hadiths en {{language}} ne sont pas encore sur ce téléphone. Téléchargez-les pour créer la carte dans cette langue."
   },
   "instagramOffer": {
     "titleNews": "Mihrab est maintenant sur Instagram",

@@ -30,7 +30,7 @@
  * reviewed) and export (step 9) come next; the controls for them are not
  * shown until they exist.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -67,7 +67,9 @@ import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
 import { useHadithLanguage } from '../../hadith/hadithLang';
 import { readyPackKeys, usePacksReadyKey } from '../../hadith/packs';
-import { LAST_RESORT_EDITION, ayahCardLanguages, cardLanguage, cardLanguageName, cardTranslationEdition, hadithCardLanguages } from './cardLanguage';
+import { LAST_RESORT_EDITION, ayahCardLanguages, cardLanguage, cardLanguageName, cardTranslationEdition, hadithCardLanguage, hadithCardLanguages, hadithCardLanguagesOffered } from './cardLanguage';
+import { HADITH_LANGUAGES, WHOLE_PACK, hencPackKey } from '../../hadith/catalog';
+import { ensurePacks } from '../../hadith/hadithDownloads';
 import { shapeFor, smallerType, splitPoint } from './shapes';
 import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -170,21 +172,44 @@ export function CardEditorScreen({ route }: Props) {
   const packsHere = usePacksReadyKey();
   // The language of the words under the Arabic is the reader's to choose,
   // among those with something in them (cardLanguage.ts).
-  const offeredLangs = useMemo(
-    () => (asked.kind === 'hadith' ? hadithCardLanguages(readyPackKeys()) : ayahCardLanguages()),
+  // A hadith's languages: those on the phone first, then the rest of the
+  // shelf, each fetched when it is chosen (cardLanguage.ts).
+  const hadithLangsHere = useMemo(
+    () => hadithCardLanguages(readyPackKeys()),
     // packsHere: the packs on the phone are the hadith languages there are.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [asked.kind, packsHere],
+    [packsHere],
   );
-  const lang = cardLanguage(
-    asked.kind === 'hadith' ? choices.hadithLanguage : choices.language,
-    // Unchosen, an ayah card is in the language of the reader's own
-    // translation, which need not be the app's: a card made on a phone set
-    // to English by somebody who reads the Qur'an in Turkish was in Turkish
-    // before there was a choice, and still is.
-    asked.kind === 'hadith' ? hadithLang : (QURAN_TRANSLATIONS.find(e => e.id === editionId)?.locale ?? appLang),
-    offeredLangs,
+  const offeredLangs = useMemo(
+    () =>
+      asked.kind === 'hadith'
+        ? hadithCardLanguagesOffered(hadithLangsHere, HADITH_LANGUAGES.map(l => l.code))
+        : ayahCardLanguages(),
+    [asked.kind, hadithLangsHere],
   );
+  const lang =
+    asked.kind === 'hadith'
+      ? hadithCardLanguage(choices.hadithLanguage, hadithLang, hadithLangsHere, offeredLangs)
+      : cardLanguage(
+          choices.language,
+          // Unchosen, an ayah card is in the language of the reader's own
+          // translation, which need not be the app's: a card made on a phone set
+          // to English by somebody who reads the Qur'an in Turkish was in Turkish
+          // before there was a choice, and still is.
+          QURAN_TRANSLATIONS.find(e => e.id === editionId)?.locale ?? appLang,
+          offeredLangs,
+        );
+  // The chosen hadith language is not on the phone: said under the row,
+  // with the way to fetch it. Never fetched without being asked for.
+  const hadithLangMissing = asked.kind === 'hadith' && !hadithLangsHere.includes(lang);
+  const [langFetch, setLangFetch] = useState<{ lang: string; state: 'busy' | 'failed' } | null>(null);
+  const fetchHadithLang = useCallback(() => {
+    const wanted = lang;
+    setLangFetch({ lang: wanted, state: 'busy' });
+    void ensurePacks([hencPackKey(WHOLE_PACK, wanted)])
+      .then(ok => setLangFetch(ok ? null : { lang: wanted, state: 'failed' }))
+      .catch(() => setLangFetch({ lang: wanted, state: 'failed' }));
+  }, [lang]);
   // Editions found to have no text on this phone (not downloaded): the card
   // moves to the next one, and to English at the last, and is never blank.
   const [noTextIn, setNoTextIn] = useState<ReadonlySet<string>>(() => new Set());
@@ -889,13 +914,26 @@ export function CardEditorScreen({ route }: Props) {
             {chosenFirst(offeredLangs, l => l === lang).map(l =>
               chip(
                 l === lang,
-                cardLanguageName(l),
+                // A hadith language still to be downloaded says so.
+                asked.kind === 'hadith' && !hadithLangsHere.includes(l) ? `${cardLanguageName(l)} ↓` : cardLanguageName(l),
                 // A language is chosen whole: the tafsir edition remembered from another one would outvote it.
                 () => setChoices(asked.kind === 'hadith' ? { hadithLanguage: l } : { language: l, tafsirEdition: undefined }),
                 `lang-${l}`,
               ),
             )}
           </ScrollView>
+          {hadithLangMissing ? (
+            <View style={styles.row}>
+              <Text style={[styles.note, styles.grow, { color: langFetch?.lang === lang && langFetch.state === 'failed' ? palette.danger : palette.mutedSolid }]}>
+                {langFetch?.lang === lang && langFetch.state === 'failed'
+                  ? t('hadith.downloadFailed')
+                  : t('dailyCard.hadithLangNotHere', { language: cardLanguageName(lang) })}
+              </Text>
+              {langFetch?.lang === lang && langFetch.state === 'busy'
+                ? chip(false, t('hadith.downloading'), () => undefined, 'lang-fetching')
+                : chip(false, t('hadith.download'), fetchHadithLang, 'lang-fetch')}
+            </View>
+          ) : null}
         </>
       ) : null}
 
@@ -1002,6 +1040,7 @@ const styles = StyleSheet.create({
   panel: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
   label: { fontSize: 15, fontWeight: '600' },
   note: { fontSize: 13 },
+  grow: { flex: 1 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   wrap: { flexWrap: 'wrap' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

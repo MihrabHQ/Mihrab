@@ -4013,7 +4013,8 @@
     "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar.",
     "textLanguage": "Bahasa terjemahan",
     "catStandard": "Standar",
-    "catAll": "Semua"
+    "catAll": "Semua",
+    "hadithLangNotHere": "Hadis dalam {{language}} belum ada di ponsel ini. Unduh untuk membuat kartu dalam bahasa itu."
   },
   "instagramOffer": {
     "titleNews": "Mihrab kini ada di Instagram",

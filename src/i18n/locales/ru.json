@@ -4122,7 +4122,8 @@
     "videoNoTafsir": "В видео — аяты и перевод; тафсир — для статичных карточек.",
     "textLanguage": "Язык перевода",
     "catStandard": "Стандартные",
-    "catAll": "Все"
+    "catAll": "Все",
+    "hadithLangNotHere": "Хадисов на языке {{language}} на этом телефоне пока нет. Загрузите их, чтобы сделать карточку на этом языке."
   },
   "instagramOffer": {
     "titleNews": "Mihrab теперь в Instagram",

@@ -4013,7 +4013,8 @@
     "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。",
     "textLanguage": "译文语言",
     "catStandard": "标准",
-    "catAll": "全部"
+    "catAll": "全部",
+    "hadithLangNotHere": "此手机上还没有{{language}}的圣训。下载后即可用该语言制作卡片。"
   },
   "instagramOffer": {
     "titleNews": "Mihrab 现已入驻 Instagram",

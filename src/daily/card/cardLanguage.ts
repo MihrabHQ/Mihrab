@@ -32,13 +32,42 @@ export function ayahCardLanguages(): string[] {
   return inAppOrder([...QURAN_TRANSLATIONS.map(e => e.locale), ...TAFSIR_EDITIONS.map(e => e.locale)]);
 }
 
-/** The languages a hadith card can be in: those whose packs are on the phone (`henc/<lang>/…`). */
+/**
+ * The languages a hadith card can be in: those whose packs are on the
+ * phone. A pack's key is `henc/<pack>/<lang>` (`hencPackKey`): the language
+ * is its LAST part. It was read from the middle, so every phone's one
+ * hadith language was "all" — the whole pack's name — and the row offered
+ * nothing (2026-12-17).
+ */
 export function hadithCardLanguages(readyPackKeys: readonly string[]): string[] {
   return inAppOrder(
     readyPackKeys
-      .map(k => /^henc\/([a-z]{2,3})\//.exec(k)?.[1])
+      .map(k => /^henc\/[^/]+\/([a-z]{2,3})$/.exec(k)?.[1])
       .filter((l): l is string => !!l),
   );
+}
+
+/**
+ * The languages a hadith card is OFFERED in: those on the phone first,
+ * then every other language the hadith shelf has. An ayah card always
+ * offered every language there is a translation in; a hadith card offered
+ * only the packs already downloaded, which for most readers is one, so the
+ * row was not there at all. A language not on the phone is fetched when it
+ * is chosen (the editor asks first).
+ */
+export function hadithCardLanguagesOffered(onPhone: readonly string[], all: readonly string[]): string[] {
+  return [...onPhone, ...inAppOrder(all.filter(l => !onPhone.includes(l)))];
+}
+
+/**
+ * The language a hadith card is in. Chosen and on the phone, or unchosen:
+ * as `cardLanguage` among the packs on the phone, so a card is never in a
+ * language with nothing behind it by default. Chosen and NOT on the phone:
+ * that language all the same — the editor says it has to be downloaded.
+ */
+export function hadithCardLanguage(chosen: string | undefined, own: string, onPhone: readonly string[], offered: readonly string[]): string {
+  if (chosen && offered.includes(chosen) && !onPhone.includes(chosen)) return chosen;
+  return cardLanguage(chosen, own, onPhone);
 }
 
 /**

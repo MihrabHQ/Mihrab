@@ -1,3 +1,4 @@
+import { WHOLE_PACK, hencPackKey } from '../src/hadith/catalog';
 /**
  * The language of a card's translation, tafsir or explanation: what is
  * offered, what a choice falls back to, and that it is remembered.
@@ -11,6 +12,8 @@ import {
   cardLanguageName,
   cardTranslationEdition,
   hadithCardLanguages,
+  hadithCardLanguage,
+  hadithCardLanguagesOffered,
 } from '../src/daily/card/cardLanguage';
 import { QURAN_TRANSLATIONS } from '../src/quran/translations';
 import { TAFSIR_EDITIONS } from '../src/quran/tafsir';
@@ -28,8 +31,11 @@ describe('what is offered', () => {
   });
 
   it('a hadith card: the languages whose packs are on the phone, and nothing else', () => {
-    expect(hadithCardLanguages(['henc/sv/a', 'henc/en/a', 'henc/en/b', 'nawawi/ar', 'books/bukhari', 'categories/en'])).toEqual(['en', 'sv']);
-    expect(hadithCardLanguages(['henc/kmr/a', 'henc/tr/a'])).toEqual(['tr', 'kmr']);
+    // A pack's key is `henc/<pack>/<lang>`: the language is the LAST part.
+    // Read from the middle, the one language every phone had was "all".
+    expect(hadithCardLanguages(['henc/all/sv', 'henc/all/en', 'henc/set-1/en', 'nawawi/ar', 'books/bukhari', 'categories/en'])).toEqual(['en', 'sv']);
+    expect(hadithCardLanguages(['henc/all/kmr', 'henc/all/tr'])).toEqual(['tr', 'kmr']);
+    expect(hadithCardLanguages([hencPackKey(WHOLE_PACK, 'ar')])).toEqual(['ar']);
     expect(hadithCardLanguages([])).toEqual([]);
   });
 
@@ -114,7 +120,7 @@ describe('the editor', () => {
     expect(src.match(/translationId: cardEdition/g)?.length).toBeGreaterThanOrEqual(5);
   });
   it('unchosen, an ayah card is in the language of the reader\'s own translation', () => {
-    expect(src).toContain("asked.kind === 'hadith' ? hadithLang : (QURAN_TRANSLATIONS.find(e => e.id === editionId)?.locale ?? appLang),");
+    expect(src).toContain('QURAN_TRANSLATIONS.find(e => e.id === editionId)?.locale ?? appLang,');
   });
   it('moves on from an edition with no text instead of drawing a blank card', () => {
     expect(src).toContain("b.translationMissing === 'none' && cardEdition !== LAST_RESORT_EDITION");
@@ -124,5 +130,33 @@ describe('the editor', () => {
     expect(src).toContain('{offeredLangs.length > 1 ? (');
     expect(src).toContain('chosenFirst(offeredLangs, l => l === lang)');
     expect(src).toContain("asked.kind === 'hadith' ? { hadithLanguage: l } : { language: l, tafsirEdition: undefined }");
+  });
+});
+
+describe('a hadith card\'s language is chosen as an ayah card\'s is', () => {
+  const ALL = ['en', 'sv', 'ar', 'bn', 'tr'];
+  it('offers the languages on the phone first, then the rest of the shelf', () => {
+    expect(hadithCardLanguagesOffered(['ar', 'en'], ALL)).toEqual(['ar', 'en', 'sv', 'bn', 'tr']);
+    expect(hadithCardLanguagesOffered([], ALL)).toEqual(['en', 'sv', 'ar', 'bn', 'tr']);
+  });
+  it('unchosen, it is the reader\'s own among those on the phone, never one with nothing behind it', () => {
+    expect(hadithCardLanguage(undefined, 'sv', ['en', 'ar'], ALL)).toBe('en');
+    expect(hadithCardLanguage(undefined, 'ar', ['en', 'ar'], ALL)).toBe('ar');
+  });
+  it('chosen and on the phone, it is that one', () => {
+    expect(hadithCardLanguage('ar', 'en', ['en', 'ar'], ALL)).toBe('ar');
+  });
+  it('chosen and not on the phone, it is still that one: the editor offers the download', () => {
+    expect(hadithCardLanguage('bn', 'en', ['en', 'ar'], ALL)).toBe('bn');
+    // …but not a language the shelf does not have.
+    expect(hadithCardLanguage('xx', 'en', ['en', 'ar'], ALL)).toBe('en');
+  });
+  it('the editor fetches only when asked, the whole pack of the chosen language', () => {
+    const fs = require('fs') as typeof import('fs');
+    const path = require('path') as typeof import('path');
+    const ed = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
+    expect(ed).toContain('void ensurePacks([hencPackKey(WHOLE_PACK, wanted)])');
+    expect(ed).toContain("chip(false, t('hadith.download'), fetchHadithLang, 'lang-fetch')");
+    expect(ed).toContain("t('dailyCard.hadithLangNotHere', { language: cardLanguageName(lang) })");
   });
 });

@@ -4013,7 +4013,8 @@
     "videoNoTafsir": "Videos show the ayat and the translation; the tafsir is for still cards.",
     "textLanguage": "Language of the translation",
     "catStandard": "Standard",
-    "catAll": "All"
+    "catAll": "All",
+    "hadithLangNotHere": "Hadith in {{language}} are not on this phone yet. Download them to make the card in that language."
   },
   "instagramOffer": {
     "titleNews": "Mihrab is now on Instagram",
