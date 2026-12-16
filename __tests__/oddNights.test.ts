@@ -119,13 +119,13 @@ describe('what is said', () => {
   });
 
   test('Today mounts the rows; the Ramadan row no longer carries the label', () => {
-    expect(read('screens/HomeScreen.tsx')).toMatch(/<OddNightRows bare=\{bare\}/);
+    expect(read('screens/HomeScreen.tsx')).toMatch(/<OddNightRows bare notice=\{onOddAsk\}/);
     const CARD = read('screens/home/RamadanCountdownCard.tsx');
     expect(CARD).not.toMatch(/ramadan\.oddNight'/);
     // On the phone's page the night and Suhoor are one row, with the dua's door.
     expect(CARD).toMatch(/if \(night != null\) \{/);
     expect(CARD).toMatch(/category: 'forgiveness'/);
-    expect(ROWS).toMatch(/const night = bare \? null : oddNightNumber\(r\);/);
+    expect(ROWS).toMatch(/const night = bare \|\| notice \? null : oddNightNumber\(r\);/);
     expect(ROWS).toMatch(/inCalendar\(hijriVersion,/);
   });
 });
@@ -172,7 +172,7 @@ describe("Ramadan's rows are in Today's budget", () => {
 
   test('Today passes them to the budget, through the calendar', () => {
     const HOME = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
-    expect(HOME).toMatch(/ramadanRowsHeight\(\{ \.\.\.ramadanShown, countdown: false, night: false \}, fontScale\)/);
+    expect(HOME).toMatch(/ramadanRowsHeight\(\{ \.\.\.ramadanShown, question: 0, countdown: false, night: false \}, fontScale\)/);
     expect(HOME).toMatch(/const ramadanShown = inCalendar\(hijriVersion,/);
   });
 });

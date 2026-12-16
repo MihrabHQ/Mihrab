@@ -1022,6 +1022,16 @@ export function HomeScreen() {
     take();
     return onRamadanAskRequest(take);
   }, [ramadanAskable, openRamadanQuestion]);
+  // The offer of the odd-nights reminder, the same way (OddNightRows, `notice`).
+  const [openOddAsk, setOpenOddAsk] = useState<(() => void) | null>(null);
+  const onOddAsk = useCallback((open: (() => void) | null) => setOpenOddAsk(() => open), []);
+  const oddNightNote = openOddAsk
+    ? {
+        text: t('ramadan.oddAskTitle', 'The last ten nights are near'),
+        action: t('ramadan.rowAnswer', 'Answer'),
+        onAction: openOddAsk,
+      }
+    : null;
   const ramadanNote = ramadanQ.question
     ? {
         text:
@@ -1049,7 +1059,8 @@ export function HomeScreen() {
     timezoneShift != null ||
     methodNote != null ||
     zoneNote != null ||
-    ramadanNote != null;
+    ramadanNote != null ||
+    oddNightNote != null;
   /**
    * On the phone the notices are cards OVER the page, under the status
    * bar (PermissionBanners, `floating`): the sky stays under the bar and
@@ -2163,7 +2174,7 @@ export function HomeScreen() {
     // before the Suhoor row goes under the fold.
     // The Suhoor / Iftar row is the hero's words now; the row is on the
     // page only as an odd night's (RamadanCountdownCard, `nightOnly`).
-    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight({ ...ramadanShown, countdown: false, night: false }, fontScale)),
+    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight({ ...ramadanShown, question: 0, countdown: false, night: false }, fontScale)),
   };
   const tier: HomeTier = budgeted ? pickHomeTier(budgetInput) : 'comfortable';
 
@@ -2300,6 +2311,7 @@ export function HomeScreen() {
         zoneNote,
         locationNote,
         ramadanNote,
+        oddNightNote,
       }) && !floatBanners ? (
         <View
           style={
@@ -2321,6 +2333,7 @@ export function HomeScreen() {
             locationNote={locationNote}
             onRetryLocation={retryLocation}
             ramadanNote={ramadanNote}
+            oddNightNote={oddNightNote}
             onDismissTimezoneShift={() => {
               // Both halves: the module stops offering it to the next load,
               // and this screen stops drawing it now.
@@ -2383,7 +2396,6 @@ export function HomeScreen() {
                         baseDate={state.baseDate}
                         dayClock={state.clock}
                       />
-                      <OddNightRows bare today={phoneView?.today ?? state.today} />
                     </View>
                   )
                 : undefined
@@ -2442,7 +2454,7 @@ export function HomeScreen() {
             />
             {/* The odd nights: the offer of the reminder as the last ten
                 approach, and the night itself from its Maghrib. */}
-            <OddNightRows bare={bare} today={phoneView?.today ?? state.today} />
+            {bare ? null : <OddNightRows today={phoneView?.today ?? state.today} />}
             {/* The phone's hero says Suhoor, Iftar and the odd night
                 (HeroNightChip); the card is the dashboard's and the book's. */}
             {bare ? null : (
@@ -2664,6 +2676,7 @@ export function HomeScreen() {
           locationNote={locationNote}
           onRetryLocation={retryLocation}
           ramadanNote={ramadanNote}
+          oddNightNote={oddNightNote}
           onDismissTimezoneShift={() => {
             clearTimezoneShiftNotice();
             setTzNoticeDismissedAt(timezoneShift?.at ?? Date.now());
@@ -2673,6 +2686,10 @@ export function HomeScreen() {
     ) : null}
     {/* Ramadan's question, opened from its notice (`ramadanNote`). */}
     <RamadanChoiceSheet {...ramadanQ.sheet} />
+    {/* The odd-nights offer on the phone: a notice, and its sheet from here. */}
+    {!isDashboard && !desktopLayout ? (
+      <OddNightRows bare notice={onOddAsk} today={phoneView?.today ?? state.today} />
+    ) : null}
     {/* Draws nothing but on the days of Eid, once (T9) — in every layout. */}
     <EidScreenHost />
     </View>

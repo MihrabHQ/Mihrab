@@ -106,7 +106,7 @@ describe('where it is said', () => {
   it('and no row of the fast or the odd night is under the table on the phone', () => {
     expect(home).toMatch(/\{bare \? null : \(\s*<RamadanCountdownCard/);
     expect(home.match(/<RamadanCountdownCard/g)).toHaveLength(1);
-    expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false, night: false }, fontScale)');
+    expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, question: 0, countdown: false, night: false }, fontScale)');
   });
 
   it('an odd night is a chip on the hero\'s eyebrow, the heart a line above it; Minimal\'s footer opens the Dua', () => {

@@ -164,7 +164,8 @@ describe("Ramadan on the phone's Today is rows of the page, not a card on it", (
     expect(bare).toMatch(/maxFontSizeMultiplier=\{TABULAR_MAX_FONT_SCALE\}/);
     expect(bare).toMatch(/ramadan\.nightOf/);
     expect(bare).not.toMatch(/ramadan\.oddNight'/);
-    expect(HOME).toMatch(/<OddNightRows bare=\{bare\}/);
+    // The phone's odd-night rows are the hero's chip and a notice; the card layouts keep them.
+    expect(HOME).toMatch(/\{bare \? null : <OddNightRows today=/);
   });
 });
 

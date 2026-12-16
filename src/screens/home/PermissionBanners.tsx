@@ -96,6 +96,12 @@ type PermissionBannersProps = {
    */
   ramadanNote?: { text: string; action: string; onAction: () => void; question: boolean } | null;
   /**
+   * The offer of the odd-nights reminder as the last ten approach ("The
+   * last ten nights are near"). A question like the two above: no close,
+   * and it goes when it is answered or the nights have come.
+   */
+  oddNightNote?: { text: string; action: string; onAction: () => void } | null;
+  /**
    * The status bar's height, when these are the first thing on a page
    * that runs to the top edge of the screen — the phone's Today.
    *
@@ -143,10 +149,12 @@ export function permissionBannersShown(p: {
   zoneNote?: unknown;
   locationNote?: unknown;
   ramadanNote?: unknown;
+  oddNightNote?: unknown;
 }): boolean {
   return Boolean(
     p.locationNote ||
       p.ramadanNote ||
+      p.oddNightNote ||
       p.usingLocalFallback ||
       p.exactAlarmDenied ||
       p.notifPermDenied ||
@@ -172,6 +180,7 @@ function PermissionBannersImpl({
   locationNote,
   onRetryLocation,
   ramadanNote,
+  oddNightNote,
   topInset = 0,
   floating = false,
 }: PermissionBannersProps) {
@@ -213,6 +222,7 @@ function PermissionBannersImpl({
       zoneNote,
       locationNote,
       ramadanNote,
+      oddNightNote,
     })
   ) {
     return null;
@@ -266,6 +276,9 @@ function PermissionBannersImpl({
       onAction: ramadanNote.onAction,
       closable: !ramadanNote.question,
     });
+  }
+  if (oddNightNote) {
+    notices.push({ key: 'oddNights', text: oddNightNote.text, action: oddNightNote.action, onAction: oddNightNote.onAction });
   }
   if (timezoneShift) {
     notices.push({

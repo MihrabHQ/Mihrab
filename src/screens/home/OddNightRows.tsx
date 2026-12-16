@@ -44,7 +44,21 @@ import { HOME_CARD_PADDING, HOME_CARD_RADIUS, HOME_SCREEN_PADDING } from './toke
 
 type Answer = 'yes' | 'no';
 
-function OddNightRowsImpl({ today, bare = false }: { today: TimingsMap | undefined; bare?: boolean }) {
+function OddNightRowsImpl({
+  today,
+  bare = false,
+  notice,
+}: {
+  today: TimingsMap | undefined;
+  bare?: boolean;
+  /**
+   * The phone: the offer is a notice over the page (PermissionBanners,
+   * `oddNightNote`), as Ramadan's two questions are, and not a row of it.
+   * Given the way to open the sheet while the offer is due, and null when
+   * it is not; nothing is drawn here but the sheet.
+   */
+  notice?: (open: (() => void) | null) => void;
+}) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation();
@@ -86,7 +100,7 @@ function OddNightRowsImpl({ today, bare = false }: { today: TimingsMap | undefin
 
   // On the phone's page the night shares the Suhoor row (RamadanCountdownCard,
   // `bare`): its own row is for the dashboard and the book.
-  const night = bare ? null : oddNightNumber(r);
+  const night = bare || notice ? null : oddNightNumber(r);
   const askDue = asked != null && oddNightAskDue(r, settings.ramadanOddNightAlert, asked);
 
   const answer = (id: Answer) => {
@@ -106,6 +120,12 @@ function OddNightRowsImpl({ today, bare = false }: { today: TimingsMap | undefin
       view: 'duas',
       category: 'forgiveness',
     });
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    notice(askDue ? () => setOpen(true) : null);
+    return () => notice(null);
+  }, [notice, askDue]);
 
   if (!askDue && night == null) return null;
 
@@ -136,7 +156,7 @@ function OddNightRowsImpl({ today, bare = false }: { today: TimingsMap | undefin
 
   return (
     <>
-      {askDue ? (
+      {askDue && !notice ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${t('ramadan.oddAskTitle', 'The last ten nights are near')} ${t('ramadan.rowAnswer', 'Answer')}`}
