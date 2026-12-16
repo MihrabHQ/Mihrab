@@ -7,6 +7,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -77,7 +78,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
         return@post
       }
       try {
-        start(JSONObject(job), promise)
+        start(JSONObject(job), promise, safe = false)
       } catch (e: Exception) {
         running = null
         pending = null
@@ -128,7 +129,16 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
     }.start()
   }
 
-  private fun start(job: JSONObject, promise: Promise) {
+  /**
+   * `safe`: the second attempt, after the first failed to encode. A Pixel 10
+   * Pro (Tensor G5, Android 16) failed every card video within 120 ms of
+   * starting, as its codecs were configured (2026-12-16), where the
+   * emulator encoded the same job. The second attempt asks for nothing the
+   * device's encoder might refuse: no portrait encoding (Media3 stores a
+   * tall frame as wide with a rotation flag, as phone cameras do) and the
+   * encoder's own bitrate.
+   */
+  private fun start(job: JSONObject, promise: Promise, safe: Boolean) {
     val width = job.getInt("width")
     val height = job.getInt("height")
     val fps = job.optDouble("fps", 30.0).toFloat()
@@ -219,14 +229,19 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
       // A 9:16 card is stored as 1080×1920, not as 1920×1080 with a
       // rotation flag (Media3's default), which not every app it is shared
       // to reads.
-      .setPortraitEncodingEnabled(true)
+      .setPortraitEncodingEnabled(!safe)
       // A card is mostly still pictures: 4 Mbps keeps the text sharp, and a
       // 30-second video about 15 MB rather than the default's 35 (seen on
       // the first run), which messaging apps refuse or recompress.
       .setEncoderFactory(
-        DefaultEncoderFactory.Builder(reactApplicationContext)
-          .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VIDEO_BITRATE).build())
-          .build(),
+        if (safe) {
+          DefaultEncoderFactory.Builder(reactApplicationContext).setEnableFallback(true).build()
+        } else {
+          DefaultEncoderFactory.Builder(reactApplicationContext)
+            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VIDEO_BITRATE).build())
+            .setEnableFallback(true)
+            .build()
+        },
       )
       .addListener(object : Transformer.Listener {
         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
@@ -241,9 +256,24 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
         }
 
         override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+          // Logged in full: the reason is otherwise only in a promise the
+          // screen turns into "could not make the video".
+          Log.e(TAG, "export failed (${exportException.errorCodeName}, safe=$safe): ${exportException.message}", exportException)
           running = null
+          if (!safe && pending === promise) {
+            // Once more, asking the encoder for less (see `start`).
+            main.post {
+              try {
+                start(job, promise, safe = true)
+              } catch (e: Exception) {
+                pending = null
+                promise.reject("E_JOB", e.message ?: e.toString(), e)
+              }
+            }
+            return
+          }
           pending = null
-          promise.reject("E_EXPORT", exportException.message ?: exportException.errorCodeName, exportException)
+          promise.reject("E_EXPORT", "${exportException.errorCodeName}: ${exportException.message ?: ""}", exportException)
         }
       })
       .build()
@@ -317,6 +347,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
 
   companion object {
     const val NAME = "MihrabCardVideo"
+    private const val TAG = "MihrabCardVideo"
     /** Bits per second; the same as `MihrabCardVideo.mm`. */
     const val VIDEO_BITRATE = 4_000_000
   }
