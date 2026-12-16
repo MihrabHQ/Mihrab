@@ -125,7 +125,7 @@ import { SPACING } from '../../theme/tokens';
 import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTier } from './homeBudget';
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
-import { HeroToday, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
+import { HeroToday, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
 import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
@@ -350,6 +350,12 @@ export type TodayCardProps = {
   onFooterPress?: () => void;
   /** Minimal, in Ramadan: "Iftar" / "Suhoor ends" before the prayer's name (HeroToday). */
   captionLead?: Readonly<Record<string, string | undefined>>;
+  /**
+   * Ramadan, with Suhoor ending before Fajr: that moment, epoch ms. While
+   * it is ahead and Fajr is what the hero would count to, the hero counts
+   * to it instead (`ramadan/minimalRamadan.ts`).
+   */
+  suhoorEndsAt?: number;
   /** Minimal: rows under today's times in the sheet (Ramadan's); given the sheet's close. */
   timesSheetExtra?: (close: () => void) => ReactNode;
 };
@@ -407,6 +413,7 @@ function TodayCardImpl({
   timesSource,
   onFooterPress,
   captionLead,
+  suhoorEndsAt,
   timesSheetExtra,
 }: TodayCardProps) {
   // Left as written, not compiled: while rendering this reads what React
@@ -1024,6 +1031,33 @@ function TodayCardImpl({
       at: eventAt(chosenKey, timings, new Date(), dayClock),
     };
   }, [nextInfo, chosenKey, timings, dayClock]);
+
+  /**
+   * WHAT THE HERO COUNTS TO: the target, or the end of Suhoor before it.
+   *
+   * Where Imsak is set before Fajr the fast begins at a moment that is no
+   * row of the table. Once Fajr is next — not while one of the night's
+   * times still is, and not when the reader aimed at a row — the hero
+   * counts to that moment, and from it to Fajr. The table's emphasis stays
+   * on Fajr throughout (`target`): the row is the prayer's.
+   */
+  const [, suhoorPassed] = useState(0);
+  const suhoorAhead =
+    suhoorEndsAt != null &&
+    chosenKey === null &&
+    target?.name === 'Fajr' &&
+    renderClock < suhoorEndsAt &&
+    suhoorEndsAt < target.at.getTime();
+  useEffect(() => {
+    if (!suhoorAhead || suhoorEndsAt == null) return undefined;
+    // Nothing above re-renders at Imsak: it is not a prayer.
+    const id = setTimeout(() => suhoorPassed(n => n + 1), Math.max(0, suhoorEndsAt - Date.now()) + 250);
+    return () => clearTimeout(id);
+  }, [suhoorAhead, suhoorEndsAt]);
+  const heroTarget = useMemo(
+    () => (suhoorAhead && suhoorEndsAt != null ? { name: SUHOOR_ENDS, at: new Date(suhoorEndsAt) } : target),
+    [suhoorAhead, suhoorEndsAt, target],
+  );
 
   /**
    * The check beside each salāh — see quickLog.ts. Today only: a tap on
@@ -1845,7 +1879,7 @@ function TodayCardImpl({
                 height: heroBox.h,
               }}>
             <HeroToday
-              target={target}
+              target={heroTarget ?? target}
               chosen={false}
               onExpire={noop}
               today={timings}
@@ -1874,7 +1908,7 @@ function TodayCardImpl({
         ) : null}
         {target ? (
           <HeroToday
-            target={target}
+            target={heroTarget ?? target}
             chosen={chosenKey !== null}
             onExpire={clearChosen}
             onInterval={onInterval}

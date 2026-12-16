@@ -72,7 +72,10 @@ import { injectIshraq } from '../prayer/ishraqTime';
 import { DISPLAY_ORDER, displayRowsFor, groupDayRows, type TimingsMap } from '../types/prayer';
 import { FOOT_GAP, pickHomeTier, ramadanRowsHeight, type HomeTier } from './home/homeBudget';
 import { ramadanRowsOnToday } from '../ramadan/oddNights';
-import { minimalRamadan, NO_MINIMAL_RAMADAN } from '../ramadan/minimalRamadan';
+import { minimalRamadan } from '../ramadan/minimalRamadan';
+import { usePracticeHistory } from '../practice/practiceStore';
+import { fastStateOf, findFastEntry } from '../fasting/fasting';
+import { fastExcusedFn } from '../excused/excusedRamadan';
 import { requestRamadanAsk } from '../ramadan/askRequest';
 import { ramadanToday } from '../ramadan/ramadanYear';
 import { combineLocalDateAndTime as ramadanClockAt, eventAt as ramadanEventAt, startOfLocalDay as ramadanDayStart } from '../utils/prayerTimes';
@@ -200,6 +203,13 @@ export function HomeScreen() {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
+  // A fast the hero says nothing about: excused, or answered "not fasting".
+  const practiceForHero = usePracticeHistory();
+  const skipFastInHero = useMemo(() => {
+    const excused = fastExcusedFn(practiceForHero.excused);
+    return (date: string) =>
+      excused(date) || fastStateOf(findFastEntry(practiceForHero.fasts, date)) === 'not-fasted';
+  }, [practiceForHero.excused, practiceForHero.fasts]);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
@@ -2020,9 +2030,7 @@ export function HomeScreen() {
   });
   // Minimal has no Ramadan rows: the month changes the words already on
   // the page (`ramadan/minimalRamadan.ts`). Through `inCalendar`, as above.
-  const ramadanOnMinimal = !minimal
-    ? NO_MINIMAL_RAMADAN
-    : inCalendar(hijriVersion, () => {
+  const ramadanOnMinimal = inCalendar(hijriVersion, () => {
         const at = new Date(clock);
         const dayStart = ramadanDayStart(at);
         const t0 = phoneView?.today ?? state.today;
@@ -2038,18 +2046,29 @@ export function HomeScreen() {
           t0,
           phoneView ? phoneView.tomorrow : state.tomorrow,
           at,
+          skipFastInHero,
         );
       });
+  // THE HERO'S WORDS FOR THE FAST, on the full page as on Minimal
+  // (`ramadan/minimalRamadan.ts` has the cases). The prayer's line takes
+  // "Iftar" or "Suhoor ends" when that is what is next; where Suhoor ends
+  // before Fajr the hero counts to that moment instead (`suhoorEndsAt`),
+  // and Fajr's line takes no lead.
+  let heroLead: Record<string, string | undefined> | undefined;
+  let suhoorEndsAt: number | undefined;
+  {
+    const { lead } = ramadanOnMinimal;
+    if (lead?.prayer === 'Maghrib') heroLead = { Maghrib: t('ramadan.iftar', 'Iftar') };
+    else if (lead?.prayer === 'Fajr') {
+      if (lead.imsakAt) suhoorEndsAt = lead.imsakAt.getTime();
+      else heroLead = { Fajr: t('ramadan.suhoorEnds', 'Suhoor ends') };
+    }
+  }
   let minimalCaptionLead: Record<string, string | undefined> | undefined;
   let onMinimalFooterPress: (() => void) | undefined;
   if (minimal) {
-    const { lead, night, question } = ramadanOnMinimal;
-    if (lead?.prayer === 'Maghrib') minimalCaptionLead = { Maghrib: t('ramadan.iftar', 'Iftar') };
-    else if (lead?.prayer === 'Fajr') {
-      const ends = t('ramadan.suhoorEnds', 'Suhoor ends');
-      // The time isolated, as the prayer's own is beside it.
-      minimalCaptionLead = { Fajr: lead.imsak ? `${ends} \u2068${clockFormatter(lead.imsak)}\u2069` : ends };
-    }
+    const { night, question } = ramadanOnMinimal;
+    minimalCaptionLead = heroLead;
     if (question) {
       // The one evening the footer is a door: it asks, and a tap answers.
       minimalFooter = `${
@@ -2097,7 +2116,9 @@ export function HomeScreen() {
     // Ramadan's rows under the Quran door, which the budget did not know
     // about: with them counted the page drops a tier — a smaller hero —
     // before the Suhoor row goes under the fold.
-    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight(ramadanShown, fontScale)),
+    // The Suhoor / Iftar row is the hero's words now; the row is on the
+    // page only as an odd night's (RamadanCountdownCard, `nightOnly`).
+    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)),
   };
   const tier: HomeTier = budgeted ? pickHomeTier(budgetInput) : 'comfortable';
 
@@ -2299,7 +2320,8 @@ export function HomeScreen() {
             minimal={minimal}
             footer={minimalFooter}
             onFooterPress={onMinimalFooterPress}
-            captionLead={minimalCaptionLead}
+            captionLead={minimal ? minimalCaptionLead : heroLead}
+            suhoorEndsAt={suhoorEndsAt}
             timesSheetExtra={
               minimal
                 ? close => (
@@ -2385,6 +2407,9 @@ export function HomeScreen() {
               today={phoneView?.today ?? state.today}
               tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
               bare={bare}
+              // On the phone's page the hero says Suhoor and Iftar; the row
+              // stays only as an odd night's name and its door to the Dua.
+              nightOnly={bare}
             />
           </>
         );

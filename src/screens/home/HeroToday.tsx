@@ -173,6 +173,12 @@ const HeroTopRow = memo(function HeroTopRow({
  * the wrong prayer (2.33). The row's own marker says the same thing; the
  * eyebrow is where the eye reads what is being counted.
  */
+/**
+ * The hero's target when it is not a prayer: the end of Suhoor, where Imsak
+ * is set before Fajr (`ramadan/minimalRamadan.ts`). Named "Suhoor ends".
+ */
+export const SUHOOR_ENDS = 'Imsak';
+
 const HeroEyebrow = memo(function HeroEyebrow({
   label,
   chosen,
@@ -1056,15 +1062,22 @@ export const HeroToday = memo(function HeroToday({
     [secondsSize, ink.muted],
   );
   const digitInk = ink.text;
+  const targetLabel = useMemo(
+    () => (target.name === SUHOOR_ENDS ? t('ramadan.suhoorEnds', 'Suhoor ends') : t(`prayer.${target.name}`)),
+    [t, target.name],
+  );
+  // In Ramadan the prayer that ends or opens the fast is named with it:
+  // "Iftar · Maghrib in", "Suhoor ends · Fajr in" (`captionLead`). The
+  // count and the time are the prayer's own, so nothing else changes.
+  const leadWord = captionLead?.[target.name];
   const eyebrowLabel = useMemo(
     () =>
       t('home.nextPrayerIn', {
         defaultValue: '{{prayer}} in',
-        prayer: t(`prayer.${target.name}`),
+        prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,
       }),
-    [t, target.name],
+    [t, targetLabel, leadWord],
   );
-  const targetLabel = useMemo(() => t(`prayer.${target.name}`), [t, target.name]);
   // Tap the band and the Track names its parts (TrackExplainer).
   const explain = useTrackExplain();
   const trackLabels = useMemo(

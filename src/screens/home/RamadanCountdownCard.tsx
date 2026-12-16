@@ -65,6 +65,12 @@ type RamadanCountdownCardProps = {
   bare?: boolean;
   /** Before the Dua link leaves the page: Minimal's sheet closes itself. */
   onNavigate?: () => void;
+  /**
+   * Only an odd night's row — its name and the door to the Dua. On the
+   * phone's page the countdown itself is the hero's now ("Iftar · Maghrib
+   * in"), and a row saying it again made the page a row longer.
+   */
+  nightOnly?: boolean;
 };
 
 function RamadanCountdownCardImpl({
@@ -72,6 +78,7 @@ function RamadanCountdownCardImpl({
   tomorrow,
   bare = false,
   onNavigate,
+  nightOnly = false,
 }: RamadanCountdownCardProps) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -119,6 +126,7 @@ function RamadanCountdownCardImpl({
 
   if (!shown || !event) return null;
   const night = oddNightNumber(r);
+  if (nightOnly && night == null) return null;
   const openDua = () => {
     onNavigate?.();
     (navigation as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {

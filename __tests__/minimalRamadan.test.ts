@@ -38,18 +38,75 @@ function on(now: Date, map: TimingsMap = DAY, r = rows) {
 describe('the line under the countdown', () => {
   it('is Iftar through the day and Suhoor ends through the night', () => {
     expect(on(at(5, 10)).lead).toEqual({ prayer: 'Maghrib' });
-    expect(on(at(5, 3)).lead).toEqual({ prayer: 'Fajr', imsak: null });
-    expect(on(at(5, 21)).lead).toEqual({ prayer: 'Fajr', imsak: null });
+    expect(on(at(5, 3)).lead).toEqual({ prayer: 'Fajr', imsak: null, imsakAt: null });
+    expect(on(at(5, 21)).lead).toEqual({ prayer: 'Fajr', imsak: null, imsakAt: null });
   });
 
   it('gives Imsak its time when it is set before Fajr', () => {
-    expect(on(at(5, 3), EARLY).lead).toEqual({ prayer: 'Fajr', imsak: '04:20' });
+    expect(on(at(5, 3), EARLY).lead).toEqual({ prayer: 'Fajr', imsak: '04:20', imsakAt: at(5, 4, 20) });
+    // After Maghrib it is tomorrow's; and once it has passed, the day's fast is on (Iftar).
+    expect(on(at(5, 21), EARLY).lead).toEqual({ prayer: 'Fajr', imsak: '04:20', imsakAt: at(6, 4, 20) });
+    expect(on(at(5, 4, 25), EARLY).lead).toEqual({ prayer: 'Maghrib' });
   });
 
   it('says nothing outside Ramadan, and begins on its eve', () => {
     expect(on(at(-5, 10)).lead).toBeNull();
     expect(on(at(0, 10)).lead).toBeNull();
-    expect(on(at(0, 20)).lead).toEqual({ prayer: 'Fajr', imsak: null });
+    expect(on(at(0, 20)).lead).toEqual({ prayer: 'Fajr', imsak: null, imsakAt: null });
+  });
+});
+
+describe('a fast the hero says nothing about', () => {
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function skipping(now: Date, date: string, map: TimingsMap = DAY) {
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const hm = (s: string) => new Date(dayStart.getTime() + (Number(s.slice(0, 2)) * 60 + Number(s.slice(3))) * 60_000);
+    const today = ramadanToday(now, { maghrib: hm(map.Maghrib as string), fajr: hm(map.Fajr as string) }, { confirmEdges: true, rows });
+    return minimalRamadan(today, map, map, now, d => d === date).lead;
+  }
+
+  it('is the day\'s own through the day: excused or not fasting, no Iftar', () => {
+    expect(skipping(at(5, 10), key(at(5, 0)))).toBeNull();
+    // Another day's answer changes nothing today.
+    expect(skipping(at(5, 10), key(at(6, 0)))).toEqual({ prayer: 'Maghrib' });
+  });
+
+  it('is tomorrow\'s after Maghrib, and this morning\'s before Fajr', () => {
+    expect(skipping(at(5, 21), key(at(6, 0)))).toBeNull();
+    expect(skipping(at(5, 21), key(at(5, 0)))).toEqual({ prayer: 'Fajr', imsak: null, imsakAt: null });
+    expect(skipping(at(5, 3), key(at(5, 0)))).toBeNull();
+  });
+});
+
+describe('where it is said', () => {
+  const read = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const home = read('src/screens/HomeScreen.tsx');
+  const card = read('src/screens/home/TodayCard.tsx');
+  const hero = read('src/screens/home/HeroToday.tsx');
+  const row = read('src/screens/home/RamadanCountdownCard.tsx');
+
+  it('in the hero on both layouts, and a fast that is excused or not kept is left out', () => {
+    expect(home).not.toMatch(/const ramadanOnMinimal = !minimal/);
+    expect(home).toMatch(/excused\(date\) \|\| fastStateOf\(findFastEntry\(practiceForHero\.fasts, date\)\) === 'not-fasted'/);
+    expect(home).toContain('captionLead={minimal ? minimalCaptionLead : heroLead}');
+    expect(home).toContain('suhoorEndsAt={suhoorEndsAt}');
+  });
+
+  it('Suhoor ending at Fajr is a word on Fajr\'s line; ending before it, a count of its own', () => {
+    expect(home).toMatch(/if \(lead\.imsakAt\) suhoorEndsAt = lead\.imsakAt\.getTime\(\);\s*else heroLead = \{ Fajr: t\('ramadan\.suhoorEnds', 'Suhoor ends'\) \};/);
+    // Only once Fajr is next, never over a row the reader aimed at.
+    expect(card).toMatch(/chosenKey === null &&\s*target\?\.name === 'Fajr' &&\s*renderClock < suhoorEndsAt &&\s*suhoorEndsAt < target\.at\.getTime\(\)/);
+    expect(card.match(/target=\{heroTarget \?\? target\}/g)).toHaveLength(2);
+    // The table's emphasis stays the prayer's.
+    expect(card).toContain('isNext={isToday && target?.name === key}');
+    expect(hero).toContain("target.name === SUHOOR_ENDS ? t('ramadan.suhoorEnds', 'Suhoor ends')");
+    expect(hero).toContain('prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,');
+  });
+
+  it('and the row under the table is only an odd night\'s on the phone', () => {
+    expect(row).toContain('if (nightOnly && night == null) return null;');
+    expect(home).toContain('nightOnly={bare}');
+    expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)');
   });
 });
 
