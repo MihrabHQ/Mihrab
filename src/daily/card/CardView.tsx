@@ -267,6 +267,14 @@ export function CardView(props: CardViewProps) {
   const faceMark = content.faceMark === true && content.arabicFont != null;
   const arabicFamily = content.arabicFont ?? FONTS.arabicQuran;
   const arabicSize = u(type.arabic);
+  // ROOM FOR THE INK. Each word is a Text of its own, and Android clips a
+  // Text to its box: a line box twice the size still cut the tails of ن, ع
+  // and م and the kasras under them flat, on every row (29:69, Dec 2026) —
+  // the muṣḥaf faces draw below the descent they declare. So each word's box
+  // is padded above and below, where the ink may go, and pulled back by the
+  // same margin, so nothing moves: the rows, the fit and the block's height
+  // are what they were.
+  const inkRoom = arabicSize * 0.5;
   const allWords = content.arabic.flatMap(a =>
     words(a.text).map((w, i, list) => ({ w, ayah: a.ayah, token: i, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
   );
@@ -426,12 +434,16 @@ export function CardView(props: CardViewProps) {
                       onLayout={
                         props.onWords
                           ? e => {
-                              wordAt.current.words[i] = rectOf(e);
+                              // The word's own rectangle, without the room for its ink:
+                              // the video lights a word clipped to this, and the room
+                              // reaches into the rows above and below.
+                              const r = rectOf(e);
+                              wordAt.current.words[i] = { ...r, y: r.y + inkRoom, h: Math.max(0, r.h - 2 * inkRoom) };
                               reportWords();
                             }
                           : undefined
                       }
-                      style={{ fontFamily: arabicFamily, fontSize: arabicSize, lineHeight: arabicSize * 2, color: ink, writingDirection: 'rtl', ...shadow }}
+                      style={{ fontFamily: arabicFamily, fontSize: arabicSize, lineHeight: arabicSize * 2, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow }}
                     >
                       {x.w}
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
