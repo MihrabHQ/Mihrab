@@ -7444,6 +7444,489 @@
    "keep": null,
    "tier": null,
    "focus": null
+  },
+  {
+   "id": "m-blue-hour-ridges",
+   "category": "mountains",
+   "w": 2160,
+   "h": 3840,
+   "title": "Ridges at the blue hour",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature.py (blue_hour_ridges); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-still-sea-dawn",
+   "category": "sea",
+   "w": 2160,
+   "h": 3840,
+   "title": "Still sea before sunrise",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature.py (still_sea_dawn); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-crescent-dusk",
+   "category": "night",
+   "w": 2160,
+   "h": 3840,
+   "title": "The new moon at dusk",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature.py (crescent_dusk); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-dunes-starlight",
+   "category": "night",
+   "w": 2160,
+   "h": 3840,
+   "title": "Dunes under the Milky Way",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/land.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/land.py (dunes_starlight); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-light-breaks",
+   "category": "fields",
+   "w": 2160,
+   "h": 3840,
+   "title": "Light through a break in the cloud",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (light_breaks); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-aurora-lake",
+   "category": "night",
+   "w": 2160,
+   "h": 3840,
+   "title": "Northern lights over a lake",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (aurora_lake); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-moon-path",
+   "category": "sea",
+   "w": 2160,
+   "h": 3840,
+   "title": "The moon's road on the sea",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (moon_path); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-misty-forest",
+   "category": "green",
+   "w": 2160,
+   "h": 3840,
+   "title": "Firs in the morning mist",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (misty_forest); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-nebula",
+   "category": "space",
+   "w": 2160,
+   "h": 3840,
+   "title": "A nebula",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (nebula); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-rain-hills",
+   "category": "green",
+   "w": 2160,
+   "h": 3840,
+   "title": "Green hills in the rain",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/nature2.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/nature2.py (rain_hills); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-alpenglow",
+   "category": "mountains",
+   "w": 2160,
+   "h": 3840,
+   "title": "Last light on the peaks",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/land.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/land.py (alpenglow); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-golden-dunes",
+   "category": "mountains",
+   "w": 2160,
+   "h": 3840,
+   "title": "Dunes at first light",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/land.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/land.py (golden_dunes); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-sea-of-clouds",
+   "category": "dawn",
+   "w": 2160,
+   "h": 3840,
+   "title": "Above the cloud at sunrise",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/land.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/land.py (sea_of_clouds); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-girih-night",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "Eight-pointed stars in gold",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (girih_night); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-zellige",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "Cut-tile mosaic",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (zellige); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-carved-plaster",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "Carved plaster",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (carved_plaster); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-ivory-stars",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "Twelve-pointed stars on ivory",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (ivory_stars); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-screen-light",
+   "category": "fields",
+   "w": 2160,
+   "h": 3840,
+   "title": "Sun through a lattice screen",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (screen_light); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-niche",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "A prayer niche",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (niche); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-maghrib-skyline",
+   "category": "dawn",
+   "w": 2160,
+   "h": 3840,
+   "title": "A town at sunset",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (maghrib_skyline); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "id": "m-dome-within",
+   "category": "textures",
+   "w": 2160,
+   "h": 3840,
+   "title": "Inside a tiled dome",
+   "source": {
+    "url": "https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/islamic.py",
+    "original": null,
+    "author": "Mihrab",
+    "institution": null,
+    "licence": "Mihrab",
+    "retrieved": "2026-12-16",
+    "licenceEvidence": "Drawn by scripts/backgrounds/generate/islamic.py (dome_within); Mihrab's own work, with no third-party material."
+   },
+   "note": "Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.",
+   "keep": true,
+   "tier": "standard",
+   "focus": [
+    0.5,
+    0.5
+   ]
   }
  ]
 }

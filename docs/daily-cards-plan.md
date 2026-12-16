@@ -313,6 +313,38 @@ at build time so the phone does no image analysis.
 - Attribution for every image is listed in Settings → About, even where
   the licence does not require it.
 
+### 2.3a Mihrab's own pictures
+
+Added 2026-12-16, at Hassan's request for more Standard backgrounds that
+suit the cards: calm ones, moving ones, and Islamic-inspired ones.
+
+- They are **drawn by code**, not fetched and not made by an image model:
+  `scripts/backgrounds/generate/` (numpy, scipy, Pillow). Every picture
+  comes from a seed, so `generate.py` makes the same file again. Licence
+  `Mihrab`; the source URL is the scene's own file in this repository.
+- What is drawn: skies, cloud, sea and stars from seeded fields
+  (`core.py`, `nature.py`, `nature2.py`); peaks, dunes and cloud seen from
+  above from a lit height map with cast shadows (`terrain.py`, `land.py`);
+  and the Islamic-inspired set (`patterns.py`, `islamic.py`). The
+  geometric patterns are constructed as the craft constructs them: a
+  tiling of regular polygons with two lines leaving the middle of every
+  edge at a fixed angle ("polygons in contact"), giving the eight-pointed
+  star and the twelve-pointed star.
+- **No living things** are drawn, and no real building: the skyline is an
+  invented town, the niche and the dome are no particular mosque.
+- **Portrait and landscape are separate drawings**, each composed for its
+  shape, at twice the crop (2160×3840, 3840×2160). The build only resizes
+  them, at WebP quality 90. The portrait is composed so that its 4:5 and
+  1:1 centre crops still hold the subject, and the middle, where the words
+  go, is the quiet part of the picture.
+- `node scripts/backgrounds/build.js --own` lists them in `sources.json`
+  as undecided; like every other picture, one is built only when `keep` is
+  set. The first 21 were kept as Standard on Hassan's instruction to add
+  them, and are his to drop on the review sheet.
+- They add 5.2 MB to the app, which takes Standard past the budget in
+  §2.4 (14.4 MB of backgrounds in the app in all). Moving some to Extended
+  is one decision on the sheet.
+
 ### 2.4 Three download tiers
 
 The tiers are cumulative, and each is one choice in the **existing

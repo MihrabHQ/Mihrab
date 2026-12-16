@@ -6,6 +6,7 @@
  *   node scripts/backgrounds/build.js --sheet                 # ~/Mihrab-backgrounds/review.html
  *   node scripts/backgrounds/build.js --apply <decisions.json> # the sheet's export → sources.json
  *   node scripts/backgrounds/build.js                         # build what is kept
+ *   node scripts/backgrounds/build.js --own                   # list Mihrab's own drawings in sources.json
  *
  * ── ONLY HASSAN DECIDES ───────────────────────────────────────────────
  *
@@ -26,6 +27,16 @@
  *
  * Portrait 1080×1920 and landscape 1920×1080, cut around `focus`, WebP
  * quality 82; thumbnails 240 px on the long side, quality 70.
+ *
+ * ── MIHRAB'S OWN PICTURES ─────────────────────────────────────────────
+ *
+ * An item whose licence is `Mihrab` (id `m-…`) is drawn by
+ * scripts/backgrounds/generate/generate.py, not fetched: one drawing
+ * composed for portrait and one for landscape, each at twice the crop
+ * (`originals/<id>-p.png` 2160×3840, `originals/<id>-l.png` 3840×2160).
+ * The build only resizes them, at quality 90, because a drawn gradient
+ * shows compression that a photograph hides. `--own` adds or refreshes
+ * their entries in sources.json from the generator's own list.
  *
  * `lum` is each 8×8 cell's mean relative luminance (WCAG), `busy` its
  * standard deviation, both of the crop as cut: what §5's readability rules
@@ -288,6 +299,49 @@ function apply(file) {
   console.log(`${n} decisions written into sources.json`);
 }
 
+// ── Mihrab's own pictures → sources.json ─────────────────────────────
+
+/** Add or refresh the entries for the pictures generate.py draws, and write their review previews. */
+async function own() {
+  const sharp = require('sharp');
+  const list = JSON.parse(execFileSync('python3', [path.join(__dirname, 'generate', 'generate.py'), '--list'], { encoding: 'utf8' }));
+  const f = read();
+  fs.mkdirSync(PREVIEWS, { recursive: true });
+  let added = 0;
+  for (const s of list) {
+    const p = path.join(ORIGINALS, `${s.id}-p.png`);
+    if (!fs.existsSync(p)) throw new Error(`${s.id}: not drawn yet`);
+    await sharp(p).resize(720, 1280).jpeg({ quality: 85 }).toFile(path.join(PREVIEWS, `${s.id}.jpg`));
+    const entry = {
+      id: s.id,
+      category: s.category,
+      w: 2160,
+      h: 3840,
+      title: s.title,
+      source: {
+        url: `https://github.com/MihrabHQ/Mihrab/blob/main/scripts/backgrounds/generate/${s.module}.py`,
+        original: null,
+        author: 'Mihrab',
+        institution: null,
+        licence: 'Mihrab',
+        retrieved: new Date().toISOString().slice(0, 10),
+        licenceEvidence: `Drawn by scripts/backgrounds/generate/${s.module}.py (${s.scene}); Mihrab's own work, with no third-party material.`,
+      },
+      note: 'Portrait and landscape are separate drawings; the crop rectangles on this sheet do not apply.',
+    };
+    const at = f.items.findIndex(i => i.id === s.id);
+    if (at < 0) {
+      f.items.push({ ...entry, keep: null, tier: null, focus: [0.5, 0.5] });
+      added++;
+    } else {
+      const was = f.items[at];
+      f.items[at] = { ...entry, source: { ...entry.source, retrieved: was.source?.retrieved ?? entry.source.retrieved }, keep: was.keep, tier: was.tier, focus: was.focus ?? [0.5, 0.5] };
+    }
+  }
+  write(f);
+  console.log(`${list.length} of Mihrab's own pictures in sources.json (${added} new, undecided until reviewed)`);
+}
+
 // ── The build ────────────────────────────────────────────────────────
 
 async function build() {
@@ -306,7 +360,10 @@ async function build() {
   fs.mkdirSync(OUT, { recursive: true });
   const manifest = [];
   for (const it of kept) {
-    const src = await original(it);
+    const own = it.source.licence === 'Mihrab';
+    const master = k => path.join(ORIGINALS, `${it.id}-${k}.png`);
+    const src = own ? master('p') : await original(it);
+    if (own) for (const k of Object.keys(CROPS)) if (!fs.existsSync(master(k))) throw new Error(`${it.id}: ${master(k)} is not drawn yet (scripts/backgrounds/generate/generate.py)`);
     const img = sharp(src, { limitInputPixels: false }).rotate();
     const meta = await img.metadata();
     const W = meta.autoOrient?.width ?? meta.width;
@@ -318,7 +375,9 @@ async function build() {
     let scrim = null;
     for (const [k, [w, h]] of Object.entries(CROPS)) {
       const r = cropRect(W, H, w, h, it.focus);
-      const buf = await sharp(src, { limitInputPixels: false }).rotate().extract(r).resize(w, h).webp({ quality: 82 }).toBuffer();
+      const buf = own
+        ? await sharp(master(k)).resize(w, h, { fit: 'fill', kernel: 'lanczos3' }).webp({ quality: 90, smartSubsample: true }).toBuffer()
+        : await sharp(src, { limitInputPixels: false }).rotate().extract(r).resize(w, h).webp({ quality: 82 }).toBuffer();
       const name = `${it.id}-${k}.webp`;
       const dest = it.tier === 'standard' ? path.join(ASSETS, 'standard', name) : path.join(OUT, name);
       fs.writeFileSync(dest, buf);
@@ -382,7 +441,7 @@ async function build() {
 
 if (require.main === module) {
   const arg = process.argv[2];
-  (arg === '--sheet' ? sheet() : arg === '--apply' ? Promise.resolve(apply(process.argv[3])) : build()).catch(e => {
+  (arg === '--sheet' ? sheet() : arg === '--apply' ? Promise.resolve(apply(process.argv[3])) : arg === '--own' ? own() : build()).catch(e => {
     console.error(e.message);
     process.exit(1);
   });
