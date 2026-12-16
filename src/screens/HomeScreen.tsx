@@ -2369,6 +2369,9 @@ export function HomeScreen() {
                         tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
                         bare
                         onNavigate={close}
+                        // The hero over the sheet says Iftar and Imsak; here,
+                        // as on the full page, only an odd night's row.
+                        nightOnly
                       />
                     </View>
                   )
