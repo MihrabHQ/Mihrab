@@ -1885,6 +1885,13 @@ Folder `src/daily/card/`. Steps, one commit each:
    move, skip what is in place), `cancelTier`, `deleteTier`, `diskUsage`.
    Files live under `<Documents>/backgrounds/`, excluded from backups
    like the other managed stores.
+   **Done 2026-12-16** as `createBackgroundStore` (logic, tested on a fake)
+   and `backgroundStoreDevice.ts` (react-native-blob-util). Tiers are
+   cumulative; deleting Full keeps Extended. Tiers themselves:
+   `scripts/backgrounds/suggest-tiers.js` writes a sheet with the calmest
+   photo of each category suggested for Standard and the next seven for
+   Extended; Hassan confirms, and its export goes through
+   `build.js --apply`.
 2. URLs come from `mirrorUrl('data-backgrounds-v1', asset)`. On Mihrab
    Web the same files come from the site (`/backgrounds/…`), copied in by
    the web build for the Extended tier only.
