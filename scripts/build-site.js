@@ -891,6 +891,7 @@ ${t.faq.items
         <ul>
           <li><a href="https://github.com/MihrabHQ/Mihrab/issues">${esc(t.footer.project.issues)}</a></li>
           <li><a href="https://github.com/MihrabHQ/Mihrab/blob/main/CHANGELOG.md">${esc(t.footer.project.changelog)}</a></li>
+          <li><a href="https://www.instagram.com/mihrabhq" rel="me">Instagram: @mihrabhq</a></li>
         </ul>
       </div>
     </div>

@@ -279,6 +279,7 @@ Mihrab is part of the **[MihrabHQ](https://github.com/MihrabHQ)** open-source ec
 Pull requests, translations, timetable verifications and reproducible bug reports are welcome.
 
 - [GitHub Discussions](https://github.com/MihrabHQ/Mihrab/discussions) — questions, ideas, mosque timetables and general feedback
+- [Instagram: @mihrabhq](https://www.instagram.com/mihrabhq) — where new features are announced
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to send a change
 - [AGENTS.md](AGENTS.md) — the rules every change follows, for people and for coding agents
 - [ARCHITECTURE.md](ARCHITECTURE.md) — how the code is laid out
