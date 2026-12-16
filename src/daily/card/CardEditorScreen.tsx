@@ -63,6 +63,7 @@ import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, t
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
+import { useHadithLanguage } from '../../hadith/hadithLang';
 import { shapeFor, smallerType, splitPoint } from './shapes';
 import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -132,7 +133,13 @@ export function CardEditorScreen({ route }: Props) {
   const quran = useQuranState();
   const editionId = useActiveEdition();
   const [choices, setChoices] = useChoices(route.params.style);
-  const lang = i18n.language;
+  const appLang = i18n.language;
+  // A hadith is read in the hadith language (Settings → Hadith), which can
+  // differ from the app's: the packs on the phone are in that one. Asked in
+  // the app's language instead, a phone set to English with its hadith in
+  // Arabic found no text and drew an empty card (2026-12-16).
+  const hadithLang = useHadithLanguage();
+  const lang = asked.kind === 'hadith' ? hadithLang : appLang;
 
   // ── What the card says ──────────────────────────────────────────────
   const riwayah = resolveRiwayah(quran.prefs.riwayah);
@@ -155,12 +162,16 @@ export function CardEditorScreen({ route }: Props) {
     [asked, choices.tafsir, pick, riwayah, tafsirEdition.id],
   );
   const [base, setBase] = useState<CardBase | null>(null);
+  /** The text could not be had: for a hadith, its pack is not on the phone. */
+  const [noText, setNoText] = useState(false);
 
   useEffect(() => {
     let live = true;
     void loadCardBase(subject, { riwayah, translationId: editionId, tafsir: tafsirEdition, language: lang })
       .then(b => {
-        if (live && b) setBase(b);
+        if (!live) return;
+        if (b) setBase(b);
+        setNoText(!b);
       })
       .catch(() => undefined);
     return () => {
@@ -503,24 +514,29 @@ export function CardEditorScreen({ route }: Props) {
         </View>
       ) : null}
       {result?.kind === 'tooLong' ? <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
+      {noText && !base ? (
+        <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>
+          {t(subject.kind === 'hadith' ? 'dailyCard.hadithNotHere' : 'dailyCard.textNotHere')}
+        </Text>
+      ) : null}
       {split && result?.kind === 'one' ? <Text style={[styles.note, styles.previewNote, { color: palette.mutedSolid }]}>{t('dailyCard.splitAyat')}</Text> : null}
       {result?.kind === 'tafsirTooLong' ? <Text style={[styles.note, styles.previewNote, { color: palette.mutedSolid }]}>{t('dailyCard.tafsirTooLong')}</Text> : null}
       {base?.missing ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.riwayahMissing')}</Text> : null}
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
-          disabled={!!job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+          disabled={!!job || videoBusy || !content || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
           onPress={() => (videoOn ? void startVideo('share') : startExport('share'))}
-          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
+          style={[styles.action, { backgroundColor: palette.accentSolid, opacity: job || videoBusy || !content || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
         >
           <Text style={{ color: palette.onAccent, fontWeight: '600' }}>{t('dailyCard.share')}</Text>
         </Pressable>
         {(videoOn ? canSaveVideoToGallery : canSaveToGallery) ? (
           <Pressable
             accessibilityRole="button"
-            disabled={!!job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
+            disabled={!!job || videoBusy || !content || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat))}
             onPress={() => (videoOn ? void startVideo('save') : startExport('save'))}
-            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || videoBusy || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
+            style={[styles.action, { backgroundColor: palette.controlBg, opacity: job || videoBusy || !content || !result || result.kind === 'tooLong' || (videoOn && (!reciter || tooManyAyat)) ? 0.5 : 1 }]}
           >
             <Text style={{ color: palette.text, fontWeight: '600' }}>{t('dailyCard.saveToGallery')}</Text>
           </Pressable>

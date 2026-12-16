@@ -3995,6 +3995,8 @@
     "photoOfferTitle": "Télécharger plus d’arrière-plans ?",
     "photoOfferBody": "Cette photo est livrée avec {{count}} autres ({{size}}), téléchargées depuis le GitHub de Mihrab. Vous pouvez les supprimer dans Réglages → Téléchargements.",
     "shapeTooLong": "Trop long pour {{shapes}}.",
-    "splitAyat": "Trop long pour une seule carte quel que soit le format : il tient sur deux cartes, coupé entre les versets."
+    "splitAyat": "Trop long pour une seule carte quel que soit le format : il tient sur deux cartes, coupé entre les versets.",
+    "hadithNotHere": "Ce hadith n’est pas sur le téléphone dans votre langue des hadiths. Téléchargez-le dans l’onglet Hadith, puis créez la carte.",
+    "textNotHere": "Le texte de cette carte n’a pas pu être chargé."
   }
 }

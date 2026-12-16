@@ -3995,6 +3995,8 @@
     "photoOfferTitle": "¿Descargar más fondos?",
     "photoOfferBody": "Esta foto viene con otras {{count}} ({{size}}), descargadas del GitHub de Mihrab. Puedes borrarlas en Ajustes → Descargas.",
     "shapeTooLong": "Demasiado largo para {{shapes}}.",
-    "splitAyat": "Es demasiado largo para una tarjeta en cualquier formato, así que va en dos, divididas entre aleyas."
+    "splitAyat": "Es demasiado largo para una tarjeta en cualquier formato, así que va en dos, divididas entre aleyas.",
+    "hadithNotHere": "Este hadiz no está en el teléfono en tu idioma de hadices. Descárgalo en la pestaña Hadiz y luego crea la tarjeta.",
+    "textNotHere": "No se pudo cargar el texto de esta tarjeta."
   }
 }

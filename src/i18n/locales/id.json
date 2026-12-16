@@ -3992,6 +3992,8 @@
     "photoOfferTitle": "Unduh lebih banyak latar?",
     "photoOfferBody": "Foto ini datang bersama {{count}} foto lain ({{size}}), diunduh dari GitHub milik Mihrab. Anda dapat menghapusnya di Pengaturan → Unduhan.",
     "shapeTooLong": "Terlalu panjang untuk {{shapes}}.",
-    "splitAyat": "Terlalu panjang untuk satu kartu dalam bentuk apa pun, jadi dibagi menjadi dua kartu di antara ayat."
+    "splitAyat": "Terlalu panjang untuk satu kartu dalam bentuk apa pun, jadi dibagi menjadi dua kartu di antara ayat.",
+    "hadithNotHere": "Hadis ini belum ada di ponsel dalam bahasa hadis Anda. Unduh di tab Hadis, lalu buat kartunya.",
+    "textNotHere": "Teks untuk kartu ini tidak dapat dimuat."
   }
 }

@@ -3992,6 +3992,8 @@
     "photoOfferTitle": "Download more backgrounds?",
     "photoOfferBody": "This photo comes with {{count}} others ({{size}}), downloaded from Mihrab’s own GitHub. You can delete them in Settings → Downloads.",
     "shapeTooLong": "Too long for {{shapes}}.",
-    "splitAyat": "Too long for one card in any shape, so it is on two cards, divided between ayat."
+    "splitAyat": "Too long for one card in any shape, so it is on two cards, divided between ayat.",
+    "hadithNotHere": "This hadith is not on this phone in your hadith language. Download it on the Hadith tab, then make the card.",
+    "textNotHere": "The text for this card could not be loaded."
   }
 }

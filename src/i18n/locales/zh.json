@@ -3992,6 +3992,8 @@
     "photoOfferTitle": "下载更多背景？",
     "photoOfferBody": "此照片与另外 {{count}} 张（{{size}}）一起从 Mihrab 自己的 GitHub 下载。可在 设置 → 下载 中删除。",
     "shapeTooLong": "内容过长，无法放入 {{shapes}}。",
-    "splitAyat": "任何尺寸都放不进一张卡片，因此在经文之间分成两张卡片。"
+    "splitAyat": "任何尺寸都放不进一张卡片，因此在经文之间分成两张卡片。",
+    "hadithNotHere": "此圣训尚未以您的圣训语言下载到手机。请在“圣训”标签页下载后再制作卡片。",
+    "textNotHere": "无法加载此卡片的文字。"
   }
 }

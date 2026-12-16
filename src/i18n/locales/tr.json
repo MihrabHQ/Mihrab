@@ -3992,6 +3992,8 @@
     "photoOfferTitle": "Daha fazla arka plan indirilsin mi?",
     "photoOfferBody": "Bu fotoğraf {{count}} fotoğrafla birlikte ({{size}}) Mihrab’ın kendi GitHub’ından indirilir. Ayarlar → İndirilenler’den silebilirsiniz.",
     "shapeTooLong": "{{shapes}} için fazla uzun.",
-    "splitAyat": "Hiçbir biçimde tek karta sığmıyor; ayetler arasından bölünerek iki karta yerleştirildi."
+    "splitAyat": "Hiçbir biçimde tek karta sığmıyor; ayetler arasından bölünerek iki karta yerleştirildi.",
+    "hadithNotHere": "Bu hadis, hadis dilinizde telefonda yok. Hadis sekmesinden indirin, sonra kartı oluşturun.",
+    "textNotHere": "Bu kartın metni yüklenemedi."
   }
 }
