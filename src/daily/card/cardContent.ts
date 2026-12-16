@@ -75,6 +75,8 @@ export async function loadCardBase(
   return {
     arabic: [{ ayah: 0, text: h.arabic }],
     arabicFont: FONTS.arabicBody,
+    // Who reported it, over the hadith as a surah's name is over an ayah.
+    heading: h.attribution || undefined,
     translation: h.translation ? { text: h.translation, rtl: RTL_LANGS.has((h.textLang ?? '').slice(0, 2)) } : null,
     // D42: a hadith of the day whose explanation does not fit a card has none on it.
     tafsir: h.explanation && !NO_EXPLANATION.has(subject.id.replace(/^h:/, '')) ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,

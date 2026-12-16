@@ -26,12 +26,25 @@
  * and the web, the arrow keys move it by `step`, Home and End to its ends.
  */
 import React, { useRef, useState } from 'react';
-import { PanResponder, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { PanResponder, Platform, StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 
 import { useConst } from '../hooks/useConst';
 import { useKeepLatest } from '../hooks/useLatest';
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+
+/**
+ * Is this drag a slide along the track? Sideways, and clearly so: a finger
+ * scrolling the page past the slider moves down first, and must not move it.
+ */
+export function slides(dx: number, dy: number): boolean {
+  return Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.5;
+}
+
+/** Is this touch, from down to up, a tap? Short, and in one place. */
+export function taps(dx: number, dy: number, ms: number): boolean {
+  return Math.abs(dx) < 8 && Math.abs(dy) < 8 && ms < 400;
+}
 
 /** The value at a touch `x` points from the track's left edge. */
 export function valueAt(x: number, width: number, rtl: boolean): number {
@@ -98,17 +111,29 @@ export function Slider(props: SliderProps) {
   const latest = useRef(props);
   useKeepLatest(latest, props);
 
+  /** Where and when the touch in hand came down, for telling a tap; null once it is a slide. */
+  const down = useRef<{ x: number; y: number; at: number } | null>(null);
+
   // Made once (hooks/useConst.ts), not memoised: its handlers read refs, and
   // a `useMemo` around them is, to the React Compiler, refs read while
   // rendering (as in ColorPickerModal).
   const pan = useConst(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => !latest.current.disabled,
-        onMoveShouldSetPanResponder: () => !latest.current.disabled,
-        // A sheet or a scroll view above must not take the drag away mid-slide.
+        // NOT ON TOUCH-DOWN. The slider took every touch that began on it and
+        // would not give it up, so a finger scrolling the editor that
+        // happened to start on the tone track set the tone to wherever it
+        // landed (text went grey in a test of 2026-12-16, and "Moved to keep
+        // the text readable" appeared for no reason a person could see). It
+        // takes a drag only once the drag is sideways; a scroll never is.
+        // A tap is read from the touch itself, below. A mouse has no scroll
+        // to mistake for a slide, so on the web the press is still enough.
+        onStartShouldSetPanResponder: () => Platform.OS === 'web' && !latest.current.disabled,
+        onMoveShouldSetPanResponder: (_e, g) => !latest.current.disabled && slides(g.dx, g.dy),
+        // Once it is a slide, a sheet or a scroll view above must not take it away.
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: e => {
+          down.current = null;
           latest.current.onChange(valueAt(e.nativeEvent.locationX - THUMB / 2, widthRef.current, latest.current.rtl));
         },
         onPanResponderMove: e => {
@@ -123,6 +148,27 @@ export function Slider(props: SliderProps) {
         },
       }),
   );
+
+  // A tap on the track sets the value there: read from the touch, which
+  // claims nothing, so a scroll that begins here is still the page's.
+  const touch = {
+    onTouchStart: (e: GestureResponderEvent) => {
+      down.current = disabled ? null : { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, at: Date.now() };
+    },
+    onTouchEnd: (e: GestureResponderEvent) => {
+      const from = down.current;
+      down.current = null;
+      if (!from || disabled) return;
+      if (!taps(e.nativeEvent.pageX - from.x, e.nativeEvent.pageY - from.y, Date.now() - from.at)) return;
+      const raw = valueAt(e.nativeEvent.locationX - THUMB / 2, widthRef.current, rtl);
+      const v = props.settle ? props.settle(raw) : raw;
+      props.onChange(v);
+      props.onRelease?.(v);
+    },
+    onTouchCancel: () => {
+      down.current = null;
+    },
+  };
 
   const nudge = (dir: number) => {
     if (disabled || !dir) return;
@@ -176,6 +222,7 @@ export function Slider(props: SliderProps) {
         onLayout={onLayout}
         style={styles.box}
         {...keys}
+        {...touch}
         {...pan.panHandlers}
       >
         <View pointerEvents="none" style={[styles.track, { backgroundColor: props.gradient ? undefined : colors.track }]}>

@@ -59,6 +59,13 @@ export type CardBackground =
 export type CardContent = {
   /** The surah, for its calligraphic name above an ayah card; absent for a hadith or a tafsir page. */
   surah?: number;
+  /**
+   * A hadith's heading, where an ayah has its surah's name: who reported
+   * it, in the source's words ("Narrated by Muslim"). The same words then
+   * leave the first credit line on the card, which keeps the grade; the
+   * shared text has the line whole.
+   */
+  heading?: string;
   /** In the reader's numbering. `ayah: 0` draws no mark (a hadith's Arabic). Empty on a tafsir page. */
   arabic: { ayah: number; text: string }[];
   /** The muṣḥaf's own face, or null for the bundled Ḥafṣ face. */
@@ -80,13 +87,13 @@ export type CardType = {
   translation: number;
   tafsir: number;
   credits: number;
-  /** The Arabic's line width as a fraction of the column, from `balancedWidth`: lines of like length. Absent, the column. */
-  wrap?: number;
+  /** Where the Arabic's lines end, from `lineBreaks`: the words (by index) after which a new line starts. Absent, it wraps as it falls. */
+  breaks?: readonly number[];
 };
 
 export type CardBlocks = { arabic: Box | null; translation: Box | null; tafsir: Box | null; credits: Box };
 
-export type CardMeasure = { room: number; used: number; tafsirLines: Line[] | null; /** The Arabic words' widths and their row's, for `balancedWidth`. */ words?: number[]; row?: number };
+export type CardMeasure = { room: number; used: number; tafsirLines: Line[] | null; /** The Arabic words' widths and their row's, for `lineBreaks`. */ words?: number[]; row?: number };
 
 export type CardViewProps = {
   /** Layout size in points. */
@@ -133,6 +140,15 @@ export type CardViewProps = {
   trailInk?: number;
   /** A soft halo of the highlight's own colour round the lit word (`layer: { word }`). */
   glow?: boolean;
+  /**
+   * Keep the credits at the card's foot, whatever the text's length. On a
+   * picture they follow the text, so a short card is one group in the
+   * middle; in a video they must not move as one ayah's screen gives way
+   * to the next.
+   */
+  creditsAtFoot?: boolean;
+  /** Leave the grain out: a thumbnail a tenth the size has no use for a hundred tiles of it. */
+  noGrain?: boolean;
   /** The highlighted word's ink, for `layer: { word }`. */
   highlight?: string;
   /** Each Arabic word: its ayah, its token within that ayah, and its rectangle on the card in layout points. */
@@ -140,6 +156,9 @@ export type CardViewProps = {
 };
 
 export type CardWord = { ayah: number; token: number; x: number; y: number; w: number; h: number };
+
+/** Between the text and its credits, px at the export size. */
+const CREDITS_GAP = 56;
 
 /** A hadith's words before its saying (who reported it): this much of the Arabic's size, and of its ink. */
 const LEAD_IN = { size: 0.72, ink: 0.82 } as const;
@@ -218,6 +237,14 @@ function grey(tone: number, ink: number): string {
 
 /** A token that is only Quranic annotation: a pause mark (ۖ ۗ ۚ ۛ ۜ ۘ ۙ), written apart from the word it follows. */
 const MARK_ONLY = /^[\u0610-\u061A\u06D6-\u06ED]+$/;
+const PAUSE = /[\u06D6-\u06DC]/;
+/** A pause mark's size beside its word's. */
+const PAUSE_SIZE = 0.75;
+/** "word ۚ" → ["word", " ۚ"]: the word, and the pause mark `cardWords` joined to it; null for a word without one. */
+function pauseOf(w: string): [string, string] | null {
+  const at = w.lastIndexOf(' ');
+  return at > 0 && MARK_ONLY.test(w.slice(at + 1)) ? [w.slice(0, at), w.slice(at)] : null;
+}
 
 /**
  * The text's words, each with its place among the whitespace tokens (the
@@ -245,6 +272,37 @@ export function cardWords(text: string): { w: string; token: number }[] {
 function markFor(ayah: number, faceMark: boolean): { text: string; fontFamily?: string } {
   if (faceMark) return { text: ` ${printedMarkText(`۝${easternNumerals(ayah)}`)}` };
   return ayahMark(ayah);
+}
+
+export type ArabicWord = { w: string; ayah: number; token: number; mark: number };
+
+/**
+ * The card's Arabic as it is set: its words in order, which of them must
+ * end a line, and which may well. One account of it, for the card and for
+ * the fitting that chooses the lines (`lineBreaks`).
+ */
+export function arabicLayout(content: Pick<CardContent, 'arabic'>): { words: ArabicWord[]; leadIn: number; must: boolean[]; stops: boolean[] } {
+  const words = content.arabic.flatMap(a =>
+    cardWords(a.text).map(({ w, token }, i, list) => ({ w, ayah: a.ayah, token, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
+  );
+  // A HADITH'S SAYING LEADS. Its Arabic opens with who reported it — "عن أبي
+  // هريرة رضي الله عنه … قال:" — and the source marks the saying itself with
+  // « ». What comes before the mark is set smaller and quieter, so the
+  // Prophet's ﷺ words are the card's and not a clause at the end of a
+  // sentence. No mark, no change: nothing is guessed.
+  const sayingAt = content.arabic.length === 1 && content.arabic[0].ayah === 0 ? words.findIndex(x => x.w.includes('«')) : -1;
+  const leadIn = sayingAt > 0 && sayingAt < words.length - 1 ? sayingAt : 0;
+  // ONE AYAH TO A LINE, for a few short ayat (94:5–6 broke inside its second
+  // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
+  // passage is a paragraph, and a break after every ayah would cost it lines
+  // it needs.
+  const ayahLines = content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && words.length <= AYAH_LINES_WORDS && content.arabic.every(a => a.ayah > 0);
+  const last = words.length - 1;
+  // A line ends with an ayah (a few short ayat), and before a hadith's saying.
+  const must = words.map((x, i) => (ayahLines && x.mark > 0 && i !== last) || (leadIn > 0 && i === leadIn - 1));
+  // Where the sense pauses: an ayah's end, and a pause mark.
+  const stops = words.map(x => x.mark > 0 || PAUSE.test(x.w));
+  return { words, leadIn, must, stops };
 }
 
 type Area = { x: number; y: number; w: number; h: number };
@@ -316,6 +374,9 @@ export function CardView(props: CardViewProps) {
   const at = useRef<{ column?: Area; inner?: Area; foot?: Area; lines?: Line[] | null }>({});
   const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
   const wordCount = useRef(0);
+  // The credits' room under the text: their lines, the wordmark, and the gap above them.
+  const footRoom = useRef(0);
+  footRoom.current = u(type.credits * 1.4) * (content.credits.length + 1) + u(CREDITS_GAP);
   const rects = useRef<Partial<Record<keyof CardBlocks, Area>>>({});
   const report = useCallback(() => {
     const { column, inner, foot, lines } = at.current;
@@ -330,7 +391,7 @@ export function CardView(props: CardViewProps) {
       if (wordsIn) {
         const tooWide = n > 0 && ws.slice(0, n).some(w => w!.w > row!.w + 1);
         onMeasure({
-          room: textRoom(column.h, height),
+          room: textRoom(column.h - footRoom.current, height),
           used: tooWide ? Infinity : inner.h,
           tafsirLines: lines ?? null,
           words: ws.slice(0, n).map(w => w!.w),
@@ -350,7 +411,7 @@ export function CardView(props: CardViewProps) {
       arabic: frac(ix, iy, r.arabic),
       translation: frac(ix, iy, r.translation),
       tafsir: frac(ix, iy, r.tafsir),
-      credits: frac(foot.x, foot.y, r.credits)!,
+      credits: frac(column.x + foot.x, column.y + foot.y, r.credits)!,
     });
   }, [content.arabic.length, content.tafsir, content.translation, height, onBlocks, onMeasure, width]);
   const rectOf = (e: LayoutChangeEvent): Area => {
@@ -378,26 +439,14 @@ export function CardView(props: CardViewProps) {
   // same margin, so nothing moves: the rows, the fit and the block's height
   // are what they were.
   const inkRoom = arabicSize * 0.5;
-  const allWords = content.arabic.flatMap(a =>
-    cardWords(a.text).map(({ w, token }, i, list) => ({ w, ayah: a.ayah, token, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
-  );
-  // ONE AYAH TO A LINE, for a few short ayat (94:5–6 broke inside its second
-  // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
-  // passage is a paragraph, and a break after every ayah would cost it lines
-  // it needs.
-  // A HADITH'S SAYING LEADS. Its Arabic opens with who reported it — "عن أبي
-  // هريرة رضي الله عنه … قال:" — and the source marks the saying itself with
-  // « ». What comes before the mark is set smaller and quieter, so the
-  // Prophet's ﷺ words are the card's and not a clause at the end of a
-  // sentence. No mark, no change: nothing is guessed.
-  const sayingAt = content.arabic.length === 1 && content.arabic[0].ayah === 0 ? allWords.findIndex(x => x.w.includes('«')) : -1;
-  const leadIn = sayingAt > 0 && sayingAt < allWords.length - 1 ? sayingAt : 0;
+  const { words: allWords, leadIn, must } = arabicLayout(content);
   // A pause mark stands high over its line (the face's own placing): the
   // rows are given room for it, or it reads as hanging from the row above.
   // Only while the type is at its start sizes or larger: a passage that has
   // had to shrink to fit needs its lines more than its marks need the air.
   const rowHeight = arabicSize * (type.arabic >= START_TYPE.arabic && allWords.some(x => /[\u06D6-\u06DC]/.test(x.w)) ? 2.3 : 2);
-  const ayahLines = content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && allWords.length <= AYAH_LINES_WORDS && content.arabic.every(a => a.ayah > 0);
+  // Where a new line starts: as the fitting chose (`lineBreaks`), or else only where one must.
+  const breakAfter = (i: number) => (type.breaks ? type.breaks.includes(i) : must[i]);
 
   // Each word's rectangle: its place in the row, the row's in the Arabic
   // block, the block's in the column (§8: the video lights words there).
@@ -417,7 +466,10 @@ export function CardView(props: CardViewProps) {
   // The column ends above the credits: their lines, the wordmark, and a gap.
   const m = cardMargins(width, height);
   const sourceSize = Math.max(TYPE_FLOOR.credits, Math.round(type.credits * 0.85));
-  const footHeight = m.foot * height + u(type.credits * 1.4) * (content.credits.length + 1) + u(56);
+  // What the card draws of the credits: the heading's words are not said twice.
+  const creditLines = content.credits
+    .map((line, i) => (i === 0 && content.heading && content.arabic.length && line.startsWith(content.heading) ? line.slice(content.heading.length).replace(/^\s*·\s*/, '') : line))
+    .filter(Boolean);
   const scrimColor = background.kind === 'generated' ? background.bg.scrim : background.scrim;
   const cx = block.x + block.w / 2;
   const cy = block.y + block.h / 2;
@@ -517,18 +569,25 @@ export function CardView(props: CardViewProps) {
           {props.accent ? <CornerAccents width={width} size={u(64)} color={color(0.32)} /> : null}
         </View>
       ) : null}
-      {card ? <Grain width={width} height={height} tile={u(GRAIN.tile)} /> : null}
+      {card && !props.noGrain ? <Grain width={width} height={height} tile={u(GRAIN.tile)} /> : null}
 
       {textToo ? (
       <>
       <View
-        style={{ position: 'absolute', left: m.side * width, right: m.side * width, top: m.top * height, bottom: footHeight, justifyContent: 'center' }}
+        // THE TEXT AND ITS CREDITS ARE ONE GROUP, centred. The credits sat at
+        // the card's foot whatever the text's length, and under a short ayah
+        // that left them alone at the bottom with a band of nothing between.
+        // They follow the text now, a set gap below it. A long text fills
+        // the column and they are where they were. In a video they stay at
+        // the foot (`creditsAtFoot`): the text is centred in what is left.
+        style={{ position: 'absolute', left: m.side * width, right: m.side * width, top: m.top * height, bottom: m.foot * height, justifyContent: 'center' }}
         onLayout={e => {
           place('column')(e);
           reportWords();
         }}
       >
         <View
+          style={props.creditsAtFoot ? { marginTop: 'auto', marginBottom: 'auto' } : null}
           onLayout={e => {
             place('inner')(e);
             reportWords();
@@ -545,16 +604,21 @@ export function CardView(props: CardViewProps) {
                   {surahHeaderGlyph(content.surah)}
                 </Text>
               ) : content.arabic[0]?.ayah === 0 ? (
-                // A hadith has no surah's name over it: the star stands there.
+                // A hadith has no surah's name over it: who reported it stands there, over the star.
                 <View style={{ marginBottom: u(20) }}>
+                  {content.heading ? (
+                    <Text
+                      style={{ fontSize: u(type.credits * 1.15), lineHeight: u(type.credits * 1.7), marginBottom: u(10), color: color(INK.surahName), textAlign: 'center', letterSpacing: u(1.5), fontFamily: takesSerif(content.heading) ? SERIF : undefined, ...shadow }}
+                    >
+                      {content.heading}
+                    </Text>
+                  ) : null}
                   <Ornament size={u(32)} line={u(72)} color={color(0.5)} />
                 </View>
               ) : null}
               <View
                 style={[
                   { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' },
-                  // Lines of like length, where the fitting worked one out (`balancedWidth`).
-                  type.wrap && !ayahLines ? { alignSelf: 'center', width: `${Math.round(type.wrap * 1000) / 10}%` } : null,
                 ]}
                 onLayout={
                   props.onWords || onMeasure
@@ -594,12 +658,19 @@ export function CardView(props: CardViewProps) {
                       }
                       style={{ fontFamily: arabicFamily, fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize, lineHeight: rowHeight, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow, ...halo }}
                     >
-                      {x.w}
+                      {pauseOf(x.w) ? (
+                        <>
+                          {pauseOf(x.w)![0]}
+                          {/* The pause mark at three quarters: the face sets it high, and at full size it reached the row above. */}
+                          <Text style={{ fontSize: (lead ? arabicSize * LEAD_IN.size : arabicSize) * PAUSE_SIZE }}>{pauseOf(x.w)![1]}</Text>
+                        </>
+                      ) : (
+                        x.w
+                      )}
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
                       {last ? '' : ' '}
                     </Text>
-                    {/* A line ends with an ayah (a few short ayat), and before a hadith's saying. */}
-                    {(ayahLines && x.mark && !last) || (leadIn > 0 && i === leadIn - 1) ? <View style={{ width: '100%', height: 0 }} /> : null}
+                    {!last && breakAfter(i) ? <View style={{ width: '100%', height: 0 }} /> : null}
                     </React.Fragment>
                   );
                 })}
@@ -651,12 +722,11 @@ export function CardView(props: CardViewProps) {
             </View>
           ) : null}
         </View>
-      </View>
 
-      {/* The credits: one quiet block at the foot (§3), outside the column so a long text never pushes them off. */}
-      <View style={{ position: 'absolute', left: m.side * width, right: m.side * width, bottom: m.foot * height }} onLayout={place('foot')}>
+      {/* The credits: one quiet block under the text (§3). The fitting keeps their room (`footRoom`), so a long text never pushes them off. */}
+      <View style={{ marginTop: u(CREDITS_GAP) }} onLayout={place('foot')}>
         <View onLayout={measure('credits')}>
-          {content.credits.map((line, i) => (
+          {creditLines.map((line, i) => (
             <Text
               key={i}
               // The first line is where it is from; the rest are its sources' own
@@ -672,6 +742,7 @@ export function CardView(props: CardViewProps) {
             <Text style={{ fontSize: u(type.credits), marginLeft: u(8), color: color(INK.wordmark), letterSpacing: u(2) }}>Mihrab</Text>{/* rtl-safe: the wordmark is LTR */}
           </View>
         </View>
+      </View>
       </View>
       </>
       ) : null}

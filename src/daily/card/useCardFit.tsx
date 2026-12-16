@@ -18,13 +18,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { MAX_PAGES } from '../constants';
-import { CardView, type CardContent, type CardMeasure } from './CardView';
-import { balancedWidth, decide, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
+import { arabicLayout, CardView, type CardContent, type CardMeasure } from './CardView';
+import { decide, lineBreaks, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
 import { GENERATED_BACKGROUNDS } from '../generated';
 
 type Trial = { phase: 'whole' | 'main'; step: number };
 
-/** The Arabic's words and row as a step measured them, for `balancedWidth`: by phase, since page 1 of a paged card is the `main` layout. */
+/** The Arabic's words and row as a step measured them, for `lineBreaks`: by phase, since page 1 of a paged card is the `main` layout. */
 type Rows = Record<string, { words: number[]; row: number }>;
 type Measured = { key: string; whole: (number | undefined)[]; main: (number | undefined)[]; lines: (Line[] | null | undefined)[]; room: number | null; rows: Rows };
 const empty = (key: string): Measured => ({ key, whole: [], main: [], lines: [], room: null, rows: {} });
@@ -114,16 +114,20 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
       </View>
     ) : null;
 
-  // The chosen sizes, with the Arabic's lines evened out from what that step measured.
+  // The chosen sizes, with the Arabic's lines chosen from what that step measured.
   const rows = current.rows;
   const result = useMemo(() => {
     if (outcome === 'measure-more') return null;
     if (outcome.kind === 'tooLong') return outcome;
     const step = steps.indexOf(outcome.type);
     const measuredAs = rows[`${outcome.kind === 'one' ? 'whole' : 'main'}:${step}`];
-    const wrap = measuredAs ? balancedWidth(measuredAs.words, measuredAs.row) : 1;
-    return wrap < 1 ? { ...outcome, type: { ...outcome.type, wrap } } : outcome;
-  }, [outcome, rows, steps]);
+    if (!measuredAs) return outcome;
+    const { must, stops } = arabicLayout(content);
+    if (must.length !== measuredAs.words.length) return outcome;
+    const breaks = lineBreaks(measuredAs.words, measuredAs.row, { must, stops });
+    return breaks ? { ...outcome, type: { ...outcome.type, breaks } } : outcome;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the text is in contentKey
+  }, [outcome, rows, steps, contentKey]);
 
   return { result, measurer };
 }

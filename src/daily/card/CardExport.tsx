@@ -29,6 +29,7 @@ import { CARD_FORMATS, type CardFormat } from '../constants';
 import type { CardStyle } from '../types';
 import { CardView, type CardContent, type CardType } from './CardView';
 import { useCardTone } from './useCardTone';
+import { withAltText } from './pngAltText';
 
 export type ExportJob = {
   pages: CardContent[];
@@ -166,7 +167,15 @@ export function CardExportStage({ job, onDone }: { job: ExportJob; onDone: (r: {
     }
   };
 
-  const onCaptured = (path: string) => {
+  const onCaptured = async (path: string) => {
+    // The card's words go into the picture itself, for whoever cannot see it
+    // (`pngAltText.ts`). A picture that could not be written to is shared as it is.
+    try {
+      const described = withAltText(String(await ReactNativeBlobUtil.fs.readFile(path, 'base64')), job.sharedText);
+      if (described) await ReactNativeBlobUtil.fs.writeFile(path, described, 'base64');
+    } catch {
+      // As captured.
+    }
     paths.current[index] = path;
     if (index + 1 < job.pages.length) setIndex(index + 1);
     else void finish();

@@ -9,11 +9,14 @@
  * the brightest thing on the card:
  *
  *   light text, cool picture (night, sea, space)   a bright gold
- *   light text, warm or green picture              a warm white — gold
- *                                                  blends into amber and leaf
+ *   light text, warm or green picture              a pale, warm yellow — gold
+ *                                                  blends into amber and leaf,
+ *                                                  and a near-white was hard
+ *                                                  to tell from the recited
+ *                                                  words beside it
  *   dark text (Paper's cream page, a pale photo)   a deep amber-brown
  */
-export const HIGHLIGHT = { gold: '#FFD97A', warmWhite: '#FFF6DC', deep: '#8A5A00' } as const;
+export const HIGHLIGHT = { gold: '#FFD97A', warmWhite: '#FFF1B8', deep: '#8A5A00' } as const;
 
 /** Hue in degrees (0–360) and saturation (0–1) of a #rrggbb colour. */
 function hueOf(hex: string): { h: number; s: number } {

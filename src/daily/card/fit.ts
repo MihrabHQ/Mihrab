@@ -59,38 +59,76 @@ export function growSteps(start: CardType = START_TYPE): CardType[] {
 }
 
 /**
- * LINES OF LIKE LENGTH. Words wrap greedily, so a passage can end on one
- * short word under four full lines. Given each word's width and the row's,
- * the narrowest row that still takes no more lines than the full one: the
- * same number of lines, evened out. As a fraction of the row, with a little
- * slack, since the export lays the same text out at another scale. 1 where
- * there is one line or nothing to gain.
+ * WHERE THE ARABIC'S LINES END. Words wrap as they fall, so a passage can
+ * end on one short word under four full lines, and a line can end one word
+ * into a new clause. Given each word's width and the row's, this chooses
+ * the breaks: the same number of lines the row gives as it falls (so the
+ * card is no taller than it was measured), of like length, and ending
+ * where the sense pauses — at an ayah's end or a pause mark (`stops`) —
+ * wherever that costs little evenness. `must` are breaks that are not a
+ * choice (an ayah to a line; a hadith's saying). The lines are held a
+ * little short of the row, since the export lays the same text out at
+ * another scale.
+ *
+ * Returns the words (by index) after which a new line starts; null where
+ * there is nothing to choose or no such setting.
  */
-export function balancedWidth(words: readonly number[], row: number): number {
-  if (!(row > 0) || words.length < 2) return 1;
-  const linesAt = (w: number) => {
-    let n = 1;
-    let at = 0;
-    for (const x of words) {
-      if (at > 0 && at + x > w) {
-        n++;
-        at = 0;
-      }
-      at += x;
+export function lineBreaks(words: readonly number[], row: number, opts: { stops?: readonly boolean[]; must?: readonly boolean[] } = {}): number[] | null {
+  const n = words.length;
+  if (!(row > 0) || n < 2) return null;
+  const must = (i: number) => !!opts.must?.[i];
+  const stop = (i: number) => !!opts.stops?.[i] || must(i);
+  // As it falls, at the full row: the number of lines to keep.
+  let lines = 1;
+  let at = 0;
+  for (let i = 0; i < n; i++) {
+    if (at > 0 && at + words[i] > row) {
+      lines++;
+      at = 0;
     }
-    return n;
-  };
-  const lines = linesAt(row);
-  if (lines < 2) return 1;
-  let lo = Math.max(...words);
-  let hi = row;
-  if (linesAt(lo) === lines) hi = lo;
-  while (hi - lo > 0.5) {
-    const mid = (lo + hi) / 2;
-    if (linesAt(mid) === lines) hi = mid;
-    else lo = mid;
+    at += words[i];
+    if (must(i) && i < n - 1) {
+      lines++;
+      at = 0;
+    }
   }
-  return Math.min(1, (hi + row * 0.02) / row);
+  if (lines < 2) return null;
+  const limit = row * 0.98;
+  // best[k][i]: the least cost of setting the first i words in k lines; from[k][i]: where that last line began.
+  const best = Array.from({ length: lines + 1 }, () => Array<number>(n + 1).fill(Infinity));
+  const from = Array.from({ length: lines + 1 }, () => Array<number>(n + 1).fill(-1));
+  best[0][0] = 0;
+  for (let k = 1; k <= lines; k++) {
+    for (let i = k; i <= n; i++) {
+      let w = 0;
+      for (let j = i - 1; j >= k - 1; j--) {
+        // A line of words j … i−1.
+        if (j < i - 1 && must(j)) break; // a break that must be would fall inside it
+        w += words[j];
+        if (w > limit && j < i - 1) break;
+        if (best[k - 1][j] === Infinity) continue;
+        const slack = Math.max(0, limit - w) / limit;
+        // The last line may be short; a line that must end where it does is not at fault for it.
+        const uneven = slack * slack * (i === n || must(i - 1) ? 0.35 : 1);
+        // Ending mid-clause costs a little: an even setting is given up for a pause only when it is nearly as even.
+        const midClause = i < n && !stop(i - 1) ? 0.02 : 0;
+        const cost = best[k - 1][j] + uneven + midClause + (w > limit ? 1 : 0);
+        if (cost < best[k][i]) {
+          best[k][i] = cost;
+          from[k][i] = j;
+        }
+      }
+    }
+  }
+  if (best[lines][n] === Infinity) return null;
+  const out: number[] = [];
+  for (let k = lines, i = n; k > 1; k--) {
+    i = from[k][i];
+    out.unshift(i - 1);
+  }
+  // Every break that must be is among them, or this is not a setting of this text.
+  for (let i = 0; i < n - 1; i++) if (must(i) && !out.includes(i)) return null;
+  return out;
 }
 
 /** How much room the text has, in points: the column, and never more than TEXT_BLOCK_MAX of the card. */

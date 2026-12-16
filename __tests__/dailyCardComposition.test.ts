@@ -7,8 +7,8 @@ import path from 'path';
 
 jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Defs: 'Defs', Path: 'Path', Polygon: 'Polygon', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' }));
 
-import { cardWords } from '../src/daily/card/CardView';
-import { balancedWidth, decide, GROW, GROW_FILL, growSteps, START_TYPE, typeSteps } from '../src/daily/card/fit';
+import { arabicLayout, cardWords } from '../src/daily/card/CardView';
+import { decide, lineBreaks, GROW, GROW_FILL, growSteps, START_TYPE, typeSteps } from '../src/daily/card/fit';
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/CardView.tsx'), 'utf8');
 
@@ -67,30 +67,48 @@ describe('larger type for a short text', () => {
 
 describe('a few short ayat', () => {
   it('are set one to a line, and a long passage is not', () => {
-    expect(src).toContain('content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && allWords.length <= AYAH_LINES_WORDS');
-    expect(src).toContain("(ayahLines && x.mark && !last) || (leadIn > 0 && i === leadIn - 1)");
+    const { must } = arabicLayout({ arabic: [{ ayah: 5, text: 'فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا' }, { ayah: 6, text: 'إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا' }] });
+    expect(must).toEqual([false, false, false, true, false, false, false, false]);
+    const fatiha = arabicLayout({ arabic: Array.from({ length: 7 }, (_, i) => ({ ayah: i + 1, text: 'كلمة كلمة كلمة' })) });
+    expect(fatiha.must.some(Boolean)).toBe(false);
+    // …but each of its ayat is somewhere a line may well end.
+    expect(fatiha.stops.filter(Boolean)).toHaveLength(7);
   });
 });
 
-describe('lines of like length', () => {
+describe('where the Arabic\'s lines end', () => {
   it('keeps the number of lines and evens them out', () => {
-    // Nine words of 100 in a row of 420: greedy sets 4, 4, 1. Evened: 3, 3, 3.
-    const words = Array(9).fill(100);
-    const w = balancedWidth(words, 420) * 420;
-    expect(w).toBeGreaterThanOrEqual(300);
-    expect(w).toBeLessThan(400);
+    // Nine words of 100 in a row of 420: as it falls, 4, 4, and one word alone.
+    // Chosen: 4, 3, 2 — three lines still, tapering, and no word left by itself.
+    expect(lineBreaks(Array(9).fill(100), 420)).toEqual([3, 6]);
   });
 
-  it('is the whole row for one line, one word, or nothing to measure', () => {
-    expect(balancedWidth([100, 100], 420)).toBe(1);
-    expect(balancedWidth([100], 420)).toBe(1);
-    expect(balancedWidth([100, 100, 100], 0)).toBe(1);
+  it('ends a line where the sense pauses, when that costs little evenness', () => {
+    // Eight words of 100 in a row of 450: 4 and 4 is even. A pause after the third makes it 3 and 5? No: five do not fit.
+    const stops = [false, false, true, false, false, false, false, false];
+    expect(lineBreaks(Array(8).fill(100), 450, { stops })).toEqual([3]);
+    // A pause after the fourth is taken; and one after the fifth is too, though the lines are then 5 and 3 … if five fit.
+    expect(lineBreaks(Array(8).fill(100), 560, { stops: [false, false, false, false, true, false, false, false] })).toEqual([4]);
+    // Not at any price: a pause after the first word does not make a line of one word and a line that cannot fit.
+    expect(lineBreaks(Array(8).fill(100), 450, { stops: [true, false, false, false, false, false, false, false] })).toEqual([3]);
   });
 
-  it('never asks for a row narrower than its widest word, or wider than the row', () => {
-    const w = balancedWidth([100, 390, 100, 100], 420);
-    expect(w * 420).toBeGreaterThanOrEqual(390);
-    expect(w).toBeLessThanOrEqual(1);
+  it('keeps every break that must be, and never adds a line to make room for one', () => {
+    const must = [false, true, false, false, false, false];
+    const out = lineBreaks(Array(6).fill(100), 450, { must })!;
+    expect(out).toContain(1);
+    expect(out).toHaveLength(1);
+  });
+
+  it('has nothing to choose for one line or one word', () => {
+    expect(lineBreaks([100, 100], 420)).toBeNull();
+    expect(lineBreaks([100], 420)).toBeNull();
+    expect(lineBreaks([100, 100, 100], 0)).toBeNull();
+  });
+
+  it('sets a word wider than the row on a line of its own rather than failing', () => {
+    const out = lineBreaks([100, 500, 100], 420);
+    expect(out).toEqual([0, 1]);
   });
 });
 
@@ -110,7 +128,11 @@ describe('the look of a card (Dec 2026)', () => {
   });
 
   it('sets a hadith\'s lead-in smaller than its saying, only where the source marks the saying', () => {
-    expect(src).toContain("allWords.findIndex(x => x.w.includes('«'))");
+    const hadith = arabicLayout({ arabic: [{ ayah: 0, text: 'عن أبي هريرة قال: «إنما الأعمال بالنيات»' }] });
+    expect(hadith.leadIn).toBe(4);
+    // The saying starts a line of its own.
+    expect(hadith.must[3]).toBe(true);
+    expect(arabicLayout({ arabic: [{ ayah: 0, text: 'إنما الأعمال بالنيات' }] }).leadIn).toBe(0);
     expect(src).toContain('fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize');
   });
 
@@ -142,5 +164,32 @@ describe('the video\'s layers of one card', () => {
   it('are blended on Android as the straight alpha they are', () => {
     expect(kotlin).toContain('BitmapFactory.Options().apply { inPremultiplied = false }');
     expect(kotlin).toContain('BitmapFactory.decodeFile(items[i].path, STRAIGHT_ALPHA)');
+  });
+});
+
+describe('the card as one group (Dec 2026)', () => {
+  const editor = fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/CardEditorScreen.tsx'), 'utf8');
+  const stage = fs.readFileSync(path.join(__dirname, '..', 'src/daily/video/CardVideoStage.tsx'), 'utf8');
+
+  it('sets the credits under the text, keeps their room in the fitting, and holds them at the foot in a video', () => {
+    expect(src).toContain('<View style={{ marginTop: u(CREDITS_GAP) }} onLayout={place(\'foot\')}>');
+    expect(src).toContain('room: textRoom(column.h - footRoom.current, height)');
+    expect(stage).toContain('creditsAtFoot: true');
+    // The preview of a video is shaped as the video will be.
+    expect(editor).toContain('creditsAtFoot={videoOn}');
+  });
+
+  it('heads a hadith with who reported it, and does not say so twice', () => {
+    expect(fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/cardContent.ts'), 'utf8')).toContain('heading: h.attribution || undefined');
+    expect(src).toContain("line.startsWith(content.heading) ? line.slice(content.heading.length).replace(/^\\s*·\\s*/, '')");
+  });
+
+  it('draws a pause mark smaller than its word', () => {
+    expect(src).toContain('const PAUSE_SIZE = 0.75;');
+  });
+
+  it('shows each style as the card itself', () => {
+    expect(editor).toContain('style={st}');
+    expect(editor).toContain('noGrain');
   });
 });

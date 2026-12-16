@@ -29,6 +29,19 @@ const LINK_ONLY: Record<string, string> = {
   'apps.apple.com': 'Rate, opens the store',
 };
 
+/**
+ * Names, not addresses: the XML namespaces of the description written into
+ * a shared card's picture (src/daily/card/pngAltText.ts). A namespace is
+ * spelled as a URL and is never opened by anything; these may be named in
+ * that one file and nowhere else.
+ */
+const NAMESPACE_ONLY: Record<string, string> = {
+  'www.w3.org': 'the RDF namespace',
+  'purl.org': 'the Dublin Core namespace (dc:description)',
+  'iptc.org': 'the IPTC Core namespace (AltTextAccessibility)',
+};
+const NAMESPACE_FILE = path.join('src', 'daily', 'card', 'pngAltText.ts');
+
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
     const p = path.join(dir, name);
@@ -37,9 +50,11 @@ function files(dir: string): string[] {
 }
 
 const hosts = new Map<string, string>();
+const namedIn = new Map<string, Set<string>>();
 for (const f of files(path.join(ROOT, 'src'))) {
   for (const m of readFileSync(f, 'utf-8').matchAll(/https?:\/\/([a-zA-Z0-9.-]+\.[a-z]{2,})/g)) {
     if (!hosts.has(m[1])) hosts.set(m[1], path.relative(ROOT, f));
+    namedIn.set(m[1], (namedIn.get(m[1]) ?? new Set()).add(path.relative(ROOT, f)));
   }
 }
 const policy = readFileSync(path.join(ROOT, 'PRIVACY_POLICY.md'), 'utf-8');
@@ -50,11 +65,14 @@ describe('the network the policy describes is the network the code uses', () => 
   });
 
   it.each([...hosts.keys()].sort())('%s is in PRIVACY_POLICY.md, or only ever opened in the browser', host => {
-    const listed = policy.includes(host) || host in LINK_ONLY;
+    // A namespace is no host, but only in the one file that writes it as one.
+    const namespace = host in NAMESPACE_ONLY && [...(namedIn.get(host) ?? [])].every(f => f === NAMESPACE_FILE);
+    const listed = policy.includes(host) || host in LINK_ONLY || namespace;
     expect({ host, firstNamedIn: hosts.get(host), listed }).toEqual({ host, firstNamedIn: hosts.get(host), listed: true });
   });
 
   it('the link-only list holds nothing the code has stopped naming', () => {
     for (const h of Object.keys(LINK_ONLY)) expect({ h, named: hosts.has(h) }).toEqual({ h, named: true });
+    for (const h of Object.keys(NAMESPACE_ONLY)) expect({ h, named: hosts.has(h) }).toEqual({ h, named: true });
   });
 });

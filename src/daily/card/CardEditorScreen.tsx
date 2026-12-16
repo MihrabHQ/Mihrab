@@ -559,6 +559,8 @@ export function CardEditorScreen({ route }: Props) {
           type={result && result.kind !== 'tooLong' ? result.type : undefined}
           block={toned.block}
           onBlocks={toned.onBlocks}
+          // As the video will have it, so the scrim and the panel are shaped for what is made.
+          creditsAtFoot={videoOn}
         />
         </ScaledCard>
       ) : (
@@ -662,7 +664,44 @@ export function CardEditorScreen({ route }: Props) {
       ) : null}
 
       {label('dailyCard.style')}
-      <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices(st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' } : { style: st }), st))}</View>
+      {/* Each style as the card itself, small: what Atmospheric, Paper and
+          Soft Glass do to THIS card is seen before it is chosen. Paper is
+          shown on the page it opens on, cream under dark ink. */}
+      <View style={[styles.row, styles.styleRow]}>
+        {STYLES.map(([st, key]) => {
+          const on = choices.style === st;
+          const thumbH = 132;
+          const thumbW = Math.round((thumbH * layout.w) / layout.h);
+          const pick = () => setChoices(st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' } : { style: st });
+          return (
+            <Pressable key={st} accessibilityRole="button" accessibilityLabel={t(key)} accessibilityState={{ selected: on }} onPress={pick} style={styles.styleChoice}>
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.styleThumb, { borderColor: on ? palette.accentSolid : palette.border }]}>
+                {shown ? (
+                  <ScaledCard width={thumbW} height={thumbH} layout={layout}>
+                    <CardView
+                      width={layout.w}
+                      height={layout.h}
+                      exportWidth={fmt.w}
+                      background={toCardBackground(bg)}
+                      dim={choices.dim}
+                      blur={bg.kind === 'photo' ? choices.blur : 0}
+                      tone={st === 'paper' ? (paper ? tone?.tone ?? 0 : 0) : paper ? 1 : tone?.tone ?? 1}
+                      style={st}
+                      content={shown}
+                      type={result && result.kind !== 'tooLong' ? result.type : undefined}
+                      block={toned.block}
+                      noGrain
+                    />
+                  </ScaledCard>
+                ) : (
+                  <View style={{ width: thumbW, height: thumbH, backgroundColor: palette.controlBg }} />
+                )}
+              </View>
+              <Text style={[styles.styleName, { color: on ? palette.accentSolid : palette.text }]}>{t(key)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
       {paper ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.paperNoDim')}</Text> : null}
 
       {/* Paper has no picture: no background to choose (its note above says so). */}
@@ -857,6 +896,10 @@ const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1 },
+  styleRow: { alignItems: 'flex-start', gap: 12 },
+  styleChoice: { alignItems: 'center', gap: 4 },
+  styleThumb: { borderWidth: 2, borderRadius: 8, overflow: 'hidden' },
+  styleName: { fontSize: 13 },
   thumb: { width: 48, height: 82, borderWidth: 2, borderRadius: 6, overflow: 'hidden' },
   photoThumb: { width: 44, height: 78 },
   shapeOut: { opacity: 0.35 },

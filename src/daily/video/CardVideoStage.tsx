@@ -225,6 +225,8 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
     accent: job.accent,
     block: job.block,
     type: job.type,
+    // One ayah's screen gives way to the next: the credits must not move between them.
+    creditsAtFoot: true,
   };
   let body: React.ReactElement;
   if (shot.kind === 'background') {

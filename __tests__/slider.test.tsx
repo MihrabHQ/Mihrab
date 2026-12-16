@@ -5,7 +5,9 @@
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 
-import { keyDirection, positionOf, shadedRects, Slider, valueAt } from '../src/components/Slider';
+import { keyDirection, positionOf, shadedRects, Slider, valueAt, slides, taps } from '../src/components/Slider';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 const colors = { track: '#333333', fill: '#999999', thumb: '#ffffff', shade: '#000000', label: '#888888' };
 
@@ -76,5 +78,28 @@ describe('the control', () => {
     const { box, onChange } = render({ disabled: true });
     act(() => box.props.onAccessibilityAction({ nativeEvent: { actionName: 'increment' } }));
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('a slider in a page that scrolls', () => {
+  it('takes a drag only once it is sideways: a scroll that begins on it is the page\'s', () => {
+    expect(slides(0, 40)).toBe(false);
+    expect(slides(5, 120)).toBe(false);
+    expect(slides(20, 30)).toBe(false);
+    expect(slides(4, 0)).toBe(false);
+    expect(slides(12, 3)).toBe(true);
+    expect(slides(-30, 10)).toBe(true);
+  });
+
+  it('reads a tap from the touch itself: short, and in one place', () => {
+    expect(taps(2, 3, 120)).toBe(true);
+    expect(taps(2, 30, 120)).toBe(false);
+    expect(taps(2, 3, 900)).toBe(false);
+  });
+
+  it('does not claim the touch when it lands, except under a mouse', () => {
+    const src = readFileSync(join(__dirname, '..', 'src/components/Slider.tsx'), 'utf8');
+    expect(src).toContain("onStartShouldSetPanResponder: () => Platform.OS === 'web' && !latest.current.disabled");
+    expect(src).toContain('onMoveShouldSetPanResponder: (_e, g) => !latest.current.disabled && slides(g.dx, g.dy)');
   });
 });
