@@ -6,6 +6,7 @@ import path from 'path';
 
 jest.mock('../src/quran/ayahPassages', () => ({
   hafsTranslation: jest.fn(async (ed: string, s: number, from: number, to: number) => `${ed} ${s}:${from}-${to}`),
+  hafsTranslationParts: jest.fn(async (ed: string, s: number, from: number, to: number) => [`${ed} ${s}:${from}-${to}`]),
   hafsTafsir: jest.fn(async (ed: string, s: number, from: number, to: number) => `${ed} ${s}:${from}-${to}`),
 }));
 jest.mock('../src/quran/quran', () => {
@@ -98,6 +99,24 @@ describe('loading', () => {
     expect(t.translation).toBeNull();
     expect(t.tafsir).toBeNull();
     expect(t.missing).toBe(false);
+  });
+
+  it('prints no translation rather than part of one, and says which it is', async () => {
+    const { hafsTranslationParts } = jest.requireMock('../src/quran/ayahPassages');
+    hafsTranslationParts.mockImplementationOnce(async () => ['one', '', 'three']);
+    const partial = await loadAyahCardText({ surah: 2, from: 284, to: 286, riwayah: 'hafs', translation: 'en.sahih', tafsir: null });
+    expect(partial.translation).toBeNull();
+    expect(partial.translationMissing).toBe('partial');
+    hafsTranslationParts.mockImplementationOnce(async () => ['', '', '']);
+    const none = await loadAyahCardText({ surah: 2, from: 284, to: 286, riwayah: 'hafs', translation: 'en.sahih', tafsir: null });
+    expect(none.translation).toBeNull();
+    expect(none.translationMissing).toBe('none');
+    hafsTranslationParts.mockImplementationOnce(async () => ['one', 'two', 'three']);
+    const whole = await loadAyahCardText({ surah: 2, from: 284, to: 286, riwayah: 'hafs', translation: 'en.sahih', tafsir: null });
+    expect(whole.translation).toBe('one two three');
+    expect(whole.translationMissing).toBeNull();
+    const notAsked = await loadAyahCardText({ surah: 103, from: 1, to: 3, riwayah: 'hafs', translation: null, tafsir: null });
+    expect(notAsked.translationMissing).toBeNull();
   });
 
   it('says so when the riwāyah\u2019s text is not on the device, rather than drawing nothing', async () => {

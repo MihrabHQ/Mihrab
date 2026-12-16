@@ -27,6 +27,14 @@ export type CardBase = Omit<CardContent, 'credits'> & {
   riwayah: RiwayahId | null;
   missing?: boolean;
   hadith?: { reference: string; grade: string | null; version: string | null };
+  /**
+   * What the editor says when a switch has nothing behind it, instead of
+   * a switch that turns on and shows nothing: no translation of these
+   * āyahs on the device (or only some of them), or none of this hadith in
+   * the hadith language; no tafsir or explanation.
+   */
+  translationMissing?: 'none' | 'partial' | null;
+  tafsirMissing?: boolean;
 };
 
 
@@ -58,6 +66,8 @@ export async function loadCardBase(
       tafsir: text.tafsir ? { text: text.tafsir, rtl: opts.tafsir.rtl } : null,
       riwayah: r,
       missing,
+      translationMissing: text.translationMissing,
+      tafsirMissing: !text.tafsir,
     };
   }
   const h = await loadHadithCardText(subject.id, opts.language);
@@ -70,6 +80,8 @@ export async function loadCardBase(
     tafsir: h.explanation && !NO_EXPLANATION.has(subject.id.replace(/^h:/, '')) ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,
     riwayah: null,
     hadith: { reference: h.attribution ?? '', grade: h.grade, version: h.version },
+    translationMissing: h.translation ? null : 'none',
+    tafsirMissing: !h.explanation || NO_EXPLANATION.has(subject.id.replace(/^h:/, '')),
   };
 }
 
@@ -105,6 +117,6 @@ export function composeCard(
           { language: opts.language },
         )
       : cardCredits({ kind: 'hadith', reference: base.hadith?.reference ?? '', grade: base.hadith?.grade ?? null, version: base.hadith?.version }, { language: opts.language });
-  const { riwayah: _r, missing: _m, hadith: _h, ...rest } = base;
+  const { riwayah: _r, missing: _m, hadith: _h, translationMissing: _tm, tafsirMissing: _tf, ...rest } = base;
   return { ...rest, translation, tafsir, credits };
 }

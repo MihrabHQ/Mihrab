@@ -3999,6 +3999,12 @@
     "tooLongForImage": "Too long to fit on an image in any shape. You can share the words as text.",
     "withoutTranslation": "Without the translation",
     "withoutTafsir": "Without the tafsir",
-    "shareAsText": "Share as text"
+    "shareAsText": "Share as text",
+    "translationNone": "Your translation has nothing for these ayat on this phone yet. Read them once in the Quran with an internet connection, or choose another translation.",
+    "translationPartial": "Your translation is missing some of these ayat on this phone, so none is shown rather than part of it. Read them once in the Quran with an internet connection.",
+    "hadithNoTranslation": "This hadith has no translation in your hadith language, so the card shows the Arabic.",
+    "tafsirNone": "{{edition}} has no commentary for these ayat on this phone. Choose another, or read them once in the Quran with an internet connection.",
+    "explanationNone": "This hadith’s card has no explanation: it is too long for a card, or not in your hadith language.",
+    "videoNoTafsir": "Videos show the ayat and the translation; the tafsir is for still cards."
   }
 }

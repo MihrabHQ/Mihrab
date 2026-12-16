@@ -17,7 +17,7 @@
  *  - ۞ (U+06DE), the ḥizb-quarter mark: it divides the muṣḥaf and is not
  *    part of the āyah (D38). The sajdah mark ۩ stays: a reader acts on it.
  */
-import { hafsTafsir, hafsTranslation } from '../../quran/ayahPassages';
+import { hafsTafsir, hafsTranslationParts } from '../../quran/ayahPassages';
 import { loadSurah } from '../../quran/quran';
 import { meaningSpan } from '../../quran/riwayahAudio';
 import { riwayahAyahText } from '../../quran/riwayahData';
@@ -72,6 +72,13 @@ export type AyahCardText = {
    */
   missing: boolean;
   translation: string | null;
+  /**
+   * Why there is no translation, when one was asked for: `none`, the
+   * edition has nothing for these āyahs on the device; `partial`, it has
+   * some of them, and a card never prints part of a unit's translation as
+   * if it were all of it. Null when there is one, or none was asked for.
+   */
+  translationMissing: 'none' | 'partial' | null;
   tafsir: string | null;
 };
 
@@ -108,11 +115,14 @@ export async function loadAyahCardText(opts: {
     arabic.push({ ayah: a, text: cardArabic(surah, a, text) });
   }
   const hafs = hafsSpanOf(riwayah, surah, from, to);
-  const [translation, tafsir] = await Promise.all([
-    opts.translation ? hafsTranslation(opts.translation, surah, hafs[0], hafs[1]).then(t => t || null) : null,
+  const [parts, tafsir] = await Promise.all([
+    opts.translation ? hafsTranslationParts(opts.translation, surah, hafs[0], hafs[1]) : null,
     opts.tafsir ? hafsTafsir(opts.tafsir, surah, hafs[0], hafs[1]) : null,
   ]);
-  return { kind: 'ayah', arabic, hafs, translation, tafsir, missing };
+  const have = parts ? parts.filter(Boolean).length : 0;
+  const translationMissing = !parts ? null : have === 0 ? 'none' : have < parts.length ? 'partial' : null;
+  const translation = parts && !translationMissing ? parts.join(' ') : null;
+  return { kind: 'ayah', arabic, hafs, translation, translationMissing, tafsir, missing };
 }
 
 export async function loadHadithCardText(id: string, appLang: string): Promise<HadithCardText | null> {

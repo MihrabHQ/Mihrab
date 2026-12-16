@@ -3999,6 +3999,12 @@
     "tooLongForImage": "Hiçbir biçimde resme sığmıyor. Metni yazı olarak paylaşabilirsiniz.",
     "withoutTranslation": "Mealsiz",
     "withoutTafsir": "Tefsirsiz",
-    "shareAsText": "Metin olarak paylaş"
+    "shareAsText": "Metin olarak paylaş",
+    "translationNone": "Mealinizde bu ayetler telefonda henüz yok. Kuran’da internet bağlantısıyla bir kez okuyun ya da başka bir meal seçin.",
+    "translationPartial": "Mealinizde bu ayetlerin bazıları telefonda eksik; bir kısmını göstermek yerine hiç gösterilmiyor. Kuran’da internet bağlantısıyla bir kez okuyun.",
+    "hadithNoTranslation": "Bu hadisin hadis dilinizde çevirisi yok; kart Arapçasını gösterir.",
+    "tafsirNone": "{{edition}} bu ayetler için telefonda tefsir içermiyor. Başka birini seçin ya da Kuran’da internet bağlantısıyla bir kez okuyun.",
+    "explanationNone": "Bu hadisin kartında açıklama yok: karta sığmayacak kadar uzun ya da hadis dilinizde bulunmuyor.",
+    "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir."
   }
 }

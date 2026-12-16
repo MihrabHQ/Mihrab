@@ -4002,6 +4002,12 @@
     "tooLongForImage": "Trop long pour une image, quel que soit le format. Vous pouvez partager le texte.",
     "withoutTranslation": "Sans la traduction",
     "withoutTafsir": "Sans le tafsir",
-    "shareAsText": "Partager en texte"
+    "shareAsText": "Partager en texte",
+    "translationNone": "Votre traduction n’a encore rien pour ces versets sur ce téléphone. Lisez-les une fois dans le Coran avec une connexion internet, ou choisissez une autre traduction.",
+    "translationPartial": "Il manque à votre traduction certains de ces versets sur ce téléphone ; plutôt qu’une partie, aucune n’est affichée. Lisez-les une fois dans le Coran avec une connexion internet.",
+    "hadithNoTranslation": "Ce hadith n’a pas de traduction dans votre langue des hadiths : la carte montre l’arabe.",
+    "tafsirNone": "{{edition}} n’a pas de commentaire pour ces versets sur ce téléphone. Choisissez-en un autre, ou lisez-les une fois dans le Coran avec une connexion internet.",
+    "explanationNone": "La carte de ce hadith n’a pas d’explication : elle est trop longue pour une carte, ou absente dans votre langue des hadiths.",
+    "videoNoTafsir": "Les vidéos montrent les versets et la traduction ; le tafsir est pour les cartes fixes."
   }
 }

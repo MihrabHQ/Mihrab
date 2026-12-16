@@ -4002,6 +4002,12 @@
     "tooLongForImage": "Demasiado largo para una imagen en cualquier formato. Puedes compartir el texto.",
     "withoutTranslation": "Sin la traducción",
     "withoutTafsir": "Sin el tafsir",
-    "shareAsText": "Compartir como texto"
+    "shareAsText": "Compartir como texto",
+    "translationNone": "Tu traducción aún no tiene nada para estas aleyas en el teléfono. Léelas una vez en el Corán con conexión a internet, o elige otra traducción.",
+    "translationPartial": "A tu traducción le faltan algunas de estas aleyas en el teléfono, así que no se muestra en lugar de mostrar solo una parte. Léelas una vez en el Corán con conexión a internet.",
+    "hadithNoTranslation": "Este hadiz no tiene traducción en tu idioma de hadices, así que la tarjeta muestra el árabe.",
+    "tafsirNone": "{{edition}} no tiene comentario para estas aleyas en el teléfono. Elige otro, o léelas una vez en el Corán con conexión a internet.",
+    "explanationNone": "La tarjeta de este hadiz no tiene explicación: es demasiado larga para una tarjeta o no está en tu idioma de hadices.",
+    "videoNoTafsir": "Los vídeos muestran las aleyas y la traducción; el tafsir es para tarjetas fijas."
   }
 }

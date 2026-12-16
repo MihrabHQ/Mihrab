@@ -64,6 +64,7 @@ import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepa
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
 import { useHadithLanguage } from '../../hadith/hadithLang';
+import { usePacksReadyKey } from '../../hadith/packs';
 import { shapeFor, smallerType, splitPoint } from './shapes';
 import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -139,6 +140,10 @@ export function CardEditorScreen({ route }: Props) {
   // the app's language instead, a phone set to English with its hadith in
   // Arabic found no text and drew an empty card (2026-12-16).
   const hadithLang = useHadithLanguage();
+  // Read again once the hadith packs are registered: opened from a link or a
+  // notification as the app starts, the editor asked before they were and
+  // said the hadith was not on the phone (2026-12-16).
+  const packsHere = usePacksReadyKey();
   const lang = asked.kind === 'hadith' ? hadithLang : appLang;
 
   // ── What the card says ──────────────────────────────────────────────
@@ -177,7 +182,7 @@ export function CardEditorScreen({ route }: Props) {
     return () => {
       live = false;
     };
-  }, [subject, riwayah, editionId, tafsirEdition, lang]);
+  }, [subject, riwayah, editionId, tafsirEdition, lang, packsHere]);
 
   const content: CardContent | null = useMemo(
     () =>
@@ -389,6 +394,9 @@ export function CardEditorScreen({ route }: Props) {
   const cardRiwayah = base?.riwayah ?? riwayah;
   const reciters = subject.kind === 'ayah' ? videoReciters(cardRiwayah) : [];
   const videoOn = subject.kind === 'ayah' && choices.mode === 'video';
+  // Known once the text is loaded: nothing to show behind that switch.
+  const noTranslation = !!base && !base.translation;
+  const noTafsir = !!base && !base.tafsir;
   const reciter =
     reciters.find(r => r.id === choices.reciter) ?? (subject.kind === 'ayah' ? defaultVideoReciter(cardRiwayah, quran.prefs.reciterId) : null);
   const tooManyAyat = subject.kind === 'ayah' && subject.to - subject.from + 1 > MAX_AYAT;
@@ -420,7 +428,10 @@ export function CardEditorScreen({ route }: Props) {
         const sub = { kind: 'ayah' as const, surah: subject.surah, from: sc.ayat[0], to: sc.ayat[sc.ayat.length - 1] };
         const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: editionId, tafsir: tafsirEdition, language: lang });
         if (!b) throw new Error('no text');
-        screens.push(composeCard(sub, b, { translation: choices.translation, tafsir: false, translationId: editionId, tafsirEdition, language: lang, video }));
+        // The unit decides, not each screen: with one āyah's translation
+        // missing the card shows none, and the video must not show it on
+        // some screens and not others.
+        screens.push(composeCard(sub, b, { translation: choices.translation && !noTranslation, tafsir: false, translationId: editionId, tafsirEdition, language: lang, video }));
       }
       const light = (tone?.tone ?? 1) >= 0.5;
       setVideoJob({
@@ -706,18 +717,46 @@ export function CardEditorScreen({ route }: Props) {
         <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.blurPhotosOnly')}</Text>
       ) : null}
 
+      {/* A switch with nothing behind it is off, cannot be turned on, and
+          says why: it used to turn on and show nothing (2026-12-16). */}
       <View style={styles.between}>
         {label('dailyCard.translation')}
-        <Switch value={choices.translation} onValueChange={v => setChoices({ translation: v })} accessibilityLabel={t('dailyCard.translation')} />
+        <Switch
+          value={choices.translation && !noTranslation}
+          disabled={noTranslation}
+          onValueChange={v => setChoices({ translation: v })}
+          accessibilityLabel={t('dailyCard.translation')}
+        />
       </View>
-      {/* A hadith with no explanation to show (D42) has no switch for one. */}
-      {subject.kind === 'hadith' && base && !base.tafsir ? null : (
+      {noTranslation ? (
+        <Text style={[styles.note, { color: palette.mutedSolid }]}>
+          {t(
+            subject.kind === 'hadith'
+              ? 'dailyCard.hadithNoTranslation'
+              : base?.translationMissing === 'partial'
+                ? 'dailyCard.translationPartial'
+                : 'dailyCard.translationNone',
+          )}
+        </Text>
+      ) : null}
       <View style={styles.between}>
         {label(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')}
-        <Switch value={choices.tafsir} onValueChange={v => setChoices({ tafsir: v })} accessibilityLabel={t(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')} />
+        <Switch
+          value={choices.tafsir && !noTafsir && !videoOn}
+          disabled={noTafsir || videoOn}
+          onValueChange={v => setChoices({ tafsir: v })}
+          accessibilityLabel={t(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')}
+        />
       </View>
-      )}
-      {choices.tafsir && tafsirChoices.length > 1 ? (
+      {videoOn ? (
+        <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.videoNoTafsir')}</Text>
+      ) : noTafsir ? (
+        <Text style={[styles.note, { color: palette.mutedSolid }]}>
+          {subject.kind === 'hadith' ? t('dailyCard.explanationNone') : t('dailyCard.tafsirNone', { edition: tafsirEdition.label })}
+        </Text>
+      ) : null}
+      {/* With no commentary in this edition, the others stay in reach. */}
+      {(choices.tafsir || noTafsir) && !videoOn && tafsirChoices.length > 1 ? (
         <View style={[styles.row, styles.wrap]}>
           {tafsirChoices.map(ed => chip(ed.id === tafsirEdition.id, ed.label, () => setChoices({ tafsirEdition: ed.id }), ed.id))}
         </View>

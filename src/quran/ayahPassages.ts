@@ -9,9 +9,19 @@ import { getAyahTranslation } from './translations';
 
 /** Ḥafṣ āyahs `from`–`to` of a translation, as one passage. */
 export async function hafsTranslation(edition: string, surah: number, from: number, to: number): Promise<string> {
+  return (await hafsTranslationParts(edition, surah, from, to)).filter(Boolean).join(' ');
+}
+
+/**
+ * Each Ḥafṣ āyah's translation, in order, '' where the edition has none on
+ * the device. A card checks that every āyah has one before it prints any:
+ * joined, a missing āyah simply vanished, and three āyahs read as if two
+ * were the whole of them.
+ */
+export async function hafsTranslationParts(edition: string, surah: number, from: number, to: number): Promise<string[]> {
   const parts: string[] = [];
-  for (let a = from; a <= to; a++) parts.push(await getAyahTranslation(edition, surah, a));
-  return parts.filter(Boolean).join(' ');
+  for (let a = from; a <= to; a++) parts.push((await getAyahTranslation(edition, surah, a)).trim());
+  return parts;
 }
 
 /**
