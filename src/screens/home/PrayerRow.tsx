@@ -311,7 +311,14 @@ function PrayerRowImpl({
             {isSecondary ? `\u2009${t(`prayer.${prayerKey}`)}\u2009` : t(`prayer.${prayerKey}`)}
           </Text>
           {fast ? (
-            <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
+            // In the line's own box, as the check and the bell are: the
+            // pill is taller than the line of text, and Maghrib's row on a
+            // day that carried it (today and the days before, in Ramadan)
+            // stood 3 dp taller than on a day that did not. The table
+            // changed size as the day was paged, and the hero with it.
+            <View style={styles.lineBox}>
+              <FastCheck state={fast.state} ready={fast.ready} palette={palette} onPress={fast.onPress} />
+            </View>
           ) : null}
           {log?.jam ? (
             <JamButton prayer={prayerKey as JournalPrayer} withPrayer={log.jam.with} palette={palette} onPress={log.jam.onPress} />
