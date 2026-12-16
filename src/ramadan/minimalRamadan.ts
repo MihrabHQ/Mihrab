@@ -10,9 +10,9 @@
  *       the hero as it always is (`lead` null)
  *   Suhoor ends at Fajr, Iftar at Maghrib (the usual case)
  *       the prayer's line takes the word: "Iftar · Maghrib in",
- *       "Suhoor ends · Fajr in" — the count and the time are the prayer's
+ *       "Imsak · Fajr in" — the count and the time are the prayer's
  *   Suhoor ends before Fajr (Imsak set earlier)
- *       it is a moment of its own: the hero counts to it ("Suhoor ends
+ *       it is a moment of its own: the hero counts to it ("Imsak
  *       in", `imsakAt`) once Fajr is what is next, and then to Fajr
  *
  * While Dhuhr, Asr or one of the night's times is next the hero says
@@ -22,7 +22,7 @@
  * The month changes the words already on it instead:
  *
  *  - the line under the figures names what the prayer counted to also is:
- *    "Iftar" before Maghrib, "Suhoor ends" before Fajr (with Imsak's time
+ *    "Iftar" before Maghrib, "Imsak" before Fajr (with Imsak's time
  *    when Imsak is set before Fajr). The countdown itself is already to
  *    the right moment; the prayer's name and time stay on the line;
  *  - on an odd night of the last ten, the footer's Hijri date gives way to

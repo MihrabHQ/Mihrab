@@ -2051,7 +2051,7 @@ export function HomeScreen() {
       });
   // THE HERO'S WORDS FOR THE FAST, on the full page as on Minimal
   // (`ramadan/minimalRamadan.ts` has the cases). The prayer's line takes
-  // "Iftar" or "Suhoor ends" when that is what is next; where Suhoor ends
+  // "Iftar" or "Imsak" when that is what is next; where Suhoor ends
   // before Fajr the hero counts to that moment instead (`suhoorEndsAt`),
   // and Fajr's line takes no lead.
   let heroLead: Record<string, string | undefined> | undefined;
@@ -2061,7 +2061,7 @@ export function HomeScreen() {
     if (lead?.prayer === 'Maghrib') heroLead = { Maghrib: t('ramadan.iftar', 'Iftar') };
     else if (lead?.prayer === 'Fajr') {
       if (lead.imsakAt) suhoorEndsAt = lead.imsakAt.getTime();
-      else heroLead = { Fajr: t('ramadan.suhoorEnds', 'Suhoor ends') };
+      else heroLead = { Fajr: t('ramadan.imsak', 'Imsak') };
     }
   }
   let minimalCaptionLead: Record<string, string | undefined> | undefined;

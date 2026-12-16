@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} ঘোষণা করেছে যে রমজান শুরু হবে {{date}}।",
     "announcedEid": "{{name}} ঘোষণা করেছে যে {{eid}} {{date}}।",
     "announcedChange": "পরিবর্তন",
-    "announcedAskBody": "আপনি যেখানে থাকেন সেখানে ভিন্ন কিছু ঘোষণা হলে, এখানে তা বেছে নিন।"
+    "announcedAskBody": "আপনি যেখানে থাকেন সেখানে ভিন্ন কিছু ঘোষণা হলে, এখানে তা বেছে নিন।",
+    "imsak": "ইমসাক"
   },
   "onboarding": {
     "skip": "এড়িয়ে যান",

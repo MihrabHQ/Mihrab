@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}}宣布斋月于{{date}}开始。",
     "announcedEid": "{{name}}宣布{{eid}}为{{date}}。",
     "announcedChange": "更改",
-    "announcedAskBody": "如果你所在地的公告不同，请在此选择。"
+    "announcedAskBody": "如果你所在地的公告不同，请在此选择。",
+    "imsak": "戒食时间"
   },
   "onboarding": {
     "skip": "跳过",

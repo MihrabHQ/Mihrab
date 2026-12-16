@@ -2075,7 +2075,8 @@
     "announcedStart": "{{name}} ha anunciado que el Ramadán empieza el {{date}}.",
     "announcedEid": "{{name}} ha anunciado el {{eid}} para el {{date}}.",
     "announcedChange": "Cambiar",
-    "announcedAskBody": "Si lo anunciado donde vives es diferente, elígelo aquí."
+    "announcedAskBody": "Si lo anunciado donde vives es diferente, elígelo aquí.",
+    "imsak": "Imsak"
   },
   "onboarding": {
     "skip": "Omitir",

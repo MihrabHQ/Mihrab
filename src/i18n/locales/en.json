@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} announced that Ramadan begins on {{date}}.",
     "announcedEid": "{{name}} announced {{eid}} on {{date}}.",
     "announcedChange": "Change",
-    "announcedAskBody": "If what was announced where you live is different, choose it here."
+    "announcedAskBody": "If what was announced where you live is different, choose it here.",
+    "imsak": "Imsak"
   },
   "onboarding": {
     "skip": "Skip",

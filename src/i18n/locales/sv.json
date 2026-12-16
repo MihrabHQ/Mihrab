@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} har meddelat att ramadan börjar {{date}}.",
     "announcedEid": "{{name}} har meddelat att {{eid}} är {{date}}.",
     "announcedChange": "Ändra",
-    "announcedAskBody": "Om det som meddelades där du bor är annorlunda, välj det här."
+    "announcedAskBody": "Om det som meddelades där du bor är annorlunda, välj det här.",
+    "imsak": "Imsak"
   },
   "onboarding": {
     "skip": "Hoppa över",

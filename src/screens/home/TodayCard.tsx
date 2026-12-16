@@ -348,7 +348,7 @@ export type TodayCardProps = {
   timesSource?: string;
   /** Minimal: the footer takes a tap (a Ramadan question is on it). */
   onFooterPress?: () => void;
-  /** Minimal, in Ramadan: "Iftar" / "Suhoor ends" before the prayer's name (HeroToday). */
+  /** Minimal, in Ramadan: "Iftar" / "Imsak" before the prayer's name (HeroToday). */
   captionLead?: Readonly<Record<string, string | undefined>>;
   /**
    * Ramadan, with Suhoor ending before Fajr: that moment, epoch ms. While

@@ -2078,7 +2078,8 @@
     "announcedStart": "إعلان {{name}}: يبدأ رمضان يوم {{date}}.",
     "announcedEid": "إعلان {{name}}: {{eid}} يوم {{date}}.",
     "announcedChange": "تغيير",
-    "announcedAskBody": "إن كان ما أُعلن حيث تعيش مختلفًا، فاختره هنا."
+    "announcedAskBody": "إن كان ما أُعلن حيث تعيش مختلفًا، فاختره هنا.",
+    "imsak": "الإمساك"
   },
   "onboarding": {
     "skip": "تخطي",

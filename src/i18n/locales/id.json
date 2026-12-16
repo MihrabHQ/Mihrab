@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} mengumumkan Ramadan dimulai {{date}}.",
     "announcedEid": "{{name}} mengumumkan {{eid}} jatuh pada {{date}}.",
     "announcedChange": "Ubah",
-    "announcedAskBody": "Jika yang diumumkan di tempat Anda berbeda, pilih di sini."
+    "announcedAskBody": "Jika yang diumumkan di tempat Anda berbeda, pilih di sini.",
+    "imsak": "Imsak"
   },
   "onboarding": {
     "skip": "Lewati",

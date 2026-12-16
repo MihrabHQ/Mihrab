@@ -175,7 +175,8 @@ const HeroTopRow = memo(function HeroTopRow({
  */
 /**
  * The hero's target when it is not a prayer: the end of Suhoor, where Imsak
- * is set before Fajr (`ramadan/minimalRamadan.ts`). Named "Suhoor ends".
+ * is set before Fajr (`ramadan/minimalRamadan.ts`). Named "Imsak": the
+ * word for the moment the fast begins, the end of eating.
  */
 export const SUHOOR_ENDS = 'Imsak';
 
@@ -324,7 +325,7 @@ export const HeroToday = memo(function HeroToday({
   onFooterPress?: () => void;
   /**
    * Minimal, in Ramadan: what the prayer counted to also is, by the
-   * prayer's key — "Iftar" before Maghrib, "Suhoor ends" before Fajr. Said
+   * prayer's key — "Iftar" before Maghrib, "Imsak" before Fajr. Said
    * before the prayer's name on the line under the figures; the name and
    * its time stay.
    */
@@ -1063,11 +1064,11 @@ export const HeroToday = memo(function HeroToday({
   );
   const digitInk = ink.text;
   const targetLabel = useMemo(
-    () => (target.name === SUHOOR_ENDS ? t('ramadan.suhoorEnds', 'Suhoor ends') : t(`prayer.${target.name}`)),
+    () => (target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak') : t(`prayer.${target.name}`)),
     [t, target.name],
   );
   // In Ramadan the prayer that ends or opens the fast is named with it:
-  // "Iftar · Maghrib in", "Suhoor ends · Fajr in" (`captionLead`). The
+  // "Iftar · Maghrib in", "Imsak · Fajr in" (`captionLead`). The
   // count and the time are the prayer's own, so nothing else changes.
   const leadWord = captionLead?.[target.name];
   const eyebrowLabel = useMemo(

@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} کا اعلان: رمضان {{date}} سے شروع۔",
     "announcedEid": "{{name}} کا اعلان: {{eid}} {{date}} کو۔",
     "announcedChange": "تبدیل کریں",
-    "announcedAskBody": "اگر آپ کے ہاں کچھ اور اعلان ہوا ہے تو اسے یہاں منتخب کریں۔"
+    "announcedAskBody": "اگر آپ کے ہاں کچھ اور اعلان ہوا ہے تو اسے یہاں منتخب کریں۔",
+    "imsak": "امساک"
   },
   "onboarding": {
     "skip": "چھوڑ دیں",

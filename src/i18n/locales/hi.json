@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} ने घोषणा की है कि रमज़ान {{date}} को शुरू होगा।",
     "announcedEid": "{{name}} ने घोषणा की है कि {{eid}} {{date}} को है।",
     "announcedChange": "बदलें",
-    "announcedAskBody": "अगर आपके यहाँ कुछ और घोषित हुआ है, तो उसे यहाँ चुनें।"
+    "announcedAskBody": "अगर आपके यहाँ कुछ और घोषित हुआ है, तो उसे यहाँ चुनें।",
+    "imsak": "इम्साक"
   },
   "onboarding": {
     "skip": "छोड़ें",

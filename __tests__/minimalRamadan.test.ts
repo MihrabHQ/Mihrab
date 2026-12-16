@@ -93,13 +93,13 @@ describe('where it is said', () => {
   });
 
   it('Suhoor ending at Fajr is a word on Fajr\'s line; ending before it, a count of its own', () => {
-    expect(home).toMatch(/if \(lead\.imsakAt\) suhoorEndsAt = lead\.imsakAt\.getTime\(\);\s*else heroLead = \{ Fajr: t\('ramadan\.suhoorEnds', 'Suhoor ends'\) \};/);
+    expect(home).toMatch(/if \(lead\.imsakAt\) suhoorEndsAt = lead\.imsakAt\.getTime\(\);\s*else heroLead = \{ Fajr: t\('ramadan\.imsak', 'Imsak'\) \};/);
     // Only once Fajr is next, never over a row the reader aimed at.
     expect(card).toMatch(/chosenKey === null &&\s*target\?\.name === 'Fajr' &&\s*renderClock < suhoorEndsAt &&\s*suhoorEndsAt < target\.at\.getTime\(\)/);
     expect(card.match(/target=\{heroTarget \?\? target\}/g)).toHaveLength(2);
     // The table's emphasis stays the prayer's.
     expect(card).toContain('isNext={isToday && target?.name === key}');
-    expect(hero).toContain("target.name === SUHOOR_ENDS ? t('ramadan.suhoorEnds', 'Suhoor ends')");
+    expect(hero).toContain("target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak')");
     expect(hero).toContain('prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,');
   });
 
@@ -134,7 +134,9 @@ describe('the wiring', () => {
     expect(home).toContain('onMinimalFooterPress = () => requestRamadanAsk()');
     expect(home).toMatch(/timesSheetExtra=\{\s*minimal/);
   });
-  it.each('en sv ar bn de es fr hi id ru tr ur zh'.split(' '))('has "Suhoor ends" in %s', l => {
-    expect(JSON.parse(read(`src/i18n/locales/${l}.json`)).ramadan.suhoorEnds).toBeTruthy();
+  it.each('en sv ar bn de es fr hi id ru tr ur zh'.split(' '))('has "Imsak" in %s, the word the setting uses', l => {
+    const j = JSON.parse(read(`src/i18n/locales/${l}.json`));
+    expect(j.ramadan.imsak).toBeTruthy();
+    expect(j.ramadan.imsak).toBe(j.settings.imsakRule);
   });
 });

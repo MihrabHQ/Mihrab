@@ -2074,7 +2074,8 @@
     "announcedStart": "{{name}} duyurdu: Ramazan {{date}} başlıyor.",
     "announcedEid": "{{name}} duyurdu: {{eid}} {{date}}.",
     "announcedChange": "Değiştir",
-    "announcedAskBody": "Yaşadığınız yerde farklı bir duyuru yapıldıysa, burada seçin."
+    "announcedAskBody": "Yaşadığınız yerde farklı bir duyuru yapıldıysa, burada seçin.",
+    "imsak": "İmsak"
   },
   "onboarding": {
     "skip": "Atla",
