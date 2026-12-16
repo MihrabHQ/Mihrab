@@ -114,6 +114,8 @@ import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
 import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
+import type { HeroNight } from './home/HeroNightChip';
+import { isRtlLanguage } from '../i18n/layoutDirection';
 import { IqamahRow } from './home/IqamahRow';
 import { OddNightRows } from './home/OddNightRows';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
@@ -2100,20 +2102,36 @@ export function HomeScreen() {
       else heroLead = { Fajr: t('ramadan.imsak', 'Imsak') };
     }
   }
+  const oddNight = ramadanOnMinimal.night;
+  const openNightDua = () =>
+    (navigation as unknown as { navigate: (name: string, params: object) => void }).navigate('DhikrTab', {
+      view: 'duas',
+      category: 'forgiveness',
+    });
   let minimalCaptionLead: Record<string, string | undefined> | undefined;
   if (minimal) {
-    const { night } = ramadanOnMinimal;
     minimalCaptionLead = heroLead;
     // The question is a notice over the page now (`ramadanNote`).
-    if (night != null) {
-      minimalFooter = [
-        cityOf(locationLabel),
-        `★ ${t('ramadan.nightOf', { night, defaultValue: 'Night {{night}} of Ramadan' })}`,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+    if (oddNight != null) {
+      // The night, and the way to its Dua: the one time the footer is a door.
+      minimalFooter = `★ ${t('ramadan.nightOf', { night: oddNight, defaultValue: 'Night {{night}} of Ramadan' })} · ${t('ramadan.oddNightDua', 'Dua')} ${isRtlLanguage(i18n.language) ? '←' : '→'}`;
     }
   }
+  // AN ODD NIGHT OF THE LAST TEN is the hero's, not a row of the page: a
+  // chip at the eyebrow's end on the full page (HeroNightChip), the footer
+  // on Minimal — both open the Dua.
+  const heroNight: HeroNight | null =
+    oddNight != null
+      ? {
+          label: t('ramadan.nightOf', { night: oddNight, defaultValue: 'Night {{night}} of Ramadan' }),
+          action: t('ramadan.oddNightDua', 'Dua'),
+          a11y: `${t('ramadan.nightOf', { night: oddNight, defaultValue: 'Night {{night}} of Ramadan' })}. ${t(
+            'ramadan.oddNightSought',
+            'Laylat al-Qadr is sought in the odd nights of the last ten.',
+          )} ${t('ramadan.oddNightDua', 'Dua')}`,
+          onPress: openNightDua,
+        }
+      : null;
   const todayGroups = groupDayRows(displayRowsFor(todayMap));
   const budgetInput = {
     viewport,
@@ -2145,7 +2163,7 @@ export function HomeScreen() {
     // before the Suhoor row goes under the fold.
     // The Suhoor / Iftar row is the hero's words now; the row is on the
     // page only as an odd night's (RamadanCountdownCard, `nightOnly`).
-    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)),
+    extra: (bannerInFlow ? 72 : 0) + (minimal ? 0 : ramadanRowsHeight({ ...ramadanShown, countdown: false, night: false }, fontScale)),
   };
   const tier: HomeTier = budgeted ? pickHomeTier(budgetInput) : 'comfortable';
 
@@ -2349,6 +2367,8 @@ export function HomeScreen() {
             minimal={minimal}
             footer={minimalFooter}
             captionLead={minimal ? minimalCaptionLead : heroLead}
+            heroNight={heroNight}
+            onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
             suhoorEndsAt={suhoorEndsAt}
             timesSheetExtra={
               minimal
@@ -2364,15 +2384,6 @@ export function HomeScreen() {
                         dayClock={state.clock}
                       />
                       <OddNightRows bare today={phoneView?.today ?? state.today} />
-                      <RamadanCountdownCard
-                        today={phoneView?.today ?? state.today}
-                        tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
-                        bare
-                        onNavigate={close}
-                        // The hero over the sheet says Iftar and Imsak; here,
-                        // as on the full page, only an odd night's row.
-                        nightOnly
-                      />
                     </View>
                   )
                 : undefined
@@ -2432,14 +2443,14 @@ export function HomeScreen() {
             {/* The odd nights: the offer of the reminder as the last ten
                 approach, and the night itself from its Maghrib. */}
             <OddNightRows bare={bare} today={phoneView?.today ?? state.today} />
-            <RamadanCountdownCard
-              today={phoneView?.today ?? state.today}
-              tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
-              bare={bare}
-              // On the phone's page the hero says Suhoor and Iftar; the row
-              // stays only as an odd night's name and its door to the Dua.
-              nightOnly={bare}
-            />
+            {/* The phone's hero says Suhoor, Iftar and the odd night
+                (HeroNightChip); the card is the dashboard's and the book's. */}
+            {bare ? null : (
+              <RamadanCountdownCard
+                today={phoneView?.today ?? state.today}
+                tomorrow={phoneView ? phoneView.tomorrow : state.tomorrow}
+              />
+            )}
           </>
         );
         const ramadanCard = ramadanRows(false);

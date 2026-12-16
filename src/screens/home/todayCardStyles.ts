@@ -184,6 +184,8 @@ export const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   heroEyebrowText: { flex: 1 },
+  // The Help Mihrab heart on an odd night: a line above the eyebrow's end.
+  heroHeartRaised: { position: 'absolute', end: 0, bottom: '100%', marginBottom: SPACING.sm + 6 },
   heroCountdownRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

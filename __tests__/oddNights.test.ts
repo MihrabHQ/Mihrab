@@ -172,7 +172,7 @@ describe("Ramadan's rows are in Today's budget", () => {
 
   test('Today passes them to the budget, through the calendar', () => {
     const HOME = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
-    expect(HOME).toMatch(/ramadanRowsHeight\(\{ \.\.\.ramadanShown, countdown: false \}, fontScale\)/);
+    expect(HOME).toMatch(/ramadanRowsHeight\(\{ \.\.\.ramadanShown, countdown: false, night: false \}, fontScale\)/);
     expect(HOME).toMatch(/const ramadanShown = inCalendar\(hijriVersion,/);
   });
 });

@@ -124,6 +124,7 @@ import { SPACING } from '../../theme/tokens';
 import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTier } from './homeBudget';
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
+import type { HeroNight } from './HeroNightChip';
 import { HeroToday, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
 import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
@@ -349,6 +350,8 @@ export type TodayCardProps = {
   onFooterPress?: () => void;
   /** Minimal, in Ramadan: "Iftar" / "Imsak" before the prayer's name (HeroToday). */
   captionLead?: Readonly<Record<string, string | undefined>>;
+  /** An odd night of the last ten: the hero's chip (HeroNightChip). The full page only. */
+  heroNight?: HeroNight | null;
   /**
    * Ramadan, with Suhoor ending before Fajr: that moment, epoch ms. While
    * it is ahead and Fajr is what the hero would count to, the hero counts
@@ -412,6 +415,7 @@ function TodayCardImpl({
   timesSource,
   onFooterPress,
   captionLead,
+  heroNight,
   suhoorEndsAt,
   timesSheetExtra,
 }: TodayCardProps) {
@@ -1880,6 +1884,7 @@ function TodayCardImpl({
               topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
               minimal={minimal}
               footer={footer}
+              night={minimal ? null : heroNight}
               captionLead={captionLead}
               frozenAt={interval.fromAt}
               skyTheme={settings.appearance === 'sky'}
@@ -1919,6 +1924,7 @@ function TodayCardImpl({
             recess={recess}
             footer={footer}
             onFooterPress={onFooterPress}
+            night={minimal ? null : heroNight}
             captionLead={captionLead}
             onOpenTimes={minimal ? onOpenTimes : undefined}
             // Not on a roomy page: the hero is not under the status bar

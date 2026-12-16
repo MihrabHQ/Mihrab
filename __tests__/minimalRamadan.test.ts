@@ -103,13 +103,22 @@ describe('where it is said', () => {
     expect(hero).toContain('prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,');
   });
 
-  it('and the row under the table is only an odd night\'s on the phone', () => {
-    expect(row).toContain('if (nightOnly && night == null) return null;');
-    expect(row).toContain("event.type === 'suhoor' ? (nightOnly ? 'ramadan.imsak' : 'ramadan.suhoor') : 'ramadan.iftar'");
-    expect(home).toContain('nightOnly={bare}');
-    // Minimal's sheet too: the hero over it says it.
-    expect(home).toMatch(/onNavigate=\{close\}[\s\S]{0,240}nightOnly\s*\/>/);
-    expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)');
+  it('and no row of the fast or the odd night is under the table on the phone', () => {
+    expect(home).toMatch(/\{bare \? null : \(\s*<RamadanCountdownCard/);
+    expect(home.match(/<RamadanCountdownCard/g)).toHaveLength(1);
+    expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false, night: false }, fontScale)');
+  });
+
+  it('an odd night is a chip on the hero\'s eyebrow, the heart a line above it; Minimal\'s footer opens the Dua', () => {
+    const chip = read('src/screens/home/HeroNightChip.tsx');
+    expect(hero).toMatch(/<HeroNightChip night=\{night\} ink=\{ink\} \/>[\s\S]{0,420}styles\.heroHeartRaised/);
+    expect(read('src/screens/home/todayCardStyles.ts')).toContain("heroHeartRaised: { position: 'absolute', end: 0, bottom: '100%', marginBottom: SPACING.sm + 6 },");
+    // Always whole: nothing animated, and "Dua" with its arrow never gives way.
+    expect(chip).not.toMatch(/Animated/);
+    expect(chip).toMatch(/action: \{ flexShrink: 0,/);
+    expect(chip).toContain("isRtlLanguage(i18n.language) ? '←' : '→'");
+    expect(card.match(/night=\{minimal \? null : heroNight\}/g)).toHaveLength(2);
+    expect(home).toContain('onFooterPress={minimal && oddNight != null ? openNightDua : undefined}');
   });
 });
 

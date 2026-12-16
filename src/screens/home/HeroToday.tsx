@@ -180,6 +180,8 @@ const HeroTopRow = memo(function HeroTopRow({
  */
 export const SUHOOR_ENDS = 'Imsak';
 
+import { HeroNightChip, type HeroNight } from './HeroNightChip';
+
 const HeroEyebrow = memo(function HeroEyebrow({
   label,
   chosen,
@@ -187,6 +189,7 @@ const HeroEyebrow = memo(function HeroEyebrow({
   onClear,
   ink,
   renderHelp,
+  night,
 }: {
   label: string;
   /** The word after the label while the hero is aimed by a tap, else null. */
@@ -195,6 +198,8 @@ const HeroEyebrow = memo(function HeroEyebrow({
   onClear?: () => void;
   ink: SkyInkColors;
   renderHelp?: (ink: SkyInkColors) => ReactNode;
+  /** An odd night of the last ten: its chip takes the heart's place (HeroNightChip). */
+  night?: HeroNight | null;
 }) {
   const text = (
     <Text
@@ -219,7 +224,17 @@ const HeroEyebrow = memo(function HeroEyebrow({
       ) : (
         text
       )}
-      {renderHelp?.(ink)}
+      {night ? (
+        <>
+          <HeroNightChip night={night} ink={ink} />
+          {/* The heart, a line up: over the chip's end, in the band of sky
+              the hero always keeps above its eyebrow (HERO_SCENE_MIN, 44 dp
+              at the least), so it is clear of the settings glyph above. */}
+          {renderHelp ? <View style={styles.heroHeartRaised}>{renderHelp(ink)}</View> : null}
+        </>
+      ) : (
+        renderHelp?.(ink)
+      )}
     </View>
   );
 });
@@ -272,6 +287,7 @@ export const HeroToday = memo(function HeroToday({
   footer,
   onFooterPress,
   captionLead,
+  night,
   onOpenTimes,
   layoutKey,
 }: {
@@ -330,6 +346,8 @@ export const HeroToday = memo(function HeroToday({
    * its time stay.
    */
   captionLead?: Readonly<Record<string, string | undefined>>;
+  /** An odd night of the last ten, from its Maghrib to its Fajr: the eyebrow's chip. */
+  night?: HeroNight | null;
   /** What the countdown is aimed at: the next prayer, or the user's pick. */
   target: { name: string; at: Date };
   /** True when the user aimed it rather than it simply being next. */
@@ -1238,6 +1256,7 @@ export const HeroToday = memo(function HeroToday({
             onClear={onExpire}
             ink={inkTop}
             renderHelp={topRow?.renderHelp}
+            night={night}
           />
         </UnderBarFade>
       )}
