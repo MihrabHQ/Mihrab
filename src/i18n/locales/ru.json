@@ -2450,7 +2450,14 @@
     "stoppedAt": "Остановлено на {{pct}} % · сохранено",
     "timeLeftUnderMinute": "Осталось меньше минуты",
     "timeLeftMinutes": "Осталось около {{minutes}} мин",
-    "timeLeftHours": "Осталось около {{hours}} ч"
+    "timeLeftHours": "Осталось около {{hours}} ч",
+    "backgroundsTitle": "Фоны для карточек",
+    "backgroundsExtended": "Больше фонов для карточек",
+    "backgroundsFull": "Все фоны для карточек",
+    "backgroundsPhotos": "Фото: {{count}}",
+    "backgroundsProgress": "Файлы: {{done}} из {{total}}",
+    "backgroundsFooter": "Фото для ваших карточек. Несколько входят в приложение, эти загружаются с GitHub Mihrab.",
+    "backgroundsStopped": "Загрузка остановлена: соединение потеряно. Продолжите, когда снова будете в сети."
   },
   "dataStats": {
     "title": "Статистика данных",
@@ -4089,6 +4096,9 @@
     "videoDrawing": "Рисуем видео… {{done}}/{{of}}",
     "videoEncoding": "Создаём видео… {{percent}} %",
     "videoSaved": "Сохранено в «Фильмы › Mihrab»",
-    "videoFailed": "Не удалось создать видео. Попробуйте ещё раз."
+    "videoFailed": "Не удалось создать видео. Попробуйте ещё раз.",
+    "photoNotDownloaded": "не загружено",
+    "photoOfferTitle": "Загрузить больше фонов?",
+    "photoOfferBody": "Это фото загружается вместе с другими ({{count}}, {{size}}) с GitHub Mihrab. Удалить их можно в Настройки → Загрузки."
   }
 }

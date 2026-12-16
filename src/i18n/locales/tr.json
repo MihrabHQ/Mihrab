@@ -2379,7 +2379,14 @@
     "stoppedAt": "%{{pct}} iken durdu · korundu",
     "timeLeftUnderMinute": "Bir dakikadan az kaldı",
     "timeLeftMinutes": "Yaklaşık {{minutes}} dk kaldı",
-    "timeLeftHours": "Yaklaşık {{hours}} sa kaldı"
+    "timeLeftHours": "Yaklaşık {{hours}} sa kaldı",
+    "backgroundsTitle": "Kart arka planları",
+    "backgroundsExtended": "Daha fazla kart arka planı",
+    "backgroundsFull": "Tüm kart arka planları",
+    "backgroundsPhotos": "{{count}} fotoğraf",
+    "backgroundsProgress": "{{total}} dosyadan {{done}}",
+    "backgroundsFooter": "Oluşturduğunuz kartlar için fotoğraflar. Birkaçı uygulamayla gelir; bunlar Mihrab’ın kendi GitHub’ından indirilir.",
+    "backgroundsStopped": "Bağlantı koptuğu için indirme durdu. Yeniden çevrimiçi olduğunuzda devam edin."
   },
   "dataStats": {
     "title": "Veri istatistikleri",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "Video çiziliyor… {{done}}/{{of}}",
     "videoEncoding": "Video hazırlanıyor… %{{percent}}",
     "videoSaved": "Filmler › Mihrab içine kaydedildi",
-    "videoFailed": "Video oluşturulamadı. Tekrar deneyin."
+    "videoFailed": "Video oluşturulamadı. Tekrar deneyin.",
+    "photoNotDownloaded": "indirilmedi",
+    "photoOfferTitle": "Daha fazla arka plan indirilsin mi?",
+    "photoOfferBody": "Bu fotoğraf {{count}} fotoğrafla birlikte ({{size}}) Mihrab’ın kendi GitHub’ından indirilir. Ayarlar → İndirilenler’den silebilirsiniz."
   }
 }

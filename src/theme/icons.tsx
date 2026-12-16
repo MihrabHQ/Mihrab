@@ -624,3 +624,19 @@ export function CloseIcon({ size = 24, color }: { size?: number; color?: ColorVa
     </Svg>
   );
 }
+
+/** A cloud with a down arrow: "downloads first" (the card editor's photo picker). */
+export function CloudDownloadIcon({ size = 24, color }: { size?: number; color?: ColorValue }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M7 17.5H6.5a4 4 0 0 1-.6-7.96A6 6 0 0 1 17.6 8.1 4.5 4.5 0 0 1 17.5 17.5H17"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path d="M12 12v8m-3-3l3 3 3-3" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}

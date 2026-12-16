@@ -2380,7 +2380,14 @@
     "stoppedAt": "Se detuvo al {{pct}} % · conservado",
     "timeLeftUnderMinute": "Queda menos de un minuto",
     "timeLeftMinutes": "Quedan unos {{minutes}} min",
-    "timeLeftHours": "Quedan unas {{hours}} h"
+    "timeLeftHours": "Quedan unas {{hours}} h",
+    "backgroundsTitle": "Fondos de tarjetas",
+    "backgroundsExtended": "Más fondos de tarjetas",
+    "backgroundsFull": "Todos los fondos de tarjetas",
+    "backgroundsPhotos": "{{count}} fotos",
+    "backgroundsProgress": "{{done}} de {{total}} archivos",
+    "backgroundsFooter": "Fotos para las tarjetas que creas. Algunas vienen con la app; estas se descargan del GitHub de Mihrab.",
+    "backgroundsStopped": "La descarga se detuvo: se perdió la conexión. Continúa cuando vuelvas a estar en línea."
   },
   "dataStats": {
     "title": "Estadísticas de datos",
@@ -3983,6 +3990,9 @@
     "videoDrawing": "Dibujando el vídeo… {{done}}/{{of}}",
     "videoEncoding": "Creando el vídeo… {{percent}} %",
     "videoSaved": "Guardado en Películas › Mihrab",
-    "videoFailed": "No se pudo crear el vídeo. Inténtalo de nuevo."
+    "videoFailed": "No se pudo crear el vídeo. Inténtalo de nuevo.",
+    "photoNotDownloaded": "sin descargar",
+    "photoOfferTitle": "¿Descargar más fondos?",
+    "photoOfferBody": "Esta foto viene con otras {{count}} ({{size}}), descargadas del GitHub de Mihrab. Puedes borrarlas en Ajustes → Descargas."
   }
 }

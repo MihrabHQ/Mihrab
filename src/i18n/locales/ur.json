@@ -2379,7 +2379,14 @@
     "stoppedAt": "{{pct}}٪ پر رک گیا · محفوظ",
     "timeLeftUnderMinute": "ایک منٹ سے کم باقی",
     "timeLeftMinutes": "تقریباً {{minutes}} منٹ باقی",
-    "timeLeftHours": "تقریباً {{hours}} گھنٹے باقی"
+    "timeLeftHours": "تقریباً {{hours}} گھنٹے باقی",
+    "backgroundsTitle": "کارڈ کے پس منظر",
+    "backgroundsExtended": "مزید کارڈ پس منظر",
+    "backgroundsFull": "تمام کارڈ پس منظر",
+    "backgroundsPhotos": "{{count}} تصاویر",
+    "backgroundsProgress": "{{total}} میں سے {{done}} فائلیں",
+    "backgroundsFooter": "آپ کے بنائے کارڈوں کے لیے تصاویر۔ کچھ ایپ کے ساتھ آتی ہیں؛ یہ محراب کے اپنے GitHub سے ڈاؤن لوڈ ہوتی ہیں۔",
+    "backgroundsStopped": "کنکشن ٹوٹنے سے ڈاؤن لوڈ رک گیا۔ دوبارہ آن لائن ہونے پر جاری رکھیں۔"
   },
   "dataStats": {
     "title": "ڈیٹا شماریات",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "ویڈیو بنائی جا رہی ہے… {{done}}/{{of}}",
     "videoEncoding": "ویڈیو تیار ہو رہی ہے… {{percent}}٪",
     "videoSaved": "موویز › Mihrab میں محفوظ",
-    "videoFailed": "ویڈیو نہیں بن سکی۔ دوبارہ کوشش کریں۔"
+    "videoFailed": "ویڈیو نہیں بن سکی۔ دوبارہ کوشش کریں۔",
+    "photoNotDownloaded": "ڈاؤن لوڈ نہیں ہوئی",
+    "photoOfferTitle": "مزید پس منظر ڈاؤن لوڈ کریں؟",
+    "photoOfferBody": "یہ تصویر {{count}} دیگر تصاویر ({{size}}) کے ساتھ محراب کے اپنے GitHub سے ڈاؤن لوڈ ہوگی۔ انہیں ترتیبات ← ڈاؤن لوڈز میں حذف کر سکتے ہیں۔"
   }
 }

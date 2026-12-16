@@ -91,6 +91,9 @@ import {
 } from '../quran/riwayahData';
 import { RIWAYAT } from '../quran/riwayat';
 import { TYPE } from '../theme/typography';
+import { DAILY_CARDS } from '../config/features';
+import { BackgroundDownloadsSection, BACKGROUND_ITEMS } from '../daily/BackgroundDownloadsSection';
+import { backgroundStore } from '../daily/backgroundStoreDevice';
 
 type ReciterUsage = {
   reciterId: string;
@@ -137,6 +140,8 @@ export function QuranDownloadsContent() {
   });
   const [audio, setAudio] = useState<ReciterUsage[]>([]);
   const [riwayahBytes, setRiwayahBytes] = useState(0);
+  /** Downloaded card backgrounds (Extended and Full; Standard is in the app). */
+  const [backgroundBytes, setBackgroundBytes] = useState(0);
   /** The phone's own total and free space, for the storage bar. */
   const [device, setDevice] = useState<DeviceStorage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -151,6 +156,9 @@ export function QuranDownloadsContent() {
       // section below able to answer synchronously while it renders.
       await hydrateRiwayahData();
       setDevice(await deviceStorage());
+      if (DAILY_CARDS) {
+        setBackgroundBytes((await backgroundStore.status(BACKGROUND_ITEMS, 'full')).presentBytes);
+      }
       setRiwayahBytes(
         RIWAYAT.reduce(
           (sum, r) => sum + (riwayahProvenance(r.id)?.bytes ?? 0),
@@ -300,6 +308,7 @@ export function QuranDownloadsContent() {
     wordStudy.bytes +
     reciteBytes +
     riwayahBytes +
+    backgroundBytes +
     hadithBytes(hadithPacks) +
     audio.reduce((s, a) => s + a.bytes, 0);
 
@@ -638,6 +647,8 @@ export function QuranDownloadsContent() {
       <RiwayahDownloadSection onChanged={onRiwayahChanged} />
 
       <HadithDownloadsSection />
+
+      {DAILY_CARDS ? <BackgroundDownloadsSection onChanged={onRiwayahChanged} /> : null}
 
       <ConfirmModal
         visible={pendingDelete != null}

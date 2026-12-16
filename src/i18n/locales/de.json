@@ -2379,7 +2379,14 @@
     "stoppedAt": "Bei {{pct}} % gestoppt · erhalten",
     "timeLeftUnderMinute": "Weniger als eine Minute übrig",
     "timeLeftMinutes": "Noch etwa {{minutes}} Min.",
-    "timeLeftHours": "Noch etwa {{hours}} Std."
+    "timeLeftHours": "Noch etwa {{hours}} Std.",
+    "backgroundsTitle": "Kartenhintergründe",
+    "backgroundsExtended": "Weitere Kartenhintergründe",
+    "backgroundsFull": "Alle Kartenhintergründe",
+    "backgroundsPhotos": "{{count}} Fotos",
+    "backgroundsProgress": "{{done}} von {{total}} Dateien",
+    "backgroundsFooter": "Fotos für die Karten, die du erstellst. Einige sind in der App enthalten; diese werden von Mihrabs eigenem GitHub geladen.",
+    "backgroundsStopped": "Der Download wurde angehalten: Die Verbindung ist abgebrochen. Fahre fort, sobald du wieder online bist."
   },
   "dataStats": {
     "title": "Datenstatistik",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "Video wird gezeichnet… {{done}}/{{of}}",
     "videoEncoding": "Video wird erstellt… {{percent}} %",
     "videoSaved": "In Filme › Mihrab gespeichert",
-    "videoFailed": "Das Video konnte nicht erstellt werden. Versuche es erneut."
+    "videoFailed": "Das Video konnte nicht erstellt werden. Versuche es erneut.",
+    "photoNotDownloaded": "nicht geladen",
+    "photoOfferTitle": "Weitere Hintergründe laden?",
+    "photoOfferBody": "Dieses Foto kommt mit {{count}} weiteren ({{size}}), geladen von Mihrabs eigenem GitHub. Du kannst sie unter Einstellungen → Downloads löschen."
   }
 }

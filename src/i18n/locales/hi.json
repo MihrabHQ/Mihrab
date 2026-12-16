@@ -2379,7 +2379,14 @@
     "stoppedAt": "{{pct}}% पर रुका · सुरक्षित",
     "timeLeftUnderMinute": "एक मिनट से कम बाकी",
     "timeLeftMinutes": "लगभग {{minutes}} मिनट बाकी",
-    "timeLeftHours": "लगभग {{hours}} घंटे बाकी"
+    "timeLeftHours": "लगभग {{hours}} घंटे बाकी",
+    "backgroundsTitle": "कार्ड की पृष्ठभूमियाँ",
+    "backgroundsExtended": "और कार्ड पृष्ठभूमियाँ",
+    "backgroundsFull": "सभी कार्ड पृष्ठभूमियाँ",
+    "backgroundsPhotos": "{{count}} तस्वीरें",
+    "backgroundsProgress": "{{total}} में से {{done}} फ़ाइलें",
+    "backgroundsFooter": "आपके बनाए कार्डों के लिए तस्वीरें। कुछ ऐप के साथ आती हैं; ये मिहराब के अपने GitHub से डाउनलोड होती हैं।",
+    "backgroundsStopped": "कनेक्शन टूटने से डाउनलोड रुक गया। फिर से ऑनलाइन होने पर जारी रखें।"
   },
   "dataStats": {
     "title": "डेटा आँकड़े",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "वीडियो बन रहा है… {{done}}/{{of}}",
     "videoEncoding": "वीडियो तैयार हो रहा है… {{percent}}%",
     "videoSaved": "मूवीज़ › Mihrab में सहेजा गया",
-    "videoFailed": "वीडियो नहीं बन सका। फिर से कोशिश करें।"
+    "videoFailed": "वीडियो नहीं बन सका। फिर से कोशिश करें।",
+    "photoNotDownloaded": "डाउनलोड नहीं हुई",
+    "photoOfferTitle": "और पृष्ठभूमियाँ डाउनलोड करें?",
+    "photoOfferBody": "यह तस्वीर {{count}} और तस्वीरों ({{size}}) के साथ मिहराब के अपने GitHub से डाउनलोड होगी। इन्हें सेटिंग्स → डाउनलोड में हटा सकते हैं।"
   }
 }

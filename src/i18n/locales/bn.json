@@ -2379,7 +2379,14 @@
     "stoppedAt": "{{pct}}%-এ থেমেছে · রাখা হয়েছে",
     "timeLeftUnderMinute": "এক মিনিটেরও কম বাকি",
     "timeLeftMinutes": "প্রায় {{minutes}} মিনিট বাকি",
-    "timeLeftHours": "প্রায় {{hours}} ঘণ্টা বাকি"
+    "timeLeftHours": "প্রায় {{hours}} ঘণ্টা বাকি",
+    "backgroundsTitle": "কার্ডের পটভূমি",
+    "backgroundsExtended": "আরও কার্ডের পটভূমি",
+    "backgroundsFull": "সব কার্ডের পটভূমি",
+    "backgroundsPhotos": "{{count}}টি ছবি",
+    "backgroundsProgress": "{{total}}টির মধ্যে {{done}}টি ফাইল",
+    "backgroundsFooter": "আপনার তৈরি কার্ডের জন্য ছবি। কয়েকটি অ্যাপের সঙ্গেই আসে; এগুলো মিহরাবের নিজস্ব GitHub থেকে ডাউনলোড হয়।",
+    "backgroundsStopped": "সংযোগ বিচ্ছিন্ন হওয়ায় ডাউনলোড থেমে গেছে। আবার অনলাইনে এলে চালিয়ে যান।"
   },
   "dataStats": {
     "title": "ডেটা পরিসংখ্যান",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "ভিডিও আঁকা হচ্ছে… {{done}}/{{of}}",
     "videoEncoding": "ভিডিও তৈরি হচ্ছে… {{percent}}%",
     "videoSaved": "মুভি › Mihrab-এ সংরক্ষিত",
-    "videoFailed": "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।"
+    "videoFailed": "ভিডিও তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+    "photoNotDownloaded": "ডাউনলোড করা হয়নি",
+    "photoOfferTitle": "আরও পটভূমি ডাউনলোড করবেন?",
+    "photoOfferBody": "এই ছবির সঙ্গে আরও {{count}}টি ছবি ({{size}}) মিহরাবের নিজস্ব GitHub থেকে ডাউনলোড হবে। সেটিংস → ডাউনলোড থেকে মুছতে পারবেন।"
   }
 }

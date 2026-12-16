@@ -2383,7 +2383,14 @@
     "stoppedAt": "توقّف عند {{pct}}٪ · محفوظ",
     "timeLeftUnderMinute": "بقي أقل من دقيقة",
     "timeLeftMinutes": "بقي نحو {{minutes}} د",
-    "timeLeftHours": "بقي نحو {{hours}} س"
+    "timeLeftHours": "بقي نحو {{hours}} س",
+    "backgroundsTitle": "خلفيات البطاقات",
+    "backgroundsExtended": "مزيد من خلفيات البطاقات",
+    "backgroundsFull": "كل خلفيات البطاقات",
+    "backgroundsPhotos": "{{count}} صورة",
+    "backgroundsProgress": "{{done}} من {{total}} ملفًا",
+    "backgroundsFooter": "صور للبطاقات التي تصنعها. بعضها مضمّن في التطبيق، وهذه تُنزَّل من صفحة محراب على GitHub.",
+    "backgroundsStopped": "توقف التنزيل لانقطاع الاتصال. تابِع عند عودة الاتصال."
   },
   "dataStats": {
     "title": "إحصائيات البيانات",
@@ -4038,6 +4045,9 @@
     "videoDrawing": "جارٍ رسم الفيديو… {{done}}/{{of}}",
     "videoEncoding": "جارٍ إنشاء الفيديو… {{percent}}٪",
     "videoSaved": "حُفظ في الأفلام › Mihrab",
-    "videoFailed": "تعذّر إنشاء الفيديو. حاول مجددًا."
+    "videoFailed": "تعذّر إنشاء الفيديو. حاول مجددًا.",
+    "photoNotDownloaded": "غير منزَّلة",
+    "photoOfferTitle": "تنزيل مزيد من الخلفيات؟",
+    "photoOfferBody": "تأتي هذه الصورة مع {{count}} صورة أخرى ({{size}})، تُنزَّل من صفحة محراب على GitHub. يمكنك حذفها من الإعدادات ← التنزيلات."
   }
 }

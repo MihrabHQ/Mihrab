@@ -18,6 +18,7 @@
  * through MediaStore, which needs no permission. On iOS the share sheet's
  * "Save Image" is the save (add-only Photos access, §7).
  */
+import { toCardBackground, type AnyBackground } from '../photoBackgrounds';
 import React, { useEffect, useRef, useState } from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -25,7 +26,6 @@ import Share from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
 
 import { CARD_FORMATS, type CardFormat } from '../constants';
-import type { GeneratedBackground } from '../generated';
 import type { CardStyle } from '../types';
 import { CardView, type CardContent, type CardType } from './CardView';
 import { useCardTone } from './useCardTone';
@@ -34,7 +34,7 @@ export type ExportJob = {
   pages: CardContent[];
   format: CardFormat;
   style: CardStyle;
-  bg: GeneratedBackground;
+  bg: AnyBackground;
   dim: number;
   blur: number;
   tone: number | 'auto';
@@ -116,7 +116,7 @@ function ExportPage({ job, index, onCaptured, onFailed }: { job: ExportJob; inde
         width={w}
         height={h}
         exportWidth={fmt.w}
-        background={{ kind: 'generated', bg: job.bg }}
+        background={toCardBackground(job.bg)}
         dim={job.dim}
         blur={job.blur}
         tone={tone.choice?.tone ?? 1}

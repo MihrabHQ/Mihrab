@@ -2379,7 +2379,14 @@
     "stoppedAt": "Stannade vid {{pct}} % · sparat",
     "timeLeftUnderMinute": "Mindre än en minut kvar",
     "timeLeftMinutes": "Cirka {{minutes}} min kvar",
-    "timeLeftHours": "Cirka {{hours}} tim kvar"
+    "timeLeftHours": "Cirka {{hours}} tim kvar",
+    "backgroundsTitle": "Bakgrunder för kort",
+    "backgroundsExtended": "Fler bakgrunder för kort",
+    "backgroundsFull": "Alla bakgrunder för kort",
+    "backgroundsPhotos": "{{count}} foton",
+    "backgroundsProgress": "{{done}} av {{total}} filer",
+    "backgroundsFooter": "Foton till korten du gör. Några följer med appen; de här laddas ner från Mihrabs eget GitHub.",
+    "backgroundsStopped": "Nedladdningen avbröts: anslutningen försvann. Fortsätt när du är uppkopplad igen."
   },
   "dataStats": {
     "title": "Datastatistik",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "Ritar videon… {{done}}/{{of}}",
     "videoEncoding": "Skapar videon… {{percent}} %",
     "videoSaved": "Sparad i Filmer › Mihrab",
-    "videoFailed": "Videon kunde inte skapas. Försök igen."
+    "videoFailed": "Videon kunde inte skapas. Försök igen.",
+    "photoNotDownloaded": "inte nedladdad",
+    "photoOfferTitle": "Ladda ner fler bakgrunder?",
+    "photoOfferBody": "Fotot kommer med {{count}} andra ({{size}}), nedladdade från Mihrabs eget GitHub. Du kan ta bort dem under Inställningar → Nedladdningar."
   }
 }

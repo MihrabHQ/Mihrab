@@ -2379,7 +2379,14 @@
     "stoppedAt": "在 {{pct}}% 停止 · 已保留",
     "timeLeftUnderMinute": "剩余不到 1 分钟",
     "timeLeftMinutes": "剩余约 {{minutes}} 分钟",
-    "timeLeftHours": "剩余约 {{hours}} 小时"
+    "timeLeftHours": "剩余约 {{hours}} 小时",
+    "backgroundsTitle": "卡片背景",
+    "backgroundsExtended": "更多卡片背景",
+    "backgroundsFull": "全部卡片背景",
+    "backgroundsPhotos": "{{count}} 张照片",
+    "backgroundsProgress": "{{done}}/{{total}} 个文件",
+    "backgroundsFooter": "用于您制作的卡片的照片。部分随应用提供；这些从 Mihrab 自己的 GitHub 下载。",
+    "backgroundsStopped": "连接中断，下载已停止。恢复联网后可继续。"
   },
   "dataStats": {
     "title": "数据统计",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "正在绘制视频… {{done}}/{{of}}",
     "videoEncoding": "正在生成视频… {{percent}}%",
     "videoSaved": "已保存到 影片 › Mihrab",
-    "videoFailed": "无法生成视频，请重试。"
+    "videoFailed": "无法生成视频，请重试。",
+    "photoNotDownloaded": "未下载",
+    "photoOfferTitle": "下载更多背景？",
+    "photoOfferBody": "此照片与另外 {{count}} 张（{{size}}）一起从 Mihrab 自己的 GitHub 下载。可在 设置 → 下载 中删除。"
   }
 }

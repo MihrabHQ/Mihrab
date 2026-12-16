@@ -31,7 +31,7 @@
  * shown until they exist.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
@@ -63,6 +63,13 @@ import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, t
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
+import { ConfirmModal } from '../../components/ConfirmModal';
+import { CloudDownloadIcon } from '../../theme/icons';
+import { formatBytes } from '../../quran/downloadsUi';
+import { PHOTOS, findPhoto, isBundled, photoBackground, photoThumb, photosIn, toCardBackground, type AnyBackground, type PhotoItem } from '../photoBackgrounds';
+import { backgroundStore } from '../backgroundStoreDevice';
+import { tierFiles } from '../backgroundStore';
+import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
@@ -201,12 +208,56 @@ export function CardEditorScreen({ route }: Props) {
   // From the reader there is no day's area, and no Recommended row (§4.5).
   const hasRecommended = !!subject.daily;
   const [category, setCategory] = useState<BackgroundCategory | 'recommended'>(hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]);
-  const inCategory = (c: BackgroundCategory | 'recommended'): GeneratedBackground[] =>
-    c === 'recommended'
-      ? recommended.flatMap(r => GENERATED_BACKGROUNDS.filter(b => b.category === r))
-      : GENERATED_BACKGROUNDS.filter(b => b.category === c);
+  // Which downloaded photos are on the phone: read again whenever a
+  // background download ends, here or in Settings → Downloads.
+  const bgRun = useBackgroundRun();
+  const [local, setLocal] = useState<Record<string, { portrait: string | null; landscape: string | null }>>({});
+  useEffect(() => {
+    if (bgRun) return;
+    let live = true;
+    void (async () => {
+      const out: Record<string, { portrait: string | null; landscape: string | null }> = {};
+      for (const p of PHOTOS) {
+        if (isBundled(p)) continue;
+        const portrait = await backgroundStore.localPath(p.crops.portrait);
+        const landscape = await backgroundStore.localPath(p.crops.landscape);
+        if (portrait && landscape) out[p.id] = { portrait, landscape };
+      }
+      if (live) setLocal(out);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [bgRun]);
+  // A category's drawn backgrounds first (no bytes, always there), then its photos.
+  type Pick = { id: string; category: BackgroundCategory; generated?: GeneratedBackground; photo?: PhotoItem };
+  const picksIn = (c: BackgroundCategory): Pick[] => [
+    ...GENERATED_BACKGROUNDS.filter(b => b.category === c).map(b => ({ id: b.id, category: c, generated: b })),
+    // In the app first, then downloaded, then what is offered for download.
+    ...photosIn(c)
+      .map(p => ({ id: p.id, category: c, photo: p, rank: isBundled(p) ? 0 : local[p.id] ? 1 : 2 }))
+      .sort((x, y) => x.rank - y.rank),
+  ];
+  const inCategory = (c: BackgroundCategory | 'recommended'): Pick[] => (c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c));
   const [bgId, setBgId] = useState(() => inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
-  const bg = GENERATED_BACKGROUNDS.find(b => b.id === bgId) ?? GENERATED_BACKGROUNDS[0];
+  const onPhone = (p: PhotoItem) => isBundled(p) || local[p.id] != null;
+  const photo = findPhoto(bgId);
+  const bg: AnyBackground =
+    (photo ? photoBackground(photo, fmt, local[photo.id] ?? null) : null) ??
+    GENERATED_BACKGROUNDS.find(b => b.id === bgId) ??
+    GENERATED_BACKGROUNDS[0];
+  // A photo not on the phone is offered for download (§12.7 step 4), and
+  // chosen once it arrives.
+  const [offer, setOffer] = useState<PhotoItem | null>(null);
+  const [awaited, setAwaited] = useState<string | null>(null);
+  useEffect(() => {
+    if (awaited && local[awaited]) {
+      setBgId(awaited);
+      setAwaited(null);
+    }
+  }, [awaited, local]);
+  const offerTier = offer ? (offer.tier === 'full' ? 'full' : 'extended') : 'extended';
+  const offerFiles = offer ? tierFiles(PHOTOS, offerTier) : [];
 
   // ── Readability (§5) ────────────────────────────────────────────────
   const paper = choices.style === 'paper';
@@ -238,7 +289,7 @@ export function CardEditorScreen({ route }: Props) {
       style: choices.style,
       bg,
       dim: choices.dim,
-      blur: choices.blur,
+      blur: bg.kind === 'photo' ? choices.blur : 0,
       tone: choices.tone,
       type: fit.result.type,
       accent,
@@ -310,7 +361,7 @@ export function CardEditorScreen({ route }: Props) {
         style: choices.style,
         bg,
         dim: choices.dim,
-        blur: choices.blur,
+        blur: bg.kind === 'photo' ? choices.blur : 0,
         tone: tone?.tone ?? 1,
         inks: toned.inks,
         shadow: tone?.shadow,
@@ -365,9 +416,9 @@ export function CardEditorScreen({ route }: Props) {
           width={layout.w}
           height={layout.h}
           exportWidth={fmt.w}
-          background={{ kind: 'generated', bg }}
+          background={toCardBackground(bg)}
           dim={choices.dim}
-          blur={0}
+          blur={bg.kind === 'photo' ? choices.blur : 0}
           tone={tone?.tone ?? 1}
           inks={toned.inks}
           shadow={tone?.shadow}
@@ -459,19 +510,33 @@ export function CardEditorScreen({ route }: Props) {
         {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {inCategory(category).map(b => (
-          <Pressable
-            key={b.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected: b.id === bgId }}
-            accessibilityLabel={`${t(`dailyCard.cat${b.category[0].toUpperCase()}${b.category.slice(1)}`)} ${b.id}`}
-            onPress={() => setBgId(b.id)}
-            style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
-          >
-            {/* The drawing is absolutely placed, so the button is given its size. */}
-            <GeneratedBackgroundView bg={b} width={44} height={78} />
-          </Pressable>
-        ))}
+        {inCategory(category).map(b => {
+          const missing = b.photo != null && !onPhone(b.photo);
+          return (
+            <Pressable
+              key={b.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: b.id === bgId }}
+              accessibilityLabel={`${t(`dailyCard.cat${b.category[0].toUpperCase()}${b.category.slice(1)}`)} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
+              onPress={() => (missing && b.photo ? setOffer(b.photo) : setBgId(b.id))}
+              style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
+            >
+              {/* The drawing is absolutely placed, so the button is given its size. */}
+              {b.generated ? (
+                <GeneratedBackgroundView bg={b.generated} width={44} height={78} />
+              ) : (
+                <View style={styles.photoThumb}>
+                  <Image source={photoThumb(b.id)} style={[styles.photoThumb, missing ? styles.photoMissing : null]} resizeMode="cover" />
+                  {missing ? (
+                    <View style={styles.cloud}>
+                      <CloudDownloadIcon size={18} color="#FFFFFF" />
+                    </View>
+                  ) : null}
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
       </ScrollView>
       </>
       )}
@@ -514,9 +579,12 @@ export function CardEditorScreen({ route }: Props) {
         rtl={rtl}
         accessibilityLabel={t('dailyCard.blur')}
         colors={c}
-        disabled
+        // A drawn background is already smooth: blur is for photos.
+        disabled={paper || bg.kind !== 'photo'}
       />
-      <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.blurPhotosOnly')}</Text>
+      {bg.kind !== 'photo' && !paper ? (
+        <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.blurPhotosOnly')}</Text>
+      ) : null}
 
       <View style={styles.between}>
         {label('dailyCard.translation')}
@@ -545,6 +613,25 @@ export function CardEditorScreen({ route }: Props) {
       {/* The export is laid out here, behind the opaque editor: drawn at its full size, never seen. */}
       {job ? <CardExportStage job={job} onDone={onExported} /> : null}
       {videoJob ? <CardVideoStage job={videoJob} onStep={onVideoStep} onDone={onVideoDone} /> : null}
+      <ConfirmModal
+        visible={offer != null}
+        title={t('dailyCard.photoOfferTitle')}
+        message={t('dailyCard.photoOfferBody', {
+          count: offerFiles.length / 2 - 1,
+          size: formatBytes(offerFiles.reduce((n, f) => n + f.bytes, 0)),
+        })}
+        confirmLabel={t('quran.listenDownloadStart', 'Download')}
+        cancelLabel={t('common.cancel', 'Cancel')}
+        onCancel={() => setOffer(null)}
+        onConfirm={() => {
+          const p = offer;
+          setOffer(null);
+          if (p) {
+            setAwaited(p.id);
+            startBackgroundTier(offerTier);
+          }
+        }}
+      />
       <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null]}>
       {wide ? (
         <>
@@ -576,6 +663,9 @@ const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1 },
   thumb: { width: 48, height: 82, borderWidth: 2, borderRadius: 6, overflow: 'hidden' },
+  photoThumb: { width: 44, height: 78 },
+  photoMissing: { opacity: 0.5 },
+  cloud: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   pager: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   action: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20 },
 });

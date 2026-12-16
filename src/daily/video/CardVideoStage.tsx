@@ -16,6 +16,7 @@
  * wrapper without one stretched to the stage's width and put a word at
  * its far end, off the frame (the encoder spike's first iOS run).
  */
+import { toCardBackground, type AnyBackground } from '../photoBackgrounds';
 import React, { useEffect, useRef, useState } from 'react';
 import { PixelRatio, Platform, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -25,7 +26,6 @@ import { captureRef } from 'react-native-view-shot';
 import NativeMihrabCardVideo from '../../native/specs/NativeMihrabCardVideo';
 import { countedWordIndices } from '../../quran/audio/countedWords';
 import { CARD_FORMATS, type CardFormat } from '../constants';
-import type { GeneratedBackground } from '../generated';
 import type { CardStyle } from '../types';
 import { exportLayout } from '../card/CardExport';
 import { CardView, type CardContent, type CardType, type CardWord } from '../card/CardView';
@@ -40,7 +40,7 @@ export type VideoJob = {
   screens: CardContent[];
   format: CardFormat;
   style: CardStyle;
-  bg: GeneratedBackground;
+  bg: AnyBackground;
   dim: number;
   blur: number;
   tone: number;
@@ -180,7 +180,7 @@ export function CardVideoStage({ job, onStep, onDone }: { job: VideoJob; onStep:
     width: w,
     height: h,
     exportWidth: fmt.w,
-    background: { kind: 'generated' as const, bg: job.bg },
+    background: toCardBackground(job.bg),
     dim: job.dim,
     blur: job.blur,
     tone: job.tone,

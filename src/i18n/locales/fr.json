@@ -2380,7 +2380,14 @@
     "stoppedAt": "Arrêté à {{pct}} % · conservé",
     "timeLeftUnderMinute": "Moins d’une minute restante",
     "timeLeftMinutes": "Environ {{minutes}} min restantes",
-    "timeLeftHours": "Environ {{hours}} h restantes"
+    "timeLeftHours": "Environ {{hours}} h restantes",
+    "backgroundsTitle": "Arrière-plans des cartes",
+    "backgroundsExtended": "Plus d’arrière-plans de cartes",
+    "backgroundsFull": "Tous les arrière-plans de cartes",
+    "backgroundsPhotos": "{{count}} photos",
+    "backgroundsProgress": "{{done}} fichiers sur {{total}}",
+    "backgroundsFooter": "Des photos pour les cartes que vous créez. Quelques-unes sont incluses dans l’app ; celles-ci sont téléchargées depuis le GitHub de Mihrab.",
+    "backgroundsStopped": "Le téléchargement s’est arrêté : la connexion a été perdue. Reprenez une fois de nouveau en ligne."
   },
   "dataStats": {
     "title": "Statistiques des données",
@@ -3983,6 +3990,9 @@
     "videoDrawing": "Dessin de la vidéo… {{done}}/{{of}}",
     "videoEncoding": "Création de la vidéo… {{percent}} %",
     "videoSaved": "Enregistré dans Films › Mihrab",
-    "videoFailed": "Impossible de créer la vidéo. Réessayez."
+    "videoFailed": "Impossible de créer la vidéo. Réessayez.",
+    "photoNotDownloaded": "non téléchargée",
+    "photoOfferTitle": "Télécharger plus d’arrière-plans ?",
+    "photoOfferBody": "Cette photo est livrée avec {{count}} autres ({{size}}), téléchargées depuis le GitHub de Mihrab. Vous pouvez les supprimer dans Réglages → Téléchargements."
   }
 }

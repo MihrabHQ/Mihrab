@@ -2379,7 +2379,14 @@
     "stoppedAt": "Berhenti di {{pct}}% · tersimpan",
     "timeLeftUnderMinute": "Kurang dari satu menit lagi",
     "timeLeftMinutes": "Sekitar {{minutes}} mnt lagi",
-    "timeLeftHours": "Sekitar {{hours}} jam lagi"
+    "timeLeftHours": "Sekitar {{hours}} jam lagi",
+    "backgroundsTitle": "Latar kartu",
+    "backgroundsExtended": "Lebih banyak latar kartu",
+    "backgroundsFull": "Semua latar kartu",
+    "backgroundsPhotos": "{{count}} foto",
+    "backgroundsProgress": "{{done}} dari {{total}} berkas",
+    "backgroundsFooter": "Foto untuk kartu yang Anda buat. Beberapa sudah ada di aplikasi; yang ini diunduh dari GitHub milik Mihrab.",
+    "backgroundsStopped": "Unduhan berhenti karena koneksi terputus. Lanjutkan setelah kembali online."
   },
   "dataStats": {
     "title": "Statistik data",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "Menggambar video… {{done}}/{{of}}",
     "videoEncoding": "Membuat video… {{percent}}%",
     "videoSaved": "Disimpan di Film › Mihrab",
-    "videoFailed": "Video tidak dapat dibuat. Coba lagi."
+    "videoFailed": "Video tidak dapat dibuat. Coba lagi.",
+    "photoNotDownloaded": "belum diunduh",
+    "photoOfferTitle": "Unduh lebih banyak latar?",
+    "photoOfferBody": "Foto ini datang bersama {{count}} foto lain ({{size}}), diunduh dari GitHub milik Mihrab. Anda dapat menghapusnya di Pengaturan → Unduhan."
   }
 }

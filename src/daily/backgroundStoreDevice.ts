@@ -13,7 +13,7 @@ import { Platform } from 'react-native';
 import { mirrorUrl } from '../config/mirrors';
 import { nativeModule } from '../native/nativeModule';
 import NativeSyncFolder from '../native/specs/NativeSyncFolder';
-import { withDownloadDeadline } from '../quran/contentNetwork';
+import { fetchContentOnce, withDownloadDeadline } from '../quran/contentNetwork';
 import { quiet } from '../utils/quiet';
 import { createBackgroundStore } from './backgroundStore';
 
@@ -23,6 +23,27 @@ const ROOT = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/backgrounds`;
 const FILE_DEADLINE = 60_000;
 
 const fs = ReactNativeBlobUtil.fs;
+
+let streamingWorks = true;
+
+/** The fallback transport: the whole file through fetch, written as base64. */
+async function fetchViaRNFetch(url: string, dest: string): Promise<number> {
+  const response = await fetchContentOnce(url, undefined, FILE_DEADLINE);
+  if (!response.ok) return response.status;
+  const blob = await response.blob();
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('background: read failed'));
+    reader.onloadend = () => {
+      const result = String(reader.result ?? '');
+      resolve(result.slice(result.indexOf(',') + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+  await fs.unlink(dest).catch(() => undefined);
+  await fs.writeFile(dest, base64, 'base64');
+  return 200;
+}
 
 export const backgroundStore = createBackgroundStore({
   root: ROOT,
@@ -40,12 +61,24 @@ export const backgroundStore = createBackgroundStore({
     }
   },
   fetchTo: async (url, p) => {
-    const res = await withDownloadDeadline(
-      ReactNativeBlobUtil.config({ path: p, overwrite: true }).fetch('GET', url),
-      FILE_DEADLINE,
-      'background fetch',
-    );
-    return res.info().status;
+    if (streamingWorks) {
+      try {
+        const res = await withDownloadDeadline(
+          ReactNativeBlobUtil.config({ path: p, overwrite: true }).fetch('GET', url),
+          FILE_DEADLINE,
+          'background fetch',
+        );
+        return res.info().status;
+      } catch (e) {
+        // As the audio store learned (audioStore `streamingAudioWorks`):
+        // some networks break the streamed transport ("Download
+        // interrupted.") but not a plain fetch. One failure condemns it for
+        // the session, and this file is tried the other way at once.
+        quiet('daily/backgroundStore', e);
+        streamingWorks = false;
+      }
+    }
+    return fetchViaRNFetch(url, p);
   },
   mv: (a, b) => fs.mv(a, b).then(() => undefined),
   unlink: p => fs.unlink(p),

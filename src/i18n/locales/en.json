@@ -2379,7 +2379,14 @@
     "stoppedAt": "Stopped at {{pct}}% · kept",
     "timeLeftUnderMinute": "Less than a minute left",
     "timeLeftMinutes": "About {{minutes}} min left",
-    "timeLeftHours": "About {{hours}} h left"
+    "timeLeftHours": "About {{hours}} h left",
+    "backgroundsTitle": "Card backgrounds",
+    "backgroundsExtended": "More card backgrounds",
+    "backgroundsFull": "All card backgrounds",
+    "backgroundsPhotos": "{{count}} photos",
+    "backgroundsProgress": "{{done}} of {{total}} files",
+    "backgroundsFooter": "Photos for the cards you make. A few come with the app; these are downloaded from Mihrab’s own GitHub.",
+    "backgroundsStopped": "The download stopped: the connection was lost. Continue when you are back online."
   },
   "dataStats": {
     "title": "Data statistics",
@@ -3980,6 +3987,9 @@
     "videoDrawing": "Drawing the video… {{done}}/{{of}}",
     "videoEncoding": "Making the video… {{percent}}%",
     "videoSaved": "Saved to Movies › Mihrab",
-    "videoFailed": "Couldn’t make the video. Try again."
+    "videoFailed": "Couldn’t make the video. Try again.",
+    "photoNotDownloaded": "not downloaded",
+    "photoOfferTitle": "Download more backgrounds?",
+    "photoOfferBody": "This photo comes with {{count}} others ({{size}}), downloaded from Mihrab’s own GitHub. You can delete them in Settings → Downloads."
   }
 }
