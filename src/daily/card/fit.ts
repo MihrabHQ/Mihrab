@@ -58,6 +58,41 @@ export function growSteps(start: CardType = START_TYPE): CardType[] {
   }));
 }
 
+/**
+ * LINES OF LIKE LENGTH. Words wrap greedily, so a passage can end on one
+ * short word under four full lines. Given each word's width and the row's,
+ * the narrowest row that still takes no more lines than the full one: the
+ * same number of lines, evened out. As a fraction of the row, with a little
+ * slack, since the export lays the same text out at another scale. 1 where
+ * there is one line or nothing to gain.
+ */
+export function balancedWidth(words: readonly number[], row: number): number {
+  if (!(row > 0) || words.length < 2) return 1;
+  const linesAt = (w: number) => {
+    let n = 1;
+    let at = 0;
+    for (const x of words) {
+      if (at > 0 && at + x > w) {
+        n++;
+        at = 0;
+      }
+      at += x;
+    }
+    return n;
+  };
+  const lines = linesAt(row);
+  if (lines < 2) return 1;
+  let lo = Math.max(...words);
+  let hi = row;
+  if (linesAt(lo) === lines) hi = lo;
+  while (hi - lo > 0.5) {
+    const mid = (lo + hi) / 2;
+    if (linesAt(mid) === lines) hi = mid;
+    else lo = mid;
+  }
+  return Math.min(1, (hi + row * 0.02) / row);
+}
+
 /** How much room the text has, in points: the column, and never more than TEXT_BLOCK_MAX of the card. */
 export function textRoom(column: number, cardHeight: number): number {
   return Math.min(column, TEXT_BLOCK_MAX * cardHeight);

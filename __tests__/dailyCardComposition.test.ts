@@ -5,10 +5,10 @@
 import fs from 'fs';
 import path from 'path';
 
-jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Defs: 'Defs', Polygon: 'Polygon', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' }));
+jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Defs: 'Defs', Path: 'Path', Polygon: 'Polygon', RadialGradient: 'RadialGradient', Rect: 'Rect', Stop: 'Stop' }));
 
 import { cardWords } from '../src/daily/card/CardView';
-import { decide, GROW, GROW_FILL, growSteps, START_TYPE, typeSteps } from '../src/daily/card/fit';
+import { balancedWidth, decide, GROW, GROW_FILL, growSteps, START_TYPE, typeSteps } from '../src/daily/card/fit';
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/CardView.tsx'), 'utf8');
 
@@ -68,6 +68,58 @@ describe('larger type for a short text', () => {
 describe('a few short ayat', () => {
   it('are set one to a line, and a long passage is not', () => {
     expect(src).toContain('content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && allWords.length <= AYAH_LINES_WORDS');
-    expect(src).toContain("{ayahLines && x.mark && !last ? <View style={{ width: '100%', height: 0 }} /> : null}");
+    expect(src).toContain("(ayahLines && x.mark && !last) || (leadIn > 0 && i === leadIn - 1)");
+  });
+});
+
+describe('lines of like length', () => {
+  it('keeps the number of lines and evens them out', () => {
+    // Nine words of 100 in a row of 420: greedy sets 4, 4, 1. Evened: 3, 3, 3.
+    const words = Array(9).fill(100);
+    const w = balancedWidth(words, 420) * 420;
+    expect(w).toBeGreaterThanOrEqual(300);
+    expect(w).toBeLessThan(400);
+  });
+
+  it('is the whole row for one line, one word, or nothing to measure', () => {
+    expect(balancedWidth([100, 100], 420)).toBe(1);
+    expect(balancedWidth([100], 420)).toBe(1);
+    expect(balancedWidth([100, 100, 100], 0)).toBe(1);
+  });
+
+  it('never asks for a row narrower than its widest word, or wider than the row', () => {
+    const w = balancedWidth([100, 390, 100, 100], 420);
+    expect(w * 420).toBeGreaterThanOrEqual(390);
+    expect(w).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('the look of a card (Dec 2026)', () => {
+  const editor = fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/CardEditorScreen.tsx'), 'utf8');
+
+  it('opens on a photograph that ships in the app, a calm one, the same one for the same text', () => {
+    expect(editor).toContain('const bundled = PHOTOS.filter(isBundled);');
+    expect(editor).toContain('opening?.id ?? inCategory(category)[0]?.id');
+    expect(editor).toContain('middle(a.busy.portrait) - middle(b.busy.portrait)');
+    expect(editor).not.toMatch(/Math\.random|Date\.now\(\)[^\n]*opening/);
+  });
+
+  it('opens Paper on its cream page', () => {
+    expect(editor).toContain("st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' }");
+    expect(editor).toContain("override === 'paper' && saved.style !== 'paper' ? { tone: 'auto' as const }");
+  });
+
+  it('sets a hadith\'s lead-in smaller than its saying, only where the source marks the saying', () => {
+    expect(src).toContain("allWords.findIndex(x => x.w.includes('«'))");
+    expect(src).toContain('fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize');
+  });
+
+  it('draws the app\'s mark beside its name, and a translation in Latin letters in a serif', () => {
+    expect(src).toContain('<Mark size={u(type.credits * 1.25)} color={color(INK.wordmark)} />');
+    expect(src).toContain('fontFamily: takesSerif(content.translation.text) ? SERIF : undefined');
+  });
+
+  it('gives a pause mark room only while the type has not had to shrink', () => {
+    expect(src).toContain('type.arabic >= START_TYPE.arabic && allWords.some(');
   });
 });

@@ -35,8 +35,8 @@
  * A page of a paged tafsir is a card with no Arabic: `content.arabic` empty.
  */
 import React, { useCallback, useRef } from 'react';
-import { Image, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
-import Svg, { Defs, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Image, Platform, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
+import Svg, { Defs, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
@@ -75,11 +75,18 @@ export type CardContent = {
 };
 
 /** Type sizes in px at the export size (`exportWidth`), from the fitting. */
-export type CardType = { arabic: number; translation: number; tafsir: number; credits: number };
+export type CardType = {
+  arabic: number;
+  translation: number;
+  tafsir: number;
+  credits: number;
+  /** The Arabic's line width as a fraction of the column, from `balancedWidth`: lines of like length. Absent, the column. */
+  wrap?: number;
+};
 
 export type CardBlocks = { arabic: Box | null; translation: Box | null; tafsir: Box | null; credits: Box };
 
-export type CardMeasure = { room: number; used: number; tafsirLines: Line[] | null };
+export type CardMeasure = { room: number; used: number; tafsirLines: Line[] | null; /** The Arabic words' widths and their row's, for `balancedWidth`. */ words?: number[]; row?: number };
 
 export type CardViewProps = {
   /** Layout size in points. */
@@ -125,6 +132,9 @@ export type CardViewProps = {
 };
 
 export type CardWord = { ayah: number; token: number; x: number; y: number; w: number; h: number };
+
+/** A hadith's words before its saying (who reported it): this much of the Arabic's size, and of its ink. */
+const LEAD_IN = { size: 0.72, ink: 0.82 } as const;
 
 /** One ayah to a line for at most this many ayat, of at most this many words in all. */
 const AYAH_LINES_MAX = 4;
@@ -229,6 +239,40 @@ function markFor(ayah: number, faceMark: boolean): { text: string; fontFamily?: 
 
 type Area = { x: number; y: number; w: number; h: number };
 
+/** A translation in Latin or Cyrillic letters is set in the platform's serif: it reads as a quotation, not as the app's own interface. Other scripts keep the system face, which has them. */
+const SERIF = Platform.select({ ios: 'Georgia', default: 'serif' });
+const takesSerif = (text: string) => /[A-Za-z\u00C0-\u024F\u0400-\u04FF]/.test(text.slice(0, 60)) && !/[\u0590-\u08FF]/.test(text.slice(0, 60));
+
+/** The eight-pointed star between two short rules: the app's own motif, where a hairline was. */
+function Ornament({ size, line, color }: { size: number; line: number; color: string }) {
+  const rule = { width: line, height: Math.max(1, size * 0.07), backgroundColor: color };
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', alignSelf: 'center' }}>
+      <View style={rule} />
+      <Svg width={size} height={size} viewBox="0 0 24 24" style={{ marginHorizontal: size * 0.45 }}>
+        <Path d="M6 6 H18 V18 H6 Z" fill="none" stroke={color} strokeWidth={1.5} />
+        <Path d="M6 6 H18 V18 H6 Z" fill="none" stroke={color} strokeWidth={1.5} transform="rotate(45, 12, 12)" />
+      </Svg>
+      <View style={rule} />
+    </View>
+  );
+}
+
+/** The app's mark beside its name: the arch and its star (`MihrabLogoIcon`, theme/icons.tsx). */
+function Mark({ size, color }: { size: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M5 22.5 L5 10.2 Q5 6.5 8.4 4.3 L12 1.5 L15.6 4.3 Q19 6.5 19 10.2 L19 22.5 Z M6.7 21.4 L6.7 10.5 Q6.7 7.4 9.6 5.6 L12 3.7 L14.4 5.6 Q17.3 7.4 17.3 10.5 L17.3 21.4 Z"
+        fillRule="evenodd"
+        fill={color}
+      />
+      <Path d="M9.5 11.2 H14.5 V16.2 H9.5 Z" fill={color} />
+      <Path d="M9.5 11.2 H14.5 V16.2 H9.5 Z" fill={color} transform="rotate(45, 12, 13.7)" />
+    </Svg>
+  );
+}
+
 export function CardView(props: CardViewProps) {
   const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure } = props;
   const type = props.type ?? START_TYPE;
@@ -268,7 +312,13 @@ export function CardView(props: CardViewProps) {
       const wordsIn = n === 0 || (!!row && ws.length >= n && !ws.slice(0, n).some(w => !w));
       if (wordsIn) {
         const tooWide = n > 0 && ws.slice(0, n).some(w => w!.w > row!.w + 1);
-        onMeasure({ room: textRoom(column.h, height), used: tooWide ? Infinity : inner.h, tafsirLines: lines ?? null });
+        onMeasure({
+          room: textRoom(column.h, height),
+          used: tooWide ? Infinity : inner.h,
+          tafsirLines: lines ?? null,
+          words: ws.slice(0, n).map(w => w!.w),
+          row: row?.w,
+        });
       }
     }
     if (!onBlocks || !column || !inner || !foot || !r.credits) return;
@@ -318,6 +368,18 @@ export function CardView(props: CardViewProps) {
   // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
   // passage is a paragraph, and a break after every ayah would cost it lines
   // it needs.
+  // A HADITH'S SAYING LEADS. Its Arabic opens with who reported it — "عن أبي
+  // هريرة رضي الله عنه … قال:" — and the source marks the saying itself with
+  // « ». What comes before the mark is set smaller and quieter, so the
+  // Prophet's ﷺ words are the card's and not a clause at the end of a
+  // sentence. No mark, no change: nothing is guessed.
+  const sayingAt = content.arabic.length === 1 && content.arabic[0].ayah === 0 ? allWords.findIndex(x => x.w.includes('«')) : -1;
+  const leadIn = sayingAt > 0 && sayingAt < allWords.length - 1 ? sayingAt : 0;
+  // A pause mark stands high over its line (the face's own placing): the
+  // rows are given room for it, or it reads as hanging from the row above.
+  // Only while the type is at its start sizes or larger: a passage that has
+  // had to shrink to fit needs its lines more than its marks need the air.
+  const rowHeight = arabicSize * (type.arabic >= START_TYPE.arabic && allWords.some(x => /[\u06D6-\u06DC]/.test(x.w)) ? 2.3 : 2);
   const ayahLines = content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && allWords.length <= AYAH_LINES_WORDS && content.arabic.every(a => a.ayah > 0);
 
   // Each word's rectangle: its place in the row, the row's in the Arabic
@@ -342,14 +404,24 @@ export function CardView(props: CardViewProps) {
   const scrimColor = background.kind === 'generated' ? background.bg.scrim : background.scrim;
   const cx = block.x + block.w / 2;
   const cy = block.y + block.h / 2;
-  // The radius reaches the farthest corner; the full-strength stop circumscribes the block (§4.6).
-  const far = Math.max(
-    Math.hypot(cx * width, cy * height),
-    Math.hypot((1 - cx) * width, cy * height),
-    Math.hypot(cx * width, (1 - cy) * height),
-    Math.hypot((1 - cx) * width, (1 - cy) * height),
+  // The scrim is an ellipse in the block's own proportions: at full strength
+  // over the block (the ellipse through its corners), easing to the card's
+  // farthest corner (§4.6). A circle round a tall block reached the card's
+  // sides at nearly full strength and dimmed the whole picture; the picture
+  // beside and beyond the text is now left more of its own light. Behind
+  // the text it is what §5 measures, unchanged.
+  const ax = Math.max(1, (block.w / 2) * width * Math.SQRT2);
+  const ay = Math.max(1, (block.h / 2) * height * Math.SQRT2);
+  const reach = Math.max(
+    1,
+    ...[
+      [cx * width, cy * height],
+      [(1 - cx) * width, cy * height],
+      [cx * width, (1 - cy) * height],
+      [(1 - cx) * width, (1 - cy) * height],
+    ].map(([dx, dy]) => Math.hypot(dx / ax, dy / ay)),
   );
-  const inner = Math.min(1, Math.hypot((block.w / 2) * width, (block.h / 2) * height) / far);
+  const inner = 1 / reach;
 
   // The picture, at the card's size, placed at (x, y): the whole card, or
   // the Soft Glass panel's window onto it.
@@ -385,7 +457,7 @@ export function CardView(props: CardViewProps) {
       {card && style === 'atmospheric' && dim > 0 ? (
         <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
           <Defs>
-            <RadialGradient id="scrim" cx={cx * width} cy={cy * height} rx={far} ry={far} fx={cx * width} fy={cy * height} gradientUnits="userSpaceOnUse">
+            <RadialGradient id="scrim" cx={cx * width} cy={cy * height} rx={ax * reach} ry={ay * reach} fx={cx * width} fy={cy * height} gradientUnits="userSpaceOnUse">
               <Stop offset={0} stopColor={scrimColor} stopOpacity={dim} />
               <Stop offset={inner} stopColor={scrimColor} stopOpacity={dim} />
               <Stop offset={1} stopColor={scrimColor} stopOpacity={dim * SCRIM_EDGE} />
@@ -455,9 +527,18 @@ export function CardView(props: CardViewProps) {
                 >
                   {surahHeaderGlyph(content.surah)}
                 </Text>
+              ) : content.arabic[0]?.ayah === 0 ? (
+                // A hadith has no surah's name over it: the star stands there.
+                <View style={{ marginBottom: u(20) }}>
+                  <Ornament size={u(32)} line={u(72)} color={color(0.5)} />
+                </View>
               ) : null}
               <View
-                style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' }}
+                style={[
+                  { direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' },
+                  // Lines of like length, where the fitting worked one out (`balancedWidth`).
+                  type.wrap && !ayahLines ? { alignSelf: 'center', width: `${Math.round(type.wrap * 1000) / 10}%` } : null,
+                ]}
                 onLayout={
                   props.onWords || onMeasure
                     ? e => {
@@ -470,7 +551,8 @@ export function CardView(props: CardViewProps) {
                 {allWords.map((x, i) => {
                   const last = i === allWords.length - 1;
                   const m = x.mark ? markFor(x.mark, faceMark) : null;
-                  const ink = i === onlyWord ? props.highlight ?? grey(tone, 1) : color(inks.arabic);
+                  const lead = i < leadIn;
+                  const ink = i === onlyWord ? props.highlight ?? grey(tone, 1) : color(lead ? inks.arabic * LEAD_IN.ink : inks.arabic);
                   return (
                     <React.Fragment key={i}>
                     <Text
@@ -486,13 +568,14 @@ export function CardView(props: CardViewProps) {
                             }
                           : undefined
                       }
-                      style={{ fontFamily: arabicFamily, fontSize: arabicSize, lineHeight: arabicSize * 2, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow }}
+                      style={{ fontFamily: arabicFamily, fontSize: lead ? arabicSize * LEAD_IN.size : arabicSize, lineHeight: rowHeight, paddingVertical: inkRoom, marginVertical: -inkRoom, color: ink, writingDirection: 'rtl', ...shadow }}
                     >
                       {x.w}
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
                       {last ? '' : ' '}
                     </Text>
-                    {ayahLines && x.mark && !last ? <View style={{ width: '100%', height: 0 }} /> : null}
+                    {/* A line ends with an ayah (a few short ayat), and before a hadith's saying. */}
+                    {(ayahLines && x.mark && !last) || (leadIn > 0 && i === leadIn - 1) ? <View style={{ width: '100%', height: 0 }} /> : null}
                     </React.Fragment>
                   );
                 })}
@@ -503,12 +586,15 @@ export function CardView(props: CardViewProps) {
           {content.translation ? (
             <View onLayout={measure('translation')} style={{ marginTop: content.arabic.length ? u(36) : 0, direction: content.translation.rtl ? 'rtl' : 'ltr' }}>
               {content.arabic.length ? (
-                <View style={{ alignSelf: 'center', width: u(48), height: Math.max(1, u(2)), backgroundColor: color(0.35), marginBottom: u(28) }} />
+                <View style={{ marginBottom: u(18) }}>
+                  <Ornament size={u(30)} line={u(60)} color={color(0.5)} />
+                </View>
               ) : null}
               <Text
                 style={{
                   fontSize: u(type.translation),
                   lineHeight: u(type.translation * 1.45),
+                  fontFamily: takesSerif(content.translation.text) ? SERIF : undefined,
                   color: color(inks.translation),
                   textAlign: 'center',
                   writingDirection: content.translation.rtl ? 'rtl' : 'ltr',
@@ -556,7 +642,11 @@ export function CardView(props: CardViewProps) {
               {line}
             </Text>
           ))}
-          <Text style={{ fontSize: u(type.credits), marginTop: u(10), color: color(INK.wordmark), textAlign: 'center', letterSpacing: u(2) }}>Mihrab</Text>
+          {/* The mark and the name, in that order in every language: it is the app's own. */}
+          <View style={{ direction: 'ltr', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: u(10) }}>
+            <Mark size={u(type.credits * 1.25)} color={color(INK.wordmark)} />
+            <Text style={{ fontSize: u(type.credits), marginLeft: u(8), color: color(INK.wordmark), letterSpacing: u(2) }}>Mihrab</Text>{/* rtl-safe: the wordmark is LTR */}
+          </View>
         </View>
       </View>
       </>

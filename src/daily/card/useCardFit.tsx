@@ -19,13 +19,15 @@ import { View } from 'react-native';
 
 import { MAX_PAGES } from '../constants';
 import { CardView, type CardContent, type CardMeasure } from './CardView';
-import { decide, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
+import { balancedWidth, decide, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
 import { GENERATED_BACKGROUNDS } from '../generated';
 
 type Trial = { phase: 'whole' | 'main'; step: number };
 
-type Measured = { key: string; whole: (number | undefined)[]; main: (number | undefined)[]; lines: (Line[] | null | undefined)[]; room: number | null };
-const empty = (key: string): Measured => ({ key, whole: [], main: [], lines: [], room: null });
+/** The Arabic's words and row as a step measured them, for `balancedWidth`: by phase, since page 1 of a paged card is the `main` layout. */
+type Rows = Record<string, { words: number[]; row: number }>;
+type Measured = { key: string; whole: (number | undefined)[]; main: (number | undefined)[]; lines: (Line[] | null | undefined)[]; room: number | null; rows: Rows };
+const empty = (key: string): Measured => ({ key, whole: [], main: [], lines: [], room: null, rows: {} });
 
 export function useCardFit(opts: { width: number; height: number; exportWidth: number; content: CardContent }): {
   result: FitResult | null;
@@ -84,6 +86,9 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
       const cur = prev.key === key ? prev : empty(key);
       if (key !== contentKey) return prev;
       const put = <T,>(arr: T[], v: T) => (arr[t.step] !== undefined ? arr : Object.assign([...arr], { [t.step]: v }));
+      const at = `${t.phase}:${t.step}`;
+      const rows = cur.rows[at] || !m.words?.length || !m.row ? cur.rows : { ...cur.rows, [at]: { words: m.words, row: m.row } };
+      cur.rows = rows;
       return t.phase === 'whole'
         ? { ...cur, room: cur.room ?? m.room, whole: put(cur.whole, m.used as number | undefined), lines: put(cur.lines, m.tafsirLines as Line[] | null | undefined) }
         : { ...cur, room: cur.room ?? m.room, main: put(cur.main, m.used as number | undefined) };
@@ -109,7 +114,18 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
       </View>
     ) : null;
 
-  return { result: outcome === 'measure-more' ? null : outcome, measurer };
+  // The chosen sizes, with the Arabic's lines evened out from what that step measured.
+  const rows = current.rows;
+  const result = useMemo(() => {
+    if (outcome === 'measure-more') return null;
+    if (outcome.kind === 'tooLong') return outcome;
+    const step = steps.indexOf(outcome.type);
+    const measuredAs = rows[`${outcome.kind === 'one' ? 'whole' : 'main'}:${step}`];
+    const wrap = measuredAs ? balancedWidth(measuredAs.words, measuredAs.row) : 1;
+    return wrap < 1 ? { ...outcome, type: { ...outcome.type, wrap } } : outcome;
+  }, [outcome, rows, steps]);
+
+  return { result, measurer };
 }
 
 /** The pages a fit result makes: page 1 the ayat (and translation); the rest the tafsir, one range each. */

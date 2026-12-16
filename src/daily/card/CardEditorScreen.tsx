@@ -114,7 +114,12 @@ function useChoices(openStyle?: CardStyle): [CardChoices, (p: Partial<CardChoice
   const state = useQuranState();
   const [override, setOverride] = useState<CardStyle | undefined>(openStyle);
   const saved = useMemo(() => coerceCardChoices(state.prefs.cardEditor), [state.prefs.cardEditor]);
-  const choices = useMemo(() => (override ? { ...saved, style: override } : saved), [saved, override]);
+  // Paper, asked for by the door that opened the editor, opens on its cream
+  // page: a light tone kept from a photograph would make it the dark one.
+  const choices = useMemo(
+    () => (override ? { ...saved, style: override, ...(override === 'paper' && saved.style !== 'paper' ? { tone: 'auto' as const } : null) } : saved),
+    [saved, override],
+  );
   const set = (p: Partial<CardChoices>) => {
     // Every other change is saved against what is remembered, so opening
     // on Paper and moving the dim does not make Paper the remembered style.
@@ -281,7 +286,34 @@ export function CardEditorScreen({ route }: Props) {
   );
   // From the reader there is no day's area, and no Recommended row (§4.5).
   const hasRecommended = !!subject.daily;
-  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>(hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]);
+  // THE FIRST CARD IS A PHOTOGRAPH. The editor opened on the first drawn
+  // gradient, the plainest thing it has, and most people share what they
+  // are first shown. It opens on one of the photographs that ship in the
+  // app: one that suits the day's area where there is one, and otherwise
+  // the same photograph for the same ayah or hadith each time, so a card
+  // made twice is the same card.
+  const opening = useMemo(() => {
+    const bundled = PHOTOS.filter(isBundled);
+    if (!bundled.length) return null;
+    const key =
+      subject.kind === 'ayah'
+        ? subject.surah * 1000 + subject.from
+        : [...subject.id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+    const themed = bundled.filter(p => recommended.includes(p.category));
+    const all = hasRecommended && themed.length ? themed : bundled;
+    // Of those, the calmer ones: text opens over a picture that is quiet
+    // where the text sits (the middle rows of what §5 measured), and the
+    // busier photographs are a tap away for whoever wants one.
+    const middle = (g: readonly (readonly number[])[]) => g.slice(2, 6).flat().reduce((n, v) => n + v, 0);
+    const calm = [...all].sort((a, b) => middle(a.busy.portrait) - middle(b.busy.portrait));
+    const pool = calm.slice(0, Math.max(1, Math.ceil(calm.length * 0.6)));
+    return pool[key % pool.length];
+    // Once, as the editor opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>(
+    hasRecommended && opening && recommended.includes(opening.category) ? 'recommended' : opening?.category ?? (hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]),
+  );
   // Which downloaded photos are on the phone: read again whenever a
   // background download ends, here or in Settings → Downloads.
   const bgRun = useBackgroundRun();
@@ -313,7 +345,7 @@ export function CardEditorScreen({ route }: Props) {
       .sort((x, y) => x.rank - y.rank),
   ];
   const inCategory = (c: BackgroundCategory | 'recommended'): Pick[] => (c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c));
-  const [bgId, setBgId] = useState(() => inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
+  const [bgId, setBgId] = useState(() => opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
   const onPhone = (p: PhotoItem) => isBundled(p) || local[p.id] != null;
   const photo = findPhoto(bgId);
   const bg: AnyBackground =
@@ -629,7 +661,7 @@ export function CardEditorScreen({ route }: Props) {
       ) : null}
 
       {label('dailyCard.style')}
-      <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices({ style: st }), st))}</View>
+      <View style={styles.row}>{STYLES.map(([st, key]) => chip(choices.style === st, t(key), () => setChoices(st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' } : { style: st }), st))}</View>
       {paper ? <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.paperNoDim')}</Text> : null}
 
       {/* Paper has no picture: no background to choose (its note above says so). */}
