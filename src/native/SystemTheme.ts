@@ -28,6 +28,7 @@ type SystemThemeNative = {
   getColorScheme?: () => string | null;
   isButtonNavigation?: () => boolean | null;
   buttonNavigationHeight?: () => number;
+  openUrlInApp?: (url: string, packageName: string) => boolean;
 };
 
 const native: SystemThemeNative | undefined = (nativeModule(NativeSystemTheme, 'SystemTheme') as SystemThemeNative | undefined);
@@ -131,5 +132,19 @@ export function getResolvedAccentHex(): string | null {
     return null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Android: open an https address in one named app. True when that app took
+ * it; false when it is not on the phone (or this is not Android), and the
+ * caller opens the address the ordinary way.
+ */
+export function openUrlInApp(url: string, packageName: string): boolean {
+  if (Platform.OS !== 'android' || !native?.openUrlInApp) return false;
+  try {
+    return native.openUrlInApp(url, packageName) === true;
+  } catch {
+    return false;
   }
 }

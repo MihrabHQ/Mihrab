@@ -29,6 +29,15 @@ export const MIHRAB_INSTAGRAM = 'https://www.instagram.com/mihrabhq';
 /** The same account, as the Instagram app itself is addressed (polish/openInstagram.ts). */
 export const MIHRAB_INSTAGRAM_APP = 'instagram://user?username=mihrabhq';
 
+/** Android: the Instagram app's package, to hand it the page's own address by name. */
+export const INSTAGRAM_ANDROID_PACKAGE = 'com.instagram.android';
+
+/**
+ * Android: the page as the Instagram app takes it. `/_u/<name>/` is the
+ * form the app opens on the profile; in a browser it lands on the same page.
+ */
+export const MIHRAB_INSTAGRAM_ANDROID = 'https://www.instagram.com/_u/mihrabhq/';
+
 /** The handle, as people know it. */
 export const MIHRAB_INSTAGRAM_HANDLE = '@mihrabhq';
 
