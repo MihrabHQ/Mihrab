@@ -67,12 +67,13 @@ export function BackgroundDownloadsSection({ onChanged }: { onChanged?: () => vo
       const own = tierFiles(BACKGROUND_ITEMS, tier);
       let present = 0;
       let bytes = 0;
-      for (const f of own) {
-        if (await backgroundStore.localPath(f)) {
+      const paths = await backgroundStore.localPaths(own);
+      own.forEach((f, i) => {
+        if (paths[i]) {
           present++;
           bytes += f.bytes;
         }
-      }
+      });
       out[tier] = { present, files: own.length, bytes };
     }
     setHave(out);

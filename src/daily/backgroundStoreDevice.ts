@@ -49,6 +49,7 @@ export const backgroundStore = createBackgroundStore({
   root: ROOT,
   exists: p => fs.exists(p),
   size: async p => Number((await fs.stat(p)).size),
+  list: async p => ((await fs.exists(p)) ? (await fs.lstat(p)).map(e => ({ name: String(e.filename), size: Number(e.size) })) : []),
   sha256: async p => String(await fs.hash(p, 'sha256')).toLowerCase(),
   mkdir: async p => {
     if (!(await fs.exists(p))) await fs.mkdir(p);

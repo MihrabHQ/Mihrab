@@ -14,6 +14,18 @@
  *   - eight failures in a row stop the run (the connection is gone, not
  *     the files), as the audio store does.
  *
+ * Kept quick (2026-12-16, when the photographs left the app and the tiers
+ * became 132 and 378 files):
+ *
+ *   - what is on disk is read with ONE listing of the folder, not two
+ *     calls a file: the editor asked 750 questions of the disk each time
+ *     it opened, and a download began with as many before its first byte;
+ *   - six at a time, not four: a file is a redirect and a few hundred
+ *     kilobytes, so the wait is mostly round trips, which overlap;
+ *   - a file that fails is tried once more at once before it counts: one
+ *     dropped connection in four hundred no longer leaves a tier a file
+ *     short and the row asking to be pressed again.
+ *
  * The tiers are cumulative: Full fetches Extended's files too, and moving up
  * from Extended fetches only what is new. Deleting Full keeps Extended.
  *
@@ -35,6 +47,8 @@ export type StoreDeps = {
   root: string;
   exists(path: string): Promise<boolean>;
   size(path: string): Promise<number>;
+  /** Every file in a folder with its size, in one call; absent, each file is asked about by itself. A folder that is not there is empty. */
+  list?(path: string): Promise<{ name: string; size: number }[]>;
   sha256(path: string): Promise<string>;
   mkdir(path: string): Promise<void>;
   /** Fetch `url` to `path`; resolves the HTTP status. */
@@ -44,7 +58,9 @@ export type StoreDeps = {
   url(file: string): string;
 };
 
-export const POOL = 4;
+export const POOL = 6;
+/** How many times a file is fetched before it counts as failed. */
+export const TRIES = 2;
 export const GIVE_UP_AFTER = 8;
 
 /** The downloaded tiers a tier includes (Standard is in the app). */
@@ -67,16 +83,29 @@ export function createBackgroundStore(deps: StoreDeps) {
   const present = async (f: ManifestCrop) => (await deps.exists(pathOf(f))) && (await deps.size(pathOf(f))) === f.bytes;
   let cancelled = false;
 
+  /** Which of these are in place, by one listing of the folder where the device gives one. */
+  async function presentAmong(files: readonly ManifestCrop[]): Promise<boolean[]> {
+    if (!deps.list) return Promise.all(files.map(present));
+    let sizes: Map<string, number>;
+    try {
+      sizes = new Map((await deps.list(deps.root)).map(e => [e.name, e.size]));
+    } catch {
+      sizes = new Map();
+    }
+    return files.map(f => sizes.get(f.file) === f.bytes);
+  }
+
   async function status(items: readonly ManifestItem[], tier: Tier): Promise<TierStatus> {
     const files = tierFiles(items, tier);
+    const here = await presentAmong(files);
     let n = 0;
     let b = 0;
-    for (const f of files) {
-      if (await present(f)) {
+    files.forEach((f, i) => {
+      if (here[i]) {
         n++;
         b += f.bytes;
       }
-    }
+    });
     return { files: files.length, present: n, bytes: files.reduce((s, f) => s + f.bytes, 0), presentBytes: b };
   }
 
@@ -102,8 +131,8 @@ export function createBackgroundStore(deps: StoreDeps) {
     cancelled = false;
     await deps.mkdir(deps.root);
     const all = tierFiles(items, tier);
-    const todo: ManifestCrop[] = [];
-    for (const f of all) if (!(await present(f))) todo.push(f);
+    const here = await presentAmong(all);
+    const todo = all.filter((_f, i) => !here[i]);
     let done = all.length - todo.length;
     const failed: string[] = [];
     let streak = 0;
@@ -121,7 +150,9 @@ export function createBackgroundStore(deps: StoreDeps) {
           return;
         }
         const f = todo[next++];
-        if (await fetchOne(f)) {
+        let got = false;
+        for (let attempt = 0; attempt < TRIES && !got && !cancelled; attempt++) got = await fetchOne(f);
+        if (got) {
           streak = 0;
           done++;
           onProgress?.(done, all.length);
@@ -146,5 +177,11 @@ export function createBackgroundStore(deps: StoreDeps) {
     return (await present(f)) ? pathOf(f) : null;
   }
 
-  return { status, download, remove, localPath, cancel: () => (cancelled = true) };
+  /** The local files of many crops at once, each or null: one look at the folder. */
+  async function localPaths(files: readonly ManifestCrop[]): Promise<(string | null)[]> {
+    const here = await presentAmong(files);
+    return files.map((f, i) => (here[i] ? pathOf(f) : null));
+  }
+
+  return { status, download, remove, localPath, localPaths, cancel: () => (cancelled = true) };
 }
