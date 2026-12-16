@@ -8,6 +8,19 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.graphics.ColorSpace
+import androidx.media3.common.util.Clock
+import androidx.media3.common.util.GlUtil
+import androidx.media3.datasource.DataSourceBitmapLoader
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.amr.AmrExtractor
+import androidx.media3.extractor.mp3.Mp3Extractor
+import androidx.media3.extractor.ts.AdtsExtractor
+import androidx.media3.transformer.DefaultAssetLoaderFactory
+import androidx.media3.transformer.DefaultDecoderFactory
+import com.google.common.util.concurrent.MoreExecutors
+import java.util.concurrent.Executors
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -233,6 +246,7 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
       // A card is mostly still pictures: 4 Mbps keeps the text sharp, and a
       // 30-second video about 15 MB rather than the default's 35 (seen on
       // the first run), which messaging apps refuse or recompress.
+      .setAssetLoaderFactory(assetLoaders())
       .setEncoderFactory(
         if (safe) {
           DefaultEncoderFactory.Builder(reactApplicationContext).setEnableFallback(true).build()
@@ -280,6 +294,32 @@ class MihrabCardVideoModule(reactContext: ReactApplicationContext) :
     running = transformer
     pending = promise
     transformer.start(composition, out.absolutePath)
+  }
+
+  /**
+   * Media3's own asset loading, but with MP3s read as seekable at a constant
+   * bitrate. An MP3 with no Xing or VBRI header is otherwise unseekable, and
+   * ExoPlayer corrects an unseekable file's duration once it has read to the
+   * end, which Transformer refuses ("Unexpected duration change: old=10909333,
+   * new=10866666", a Pixel 10 Pro's 17:35, 2026-12-16): the recitation files
+   * already on a phone include such MP3s, freshly fetched ones did not.
+   * Everything else is Media3's default (ExoPlayerAssetLoader's extractors,
+   * DefaultAssetLoaderFactory's bitmap loader).
+   */
+  private fun assetLoaders(): DefaultAssetLoaderFactory {
+    val context = reactApplicationContext
+    val extractors = DefaultExtractorsFactory()
+      .setAdtsExtractorFlags(AdtsExtractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING)
+      .setAmrExtractorFlags(AmrExtractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING)
+      .setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING)
+    val sources = DefaultMediaSourceFactory(context, extractors).setEnableClippingInMediaPeriod(true)
+    val options = BitmapFactory.Options().apply { inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB) }
+    val bitmaps = DataSourceBitmapLoader.Builder(context)
+      .setExecutorService(MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor()))
+      .setBitmapFactoryOptions(options)
+      .setMaximumOutputDimension(GlUtil.MAX_BITMAP_DECODING_SIZE)
+      .build()
+    return DefaultAssetLoaderFactory(context, DefaultDecoderFactory.Builder(context).build(), Clock.DEFAULT, sources, bitmaps)
   }
 
   private fun drift(o: JSONObject): FloatArray =
