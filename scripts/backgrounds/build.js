@@ -158,8 +158,34 @@ function download(url, dest, hops = 0) {
 async function original(item) {
   fs.mkdirSync(ORIGINALS, { recursive: true });
   const isZip = item.id.startsWith('a-');
-  const file = path.join(ORIGINALS, `${item.id}${isZip ? '.zip' : path.extname(new URL(item.source.original).pathname) || '.jpg'}`);
-  if (!fs.existsSync(file)) await download(item.source.original, file);
+  // Commons files can be 100–300 MB (16K HDR TIFFs); the crops need a short
+  // side of 1920. Commons renders any width on request, so ask for the
+  // smallest whose short side still reaches it (never below 3840 wide), and
+  // take the original only when it is already no larger than that.
+  const fromCommons = new URL(item.source.original).hostname === 'upload.wikimedia.org' && item.w && item.h && item.title;
+  const width = fromCommons ? Math.max(3840, Math.ceil((1920 * item.w) / Math.min(item.w, item.h))) : 0;
+  // Commons renders at most 3840 wide; a panorama wider than 2:1 needs more,
+  // so it takes the original.
+  const scaled = fromCommons && width === 3840 && item.w > width;
+  const file = scaled
+    ? path.join(ORIGINALS, `${item.id}-w${width}.img`)
+    : path.join(ORIGINALS, `${item.id}${isZip ? '.zip' : path.extname(new URL(item.source.original).pathname) || '.jpg'}`);
+  const url = scaled
+    ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(item.title.replace(/ /g, '_'))}?width=${width}`
+    : item.source.original;
+  if (!fs.existsSync(file)) await download(url, file);
+  if (scaled) {
+    // The recorded size can be off (a different revision of the file): when
+    // the rendering's short side falls short, take the original.
+    const m = await require('sharp')(file, { limitInputPixels: false }).metadata();
+    if (Math.min(m.width, m.height) < 1920) {
+      const again = path.join(ORIGINALS, `${item.id}-original.img`);
+      if (!fs.existsSync(again)) {
+        await download(item.source.original, again);
+      }
+      return again;
+    }
+  }
   if (!isZip) return file;
   const dir = path.join(ORIGINALS, item.id);
   if (!fs.existsSync(dir)) execFileSync('unzip', ['-q', '-o', file, '-d', dir]);
