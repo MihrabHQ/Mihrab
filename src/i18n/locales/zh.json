@@ -4009,7 +4009,8 @@
     "hadithNoTranslation": "此圣训没有您所选圣训语言的译文，因此卡片显示阿拉伯原文。",
     "tafsirNone": "手机上的{{edition}}没有这些经文的注释。请选择其他经注，或联网在古兰经中阅读一次。",
     "explanationNone": "此圣训卡片没有解释：解释过长放不进卡片，或您的圣训语言中没有。",
-    "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。"
+    "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。",
+    "textLanguage": "译文语言"
   },
   "instagramOffer": {
     "titleNews": "Mihrab 现已入驻 Instagram",

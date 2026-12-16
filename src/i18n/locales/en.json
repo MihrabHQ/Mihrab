@@ -4009,7 +4009,8 @@
     "hadithNoTranslation": "This hadith has no translation in your hadith language, so the card shows the Arabic.",
     "tafsirNone": "{{edition}} has no commentary for these ayat on this phone. Choose another, or read them once in the Quran with an internet connection.",
     "explanationNone": "This hadith’s card has no explanation: it is too long for a card, or not in your hadith language.",
-    "videoNoTafsir": "Videos show the ayat and the translation; the tafsir is for still cards."
+    "videoNoTafsir": "Videos show the ayat and the translation; the tafsir is for still cards.",
+    "textLanguage": "Language of the translation"
   },
   "instagramOffer": {
     "titleNews": "Mihrab is now on Instagram",

@@ -4009,7 +4009,8 @@
     "hadithNoTranslation": "Hadis ini tidak punya terjemahan dalam bahasa hadis Anda, jadi kartu menampilkan teks Arabnya.",
     "tafsirNone": "{{edition}} tidak punya tafsir untuk ayat-ayat ini di ponsel. Pilih yang lain, atau baca sekali di Al-Qur’an dengan koneksi internet.",
     "explanationNone": "Kartu hadis ini tidak punya penjelasan: terlalu panjang untuk kartu, atau tidak ada dalam bahasa hadis Anda.",
-    "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar."
+    "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar.",
+    "textLanguage": "Bahasa terjemahan"
   },
   "instagramOffer": {
     "titleNews": "Mihrab kini ada di Instagram",

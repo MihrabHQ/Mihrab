@@ -31,6 +31,10 @@ export type CardChoices = {
   tafsirEdition?: string;
   mode: 'still' | 'video';
   reciter?: string;
+  /** The language of an ayah card's translation and tafsir; absent: the reader's own (card/cardLanguage.ts). */
+  language?: string;
+  /** The same for a hadith card's translation and explanation: a different shelf, so a different choice. */
+  hadithLanguage?: string;
 };
 
 export const DEFAULT_CARD_CHOICES: CardChoices = {
@@ -66,5 +70,7 @@ export function coerceCardChoices(v: unknown): CardChoices {
     ...(typeof r.tafsirEdition === 'string' && r.tafsirEdition ? { tafsirEdition: r.tafsirEdition } : {}),
     mode: r.mode === 'video' ? 'video' : 'still',
     ...(typeof r.reciter === 'string' && r.reciter ? { reciter: r.reciter } : {}),
+    ...(typeof r.language === 'string' && /^[a-z]{2,3}$/.test(r.language) ? { language: r.language } : {}),
+    ...(typeof r.hadithLanguage === 'string' && /^[a-z]{2,3}$/.test(r.hadithLanguage) ? { hadithLanguage: r.hadithLanguage } : {}),
   };
 }

@@ -44,6 +44,7 @@ import { setQuranPrefs, useQuranState } from '../../quran/quranState';
 import { resolveRiwayah } from '../../quran/riwayat';
 import { findTafsirEdition, resolveTafsirEdition, tafsirEditionsForLocale } from '../../quran/tafsir';
 import { useActiveEdition } from '../../quran/useActiveEdition';
+import { QURAN_TRANSLATIONS } from '../../quran/translations';
 import { useResponsive } from '../../responsive/breakpoints';
 import { BLUR_MAX, CARD_FORMATS, DIM_MAX, type CardFormat } from '../constants';
 import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
@@ -65,7 +66,8 @@ import { highlightFor } from '../video/highlight';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
 import { useHadithLanguage } from '../../hadith/hadithLang';
-import { usePacksReadyKey } from '../../hadith/packs';
+import { readyPackKeys, usePacksReadyKey } from '../../hadith/packs';
+import { LAST_RESORT_EDITION, ayahCardLanguages, cardLanguage, cardLanguageName, cardTranslationEdition, hadithCardLanguages } from './cardLanguage';
 import { shapeFor, smallerType, splitPoint } from './shapes';
 import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -111,6 +113,16 @@ export function nearestReadable(t: number, readable: readonly number[]): number 
  * The remembered choices. `openStyle` (from the way in, §4.5) is the style
  * this card opens in; it is shown, not saved, until the reader picks a style.
  */
+/** The same list with the chosen item moved to the front; the rest keep their order. Pure. */
+export function chosenFirst<T>(items: readonly T[], chosen: (item: T) => boolean): T[] {
+  return [...items.filter(chosen), ...items.filter(i => !chosen(i))];
+}
+
+/** The same list with what is on the phone before what is not; each part keeps its order. Pure. */
+export function hereFirst<T>(items: readonly T[], here: (item: T) => boolean): T[] {
+  return [...items.filter(here), ...items.filter(i => !here(i))];
+}
+
 function useChoices(openStyle?: CardStyle): [CardChoices, (p: Partial<CardChoices>) => void] {
   const state = useQuranState();
   const [override, setOverride] = useState<CardStyle | undefined>(openStyle);
@@ -150,7 +162,28 @@ export function CardEditorScreen({ route }: Props) {
   // notification as the app starts, the editor asked before they were and
   // said the hadith was not on the phone (2026-12-16).
   const packsHere = usePacksReadyKey();
-  const lang = asked.kind === 'hadith' ? hadithLang : appLang;
+  // The language of the words under the Arabic is the reader's to choose,
+  // among those with something in them (cardLanguage.ts).
+  const offeredLangs = useMemo(
+    () => (asked.kind === 'hadith' ? hadithCardLanguages(readyPackKeys()) : ayahCardLanguages()),
+    // packsHere: the packs on the phone are the hadith languages there are.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [asked.kind, packsHere],
+  );
+  const lang = cardLanguage(
+    asked.kind === 'hadith' ? choices.hadithLanguage : choices.language,
+    // Unchosen, an ayah card is in the language of the reader's own
+    // translation, which need not be the app's: a card made on a phone set
+    // to English by somebody who reads the Qur'an in Turkish was in Turkish
+    // before there was a choice, and still is.
+    asked.kind === 'hadith' ? hadithLang : (QURAN_TRANSLATIONS.find(e => e.id === editionId)?.locale ?? appLang),
+    offeredLangs,
+  );
+  // Editions found to have no text on this phone (not downloaded): the card
+  // moves to the next one, and to English at the last, and is never blank.
+  const [noTextIn, setNoTextIn] = useState<ReadonlySet<string>>(() => new Set());
+  const readersEdition = editionId;
+  const cardEdition = asked.kind === 'ayah' ? cardTranslationEdition(lang, readersEdition, noTextIn) : readersEdition;
 
   // ── What the card says ──────────────────────────────────────────────
   const riwayah = resolveRiwayah(quran.prefs.riwayah);
@@ -178,9 +211,13 @@ export function CardEditorScreen({ route }: Props) {
 
   useEffect(() => {
     let live = true;
-    void loadCardBase(subject, { riwayah, translationId: editionId, tafsir: tafsirEdition, language: lang })
+    void loadCardBase(subject, { riwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang })
       .then(b => {
         if (!live) return;
+        if (b && subject.kind === 'ayah' && b.translationMissing === 'none' && cardEdition !== LAST_RESORT_EDITION) {
+          setNoTextIn(prev => new Set(prev).add(cardEdition));
+          return;
+        }
         if (b) setBase(b);
         setNoText(!b);
       })
@@ -188,14 +225,14 @@ export function CardEditorScreen({ route }: Props) {
     return () => {
       live = false;
     };
-  }, [subject, riwayah, editionId, tafsirEdition, lang, packsHere]);
+  }, [subject, riwayah, cardEdition, tafsirEdition, lang, packsHere]);
 
   const content: CardContent | null = useMemo(
     () =>
       base
-        ? composeCard(subject, base, { translation: choices.translation, tafsir: choices.tafsir, translationId: editionId, tafsirEdition, language: lang })
+        ? composeCard(subject, base, { translation: choices.translation, tafsir: choices.tafsir, translationId: cardEdition, tafsirEdition, language: lang })
         : null,
-    [base, choices.tafsir, choices.translation, editionId, lang, subject, tafsirEdition],
+    [base, choices.tafsir, choices.translation, cardEdition, lang, subject, tafsirEdition],
   );
 
   // ── The format and the preview's size ───────────────────────────────
@@ -248,7 +285,7 @@ export function CardEditorScreen({ route }: Props) {
   useEffect(() => {
     if (!partSubjects || !partKey) return;
     let live = true;
-    const opts = { riwayah, translationId: editionId, tafsir: tafsirEdition, language: lang };
+    const opts = { riwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang };
     void Promise.all([loadCardBase(partSubjects[0], opts), loadCardBase(partSubjects[1], opts)])
       .then(([a, b]) => {
         if (live && a && b) setPartBases({ key: partKey, a, b });
@@ -257,12 +294,12 @@ export function CardEditorScreen({ route }: Props) {
     return () => {
       live = false;
     };
-  }, [partSubjects, partKey, riwayah, editionId, tafsirEdition, lang]);
+  }, [partSubjects, partKey, riwayah, cardEdition, tafsirEdition, lang]);
   const parts = useMemo((): [CardContent, CardContent] | null => {
     if (!partSubjects || !partBases || partBases.key !== partKey) return null;
-    const opts = { translation: choices.translation, tafsir: false, translationId: editionId, tafsirEdition, language: lang };
+    const opts = { translation: choices.translation, tafsir: false, translationId: cardEdition, tafsirEdition, language: lang };
     return [composeCard(partSubjects[0], partBases.a, opts), composeCard(partSubjects[1], partBases.b, opts)];
-  }, [partSubjects, partBases, partKey, choices.translation, editionId, tafsirEdition, lang]);
+  }, [partSubjects, partBases, partKey, choices.translation, cardEdition, tafsirEdition, lang]);
   const EMPTY: CardContent = { arabic: [], arabicFont: null, credits: [] };
   const fitA = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[0] ?? EMPTY });
   const fitB = useCardFit({ width: layout.w, height: layout.h, exportWidth: fmt.w, content: parts?.[1] ?? EMPTY });
@@ -345,7 +382,11 @@ export function CardEditorScreen({ route }: Props) {
       .map(p => ({ id: p.id, category: c, photo: p, rank: isBundled(p) ? 0 : local[p.id] ? 1 : 2 }))
       .sort((x, y) => x.rank - y.rank),
   ];
-  const inCategory = (c: BackgroundCategory | 'recommended'): Pick[] => (c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c));
+  // What is on the phone first, across the whole strip: under Recommended
+  // the categories run one after another, and one category's photos still
+  // to download stood before the next category's that are already here.
+  const inCategory = (c: BackgroundCategory | 'recommended'): Pick[] =>
+    hereFirst(c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c), p => p.photo == null || isBundled(p.photo) || local[p.photo.id] != null);
   const [bgId, setBgId] = useState(() => opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
   const onPhone = (p: PhotoItem) => isBundled(p) || local[p.id] != null;
   const photo = findPhoto(bgId);
@@ -459,12 +500,12 @@ export function CardEditorScreen({ route }: Props) {
       const screens: CardContent[] = [];
       for (const sc of prepared.timeline.screens) {
         const sub = { kind: 'ayah' as const, surah: subject.surah, from: sc.ayat[0], to: sc.ayat[sc.ayat.length - 1] };
-        const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: editionId, tafsir: tafsirEdition, language: lang });
+        const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang });
         if (!b) throw new Error('no text');
         // The unit decides, not each screen: with one āyah's translation
         // missing the card shows none, and the video must not show it on
         // some screens and not others.
-        screens.push(composeCard(sub, b, { translation: choices.translation && !noTranslation, tafsir: false, translationId: editionId, tafsirEdition, language: lang, video }));
+        screens.push(composeCard(sub, b, { translation: choices.translation && !noTranslation, tafsir: false, translationId: cardEdition, tafsirEdition, language: lang, video }));
       }
       const light = (tone?.tone ?? 1) >= 0.5;
       setVideoJob({
@@ -642,7 +683,8 @@ export function CardEditorScreen({ route }: Props) {
         <>
           {label('dailyCard.reciter')}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-            {reciters.map(r => chip(r.id === reciter?.id, r.name, () => setChoices({ reciter: r.id }), r.id))}
+            {/* The chosen one first, so the row opens on the name in use. */}
+            {chosenFirst(reciters, r => r.id === reciter?.id).map(r => chip(r.id === reciter?.id, r.name, () => setChoices({ reciter: r.id }), r.id))}
           </ScrollView>
         </>
       ) : null}
@@ -787,6 +829,25 @@ export function CardEditorScreen({ route }: Props) {
       />
       {bg.kind !== 'photo' && !paper ? (
         <Text style={[styles.note, { color: palette.mutedSolid }]}>{t('dailyCard.blurPhotosOnly')}</Text>
+      ) : null}
+
+      {/* The language of the words under the Arabic: offered when there is
+          more than one to choose from, the chosen one first. */}
+      {offeredLangs.length > 1 ? (
+        <>
+          {label('dailyCard.textLanguage')}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+            {chosenFirst(offeredLangs, l => l === lang).map(l =>
+              chip(
+                l === lang,
+                cardLanguageName(l),
+                // A language is chosen whole: the tafsir edition remembered from another one would outvote it.
+                () => setChoices(asked.kind === 'hadith' ? { hadithLanguage: l } : { language: l, tafsirEdition: undefined }),
+                `lang-${l}`,
+              ),
+            )}
+          </ScrollView>
+        </>
       ) : null}
 
       {/* A switch with nothing behind it is off, cannot be turned on, and

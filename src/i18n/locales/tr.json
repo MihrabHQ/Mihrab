@@ -4009,7 +4009,8 @@
     "hadithNoTranslation": "Bu hadisin hadis dilinizde çevirisi yok; kart Arapçasını gösterir.",
     "tafsirNone": "{{edition}} bu ayetler için telefonda tefsir içermiyor. Başka birini seçin ya da Kuran’da internet bağlantısıyla bir kez okuyun.",
     "explanationNone": "Bu hadisin kartında açıklama yok: karta sığmayacak kadar uzun ya da hadis dilinizde bulunmuyor.",
-    "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir."
+    "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir.",
+    "textLanguage": "Çevirinin dili"
   },
   "instagramOffer": {
     "titleNews": "Mihrab artık Instagram'da",
