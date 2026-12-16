@@ -251,6 +251,10 @@ android {
             // The drill's silent rests: `require`d from JS (rest.ts), so
             // Metro ships them in res/raw. A directory, ignored by name.
             "!audio",
+            // The card backgrounds' thumbnails and Standard crops:
+            // `require`d from JS (daily/backgroundAssets.generated.ts), so
+            // Metro ships them in res/. The manifest is imported as JSON.
+            "!backgrounds",
             "!badge-appstore.png",
             "!badge-googleplay.png",
             "!qr-code.png",
