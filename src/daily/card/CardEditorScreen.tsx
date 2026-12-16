@@ -31,7 +31,7 @@
  * shown until they exist.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
@@ -263,7 +263,8 @@ export function CardEditorScreen({ route }: Props) {
         : { kind: 'tooLong' }
       : null
     : fit.result;
-  const pages = split ? (parts && result?.kind === 'one' ? parts : []) : content && result ? pagesOf(content, result) : [];
+  // A card that cannot fit draws nothing: the text overflowing a preview read as a broken card.
+  const pages = split ? (parts && result?.kind === 'one' ? parts : []) : content && result && result.kind !== 'tooLong' ? pagesOf(content, result) : [];
   const [page, setPage] = useState(0);
   useEffect(() => setPage(0), [pages.length, format]);
   const shown = pages[Math.min(page, pages.length - 1)];
@@ -475,6 +476,22 @@ export function CardEditorScreen({ route }: Props) {
     </Pressable>
   );
 
+  /** The card's words and credits as text (§3), for a card too long to be an image. */
+  const shareAsText = async () => {
+    if (!content) return;
+    const message = sharedText({
+      arabic: content.arabic.map(a => a.text).join(' '),
+      translation: content.translation?.text,
+      tafsir: content.tafsir?.text,
+      credits: content.credits,
+    });
+    try {
+      await Share.share({ message });
+    } catch {
+      // Dismissed or refused: nothing to undo.
+    }
+  };
+
   const preview = (
     <View style={[styles.preview, { width: wide ? undefined : pageW }]}>
       {fit.measurer}
@@ -513,7 +530,21 @@ export function CardEditorScreen({ route }: Props) {
           </Text>
         </View>
       ) : null}
-      {result?.kind === 'tooLong' ? <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>{t('dailyCard.tooLong')}</Text> : null}
+      {result?.kind === 'tooLong' ? (
+        // No shape holds it and it cannot be split (one ayah, or the tafsir
+        // on): say what would fit, and offer the words as text (2:282 with
+        // its translation; on its own it fits, 2026-12-16).
+        <View style={styles.stuck}>
+          <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>
+            {t(content?.translation && subject.kind === 'ayah' ? 'dailyCard.tooLongWithTranslation' : 'dailyCard.tooLongForImage')}
+          </Text>
+          <View style={styles.stuckRow}>
+            {content?.translation && subject.kind === 'ayah' ? chip(false, t('dailyCard.withoutTranslation'), () => setChoices({ translation: false })) : null}
+            {choices.tafsir && content?.tafsir ? chip(false, t('dailyCard.withoutTafsir'), () => setChoices({ tafsir: false })) : null}
+            {content ? chip(false, t('dailyCard.shareAsText'), () => void shareAsText()) : null}
+          </View>
+        </View>
+      ) : null}
       {noText && !base ? (
         <Text style={[styles.note, styles.previewNote, { color: palette.danger }]}>
           {t(subject.kind === 'hadith' ? 'dailyCard.hadithNotHere' : 'dailyCard.textNotHere')}
@@ -758,6 +789,8 @@ const styles = StyleSheet.create({
   photoThumb: { width: 44, height: 78 },
   shapeOut: { opacity: 0.35 },
   previewNote: { paddingHorizontal: 16, textAlign: 'center' },
+  stuck: { alignItems: 'center', gap: 8 },
+  stuckRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   photoMissing: { opacity: 0.5 },
   cloud: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   pager: { flexDirection: 'row', gap: 6, alignItems: 'center' },

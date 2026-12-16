@@ -3994,6 +3994,11 @@
     "shapeTooLong": "Zu lang für {{shapes}}.",
     "splitAyat": "In keinem Format passt es auf eine Karte, daher steht es auf zwei Karten, zwischen den Versen geteilt.",
     "hadithNotHere": "Dieser Hadith ist in deiner Hadith-Sprache nicht auf dem Telefon. Lade ihn im Tab Hadith herunter und erstelle dann die Karte.",
-    "textNotHere": "Der Text für diese Karte konnte nicht geladen werden."
+    "textNotHere": "Der Text für diese Karte konnte nicht geladen werden.",
+    "tooLongWithTranslation": "Mit der Übersetzung in keinem Format zu einer Grafik zu machen. Ohne sie passt es.",
+    "tooLongForImage": "In keinem Format passt es auf eine Grafik. Du kannst den Text teilen.",
+    "withoutTranslation": "Ohne Übersetzung",
+    "withoutTafsir": "Ohne Tafsir",
+    "shareAsText": "Als Text teilen"
   }
 }

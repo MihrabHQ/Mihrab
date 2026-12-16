@@ -3997,6 +3997,11 @@
     "shapeTooLong": "Trop long pour {{shapes}}.",
     "splitAyat": "Trop long pour une seule carte quel que soit le format : il tient sur deux cartes, coupé entre les versets.",
     "hadithNotHere": "Ce hadith n’est pas sur le téléphone dans votre langue des hadiths. Téléchargez-le dans l’onglet Hadith, puis créez la carte.",
-    "textNotHere": "Le texte de cette carte n’a pas pu être chargé."
+    "textNotHere": "Le texte de cette carte n’a pas pu être chargé.",
+    "tooLongWithTranslation": "Avec la traduction, trop long pour une image, quel que soit le format. Sans elle, cela tient.",
+    "tooLongForImage": "Trop long pour une image, quel que soit le format. Vous pouvez partager le texte.",
+    "withoutTranslation": "Sans la traduction",
+    "withoutTafsir": "Sans le tafsir",
+    "shareAsText": "Partager en texte"
   }
 }

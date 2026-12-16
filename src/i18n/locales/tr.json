@@ -3994,6 +3994,11 @@
     "shapeTooLong": "{{shapes}} için fazla uzun.",
     "splitAyat": "Hiçbir biçimde tek karta sığmıyor; ayetler arasından bölünerek iki karta yerleştirildi.",
     "hadithNotHere": "Bu hadis, hadis dilinizde telefonda yok. Hadis sekmesinden indirin, sonra kartı oluşturun.",
-    "textNotHere": "Bu kartın metni yüklenemedi."
+    "textNotHere": "Bu kartın metni yüklenemedi.",
+    "tooLongWithTranslation": "Mealiyle hiçbir biçimde resme sığmıyor. Mealsiz sığıyor.",
+    "tooLongForImage": "Hiçbir biçimde resme sığmıyor. Metni yazı olarak paylaşabilirsiniz.",
+    "withoutTranslation": "Mealsiz",
+    "withoutTafsir": "Tefsirsiz",
+    "shareAsText": "Metin olarak paylaş"
   }
 }

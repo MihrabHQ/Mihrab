@@ -3994,6 +3994,11 @@
     "shapeTooLong": "För lång för {{shapes}}.",
     "splitAyat": "För lång för ett kort i alla format, så den delas på två kort, mellan verserna.",
     "hadithNotHere": "Den här hadithen finns inte på telefonen på ditt hadithspråk. Ladda ner den under fliken Hadith och gör sedan kortet.",
-    "textNotHere": "Texten till kortet kunde inte läsas in."
+    "textNotHere": "Texten till kortet kunde inte läsas in.",
+    "tooLongWithTranslation": "För lång för en bild med översättningen, i alla format. Utan den får den plats.",
+    "tooLongForImage": "För lång för en bild i alla format. Du kan dela orden som text.",
+    "withoutTranslation": "Utan översättningen",
+    "withoutTafsir": "Utan tafsiren",
+    "shareAsText": "Dela som text"
   }
 }

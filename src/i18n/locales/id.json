@@ -3994,6 +3994,11 @@
     "shapeTooLong": "Terlalu panjang untuk {{shapes}}.",
     "splitAyat": "Terlalu panjang untuk satu kartu dalam bentuk apa pun, jadi dibagi menjadi dua kartu di antara ayat.",
     "hadithNotHere": "Hadis ini belum ada di ponsel dalam bahasa hadis Anda. Unduh di tab Hadis, lalu buat kartunya.",
-    "textNotHere": "Teks untuk kartu ini tidak dapat dimuat."
+    "textNotHere": "Teks untuk kartu ini tidak dapat dimuat.",
+    "tooLongWithTranslation": "Terlalu panjang untuk gambar beserta terjemahannya, dalam bentuk apa pun. Tanpa terjemahan, muat.",
+    "tooLongForImage": "Terlalu panjang untuk gambar dalam bentuk apa pun. Anda dapat membagikannya sebagai teks.",
+    "withoutTranslation": "Tanpa terjemahan",
+    "withoutTafsir": "Tanpa tafsir",
+    "shareAsText": "Bagikan sebagai teks"
   }
 }

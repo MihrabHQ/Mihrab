@@ -3997,6 +3997,11 @@
     "shapeTooLong": "Demasiado largo para {{shapes}}.",
     "splitAyat": "Es demasiado largo para una tarjeta en cualquier formato, así que va en dos, divididas entre aleyas.",
     "hadithNotHere": "Este hadiz no está en el teléfono en tu idioma de hadices. Descárgalo en la pestaña Hadiz y luego crea la tarjeta.",
-    "textNotHere": "No se pudo cargar el texto de esta tarjeta."
+    "textNotHere": "No se pudo cargar el texto de esta tarjeta.",
+    "tooLongWithTranslation": "Con la traducción es demasiado largo para una imagen en cualquier formato. Sin ella, cabe.",
+    "tooLongForImage": "Demasiado largo para una imagen en cualquier formato. Puedes compartir el texto.",
+    "withoutTranslation": "Sin la traducción",
+    "withoutTafsir": "Sin el tafsir",
+    "shareAsText": "Compartir como texto"
   }
 }

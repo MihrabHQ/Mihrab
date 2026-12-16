@@ -3994,6 +3994,11 @@
     "shapeTooLong": "Too long for {{shapes}}.",
     "splitAyat": "Too long for one card in any shape, so it is on two cards, divided between ayat.",
     "hadithNotHere": "This hadith is not on this phone in your hadith language. Download it on the Hadith tab, then make the card.",
-    "textNotHere": "The text for this card could not be loaded."
+    "textNotHere": "The text for this card could not be loaded.",
+    "tooLongWithTranslation": "Too long for an image with the translation, in any shape. Without it, it fits.",
+    "tooLongForImage": "Too long to fit on an image in any shape. You can share the words as text.",
+    "withoutTranslation": "Without the translation",
+    "withoutTafsir": "Without the tafsir",
+    "shareAsText": "Share as text"
   }
 }
