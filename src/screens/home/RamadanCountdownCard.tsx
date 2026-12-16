@@ -141,8 +141,10 @@ function RamadanCountdownCardImpl({
   );
   const labelKey =
     event.type === 'suhoor' ? 'ramadan.suhoorIn' : 'ramadan.iftarIn';
+  // On the phone's page the hero calls the start of the fast Imsak, and the
+  // odd night's row, under it, says the same word for the same moment.
   const eventNameKey =
-    event.type === 'suhoor' ? 'ramadan.suhoor' : 'ramadan.iftar';
+    event.type === 'suhoor' ? (nightOnly ? 'ramadan.imsak' : 'ramadan.suhoor') : 'ramadan.iftar';
 
   // The countdown in the reader's own unit letters, as the hero writes it
   // ("10 س 7 د"): `formatCountdown` is "10h 7m" in every language, and in

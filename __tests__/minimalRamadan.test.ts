@@ -105,6 +105,7 @@ describe('where it is said', () => {
 
   it('and the row under the table is only an odd night\'s on the phone', () => {
     expect(row).toContain('if (nightOnly && night == null) return null;');
+    expect(row).toContain("event.type === 'suhoor' ? (nightOnly ? 'ramadan.imsak' : 'ramadan.suhoor') : 'ramadan.iftar'");
     expect(home).toContain('nightOnly={bare}');
     expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)');
   });
