@@ -75,6 +75,8 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     CrashRecorder.install(this)
     // Before any receiver of this process can post a notification's event.
     AlertEventGate.install(this)
+    // A blank group summary left over nothing by 2.45.0–2.45.1 goes (#164).
+    runCatching { app.notifee.core.MihrabGroup.tidy(this) }
     // The widgets follow the phone into and out of dark mode (WidgetNightWatch).
     WidgetNightWatch.install(this)
     // ── NO WEBVIEW IN THIS PROCESS ─────────────────────────────────────

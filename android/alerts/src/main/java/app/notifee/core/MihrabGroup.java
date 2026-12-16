@@ -1,8 +1,14 @@
 package app.notifee.core;
 
 import android.app.Notification;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.service.notification.StatusBarNotification;
+import java.util.Collections;
+import java.util.Set;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
@@ -24,8 +30,16 @@ import app.notifee.core.model.NotificationAndroidModel;
  *
  * <p>Not grouped: what is ongoing or a foreground service (a download's progress, a playing
  * adhan's own controls), and what the app has put in a group of its own.
+ *
+ * <p>THE SUMMARY IS NEVER A BLANK CARD (Mihrab #164). Android takes a summary away by itself only
+ * when the person clears the group. When the APP clears the last notification in it — an alert
+ * replaced, a stale one withdrawn, the adhan stopped from its full-screen alarm — the summary
+ * stayed, and it had no title and no text: a card reading "Mihrab · 57 min ago" and nothing else
+ * (reported on EMUI, which also shows a summary as a card of its own). So the summary says what
+ * the newest notification says, and after every clear the app makes, {@link #tidy} takes it away
+ * when nothing is left under it, or points it at the newest one that is.
  */
-final class MihrabGroup {
+public final class MihrabGroup {
   static final String KEY = "mihrab.notifications";
   private static final String SUMMARY_TAG = "mihrab.notifications.summary";
   private static final int SUMMARY_ID = 0x4d494852; // "MIHR"
@@ -58,14 +72,72 @@ final class MihrabGroup {
               .setColor(newest.color)
               .setShowWhen(true)
               .setWhen(newest.when);
+      // Its own words, the newest one's: where a launcher shows the summary as a card of its own
+      // (EMUI does), it reads as that notification and not as an empty card.
+      if (newest.extras != null) {
+        CharSequence title = newest.extras.getCharSequence(Notification.EXTRA_TITLE);
+        CharSequence text = newest.extras.getCharSequence(Notification.EXTRA_TEXT);
+        if (title != null) summary.setContentTitle(title);
+        if (text != null) summary.setContentText(text);
+      }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && newest.getSmallIcon() != null) {
         summary.setSmallIcon(IconCompat.createFromIcon(context, newest.getSmallIcon()));
       } else {
         summary.setSmallIcon(newest.icon);
       }
       NotificationManagerCompat.from(context).notify(SUMMARY_TAG, SUMMARY_ID, summary.build());
-    } catch (Throwable ignored) {
+    } catch (Throwable e) {
       // Without a summary Android bundles as it did before: the notification itself is up.
+      android.util.Log.w("MihrabGroup", "no summary", e);
+    }
+  }
+
+  /**
+   * After the app has cleared notifications: no summary over nothing, and the summary pointed at
+   * the newest that is left. {@code gone} names what was just cleared, as "tag:id" (tag empty for
+   * none), because the system may still list it for a moment after the call; a second look a
+   * little later settles what the first could not.
+   */
+  public static void tidy(Context context, Set<String> gone) {
+    tidyNow(context, gone);
+    new Handler(Looper.getMainLooper())
+        .postDelayed(() -> tidyNow(context, Collections.emptySet()), 1500);
+  }
+
+  public static void tidy(Context context) {
+    tidy(context, Collections.emptySet());
+  }
+
+  static String key(String tag, int id) {
+    return (tag == null ? "" : tag) + ":" + id;
+  }
+
+  private static void tidyNow(Context context, Set<String> gone) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+    try {
+      NotificationManager manager =
+          (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+      if (manager == null) return;
+      boolean summaryUp = false;
+      StatusBarNotification newest = null;
+      for (StatusBarNotification sbn : manager.getActiveNotifications()) {
+        Notification n = sbn.getNotification();
+        if (n == null || !KEY.equals(n.getGroup())) continue;
+        if (SUMMARY_TAG.equals(sbn.getTag()) && sbn.getId() == SUMMARY_ID) {
+          summaryUp = true;
+          continue;
+        }
+        if (gone.contains(key(sbn.getTag(), sbn.getId()))) continue;
+        if (newest == null || n.when > newest.getNotification().when) newest = sbn;
+      }
+      if (!summaryUp) return;
+      if (newest == null) {
+        NotificationManagerCompat.from(context).cancel(SUMMARY_TAG, SUMMARY_ID);
+      } else {
+        summarise(context, newest.getNotification());
+      }
+    } catch (Throwable ignored) {
+      // Left as it was: a summary over notifications that are still there is no harm.
     }
   }
 

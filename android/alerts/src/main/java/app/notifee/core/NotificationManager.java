@@ -520,6 +520,7 @@ class NotificationManager {
                   WorkManager workManager = WorkManager.getInstance(getApplicationContext());
                   NotificationManagerCompat notificationManagerCompat =
                       NotificationManagerCompat.from(getApplicationContext());
+                  java.util.Set<String> cleared = new java.util.HashSet<>();
 
                   for (String id : ids) {
                     Logger.i(TAG, "Removing notification with id " + id);
@@ -547,6 +548,7 @@ class NotificationManager {
 
                       // Cancel a notification created with notifee
                       notificationManagerCompat.cancel(tag, id.hashCode());
+                      cleared.add(MihrabGroup.key(tag, id.hashCode()));
                     }
 
                     if (notificationType != NOTIFICATION_TYPE_DISPLAYED) {
@@ -561,6 +563,9 @@ class NotificationManager {
                       NotifeeAlarmManager.cancelNotification(id);
                     }
                   }
+
+                  // The group's summary is not taken away with what the app clears (#164).
+                  if (!cleared.isEmpty()) MihrabGroup.tidy(getApplicationContext(), cleared);
 
                   return null;
                 }))
