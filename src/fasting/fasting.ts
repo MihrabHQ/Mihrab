@@ -255,6 +255,11 @@ export function findFastEntry(
  *  2nd to the 7th, as the reminders have them) — and never one of the
  *  days no fast is kept on (`isNoFastDay`: the two Eids, the days of Tashriq).
  */
+/** A Gregorian date that is an Eid or a day of Tashriq (`isNoFastDay`). */
+export function isNoFastDate(date: Date): boolean {
+  return isNoFastDay(gregorianToHijri(date));
+}
+
 export function isRecommendedVoluntaryFastDay(date: Date): boolean {
   const h = gregorianToHijri(date);
   // An Eid on a Monday is not a Monday fast, and the 13th of Dhul Hijjah is

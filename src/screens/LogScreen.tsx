@@ -127,6 +127,7 @@ import {
   coerceFastEntries,
   findFastEntry,
   liveFasts,
+  isNoFastDate,
   isRecommendedVoluntaryFastDay,
   ramadanDayNumber,
   fastStateOf,
@@ -950,6 +951,9 @@ export function LogScreen() {
 
   const maghrib = dayTimes?.Maghrib;
   const isSunnahDay = isRecommendedVoluntaryFastDay(selectedDate);
+  // An Eid or a day of Tashriq: no fast is kept, and the row offered one —
+  // "Iftar 18:12", "Mark as fasted" — on the morning of Eid al-Fitr.
+  const noFastDay = isNoFastDate(selectedDate);
   const ramadanDay = ramadanDayNumber(selectedDate);
 
   /**
@@ -1856,7 +1860,9 @@ export function LogScreen() {
               the fasting page with every upcoming fast — and the one action
               on the right. The section title and the separate "All
               upcoming" row it had cost two lines the page no longer has. */}
-          {ramadanDay != null ? null : (
+          {/* Not drawn on an Eid or a day of Tashriq either, unless a fast
+              was recorded on it by mistake: then it is there to unmark. */}
+          {ramadanDay != null || (noFastDay && dayFastState === 'blank') ? null : (
           <View
             style={[
               styles.panelSection,

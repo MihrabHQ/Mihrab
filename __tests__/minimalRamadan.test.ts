@@ -107,6 +107,8 @@ describe('where it is said', () => {
     expect(row).toContain('if (nightOnly && night == null) return null;');
     expect(row).toContain("event.type === 'suhoor' ? (nightOnly ? 'ramadan.imsak' : 'ramadan.suhoor') : 'ramadan.iftar'");
     expect(home).toContain('nightOnly={bare}');
+    // Minimal's sheet too: the hero over it says it.
+    expect(home).toMatch(/onNavigate=\{close\}[\s\S]{0,240}nightOnly\s*\/>/);
     expect(home).toContain('ramadanRowsHeight({ ...ramadanShown, countdown: false }, fontScale)');
   });
 });
