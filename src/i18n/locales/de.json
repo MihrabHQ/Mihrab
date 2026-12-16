@@ -4010,7 +4010,9 @@
     "tafsirNone": "{{edition}} hat auf dem Telefon keinen Kommentar zu diesen Versen. Wähle einen anderen oder lies sie einmal mit Internetverbindung im Koran.",
     "explanationNone": "Die Karte dieses Hadith hat keine Erklärung: Sie ist zu lang für eine Karte oder nicht in deiner Hadith-Sprache vorhanden.",
     "videoNoTafsir": "Videos zeigen die Verse und die Übersetzung; der Tafsir ist für Standbildkarten.",
-    "textLanguage": "Sprache der Übersetzung"
+    "textLanguage": "Sprache der Übersetzung",
+    "catStandard": "Standard",
+    "catAll": "Alle"
   },
   "instagramOffer": {
     "titleNews": "Mihrab ist jetzt auf Instagram",

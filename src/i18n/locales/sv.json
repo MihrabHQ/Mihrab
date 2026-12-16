@@ -4010,7 +4010,9 @@
     "tafsirNone": "{{edition}} har ingen kommentar till de här verserna på telefonen. Välj en annan, eller läs dem en gång i Koranen med internetanslutning.",
     "explanationNone": "Den här hadithens kort har ingen förklaring: den är för lång för ett kort, eller finns inte på ditt hadithspråk.",
     "videoNoTafsir": "Videor visar verserna och översättningen; tafsiren är för stillbildskort.",
-    "textLanguage": "Översättningens språk"
+    "textLanguage": "Översättningens språk",
+    "catStandard": "Standard",
+    "catAll": "Alla"
   },
   "instagramOffer": {
     "titleNews": "Mihrab finns nu på Instagram",

@@ -35,6 +35,9 @@ export type CardChoices = {
   language?: string;
   /** The same for a hadith card's translation and explanation: a different shelf, so a different choice. */
   hadithLanguage?: string;
+  /** The picture last chosen, for ayah and hadith cards alike, and the picker row it was chosen from. */
+  background?: string;
+  backgroundCategory?: string;
 };
 
 export const DEFAULT_CARD_CHOICES: CardChoices = {
@@ -72,5 +75,7 @@ export function coerceCardChoices(v: unknown): CardChoices {
     ...(typeof r.reciter === 'string' && r.reciter ? { reciter: r.reciter } : {}),
     ...(typeof r.language === 'string' && /^[a-z]{2,3}$/.test(r.language) ? { language: r.language } : {}),
     ...(typeof r.hadithLanguage === 'string' && /^[a-z]{2,3}$/.test(r.hadithLanguage) ? { hadithLanguage: r.hadithLanguage } : {}),
+    ...(typeof r.background === 'string' && /^[a-z0-9-]{3,40}$/.test(r.background) ? { background: r.background } : {}),
+    ...(typeof r.backgroundCategory === 'string' && /^[a-z]{2,20}$/.test(r.backgroundCategory) ? { backgroundCategory: r.backgroundCategory } : {}),
   };
 }

@@ -343,10 +343,21 @@ suit the cards: calm ones, moving ones, and Islamic-inspired ones.
   them, and are his to drop on the review sheet.
 - **They are the only pictures in the app** (decided 2026-12-16, to save
   space). The 17 photographs that were Standard moved to Extended, so
-  Standard is the drawn backgrounds of §2.4 and these 21: 6.1 MB in the
+  Standard is the drawn backgrounds of §2.4 and these: 5.9 MB in the
   app with every tier's thumbnails, where it was 14.4 MB. Extended is 66
-  photographs and Full 123 more. The editor opens on one of these, and
-  lists what is on the phone before what is still to download.
+  photographs (36.5 MB) and Full 123 more (119.7 MB with Extended). The
+  editor opens on one of these, and lists what is on the phone before
+  what is still to download.
+- The northern lights were dropped by Hassan the same day (20 left).
+- **The picker has two rows beside the kinds of scene**: Standard, what
+  ships in the app; and All, every picture, those on the phone first.
+- **The picture last chosen is the picture next time**, for an ayah and a
+  hadith alike (`CardChoices.background`), replacing "chosen fresh each
+  time" in §4: the two editors opened on different pictures, and neither
+  on the one just picked.
+- **The tiers' downloads** read the disk with one listing of the folder,
+  run six at a time and try a failed file once more
+  (`backgroundStore.ts`).
 
 ### 2.4 Three download tiers
 

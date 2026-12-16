@@ -113,6 +113,12 @@ export function nearestReadable(t: number, readable: readonly number[]): number 
  * The remembered choices. `openStyle` (from the way in, §4.5) is the style
  * this card opens in; it is shown, not saved, until the reader picks a style.
  */
+/** The rows of the background picker: Recommended (a daily card's), what ships in the app, everything, then each kind of scene. */
+export type PickerCategory = BackgroundCategory | 'recommended' | 'standard' | 'all';
+export function isPickerCategory(v: unknown): v is PickerCategory {
+  return v === 'recommended' || v === 'standard' || v === 'all' || (BACKGROUND_CATEGORIES as readonly unknown[]).includes(v);
+}
+
 /** The same list with the chosen item moved to the front; the rest keep their order. Pure. */
 export function chosenFirst<T>(items: readonly T[], chosen: (item: T) => boolean): T[] {
   return [...items.filter(chosen), ...items.filter(i => !chosen(i))];
@@ -349,9 +355,27 @@ export function CardEditorScreen({ route }: Props) {
     // Once, as the editor opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [category, setCategory] = useState<BackgroundCategory | 'recommended'>(
-    hasRecommended && opening && recommended.includes(opening.category) ? 'recommended' : opening?.category ?? (hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]),
-  );
+  // THE PICTURE LAST CHOSEN IS THE PICTURE NEXT TIME, for an ayah and a
+  // hadith alike. It was chosen fresh for each card, by a rule that took
+  // the ayah's number or the hadith's id, so the two editors opened on
+  // different pictures and neither on the one the reader had just picked.
+  // Read as it stands, not once: opened from a link as the app starts, the
+  // editor is drawn before the saved choices are, and a value taken at the
+  // first draw was no choice at all.
+  const remembered =
+    choices.background && (findPhoto(choices.background) || GENERATED_BACKGROUNDS.some(b => b.id === choices.background)) ? choices.background : null;
+  const openingCategory: PickerCategory =
+    hasRecommended && opening && recommended.includes(opening.category) ? 'recommended' : opening?.category ?? (hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]);
+  // The row shown: the one picked this time, else the one the remembered
+  // picture was chosen from, else the row of the picture the editor opens on.
+  const [pickedCategory, setCategory] = useState<PickerCategory | null>(null);
+  const category: PickerCategory =
+    pickedCategory ??
+    (remembered
+      ? isPickerCategory(choices.backgroundCategory) && (choices.backgroundCategory !== 'recommended' || hasRecommended)
+        ? choices.backgroundCategory
+        : 'all'
+      : openingCategory);
   // Which downloaded photos are on the phone: read again whenever a
   // background download ends, here or in Settings → Downloads.
   const bgRun = useBackgroundRun();
@@ -361,12 +385,14 @@ export function CardEditorScreen({ route }: Props) {
     let live = true;
     void (async () => {
       const out: Record<string, { portrait: string | null; landscape: string | null }> = {};
-      for (const p of PHOTOS) {
-        if (isBundled(p)) continue;
-        const portrait = await backgroundStore.localPath(p.crops.portrait);
-        const landscape = await backgroundStore.localPath(p.crops.landscape);
+      // One look at the folder for all of them (backgroundStore.localPaths).
+      const photos = PHOTOS.filter(p => !isBundled(p));
+      const paths = await backgroundStore.localPaths(photos.flatMap(p => [p.crops.portrait, p.crops.landscape]));
+      photos.forEach((p, i) => {
+        const portrait = paths[2 * i];
+        const landscape = paths[2 * i + 1];
         if (portrait && landscape) out[p.id] = { portrait, landscape };
-      }
+      });
       if (live) setLocal(out);
     })();
     return () => {
@@ -385,14 +411,33 @@ export function CardEditorScreen({ route }: Props) {
   // What is on the phone first, across the whole strip: under Recommended
   // the categories run one after another, and one category's photos still
   // to download stood before the next category's that are already here.
-  const inCategory = (c: BackgroundCategory | 'recommended'): Pick[] =>
-    hereFirst(c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c), p => p.photo == null || isBundled(p.photo) || local[p.photo.id] != null);
-  const [bgId, setBgId] = useState(() => opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id);
+  const inApp = (p: Pick) => p.photo == null || isBundled(p.photo);
+  // Standard: what ships in the app, whatever its kind of scene. All: every
+  // picture there is, the ones on the phone first.
+  const inCategory = (c: PickerCategory): Pick[] =>
+    c === 'standard'
+      ? BACKGROUND_CATEGORIES.flatMap(picksIn).filter(inApp)
+      : hereFirst(
+          c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn) : c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c),
+          p => inApp(p) || local[p.photo!.id] != null,
+        );
+  // The picture: the one picked this time, else the remembered one, else
+  // the one the editor opens on.
+  const [pickedBg, setPickedBg] = useState<string | null>(null);
+  const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id;
+  // Choosing a picture is remembering it, with the row it was chosen from.
+  const setBgId = (id: string) => {
+    setPickedBg(id);
+    setChoices({ background: id, backgroundCategory: category });
+  };
   const onPhone = (p: PhotoItem) => isBundled(p) || local[p.id] != null;
   const photo = findPhoto(bgId);
   const bg: AnyBackground =
     (photo ? photoBackground(photo, fmt, local[photo.id] ?? null) : null) ??
     GENERATED_BACKGROUNDS.find(b => b.id === bgId) ??
+    // The remembered picture is a download that is no longer on the phone
+    // (or not read yet): the one the editor would have opened on.
+    (opening ? photoBackground(opening, fmt, null) : null) ??
     GENERATED_BACKGROUNDS[0];
   // A photo not on the phone is offered for download (§12.7 step 4), and
   // chosen once it arrives.
@@ -403,6 +448,8 @@ export function CardEditorScreen({ route }: Props) {
       setBgId(awaited);
       setAwaited(null);
     }
+    // setBgId is made anew each draw and does the same thing each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [awaited, local]);
   const offerTier = offer ? (offer.tier === 'full' ? 'full' : 'extended') : 'extended';
   const offerFiles = offer ? tierFiles(PHOTOS, offerTier) : [];
@@ -752,6 +799,8 @@ export function CardEditorScreen({ route }: Props) {
       {label('dailyCard.background')}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {hasRecommended ? chip(category === 'recommended', t('dailyCard.recommended'), () => setCategory('recommended')) : null}
+        {chip(category === 'standard', t('dailyCard.catStandard'), () => setCategory('standard'), 'standard')}
+        {chip(category === 'all', t('dailyCard.catAll'), () => setCategory('all'), 'all')}
         {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>

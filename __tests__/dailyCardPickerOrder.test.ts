@@ -5,7 +5,9 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { chosenFirst, hereFirst } from '../src/daily/card/CardEditorScreen';
+import { chosenFirst, hereFirst, isPickerCategory } from '../src/daily/card/CardEditorScreen';
+import { SCRIM_OVER } from '../src/daily/card/CardView';
+import { coerceCardChoices } from '../src/daily/types';
 import manifest from '../assets/backgrounds/manifest.json';
 
 describe('hereFirst', () => {
@@ -31,10 +33,60 @@ describe('chosenFirst', () => {
 describe('the editor uses them', () => {
   const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
   it('for the background strip, under Recommended too', () => {
-    expect(src).toContain("hereFirst(c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c)");
+    expect(src).toContain("c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c),");
+    expect(src).toContain('p => inApp(p) || local[p.photo!.id] != null,');
   });
   it('for the reciters', () => {
     expect(src).toContain('chosenFirst(reciters, r => r.id === reciter?.id)');
+  });
+});
+
+describe('the picker\'s rows', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
+  it('Standard and All are rows of their own, beside each kind of scene', () => {
+    expect(isPickerCategory('standard')).toBe(true);
+    expect(isPickerCategory('all')).toBe(true);
+    expect(isPickerCategory('night')).toBe(true);
+    expect(isPickerCategory('recommended')).toBe(true);
+    expect(isPickerCategory('nonsense')).toBe(false);
+    expect(src).toContain("chip(category === 'standard', t('dailyCard.catStandard')");
+    expect(src).toContain("chip(category === 'all', t('dailyCard.catAll')");
+  });
+  it('Standard is what ships in the app; All is everything, what is on the phone first', () => {
+    expect(src).toContain("c === 'standard'\n      ? BACKGROUND_CATEGORIES.flatMap(picksIn).filter(inApp)");
+    expect(src).toContain("c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn)");
+  });
+});
+
+describe('the picture last chosen is the picture next time, for an ayah and a hadith alike', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
+  it('choosing one remembers it and the row it came from', () => {
+    expect(src).toContain('setChoices({ background: id, backgroundCategory: category });');
+    expect(src).toContain('const bgId = pickedBg ?? remembered ?? opening?.id');
+  });
+  it('is kept with the other choices, and a value no build wrote is dropped', () => {
+    expect(coerceCardChoices({ background: 'm-niche', backgroundCategory: 'standard' })).toMatchObject({ background: 'm-niche', backgroundCategory: 'standard' });
+    const c = coerceCardChoices({ background: '../../etc', backgroundCategory: 7 });
+    expect(c.background).toBeUndefined();
+    expect(c.backgroundCategory).toBeUndefined();
+  });
+  it('nothing in the choice depends on whether the card is an ayah or a hadith', () => {
+    const at = src.indexOf('const remembered =\n');
+    expect(at).toBeGreaterThan(0);
+    // Read as the saved choices stand, never once at the first draw: they arrive after it.
+    expect(src).not.toContain('const remembered = useMemo(');
+    expect(src.slice(at, at + 400)).not.toMatch(/subject\.kind|asked\.kind/);
+  });
+});
+
+describe('the dim reaches every edge of the card', () => {
+  const view = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardView.tsx'), 'utf8');
+  it('is drawn past each edge, so a scaled preview never shows the picture undimmed along one', () => {
+    expect(SCRIM_OVER).toBeGreaterThanOrEqual(4);
+    expect(view).toContain("<Svg width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} style={{ position: 'absolute', left: -SCRIM_OVER, top: -SCRIM_OVER }}>");
+    expect(view).toContain('<Rect x={0} y={0} width={width + 2 * SCRIM_OVER} height={height + 2 * SCRIM_OVER} fill="url(#scrim)" />');
+    // …and its centre has moved with it, so the card itself is dimmed as before.
+    expect(view).toContain('cx={cx * width + SCRIM_OVER} cy={cy * height + SCRIM_OVER}');
   });
 });
 
