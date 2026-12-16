@@ -21,7 +21,7 @@ const card = read('TodayCard.tsx');
 const row = read('PrayerRow.tsx');
 const strip = read('ExtraTimesStrip.tsx');
 const sheet = read('TodayTimesSheet.tsx');
-const renderDay = card.slice(card.indexOf('const renderDay = '), card.indexOf('const carriedFast ='));
+const renderDay = card.slice(card.indexOf('const renderDay = '), card.indexOf('/**\n   * The minimal sheet'));
 const sheetRows = card.slice(card.indexOf('const sheetRows = '), card.indexOf('const liveSheetRows'));
 
 describe('every page is laid out as today\'s is', () => {
@@ -57,14 +57,10 @@ describe('every page is laid out as today\'s is', () => {
     expect(strip).toMatch(/dot: \{ position: 'absolute'/);
   });
 
-  it('the carried fast is one line above the pages, not a line on one of them', () => {
+  it('no line of the fast is drawn on one day\'s page or above them', () => {
     expect(renderDay).not.toContain('CarriedFastLine');
+    expect(card).not.toMatch(/carriedFast|CarriedFastLine/);
     expect(sheetRows).not.toContain('carried');
-    expect(card).toMatch(/<View onLayout=\{onTableLayout\}>\s*\{carriedFast \? <CarriedFastLine /);
-    expect(card).toContain('carried={carriedFast}');
-    // Only once the card has turned: before that Maghrib's row, with the
-    // check on it, is still the page in front of the reader.
-    expect(card).toContain('(landing === 1 ? fastCheck.carriedFor(1, dayAt(0), dayAt(1)) : null) ??');
   });
 });
 

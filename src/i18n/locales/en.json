@@ -662,8 +662,6 @@
     "ramadanOddNightAlertHelp": "At Maghrib before each odd night of the last ten nights.",
     "fastMakeUpReminder": "Fasts to make up",
     "fastMakeUpReminderHelp": "Adds the count to the Monday and Thursday reminder, and a notice 30 days before Ramadan.",
-    "ramadanFastCheckUntil": "Today’s fast check stays until",
-    "ramadanFastCheckUntilHelp": "After Isha, Today turns to the next day. Until the time chosen here, the day’s fast can still be ticked on it.",
     "announcementAuthority": "Follow the announcement of",
     "announcementAuthorityHelp": "If you have not answered, the first day of Ramadan and Eid are taken from this announcement once it is published, and the app does not ask. Your own answer always comes first. Automatic follows the country you are in, where the app knows its announcement.",
     "announcementAuto": "Automatic",

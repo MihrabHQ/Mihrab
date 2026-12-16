@@ -663,8 +663,6 @@
     "ramadanOddNightAlertHelp": "Au maghrib, avant chaque nuit impaire des dix dernières.",
     "fastMakeUpReminder": "Jeûnes à rattraper",
     "fastMakeUpReminderHelp": "Ajoute le nombre au rappel du lundi et du jeudi, et un avis 30 jours avant le Ramadan.",
-    "ramadanFastCheckUntil": "La case du jeûne du jour reste jusqu’à",
-    "ramadanFastCheckUntilHelp": "Après l’isha, Aujourd’hui passe au jour suivant. Jusqu’à l’heure choisie ici, le jeûne du jour peut encore y être coché.",
     "announcementAuthority": "Suivre l’annonce de",
     "announcementAuthorityHelp": "Si vous n’avez pas répondu, le premier jour du Ramadan et l’Aïd sont tirés de cette annonce dès sa publication, et l’app ne pose pas la question. Votre propre réponse passe toujours en premier. Automatique suit le pays où vous êtes, si l’app connaît son annonce.",
     "announcementAuto": "Automatique",

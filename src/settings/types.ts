@@ -395,7 +395,8 @@ export type PrayerAppSettings = {
   imsakRule: ImsakRule;
   /**
    * How long today's fast check stays on Today after the card has turned
-   * to the next day (`ramadan/fastCheck.ts`, `carriedFast`).
+   * to the next day. No longer shown in Settings or used on Today (the
+   * line it timed was removed, 2026-12-16); kept so a stored value still reads.
    */
   ramadanFastCheckUntil: FastCheckUntil;
   /**

@@ -4,7 +4,6 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode
 // plain scroll view had its touch cancelled part way — the page stopped
 // between two days and did not snap. This one is a native handler of its
 // own that the drag, failing on a sideways move, hands the finger to.
-import { CarriedFastLine } from './CarriedFastLine';
 import { useWebScrollSettle } from '../../hooks/useWebScrollSettle';
 import { FlatList } from 'react-native-gesture-handler';
 import {
@@ -108,7 +107,6 @@ function TodayTimesSheetImpl({
   hint,
   rows,
   days,
-  carried,
   offset = 0,
   onTurn,
   isToday,
@@ -142,14 +140,6 @@ function TodayTimesSheetImpl({
    * table is; without, the one day's `rows` are drawn on their own.
    */
   days?: TimesSheetDay[];
-  /**
-   * Ramadan: the day before's fast, still to be answered after its card
-   * has turned (`carriedFast`). Above the pages, not on one of them: on
-   * the one day's page it pushed that day's rows a line below every other
-   * day's, and the sheet — as tall as its tallest page — grew by that line
-   * once the page was built.
-   */
-  carried?: { label: string; fast: { state: FastState; ready: boolean; onPress: () => void } } | null;
   /** The day on show, as an offset from today. */
   offset?: number;
   /** A swipe settled on another day. */
@@ -260,7 +250,6 @@ function TodayTimesSheetImpl({
             <Chevron color={muted} back={rtl} />
           </Pressable>
         </View>
-        {carried ? <CarriedFastLine label={carried.label} fast={carried.fast} /> : null}
         {days && onTurn && days.length > 1 ? (
           <DayPager days={days} offset={offset} onTurn={onTurn} rtl={rtl} />
         ) : (

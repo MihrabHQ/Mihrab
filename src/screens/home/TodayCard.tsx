@@ -92,7 +92,6 @@ import { useExcusedFlow } from '../log/useExcusedFlow';
 import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
 import { useFastCheck } from './useFastCheck';
-import { CarriedFastLine } from './CarriedFastLine';
 import {
   PanGestureHandler,
   State,
@@ -1657,26 +1656,6 @@ function TodayCardImpl({
     });
   };
 
-  /**
-   * Ramadan: the fast of the day before, carried past its own card's turn
-   * (after Isha, the card is on tomorrow) until the moment the user chose.
-   *
-   * ONE LINE FOR THE CARD, NOT A LINE ON ONE DAY'S PAGE. It was the first
-   * thing on the page of the day it was carried onto, so that page alone
-   * stood 40 dp taller than the thirteen beside it: every evening of
-   * Ramadan the table grew as the days were swiped onto tomorrow and
-   * shrank as they left it, the hero above answering each time. It names
-   * the fast it is about ("Today's fast", or its date), so it reads the
-   * same over any day — and above the pages it moves none of them.
-   *
-   * Only once the card has turned (`landing`): with the night's times
-   * shown the card stays on today past Isha, Maghrib's row is still in
-   * front of the reader with the check on it, and a line above it would
-   * say the same thing twice.
-   */
-  const carriedFast =
-    (landing === 1 ? fastCheck.carriedFor(1, dayAt(0), dayAt(1)) : null) ??
-    fastCheck.carriedFor(0, dayAt(-1), dayAt(0));
 
   /**
    * The minimal sheet's rows for a day: the same record `renderDay` draws,
@@ -2128,7 +2107,6 @@ function TodayCardImpl({
         </View>
 
         <View onLayout={onTableLayout}>
-          {carriedFast ? <CarriedFastLine label={carriedFast.label} fast={carriedFast.fast} /> : null}
           {pageWidth > 0 && pagerMayMount ? (
             <FlatList
               ref={pagerRef}
@@ -2237,7 +2215,6 @@ function TodayCardImpl({
           hint={hint}
           rows={sheetRowsShown}
           days={sheetDaysShown}
-          carried={carriedFast}
           offset={sheetOffset}
           onTurn={setSheetOffset}
           isToday={sheetOffset === 0}

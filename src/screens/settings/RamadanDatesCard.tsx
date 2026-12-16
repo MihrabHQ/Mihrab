@@ -5,9 +5,6 @@
  * each open to correction. The same answers the questions on Today give,
  * from a place someone looks for them when the evening has passed.
  *
- * And how long today's fast check stays on Today after Isha, when the card
- * has turned to the next day (`ramadan/fastCheck.ts`, `carriedFast`).
- *
  * And whose announcement is followed when the user has not answered
  * (`hijri/authorities.ts`, docs/ramadan-excused-plan.md §4.10).
  */
@@ -22,7 +19,6 @@ import { withUserMonthStart, type UserMonthStart } from '../../hijri/userMonthSt
 import { endChoices, settingsRamadanYear, startChoices } from '../../ramadan/edgeQuestions';
 import { daysBetween, ramadanYearFor } from '../../ramadan/ramadanYear';
 import { formatCivilDay } from '../../ramadan/formatDay';
-import { FAST_CHECK_UNTIL, coerceFastCheckUntil, type FastCheckUntil } from '../../ramadan/fastCheck';
 import { RamadanChoiceSheet, type ChoiceSheetQuestion } from '../ramadan/RamadanChoiceSheet';
 import {
   ANNOUNCEMENT_AUTHORITIES,
@@ -49,25 +45,17 @@ function authorityLabel(setting: AuthoritySetting, t: TFunction, resolved?: stri
 }
 
 /** A cut-off's name: the prayer names the app already has, and 00:00 as it is. */
-function untilLabel(until: FastCheckUntil, t: TFunction): string {
-  if (until === 'civil') return '00:00';
-  if (until === 'midnight') return t('prayer.Midnight', 'Islamic Midnight');
-  return until === 'isha' ? t('prayer.Isha', 'Isha') : t('prayer.Fajr', 'Fajr');
-}
-
 function RamadanDatesCardImpl() {
   const { t, i18n } = useTranslation();
   const { settings, updateSettings } = usePrayerSettings();
   const hijriVersion = useHijriCalendarVersion();
   const [picking, setPicking] = useState<'start' | 'end' | null>(null);
-  const [pickingUntil, setPickingUntil] = useState(false);
   const [pickingAuthority, setPickingAuthority] = useState(false);
   const authority = coerceAuthoritySetting(settings.hijriAnnouncementAuthority);
   // Whom Automatic follows here; read with the calendar's version, which
   // moves when the authority in force does.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const followed = useMemo(() => inCalendar(hijriVersion, () => hijriAnnouncementAuthority()), [hijriVersion, authority]);
-  const until = coerceFastCheckUntil(settings.ramadanFastCheckUntil);
   const lang = i18n.language;
   // The render clock, not `new Date()`: compiled, a clock read here would be
   // kept for the card's life (`hooks/useRenderClock.ts`).
@@ -214,25 +202,6 @@ function RamadanDatesCardImpl() {
             onPress={() => setPicking('end')}
           />
         </>
-      ) : null}
-      <SettingsLinkRow
-        title={t('settings.ramadanFastCheckUntil', 'Today’s fast check stays until')}
-        value={untilLabel(until, t)}
-        onPress={() => setPickingUntil(true)}
-      />
-      {pickingUntil ? (
-        <RamadanChoiceSheet
-          question={{
-            title: t('settings.ramadanFastCheckUntil', 'Today’s fast check stays until'),
-            body: t('settings.ramadanFastCheckUntilHelp'),
-            answers: FAST_CHECK_UNTIL.map(id => ({ id, label: untilLabel(id, t) })),
-          }}
-          onAnswer={id => {
-            updateSettings({ ramadanFastCheckUntil: id });
-            setPickingUntil(false);
-          }}
-          onCancel={() => setPickingUntil(false)}
-        />
       ) : null}
       {picking ? (
         <RamadanChoiceSheet question={question} onAnswer={onAnswer} onCancel={() => setPicking(null)} />

@@ -662,8 +662,6 @@
     "ramadanOddNightAlertHelp": "Vid maghrib före varje udda natt av de tio sista nätterna.",
     "fastMakeUpReminder": "Fastor att ta igen",
     "fastMakeUpReminderHelp": "Lägger till antalet i påminnelsen för måndag och torsdag, och en avisering 30 dagar före ramadan.",
-    "ramadanFastCheckUntil": "Dagens fastemarkering visas till",
-    "ramadanFastCheckUntilHelp": "Efter isha går Idag över till nästa dag. Fram till tiden du väljer här kan dagens fasta fortfarande markeras där.",
     "announcementAuthority": "Följ tillkännagivandet från",
     "announcementAuthorityHelp": "Om du inte har svarat tas ramadans första dag och eid från detta tillkännagivande när det publiceras, och appen frågar inte. Ditt eget svar går alltid först. Automatiskt följer landet du är i, när appen känner till dess tillkännagivande.",
     "announcementAuto": "Automatiskt",

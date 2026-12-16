@@ -72,48 +72,6 @@ export function coerceFastCheckUntil(value: unknown): FastCheckUntil {
     : DEFAULT_FAST_CHECK_UNTIL;
 }
 
-/**
- * The fast carried onto the card of `cardDate` from the day before it: the
- * day whose Maghrib has passed and whose own card has turned (from its
- * Isha), until the chosen moment. Null when there is none — and always
- * when the check would not be shown on that day's own card
- * (`fastCheckMode`: not a settled Ramadan day, excused, the pending day).
- */
-export function carriedFast(p: {
-  /** The card being drawn. */
-  cardDate: string;
-  today: string;
-  now: Date;
-  until: FastCheckUntil;
-  /** The day before the card: its Maghrib and Isha. */
-  prevMaghrib: Date | null;
-  prevIsha: Date | null;
-  /** The card's own Fajr — the end of that night. */
-  cardFajr: Date | null;
-  opts: RamadanOptions;
-  excused?: boolean;
-}): { date: string; mode: FastCheckMode } | null {
-  if (p.until === 'isha') return null;
-  const ok = (d: Date | null): d is Date => d != null && Number.isFinite(d.getTime());
-  if (!ok(p.prevMaghrib) || !ok(p.prevIsha)) return null;
-  const t = p.now.getTime();
-  if (t < p.prevIsha.getTime()) return null;
-  let cutoff: number | null = null;
-  if (p.until === 'civil') {
-    const [y, m, d] = p.cardDate.split('-').map(Number);
-    cutoff = new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
-  } else if (ok(p.cardFajr)) {
-    cutoff =
-      p.until === 'fajr'
-        ? p.cardFajr.getTime()
-        : p.prevMaghrib.getTime() + (p.cardFajr.getTime() - p.prevMaghrib.getTime()) / 2;
-  }
-  if (cutoff == null || t >= cutoff) return null;
-  const date = addDaysKey(p.cardDate, -1);
-  const mode = fastCheckMode(date, p.today, p.now, p.prevMaghrib, p.opts, p.excused);
-  return mode ? { date, mode } : null;
-}
-
 export function fastCheckTap(mode: FastCheckMode, state: FastState): FastCheckTap {
   if (state !== 'blank') return { kind: 'clear' };
   if (mode === 'after') return { kind: 'fasted' };
