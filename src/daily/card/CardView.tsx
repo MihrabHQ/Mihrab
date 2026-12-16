@@ -42,7 +42,7 @@ import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
 import { SURAH_HEADER_FONT, surahHeaderGlyph } from '../../quran/surahHeaderGlyph';
 import { FONTS } from '../../theme/typography';
-import { GRAIN, INK, SCRIM_EDGE, STORY_SAFE } from '../constants';
+import { GRAIN, INK, SCRIM_EDGE, STORY_SAFE, TYPE_FLOOR } from '../constants';
 import type { GeneratedBackground } from '../generated';
 import type { CardStyle } from '../types';
 import { PAPER } from './paper';
@@ -126,6 +126,10 @@ export type CardViewProps = {
 
 export type CardWord = { ayah: number; token: number; x: number; y: number; w: number; h: number };
 
+/** One ayah to a line for at most this many ayat, of at most this many words in all. */
+const AYAH_LINES_MAX = 4;
+const AYAH_LINES_WORDS = 24;
+
 const DEFAULT_BLOCK: Box = { x: 0.08, y: 0.08, w: 0.84, h: 0.86 };
 /** The text's side margins, its top, and the band the credits sit in at the foot, as fractions of the card. */
 const SIDE = 0.08;
@@ -192,8 +196,29 @@ function grey(tone: number, ink: number): string {
   return `rgba(${v},${v},${v},${ink})`;
 }
 
-function words(text: string): string[] {
-  return text.trim().split(/\s+/).filter(Boolean);
+/** A token that is only Quranic annotation: a pause mark (ۖ ۗ ۚ ۛ ۜ ۘ ۙ), written apart from the word it follows. */
+const MARK_ONLY = /^[\u0610-\u061A\u06D6-\u06ED]+$/;
+
+/**
+ * The text's words, each with its place among the whitespace tokens (the
+ * count the video's timings use).
+ *
+ * A PAUSE MARK RIDES WITH ITS WORD. The muṣḥaf text writes it as a token of
+ * its own — "سُبُلَنَا ۚ وَإِنَّ" — and it is a combining mark: alone in a Text it
+ * has no letter to stand on and no width, so the box was a space wide and
+ * the mark was clipped away. Every pause mark on every card was missing, a
+ * double gap where it should be (Āyat al-Kursī, 29:69; Dec 2026). Joined to
+ * the word before it, by the space the text has there, it is drawn as the
+ * page draws it.
+ */
+export function cardWords(text: string): { w: string; token: number }[] {
+  const out: { w: string; token: number }[] = [];
+  text.trim().split(/\s+/).filter(Boolean).forEach((w, token) => {
+    const before = out[out.length - 1];
+    if (before && MARK_ONLY.test(w)) before.w = `${before.w} ${w}`;
+    else out.push({ w, token });
+  });
+  return out;
 }
 
 /** The mark after an ayah: the one the reader's own page draws (D41). */
@@ -228,12 +253,23 @@ export function CardView(props: CardViewProps) {
 
   // ── Where the text landed, and how much room it took ──────────────
   const at = useRef<{ column?: Area; inner?: Area; foot?: Area; lines?: Line[] | null }>({});
+  const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
+  const wordCount = useRef(0);
   const rects = useRef<Partial<Record<keyof CardBlocks, Area>>>({});
   const report = useCallback(() => {
     const { column, inner, foot, lines } = at.current;
     const r = rects.current;
     if (onMeasure && column && inner && (!content.tafsir || lines !== undefined)) {
-      onMeasure({ room: textRoom(column.h, height), used: inner.h, tafsirLines: lines ?? null });
+      // A word wider than its row does not fit, however short the card:
+      // the larger type a short ayah is tried at (`growSteps`) must not run
+      // a long word off the edge. So the words are waited for.
+      const { row, words: ws } = wordAt.current;
+      const n = wordCount.current;
+      const wordsIn = n === 0 || (!!row && ws.length >= n && !ws.slice(0, n).some(w => !w));
+      if (wordsIn) {
+        const tooWide = n > 0 && ws.slice(0, n).some(w => w!.w > row!.w + 1);
+        onMeasure({ room: textRoom(column.h, height), used: tooWide ? Infinity : inner.h, tafsirLines: lines ?? null });
+      }
     }
     if (!onBlocks || !column || !inner || !foot || !r.credits) return;
     if (content.arabic.length && !r.arabic) return;
@@ -276,13 +312,19 @@ export function CardView(props: CardViewProps) {
   // are what they were.
   const inkRoom = arabicSize * 0.5;
   const allWords = content.arabic.flatMap(a =>
-    words(a.text).map((w, i, list) => ({ w, ayah: a.ayah, token: i, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
+    cardWords(a.text).map(({ w, token }, i, list) => ({ w, ayah: a.ayah, token, mark: i === list.length - 1 && a.ayah > 0 ? a.ayah : 0 })),
   );
+  // ONE AYAH TO A LINE, for a few short ayat (94:5–6 broke inside its second
+  // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
+  // passage is a paragraph, and a break after every ayah would cost it lines
+  // it needs.
+  const ayahLines = content.arabic.length >= 2 && content.arabic.length <= AYAH_LINES_MAX && allWords.length <= AYAH_LINES_WORDS && content.arabic.every(a => a.ayah > 0);
 
   // Each word's rectangle: its place in the row, the row's in the Arabic
   // block, the block's in the column (§8: the video lights words there).
-  const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
+  wordCount.current = allWords.length;
   const reportWords = () => {
+    if (onMeasure) report();
     const { column, inner } = at.current;
     const arabic = rects.current.arabic;
     const { row, words: ws } = wordAt.current;
@@ -295,6 +337,7 @@ export function CardView(props: CardViewProps) {
 
   // The column ends above the credits: their lines, the wordmark, and a gap.
   const m = cardMargins(width, height);
+  const sourceSize = Math.max(TYPE_FLOOR.credits, Math.round(type.credits * 0.85));
   const footHeight = m.foot * height + u(type.credits * 1.4) * (content.credits.length + 1) + u(56);
   const scrimColor = background.kind === 'generated' ? background.bg.scrim : background.scrim;
   const cx = block.x + block.w / 2;
@@ -416,7 +459,7 @@ export function CardView(props: CardViewProps) {
               <View
                 style={{ direction: 'rtl', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center' }}
                 onLayout={
-                  props.onWords
+                  props.onWords || onMeasure
                     ? e => {
                         wordAt.current.row = rectOf(e);
                         reportWords();
@@ -429,10 +472,10 @@ export function CardView(props: CardViewProps) {
                   const m = x.mark ? markFor(x.mark, faceMark) : null;
                   const ink = i === onlyWord ? props.highlight ?? grey(tone, 1) : color(inks.arabic);
                   return (
+                    <React.Fragment key={i}>
                     <Text
-                      key={i}
                       onLayout={
-                        props.onWords
+                        props.onWords || onMeasure
                           ? e => {
                               // The word's own rectangle, without the room for its ink:
                               // the video lights a word clipped to this, and the room
@@ -449,6 +492,8 @@ export function CardView(props: CardViewProps) {
                       {m ? <Text style={m.fontFamily ? { fontFamily: m.fontFamily } : null}>{m.text}</Text> : null}
                       {last ? '' : ' '}
                     </Text>
+                    {ayahLines && x.mark && !last ? <View style={{ width: '100%', height: 0 }} /> : null}
+                    </React.Fragment>
                   );
                 })}
               </View>
@@ -504,7 +549,9 @@ export function CardView(props: CardViewProps) {
           {content.credits.map((line, i) => (
             <Text
               key={i}
-              style={{ fontSize: u(type.credits), lineHeight: u(type.credits * 1.4), color: color(inks.credits), textAlign: 'center', fontVariant: ['tabular-nums'], ...shadow }}
+              // The first line is where it is from; the rest are its sources' own
+              // lines, which must be there and need not be as loud.
+              style={{ fontSize: u(i === 0 ? type.credits : sourceSize), lineHeight: u((i === 0 ? type.credits : sourceSize) * 1.4), color: color(inks.credits), textAlign: 'center', fontVariant: ['tabular-nums'], ...shadow }}
             >
               {line}
             </Text>

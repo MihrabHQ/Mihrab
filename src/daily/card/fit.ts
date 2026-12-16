@@ -38,6 +38,26 @@ export function typeSteps(start: CardType = START_TYPE): CardType[] {
   return out;
 }
 
+/**
+ * LARGER TYPE FOR A SHORT TEXT, largest first (Dec 2026). The start sizes
+ * are right for an ayah of middling length; a short one — 94:5–6, most of
+ * juzʾ ʿAmma — sat small in the middle of an empty card. These are tried
+ * before the start sizes and taken only where the text then fills no more
+ * than GROW_FILL of its room, so growing never crowds a card. The Arabic
+ * grows by the whole factor and the translation by half of it: the ayah
+ * is what the card is for. The tafsir and the credits stay as they are.
+ */
+export const GROW = [1.5, 1.3, 1.15] as const;
+export const GROW_FILL = 0.8;
+export function growSteps(start: CardType = START_TYPE): CardType[] {
+  return GROW.map(f => ({
+    arabic: Math.round(start.arabic * f),
+    translation: Math.round(start.translation * (1 + (f - 1) / 2)),
+    tafsir: start.tafsir,
+    credits: start.credits,
+  }));
+}
+
 /** How much room the text has, in points: the column, and never more than TEXT_BLOCK_MAX of the card. */
 export function textRoom(column: number, cardHeight: number): number {
   return Math.min(column, TEXT_BLOCK_MAX * cardHeight);
@@ -150,14 +170,17 @@ export function decide(opts: {
   hasTafsir: boolean;
   /** The tafsir paged at a step; null where it cannot be; undefined while not yet measured. */
   paged?: (step: number) => [number, number][] | null | undefined;
+  /** How many of the first steps are `growSteps`: taken only for a whole card that fills at most GROW_FILL of the room. */
+  grown?: number;
 }): FitResult | 'measure-more' {
   const { steps, room, whole, main, hasTafsir } = opts;
+  const grown = opts.grown ?? 0;
   for (let i = 0; i < steps.length; i++) {
     if (whole[i] === undefined) return 'measure-more';
-    if (whole[i]! <= room) return { kind: 'one', type: steps[i] };
+    if (whole[i]! <= (i < grown ? room * GROW_FILL : room)) return { kind: 'one', type: steps[i] };
   }
   if (!hasTafsir) return { kind: 'tooLong' };
-  for (let i = 0; i < steps.length; i++) {
+  for (let i = grown; i < steps.length; i++) {
     if (main[i] === undefined) return 'measure-more';
     if (main[i]! <= room) {
       const pages = opts.paged?.(i);

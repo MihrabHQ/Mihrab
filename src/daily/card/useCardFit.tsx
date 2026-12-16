@@ -19,7 +19,7 @@ import { View } from 'react-native';
 
 import { MAX_PAGES } from '../constants';
 import { CardView, type CardContent, type CardMeasure } from './CardView';
-import { decide, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
+import { decide, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
 import { GENERATED_BACKGROUNDS } from '../generated';
 
 type Trial = { phase: 'whole' | 'main'; step: number };
@@ -32,7 +32,9 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
   measurer: React.ReactElement | null;
 } {
   const { width, height, exportWidth, content } = opts;
-  const steps = useMemo(() => typeSteps(), []);
+  // The larger sizes a short text may take, then the start sizes down to the floors.
+  const grown = useMemo(() => growSteps(), []);
+  const steps = useMemo(() => [...grown, ...typeSteps()], [grown]);
   // Anything that changes the text or the size starts the measuring over:
   // what was measured is kept under the key it was measured for, and a
   // measurement for another key is never read.
@@ -53,24 +55,27 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
       whole,
       main,
       hasTafsir: !!content.tafsir,
+      grown: grown.length,
       paged: i => {
         const l = lines[i];
         if (l === undefined) return undefined;
         return l ? tafsirPages(tafsirText, l, room, MAX_PAGES - 1) : null;
       },
     });
-  }, [content.tafsir, lines, main, room, steps, tafsirText, whole]);
+  }, [content.tafsir, grown.length, lines, main, room, steps, tafsirText, whole]);
 
   // What to measure next: the first step whose number the decision is still missing.
   let trial: Trial | null = null;
   if (outcome === 'measure-more') {
     const w = whole.findIndex(v => v === undefined);
     const firstWhole = w < 0 ? whole.length : w;
-    if (room == null || (firstWhole < steps.length && !whole.slice(0, firstWhole).some(v => v !== undefined && v <= room))) {
+    // `decide` asks for the whole card at every step in turn before it looks
+    // at the Arabic and translation alone, and those only from the start sizes.
+    if (room == null || firstWhole < steps.length) {
       trial = { phase: 'whole', step: Math.min(firstWhole, steps.length - 1) };
     } else {
-      const m = main.findIndex(v => v === undefined);
-      trial = { phase: 'main', step: m < 0 ? main.length : m };
+      const m = main.findIndex((v, i) => i >= grown.length && v === undefined);
+      trial = { phase: 'main', step: m < 0 ? Math.max(main.length, grown.length) : m };
     }
   }
 
