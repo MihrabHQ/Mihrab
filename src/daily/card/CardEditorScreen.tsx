@@ -663,10 +663,13 @@ export function CardEditorScreen({ route }: Props) {
         {label('dailyCard.translation')}
         <Switch value={choices.translation} onValueChange={v => setChoices({ translation: v })} accessibilityLabel={t('dailyCard.translation')} />
       </View>
+      {/* A hadith with no explanation to show (D42) has no switch for one. */}
+      {subject.kind === 'hadith' && base && !base.tafsir ? null : (
       <View style={styles.between}>
         {label(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')}
         <Switch value={choices.tafsir} onValueChange={v => setChoices({ tafsir: v })} accessibilityLabel={t(subject.kind === 'hadith' ? 'dailyCard.explanation' : 'dailyCard.tafsir')} />
       </View>
+      )}
       {choices.tafsir && tafsirChoices.length > 1 ? (
         <View style={[styles.row, styles.wrap]}>
           {tafsirChoices.map(ed => chip(ed.id === tafsirEdition.id, ed.label, () => setChoices({ tafsirEdition: ed.id }), ed.id))}

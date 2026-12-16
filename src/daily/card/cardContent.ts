@@ -10,6 +10,7 @@
  *     device; the translation and tafsir over the Ḥafṣ span);
  *   - `composeCard` applies the toggles and writes the credits.
  */
+import HADITH_DAILY from '../../hadith/daily-list.json';
 import { resolveRiwayah, riwayahById, riwayahTextFontFamily, type RiwayahId } from '../../quran/riwayat';
 import type { TafsirEdition } from '../../quran/tafsir';
 import { findTranslationEdition } from '../../quran/translations';
@@ -27,6 +28,10 @@ export type CardBase = Omit<CardContent, 'credits'> & {
   missing?: boolean;
   hadith?: { reference: string; grade: string | null; version: string | null };
 };
+
+
+/** Picks whose explanation is too long for a card (scripts/hadith/daily-list.js, D42). */
+const NO_EXPLANATION: ReadonlySet<string> = new Set(HADITH_DAILY.noExplanation ?? []);
 
 export async function loadCardBase(
   subject: CardSubject,
@@ -61,7 +66,8 @@ export async function loadCardBase(
     arabic: [{ ayah: 0, text: h.arabic }],
     arabicFont: FONTS.arabicBody,
     translation: h.translation ? { text: h.translation, rtl: RTL_LANGS.has((h.textLang ?? '').slice(0, 2)) } : null,
-    tafsir: h.explanation ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,
+    // D42: a hadith of the day whose explanation does not fit a card has none on it.
+    tafsir: h.explanation && !NO_EXPLANATION.has(subject.id.replace(/^h:/, '')) ? { text: h.explanation, rtl: RTL_LANGS.has((h.textLang ?? 'ar').slice(0, 2)) } : null,
     riwayah: null,
     hadith: { reference: h.attribution ?? '', grade: h.grade, version: h.version },
   };

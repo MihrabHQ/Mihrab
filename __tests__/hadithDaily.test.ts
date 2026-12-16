@@ -1,6 +1,7 @@
 /**
  * The hadith of the day (`src/hadith/daily.ts`): one a day, the same for
- * everyone on that day, from "Agreed upon" and nowhere else.
+ * everyone on that day, from the picked list: hadith al-Bukhārī or Muslim
+ * reports, graded ṣaḥīḥ, that fit a card (D43).
  */
 jest.mock('../src/hadith/packs', () => ({
   loadPack: jest.fn(async () => null),
@@ -15,11 +16,11 @@ import { AGREED_IDS } from '../src/hadith/catalog';
 import { cycleOrder, DAILY_AREAS, DAILY_IDS, dailyHadithId, dailyIndex, dayNumber } from '../src/hadith/daily';
 
 describe('the hadith of the day', () => {
-  it('is one of the hadith al-Bukhārī and Muslim both report', () => {
+  it('is one of the picked hadith', () => {
     for (let d = 0; d < 400; d++) {
       const id = dailyHadithId(new Date(2026, 10, 26 + d));
       expect(id).toMatch(/^h:\d+$/);
-      expect(AGREED_IDS).toContain(id!.slice(2));
+      expect(DAILY_IDS).toContain(id!.slice(2));
     }
   });
 
@@ -98,7 +99,7 @@ describe('on the Hadith tab', () => {
 
   it('is at the top of Learn, and opens in the list it is from', () => {
     expect(screen).toMatch(/<View style=\{styles\.stack\}>\s+<DailyHadith navigation=\{navigation\} lang=\{lang\} id=\{dailyId\} \/>/);
-    expect(screen).toContain("onPress={() => navigation.push('HadithReader', { id, list: AGREED_LIST })}");
+    expect(screen).toContain("onPress={() => navigation.push('HadithReader', { id, list: dailyHadithList(id) })}");
   });
 
   it('shows nothing until the day’s hadith is on the device, and is not offered in a browser', () => {
@@ -111,32 +112,54 @@ describe('on the Hadith tab', () => {
   });
 });
 
-describe('the hadith of the day is picked, not the whole of "Agreed upon"', () => {
+describe('the hadith of the day is picked from the card candidates', () => {
   const { DAILY_IDS } = require('../src/hadith/daily') as typeof import('../src/hadith/daily');
-  const { candidates, INCLUDE, EXCLUDE, LONGEST } = require('../scripts/hadith/daily-list.js') as {
-    candidates: (ids: string[], en: unknown, tree: unknown) => Array<{ id: string }>;
+  const { candidates, INCLUDE, EXCLUDE } = require('../scripts/hadith/daily-list.js') as {
+    candidates: (ids: string[], en: unknown, tree: unknown, longest?: number) => Array<{ id: string }>;
     INCLUDE: string[];
     EXCLUDE: string[];
-    LONGEST: number;
   };
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-  it('comes from its own list, every one in "Agreed upon", none twice', () => {
+  const draft = JSON.parse(read('scripts/hadith/daily-card-draft.json')) as {
+    rule: { include: string[]; exclude: string[] };
+    candidates: Array<{ id: string; explanation: boolean }>;
+  };
+  const draftIds = draft.candidates.map(c => c.id);
+
+  it('comes from its own list, every one a card candidate, none twice', () => {
     expect(DAILY_IDS.length).toBeGreaterThanOrEqual(60);
-    expect(DAILY_IDS.length).toBeLessThan(AGREED_IDS.length);
-    for (const id of DAILY_IDS) expect(AGREED_IDS).toContain(id);
+    for (const id of DAILY_IDS) expect(draftIds).toContain(id);
     expect(new Set(DAILY_IDS).size).toBe(DAILY_IDS.length);
     for (let d = 0; d < 400; d++) expect(DAILY_IDS).toContain(dailyHadithId(new Date(2026, 11, 1 + d))!.slice(2));
   });
 
-  it('the list is the picks, as the script writes it (in "Agreed upon"\'s order)', () => {
+  it('the list is the picks, as the script writes it (in the candidates\' order)', () => {
     const picks = JSON.parse(read('scripts/hadith/daily-picks.json'));
+    expect(picks.reviewed).toBe(true);
     expect([...DAILY_IDS].sort()).toEqual([...picks.picks].sort());
-    const order = DAILY_IDS.map(id => AGREED_IDS.indexOf(id));
+    const order = DAILY_IDS.map(id => draftIds.indexOf(id));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // The review page names every pick.
     const doc = read('docs/hadith/daily-review.md');
-    for (const id of DAILY_IDS) expect(doc).toContain(`| ${id} |`);
+    for (const id of DAILY_IDS) expect(doc).toMatch(new RegExp(`\\| ${id}( ¹)? \\|`));
+  });
+
+  it('names the picks whose explanation does not fit a card, and the draft used these topics', () => {
+    const list = JSON.parse(read('src/hadith/daily-list.json')) as { noExplanation: string[] };
+    const without = new Set(draft.candidates.filter(c => !c.explanation).map(c => c.id));
+    expect(list.noExplanation).toEqual(DAILY_IDS.filter(id => without.has(id)));
+    expect([...draft.rule.include].sort()).toEqual([...INCLUDE].sort());
+    expect([...draft.rule.exclude].sort()).toEqual([...EXCLUDE].sort());
+  });
+
+  it('opens in "Agreed upon" when it is one of them, and alone when not', () => {
+    const { dailyHadithList } = require('../src/hadith/daily') as typeof import('../src/hadith/daily');
+    const { AGREED_LIST } = require('../src/hadith/catalog') as typeof import('../src/hadith/catalog');
+    const inAgreed = DAILY_IDS.find(id => AGREED_IDS.includes(id))!;
+    const notInAgreed = DAILY_IDS.find(id => !AGREED_IDS.includes(id));
+    expect(dailyHadithList(`h:${inAgreed}`)).toBe(AGREED_LIST);
+    if (notInAgreed) expect(dailyHadithList(`h:${notInAgreed}`)).toBeUndefined();
   });
 
   it('is not the card it was: no punishment, no family law, no battle', () => {
@@ -166,10 +189,10 @@ describe('the hadith of the day is picked, not the whole of "Agreed upon"', () =
         e('prayerOnly', ['134']),
         e('prayerAndVirtue', ['134', '277']),
         e('virtueAndPunishment', ['277', '128']),
-        e('tooLong', ['277'], 'x'.repeat(LONGEST + 1)),
+        e('tooLong', ['277'], 'x'.repeat(601)),
       ],
     };
-    const got = candidates(['virtue', 'prayerOnly', 'prayerAndVirtue', 'virtueAndPunishment', 'tooLong', 'noEnglish'], en, tree).map(c => c.id);
+    const got = candidates(['virtue', 'prayerOnly', 'prayerAndVirtue', 'virtueAndPunishment', 'tooLong', 'noEnglish'], en, tree, 600).map(c => c.id);
 
     it('takes a virtue, and a prayer hadith that is also a virtue', () => {
       expect(got).toEqual(['virtue', 'prayerAndVirtue']);

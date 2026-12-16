@@ -1943,6 +1943,12 @@ Folder `src/daily/card/`. Steps, one commit each:
    upon". After STOP 3, `daily-list.js` takes this pool and these caps as
    its rule; `src/hadith/daily.ts` already takes any HadeethEnc id.
 3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
+   **Done 2026-12-16:** Hassan read the 280 candidates as cards
+   (`scripts/hadith/daily-card-sheet.js`) and kept 267, 68 of them without
+   their explanation (`noExplanation` in `src/hadith/daily-list.json`; their
+   card has no explanation switch). `daily-list.js` now takes the card
+   rule's candidates. Today and the Hadith tab show each hadith's own
+   attribution, and one that is not "Agreed upon" opens alone.
 4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;
    credits; "Make a card" on `HadithOfDayCard`.
    **Areas, subject and credits done 2026-12-15** (`HADITH_AREA_CATEGORIES`,

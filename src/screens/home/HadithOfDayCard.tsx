@@ -24,10 +24,10 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
-import { AGREED_LIST, AGREED_OFFERED } from '../../hadith/catalog';
+import { AGREED_OFFERED } from '../../hadith/catalog';
 import { DAILY_CARDS } from '../../config/features';
 import { dailyHadithCardSubject } from '../../daily/entry';
-import { dailyHadithId } from '../../hadith/daily';
+import { dailyHadithId, dailyHadithList } from '../../hadith/daily';
 import { loadItem } from '../../hadith/library';
 import { usePacksReadyKey } from '../../hadith/packs';
 import { useAppLang } from '../../hadith/useHadith';
@@ -49,13 +49,17 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `day` is the reason to ask again
   const id = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), [day]);
   const [title, setTitle] = useState<string | null>(null);
+  const [from, setFrom] = useState<string | null>(null);
   useEffect(() => {
     setTitle(null);
     if (!id) return undefined;
     let live = true;
     loadItem(id, lang)
       .then(item => {
-        if (live) setTitle(item?.title ?? null);
+        if (live) {
+          setTitle(item?.title ?? null);
+          setFrom(item?.attribution ?? null);
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -68,7 +72,7 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${t('hadith.daily.title')}. ${title}`}
-      onPress={() => navigation.navigate('HadithReader', { id, list: AGREED_LIST })}
+      onPress={() => navigation.navigate('HadithReader', { id, list: dailyHadithList(id) })}
       style={({ pressed }) => [styles.card, cardEdgeStyle(palette), { backgroundColor: palette.card }, pressed && styles.pressed]}
       testID="home-hadith-of-day"
     >
@@ -79,7 +83,7 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
       >
         {title}
       </Text>
-      <Text style={[styles.from, { color: palette.muted }]}>{t('hadith.daily.from')}</Text>
+      <Text style={[styles.from, { color: palette.muted }]} numberOfLines={1}>{from ?? t('hadith.daily.from')}</Text>
       {DAILY_CARDS ? (
         // Its own Pressable: it claims the touch, so the card's open-in-reader press does not also fire.
         <Pressable

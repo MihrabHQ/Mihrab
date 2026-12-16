@@ -96,7 +96,7 @@ import { bookmarkedIds, isBookmarked, isRead, memoIds, planOf, setLevel, type Re
 import { planProgress } from '../hadith/plan';
 import { planLine } from './hadith/ReaderExtras';
 import { updateHadithRecord, useHadithRecord } from '../hadith/hadithStore';
-import { dailyHadithId } from '../hadith/daily';
+import { dailyHadithId, dailyHadithList } from '../hadith/daily';
 import { gradesKnown, loadItem, searchHadith, setRows, warmSearch, type HadithItem, type SearchHit } from '../hadith/library';
 import { GRADE_CLASSES, type GradeClass } from '../hadith/grade';
 import { packStatus, usePackStatuses, usePacksReadyKey, usePacksScanned } from '../hadith/packs';
@@ -388,12 +388,16 @@ function DailyHadith({ navigation, lang, id }: { navigation: Nav; lang: string; 
   const rtl = useLayoutRtl();
   const here = usePacksReadyKey();
   const [title, setTitle] = useState<string | null>(null);
+  const [from, setFrom] = useState<string | null>(null);
   useEffect(() => {
     if (!id) return undefined;
     let live = true;
     loadItem(id, lang)
       .then(item => {
-        if (live) setTitle(item?.title ?? null);
+        if (live) {
+          setTitle(item?.title ?? null);
+          setFrom(item?.attribution ?? null);
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -406,7 +410,7 @@ function DailyHadith({ navigation, lang, id }: { navigation: Nav; lang: string; 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${t('hadith.daily.title')}. ${title}`}
-      onPress={() => navigation.push('HadithReader', { id, list: AGREED_LIST })}
+      onPress={() => navigation.push('HadithReader', { id, list: dailyHadithList(id) })}
       style={({ pressed }) => [styles.resume, cardEdgeStyle(palette), { backgroundColor: palette.card }, pressed && styles.pressed]}
       testID="hadith-daily"
     >
@@ -421,7 +425,7 @@ function DailyHadith({ navigation, lang, id }: { navigation: Nav; lang: string; 
       >
         {title}
       </Text>
-      <Text style={[styles.small, { color: palette.muted }]}>{t('hadith.daily.from')}</Text>
+      <Text style={[styles.small, { color: palette.muted }]} numberOfLines={1}>{from ?? t('hadith.daily.from')}</Text>
     </Pressable>
   );
 }

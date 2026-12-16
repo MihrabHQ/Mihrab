@@ -1,20 +1,22 @@
 /**
  * The hadith of the day: one a day, the same one for everyone on that
- * day, from the hadith al-Bukhārī and Muslim both report.
+ * day, from a list Hassan picked (2026-12-16).
  *
- * FROM A PICKED LIST INSIDE "AGREED UPON" (`DAILY_IDS`, daily-list.json). A
- * hadith put in front of a reader who did not go looking for it — on
- * Today, in a notification — is the app choosing for them. Two things
- * are asked of it. That it is sound beyond question: every one is an
- * entry HadeethEnc attributes to both Ṣaḥīḥs and grades ṣaḥīḥ. And that
- * it stands alone: it was the whole of "Agreed upon", and a card that
- * opened the day on the cutting of a thief's hand was a ruling out of
- * the context it is taught in. So a rule draws candidates by HadeethEnc's
- * own topics (virtues, character, remembrance, the heart, the Prophet ﷺ,
- * the hereafter — never punishments, family law, battles or the grave),
- * and a reader picks from those the ones complete on their own
- * (`scripts/hadith/daily-list.js`; the list for review is
- * docs/hadith/daily-review.md).
+ * FROM A PICKED LIST (`DAILY_IDS`, daily-list.json). A hadith put in front
+ * of a reader who did not go looking for it — on Today, in a notification,
+ * on a card — is the app choosing for them. Two things are asked of it.
+ * That it is sound beyond question: every one is an entry HadeethEnc
+ * grades ṣaḥīḥ and attributes to al-Bukhārī or Muslim (D43; until the
+ * cards it was "Agreed upon" alone). And that it stands alone: a card that
+ * opened the day on the cutting of a thief's hand was a ruling out of the
+ * context it is taught in. So a rule draws candidates by HadeethEnc's own
+ * topics (virtues, character, remembrance, the heart, the Prophet ﷺ, the
+ * hereafter — never punishments, family law, battles or the grave) that fit
+ * a card in every app language, and a reader picks from those the ones
+ * complete on their own (`scripts/hadith/daily-card-candidates.js`, then
+ * `scripts/hadith/daily-list.js`; the list for review is
+ * docs/hadith/daily-review.md). One that is "Agreed upon" opens in that
+ * list; one that is not opens alone (`dailyHadithList`).
  *
  * BY THE DATE, IN A SHUFFLED ORDER. The day is the reader's own calendar
  * day (year, month, day — no clock, no zone arithmetic: `zoneClock.ts` has
@@ -42,11 +44,12 @@
  */
 import { dailyIndex, dayNumber } from '../daily/cycle';
 import DAILY from './daily-list.json';
+import { AGREED_IDS, AGREED_LIST } from './catalog';
 
 // The cycle itself lives in `src/daily/cycle.ts`, shared with the ayah of the day.
 export { cycleOrder, dailyIndex, dayNumber, seeded } from '../daily/cycle';
 
-/** The hadith of the day's list (HadeethEnc ids), in "Agreed upon"'s order. */
+/** The hadith of the day's list (HadeethEnc ids), in HadeethEnc's order. */
 export const DAILY_IDS: readonly string[] = DAILY.ids;
 /** Each one's subject area (`scripts/hadith/daily-list.js`): two days running are kept apart by it. */
 export const DAILY_AREAS: readonly string[] = DAILY.areas;
@@ -56,4 +59,14 @@ export function dailyHadithId(date: Date, ids: readonly string[] = DAILY_IDS): s
   const areas = ids === DAILY_IDS && DAILY_AREAS.length === ids.length ? DAILY_AREAS : undefined;
   const at = dailyIndex(dayNumber(date.getFullYear(), date.getMonth() + 1, date.getDate()), ids.length, areas);
   return at < 0 ? null : `h:${ids[at]}`;
+}
+
+/**
+ * The list a day's hadith opens in: "Agreed upon" when it is one of them,
+ * so the reader can step on through that list; otherwise none, and it opens
+ * alone (since the card rule, the list also draws on what only one of the
+ * two Ṣaḥīḥs reports, D43).
+ */
+export function dailyHadithList(id: string): string | undefined {
+  return AGREED_IDS.includes(id.replace(/^h:/, '')) ? AGREED_LIST : undefined;
 }

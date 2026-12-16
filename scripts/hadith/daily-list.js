@@ -16,21 +16,20 @@
  *
  * ── TWO STEPS ──────────────────────────────────────────────────────────
  *
- * 1. THE RULE makes the candidates, from HadeethEnc's own topic tags. Of
- *    the entries in "Agreed upon" (agreed.json: both Ṣaḥīḥs, graded
- *    ṣaḥīḥ — so soundness is never the question), a candidate
- *      • has an English text (the app's fallback language),
- *      • is no longer than LONGEST characters in English (a card, not a page),
- *      • is tagged with at least one topic under INCLUDE — virtues, morals,
- *        manners, remembrance and supplication, the heart-softeners, belief
- *        in Allah's lordship, the prophets and the Prophet ﷺ, the hereafter,
- *        the decree's levels, the excellence of the Qur'an, the Prophet's
- *        qualities —
- *      • and with none under EXCLUDE: jurisprudence beyond worship, funerals
- *        and jihad within it, punishments and crimes, "names and rulings",
- *        allegiance and sects, politics, battles and history, the portents
- *        of the Hour, the grave, visions, travel rulings, and the oneness of
- *        worship and of the attributes (theology rather than the heart).
+ * 1. THE RULE makes the candidates (since 2026-12-16 the card rule,
+ *    docs/daily-cards-plan.md §6, D42/D43): every HadeethEnc entry graded
+ *    ṣaḥīḥ that al-Bukhārī or Muslim reports, tagged with a topic under
+ *    INCLUDE (virtues, morals, manners, remembrance and supplication, the
+ *    heart-softeners, belief in Allah's lordship, the prophets and the
+ *    Prophet ﷺ, the hereafter, the decree's levels, the excellence of the
+ *    Qur'an, the Prophet's qualities) and none under EXCLUDE (jurisprudence
+ *    beyond worship, funerals and jihad within it, punishments and crimes,
+ *    "names and rulings", allegiance and sects, politics, battles and
+ *    history, the portents of the Hour, the grave, visions, travel rulings,
+ *    and the oneness of worship and of the attributes), whose hadith fits a
+ *    card in every app language that has it. scripts/hadith/daily-card-
+ *    candidates.js draws them into daily-card-draft.json; this script reads
+ *    that, and refuses a draft made with other topics than these.
  *    Worship itself (prayer, fasting…) is neither: a hadith on prayer is a
  *    candidate when it is also a virtue.
  *
@@ -50,14 +49,13 @@ const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'src', 'hadith', 'daily-list.json');
 const REVIEW = path.join(ROOT, 'docs', 'hadith', 'daily-review.md');
 const PICKS = path.join(__dirname, 'daily-picks.json');
-const AGREED = path.join(ROOT, 'src', 'hadith', 'agreed.json');
+const DRAFT = path.join(__dirname, 'daily-card-draft.json');
 const args = process.argv.slice(2);
 const at = args.indexOf('--packs');
 const PACKS = at >= 0 ? args[at + 1] : path.join(ROOT, 'build', 'hadith', 'v1');
 const CHECK = args.includes('--check');
 
 // daily-rule:start
-const LONGEST = 600;
 /** Topics a candidate is drawn from (HadeethEnc's ids; a topic counts with everything under it). */
 const INCLUDE = ['265', '266', '267', '268', '269', '72', '80', '81', '85', '86', '12', '406', '735'];
 /** Topics that rule a hadith out, whatever else it is tagged with. */
@@ -72,7 +70,7 @@ const EXCLUDE = [
 ];
 // daily-rule:end
 
-function candidates(agreedIds, en, tree, longest = LONGEST) {
+function candidates(agreedIds, en, tree, longest = Infinity) {
   const parent = new Map(tree.items.map(r => [r[0], r[1]]));
   const name = new Map(tree.items.map(r => [r[0], r[2]]));
   const under = (id, set) => {
@@ -101,7 +99,7 @@ function candidates(agreedIds, en, tree, longest = LONGEST) {
 const cell = s => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 function review(cands, picked, asOf) {
   const rows = list =>
-    list.map(c => `| ${c.id} | ${cell(c.title.length > 160 ? `${c.title.slice(0, 157)}…` : c.title)} | ${cell(c.topics.join('; '))} |`).join('\n');
+    list.map(c => `| ${c.id}${c.explanation === false ? ' ¹' : ''} | ${cell(c.title.length > 160 ? `${c.title.slice(0, 157)}…` : c.title)} | ${cell(c.topics.join('; '))} |`).join('\n');
   const yes = cands.filter(c => picked.has(c.id));
   const no = cands.filter(c => !picked.has(c.id));
   return `# The hadith of the day — for review
@@ -110,8 +108,9 @@ Written by \`scripts/hadith/daily-list.js\`; do not edit. To change what is
 shown, move ids in or out of \`scripts/hadith/daily-picks.json\` and run the
 script. HadeethEnc's English titles, as of ${asOf}.
 
-${cands.length} candidates by the rule (the script's header has it);
-${yes.length} picked, ${no.length} not.
+${cands.length} candidates by the rule (daily-card-candidates.js has it);
+${yes.length} picked, ${no.length} not. ¹ Its explanation does not fit a
+card, so its card is offered without it (D42).
 
 ## Picked (${yes.length})
 
@@ -138,9 +137,29 @@ function main() {
   }
   const en = JSON.parse(fs.readFileSync(enPath, 'utf8'));
   const tree = JSON.parse(fs.readFileSync(treePath, 'utf8'));
-  const agreed = JSON.parse(fs.readFileSync(AGREED, 'utf8')).ids;
   const picksFile = JSON.parse(fs.readFileSync(PICKS, 'utf8'));
-  const cands = candidates(agreed, en, tree);
+  // The candidates are the card rule's (daily-card-candidates.js writes
+  // them from the packs: the pool, the topics here, the word caps in every
+  // language). This script no longer draws its own; it checks the draft was
+  // made with this file's topics, so the two cannot drift apart.
+  const draft = JSON.parse(fs.readFileSync(DRAFT, 'utf8'));
+  const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+  if (!same(draft.rule.include, INCLUDE) || !same(draft.rule.exclude, EXCLUDE)) {
+    console.error('daily-card-draft.json was made with other topics than this file’s. Run node scripts/hadith/daily-card-candidates.js');
+    process.exit(1);
+  }
+  const name = new Map(tree.items.map(r => [r[0], r[2]]));
+  const byId = new Map(en.entries.map(e => [e.id, e]));
+  const cands = draft.candidates.map(c => {
+    const e = byId.get(c.id) ?? {};
+    return {
+      id: c.id,
+      area: c.area,
+      explanation: c.explanation !== false,
+      title: String(e.t ?? '').replace(/\s+/g, ' ').trim(),
+      topics: (Array.isArray(e.c) ? e.c : []).map(t => name.get(t) ?? t),
+    };
+  });
   const candIds = new Set(cands.map(c => c.id));
   const picked = new Set(picksFile.picks);
   const strays = picksFile.picks.filter(id => !candIds.has(id));
@@ -152,20 +171,22 @@ function main() {
     console.error('daily-picks.json names an id twice.');
     process.exit(1);
   }
+  const chosen = cands.filter(c => picked.has(c.id));
   const file = {
     note:
-      'The hadith of the day: hand-picked from candidates a rule draws from "Agreed upon" by HadeethEnc\'s topics. Written by scripts/hadith/daily-list.js from scripts/hadith/daily-picks.json; do not edit.',
+      'The hadith of the day: hand-picked from the hadith al-Bukhari or Muslim reports that HadeethEnc grades sahih, by its topics, that fit a card in every app language. Written by scripts/hadith/daily-list.js from scripts/hadith/daily-picks.json and daily-card-draft.json; do not edit.',
     reviewed: picksFile.reviewed === true,
-    ids: agreed.filter(id => picked.has(id)),
+    ids: chosen.map(c => c.id),
+    areas: chosen.map(c => c.area),
+    // D42: their explanation does not fit a card, so their card has none.
+    noExplanation: chosen.filter(c => !c.explanation).map(c => c.id),
   };
-  const areaOf = new Map(cands.map(c => [c.id, c.area]));
-  file.areas = file.ids.map(id => areaOf.get(id));
   const text = `${JSON.stringify(file, null, 1)}\n`;
   const doc = review(cands, picked, en.retrieved ?? 'unknown');
-  console.log(`${agreed.length} agreed upon · ${cands.length} candidates · ${file.ids.length} picked`);
+  console.log(`${cands.length} candidates · ${file.ids.length} picked (${file.noExplanation.length} without their explanation)`);
   if (CHECK) {
-    const same = (p, want) => fs.existsSync(p) && fs.readFileSync(p, 'utf8') === want;
-    if (!same(OUT, text) || !same(REVIEW, doc)) {
+    const ok = (p, want) => fs.existsSync(p) && fs.readFileSync(p, 'utf8') === want;
+    if (!ok(OUT, text) || !ok(REVIEW, doc)) {
       console.error('src/hadith/daily-list.json or docs/hadith/daily-review.md is not what this writes. Run node scripts/hadith/daily-list.js');
       process.exit(1);
     }
@@ -178,4 +199,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { candidates, INCLUDE, EXCLUDE, LONGEST };
+module.exports = { candidates, INCLUDE, EXCLUDE };

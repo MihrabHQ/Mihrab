@@ -23,9 +23,9 @@ describe('the hadith of the day on Today', () => {
     for (const part of home.split('{hadithOfDay}').slice(0, 2)) expect(part.slice(-220)).toContain('styles.dashSide');
   });
 
-  it('is the day’s own hadith, from "Agreed upon", opened in that list; nothing where it is not on the device or in a browser', () => {
+  it('is the day’s own hadith, opened in "Agreed upon" when it is one of them; nothing where it is not on the device or in a browser', () => {
     expect(card).toContain('AGREED_OFFERED ? dailyHadithId(new Date()) : null');
-    expect(card).toContain("navigation.navigate('HadithReader', { id, list: AGREED_LIST })");
+    expect(card).toContain("navigation.navigate('HadithReader', { id, list: dailyHadithList(id) })");
     expect(card).toContain('if (!id || !title) return null;');
     // Asked again when the day changes.
     expect(home).toContain('<HadithOfDayCard day={new Date().toDateString()} />');
