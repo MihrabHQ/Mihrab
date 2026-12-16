@@ -24,7 +24,7 @@
  * "Rate Mihrab" used to be the first row of About. It moved here with the
  * other two rather than staying as a duplicate.
  */
-import { Linking, Share, StyleSheet, Text } from 'react-native';
+import { Share, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +35,8 @@ import {
   ratingPlaces,
   type RatingPlace,
 } from '../../../polish/rateApp';
-import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_NAME, MIHRAB_WEBSITE } from '../../../config/links';
+import { MIHRAB_INSTAGRAM_NAME, MIHRAB_WEBSITE } from '../../../config/links';
+import { openInstagram } from '../../../polish/openInstagram';
 import {
   SettingsBlock,
   SettingsGroup,
@@ -169,7 +170,7 @@ export function HelpMihrabSettingsScreen() {
             'New features are announced at @mihrabhq. Following helps other people find the app.',
           )}
           onPress={() => {
-            void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+            void openInstagram();
           }}
         />
       </SettingsGroup>

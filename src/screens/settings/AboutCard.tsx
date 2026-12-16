@@ -22,12 +22,12 @@ import {
   SettingsToggleRow,
 } from './SettingsGroup';
 import {
-  MIHRAB_INSTAGRAM,
   MIHRAB_INSTAGRAM_HANDLE,
   MIHRAB_INSTAGRAM_NAME,
   MIHRAB_WEBSITE,
   MIHRAB_WEBSITE_LABEL,
 } from '../../config/links';
+import { openInstagram } from '../../polish/openInstagram';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { clearCrash, loadPendingCrash, type PendingCrash } from '../../crash/crashReport';
@@ -248,7 +248,7 @@ function AboutCardImpl() {
           accessibilityLabel={`${MIHRAB_INSTAGRAM_NAME} ${MIHRAB_INSTAGRAM_HANDLE}`}
           style={[styles.versionLink, { color: palette.accent }]}
           onPress={() => {
-            void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+            void openInstagram();
           }}>
           {`${MIHRAB_INSTAGRAM_NAME} ${MIHRAB_INSTAGRAM_HANDLE}`}
         </Text>

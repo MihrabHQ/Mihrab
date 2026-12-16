@@ -26,6 +26,9 @@ export const MIHRAB_CONTACT = 'mihrab@elghamri.se';
  */
 export const MIHRAB_INSTAGRAM = 'https://www.instagram.com/mihrabhq';
 
+/** The same account, as the Instagram app itself is addressed (polish/openInstagram.ts). */
+export const MIHRAB_INSTAGRAM_APP = 'instagram://user?username=mihrabhq';
+
 /** The handle, as people know it. */
 export const MIHRAB_INSTAGRAM_HANDLE = '@mihrabhq';
 

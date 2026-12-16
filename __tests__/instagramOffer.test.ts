@@ -16,7 +16,7 @@ import {
   instagramOfferDue,
   instagramRidesWithAlertsOffer,
 } from '../src/home/instagramTurn';
-import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_HANDLE } from '../src/config/links';
+import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_APP, MIHRAB_INSTAGRAM_HANDLE } from '../src/config/links';
 
 const NOW = 2_000_000_000_000;
 /** Somebody from before, who has answered both earlier offers. */
@@ -90,11 +90,14 @@ describe('wiring', () => {
 
   it('the address is the account, and only a link', () => {
     expect(MIHRAB_INSTAGRAM).toBe('https://www.instagram.com/mihrabhq');
+    expect(MIHRAB_INSTAGRAM_APP).toBe('instagram://user?username=mihrabhq');
     expect(MIHRAB_INSTAGRAM_HANDLE).toBe('@mihrabhq');
     const named = ['src/home/InstagramOffer.tsx', 'src/home/HomeFeaturesOffer.tsx', 'src/screens/settings/AboutCard.tsx', 'src/screens/settings/pages/HelpMihrabSettingsScreen.tsx'];
     for (const f of named) {
       const src = read(f);
-      expect(src).toContain('Linking.openURL(MIHRAB_INSTAGRAM)');
+      // Every door goes through the one opener, so each tries the app first.
+      expect(src).toContain('void openInstagram();');
+      expect(src).not.toMatch(/openURL\([^)]*INSTAGRAM/);
       expect(src).not.toMatch(/fetch\([^)]*INSTAGRAM/);
     }
   });
@@ -109,7 +112,7 @@ describe('wiring', () => {
     expect(src).toContain("t(fresh ? 'instagramOffer.titleNew' : 'instagramOffer.titleNews')");
     expect(src).toContain("t(fresh ? 'instagramOffer.bodyNew' : 'instagramOffer.bodyNews')");
     expect(src).toMatch(/const close = \(\) => \{\s*setAudience\(null\);\s*AsyncStorage\.setItem\(INSTAGRAM_TOLD_KEY, '1'\)/);
-    expect(src).toMatch(/const open = \(\) => \{\s*close\(\);/);
+    expect(src).toMatch(/const open = \(\) => \{\s*close\(\);\s*void openInstagram\(\);/);
   });
 
   it('the alerts offer carries the line only when it is due, and then counts as telling', () => {

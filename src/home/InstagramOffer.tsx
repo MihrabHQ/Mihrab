@@ -3,15 +3,15 @@
  * the account. Who gets it, when, and who gets a line in the alerts offer
  * instead, is in `instagramTurn.ts`.
  *
- * The button opens the account in the browser or the Instagram app, as
- * the phone decides. Nothing is fetched from Instagram and nothing is
+ * The button opens the account in the Instagram app when the phone has
+ * it, and in the browser when it does not (polish/openInstagram.ts). Nothing is fetched from Instagram and nothing is
  * sent to it: it is a link, like the website's at the foot of About.
  */
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
-import { MIHRAB_INSTAGRAM } from '../config/links';
+import { openInstagram } from '../polish/openInstagram';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { nativeInstallMs } from '../journal/installDate';
@@ -91,7 +91,7 @@ export function InstagramOffer({ ready }: { ready: boolean }) {
 
   const open = () => {
     close();
-    void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+    void openInstagram();
   };
 
   const fresh = audience === 'new';

@@ -27,7 +27,7 @@
  *   need permissions, so the person picks what they want.
  */
 import { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '../storage/appStorage';
 import { Group } from '../components/ui/Group';
@@ -42,7 +42,8 @@ import { ResponsiveModal } from '../responsive/ResponsiveModal';
 import { RADIUS, SPACING } from '../theme/tokens';
 import { typeStyle } from '../theme/typography';
 import { solidColor } from '../theme/appPalette';
-import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_HANDLE } from '../config/links';
+import { MIHRAB_INSTAGRAM_HANDLE } from '../config/links';
+import { openInstagram } from '../polish/openInstagram';
 import { INSTAGRAM_NEW_SINCE_KEY, INSTAGRAM_TOLD_KEY, instagramRidesWithAlertsOffer } from './instagramTurn';
 
 export type HomeFeature = 'fullScreen' | 'silence' | 'liveActivity';
@@ -290,7 +291,7 @@ export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
               title={t('instagramOffer.titleNews')}
               subtitle={MIHRAB_INSTAGRAM_HANDLE}
               onPress={() => {
-                void Linking.openURL(MIHRAB_INSTAGRAM).catch(() => undefined);
+                void openInstagram();
               }}
             />
           </Group>
