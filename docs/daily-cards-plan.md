@@ -1876,6 +1876,12 @@ Folder `src/daily/card/`. Steps, one commit each:
     what could not fit). The run executes it on the iOS simulator and on
     the phone, commits the report's summary to
     `docs/quran/daily-fit.md`, and brings any failing pick to Hassan.
+    **Decided 2026-12-16** (14 of 8,996 in the lang pass did not fit, all
+    in tr (Diyanet İşleri), id or fr, and 10 of them square): a card is
+    offered only in the shapes where it fits, the shape asked for first
+    and then the others from the most room to the least; only when no
+    shape holds it is it split over two cards between ayat. Ranges are
+    not shortened, and text is never cut (`src/daily/card/shapes.ts`).
 12. Device checks (§9 C), then `DAILY_CARDS` on.
 
 ### 12.7 Phase E — tiers
