@@ -94,7 +94,7 @@ export async function rescheduleHadithOfDay(opts: Options): Promise<void> {
     // Not on this device (the hadith are a download): no notification for what cannot be opened.
     const item = id ? await loadItem(id, opts.language).catch(() => null) : null;
     if (!id || !item) continue;
-    const body = [item.title, i18n.t('hadith.daily.from')].filter(Boolean).join('\n\n');
+    const body = [item.title, item.attribution ?? i18n.t('hadith.daily.from')].filter(Boolean).join('\n\n');
     try {
       await notifee.createTriggerNotification(
         {
