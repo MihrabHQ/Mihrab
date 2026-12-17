@@ -1565,7 +1565,11 @@ function TodayCardImpl({
             : undefined
         }
         onCycleAlertMode={isToday ? () => cycleAlertMode(key) : undefined}
-        alertRoom={!isToday}
+        // No room held for the bell on another day's ROW: the second time's
+        // tag sat beside an empty place in the middle of the row, where
+        // today's bell is. Without it the tag stands next to the time. A
+        // row's height does not depend on its width, so the page is as
+        // tall; the strips still keep the bells' room, since they wrap.
         // Not gated on `isToday`: this one belongs to an instant, and
         // after Isha that instant is on tomorrow's card.
         overrideMode={overrideKey === key ? override?.mode : undefined}

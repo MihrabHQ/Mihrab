@@ -39,7 +39,9 @@ describe('every page is laid out as today\'s is', () => {
   });
 
   it('another day keeps the room of today\'s bells, on its rows and in its strips', () => {
-    expect(renderDay).toContain('alertRoom={!isToday}');
+    // In the strips only, which wrap: a row's tag stands next to its time
+    // on a day with no bell, not beside an empty place where the bell would be.
+    expect(renderDay).not.toContain('alertRoom={!isToday}');
     expect(renderDay).toContain('bellRoom: !isToday,');
     expect(row).toMatch(/\) : alertRoom \? \(\s*<View style=\{styles\.lineBox\}>\s*<AlertModeRoom \/>/);
     expect(strip).toMatch(/\) : item\.bellRoom \? \(\s*<View style=\{styles\.bellBox\}>\s*<AlertModeRoom compact \/>/);
