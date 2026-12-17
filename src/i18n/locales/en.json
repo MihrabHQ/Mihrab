@@ -685,7 +685,14 @@
     "ishraqRule_minutes15Source": "Mufti of the Federal Territories, Malaysia: 12–15 minutes.",
     "ishraqRuleNote": "No source gives a spear's length as a number of its own; these are readings of it. Where a source gives a range, the later end is used.",
     "fastCheckOutsideRamadan": "Fast button outside Ramadan",
-    "fastCheckOutsideRamadanHelp": "Shows the Fast button on Maghrib’s row on other days too, for voluntary and make-up fasts. Not on the Eids or the days of Tashriq."
+    "fastCheckOutsideRamadanHelp": "Shows the Fast button on Maghrib’s row on other days too, for voluntary and make-up fasts. Not on the Eids or the days of Tashriq.",
+    "prePrayerReminderSound": "Reminder sound",
+    "prePrayerReminderSoundHelp": "The sound of the advance reminder only. Each prayer’s own alert keeps its sound.",
+    "reminderSoundCustom": "Your own sound",
+    "reminderSoundRemove": "Remove your sound",
+    "reminderSoundReplace": "Choose a different file",
+    "reminderSoundSystemHelp": "Use one of the phone’s notification sounds. It replaces your own sound.",
+    "reminderSoundTrimmed": "The reminder plays the first 30 seconds."
   },
   "locationSetup": {
     "headline": "Set your location",

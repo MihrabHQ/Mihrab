@@ -30,6 +30,12 @@ import { adhanVoiceOf } from '../../settings/adhanVoice';
 type NotificationsCardProps = {
   onOpenSoundPicker: () => void;
   onOpenPreReminderPicker: () => void;
+  onOpenReminderSoundPicker: () => void;
+  /**
+   * The name of the reader's own reminder sound while it is the one in
+   * use; null for the phone's tone (also when the file has gone).
+   */
+  reminderSoundName: string | null;
 };
 
 /**
@@ -41,6 +47,8 @@ type NotificationsCardProps = {
 function NotificationsCardImpl({
   onOpenSoundPicker,
   onOpenPreReminderPicker,
+  onOpenReminderSoundPicker,
+  reminderSoundName,
 }: NotificationsCardProps) {
   const { t } = useTranslation();
   // Subscribes only to the notifications slice (task #11).
@@ -219,6 +227,16 @@ function NotificationsCardImpl({
           }
           help={t('settings.prePrayerReminderHelp')}
           onPress={onOpenPreReminderPicker}
+        />
+      ) : null}
+
+      {/* Its sound (issue #165), only while there is a reminder to make one. */}
+      {on && settings.prePrayerReminderMinutes > 0 ? (
+        <SettingsLinkRow
+          title={t('settings.prePrayerReminderSound')}
+          value={reminderSoundName ?? t('settings.notificationSoundDefault')}
+          help={t('settings.prePrayerReminderSoundHelp')}
+          onPress={onOpenReminderSoundPicker}
         />
       ) : null}
     </SettingsGroup>

@@ -689,7 +689,14 @@
     "ishraqRule_minutes15Source": "مفتي الأقاليم الاتحادية في ماليزيا: 12–15 دقيقة.",
     "ishraqRuleNote": "لا يحدّد مصدرٌ قدرَ الرمح برقم بعينه؛ وهذه اجتهادات في تقديره. وحيث يذكر المصدر مدًى، يُؤخذ بآخره.",
     "fastCheckOutsideRamadan": "زر الصيام خارج رمضان",
-    "fastCheckOutsideRamadanHelp": "يُظهر زر الصيام في سطر المغرب في الأيام الأخرى أيضًا، لصيام التطوع والقضاء. لا يظهر في العيدين ولا في أيام التشريق."
+    "fastCheckOutsideRamadanHelp": "يُظهر زر الصيام في سطر المغرب في الأيام الأخرى أيضًا، لصيام التطوع والقضاء. لا يظهر في العيدين ولا في أيام التشريق.",
+    "prePrayerReminderSound": "صوت التذكير",
+    "prePrayerReminderSoundHelp": "صوت التذكير المسبق فقط. يبقى تنبيه كل صلاة على صوته.",
+    "reminderSoundCustom": "صوتك الخاص",
+    "reminderSoundRemove": "إزالة صوتك",
+    "reminderSoundReplace": "اختر ملفًا آخر",
+    "reminderSoundSystemHelp": "استخدم أحد أصوات الإشعارات في الهاتف. يحلّ محلّ صوتك الخاص.",
+    "reminderSoundTrimmed": "يشغّل التذكير أول ٣٠ ثانية."
   },
   "locationSetup": {
     "headline": "حدّد موقعك",

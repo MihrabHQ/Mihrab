@@ -26,9 +26,20 @@ final class CustomAdhan: NSObject {
   /// is a file that depends on how the encoder rounded.
   private static let maxSeconds: Double = 29
 
-  private static let dirName = "custom_adhan"
-  private static let soundPrefix = "custom_adhan_"
+  /// The two sounds a reader can bring: the adhan, and the tone of the
+  /// reminder before a prayer (issue #165). Each has its own folder and its
+  /// own clip prefix, so importing one never removes the other.
+  enum Slot: String {
+    case adhan
+    case reminder
 
+    init(_ id: String?) { self = Slot(rawValue: id ?? "") ?? .adhan }
+
+    var dirName: String { self == .adhan ? "custom_adhan" : "custom_reminder" }
+    var soundPrefix: String { self == .adhan ? "custom_adhan_" : "custom_reminder_" }
+  }
+
+  private var pendingSlot: Slot = .adhan
   private var pendingResolve: RCTPromiseResolveBlock?
   private var pendingReject: RCTPromiseRejectBlock?
 
@@ -36,9 +47,9 @@ final class CustomAdhan: NSObject {
 
   // MARK: - Locations
 
-  private static func storageDir() throws -> URL {
+  private static func storageDir(_ slot: Slot) throws -> URL {
     let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-    let dir = base.appendingPathComponent(dirName, isDirectory: true)
+    let dir = base.appendingPathComponent(slot.dirName, isDirectory: true)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
   }
@@ -53,16 +64,16 @@ final class CustomAdhan: NSObject {
     return dir
   }
 
-  private static func storedOriginal() -> URL? {
-    guard let dir = try? storageDir(),
+  private static func storedOriginal(_ slot: Slot) -> URL? {
+    guard let dir = try? storageDir(slot),
       let entries = try? FileManager.default.contentsOfDirectory(
         at: dir, includingPropertiesForKeys: nil)
     else { return nil }
     return entries.first { $0.lastPathComponent != "display-name" }
   }
 
-  private static func nameFile() throws -> URL {
-    try storageDir().appendingPathComponent("display-name")
+  private static func nameFile(_ slot: Slot) throws -> URL {
+    try storageDir(slot).appendingPathComponent("display-name")
   }
 
   // MARK: - Picking
@@ -70,6 +81,20 @@ final class CustomAdhan: NSObject {
   @objc(pick:rejecter:)
   func pick(_ resolve: @escaping RCTPromiseResolveBlock,
             rejecter reject: @escaping RCTPromiseRejectBlock) {
+    pick(into: .adhan, resolve, reject)
+  }
+
+  /// The same, for one of the two sounds: `"adhan"` or `"reminder"`.
+  @objc(pickFor:resolver:rejecter:)
+  func pickFor(_ slot: NSString,
+               resolver resolve: @escaping RCTPromiseResolveBlock,
+               rejecter reject: @escaping RCTPromiseRejectBlock) {
+    pick(into: Slot(slot as String), resolve, reject)
+  }
+
+  private func pick(into slot: Slot,
+                    _ resolve: @escaping RCTPromiseResolveBlock,
+                    _ reject: @escaping RCTPromiseRejectBlock) {
     DispatchQueue.main.async {
       guard let root = Self.topViewController() else {
         reject("custom_adhan_no_window", "No view controller to present from", nil)
@@ -80,6 +105,7 @@ final class CustomAdhan: NSObject {
       self.pendingResolve?(nil)
       self.pendingResolve = resolve
       self.pendingReject = reject
+      self.pendingSlot = slot
 
       let picker: UIDocumentPickerViewController
       if #available(iOS 14.0, *) {
@@ -104,7 +130,7 @@ final class CustomAdhan: NSObject {
 
   // MARK: - Importing
 
-  private func importFrom(_ source: URL) throws -> [String: Any] {
+  private func importFrom(_ source: URL, into slot: Slot) throws -> [String: Any] {
     // A document the user picked lives outside the sandbox; the read has to be
     // bracketed by the security scope or it fails with a permission error.
     let scoped = source.startAccessingSecurityScopedResource()
@@ -117,13 +143,13 @@ final class CustomAdhan: NSObject {
 
     // One import at a time — the previous original and its clip are only of
     // use to a sound name nothing will ask for again.
-    try Self.purge(exceptToken: token)
+    try Self.purge(slot, exceptToken: token)
 
-    let original = try Self.storageDir().appendingPathComponent("\(token).\(ext)")
+    let original = try Self.storageDir(slot).appendingPathComponent("\(token).\(ext)")
     try data.write(to: original, options: .atomic)
-    try displayName.write(to: Self.nameFile(), atomically: true, encoding: .utf8)
+    try displayName.write(to: Self.nameFile(slot), atomically: true, encoding: .utf8)
 
-    let clip = try Self.soundsDir().appendingPathComponent("\(Self.soundPrefix)\(token).caf")
+    let clip = try Self.soundsDir().appendingPathComponent("\(slot.soundPrefix)\(token).caf")
     let written = try Self.writeNotificationClip(from: original, to: clip)
 
     return [
@@ -182,9 +208,10 @@ final class CustomAdhan: NSObject {
     return (trimmed: input.length > frameLimit, sourceSeconds: sourceSeconds)
   }
 
-  private static func purge(exceptToken keep: String?) throws {
+  private static func purge(_ slot: Slot, exceptToken keep: String?) throws {
     let fm = FileManager.default
-    if let dir = try? storageDir(),
+    let soundPrefix = slot.soundPrefix
+    if let dir = try? storageDir(slot),
       let entries = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
     {
       for entry in entries where entry.lastPathComponent != "display-name" {
@@ -209,12 +236,23 @@ final class CustomAdhan: NSObject {
   @objc(current:rejecter:)
   func current(_ resolve: @escaping RCTPromiseResolveBlock,
                rejecter reject: @escaping RCTPromiseRejectBlock) {
-    guard let original = Self.storedOriginal() else {
+    current(of: .adhan, resolve)
+  }
+
+  @objc(currentFor:resolver:rejecter:)
+  func currentFor(_ slot: NSString,
+                  resolver resolve: @escaping RCTPromiseResolveBlock,
+                  rejecter reject: @escaping RCTPromiseRejectBlock) {
+    current(of: Slot(slot as String), resolve)
+  }
+
+  private func current(of slot: Slot, _ resolve: @escaping RCTPromiseResolveBlock) {
+    guard let original = Self.storedOriginal(slot) else {
       resolve(nil)
       return
     }
     let token = original.deletingPathExtension().lastPathComponent
-    let clip = (try? Self.soundsDir().appendingPathComponent("\(Self.soundPrefix)\(token).caf"))
+    let clip = (try? Self.soundsDir().appendingPathComponent("\(slot.soundPrefix)\(token).caf"))
     guard let clip, FileManager.default.fileExists(atPath: clip.path) else {
       // The original survived but the clip did not — an import that was
       // interrupted. Report nothing rather than a sound that will not play.
@@ -222,7 +260,7 @@ final class CustomAdhan: NSObject {
       return
     }
     let name =
-      (try? String(contentsOf: Self.nameFile(), encoding: .utf8)) ?? original.lastPathComponent
+      (try? String(contentsOf: Self.nameFile(slot), encoding: .utf8)) ?? original.lastPathComponent
     let size = (try? FileManager.default.attributesOfItem(atPath: original.path)[.size] as? Int) ?? 0
     let seconds = (try? AVAudioFile(forReading: original)).map {
       Double($0.length) / $0.processingFormat.sampleRate
@@ -241,8 +279,19 @@ final class CustomAdhan: NSObject {
   @objc(remove:rejecter:)
   func remove(_ resolve: @escaping RCTPromiseResolveBlock,
               rejecter reject: @escaping RCTPromiseRejectBlock) {
-    try? Self.purge(exceptToken: nil)
-    try? FileManager.default.removeItem(at: Self.nameFile())
+    remove(of: .adhan, resolve)
+  }
+
+  @objc(removeFor:resolver:rejecter:)
+  func removeFor(_ slot: NSString,
+                 resolver resolve: @escaping RCTPromiseResolveBlock,
+                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+    remove(of: Slot(slot as String), resolve)
+  }
+
+  private func remove(of slot: Slot, _ resolve: @escaping RCTPromiseResolveBlock) {
+    try? Self.purge(slot, exceptToken: nil)
+    try? FileManager.default.removeItem(at: Self.nameFile(slot))
     resolve(true)
   }
 
@@ -264,6 +313,7 @@ extension CustomAdhan: UIDocumentPickerDelegate {
   ) {
     let resolve = pendingResolve
     let reject = pendingReject
+    let slot = pendingSlot
     pendingResolve = nil
     pendingReject = nil
     guard let source = urls.first else {
@@ -274,7 +324,7 @@ extension CustomAdhan: UIDocumentPickerDelegate {
     // is not something to do while the picker is dismissing.
     DispatchQueue.global(qos: .userInitiated).async {
       do {
-        let descriptor = try self.importFrom(source)
+        let descriptor = try self.importFrom(source, into: slot)
         DispatchQueue.main.async { resolve?(descriptor) }
       } catch {
         DispatchQueue.main.async {

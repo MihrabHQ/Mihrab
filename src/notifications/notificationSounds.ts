@@ -240,6 +240,51 @@ export function getRegisteredCustomAdhan(): CustomAdhanSound | null {
 }
 
 /**
+ * ── THE REMINDER'S OWN SOUND (issue #165) ──────────────────────────────
+ *
+ * The reminder before a prayer played the phone's notification tone and
+ * nothing else. A reader may now bring a sound for it: a second imported
+ * file, kept apart from the adhan (native `Slot`), with its own Android
+ * channel and its own iOS clip. Registered the same way as the adhan and
+ * for the same reason: the file is the truth, and it can be gone while
+ * the setting that selects it survives.
+ *
+ * Only the reminder BEFORE a time uses it. Sunrise, the night marks, the
+ * iqamah and the second times keep the phone's tone.
+ */
+let registeredReminder: CustomAdhanSound | null = null;
+
+export function registerCustomReminder(sound: CustomAdhanSound | null): void {
+  registeredReminder = sound;
+}
+
+export function getRegisteredCustomReminder(): CustomAdhanSound | null {
+  return registeredReminder;
+}
+
+/**
+ * Where the reminder before a prayer points. The phone's tone unless the
+ * reader's own sound is wanted AND is there: a channel that was never made
+ * is a reminder that never arrives, and a clip that is gone is silence.
+ */
+export function resolveReminderTargets(wantsCustom: boolean): {
+  androidChannelId: string;
+  iosSound: string;
+} {
+  const fallback = getNotificationSoundOption('default');
+  return {
+    androidChannelId:
+      (wantsCustom ? registeredReminder?.channelId : undefined) ?? fallback.androidChannelId,
+    iosSound: (wantsCustom ? registeredReminder?.soundName : undefined) ?? fallback.iosSound,
+  };
+}
+
+/** The stored choice: the imported file's token, or null for the phone's tone. */
+export function coerceReminderSoundToken(value: unknown): string | null {
+  return typeof value === 'string' && /^[0-9a-f]{6,64}$/.test(value) ? value : null;
+}
+
+/**
  * ── THE ALARM-STREAM TWIN THAT WAS NEVER MADE (#129) ───────────────────
  *
  * With "play the adhan when the phone is silent" on, the adhan is addressed

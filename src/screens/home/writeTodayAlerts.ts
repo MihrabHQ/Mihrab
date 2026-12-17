@@ -44,6 +44,7 @@ export type TodayAlertsSettings = Pick<
   PrayerAppSettings,
   | 'notificationsEnabled'
   | 'prePrayerReminderMinutes'
+  | 'prePrayerReminderSoundToken'
   | 'notificationSound'
   | 'adhanUsesAlarmStream'
   | 'prayerAlertFullScreen'
@@ -94,6 +95,7 @@ export function todayAlertsJob(
   const params: SyncParams = {
     enabled: s.notificationsEnabled,
     prePrayerReminderMinutes: s.prePrayerReminderMinutes,
+    prePrayerReminderSoundToken: s.prePrayerReminderSoundToken,
     notificationSound: s.notificationSound,
     adhanUsesAlarmStream: s.adhanUsesAlarmStream,
     prayerAlertFullScreen: s.prayerAlertFullScreen,
@@ -135,6 +137,8 @@ export function todayAlertsJob(
     now,
     String(s.notificationsEnabled),
     s.prePrayerReminderMinutes,
+    // Which sound the reminder is scheduled against (#165): the file's token.
+    s.prePrayerReminderSoundToken ?? '',
     s.notificationSound,
     // It changes which CHANNEL every prayer is scheduled against.
     String(s.adhanUsesAlarmStream),

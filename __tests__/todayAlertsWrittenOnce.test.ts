@@ -27,6 +27,7 @@ const input = (over: Partial<TodayAlertsInput> = {}): TodayAlertsInput => ({
   settings: {
     notificationsEnabled: true,
     prePrayerReminderMinutes: 10,
+    prePrayerReminderSoundToken: null,
     notificationSound: 'default' as never,
     adhanUsesAlarmStream: false,
     prayerAlertFullScreen: false,

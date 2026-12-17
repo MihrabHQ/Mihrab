@@ -18,7 +18,10 @@ describe('the native picker', () => {
 
   it('is the system’s own sound picker, on the alarm sounds, with no "default" and no silence', () => {
     expect(fn).toContain('Intent(RingtoneManager.ACTION_RINGTONE_PICKER)');
-    expect(fn).toContain('putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)');
+    // The adhan's slot asks for the alarm sounds; the reminder's (#165) for the notification ones.
+    expect(fn).toContain('putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, slot.ringtoneType)');
+    expect(fn).toContain('pickSystemSoundInto(Slot.ADHAN, title, promise)');
+    expect(kt).toContain('ADHAN("adhan", DIR_NAME, CHANNEL_PREFIX, RingtoneManager.TYPE_ALARM)');
     expect(fn).toContain('putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)');
     expect(fn).toContain('putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)');
     expect(fn).toContain('startActivityForResult(intent, SYSTEM_PICK_REQUEST)');
@@ -26,8 +29,8 @@ describe('the native picker', () => {
 
   it('what it returns is copied in like a file, under the sound’s own name', () => {
     expect(kt).toContain('data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)');
-    expect(kt).toMatch(/if \(requestCode == SYSTEM_PICK_REQUEST\) importFrom\(uri, systemSoundName\(uri\)\)/);
-    expect(kt).toContain('val name = knownName ?: queryDisplayName(uri) ?: "adhan"');
+    expect(kt).toMatch(/if \(requestCode == SYSTEM_PICK_REQUEST\) importFrom\(slot, uri, systemSoundName\(uri\)\)/);
+    expect(kt).toContain('val name = knownName ?: queryDisplayName(uri) ?: slot.id');
   });
 
   it('asks for no permission', () => {

@@ -3,7 +3,7 @@ import { DEFAULT_SKY_VARIANT, isSkyVariant } from '../theme/skyMoods';
 import { MADHABS, madhabMatches, type Madhab } from '../prayer/madhab';
 import AsyncStorage from '../storage/appStorage';
 import { launchRead, launchWrite, launchClear } from '../boot/launchReads';
-import { coerceNotificationSoundId } from '../notifications/notificationSounds';
+import { coerceNotificationSoundId, coerceReminderSoundToken } from '../notifications/notificationSounds';
 import { coerceSavedAccents } from './accentColors';
 import { coerceClockFormat } from '../utils/clockFormat';
 import { coerceDhikrReminders } from '../dhikr/dhikrReminders';
@@ -727,6 +727,9 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   );
   merged.notificationSound = coerceNotificationSoundId(
     parsed.notificationSound,
+  );
+  merged.prePrayerReminderSoundToken = coerceReminderSoundToken(
+    parsed.prePrayerReminderSoundToken,
   );
   // Migrate locationMode: 'gps' was renamed to 'automatic' in v1.5.52+
   if ((merged.locationMode as string) === 'gps') {

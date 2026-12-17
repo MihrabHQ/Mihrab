@@ -8,6 +8,8 @@
 -->
 <paths>
     <files-path name="custom_adhan" path="custom_adhan/" />
+    <!-- The reminder's own sound (issue #165), read by the system the same way. -->
+    <files-path name="custom_reminder" path="custom_reminder/" />
     <!-- The Garmin watch face, handed to Gadgetbridge's installer
          (GarminWatch.installFace). -->
     <files-path name="garmin" path="garmin/" />

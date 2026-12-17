@@ -45,6 +45,9 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
 
   private var pendingPick: Promise? = null
 
+  /** Whose sound the open picker is choosing (`Slot`). */
+  private var pendingSlot: Slot = Slot.ADHAN
+
   private val activityListener: ActivityEventListener =
       object : BaseActivityEventListener() {
         override fun onActivityResult(
@@ -56,6 +59,7 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
           if (requestCode != PICK_REQUEST && requestCode != SYSTEM_PICK_REQUEST) return
           val promise = pendingPick ?: return
           pendingPick = null
+          val slot = pendingSlot
           val uri =
               if (requestCode == SYSTEM_PICK_REQUEST) {
                 @Suppress("DEPRECATION")
@@ -71,8 +75,8 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
           }
           try {
             promise.resolve(
-                if (requestCode == SYSTEM_PICK_REQUEST) importFrom(uri, systemSoundName(uri))
-                else importFrom(uri),
+                if (requestCode == SYSTEM_PICK_REQUEST) importFrom(slot, uri, systemSoundName(uri))
+                else importFrom(slot, uri),
             )
           } catch (e: Exception) {
             promise.reject("custom_adhan_import_failed", e.message, e)
@@ -98,7 +102,12 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
    * from `ACTION_OPEN_DOCUMENT` is only readable by this process, and only
    * until it is revoked.
    */
-  override fun pick(promise: Promise) {
+  override fun pick(promise: Promise) = pickInto(Slot.ADHAN, promise)
+
+  /** The same, for one of the two sounds: `"adhan"` or `"reminder"` (`Slot`). */
+  override fun pickFor(slot: String, promise: Promise) = pickInto(Slot.of(slot), promise)
+
+  private fun pickInto(slot: Slot, promise: Promise) {
     val activity = reactContext.currentActivity
     if (activity == null) {
       promise.reject("custom_adhan_no_activity", "No foreground activity")
@@ -106,6 +115,7 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     }
     pendingPick?.resolve(null)
     pendingPick = promise
+    pendingSlot = slot
     val intent =
         Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
           addCategory(Intent.CATEGORY_OPENABLE)
@@ -135,7 +145,17 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
    * Android only: iOS gives an app no way to choose or play the phone's
    * own sounds.
    */
-  override fun pickSystemSound(title: String?, promise: Promise) {
+  override fun pickSystemSound(title: String?, promise: Promise) =
+      pickSystemSoundInto(Slot.ADHAN, title, promise)
+
+  /**
+   * The same for the reminder before a prayer, which is offered the phone's
+   * notification sounds: a reminder is a short tone, not an alarm.
+   */
+  override fun pickSystemSoundFor(slot: String, title: String?, promise: Promise) =
+      pickSystemSoundInto(Slot.of(slot), title, promise)
+
+  private fun pickSystemSoundInto(slot: Slot, title: String?, promise: Promise) {
     val activity = reactContext.currentActivity
     if (activity == null) {
       promise.reject("custom_adhan_no_activity", "No foreground activity")
@@ -143,9 +163,10 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     }
     pendingPick?.resolve(null)
     pendingPick = promise
+    pendingSlot = slot
     val intent =
         Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-          putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+          putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, slot.ringtoneType)
           // A sound, not "the phone's default" (a setting that changes
           // under the copy) and not silence (that is the Silent alert).
           putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
@@ -181,22 +202,30 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
   }
 
   /** The imported adhan, or null when the user has never picked one. */
-  override fun current(promise: Promise) {
-    val file = storedFile()
+  override fun current(promise: Promise) = currentOf(Slot.ADHAN, promise)
+
+  override fun currentFor(slot: String, promise: Promise) = currentOf(Slot.of(slot), promise)
+
+  private fun currentOf(slot: Slot, promise: Promise) {
+    val file = storedFile(slot)
     if (file == null) {
       promise.resolve(null)
       return
     }
-    promise.resolve(describe(file, displayName(file)))
+    promise.resolve(describe(slot, file, displayName(slot, file)))
   }
 
   /** Forget the imported adhan and drop its channel. */
-  override fun remove(promise: Promise) {
-    storedFile()?.let { file ->
-      deleteChannelFor(tokenOf(file))
+  override fun remove(promise: Promise) = removeOf(Slot.ADHAN, promise)
+
+  override fun removeFor(slot: String, promise: Promise) = removeOf(Slot.of(slot), promise)
+
+  private fun removeOf(slot: Slot, promise: Promise) {
+    storedFile(slot)?.let { file ->
+      deleteChannelFor(slot, tokenOf(file))
       file.delete()
     }
-    nameFile().delete()
+    nameFile(slot).delete()
     promise.resolve(true)
   }
 
@@ -211,7 +240,17 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
    * is a different channel, and the same file re-picked reuses the one already
    * there instead of piling up entries in Android's notification settings.
    */
-  override fun ensureChannel(channelName: String, promise: Promise) {
+  override fun ensureChannel(channelName: String, promise: Promise) =
+      ensureChannelOf(Slot.ADHAN, channelName, promise)
+
+  /**
+   * The reminder's sound gets a channel of its own, under its own prefix, so
+   * neither import ever deletes the other's channel.
+   */
+  override fun ensureChannelFor(slot: String, channelName: String, promise: Promise) =
+      ensureChannelOf(Slot.of(slot), channelName, promise)
+
+  private fun ensureChannelOf(slot: Slot, channelName: String, promise: Promise) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
       // No notification channels before Oreo, and the per-notification sound
       // that replaces them cannot be expressed through Notifee either. The
@@ -222,9 +261,9 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
       )
       return
     }
-    val file = storedFile()
+    val file = storedFile(slot)
     if (file == null) {
-      promise.reject("custom_adhan_missing", "No custom adhan has been imported")
+      promise.reject("custom_adhan_missing", "No custom sound has been imported")
       return
     }
     val manager =
@@ -234,11 +273,11 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
       return
     }
     val token = tokenOf(file)
-    val id = channelIdFor(token)
+    val id = slot.channelPrefix + token
 
     // Anything of ours that is not the current token is a previous import.
     for (channel in manager.notificationChannels) {
-      if (channel.id.startsWith(CHANNEL_PREFIX) && channel.id != id) {
+      if (channel.id.startsWith(slot.channelPrefix) && channel.id != id) {
         manager.deleteNotificationChannel(channel.id)
       }
     }
@@ -319,7 +358,7 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
           // The imported file, when that is what is selected. Its content
           // URI needs the same read grant the notification channel above
           // hands out, because the sound is played by the system UI process.
-          val file = storedFile()
+          val file = storedFile(Slot.ADHAN)
           if (file == null) {
             promise.reject("alarm_channel_no_sound", "No sound to attach")
             return
@@ -354,11 +393,11 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(null)
   }
 
-  private fun deleteChannelFor(token: String) {
+  private fun deleteChannelFor(slot: Slot, token: String) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     reactContext
         .getSystemService(NotificationManager::class.java)
-        ?.deleteNotificationChannel(channelIdFor(token))
+        ?.deleteNotificationChannel(slot.channelPrefix + token)
   }
 
   /**
@@ -386,10 +425,10 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
   private fun contentUriFor(file: File): Uri =
       FileProvider.getUriForFile(reactContext, "${reactContext.packageName}.adhan", file)
 
-  private fun importFrom(uri: Uri, knownName: String? = null): WritableMap {
+  private fun importFrom(slot: Slot, uri: Uri, knownName: String? = null): WritableMap {
     val resolver = reactContext.contentResolver
-    val name = knownName ?: queryDisplayName(uri) ?: "adhan"
-    val dir = storageDir()
+    val name = knownName ?: queryDisplayName(uri) ?: slot.id
+    val dir = storageDir(slot)
     dir.mkdirs()
 
     // Copy to a scratch name first: the token is a digest of the bytes, so it
@@ -416,17 +455,17 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     dir.listFiles()?.forEach { if (it != scratch) it.delete() }
     val target = File(dir, "$token.$extension")
     scratch.renameTo(target)
-    nameFile().writeText(name)
-    return describe(target, name)
+    nameFile(slot).writeText(name)
+    return describe(slot, target, name)
   }
 
-  private fun describe(file: File, name: String): WritableMap =
+  private fun describe(slot: Slot, file: File, name: String): WritableMap =
       Arguments.createMap().apply {
         putString("name", name)
         // For the picker's preview, which plays the file itself (`AdhanPlayerModule`).
         putString("path", file.absolutePath)
         putString("token", tokenOf(file))
-        putString("channelId", channelIdFor(tokenOf(file)))
+        putString("channelId", slot.channelPrefix + tokenOf(file))
         putDouble("bytes", file.length().toDouble())
         putDouble("durationMs", durationOf(file).toDouble())
         // Android plays whatever length the channel is given, so nothing is
@@ -466,12 +505,12 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
-  private fun storageDir(): File = File(reactContext.filesDir, DIR_NAME)
+  private fun storageDir(slot: Slot): File = File(reactContext.filesDir, slot.dir)
 
-  private fun nameFile(): File = File(storageDir(), "display-name")
+  private fun nameFile(slot: Slot): File = File(storageDir(slot), "display-name")
 
-  private fun displayName(file: File): String {
-    val stored = nameFile()
+  private fun displayName(slot: Slot, file: File): String {
+    val stored = nameFile(slot)
     return if (stored.exists()) {
       try {
         stored.readText()
@@ -483,12 +522,38 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
-  private fun storedFile(): File? =
-      storageDir()
+  private fun storedFile(slot: Slot): File? =
+      storageDir(slot)
           .listFiles()
-          ?.firstOrNull { it.isFile && it.name != nameFile().name && !it.name.endsWith(".tmp") }
+          ?.firstOrNull { it.isFile && it.name != "display-name" && !it.name.endsWith(".tmp") }
 
   private fun tokenOf(file: File): String = file.nameWithoutExtension
+
+  /**
+   * The two sounds a reader can bring: the adhan, and the tone of the
+   * reminder before a prayer (issue #165). Each has its own folder and its
+   * own channel prefix, so the two never replace or delete one another.
+   * Both folders are listed in `res/xml/adhan_paths.xml`.
+   */
+  private enum class Slot(
+      val id: String,
+      val dir: String,
+      val channelPrefix: String,
+      val ringtoneType: Int,
+  ) {
+    ADHAN("adhan", DIR_NAME, CHANNEL_PREFIX, RingtoneManager.TYPE_ALARM),
+    REMINDER(
+        "reminder",
+        "custom_reminder",
+        REMINDER_CHANNEL_PREFIX,
+        RingtoneManager.TYPE_NOTIFICATION,
+    );
+
+    companion object {
+      /** Anything unknown is the adhan, which is what there was before there were two. */
+      fun of(id: String?): Slot = values().firstOrNull { it.id == id } ?: ADHAN
+    }
+  }
 
   companion object {
     const val NAME = "CustomAdhan"
@@ -507,6 +572,9 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
      */
     const val CHANNEL_PREFIX = "prayer-times-adhan-custom-"
 
+    /** The reminder's own; must not begin with the adhan's, which prunes by prefix. */
+    const val REMINDER_CHANNEL_PREFIX = "prayer-times-reminder-custom-"
+
     /**
      * Who has to be able to read the sound. The system UI process renders the
      * notification and plays it; `android` covers the ranker on the builds
@@ -514,7 +582,5 @@ class CustomAdhanModule(private val reactContext: ReactApplicationContext) :
      * throws, and is caught.
      */
     private val SOUND_READERS = listOf("com.android.systemui", "android")
-
-    fun channelIdFor(token: String): String = "$CHANNEL_PREFIX$token"
   }
 }

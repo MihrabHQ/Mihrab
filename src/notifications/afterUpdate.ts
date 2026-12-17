@@ -186,6 +186,7 @@ export async function resyncPrayerAlertsFromStorage(
   await syncPrayerNotifications({
     enabled: settings.notificationsEnabled,
     prePrayerReminderMinutes: settings.prePrayerReminderMinutes,
+    prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
     notificationSound: settings.notificationSound,
     adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
     prayerAlertFullScreen: settings.prayerAlertFullScreen,

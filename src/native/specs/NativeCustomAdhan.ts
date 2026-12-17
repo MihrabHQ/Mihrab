@@ -14,6 +14,12 @@ export interface Spec extends TurboModule {
   ensureChannel(channelName: string): Promise<string | null>;
   ensureAlarmChannel?: (channelId: string, channelName: string, soundResName: string | null) => Promise<string>;
   deleteChannel?: (channelId: string) => Promise<void>;
+  // The same four for one of two sounds, `'adhan'` or `'reminder'` (#165).
+  pickFor(slot: string): Promise<Object | null>;
+  pickSystemSoundFor?: (slot: string, title: string | null) => Promise<Object | null>;
+  currentFor(slot: string): Promise<Object | null>;
+  removeFor(slot: string): Promise<void>;
+  ensureChannelFor(slot: string, channelName: string): Promise<string | null>;
 }
 
 export default TurboModuleRegistry.get<Spec>('CustomAdhan');

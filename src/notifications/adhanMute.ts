@@ -59,6 +59,7 @@ import i18n from '../i18n';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
 import { loadSettings } from '../settings/storage';
 import { DEFAULT_PRAYER_CHANNEL_ID } from './notificationSounds';
+import { preReminderSoundTargets } from './reminderSound';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { setActiveClockFormat, activeClock } from '../utils/activeClock';
 import {
@@ -373,7 +374,11 @@ async function syncPreReminder(
         title: i18n.t(`prayer.${name}`, { defaultValue: name }),
         body,
         android: {
-          channelId,
+          // The reader's own reminder sound where there is one (#165), as
+          // the scheduler wrote it; otherwise the plain channel handed in.
+          channelId: settings.prePrayerReminderSoundToken
+            ? (await preReminderSoundTargets(settings.prePrayerReminderSoundToken)).androidChannelId
+            : channelId,
           smallIcon: 'ic_stat_prayer',
           pressAction: { id: 'default' },
           style: { type: AndroidStyle.BIGTEXT, text: body },

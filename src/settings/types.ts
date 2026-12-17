@@ -267,6 +267,12 @@ export type PrayerAppSettings = {
    * Only applies when `notificationsEnabled` is true.
    */
   prePrayerReminderMinutes: PrePrayerReminderMinutes;
+  /**
+   * The reminder's own sound (issue #165): null for the phone's
+   * notification tone, otherwise the token of the file the reader brought
+   * for it (`notifications/reminderSound.ts`).
+   */
+  prePrayerReminderSoundToken: string | null;
   /** Notification sound profile for prayer alerts/reminders. */
   notificationSound: NotificationSoundId;
   /**
@@ -1007,6 +1013,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   clockFormat: 'auto',
   notificationsEnabled: false,
   prePrayerReminderMinutes: 0,
+  prePrayerReminderSoundToken: null,
   notificationSound: 'default',
   adhanUsesAlarmStream: false,
   prayerAlertFullScreen: false,

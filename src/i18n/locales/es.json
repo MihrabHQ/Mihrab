@@ -686,7 +686,14 @@
     "ishraqRule_minutes15Source": "Muftí de los Territorios Federales, Malasia: 12–15 minutos.",
     "ishraqRuleNote": "Ninguna fuente da la altura de una lanza como una cifra propia; estas son lecturas de ella. Si una fuente da un intervalo, se usa el final más tardío.",
     "fastCheckOutsideRamadan": "Botón de ayuno fuera de Ramadán",
-    "fastCheckOutsideRamadanHelp": "Muestra el botón de ayuno en la fila de Maghrib también otros días, para ayunos voluntarios y de recuperación. No en los Eid ni en los días de Tashriq."
+    "fastCheckOutsideRamadanHelp": "Muestra el botón de ayuno en la fila de Maghrib también otros días, para ayunos voluntarios y de recuperación. No en los Eid ni en los días de Tashriq.",
+    "prePrayerReminderSound": "Sonido del recordatorio",
+    "prePrayerReminderSoundHelp": "Solo el sonido del recordatorio anticipado. La alerta de cada oración conserva su sonido.",
+    "reminderSoundCustom": "Tu propio sonido",
+    "reminderSoundRemove": "Quitar tu sonido",
+    "reminderSoundReplace": "Elegir otro archivo",
+    "reminderSoundSystemHelp": "Usa uno de los sonidos de notificación del teléfono. Sustituye a tu propio sonido.",
+    "reminderSoundTrimmed": "El recordatorio reproduce los primeros 30 segundos."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

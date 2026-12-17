@@ -50,6 +50,7 @@ import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
 import { JOURNAL_LOG_ACTION_ID } from './prayerLogAction';
 import { AdhanPlayer, AdhanPreview } from '../native/AdhanPlayer';
+import { preReminderSoundTargets } from './reminderSound';
 import { getNextAlertOverride, overrideAppliesTo } from './adhanMute';
 import { fullScreenAlarmAndroid, fullScreenAlarmData } from './fullScreenAlarm';
 import {
@@ -657,6 +658,8 @@ export function syncPrayerNotifications(
 async function syncPrayerNotificationsNow(params: {
   enabled: boolean;
   prePrayerReminderMinutes: number;
+  /** The reminder's own sound, by its file's token; null or absent for the phone's tone (#165). */
+  prePrayerReminderSoundToken?: string | null;
   notificationSound: NotificationSoundId;
   /** Android: post the adhan to the alarm-stream channel, so the ringer
    *  switch does not silence it (issue #9). */
@@ -1247,6 +1250,12 @@ async function syncPrayerNotificationsNow(params: {
   // previous sync left.
   await (iosAlarmsOn ? schedulePrayerAlarms(iosAlarms) : clearPrayerAlarms());
 
+  // The reminder's own sound where the reader brought one (#165), resolved
+  // only when there is a reminder to play it: its channel is made here.
+  const preReminderSound =
+    reminderEvents.length > 0
+      ? await preReminderSoundTargets(params.prePrayerReminderSoundToken)
+      : reminderSound;
   for (const e of reminderEvents) {
     const notificationId = `${PRAYER_NOTIFICATION_ID_PREFIX}pre-${e.at.getTime()}-${
       e.name
@@ -1290,7 +1299,7 @@ async function syncPrayerNotificationsNow(params: {
         ),
         body: preBody,
         ios: {
-          sound: reminderSound.iosSound,
+          sound: preReminderSound.iosSound,
           ...(offersSkip ? { categoryId: PRE_REMINDER_SKIP_CATEGORY_ID } : {}),
         },
         android: {
@@ -1303,7 +1312,7 @@ async function syncPrayerNotificationsNow(params: {
                 },
               ]
             : [],
-          channelId: reminderSound.androidChannelId,
+          channelId: preReminderSound.androidChannelId,
           smallIcon: 'ic_stat_prayer',
           color: accent,
           colorized,

@@ -896,6 +896,7 @@ export function HomeScreen() {
     () => ({
       notificationsEnabled: settings.notificationsEnabled,
       prePrayerReminderMinutes: settings.prePrayerReminderMinutes,
+      prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
       notificationSound: settings.notificationSound,
       adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
       prayerAlertFullScreen: settings.prayerAlertFullScreen,
@@ -915,6 +916,7 @@ export function HomeScreen() {
     [
       settings.notificationsEnabled,
       settings.prePrayerReminderMinutes,
+      settings.prePrayerReminderSoundToken,
       settings.notificationSound,
       settings.adhanUsesAlarmStream,
       settings.prayerAlertFullScreen,

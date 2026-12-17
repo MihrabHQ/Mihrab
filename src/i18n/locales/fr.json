@@ -686,7 +686,14 @@
     "ishraqRule_minutes15Source": "Mufti des Territoires fédéraux, Malaisie : 12 à 15 minutes.",
     "ishraqRuleNote": "Aucune source ne donne la longueur de lance comme un chiffre en soi ; ce sont des lectures. Quand une source donne une fourchette, on retient la borne la plus tardive.",
     "fastCheckOutsideRamadan": "Bouton de jeûne hors Ramadan",
-    "fastCheckOutsideRamadanHelp": "Affiche le bouton de jeûne sur la ligne du Maghrib les autres jours aussi, pour les jeûnes surérogatoires et de rattrapage. Pas pendant les Aïds ni les jours de Tachriq."
+    "fastCheckOutsideRamadanHelp": "Affiche le bouton de jeûne sur la ligne du Maghrib les autres jours aussi, pour les jeûnes surérogatoires et de rattrapage. Pas pendant les Aïds ni les jours de Tachriq.",
+    "prePrayerReminderSound": "Son du rappel",
+    "prePrayerReminderSoundHelp": "Uniquement le son du rappel anticipé. L’alerte de chaque prière garde son propre son.",
+    "reminderSoundCustom": "Votre propre son",
+    "reminderSoundRemove": "Supprimer votre son",
+    "reminderSoundReplace": "Choisir un autre fichier",
+    "reminderSoundSystemHelp": "Utilisez l’un des sons de notification du téléphone. Il remplace votre propre son.",
+    "reminderSoundTrimmed": "Le rappel joue les 30 premières secondes."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

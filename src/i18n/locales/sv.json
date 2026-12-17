@@ -685,7 +685,14 @@
     "ishraqRule_minutes15Source": "Muftin för de federala territorierna, Malaysia: 12–15 minuter.",
     "ishraqRuleNote": "Ingen källa anger spjutlängden som en egen siffra; det här är tolkningar av den. Där en källa anger ett intervall används den senare tiden.",
     "fastCheckOutsideRamadan": "Fasteknapp utanför ramadan",
-    "fastCheckOutsideRamadanHelp": "Visar fasteknappen på Maghrib-raden även andra dagar, för frivillig fasta och fasta som tas igen. Inte under Eid eller Tashriq-dagarna."
+    "fastCheckOutsideRamadanHelp": "Visar fasteknappen på Maghrib-raden även andra dagar, för frivillig fasta och fasta som tas igen. Inte under Eid eller Tashriq-dagarna.",
+    "prePrayerReminderSound": "Påminnelseljud",
+    "prePrayerReminderSoundHelp": "Ljudet för förhandspåminnelsen. Varje böns egen avisering behåller sitt ljud.",
+    "reminderSoundCustom": "Ditt eget ljud",
+    "reminderSoundRemove": "Ta bort ditt ljud",
+    "reminderSoundReplace": "Välj en annan fil",
+    "reminderSoundSystemHelp": "Använd ett av telefonens aviseringsljud. Det ersätter ditt eget ljud.",
+    "reminderSoundTrimmed": "Påminnelsen spelar de första 30 sekunderna."
   },
   "locationSetup": {
     "headline": "Ange din plats",

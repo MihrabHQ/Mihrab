@@ -127,6 +127,7 @@ export type NotificationsSlice = Pick<
   PrayerAppSettings,
   | 'notificationsEnabled'
   | 'prePrayerReminderMinutes'
+  | 'prePrayerReminderSoundToken'
   | 'notificationSound'
   | 'adhanUsesAlarmStream'
   | 'prayerAlertFullScreen'
@@ -443,6 +444,7 @@ export function PrayerSettingsProvider({
     () => ({
       notificationsEnabled: settings.notificationsEnabled,
       prePrayerReminderMinutes: settings.prePrayerReminderMinutes,
+      prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
       notificationSound: settings.notificationSound,
       adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
       prayerAlertFullScreen: settings.prayerAlertFullScreen,
@@ -489,6 +491,7 @@ export function PrayerSettingsProvider({
     [
       settings.notificationsEnabled,
       settings.prePrayerReminderMinutes,
+      settings.prePrayerReminderSoundToken,
       settings.notificationSound,
       settings.adhanUsesAlarmStream,
       settings.prayerAlertFullScreen,

@@ -685,7 +685,14 @@
     "ishraqRule_minutes15Source": "Malezya Federal Bölgeler Müftülüğü: 12–15 dakika.",
     "ishraqRuleNote": "Hiçbir kaynak mızrak boyunu kendi başına bir sayı olarak vermez; bunlar onun yorumlarıdır. Bir kaynak aralık verdiğinde geç olan uç alınır.",
     "fastCheckOutsideRamadan": "Ramazan dışında oruç düğmesi",
-    "fastCheckOutsideRamadanHelp": "Oruç düğmesini diğer günlerde de Akşam satırında gösterir; nafile ve kaza oruçları için. Bayramlarda ve teşrik günlerinde gösterilmez."
+    "fastCheckOutsideRamadanHelp": "Oruç düğmesini diğer günlerde de Akşam satırında gösterir; nafile ve kaza oruçları için. Bayramlarda ve teşrik günlerinde gösterilmez.",
+    "prePrayerReminderSound": "Hatırlatma sesi",
+    "prePrayerReminderSoundHelp": "Yalnızca ön hatırlatmanın sesi. Her namazın kendi uyarısı sesini korur.",
+    "reminderSoundCustom": "Kendi sesiniz",
+    "reminderSoundRemove": "Sesinizi kaldırın",
+    "reminderSoundReplace": "Başka bir dosya seçin",
+    "reminderSoundSystemHelp": "Telefonun bildirim seslerinden birini kullanın. Kendi sesinizin yerini alır.",
+    "reminderSoundTrimmed": "Hatırlatma ilk 30 saniyeyi çalar."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

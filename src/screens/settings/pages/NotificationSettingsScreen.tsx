@@ -26,6 +26,7 @@ import { NotificationsCard } from '../NotificationsCard';
 import { PreReminderModal } from '../PreReminderModal';
 import { SettingsPage } from '../SettingsPage';
 import { SoundPickerModal } from '../SoundPickerModal';
+import { ReminderSoundModal } from '../ReminderSoundModal';
 import { adhanVoiceOf, chooseAdhanVoice } from '../../../settings/adhanVoice';
 import type {
   CustomAdhanSound,
@@ -33,9 +34,13 @@ import type {
 } from '../../../notifications/notificationSounds';
 import {
   pickCustomAdhan,
+  pickReminderSound,
   pickSystemAlarmSound,
+  pickSystemReminderSound,
   removeCustomAdhan,
+  removeReminderSound,
   syncCustomAdhan,
+  syncReminderSound,
 } from '../../../native/CustomAdhan';
 import { useKeepLatest } from '../../../hooks/useLatest';
 
@@ -54,9 +59,14 @@ export function NotificationSettingsScreen() {
   );
   const [customAdhan, setCustomAdhan] = useState<CustomAdhanSound | null>(null);
   const [importingCustom, setImportingCustom] = useState(false);
+  // The reminder's own sound (issue #165): a second file, apart from the adhan.
+  const [reminderSoundModal, setReminderSoundModal] = useState(false);
+  const [reminderSound, setReminderSound] = useState<CustomAdhanSound | null>(null);
+  const [importingReminder, setImportingReminder] = useState(false);
 
-  const deferBack = useRef(soundModal || preReminderModal || daruriLeadModal);
-  useKeepLatest(deferBack, soundModal || preReminderModal || daruriLeadModal);
+  const anyModal = soundModal || preReminderModal || daruriLeadModal || reminderSoundModal;
+  const deferBack = useRef(anyModal);
+  useKeepLatest(deferBack, anyModal);
 
   const openSound = useCallback(() => setSoundModal(true), []);
   const closeSound = useCallback(() => setSoundModal(false), []);
@@ -64,6 +74,8 @@ export function NotificationSettingsScreen() {
   const closePreReminder = useCallback(() => setPreReminderModal(false), []);
   const openDaruriLead = useCallback(() => setDaruriLeadModal(true), []);
   const closeDaruriLead = useCallback(() => setDaruriLeadModal(false), []);
+  const openReminderSound = useCallback(() => setReminderSoundModal(true), []);
+  const closeReminderSound = useCallback(() => setReminderSoundModal(false), []);
   // Read from disk rather than from the saved setting: the setting says
   // which sound is chosen, the filesystem says whether the recording is
   // still there. A reinstall drops the file and keeps the setting.
@@ -71,6 +83,9 @@ export function NotificationSettingsScreen() {
     let cancelled = false;
     void syncCustomAdhan().then(sound => {
       if (!cancelled) setCustomAdhan(sound);
+    });
+    void syncReminderSound().then(sound => {
+      if (!cancelled) setReminderSound(sound);
     });
     return () => {
       cancelled = true;
@@ -120,12 +135,51 @@ export function NotificationSettingsScreen() {
     });
   }, [updateSettings]);
 
+  // What a picker brought for the reminder: kept, and chosen. Bringing a
+  // sound is the reader saying which one they want.
+  const importReminder = useCallback(
+    (pick: () => Promise<CustomAdhanSound | null>) => {
+      setImportingReminder(true);
+      void pick()
+        .then(sound => {
+          if (!sound) return; // cancelled: what was there stays
+          setReminderSound(sound);
+          updateSettings({ prePrayerReminderSoundToken: sound.token });
+        })
+        .catch(() => {
+          // The import failed; whatever was there before is still there.
+          void syncReminderSound().then(setReminderSound);
+        })
+        .finally(() => setImportingReminder(false));
+    },
+    [updateSettings],
+  );
+  const handleImportReminderFile = useCallback(
+    () => importReminder(pickReminderSound),
+    [importReminder],
+  );
+  const handleImportReminderSystem = useCallback(
+    () => importReminder(() => pickSystemReminderSound(t('settings.prePrayerReminderSound'))),
+    [importReminder, t],
+  );
+  const handleRemoveReminder = useCallback(() => {
+    // The choice first: a reminder scheduled on a sound that is going away
+    // must be rewritten onto the phone's tone.
+    updateSettings({ prePrayerReminderSoundToken: null });
+    void removeReminderSound().then(() => {
+      void syncReminderSound().then(setReminderSound);
+    });
+  }, [updateSettings]);
+  const reminderUsesOwn = settings.prePrayerReminderSoundToken != null && reminderSound != null;
+
   return (
     <>
       <SettingsPage deferBackRef={deferBack}>
         <NotificationsCard
           onOpenSoundPicker={openSound}
           onOpenPreReminderPicker={openPreReminder}
+          onOpenReminderSoundPicker={openReminderSound}
+          reminderSoundName={reminderUsesOwn ? reminderSound.name : null}
         />
         {/* The prayer sounds and the daily Qur'an reminders. Both were
             headings further down this same scroll, which is where a
@@ -166,6 +220,21 @@ export function NotificationSettingsScreen() {
           updateSettings({ prePrayerReminderMinutes: minutes })
         }
         onClose={closePreReminder}
+      />
+      <ReminderSoundModal
+        visible={reminderSoundModal}
+        palette={palette}
+        customSelected={settings.prePrayerReminderSoundToken != null}
+        sound={reminderSound}
+        importing={importingReminder}
+        onSelectDefault={() => updateSettings({ prePrayerReminderSoundToken: null })}
+        onSelectCustom={() =>
+          reminderSound && updateSettings({ prePrayerReminderSoundToken: reminderSound.token })
+        }
+        onImportFile={handleImportReminderFile}
+        onImportSystemSound={handleImportReminderSystem}
+        onRemove={handleRemoveReminder}
+        onClose={closeReminderSound}
       />
       {/* The same picker as the pre-prayer reminder, asking the same
           question about a different boundary. */}

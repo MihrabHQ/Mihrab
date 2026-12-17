@@ -17,6 +17,7 @@
 import { Platform } from 'react-native';
 import {
   registerCustomAdhan,
+  registerCustomReminder,
   type CustomAdhanSound,
 } from '../notifications/notificationSounds';
 import NativeCustomAdhan from './specs/NativeCustomAdhan';
@@ -34,7 +35,16 @@ type CustomAdhanNative = {
     soundResName: string | null,
   ): Promise<string | null>;
   deleteChannel(channelId: string): Promise<null>;
+  // The same for one of two sounds, 'adhan' or 'reminder' (#165).
+  pickFor?(slot: string): Promise<CustomAdhanSound | null>;
+  pickSystemSoundFor?(slot: string, title: string | null): Promise<CustomAdhanSound | null>;
+  currentFor?(slot: string): Promise<CustomAdhanSound | null>;
+  removeFor?(slot: string): Promise<boolean>;
+  ensureChannelFor?(slot: string, channelName: string): Promise<string | null>;
 };
+
+/** The reminder before a prayer, as the native side names its sound. */
+const REMINDER = 'reminder';
 
 const native: CustomAdhanNative | undefined = (nativeModule(NativeCustomAdhan, 'CustomAdhan') as CustomAdhanNative | undefined);
 
@@ -167,5 +177,72 @@ export async function deleteAdhanChannel(channelId: string): Promise<void> {
 export async function syncCustomAdhan(): Promise<CustomAdhanSound | null> {
   const sound = await getCustomAdhan();
   registerCustomAdhan(sound);
+  return sound;
+}
+
+// ── The reminder's own sound (issue #165) ───────────────────────────────
+//
+// A second imported file, apart from the adhan: the same picker, the same
+// copy into the app's storage, the same conversion on iOS, under its own
+// name. Every call degrades to "there is none", like the adhan's.
+
+/** Can a sound for the reminder be brought on this build? */
+export const REMINDER_SOUND_SUPPORTED =
+  CUSTOM_ADHAN_SUPPORTED && typeof native?.pickFor === 'function';
+
+/** One of the phone's notification sounds for it. Android only. */
+export const REMINDER_SYSTEM_SOUND_SUPPORTED =
+  Platform.OS === 'android' && typeof native?.pickSystemSoundFor === 'function';
+
+/** Resolves null when the reader cancels; rejects only when the import failed. */
+export async function pickReminderSound(): Promise<CustomAdhanSound | null> {
+  if (!native?.pickFor) return null;
+  return normalise(await native.pickFor(REMINDER));
+}
+
+/** Resolves null when the reader cancels; rejects only when the import failed. */
+export async function pickSystemReminderSound(
+  title: string | null,
+): Promise<CustomAdhanSound | null> {
+  if (!native?.pickSystemSoundFor || Platform.OS !== 'android') return null;
+  return normalise(await native.pickSystemSoundFor(REMINDER, title));
+}
+
+/** The sound currently imported for the reminder, or null. */
+export async function getReminderSound(): Promise<CustomAdhanSound | null> {
+  if (!native?.currentFor) return null;
+  try {
+    return normalise(await native.currentFor(REMINDER));
+  } catch {
+    return null;
+  }
+}
+
+export async function removeReminderSound(): Promise<boolean> {
+  if (!native?.removeFor) return false;
+  try {
+    await native.removeFor(REMINDER);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Android: the channel that plays it, by id; null elsewhere or when it cannot be made. */
+export async function ensureReminderSoundChannel(
+  channelName: string,
+): Promise<string | null> {
+  if (!native?.ensureChannelFor) return null;
+  try {
+    return await native.ensureChannelFor(REMINDER, channelName);
+  } catch {
+    return null;
+  }
+}
+
+/** Read what is on disk and tell the notification layer about it. */
+export async function syncReminderSound(): Promise<CustomAdhanSound | null> {
+  const sound = await getReminderSound();
+  registerCustomReminder(sound);
   return sound;
 }
