@@ -618,16 +618,57 @@ function StartDoor({
 function HifzDoor({
   due,
   divided,
+  column,
+  dense,
   onPress,
 }: {
   due: number;
   divided?: boolean;
+  /** Half the width, beside "Continue reading" (Home, with no khatmah and no starred bookmark). */
+  column?: boolean;
+  /** With `column`: the one-line shape, as the door beside it is. */
+  dense?: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const title = t('hifz.today', 'Revise today');
   const sub = t('hifz.portions', { defaultValue: '{{count}} portions', count: due });
+  if (column && dense) {
+    return (
+      <Door label={`${title} · ${sub}`} onPress={onPress} divided={divided} column dense>
+        <HifzIcon color={HIFZ_COLOR} size={16} />
+        <View style={styles.denseBody}>
+          <Text style={[styles.denseTitle, { color: palette.text }]} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+        <Text style={[styles.trailing, { color: HIFZ_COLOR }]} numberOfLines={1} maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
+          {sub}
+        </Text>
+      </Door>
+    );
+  }
+  if (column) {
+    // The column shape of the door beside it: a dot and the title, a line under.
+    return (
+      <Door label={`${title} · ${sub}`} onPress={onPress} divided={divided} column>
+        <View style={styles.body}>
+          <View style={[styles.titleRow, styles.titleRowColumn]}>
+            <View style={[styles.dot, { backgroundColor: HIFZ_COLOR }]} />
+            <Text style={[styles.title, { color: palette.text }]} numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
+          <View style={styles.subtitleRow}>
+            <Text style={[styles.subtitle, styles.shrinks, { color: palette.muted }]} numberOfLines={1}>
+              {sub}
+            </Text>
+          </View>
+        </View>
+      </Door>
+    );
+  }
   return (
     <Door label={`${title} · ${sub}`} onPress={onPress} divided={divided} dense>
       <HifzIcon color={HIFZ_COLOR} size={20} />
@@ -670,9 +711,16 @@ function ResumeDoorsImpl({
       </>
     );
   }
+  // HIFZ BESIDE "CONTINUE READING" (Home). With nothing in the khatmah's
+  // slot — no plan, no starred bookmark — "Continue reading" was a row to
+  // itself and "Revise today" a second row under it: two rows for two
+  // doors that fit on one. The day's revision takes the empty slot's half.
+  // With the slot taken, it is the full row under the pair, as it was: a
+  // third column would cut all three to a word each.
+  const hifzBeside = layout === 'columns' && !first && reading != null && hifz > 0 && !!onOpenHifz;
   // Side by side only when there are two: a lone door is a full row,
   // with its icon and its page, whichever screen it is on.
-  const column = layout === 'columns' && first && reading != null;
+  const column = (layout === 'columns' && first && reading != null) || hifzBeside;
   let divided = false;
   const divide = () => {
     const d = divided;
@@ -712,6 +760,9 @@ function ResumeDoorsImpl({
           onPress={() => onOpenReading(reading)}
         />
       ) : null}
+      {hifzBeside && onOpenHifz ? (
+        <HifzDoor due={hifz} column dense={dense} divided={divide()} onPress={onOpenHifz} />
+      ) : null}
       {shortcuts.map(b => (
         <BookmarkDoor
           key={b.id}
@@ -731,7 +782,7 @@ function ResumeDoorsImpl({
   // A full dense row under the columns: a third column would have cut
   // all three to a word each.
   const hifzDoor =
-    hifz && onOpenHifz ? <HifzDoor due={hifz} divided onPress={onOpenHifz} /> : null;
+    hifz && onOpenHifz && !hifzBeside ? <HifzDoor due={hifz} divided onPress={onOpenHifz} /> : null;
   return column ? (
     <>
       <View key={dense ? 'dense' : 'full'} style={styles.columns}>
