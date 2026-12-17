@@ -13,7 +13,6 @@ export interface Spec extends TurboModule {
   getColorScheme(): string | null;
   isButtonNavigation(): boolean | null;
   buttonNavigationHeight(): number;
-  openUrlInApp(url: string, packageName: string): boolean;
 }
 
 export default TurboModuleRegistry.get<Spec>('SystemTheme');

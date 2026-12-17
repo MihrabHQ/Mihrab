@@ -1,51 +1,49 @@
 /**
- * Open Mihrab's Instagram PAGE: in the Instagram app when the phone has
- * it, in the browser when it does not. The page — never just the app.
+ * Open Mihrab's Instagram PAGE: in the Instagram app when the phone opens
+ * Instagram links there, in the browser when it does not. The page — never
+ * just the app.
  *
- * ANDROID. `instagram://user?username=mihrabhq` opened the Instagram app
- * on its home feed, not on Mihrab's page (reported on a Pixel 10 Pro,
- * 2026-12-16): the button sent people to Instagram, which is not what it
- * is for. The app does open a profile from the profile's own https
- * address, so that address is handed to the Instagram app by name
- * (`openUrlInApp`). When the app is not there, the same address is opened
- * the ordinary way, and the browser shows the page.
+ * ANDROID. The page's own https address, opened the ordinary way, and the
+ * phone decides who shows it: the Instagram app where it is the app the
+ * phone keeps for instagram.com links (it is, by default, wherever the app
+ * came from a store), the browser everywhere else. Both end on the page.
+ *
+ * Two other ways were shipped and both failed on a Pixel 10 Pro
+ * (2026-12-16 and -17). `instagram://user?username=mihrabhq` opened the
+ * app on its home feed. Handing the https address to the Instagram app BY
+ * NAME did the same there, or showed nothing at all: that copy of the app
+ * answers every link by coming to the front and going nowhere, and a start
+ * that "succeeds" gives Mihrab no way to tell. So the app is never named.
+ * A phone whose Instagram cannot open a link is not sent to it by the
+ * system either, and the browser shows the page.
  *
  * iOS. The app's own address (`instagram://user?username=…`) is the one
  * Instagram documents for a profile there. Opening it fails at once when
  * nothing on the phone answers it, and then the web address is opened.
  *
- * It is tried, not asked about: asking whether another app is installed
- * needs that app declared in advance on both platforms, and the answer is
- * only ever used to do what trying does anyway.
- *
  * On a Mac, on Windows and Linux and in the browser there is no Instagram
  * app to hand it to: the web address, and nothing else.
  */
 import { Linking, Platform } from 'react-native';
-import {
-  INSTAGRAM_ANDROID_PACKAGE,
-  MIHRAB_INSTAGRAM,
-  MIHRAB_INSTAGRAM_ANDROID,
-  MIHRAB_INSTAGRAM_APP,
-} from '../config/links';
-import { openUrlInApp } from '../native/SystemTheme';
+import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_APP } from '../config/links';
 import { isMacCatalyst } from '../responsive/breakpoints';
 
-/** Where it was opened, for the tests; never throws. */
-export async function openInstagram(): Promise<'app' | 'browser' | 'nowhere'> {
-  if (Platform.OS === 'android') {
-    if (openUrlInApp(MIHRAB_INSTAGRAM_ANDROID, INSTAGRAM_ANDROID_PACKAGE)) return 'app';
-  } else if (Platform.OS === 'ios' && !isMacCatalyst) {
+/**
+ * Where it was sent, for the tests; never throws. `'link'` is the page's
+ * web address: the phone's own choice of app or browser.
+ */
+export async function openInstagram(): Promise<'app' | 'link' | 'nowhere'> {
+  if (Platform.OS === 'ios' && !isMacCatalyst) {
     try {
       await Linking.openURL(MIHRAB_INSTAGRAM_APP);
       return 'app';
     } catch {
-      // No Instagram app here: the browser, below.
+      // No Instagram app here: the web address, below.
     }
   }
   try {
     await Linking.openURL(MIHRAB_INSTAGRAM);
-    return 'browser';
+    return 'link';
   } catch {
     return 'nowhere';
   }

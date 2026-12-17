@@ -1,7 +1,6 @@
 package com.prayer_times
 
 import android.content.Intent
-import android.net.Uri
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -246,35 +245,6 @@ class SystemThemeModule(private val reactContext: ReactApplicationContext) :
    * three-button, 1 the old two-button, 2 gestures. `null` means the setting
    * was unreadable, and the caller falls back to judging by height.
    */
-  /**
-   * Open a web address IN ONE NAMED APP, and say whether that app took it.
-   *
-   * For Mihrab's Instagram page. `instagram://user?username=…` opened the
-   * Instagram app on its home feed, not on the page (Pixel 10 Pro,
-   * 2026-12-16); the page's own https address, handed to the Instagram app
-   * by name, opens the page. Handed to nobody in particular it goes to
-   * whichever app the phone keeps for links, which may be the browser.
-   *
-   * False when the app is not on the phone or will not take the address:
-   * the caller opens the address the ordinary way then. Nothing is asked
-   * of the package manager, so no `<queries>` entry is needed — the start
-   * is tried, and its failure is the answer.
-   */
-  override fun openUrlInApp(url: String, packageName: String): Boolean {
-    val uri = Uri.parse(url)
-    if (uri.scheme != "https") return false
-    val intent = Intent(Intent.ACTION_VIEW, uri)
-        .setPackage(packageName)
-        .addCategory(Intent.CATEGORY_BROWSABLE)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return try {
-      (getCurrentActivity() ?: reactContext).startActivity(intent)
-      true
-    } catch (e: Exception) {
-      false
-    }
-  }
-
   override fun isButtonNavigation(): Boolean? {
     val resolver = reactContext.contentResolver ?: return null
     val mode = Settings.Secure.getInt(resolver, NAVIGATION_MODE, -1)
