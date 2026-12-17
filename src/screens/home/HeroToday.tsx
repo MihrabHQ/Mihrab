@@ -179,6 +179,8 @@ const HeroTopRow = memo(function HeroTopRow({
  * word for the moment the fast begins, the end of eating.
  */
 export const SUHOOR_ENDS = 'Imsak';
+/** The hero's target during the wait for an iqamah; it carries its own `label` ("Dhuhr iqamah"). */
+export const IQAMAH_WAIT = 'Iqamah';
 
 import { HeroNightChip, type HeroNight } from './HeroNightChip';
 
@@ -349,7 +351,8 @@ export const HeroToday = memo(function HeroToday({
   /** An odd night of the last ten, from its Maghrib to its Fajr: the eyebrow's chip. */
   night?: HeroNight | null;
   /** What the countdown is aimed at: the next prayer, or the user's pick. */
-  target: { name: string; at: Date };
+  /** `label`: the target's name as said, when it is not a row of the table (an iqamah). */
+  target: { name: string; at: Date; label?: string };
   /** True when the user aimed it rather than it simply being next. */
   chosen: boolean;
   /** Called when a chosen prayer's time arrives, to hand the hero back. */
@@ -1082,8 +1085,8 @@ export const HeroToday = memo(function HeroToday({
   );
   const digitInk = ink.text;
   const targetLabel = useMemo(
-    () => (target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak') : t(`prayer.${target.name}`)),
-    [t, target.name],
+    () => target.label ?? (target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak') : t(`prayer.${target.name}`)),
+    [t, target.name, target.label],
   );
   // In Ramadan the prayer that ends or opens the fast is named with it:
   // "Iftar · Maghrib in", "Imsak · Fajr in" (`captionLead`). The

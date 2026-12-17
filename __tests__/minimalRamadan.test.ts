@@ -145,7 +145,6 @@ describe('the wiring', () => {
     const home = read('src/screens/HomeScreen.tsx');
     // The question is a notice over the page now, on Minimal as on the full page.
     expect(home).not.toContain('onMinimalFooterPress');
-    expect(home).toMatch(/timesSheetExtra=\{\s*minimal/);
   });
   it.each('en sv ar bn de es fr hi id ru tr ur zh'.split(' '))('has "Imsak" in %s, the word the setting uses', l => {
     const j = JSON.parse(read(`src/i18n/locales/${l}.json`));

@@ -116,7 +116,7 @@ import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
 import type { HeroNight } from './home/HeroNightChip';
 import { isRtlLanguage } from '../i18n/layoutDirection';
-import { IqamahRow } from './home/IqamahRow';
+import { useIqamahWait } from '../prayer/useIqamahWait';
 import { OddNightRows } from './home/OddNightRows';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { useRamadanQuestion } from './ramadan/useRamadanQuestion';
@@ -1007,6 +1007,17 @@ export function HomeScreen() {
         : undefined,
     };
   }, [state, view]);
+  // The wait for the iqamah, for the hero (`prayer/useIqamahWait.ts`).
+  const iqamahNow = useIqamahWait(
+    phoneView?.alertYesterday,
+    phoneView?.table.today ?? (state.phase === 'ready' ? state.today : undefined),
+    phoneView ? phoneView.table.tomorrow : state.phase === 'ready' ? state.tomorrow : undefined,
+    state.phase === 'ready' ? state.baseDate : undefined,
+  );
+  const iqamahWait = useMemo(
+    () => (iqamahNow ? { at: iqamahNow.at, label: t('iqamah.rowName', { prayer: t(`prayer.${iqamahNow.key}`) }) } : null),
+    [iqamahNow, t],
+  );
   /**
    * RAMADAN'S QUESTION, AS A NOTICE (PermissionBanners, `ramadanNote`):
    * asked once for the page, its sheet drawn here, and opened by the
@@ -2383,23 +2394,7 @@ export function HomeScreen() {
             heroNight={heroNight}
             onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
             suhoorEndsAt={suhoorEndsAt}
-            timesSheetExtra={
-              minimal
-                ? close => (
-                    <View style={styles.sheetRamadan}>
-                      {/* The wait for the iqamah (issue #149): Minimal has no page under the hero, so it is here. */}
-                      <IqamahRow
-                        bare
-                        today={phoneView?.table.today ?? state.today}
-                        tomorrow={phoneView ? phoneView.table.tomorrow : state.tomorrow}
-                        yesterday={phoneView?.alertYesterday}
-                        baseDate={state.baseDate}
-                        dayClock={state.clock}
-                      />
-                    </View>
-                  )
-                : undefined
-            }
+            iqamahWait={iqamahWait}
             footInset={tabBarInset}
             placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
             timesSource={minimalSource}
@@ -2442,16 +2437,6 @@ export function HomeScreen() {
           // `bare`: rows of the phone's page, like the Quran door; cards
           // on the dashboard and the book.
           <>
-            {/* The wait for the iqamah, from an adhan to its iqamah and at no
-                other time; off unless switched on (issue #149, IqamahRow). */}
-            <IqamahRow
-              bare={bare}
-              today={phoneView?.table.today ?? state.today}
-              tomorrow={phoneView ? phoneView.table.tomorrow : state.tomorrow}
-              yesterday={phoneView?.alertYesterday}
-              baseDate={state.baseDate}
-              dayClock={state.clock}
-            />
             {/* The odd nights: the offer of the reminder as the last ten
                 approach, and the night itself from its Maghrib. */}
             {bare ? null : <OddNightRows today={phoneView?.today ?? state.today} />}
@@ -2760,7 +2745,6 @@ const styles = StyleSheet.create({
   scrollContentBleed: { paddingTop: 0, paddingHorizontal: 0, flexGrow: 1 },
   // Ramadan's rows in Minimal's times sheet: their own edge-to-edge margin
   // was cut for the page's padding, and the sheet's is wider.
-  sheetRamadan: { marginHorizontal: HOME_SCREEN_PADDING - SPACING.lg },
   // Grow, never shrink under the content — see TodayCard's `cardBleed`.
   fillColumn: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' },
   belowHero: { paddingHorizontal: HOME_SCREEN_PADDING, gap: SPACING.md },

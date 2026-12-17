@@ -125,7 +125,7 @@ import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTie
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
 import type { HeroNight } from './HeroNightChip';
-import { HeroToday, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
+import { HeroToday, IQAMAH_WAIT, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
 import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
@@ -358,6 +358,13 @@ export type TodayCardProps = {
    * to it instead (`ramadan/minimalRamadan.ts`).
    */
   suhoorEndsAt?: number;
+  /**
+   * The wait for the iqamah that is on now (`prayer/useIqamahWait.ts`):
+   * from a prayer's adhan to its iqamah the hero counts to the iqamah,
+   * named ("Dhuhr iqamah"), then on to the next prayer. Not over a row
+   * the reader aimed at.
+   */
+  iqamahWait?: { at: number; label: string } | null;
   /** Minimal: rows under today's times in the sheet (Ramadan's); given the sheet's close. */
   timesSheetExtra?: (close: () => void) => ReactNode;
 };
@@ -417,6 +424,7 @@ function TodayCardImpl({
   captionLead,
   heroNight,
   suhoorEndsAt,
+  iqamahWait,
   timesSheetExtra,
 }: TodayCardProps) {
   // Left as written, not compiled: while rendering this reads what React
@@ -1057,9 +1065,16 @@ function TodayCardImpl({
     const id = setTimeout(() => suhoorPassed(n => n + 1), Math.max(0, suhoorEndsAt - Date.now()) + 250);
     return () => clearTimeout(id);
   }, [suhoorAhead, suhoorEndsAt]);
+  // The iqamah's wait comes first: it is minutes long and already begun.
+  const iqamahOn = iqamahWait != null && chosenKey === null && target != null && renderClock < iqamahWait.at;
   const heroTarget = useMemo(
-    () => (suhoorAhead && suhoorEndsAt != null ? { name: SUHOOR_ENDS, at: new Date(suhoorEndsAt) } : target),
-    [suhoorAhead, suhoorEndsAt, target],
+    () =>
+      iqamahOn && iqamahWait
+        ? { name: IQAMAH_WAIT, at: new Date(iqamahWait.at), label: iqamahWait.label }
+        : suhoorAhead && suhoorEndsAt != null
+          ? { name: SUHOOR_ENDS, at: new Date(suhoorEndsAt) }
+          : target,
+    [iqamahOn, iqamahWait, suhoorAhead, suhoorEndsAt, target],
   );
 
   /**
