@@ -1,0 +1,11 @@
+• Delningskort: gör en bild av en vers eller en hadith, eller en video av verser med recitationen där varje ord lyses upp när det reciteras, redo för en story eller en reel. Välj format, stil, bakgrund, översättningens språk och recitatör. Börja från "Gör ett kort" på dagens vers eller hadith, eller "Dela" i läsaren.
+• Dagens vers och hadith: handplockade, haditherna ur det al-Bukhari och Muslim återger.
+• Förhands-påminnelse: ett eget ljud. Inställningar › Aviseringar › Påminnelseljud: telefonens ton, en egen fil, eller på Android ett av telefonens ljud. Varje böns egen avisering behåller sitt ljud.
+• Ramadan i Idag: nedräkningen säger Imsak och Iftar, en udda natt visas där med en väg till dess dua, och frågorna om månadens början och slut kommer som en notis. Fastan markeras på Maghribs rad, och Loggen erbjuder ingen fasta på Eid eller Tashriq-dagarna. Utanför Ramadan kan Fasta-knappen slås på i Inställningar.
+• Iqamah: efter adhan räknar Idag ner till iqamah.
+• Idag behåller samma höjd när du sveper mellan dagarna, och kommande dagar använder platsen där bockarna kommer att stå.
+• Hem: "Repetera i dag" står bredvid "Fortsätt läsa" när det finns plats.
+• Mihrab finns på Instagram: @mihrabhq.
+• Aviseringar: inget tomt sammanfattningskort längre. Android: förhandslyssningen av adhan hörs även när telefonen är på vibration.
+• Blad: rubrikerna klipps inte längre, och de håller sig fria från navigeringsknapparna.
+• Säkerhet: en fil i synkmappen över 16 MB avvisas innan den läses, och nedladdningar hålls till sin storlek medan de kommer in.
