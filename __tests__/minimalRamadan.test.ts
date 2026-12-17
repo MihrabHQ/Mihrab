@@ -83,7 +83,6 @@ describe('where it is said', () => {
   const home = read('src/screens/HomeScreen.tsx');
   const card = read('src/screens/home/TodayCard.tsx');
   const hero = read('src/screens/home/HeroToday.tsx');
-  const row = read('src/screens/home/RamadanCountdownCard.tsx');
 
   it('in the hero on both layouts, and a fast that is excused or not kept is left out', () => {
     expect(home).not.toMatch(/const ramadanOnMinimal = !minimal/);
