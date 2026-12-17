@@ -177,11 +177,15 @@ export const AlertModeButton = memo(AlertModeButtonImpl);
  * wraps where today's does and every page of the pager is the same height
  * — a line that fit without bells and wrapped with them moved every row
  * under it as the day turned.
+ *
+ * `heightOnly` keeps the bell's height and none of its width: for a row
+ * whose time should end at the row's edge on a day without bells, and
+ * still stand as tall as today's.
  */
-export function AlertModeRoom({ compact = false }: { compact?: boolean }) {
+export function AlertModeRoom({ compact = false, heightOnly = false }: { compact?: boolean; heightOnly?: boolean }) {
   return (
     <View
-      style={[styles.button, compact && styles.buttonCompact, styles.room]}
+      style={[styles.button, compact && styles.buttonCompact, styles.room, heightOnly && styles.roomHeightOnly]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
@@ -201,4 +205,5 @@ const styles = StyleSheet.create({
   glyph: { height: SIZE, justifyContent: 'center' },
   quiet: { opacity: 0.55 },
   room: { height: SIZE + 4 },
+  roomHeightOnly: { width: 0 },
 });

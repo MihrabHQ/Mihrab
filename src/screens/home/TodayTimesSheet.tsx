@@ -555,7 +555,13 @@ function DayRows({ rows, bellRoom }: { rows: TimesSheetRow[]; bellRoom?: Readonl
                 compact
               />
             ) : bellRoom?.has(row.key) ? (
-              <AlertModeRoom compact />
+              // Another day's row: as tall as today's with its bell, and no
+              // wider. The bell's width, kept empty, was a gap after every
+              // time on the days ahead — the times ended short of the
+              // sheet's edge for nothing one could see.
+              <View style={styles.bellHeight}>
+                <AlertModeRoom compact heightOnly />
+              </View>
             ) : null}
           </View>
         );
@@ -797,6 +803,8 @@ const styles = StyleSheet.create({
     lineHeight: Math.round(TYPE.footnote.fontSize * 1.5),
   },
   time: { fontSize: TYPE.body.fontSize, fontWeight: '400' },
+  // The row's gap before a room that has no width (`heightOnly`), taken back.
+  bellHeight: { marginStart: -SPACING.sm },
   // The next prayer: the same face, a step heavier — the row's emphasis.
   lit: { fontWeight: '500' },
   foot: {

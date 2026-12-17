@@ -95,6 +95,17 @@ it('keeps the bells’ room on every other day, and no dots where today has bell
   const rooms = root.root.findAllByType(AlertModeRoom).length;
   expect(bells).toBeGreaterThanOrEqual(BELLED.length);
   expect(rooms).toBe(bells * (days.length - 1));
+  // A prayer's row keeps the bell's height and none of its width: the time ends at the
+  // sheet's edge on a day without bells. The quiet lines keep the whole room, so they
+  // wrap where today's do.
+  const all = root.root.findAllByType(AlertModeRoom);
+  const flat = all.filter(n => n.props.heightOnly === true);
+  expect(flat.length).toBeGreaterThan(0);
+  expect(flat.length).toBeLessThan(all.length);
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../src/screens/home/TodayTimesSheet.tsx'), 'utf8') as string;
+  expect(src).toMatch(/<View style=\{styles\.bellHeight\}>\s*<AlertModeRoom compact heightOnly \/>/);
+  expect(src).toContain('bellHeight: { marginStart: -SPACING.sm },');
+  expect(require('fs').readFileSync(require('path').join(__dirname, '../src/screens/home/AlertModeButton.tsx'), 'utf8')).toContain('roomHeightOnly: { width: 0 },');
   // The dots that only a bell-less day used to have between its items.
   const dots = root.root.findAllByType(Text).filter(n => n.props.children === '·');
   expect(dots).toHaveLength(0);
