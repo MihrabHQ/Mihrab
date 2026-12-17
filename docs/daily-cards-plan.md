@@ -998,14 +998,15 @@ previewed live in the editor and exported as an MP4.
 - **Audio: the recitation only.** No music, no sound effects, no added
   isti'ādha.
 - **Pacing:**
-  - **An opening breath of 0.8 s.** The background is already drifting,
-    and the calligraphic surah name (§4.6) fades in before the first word
-    is recited.
+  - **An opening breath of 0.8 s.** The background is already drifting
+    and the first ayah is on screen from the first frame, so the cover a
+    story or reel takes from that frame shows the ayah, not a bare
+    picture. The recitation starts after the breath.
   - **A hold of 1.2 s at the end**, so the last ayah lingers instead of
     cutting off.
   - **A 300–400 ms cross-fade between screens.** It starts **as the next
-    ayah's audio starts**, never before, so no text is on screen ahead of
-    its recitation. The outgoing screen fades over the same span.
+    ayah's audio starts**, never before, so after the first screen no text
+    is on screen ahead of its recitation. The outgoing screen fades over the same span.
 - **On screen, per ayah:** the Arabic exactly as the reader's muṣḥaf
   shows it (§4.3), the translation if it is on, and the header "Surah ·
   ayah", which changes with each ayah. **Tafsir is not in the video**

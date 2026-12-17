@@ -31,8 +31,9 @@ describe('pacing (§8.1)', () => {
     expect(tl.durationMs).toBe(800 + 2743 + 7053 + HOLD_MS);
   });
 
-  it('never shows an ayah before its recitation starts', () => {
-    tl.screens.forEach((s, i) => expect(s.startMs).toBe(tl.audio[i].startMs));
+  it('shows the first ayah from the first frame, and no later one before its recitation starts', () => {
+    // The first is there from the first frame, through the opening breath; the rest come with their audio.
+    tl.screens.forEach((s, i) => expect(s.startMs).toBe(i === 0 ? 0 : tl.audio[i].startMs));
   });
 
   it('cross-fades from the moment the next ayah starts, both screens over the same span', () => {
@@ -45,7 +46,8 @@ describe('pacing (§8.1)', () => {
     expect(b.endMs).toBe(tl.durationMs);
     expect(screenAt(tl, b.startMs - 1)).toBe(0);
     expect(screenAt(tl, b.startMs)).toBe(1);
-    expect(screenAt(tl, 0)).toBe(-1);
+    expect(screenAt(tl, 0)).toBe(0);
+    expect(screenAt(tl, -1)).toBe(-1);
   });
 });
 

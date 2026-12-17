@@ -6,11 +6,16 @@
  * read an MP3's length.
  *
  * THE PACING (§8.1). An opening breath of 0.8 s (the background already
- * drifting, the surah name fading in), then the recordings back to back,
- * then a hold of 1.2 s so the last ayah lingers. Each screen after the
- * first cross-fades in over 350 ms **starting as its ayah's audio starts**,
- * never before, and the outgoing screen fades out over the same span: no
- * text is on screen ahead of its recitation.
+ * drifting), then the recordings back to back, then a hold of 1.2 s so the
+ * last ayah lingers. Each screen after the first cross-fades in over
+ * 350 ms **starting as its ayah's audio starts**, never before, and the
+ * outgoing screen fades out over the same span.
+ *
+ * THE FIRST SCREEN IS THERE FROM THE FIRST FRAME, through the breath. It
+ * used to appear with its audio, with no fade: 0.8 s of bare background
+ * and then the ayah all at once, and a story's or reel's cover (its first
+ * frame) was a picture with nothing on it. The recitation still starts
+ * after the breath, and the words are lit from there.
  *
  * THE READER'S AYAT (§8.2). The video runs in the reader's riwāyah's ayat;
  * the files for each are `filesOf(riwayah, surah, ayah, afterPrevious)`,
@@ -42,10 +47,11 @@ export type TimelineScreen = {
   ayat: number[];
   /** The Ḥafṣ files it plays. */
   files: number[];
+  /** 0 for the first screen; for the others, when their audio starts. */
   startMs: number;
   /** Includes the outgoing fade: the next screen's start + FADE_MS, or the end. */
   endMs: number;
-  /** 0 for the first screen, which appears with its ayah; FADE_MS after. */
+  /** 0 for the first screen, which is there from the first frame; FADE_MS after. */
   fadeInMs: number;
   /** FADE_MS where another screen follows; 0 for the last. */
   fadeOutMs: number;
@@ -102,7 +108,7 @@ export function buildTimeline(opts: {
       if (screens.length) screens[screens.length - 1].ayat.push(a);
       continue;
     }
-    const screen: TimelineScreen = { ayat: [a], files, startMs: t, endMs: 0, fadeInMs: screens.length ? FADE_MS : 0, fadeOutMs: 0 };
+    const screen: TimelineScreen = { ayat: [a], files, startMs: screens.length ? t : 0, endMs: 0, fadeInMs: screens.length ? FADE_MS : 0, fadeOutMs: 0 };
     for (const h of files) {
       const d = durationOf(h);
       if (d == null || !(d > 0)) return null;
