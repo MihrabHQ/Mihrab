@@ -1,6 +1,6 @@
 # Mihrab: The Muslim Companion
 
-> Open-source, offline-first Muslim companion app for Android, iOS, iPadOS, macOS, Windows, Linux, and the web. No ads, no analytics, no tracking, no account, and no in-app purchases (AGPL-3.0-or-later). Current version: 2.45.1 (325).
+> Open-source, offline-first Muslim companion app for Android, iOS, iPadOS, macOS, Windows, Linux, and the web. No ads, no analytics, no tracking, no account, and no in-app purchases (AGPL-3.0-or-later). Current version: 2.46.0 (348).
 
 ## Prayer-time accuracy
 

@@ -1582,3 +1582,19 @@ Changed the release cycle itself:
   - `scripts/release/stores.ts`
 
 **Lesson:** "ran clean on the first attempt" is not the whole story: it stopped at the user install with everything public, and the stores were finished by hand. The installed 2.45.1 had no widget extension registered. A `pluginkit -a` by hand registered it and it stayed, and a `brew reinstall` watched second by second showed the record drop for ~5 s and come back. The upgrade path is different: Homebrew purges the old version's backup copy AFTER the postflight, and the postflight's loop checks the registration once and exits, so that late delete can drop the record with nothing left to put it back — the race the cask's own comment describes, still open on upgrade (2.45.0's upgrade happened to win it). Homebrew 7.0.21 also now warns that `postflight` is deprecated for `postflight_steps`. The fix is the tap's, not the app's. The stores, done by hand once main's CI was green on the release commit: `play-release.js publish` (325 over 324 in review), then `appstore-replace-pending 2.45.1` — its first real run: it cancelled 2.45.0's submission, renamed the version and named the never-shown notes — then `appstore-metadata --create` and `appstore-submit.py`; the build attached is the 2.45.1 one (checked through the API: "attached build now" names the build it replaced). Two red runs that were not the release: the desktop backup round trip on main ("no prayer to log on A yet today" — the Stockholm search during onboarding; green on the re-run and on the tag's own run), and winget, twice an HTTP 502 right after "could not bring the fork up to date", where 2.45.0's went through: the fork of microsoft/winget-pkgs is behind. Xcode Cloud again started no run; the local route built and uploaded. `PrivacyInfo.xcprivacy` was reordered by `pod install` again and restored. Notes: 2.45.0 never reached either store, so 325's store notes carry 324's too, and the App Store has notes of its own (`fastlane/metadata/ios/*/changelogs/325.txt`) with the Apple-only fixes Play's leave out.
+
+## 2.46.0 (348) — 2026-12-17
+
+Took 1 aborted attempt(s) before it ran clean:
+
+  - 1 the native builds on main (F-Droid, iOS, Mac) last concluded 'failure' on "Play internal: 347" — F-Droid builds what is tagged; fix it first: https://github.com/MihrabHQ/Mihrab/actions/runs/50082440201
+
+Changed the release cycle itself:
+
+  - `.github/workflows/desktop.yml`
+  - `.github/workflows/downstream.yml`
+  - `.github/workflows/winget.yml`
+  - `docs/DISTRIBUTION.md`
+  - `scripts/release/publish.ts`
+
+**Lesson:** _(unfilled)_
