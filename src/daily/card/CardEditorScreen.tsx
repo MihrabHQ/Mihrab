@@ -62,6 +62,7 @@ import { useCardTone } from './useCardTone';
 import { computeSeasonalTreatment } from '../../seasonal/treatments';
 import { CardVideoStage, canSaveVideoToGallery, type VideoDone, type VideoJob, type VideoStep } from '../video/CardVideoStage';
 import { defaultVideoReciter, prepareVideo, videoReciters } from '../video/prepareVideo';
+import { useKeepAwake } from '../../quran/keepAwakeLock';
 import { highlightFor } from '../video/highlight';
 import { MAX_AYAT } from '../video/timeline';
 import { pagesOf, useCardFit } from './useCardFit';
@@ -548,6 +549,11 @@ export function CardEditorScreen({ route }: Props) {
   const tooManyAyat = subject.kind === 'ayah' && subject.to - subject.from + 1 > MAX_AYAT;
   const [videoJob, setVideoJob] = useState<VideoJob | null>(null);
   const [videoBusy, setVideoBusy] = useState(false);
+  // Making a video takes a minute or more, and each of its pictures is a
+  // capture of the screen's own views. A Pixel 2 went to sleep half-way,
+  // at its one-minute timeout; the screen is now kept on from the first
+  // download to the last frame.
+  useKeepAwake(videoBusy);
   const startVideo = async (action: 'share' | 'save') => {
     if (subject.kind !== 'ayah' || !reciter || !content || !result || result.kind === 'tooLong' || videoBusy || job) return;
     setVideoBusy(true);

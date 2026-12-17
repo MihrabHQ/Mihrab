@@ -12,7 +12,8 @@ const DAYS = Array.from({ length: 60 }, (_, i) => new Date(2027, 0, 1 + i));
 describe('the flag', () => {
   it('is on in development and test builds, and a plain boolean', () => {
     expect(typeof DAILY_CARDS).toBe('boolean');
-    expect(DAILY_CARDS).toBe(__DEV__);
+    // Shipped: on in release builds too.
+    expect(DAILY_CARDS).toBe(true);
   });
 });
 

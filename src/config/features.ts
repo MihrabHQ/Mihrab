@@ -7,7 +7,8 @@
 /**
  * The card editor (Phase C on): "Make a card" on the ayah and hadith of the
  * day, and "Share as image" in the ayah menu and the hadith reader opening
- * the editor instead of the old picture modals. On in development builds;
- * turned on for release once §12.6 step 12's device checks pass.
+ * the editor instead of the old picture modals. On everywhere since
+ * 17 December 2026 (it was on in development builds only until §12.6
+ * step 12's device checks).
  */
-export const DAILY_CARDS: boolean = __DEV__;
+export const DAILY_CARDS: boolean = true;
