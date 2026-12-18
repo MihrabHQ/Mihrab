@@ -23,7 +23,7 @@
  * which is still true. Nothing of another prayer or another day is touched.
  *
  * On by default (`clearAlertsWhenPrayed`), and a switch in Settings →
- * Notifications turns it off. The schedules ask `prayedStore` the same
+ * Log turns it off. The schedules ask `prayedStore` the same
  * question, so their next write does not put any of it back; a log that is
  * taken back is a different answer, and Today writes them again.
  *
