@@ -688,6 +688,8 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
     ? [...new Set(parsed.libraryLanguages.filter((l: unknown): l is string => typeof l === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(l)))].slice(0, 30)
     : [];
   merged.malikiSecondTimeAlertsSilent = parsed.malikiSecondTimeAlertsSilent === true;
+  // On unless switched off: only a stored `false` is off.
+  merged.clearAlertsWhenPrayed = parsed.clearAlertsWhenPrayed !== false;
   // #149. Typed guards: these put a row on Today and schedule notifications,
   // and a truthy non-boolean or a NaN minute must do neither.
   merged.iqamahEnabled = parsed.iqamahEnabled === true;

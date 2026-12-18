@@ -37,6 +37,7 @@ import {
 } from '../native/PrayerSilence';
 import { makeClockFormatter } from '../utils/clockFormat';
 import i18n from '../i18n';
+import { storedPrayedFn, ymdOf, type PrayedFn } from './prayedStore';
 
 export type SilenceSpan = {
   /** Epoch ms, inclusive. */
@@ -72,28 +73,49 @@ function atClockTime(day: Date, hhmm: string): Date {
   return d;
 }
 
+/**
+ * One prayer's own stretch of quiet, before any merging: null when the
+ * setting is off or the prayer is not among the chosen.
+ */
+export function silenceSpanOf(
+  name: string,
+  at: Date,
+  settings: PrayerSilenceSettings,
+): SilenceSpan | null {
+  if (!settings.enabled || settings.prayers.length === 0) return null;
+  const prayer = silencePrayerOf(name, at, settings.prayers);
+  if (!prayer) return null;
+  const jumuah = prayer === 'Jumuah';
+  const anchor =
+    jumuah && settings.jumuahTime ? atClockTime(at, settings.jumuahTime) : at;
+  const duration = jumuah
+    ? settings.jumuahDurationMinutes
+    : settings.durationMinutes;
+  return {
+    start: anchor.getTime() - settings.leadMinutes * MINUTE,
+    end: anchor.getTime() + duration * MINUTE,
+    prayers: [prayer],
+  };
+}
+
 export function buildSilenceWindows(
   events: readonly { name: string; at: Date }[],
   settings: PrayerSilenceSettings,
   now: Date,
+  /**
+   * A prayer already prayed has no quiet left to keep
+   * (`prayedLeftovers.ts`): asked about the prayer's own name and instant.
+   */
+  isPrayed?: (name: string, at: Date) => boolean,
 ): SilenceSpan[] {
   if (!settings.enabled || settings.prayers.length === 0) return [];
   const spans: SilenceSpan[] = [];
   for (const e of events) {
-    const prayer = silencePrayerOf(e.name, e.at, settings.prayers);
-    if (!prayer) continue;
-    const jumuah = prayer === 'Jumuah';
-    const anchor =
-      jumuah && settings.jumuahTime
-        ? atClockTime(e.at, settings.jumuahTime)
-        : e.at;
-    const duration = jumuah
-      ? settings.jumuahDurationMinutes
-      : settings.durationMinutes;
-    const start = anchor.getTime() - settings.leadMinutes * MINUTE;
-    const end = anchor.getTime() + duration * MINUTE;
-    if (end <= now.getTime()) continue;
-    spans.push({ start, end, prayers: [prayer] });
+    const span = silenceSpanOf(e.name, e.at, settings);
+    if (!span) continue;
+    if (span.end <= now.getTime()) continue;
+    if (isPrayed?.(e.name, e.at)) continue;
+    spans.push(span);
   }
   spans.sort((a, b) => a.start - b.start);
   // Merge what touches or overlaps, keeping every prayer's name for the
@@ -126,6 +148,11 @@ export async function syncPrayerSilence(params: {
   week?: TimingsMap[];
   hour12?: boolean;
   now?: Date;
+  /**
+   * Which prayers are already prayed, by local day and name. Left out, it
+   * is read from the journal and the setting (`storedPrayedFn`).
+   */
+  prayed?: PrayedFn;
 }): Promise<SilenceSpan[]> {
   if (!prayerSilenceAvailable) return [];
   const now = params.now ?? new Date();
@@ -143,7 +170,10 @@ export async function syncPrayerSilence(params: {
     params.baseDate ?? now,
     params.week?.slice(2, 4) ?? [],
   );
-  const spans = buildSilenceWindows(events, params.settings, now);
+  const prayed = params.prayed ?? (await storedPrayedFn());
+  const spans = buildSilenceWindows(events, params.settings, now, (name, at) =>
+    prayed(ymdOf(at), name),
+  );
   const clock = makeClockFormatter(params.hour12 === true, i18n.language);
   const join = i18n.t('common.listJoin', { defaultValue: ' & ' });
   const windows: SilenceWindow[] = spans.map(s => ({

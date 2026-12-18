@@ -167,6 +167,21 @@ object PrayerSilence {
     arm(ctx, am, REQUEST_END, ACTION_END, null)
   }
 
+  /**
+   * End the window that is on, if it is the one that ends at `end` (to the
+   * minute): the prayer it was for has been logged as prayed. A window
+   * merged with a later prayer's ends later than this and is left on. False
+   * when nothing was ended.
+   */
+  fun endNowIfEndsAt(ctx: Context, end: Long): Boolean {
+    if (prefs(ctx).getLong(KEY_ACTIVE_UNTIL, 0L) <= 0L) return false
+    val now = System.currentTimeMillis() + 1_000L
+    val current = loadWindows(ctx).firstOrNull { it.start <= now && now < it.end } ?: return false
+    if (kotlin.math.abs(current.end - end) > 60_000L) return false
+    endNow(ctx)
+    return true
+  }
+
   private fun arm(ctx: Context, am: AlarmManager, request: Int, action: String, at: Long?) {
     val pi = PendingIntent.getBroadcast(
       ctx,

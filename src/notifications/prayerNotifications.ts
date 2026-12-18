@@ -48,6 +48,7 @@ import {
 import { adhanVoiceInUse } from '../settings/adhanVoice';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
+import { NEVER_PRAYED, storedPrayedFn, type PrayedFn } from './prayedStore';
 import { JOURNAL_LOG_ACTION_ID } from './prayerLogAction';
 import { AdhanPlayer, AdhanPreview } from '../native/AdhanPlayer';
 import { preReminderSoundTargets } from './reminderSound';
@@ -732,6 +733,12 @@ async function syncPrayerNotificationsNow(params: {
   /** Minutes before the iqamah its alert comes; 0 is at the iqamah. */
   iqamahAlertLeadMinutes?: number;
   /**
+   * Which prayers are already prayed, by local day and name: such a prayer
+   * has no reminder before it and no iqamah alert (`prayedLeftovers.ts`).
+   * Left out, it is read from the journal and the setting.
+   */
+  prayed?: PrayedFn;
+  /**
    * Which prayers are already recorded, by local date — issue #23.
    *
    * A boundary alert for a prayer the journal already holds is the app
@@ -881,10 +888,23 @@ async function syncPrayerNotificationsNow(params: {
   // Paused, not empty: the early return below keeps what is scheduled when
   // the data has nothing ahead, and a pause must take the alarms away.
   const pausedSome = audibleEvents.length < beforePause;
-  const reminderEvents =
+  // A prayer already logged as prayed (ʿAṣr joined to Ẓuhr on a journey)
+  // has no reminder before it and no iqamah to be told of — what
+  // `clearLeftoversForPrayed` took away at the log must not be written
+  // back here. Its alert at its own time stays. NEVER with the setting off.
+  // Read only when it can change something: the journal read decrypts.
+  const prayed: PrayedFn =
+    params.prayed ??
+    (reminderMinutes > 0 || params.iqamahMinutes ? await storedPrayedFn() : NEVER_PRAYED);
+  const reminderEvents = (
     reminderMinutes > 0
       ? buildPrePrayerReminderEvents(audibleEvents, reminderMinutes, now)
-      : [];
+      : []
+  ).filter(
+    e =>
+      isNonPrayerEvent(e.name) ||
+      !prayed(ymdLocal(new Date(e.at.getTime() + reminderMinutes * 60_000)), e.name),
+  );
 
   // The Mālikī second times, for whichever boundaries the reader asked to
   // be told about. Built from the same window the prayers are, so they
@@ -972,7 +992,8 @@ async function syncPrayerNotificationsNow(params: {
         now,
         (name, atMs) =>
           prayerSpeaksAt(name, atMs) &&
-          !alertsPaused(ymdLocal(new Date(atMs)), name as JournalPrayer),
+          !alertsPaused(ymdLocal(new Date(atMs)), name as JournalPrayer) &&
+          !prayed(ymdLocal(new Date(atMs)), name),
       )
     : [];
 

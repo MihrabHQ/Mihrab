@@ -64,4 +64,12 @@ class PrayerSilenceModule(private val reactContext: ReactApplicationContext) :
   override fun isActive(promise: Promise) {
     promise.resolve(PrayerSilence.isActive(reactContext))
   }
+
+  override fun endNowIfEndsAt(end: Double, promise: Promise) {
+    try {
+      promise.resolve(PrayerSilence.endNowIfEndsAt(reactContext, end.toLong()))
+    } catch (t: Throwable) {
+      promise.reject("silence_end", t.message, t)
+    }
+  }
 }

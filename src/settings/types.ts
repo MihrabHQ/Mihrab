@@ -590,6 +590,14 @@ export type PrayerAppSettings = {
    */
   logLateByClock: boolean;
   /**
+   * Stop a prayer's alerts once it is logged — on by default.
+   *
+   * A prayer logged as prayed takes with it what was still waiting for it:
+   * a snoozed reminder, the iqamah's alert, the reminder before it, and the
+   * quiet the phone is in for it. See `notifications/prayedLeftovers`.
+   */
+  clearAlertsWhenPrayed: boolean;
+  /**
    * The launch run — on by default. A launch opens on a picture of the
    * Today screen (native/LaunchSnapshot.ts); with this on, the picture's
    * hero is posed at the current prayer and runs from there to now once
@@ -1072,6 +1080,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   // of thing people uninstall an app over.
   endOfDayLogReminderEnabled: false,
   logLateByClock: false,
+  clearAlertsWhenPrayed: true,
   launchAnimation: true,
   minimalUi: false,
   minimalTabIcons: true,

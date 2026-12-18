@@ -456,6 +456,8 @@
     "endOfDayLogHelp": "Sepuluh menit setelah Isya, menanyakan apakah lima salat hari itu dicatat. Menjawabnya keesokan pagi tetap mencatat hari yang benar.",
     "logLateByClock": "Tandai catatan terlambat sebagai terlambat",
     "logLateByClockHelp": "Jika Anda mencatat salat dari notifikasinya, layar alarm, atau widget setelah separuh waktunya lewat, salat itu dicatat terlambat, bukan tepat waktu. Catatan di dalam aplikasi tidak terpengaruh.",
+    "clearAlertsWhenPrayed": "Hentikan pengingat salat setelah dicatat",
+    "clearAlertsWhenPrayedHelp": "Saat Anda mencatat salat sebagai sudah dikerjakan, yang masih menunggunya dihapus: pengingat yang ditunda, pemberitahuan iqamah, pengingat sebelum salat, dan mode senyap ponsel untuk salat itu. Pemberitahuan pada waktu salat itu sendiri tidak terpengaruh.",
     "prayerSounds": "Suara salat",
     "prayerSoundsBlurb": "Azan, notifikasi bawaan, atau senyap untuk tiap salat",
     "prayerSoundsFooter": "Pilih bagaimana tiap salat memberi tahu Anda. Ini pilihan yang sama dengan tombol di tiap salat pada layar utama, jadi mengubah yang satu mengubah yang lain. Android maupun iOS tidak mengizinkan aplikasi mengatur volume berbeda per notifikasi, jadi volume mengikuti pengaturan ponsel Anda.",

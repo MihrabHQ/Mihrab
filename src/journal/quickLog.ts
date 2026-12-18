@@ -63,6 +63,8 @@ import {
 import { durableEncryptedSet } from '../storage/durableWrite';
 import { syncEndOfDayReminderForDay } from '../notifications/endOfDayLog';
 import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
+import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
+import { prayedOn } from '../notifications/prayedStore';
 import { quiet } from '../utils/quiet';
 
 export const SALAH: readonly JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -308,6 +310,7 @@ export function useQuickLog(): QuickLog {
       await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
       void syncEndOfDayReminderForDay(date, next, excusedRef.current);
       void dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date));
+      void clearLeftoversForPrayed(date, prayedOn(next, date));
     } catch (e) {
       console.warn('quickLog persist failed', e);
       journalRef.current = prev;

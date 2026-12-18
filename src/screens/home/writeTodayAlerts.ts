@@ -81,6 +81,12 @@ export type TodayAlertsInput = {
    * off rewrites them.
    */
   excusedPrint?: string;
+  /**
+   * The prayers already prayed, and whether that counts
+   * (`prayedStore.prayedPrint`): a prayed prayer has no reminder and no
+   * iqamah alert, so a log, a log taken back, or the switch rewrites them.
+   */
+  prayedPrint?: string;
 };
 
 export type TodayAlertsJob = { print: string; params: SyncParams };
@@ -163,6 +169,7 @@ export function todayAlertsJob(
     JSON.stringify(s.prayerAlertModes),
     String(s.journalNotificationActionsEnabled),
     i.excusedPrint ?? '',
+    i.prayedPrint ?? '',
     // Not a setting, and not from this process: the card's button writes
     // it. It changes which channel ONE prayer is scheduled against.
     i.alertOverridePrint,

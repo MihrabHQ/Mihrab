@@ -91,6 +91,7 @@ import { LocationChip } from './home/LocationChip';
 import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
+import { prayedPrint } from '../notifications/prayedStore';
 import { formatHijriLabel, formatHijriNow } from '../hijri/formatHijriLabel';
 import { setHijriMaghrib } from '../hijri/hijriDayStart';
 import { quiet } from '../utils/quiet';
@@ -324,6 +325,12 @@ export function HomeScreen() {
   // switching a period on, off or editing it rewrites both. Empty while the
   // feature is off or nothing is recorded.
   const excusedSchedulePrint = useExcusedPrint();
+  // Which prayers are already prayed, for the schedules that leave a prayed
+  // prayer's reminder, iqamah alert and quiet out (`prayedStore`).
+  const prayedSchedulePrint = useMemo(
+    () => prayedPrint(settings.clearAlertsWhenPrayed, practiceForHero.journal),
+    [settings.clearAlertsWhenPrayed, practiceForHero.journal],
+  );
   const { width: screenWidth, height: screenHeight } = useWindowSize();
   // Cap the day-card width to the centered content column so the carousel
   // doesn't overflow the capped column on iPad/Mac windows.
@@ -1233,6 +1240,7 @@ export function HomeScreen() {
         accentColor: palette.accentSolid,
         alertOverridePrint,
         excusedPrint: excusedSchedulePrint,
+        prayedPrint: prayedSchedulePrint,
       }),
       'effect',
     );
@@ -1327,6 +1335,8 @@ export function HomeScreen() {
     const silencePrint = dayTzFingerprint(
       new Date(),
       JSON.stringify(settings.prayerSilence),
+      // A prayer prayed has no quiet left to keep.
+      prayedSchedulePrint,
       String(clockHour12),
       state.baseDate.getTime(),
       weekTimesKey(phoneView.alertWeek),
@@ -1365,6 +1375,7 @@ export function HomeScreen() {
     // the row clearing it.
     alertOverridePrint,
     excusedSchedulePrint,
+    prayedSchedulePrint,
     settings.journalNotificationActionsEnabled,
     settings.endOfDayLogReminderEnabled,
     settings.morningDuaReminderEnabled,
@@ -1476,6 +1487,7 @@ export function HomeScreen() {
           accentColor: palette.accentSolid,
           alertOverridePrint,
           excusedPrint: excusedSchedulePrint,
+          prayedPrint: prayedSchedulePrint,
         }),
         'focus',
       );
@@ -1583,6 +1595,7 @@ export function HomeScreen() {
       // re-runs, and the alarm keeps whatever the card gave it.
       alertOverridePrint,
       excusedSchedulePrint,
+      prayedSchedulePrint,
       state,
       view,
       phoneView,

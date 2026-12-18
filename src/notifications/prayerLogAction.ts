@@ -60,6 +60,7 @@ import {
 } from '../practice/practiceStore';
 import { syncEndOfDayReminderForDay } from './endOfDayLog';
 import { dropDaruriAlertsForLogged } from './prayerNotifications';
+import { clearLeftoversForPrayed } from './prayedLeftovers';
 import { flushRecordSync } from '../sync/recordChanged';
 import { statusForExternalLog } from '../journal/logTiming';
 import { quiet } from '../utils/quiet';
@@ -226,6 +227,9 @@ export async function logPrayerOnTime(
   // step earlier: they would tell someone who has just recorded a prayer
   // that its window is closing, and then that it has expired.
   await dropDaruriAlertsForLogged(date, [prayer]).catch(() => {});
+  // And what was still waiting for it — a snoozed reminder, the iqamah's
+  // alert, the phone kept quiet: it is prayed (`on-time` or `late`).
+  await clearLeftoversForPrayed(date, [prayer], now.getTime());
   return true;
 }
 

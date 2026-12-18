@@ -47,6 +47,15 @@ export function LogRemindersGroup() {
         value={settings.logLateByClock}
         onValueChange={v => updateSettings({ logLateByClock: v })}
       />
+      {/* On by default: a prayer logged as prayed takes its snoozed
+          reminder, its iqamah alert and its quiet with it
+          (notifications/prayedLeftovers). */}
+      <SettingsToggleRow
+        title={t('settings.clearAlertsWhenPrayed')}
+        help={t('settings.clearAlertsWhenPrayedHelp')}
+        value={settings.clearAlertsWhenPrayed}
+        onValueChange={v => updateSettings({ clearAlertsWhenPrayed: v })}
+      />
       {practice.hydrated ? (
         <SettingsToggleRow
           title={t('excused.optIn', 'Excused days')}

@@ -56,6 +56,8 @@ import { flushRecordSync } from '../sync/recordChanged';
 import type { TimingsMap } from '../types/prayer';
 import { eventAt } from '../utils/prayerTimes';
 import { quiet } from '../utils/quiet';
+import { clearLeftoversForPrayed } from './prayedLeftovers';
+import { prayedOn } from './prayedStore';
 import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
 /** The action's id — also the iOS category, one action inside it. */
@@ -330,6 +332,9 @@ export async function logAllPrayersOnTime(date: string): Promise<boolean> {
   if (next === entries) return false;
   await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
   notifyPracticeChanged();
+  // The prompt comes ten minutes after ʿIshāʾ: its iqamah alert or a
+  // snoozed reminder may still be waiting (`prayedLeftovers.ts`).
+  await clearLeftoversForPrayed(date, prayedOn(next, date));
   return true;
 }
 

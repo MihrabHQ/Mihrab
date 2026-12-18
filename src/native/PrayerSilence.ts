@@ -36,6 +36,7 @@ type PrayerSilenceNative = {
   ): Promise<void>;
   clear(): Promise<void>;
   isActive(): Promise<boolean>;
+  endNowIfEndsAt?(end: number): Promise<boolean>;
 };
 
 const native: PrayerSilenceNative | undefined =
@@ -91,6 +92,21 @@ export async function isSilenceActive(): Promise<boolean> {
   if (!native) return false;
   try {
     return await native.isActive();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * End the quiet that is on, if the window that is on ends at `end` — the
+ * prayer it was for has been prayed (`prayedLeftovers.ts`). The end is the
+ * guard: a window merged with a later prayer's ends at that prayer's end,
+ * not this one's, and is left alone. True when a window was ended.
+ */
+export async function endSilenceEndingAt(end: number): Promise<boolean> {
+  if (!native?.endNowIfEndsAt) return false;
+  try {
+    return (await native.endNowIfEndsAt(end)) === true;
   } catch {
     return false;
   }

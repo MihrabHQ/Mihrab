@@ -12,6 +12,7 @@ export interface Spec extends TurboModule {
   setWindows(windows: Array<Object>, endLabel: string, channelName: string): Promise<number>;
   clear(): Promise<void>;
   isActive(): Promise<boolean>;
+  endNowIfEndsAt(end: number): Promise<boolean>;
 }
 
 export default TurboModuleRegistry.get<Spec>('PrayerSilence');

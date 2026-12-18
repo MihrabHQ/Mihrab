@@ -122,6 +122,8 @@ import { installedOnDay } from '../journal/installDate';
 import { syncEndOfDayReminderForDay } from '../notifications/endOfDayLog';
 import { RamadanSummaryCard } from './ramadan/RamadanSummaryCard';
 import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
+import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
+import { prayedOn } from '../notifications/prayedStore';
 import { loggedPrayersOn } from '../journal/loggedPrayers';
 import {
   coerceFastEntries,
@@ -567,6 +569,9 @@ export function LogScreen() {
           // second-time alerts have nothing left to say, and saying it
           // anyway is the app contradicting its own journal.
           void dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date));
+          // And what was still waiting for a prayer now prayed: a snoozed
+          // reminder, its iqamah alert, the quiet the phone is in for it.
+          void clearLeftoversForPrayed(date, prayedOn(next, date));
         }
       } catch (e) {
         console.warn('LogScreen journal persist failed', e);
