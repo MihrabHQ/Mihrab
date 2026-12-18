@@ -91,7 +91,8 @@ import { LocationChip } from './home/LocationChip';
 import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
-import { prayedPrint } from '../notifications/prayedStore';
+import { prayedAt, prayedFnFor, prayedInPrint, prayedPrint } from '../notifications/prayedStore';
+import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
 import { formatHijriLabel, formatHijriNow } from '../hijri/formatHijriLabel';
 import { setHijriMaghrib } from '../hijri/hijriDayStart';
 import { quiet } from '../utils/quiet';
@@ -331,6 +332,16 @@ export function HomeScreen() {
     () => prayedPrint(settings.clearAlertsWhenPrayed, practiceForHero.journal),
     [settings.clearAlertsWhenPrayed, practiceForHero.journal],
   );
+  // The writers of the journal clear a prayed prayer's leftovers as they
+  // write (`prayedLeftovers.ts`). A log that came another way — a sync
+  // round from another device, a restored backup — is seen here, as the
+  // print changing, and treated the same. Off, the print names nothing.
+  useEffect(() => {
+    if (!practiceForHero.hydrated) return;
+    for (const { date, prayers } of prayedInPrint(prayedSchedulePrint)) {
+      void clearLeftoversForPrayed(date, prayers);
+    }
+  }, [practiceForHero.hydrated, prayedSchedulePrint]);
   const { width: screenWidth, height: screenHeight } = useWindowSize();
   // Cap the day-card width to the centered content column so the carousel
   // doesn't overflow the capped column on iPad/Mac windows.
@@ -1023,9 +1034,19 @@ export function HomeScreen() {
     phoneView ? phoneView.table.tomorrow : state.phase === 'ready' ? state.tomorrow : undefined,
     state.phase === 'ready' ? state.baseDate : undefined,
   );
+  // Not for a prayer already logged as prayed (`prayedStore`): the hero goes
+  // back to what comes next, as the iqamah's alert is taken away.
+  const iqamahPrayed = useMemo(() => {
+    if (!iqamahNow || !settings.clearAlertsWhenPrayed) return false;
+    const adhanAt = iqamahNow.at - (settings.iqamahMinutes[iqamahNow.key] ?? 0) * 60_000;
+    return prayedAt(prayedFnFor(practiceForHero.journal), iqamahNow.key, adhanAt);
+  }, [iqamahNow, settings.clearAlertsWhenPrayed, settings.iqamahMinutes, practiceForHero.journal]);
   const iqamahWait = useMemo(
-    () => (iqamahNow ? { at: iqamahNow.at, label: t('iqamah.rowName', { prayer: t(`prayer.${iqamahNow.key}`) }) } : null),
-    [iqamahNow, t],
+    () =>
+      iqamahNow && !iqamahPrayed
+        ? { at: iqamahNow.at, label: t('iqamah.rowName', { prayer: t(`prayer.${iqamahNow.key}`) }) }
+        : null,
+    [iqamahNow, iqamahPrayed, t],
   );
   /**
    * RAMADAN'S QUESTION, AS A NOTICE (PermissionBanners, `ramadanNote`):

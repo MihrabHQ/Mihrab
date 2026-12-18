@@ -18,8 +18,11 @@ import {
 } from '../src/notifications/prayedLeftovers';
 import {
   isPrayedStatus,
+  cardDayOfPrayerAt,
   NEVER_PRAYED,
+  prayedAt,
   prayedFnFor,
+  prayedInPrint,
   prayedOn,
   prayedPrint,
   ymdOf,
@@ -146,6 +149,65 @@ describe('which alerts are left over', () => {
   });
 });
 
+describe('an Isha past midnight, recorded on the card it closes', () => {
+  // A northern summer: Isha at 00:20 on the 19th is the last row of the 18th.
+  const isha = at(2026, 6, 19, 0, 20);
+  const card = '2026-06-18';
+  const instant = '2026-06-19';
+  test('its day is its card’s; an evening Isha, a Fajr and a Dhuhr are on their own', () => {
+    expect(cardDayOfPrayerAt('Isha', isha)).toBe(card);
+    expect(cardDayOfPrayerAt('Isha', at(2026, 6, 18, 22, 40))).toBe(card);
+    expect(cardDayOfPrayerAt('Fajr', at(2026, 6, 19, 2, 10))).toBe(instant);
+    expect(cardDayOfPrayerAt('Dhuhr', at(2026, 6, 19, 12, 50))).toBe(instant);
+    const logged = prayedFnFor(journal([[card, 'Isha', 'on-time']]));
+    expect(prayedAt(logged, 'Isha', isha)).toBe(true);
+    // Not the next night's, at 00:21 on the 20th (the 19th's card).
+    expect(prayedAt(logged, 'Isha', at(2026, 6, 20, 0, 21))).toBe(false);
+    expect(prayedAt(prayedFnFor(journal([[instant, 'Isha', 'on-time']])), 'Isha', isha)).toBe(false);
+  });
+  test('its leftovers go with the card’s day, and the next night’s stay', () => {
+    const held = [
+      // Snoozed at 00:25 until 00:55; its alert is stamped with the card's day.
+      { id: `${SNOOZED_ALERT_ID_PREFIX}${at(2026, 6, 19, 0, 55)}`, data: { prayer: 'Isha', targetDate: card } },
+      { id: iqamahAlertId(isha + 10 * 60_000, 'Isha') },
+      { id: `pt-pre-${isha - 15 * 60_000}-Isha` },
+      // The next night's.
+      { id: iqamahAlertId(at(2026, 6, 20, 0, 31), 'Isha') },
+      { id: `pt-pre-${at(2026, 6, 20, 0, 6)}-Isha` },
+      { id: `${SNOOZED_ALERT_ID_PREFIX}${at(2026, 6, 20, 0, 55)}`, data: { prayer: 'Isha', targetDate: instant } },
+    ];
+    expect(leftoverAlertIds(held, card, ['Isha'], times)).toEqual([held[0].id, held[1].id, held[2].id]);
+    expect(leftoverAlertIds(held, instant, ['Isha'], times)).toEqual([held[3].id, held[4].id, held[5].id]);
+  });
+  test('the alert is stamped with the card’s day, so "Log prayer" on it writes where the Log does', () => {
+    const sched = src('src/notifications/prayerNotifications.ts');
+    expect(sched).toContain('targetDate: cardDayOfPrayerAt(e.name, e.at.getTime()),');
+    expect(src('src/notifications/adhanMute.ts')).toContain('targetDate: cardDayOfPrayerAt(name, epoch),');
+  });
+});
+
+describe('a log that came another way', () => {
+  test('the print names the days and prayers Today clears for', () => {
+    const now = new Date(at(2026, 12, 18, 13, 0));
+    const print = prayedPrint(true, journal([[DAY, 'Fajr', 'on-time'], [DAY, 'Dhuhr', 'late'], ['2026-12-17', 'Isha', 'qadha'], [DAY, 'Asr', 'missed']]), now);
+    expect(prayedInPrint(print)).toEqual([
+      { date: '2026-12-17', prayers: ['Isha'] },
+      { date: DAY, prayers: ['Fajr', 'Dhuhr'] },
+    ]);
+    expect(prayedInPrint('off')).toEqual([]);
+    expect(prayedInPrint('')).toEqual([]);
+    expect(prayedInPrint(prayedPrint(true, [], now))).toEqual([]);
+  });
+  test('Today clears on a changed print, and the hero drops a prayed prayer’s iqamah wait', () => {
+    const home = src('src/screens/HomeScreen.tsx');
+    expect(home).toContain('for (const { date, prayers } of prayedInPrint(prayedSchedulePrint)) {');
+    expect(home).toContain('void clearLeftoversForPrayed(date, prayers);');
+    expect(home).toContain('}, [practiceForHero.hydrated, prayedSchedulePrint]);');
+    expect(home).toContain('return prayedAt(prayedFnFor(practiceForHero.journal), iqamahNow.key, adhanAt);');
+    expect(home).toContain('iqamahNow && !iqamahPrayed');
+  });
+});
+
 describe('the quiet the phone is in', () => {
   const silence = { ...DEFAULT_PRAYER_SILENCE, enabled: true, leadMinutes: 5 as const, durationMinutes: 30 as const };
   const dhuhr = at(2026, 12, 17, 11, 40); // a Thursday
@@ -233,6 +295,16 @@ describe('at the log', () => {
     expect(shade).toEqual([`${snoozed.id}0`]);
     expect(endSilence).toHaveBeenCalledTimes(1);
     expect(endSilence).toHaveBeenCalledWith(dhuhr + 30 * 60_000);
+  });
+
+  test('an Isha past midnight logged on its card: the quiet is found by the window of its instant', async () => {
+    const isha = at(2026, 6, 19, 0, 20);
+    await AsyncStorage.setItem(
+      LOG_TIMING_KEY,
+      JSON.stringify({ on: false, windows: [{ d: '2026-06-19', p: 'Isha', s: isha, e: isha + 100 * 60_000 }] }),
+    );
+    await clearLeftoversForPrayed('2026-06-18', ['Isha'], isha + 10 * 60_000);
+    expect(endSilence).toHaveBeenCalledWith(isha + 30 * 60_000);
   });
 
   test('switched off, nothing is touched', async () => {
@@ -330,6 +402,29 @@ describe('the schedule does not put them back', () => {
     const dhuhrTomorrow = dhuhrToday + 86_400_000;
     expect(all).toContain(`pt-pre-${dhuhrTomorrow - 15 * 60_000}-Dhuhr`);
     expect(all).toContain(iqamahAlertId(dhuhrTomorrow + 10 * 60_000, 'Dhuhr'));
+  });
+
+  test('an Isha past midnight: stamped with its card’s day, and prayed by that day', async () => {
+    const summer = { ...today, Maghrib: '22:05', Isha: '00:20' };
+    const run = (prayed: (d: string, p: string) => boolean) =>
+      syncPrayerNotifications({
+        enabled: true, prePrayerReminderMinutes: 15, notificationSound: 'adhan_makkah',
+        today: summer, tomorrow: summer, baseDate: NOW,
+        iqamahMinutes: DEFAULT_IQAMAH_MINUTES, iqamahAlertLeadMinutes: 5, prayed,
+      });
+    const ishaAt = new Date(2026, 5, 16, 0, 20).getTime();
+    await run(NEVER_PRAYED);
+    const alert = (notifee.createTriggerNotification as jest.Mock).mock.calls
+      .map(c => c[0])
+      .find(n => n.id === `pt-${ishaAt}-Isha`);
+    expect(alert.data.targetDate).toBe('2026-06-15');
+    expect(ids()).toContain(iqamahAlertId(ishaAt + 10 * 60_000, 'Isha'));
+    jest.clearAllMocks();
+    await run((d, p) => d === '2026-06-15' && p === 'Isha');
+    expect(ids()).not.toContain(iqamahAlertId(ishaAt + 10 * 60_000, 'Isha'));
+    expect(ids()).not.toContain(`pt-pre-${ishaAt - 15 * 60_000}-Isha`);
+    // The next night's (the 16th's card) is untouched.
+    expect(ids()).toContain(iqamahAlertId(ishaAt + 86_400_000 + 10 * 60_000, 'Isha'));
   });
 
   test('Today rewrites the schedule when the answer changes', () => {

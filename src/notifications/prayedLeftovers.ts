@@ -42,7 +42,7 @@ import { iqamahAlertLead } from '../prayer/iqamah';
 import { endSilenceEndingAt } from '../native/PrayerSilence';
 import { LOG_TIMING_KEY } from '../journal/logTiming';
 import { silenceSpanOf } from './prayerSilence';
-import { ymdOf } from './prayedStore';
+import { cardDayOfPrayerAt } from './prayedStore';
 import { quiet } from '../utils/quiet';
 
 const MINUTE = 60_000;
@@ -73,9 +73,10 @@ export type LeftoverTimes = {
  * A snoozed alert carries the prayer and its day (`targetDate`), copied
  * from the alert it was snoozed from. An iqamah alert and a reminder carry
  * the instant they are shown at in their id; the prayer's own instant is
- * that plus the lead they were scheduled with, and its local day is the
- * one that has to match — a reminder at 23:55 for a 00:10 Fajr belongs to
- * tomorrow's Fajr, not today's.
+ * that plus the lead they were scheduled with, and the day of ITS card
+ * (`cardDayOfPrayerAt`) is the one that has to match — a reminder at 23:55
+ * for a 00:10 Fajr belongs to tomorrow's Fajr, and an ʿIshāʾ at 00:20 to
+ * yesterday's card.
  */
 export function leftoverAlertIds(
   held: readonly HeldAlert[],
@@ -90,7 +91,9 @@ export function leftoverAlertIds(
     if (typeof id !== 'string') continue;
     if (id.startsWith(SNOOZED_ALERT_ID_PREFIX)) {
       const d = n.data ?? {};
-      if (asked.has(String(d.prayer ?? '')) && d.targetDate === date) out.push(id);
+      const prayer = String(d.prayer ?? '');
+      if (!asked.has(prayer)) continue;
+      if (d.targetDate === date) out.push(id);
       continue;
     }
     const iq = IQAMAH_ID.exec(id);
@@ -102,13 +105,15 @@ export function leftoverAlertIds(
       const adhanAt = Number.isFinite(wait)
         ? shownAt + (iqamahAlertLead(wait, times.iqamahAlertLeadMinutes) - wait) * MINUTE
         : shownAt;
-      if (ymdOf(adhanAt) === date) out.push(id);
+      if (cardDayOfPrayerAt(iq[2], adhanAt) === date) out.push(id);
       continue;
     }
     const pre = PRE_REMINDER_ID.exec(id);
     if (pre) {
       if (!asked.has(pre[2])) continue;
-      if (ymdOf(Number(pre[1]) + times.reminderMinutes * MINUTE) === date) out.push(id);
+      if (cardDayOfPrayerAt(pre[2], Number(pre[1]) + times.reminderMinutes * MINUTE) === date) {
+        out.push(id);
+      }
     }
   }
   return out;
@@ -138,11 +143,16 @@ async function storedStartOf(date: string, prayer: string): Promise<number | nul
     if (!raw) return null;
     const windows = (JSON.parse(raw) as { windows?: unknown }).windows;
     if (!Array.isArray(windows)) return null;
+    // Stored under the day of its instant; asked for by the day of its
+    // card, which for an ʿIshāʾ past midnight is the day before.
     const hit = windows.find(
       (w): w is { d: string; p: string; s: number } =>
-        !!w && (w as { d?: unknown }).d === date && (w as { p?: unknown }).p === prayer,
+        !!w &&
+        (w as { p?: unknown }).p === prayer &&
+        Number.isFinite((w as { s?: unknown }).s) &&
+        cardDayOfPrayerAt(prayer, (w as { s: number }).s) === date,
     );
-    return hit && Number.isFinite(hit.s) ? hit.s : null;
+    return hit ? hit.s : null;
   } catch (quietError) {
     quiet('notifications/prayedLeftovers', quietError);
     return null;

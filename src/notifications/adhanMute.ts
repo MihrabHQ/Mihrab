@@ -50,6 +50,7 @@
  * applies the override to it, because that is where the audible list is
  * built.
  */
+import { cardDayOfPrayerAt } from './prayedStore';
 import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import notifee, { AndroidImportance, AndroidStyle } from '../native/Alerts';
@@ -503,7 +504,8 @@ export async function adhanMuteToggleTask(
           adhanSound: wantsAdhan ? data.adhanSoundId || 'default' : 'default',
           // What the alarm screen's Log button and the shade's need.
           prayer: name,
-          targetDate: ymdLocal(new Date(epoch)),
+          // The day of the prayer's card, as the schedule stamps it.
+          targetDate: cardDayOfPrayerAt(name, epoch),
           ...(fullScreen
             ? fullScreenAlarmData(
                 name,

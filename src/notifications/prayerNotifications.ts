@@ -48,7 +48,7 @@ import {
 import { adhanVoiceInUse } from '../settings/adhanVoice';
 import { SNOOZE_PRESETS, prayerAlertActions } from './prayerAlertActions';
 import { prayerEndsAt, snoozeMenu, windowEdges } from './snoozeWindow';
-import { NEVER_PRAYED, storedPrayedFn, type PrayedFn } from './prayedStore';
+import { cardDayOfPrayerAt, NEVER_PRAYED, prayedAt, storedPrayedFn, type PrayedFn } from './prayedStore';
 import { JOURNAL_LOG_ACTION_ID } from './prayerLogAction';
 import { AdhanPlayer, AdhanPreview } from '../native/AdhanPlayer';
 import { preReminderSoundTargets } from './reminderSound';
@@ -903,7 +903,7 @@ async function syncPrayerNotificationsNow(params: {
   ).filter(
     e =>
       isNonPrayerEvent(e.name) ||
-      !prayed(ymdLocal(new Date(e.at.getTime() + reminderMinutes * 60_000)), e.name),
+      !prayedAt(prayed, e.name, e.at.getTime() + reminderMinutes * 60_000),
   );
 
   // The Mālikī second times, for whichever boundaries the reader asked to
@@ -993,7 +993,7 @@ async function syncPrayerNotificationsNow(params: {
         (name, atMs) =>
           prayerSpeaksAt(name, atMs) &&
           !alertsPaused(ymdLocal(new Date(atMs)), name as JournalPrayer) &&
-          !prayed(ymdLocal(new Date(atMs)), name),
+          !prayedAt(prayed, name, atMs),
       )
     : [];
 
@@ -1193,8 +1193,10 @@ async function syncPrayerNotificationsNow(params: {
           // Isha fires at 23:40 in a Swedish winter and gets answered after
           // midnight, and crediting the wrong day is the one thing a record
           // must not do. `prayerLogAction` reads this, falling back to the
-          // timestamp in the notification id.
-          targetDate: ymdLocal(e.at),
+          // timestamp in the notification id. The day of the prayer's CARD:
+          // an ʿIshāʾ past midnight is the last row of the day before, where
+          // the Log and Today's quick log record it (`cardDayOfPrayerAt`).
+          targetDate: cardDayOfPrayerAt(e.name, e.at.getTime()),
           prayer: e.name,
           // When this prayer ends; the snooze reads it at the press.
           ...(endsAt != null ? { deadline: String(endsAt) } : {}),

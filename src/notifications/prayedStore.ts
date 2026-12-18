@@ -25,6 +25,7 @@ import {
 } from '../journal/journal';
 import { storedJournalEntries } from '../journal/loggedPrayers';
 import { loadSettings } from '../settings/storage';
+import { rowDateShift } from '../utils/prayerTimes';
 import { quiet } from '../utils/quiet';
 
 export const PRAYED_PRAYERS: readonly JournalPrayer[] = [
@@ -46,6 +47,30 @@ export function ymdOf(at: Date | number): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/**
+ * The day a prayer that begins at `atMs` is recorded under: the day of the
+ * card it is a row of.
+ *
+ * Its own day — except one that falls past midnight: an ʿIshāʾ at 00:20 in
+ * a northern summer is the last row of YESTERDAY's card (`rowDateShift`),
+ * and that is the day the Log and Today's quick log write it to. The alert
+ * carries the same day (`targetDate`), so "Log prayer" on it writes there
+ * too, and everything that asks "is this prayer prayed" asks by it.
+ */
+export function cardDayOfPrayerAt(prayer: string, atMs: number): string {
+  const at = new Date(atMs);
+  const clock = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+  if (rowDateShift(prayer, clock) !== 1) return ymdOf(at);
+  const before = new Date(at);
+  before.setDate(before.getDate() - 1);
+  return ymdOf(before);
+}
+
+/** Whether the prayer that begins at `atMs` is prayed. */
+export function prayedAt(prayed: PrayedFn, prayer: string, atMs: number): boolean {
+  return prayed(cardDayOfPrayerAt(prayer, atMs), prayer);
 }
 
 /** A record of a prayer prayed: anything logged but `missed`. */
@@ -98,4 +123,21 @@ export function prayedPrint(
     return ymdOf(d);
   });
   return days.map(d => `${d}:${prayedOn(entries, d).join('')}`).join('|');
+}
+
+/**
+ * The days and prayers a print names, back out of it: what Today hands
+ * `clearLeftoversForPrayed` when the print changes, so a log that arrived
+ * by any road — a sync round from another device, a backup restored, a
+ * writer added later — is treated as one made here.
+ */
+export function prayedInPrint(print: string): { date: string; prayers: JournalPrayer[] }[] {
+  if (!print || print === 'off') return [];
+  const out: { date: string; prayers: JournalPrayer[] }[] = [];
+  for (const part of print.split('|')) {
+    const [date, names = ''] = part.split(':');
+    const prayers = PRAYED_PRAYERS.filter(p => names.includes(p));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && prayers.length > 0) out.push({ date, prayers });
+  }
+  return out;
 }

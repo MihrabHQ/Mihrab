@@ -37,7 +37,7 @@ import {
 } from '../native/PrayerSilence';
 import { makeClockFormatter } from '../utils/clockFormat';
 import i18n from '../i18n';
-import { storedPrayedFn, ymdOf, type PrayedFn } from './prayedStore';
+import { prayedAt, storedPrayedFn, type PrayedFn } from './prayedStore';
 
 export type SilenceSpan = {
   /** Epoch ms, inclusive. */
@@ -172,7 +172,7 @@ export async function syncPrayerSilence(params: {
   );
   const prayed = params.prayed ?? (await storedPrayedFn());
   const spans = buildSilenceWindows(events, params.settings, now, (name, at) =>
-    prayed(ymdOf(at), name),
+    prayedAt(prayed, name, at.getTime()),
   );
   const clock = makeClockFormatter(params.hour12 === true, i18n.language);
   const join = i18n.t('common.listJoin', { defaultValue: ' & ' });
