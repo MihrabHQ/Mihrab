@@ -13,12 +13,14 @@ import {
   isUnservableAnswer,
   missingFromRelease,
   planQueue,
+  settled,
   targetYears,
   type PlanInput,
 } from '../tools/namazvakti-dataset/years';
 import {
   namazvaktiBucketAsset,
   NV_PACK_BUCKETS,
+  packYear,
 } from '../src/providers/namazvaktiPack';
 
 const DAY = 86_400_000;
@@ -175,5 +177,29 @@ describe('a city the site has no table for', () => {
       ),
     ).toBe(false);
     expect(isUnservableAnswer(xml, 'HTTP 503')).toBe(false);
+  });
+});
+
+describe('a city read in a run is kept at the size of its text', () => {
+  // Run 65 (18 December 2026) ran out of memory after 14,000 cities: each
+  // was held as packYear built it, a chain of one-character pieces.
+  const days: Record<string, string[]> = {};
+  for (let i = 0; i < 367; i++) {
+    const day = new Date(Date.UTC(2025, 11, 31) + i * DAY).toISOString().slice(0, 10);
+    days[day] = Array.from({ length: 14 }, (_, k) => {
+      const m = 200 + k * 90 + Math.round(40 * Math.sin(i / 58 + k));
+      return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    });
+  }
+  const packed = () => packYear({ days, year: 2026, fetchedAt: '2026-12-18T00:00:00Z' });
+
+  it('is the same value', () => {
+    expect(settled(packed())).toEqual(packed());
+  });
+
+  it('is what the run files', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../tools/namazvakti-dataset/years.ts'), 'utf8');
+    expect(src).toMatch(/cities\[String\(id\)\] = settled\(packYear\(parsed\)\)/);
+    expect(src).not.toMatch(/cities\[String\(id\)\] = packYear\(/);
   });
 });

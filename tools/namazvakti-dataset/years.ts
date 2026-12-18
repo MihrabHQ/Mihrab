@@ -128,6 +128,22 @@ export function readBucket(file: string): PackedBucket | null {
   }
 }
 
+/**
+ * A city's year as the mirror keeps it in memory through a run: the same
+ * value, its strings flat.
+ *
+ * `packYear` builds each column a character at a time, and V8 keeps a string
+ * built that way as a chain of its pieces until something reads it through:
+ * about 90 kB a city where the text is 3 kB. A run holds every city of both
+ * years and replaces up to 25,000 of them, so the pieces added up to the
+ * whole heap — run 65 (18 December 2026) died of it after 14,000 cities,
+ * "JavaScript heap out of memory", with nothing written. Through JSON and
+ * back, a city costs what its text does, as the ones read from the files do.
+ */
+export function settled<T>(packed: T): T {
+  return JSON.parse(JSON.stringify(packed)) as T;
+}
+
 /** The years a run builds: this one, and from 1 December (UTC) the next as well. */
 export function targetYears(now: Date): number[] {
   const y = now.getUTCFullYear();
@@ -338,7 +354,7 @@ export async function main(): Promise<number> {
       if (!target) throw new Error(`the site served ${parsed.year}, not ${targets.join('/')}`);
       const name = namazvaktiBucketAsset(id);
       if (target.undownloaded.has(name)) continue;
-      target.files.get(name)!.cities[String(id)] = packYear(parsed);
+      target.files.get(name)!.cities[String(id)] = settled(packYear(parsed));
       target.changed.add(name);
       if (target.unservable.delete(String(id))) target.indexChanged = true;
       if (targets.length > 1 && planned === latest) {
