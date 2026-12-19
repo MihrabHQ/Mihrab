@@ -53,6 +53,9 @@ const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId>> = {
   mjc: 'mjc',
 };
 
+/** The ids a reader can pick as a calculation method, for the authorities that have one (AlAdhan's numbers). */
+const BY_HAND: Partial<Record<CorrectionAuthority, number>> = { morocco: 21, algeria: 19, indonesia: 20 };
+
 /**
  * Places an authority lists that the app gives no reader: nobody stands where they are served
  * from. Named here so that a place newly out of reach is a failure, not a shorter comparison.
@@ -159,9 +162,35 @@ function dates(): Date[] {
           }
         }
       }
+      // The three whose method a reader can also choose by hand: that reader's times, at every
+      // listed place, are what they were — the listed place's where the source finds it, the
+      // method for the raw spot where it does not, and never the pack's place in its stead.
+      const byHand = BY_HAND[a];
+      let handCompared = 0;
+      if (byHand) {
+        for (const place of pack.places) {
+          for (const hand of ['aladhan', 'local_adhan'] as const) {
+            for (const school of [0, 1]) {
+              for (const date of days.filter((_, i) => i % 9 === 0)) {
+                const q = { provider: hand, latitude: place.lat, longitude: place.lon, date, calculationMethod: byHand, school, offline: true };
+                const run = () => fetchPrayerTimesUnified(q).then(r => JSON.stringify(r.timings), err => `error: ${String(err?.message ?? err)}`);
+                use._resetMethodPackUseForTests();
+                const built = await run();
+                use._usePackForTests(a, pack, list);
+                const packed = await run();
+                handCompared += 1;
+                if (built !== packed) {
+                  differ += 1;
+                  if (examples.length < 5) examples.push(`${String(place.name)} ${date.toDateString()} school ${school}, method ${byHand} by hand (${hand})\n  build ${built}\n  pack  ${packed}`);
+                }
+              }
+            }
+          }
+        }
+      }
       served.mockRestore();
       if (examples.length) console.warn(`${a}:\n${examples.join('\n')}`);
-      console.warn(`${a}: ${pack.places.length} places, ${compared} days compared, ${viaPack} by the pack, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
+      console.warn(`${a}: ${pack.places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
       expect(differ).toBe(0);
       // Not an empty comparison: a reader at every listed place is answered, and by the pack on every day.
       expect([...unreached].sort()).toEqual([...(NO_READER[a] ?? [])].sort());

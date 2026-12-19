@@ -34,6 +34,7 @@ jest.mock('../src/providers/methodPackKeys', () => {
 
 import {
   _resetMethodPacksForTests,
+  dropAllMethodPacks,
   engineRunsPacks,
   evaluatePack,
   hydrateMethodPacks,
@@ -290,6 +291,73 @@ describe('a round with the feed', () => {
   });
 });
 
+describe('what is asked before a pack is taken', () => {
+  it('a pack that is not wanted is never fetched, and is not asked about again — until what is wanted changes', async () => {
+    const f = good();
+    const wanted = jest.fn(() => 'no' as const);
+    expect(await refreshMethodPacks({ allowed: true, fetchText: f.fetchText, wanted, wantedTag: 'none' })).toMatchObject({ status: 'read', taken: [], refused: {} });
+    expect(wanted).toHaveBeenCalledWith('tatarstan', 1);
+    expect(f.asked).not.toContain('tatarstan/r1.js');
+    // settled: the next round is the signature alone
+    const again = good();
+    await refreshMethodPacks({ allowed: true, fetchText: again.fetchText, wanted, wantedTag: 'none' });
+    expect(again.asked).toEqual(['index.sig.json']);
+    // a build that wants more looks again, at the same serial
+    const later = good();
+    expect(await refreshMethodPacks({ allowed: true, fetchText: later.fetchText, wanted: () => 'yes', wantedTag: 'tatarstan' })).toMatchObject({ taken: ['tatarstan'] });
+  });
+
+  it('a pack that is not wanted yet is not fetched, and is asked about at every round until it is', async () => {
+    let answer: 'later' | 'yes' = 'later';
+    const wanted = async () => answer;
+    const first = good();
+    expect(await refreshMethodPacks({ allowed: true, fetchText: first.fetchText, wanted })).toMatchObject({ taken: [], refused: { tatarstan: 'not yet: its correction list is not here' } });
+    expect(first.asked).not.toContain('tatarstan/r1.js');
+    const second = good();
+    await refreshMethodPacks({ allowed: true, fetchText: second.fetchText, wanted });
+    expect(second.asked).toContain('index.json');
+    answer = 'yes';
+    expect(await refreshMethodPacks({ allowed: true, fetchText: good().fetchText, wanted })).toMatchObject({ taken: ['tatarstan'] });
+  });
+
+  it('a pack that failed here is not asked about: nothing is fetched for it again, its list included', async () => {
+    const moved = JSON.parse(VECTORS);
+    moved.cases.find((c: { times: number[] | null }) => c.times).times[0] += 60_000;
+    const vectors = JSON.stringify(moved);
+    const text = indexOf({}, PACK, vectors);
+    const files = { 'index.json': text, 'index.sig.json': signed(text), 'tatarstan/r1.js': PACK, 'tatarstan/r1.vectors.json': vectors };
+    const wanted = jest.fn(() => 'yes' as const);
+    await refreshMethodPacks({ allowed: true, fetchText: feed(files).fetchText, wanted });
+    expect(wanted).toHaveBeenCalledTimes(1);
+    // a new serial, the same bad pack
+    const next = indexOf({ serial: 6 }, PACK, vectors);
+    await refreshMethodPacks({ allowed: true, fetchText: feed({ ...files, 'index.json': next, 'index.sig.json': signed(next) }).fetchText, wanted });
+    expect(wanted).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('everything dropped', () => {
+  it('waits for a round under way, so a pack it was taking goes too', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>(r => (release = r));
+    const f = good();
+    const slow = async (p: string) => {
+      if (p === 'tatarstan/r1.js') await gate;
+      return f.fetchText(p);
+    };
+    const round = refreshMethodPacks({ allowed: true, fetchText: slow });
+    await new Promise(r => setTimeout(r, 20));
+    const dropped = dropAllMethodPacks();
+    release();
+    await Promise.all([round, dropped]);
+    expect(packFor('tatarstan')).toBeNull();
+    expect(await AsyncStorage.getItem('methods.packs.v1.pack.tatarstan')).toBeNull();
+    expect(JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!).held).toEqual({});
+    // and what was dropped can be taken again
+    expect(await refreshMethodPacks({ allowed: true, fetchText: good().fetchText })).toMatchObject({ taken: ['tatarstan'] });
+  });
+});
+
 describe('at the next start', () => {
   const start = async () => {
     _resetMethodPacksForTests();
@@ -349,6 +417,25 @@ describe('at the next start', () => {
     expect(await refreshMethodPacks({ allowed: true, fetchText: f.fetchText })).toMatchObject({ taken: [], refused: { tatarstan: 'the app stopped while it was being loaded' } });
     expect(f.asked).not.toContain('tatarstan/r1.js');
     expect(packFor('tatarstan')).toBeNull();
+  });
+
+  it('stopped once in the middle of a round’s test is forgiven — the phone kills apps — and the second time is not', async () => {
+    const mark = `tatarstan:${sha(PACK)}:round`;
+    await AsyncStorage.setItem('methods.packs.v1.loading', mark);
+    await start();
+    expect(await AsyncStorage.getItem('methods.packs.v1.loading')).toBeNull();
+    // tried again, and it is fine: taken, and the strike forgotten
+    expect(await refreshMethodPacks({ allowed: true, fetchText: good().fetchText })).toMatchObject({ taken: ['tatarstan'] });
+    expect(JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!).strikes).toEqual({});
+
+    await AsyncStorage.multiRemove(await AsyncStorage.getAllKeys());
+    await AsyncStorage.setItem('methods.packs.v1.loading', mark);
+    await start();
+    await AsyncStorage.setItem('methods.packs.v1.loading', mark);
+    await start();
+    const f = good();
+    expect(await refreshMethodPacks({ allowed: true, fetchText: f.fetchText })).toMatchObject({ taken: [], refused: { tatarstan: 'the app stopped while it was being loaded' } });
+    expect(f.asked).not.toContain('tatarstan/r1.js');
   });
 
   it('a round leaves no mark behind it', async () => {

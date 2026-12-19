@@ -200,6 +200,17 @@ function cacheKeyWith(p: Omit<StoredPrayerData, 'months'>, preferencesPart: stri
   ].join('|');
 }
 
+/**
+ * What computes a source's times at a place, as far as it can change
+ * under a screen that is open: the correction list in force and a method
+ * pack in use. '' for a source that is not a computed authority's. The
+ * screen showing a day asks again when this is no longer what it was
+ * (`usePrayerDay`).
+ */
+export function computedByKey(p: Pick<StoredPrayerData, 'provider' | 'latitude' | 'longitude' | 'calculationMethod'>): string {
+  return correctionListKey(p as Omit<StoredPrayerData, 'months'>).join('|');
+}
+
 function correctionListKey(p: Omit<StoredPrayerData, 'months'>): string[] {
   const a = methodAuthorityFor(p.provider, p.calculationMethod, p.latitude, p.longitude);
   if (!a) return [];
@@ -888,6 +899,13 @@ async function datasetTimesFor(
   params: { latitude: number; longitude: number; date: Date; school: number },
   offline = false,
 ) {
+  // What was last downloaded for the methods — a newer correction list, a
+  // method pack — is what computes, from the first day asked for. This path
+  // answers before the cache is read, so it did not wait as the cache's
+  // reads do: in the first moments of a start it could compute a day with
+  // the bundled list, or the build's method where a pack is held, and the
+  // screen kept that day. A resolved promise once the start's read is done.
+  await awaitMethodCurrency();
   const ds = await rawDatasetTimesFor(provider, params, offline);
   for (const key of DAY_KEYS) {
     const v = ds.timings[key];

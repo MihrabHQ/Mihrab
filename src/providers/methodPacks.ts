@@ -70,7 +70,11 @@ const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 const STATE_KEY = 'methods.packs.v1.state';
 const PACK_KEY = (a: string) => `methods.packs.v1.pack.${a}`;
-/** While a pack's code is being run for the first time in a start: `<authority>:<its hash>`. */
+/**
+ * While a pack's code is being run for the first time in a start:
+ * `<authority>:<its hash>`, and `:round` after it when it is a pack being
+ * tested in a round with the feed rather than one held, loaded at start.
+ */
 const LOADING_KEY = 'methods.packs.v1.loading';
 /** What a start reads to know whether there is anything of packs to bring back (`methodPackUse.ts` reads them with its own, in one go). */
 export const METHOD_PACKS_START_KEYS = [STATE_KEY, LOADING_KEY] as const;
@@ -99,6 +103,14 @@ type State = {
    * finds the signature still naming this serial asks for nothing more.
    */
   settled?: number;
+  /** What that was settled for (`settleTag`): another build, or another answer to what is wanted, looks again. */
+  settledFor?: string;
+  /**
+   * Packs, by hash, that the app stopped once while testing: tried once
+   * more, and bad at the second time. Stopping there once is as likely the
+   * phone's doing (the app put away and killed mid-round) as the pack's.
+   */
+  strikes?: Record<string, number>;
 };
 type Stored = { revision: number; sha256: string; global: string; source: string; vectors: string };
 
@@ -251,7 +263,14 @@ async function readState(): Promise<State> {
     const raw = await AsyncStorage.getItem(STATE_KEY);
     if (!raw) return fresh();
     const s = JSON.parse(raw) as Partial<State>;
-    return { serial: typeof s.serial === 'number' ? s.serial : 0, held: s.held ?? {}, bad: s.bad ?? {}, settled: typeof s.settled === 'number' ? s.settled : undefined };
+    return {
+      serial: typeof s.serial === 'number' ? s.serial : 0,
+      held: s.held ?? {},
+      bad: s.bad ?? {},
+      settled: typeof s.settled === 'number' ? s.settled : undefined,
+      settledFor: typeof s.settledFor === 'string' ? s.settledFor : undefined,
+      strikes: s.strikes && typeof s.strikes === 'object' ? s.strikes : undefined,
+    };
   } catch {
     return fresh();
   }
@@ -285,10 +304,23 @@ export function hydrateMethodPacks(): Promise<void> {
     // one it was testing: that pack is not run again.
     const stuck = await AsyncStorage.getItem(LOADING_KEY).catch(() => null);
     if (stuck) {
-      const [a, hash] = stuck.split(':');
+      const [a, hash, where] = stuck.split(':');
       const why = 'the app stopped while it was being loaded';
-      if (hash && /^[0-9a-f]{64}$/.test(hash)) state.bad[hash] = why;
-      if (isKnown(a) && state.held[a] && (!hash || state.held[a]!.sha256 === hash)) await drop(state, a, why);
+      const named = !!hash && /^[0-9a-f]{64}$/.test(hash);
+      // In a round, the first time is forgiven (see `strikes`); a pack held
+      // and loaded at start is not: nothing may stand between the reader
+      // and the app opening.
+      const strikes = named && where === 'round' ? (state.strikes?.[hash] ?? 0) + 1 : 2;
+      if (named && strikes < 2) {
+        state.strikes = { ...state.strikes, [hash]: strikes };
+        delete state.settled;
+      } else {
+        if (named) {
+          state.bad[hash] = why;
+          if (state.strikes) delete state.strikes[hash];
+        }
+        if (isKnown(a) && state.held[a] && (!hash || state.held[a]!.sha256 === hash)) await drop(state, a, why);
+      }
       dirty = true;
       await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     }
@@ -344,6 +376,8 @@ export function hydrateMethodPacks(): Promise<void> {
  * downloaded computes, or is kept. What failed here stays remembered.
  */
 export async function dropAllMethodPacks(): Promise<void> {
+  // A round in flight may be about to take one: after it, so that nothing it takes outlives this.
+  await round?.catch(() => {});
   await hydration?.catch(() => {});
   const state = await readState();
   const held = KNOWN.filter(a => state.held[a]);
@@ -375,6 +409,16 @@ export type RefreshResult =
 export type RefreshOptions = {
   /** False where the user has not agreed to the app taking code (F-Droid), or has switched it off. */
   allowed: boolean;
+  /**
+   * Whether a pack on offer is to be taken, asked once the index is trusted
+   * and before the pack is fetched: 'yes'; 'no' — not one this build
+   * computes with, and not to be asked about again; 'later' — not yet (its
+   * correction list is not here), ask at the next round. Without it every
+   * pack newer than the build's method is taken.
+   */
+  wanted?: (authority: string, revision: number) => Promise<'yes' | 'no' | 'later'> | 'yes' | 'no' | 'later';
+  /** What `wanted` answers 'no' by, as a short text: a round settled under another is not settled. */
+  wantedTag?: string;
   /** The text at a path under the packs' address, or null when it cannot be had. */
   fetchText?: (path: string) => Promise<string | null>;
 };
@@ -398,7 +442,7 @@ let round: Promise<RefreshResult> | null = null;
  */
 export function refreshMethodPacks(opts: RefreshOptions): Promise<RefreshResult> {
   if (!opts.allowed || !engineRunsPacks()) return Promise.resolve({ status: 'off' });
-  round ??= refreshOnce(opts.fetchText ?? fetchFromFeed)
+  round ??= refreshOnce(opts.fetchText ?? fetchFromFeed, opts)
     .catch((e): RefreshResult => {
       quiet('providers/methodPacks', e);
       return { status: 'unreachable' };
@@ -409,8 +453,12 @@ export function refreshMethodPacks(opts: RefreshOptions): Promise<RefreshResult>
   return round;
 }
 
-async function refreshOnce(fetchText: (path: string) => Promise<string | null>): Promise<RefreshResult> {
+/** What a settled round was settled for: this build's own revisions, and what is wanted. */
+const settleTag = (opts: RefreshOptions) => `${KNOWN.map(a => METHOD_REVISION[a]).join('.')}|${opts.wantedTag ?? ''}`;
+
+async function refreshOnce(fetchText: (path: string) => Promise<string | null>, opts: RefreshOptions): Promise<RefreshResult> {
   await hydrateMethodPacks();
+  const tag = settleTag(opts);
   // The signature first: it is a few hundred bytes and names the serial, so
   // on the many rounds where nothing is new it is the only request made.
   const sigText = await fetchText('index.sig.json');
@@ -426,7 +474,7 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
   if (typeof named === 'number') {
     // 2. the serial only rises (said again of the index itself, below)
     if (named < state.serial) return { status: 'older' };
-    if (named === state.serial && state.settled === named) return { status: 'read', serial: named, taken: [], dropped: [], refused: {} };
+    if (named === state.serial && state.settled === named && state.settledFor === tag) return { status: 'read', serial: named, taken: [], dropped: [], refused: {} };
   }
   const indexText = await fetchText('index.json');
   if (indexText === null) return { status: 'unreachable' };
@@ -465,6 +513,15 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
       refused[a] = 'not a pack this build takes';
       continue;
     }
+    if (opts.wanted) {
+      const want = await opts.wanted(a, e.revision);
+      if (want === 'no') continue;
+      if (want !== 'yes') {
+        refused[a] = 'not yet: its correction list is not here';
+        pending = true;
+        continue;
+      }
+    }
     const [source, vectors] = await Promise.all([fetchText(e.pack), fetchText(e.vectors)]);
     if (source === null || vectors === null) {
       refused[a] = 'could not be fetched';
@@ -479,7 +536,7 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
     }
     // 4 and 5: what it says it is, and its own answers on this device.
     // 7: marked while its code runs, so a start after the app died here does not fetch and run it again.
-    await AsyncStorage.setItem(LOADING_KEY, `${a}:${e.sha256}`);
+    await AsyncStorage.setItem(LOADING_KEY, `${a}:${e.sha256}:round`);
     const pack = evaluatePack(source, index.global);
     const why = !pack
       ? 'it could not be run'
@@ -495,12 +552,16 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
     const stored: Stored = { revision: e.revision, sha256: e.sha256, global: index.global, source, vectors };
     await AsyncStorage.setItem(PACK_KEY(a), JSON.stringify(stored));
     state.held[a] = { revision: e.revision, sha256: e.sha256, testedOn: engine };
+    if (state.strikes) delete state.strikes[e.sha256];
     inUse.set(a, pack);
     taken.push(a);
   }
   state.serial = index.serial;
   if (pending) delete state.settled;
-  else state.settled = index.serial;
+  else {
+    state.settled = index.serial;
+    state.settledFor = tag;
+  }
   await writeState(state);
   if (taken.length) changed();
   return { status: 'read', serial: index.serial, taken, dropped, refused };

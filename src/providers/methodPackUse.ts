@@ -27,9 +27,11 @@
  *      revision: its entries are the minutes that revision's method misses
  *      by. The list for the pack's revision is taken from the feed, held
  *      to what certification.json names, and kept beside the build's own —
- *      never in its place. Until it has arrived the pack does not compute:
- *      a method and its list are certified together, and the build's
- *      method with the build's list is a known quantity.
+ *      never in its place. A pack is not even fetched until its list is in
+ *      hand: a method and its list are certified together, and what
+ *      computes meanwhile — the build's method with the build's list, or
+ *      the pack of the revision before with its own — is a known quantity
+ *      that a half-arrived revision must not displace.
  *   4. THE POINT IS ONE OF THE PACK'S PLACES. A pack computes at the
  *      places it lists. A reader's own spot between them is the build's
  *      method, as before.
@@ -52,7 +54,8 @@
 import AsyncStorage from '../storage/appStorage';
 import { METHODS_CORRECTIONS_BASE_URL } from '../config/datasets';
 import { httpUserAgent } from '../config/httpIdentity';
-import { getAndroidDistribution } from '../distribution';
+import { Platform } from 'react-native';
+import { readAndroidDistribution } from '../distribution';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { quiet } from '../utils/quiet';
 import {
@@ -64,6 +67,7 @@ import {
   onMethodPacksChange,
   packFor,
   refreshMethodPacks,
+  type RefreshOptions,
   type RefreshResult,
 } from './methodPacks';
 import {
@@ -113,6 +117,9 @@ export const PACK_ASR: Partial<Record<CorrectionAuthority, 'school' | 'printed'>
   mjc: 'school',
 };
 const CAPABLE = Object.keys(PACK_ASR) as CorrectionAuthority[];
+const isCapable = (a: string): a is CorrectionAuthority => Object.prototype.hasOwnProperty.call(PACK_ASR, a);
+/** Which authorities a pack is wanted for: a round settled under another answer looks again (`methodPacks.ts`). */
+const WANTED_TAG = CAPABLE.join(',');
 
 const ALLOWED_KEY = 'methods.packs.v1.allowed';
 const LIST_KEY = (a: string) => `methods.packs.v1.list.${a}`;
@@ -123,6 +130,8 @@ type Use = PackUse;
 /** null: not read yet — nothing is allowed, and nothing is dropped. */
 let allowed: boolean | null = null;
 const lists = new Map<CorrectionAuthority, List>();
+/** Lists fetched in the round under way, for packs it may take; kept (`lists`, storage) only for a pack it did take. */
+const incoming = new Map<CorrectionAuthority, List & { raw: Corrections }>();
 const listeners = new Set<() => void>();
 /** Counts the changes to what computes. */
 let generation = 0;
@@ -142,8 +151,12 @@ function rebuild(): void {
   if (allowed === true) {
     for (const a of CAPABLE) {
       const pack = packFor(a);
-      const list = lists.get(a);
-      if (!pack || !list || list.revision !== pack.revision) continue;
+      if (!pack) continue;
+      // The list of the pack's revision: the one in force, or the one fetched
+      // for a pack this round is taking (`incoming`), so that a pack replacing
+      // an older one computes from the moment it is taken.
+      const list = [lists.get(a), incoming.get(a)].find(l => l?.revision === pack.revision);
+      if (!list) continue;
       const was = active.get(a);
       if (was && was.pack === pack && was.list === list) {
         next.set(a, was);
@@ -164,9 +177,17 @@ function rebuild(): void {
 }
 onMethodPacksChange(rebuild);
 
-/** The default where the reader has not answered: on, but for F-Droid's build, which waits for a yes. */
+/**
+ * The default where the reader has not answered: on, but for F-Droid's
+ * build, which waits for a yes. On Android the build has to SAY it is
+ * Play's or GitHub's: where its channel cannot be read at all (the native
+ * constants missing), that is not a yes either — a consent is not assumed
+ * from a failure to ask.
+ */
 export function methodPacksAllowedByDefault(): boolean {
-  return getAndroidDistribution() !== 'fdroid';
+  if (Platform.OS !== 'android') return true;
+  const channel = readAndroidDistribution();
+  return channel === 'play' || channel === 'github';
 }
 
 /** Whether this device may take and compute with method packs (false until read, and where the engine cannot run one). */
@@ -224,7 +245,15 @@ async function loadPacksAndLists(): Promise<void> {
  * kept; on brings back what storage has, and the next round with the feed
  * takes the rest.
  */
-export async function setMethodPacksAllowed(next: boolean): Promise<void> {
+export function setMethodPacksAllowed(next: boolean): Promise<void> {
+  // One at a time, in the order given: off-then-on in quick succession must
+  // end on, with what off dropped gone.
+  switching = switching.then(() => switchTo(next)).catch(e => quiet('providers/methodPackUse', e));
+  return switching;
+}
+let switching: Promise<void> = Promise.resolve();
+
+async function switchTo(next: boolean): Promise<void> {
   await hydrateMethodPackUse();
   if (!engineRunsPacks()) return;
   await AsyncStorage.setItem(ALLOWED_KEY, next ? '1' : '0').catch(e => quiet('providers/methodPackUse', e));
@@ -233,7 +262,12 @@ export async function setMethodPacksAllowed(next: boolean): Promise<void> {
   if (next) {
     await loadPacksAndLists();
   } else {
+    // Out of use at once; then out of storage — after any round with the
+    // feed that is under way, so that a pack it was taking goes too
+    // (`dropAllMethodPacks` waits for it, and the round, finding the answer
+    // changed, keeps nothing more).
     lists.clear();
+    incoming.clear();
     rebuild();
     await dropAllMethodPacks();
     await Promise.all(CAPABLE.map(a => AsyncStorage.removeItem(LIST_KEY(a)).catch(() => {})));
@@ -254,8 +288,8 @@ async function fetchList(authority: string): Promise<unknown> {
 }
 
 export type PackUseRefreshOptions = {
-  /** The round with the packs' feed (tests). */
-  refreshPacks?: () => Promise<RefreshResult>;
+  /** The round with the packs' feed, given what to ask before a pack is taken (tests). */
+  refreshPacks?: (wanted: NonNullable<RefreshOptions['wanted']>) => Promise<RefreshResult>;
   /** An authority's correction list from the feed, or null (tests). */
   fetchList?: (authority: string) => Promise<unknown>;
 };
@@ -274,7 +308,49 @@ export async function refreshMethodPackUse(
     await hydrateMethodPackUse();
     if (!methodPacksAllowed()) return false;
     const before = generation;
-    await (opts.refreshPacks ?? (() => refreshMethodPacks({ allowed: true })))();
+    const listFor = async (a: CorrectionAuthority, e: PackListEntry): Promise<Corrections | null> => {
+      let list: unknown;
+      try {
+        list = await (opts.fetchList ?? fetchList)(a);
+      } catch {
+        // A download cut short is this list missed, not the round.
+        return null;
+      }
+      // The file must be the list the certification names, or it is not taken.
+      return e.corrections && isCorrections(list) && sameSummary(summarize(list), e.corrections) ? list : null;
+    };
+    /**
+     * Is a pack the index offers to be taken? Only for an authority a pack
+     * stands in for, and only once the correction list of its revision is in
+     * hand — so a pack never replaces a working one (or the build's method
+     * with its own list) and then waits for a list that does not come.
+     */
+    const wanted = async (authority: string, revision: number): Promise<'yes' | 'no' | 'later'> => {
+      if (!isCapable(authority)) return 'no';
+      if (allowed !== true) return 'later';
+      if (lists.get(authority)?.revision === revision) return 'yes';
+      const e = entry(authority);
+      if (!e?.certified || e.revision !== revision || !e.corrections) return 'later';
+      const list = await listFor(authority, e);
+      if (!list || allowed !== true) return 'later';
+      incoming.set(authority, { revision, summary: e.corrections, index: indexCorrections(list), raw: list });
+      return 'yes';
+    };
+    incoming.clear();
+    try {
+      await (opts.refreshPacks ?? (w => refreshMethodPacks({ allowed: true, wanted: w, wantedTag: WANTED_TAG })))(wanted);
+      // Switched off while the round ran: nothing of it is kept (`switchTo` drops what it took).
+      if (allowed !== true) return generation !== before;
+      // The list of a pack the round took is now the list in force, and kept.
+      for (const [a, l] of incoming) {
+        if (packFor(a)?.revision !== l.revision) continue;
+        lists.set(a, { revision: l.revision, summary: l.summary, index: l.index });
+        await AsyncStorage.setItem(LIST_KEY(a), JSON.stringify({ revision: l.revision, list: l.raw })).catch(err => quiet('providers/methodPackUse', err));
+      }
+    } finally {
+      incoming.clear();
+    }
+    // A renewed list for a pack already held: the same revision, more days.
     for (const a of CAPABLE) {
       const pack = packFor(a);
       if (!pack) continue;
@@ -282,15 +358,8 @@ export async function refreshMethodPackUse(
       if (!e?.certified || e.revision !== pack.revision || !e.corrections) continue;
       const now = lists.get(a);
       if (now && now.revision === pack.revision && (sameSummary(now.summary, e.corrections) || e.corrections.to < now.summary.to)) continue;
-      let list: unknown;
-      try {
-        list = await (opts.fetchList ?? fetchList)(a);
-      } catch {
-        // A download cut short is this list missed, not the round.
-        continue;
-      }
-      // The file must be the list the certification names, or it is not taken.
-      if (!isCorrections(list) || !sameSummary(summarize(list), e.corrections)) continue;
+      const list = await listFor(a, e);
+      if (!list || allowed !== true) continue;
       lists.set(a, { revision: pack.revision, summary: e.corrections, index: indexCorrections(list) });
       await AsyncStorage.setItem(LIST_KEY(a), JSON.stringify({ revision: pack.revision, list })).catch(err => quiet('providers/methodPackUse', err));
     }
@@ -319,6 +388,8 @@ export function _usePackForTests(authority: CorrectionAuthority, pack: MethodPac
 export function _resetMethodPackUseForTests(): void {
   allowed = null;
   lists.clear();
+  incoming.clear();
+  switching = Promise.resolve();
   setPackUse(new Map());
   hydration = null;
   generation = 0;

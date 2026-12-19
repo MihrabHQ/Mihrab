@@ -386,6 +386,8 @@ function kemenagAt(place: NearestPlace, date: Date, school: number): PrayerTimes
       horizonMin: flags & 1 ? 1 : place.horizonMin,
       twilightDip: (flags & 2) !== 0,
       afternoonPoint: p && p.length >= 5 ? ([p[3], p[4]] as const) : undefined,
+      // a regency at the ministry's own point (a method pack can answer for it)
+      ownPlace: p != null,
       date,
       calculationMethod: 20,
       school,

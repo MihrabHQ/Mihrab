@@ -9,6 +9,7 @@ import {
   getCacheStatus,
   refreshPrayerDataCache,
   maybeFullSyncOnWifi,
+  computedByKey,
   refetchFallbackDays,
   purgeCachesNear,
   type PrayerDay,
@@ -41,6 +42,7 @@ import {
   shouldResync,
 } from '../utils/resyncGate';
 import { getEffectiveDataProvider } from '../settings/effectiveProvider';
+import { watchComputedBy } from '../prayer/computedByWatch';
 import { setCalculationPreferences } from '../prayer/calculationPreferences';
 import type { PrayerAppSettings, PrayerDataProviderId } from '../settings/types';
 import type { TimingsMap } from '../types/prayer';
@@ -1446,6 +1448,57 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
       i18n.off('languageChanged', onLanguage);
     };
   }, [requestAndLoad]);
+
+  // WHAT COMPUTES THE TIMES CHANGED UNDER THE SCREEN. A newer correction
+  // list was put in force, or a method pack came into use or went out of it
+  // (`methodCurrency.ts`, `methodPackUse.ts`) — while a day was on show.
+  // The stored times' key has moved with it, but nothing asked again: the
+  // day stayed as it was computed, and its alerts with it, until the next
+  // return to the app that counted as one. A list moves a time a minute; a
+  // pack can move one further, and is taken precisely because the build's
+  // method is wrong somewhere.
+  //
+  // (`computedByWatch.ts` has what counts as a change.)
+  useEffect(() => {
+    if (!hydrated || !settings.locationOnboardingComplete) {
+      return;
+    }
+    const key = (): string => {
+      const lat =
+        settings.locationMode === 'automatic'
+          ? settings.lastFetchedLatitude
+          : settings.manualLatitude;
+      const lng =
+        settings.locationMode === 'automatic'
+          ? settings.lastFetchedLongitude
+          : settings.manualLongitude;
+      if (lat == null || lng == null) return '';
+      return computedByKey({
+        provider: getEffectiveDataProvider(
+          settings.dataProviderAuto,
+          settings.dataProvider,
+          { latitude: lat, longitude: lng },
+          settings.calculationMethod,
+        ),
+        latitude: lat,
+        longitude: lng,
+        calculationMethod: settings.calculationMethod,
+      });
+    };
+    return watchComputedBy(key, () => requestAndLoad(true));
+  }, [
+    hydrated,
+    settings.locationOnboardingComplete,
+    settings.locationMode,
+    settings.lastFetchedLatitude,
+    settings.lastFetchedLongitude,
+    settings.manualLatitude,
+    settings.manualLongitude,
+    settings.dataProvider,
+    settings.dataProviderAuto,
+    settings.calculationMethod,
+    requestAndLoad,
+  ]);
 
   // WiFi-triggered background sync: silently top up the 12-month cache
   // whenever the device connects to WiFi.  No backgroundRefreshing indicator

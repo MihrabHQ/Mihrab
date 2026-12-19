@@ -457,6 +457,13 @@ type LocalAdhanParams = {
    * not a point's.
    */
   jakimZone?: number;
+  /**
+   * The authority's own source, asking for one of its own listed places at
+   * the point and with the figures its table is computed with (Habous,
+   * the Algerian ministry, Kemenag). What lets a method pack answer for the
+   * three ids that are also by-hand methods (`PACK_AUTHORITY`).
+   */
+  ownPlace?: boolean;
 };
 
 /**
@@ -500,8 +507,12 @@ export function computeLocalAdhanInstants(
   // Null for nearly every call — no pack held, not an authority a pack
   // stands in for, not one of its places — and then everything below is as
   // it was.
+  // Morocco's, Algeria's and Kemenag's ids are also methods a reader can
+  // choose by hand, computed for the raw spot with none of the place's own
+  // figures; a pack computes the place. So for those three, only when the
+  // authority's own source is asking for its own listed place (`ownPlace`).
   const packAuthority = PACK_AUTHORITY[methodId];
-  if (packAuthority) {
+  if (packAuthority && (params.ownPlace === true || !BY_HAND_TOO.has(methodId))) {
     const viaPack = packInstants(packAuthority, params.latitude, params.longitude, y, m, day, params.school);
     if (viaPack) return viaPack;
   }
@@ -935,6 +946,8 @@ const KEMENAG_METHOD_ID_LOCAL = 20;
  * Whose method each id computes, for the ones a method pack can stand in
  * for (`PACK_ASR` in methodPackUse.ts says which, and why not the rest).
  */
+/** The ids among them that a reader can also pick as a calculation method. */
+const BY_HAND_TOO: ReadonlySet<number> = new Set([MOROCCO_METHOD_ID_LOCAL, ALGERIA_SIGNED_SHADOW_METHOD_ID, KEMENAG_METHOD_ID_LOCAL]);
 const PACK_AUTHORITY: Readonly<Record<number, CorrectionAuthority>> = {
   ...MINISTRY_AUTHORITY,
   [MOROCCO_METHOD_ID_LOCAL]: 'morocco',

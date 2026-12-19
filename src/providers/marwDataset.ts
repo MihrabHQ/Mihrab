@@ -66,6 +66,7 @@ export async function getMarwDatasetTimes(params: {
       longitude: lon,
       date: params.date,
       calculationMethod: ALGERIA_METHOD_ID,
+      ownPlace: true,
       school: params.school ?? 0,
       // on Algeria's clock, as the Ministry's table prints it
       placeClock: ALGERIA_CLOCK,

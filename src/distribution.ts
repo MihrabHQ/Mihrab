@@ -23,6 +23,19 @@ export function getAndroidDistribution(): AndroidDistribution {
 }
 
 /**
+ * Android: the channel as the build itself reports it, or null where it
+ * does not — not Android, or the native constants could not be read. For a
+ * question whose safe answer is "unknown" (`methodPackUse.ts`: a consent is
+ * not assumed where the build cannot say it is not F-Droid's).
+ */
+export function readAndroidDistribution(): AndroidDistribution | null {
+  if (Platform.OS !== 'android') return null;
+  const m = nativeConstants(NativePrayerBuildInfo, 'PrayerBuildInfo') as PrayerBuildInfoNative | undefined;
+  const d = m?.distribution;
+  return d === 'play' || d === 'fdroid' || d === 'github' ? d : null;
+}
+
+/**
  * There is no `showDonationsUi` any more.
  *
  * The tip jar is gone — the in-app purchase, the About-card section, the

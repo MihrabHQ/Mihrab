@@ -66,6 +66,8 @@ export async function getHabousDatasetTimes(params: {
       horizonDipDeg: point?.[2],
       horizonDipMaghribDeg: point?.[3],
       heightM: point ? undefined : nearest.heightM,
+      // a city of the method's own (a method pack can answer for it)
+      ownPlace: point != null,
       date: params.date,
       calculationMethod: MOROCCO_METHOD,
       school: params.school ?? 0,
