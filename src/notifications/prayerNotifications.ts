@@ -15,6 +15,7 @@ import {
   daruriAlertRelevantUntil,
   DARURI_KEYS,
   DARURI_OF,
+  daruriAlertDay,
   localYmd,
   type DaruriKey,
   type LoggedByDate,
@@ -551,17 +552,37 @@ export async function dropDaruriAlertsForLogged(
   // only when there is something to redraw.
   let delivery: Awaited<ReturnType<typeof daruriDelivery>> | null = null;
 
+  // Answered: this prayer, on the day asked about. The day is the one the
+  // WINDOW belongs to (`daruriAlertDay`), not the date the alert is shown
+  // on — which for Ishāʾ's boundary past midnight, and for the end of
+  // Maghrib's and Ishāʾ's second time at the next Fajr, is the day after —
+  // and an alert of the same prayer on another day is left alone.
+  const isAnswered = (key: DaruriKey, ms: number) =>
+    answered.has(DARURI_OF[key]) && daruriAlertDay(key, ms) === date;
+
+  // What has already been shown goes too: "First time until 15:10" stays
+  // in the shade until the second time has run out, and "The time has
+  // ended — pray it as qada" until it is dismissed — to someone who has
+  // since recorded the prayer. An end alert that names two prayers stays
+  // while either is still unanswered.
+  try {
+    for (const s of await notifee.getDisplayedNotifications()) {
+      const id = s.notification?.id ?? s.id;
+      if (typeof id !== 'string') continue;
+      const start = parseDaruriStartId(id);
+      const end = start ? null : parseDaruriEndId(id);
+      if ((start && isAnswered(start.key, start.ms)) || (end && end.keys.every(k => isAnswered(k, end.ms)))) {
+        await notifee.cancelDisplayedNotification(id).catch(() => {});
+      }
+    }
+  } catch (quietError) {
+    quiet('notifications/prayerNotifications', quietError);
+  }
+
   for (const id of ids) {
     const start = parseDaruriStartId(id);
     if (start) {
-      // The date the WINDOW belongs to, recovered from the instant. A
-      // lead time can put the alert on the previous day, so the window's
-      // own day is the one that has to match — and for Ishāʾ that is the
-      // day before the boundary lands.
-      if (
-        answered.has(DARURI_OF[start.key]) &&
-        localYmd(new Date(start.ms)) === date
-      ) {
+      if (isAnswered(start.key, start.ms)) {
         await notifee.cancelTriggerNotification(id).catch(() => {});
       }
       continue;
@@ -569,7 +590,7 @@ export async function dropDaruriAlertsForLogged(
 
     const end = parseDaruriEndId(id);
     if (!end) continue;
-    const keep = end.keys.filter(k => !answered.has(DARURI_OF[k]));
+    const keep = end.keys.filter(k => !isAnswered(k, end.ms));
     if (keep.length === end.keys.length) continue;
     await notifee.cancelTriggerNotification(id).catch(() => {});
     if (keep.length === 0) continue;

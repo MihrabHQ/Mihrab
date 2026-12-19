@@ -57,6 +57,8 @@ import type { TimingsMap } from '../types/prayer';
 import { eventAt } from '../utils/prayerTimes';
 import { quiet } from '../utils/quiet';
 import { clearLeftoversForPrayed } from './prayedLeftovers';
+import { dropDaruriAlertsForLogged } from './prayerNotifications';
+import { loggedPrayersOn } from '../journal/loggedPrayers';
 import { prayedOn } from './prayedStore';
 import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
@@ -335,6 +337,10 @@ export async function logAllPrayersOnTime(date: string): Promise<boolean> {
   // The prompt comes ten minutes after ʿIshāʾ: its iqamah alert or a
   // snoozed reminder may still be waiting (`prayedLeftovers.ts`).
   await clearLeftoversForPrayed(date, prayedOn(next, date));
+  // And their second-time alerts, as every other write of the journal
+  // does: the day was filled from here, and "the time has ended — pray it
+  // as qada" would follow for prayers just recorded.
+  await dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date)).catch(() => {});
   return true;
 }
 

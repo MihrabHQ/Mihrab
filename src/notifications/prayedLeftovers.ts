@@ -15,12 +15,15 @@
  *   • the iqamah's alert;
  *   • the reminder before the prayer (a prayer logged ahead of its time —
  *     ʿAṣr joined to Ẓuhr on a journey);
- *   • the same three if they are already in the shade;
+ *   • the same three if they are already in the shade, and the prayer's
+ *     own alert if it is there — its adhan has been called and it now
+ *     only offers to log, or to be reminded of, what is in the record;
  *   • the quiet the phone is in for it (Android), when the window that is
  *     on is that prayer's alone.
  *
- * The prayer's own alert at its time is left: it says the time has come,
- * which is still true. Nothing of another prayer or another day is touched.
+ * The prayer's own alert still TO COME is left: it says the time has come,
+ * which will be true. (The Mālikī second-time alerts are the schedule's own
+ * business whatever this setting says: `dropDaruriAlertsForLogged`.) Nothing of another prayer or another day is touched.
  *
  * On by default (`clearAlertsWhenPrayed`), and a switch in Settings →
  * Log turns it off. The schedules ask `prayedStore` the same
@@ -119,6 +122,39 @@ export function leftoverAlertIds(
   return out;
 }
 
+/** Time for an adhan to finish before its alert may be taken out of the shade: a margin, not a measurement of any one recording. */
+export const ADHAN_MAY_STILL_SOUND_MS = 6 * MINUTE;
+
+/** The prayer's own alert: `pt-<its instant>-<its name>` (`prayerNotifications.ts`). */
+const OWN_ALERT_ID = /^pt-(\d+)-(\w+)$/;
+
+/**
+ * The prayers' own alerts ALREADY SHOWN — the adhan's notification sitting
+ * in the shade, still offering "Log prayer" and a snooze for a prayer that
+ * is in the record. Only ever asked of what is displayed: an alert still
+ * to come at the prayer's time is not a leftover (the head of this file).
+ */
+export function shownOwnAlertIds(
+  shown: readonly HeldAlert[],
+  date: string,
+  prayers: readonly string[],
+  nowMs: number = Number.POSITIVE_INFINITY,
+): string[] {
+  const asked = new Set(prayers);
+  const out: string[] = [];
+  for (const n of shown) {
+    const m = typeof n.id === 'string' ? OWN_ALERT_ID.exec(n.id) : null;
+    if (!m || !asked.has(m[2])) continue;
+    // Not while its adhan may still be sounding: on Android the adhan is
+    // the notification's own sound, and taking the notification away cuts
+    // it off mid-call. Whether a log should silence an adhan is a decision
+    // of its own, not a side effect of tidying the shade.
+    if (nowMs - Number(m[1]) < ADHAN_MAY_STILL_SOUND_MS) continue;
+    if (cardDayOfPrayerAt(m[2], Number(m[1])) === date) out.push(n.id as string);
+  }
+  return out;
+}
+
 /**
  * Where the quiet for `prayer` on `date` ends, if `nowMs` is inside it:
  * what the native side is asked to end. `startsAt` is the prayer's own
@@ -200,13 +236,8 @@ export async function clearLeftoversForPrayed(
   }
 
   try {
-    const shown = await notifee.getDisplayedNotifications();
-    for (const id of leftoverAlertIds(
-      shown.map(s => ({ id: s.notification?.id ?? s.id, data: s.notification?.data })),
-      date,
-      prayers,
-      times,
-    )) {
+    const shown = (await notifee.getDisplayedNotifications()).map(s => ({ id: s.notification?.id ?? s.id, data: s.notification?.data }));
+    for (const id of [...leftoverAlertIds(shown, date, prayers, times), ...shownOwnAlertIds(shown, date, prayers, nowMs)]) {
       await notifee.cancelDisplayedNotification(id).catch(() => {});
     }
   } catch (quietError) {

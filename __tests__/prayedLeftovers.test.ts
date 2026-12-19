@@ -11,6 +11,8 @@ import notifee from '../src/native/Alerts';
 import AsyncStorage from '../src/storage/appStorage';
 import {
   clearLeftoversForPrayed,
+  shownOwnAlertIds,
+  ADHAN_MAY_STILL_SOUND_MS,
   leftoverAlertIds,
   silenceEndIfOn,
   SNOOZED_ALERT_ID_PREFIX,
@@ -295,6 +297,42 @@ describe('at the log', () => {
     expect(shade).toEqual([`${snoozed.id}0`]);
     expect(endSilence).toHaveBeenCalledTimes(1);
     expect(endSilence).toHaveBeenCalledWith(dhuhr + 30 * 60_000);
+  });
+
+  test('the prayer’s own alert, already in the shade, goes with them — and the one still to come is never touched', async () => {
+    const own = `pt-${dhuhr}-Dhuhr`;
+    const asrOwn = `pt-${dhuhr + 3 * 3_600_000}-Asr`;
+    const yesterday = `pt-${dhuhr - 24 * 3_600_000}-Dhuhr`;
+    (notifee.getTriggerNotifications as jest.Mock).mockResolvedValue(
+      // tomorrow's Dhuhr, and — logged ahead of its time — today's Asr: both still to come
+      [{ id: `pt-${dhuhr + 24 * 3_600_000}-Dhuhr` }, { id: asrOwn }, { id: own }].map(notification => ({ notification, trigger: {} })),
+    );
+    (notifee as unknown as Record<string, unknown>).getDisplayedNotifications = jest.fn(() =>
+      Promise.resolve([own, asrOwn, yesterday, `pt-${dhuhr}-Sunrise`, 'eod-log-2026-01-01'].map(id => ({ notification: { id } }))),
+    );
+    await clearLeftoversForPrayed(date, ['Dhuhr'], now);
+    expect(((notifee as unknown as Record<string, jest.Mock>).cancelDisplayedNotification).mock.calls.map(c => c[0])).toEqual([own]);
+    expect((notifee.cancelTriggerNotification as jest.Mock).mock.calls.map(c => c[0])).toEqual([]);
+  });
+
+  test('not while its adhan may still be sounding: taking the alert away would cut the call off', async () => {
+    const own = `pt-${dhuhr}-Dhuhr`;
+    (notifee as unknown as Record<string, unknown>).getDisplayedNotifications = jest.fn(() => Promise.resolve([{ notification: { id: own } }]));
+    const cancelled = () => ((notifee as unknown as Record<string, jest.Mock>).cancelDisplayedNotification).mock.calls.map(c => c[0]);
+    await clearLeftoversForPrayed(date, ['Dhuhr'], dhuhr + 2 * 60_000);
+    expect(cancelled()).toEqual([]);
+    await clearLeftoversForPrayed(date, ['Dhuhr'], dhuhr + ADHAN_MAY_STILL_SOUND_MS);
+    expect(cancelled()).toEqual([own]);
+  });
+
+  test('which shown alerts are a prayer’s own', () => {
+    const shown = [`pt-${dhuhr}-Dhuhr`, `pt-pre-${dhuhr}-Dhuhr`, `pt-iqamah-${dhuhr}-Dhuhr`, `pt-daruri-${dhuhr}-DhuhrDaruri`, `pt-daruri-end-${dhuhr}-DhuhrDaruri`, `adhan-snooze-${dhuhr}`, `pt-${dhuhr}-Asr`].map(id => ({ id }));
+    expect(shownOwnAlertIds(shown, date, ['Dhuhr'])).toEqual([`pt-${dhuhr}-Dhuhr`]);
+    expect(shownOwnAlertIds(shown, date, [])).toEqual([]);
+    // an Isha at 00:20 is the last row of the day before
+    const isha = new Date(2026, 5, 21, 0, 20).getTime();
+    expect(shownOwnAlertIds([{ id: `pt-${isha}-Isha` }], '2026-06-20', ['Isha'])).toEqual([`pt-${isha}-Isha`]);
+    expect(shownOwnAlertIds([{ id: `pt-${isha}-Isha` }], '2026-06-21', ['Isha'])).toEqual([]);
   });
 
   test('an Isha past midnight logged on its card: the quiet is found by the window of its instant', async () => {

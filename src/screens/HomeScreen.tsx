@@ -92,6 +92,7 @@ import { inCalendar, useHijriCalendarVersion } from '../hijri/useHijriCalendarVe
 import { hijriAnnouncedStarts } from '../hijri/calendar';
 import { useExcusedPrint } from '../excused/useExcusedPrint';
 import { prayedAt, prayedFnFor, prayedInPrint, prayedPrint } from '../notifications/prayedStore';
+import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
 import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
 import { formatHijriLabel, formatHijriNow } from '../hijri/formatHijriLabel';
 import { setHijriMaghrib } from '../hijri/hijriDayStart';
@@ -340,6 +341,8 @@ export function HomeScreen() {
     if (!practiceForHero.hydrated) return;
     for (const { date, prayers } of prayedInPrint(prayedSchedulePrint)) {
       void clearLeftoversForPrayed(date, prayers);
+      // …and their second-time alerts, the shown ones included.
+      void dropDaruriAlertsForLogged(date, prayers).catch(() => {});
     }
   }, [practiceForHero.hydrated, prayedSchedulePrint]);
   const { width: screenWidth, height: screenHeight } = useWindowSize();

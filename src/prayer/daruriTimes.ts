@@ -814,6 +814,29 @@ export function buildDaruriAlertEvents(
 export type LoggedByDate = Readonly<Record<string, readonly string[]>>;
 
 /** YYYY-MM-DD in local time, the shape the journal keys days by. */
+/**
+ * The day of the card a second-time alert is about, from its instant.
+ *
+ * An alert's id carries when it is shown and whose window it is of, not
+ * the day that window belongs to — and the two differ: Ishāʾ's first time
+ * can end past midnight, Maghrib's and Ishāʾ's second time ends at the
+ * NEXT day's Fajr, and a lead can put an alert before midnight for a
+ * boundary after it. The alert's own date said the wrong day for all of
+ * those. So by the prayer:
+ *
+ *   • Fajr's are of the day they are shown on, taken from the evening
+ *     before (a Fajr the timetable puts before midnight);
+ *   • Ẓuhr's and ʿAṣr's, of the day that runs from 03:00 to 03:00 (their
+ *     window ends at Maghrib, which a northern summer puts past midnight);
+ *   • Maghrib's and Ishāʾ's, of the day that runs from noon to noon: from
+ *     the afternoon they begin in to the Fajr that ends them.
+ */
+export function daruriAlertDay(key: DaruriKey, atMs: number): string {
+  const HOUR = 3_600_000;
+  const shift = key === 'FajrDaruri' ? 6 * HOUR : key === 'DhuhrDaruri' || key === 'AsrDaruri' ? -3 * HOUR : -12 * HOUR;
+  return localYmd(new Date(atMs + shift));
+}
+
 export function localYmd(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
