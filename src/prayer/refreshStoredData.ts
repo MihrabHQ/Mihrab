@@ -17,6 +17,10 @@
  *
  * So, in order, and the order matters:
  *
+ *   0. the methods' feed is asked (`refreshMethodCurrency`): for a source
+ *      computed on the phone, "get them again" means with the newest
+ *      correction list and the newest revision of the method — which
+ *      otherwise arrive only at a round every twelve hours;
  *   1. the published table is re-downloaded — for a dataset country it is
  *      read BEFORE the cache, so refilling the cache from a stale city
  *      file would rebuild the same wrong answer;
@@ -35,6 +39,7 @@ import {
   type StoredPrayerData,
 } from './prayerStorage';
 import { refetchDatasetFor } from './timezoneShift';
+import { refreshMethodCurrency } from '../providers/methodCurrency';
 
 export type RefreshParams = Omit<StoredPrayerData, 'months'>;
 
@@ -52,6 +57,12 @@ export async function refreshStoredPrayerData(
   options: RefreshStoredDataOptions = {},
 ): Promise<void> {
   const month = options.month ?? new Date();
+  // First, what computes the times: a newer correction list for the
+  // authority's method, or a newer revision of the method itself (a method
+  // pack), asked for now rather than at the next twelve-hour round. Before
+  // the rest, so that the month re-fetched below is computed with it. The
+  // same "never fatal": with no network the lists and methods in hand stand.
+  await refreshMethodCurrency(true).catch(() => false);
   // Never fatal: a device that cannot reach the CDN still has a cache to
   // rebuild from whatever its provider chain can answer with, and the
   // computed chain at the bottom of that cannot fail at all.

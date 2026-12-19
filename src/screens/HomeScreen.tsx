@@ -554,7 +554,11 @@ export function HomeScreen() {
   );
   // A store, not state: it is the same object on every render, and nothing
   // a pull does to it re-renders this screen (`PullToRefresh`).
-  const pull = usePullToRefresh(onPullRefresh);
+  // Where the page runs to the top edge, under the status bar, the pull
+  // comes down by the bar's height as well, so its words and its bar park
+  // below the bar and not behind the camera cut-out (`pullGesture.ts`).
+  const pullInset = !isDashboard && !desktopLayout ? insets.top : 0;
+  const pull = usePullToRefresh(onPullRefresh, pullInset);
   const timezoneShift =
     state.phase === 'ready' &&
     state.timezoneShift &&
@@ -2265,7 +2269,7 @@ export function HomeScreen() {
     <PullToRefreshFrame
       store={pull}
       enabled={pullEnabled}
-      top={!isDashboard && !desktopLayout ? insets.top : 0}>
+      top={pullInset}>
     <ScrollView
       ref={scrollRef}
       // The phone tracks the offset for the status band; everywhere else

@@ -37,6 +37,7 @@ import AsyncStorage from '../src/storage/appStorage';
 import { computeLocalAdhanInstants } from '../src/providers/localAdhan';
 import { watchComputedBy } from '../src/prayer/computedByWatch';
 import { getOrFetchPrayerDay, computedByKey } from '../src/prayer/prayerStorage';
+import { refreshStoredPrayerData } from '../src/prayer/refreshStoredData';
 import { METHODS_CERTIFICATION_URL, METHODS_CORRECTIONS_BASE_URL, METHODS_PACKS_BASE_URL } from '../src/config/datasets';
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { _resetMethodCurrencyForTests, loadCachedMethodCurrency, methodCurrency, refreshMethodCurrency } from '../src/providers/methodCurrency';
@@ -493,6 +494,38 @@ describe('the screen and the stored times', () => {
     expect((await getOrFetchPrayerDay(params)).timings.Isha).toBe('20:47');
     await setMethodPacksAllowed(false);
     expect((await getOrFetchPrayerDay(params)).timings.Isha).toBe('21:47');
+  });
+
+  it('pulling the page down — "refresh stored data" — asks the feed now, and the day comes back the pack’s', async () => {
+    const params = { provider: 'dumrt' as const, ...BUGULMA, calculationMethod: 'auto' as const, school: 0 };
+    const day = { ...params, date: new Date(2027, 4, 9, 12) };
+    // the app has asked within the last twelve hours, before the revision was published
+    feed = { certification: { tatarstan: { certified: true, revision: 1, corrections: SUMMARY } }, list: null, index: null, pack: null };
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency();
+    expect((await getOrFetchPrayerDay(day)).timings.Isha).toBe('21:47');
+    feed = published();
+    // its own round would not ask again yet
+    expect(await refreshMethodCurrency()).toBe(false);
+    expect(packRevisionInUse('tatarstan')).toBeNull();
+    await refreshStoredPrayerData(params, { month: new Date(2027, 4, 9), monthsAhead: 0 });
+    expect(packRevisionInUse('tatarstan')).toBe(2);
+    expect((await getOrFetchPrayerDay(day)).timings.Isha).toBe('20:47');
+  });
+
+  it('a refresh with no network is still a refresh: what is in hand stands', async () => {
+    const params = { provider: 'dumrt' as const, ...BUGULMA, calculationMethod: 'auto' as const, school: 0 };
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    mockFetch.mockImplementation(async () => {
+      throw new Error('offline');
+    });
+    (globalThis as { fetch: unknown }).fetch = jest.fn(async () => {
+      throw new Error('offline');
+    });
+    await expect(refreshStoredPrayerData(params, { month: new Date(2027, 4, 9), monthsAhead: 0 })).resolves.toBeUndefined();
+    expect(packRevisionInUse('tatarstan')).toBe(2);
+    expect((await getOrFetchPrayerDay({ ...params, date: new Date(2027, 4, 9, 12) })).timings.Isha).toBe('20:47');
   });
 
   it('an open screen is told once when a pack comes into use, and once when it goes — not by the start’s own read, nor by a round that changes nothing', async () => {

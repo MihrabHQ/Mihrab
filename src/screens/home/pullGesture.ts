@@ -53,11 +53,45 @@ export const PULL_CURVE = {
 } as const;
 
 /**
+ * ── UNDER A STATUS BAR: THE INSET ─────────────────────────────────────
+ *
+ * On the phone the Home page runs to the top edge of the screen, under
+ * the status bar. The room a pull opens is therefore at the very top of
+ * the screen, and the words and the bar sit at the bottom of that room,
+ * against the page. With the page parked at `PULL_THRESHOLD` that put
+ * them some forty to sixty-odd points from the top — behind the clock,
+ * and on a phone with a camera cut-out, behind the cut-out: "Refreshing
+ * your times…" was read through the notch.
+ *
+ * So where the page runs under the status bar, every distance of the pull
+ * is that much longer: the page comes down by the bar's height and then
+ * by the threshold, one to one all the way, and parks there, with the
+ * words and the bar wholly below the bar. `inset` is the status bar's
+ * height; 0 everywhere the page does not run under it, and then all of
+ * this is exactly the curve above.
+ */
+const insetOf = (inset: number) => (Number.isFinite(inset) && inset > 0 ? inset : 0);
+
+/** How far the page must come down before a release refreshes, under a status bar of `inset`. */
+export function pullThreshold(inset = 0): number {
+  return PULL_THRESHOLD + insetOf(inset);
+}
+
+/** The curve under a status bar of `inset`: linear to its threshold, damped past it by the same room as ever. */
+export function pullCurve(inset = 0): { inputRange: number[]; outputRange: number[] } {
+  const by = insetOf(inset);
+  return {
+    inputRange: PULL_CURVE.inputRange.map((x, i) => (i === 0 ? x : x + by)),
+    outputRange: PULL_CURVE.outputRange.map((y, i) => (i === 0 ? y : y + by)),
+  };
+}
+
+/**
  * The page's travel for a finger's, by the same piecewise-linear reading
  * `Animated.interpolate` makes of `PULL_CURVE` with `extrapolate: 'clamp'`.
  */
-export function pullDistance(dy: number): number {
-  const { inputRange: xs, outputRange: ys } = PULL_CURVE;
+export function pullDistance(dy: number, inset = 0): number {
+  const { inputRange: xs, outputRange: ys } = pullCurve(inset);
   if (!(dy > xs[0])) return ys[0];
   for (let i = 1; i < xs.length; i++) {
     if (dy <= xs[i]) {
@@ -78,10 +112,10 @@ export function pullDistance(dy: number): number {
  */
 export type PullPhase = 'hidden' | 'pull' | 'release' | 'refreshing';
 
-export function pullPhase(distance: number, refreshing: boolean): PullPhase {
+export function pullPhase(distance: number, refreshing: boolean, inset = 0): PullPhase {
   if (refreshing) return 'refreshing';
   if (distance <= 0) return 'hidden';
-  return distance >= PULL_THRESHOLD ? 'release' : 'pull';
+  return distance >= pullThreshold(inset) ? 'release' : 'pull';
 }
 
 /**
@@ -91,8 +125,8 @@ export function pullPhase(distance: number, refreshing: boolean): PullPhase {
  * then pushing back up is a cancel — the reader changed their mind, and
  * the only honest reading of where they let go is where the page is.
  */
-export function releaseStarts(distance: number): boolean {
-  return distance >= PULL_THRESHOLD;
+export function releaseStarts(distance: number, inset = 0): boolean {
+  return distance >= pullThreshold(inset);
 }
 
 /**
@@ -104,6 +138,11 @@ export function releaseStarts(distance: number): boolean {
  * rather than accepted.
  */
 export const PULL_RESTING = PULL_THRESHOLD;
+
+/** Where the page rests under a status bar of `inset`: at its threshold, the words and the bar below the bar. */
+export function pullResting(inset = 0): number {
+  return pullThreshold(inset);
+}
 
 /**
  * ── WHICH DRAGS ARE A PULL ────────────────────────────────────────────

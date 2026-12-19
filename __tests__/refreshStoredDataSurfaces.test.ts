@@ -55,7 +55,7 @@ describe('the pull on Home', () => {
     // HomeScreen holds a store, not state, and reads nothing from it that
     // a pull changes. The two small components that DO read it subscribe
     // themselves (`useSyncExternalStore`).
-    expect(home).toMatch(/const pull = usePullToRefresh\(onPullRefresh\)/);
+    expect(home).toMatch(/const pull = usePullToRefresh\(onPullRefresh, pullInset\)/);
     expect(home).not.toMatch(/pull\.(phase|progress|translate)/);
     const hook = view.slice(
       view.indexOf('export function usePullToRefresh'),

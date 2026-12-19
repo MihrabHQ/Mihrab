@@ -19,8 +19,11 @@ import {
   PULL_RESTING,
   PULL_SIDEWAYS,
   PULL_THRESHOLD,
+  pullCurve,
   pullDistance,
   pullPhase,
+  pullResting,
+  pullThreshold,
   pullProgress,
   releaseStarts,
 } from '../src/screens/home/pullGesture';
@@ -119,6 +122,49 @@ describe('the page and the decision read one curve', () => {
     // there; that only lands the page at the same number because the
     // curve is the identity up to the threshold.
     expect(pullDistance(PULL_RESTING)).toBe(PULL_RESTING);
+  });
+});
+
+describe('under a status bar: the page comes down past it', () => {
+  // A Pixel 10 Pro's status bar, with its camera cut-out, is some 52 points.
+  const BAR = 52;
+  // The strip's words and bar, at its foot: a line of footnote text, the gap, the track, the padding.
+  const WORDS_AND_BAR = 40;
+
+  it('parked, the words and the bar are wholly below the status bar', () => {
+    const top = pullResting(BAR) - WORDS_AND_BAR;
+    expect(top).toBeGreaterThanOrEqual(BAR);
+    // and without the inset they were behind it — what was reported
+    expect(pullResting(0) - WORDS_AND_BAR).toBeLessThan(BAR);
+  });
+
+  it('every distance is longer by the bar, and the page still follows the finger one to one to the threshold', () => {
+    expect(pullThreshold(BAR)).toBe(PULL_THRESHOLD + BAR);
+    expect(pullResting(BAR)).toBe(pullThreshold(BAR));
+    expect(pullDistance(30, BAR)).toBe(30);
+    expect(pullDistance(pullThreshold(BAR), BAR)).toBe(pullThreshold(BAR));
+    expect(pullDistance(pullResting(BAR), BAR)).toBe(pullResting(BAR));
+    expect(pullDistance(10_000, BAR)).toBe(PULL_MAX + BAR);
+    // what refreshed without the bar does not yet with it
+    expect(releaseStarts(pullDistance(PULL_THRESHOLD, BAR), BAR)).toBe(false);
+    expect(pullPhase(pullDistance(PULL_THRESHOLD, BAR), false, BAR)).toBe('pull');
+    expect(releaseStarts(pullDistance(PULL_THRESHOLD + BAR, BAR), BAR)).toBe(true);
+    expect(pullPhase(pullDistance(PULL_THRESHOLD + BAR, BAR), false, BAR)).toBe('release');
+  });
+
+  it('agrees with Animated.interpolate at every point, as the curve without a bar does', () => {
+    for (let dy = -50; dy <= 500; dy += 3) {
+      const native = new Animated.Value(dy).interpolate({ ...pullCurve(BAR), extrapolate: 'clamp' }) as unknown as { __getValue: () => number };
+      expect(pullDistance(dy, BAR)).toBeCloseTo(native.__getValue(), 6);
+    }
+  });
+
+  it('no bar, or a nonsense one, is the pull as it always was', () => {
+    for (const inset of [0, -10, NaN, undefined]) {
+      expect(pullCurve(inset)).toEqual({ inputRange: [...PULL_CURVE.inputRange], outputRange: [...PULL_CURVE.outputRange] });
+      expect(pullThreshold(inset)).toBe(PULL_THRESHOLD);
+      expect(pullResting(inset)).toBe(PULL_RESTING);
+    }
   });
 });
 

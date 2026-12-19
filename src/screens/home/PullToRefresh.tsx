@@ -80,13 +80,13 @@ import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import {
   PULL_ACTIVE_OFFSET_Y,
-  PULL_CURVE,
   PULL_FAIL_OFFSET_X,
   PULL_FAIL_OFFSET_Y,
-  PULL_RESTING,
+  pullCurve,
   pullDistance,
   pullPhase,
   pullProgress,
+  pullResting,
   releaseStarts,
   type PullPhase,
 } from './pullGesture';
@@ -98,6 +98,8 @@ type Snapshot = {
   progress: PullRefreshProgress;
   atTop: boolean;
   running: boolean;
+  /** The status bar's height where the page runs under it (`pullGesture.ts`, "the inset"). */
+  inset: number;
 };
 
 type RefreshWork = (
@@ -116,19 +118,31 @@ type RefreshWork = (
 export class PullStore {
   /** The raw finger travel, driven natively by the gesture. */
   readonly drag = new Animated.Value(0);
-  /** The page's travel — `drag` over `PULL_CURVE`, also native. */
-  readonly translate = this.drag.interpolate({
-    inputRange: [...PULL_CURVE.inputRange],
-    outputRange: [...PULL_CURVE.outputRange],
-    extrapolate: 'clamp',
-  });
+  /** The page's travel — `drag` over the pull's curve for this inset, also native. */
+  translate: Animated.AnimatedInterpolation<number>;
 
-  private snap: Snapshot = {
-    phase: 'hidden',
-    progress: null,
-    atTop: true,
-    running: false,
-  };
+  private snap: Snapshot;
+
+  constructor(inset = 0) {
+    this.translate = this.curve(inset);
+    this.snap = { phase: 'hidden', progress: null, atTop: true, running: false, inset };
+  }
+
+  private curve(inset: number): Animated.AnimatedInterpolation<number> {
+    return this.drag.interpolate({ ...pullCurve(inset), extrapolate: 'clamp' });
+  }
+
+  /**
+   * The status bar's height has changed (the phone turned, a window was
+   * resized): the page travels by the new one. The frame and the strip
+   * read `translate` when they render, and render for this.
+   */
+  setInset(inset: number): void {
+    if (inset === this.snap.inset) return;
+    this.translate = this.curve(inset);
+    this.update({ inset });
+  }
+
   private listeners = new Set<() => void>();
   private work: RefreshWork = async () => {};
 
@@ -152,7 +166,8 @@ export class PullStore {
       next.phase === this.snap.phase &&
       next.progress === this.snap.progress &&
       next.atTop === this.snap.atTop &&
-      next.running === this.snap.running
+      next.running === this.snap.running &&
+      next.inset === this.snap.inset
     ) {
       return;
     }
@@ -168,13 +183,15 @@ export class PullStore {
   /** From the gesture's listener, per move: words only, never motion. */
   onDrag = (translationY: number): void => {
     if (this.snap.running) return;
-    this.update({ phase: pullPhase(pullDistance(translationY), false) });
+    const { inset } = this.snap;
+    this.update({ phase: pullPhase(pullDistance(translationY, inset), false, inset) });
   };
 
   /** The finger has left. Asked of where the PAGE is — see `releaseStarts`. */
   onRelease = (translationY: number, completed: boolean): void => {
     if (this.snap.running) return;
-    if (completed && releaseStarts(pullDistance(translationY))) this.start();
+    const { inset } = this.snap;
+    if (completed && releaseStarts(pullDistance(translationY, inset), inset)) this.start();
     else this.settle(0);
   };
 
@@ -196,7 +213,7 @@ export class PullStore {
     // Parked exactly at the threshold — "dropping it at the threshold keeps
     // it there during the refresh". The curve is one-to-one up to there, so
     // the finger's travel and the page's are the same number.
-    this.settle(PULL_RESTING);
+    this.settle(pullResting(this.snap.inset));
     void this.work((current, total) => {
       if (this.snap.running) this.update({ progress: { current, total } });
     })
@@ -212,12 +229,17 @@ export class PullStore {
  * The pull's store, made once and held — so HomeScreen gets the same object
  * every render and nothing it passes down changes identity because of it.
  */
-export function usePullToRefresh(onRefresh: RefreshWork): PullStore {
+export function usePullToRefresh(
+  onRefresh: RefreshWork,
+  /** The status bar's height where the page runs under it; 0 elsewhere. */
+  inset = 0,
+): PullStore {
   // Made once, and told of the newest work when a render is committed
   // (hooks/useLatest.ts has why not while rendering).
-  const store = useConst(() => new PullStore());
+  const store = useConst(() => new PullStore(inset));
   useInsertionEffect(() => {
     store.setWork(onRefresh);
+    store.setInset(inset);
   });
   return store;
 }
@@ -247,7 +269,9 @@ export function PullToRefreshFrame({
   top?: number;
   children: ReactNode;
 }) {
-  const { atTop, running } = usePull(store);
+  // `inset`: read so that a change of it renders this, with the new `translate`.
+  const { atTop, running, inset } = usePull(store);
+  void inset;
   const pan = useRef<PanGestureHandler>(null);
 
   const onGestureEvent = useMemo(
@@ -324,11 +348,13 @@ function PullIndicator({ store, top }: { store: PullStore; top: number }) {
   const fraction = progress ? pullProgress(progress.current, progress.total) : 0;
 
   /**
-   * Its own height plus the status bar's, and lifted by exactly that, so
-   * the words clear the clock where the page runs to the top edge and
-   * still land against the page when it is pulled.
+   * As tall as the room the page opens when it is parked — the status
+   * bar's height and the threshold — and lifted by exactly that. The words
+   * and the bar are at its foot, against the page, so parked they are
+   * wholly below the status bar and its cut-out (`pullGesture.ts`, "the
+   * inset").
    */
-  const height = PULL_RESTING + top;
+  const height = pullResting(top);
   const hidden = phase === 'hidden';
 
   return (
@@ -343,7 +369,6 @@ function PullIndicator({ store, top }: { store: PullStore; top: number }) {
         {
           height,
           top: -height,
-          paddingTop: top,
           transform: [{ translateY: store.translate }],
         },
       ]}>
