@@ -60,37 +60,8 @@ var __mihrabPack = (() => {
   // left-out:certification
   var certification_default = null;
 
-  // src/methods/revisions.ts
-  var METHOD_REVISION = {
-    sweden: 1,
-    diyanet: 2,
-    morocco: 3,
-    algeria: 1,
-    indonesia: 2,
-    turkiyetakvimi: 2,
-    kazakhstan: 1,
-    egypt: 1,
-    brunei: 1,
-    qatar: 3,
-    kuwait: 1,
-    jordan: 1,
-    tatarstan: 1,
-    cdum: 1,
-    albania: 1,
-    bulgaria: 2,
-    banuri: 1,
-    uae: 1,
-    tehran: 1,
-    wifaq: 2,
-    tunisia: 5,
-    saudi: 1,
-    norway: 1,
-    maldives: 1,
-    oman: 1,
-    srilanka: 1,
-    iggo: 1,
-    mjc: 1
-  };
+  // left-out:revisions
+  var METHOD_REVISION = { "tatarstan": 1 };
 
   // src/core/correctionList.ts
   var pointKey = (lat, lon) => `${lat.toFixed(3)},${lon.toFixed(3)}`;

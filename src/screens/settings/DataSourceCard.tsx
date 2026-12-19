@@ -20,6 +20,7 @@ import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
 import { zoneDataNotice } from '../../prayer/zoneDataNotice';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
 import { useRenderClock } from '../../hooks/useRenderClock';
+import { MethodUpdatesRow } from './MethodUpdatesRow';
 
 type DataSourceCardProps = {
   onOpenProviderPicker: () => void;
@@ -241,6 +242,9 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
           onPress={onRefresh}
         />
       ) : null}
+      {/* A corrected method from the feed, where this device allows it
+          (providers/methodPackUse.ts). */}
+      <MethodUpdatesRow />
     </SettingsGroup>
   );
 }

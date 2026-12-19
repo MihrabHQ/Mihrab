@@ -40,14 +40,11 @@
  *
  * A pack that fails 4 or 5 is remembered by its hash and not fetched again.
  *
- * ── WHAT THIS FILE DOES NOT DO YET ────────────────────────────────────
+ * ── WHO USES IT ───────────────────────────────────────────────────────
  *
- * It takes, tests, keeps and offers packs (`packFor`). Nothing asks it yet:
- * the sources still compute with their built-in methods, and nothing calls
- * `refreshMethodPacks`. Wiring a source to a pack — and the correction list
- * of the pack's revision with it — is the next step, with the privacy
- * policy's line and, on F-Droid, the user's consent (its inclusion policy
- * asks for that before an app downloads code).
+ * This file takes, tests, keeps and offers packs (`packFor`). Whether the
+ * reader allows it, which authorities compute with one, and the correction
+ * list of the pack's revision are `methodPackUse.ts`.
  */
 import { Platform } from 'react-native';
 import AsyncStorage from '../storage/appStorage';
@@ -56,23 +53,9 @@ import { sha256Hex } from '../utils/sha256';
 import { quiet } from '../utils/quiet';
 import { METHOD_REVISION } from './methodRevisions';
 import { methodPackIndexSigned } from './methodPackKeys';
+import type { MethodPack, PackAsr, PackPlace, PackTimes } from './methodPackCompute';
 
-/** The six, as milliseconds since the epoch. */
-export type PackTimes = { fajr: number; sunrise: number; dhuhr: number; asr: number; maghrib: number; isha: number };
-export type PackAsr = 'printed' | 'shafii' | 'hanafi';
-/** A place as a pack lists it: the point the method computes it at, and what else the method reads of it. */
-export type PackPlace = { key: string; id: string; name: string; lat: number; lon: number; tz: string } & Record<string, unknown>;
-
-/** A pack, evaluated: mihrab-methods' `MethodPack` (src/pack.ts there). */
-export type MethodPack = {
-  v: 1;
-  authority: string;
-  revision: number;
-  places: readonly PackPlace[];
-  instants(place: PackPlace, year: number, month: number, day: number, asr?: PackAsr): { times: PackTimes; printedAsr: boolean } | null;
-  extra(place: PackPlace, year: number, month: number, day: number): Record<string, number> | null;
-  clock(place: PackPlace, year: number, month: number, day: number): number;
-};
+export type { MethodPack, PackAsr, PackPlace, PackTimes };
 
 export type PackEntry = { revision: number; pack: string; sha256: string; bytes: number; vectors: string; vectorsSha256: string; cases: number };
 export type PackIndex = { v: 1; serial: number; global: string; packs: Record<string, PackEntry>; revoked: { authority: string; revision: number }[] };
@@ -87,7 +70,21 @@ const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 const STATE_KEY = 'methods.packs.v1.state';
 const PACK_KEY = (a: string) => `methods.packs.v1.pack.${a}`;
+/** While a pack's code is being run for the first time in a start: `<authority>:<its hash>`. */
 const LOADING_KEY = 'methods.packs.v1.loading';
+/** What a start reads to know whether there is anything of packs to bring back (`methodPackUse.ts` reads them with its own, in one go). */
+export const METHOD_PACKS_START_KEYS = [STATE_KEY, LOADING_KEY] as const;
+/** Whether those two say there is: a pack held, or a start that died with one loading. */
+export function methodPacksToBringBack(state: string | null | undefined, loading: string | null | undefined): boolean {
+  if (loading) return true;
+  if (!state) return false;
+  try {
+    const held = (JSON.parse(state) as Partial<State>).held;
+    return !!held && Object.keys(held).length > 0;
+  } catch {
+    return false;
+  }
+}
 
 type Held = { revision: number; sha256: string; testedOn: string };
 type State = {
@@ -96,6 +93,12 @@ type State = {
   held: Partial<Record<Authority, Held>>;
   /** Packs that failed on this device, by hash: why. Not fetched again. */
   bad: Record<string, string>;
+  /**
+   * The serial at which there was nothing left to fetch: every pack the
+   * index offered this build was taken or refused for good. A round that
+   * finds the signature still naming this serial asks for nothing more.
+   */
+  settled?: number;
 };
 type Stored = { revision: number; sha256: string; global: string; source: string; vectors: string };
 
@@ -149,6 +152,9 @@ let runsCode: boolean | undefined;
  */
 export function engineRunsPacks(): boolean {
   if (runsCode === undefined) {
+    // The browser and the Windows/Linux app: not even asked, since asking is
+    // itself a breach of the page's policy, reported in its console.
+    if (Platform.OS === 'web') return (runsCode = false);
     try {
       // eslint-disable-next-line no-new-func -- the question is whether the engine allows it
       runsCode = new Function('return 7;')() === 7;
@@ -180,7 +186,9 @@ type Case = { key: string; date: [number, number, number]; asr: PackAsr; times: 
  * Every answer the pack came with, through the pack, on this device: null
  * when all are the same to the millisecond, else the first that is not.
  * The answers also bound what a pack may give at all: six finite instants
- * in the order of the day, within two days of the date.
+ * within two days of the date. Not their order: a timetable's own
+ * convention can put Fajr after sunrise (Islamsk Råd Norge's north, through
+ * the light nights), and the answers are the timetable's.
  */
 export function selfTest(pack: MethodPack, vectorsText: string, expect: { authority: string; revision: number; cases: number }): string | null {
   let v: { v?: unknown; authority?: unknown; revision?: unknown; cases?: Case[] };
@@ -209,12 +217,10 @@ export function selfTest(pack: MethodPack, vectorsText: string, expect: { author
     }
     if (!got) return `${at}: no times`;
     const day = Date.UTC(c.date[0], c.date[1], c.date[2]);
-    let before = -Infinity;
     for (let i = 0; i < KEYS.length; i++) {
       const t = got.times[KEYS[i]];
       if (t !== c.times[i]) return `${at}: ${KEYS[i]} is ${t}, not ${c.times[i]}`;
-      if (!Number.isFinite(t) || Math.abs(t - day) > 2 * 86_400_000 || t < before) return `${at}: ${KEYS[i]} is not a time of that day`;
-      before = t;
+      if (!Number.isFinite(t) || Math.abs(t - day) > 2 * 86_400_000) return `${at}: ${KEYS[i]} is not a time of that day`;
     }
     if (got.printedAsr !== c.printedAsr) return `${at}: which Asr it is`;
     withTimes++;
@@ -245,7 +251,7 @@ async function readState(): Promise<State> {
     const raw = await AsyncStorage.getItem(STATE_KEY);
     if (!raw) return fresh();
     const s = JSON.parse(raw) as Partial<State>;
-    return { serial: typeof s.serial === 'number' ? s.serial : 0, held: s.held ?? {}, bad: s.bad ?? {} };
+    return { serial: typeof s.serial === 'number' ? s.serial : 0, held: s.held ?? {}, bad: s.bad ?? {}, settled: typeof s.settled === 'number' ? s.settled : undefined };
   } catch {
     return fresh();
   }
@@ -256,6 +262,8 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
   const held = state.held[a];
   if (held && why) state.bad[held.sha256] = why;
   delete state.held[a];
+  // What the index offers is to be looked at again (a pack lost from storage is fetched again).
+  delete state.settled;
   const was = inUse.delete(a);
   await AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {});
   if (was) changed();
@@ -273,13 +281,17 @@ export function hydrateMethodPacks(): Promise<void> {
     if (!engineRunsPacks()) return;
     const state = await readState();
     let dirty = false;
-    // The last start did not finish loading a pack: it is not loaded again.
+    // The last start did not finish running a pack's code — one it held, or
+    // one it was testing: that pack is not run again.
     const stuck = await AsyncStorage.getItem(LOADING_KEY).catch(() => null);
-    if (stuck && isKnown(stuck)) {
-      await drop(state, stuck, 'the app stopped while it was being loaded');
+    if (stuck) {
+      const [a, hash] = stuck.split(':');
+      const why = 'the app stopped while it was being loaded';
+      if (hash && /^[0-9a-f]{64}$/.test(hash)) state.bad[hash] = why;
+      if (isKnown(a) && state.held[a] && (!hash || state.held[a]!.sha256 === hash)) await drop(state, a, why);
       dirty = true;
+      await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     }
-    await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     const engine = engineId();
     for (const a of KNOWN) {
       const held = state.held[a];
@@ -301,7 +313,7 @@ export function hydrateMethodPacks(): Promise<void> {
         dirty = true;
         continue;
       }
-      await AsyncStorage.setItem(LOADING_KEY, a);
+      await AsyncStorage.setItem(LOADING_KEY, `${a}:${held.sha256}`);
       const pack = evaluatePack(stored.source, stored.global);
       let why = !pack ? 'it could not be run' : pack.authority !== a || pack.revision !== held.revision ? 'it is not the pack it was stored as' : null;
       // Tested on another engine than this one: tested again before it computes anything.
@@ -324,6 +336,27 @@ export function hydrateMethodPacks(): Promise<void> {
     if (inUse.size) changed();
   })().catch(e => quiet('providers/methodPacks', e));
   return hydration;
+}
+
+/**
+ * Every pack this device holds, gone: from use and from storage. For a
+ * reader who switches method updates off — off means nothing that was
+ * downloaded computes, or is kept. What failed here stays remembered.
+ */
+export async function dropAllMethodPacks(): Promise<void> {
+  await hydration?.catch(() => {});
+  const state = await readState();
+  const held = KNOWN.filter(a => state.held[a]);
+  if (!held.length && !inUse.size) return;
+  const had = inUse.size > 0;
+  inUse.clear();
+  for (const a of held) delete state.held[a];
+  delete state.settled;
+  await Promise.all(held.map(a => AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {})));
+  await writeState(state).catch(() => {});
+  // A later switch back on starts from storage again.
+  hydration = null;
+  if (had) changed();
 }
 
 function countCases(vectorsText: string): number {
@@ -378,25 +411,37 @@ export function refreshMethodPacks(opts: RefreshOptions): Promise<RefreshResult>
 
 async function refreshOnce(fetchText: (path: string) => Promise<string | null>): Promise<RefreshResult> {
   await hydrateMethodPacks();
-  const [indexText, sigText] = await Promise.all([fetchText('index.json'), fetchText('index.sig.json')]);
-  if (indexText === null) return { status: 'unreachable' };
+  // The signature first: it is a few hundred bytes and names the serial, so
+  // on the many rounds where nothing is new it is the only request made.
+  const sigText = await fetchText('index.sig.json');
+  if (sigText === null) return { status: 'unreachable' };
   let sig: unknown = null;
   try {
-    sig = sigText ? JSON.parse(sigText) : null;
+    sig = JSON.parse(sigText);
   } catch {
     sig = null;
   }
+  const state = await readState();
+  const named = (sig as { serial?: unknown } | null)?.serial;
+  if (typeof named === 'number') {
+    // 2. the serial only rises (said again of the index itself, below)
+    if (named < state.serial) return { status: 'older' };
+    if (named === state.serial && state.settled === named) return { status: 'read', serial: named, taken: [], dropped: [], refused: {} };
+  }
+  const indexText = await fetchText('index.json');
+  if (indexText === null) return { status: 'unreachable' };
   // 1. the signature, over exactly the text that was fetched
   if (!methodPackIndexSigned(indexText, sig)) return { status: 'unsigned' };
   const index = parseIndex(indexText);
   if (!index) return { status: 'unreadable' };
-  const state = await readState();
   // 2. the serial only rises
   if (index.serial < state.serial) return { status: 'older' };
 
   const taken: string[] = [];
   const dropped: string[] = [];
   const refused: Record<string, string> = {};
+  // Whether a later round could still take something this index offers.
+  let pending = false;
   // 6. withdrawn
   for (const r of index.revoked) {
     if (!r || !isKnown(r.authority)) continue;
@@ -423,20 +468,25 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
     const [source, vectors] = await Promise.all([fetchText(e.pack), fetchText(e.vectors)]);
     if (source === null || vectors === null) {
       refused[a] = 'could not be fetched';
+      pending = true;
       continue;
     }
     // 3. the hashes. A file that is not the one named is not judged: it may be a copy on its way.
     if (sha256Hex(source) !== e.sha256 || sha256Hex(vectors) !== e.vectorsSha256) {
       refused[a] = 'not the file the index names';
+      pending = true;
       continue;
     }
-    // 4 and 5: what it says it is, and its own answers on this device
+    // 4 and 5: what it says it is, and its own answers on this device.
+    // 7: marked while its code runs, so a start after the app died here does not fetch and run it again.
+    await AsyncStorage.setItem(LOADING_KEY, `${a}:${e.sha256}`);
     const pack = evaluatePack(source, index.global);
     const why = !pack
       ? 'it could not be run'
       : pack.authority !== a || pack.revision !== e.revision
         ? 'it is not the pack the index names'
         : selfTest(pack, vectors, { authority: a, revision: e.revision, cases: e.cases });
+    await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     if (why || !pack) {
       state.bad[e.sha256] = why ?? 'it could not be run';
       refused[a] = state.bad[e.sha256];
@@ -449,6 +499,8 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>):
     taken.push(a);
   }
   state.serial = index.serial;
+  if (pending) delete state.settled;
+  else state.settled = index.serial;
   await writeState(state);
   if (taken.length) changed();
   return { status: 'read', serial: index.serial, taken, dropped, refused };

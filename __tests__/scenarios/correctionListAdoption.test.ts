@@ -151,7 +151,12 @@ it('a newer list: new key, recomputed offline, the old slot swept next launch', 
     NEWER,
   );
   expect(await refreshMethodCurrency(true)).toBe(true);
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  // The certification and the list — and one small question more: the
+  // signature of the method packs' index, which is all a round asks of the
+  // packs when there is nothing new (`methodPacks.ts`).
+  const asked = fetchMock.mock.calls.map(c => String(c[0]));
+  expect(asked.filter(u => u.includes('/packs/'))).toEqual([expect.stringMatching(/\/packs\/index\.sig\.json$/)]);
+  expect(asked.filter(u => !u.includes('/packs/'))).toHaveLength(2);
   expect(correctionsInForce('sweden').to).toBe('2028-12-31');
   expect(correctionFor('sweden', LAT, LNG, 2026, 9, 18)).toEqual({ fajr: 1 });
   expect(methodCurrency('sweden', new Date(2028, 5, 1))).toEqual({

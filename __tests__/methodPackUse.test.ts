@@ -1,0 +1,351 @@
+/**
+ * A newer revision of a method reaching an installed app, end to end
+ * (`methodPackUse.ts`), on the case the feature was built for: in December
+ * 2026 Tatarstan's timetable for 2027 showed the method (revision 1) an
+ * hour late on one evening at Bugulma. Revision 2 mends it. This build
+ * computes revision 1; the pack and the list are mihrab-methods' own
+ * revision 2, as built.
+ */
+import { createHash, generateKeyPairSync, sign, type KeyObject } from 'crypto';
+import fs from 'fs';
+import path from 'path';
+
+const mine = generateKeyPairSync('ed25519');
+const rawKey = (key: KeyObject) => (key.export({ format: 'der', type: 'spki' }) as Buffer).subarray(-32).toString('base64');
+const idOf = (b64: string) => createHash('sha256').update(Buffer.from(b64, 'base64')).digest('hex').slice(0, 16);
+(globalThis as Record<string, unknown>).__testPackKeys = { [idOf(rawKey(mine.publicKey))]: rawKey(mine.publicKey) };
+(globalThis as Record<string, unknown>).__testDistribution = 'play';
+
+const mockFetch = jest.fn();
+jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: (...a: unknown[]) => mockFetch(...a) }));
+jest.mock('../src/providers/methodPackKeys', () => {
+  const actual = jest.requireActual('../src/providers/methodPackKeys');
+  return {
+    ...actual,
+    methodPackIndexSigned: (text: string, sig: unknown) =>
+      actual.methodPackIndexSigned(text, sig, (globalThis as Record<string, unknown>).__testPackKeys),
+  };
+});
+jest.mock('../src/distribution', () => ({
+  getAndroidDistribution: () => (globalThis as Record<string, unknown>).__testDistribution,
+}));
+
+import AsyncStorage from '../src/storage/appStorage';
+import { METHODS_CERTIFICATION_URL, METHODS_CORRECTIONS_BASE_URL, METHODS_PACKS_BASE_URL } from '../src/config/datasets';
+import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
+import { _resetMethodCurrencyForTests, loadCachedMethodCurrency, methodCurrency, refreshMethodCurrency } from '../src/providers/methodCurrency';
+import { _resetMethodPacksForTests, evaluatePack, packFor } from '../src/providers/methodPacks';
+import {
+  PACK_ASR,
+  _resetMethodPackUseForTests,
+  _usePackForTests,
+  hydrateMethodPackUse,
+  methodPacksAllowed,
+  packInstants,
+  packRevisionInUse,
+  packUseKey,
+  setMethodPacksAllowed,
+} from '../src/providers/methodPackUse';
+import { METHOD_REVISION } from '../src/providers/methodRevisions';
+import { EXTRA_AUTHORITIES } from '../src/providers/extraCorrections';
+import { CORRECTION_AUTHORITIES, _resetCorrectionsForTests, correctionsInForce, repeatsFrom, type Corrections } from '../src/providers/swedenCorrections';
+import { _cacheKeyForTests } from '../src/prayer/prayerStorage';
+
+const fixture = (f: string) => fs.readFileSync(path.join(__dirname, 'fixtures/methodPacks', f), 'utf8');
+const PACK = fixture('tatarstan-r2.js');
+const VECTORS = fixture('tatarstan-r2.vectors.json');
+const LIST_TEXT = fixture('tatarstan-r2.corrections.json');
+const LIST = JSON.parse(LIST_TEXT) as Corrections;
+const sha = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
+const entries = (l: Corrections) => Object.values(l.points).reduce((n, e) => n + e.length, 0);
+const SUMMARY = { from: LIST.from, to: LIST.to, entries: entries(LIST) };
+
+function indexText(over: Record<string, unknown> = {}): string {
+  return (
+    JSON.stringify(
+      {
+        v: 1,
+        serial: 3,
+        global: '__mihrabPack',
+        packs: {
+          tatarstan: { revision: 2, pack: 'tatarstan/r2.js', sha256: sha(PACK), bytes: Buffer.byteLength(PACK), vectors: 'tatarstan/r2.vectors.json', vectorsSha256: sha(VECTORS), cases: JSON.parse(VECTORS).cases.length },
+        },
+        revoked: [],
+        ...over,
+      },
+      null,
+      1,
+    ) + '\n'
+  );
+}
+function signed(text: string): string {
+  const bytes = Buffer.from(text, 'utf8');
+  return JSON.stringify({ v: 1, alg: 'ed25519', keyId: idOf(rawKey(mine.publicKey)), serial: JSON.parse(text).serial, sha256: createHash('sha256').update(bytes).digest('hex'), signature: sign(null, bytes, mine.privateKey).toString('base64') });
+}
+
+/** The feed, as the phone sees it. What is `null` cannot be had. */
+type Feed = { certification: unknown; list: unknown; index: string | null; pack: string | null };
+let feed: Feed;
+let asked: string[];
+const published = (): Feed => ({
+  certification: { tatarstan: { certified: true, revision: 2, corrections: SUMMARY } },
+  list: LIST,
+  index: indexText(),
+  pack: PACK,
+});
+const res = (body: unknown) => ({ ok: body !== null, status: body === null ? 404 : 200, headers: { get: () => null }, json: async () => body, text: async () => String(body) });
+
+function serve(): void {
+  mockFetch.mockImplementation(async (url: string) => {
+    asked.push(url);
+    if (url === METHODS_CERTIFICATION_URL) return res(feed.certification);
+    if (url === `${METHODS_CORRECTIONS_BASE_URL}/tatarstan.json`) return res(feed.list);
+    return res(null);
+  });
+  (globalThis as { fetch: unknown }).fetch = jest.fn(async (url: string) => {
+    asked.push(url);
+    const p = url.slice(METHODS_PACKS_BASE_URL.length + 1);
+    const text = p === 'index.json' ? feed.index : p === 'index.sig.json' ? feed.index && signed(feed.index) : p === 'tatarstan/r2.js' ? feed.pack : p === 'tatarstan/r2.vectors.json' ? VECTORS : null;
+    return res(text);
+  });
+}
+
+// Bugulma, as the Administration's timetable lists it.
+const BUGULMA = { latitude: 54.5333, longitude: 52.8 };
+const ishaAt = async (at: { latitude: number; longitude: number }, date = new Date(2027, 4, 9, 12)) =>
+  (await fetchPrayerTimesUnified({ provider: 'dumrt', ...at, date, calculationMethod: 'auto', school: 0, offline: true })).timings.Isha;
+const key = () => _cacheKeyForTests({ provider: 'dumrt', ...BUGULMA, calculationMethod: 'auto', school: 0 });
+
+function restart(): void {
+  _resetMethodCurrencyForTests();
+  _resetMethodPackUseForTests();
+  _resetMethodPacksForTests();
+  _resetCorrectionsForTests();
+}
+
+beforeEach(async () => {
+  await AsyncStorage.multiRemove(await AsyncStorage.getAllKeys());
+  (globalThis as Record<string, unknown>).__testDistribution = 'play';
+  restart();
+  mockFetch.mockReset();
+  asked = [];
+  feed = published();
+  serve();
+});
+
+describe('a new revision of a method, without a new version of the app', () => {
+  it('this build is on revision 1, and revision 1 is an hour late that evening at Bugulma', async () => {
+    expect(METHOD_REVISION.tatarstan).toBe(1);
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    // the evening before, the last on which the sky still reaches 18° there: right in both revisions
+    expect(await ishaAt(BUGULMA, new Date(2027, 4, 8, 12))).toBe('21:43');
+  });
+
+  it('one round with the feed: the pack and its list are taken, and the evening is the timetable’s', async () => {
+    await loadCachedMethodCurrency();
+    const before = key();
+    expect(await refreshMethodCurrency(true)).toBe(true);
+    expect(packRevisionInUse('tatarstan')).toBe(2);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+    // the evening before is as it was
+    expect(await ishaAt(BUGULMA, new Date(2027, 4, 8, 12))).toBe('21:43');
+    // said as current, by the pack's own list — not "update the app"
+    expect(methodCurrency('tatarstan', new Date(2027, 4, 9))).toEqual({ state: 'current' });
+    expect(methodCurrency('tatarstan', new Date(2028, 0, 1))).toEqual({ state: 'beyond', to: '2027-12-31' });
+    // times stored under the build's method are not read as the pack's
+    expect(key()).not.toBe(before);
+    expect(key()).toContain(`pk=r2:2027-12-31#${SUMMARY.entries}`);
+    // the build's own list is still the build's
+    expect(correctionsInForce('tatarstan').to).not.toBe(undefined);
+  });
+
+  it('is there again at the next start, with nothing asked of the network', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    restart();
+    asked = [];
+    feed = { certification: null, list: null, index: null, pack: null };
+    await loadCachedMethodCurrency();
+    expect(asked).toEqual([]);
+    expect(packRevisionInUse('tatarstan')).toBe(2);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+    expect(methodCurrency('tatarstan', new Date(2027, 4, 9))).toEqual({ state: 'current' });
+  });
+
+  it('a reader’s own spot between the listed places is the build’s method, as before', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(packInstants('tatarstan', 54.6, 52.9, 2027, 4, 9, 0)).toBeNull();
+    expect(packInstants('tatarstan', BUGULMA.latitude, BUGULMA.longitude, 2027, 4, 9, 0)).not.toBeNull();
+  });
+});
+
+describe('until everything is here, the build’s own method computes', () => {
+  const unchanged = async () => {
+    expect(packRevisionInUse('tatarstan')).toBeNull();
+    expect(packUseKey('tatarstan')).toBe('');
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    expect(methodCurrency('tatarstan', new Date(2027, 4, 9))).toEqual({ state: 'update' });
+  };
+
+  it('the revision is published but its pack is not signed yet', async () => {
+    feed.index = null;
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    await unchanged();
+  });
+
+  it('the pack is here but the list of its revision is not', async () => {
+    feed.list = null;
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(packFor('tatarstan')?.revision).toBe(2);
+    await unchanged();
+    // …and the next round, with the list published, completes it
+    feed.list = LIST;
+    expect(await refreshMethodCurrency(true)).toBe(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+  });
+
+  it('the list on the feed is not the one the certification names, or is for another revision', async () => {
+    feed.list = { ...LIST, to: '2027-06-30' };
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    await unchanged();
+    feed = published();
+    feed.certification = { tatarstan: { certified: true, revision: 3, corrections: SUMMARY } };
+    await refreshMethodCurrency(true);
+    await unchanged();
+  });
+
+  it('the pack is not the file the signed index names', async () => {
+    feed.pack = PACK.replace('0.833', '0.834');
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(packFor('tatarstan')).toBeNull();
+    await unchanged();
+  });
+
+  it('the pack is withdrawn after it was taken', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+    feed.index = indexText({ serial: 4, revoked: [{ authority: 'tatarstan', revision: 2 }] });
+    expect(await refreshMethodCurrency(true)).toBe(true);
+    await unchanged();
+  });
+
+  it('a stored list that is for another revision, or not a list, is no list', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    for (const bad of [JSON.stringify({ revision: 1, list: LIST }), JSON.stringify({ revision: 2, list: { from: 'x' } }), '{not json']) {
+      await AsyncStorage.setItem('methods.packs.v1.list.tatarstan', bad);
+      restart();
+      feed = { certification: null, list: null, index: null, pack: null };
+      await loadCachedMethodCurrency();
+      expect(packFor('tatarstan')?.revision).toBe(2);
+      expect(packRevisionInUse('tatarstan')).toBeNull();
+      expect(await ishaAt(BUGULMA)).toBe('21:47');
+    }
+  });
+});
+
+describe('the reader’s answer', () => {
+  it('is yes by default, and no by default in F-Droid’s build — where nothing is asked of the packs’ feed', async () => {
+    await hydrateMethodPackUse();
+    expect(methodPacksAllowed()).toBe(true);
+    restart();
+    (globalThis as Record<string, unknown>).__testDistribution = 'fdroid';
+    await loadCachedMethodCurrency();
+    expect(methodPacksAllowed()).toBe(false);
+    await refreshMethodCurrency(true);
+    expect(asked.filter(u => u.startsWith(METHODS_PACKS_BASE_URL))).toEqual([]);
+    expect(packFor('tatarstan')).toBeNull();
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    // a yes there is a yes: the next round takes the pack
+    await setMethodPacksAllowed(true);
+    await refreshMethodCurrency(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+    // and it is remembered on this device
+    restart();
+    await loadCachedMethodCurrency();
+    expect(methodPacksAllowed()).toBe(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+  });
+
+  it('no drops what was taken — from use and from storage — and is remembered', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+    const heard = jest.fn();
+    const { onMethodCurrencyChange } = require('../src/providers/methodCurrency');
+    const off = onMethodCurrencyChange(heard);
+    await setMethodPacksAllowed(false);
+    off();
+    expect(heard).toHaveBeenCalled();
+    expect(methodPacksAllowed()).toBe(false);
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    const keys = await AsyncStorage.getAllKeys();
+    expect(keys.filter(k => k.startsWith('methods.packs.v1.pack.') || k.startsWith('methods.packs.v1.list.'))).toEqual([]);
+    asked = [];
+    await refreshMethodCurrency(true);
+    expect(asked.filter(u => u.startsWith(METHODS_PACKS_BASE_URL))).toEqual([]);
+    restart();
+    await loadCachedMethodCurrency();
+    expect(methodPacksAllowed()).toBe(false);
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    // and yes again fetches it again
+    await setMethodPacksAllowed(true);
+    await refreshMethodCurrency(true);
+    expect(await ishaAt(BUGULMA)).toBe('20:47');
+  });
+
+  it('is kept outside the settings that sync carries', async () => {
+    await setMethodPacksAllowed(false);
+    expect(await AsyncStorage.getItem('methods.packs.v1.allowed')).toBe('0');
+    expect(await AsyncStorage.getItem('prayerapp.settings.v1')).toBeNull();
+  });
+});
+
+describe('what a pack may stand in for', () => {
+  it('no authority whose table repeats every year, has a second Asr’s list, or is computed along another path', () => {
+    for (const a of CORRECTION_AUTHORITIES) {
+      if (repeatsFrom(a) !== null) expect(PACK_ASR[a]).toBeUndefined();
+    }
+    for (const a of EXTRA_AUTHORITIES) expect(PACK_ASR[a]).toBeUndefined();
+    for (const a of ['sweden', 'diyanet', 'iggo', 'tehran', 'banuri'] as const) expect(PACK_ASR[a]).toBeUndefined();
+  });
+
+  it('a pack that throws, or gives what is not a time of the day, computes nothing: the build’s method does', () => {
+    const real = evaluatePack(PACK, '__mihrabPack')!;
+    const place = real.places.find(p => p.name === 'Bugulma')!;
+    const at = () => packInstants('tatarstan', place.lat, place.lon, 2027, 4, 9, 0);
+    _usePackForTests('tatarstan', real, LIST);
+    expect(at()).not.toBeNull();
+    _usePackForTests('tatarstan', { ...real, instants: () => { throw new Error('boom'); } }, LIST);
+    expect(at()).toBeNull();
+    const t = real.instants(place, 2027, 4, 9)!;
+    _usePackForTests('tatarstan', { ...real, instants: () => ({ ...t, times: { ...t.times, isha: NaN } }) }, LIST);
+    expect(at()).toBeNull();
+    _usePackForTests('tatarstan', { ...real, instants: () => ({ ...t, times: { ...t.times, fajr: t.times.fajr - 30 * 86_400_000 } }) }, LIST);
+    expect(at()).toBeNull();
+    _usePackForTests('tatarstan', { ...real, instants: () => null }, LIST);
+    expect(at()).toBeNull();
+  });
+
+  it('the list moves a time by its minute, and the Asr only on the Asr the timetable prints', () => {
+    const real = evaluatePack(PACK, '__mihrabPack')!;
+    const place = real.places.find(p => p.name === 'Bugulma')!;
+    const alone = real.instants(place, 2027, 4, 9)!.times;
+    const k = `${place.lat.toFixed(3)},${place.lon.toFixed(3)}`;
+    _usePackForTests('tatarstan', real, { from: '2027-01-01', to: '2027-12-31', points: { [k]: ['2027-05-09 fajr +1', '2027-05-09 asr -1'] } });
+    const got = packInstants('tatarstan', place.lat, place.lon, 2027, 4, 9, 1)!;
+    expect(got.fajr.getTime()).toBe(alone.fajr + 60_000);
+    expect(got.asr.getTime()).toBe(alone.asr - 60_000); // Tatarstan prints one Asr, whatever the school
+    expect(got.isha.getTime()).toBe(alone.isha);
+    // an authority whose table prints the first Asr: a Hanafi reader's is the method's own, unmoved
+    _usePackForTests('saudi', { ...real, authority: 'saudi', instants: (p, y, m, d, asr) => ({ times: alone, printedAsr: asr !== 'hanafi' }) }, { from: '2027-01-01', to: '2027-12-31', points: { [k]: ['2027-05-09 asr -1'] } });
+    expect(packInstants('saudi', place.lat, place.lon, 2027, 4, 9, 0)!.asr.getTime()).toBe(alone.asr - 60_000);
+    expect(packInstants('saudi', place.lat, place.lon, 2027, 4, 9, 1)!.asr.getTime()).toBe(alone.asr);
+  });
+});

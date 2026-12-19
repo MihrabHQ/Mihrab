@@ -40,6 +40,7 @@ import { isCoordinateInAlgeria } from '../utils/algeriaRegion';
 import { autoMethodForCoords } from '../providers/autoMethod';
 import { methodAuthorityFor, methodCurrencyReady } from '../providers/methodCurrency';
 import { correctionsKey } from '../providers/swedenCorrections';
+import { packUseKey } from '../providers/methodPackCompute';
 import { quiet } from '../utils/quiet';
 import {
   CACHE_MAX_CHARS,
@@ -162,6 +163,10 @@ function getDayKey(date: Date): string {
 function cacheKey(p: Omit<StoredPrayerData, 'months'>): string {
   return cacheKeyWith(p, calculationPreferencesKey(p.calculationMethod));
 }
+/** Tests: the key a slot is stored under. */
+export function _cacheKeyForTests(p: Omit<StoredPrayerData, 'months'>): string {
+  return cacheKey(p);
+}
 
 /**
  * The key with the calculation preferences' part given — the sweep's
@@ -197,7 +202,12 @@ function cacheKeyWith(p: Omit<StoredPrayerData, 'months'>, preferencesPart: stri
 
 function correctionListKey(p: Omit<StoredPrayerData, 'months'>): string[] {
   const a = methodAuthorityFor(p.provider, p.calculationMethod, p.latitude, p.longitude);
-  return a ? [`cl=${correctionsKey(a)}`] : [];
+  if (!a) return [];
+  // A method pack computing this authority's places (`methodPackUse.ts`):
+  // days stored under the build's own method are computed again, and again
+  // under the build's when the pack goes.
+  const pack = packUseKey(a);
+  return pack ? [`cl=${correctionsKey(a)}`, `pk=${pack}`] : [`cl=${correctionsKey(a)}`];
 }
 
 /**

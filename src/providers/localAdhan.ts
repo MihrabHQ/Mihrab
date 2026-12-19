@@ -29,7 +29,9 @@ import {
 } from '../prayer/horizonDip';
 import { SWEDEN_METHOD_ID } from './swedenMethodId';
 import { congressTimes } from './congressMethod';
+import { packInstants } from './methodPackCompute';
 import {
+  type CorrectionAuthority,
   algeriaCorrection,
   albaniaCorrection,
   correctionFor,
@@ -493,6 +495,16 @@ export function computeLocalAdhanInstants(
     params.calculationMethod === 'auto'
       ? autoMethodForCoords(params.latitude, params.longitude)
       : params.calculationMethod;
+  // A newer revision of the authority's method, taken from the feed and in
+  // use for this point (`methodPackUse.ts`): its times, with its own list.
+  // Null for nearly every call — no pack held, not an authority a pack
+  // stands in for, not one of its places — and then everything below is as
+  // it was.
+  const packAuthority = PACK_AUTHORITY[methodId];
+  if (packAuthority) {
+    const viaPack = packInstants(packAuthority, params.latitude, params.longitude, y, m, day, params.school);
+    if (viaPack) return viaPack;
+  }
   const calc = parametersForMethod(methodId);
   // Umm al-Qura holds Isha 120 minutes after Maghrib in Ramadan rather
   // than 90 — the convention the university publishes and AlAdhan serves
@@ -918,6 +930,26 @@ const MINISTRY_AUTHORITY: Readonly<Record<number, 'egypt' | 'kuwait' | 'qatar' |
   [BRUNEI_METHOD_ID]: 'brunei',
 };
 const MOROCCO_METHOD_ID_LOCAL = 21;
+const KEMENAG_METHOD_ID_LOCAL = 20;
+/**
+ * Whose method each id computes, for the ones a method pack can stand in
+ * for (`PACK_ASR` in methodPackUse.ts says which, and why not the rest).
+ */
+const PACK_AUTHORITY: Readonly<Record<number, CorrectionAuthority>> = {
+  ...MINISTRY_AUTHORITY,
+  [MOROCCO_METHOD_ID_LOCAL]: 'morocco',
+  [ALGERIA_SIGNED_SHADOW_METHOD_ID]: 'algeria',
+  [KEMENAG_METHOD_ID_LOCAL]: 'indonesia',
+  [TATARSTAN_METHOD_ID]: 'tatarstan',
+  [CDUM_METHOD_ID]: 'cdum',
+  [ALBANIA_METHOD_ID]: 'albania',
+  [UAE_METHOD_ID]: 'uae',
+  [TUNISIA_METHOD_ID]: 'tunisia',
+  [SAUDI_METHOD_ID]: 'saudi',
+  [NORWAY_METHOD_ID]: 'norway',
+  [OMAN_METHOD_ID]: 'oman',
+  [MJC_METHOD_ID]: 'mjc',
+};
 type PrayerInstantKey =
   | 'fajr'
   | 'sunrise'
@@ -946,7 +978,6 @@ function corrected<T extends Record<PrayerInstantKey, Date>>(
     isha: mv('isha'),
   };
 }
-const KEMENAG_METHOD_ID_LOCAL = 20;
 const JAKIM_METHOD_ID_LOCAL = 17;
 
 export { SWEDEN_METHOD_ID };

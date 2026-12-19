@@ -1,0 +1,171 @@
+/**
+ * A METHOD PACK AGAINST THE BUILD'S OWN METHOD, at every place the pack
+ * lists (`methodPackUse.ts`, "when a pack computes", 2).
+ *
+ * An authority is one a pack can stand in for only if the pack of the
+ * revision this build computes gives, through the app's own source, the
+ * very times the build's method does — every listed place, both schools,
+ * across the years. Then a newer revision's pack changes what its method
+ * changed and nothing else.
+ *
+ * Asked for by name, since it is twenty minutes of computing and needs
+ * mihrab-methods' built packs:
+ *
+ *   MIHRAB_PACKS_DIR=../mihrab-methods/packs npx jest __tests__/methodPackEquivalence.test.ts
+ *
+ * (`MIHRAB_PACKS_ONLY=norway,saudi` for some of them.) Skipped otherwise.
+ * Run it before an authority is added to `PACK_ASR`, after a change to how
+ * a source finds its place or to `localAdhan.ts`'s branches, and when the
+ * app takes a new revision of a method.
+ */
+import fs from 'fs';
+import path from 'path';
+import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
+import { evaluatePack, type MethodPack } from '../src/providers/methodPacks';
+import * as use from '../src/providers/methodPackUse';
+import * as compute from '../src/providers/methodPackCompute';
+import { METHOD_REVISION } from '../src/providers/methodRevisions';
+import type { CorrectionAuthority, Corrections } from '../src/providers/swedenCorrections';
+import type { PrayerDataProviderId } from '../src/settings/types';
+
+const DIR = process.env.MIHRAB_PACKS_DIR ? path.resolve(process.env.MIHRAB_PACKS_DIR) : '';
+const have = DIR !== '' && fs.existsSync(path.join(DIR, 'index.json'));
+
+/** The app's source for each authority's own places. */
+const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId>> = {
+  morocco: 'habous',
+  algeria: 'marw',
+  indonesia: 'kemenag',
+  tatarstan: 'dumrt',
+  cdum: 'cdum',
+  albania: 'kmsh',
+  egypt: 'egypt',
+  kuwait: 'kuwait',
+  qatar: 'qatar',
+  jordan: 'jordan',
+  kazakhstan: 'kazakhstan',
+  brunei: 'brunei',
+  uae: 'uae',
+  tunisia: 'tunisia',
+  saudi: 'saudi',
+  norway: 'norway',
+  oman: 'oman',
+  mjc: 'mjc',
+};
+
+/**
+ * Places an authority lists that the app gives no reader: nobody stands where they are served
+ * from. Named here so that a place newly out of reach is a failure, not a shorter comparison.
+ */
+const NO_READER: Partial<Record<CorrectionAuthority, string[]>> = {
+  // two islands the app's outline of the Emirates leaves out
+  uae: ['Greater and Lesser Tunb', 'Abu Musa'],
+};
+
+/** Every 11th day of 2026–2028, and the days about a leap day and the clock changes. */
+function dates(): Date[] {
+  const out: Date[] = [];
+  for (let t = Date.UTC(2026, 0, 1); t <= Date.UTC(2028, 11, 31); t += 11 * 86_400_000) {
+    const d = new Date(t);
+    out.push(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12));
+  }
+  for (const [y, m, d] of [[2028, 1, 28], [2028, 1, 29], [2028, 2, 1], [2027, 2, 27], [2027, 2, 28], [2027, 9, 30], [2027, 9, 31], [2027, 5, 21], [2027, 11, 21]]) {
+    out.push(new Date(y, m, d, 12));
+  }
+  return out;
+}
+
+(have ? describe : describe.skip)('a pack of this build’s revision computes what the build does', () => {
+  const index = have ? (JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')) as { global: string; packs: Record<string, { revision: number; pack: string }> }) : null;
+  const only = process.env.MIHRAB_PACKS_ONLY?.split(',');
+
+  beforeAll(() => {
+    (globalThis as { fetch: unknown }).fetch = jest.fn(() => Promise.reject(new Error('offline')));
+  });
+  afterEach(() => use._resetMethodPackUseForTests());
+
+  it('every authority a pack may stand in for has a source here', () => {
+    expect(Object.keys(use.PACK_ASR).sort()).toEqual(Object.keys(SOURCE).sort());
+  });
+
+  for (const a of Object.keys(use.PACK_ASR) as CorrectionAuthority[]) {
+    if (only && !only.includes(a)) continue;
+    it(`${a}`, async () => {
+      const e = index!.packs[a];
+      expect(e).toBeDefined();
+      // A pack of another revision than this build's is not this comparison (the app is behind, or ahead).
+      if (e.revision !== METHOD_REVISION[a]) {
+        console.warn(`${a}: the pack is revision ${e.revision}, this build computes ${METHOD_REVISION[a]} — not compared`);
+        return;
+      }
+      const pack = evaluatePack(fs.readFileSync(path.join(DIR, e.pack), 'utf8'), index!.global) as MethodPack;
+      expect(pack?.authority).toBe(a);
+      const list = require(`../src/providers/data/${a}Corrections.json`) as Corrections;
+      const provider = SOURCE[a]!;
+      const days = dates();
+      const served = jest.spyOn(compute, 'packInstants');
+      const ask = (at: { latitude: number; longitude: number }, date: Date, school: number) =>
+        fetchPrayerTimesUnified({ provider, ...at, date, calculationMethod: 'auto' as const, school, offline: true }).then(
+          r => JSON.stringify(r.timings),
+          err => `error: ${String(err?.message ?? err)}`,
+        );
+      /**
+       * Whether the last question was answered by the pack. By whichever of its places the app's
+       * source gave the reader: a source may give two listed places one point (Albania's towns
+       * of one column, Brunei's Temburong and Brunei-Muara), and that choice is the source's.
+       */
+      const byPack = () => served.mock.results.some(r => r.value);
+      /**
+       * Where a reader of this place stands: at its point — or, where the point the authority
+       * computes a place at is not ground the app serves (a zone computed off the coast), the
+       * nearest spot around it that is.
+       */
+      const readerFor = async (place: { lat: number; lon: number }): Promise<{ latitude: number; longitude: number } | null> => {
+        use._usePackForTests(a, pack, list);
+        for (const r of [0, 0.03, 0.08, 0.15, 0.3]) {
+          for (const [dy, dx] of r === 0 ? [[0, 0]] : [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [r, -r], [-r, r], [-r, -r]]) {
+            const at = { latitude: place.lat + dy, longitude: place.lon + dx };
+            served.mockClear();
+            const got = await ask(at, days[0], 0);
+            if (!got.startsWith('error') && byPack()) return at;
+          }
+        }
+        return null;
+      };
+      let differ = 0;
+      let compared = 0;
+      let viaPack = 0;
+      const unreached = new Set<string>();
+      const examples: string[] = [];
+      for (const place of pack.places) {
+        const at = await readerFor(place);
+        if (!at) {
+          unreached.add(String(place.name ?? place.id));
+          continue;
+        }
+        for (const school of [0, 1]) {
+          for (const date of days) {
+            use._resetMethodPackUseForTests();
+            const built = await ask(at, date, school);
+            use._usePackForTests(a, pack, list);
+            served.mockClear();
+            const packed = await ask(at, date, school);
+            compared += 1;
+            if (byPack()) viaPack += 1;
+            if (built !== packed || built.startsWith('error')) {
+              differ += 1;
+              if (examples.length < 5) examples.push(`${String(place.name)} ${date.toDateString()} school ${school}\n  build ${built}\n  pack  ${packed}`);
+            }
+          }
+        }
+      }
+      served.mockRestore();
+      if (examples.length) console.warn(`${a}:\n${examples.join('\n')}`);
+      console.warn(`${a}: ${pack.places.length} places, ${compared} days compared, ${viaPack} by the pack, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
+      expect(differ).toBe(0);
+      // Not an empty comparison: a reader at every listed place is answered, and by the pack on every day.
+      expect([...unreached].sort()).toEqual([...(NO_READER[a] ?? [])].sort());
+      expect(viaPack).toBe(compared);
+    }, 1_800_000);
+  }
+});

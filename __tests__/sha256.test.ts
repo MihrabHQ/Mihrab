@@ -21,7 +21,7 @@ describe('sha256', () => {
   });
   it('is the hash mihrab-methods’ index names for a real pack', () => {
     const pack = fs.readFileSync(path.join(__dirname, 'fixtures/methodPacks/tatarstan-r1.js'), 'utf8');
-    expect(sha256Hex(pack)).toBe('d3cb284df1dfb87bf7b7206195777a949b3a329e40564cd521cfafb99c9777da');
+    expect(sha256Hex(pack)).toBe('c636e16a2b9ab7e064f4579253c000a5183b1a483f963acef2723dd5bcaad54a');
     expect(sha256Hex(pack)).toBe(node(pack));
   });
 });

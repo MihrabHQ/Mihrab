@@ -170,6 +170,9 @@ const STAYS: Record<string, string> = {
     'describes this phone — which newer methods it took from the feed, and that each gave its own answers on this phone’s engine; another phone fetches and tests them itself',
   'methods.packs.v1.loading': 'describes this phone — the pack it was loading when it last stopped',
   'methods.packs.v1.pack.': 'derived — a newer revision of a method, re-downloadable, and used only where it was tested',
+  'methods.packs.v1.list.': 'derived — the correction list of a method pack’s revision, re-downloadable',
+  'methods.packs.v1.allowed':
+    'describes this phone — whether its owner lets it take downloaded methods; a yes on one phone is never a yes on another (F-Droid’s build asks for it)',
   my: 'not a store — the key "My location" has in settings.locationProviders',
   manual: 'not a store — the key an unsaved picked place has in settings.locationProviders',
   'home.methodNote.dismissed.v1': 'describes this phone — the calculation note last dismissed on its Today',

@@ -22,6 +22,12 @@
  * A newer list for the method this build computes is not a reason to update
  * the app: it is downloaded (certification.json names it; the file must
  * match what it names) and put in force within a day.
+ *
+ * And for the authorities a method pack can stand in for, neither is a
+ * newer revision, where the reader allows it: the revision itself is taken
+ * from the feed, signed and tested on the phone, with its own list
+ * (`methodPacks.ts`, `methodPackUse.ts`). 'update' is then only what is
+ * said until the pack has arrived, or where it cannot be used.
  */
 import AsyncStorage from '../storage/appStorage';
 import {
@@ -48,6 +54,13 @@ import {
   type CorrectionsSummary,
 } from './swedenCorrections';
 import { autoMethodForCoords } from './autoMethod';
+import {
+  hydrateMethodPackUse,
+  onMethodPackUseChange,
+  packListInUse,
+  packRevisionInUse,
+  refreshMethodPackUse,
+} from './methodPackUse';
 import { EXTRA_AUTHORITIES, extraSummary, setExtraCorrections, type ExtraAuthority } from './extraCorrections';
 import { SWEDEN_METHOD_ID } from './swedenMethodId';
 import { isCoordinateInSweden } from '../utils/swedenRegion';
@@ -74,6 +87,9 @@ type Remote = Partial<Record<CorrectionAuthority, RemoteEntry>>;
 let remote: Remote = {};
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach(l => l());
+// A method pack coming into use, or going out of it, changes the times as a
+// newer list does: the same listeners hear of it.
+onMethodPackUseChange(changed);
 
 /** Listen for a change to what is known (a list put in force, a certification read). */
 export function onMethodCurrencyChange(listener: () => void): () => void {
@@ -194,6 +210,9 @@ async function hydrate(): Promise<void> {
         ? AsyncStorage.multiGet(keys)
         : Promise.all(keys.map(async k => [k, await AsyncStorage.getItem(k)] as const)),
       hydrateClockSkew(),
+      // …and the method packs this phone has taken: which revision computes
+      // is part of the stored times' key too.
+      hydrateMethodPackUse(),
     ]);
   } catch {
     /* the bundled lists stand */
@@ -347,6 +366,8 @@ async function refresh(force: boolean): Promise<boolean> {
         await AsyncStorage.setItem(EXTRA_KEY(a), JSON.stringify({ revision: e.revision, list }));
       }
     }
+    // A newer revision of a method, as a pack, and the list of its revision.
+    if (await refreshMethodPackUse(a => next[a])) adopted = true;
     changed();
     return adopted;
   } catch {
@@ -447,11 +468,16 @@ export function methodCurrency(
   date: Date = new Date(),
 ): MethodCurrency {
   const r = remote[authority];
-  if (r?.revision !== undefined && r.revision > METHOD_REVISION[authority])
-    return { state: 'update' };
+  const day = dateKey(date);
+  if (r?.revision !== undefined && r.revision > METHOD_REVISION[authority]) {
+    // The newer revision is here as a pack and computes: current by its own list.
+    const packList = packRevisionInUse(authority) === r.revision ? packListInUse(authority) : null;
+    if (!packList) return { state: 'update' };
+    if (!r.certified) return { state: 'checking' };
+    return day > packList.to || day < packList.from ? { state: 'beyond', to: packList.to } : { state: 'current' };
+  }
   if (r && !r.certified) return { state: 'checking' };
   const list = correctionsInForce(authority);
-  const day = dateKey(date);
   // A table printed again every year: its list is the table's minute every year from the first one checked.
   const repeated = repeatsFrom(authority);
   if (repeated !== null) return day >= repeated ? { state: 'current' } : { state: 'beyond', to: list.to };

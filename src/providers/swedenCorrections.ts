@@ -27,7 +27,7 @@ export type Corrections = { from: string; to: string; points: Record<string, str
 export type CorrectionAuthority = 'sweden' | 'diyanet' | 'morocco' | 'algeria' | 'indonesia' | 'tatarstan' | 'cdum' | 'albania' | 'bulgaria' | 'egypt' | 'kuwait' | 'qatar' | 'jordan' | 'kazakhstan' | 'brunei' | 'banuri' | 'uae' | 'tehran' | 'wifaq' | 'tunisia' | 'saudi' | 'norway' | 'maldives' | 'oman' | 'srilanka' | 'mjc' | 'iggo';
 export const CORRECTION_AUTHORITIES: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc', 'iggo'];
 
-type Index = Map<string, Map<string, Partial<Record<Key, number>>>>;
+export type CorrectionsIndex = Map<string, Map<string, Partial<Record<Key, number>>>>;
 
 // The bundled lists are read when an authority is first asked about, not
 // when this module loads: it loads at launch, on the way to the first
@@ -65,10 +65,11 @@ const BUNDLED: Record<CorrectionAuthority, () => Corrections> = {
 const inForce: Partial<Record<CorrectionAuthority, Corrections>> = {};
 const listInForce = (authority: CorrectionAuthority): Corrections =>
   (inForce[authority] ??= BUNDLED[authority]());
-const indexes: Partial<Record<CorrectionAuthority, Index>> = {};
+const indexes: Partial<Record<CorrectionAuthority, CorrectionsIndex>> = {};
 
-function build(from: Corrections): Index {
-  const out: Index = new Map();
+/** A list, by point and date: what `correctionFor` looks an entry up in (and `methodPackUse.ts`, for a pack's list). */
+export function indexCorrections(from: Corrections): CorrectionsIndex {
+  const out: CorrectionsIndex = new Map();
   for (const [point, entries] of Object.entries(from.points)) {
     const byDate = new Map<string, Partial<Record<Key, number>>>();
     for (const e of entries) {
@@ -119,7 +120,7 @@ export function correctionFor(
   day: number,
 ): Partial<Record<Key, number>> | undefined {
   const list = listInForce(authority);
-  const index = (indexes[authority] ??= build(list));
+  const index = (indexes[authority] ??= indexCorrections(list));
   let date = dateKeyOf(year, month, day);
   const repeats = REPEATS[authority];
   if (repeats !== undefined && (date < list.from || date > list.to)) {

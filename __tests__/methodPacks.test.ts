@@ -161,10 +161,10 @@ describe('a round with the feed', () => {
     expect(r).toEqual({ status: 'read', serial: 5, taken: ['tatarstan'], dropped: [], refused: {} });
     expect(packFor('tatarstan')?.revision).toBe(1);
     expect(heard).toHaveBeenCalledTimes(1);
-    // the same index again: nothing is fetched but the index
+    // the same index again: the signature names the serial this device is settled at, and nothing more is asked
     const again = good();
-    expect(await refreshMethodPacks({ allowed: true, fetchText: again.fetchText })).toMatchObject({ status: 'read', taken: [] });
-    expect(again.asked.sort()).toEqual(['index.json', 'index.sig.json']);
+    expect(await refreshMethodPacks({ allowed: true, fetchText: again.fetchText })).toMatchObject({ status: 'read', serial: 5, taken: [] });
+    expect(again.asked).toEqual(['index.sig.json']);
     off();
   });
 
@@ -191,6 +191,19 @@ describe('a round with the feed', () => {
     } finally {
       (globalThis as { Function: unknown }).Function = real;
     }
+    // in the browser and the Windows/Linux app the question is not even put to the engine
+    const os = Object.getOwnPropertyDescriptor(Platform, 'OS');
+    Object.defineProperty(Platform, 'OS', { configurable: true, get: () => 'web' });
+    const asking = jest.fn(real);
+    (globalThis as { Function: unknown }).Function = asking;
+    try {
+      _resetMethodPacksForTests();
+      expect(engineRunsPacks()).toBe(false);
+      expect(asking).not.toHaveBeenCalled();
+    } finally {
+      (globalThis as { Function: unknown }).Function = real;
+      if (os) Object.defineProperty(Platform, 'OS', os);
+    }
     _resetMethodPacksForTests();
     expect(engineRunsPacks()).toBe(true);
     expect(await refreshMethodPacks({ allowed: true, fetchText: good().fetchText })).toMatchObject({ taken: ['tatarstan'] });
@@ -207,9 +220,13 @@ describe('a round with the feed', () => {
   it('refuses an index that is not signed, signed by another, or changed after signing', async () => {
     const text = indexOf();
     const other = generateKeyPairSync('ed25519');
+    // no signature to be had is no round at all
+    const bare = feed({ 'index.json': text, 'index.sig.json': null, 'tatarstan/r1.js': PACK, 'tatarstan/r1.vectors.json': VECTORS });
+    expect(await refreshMethodPacks({ allowed: true, fetchText: bare.fetchText })).toEqual({ status: 'unreachable' });
+    expect(bare.asked).toEqual(['index.sig.json']);
     for (const files of [
-      { 'index.json': text, 'index.sig.json': null },
       { 'index.json': text, 'index.sig.json': 'not json' },
+      { 'index.json': text, 'index.sig.json': JSON.stringify({ ...JSON.parse(signed(text)), serial: 99 }) },
       { 'index.json': text, 'index.sig.json': signed(text, other) },
       { 'index.json': text.replace(sha(PACK), sha('evil')), 'index.sig.json': signed(text) },
     ]) {
@@ -314,13 +331,29 @@ describe('at the next start', () => {
 
   it('a start that died while loading a pack does not load it again, nor fetch it again', async () => {
     await refreshMethodPacks({ allowed: true, fetchText: good().fetchText });
-    await AsyncStorage.setItem('methods.packs.v1.loading', 'tatarstan');
+    await AsyncStorage.setItem('methods.packs.v1.loading', `tatarstan:${sha(PACK)}`);
     await start();
     expect(packFor('tatarstan')).toBeNull();
     expect(await AsyncStorage.getItem('methods.packs.v1.loading')).toBeNull();
     const f = good();
     expect(await refreshMethodPacks({ allowed: true, fetchText: f.fetchText })).toMatchObject({ taken: [], refused: { tatarstan: 'the app stopped while it was being loaded' } });
     expect(f.asked).not.toContain('tatarstan/r1.js');
+  });
+
+  it('a start that died while a new pack was being tested does not fetch that pack again', async () => {
+    // nothing held yet: the app died inside the round, with the pack's code running
+    await AsyncStorage.setItem('methods.packs.v1.loading', `tatarstan:${sha(PACK)}`);
+    await start();
+    expect(await AsyncStorage.getItem('methods.packs.v1.loading')).toBeNull();
+    const f = good();
+    expect(await refreshMethodPacks({ allowed: true, fetchText: f.fetchText })).toMatchObject({ taken: [], refused: { tatarstan: 'the app stopped while it was being loaded' } });
+    expect(f.asked).not.toContain('tatarstan/r1.js');
+    expect(packFor('tatarstan')).toBeNull();
+  });
+
+  it('a round leaves no mark behind it', async () => {
+    await refreshMethodPacks({ allowed: true, fetchText: good().fetchText });
+    expect(await AsyncStorage.getItem('methods.packs.v1.loading')).toBeNull();
   });
 
   it('a stored pack that is not the one that was taken is dropped; so is one this build has caught up with', async () => {

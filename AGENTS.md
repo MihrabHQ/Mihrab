@@ -83,6 +83,19 @@ unsure whether a change touches 1 or 2, assume it does.
   `certification.json` and `data/corrections/<authority>.json`. Their shape
   is a contract with every installed app: add fields, never rename or remove
   one (`schemas/` in mihrab-methods; `methodCurrency.ts` here).
+- **Method packs.** A revision newer than this build's can reach an
+  installed app as a pack published by mihrab-methods (the contract is its
+  page on packs, under its docs): signed, tested on the device, used only
+  with the correction list of its own revision, at its listed places, where
+  the reader allows it (`src/providers/methodPacks.ts`,
+  `src/providers/methodPackUse.ts`, `src/providers/methodPackCompute.ts`).
+  The build's own method is never removed. An authority computes with a
+  pack only if it is in `PACK_ASR`, and it is there only while
+  `__tests__/methodPackEquivalence.test.ts` (asked for by name, with
+  `MIHRAB_PACKS_DIR`; its header says when) finds no difference between the pack of
+  this build's revision and the build's method at every listed place.
+  Never widen what a pack may do, or skip one of its checks, to make a pack
+  load.
 - **Don't change a default** (provider, calculation method, high-latitude
   rule, the riwayah fallback) without a test and a note in the PR on who is
   affected.
@@ -269,7 +282,11 @@ test, or a reader left on the old times.
    `src/settings/providerUi.ts` (the method list is hidden; the Hanafi Asr
    switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`
    (two places), `src/providers/fetchPrayerTimes.ts`,
-   `src/screens/home/DataStatsPanel.tsx`.
+   `src/screens/home/DataStatsPanel.tsx`. And whether a method pack may
+   stand in for it: `PACK_ASR` in `src/providers/methodPackUse.ts` and
+   `PACK_AUTHORITY` in `localAdhan.ts`, with its source in
+   `__tests__/methodPackEquivalence.test.ts` — or leave it out, and say
+   why at the head of `methodPackUse.ts`.
 5. **What is said.** The name and description in all 13 files under
    `src/i18n/locales/`; `scripts/copy/site.js` (English and Swedish); then
    the figures (§4: sync-certification, build-site, build-copy);
