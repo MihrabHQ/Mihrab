@@ -53,6 +53,7 @@ import { sha256Hex } from '../utils/sha256';
 import { quiet } from '../utils/quiet';
 import { METHOD_REVISION } from './methodRevisions';
 import { methodPackIndexSigned } from './methodPackKeys';
+import { packNeedsExtraList } from './methodPackCompute';
 import type { MethodPack, PackAsr, PackPlace, PackTimes } from './methodPackCompute';
 
 export type { MethodPack, PackAsr, PackPlace, PackTimes };
@@ -90,7 +91,8 @@ export function methodPacksToBringBack(state: string | null | undefined, loading
   }
 }
 
-type Held = { revision: number; sha256: string; testedOn: string };
+/** `extra`: the pack named a second list ('asr' among its `extraColumns`) when it was taken — it computes only with that list too. */
+type Held = { revision: number; sha256: string; testedOn: string; extra?: boolean };
 type State = {
   /** The serial of the last index taken. */
   serial: number;
@@ -116,6 +118,15 @@ type Stored = { revision: number; sha256: string; global: string; source: string
 
 const fresh = (): State => ({ serial: 0, held: {}, bad: {} });
 const inUse = new Map<Authority, MethodPack>();
+/**
+ * Packs this device holds that have not been run since the start: read
+ * from storage, their code not yet evaluated. A pack is run the first time
+ * its authority's times are asked for (`packFor`), not at the start: nearly
+ * every reader computes with one authority, and Diyanet's pack alone — its
+ * 8,318 places — is a tenth of a second of the engine to run (measured on
+ * an emulator), which no reader of another authority should wait for.
+ */
+const waiting = new Map<Authority, { raw: string; held: Held }>();
 const listeners = new Set<() => void>();
 const changed = () => listeners.forEach(l => l());
 
@@ -130,7 +141,100 @@ export function onMethodPacksChange(listener: () => void): () => void {
  * this build was made with. Only ever a HIGHER revision than the build's.
  */
 export function packFor(authority: string): MethodPack | null {
-  return (isKnown(authority) && inUse.get(authority)) || null;
+  if (!isKnown(authority)) return null;
+  return inUse.get(authority) ?? (waiting.has(authority) ? run(authority) : null);
+}
+
+/**
+ * What this device holds for an authority, without running it: the
+ * revision, which file, and whether it named a second list when taken.
+ * Null: nothing held — the build's method computes.
+ */
+export function packHeld(authority: string): { revision: number; sha256: string; extra: boolean } | null {
+  if (!isKnown(authority)) return null;
+  const w = waiting.get(authority);
+  if (w) return { revision: w.held.revision, sha256: w.held.sha256, extra: w.held.extra === true };
+  const pack = inUse.get(authority);
+  const held = pack && heldNow.get(authority);
+  return pack && held ? { revision: pack.revision, sha256: held.sha256, extra: held.extra === true } : null;
+}
+/** What `state.held` says of the packs in `inUse`, kept beside them for `packHeld`. */
+const heldNow = new Map<Authority, Held>();
+
+/**
+ * Run a pack held since before this start, now that its authority is asked
+ * for. In the middle of computing a day, so nothing here waits: the mark
+ * that a pack's code is running is written before it runs (the app's store
+ * writes at once on a phone — `appStorage.ts`), and what follows a failure
+ * is left to finish by itself, the build's method computing meanwhile.
+ */
+function run(a: Authority): MethodPack | null {
+  const w = waiting.get(a);
+  if (!w) return null;
+  waiting.delete(a);
+  const { raw, held } = w;
+  let stored: Stored | null = null;
+  try {
+    stored = JSON.parse(raw) as Stored | null;
+  } catch {
+    stored = null;
+  }
+  // What is kept is not the pack held (lost, or damaged where it lies): gone, with nothing held against the pack itself.
+  if (!stored || stored.sha256 !== held.sha256 || stored.revision !== held.revision || typeof stored.source !== 'string') {
+    void settle(a, held.sha256, s => drop(s, a)).then(changed);
+    return null;
+  }
+  void AsyncStorage.setItem(LOADING_KEY, `${a}:${held.sha256}`).catch(() => {});
+  let pack: MethodPack | null = null;
+  let why: string | null = null;
+  let tested = false;
+  try {
+    pack = evaluatePack(stored.source, stored.global);
+    why = !pack ? 'it could not be run' : pack.authority !== a || pack.revision !== held.revision ? 'it is not the pack it was stored as' : null;
+    // Tested on another engine than this one: tested again before it computes anything.
+    if (!why && pack && held.testedOn !== engineId()) {
+      why = selfTest(pack, stored.vectors, { authority: a, revision: held.revision, cases: countCases(stored.vectors) });
+      tested = !why;
+    }
+  } catch {
+    why = 'it could not be run';
+  }
+  void AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
+  if (why || !pack) {
+    // …and whoever computes with packs is told, once it is written down: this one is gone.
+    void settle(a, held.sha256, s => drop(s, a, why ?? 'it could not be run')).then(changed);
+    return null;
+  }
+  inUse.set(a, pack);
+  heldNow.set(a, held);
+  if (tested) {
+    const engine = engineId();
+    void settle(a, held.sha256, s => {
+      s.held[a] = { ...s.held[a]!, testedOn: engine };
+    });
+  }
+  return pack;
+}
+
+/** Write down what running a held pack came to — if it is still the pack held. */
+function settle(a: Authority, sha256: string, change: (state: State) => void | Promise<void>): Promise<void> {
+  // One after another, and after them whatever drops every pack (`dropAllMethodPacks`).
+  settling = settling.then(async () => {
+    try {
+      const state = await readState();
+      if (state.held[a]?.sha256 !== sha256) return;
+      await change(state);
+      await writeState(state);
+    } catch (e) {
+      quiet('providers/methodPacks', e);
+    }
+  });
+  return settling;
+}
+let settling: Promise<void> = Promise.resolve();
+/** What running a held pack came to has been written down (tests; and before every pack is dropped). */
+export function methodPacksSettled(): Promise<void> {
+  return settling;
 }
 
 /**
@@ -283,7 +387,9 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
   delete state.held[a];
   // What the index offers is to be looked at again (a pack lost from storage is fetched again).
   delete state.settled;
-  const was = inUse.delete(a);
+  const ran = inUse.delete(a);
+  const was = waiting.delete(a) || ran;
+  heldNow.delete(a);
   await AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {});
   if (was) changed();
 }
@@ -291,9 +397,10 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
 let hydration: Promise<void> | null = null;
 
 /**
- * Bring the packs this device has taken back into use. Once a start, off
- * the first frame: until it has run, `packFor` is null and the built-in
- * methods compute.
+ * Bring the packs this device has taken back within reach. Once a start,
+ * off the first frame: until it has run, `packFor` is null and the built-in
+ * methods compute. No pack's code is run here — each is read from storage
+ * and waits (`waiting`) for the first time asked of its authority.
  */
 export function hydrateMethodPacks(): Promise<void> {
   hydration ??= (async () => {
@@ -324,7 +431,6 @@ export function hydrateMethodPacks(): Promise<void> {
       dirty = true;
       await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     }
-    const engine = engineId();
     for (const a of KNOWN) {
       const held = state.held[a];
       if (!held) continue;
@@ -334,38 +440,19 @@ export function hydrateMethodPacks(): Promise<void> {
         dirty = true;
         continue;
       }
-      let stored: Stored | null = null;
-      try {
-        stored = JSON.parse((await AsyncStorage.getItem(PACK_KEY(a))) ?? 'null') as Stored | null;
-      } catch {
-        stored = null;
-      }
-      if (!stored || stored.sha256 !== held.sha256 || stored.revision !== held.revision) {
+      // As it is kept, unread: a megabyte of code inside a line of JSON is
+      // not parsed at a start that may never ask for it.
+      const raw = await AsyncStorage.getItem(PACK_KEY(a)).catch(() => null);
+      if (!raw) {
         await drop(state, a);
         dirty = true;
         continue;
       }
-      await AsyncStorage.setItem(LOADING_KEY, `${a}:${held.sha256}`);
-      const pack = evaluatePack(stored.source, stored.global);
-      let why = !pack ? 'it could not be run' : pack.authority !== a || pack.revision !== held.revision ? 'it is not the pack it was stored as' : null;
-      // Tested on another engine than this one: tested again before it computes anything.
-      if (!why && pack && held.testedOn !== engine) {
-        why = selfTest(pack, stored.vectors, { authority: a, revision: held.revision, cases: countCases(stored.vectors) });
-        if (!why) {
-          held.testedOn = engine;
-          dirty = true;
-        }
-      }
-      await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
-      if (why || !pack) {
-        await drop(state, a, why ?? 'it could not be run');
-        dirty = true;
-        continue;
-      }
-      inUse.set(a, pack);
+      // Held, and not run yet: run when its authority is first asked for (`packFor`).
+      waiting.set(a, { raw, held });
     }
     if (dirty) await writeState(state).catch(() => {});
-    if (inUse.size) changed();
+    if (inUse.size || waiting.size) changed();
   })().catch(e => quiet('providers/methodPacks', e));
   return hydration;
 }
@@ -379,11 +466,14 @@ export async function dropAllMethodPacks(): Promise<void> {
   // A round in flight may be about to take one: after it, so that nothing it takes outlives this.
   await round?.catch(() => {});
   await hydration?.catch(() => {});
+  await settling;
   const state = await readState();
   const held = KNOWN.filter(a => state.held[a]);
-  if (!held.length && !inUse.size) return;
-  const had = inUse.size > 0;
+  if (!held.length && !inUse.size && !waiting.size) return;
+  const had = inUse.size > 0 || waiting.size > 0;
   inUse.clear();
+  waiting.clear();
+  heldNow.clear();
   for (const a of held) delete state.held[a];
   delete state.settled;
   await Promise.all(held.map(a => AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {})));
@@ -469,6 +559,8 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
   } catch {
     sig = null;
   }
+  // After what running a held pack came to has been written down: a pack just found gone is to be fetched again.
+  await settling;
   const state = await readState();
   const named = (sig as { serial?: unknown } | null)?.serial;
   if (typeof named === 'number') {
@@ -551,9 +643,11 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
     }
     const stored: Stored = { revision: e.revision, sha256: e.sha256, global: index.global, source, vectors };
     await AsyncStorage.setItem(PACK_KEY(a), JSON.stringify(stored));
-    state.held[a] = { revision: e.revision, sha256: e.sha256, testedOn: engine };
+    state.held[a] = { revision: e.revision, sha256: e.sha256, testedOn: engine, ...(packNeedsExtraList(pack) ? { extra: true } : {}) };
     if (state.strikes) delete state.strikes[e.sha256];
+    waiting.delete(a);
     inUse.set(a, pack);
+    heldNow.set(a, state.held[a]!);
     taken.push(a);
   }
   state.serial = index.serial;
@@ -570,6 +664,9 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
 /** Tests. */
 export function _resetMethodPacksForTests(): void {
   inUse.clear();
+  waiting.clear();
+  heldNow.clear();
+  settling = Promise.resolve();
   hydration = null;
   round = null;
   runsCode = undefined;

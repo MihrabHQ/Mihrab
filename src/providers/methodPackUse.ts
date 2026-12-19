@@ -18,11 +18,11 @@
  *      yes on one phone is never a yes on another.
  *   2. THE AUTHORITY IS ONE A PACK CAN STAND IN FOR (`PACK_ASR`): one
  *      whose times here are its method at a listed place's point, then its
- *      correction list. `__tests__/methodPackEquivalence.test.ts` holds
- *      each of them to that — the pack of this build's own revision
- *      against the build's method, through the app's own source, at every
- *      place it lists — and an authority is on the list only at no
- *      difference at all.
+ *      correction list — every authority the app computes by its own
+ *      method. `__tests__/methodPackEquivalence.test.ts` holds each of them
+ *      to that — the pack of this build's own revision against the build's
+ *      method, through the app's own source, at every place it lists — and
+ *      an authority is on the list only at no difference at all.
  *   3. THE PACK'S OWN CORRECTION LIST IS HERE. A list belongs to one
  *      revision: its entries are the minutes that revision's method misses
  *      by. The list for the pack's revision is taken from the feed, held
@@ -32,24 +32,38 @@
  *      computes meanwhile — the build's method with the build's list, or
  *      the pack of the revision before with its own — is a known quantity
  *      that a half-arrived revision must not displace.
+ *      Where the timetable prints a second Asr (Wifaqul Ulama's Shafi'i,
+ *      the ACJU's Hanafi) the pack says so (`extraColumns`), and that Asr's
+ *      own list, of the same revision, is part of this: without both the
+ *      pack is not fetched, and does not compute.
  *   4. THE POINT IS ONE OF THE PACK'S PLACES. A pack computes at the
  *      places it lists. A reader's own spot between them is the build's
  *      method, as before.
  *
- * ── WHAT IS LEFT OUT, AND WHY ─────────────────────────────────────────
+ * ── WHAT A PACK CARRIES BEYOND "THE METHOD AT A POINT" ───────────────
  *
- * Authorities the app computes with more than "the method at a point, then
- * the list" keep the build's method until a pack can carry the rest:
+ * Nine authorities need more than that, and each has it from the pack or
+ * keeps it here, where it is no part of the method:
  *
  *   • Sweden, Diyanet and IGGÖ — one method under three lists, computed
- *     along their own path (`diyanetMethod.ts`), districts with a point
- *     per prayer;
+ *     along their own path (`diyanetMethod.ts`). The pack's places carry
+ *     the districts' point per prayer and Isha's angle; the path asks the
+ *     pack of the list the place is on, and writes the day on the place's
+ *     clock as it always has. The pack walks the method's summer rules on
+ *     the clock its place's table is printed in; the build, where it does
+ *     not know a far place's zone, on the phone's — for a reader who is at
+ *     the place the two are one clock.
  *   • Bulgaria, the Maldives and Sri Lanka — a table printed again every
- *     year: which year's list stands for the others is the method's own
- *     knowledge (`REPEATS`), and a pack does not say it;
- *   • Wifaqul Ulama and Sri Lanka — a second Asr with a list of its own;
- *   • Iran — times beyond the six, computed beside them;
- *   • Jamia Banuri Town — its Dhuhr is moved after the method.
+ *     year. Which year's entries stand for the others, and whether by the
+ *     day of the year or the month and day, is the pack's to say
+ *     (`repeats`), since a list is written for one revision's year.
+ *   • Wifaqul Ulama and Sri Lanka — a second Asr with a list of its own
+ *     (3, above).
+ *   • Iran — the sheets' sunset and midnight are no times the app shows;
+ *     its six are the method at a capital's point and the list.
+ *   • Jamia Banuri Town — its page prints the zenith and no Dhuhr; the
+ *     minute after it is the app's Dhuhr, added here to the pack's zenith
+ *     as to the build's (`localAdhan.ts`).
  */
 import AsyncStorage from '../storage/appStorage';
 import { METHODS_CORRECTIONS_BASE_URL } from '../config/datasets';
@@ -66,20 +80,22 @@ import {
   methodPacksToBringBack,
   onMethodPacksChange,
   packFor,
+  packHeld,
   refreshMethodPacks,
   type RefreshOptions,
   type RefreshResult,
 } from './methodPacks';
 import {
-  packPointKey,
+  packPlaces,
   packUse,
   setPackUse,
   type MethodPack,
   type PackList,
-  type PackPlace,
+  type PackReady,
   type PackUse,
 } from './methodPackCompute';
-export { packInstants, packListInUse, packRevisionInUse, packUseKey, type PackInstants } from './methodPackCompute';
+export { packInstants, packListInUse, packRepeatsInUse, packRevisionInUse, packUseKey, type PackInstants } from './methodPackCompute';
+import { packNeedsExtraList } from './methodPackCompute';
 import {
   indexCorrections,
   isCorrections,
@@ -115,6 +131,18 @@ export const PACK_ASR: Partial<Record<CorrectionAuthority, 'school' | 'printed'>
   norway: 'printed',
   oman: 'school',
   mjc: 'school',
+  // One method under three lists, computed along their own path (`diyanetMethod.ts`).
+  sweden: 'school',
+  diyanet: 'school',
+  iggo: 'school',
+  // A table printed again every year: the pack says which year's entries stand for the others.
+  bulgaria: 'school',
+  maldives: 'school',
+  // A second Asr with a list of its own, which a pack computes only with.
+  srilanka: 'school',
+  wifaq: 'school',
+  tehran: 'school',
+  banuri: 'school',
 };
 const CAPABLE = Object.keys(PACK_ASR) as CorrectionAuthority[];
 const isCapable = (a: string): a is CorrectionAuthority => Object.prototype.hasOwnProperty.call(PACK_ASR, a);
@@ -130,8 +158,10 @@ type Use = PackUse;
 /** null: not read yet — nothing is allowed, and nothing is dropped. */
 let allowed: boolean | null = null;
 const lists = new Map<CorrectionAuthority, List>();
-/** Lists fetched in the round under way, for packs it may take; kept (`lists`, storage) only for a pack it did take. */
-const incoming = new Map<CorrectionAuthority, List & { raw: Corrections }>();
+/** The second Asr's lists, for the packs whose timetable prints one (`packNeedsExtraList`): by the same rules as `lists`. */
+const extras = new Map<CorrectionAuthority, List>();
+/** Lists fetched in the round under way, for packs it may take; kept (`lists`, `extras`, storage) only for a pack it did take. */
+const incoming = new Map<CorrectionAuthority, List & { raw: Corrections; extra?: List & { raw: Corrections } }>();
 const listeners = new Set<() => void>();
 /** Counts the changes to what computes. */
 let generation = 0;
@@ -142,7 +172,20 @@ export function onMethodPackUseChange(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-const pointKey = packPointKey;
+/**
+ * The pack of an authority, run at the first time asked of it and kept: null,
+ * for good, if it cannot be run, is not the revision held, or names a second
+ * list this use does not have.
+ */
+function readyOnce(a: CorrectionAuthority, revision: number, hasExtra: boolean): () => PackReady | null {
+  let ready: PackReady | null | undefined;
+  return () => {
+    if (ready !== undefined) return ready;
+    const pack = packFor(a);
+    ready = !pack || pack.revision !== revision || (packNeedsExtraList(pack) && !hasExtra) ? null : { pack, places: packPlaces(pack) };
+    return ready;
+  };
+}
 
 /** Work out again what computes; tell the listeners when it is not what it was. */
 function rebuild(): void {
@@ -150,23 +193,23 @@ function rebuild(): void {
   const next = new Map<CorrectionAuthority, Use>();
   if (allowed === true) {
     for (const a of CAPABLE) {
-      const pack = packFor(a);
-      if (!pack) continue;
+      // What is held, without running it: a pack is run when its authority's times are first asked for.
+      const held = packHeld(a);
+      if (!held) continue;
       // The list of the pack's revision: the one in force, or the one fetched
       // for a pack this round is taking (`incoming`), so that a pack replacing
       // an older one computes from the moment it is taken.
-      const list = [lists.get(a), incoming.get(a)].find(l => l?.revision === pack.revision);
+      const list = [lists.get(a), incoming.get(a)].find(l => l?.revision === held.revision);
       if (!list) continue;
+      // A timetable with a second Asr: that Asr's list too, or the build's method computes.
+      const extra = held.extra ? [extras.get(a), incoming.get(a)?.extra].find(l => l?.revision === held.revision) : undefined;
+      if (held.extra && !extra) continue;
       const was = active.get(a);
-      if (was && was.pack === pack && was.list === list) {
+      if (was && was.sha256 === held.sha256 && was.revision === held.revision && was.list === list && was.extra === extra) {
         next.set(a, was);
         continue;
       }
-      const places = new Map<string, PackPlace>();
-      for (const p of pack.places) {
-        if (p && typeof p.lat === 'number' && typeof p.lon === 'number') places.set(pointKey(p.lat, p.lon), p);
-      }
-      next.set(a, { pack, asr: PACK_ASR[a]!, places, list });
+      next.set(a, { revision: held.revision, sha256: held.sha256, asr: PACK_ASR[a]!, list, ...(extra ? { extra } : {}), ready: readyOnce(a, held.revision, !!extra) });
     }
   }
   const same = next.size === active.size && [...next].every(([a, u]) => active.get(a) === u);
@@ -224,15 +267,16 @@ async function load(): Promise<void> {
 async function loadPacksAndLists(): Promise<void> {
   await hydrateMethodPacks();
   for (const a of CAPABLE) {
-    const pack = packFor(a);
+    const pack = packHeld(a);
     if (!pack) continue;
     try {
       const raw = await AsyncStorage.getItem(LIST_KEY(a));
       if (!raw) continue;
-      const { revision, list } = JSON.parse(raw) as { revision?: number; list?: Corrections };
+      const { revision, list, extra } = JSON.parse(raw) as { revision?: number; list?: Corrections; extra?: Corrections };
       // A list for another revision, or one that is not a list, is no list: the build's method computes.
       if (revision !== pack.revision || !isCorrections(list)) continue;
-      lists.set(a, { revision, summary: summarize(list), index: indexCorrections(list) });
+      lists.set(a, { revision: pack.revision, summary: summarize(list), index: indexCorrections(list) });
+      if (isCorrections(extra)) extras.set(a, { revision: pack.revision, summary: summarize(extra), index: indexCorrections(extra) });
     } catch (e) {
       quiet('providers/methodPackUse', e);
     }
@@ -267,6 +311,7 @@ async function switchTo(next: boolean): Promise<void> {
     // (`dropAllMethodPacks` waits for it, and the round, finding the answer
     // changed, keeps nothing more).
     lists.clear();
+    extras.clear();
     incoming.clear();
     rebuild();
     await dropAllMethodPacks();
@@ -276,7 +321,13 @@ async function switchTo(next: boolean): Promise<void> {
 }
 
 /** What certification.json says of an authority, as far as a pack's list needs it. */
-export type PackListEntry = { certified: boolean; revision?: number; corrections?: CorrectionsSummary };
+export type PackListEntry = {
+  certified: boolean;
+  revision?: number;
+  corrections?: CorrectionsSummary;
+  /** The second Asr's list, where the timetable prints one: certified with the same revision. */
+  extra?: { certified: boolean; corrections?: CorrectionsSummary };
+};
 
 const sameSummary = (a: CorrectionsSummary, b: CorrectionsSummary) => a.from === b.from && a.to === b.to && a.entries === b.entries;
 const headers = { headers: { 'User-Agent': httpUserAgent('Islamic prayer app; methods') } };
@@ -290,7 +341,7 @@ async function fetchList(authority: string): Promise<unknown> {
 export type PackUseRefreshOptions = {
   /** The round with the packs' feed, given what to ask before a pack is taken (tests). */
   refreshPacks?: (wanted: NonNullable<RefreshOptions['wanted']>) => Promise<RefreshResult>;
-  /** An authority's correction list from the feed, or null (tests). */
+  /** An authority's correction list from the feed — `<authority>.extra` for its second Asr's — or null (tests). */
   fetchList?: (authority: string) => Promise<unknown>;
 };
 
@@ -308,17 +359,21 @@ export async function refreshMethodPackUse(
     await hydrateMethodPackUse();
     if (!methodPacksAllowed()) return false;
     const before = generation;
-    const listFor = async (a: CorrectionAuthority, e: PackListEntry): Promise<Corrections | null> => {
+    const fileFor = async (name: string, named: CorrectionsSummary | undefined): Promise<Corrections | null> => {
       let list: unknown;
       try {
-        list = await (opts.fetchList ?? fetchList)(a);
+        list = await (opts.fetchList ?? fetchList)(name);
       } catch {
         // A download cut short is this list missed, not the round.
         return null;
       }
       // The file must be the list the certification names, or it is not taken.
-      return e.corrections && isCorrections(list) && sameSummary(summarize(list), e.corrections) ? list : null;
+      return named && isCorrections(list) && sameSummary(summarize(list), named) ? list : null;
     };
+    const listFor = (a: CorrectionAuthority, e: PackListEntry) => fileFor(a, e.corrections);
+    /** The second Asr's list the certification names for an authority, if it names one. */
+    const extraNamed = (e: PackListEntry | undefined) => (e?.extra?.certified && e.extra.corrections ? e.extra.corrections : undefined);
+    const extraFor = (a: CorrectionAuthority, e: PackListEntry) => fileFor(`${a}.extra`, extraNamed(e));
     /**
      * Is a pack the index offers to be taken? Only for an authority a pack
      * stands in for, and only once the correction list of its revision is in
@@ -328,13 +383,42 @@ export async function refreshMethodPackUse(
     const wanted = async (authority: string, revision: number): Promise<'yes' | 'no' | 'later'> => {
       if (!isCapable(authority)) return 'no';
       if (allowed !== true) return 'later';
-      if (lists.get(authority)?.revision === revision) return 'yes';
       const e = entry(authority);
+      // Where the certification names a second Asr's list, the pack is taken only with that one too.
+      const second = extraNamed(e);
+      if (lists.get(authority)?.revision === revision && (!second || extras.get(authority)?.revision === revision)) return 'yes';
       if (!e?.certified || e.revision !== revision || !e.corrections) return 'later';
       const list = await listFor(authority, e);
       if (!list || allowed !== true) return 'later';
-      incoming.set(authority, { revision, summary: e.corrections, index: indexCorrections(list), raw: list });
+      const extra = second ? await extraFor(authority, e) : null;
+      if (second && (!extra || allowed !== true)) return 'later';
+      incoming.set(authority, {
+        revision,
+        summary: e.corrections,
+        index: indexCorrections(list),
+        raw: list,
+        ...(second && extra ? { extra: { revision, summary: second, index: indexCorrections(extra), raw: extra } } : {}),
+      });
       return 'yes';
+    };
+    /** The lists as fetched this round, to be written beside what storage already holds of the same revision. */
+    const raws = new Map<CorrectionAuthority, { list?: Corrections; extra?: Corrections }>();
+    const keep = async (a: CorrectionAuthority, revision: number): Promise<void> => {
+      try {
+        const fresh = raws.get(a) ?? {};
+        let stored: { revision?: number; list?: Corrections; extra?: Corrections } = {};
+        if (!fresh.list || !fresh.extra) {
+          const raw = await AsyncStorage.getItem(LIST_KEY(a));
+          const parsed = raw ? (JSON.parse(raw) as typeof stored) : {};
+          if (parsed.revision === revision) stored = parsed;
+        }
+        const list = fresh.list ?? stored.list;
+        const extra = fresh.extra ?? stored.extra;
+        if (!list) return;
+        await AsyncStorage.setItem(LIST_KEY(a), JSON.stringify({ revision, list, ...(extra && extras.get(a)?.revision === revision ? { extra } : {}) }));
+      } catch (err) {
+        quiet('providers/methodPackUse', err);
+      }
     };
     incoming.clear();
     try {
@@ -343,25 +427,45 @@ export async function refreshMethodPackUse(
       if (allowed !== true) return generation !== before;
       // The list of a pack the round took is now the list in force, and kept.
       for (const [a, l] of incoming) {
-        if (packFor(a)?.revision !== l.revision) continue;
+        if (packHeld(a)?.revision !== l.revision) continue;
         lists.set(a, { revision: l.revision, summary: l.summary, index: l.index });
-        await AsyncStorage.setItem(LIST_KEY(a), JSON.stringify({ revision: l.revision, list: l.raw })).catch(err => quiet('providers/methodPackUse', err));
+        if (l.extra) extras.set(a, { revision: l.revision, summary: l.extra.summary, index: l.extra.index });
+        else extras.delete(a);
+        raws.set(a, { list: l.raw, extra: l.extra?.raw });
+        await keep(a, l.revision);
       }
     } finally {
       incoming.clear();
     }
     // A renewed list for a pack already held: the same revision, more days.
     for (const a of CAPABLE) {
-      const pack = packFor(a);
+      const pack = packHeld(a);
       if (!pack) continue;
       const e = entry(a);
       if (!e?.certified || e.revision !== pack.revision || !e.corrections) continue;
       const now = lists.get(a);
-      if (now && now.revision === pack.revision && (sameSummary(now.summary, e.corrections) || e.corrections.to < now.summary.to)) continue;
-      const list = await listFor(a, e);
-      if (!list || allowed !== true) continue;
-      lists.set(a, { revision: pack.revision, summary: e.corrections, index: indexCorrections(list) });
-      await AsyncStorage.setItem(LIST_KEY(a), JSON.stringify({ revision: pack.revision, list })).catch(err => quiet('providers/methodPackUse', err));
+      const settled = (have: List | undefined, named: CorrectionsSummary) =>
+        !!have && have.revision === pack.revision && (sameSummary(have.summary, named) || named.to < have.summary.to);
+      let touched = false;
+      if (!settled(now, e.corrections)) {
+        const list = await listFor(a, e);
+        if (list && allowed === true) {
+          lists.set(a, { revision: pack.revision, summary: e.corrections, index: indexCorrections(list) });
+          raws.set(a, { ...raws.get(a), list });
+          touched = true;
+        }
+      }
+      // The second Asr's list, the same way.
+      const second = extraNamed(e);
+      if (second && !settled(extras.get(a), second)) {
+        const extra = await extraFor(a, e);
+        if (extra && allowed === true) {
+          extras.set(a, { revision: pack.revision, summary: second, index: indexCorrections(extra) });
+          raws.set(a, { ...raws.get(a), extra });
+          touched = true;
+        }
+      }
+      if (touched) await keep(a, pack.revision);
     }
     rebuild();
     return generation !== before;
@@ -372,15 +476,16 @@ export async function refreshMethodPackUse(
 }
 
 /** Tests: a pack and its list put straight into use, as if taken and allowed. */
-export function _usePackForTests(authority: CorrectionAuthority, pack: MethodPack, list: Corrections): void {
+export function _usePackForTests(authority: CorrectionAuthority, pack: MethodPack, list: Corrections, extra?: Corrections): void {
   allowed = true;
-  const places = new Map<string, PackPlace>();
-  for (const p of pack.places) places.set(pointKey(p.lat, p.lon), p);
+  const ready = { pack, places: packPlaces(pack) };
   setPackUse(new Map(packUse()).set(authority, {
-    pack,
+    revision: pack.revision,
+    sha256: '',
     asr: PACK_ASR[authority] ?? 'school',
-    places,
     list: { revision: pack.revision, summary: summarize(list), index: indexCorrections(list) },
+    ...(extra ? { extra: { revision: pack.revision, summary: summarize(extra), index: indexCorrections(extra) } } : {}),
+    ready: () => ready,
   }));
 }
 
@@ -388,6 +493,7 @@ export function _usePackForTests(authority: CorrectionAuthority, pack: MethodPac
 export function _resetMethodPackUseForTests(): void {
   allowed = null;
   lists.clear();
+  extras.clear();
   incoming.clear();
   switching = Promise.resolve();
   setPackUse(new Map());

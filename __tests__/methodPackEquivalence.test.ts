@@ -13,7 +13,10 @@
  *
  *   MIHRAB_PACKS_DIR=../mihrab-methods/packs npx jest __tests__/methodPackEquivalence.test.ts
  *
- * (`MIHRAB_PACKS_ONLY=norway,saudi` for some of them.) Skipped otherwise.
+ * (`MIHRAB_PACKS_ONLY=norway,saudi` for some of them; `MIHRAB_PACKS_SHARD=3/8`
+ * for the fourth eighth of each one's places — Diyanet lists more than eight
+ * thousand, hours of computing in one process, so its eight shards are run
+ * side by side.) Skipped otherwise.
  * Run it before an authority is added to `PACK_ASR`, after a change to how
  * a source finds its place or to `localAdhan.ts`'s branches, and when the
  * app takes a new revision of a method.
@@ -27,12 +30,13 @@ import * as compute from '../src/providers/methodPackCompute';
 import { METHOD_REVISION } from '../src/providers/methodRevisions';
 import type { CorrectionAuthority, Corrections } from '../src/providers/swedenCorrections';
 import type { PrayerDataProviderId } from '../src/settings/types';
+import { notePlaceZone } from '../src/providers/placeZone';
 
 const DIR = process.env.MIHRAB_PACKS_DIR ? path.resolve(process.env.MIHRAB_PACKS_DIR) : '';
 const have = DIR !== '' && fs.existsSync(path.join(DIR, 'index.json'));
 
-/** The app's source for each authority's own places. */
-const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId>> = {
+/** The app's source for each authority's own places — and a second one, where another source serves the same places. */
+const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId | readonly PrayerDataProviderId[]>> = {
   morocco: 'habous',
   algeria: 'marw',
   indonesia: 'kemenag',
@@ -51,6 +55,16 @@ const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId>> = {
   norway: 'norway',
   oman: 'oman',
   mjc: 'mjc',
+  // Islamiska Förbundet's cities are also Diyanet's places, on Sweden's list
+  sweden: ['islamiska_forbundet', 'diyanet'],
+  diyanet: 'diyanet',
+  iggo: 'iggo',
+  bulgaria: 'grandmufti',
+  maldives: 'maldives',
+  srilanka: 'srilanka',
+  wifaq: 'wifaq',
+  tehran: 'tehran',
+  banuri: 'banuri',
 };
 
 /** The ids a reader can pick as a calculation method, for the authorities that have one (AlAdhan's numbers). */
@@ -60,9 +74,11 @@ const BY_HAND: Partial<Record<CorrectionAuthority, number>> = { morocco: 21, alg
  * Places an authority lists that the app gives no reader: nobody stands where they are served
  * from. Named here so that a place newly out of reach is a failure, not a shorter comparison.
  */
-const NO_READER: Partial<Record<CorrectionAuthority, string[]>> = {
+const NO_READER: Partial<Record<CorrectionAuthority | `${CorrectionAuthority}:${PrayerDataProviderId}`, string[]>> = {
   // two islands the app's outline of the Emirates leaves out
   uae: ['Greater and Lesser Tunb', 'Abu Musa'],
+  // Islamiska Förbundet's Torsby is at a point Diyanet's own list has no place at: Diyanet's reader there is not on it
+  'sweden:diyanet': ['Torsby'],
 };
 
 /** Every 11th day of 2026–2028, and the days about a leap day and the clock changes. */
@@ -91,9 +107,10 @@ function dates(): Date[] {
     expect(Object.keys(use.PACK_ASR).sort()).toEqual(Object.keys(SOURCE).sort());
   });
 
-  for (const a of Object.keys(use.PACK_ASR) as CorrectionAuthority[]) {
+  const shard = /^(\d+)\/(\d+)$/.exec(process.env.MIHRAB_PACKS_SHARD ?? '');
+  for (const [a, provider] of (Object.keys(use.PACK_ASR) as CorrectionAuthority[]).flatMap(x => [SOURCE[x]!].flat().map(p => [x, p] as const))) {
     if (only && !only.includes(a)) continue;
-    it(`${a}`, async () => {
+    it(`${a}, as ${provider} serves it`, async () => {
       const e = index!.packs[a];
       expect(e).toBeDefined();
       // A pack of another revision than this build's is not this comparison (the app is behind, or ahead).
@@ -104,7 +121,8 @@ function dates(): Date[] {
       const pack = evaluatePack(fs.readFileSync(path.join(DIR, e.pack), 'utf8'), index!.global) as MethodPack;
       expect(pack?.authority).toBe(a);
       const list = require(`../src/providers/data/${a}Corrections.json`) as Corrections;
-      const provider = SOURCE[a]!;
+      // The second Asr's list, for the two whose timetable prints one.
+      const extra = compute.packNeedsExtraList(pack) ? (require(`../src/providers/data/${a}ExtraCorrections.json`) as Corrections) : undefined;
       const days = dates();
       const served = jest.spyOn(compute, 'packInstants');
       const ask = (at: { latitude: number; longitude: number }, date: Date, school: number) =>
@@ -124,7 +142,7 @@ function dates(): Date[] {
        * nearest spot around it that is.
        */
       const readerFor = async (place: { lat: number; lon: number }): Promise<{ latitude: number; longitude: number } | null> => {
-        use._usePackForTests(a, pack, list);
+        use._usePackForTests(a, pack, list, extra);
         for (const r of [0, 0.03, 0.08, 0.15, 0.3]) {
           for (const [dy, dx] of r === 0 ? [[0, 0]] : [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [r, -r], [-r, r], [-r, -r]]) {
             const at = { latitude: place.lat + dy, longitude: place.lon + dx };
@@ -140,7 +158,14 @@ function dates(): Date[] {
       let viaPack = 0;
       const unreached = new Set<string>();
       const examples: string[] = [];
-      for (const place of pack.places) {
+      const places = shard ? pack.places.filter((_, i) => i % Number(shard[2]) === Number(shard[1])) : pack.places;
+      for (const place of places) {
+        // Diyanet's method walks its summer rules on the clock the day is kept in, and a place's
+        // table is printed on the place's own. Where the app does not know a far place's zone it
+        // keeps the phone's (`placeZone.ts`): this machine's, here, for a table of Kazakhstan's.
+        // That is the build's approximation and no part of the method, so the comparison is made
+        // as for a reader whose place's zone is known — the one the pack lists the place in.
+        if (a === 'diyanet' && typeof place.tz === 'string') notePlaceZone(place.lat, place.lon, place.tz);
         const at = await readerFor(place);
         if (!at) {
           unreached.add(String(place.name ?? place.id));
@@ -150,7 +175,7 @@ function dates(): Date[] {
           for (const date of days) {
             use._resetMethodPackUseForTests();
             const built = await ask(at, date, school);
-            use._usePackForTests(a, pack, list);
+            use._usePackForTests(a, pack, list, extra);
             served.mockClear();
             const packed = await ask(at, date, school);
             compared += 1;
@@ -176,7 +201,7 @@ function dates(): Date[] {
                 const run = () => fetchPrayerTimesUnified(q).then(r => JSON.stringify(r.timings), err => `error: ${String(err?.message ?? err)}`);
                 use._resetMethodPackUseForTests();
                 const built = await run();
-                use._usePackForTests(a, pack, list);
+                use._usePackForTests(a, pack, list, extra);
                 const packed = await run();
                 handCompared += 1;
                 if (built !== packed) {
@@ -190,10 +215,10 @@ function dates(): Date[] {
       }
       served.mockRestore();
       if (examples.length) console.warn(`${a}:\n${examples.join('\n')}`);
-      console.warn(`${a}: ${pack.places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
+      console.warn(`${a} (${provider}${shard ? `, shard ${shard[0]}` : ''}): ${places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
       expect(differ).toBe(0);
       // Not an empty comparison: a reader at every listed place is answered, and by the pack on every day.
-      expect([...unreached].sort()).toEqual([...(NO_READER[a] ?? [])].sort());
+      expect([...unreached].sort()).toEqual((shard ? [...unreached] : [...(NO_READER[`${a}:${provider}`] ?? NO_READER[a] ?? [])]).sort());
       expect(viaPack).toBe(compared);
     }, 1_800_000);
   }

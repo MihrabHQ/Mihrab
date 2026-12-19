@@ -32,6 +32,7 @@ import { computeImsak, DEFAULT_IMSAK_OFFSET_MINUTES } from './imsak';
 import { diyanetUsesCongressIsha } from './diyanetRegion';
 import { diyanetCorrection, iggoCorrection, swedenCorrection } from './swedenCorrections';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
+import { packInstants } from './methodPackCompute';
 
 /** Isha's depression in Diyanet's tables for the country a spot is in (`diyanetRegion.ts`). */
 export function diyanetIshaDeg(latitude: number, longitude: number): number {
@@ -223,6 +224,15 @@ export function diyanetInstants(latitude: number, longitude: number, date: Date,
   const clock = placeClock(place, y, m, d, dayOffset);
   let at: CongressInstants;
   let fix: Partial<Record<keyof Instants, number>> | undefined;
+  // A newer revision of the method, taken from the feed and in use for this
+  // place (`methodPackUse.ts`): its times on the printed minute, with the
+  // list of its revision. Null for nearly every call, and then all is as it was.
+  const viaPack = place ? packInstants(list === 'iggo' ? 'iggo' : place.list, place.lat, place.lon, y, m, d, school) : null;
+  if (viaPack) {
+    const out = {} as Instants;
+    for (const k of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) out[k] = onDaysClock(viaPack[k], date, place, longitude, zone);
+    return out;
+  }
   if (place) {
     at = place.years ? perPrayer(place, y, m, d, asrShadow, clock) : congressTimes(place.lat, place.lon, y, m, d, asrShadow, place.ishaDeg, clock);
     fix = (list === 'iggo' ? iggoCorrection : place.list === 'sweden' ? swedenCorrection : diyanetCorrection)(place.lat, place.lon, y, m, d);

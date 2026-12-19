@@ -39,7 +39,9 @@ import {
   evaluatePack,
   hydrateMethodPacks,
   onMethodPacksChange,
+  methodPacksSettled,
   packFor,
+  packHeld,
   parseIndex,
   refreshMethodPacks,
   selfTest,
@@ -381,6 +383,7 @@ describe('at the next start', () => {
       // passes again: kept, and marked as tested here
       await start();
       expect(packFor('tatarstan')).not.toBeNull();
+      await methodPacksSettled();
       expect(JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!).held.tatarstan.testedOn).toContain('another');
       // on yet another engine its stored answers no longer hold (here: they were altered)
       const key = 'methods.packs.v1.pack.tatarstan';
@@ -390,7 +393,11 @@ describe('at the next start', () => {
       await AsyncStorage.setItem(key, JSON.stringify({ ...stored, vectors: JSON.stringify(v) }));
       Object.defineProperty(Platform, 'Version', { configurable: true, get: () => 'a third' });
       await start();
+      // held, until it is asked for: then run, tested on this engine, and found wanting
+      expect(packHeld('tatarstan')).not.toBeNull();
       expect(packFor('tatarstan')).toBeNull();
+      await methodPacksSettled();
+      expect(packHeld('tatarstan')).toBeNull();
       expect(await AsyncStorage.getItem(key)).toBeNull();
     } finally {
       if (version) Object.defineProperty(Platform, 'Version', version);

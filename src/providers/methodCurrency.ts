@@ -58,6 +58,7 @@ import {
   hydrateMethodPackUse,
   onMethodPackUseChange,
   packListInUse,
+  packRepeatsInUse,
   packRevisionInUse,
   refreshMethodPackUse,
 } from './methodPackUse';
@@ -474,6 +475,8 @@ export function methodCurrency(
     const packList = packRevisionInUse(authority) === r.revision ? packListInUse(authority) : null;
     if (!packList) return { state: 'update' };
     if (!r.certified) return { state: 'checking' };
+    // A table printed again every year, by the pack's own word: its list is the table's minute every year after its first.
+    if (packRepeatsInUse(authority)) return day >= (repeatsFrom(authority) ?? packList.from) ? { state: 'current' } : { state: 'beyond', to: packList.to };
     return day > packList.to || day < packList.from ? { state: 'beyond', to: packList.to } : { state: 'current' };
   }
   if (r && !r.certified) return { state: 'checking' };

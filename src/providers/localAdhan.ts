@@ -514,7 +514,8 @@ export function computeLocalAdhanInstants(
   const packAuthority = PACK_AUTHORITY[methodId];
   if (packAuthority && (params.ownPlace === true || !BY_HAND_TOO.has(methodId))) {
     const viaPack = packInstants(packAuthority, params.latitude, params.longitude, y, m, day, params.school);
-    if (viaPack) return viaPack;
+    // Jamia Banuri Town's page prints the zenith and no Dhuhr: Dhuhr is the minute after it, as below.
+    if (viaPack) return methodId === BANURI_METHOD_ID ? { ...viaPack, dhuhr: new Date(viaPack.dhuhr.getTime() + 60_000) } : viaPack;
   }
   const calc = parametersForMethod(methodId);
   // Umm al-Qura holds Isha 120 minutes after Maghrib in Ramadan rather
@@ -962,6 +963,13 @@ const PACK_AUTHORITY: Readonly<Record<number, CorrectionAuthority>> = {
   [NORWAY_METHOD_ID]: 'norway',
   [OMAN_METHOD_ID]: 'oman',
   [MJC_METHOD_ID]: 'mjc',
+  [SWEDEN_METHOD_ID]: 'sweden',
+  [BULGARIA_METHOD_ID]: 'bulgaria',
+  [MALDIVES_METHOD_ID]: 'maldives',
+  [SRILANKA_METHOD_ID]: 'srilanka',
+  [WIFAQ_METHOD_ID]: 'wifaq',
+  [TEHRAN_INSTITUTE_METHOD_ID]: 'tehran',
+  [BANURI_METHOD_ID]: 'banuri',
 };
 type PrayerInstantKey =
   | 'fajr'
