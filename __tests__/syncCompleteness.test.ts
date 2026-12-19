@@ -166,6 +166,10 @@ const STAYS: Record<string, string> = {
   'clock.skew.v1': 'describes this phone — how far its clock was from the server’s, and when',
   'methods.corrections.v1.':
     'derived — a newer correction list for a method this build computes, re-downloadable',
+  'methods.packs.v1.state':
+    'describes this phone — which newer methods it took from the feed, and that each gave its own answers on this phone’s engine; another phone fetches and tests them itself',
+  'methods.packs.v1.loading': 'describes this phone — the pack it was loading when it last stopped',
+  'methods.packs.v1.pack.': 'derived — a newer revision of a method, re-downloadable, and used only where it was tested',
   my: 'not a store — the key "My location" has in settings.locationProviders',
   manual: 'not a store — the key an unsaved picked place has in settings.locationProviders',
   'home.methodNote.dismissed.v1': 'describes this phone — the calculation note last dismissed on its Today',

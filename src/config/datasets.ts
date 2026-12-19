@@ -129,3 +129,9 @@ export const METHODS_CERTIFICATION_URL =
 export const METHODS_CORRECTIONS_BASE_URL =
   'https://raw.githubusercontent.com/MihrabHQ/mihrab-methods/main/data/corrections';
 export const METHODS_CERTIFICATION_POLL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+// Method packs: each method as signed code, so a new revision can reach an
+// installed app (`providers/methodPacks`, mihrab-methods' docs/packs.md).
+// The same host and repository as the certification above.
+export const METHODS_PACKS_BASE_URL =
+  'https://raw.githubusercontent.com/MihrabHQ/mihrab-methods/main/packs';
