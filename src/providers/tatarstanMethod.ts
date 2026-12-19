@@ -18,7 +18,14 @@
  *     early August at these latitudes — the dawn is 121 minutes before the
  *     printed sunrise and Isha 90 minutes after the printed Maghrib; each
  *     follows its own twilight, the dawn the morning's and Isha the
- *     evening's.
+ *     evening's. Whether it reaches 18° is asked of the sun at its lowest:
+ *     its altitude at the lower transit, with the declination of that
+ *     moment — the midnight after the day's noon for Isha, the one before
+ *     it for the dawn (revision 2). Revision 1 asked whether the 18° hour
+ *     angle had a solution at the dusk's own moment; the two part only on a
+ *     day the sun grazes 18°, and the timetable went with the lowest sun:
+ *     Bugulma on 9 May 2027 printed Maghrib + 90 where revision 1 still
+ *     found a dusk, 0.0000005 inside the edge.
  *
  * The timetable also prints two times of the mosques, which are not
  * computed here: the morning prayer as it is read in the mosques, 91
@@ -26,7 +33,7 @@
  * fixed clock time (12:00 in most districts). The Dhuhr here is the zenith
  * column, the sun's transit.
  *
- * From MihrabHQ/mihrab-methods, revision 1.
+ * From MihrabHQ/mihrab-methods, revision 2.
  */
 import { meeusApparentSun, refractionFromApparent, refractionFromTrue } from './moroccoMethod';
 
@@ -72,6 +79,16 @@ export function tatarstanMinutes(
   for (let i = 0; i < 3; i++) noon = 720 - 4 * longitude - at(noon).eot;
   const sp = Math.sin(latitude * RAD);
   const cp = Math.cos(latitude * RAD);
+  /**
+   * Whether the sun gets `depression` degrees below the horizon at its
+   * lowest: the lower transit after (sign 1, the evening's) or before (-1,
+   * the morning's) this noon, with the declination of that moment.
+   */
+  const reaches = (depression: number, sign: 1 | -1): boolean => {
+    const dec = at(noon + sign * 720).dec;
+    // The altitude at the lower transit: sin h = sin φ sin δ − cos φ cos δ.
+    return sp * Math.sin(dec) - cp * Math.cos(dec) <= Math.sin(-depression * RAD);
+  };
   /** NaN when, on the last pass, the sun does not reach the altitude. */
   const event = (altitude: number, sign: 1 | -1): number => {
     let t = noon + sign * 300;
@@ -84,6 +101,16 @@ export function tatarstanMinutes(
     }
     return forms ? t : NaN;
   };
+  /** The same moment, the hour angle held at its limit where the sun only grazes the altitude. */
+  const clamped = (altitude: number, sign: 1 | -1): number => {
+    let t = noon + sign * 300;
+    for (let i = 0; i < ITERATIONS; i++) {
+      const s = at(t);
+      const c = (Math.sin(altitude * RAD) - sp * Math.sin(s.dec)) / (cp * Math.cos(s.dec));
+      t = 720 - 4 * longitude - s.eot + (sign * 4 * Math.acos(Math.max(-1, Math.min(1, c)))) / RAD;
+    }
+    return t;
+  };
   const noonTrue = 90 - Math.abs(latitude - at(noon).dec / RAD);
   const noonApparent = noonTrue + refractionFromTrue(noonTrue);
   const asrApparent = Math.atan(1 / (ASR_SHADOW + 1 / Math.tan(noonApparent * RAD))) / RAD;
@@ -91,15 +118,18 @@ export function tatarstanMinutes(
   const horizon = -(HORIZON + dipDeg);
   const sunrise = Math.ceil(event(horizon, -1));
   const maghrib = Math.ceil(event(horizon, 1));
-  const dawn = event(-DAWN, -1);
-  const dusk = event(-DAWN, 1);
+  // The 18° twilight decides, at the sun's lowest, which rule a day takes.
+  // Where it forms only just, the hour angle is taken at its limit.
+  const dawnForms = reaches(DAWN, -1);
+  const duskForms = reaches(DAWN, 1);
+  const dawn = dawnForms ? clamped(-DAWN, -1) : NaN;
   return {
-    fajr: Number.isFinite(dawn) ? Math.floor(dawn) : sunrise - DAWN_BEFORE_SUNRISE,
+    fajr: dawnForms ? Math.floor(dawn) : sunrise - DAWN_BEFORE_SUNRISE,
     sunrise,
     dhuhr: Math.ceil(noon),
     asr: Math.ceil(event(asrTrue, 1)),
     maghrib,
-    isha: Number.isFinite(dusk) ? Math.ceil(event(-ISHA, 1)) : maghrib + ISHA_AFTER_MAGHRIB,
+    isha: duskForms ? Math.ceil(event(-ISHA, 1)) : maghrib + ISHA_AFTER_MAGHRIB,
   };
 }
 

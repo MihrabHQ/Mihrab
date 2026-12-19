@@ -2,9 +2,11 @@
  * A newer revision of a method reaching an installed app, end to end
  * (`methodPackUse.ts`), on the case the feature was built for: in December
  * 2026 Tatarstan's timetable for 2027 showed the method (revision 1) an
- * hour late on one evening at Bugulma. Revision 2 mends it. This build
- * computes revision 1; the pack and the list are mihrab-methods' own
- * revision 2, as built.
+ * hour late on one evening at Bugulma. Revision 2 mends it. The build here
+ * is Mihrab 2.46.0 as it shipped, on revision 1: its Tatarstan copy, list
+ * and record are kept under `fixtures/methodPacks/` and stand in for this
+ * tree's (which has since taken revision 2 itself). The pack and the list
+ * are mihrab-methods' own revision 2, as built.
  */
 import { createHash, generateKeyPairSync, sign, type KeyObject } from 'crypto';
 import fs from 'fs';
@@ -26,6 +28,17 @@ jest.mock('../src/providers/methodPackKeys', () => {
       actual.methodPackIndexSigned(text, sig, (globalThis as Record<string, unknown>).__testPackKeys),
   };
 });
+// The build as 2.46.0 shipped it: Tatarstan on revision 1.
+jest.mock('../src/providers/tatarstanMethod', () => jest.requireActual('./fixtures/methodPacks/tatarstanMethod-r1'));
+jest.mock('../src/providers/data/tatarstanCorrections.json', () => jest.requireActual('./fixtures/methodPacks/tatarstan-r1.corrections.json'));
+jest.mock('../src/providers/methodRevisions', () => {
+  const actual = jest.requireActual('../src/providers/methodRevisions');
+  return { ...actual, METHOD_REVISION: { ...actual.METHOD_REVISION, tatarstan: 1 } };
+});
+jest.mock('../src/providers/data/correctionsSummaries.json', () => ({
+  ...jest.requireActual('../src/providers/data/correctionsSummaries.json'),
+  tatarstan: { from: '2026-01-01', to: '2026-12-31', entries: 1858 },
+}));
 jest.mock('../src/distribution', () => ({
   getAndroidDistribution: () => (globalThis as Record<string, unknown>).__testDistribution ?? 'play',
   // null: the build cannot say which channel it is

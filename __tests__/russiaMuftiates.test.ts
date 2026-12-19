@@ -35,6 +35,7 @@ describe('the printed minute', () => {
     ['dumrt', 'Kazan, midwinter', 55.79, 49.12, '2026-01-15', ['05:48', '08:04', '11:53', '13:54', '15:43', '17:37'], 'Europe/Moscow'],
     ['dumrt', 'Kazan, a white night: the dawn 121 minutes before sunrise, Isha 90 after Maghrib', 55.79, 49.12, '2026-06-21', ['00:58', '02:59', '11:46', '17:35', '20:33', '22:03'], 'Europe/Moscow'],
     ['dumrt', 'Bugulma', 54.54, 52.8, '2026-10-03', ['03:34', '05:35', '11:18', '15:03', '17:01', '18:39'], 'Europe/Moscow'],
+    ['dumrt', 'Bugulma, the evening revision 2 mended: revision 1 had Isha an hour later, at 21:47', 54.54, 52.8, '2027-05-09', ['23:53', '03:36', '11:26', '16:46', '19:17', '20:47'], 'Europe/Moscow'],
     ['cdum', 'Moscow, New Year', 55.75, 37.62, '2026-01-01', ['06:37', '08:57', '12:35', '14:21', '16:09', '18:22'], 'Europe/Moscow'],
     ['cdum', 'Moscow, a white night: the 45th parallel’s share of the night', 55.75, 37.62, '2026-06-21', ['01:44', '03:43', '12:33', '18:22', '21:20', '23:07'], 'Europe/Moscow'],
     ['cdum', 'Saint Petersburg, the evening back on its angle (after midnight) and the morning not yet', 59.94, 30.31, '2026-08-21', ['03:48', '05:25', '13:04', '18:04', '20:37', '00:01'], 'Europe/Moscow'],
@@ -53,7 +54,7 @@ describe('the printed minute', () => {
     expect(correctionFor('cdum', 47.223, 39.719, 2026, 4, 3)).toEqual({ isha: -1 });
     expect(correctionFor('tatarstan', 55.78, 49.1255, 2026, 0, 25)).toEqual({ asr: -1 });
     expect(CORRECTION_AUTHORITIES).toEqual(expect.arrayContaining(['tatarstan', 'cdum']));
-    expect(METHOD_REVISION.tatarstan).toBe(1);
+    expect(METHOD_REVISION.tatarstan).toBe(2);
     expect(METHOD_REVISION.cdum).toBe(1);
     expect(correctionsInForce('tatarstan').entries).toBeGreaterThan(1000);
     expect(correctionsInForce('cdum').entries).toBeGreaterThan(10);
