@@ -98,7 +98,7 @@ describe('where it is said', () => {
     expect(card.match(/target=\{heroTarget \?\? target\}/g)).toHaveLength(2);
     // The table's emphasis stays the prayer's.
     expect(card).toContain('isNext={isToday && target?.name === key}');
-    expect(hero).toContain("target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak')");
+    expect(hero).toMatch(/target\.name === SUHOOR_ENDS\s*\? t\('ramadan\.imsak', 'Imsak'\)/);
     expect(hero).toContain('prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,');
   });
 

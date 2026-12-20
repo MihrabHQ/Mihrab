@@ -370,6 +370,52 @@ describe('when the run begins', () => {
 });
 
 describe('the return run (2.33)', () => {
+  it("is ended from an effect when a render comes after its last frame — not in the render", () => {
+    // The hero re-rendered by the card (its target changing as the launch's
+    // data arrives) after the run's time was up, before the frames' loop
+    // ended it: ending it in the render told the card mid-render — React's
+    // "Cannot update a component (TodayCardImpl) while rendering a different
+    // component (HeroToday)", seen on the iPhone simulator.
+    jest.useFakeTimers();
+    const React = require('react');
+    const { act, create } = require('react-test-renderer');
+    const w = require('../src/boot/launchWarp');
+    w.startResumeRun({ remaining: 60, pct: null, at: 1_000 * HOUR_, targetAt: 1_001 * HOUR_ });
+    w.markLaunchRunReady();
+    const Hero = ({ n }: { n: number }) => {
+      w.useLaunchWarp(false, true);
+      return React.createElement('Text', null, String(n));
+    };
+    const Card = ({ n }: { n: number }) => {
+      w.useLaunchRunActive();
+      return React.createElement(Hero, { n });
+    };
+    const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let tree: { update: (e: unknown) => void };
+    act(() => {
+      tree = create(React.createElement(Card, { n: 0 }));
+    });
+    // Frames a frame apart (a longer gap is counted as a stall and moves the
+    // run's clock on with it) up to just before its end; then the clock
+    // passes the end with no frame of the loop, and the card re-renders.
+    w.warpProgress(Date.now());
+    const duration = w.launchRunDurationMs() ?? 0;
+    for (let i = 0; i < Math.ceil(duration / 16) - 1; i++) {
+      jest.setSystemTime(Date.now() + 16);
+      expect(w.warpProgress(Date.now())).not.toBeNull();
+    }
+    jest.setSystemTime(Date.now() + 40);
+    act(() => {
+      tree.update(React.createElement(Card, { n: 1 }));
+    });
+    expect(errors.mock.calls.filter(c => String(c[0]).includes('Cannot update a component'))).toEqual([]);
+    // And it is over all the same.
+    expect(w.launchRunDurationMs()).toBeNull();
+    errors.mockRestore();
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   const HOUR_ = 3600_000;
   it('runs from the numbers the hero was left at, once the sky has taken the value', () => {
     jest.useFakeTimers();

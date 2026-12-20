@@ -129,7 +129,9 @@
     "pullRelease": "Yenilemek için bırakın",
     "pullRefreshing": "Namaz vakitleriniz yenileniyor…",
     "helpMihrabChip": "Mihrab'ın büyümesine yardım et",
-    "minimalTimesTitle": "Bugünün vakitleri"
+    "minimalTimesTitle": "Bugünün vakitleri",
+    "ishaEnds": "Yatsının bitişi",
+    "ishaEndsIn": "Yatsının bitmesine"
   },
   "errors": {
     "locationNeededTitle": "Konum gerekli",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "Sesinizi kaldırın",
     "reminderSoundReplace": "Başka bir dosya seçin",
     "reminderSoundSystemHelp": "Telefonun bildirim seslerinden birini kullanın. Kendi sesinizin yerini alır.",
-    "reminderSoundTrimmed": "Hatırlatma ilk 30 saniyeyi çalar."
+    "reminderSoundTrimmed": "Hatırlatma ilk 30 saniyeyi çalar.",
+    "todayTurn": "Yarının vakitlerine geç",
+    "todayTurn_ishaDone": "Yatsı kılındığında",
+    "todayTurn_ishaBegins": "Yatsı girdiğinde",
+    "todayTurn_midnight": "Gece yarısı",
+    "todayTurn_ishaDoneHelp": "Yatsı kaydedildiğinde ya da İslami gece yarısında. O zamana kadar geri sayım yatsının ne zaman bittiğini gösterir.",
+    "todayTurn_ishaDoneMalikiHelp": "Yatsı kaydedildiğinde ya da ilk vakti bittiğinde. O zamana kadar geri sayım yatsının ilk vaktinin ne zaman bittiğini gösterir.",
+    "todayTurn_ishaBeginsHelp": "Yatsı girer girmez yarının vakitleri.",
+    "todayTurn_midnightHelp": "Gece yarısı tarih değişene kadar bugünün vakitleri.",
+    "todayTurnNote": "Bugün sayfası son vakti gelmeden asla ilerlemez ve her zaman kaydırarak bugüne dönebilirsiniz."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

@@ -194,11 +194,13 @@ describe('the khatmah day follows the boundary', () => {
 
 describe('what the boundary deliberately does NOT move', () => {
   it('the prayer table still turns after the last time of the day', () => {
-    // Isha, or the First Third when it is on — `dayRollover`, untouched.
-    // The table is not a "what day is it" question and must not be made
-    // into one: tomorrow's times after maghrib would be four hours early.
+    // Never before Isha, or the First Third when it is on — `dayRollover`;
+    // by default later still, once Isha is logged or its time is over
+    // (`dayTurnsAt`, todayTurnWaitsForIsha). The table is not a "what day
+    // is it" question and must not be made into one: tomorrow's times
+    // after maghrib would be four hours early.
     const card = todayCardSource();
-    expect(card).toMatch(/lastTimeOfDay\(week\[0\] \?\? \{\}, startOfLocalDay\(new Date\(\)\), dayClock\)/);
+    expect(card).toMatch(/dayTurnsAt\(todayTurn, week\[0\] \?\? \{\}, week\[1\], startOfLocalDay\(new Date\(\)\), ishaDoneAtFocus, dayClock\)/);
     const rollover = readFileSync(
       join(__dirname, '..', 'src', 'prayer', 'dayRollover.ts'),
       'utf8',

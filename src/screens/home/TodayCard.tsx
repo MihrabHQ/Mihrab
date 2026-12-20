@@ -73,7 +73,7 @@ import {
   daruriRowState,
   type DaruriKey,
 } from '../../prayer/daruriTimes';
-import { lastTimeOfDay } from '../../prayer/dayRollover';
+import { dayTurnsAt, ishaChosenTimeEnd } from '../../prayer/dayRollover';
 import type { TimingsMap } from '../../types/prayer';
 import { addDays, eventAt, onClock, onDeviceClock, startOfLocalDay } from '../../utils/prayerTimes';
 import { isRtlLanguage } from '../../i18n/layoutDirection';
@@ -125,7 +125,9 @@ import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTie
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
 import type { HeroNight } from './HeroNightChip';
-import { HeroToday, IQAMAH_WAIT, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
+import { HeroToday, IQAMAH_WAIT, ISHA_ENDS, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
+import { coerceTodayTurn } from '../../prayer/todayTurn';
+import { useIsActive } from '../../hooks/useIsActive';
 import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
 import { useKeepLatest } from '../../hooks/useLatest';
@@ -582,9 +584,42 @@ function TodayCardImpl({
    * bar below, which says "Back to today" in the accent and is one tap.
    */
   const [spentTick, setSpentTick] = useState(0);
-  const lastToday = useMemo(
-    () => lastTimeOfDay(week[0] ?? {}, startOfLocalDay(new Date()), dayClock),
+  const quickLog = useQuickLog();
+  /**
+   * ── NOT THE MOMENT ʿISHĀʾ BEGINS ─────────────────────────────────────
+   *
+   * Turning when the last row came took ʿIshāʾ's row, and its check, off the
+   * screen just as ʿIshāʾ became the prayer to pray. The page now waits for
+   * what the reader chose in Settings › Prayer times (`todayTurn`): by
+   * default until ʿIshāʾ is logged or its chosen time is over
+   * (`dayTurnsAt`, `ishaChosenTimeEnd`).
+   *
+   * Logged as of the last time the page was put in front of someone, not
+   * live: a tap on ʿIshāʾ's check that slid the table to tomorrow under the
+   * finger would take the tick away before it was seen, and the way to
+   * undo it with it. The hero answers at once (below); the table turns the
+   * next time the page is opened.
+   */
+  const todayTurn = coerceTodayTurn(settings.todayTurn);
+  const todayStart = startOfLocalDay(new Date(renderClock));
+  const ishaDoneNow =
+    quickLog.hydrated &&
+    (quickLog.statusOf('Isha', todayStart) != null || quickLog.excusedOn('Isha', todayStart));
+  const active = useIsActive();
+  const [ishaDoneAtFocus, setIshaDoneAtFocus] = useState(ishaDoneNow);
+  useEffect(() => {
+    if (active) setIshaDoneAtFocus(ishaDoneNow);
+    // Read when the page comes in front, or the journal is first read —
+    // never on the reader's own tap (above).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, quickLog.hydrated]);
+  const ishaEnd = useMemo(
+    () => ishaChosenTimeEnd(week[0] ?? {}, week[1], startOfLocalDay(new Date()), dayClock),
     [week, dayClock],
+  );
+  const lastToday = useMemo(
+    () => dayTurnsAt(todayTurn, week[0] ?? {}, week[1], startOfLocalDay(new Date()), ishaDoneAtFocus, dayClock),
+    [todayTurn, week, ishaDoneAtFocus, dayClock],
   );
   /**
    * Only with a tomorrow to land on. A one-day week — the offline cache
@@ -602,15 +637,18 @@ function TodayCardImpl({
    * carries no per-second clock and this does not add one.
    */
   useEffect(() => {
-    if (!lastToday) return undefined;
-    const ms = lastToday.getTime() - Date.now();
-    if (ms <= 0) return undefined;
+    // The turn, and ʿIshāʾ's end: the hero counts to that until it comes.
+    const nowMs = Date.now();
+    const ahead = [lastToday, ishaEnd]
+      .map(d => (d ? d.getTime() - nowMs : -1))
+      .filter(ms => ms > 0);
+    if (!ahead.length) return undefined;
     const id = setTimeout(
       () => setSpentTick(n => n + 1),
-      Math.min(ms + 250, 0x7fffffff),
+      Math.min(Math.min(...ahead) + 250, 0x7fffffff),
     );
     return () => clearTimeout(id);
-  }, [lastToday, spentTick]);
+  }, [lastToday, ishaEnd, spentTick]);
 
   /**
    * Where the card is turned to. Starts where the day says; a reader who
@@ -1067,21 +1105,49 @@ function TodayCardImpl({
   }, [suhoorAhead, suhoorEndsAt]);
   // The iqamah's wait comes first: it is minutes long and already begun.
   const iqamahOn = iqamahWait != null && chosenKey === null && target != null && renderClock < iqamahWait.at;
+  /**
+   * While ʿIshāʾ is the evening's business — it has begun, it is not
+   * logged, its chosen time is not over — the hero counts to the end of
+   * that time ("ʿIshāʾ ends in"), not to tomorrow's Fajr: the page under it
+   * is still today's (`dayTurnsAt`). Not where the reader has the page turn
+   * as ʿIshāʾ begins, nor over an aim, an iqamah's wait, or a row of the
+   * night that comes first (the First Third, Islamic Midnight).
+   */
+  const ishaAt = useMemo(() => {
+    const day = week[0];
+    if (!day?.Isha) return null;
+    try {
+      return eventAt('Isha', day, startOfLocalDay(new Date()), dayClock).getTime();
+    } catch {
+      return null;
+    }
+  }, [week, dayClock]);
+  const ishaEndsAhead =
+    todayTurn !== 'isha-begins' &&
+    !ishaDoneNow &&
+    chosenKey === null &&
+    target != null &&
+    ishaAt != null &&
+    ishaEnd != null &&
+    renderClock >= ishaAt &&
+    renderClock < ishaEnd.getTime() &&
+    ishaEnd.getTime() < target.at.getTime();
   const heroTarget = useMemo(
     () =>
       iqamahOn && iqamahWait
         ? { name: IQAMAH_WAIT, at: new Date(iqamahWait.at), label: iqamahWait.label }
-        : suhoorAhead && suhoorEndsAt != null
-          ? { name: SUHOOR_ENDS, at: new Date(suhoorEndsAt) }
-          : target,
-    [iqamahOn, iqamahWait, suhoorAhead, suhoorEndsAt, target],
+        : ishaEndsAhead && ishaEnd
+          ? { name: ISHA_ENDS, at: ishaEnd }
+          : suhoorAhead && suhoorEndsAt != null
+            ? { name: SUHOOR_ENDS, at: new Date(suhoorEndsAt) }
+            : target,
+    [iqamahOn, iqamahWait, ishaEndsAhead, ishaEnd, suhoorAhead, suhoorEndsAt, target],
   );
 
   /**
    * The check beside each salāh — see quickLog.ts. Today only: a tap on
    * tomorrow's Fajr has nothing to record, and yesterday is the Log's.
    */
-  const quickLog = useQuickLog();
   /**
    * Excused periods (docs/ramadan-excused-plan.md §4.6). A prayer inside
    * one takes no log from this page: its check opens the period instead —

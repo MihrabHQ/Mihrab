@@ -129,7 +129,9 @@
     "pullRelease": "تازہ کرنے کے لیے چھوڑ دیں",
     "pullRefreshing": "آپ کے نماز کے اوقات تازہ ہو رہے ہیں…",
     "helpMihrabChip": "محراب کو آگے بڑھائیں",
-    "minimalTimesTitle": "آج کے اوقات"
+    "minimalTimesTitle": "آج کے اوقات",
+    "ishaEnds": "عشاء کا وقت ختم",
+    "ishaEndsIn": "عشاء کا وقت ختم ہونے میں"
   },
   "errors": {
     "locationNeededTitle": "مقام درکار ہے۔",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "اپنی آواز ہٹائیں",
     "reminderSoundReplace": "کوئی دوسری فائل منتخب کریں",
     "reminderSoundSystemHelp": "فون کی اطلاعاتی آوازوں میں سے ایک استعمال کریں۔ یہ آپ کی اپنی آواز کی جگہ لے لیتی ہے۔",
-    "reminderSoundTrimmed": "یاد دہانی پہلے 30 سیکنڈ چلاتی ہے۔"
+    "reminderSoundTrimmed": "یاد دہانی پہلے 30 سیکنڈ چلاتی ہے۔",
+    "todayTurn": "کل کے اوقات پر جائیں",
+    "todayTurn_ishaDone": "جب عشاء ادا ہو جائے",
+    "todayTurn_ishaBegins": "جب عشاء کا وقت شروع ہو",
+    "todayTurn_midnight": "آدھی رات کو",
+    "todayTurn_ishaDoneHelp": "جب عشاء درج ہو جائے، یا نصف شب پر۔ تب تک الٹی گنتی بتاتی ہے کہ عشاء کا وقت کب ختم ہوگا۔",
+    "todayTurn_ishaDoneMalikiHelp": "جب عشاء درج ہو جائے، یا جب اس کا پہلا وقت ختم ہو۔ تب تک الٹی گنتی بتاتی ہے کہ عشاء کا پہلا وقت کب ختم ہوگا۔",
+    "todayTurn_ishaBeginsHelp": "عشاء کا وقت شروع ہوتے ہی کل کے اوقات۔",
+    "todayTurn_midnightHelp": "آدھی رات کو تاریخ بدلنے تک آج کے اوقات۔",
+    "todayTurnNote": "آج کا صفحہ اپنے آخری وقت سے پہلے کبھی آگے نہیں بڑھتا، اور آپ ہمیشہ سوائپ کر کے آج پر واپس آ سکتے ہیں۔"
   },
   "locationSetup": {
     "headline": "اپنا مقام متعین کریں۔",

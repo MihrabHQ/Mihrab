@@ -129,7 +129,9 @@
     "pullRelease": "Relâchez pour actualiser",
     "pullRefreshing": "Actualisation de vos heures de prière…",
     "helpMihrabChip": "Aidez Mihrab à grandir",
-    "minimalTimesTitle": "Horaires du jour"
+    "minimalTimesTitle": "Horaires du jour",
+    "ishaEnds": "L'Icha se termine",
+    "ishaEndsIn": "L'Icha se termine dans"
   },
   "errors": {
     "locationNeededTitle": "Emplacement nécessaire",
@@ -698,7 +700,16 @@
     "reminderSoundRemove": "Supprimer votre son",
     "reminderSoundReplace": "Choisir un autre fichier",
     "reminderSoundSystemHelp": "Utilisez l’un des sons de notification du téléphone. Il remplace votre propre son.",
-    "reminderSoundTrimmed": "Le rappel joue les 30 premières secondes."
+    "reminderSoundTrimmed": "Le rappel joue les 30 premières secondes.",
+    "todayTurn": "Passer aux horaires de demain",
+    "todayTurn_ishaDone": "Quand l'Icha est accomplie",
+    "todayTurn_ishaBegins": "Quand l'Icha commence",
+    "todayTurn_midnight": "À minuit",
+    "todayTurn_ishaDoneHelp": "Dès que l'Icha est enregistrée, ou au minuit islamique. D'ici là, le compte à rebours indique la fin de l'Icha.",
+    "todayTurn_ishaDoneMalikiHelp": "Dès que l'Icha est enregistrée, ou à la fin de son premier temps. D'ici là, le compte à rebours indique la fin du premier temps de l'Icha.",
+    "todayTurn_ishaBeginsHelp": "Les horaires de demain dès que l'Icha entre.",
+    "todayTurn_midnightHelp": "Les horaires d'aujourd'hui jusqu'au changement de date à minuit.",
+    "todayTurnNote": "La page Aujourd'hui ne passe jamais à demain avant sa dernière heure, et vous pouvez toujours revenir à aujourd'hui d'un glissement."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",

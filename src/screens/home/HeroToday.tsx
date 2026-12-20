@@ -181,6 +181,11 @@ const HeroTopRow = memo(function HeroTopRow({
 export const SUHOOR_ENDS = 'Imsak';
 /** The hero's target during the wait for an iqamah; it carries its own `label` ("Dhuhr iqamah"). */
 export const IQAMAH_WAIT = 'Iqamah';
+/**
+ * The hero's target while tonight's ʿIshāʾ is still to be prayed: the end of
+ * its chosen time (`prayer/dayRollover.ts`), counted as "ʿIshāʾ ends in".
+ */
+export const ISHA_ENDS = 'IshaEnds';
 
 import { HeroNightChip, type HeroNight } from './HeroNightChip';
 
@@ -1085,7 +1090,13 @@ export const HeroToday = memo(function HeroToday({
   );
   const digitInk = ink.text;
   const targetLabel = useMemo(
-    () => target.label ?? (target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak') : t(`prayer.${target.name}`)),
+    () =>
+      target.label ??
+      (target.name === SUHOOR_ENDS
+        ? t('ramadan.imsak', 'Imsak')
+        : target.name === ISHA_ENDS
+          ? t('home.ishaEnds', 'Isha ends')
+          : t(`prayer.${target.name}`)),
     [t, target.name, target.label],
   );
   // In Ramadan the prayer that ends or opens the fast is named with it:
@@ -1094,11 +1105,13 @@ export const HeroToday = memo(function HeroToday({
   const leadWord = captionLead?.[target.name];
   const eyebrowLabel = useMemo(
     () =>
-      t('home.nextPrayerIn', {
-        defaultValue: '{{prayer}} in',
-        prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,
-      }),
-    [t, targetLabel, leadWord],
+      target.name === ISHA_ENDS
+        ? t('home.ishaEndsIn', 'Isha ends in')
+        : t('home.nextPrayerIn', {
+            defaultValue: '{{prayer}} in',
+            prayer: leadWord ? `${leadWord} · ${targetLabel}` : targetLabel,
+          }),
+    [t, targetLabel, leadWord, target.name],
   );
   // Tap the band and the Track names its parts (TrackExplainer).
   const explain = useTrackExplain();

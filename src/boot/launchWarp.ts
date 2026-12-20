@@ -440,7 +440,15 @@ export function markLaunchRunReady(): void {
  * first frame, while the picture fades). Null when there is no run, or it
  * is over.
  */
-export function warpProgress(now: number = Date.now()): { start: WarpStart | null; e: number } | null {
+export function warpProgress(
+  now: number = Date.now(),
+  /**
+   * False from a render: a run that is over is then only reported (null),
+   * and ended by the caller's effect — ending it tells the run's other
+   * readers, which may not be done while another component renders.
+   */
+  endIfOver: boolean = true,
+): { start: WarpStart | null; e: number } | null {
   const r = run;
   if (!r) return null;
   if (!r.begun) return { start: r.start, e: 0 };
@@ -456,7 +464,7 @@ export function warpProgress(now: number = Date.now()): { start: WarpStart | nul
   r.lastSeen = now;
   const k = (now - r.t0) / r.duration;
   if (k >= 1) {
-    endRun();
+    if (endIfOver) endRun();
     return null;
   }
   return { start: r.start, e: easeOutCubic(k) };
@@ -489,7 +497,18 @@ export function useLaunchWarp(
     endRun();
     bump();
   }, [stopped]);
-  const progress = enabled && !stopped ? warpProgress() : null;
+  // Read, not ended, here: a render that comes after the run's last frame
+  // (the hero's target changing as the launch's data arrives — the log
+  // read, an iqamah) found it over and ended it in the render, telling the
+  // card around the hero mid-render — the same React error as above. Ended
+  // in the effect below; the frames' own loop ends it as before.
+  const progress = enabled && !stopped ? warpProgress(Date.now(), false) : null;
+  const overUnended = enabled && !stopped && progress == null && !!run;
+  useEffect(() => {
+    if (!overUnended || !run) return;
+    endRun();
+    bump();
+  }, [overUnended]);
   const live = progress != null;
   useEffect(() => {
     if (!live) return undefined;

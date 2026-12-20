@@ -129,7 +129,9 @@
     "pullRelease": "Zum Aktualisieren loslassen",
     "pullRefreshing": "Gebetszeiten werden aktualisiert…",
     "helpMihrabChip": "Hilf Mihrab zu wachsen",
-    "minimalTimesTitle": "Heutige Zeiten"
+    "minimalTimesTitle": "Heutige Zeiten",
+    "ishaEnds": "Isha endet",
+    "ishaEndsIn": "Isha endet in"
   },
   "errors": {
     "locationNeededTitle": "Standort erforderlich",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "Eigenen Ton entfernen",
     "reminderSoundReplace": "Andere Datei wählen",
     "reminderSoundSystemHelp": "Einen der Benachrichtigungstöne des Telefons verwenden. Er ersetzt den eigenen Ton.",
-    "reminderSoundTrimmed": "Die Erinnerung spielt die ersten 30 Sekunden."
+    "reminderSoundTrimmed": "Die Erinnerung spielt die ersten 30 Sekunden.",
+    "todayTurn": "Zu den Zeiten von morgen wechseln",
+    "todayTurn_ishaDone": "Wenn Isha erledigt ist",
+    "todayTurn_ishaBegins": "Wenn Isha beginnt",
+    "todayTurn_midnight": "Um Mitternacht",
+    "todayTurn_ishaDoneHelp": "Sobald Isha eingetragen ist, oder zur islamischen Mitternacht. Bis dahin zeigt der Countdown, wann Isha endet.",
+    "todayTurn_ishaDoneMalikiHelp": "Sobald Isha eingetragen ist, oder wenn seine erste Zeit endet. Bis dahin zeigt der Countdown, wann die erste Zeit von Isha endet.",
+    "todayTurn_ishaBeginsHelp": "Die Zeiten von morgen, sobald Isha beginnt.",
+    "todayTurn_midnightHelp": "Die heutigen Zeiten, bis um Mitternacht das Datum wechselt.",
+    "todayTurnNote": "Die Heute-Seite wechselt nie vor ihrer letzten Zeit, und du kannst jederzeit zu heute zurückwischen."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

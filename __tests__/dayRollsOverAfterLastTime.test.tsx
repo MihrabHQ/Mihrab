@@ -11,6 +11,10 @@
  * on the card and not Ishāʾ, and what happens then — the table turns, the
  * bar says "Tomorrow" in so many words, and a reader who has chosen a day
  * for themselves is left alone.
+ *
+ * The turn AT that moment is now the 'isha-begins' choice of Settings ›
+ * Prayer times › Move to tomorrow's times; those cards are rendered with it
+ * here. The default waits for ʿIshāʾ — `todayTurnWaitsForIsha.test.tsx`.
  */
 import * as React from 'react';
 import { act } from 'react';
@@ -44,12 +48,30 @@ jest.mock('../src/hooks/useAppPalette', () => ({
   }),
 }));
 
+const mockSettings: { todayTurn?: string } = {};
 jest.mock('../src/context/PrayerSettingsContext', () => ({
   usePrayerSettings: () => ({
-    settings: { prayerAlertModes: {}, notificationSound: 'default' },
+    settings: { prayerAlertModes: {}, notificationSound: 'default', ...mockSettings },
     updateSettings: jest.fn(),
   }),
 }));
+
+/** Whether ʿIshāʾ is in the log — the rest of the quick log is the real one. */
+const mockIsha = { logged: false };
+jest.mock('../src/journal/quickLog', () => {
+  const actual = jest.requireActual('../src/journal/quickLog');
+  return {
+    ...actual,
+    useQuickLog: () => ({
+      hydrated: true,
+      statusOf: (prayer: string) => (prayer === 'Isha' && mockIsha.logged ? 'on-time' : null),
+      excusedOn: () => false,
+      toggle: async () => 'nothing',
+      askedAt: () => ({ phase: 'in-window', answers: [] }),
+      record: async () => {},
+    }),
+  };
+});
 
 jest.mock('../src/hooks/useClockFormatter', () => {
   const { makeClockFormatter } = require('../src/utils/clockFormat');
@@ -199,6 +221,12 @@ function stepper(tree: ReactTestRenderer, label: string) {
 }
 
 describe('the card lands on the day that still has something in it', () => {
+  beforeAll(() => {
+    mockSettings.todayTurn = 'isha-begins';
+  });
+  afterAll(() => {
+    delete mockSettings.todayTurn;
+  });
   afterEach(() => jest.useRealTimers());
 
   const at = (h: number, m = 0) => {
@@ -245,6 +273,12 @@ describe('the card lands on the day that still has something in it', () => {
 });
 
 describe('the day turning under someone watching it', () => {
+  beforeAll(() => {
+    mockSettings.todayTurn = 'isha-begins';
+  });
+  afterAll(() => {
+    delete mockSettings.todayTurn;
+  });
   afterEach(() => jest.useRealTimers());
 
   /** One minute before Ishāʾ, then past it. */

@@ -129,7 +129,9 @@
     "pullRelease": "Släpp för att uppdatera",
     "pullRefreshing": "Uppdaterar dina bönetider…",
     "helpMihrabChip": "Hjälp Mihrab att växa",
-    "minimalTimesTitle": "Dagens tider"
+    "minimalTimesTitle": "Dagens tider",
+    "ishaEnds": "Isha slutar",
+    "ishaEndsIn": "Isha slutar om"
   },
   "errors": {
     "locationNeededTitle": "Plats krävs",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "Ta bort ditt ljud",
     "reminderSoundReplace": "Välj en annan fil",
     "reminderSoundSystemHelp": "Använd ett av telefonens aviseringsljud. Det ersätter ditt eget ljud.",
-    "reminderSoundTrimmed": "Påminnelsen spelar de första 30 sekunderna."
+    "reminderSoundTrimmed": "Påminnelsen spelar de första 30 sekunderna.",
+    "todayTurn": "Byt till morgondagens tider",
+    "todayTurn_ishaDone": "När isha är klar",
+    "todayTurn_ishaBegins": "När isha börjar",
+    "todayTurn_midnight": "Vid midnatt",
+    "todayTurn_ishaDoneHelp": "När isha är loggad, eller vid islamisk midnatt. Till dess visar nedräkningen när ishas tid slutar.",
+    "todayTurn_ishaDoneMalikiHelp": "När isha är loggad, eller när dess första tid slutar. Till dess visar nedräkningen när ishas första tid slutar.",
+    "todayTurn_ishaBeginsHelp": "Morgondagens tider så fort isha börjar.",
+    "todayTurn_midnightHelp": "Dagens tider tills datumet byts vid midnatt.",
+    "todayTurnNote": "Idag-sidan går aldrig vidare innan dagens sista tid har kommit, och du kan alltid svepa tillbaka till idag."
   },
   "locationSetup": {
     "headline": "Ange din plats",

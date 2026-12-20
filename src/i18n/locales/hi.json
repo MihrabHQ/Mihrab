@@ -129,7 +129,9 @@
     "pullRelease": "रिफ़्रेश करने के लिए छोड़ें",
     "pullRefreshing": "आपके नमाज़ के समय रिफ़्रेश हो रहे हैं…",
     "helpMihrabChip": "मिहराब को आगे बढ़ाएँ",
-    "minimalTimesTitle": "आज के समय"
+    "minimalTimesTitle": "आज के समय",
+    "ishaEnds": "ईशा ख़त्म",
+    "ishaEndsIn": "ईशा ख़त्म होने में"
   },
   "errors": {
     "locationNeededTitle": "स्थान की आवश्यकता है",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "अपनी ध्वनि हटाएँ",
     "reminderSoundReplace": "कोई दूसरी फ़ाइल चुनें",
     "reminderSoundSystemHelp": "फ़ोन की किसी सूचना ध्वनि का उपयोग करें। यह आपकी अपनी ध्वनि की जगह लेती है।",
-    "reminderSoundTrimmed": "रिमाइंडर पहले 30 सेकंड बजाता है।"
+    "reminderSoundTrimmed": "रिमाइंडर पहले 30 सेकंड बजाता है।",
+    "todayTurn": "कल के समय पर जाएँ",
+    "todayTurn_ishaDone": "जब ईशा पढ़ ली जाए",
+    "todayTurn_ishaBegins": "जब ईशा शुरू हो",
+    "todayTurn_midnight": "आधी रात को",
+    "todayTurn_ishaDoneHelp": "जब ईशा दर्ज हो जाए, या इस्लामी आधी रात को। तब तक उलटी गिनती बताती है कि ईशा का समय कब ख़त्म होगा।",
+    "todayTurn_ishaDoneMalikiHelp": "जब ईशा दर्ज हो जाए, या जब उसका पहला समय ख़त्म हो। तब तक उलटी गिनती बताती है कि ईशा का पहला समय कब ख़त्म होगा।",
+    "todayTurn_ishaBeginsHelp": "ईशा का समय शुरू होते ही कल के समय।",
+    "todayTurn_midnightHelp": "आधी रात को तारीख़ बदलने तक आज के समय।",
+    "todayTurnNote": "आज का पेज अपने आख़िरी समय से पहले कभी आगे नहीं बढ़ता, और आप हमेशा स्वाइप करके आज पर लौट सकते हैं।"
   },
   "locationSetup": {
     "headline": "अपना स्थान निर्धारित करें",

@@ -24,6 +24,7 @@ import { MadhabModal } from '../MadhabModal';
 import { MethodModal } from '../MethodModal';
 import { asrSchoolFor, selectedMadhab } from '../../../prayer/madhab';
 import { MonthTimesCard } from '../MonthTimesCard';
+import { TodayTurnCard } from '../TodayTurnCard';
 import { PrayerOffsetsModal } from '../PrayerOffsetsModal';
 import { NestedPageRows } from '../NestedPageRows';
 import { SettingsPage } from '../SettingsPage';
@@ -58,6 +59,8 @@ export function PrayerTimesSettingsScreen() {
           onOpenOffsetsModal={openOffsets}
           onOpenMadhabPicker={openMadhab}
         />
+        {/* Which day's times the Today page opens on in the evening. */}
+        <TodayTurnCard />
         {/* Sunrise, Islamic midnight and the thirds of the night: which of
             them the day's table carries. And the calendar — the Hijri
             date and Ramadan's — which was two cards at the foot of this

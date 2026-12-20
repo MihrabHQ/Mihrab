@@ -129,7 +129,9 @@
     "pullRelease": "松开刷新",
     "pullRefreshing": "正在刷新您的礼拜时间…",
     "helpMihrabChip": "帮助 Mihrab 成长",
-    "minimalTimesTitle": "今日礼拜时间"
+    "minimalTimesTitle": "今日礼拜时间",
+    "ishaEnds": "宵礼结束",
+    "ishaEndsIn": "距宵礼结束还有"
   },
   "errors": {
     "locationNeededTitle": "需要位置",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "移除您的声音",
     "reminderSoundReplace": "选择其他文件",
     "reminderSoundSystemHelp": "使用手机的一种通知声音。它会替换您自己的声音。",
-    "reminderSoundTrimmed": "提醒播放前 30 秒。"
+    "reminderSoundTrimmed": "提醒播放前 30 秒。",
+    "todayTurn": "切换到明天的时间",
+    "todayTurn_ishaDone": "宵礼完成后",
+    "todayTurn_ishaBegins": "宵礼开始时",
+    "todayTurn_midnight": "午夜",
+    "todayTurn_ishaDoneHelp": "宵礼记录后，或在伊斯兰午夜时。在此之前，倒计时显示宵礼何时结束。",
+    "todayTurn_ishaDoneMalikiHelp": "宵礼记录后，或在其首选时段结束时。在此之前，倒计时显示宵礼首选时段何时结束。",
+    "todayTurn_ishaBeginsHelp": "宵礼时间一到即显示明天的时间。",
+    "todayTurn_midnightHelp": "显示今天的时间，直到午夜日期变更。",
+    "todayTurnNote": "\"今天\"页面在当天最后一个时间到来之前不会切换，你也随时可以滑回今天。"
   },
   "locationSetup": {
     "headline": "设置您的位置",

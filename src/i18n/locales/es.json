@@ -129,7 +129,9 @@
     "pullRelease": "Suelta para actualizar",
     "pullRefreshing": "Actualizando tus horarios de oración…",
     "helpMihrabChip": "Ayuda a crecer a Mihrab",
-    "minimalTimesTitle": "Horarios de hoy"
+    "minimalTimesTitle": "Horarios de hoy",
+    "ishaEnds": "El Isha termina",
+    "ishaEndsIn": "El Isha termina en"
   },
   "errors": {
     "locationNeededTitle": "Ubicación necesaria",
@@ -698,7 +700,16 @@
     "reminderSoundRemove": "Quitar tu sonido",
     "reminderSoundReplace": "Elegir otro archivo",
     "reminderSoundSystemHelp": "Usa uno de los sonidos de notificación del teléfono. Sustituye a tu propio sonido.",
-    "reminderSoundTrimmed": "El recordatorio reproduce los primeros 30 segundos."
+    "reminderSoundTrimmed": "El recordatorio reproduce los primeros 30 segundos.",
+    "todayTurn": "Pasar a los horarios de mañana",
+    "todayTurn_ishaDone": "Cuando el Isha esté hecho",
+    "todayTurn_ishaBegins": "Cuando empiece el Isha",
+    "todayTurn_midnight": "A medianoche",
+    "todayTurn_ishaDoneHelp": "En cuanto se registre el Isha, o a la medianoche islámica. Hasta entonces la cuenta atrás muestra cuándo termina el Isha.",
+    "todayTurn_ishaDoneMalikiHelp": "En cuanto se registre el Isha, o cuando termine su primer tiempo. Hasta entonces la cuenta atrás muestra cuándo termina el primer tiempo del Isha.",
+    "todayTurn_ishaBeginsHelp": "Los horarios de mañana en cuanto entra el Isha.",
+    "todayTurn_midnightHelp": "Los horarios de hoy hasta que cambia la fecha a medianoche.",
+    "todayTurnNote": "La página de Hoy nunca avanza antes de su última hora, y siempre puedes deslizar para volver a hoy."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

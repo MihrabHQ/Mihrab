@@ -129,7 +129,9 @@
     "pullRelease": "Lepaskan untuk menyegarkan",
     "pullRefreshing": "Memperbarui waktu salat Anda…",
     "helpMihrabChip": "Bantu Mihrab berkembang",
-    "minimalTimesTitle": "Waktu hari ini"
+    "minimalTimesTitle": "Waktu hari ini",
+    "ishaEnds": "Isya berakhir",
+    "ishaEndsIn": "Isya berakhir dalam"
   },
   "errors": {
     "locationNeededTitle": "Lokasi diperlukan",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "Hapus suara Anda",
     "reminderSoundReplace": "Pilih file lain",
     "reminderSoundSystemHelp": "Gunakan salah satu suara notifikasi ponsel. Ini menggantikan suara Anda sendiri.",
-    "reminderSoundTrimmed": "Pengingat memutar 30 detik pertama."
+    "reminderSoundTrimmed": "Pengingat memutar 30 detik pertama.",
+    "todayTurn": "Pindah ke jadwal besok",
+    "todayTurn_ishaDone": "Setelah Isya selesai",
+    "todayTurn_ishaBegins": "Saat Isya masuk",
+    "todayTurn_midnight": "Pada tengah malam",
+    "todayTurn_ishaDoneHelp": "Setelah Isya dicatat, atau pada tengah malam. Sampai saat itu hitung mundur menunjukkan kapan waktu Isya berakhir.",
+    "todayTurn_ishaDoneMalikiHelp": "Setelah Isya dicatat, atau saat waktu pertamanya berakhir. Sampai saat itu hitung mundur menunjukkan kapan waktu pertama Isya berakhir.",
+    "todayTurn_ishaBeginsHelp": "Jadwal besok begitu waktu Isya masuk.",
+    "todayTurn_midnightHelp": "Jadwal hari ini sampai tanggal berganti pada tengah malam.",
+    "todayTurnNote": "Halaman Hari ini tidak pernah berpindah sebelum waktu terakhirnya tiba, dan Anda selalu bisa menggeser kembali ke hari ini."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

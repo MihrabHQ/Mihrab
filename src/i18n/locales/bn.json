@@ -129,7 +129,9 @@
     "pullRelease": "রিফ্রেশ করতে ছেড়ে দিন",
     "pullRefreshing": "আপনার নামাজের সময় রিফ্রেশ হচ্ছে…",
     "helpMihrabChip": "মিহরাবকে ছড়িয়ে দিন",
-    "minimalTimesTitle": "আজকের সময়"
+    "minimalTimesTitle": "আজকের সময়",
+    "ishaEnds": "ইশা শেষ",
+    "ishaEndsIn": "ইশা শেষ হতে বাকি"
   },
   "errors": {
     "locationNeededTitle": "অবস্থান প্রয়োজন",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "আপনার শব্দ সরান",
     "reminderSoundReplace": "অন্য একটি ফাইল বেছে নিন",
     "reminderSoundSystemHelp": "ফোনের একটি নোটিফিকেশন শব্দ ব্যবহার করুন। এটি আপনার নিজের শব্দের জায়গা নেয়।",
-    "reminderSoundTrimmed": "রিমাইন্ডার প্রথম ৩০ সেকেন্ড বাজায়।"
+    "reminderSoundTrimmed": "রিমাইন্ডার প্রথম ৩০ সেকেন্ড বাজায়।",
+    "todayTurn": "আগামীকালের সময়ে যান",
+    "todayTurn_ishaDone": "ইশা আদায় হলে",
+    "todayTurn_ishaBegins": "ইশা শুরু হলে",
+    "todayTurn_midnight": "মধ্যরাতে",
+    "todayTurn_ishaDoneHelp": "ইশা লগ করা হলে, অথবা ইসলামিক মধ্যরাতে। ততক্ষণ কাউন্টডাউন দেখায় ইশার সময় কখন শেষ হবে।",
+    "todayTurn_ishaDoneMalikiHelp": "ইশা লগ করা হলে, অথবা এর প্রথম ওয়াক্ত শেষ হলে। ততক্ষণ কাউন্টডাউন দেখায় ইশার প্রথম ওয়াক্ত কখন শেষ হবে।",
+    "todayTurn_ishaBeginsHelp": "ইশার ওয়াক্ত শুরু হতেই আগামীকালের সময়।",
+    "todayTurn_midnightHelp": "মধ্যরাতে তারিখ বদলানো পর্যন্ত আজকের সময়।",
+    "todayTurnNote": "আজকের পাতা তার শেষ সময়ের আগে কখনো এগোয় না, এবং আপনি সবসময় সোয়াইপ করে আজকে ফিরে আসতে পারেন।"
   },
   "locationSetup": {
     "headline": "আপনার অবস্থান সেট করুন",

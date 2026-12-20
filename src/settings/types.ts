@@ -18,6 +18,7 @@ import type { ClockFormat } from '../utils/clockFormat';
 import type { DhikrReminder } from '../dhikr/dhikrReminders';
 import { DEFAULT_READING_SCALE } from '../theme/readingText';
 import { DEFAULT_ISHRAQ_RULE, type IshraqRule } from '../prayer/ishraqRule';
+import { DEFAULT_TODAY_TURN, type TodayTurn } from '../prayer/todayTurn';
 
 export type LocationMode = 'automatic' | 'manual';
 
@@ -802,6 +803,13 @@ export type PrayerAppSettings = {
    */
   malikiSecondTimesEnabled: boolean;
   /**
+   * When the Today page moves on to tomorrow's times (`prayer/todayTurn.ts`,
+   * `dayRollover.ts`). By default once ʿIshāʾ is logged or its chosen time
+   * is over — not the moment it begins, which took its row and its check off
+   * the screen just as it became the prayer to pray.
+   */
+  todayTurn: TodayTurn;
+  /**
    * Which of the five second-time boundaries send a notification —
    * issue #19. A subset of `DARURI_KEYS`; empty by default, and empty is
    * the whole point.
@@ -1119,6 +1127,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   firstThirdEnabled: false,
   ishraqEnabled: false,
   ishraqRule: DEFAULT_ISHRAQ_RULE,
+  todayTurn: DEFAULT_TODAY_TURN,
   // Off: the calendar day, which is what every version before this did.
   islamicDayFromMaghrib: false,
   malikiSecondTimesEnabled: false,

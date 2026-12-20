@@ -28,6 +28,7 @@ import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
 import { coerceImsakRule } from '../providers/imsak';
 import { coerceIshraqRule } from '../prayer/ishraqRule';
+import { coerceTodayTurn } from '../prayer/todayTurn';
 import { coerceSuhoorLead } from '../ramadan/ramadanAlertPlan';
 import { coerceFastCheckUntil } from '../ramadan/fastCheck';
 import { coerceAuthoritySetting } from '../hijri/authorities';
@@ -634,6 +635,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   merged.imsakRule = coerceImsakRule(parsed.imsakRule);
   merged.ishraqEnabled = parsed.ishraqEnabled === true;
   merged.ishraqRule = coerceIshraqRule(parsed.ishraqRule);
+  merged.todayTurn = coerceTodayTurn(parsed.todayTurn);
   merged.ramadanFastCheckUntil = coerceFastCheckUntil(parsed.ramadanFastCheckUntil);
   merged.ramadanAskNotify = parsed.ramadanAskNotify !== false;
   merged.ramadanFastLogAlert = parsed.ramadanFastLogAlert === true;

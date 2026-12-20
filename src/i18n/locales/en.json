@@ -129,7 +129,9 @@
     "pullRelease": "Release to refresh",
     "pullRefreshing": "Refreshing your times…",
     "helpMihrabChip": "Help Mihrab grow",
-    "minimalTimesTitle": "Today’s times"
+    "minimalTimesTitle": "Today’s times",
+    "ishaEnds": "Isha ends",
+    "ishaEndsIn": "Isha ends in"
   },
   "errors": {
     "locationNeededTitle": "Location needed",
@@ -697,7 +699,16 @@
     "reminderSoundRemove": "Remove your sound",
     "reminderSoundReplace": "Choose a different file",
     "reminderSoundSystemHelp": "Use one of the phone’s notification sounds. It replaces your own sound.",
-    "reminderSoundTrimmed": "The reminder plays the first 30 seconds."
+    "reminderSoundTrimmed": "The reminder plays the first 30 seconds.",
+    "todayTurn": "Move to tomorrow's times",
+    "todayTurn_ishaDone": "When Isha is done",
+    "todayTurn_ishaBegins": "When Isha begins",
+    "todayTurn_midnight": "At midnight",
+    "todayTurn_ishaDoneHelp": "Once Isha is logged, or at Islamic midnight. Until then the countdown shows when Isha ends.",
+    "todayTurn_ishaDoneMalikiHelp": "Once Isha is logged, or when its first time ends. Until then the countdown shows when Isha's first time ends.",
+    "todayTurn_ishaBeginsHelp": "Tomorrow's times as soon as Isha comes in.",
+    "todayTurn_midnightHelp": "Today's times until the date changes at midnight.",
+    "todayTurnNote": "The Today page never moves on before its last time has come, and you can always swipe back to today."
   },
   "locationSetup": {
     "headline": "Set your location",

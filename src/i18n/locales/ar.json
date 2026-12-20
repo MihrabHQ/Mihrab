@@ -129,7 +129,9 @@
     "pullRelease": "أفلت للتحديث",
     "pullRefreshing": "جارٍ تحديث أوقات صلاتك…",
     "helpMihrabChip": "ساعد محراب لينتشر",
-    "minimalTimesTitle": "مواقيت اليوم"
+    "minimalTimesTitle": "مواقيت اليوم",
+    "ishaEnds": "ينتهي وقت العشاء",
+    "ishaEndsIn": "ينتهي وقت العشاء خلال"
   },
   "errors": {
     "locationNeededTitle": "الموقع مطلوب",
@@ -701,7 +703,16 @@
     "reminderSoundRemove": "إزالة صوتك",
     "reminderSoundReplace": "اختر ملفًا آخر",
     "reminderSoundSystemHelp": "استخدم أحد أصوات الإشعارات في الهاتف. يحلّ محلّ صوتك الخاص.",
-    "reminderSoundTrimmed": "يشغّل التذكير أول ٣٠ ثانية."
+    "reminderSoundTrimmed": "يشغّل التذكير أول ٣٠ ثانية.",
+    "todayTurn": "الانتقال إلى أوقات الغد",
+    "todayTurn_ishaDone": "بعد الفراغ من العشاء",
+    "todayTurn_ishaBegins": "عند دخول العشاء",
+    "todayTurn_midnight": "عند منتصف الليل",
+    "todayTurn_ishaDoneHelp": "بعد تسجيل صلاة العشاء، أو عند منتصف الليل الشرعي. وحتى ذلك يعرض العدّ التنازلي نهاية وقت العشاء.",
+    "todayTurn_ishaDoneMalikiHelp": "بعد تسجيل صلاة العشاء، أو عند انتهاء وقتها الاختياري. وحتى ذلك يعرض العدّ التنازلي نهاية وقتها الاختياري.",
+    "todayTurn_ishaBeginsHelp": "أوقات الغد بمجرد دخول وقت العشاء.",
+    "todayTurn_midnightHelp": "أوقات اليوم حتى يتغيّر التاريخ عند منتصف الليل.",
+    "todayTurnNote": "لا تنتقل صفحة اليوم قبل أن يحين آخر وقت فيها، ويمكنك دائمًا السحب للعودة إلى اليوم."
   },
   "locationSetup": {
     "headline": "حدّد موقعك",

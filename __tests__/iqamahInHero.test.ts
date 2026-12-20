@@ -21,13 +21,16 @@ describe('the iqamah in the hero', () => {
 
   it('the hero counts to it while it is ahead, before Imsak, and never over a row the reader aimed at', () => {
     expect(card).toContain('const iqamahOn = iqamahWait != null && chosenKey === null && target != null && renderClock < iqamahWait.at;');
-    expect(card).toMatch(/iqamahOn && iqamahWait\s*\? \{ name: IQAMAH_WAIT, at: new Date\(iqamahWait\.at\), label: iqamahWait\.label \}\s*: suhoorAhead/);
+    // First of all, then the end of ʿIshāʾ's chosen time (todayTurnWaitsForIsha), then Imsak.
+    expect(card).toMatch(
+      /iqamahOn && iqamahWait\s*\? \{ name: IQAMAH_WAIT, at: new Date\(iqamahWait\.at\), label: iqamahWait\.label \}\s*: ishaEndsAhead && ishaEnd\s*\? \{ name: ISHA_ENDS, at: ishaEnd \}\s*: suhoorAhead/,
+    );
     // The table's emphasis stays the next prayer's.
     expect(card).toContain('isNext={isToday && target?.name === key}');
   });
 
   it('is named by its own label ("Dhuhr iqamah"), which no lead is put before', () => {
-    expect(hero).toContain("target.label ?? (target.name === SUHOOR_ENDS ? t('ramadan.imsak', 'Imsak')");
+    expect(hero).toMatch(/target\.label \?\?\s*\(target\.name === SUHOOR_ENDS\s*\? t\('ramadan\.imsak', 'Imsak'\)/);
     expect(home).toContain("label: t('iqamah.rowName', { prayer: t(`prayer.${iqamahNow.key}`) })");
     expect(hero).toContain("export const IQAMAH_WAIT = 'Iqamah';");
   });
