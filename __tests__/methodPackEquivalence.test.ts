@@ -156,6 +156,9 @@ function dates(): Date[] {
       let differ = 0;
       let compared = 0;
       let viaPack = 0;
+      // A reader near a place, whom the build gives that place's times, is given them by the pack too.
+      let nearby = 0;
+      const nearbyMissed: string[] = [];
       const unreached = new Set<string>();
       const examples: string[] = [];
       const places = shard ? pack.places.filter((_, i) => i % Number(shard[2]) === Number(shard[1])) : pack.places;
@@ -170,6 +173,18 @@ function dates(): Date[] {
         if (!at) {
           unreached.add(String(place.name ?? place.id));
           continue;
+        }
+        for (const [dy, dx] of [[0.01, 0.004], [-0.006, -0.012]]) {
+          const near = { latitude: at.latitude + dy, longitude: at.longitude + dx };
+          use._resetMethodPackUseForTests();
+          const [here, there] = [await ask(at, days[3], 0), await ask(near, days[3], 0)];
+          // the build serves the neighbour another place, or the reader's own spot: not this comparison
+          if (here !== there || here.startsWith('error')) continue;
+          use._usePackForTests(a, pack, list, extra);
+          served.mockClear();
+          const packed = await ask(near, days[3], 0);
+          nearby += 1;
+          if (!byPack() || packed !== here) nearbyMissed.push(`${String(place.name)} (${dy}, ${dx})`);
         }
         for (const school of [0, 1]) {
           for (const date of days) {
@@ -215,11 +230,12 @@ function dates(): Date[] {
       }
       served.mockRestore();
       if (examples.length) console.warn(`${a}:\n${examples.join('\n')}`);
-      console.warn(`${a} (${provider}${shard ? `, shard ${shard[0]}` : ''}): ${places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
+      console.warn(`${a} (${provider}${shard ? `, shard ${shard[0]}` : ''}): ${places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ, ${nearby} neighbours on a place's times${nearbyMissed.length ? ` (${nearbyMissed.length} NOT by the pack: ${nearbyMissed.slice(0, 5).join('; ')})` : ''}${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
       expect(differ).toBe(0);
       // Not an empty comparison: a reader at every listed place is answered, and by the pack on every day.
       expect([...unreached].sort()).toEqual((shard ? [...unreached] : [...(NO_READER[`${a}:${provider}`] ?? NO_READER[a] ?? [])]).sort());
       expect(viaPack).toBe(compared);
+      expect(nearbyMissed).toEqual([]);
     }, 1_800_000);
   }
 });

@@ -49,7 +49,7 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '../storage/appStorage';
 import { METHODS_PACKS_BASE_URL } from '../config/datasets';
-import { sha256Hex } from '../utils/sha256';
+import { sha256HexInSteps } from '../utils/sha256';
 import { quiet } from '../utils/quiet';
 import { METHOD_REVISION } from './methodRevisions';
 import { methodPackIndexSigned } from './methodPackKeys';
@@ -71,6 +71,8 @@ const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 const STATE_KEY = 'methods.packs.v1.state';
 const PACK_KEY = (a: string) => `methods.packs.v1.pack.${a}`;
+/** Where the correction lists of a held pack's revision are kept (`methodPackUse.ts` writes them): gone with the pack. */
+export const METHOD_PACK_LIST_KEY = (a: string) => `methods.packs.v1.list.${a}`;
 /**
  * While a pack's code is being run for the first time in a start:
  * `<authority>:<its hash>`, and `:round` after it when it is a pack being
@@ -214,6 +216,23 @@ function run(a: Authority): MethodPack | null {
     });
   }
   return pack;
+}
+
+/**
+ * A pack that was run and names a second list, where what was written down
+ * when it was taken does not say so: said now, and kept, so that it computes
+ * only once that list is here (`methodPackUse.ts`).
+ */
+export function notePackNamesSecondList(authority: string): void {
+  if (!isKnown(authority)) return;
+  const held = heldNow.get(authority);
+  if (!held || held.extra === true) return;
+  const next = { ...held, extra: true };
+  heldNow.set(authority, next);
+  void settle(authority, held.sha256, s => {
+    s.held[authority] = { ...s.held[authority]!, extra: true };
+  });
+  changed();
 }
 
 /** Write down what running a held pack came to — if it is still the pack held. */
@@ -391,6 +410,8 @@ async function drop(state: State, a: Authority, why?: string): Promise<void> {
   const was = waiting.delete(a) || ran;
   heldNow.delete(a);
   await AsyncStorage.removeItem(PACK_KEY(a)).catch(() => {});
+  // Its lists were for its revision alone: nothing reads them again.
+  await AsyncStorage.removeItem(METHOD_PACK_LIST_KEY(a)).catch(() => {});
   if (was) changed();
 }
 
@@ -621,7 +642,8 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
       continue;
     }
     // 3. the hashes. A file that is not the one named is not judged: it may be a copy on its way.
-    if (sha256Hex(source) !== e.sha256 || sha256Hex(vectors) !== e.vectorsSha256) {
+    // In steps, the thread given back between them: Diyanet's pack is more than a megabyte.
+    if ((await sha256HexInSteps(source)) !== e.sha256 || (await sha256HexInSteps(vectors)) !== e.vectorsSha256) {
       refused[a] = 'not the file the index names';
       pending = true;
       continue;

@@ -18,19 +18,23 @@ const K = new Uint32Array([
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ]);
 
-export function sha256Bytes(bytes: Uint8Array): string {
+/** The message with its padding: a 1 bit, zeros, and the length in bits as 64 bits, to a multiple of 64 bytes. */
+function padded(bytes: Uint8Array): DataView {
   const length = bytes.length;
-  // the message, a 1 bit, zeros, and the length in bits as 64 bits, to a multiple of 64 bytes
-  const padded = new Uint8Array((((length + 8) >> 6) + 1) << 6);
-  padded.set(bytes);
-  padded[length] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(padded.length - 8, Math.floor(length / 0x20000000));
-  view.setUint32(padded.length - 4, (length << 3) >>> 0);
+  const out = new Uint8Array((((length + 8) >> 6) + 1) << 6);
+  out.set(bytes);
+  out[length] = 0x80;
+  const view = new DataView(out.buffer);
+  view.setUint32(out.length - 8, Math.floor(length / 0x20000000));
+  view.setUint32(out.length - 4, (length << 3) >>> 0);
+  return view;
+}
 
-  const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
-  const w = new Uint32Array(64);
-  for (let offset = 0; offset < padded.length; offset += 64) {
+const start = () => new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+
+/** The blocks of `view` from `from` up to `to` (byte offsets, multiples of 64), folded into `h`. */
+function fold(view: DataView, h: Uint32Array, w: Uint32Array, from: number, to: number): void {
+  for (let offset = from; offset < to; offset += 64) {
     for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4);
     for (let i = 16; i < 64; i++) {
       const a = w[i - 15];
@@ -63,11 +67,40 @@ export function sha256Bytes(bytes: Uint8Array): string {
     h[6] += g;
     h[7] += hh;
   }
+}
+
+function hex(h: Uint32Array): string {
   let out = '';
   for (let i = 0; i < 8; i++) out += h[i].toString(16).padStart(8, '0');
   return out;
 }
 
+export function sha256Bytes(bytes: Uint8Array): string {
+  const view = padded(bytes);
+  const h = start();
+  fold(view, h, new Uint32Array(64), 0, view.byteLength);
+  return hex(h);
+}
+
 export function sha256Hex(text: string): string {
   return sha256Bytes(utf8Encode(text));
+}
+
+/** How much is hashed between two breaths (`sha256HexInSteps`): a few milliseconds of a phone's engine. */
+const STEP_BYTES = 64 * 1024;
+
+/**
+ * `sha256Hex`, giving the thread back between steps: a megabyte hashed in
+ * one go is most of a second in which the app answers no touch that
+ * JavaScript handles, and Diyanet's method pack is more than a megabyte.
+ */
+export async function sha256HexInSteps(text: string, breathe: () => Promise<void> = () => new Promise<void>(r => setTimeout(r, 0))): Promise<string> {
+  const view = padded(utf8Encode(text));
+  const h = start();
+  const w = new Uint32Array(64);
+  for (let from = 0; from < view.byteLength; from += STEP_BYTES) {
+    if (from > 0) await breathe();
+    fold(view, h, w, from, Math.min(view.byteLength, from + STEP_BYTES));
+  }
+  return hex(h);
 }

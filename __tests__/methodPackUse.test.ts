@@ -875,6 +875,12 @@ describe('a pack held is run when its authority’s times are first asked for', 
     expect(packRevisionInUse('tatarstan')).toBe(2);
     const told = jest.fn();
     const stop = watchComputedBy(() => computedByKey({ provider: 'dumrt', ...BUGULMA, calculationMethod: 'auto' }), told);
+    // through the stored times, as a screen asks: the build's day, stored under the build's key —
+    // never under the pack's, where a pack taken again later would read it as its own
+    const day = await getOrFetchPrayerDay({ provider: 'dumrt', ...BUGULMA, calculationMethod: 'auto', school: 0, date: new Date(2027, 4, 9, 12) });
+    expect(day.timings.Isha).toBe('21:47');
+    expect(packRevisionInUse('tatarstan')).toBeNull();
+    expect(key()).not.toContain('pk=');
     expect(await ishaAt(BUGULMA)).toBe('21:47');
     await methodPacksSettled();
     expect(packRevisionInUse('tatarstan')).toBeNull();
@@ -899,6 +905,63 @@ describe('a pack held is run when its authority’s times are first asked for', 
     expect(packHeld('tatarstan')).toBeNull();
     expect(await ishaAt(BUGULMA)).toBe('21:47');
     expect(runs()).toBe(1);
+  });
+});
+
+describe('what is kept with a pack goes with it', () => {
+  const LISTS = 'methods.packs.v1.list.tatarstan';
+
+  it('a pack withdrawn takes the list of its revision out of storage too', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    expect(await AsyncStorage.getItem(LISTS)).not.toBeNull();
+    feed.index = indexText({ serial: 4, revoked: [{ authority: 'tatarstan', revision: 2 }] });
+    await refreshMethodCurrency(true);
+    expect(packHeld('tatarstan')).toBeNull();
+    expect(await AsyncStorage.getItem(LISTS)).toBeNull();
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+  });
+
+  it('a build that has caught up with the pack drops the pack and its list at the start, and computes by itself', async () => {
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    // the app is updated to a build whose own Tatarstan is this revision (here: the record says the pack is revision 0)
+    const state = JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!);
+    state.held.tatarstan.revision = 0;
+    await AsyncStorage.setItem('methods.packs.v1.state', JSON.stringify(state));
+    restart();
+    feed = { certification: null, list: null, index: null, pack: null };
+    await loadCachedMethodCurrency();
+    expect(packHeld('tatarstan')).toBeNull();
+    expect(packRevisionInUse('tatarstan')).toBeNull();
+    expect(await AsyncStorage.getItem('methods.packs.v1.pack.tatarstan')).toBeNull();
+    expect(await AsyncStorage.getItem(LISTS)).toBeNull();
+    expect(key()).not.toContain('pk=');
+  });
+
+  it('a pack found, when run, to name a second list it was not known to name stops computing until that list is here', async () => {
+    const twoAsrPack = `${PACK}\n;__mihrabPack.default.extraColumns = ['asr'];`;
+    feed.index = indexText({ packs: { tatarstan: { ...JSON.parse(indexText()).packs.tatarstan, sha256: sha(twoAsrPack), bytes: Buffer.byteLength(twoAsrPack) } } });
+    feed.pack = twoAsrPack;
+    await loadCachedMethodCurrency();
+    await refreshMethodCurrency(true);
+    // what was written down when it was taken is lost: it reads as a pack with one list
+    const state = JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!);
+    expect(state.held.tatarstan.extra).toBe(true);
+    delete state.held.tatarstan.extra;
+    await AsyncStorage.setItem('methods.packs.v1.state', JSON.stringify(state));
+    restart();
+    feed = { certification: null, list: null, index: null, pack: null };
+    await loadCachedMethodCurrency();
+    expect(packRevisionInUse('tatarstan')).toBe(2);
+    // run at the first time asked: it names a second list, there is none, the build computes — and it is no longer in use
+    expect(await ishaAt(BUGULMA)).toBe('21:47');
+    await Promise.resolve();
+    await methodPacksSettled();
+    expect(packRevisionInUse('tatarstan')).toBeNull();
+    expect(packHeld('tatarstan')).toMatchObject({ revision: 2, extra: true });
+    expect(JSON.parse((await AsyncStorage.getItem('methods.packs.v1.state'))!).held.tatarstan.extra).toBe(true);
+    expect(key()).not.toContain('pk=');
   });
 });
 

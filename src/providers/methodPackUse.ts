@@ -76,8 +76,10 @@ import {
   dropAllMethodPacks,
   engineRunsPacks,
   hydrateMethodPacks,
+  METHOD_PACK_LIST_KEY,
   METHOD_PACKS_START_KEYS,
   methodPacksToBringBack,
+  notePackNamesSecondList,
   onMethodPacksChange,
   packFor,
   packHeld,
@@ -150,7 +152,7 @@ const isCapable = (a: string): a is CorrectionAuthority => Object.prototype.hasO
 const WANTED_TAG = CAPABLE.join(',');
 
 const ALLOWED_KEY = 'methods.packs.v1.allowed';
-const LIST_KEY = (a: string) => `methods.packs.v1.list.${a}`;
+const LIST_KEY = METHOD_PACK_LIST_KEY;
 
 type List = PackList;
 type Use = PackUse;
@@ -179,12 +181,27 @@ export function onMethodPackUseChange(listener: () => void): () => void {
  */
 function readyOnce(a: CorrectionAuthority, revision: number, hasExtra: boolean): () => PackReady | null {
   let ready: PackReady | null | undefined;
-  return () => {
+  const resolve = (): PackReady | null => {
     if (ready !== undefined) return ready;
     const pack = packFor(a);
     ready = !pack || pack.revision !== revision || (packNeedsExtraList(pack) && !hasExtra) ? null : { pack, places: packPlaces(pack) };
+    if (!ready) {
+      // Out of use NOW, before the day being computed is stored: it is the build's method that
+      // computes it, and the stored times' key must say so (`prayerStorage.ts` takes the key when
+      // it saves). Whoever listens is told after this call, not in the middle of it.
+      const next = new Map(packUse());
+      if (next.get(a)?.ready === resolve) {
+        next.delete(a);
+        setPackUse(next);
+        generation += 1;
+        void Promise.resolve().then(() => listeners.forEach(l => l()));
+      }
+      // It names a second list and was not known to: said, so that it waits for that list.
+      if (pack && pack.revision === revision && packNeedsExtraList(pack)) void Promise.resolve().then(() => notePackNamesSecondList(a));
+    }
     return ready;
   };
+  return resolve;
 }
 
 /** Work out again what computes; tell the listeners when it is not what it was. */
