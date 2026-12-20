@@ -112,8 +112,12 @@ unsure whether a change touches 1 or 2, assume it does.
   `node scripts/build-site.js` and `node scripts/build-copy.js`. This also
   happens by itself: every release syncs from mihrab-methods' `main`
   (`scripts/release.sh`), and `.github/workflows/accuracy-figures.yml` checks
-  daily and opens an "Accuracy figures" pull request when a figure changed —
-  review the numbers, then merge. Wording:
+  daily and opens an "Accuracy figures" pull request when a figure changed.
+  It merges by itself once CI is green when nothing the figures claim got
+  worse (`scripts/copy/figures-guard.js`: every authority still certified,
+  no time off, no authority, place, check or dated span lost, only generated
+  files touched); otherwise it waits, with the reasons at its top — review
+  the numbers, then merge. Wording:
   "matches the published timetable of …", never "official"; no "the only"
   or "the first"; Mihrab is independent and not affiliated with any
   authority. Full rules: [scripts/copy/README.md](scripts/copy/README.md).
