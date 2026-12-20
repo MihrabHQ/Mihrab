@@ -1608,4 +1608,17 @@ Changed the release cycle itself:
   - `.github/workflows/accuracy-figures.yml`
   - `.github/workflows/bot-merge.yml`
 
-**Lesson:** _(unfilled)_
+**Lesson:** two things the run could not know ahead. First, the App Store
+submission stopped at `ModuleNotFoundError: No module named 'certifi'`: the
+`python3` first on the PATH is python.org's 3.12, which has the other two
+modules `xcode-cloud.py` needs but not `certifi`, so the release ended on
+exit 1 with everything else published, and the submission was left to App
+Store Connect. Second, 2.46.0 was still waiting for review and was replaced
+by 2.47.0 (as `docs/DISTRIBUTION.md` §1 says it will be), so no iPhone
+reader ever saw 2.46.0's notes; the App Store's What's New for 353 was then
+merged with 348's and written again (`main.ts appstore-metadata`), and
+committed only once the release commit's Mac Catalyst build had finished,
+not to cancel it. Next time: when a version is still in review, write the
+App Store notes as the sum of both before the cut. The cycle's own changes
+(`accuracy-figures.yml`, `bot-merge.yml`) are the figures' pull request that
+merges itself when nothing got worse; they touched nothing the release runs.
