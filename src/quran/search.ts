@@ -7,6 +7,7 @@
  * a linear scan answers queries in a few ms on-device. The cache
  * builds chunked so the UI thread never blocks for long.
  */
+import { toOrdinarySpelling } from './ordinarySpelling';
 import { loadSurah, SURAHS } from './quran';
 import { getSurahTranslation, type QuranTranslationId } from './translations';
 
@@ -22,13 +23,16 @@ export type QuranSearchResult = {
 };
 
 /**
- * Fold Arabic text for matching: strip tashkeel + Quranic annotation
- * marks, tatweel; normalize alef/hamza forms, alef maqsura, ta marbuta.
+ * Fold Arabic text for matching: mushaf spelling to ordinary spelling
+ * (العلمين → العالمين, الصلوة → الصلاة), strip tashkeel + Quranic
+ * annotation marks, tatweel; normalize alef/hamza forms, alef maqsura,
+ * ta marbuta; one space between words, so a pause mark stripped from
+ * between two words does not leave a double space a query cannot match.
  * Exported for tests.
  */
 export function normalizeArabic(text: string): string {
   return (
-    text
+    toOrdinarySpelling(text)
       // Tashkeel + Quranic annotation ranges.
       .replace(/[ً-ٰٟۖ-ۭؐ-ؚ]/g, '')
       // Tatweel.
@@ -39,6 +43,8 @@ export function normalizeArabic(text: string): string {
       .replace(/ى/g, 'ي')
       // Ta marbuta → ha.
       .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim()
       .toLowerCase()
   );
 }
