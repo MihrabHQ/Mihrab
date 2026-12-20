@@ -4,4 +4,19 @@
 • A logged prayer clears its waiting reminders and alerts.
 • Quran search finds a verse typed the ordinary way.
 • Tatarstan: its times are correct through 2027.
+• Share cards: make a picture of an ayah or a hadith, or a video of ayat with their recitation and each word lit as it is recited, ready for a story or a reel. Choose the shape, style, background, translation language and reciter.
+• Ayah and hadith of the day: hand-picked.
+• Advance reminder: choose its sound, a file of your own included.
+• Ramadan: the countdown names Imsak and Iftar, and shows the odd nights with a way to their dua.
+• Iqamah: after the adhan, Today counts down to it.
+• Today keeps one height as you swipe between days.
+• Mihrab is on Instagram: @mihrabhq.
+• Four more riwayat: al-Duri, al-Susi, al-Bazzi and Qunbul.
+• Duha in the Log.
+• Oman, Sri Lanka, Cape Town and Austria: their own prayer times, on your phone.
+• Hifz: revising part of a surah says when the rest comes round.
+• Downloads: a progress bar for each, and they keep going in the background.
+• Security fixes from an independent review by Ahmad Al-Khasawneh, and from its follow-up.
+• Sync: a device on an older version says so.
+• A page you turn by hand while a recitation plays stays where you turned it, and on a Mac dragging a page turns it instead of pausing the recitation.
 • Fixes for alerts and pull to refresh.
