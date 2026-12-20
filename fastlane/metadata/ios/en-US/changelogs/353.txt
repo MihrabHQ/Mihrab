@@ -1,0 +1,7 @@
+• Today waits for Isha: tomorrow's times come once Isha is logged or its time is over, and the countdown shows when Isha ends. Settings › Prayer times lets you choose.
+• Sweden: Islamiska Förbundet and Diyanet are both offered.
+• A corrected calculation reaches the app without an app update.
+• A logged prayer clears its waiting reminders and alerts.
+• Quran search finds a verse typed the ordinary way.
+• Tatarstan: its times are correct through 2027.
+• Fixes for alerts and pull to refresh.

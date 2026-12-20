@@ -1,0 +1,8 @@
+• Idag väntar på isha. Morgondagens tider kommer när isha är loggad, eller när dess tid är slut (islamisk midnatt, eller slutet på dess första tid med malikitiska andra tider påslagna). Till dess visar nedräkningen när isha slutar. Under Inställningar › Bönetider › "Byt till morgondagens tider" finns också "När isha börjar" och "Vid midnatt".
+• Android: "Låt adhan spelas klart" (Inställningar › Aviseringar, avstängt från början). Logga bön och Snooza på notisen eller larmskärmen, och att öppna notisen, avbryter inte längre adhan. Att svepa bort notisen stoppar den fortfarande, och att dra ner notisfältet tystar den, som Android gör med alla notisljud.
+• Sverige: Islamiska Förbundets tidtabell och Diyanets är två källor, och båda erbjuds där du är. Automatiskt förblir Islamiska Förbundet.
+• En rättad beräkning når appen utan appuppdatering, signerad och testad i din telefon innan den används. Drar du ner Idag frågar appen efter den senaste först.
+• En bön du loggar slutar påminna dig: dess väntande påminnelser och aviseringar tas bort. Kan stängas av under Inställningar › Logg.
+• Koransökning hittar verser skrivna som vanligt, och ord kopierade från en vers hittar den också.
+• Tatarstan: tiderna stämmer med den publicerade tidtabellen till och med 2027.
+• Rättelser: isha som loggas efter midnatt hamnar på rätt dag; dra-för-att-uppdatera stannar under statusfältet.

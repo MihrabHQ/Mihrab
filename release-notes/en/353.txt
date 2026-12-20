@@ -1,0 +1,8 @@
+• Today waits for Isha. Tomorrow's times come once Isha is logged, or when its time is over (Islamic midnight, or the end of its first time with the Maliki second times on). Until then the countdown shows when Isha ends. Settings › Prayer times › "Move to tomorrow's times" also offers "When Isha begins" and "At midnight".
+• Android: "Keep the adhan playing" (Settings › Notifications, off by default). Log prayer and Snooze on the alert or the alarm screen, and opening the alert, no longer cut the adhan off. Swiping the alert away still stops it, and pulling down the notification shade silences it, as Android does with every notification sound.
+• Sweden: Islamiska Förbundet's timetable and Diyanet's are two sources, both offered where you are. Automatic stays Islamiska Förbundet.
+• A corrected calculation reaches the app without an app update, signed and tested on your phone before it is used. Pulling Today down asks for the newest one first.
+• A prayer you log stops asking for you: its waiting reminders and alerts are cleared. Settings › Log can turn this off.
+• Quran search finds a verse typed the ordinary way, and words copied from an ayah find it too.
+• Tatarstan: its times match the published timetable through 2027.
+• Fixes: Isha logged after midnight goes to the right day; the pull to refresh stays below the status bar.
