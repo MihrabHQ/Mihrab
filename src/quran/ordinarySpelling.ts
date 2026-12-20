@@ -9,7 +9,8 @@
  * the spelling itself to the ordinary (imla'i) one, harakat kept, so the
  * folded corpus and a typed query meet.
  *
- * Text with none of the mushaf's own marks is returned unchanged.
+ * Text with none of the mushaf's own marks and no lone hamza is returned
+ * unchanged.
  */
 
 /** Harakat and Quranic marks that can sit between two letters. */
@@ -17,7 +18,9 @@ const M = '[\\u064B-\\u0652\\u06D6-\\u06ED]*';
 const LETTER = '[\\u0621-\\u064A]';
 
 /** Marks only the mushaf uses: alef wasla, small high and low letters and
- * signs, the dagger alef, the rub el hizb. */
+ * signs, the dagger alef, the rub el hizb. A stretch copied from an ayah can
+ * have none of them and still spell a hamza on the line (ءَامَنَّا, ءَالِ
+ * فِرْعَوْنَ), so text with a lone hamza is mapped as well. */
 const MUSHAF = /[\u0670\u0671\u06D6-\u06ED]|\u0640[\u064B-\u0652]*\u0654/;
 
 /** Ordinary spelling writes a full alef for the dagger alef except in a
@@ -91,7 +94,7 @@ function daggerAlef(word: string): string {
 }
 
 export function toOrdinarySpelling(text: string): string {
-  if (!MUSHAF.test(text)) return text;
+  if (!MUSHAF.test(text) && !text.includes('\u0621')) return text;
   let t = text.normalize('NFC').replace(TATWEEL_HAMZA, hamzaSeat);
   for (const [re, to] of RULES) t = t.replace(re, to);
   t = t.replace(/\S+/g, daggerAlef);
