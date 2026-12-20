@@ -709,7 +709,9 @@
     "todayTurn_ishaDoneMalikiHelp": "En cuanto se registre el Isha, o cuando termine su primer tiempo. Hasta entonces la cuenta atrás muestra cuándo termina el primer tiempo del Isha.",
     "todayTurn_ishaBeginsHelp": "Los horarios de mañana en cuanto entra el Isha.",
     "todayTurn_midnightHelp": "Los horarios de hoy hasta que cambia la fecha a medianoche.",
-    "todayTurnNote": "La página de Hoy nunca avanza antes de su última hora, y siempre puedes deslizar para volver a hoy."
+    "todayTurnNote": "La página de Hoy nunca avanza antes de su última hora, y siempre puedes deslizar para volver a hoy.",
+    "adhanKeepsPlaying": "Dejar que el adhan siga sonando",
+    "adhanKeepsPlayingHelp": "Registrar la oración, posponer el aviso o abrirlo deja que el adhan siga sonando. El aviso se queda hasta que lo deslizas para descartarlo, y entonces el adhan se detiene."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

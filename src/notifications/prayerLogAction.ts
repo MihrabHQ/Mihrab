@@ -33,6 +33,7 @@
  * on (issue #74, off by default) a log made in the second half of the
  * prayer's window, or after it, is recorded `late`. See `journal/logTiming`.
  */
+import { keepsAdhan } from './keepAdhan';
 import notifee, { EventType, type Event } from '../native/Alerts';
 import {
   durableEncryptedGet,
@@ -320,8 +321,10 @@ export async function handlePrayerLogEvent(event: Event): Promise<boolean> {
   if (isSunnahLogActionId(actionId)) {
     await logSunnahFor(date, prayer).catch(() => false);
   }
-  // Clear the alert: the question it asked has been answered.
-  if (notification?.id) {
+  // Clear the alert: the question it asked has been answered. With "Keep
+  // the adhan playing" on it is left as it is — its sound is the adhan, and
+  // taking it away, or even changing it, stops the call (keepAdhan.ts).
+  if (notification?.id && !keepsAdhan(notification)) {
     await notifee.cancelNotification(notification.id).catch(() => {});
   }
   // AND SYNC BEFORE THIS PROCESS IS ALLOWED TO DIE.

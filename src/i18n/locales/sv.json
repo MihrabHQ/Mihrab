@@ -708,7 +708,9 @@
     "todayTurn_ishaDoneMalikiHelp": "När isha är loggad, eller när dess första tid slutar. Till dess visar nedräkningen när ishas första tid slutar.",
     "todayTurn_ishaBeginsHelp": "Morgondagens tider så fort isha börjar.",
     "todayTurn_midnightHelp": "Dagens tider tills datumet byts vid midnatt.",
-    "todayTurnNote": "Idag-sidan går aldrig vidare innan dagens sista tid har kommit, och du kan alltid svepa tillbaka till idag."
+    "todayTurnNote": "Idag-sidan går aldrig vidare innan dagens sista tid har kommit, och du kan alltid svepa tillbaka till idag.",
+    "adhanKeepsPlaying": "Låt adhan spelas klart",
+    "adhanKeepsPlayingHelp": "När du loggar bönen, snoozar den eller öppnar notisen fortsätter adhan att spelas. Notisen ligger kvar tills du sveper bort den, och då stoppas adhan."
   },
   "locationSetup": {
     "headline": "Ange din plats",

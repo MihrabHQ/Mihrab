@@ -400,6 +400,8 @@ jest.mock('./src/native/Alerts', () => ({
     getChannel: jest.fn(id => Promise.resolve({ id })),
     createTriggerNotification: jest.fn(() => Promise.resolve()),
     displayNotification: jest.fn(() => Promise.resolve()),
+    // What is on show in the shade; none unless a suite says otherwise.
+    getDisplayedNotifications: jest.fn(() => Promise.resolve([])),
     getNotificationSettings: jest.fn(() =>
       Promise.resolve({
         android: { alarm: 1 },

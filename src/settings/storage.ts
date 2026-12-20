@@ -493,6 +493,7 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
   if (typeof merged.adhanUsesAlarmStream !== 'boolean') {
     merged.adhanUsesAlarmStream = false;
   }
+  merged.adhanKeepsPlaying = parsed.adhanKeepsPlaying === true;
   // Same kind of guard: truthy garbage here would wake the screen for every
   // prayer of someone who never asked for it.
   if (typeof merged.prayerAlertFullScreen !== 'boolean') {

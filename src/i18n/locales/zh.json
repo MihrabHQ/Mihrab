@@ -708,7 +708,9 @@
     "todayTurn_ishaDoneMalikiHelp": "宵礼记录后，或在其首选时段结束时。在此之前，倒计时显示宵礼首选时段何时结束。",
     "todayTurn_ishaBeginsHelp": "宵礼时间一到即显示明天的时间。",
     "todayTurn_midnightHelp": "显示今天的时间，直到午夜日期变更。",
-    "todayTurnNote": "\"今天\"页面在当天最后一个时间到来之前不会切换，你也随时可以滑回今天。"
+    "todayTurnNote": "\"今天\"页面在当天最后一个时间到来之前不会切换，你也随时可以滑回今天。",
+    "adhanKeepsPlaying": "让宣礼继续播放",
+    "adhanKeepsPlayingHelp": "记录礼拜、稍后提醒或打开通知不会停止宣礼。通知会一直保留，直到你滑动关闭它，此时宣礼停止。"
   },
   "locationSetup": {
     "headline": "设置您的位置",

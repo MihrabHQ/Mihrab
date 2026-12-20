@@ -47,6 +47,7 @@ export type TodayAlertsSettings = Pick<
   | 'prePrayerReminderSoundToken'
   | 'notificationSound'
   | 'adhanUsesAlarmStream'
+  | 'adhanKeepsPlaying'
   | 'prayerAlertFullScreen'
   | 'malikiSecondTimesEnabled'
   | 'malikiSecondTimeAlerts'
@@ -104,6 +105,7 @@ export function todayAlertsJob(
     prePrayerReminderSoundToken: s.prePrayerReminderSoundToken,
     notificationSound: s.notificationSound,
     adhanUsesAlarmStream: s.adhanUsesAlarmStream,
+    adhanKeepsPlaying: s.adhanKeepsPlaying,
     prayerAlertFullScreen: s.prayerAlertFullScreen,
     // On the phone's clock: the schedule reads every time on it.
     today: i.today,
@@ -148,6 +150,8 @@ export function todayAlertsJob(
     s.notificationSound,
     // It changes which CHANNEL every prayer is scheduled against.
     String(s.adhanUsesAlarmStream),
+    // Whether each adhan's alert carries the keep-playing mark.
+    String(s.adhanKeepsPlaying),
     // The full-screen intent is part of each alert.
     String(s.prayerAlertFullScreen),
     // Sunrise and the night marks print a clock time in their copy. The

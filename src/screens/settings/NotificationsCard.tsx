@@ -180,6 +180,22 @@ function NotificationsCardImpl({
         />
       ) : null}
 
+      {/* ANDROID ONLY: there the adhan is the alert's own sound, and Log
+          prayer, Snooze and a tap took the alert, and the adhan, away
+          (keepAdhan.ts). iOS's notification sound is not the app's to hold. */}
+      {on && Platform.OS === 'android' ? (
+        <SettingsToggleRow
+          testID="adhan-keeps-playing"
+          title={t('settings.adhanKeepsPlaying', 'Keep the adhan playing')}
+          help={t(
+            'settings.adhanKeepsPlayingHelp',
+            'Logging the prayer, snoozing it or opening the alert lets the adhan play on. The alert stays until you swipe it away, which stops the adhan.',
+          )}
+          value={settings.adhanKeepsPlaying}
+          onValueChange={v => updateSettings({ adhanKeepsPlaying: v })}
+        />
+      ) : null}
+
       {/* ANDROID ONLY (issue #63). iOS has no full-screen notification an
           app like this may post. */}
       {on && alarmsOffered ? (

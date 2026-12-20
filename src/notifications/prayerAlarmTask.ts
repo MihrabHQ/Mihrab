@@ -6,7 +6,9 @@
  * possibly closed. Each one is answered by the SAME code as the notification's
  * own button, so the two can never disagree about what snoozing or logging a
  * prayer does. The activity has already cancelled the notification (that is
- * what stops the sound) by the time this runs.
+ * what stops the sound) by the time this runs — unless the alert keeps its
+ * adhan (`fsKeep`, keepAdhan.ts): then the screen only closed, and the
+ * alert is left in the shade, its adhan playing.
  */
 import { EventType, type Notification } from '../native/Alerts';
 import { applyReaderLanguage } from '../i18n/readerLanguage';
@@ -47,17 +49,15 @@ export async function prayerAlarmActionTask(
     const notification = notificationFromTask(raw);
     if (raw.action === 'snooze') {
       const asked = Number(raw.minutes);
-      if (asked === LAST_CHANCE_MINUTES) {
-        await snoozePrayerNotification(notification, SNOOZE_DEFAULT_MIN, {
-          lastChance: true,
-        });
-        return;
-      }
       const minutes =
-        Number.isFinite(asked) && asked > 0
-          ? Math.min(asked, SNOOZE_MAX_MIN)
-          : SNOOZE_DEFAULT_MIN;
-      await snoozePrayerNotification(notification, minutes);
+        asked === LAST_CHANCE_MINUTES
+          ? SNOOZE_DEFAULT_MIN
+          : Number.isFinite(asked) && asked > 0
+            ? Math.min(asked, SNOOZE_MAX_MIN)
+            : SNOOZE_DEFAULT_MIN;
+      await snoozePrayerNotification(notification, minutes, {
+        lastChance: asked === LAST_CHANCE_MINUTES,
+      });
       return;
     }
     if (raw.action === 'log') {

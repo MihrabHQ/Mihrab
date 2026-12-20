@@ -18,6 +18,7 @@ import {
   PRE_REMINDER_SKIP_CATEGORY_ID,
 } from './adhanActionIds';
 import { skipAdhanOnce } from './adhanMute';
+import { keepsAdhan } from './keepAdhan';
 import {
   parseSnoozeMinutes,
   snoozePrayerNotification,
@@ -91,13 +92,16 @@ async function handleAdhanAction(event: Event, foreground: boolean) {
     const prayerKey = String(notification?.data?.prayer ?? '');
     const lastChance = isLastChanceChoice(detail.input, prayerKey);
     const minutes = lastChance ? SNOOZE_DEFAULT_MIN : parseSnoozeMinutes(detail.input);
-    void AdhanPlayer.stop();
+    const keep = keepsAdhan(notification);
+    if (!keep) void AdhanPlayer.stop();
     // Dismissed only once the re-fire is placed: a snooze refused because
     // the prayer is almost over must not also remove the alert.
     const scheduled = await snoozePrayerNotification(notification, minutes, {
       lastChance,
     });
-    if (scheduled && notification?.id) {
+    // "Keep the adhan playing": the alert, whose sound the adhan is, is left
+    // as it is (keepAdhan.ts). Otherwise it goes as it always did.
+    if (scheduled && notification?.id && !keep) {
       await notifee.cancelNotification(notification.id).catch(() => {});
     }
     return;
@@ -156,6 +160,9 @@ async function handleAdhanAction(event: Event, foreground: boolean) {
     await disableAdhanAndClose(notification?.id);
   }
 }
+
+/** Test seam: the handler behind the alert's Stop, Snooze and the rest. */
+export const _handleAdhanActionForTests = handleAdhanAction;
 
 let registered = false;
 

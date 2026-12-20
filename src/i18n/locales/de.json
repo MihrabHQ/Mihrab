@@ -708,7 +708,9 @@
     "todayTurn_ishaDoneMalikiHelp": "Sobald Isha eingetragen ist, oder wenn seine erste Zeit endet. Bis dahin zeigt der Countdown, wann die erste Zeit von Isha endet.",
     "todayTurn_ishaBeginsHelp": "Die Zeiten von morgen, sobald Isha beginnt.",
     "todayTurn_midnightHelp": "Die heutigen Zeiten, bis um Mitternacht das Datum wechselt.",
-    "todayTurnNote": "Die Heute-Seite wechselt nie vor ihrer letzten Zeit, und du kannst jederzeit zu heute zurückwischen."
+    "todayTurnNote": "Die Heute-Seite wechselt nie vor ihrer letzten Zeit, und du kannst jederzeit zu heute zurückwischen.",
+    "adhanKeepsPlaying": "Adhan weiterspielen lassen",
+    "adhanKeepsPlayingHelp": "Das Gebet eintragen, die Erinnerung verschieben oder die Benachrichtigung öffnen lässt den Adhan weiterlaufen. Die Benachrichtigung bleibt, bis du sie wegwischst – dann stoppt der Adhan."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

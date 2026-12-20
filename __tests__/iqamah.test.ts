@@ -138,6 +138,7 @@ describe('what the scheduler is handed', () => {
       prePrayerReminderSoundToken: null,
       notificationSound: 'default' as never,
       adhanUsesAlarmStream: false,
+    adhanKeepsPlaying: false,
       prayerAlertFullScreen: false,
       malikiSecondTimesEnabled: false,
       malikiSecondTimeAlerts: [],

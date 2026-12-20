@@ -190,7 +190,10 @@ class PrayerAlarmActivity : Activity() {
       startService(svc)
       HeadlessJsTaskService.acquireWakeLockNow(this)
     }
-    stop()
+    // "Keep the adhan playing" (`fsKeep`, keepAdhan.ts): Log and Snooze close
+    // the screen and leave the notification as it is — its sound is the
+    // adhan. Otherwise they stop it, as Stop does.
+    if (data.getString("fsKeep") == "1") finish() else stop()
   }
 
   // ── The screen ─────────────────────────────────────────────────────────

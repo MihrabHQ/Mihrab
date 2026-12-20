@@ -708,7 +708,9 @@
     "todayTurn_ishaDoneMalikiHelp": "Yatsı kaydedildiğinde ya da ilk vakti bittiğinde. O zamana kadar geri sayım yatsının ilk vaktinin ne zaman bittiğini gösterir.",
     "todayTurn_ishaBeginsHelp": "Yatsı girer girmez yarının vakitleri.",
     "todayTurn_midnightHelp": "Gece yarısı tarih değişene kadar bugünün vakitleri.",
-    "todayTurnNote": "Bugün sayfası son vakti gelmeden asla ilerlemez ve her zaman kaydırarak bugüne dönebilirsiniz."
+    "todayTurnNote": "Bugün sayfası son vakti gelmeden asla ilerlemez ve her zaman kaydırarak bugüne dönebilirsiniz.",
+    "adhanKeepsPlaying": "Ezan çalmaya devam etsin",
+    "adhanKeepsPlayingHelp": "Namazı kaydetmek, bildirimi ertelemek veya açmak ezanı durdurmaz. Bildirim siz kaydırıp kapatana kadar kalır; kapattığınızda ezan durur."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

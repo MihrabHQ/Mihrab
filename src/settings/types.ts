@@ -307,6 +307,20 @@ export type PrayerAppSettings = {
    */
   adhanUsesAlarmStream: boolean;
   /**
+   * ANDROID: logging the prayer from its alert, snoozing it, or opening the
+   * alert lets the adhan play on, instead of stopping it. Off by default.
+   *
+   * On Android the adhan is the alert's own sound, and taking the alert
+   * away is what stops it: Log prayer and Snooze took it away, and so did
+   * a tap that opened the app. With this on they leave the alert exactly
+   * as it is (`keepAdhan.ts`: even changing it stops the sound); the alarm
+   * screen's Log and Snooze close the screen and leave the sound. Swiping
+   * the alert away still stops it: that is the system's own way to silence
+   * it, and the one way that needs no button. Nothing changes on iOS,
+   * whose notification sound the app does not hold.
+   */
+  adhanKeepsPlaying: boolean;
+  /**
    * ANDROID: the five prayers' alerts take the whole screen when the phone is
    * locked or its screen is off, like an alarm clock — issue #63. The sound
    * is untouched (it stays each row's mode); this only decides how the alert
@@ -1032,6 +1046,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   prePrayerReminderSoundToken: null,
   notificationSound: 'default',
   adhanUsesAlarmStream: false,
+  adhanKeepsPlaying: false,
   prayerAlertFullScreen: false,
   prayerSilence: { ...DEFAULT_PRAYER_SILENCE },
   garminWatch: { ...DEFAULT_GARMIN_WATCH },

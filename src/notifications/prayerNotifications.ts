@@ -686,6 +686,8 @@ async function syncPrayerNotificationsNow(params: {
   /** Android: post the adhan to the alarm-stream channel, so the ringer
    *  switch does not silence it (issue #9). */
   adhanUsesAlarmStream?: boolean;
+  /** Android: Log prayer, Snooze and a tap leave the adhan playing (`keepAdhan.ts`). */
+  adhanKeepsPlaying?: boolean;
   /** Android: the five prayers' alerts take the whole screen when the phone
    *  is locked, like an alarm clock (issue #63). See `fullScreenAlarm.ts`. */
   prayerAlertFullScreen?: boolean;
@@ -1121,6 +1123,7 @@ async function syncPrayerNotificationsNow(params: {
     // second time in the app.
     const alarmCovers = iosAlarmsOn && !isNonPrayer;
     const usesAdhan = eventSound.id !== 'default' && !alarmCovers;
+    const keepsAdhan = Platform.OS === 'android' && usesAdhan && params.adhanKeepsPlaying === true;
     const atPrayerTitle = i18n.t(`prayer.${e.name}`, { defaultValue: e.name });
     if (alarmCovers) {
       iosAlarms.push({
@@ -1209,6 +1212,9 @@ async function syncPrayerNotificationsNow(params: {
         data: {
           kind: 'prayer_time',
           usesAdhan: usesAdhan ? '1' : '0',
+          // Android: Log prayer, Snooze and a tap leave this adhan playing
+          // (`keepAdhan.ts`); read by the handlers, and by the alarm screen.
+          ...(keepsAdhan ? { keep: '1' } : {}),
           // The day this alert is FOR. The "Log prayer" action writes to it
           // rather than to whatever day it is when the button is pressed:
           // Isha fires at 23:40 in a Swedish winter and gets answered after
@@ -1230,6 +1236,7 @@ async function syncPrayerNotificationsNow(params: {
           ...(fullScreen
             ? fullScreenAlarmData(e.name, nextLine, snoozeOptions, endsAt, e.at, logOffered)
             : {}),
+          ...(fullScreen && keepsAdhan ? { fsKeep: '1' } : {}),
         },
         ios: {
           ...(alarmCovers ? {} : { sound: eventTargets.iosSound }),
@@ -1262,6 +1269,8 @@ async function syncPrayerNotificationsNow(params: {
             ? AndroidCategory.ALARM
             : AndroidCategory.REMINDER,
           pressAction: { id: 'default' },
+          // Opening the app from it leaves it, and so its adhan, where it is.
+          ...(keepsAdhan ? { autoCancel: false } : {}),
           // Self-clear when the next prayer arrives (see timeoutAfterMs above).
           timeoutAfter: timeoutAfterMs,
           // BigText style: the body in full when expanded — here with the

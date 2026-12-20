@@ -708,7 +708,9 @@
     "todayTurn_ishaDoneMalikiHelp": "Setelah Isya dicatat, atau saat waktu pertamanya berakhir. Sampai saat itu hitung mundur menunjukkan kapan waktu pertama Isya berakhir.",
     "todayTurn_ishaBeginsHelp": "Jadwal besok begitu waktu Isya masuk.",
     "todayTurn_midnightHelp": "Jadwal hari ini sampai tanggal berganti pada tengah malam.",
-    "todayTurnNote": "Halaman Hari ini tidak pernah berpindah sebelum waktu terakhirnya tiba, dan Anda selalu bisa menggeser kembali ke hari ini."
+    "todayTurnNote": "Halaman Hari ini tidak pernah berpindah sebelum waktu terakhirnya tiba, dan Anda selalu bisa menggeser kembali ke hari ini.",
+    "adhanKeepsPlaying": "Biarkan azan terus berbunyi",
+    "adhanKeepsPlayingHelp": "Mencatat salat, menunda pengingat, atau membuka notifikasi tidak menghentikan azan. Notifikasi tetap ada sampai Anda menggesernya, dan saat itu azan berhenti."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

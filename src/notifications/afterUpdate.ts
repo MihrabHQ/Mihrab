@@ -189,6 +189,7 @@ export async function resyncPrayerAlertsFromStorage(
     prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
     notificationSound: settings.notificationSound,
     adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
+    adhanKeepsPlaying: settings.adhanKeepsPlaying,
     prayerAlertFullScreen: settings.prayerAlertFullScreen,
     today: alertWeek[0],
     tomorrow: alertWeek[1],

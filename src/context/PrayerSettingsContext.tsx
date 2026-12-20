@@ -130,6 +130,7 @@ export type NotificationsSlice = Pick<
   | 'prePrayerReminderSoundToken'
   | 'notificationSound'
   | 'adhanUsesAlarmStream'
+  | 'adhanKeepsPlaying'
   | 'prayerAlertFullScreen'
   | 'sunriseEnabled'
   | 'islamicMidnightEnabled'
@@ -448,6 +449,7 @@ export function PrayerSettingsProvider({
       prePrayerReminderSoundToken: settings.prePrayerReminderSoundToken,
       notificationSound: settings.notificationSound,
       adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
+      adhanKeepsPlaying: settings.adhanKeepsPlaying,
       prayerAlertFullScreen: settings.prayerAlertFullScreen,
       sunriseEnabled: settings.sunriseEnabled,
       islamicMidnightEnabled: settings.islamicMidnightEnabled,
@@ -496,6 +498,7 @@ export function PrayerSettingsProvider({
       settings.prePrayerReminderSoundToken,
       settings.notificationSound,
       settings.adhanUsesAlarmStream,
+      settings.adhanKeepsPlaying,
       settings.prayerAlertFullScreen,
       settings.sunriseEnabled,
       settings.islamicMidnightEnabled,

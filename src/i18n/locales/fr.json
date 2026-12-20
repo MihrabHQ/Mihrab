@@ -709,7 +709,9 @@
     "todayTurn_ishaDoneMalikiHelp": "Dès que l'Icha est enregistrée, ou à la fin de son premier temps. D'ici là, le compte à rebours indique la fin du premier temps de l'Icha.",
     "todayTurn_ishaBeginsHelp": "Les horaires de demain dès que l'Icha entre.",
     "todayTurn_midnightHelp": "Les horaires d'aujourd'hui jusqu'au changement de date à minuit.",
-    "todayTurnNote": "La page Aujourd'hui ne passe jamais à demain avant sa dernière heure, et vous pouvez toujours revenir à aujourd'hui d'un glissement."
+    "todayTurnNote": "La page Aujourd'hui ne passe jamais à demain avant sa dernière heure, et vous pouvez toujours revenir à aujourd'hui d'un glissement.",
+    "adhanKeepsPlaying": "Laisser l'adhan se poursuivre",
+    "adhanKeepsPlayingHelp": "Enregistrer la prière, reporter l'alerte ou l'ouvrir laisse l'adhan se poursuivre. L'alerte reste jusqu'à ce que vous la balayiez, ce qui arrête l'adhan."
   },
   "locationSetup": {
     "headline": "Définissez votre emplacement",
