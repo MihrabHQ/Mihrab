@@ -84,7 +84,7 @@
   },
   "algeria": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 68,
     "checks": [
       {
@@ -107,7 +107,7 @@
   },
   "indonesia": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 517,
     "checks": [
       {
@@ -130,7 +130,7 @@
   },
   "turkiyetakvimi": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 821,
     "checks": [
       {
@@ -138,7 +138,7 @@
         "places": 821,
         "times": 3608568,
         "off": 0,
-        "offWithoutCorrections": 1685,
+        "offWithoutCorrections": 1718,
         "from": "2025-12-31",
         "to": "2028-01-02"
       }
@@ -146,14 +146,14 @@
     "corrections": {
       "from": "2025-12-31",
       "to": "2028-01-02",
-      "entries": 1685,
-      "sha256": "0303479f7ce7cda62b4b869a08ad379a7e6da088e0c1000107482b7d73463afe"
+      "entries": 1718,
+      "sha256": "ba0e80eea2251fcf5f051785f3bed90497c89c4f1e88ad01b4d30607c214e109"
     },
     "revision": 2
   },
   "kazakhstan": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 84,
     "checks": [
       {
@@ -245,7 +245,7 @@
   },
   "kuwait": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 46,
     "checks": [
       {
@@ -291,7 +291,7 @@
   },
   "tatarstan": {
     "certified": true,
-    "checkedAt": "2026-12-19",
+    "checkedAt": "2026-12-20",
     "places": 44,
     "checks": [
       {
@@ -314,7 +314,7 @@
   },
   "cdum": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 18,
     "checks": [
       {
@@ -337,7 +337,7 @@
   },
   "albania": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 22,
     "checks": [
       {
@@ -360,7 +360,7 @@
   },
   "bulgaria": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 48,
     "checks": [
       {
@@ -383,7 +383,7 @@
   },
   "banuri": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 100,
     "checks": [
       {
@@ -406,7 +406,7 @@
   },
   "uae": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 41,
     "checks": [
       {
@@ -429,7 +429,7 @@
   },
   "tehran": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 31,
     "checks": [
       {
@@ -476,7 +476,7 @@
   },
   "wifaq": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 81,
     "checks": [
       {
@@ -522,7 +522,7 @@
   },
   "tunisia": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 258,
     "checks": [
       {
@@ -545,7 +545,7 @@
   },
   "saudi": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 173,
     "checks": [
       {
@@ -591,7 +591,7 @@
   },
   "maldives": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 42,
     "checks": [
       {
@@ -614,7 +614,7 @@
   },
   "oman": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 86,
     "checks": [
       {
@@ -637,7 +637,7 @@
   },
   "srilanka": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 13,
     "checks": [
       {
@@ -683,7 +683,7 @@
   },
   "iggo": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 9,
     "checks": [
       {
@@ -706,7 +706,7 @@
   },
   "mjc": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 1,
     "checks": [
       {
