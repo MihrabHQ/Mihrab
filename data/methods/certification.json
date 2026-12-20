@@ -1,7 +1,7 @@
 {
   "sweden": {
     "certified": true,
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-20",
     "places": 108,
     "checks": [
       {
@@ -17,15 +17,6 @@
           "sourceFaults": 854,
           "copiedRows": 0
         }
-      },
-      {
-        "tables": "Sweden — Diyanet’s own tables",
-        "places": 159,
-        "times": 1393794,
-        "off": 0,
-        "offWithoutCorrections": 259,
-        "from": "2024-01-01",
-        "to": "2027-12-31"
       }
     ],
     "corrections": {
@@ -38,8 +29,8 @@
   },
   "diyanet": {
     "certified": true,
-    "checkedAt": "2026-12-15",
-    "places": 8318,
+    "checkedAt": "2026-12-20",
+    "places": 8477,
     "checks": [
       {
         "tables": "Diyanet — its tables worldwide",
@@ -49,13 +40,22 @@
         "offWithoutCorrections": 9112,
         "from": "2024-01-01",
         "to": "2027-12-31"
+      },
+      {
+        "tables": "Diyanet — its tables for Sweden",
+        "places": 159,
+        "times": 1393794,
+        "off": 0,
+        "offWithoutCorrections": 259,
+        "from": "2024-01-01",
+        "to": "2027-12-31"
       }
     ],
     "corrections": {
       "from": "2024-01-01",
       "to": "2027-12-31",
-      "entries": 9101,
-      "sha256": "3b8fabadcd4f2098984daf5105c4223f526c5046f46748fab200dd990ce4a042"
+      "entries": 9360,
+      "sha256": "89f33b0cb0f93dae6aea9e3a54de35f8febc112ce1a33e84035dd6630dadc563"
     },
     "revision": 2
   },

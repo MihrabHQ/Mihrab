@@ -14,11 +14,11 @@ import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';
 import { isRegionalProvider } from '../src/settings/regionalProviders';
 import {
   diyanetCoverage,
-  nearestDiyanetPlace,
 } from '../src/providers/diyanetMethod';
 import { isCoordinateInTurkey } from '../src/utils/turkeyRegion';
 import { autoMethodForCoords } from '../src/providers/autoMethod';
 import { computeLocalAdhanInstants } from '../src/providers/localAdhan';
+import { methodAuthorityFor } from '../src/providers/methodCurrency';
 import { diyanetInstants, diyanetPlaces } from '../src/providers/diyanetMethod';
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 
@@ -118,9 +118,9 @@ describe('where Diyanet is recommended', () => {
     expect(diyanetCoverage(STOCKHOLM.latitude, STOCKHOLM.longitude)).toBe(
       'place',
     );
-    expect(
-      nearestDiyanetPlace(STOCKHOLM.latitude, STOCKHOLM.longitude)?.list,
-    ).toBe('sweden');
+    // …a place of Diyanet's own, in Sweden as anywhere: its corrections are Diyanet's list's
+    expect(methodAuthorityFor('diyanet', 'auto', STOCKHOLM.latitude, STOCKHOLM.longitude)).toBe('diyanet');
+    expect(methodAuthorityFor('islamiska_forbundet', 'auto', STOCKHOLM.latitude, STOCKHOLM.longitude)).toBe('sweden');
     expect(diyanetCoverage(70.6634, 23.6821)).toBe('own');
     // Tromsø and Alice Springs are places Diyanet lists
     expect(diyanetCoverage(69.65, 18.96)).toBe('place');

@@ -73,6 +73,30 @@ import type { PrayerDataProviderId } from '../settings/types';
 
 const STATE_KEY = 'methods.certification.v1';
 const CHECKED_KEY = 'methods.certification.v1.checkedAt';
+/** The lists and revisions of the build the feed was last read by (`builtWith`). */
+const BUILT_KEY = 'methods.certification.v1.builtWith';
+/** A build that has not read the feed yet asks at once, but no oftener than this. */
+const NEW_BUILD_RETRY_MS = 10 * 60 * 1000;
+
+/**
+ * What this build was made with: each authority's revision and the dates
+ * and size of the list it carries. Another answer than the one stored means
+ * the app has been updated since the feed was last read.
+ *
+ * It matters because a list kept from the feed is not always newer than
+ * the build's: a list can be issued again over the same dates (Diyanet's,
+ * when its places in Sweden became its own) and an app updated to a build
+ * that carries the later issue still holds the earlier one. So after an
+ * update the build's lists stand unless a kept one reaches past them, and
+ * the feed is asked at once, without waiting out the half day.
+ */
+let built: string | null = null;
+function builtWith(): string {
+  if (built !== null) return built;
+  const bundled = require('./data/correctionsSummaries.json') as Record<string, CorrectionsSummary | undefined>;
+  built = CORRECTION_AUTHORITIES.map(a => `${a}:${METHOD_REVISION[a]}:${bundled[a]?.to ?? ''}#${bundled[a]?.entries ?? ''}`).join(',');
+  return built;
+}
 const LIST_KEY = (a: CorrectionAuthority) => `methods.corrections.v1.${a}`;
 /** The second Asr's list, where the timetable prints one (`extraCorrections.ts`). */
 const EXTRA_KEY = (a: ExtraAuthority) => `methods.corrections.v1.${a}.extra`;
@@ -116,23 +140,25 @@ function adopt(
   list: Corrections,
   revision: number | undefined,
   checked: boolean,
+  /** A copy kept from before this build: only one that reaches past the build's own list (`builtWith`). */
+  fromBefore = false,
 ): boolean {
   if (revision !== METHOD_REVISION[authority]) return false;
   if (checked ? !isCorrections(list) : !hasCorrectionsOutline(list)) return false;
   const now = correctionsInForce(authority);
   const next = summarize(list);
-  if (same(now, next) || next.to < now.to) return false;
+  if (same(now, next) || next.to < now.to || (fromBefore && next.to <= now.to)) return false;
   setCorrections(authority, list);
   return true;
 }
 
 /** The same for the second Asr's list: this build's revision, the shape of a list, newer than the one in force. */
-function adoptExtra(authority: ExtraAuthority, list: Corrections, revision: number | undefined): boolean {
+function adoptExtra(authority: ExtraAuthority, list: Corrections, revision: number | undefined, fromBefore = false): boolean {
   if (revision !== METHOD_REVISION[authority]) return false;
   if (!isCorrections(list)) return false;
   const now = extraSummary(authority);
   const next = summarize(list);
-  if (same(now, next) || next.to < now.to) return false;
+  if (same(now, next) || next.to < now.to || (fromBefore && next.to <= now.to)) return false;
   setExtraCorrections(authority, list);
   return true;
 }
@@ -201,7 +227,7 @@ async function hydrate(): Promise<void> {
   // one read per key, in turn, it was 175 ms of the launch on a Pixel 10
   // Pro — each AsyncStorage round trip is a bridge call behind the boot's
   // own work — and the week's times sat ready for all of it (2.33).
-  const keys = [STATE_KEY, ...CORRECTION_AUTHORITIES.map(LIST_KEY), ...EXTRA_AUTHORITIES.map(EXTRA_KEY)];
+  const keys = [STATE_KEY, BUILT_KEY, ...CORRECTION_AUTHORITIES.map(LIST_KEY), ...EXTRA_AUTHORITIES.map(EXTRA_KEY)];
   let rows: ReadonlyArray<readonly [string, string | null]> = [];
   try {
     // And how far the phone's clock was from the server's (`clockSkew.ts`):
@@ -223,6 +249,8 @@ async function hydrate(): Promise<void> {
   try {
     const raw = read.get(STATE_KEY);
     remote = (raw && parseRemote(JSON.parse(raw))) || {};
+    // Kept by another build than this one (the app was updated, or this is its first start).
+    const fromBefore = read.get(BUILT_KEY) !== builtWith();
     for (const a of CORRECTION_AUTHORITIES) {
       // Each on its own: a copy that cannot be read is that authority's
       // bundled list, not every later authority's too.
@@ -233,7 +261,9 @@ async function hydrate(): Promise<void> {
           revision?: number;
           list: Corrections;
         };
-        if (adopt(a, list, revision, false)) unchecked.push([a, list]);
+        if (adopt(a, list, revision, false, fromBefore)) unchecked.push([a, list]);
+        // …and a copy this build's own list has overtaken is not kept to come back at a later start.
+        else if (fromBefore) void AsyncStorage.removeItem(LIST_KEY(a)).catch(() => {});
       } catch {
         /* this one's bundled list stands */
       }
@@ -244,7 +274,7 @@ async function hydrate(): Promise<void> {
         if (!stored) continue;
         const { revision, list } = JSON.parse(stored) as { revision?: number; list: Corrections };
         // Small lists: checked whole now.
-        adoptExtra(a, list, revision);
+        if (!adoptExtra(a, list, revision, fromBefore) && fromBefore) void AsyncStorage.removeItem(EXTRA_KEY(a)).catch(() => {});
       } catch {
         /* this one's bundled list stands */
       }
@@ -297,13 +327,11 @@ const retry = { maxAttempts: 2, baseDelayMs: 800, timeoutMs: 8000 };
 async function refresh(force: boolean): Promise<boolean> {
   try {
     if (!force) {
-      const age = Date.now() - Number(await AsyncStorage.getItem(CHECKED_KEY));
-      if (
-        Number.isFinite(age) &&
-        age >= 0 &&
-        age < METHODS_CERTIFICATION_POLL_MS
-      )
-        return false;
+      const [[, checkedAt], [, builtFor]] = await AsyncStorage.multiGet([CHECKED_KEY, BUILT_KEY]);
+      const age = Date.now() - Number(checkedAt);
+      // A build that has not read the feed yet does not wait out the half day (`builtWith`).
+      const wait = builtFor === builtWith() ? METHODS_CERTIFICATION_POLL_MS : NEW_BUILD_RETRY_MS;
+      if (Number.isFinite(age) && age >= 0 && age < wait) return false;
     }
     const res = await fetchWithRetry(METHODS_CERTIFICATION_URL, headers, retry);
     // The server's time, for a phone whose clock was set by hand (`clockSkew.ts`).
@@ -314,6 +342,8 @@ async function refresh(force: boolean): Promise<boolean> {
     if (!next) return false;
     remote = next;
     await AsyncStorage.setItem(STATE_KEY, JSON.stringify(next));
+    // The feed has been read by this build: what it keeps from here on is the feed's own.
+    await AsyncStorage.setItem(BUILT_KEY, builtWith());
     let adopted = false;
     for (const a of CORRECTION_AUTHORITIES) {
       const e = next[a];
@@ -389,10 +419,12 @@ export function methodAuthorityFor(
     case 'iggo':
       // IGGÖ's cities have IGGÖ's own list; elsewhere the source is Diyanet's.
       if (iggoCityAt(latitude, longitude)) return 'iggo';
-      return isCoordinateInSweden(latitude, longitude) ? 'sweden' : 'diyanet';
+      return 'diyanet';
     case 'igmg':
     case 'diyanet':
-      return isCoordinateInSweden(latitude, longitude) ? 'sweden' : 'diyanet';
+      // In Sweden too: the places Diyanet lists there are Diyanet's own, with
+      // Diyanet's list. Islamiska Förbundet's timetable is the source above.
+      return 'diyanet';
     case 'habous':
       return isCoordinateInAlgeria(latitude, longitude) ? 'algeria' : 'morocco';
     case 'marw':

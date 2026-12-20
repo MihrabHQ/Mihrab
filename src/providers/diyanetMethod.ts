@@ -30,7 +30,7 @@ import { clockFor, placeCivilDay, type PlaceClock } from './locationClock';
 import { congressTimes, CONGRESS_ISHA_DEG, DIYANET_ISHA_DEG, type CongressInstants } from './congressMethod';
 import { computeImsak, DEFAULT_IMSAK_OFFSET_MINUTES } from './imsak';
 import { diyanetUsesCongressIsha } from './diyanetRegion';
-import { diyanetCorrection, iggoCorrection, swedenCorrection } from './swedenCorrections';
+import { diyanetCorrection, iggoCorrection } from './swedenCorrections';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
 import { packInstants } from './methodPackCompute';
 
@@ -55,8 +55,6 @@ export type DiyanetPlace = {
   ishaDeg: number;
   /** Türkiye: year → twelve numbers, lat and lon for each of the six prayers. */
   years?: Record<string, number[]>;
-  /** Which correction list its points are keyed in. */
-  list: 'sweden' | 'diyanet';
   /**
    * The clock its table is printed in, where that is no zone's: from each
    * date on, minutes east of UTC — Alberta's tables keeping summer time
@@ -79,14 +77,17 @@ export function diyanetPlaces(): DiyanetPlace[] {
   // a reader far from every listed place never needs it (the first look is
   // the country's, `regionalProviders.ts`).
   const f = require('./data/diyanetPlaces.json') as PlacesFile;
-  placesCache = f.places.map(([id, name, lat, lon, ishaDeg, list]) => ({
+  // The sixth entry marks the places Diyanet lists in Sweden. It once said
+  // their corrections were in Sweden's list; they are Diyanet's places and
+  // in Diyanet's list (Islamiska Förbundet's timetable is its own source,
+  // `swedenOnDevice`), so nothing is read from it now.
+  placesCache = f.places.map(([id, name, lat, lon, ishaDeg]) => ({
     id,
     name,
     lat,
     lon,
     ishaDeg,
     years: f.turkey[id],
-    list: list === 's' ? 'sweden' : 'diyanet',
     clock: f.clocks?.[id],
   }));
   return placesCache;
@@ -227,7 +228,7 @@ export function diyanetInstants(latitude: number, longitude: number, date: Date,
   // A newer revision of the method, taken from the feed and in use for this
   // place (`methodPackUse.ts`): its times on the printed minute, with the
   // list of its revision. Null for nearly every call, and then all is as it was.
-  const viaPack = place ? packInstants(list === 'iggo' ? 'iggo' : place.list, place.lat, place.lon, y, m, d, school) : null;
+  const viaPack = place ? packInstants(list === 'iggo' ? 'iggo' : 'diyanet', place.lat, place.lon, y, m, d, school) : null;
   if (viaPack) {
     const out = {} as Instants;
     for (const k of ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const) out[k] = onDaysClock(viaPack[k], date, place, longitude, zone);
@@ -235,7 +236,7 @@ export function diyanetInstants(latitude: number, longitude: number, date: Date,
   }
   if (place) {
     at = place.years ? perPrayer(place, y, m, d, asrShadow, clock) : congressTimes(place.lat, place.lon, y, m, d, asrShadow, place.ishaDeg, clock);
-    fix = (list === 'iggo' ? iggoCorrection : place.list === 'sweden' ? swedenCorrection : diyanetCorrection)(place.lat, place.lon, y, m, d);
+    fix = (list === 'iggo' ? iggoCorrection : diyanetCorrection)(place.lat, place.lon, y, m, d);
   } else {
     at = congressTimes(latitude, longitude, y, m, d, asrShadow, diyanetIshaDeg(latitude, longitude), clock);
   }

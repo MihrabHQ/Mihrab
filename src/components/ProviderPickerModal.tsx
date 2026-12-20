@@ -211,6 +211,11 @@ function ProviderPickerModalImpl({
         isDiyanetSource(item.id) && coords
           ? diyanetCoverage(coords.latitude, coords.longitude)
           : 'place';
+      // Sweden has two timetables a mosque may pray by: Islamiska Förbundet's,
+      // which Automatic takes, and Diyanet's own for the places it lists
+      // there. Where the reader is at one of those, Diyanet's row fits too,
+      // and says so — the choice between the two is the reader's.
+      const fitsToo = item.id === 'diyanet' && preferred === 'islamiska_forbundet' && diyanetNote === 'place';
       return (
         <Pressable
           accessibilityRole="button"
@@ -233,7 +238,7 @@ function ProviderPickerModalImpl({
             <Text style={[styles.rowTitle, { color: palette.text }]}>
               {name}
             </Text>
-            {fits ? (
+            {fits || fitsToo ? (
               <View
                 style={[styles.badge, { backgroundColor: palette.accentBg }]}>
                 <Text style={[styles.badgeLabel, { color: palette.accent }]}>

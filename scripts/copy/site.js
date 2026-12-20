@@ -29,8 +29,8 @@ const TABLE_WORDS = {
     checked: 'Last checked',
     names: {
       sweden: ['Sweden', 'Islamiska Förbundet’s tables'],
-      'sweden-diyanet': ['', 'Diyanet’s tables for Sweden'],
       diyanet: ['Diyanet', 'Diyanet’s tables, Türkiye and worldwide'],
+      'diyanet-sweden': ['', 'Diyanet’s tables for Sweden'],
       morocco: ['Morocco', 'the Ministry of Habous and Islamic Affairs'],
       algeria: ['Algeria', 'the Ministry of Religious Affairs and Wakfs'],
       indonesia: ['Indonesia', 'Kemenag'],
@@ -66,8 +66,8 @@ const TABLE_WORDS = {
     checked: 'Senast kontrollerat',
     names: {
       sweden: ['Sverige', 'Islamiska Förbundets tidtabeller'],
-      'sweden-diyanet': ['', 'Diyanets tidtabeller för Sverige'],
       diyanet: ['Diyanet', 'Diyanets tidtabeller, Turkiet och världen'],
+      'diyanet-sweden': ['', 'Diyanets tidtabeller för Sverige'],
       morocco: ['Marocko', 'Ministeriet för habous och islamiska frågor'],
       algeria: ['Algeriet', 'Ministeriet för religiösa frågor och wakf'],
       indonesia: ['Indonesien', 'Kemenag'],
@@ -120,7 +120,8 @@ function accuracyTable(cert, lang = 'en') {
   for (const id of AUTHORITY_ORDER) {
     const a = by[id];
     a.checks.forEach((c, i) => {
-      const key = id === 'sweden' && i === 1 ? 'sweden-diyanet' : id;
+      // Diyanet's second check is its own places in Sweden (Islamiska Förbundet's timetable is Sweden's row).
+      const key = id === 'diyanet' && i === 1 ? 'diyanet-sweden' : id;
       // A method the page has no words for yet is named as the library names it,
       // so a new method never stops the figures from being renewed.
       const [name, tables] = w.names[key] ?? [AUTHORITY_NAMES[id].short, AUTHORITY_NAMES[id].authority];

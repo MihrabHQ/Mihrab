@@ -6,8 +6,8 @@
 
 Mihrab calculates prayer times on-device using methods from [mihrab-methods](https://github.com/MihrabHQ/mihrab-methods), checked against published timetables (83,735,925 times checked across 28 authorities, 0 off the printed minute; last checked 15 December 2026). Mihrab is independent and not affiliated with any authority.
 
-- Sweden: Islamiska Förbundet (Diyanet’s method) (1,861,710 times checked, 0 off the printed minute)
-- Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (71,630,078 times checked, 0 off the printed minute)
+- Sweden: Islamiska Förbundet (Diyanet’s method) (467,916 times checked, 0 off the printed minute)
+- Diyanet: Diyanet İşleri Başkanlığı, Türkiye and worldwide (73,023,872 times checked, 0 off the printed minute)
 - Morocco: Ministry of Habous and Islamic Affairs (124,668 times checked, 0 off the printed minute)
 - Algeria: Ministry of Religious Affairs and Wakfs (101,184 times checked, 0 off the printed minute)
 - Indonesia: Kemenag (Ministry of Religious Affairs) (449,790 times checked, 0 off the printed minute)

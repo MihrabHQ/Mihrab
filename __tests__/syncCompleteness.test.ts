@@ -161,6 +161,7 @@ const STAYS: Record<string, string> = {
   'methods.certification.v1':
     'derived — the methods’ certification, re-downloadable from MihrabHQ/mihrab-methods',
   'methods.certification.v1.checkedAt': 'describes this phone — when it last asked for the certification',
+  'methods.certification.v1.builtWith': 'describes this phone — the lists and revisions of the build that last read the certification',
   'hadith.packs.v1.nextCheck':
     'describes this phone — when it next asks whether a downloaded Hadith pack was corrected',
   'clock.skew.v1': 'describes this phone — how far its clock was from the server’s, and when',

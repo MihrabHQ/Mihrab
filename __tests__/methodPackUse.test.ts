@@ -810,15 +810,17 @@ describe('the authorities computed along a path of their own', () => {
     expect(got).not.toEqual(built);
     expect([got.Fajr, got.Dhuhr, got.Isha]).toEqual(['04:10', '13:30', '21:10']); // Vienna, winter: UTC+1
 
-    const swedish = diyanetPlaces().find(p => p.list === 'sweden')!;
-    const abroad = diyanetPlaces().find(p => p.list === 'diyanet' && !p.years && !p.clock && Math.abs(p.lon) < 5 && p.lat > 45 && p.lat < 52)!;
-    for (const [place, authority, other] of [[swedish, 'sweden', 'diyanet'], [abroad, 'diyanet', 'sweden']] as const) {
+    // A place Diyanet lists in Sweden is Diyanet's, like one abroad: Sweden's pack — Islamiska
+    // Förbundet's timetable — is not its, even at the very point.
+    const swedish = diyanetPlaces().find(p => p.name === 'Stockholm' || p.name === 'STOCKHOLM')!;
+    const abroad = diyanetPlaces().find(p => !p.years && !p.clock && Math.abs(p.lon) < 5 && p.lat > 45 && p.lat < 52)!;
+    expect(swedish).toBeDefined();
+    for (const place of [swedish, abroad]) {
       _resetMethodPackUseForTests();
       const before = await ask('diyanet', place.lat, place.lon);
-      // the other list's pack, even at this very point, is not this place's
-      _usePackForTests(other, fixed(other, place.lat, place.lon), none);
+      _usePackForTests('sweden', fixed('sweden', place.lat, place.lon), none);
       expect(await ask('diyanet', place.lat, place.lon)).toEqual(before);
-      _usePackForTests(authority, fixed(authority, place.lat, place.lon), none);
+      _usePackForTests('diyanet', fixed('diyanet', place.lat, place.lon), none);
       const after = await ask('diyanet', place.lat, place.lon);
       expect(after).not.toEqual(before);
       expect(after.Dhuhr).toMatch(/^1[23]:30$/); // 12:30 UTC on a clock at UTC or an hour east of it

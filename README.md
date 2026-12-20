@@ -76,8 +76,8 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 
 | Matches the published timetable of | Times checked | Off the printed minute |
 |---|---:|---:|
-| Islamiska Förbundet (Sweden), and Diyanet’s tables for Sweden | 1,861,710 | **0** |
-| Diyanet, Türkiye and worldwide | 71,630,078 | **0** |
+| Islamiska Förbundet (Sweden) | 467,916 | **0** |
+| Diyanet: Türkiye, Sweden and worldwide | 73,023,872 | **0** |
 | Morocco’s Ministry of Habous and Islamic Affairs | 124,668 | **0** |
 | Algeria’s Ministry of Religious Affairs and Wakfs | 101,184 | **0** |
 | Indonesia’s Kemenag | 449,790 | **0** |

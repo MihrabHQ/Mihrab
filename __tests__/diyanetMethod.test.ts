@@ -9,6 +9,7 @@
  */
 jest.unmock('adhan');
 
+import { isCoordinateInSweden } from '../src/utils/swedenRegion';
 import { congressTimes } from '../src/providers/congressMethod';
 import {
   computeDiyanetTimes,
@@ -94,7 +95,11 @@ describe('the places Diyanet lists', () => {
     const all = diyanetPlaces();
     expect(all).toHaveLength(8477);
     expect(all.filter(p => p.years)).toHaveLength(880);
-    expect(all.filter(p => p.list === 'sweden')).toHaveLength(159);
+    // Sweden's, as the file marks them — all but one inside the app's outline of the country
+    // (it is on the coast), which is why whose list a place is on is never asked of the outline
+    const marked = (require('../src/providers/data/diyanetPlaces.json') as { places: unknown[][] }).places.filter(p => p[5] === 's');
+    expect(marked).toHaveLength(159);
+    expect(all.filter(p => isCoordinateInSweden(p.lat, p.lon)).length).toBeGreaterThanOrEqual(158);
     expect(all.filter(p => p.clock)).toHaveLength(268);
   });
 

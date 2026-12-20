@@ -44,6 +44,10 @@ describe('whose calculation it is', () => {
     expect(methodAuthorityFor('kemenag', 'auto', -6.2, 106.85)).toBe('indonesia');
     expect(methodAuthorityFor('islamiska_forbundet', 'auto', 59.33, 18.07)).toBe('sweden');
     expect(methodAuthorityFor('diyanet', 'auto', 41.01, 28.98)).toBe('diyanet');
+    // in Sweden too: the places Diyanet lists there are Diyanet's own; Islamiska Förbundet's timetable is the other source
+    expect(methodAuthorityFor('diyanet', 'auto', 59.33, 18.07)).toBe('diyanet');
+    expect(methodAuthorityFor('igmg', 'auto', 59.33, 18.07)).toBe('diyanet');
+    expect(methodAuthorityFor('iggo', 'auto', 59.33, 18.07)).toBe('diyanet');
     expect(methodAuthorityFor('aladhan', 21, 34.02, -6.84)).toBe('morocco');
     expect(methodAuthorityFor('aladhan', 'auto', -6.2, 106.85)).toBe('indonesia');
     expect(methodAuthorityFor('aladhan', 21, 51.5, -0.12)).toBeNull();
@@ -170,3 +174,68 @@ describe('the read at start', () => {
     expect(await AsyncStorage.getItem('methods.corrections.v1.morocco')).not.toBeNull();
   });
 });
+
+describe('after the app is updated', () => {
+  const LIST = 'methods.corrections.v1.morocco';
+  const BUILT = 'methods.certification.v1.builtWith';
+  const CHECKED = 'methods.certification.v1.checkedAt';
+  /** An earlier issue of the list this build carries: the same dates, fewer entries — one point left out. */
+  const earlierIssue = () => {
+    const bundled = require('../src/providers/data/moroccoCorrections.json') as { from: string; to: string; points: Record<string, string[]> };
+    const [first, ...rest] = Object.keys(bundled.points);
+    expect(bundled.points[first].length).toBeGreaterThan(0);
+    return { from: bundled.from, to: bundled.to, points: Object.fromEntries(rest.map(k => [k, bundled.points[k]])) };
+  };
+
+  it('a list kept from before the build, over the same dates, does not stand in for the build’s own — and is not kept', async () => {
+    const here = correctionsInForce('morocco');
+    await AsyncStorage.setItem(LIST, JSON.stringify({ revision: METHOD_REVISION.morocco, list: earlierIssue() }));
+    await AsyncStorage.setItem(BUILT, 'another build');
+    await loadCachedMethodCurrency();
+    expect(correctionsInForce('morocco')).toEqual(here);
+    await new Promise(r => setTimeout(r, 0));
+    expect(await AsyncStorage.getItem(LIST)).toBeNull();
+  });
+
+  it('one that reaches past the build’s is still the list in force', async () => {
+    await AsyncStorage.setItem(LIST, JSON.stringify({ revision: METHOD_REVISION.morocco, list: { ...newer, to: '2031-01-10' } }));
+    await AsyncStorage.setItem(BUILT, 'another build');
+    await loadCachedMethodCurrency();
+    expect(correctionsInForce('morocco').to).toBe('2031-01-10');
+    expect(await AsyncStorage.getItem(LIST)).not.toBeNull();
+  });
+
+  it('the feed is asked without waiting out the half day, once — and by the same build the wait is the half day again', async () => {
+    await AsyncStorage.setItem(BUILT, 'another build');
+    await AsyncStorage.setItem(CHECKED, String(Date.now() - 3_600_000)); // an hour ago, by the build before
+    mockFetch.mockResolvedValue(ok(certification()));
+    await refreshMethodCurrency();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(await AsyncStorage.getItem(BUILT)).not.toBe('another build');
+    await refreshMethodCurrency();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('a new build whose first asking failed tries again after minutes, not at every call', async () => {
+    await AsyncStorage.setItem(BUILT, 'another build');
+    mockFetch.mockResolvedValue({ ok: false, json: async () => null });
+    await refreshMethodCurrency();
+    await refreshMethodCurrency();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    await AsyncStorage.setItem(CHECKED, String(Date.now() - 11 * 60_000));
+    await refreshMethodCurrency();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('by the same build, a list kept from the feed over the same dates is the list in force, as before', async () => {
+    mockFetch.mockResolvedValue(ok(certification()));
+    await refreshMethodCurrency(true); // this build has read the feed
+    const kept = earlierIssue();
+    await AsyncStorage.setItem(LIST, JSON.stringify({ revision: METHOD_REVISION.morocco, list: kept }));
+    _resetMethodCurrencyForTests();
+    _resetCorrectionsForTests();
+    await loadCachedMethodCurrency();
+    expect(correctionsInForce('morocco').entries).toBe(Object.values(kept.points).reduce((n, e) => n + e.length, 0));
+  });
+});
+

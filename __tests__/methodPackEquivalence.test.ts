@@ -55,8 +55,8 @@ const SOURCE: Partial<Record<CorrectionAuthority, PrayerDataProviderId | readonl
   norway: 'norway',
   oman: 'oman',
   mjc: 'mjc',
-  // Islamiska Förbundet's cities are also Diyanet's places, on Sweden's list
-  sweden: ['islamiska_forbundet', 'diyanet'],
+  // Islamiska Förbundet's timetable. The places Diyanet lists in Sweden are Diyanet's, below.
+  sweden: 'islamiska_forbundet',
   diyanet: 'diyanet',
   iggo: 'iggo',
   bulgaria: 'grandmufti',
@@ -77,8 +77,6 @@ const BY_HAND: Partial<Record<CorrectionAuthority, number>> = { morocco: 21, alg
 const NO_READER: Partial<Record<CorrectionAuthority | `${CorrectionAuthority}:${PrayerDataProviderId}`, string[]>> = {
   // two islands the app's outline of the Emirates leaves out
   uae: ['Greater and Lesser Tunb', 'Abu Musa'],
-  // Islamiska Förbundet's Torsby is at a point Diyanet's own list has no place at: Diyanet's reader there is not on it
-  'sweden:diyanet': ['Torsby'],
 };
 
 /** Every 11th day of 2026–2028, and the days about a leap day and the clock changes. */
@@ -161,7 +159,9 @@ function dates(): Date[] {
       const nearbyMissed: string[] = [];
       const unreached = new Set<string>();
       const examples: string[] = [];
-      const places = shard ? pack.places.filter((_, i) => i % Number(shard[2]) === Number(shard[1])) : pack.places;
+      // `MIHRAB_PACKS_COUNTRY=SE`: one country's places of a long list (Diyanet's in Sweden).
+      const country = process.env.MIHRAB_PACKS_COUNTRY;
+      const places = (shard ? pack.places.filter((_, i) => i % Number(shard[2]) === Number(shard[1])) : pack.places).filter(p => !country || p.country === country);
       for (const place of places) {
         // Diyanet's method walks its summer rules on the clock the day is kept in, and a place's
         // table is printed on the place's own. Where the app does not know a far place's zone it
@@ -233,7 +233,7 @@ function dates(): Date[] {
       console.warn(`${a} (${provider}${shard ? `, shard ${shard[0]}` : ''}): ${places.length} places, ${compared} days compared, ${viaPack} by the pack${handCompared ? `, ${handCompared} by hand` : ''}, ${differ} differ, ${nearby} neighbours on a place's times${nearbyMissed.length ? ` (${nearbyMissed.length} NOT by the pack: ${nearbyMissed.slice(0, 5).join('; ')})` : ''}${unreached.size ? `; no reader is given: ${[...unreached].join(', ')}` : ''}`);
       expect(differ).toBe(0);
       // Not an empty comparison: a reader at every listed place is answered, and by the pack on every day.
-      expect([...unreached].sort()).toEqual((shard ? [...unreached] : [...(NO_READER[`${a}:${provider}`] ?? NO_READER[a] ?? [])]).sort());
+      expect([...unreached].sort()).toEqual((shard || country ? [...unreached] : [...(NO_READER[`${a}:${provider}`] ?? NO_READER[a] ?? [])]).sort());
       expect(viaPack).toBe(compared);
       expect(nearbyMissed).toEqual([]);
     }, 1_800_000);

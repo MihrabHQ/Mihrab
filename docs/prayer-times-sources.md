@@ -42,6 +42,14 @@ on the authority's printed minute over the tables checked:
 | **Algeria** — Ministry of Religious Affairs | method 19, `algeriaMethod.ts`, 68 cities | 99.37 % | 1448 AH, 101,184 times |
 | **Indonesia** — Kemenag | method 20, `indonesiaMethod.ts`, 517 regencies | 99.97 % | Oct → Dec 2026, 266,772 times |
 
+Sweden has two timetables, and they are two sources. Islamiska Förbundet's
+(`islamiska_forbundet`, mihrab-methods' `sweden`) is its own 108 towns with
+its own correction list, and is what Automatic takes in Sweden. The 159
+places Diyanet itself lists in Sweden are Diyanet's (`diyanet`), with
+Diyanet's list; a reader at one of them sees Diyanet marked as fitting too
+in the list of sources. The two are one method at the same points, and
+print the same minute where a town is on both.
+
 Two more are computed the same way, from MihrabHQ/mihrab-methods, and are
 not in the table above: **Tatarstan** — the Spiritual Administration of
 Muslims of the Republic of Tatarstan (`tatarstanMethod.ts`, 44 towns and

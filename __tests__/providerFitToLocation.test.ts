@@ -96,6 +96,17 @@ describe('the picker', () => {
     expect(picker).toMatch(/getEffectiveDataProvider\(true,/);
   });
 
+  it('in Sweden marks Diyanet as fitting too, at a place Diyanet lists: two timetables, and the choice is the reader’s', () => {
+    // Automatic stays Islamiska Förbundet's; Diyanet's row carries the same mark beside it
+    expect(picker).toMatch(/const fitsToo = item\.id === 'diyanet' && preferred === 'islamiska_forbundet' && diyanetNote === 'place';/);
+    expect(picker).toMatch(/\{fits \|\| fitsToo \? \(/);
+    // …and Automatic's own pick in Sweden is unchanged
+    const { getEffectiveDataProvider } = require('../src/settings/effectiveProvider') as typeof import('../src/settings/effectiveProvider');
+    expect(getEffectiveDataProvider(true, 'aladhan', { latitude: 59.3293, longitude: 18.0686 }, 'auto')).toBe('islamiska_forbundet');
+    const { diyanetCoverage } = require('../src/providers/diyanetMethod') as typeof import('../src/providers/diyanetMethod');
+    expect(diyanetCoverage(59.3293, 18.0686)).toBe('place');
+  });
+
   it('warns on the national sources that have nothing for here', () => {
     expect(picker).toMatch(/provider\.outOfRegion/);
     expect(picker).toMatch(/isRegionalProvider\(item\.id\)/);

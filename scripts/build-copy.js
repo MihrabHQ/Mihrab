@@ -113,8 +113,8 @@ function readmeBlock(cert) {
     // A method added to mihrab-methods gets its row here by itself.
     ...AUTHORITY_ORDER.map(id => {
       const own = {
-        sweden: 'Islamiska Förbundet (Sweden), and Diyanet’s tables for Sweden',
-        diyanet: 'Diyanet, Türkiye and worldwide',
+        sweden: 'Islamiska Förbundet (Sweden)',
+        diyanet: 'Diyanet: Türkiye, Sweden and worldwide',
         morocco: 'Morocco’s Ministry of Habous and Islamic Affairs',
         algeria: 'Algeria’s Ministry of Religious Affairs and Wakfs',
         indonesia: 'Indonesia’s Kemenag',
