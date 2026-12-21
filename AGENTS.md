@@ -195,6 +195,10 @@ weaken the test.
   mihrab-methods. A failing or stalled job opens an assigned issue there.
 - A new scheduled workflow here must be added to that board: say so in the
   PR, for the maintainer to do.
+- Every job of a scheduled workflow begins `if: github.repository ==
+  'MihrabHQ/Mihrab'`: a copy of this repository runs its schedules too, and
+  they fetch and publish under this project's name and address
+  (`__tests__/scheduledWorkflowsStayHome.test.ts`).
 
 ## 8. The iPhone vertical bar (iPhone Duo, iOS 27.1)
 
