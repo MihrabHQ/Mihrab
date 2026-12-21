@@ -36,6 +36,8 @@ concurrency:
 
 jobs:
   sync:
+    # Never in a copy of this repository: these jobs act under this project's name.
+    if: github.repository == 'MihrabHQ/Mihrab'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
