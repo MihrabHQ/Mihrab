@@ -1,9 +1,11 @@
 name: Bot merge
 
-# Merges, once CI has passed on it, a pull request that needs no person:
+# Merges, once every check on it has passed (CI and the native builds), a
+# pull request that needs no person:
 #   - Dependabot's monthly update of the workflows' actions;
-#   - "Methods sync" when no revision moved (correction lists and place
-#     files only — what phones already download by themselves).
+#   - "Methods sync" when no revision moved and it changes only the copies
+#     of the correction lists and places under src/providers/data/ (what
+#     phones already download by themselves) — not a test's expected times.
 #   - "Accuracy figures" when nothing the figures claim got worse
 #     (scripts/copy/figures-guard.js, run here again on main's copy of the
 #     script against the branch: every authority still certified, no time
@@ -21,11 +23,14 @@ name: Bot merge
 
 on:
   workflow_run:
-    workflows: ['CI']
+    # Either may finish last; the job merges only when every check on the
+    # commit has finished green (below), so the later of the two does it.
+    workflows: ['CI', 'Native builds']
     types: [completed]
 
 permissions:
   contents: read
+  checks: read # the checks on the pull request's commit, read with the run's own token
 
 jobs:
   merge:
@@ -62,6 +67,7 @@ jobs:
           GH_TOKEN: ${{ steps.apptoken.outputs.token }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_TOKEN: ${{ github.token }}
         run: |
           pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" -q '.[0] | "\(.number)\t\(.user.login)\t\(.title)"')
           [ -n "$pr" ] || { echo 'No open pull request for this branch.'; exit 0; }
@@ -79,6 +85,17 @@ jobs:
           git fetch -q origin "$BRANCH"
           # only the commit the checks ran on
           [ "$(git rev-parse FETCH_HEAD)" = "$SHA" ] || { echo 'The branch moved after the checks: left for the next run.'; exit 0; }
+          # every check on that commit finished, and green (CI, the native builds, …)
+          checks=$(GH_TOKEN="$RUN_TOKEN" gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" \
+            -q '[.check_runs[] | select(.status != "completed" or (.conclusion | IN("success","skipped","neutral") | not)) | "\(.name): \(.conclusion // .status)"] | join(", ")')
+          [ -z "$checks" ] || { echo "Not every check is green yet ($checks): left for the next run." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          if [ "$BRANCH" = methods-sync ]; then
+            # the copies of the lists and places only: anything else (a test's
+            # expected times, a method) is a person's to read and merge
+            base=$(git merge-base origin/main FETCH_HEAD)
+            other=$(git diff --name-only "$base" FETCH_HEAD | grep -v '^src/providers/data/' || true)
+            [ -z "$other" ] || { echo "Changes more than the lists and places ($(echo $other | tr '\n' ' ')): left for a person." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fi
           if [ "$BRANCH" = accuracy-figures ]; then
             # main's own copy of the guard, against what the branch changes
             base=$(git merge-base origin/main FETCH_HEAD)

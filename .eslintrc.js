@@ -22,6 +22,9 @@ module.exports = {
     // jest --coverage's report (git-ignored): generated JavaScript, and its
     // own eslint-disable lines failed `lint:errors` wherever the folder was.
     'coverage/',
+    // Scratch folders (git-ignored): a 32 MB bundle left in desktop/tmp ran
+    // `lint:errors` out of memory (December 2026).
+    'tmp/',
   ],
   rules: {
     // Two the preset warns of that this codebase does on purpose, some six
