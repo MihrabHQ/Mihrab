@@ -1,13 +1,14 @@
 {
  "schema": 1,
- "updated": "2026-12-22T14:47:25Z",
- "notes": "The Hijri month starts each authority prints or announces, for apps that follow its calendar; kept current by a job, checked by tools/hijri-check.ts. `basis`: `sighting` — the authority begins a month by seeing the moon and announces it the evening before, so every month here is an announcement; `calculated` — its calendar is printed ahead, and a sighting may still overrule it at Ramadan and the Eids, so its months are not announcements. `months`: the first day of each Hijri month as printed or announced. `before`: the rule an app predicts the months not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth). `fit`: how many of the months here each rule gives alone — how good that prediction is. `sources`: the Mihrab app's prayer sources whose readers follow the calendar by default; `authority`: its id in certification.json, where it has one.",
+ "updated": "2026-12-22T15:40:00Z",
+ "notes": "The Hijri month starts each authority prints or announces, for apps that follow its calendar; kept current by a job, checked by tools/hijri-check.ts. `basis`: `sighting` — the authority begins a month by seeing the moon and announces it the evening before, so every month here is an announcement; `calculated` — its calendar is printed ahead, and a sighting may still overrule it at Ramadan and the Eids, so its months are not announcements. `months`: the first day of each Hijri month as printed or announced. `before`: the rule an app predicts the months not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth). `fit`: how many of the months here each rule gives alone — how good that prediction is. `sources`: the Mihrab app's prayer sources whose readers follow the calendar by default; `authority`: its id in certification.json, where it has one. `announces`: the announcing authority (the app's id) whose Ramadan and Shawwal a calendar by sighting gives; `countries`: whose readers follow it where no source's calendar does; `predicted`: months not printed yet, as predicted here, where that is better than the rule. Read by src/hijri.ts, which ignores what it does not know: add, never change.",
  "calendars": {
   "habous": {
    "authority": "morocco",
    "sources": [
     "habous"
    ],
+   "announces": "ma",
    "before": "mabims",
    "names": {
     "en": "Morocco — Ministry of Habous",

@@ -28,7 +28,7 @@
  * `useHijriCalendarVersion()` among their dependencies.
  */
 import data from './data/monthStarts.json';
-import { FEED_ID, feedCalendarIds, hijriFeed, replaceHijriFeed, type HijriFeed } from './feedCalendars';
+import { FEED_ID, feedAnnouncementsOf, feedCalendarIds, hijriFeed, replaceHijriFeed, settleHijriStarts, type FeedCalendar, type HijriFeed } from './feedCalendars';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
 import type { UserMonthStart } from './userMonthStarts';
@@ -264,6 +264,25 @@ export function applyOverrides(table: MonthTable, list: readonly MonthStartOverr
   return { ...table, starts };
 }
 
+/**
+ * An authority's calendar: the rule's table with every month the authority
+ * printed laid in exactly, and the feed's own predictions where nothing is
+ * printed (`settleHijriStarts`, the library's). Unlike an announcement over
+ * Indonesia's table (`applyOverrides`), a printed month is never skipped
+ * for the predicted month before it: that one moves instead.
+ */
+function layFeedCalendar(table: MonthTable, calendar: FeedCalendar): MonthTable {
+  const index = (list: FeedCalendar['months']) => {
+    const out = new Map<number, number>();
+    for (const m of list) {
+      const jd = ymdToJd(m.start);
+      if (jd != null) out.set((m.year - table.year) * 12 + (m.month - table.month), jd);
+    }
+    return out;
+  };
+  return { ...table, starts: settleHijriStarts(table.starts, index(calendar.months), index(calendar.predicted)) };
+}
+
 export function monthTable(id: HijriCalendarId): MonthTable | null {
   if (id === 'tabular') return null;
   if (!tables[id]) {
@@ -293,7 +312,7 @@ export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
     if (!own && !fromFeed) return null;
     const table = expand(own ?? raw[fromFeed.before]);
     if (!table) return null;
-    baseTables[id] = applyOverrides(table, own ? overrides[id] ?? [] : fromFeed.months);
+    baseTables[id] = own ? applyOverrides(table, overrides[id] ?? []) : layFeedCalendar(table, fromFeed);
   }
   return baseTables[id] ?? null;
 }
@@ -325,18 +344,16 @@ let userStarts: readonly MonthStartRow[] = [];
  * the tables and wakes the listeners).
  */
 /**
- * The feed calendar whose Ramadan and Shawwal count as an authority's
- * announcement — only one by sighting (`feedCalendars.ts`), whose every
- * month is an announcement. Not Saudi Arabia's: Umm al-Qura is calculated
- * ahead, and the kingdom's Ramadan and Eid are announced by sighting and
- * can differ from it; those stay entered by hand (announcements.json).
+ * An authority's announced months from the feed: those of the calendar that
+ * says it gives that authority's announcements — only one by sighting can
+ * (`feedReader.ts`), whose every month is an announcement. Morocco's does.
+ * Not Saudi Arabia's: Umm al-Qura is calculated ahead, and the kingdom's
+ * Ramadan and Eid are announced by sighting and can differ from it; those
+ * stay entered by hand (announcements.json). Which calendar announces for
+ * whom is the feed's to say, so another can without an update.
  */
-const CALENDAR_OF_AUTHORITY: Partial<Record<AuthorityId, string>> = { ma: 'habous' };
-
-/** An authority's announced months from its own calendar in the feed, if that calendar is by sighting. */
 function printedAnnouncements(authority: AuthorityId | null): readonly MonthStartOverride[] {
-  const calendar = authority ? hijriFeed().calendars[CALENDAR_OF_AUTHORITY[authority] ?? ''] : undefined;
-  return calendar?.basis === 'sighting' ? calendar.months : [];
+  return authority ? feedAnnouncementsOf(authority) : [];
 }
 
 function settleEffectiveStarts(): boolean {

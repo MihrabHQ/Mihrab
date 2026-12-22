@@ -16,7 +16,8 @@
 import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import type { PrayerAppSettings, PrayerDataProviderId } from '../settings/types';
 import { coerceHijriCalendarId, setHijriCalendar, type HijriCalendarId } from './calendar';
-import { feedCalendarForSource } from './feedCalendars';
+import { feedCalendarFor } from './feedCalendars';
+import { countryAt } from '../utils/countryAt';
 
 export type HijriCalendarSetting = 'auto' | HijriCalendarId;
 
@@ -28,14 +29,16 @@ export function coerceHijriCalendarSetting(value: unknown): HijriCalendarSetting
 }
 
 /**
- * The calendar a source's authority prints: the one mihrab-methods' feed
- * names for it (`feedCalendars.ts`; a new authority needs no update), or
- * Kemenag's MABIMS prediction the app has carried since October 2026, with
- * the sidang isbat's announcements; the arithmetic one for any other.
+ * The calendar a reader follows on Automatic: the one mihrab-methods' feed
+ * names for their prayer source, else the one it names for their country
+ * (`feedCalendars.ts`; a new authority, or a country's calendar, needs no
+ * update) — or Kemenag's MABIMS prediction the app has carried since
+ * October 2026, with the sidang isbat's announcements; the arithmetic one
+ * for anyone else.
  */
-export function calendarForSource(provider: PrayerDataProviderId): HijriCalendarId {
+export function calendarForSource(provider: PrayerDataProviderId, country?: string | null): HijriCalendarId {
   if (provider === 'kemenag') return 'mabims';
-  return feedCalendarForSource(provider) ?? 'tabular';
+  return feedCalendarFor(provider, country) ?? 'tabular';
 }
 
 /** The calendar in force for these settings. */
@@ -48,9 +51,8 @@ export function resolveHijriCalendar(
   const setting = coerceHijriCalendarSetting(settings.hijriCalendar);
   if (setting !== 'auto') return setting;
   const coords = resolveCoordsFromSettings(settings as PrayerAppSettings);
-  return calendarForSource(
-    getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coords, settings.calculationMethod),
-  );
+  const country = coords ? countryAt(coords.latitude, coords.longitude) : null;
+  return calendarForSource(getEffectiveDataProvider(settings.dataProviderAuto, settings.dataProvider, coords, settings.calculationMethod), country);
 }
 
 let lastSettings: PrayerAppSettings | null = null;

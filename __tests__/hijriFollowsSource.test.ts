@@ -193,4 +193,65 @@ describe("mihrab-methods' feed brings a calendar, and its months, without an upd
     expect(feed.calendars.habous).toBeUndefined();
     expect(feed.calendars.ummalqura).toBeDefined();
   });
+
+  it('what the feed may grow into is read by this build: a calendar for a country, its announcements, a prediction', () => {
+    const { resolveHijriCalendar } = require('../src/hijri/calendarSetting');
+    const { gregorianToHijri } = require('../src/hijri/convert');
+    const { setHijriCalendar } = require('../src/hijri/calendar');
+    const base = require('../src/providers/data/hijriCalendars.json');
+    const feed = parseHijriFeed({
+      ...base,
+      updated: '2031-01-01T00:00:00Z',
+      somethingNew: { a: 1 },
+      calendars: {
+        ...base.calendars,
+        // Tunisia's own sighting, a calendar this build has never heard of: followed by country, by sighting, announcing for 'ly'
+        tunisiasighting: {
+          basis: 'sighting',
+          sources: [],
+          countries: ['TN'],
+          announces: 'tn',
+          before: 'khgt',
+          names: { en: 'Tunisia — the Mufti' },
+          months: [{ year: 1448, month: 7, start: '2026-12-11', announcedAt: 'a field added later' }],
+          predicted: [{ year: 1448, month: 8, start: '2027-01-10' }],
+        },
+        later: { basis: 'calculated', sources: ['aladhan'], before: 'a-rule-invented-later', names: { en: 'Later' }, months: [] },
+      },
+    });
+    setHijriFeed(feed);
+    expect(hijriFeed().calendars.later).toBeUndefined();
+    const tunis = { hijriCalendar: 'auto', dataProviderAuto: false, dataProvider: 'aladhan', calculationMethod: 3, locationMode: 'manual', manualLatitude: 36.8065, manualLongitude: 10.1815 };
+    expect(resolveHijriCalendar(tunis)).toBe('tunisiasighting');
+    // a country this build's outlines do not draw (Egypt) keeps the app's default: `countries` reaches as far as `countryAt`
+    expect(resolveHijriCalendar({ ...tunis, manualLatitude: 30.0444, manualLongitude: 31.2357 })).toBe('tabular');
+    // a source's own calendar comes before the country's
+    expect(resolveHijriCalendar({ ...tunis, dataProvider: 'diyanet' })).toBe('diyanet');
+    setHijriCalendar('tunisiasighting', 0);
+    // KHGT alone begins Rajab 1448 on 10 December and Shaban on 8 January
+    expect(gregorianToHijri(new Date(2026, 11, 11, 12))).toMatchObject({ month: 7, day: 1 });
+    expect(gregorianToHijri(new Date(2027, 0, 10, 12))).toMatchObject({ month: 8, day: 1 });
+    setHijriCalendar('tabular', 0);
+  });
+
+  it('a printed month is shown on its day even where the rule alone would leave the month before 28 or 31 days', () => {
+    const { baseMonthTable, julianDay } = require('../src/hijri/calendar');
+    const base = require('../src/providers/data/hijriCalendars.json');
+    // KHGT: Rajab 1448 from 10 December 2026 (30 days), Shaban from 9 January. Printed: Shaban on the 8th...
+    for (const start of ['2027-01-08', '2027-01-10', '2027-01-11']) {
+      setHijriFeed(parseHijriFeed({ ...base, updated: '2031-01-01T00:00:00Z', calendars: { zz: { basis: 'calculated', sources: [], before: 'khgt', names: { en: 'Z' }, months: [{ year: 1448, month: 8, start }] } } }));
+      const table = baseMonthTable('zz');
+      const i = (1448 - table.year) * 12 + (8 - table.month);
+      const [y, m, d] = start.split('-').map(Number);
+      expect(table.starts[i]).toBe(julianDay(y, m, d));
+      for (let k = 1; k < table.starts.length; k++) expect([29, 30]).toContain(table.starts[k] - table.starts[k - 1]);
+    }
+  });
+
+  it('an older or equal file never replaces the one in force', () => {
+    const { isNewerHijriFeed } = require('../src/hijri/feedCalendars');
+    setHijriFeed(bundledFeed);
+    expect(isNewerHijriFeed(bundledFeed, hijriFeed())).toBe(false);
+    expect(isNewerHijriFeed({ ...bundledFeed, updated: '2020-01-01' }, hijriFeed())).toBe(false);
+  });
 });

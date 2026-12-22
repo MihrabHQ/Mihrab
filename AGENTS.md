@@ -99,13 +99,17 @@ unsure whether a change touches 1 or 2, assume it does.
 - **The authorities' Hijri calendars** are mihrab-methods' too: `hijri.json`
   on its `main`, bundled as `src/providers/data/hijriCalendars.json` by
   `scripts/sync-methods.js` (never edited by hand) and fetched like the
-  rest of the feed (`src/hijri/feedCalendars.ts`, `feed.ts`). A month there
-  is one the authority printed or announced. Only a calendar the feed
-  marks `basis: sighting` may stand for an announcement of Ramadan or
-  Shawwal (`CALENDAR_OF_AUTHORITY` in `src/hijri/calendar.ts`): a calendar
-  calculated ahead, Umm al-Qura's included, can be overruled by the
-  sighting, and taking it for one would give a reader the wrong first fast
-  without asking.
+  rest of the feed (`src/hijri/feedCalendars.ts`, `feed.ts`). Its reader,
+  `src/hijri/feedReader.ts`, is a copy of mihrab-methods' reader of that file
+  made by the same script: never edit it, and never parse the feed anywhere
+  else. An installed app reads that file for years, so the reader ignores
+  what it does not know; do not make the app need a field the reader
+  treats as optional. A month there is one the authority printed or
+  announced. Only a calendar the feed marks `basis: sighting`, and that
+  says whose announcements it gives (`announces`), may stand for an
+  announcement of Ramadan or Shawwal: a calendar calculated ahead, Umm
+  al-Qura's included, can be overruled by the sighting, and taking it for
+  one would give a reader the wrong first fast without asking.
 - **Don't change a default** (provider, calculation method, high-latitude
   rule, the riwayah fallback) without a test and a note in the PR on who is
   affected.

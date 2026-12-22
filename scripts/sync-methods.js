@@ -163,6 +163,13 @@ if (fs.existsSync(path.join(TREE, 'hijri.json'))) {
   const raw = read(path.join(TREE, 'hijri.json'));
   put('src/providers/data/hijriCalendars.json', raw, sameJson(JSON.parse(raw)));
 }
+// And the reader of that file: the library's own (src/hijri.ts, which has no
+// imports), so that what an installed app accepts is what mihrab-methods
+// tests and holds its main to.
+if (fs.existsSync(path.join(TREE, 'src/hijri.ts'))) {
+  const text = `// A copy of mihrab-methods' src/hijri.ts, made by scripts/sync-methods.js. Never edit it here.\n${read(path.join(TREE, 'src/hijri.ts'))}`;
+  put('src/hijri/feedReader.ts', text, had => had === text);
+}
 
 // The revision the app says it computes (methodRevisions.ts) is what the live feed matches its lists against:
 // one behind the copy it carries makes every phone keep its bundled list (Tunisia, 13 December 2026).

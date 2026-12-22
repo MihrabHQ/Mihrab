@@ -12,10 +12,9 @@ import AsyncStorage from '../storage/appStorage';
 import { HIJRI_CALENDARS_URL, HIJRI_CALENDARS_POLL_MS } from '../config/datasets';
 import { httpUserAgent } from '../config/httpIdentity';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { hijriFeedUpdated, setHijriFeed } from './calendar';
-import { parseHijriFeed, type HijriFeed } from './feedCalendars';
+import { setHijriFeed } from './calendar';
+import { hijriFeed, isNewerHijriFeed, parseHijriFeed, type HijriFeed } from './feedCalendars';
 import { reapplyHijriCalendarSettings } from './calendarSetting';
-import { updatedMs } from './overridesFile';
 
 const CACHE_KEY = 'hijri.calendars.v1';
 const CHECKED_KEY = 'hijri.calendars.v1.checkedAt';
@@ -23,8 +22,7 @@ const CHECKED_KEY = 'hijri.calendars.v1.checkedAt';
 /** Adopt a feed newer than the one in force (the bundled copy, at first). */
 function adopt(file: HijriFeed | null): boolean {
   if (!file) return false;
-  const inForce = hijriFeedUpdated();
-  if (inForce && updatedMs(file.updated) <= updatedMs(inForce)) return false;
+  if (!isNewerHijriFeed(file, hijriFeed())) return false;
   setHijriFeed(file);
   // Automatic may now find a calendar for the reader's source.
   reapplyHijriCalendarSettings();
