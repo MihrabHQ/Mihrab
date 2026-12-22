@@ -125,7 +125,7 @@ describe('every month start an authority printed is the one the app shows', () =
   // An entry the overlay skips (more than two days from the table, or a
   // month of 28 or 31 days) would leave the printed date unshown.
   const file = require('../data/hijri/v1/overrides.json');
-  for (const id of Object.keys(file.authorities) as (keyof typeof file.authorities)[]) {
+  for (const id of Object.keys(file.authorities)) {
     it(`${id}: all ${file.authorities[id].length}`, () => {
       setHijriCalendar(id, 0);
       for (const e of file.authorities[id] as { year: number; month: number; start: string }[]) {
