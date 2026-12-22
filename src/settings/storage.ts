@@ -16,12 +16,8 @@ import {
 import { coercePrayerSilence } from './prayerSilence';
 import { coerceGarminWatch } from './garminWatch';
 import { clampReadingScale } from '../theme/readingText';
-import {
-  coerceHijriAdjust,
-  coerceHijriCalendarId,
-  setHijriCalendar,
-  setHijriUserMonthStarts,
-} from '../hijri/calendar';
+import { coerceHijriAdjust, setHijriUserMonthStarts } from '../hijri/calendar';
+import { applyHijriCalendarSettings, coerceHijriCalendarSetting } from '../hijri/calendarSetting';
 import { setHijriDateFromMaghrib } from '../hijri/hijriDayStart';
 import { tabularGregorianToHijri } from '../hijri/convert';
 import { coerceUserMonthStarts } from '../hijri/userMonthStarts';
@@ -300,7 +296,7 @@ export function loadSettings(): Promise<PrayerAppSettings> {
     .then(s => {
       // Every Hijri date read after this — in the app, a notification
       // task, the widget's headless refresh — is in the user's calendar.
-      setHijriCalendar(s.hijriCalendar, s.hijriAdjustDays);
+      applyHijriCalendarSettings(s);
       setHijriDateFromMaghrib(s.hijriDateFromMaghrib);
       // …moved to the Ramadan and Shawwal the user confirmed.
       setHijriUserMonthStarts(s.hijriUserMonthStarts);
@@ -621,8 +617,16 @@ async function loadSettingsUncached(): Promise<PrayerAppSettings> {
       ? parsed.androidWidgetHighlightOwn
       : ['dark', 'light', 'custom'].includes(String(parsed.androidWidgetBackgroundMode));
   merged.androidWidgetTextAccent = parsed.androidWidgetTextAccent === true;
-  merged.hijriCalendar = coerceHijriCalendarId(parsed.hijriCalendar);
+  merged.hijriCalendar = coerceHijriCalendarSetting(parsed.hijriCalendar);
   merged.hijriAdjustDays = coerceHijriAdjust(parsed.hijriAdjustDays);
+  // Automatic arrived in December 2026 (#172). Before it every install
+  // carried the arithmetic calendar without choosing it, so a stored one
+  // moves to Automatic once — unless the reader had moved the date by hand,
+  // which is a sign they set it to match where they live: they keep it.
+  if (!('hijriCalendarFollowsSource' in parsed)) {
+    if (merged.hijriCalendar === 'tabular' && merged.hijriAdjustDays === 0) merged.hijriCalendar = 'auto';
+    merged.hijriCalendarFollowsSource = true;
+  }
   merged.hijriDateFromMaghrib = parsed.hijriDateFromMaghrib === true;
   merged.carShowNextPrayer = parsed.carShowNextPrayer === true;
   // The arithmetic year is close enough to say which rows are five years

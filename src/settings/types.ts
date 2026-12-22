@@ -3,7 +3,7 @@ import { DEFAULT_IQAMAH_ALERT_LEAD, DEFAULT_IQAMAH_MINUTES, type IqamahMinutes }
 import type { FastCheckUntil } from '../ramadan/fastCheck';
 import type { AuthoritySetting } from '../hijri/authorities';
 import type { SkyVariant } from '../theme/skyMoods';
-import type { HijriCalendarId } from '../hijri/calendar';
+import type { HijriCalendarSetting } from '../hijri/calendarSetting';
 import type { UserMonthStart } from '../hijri/userMonthStarts';
 import type { ImsakRule } from '../providers/imsak';
 import type { Madhab } from '../prayer/madhab';
@@ -371,10 +371,19 @@ export type PrayerAppSettings = {
   widgetHighlightCustomHex: string;
   /**
    * The Hijri calendar every Hijri date is read in — `hijri/calendar.ts`:
-   * the arithmetic one, or Indonesia's government/NU (MABIMS) or
-   * Muhammadiyah (KHGT) tables.
+   * Automatic (the prayer source's own authority, where it prints its month
+   * starts; `hijri/calendarSetting.ts`), the arithmetic one, Indonesia's
+   * government/NU (MABIMS) or Muhammadiyah (KHGT) tables, or an authority's
+   * own (Morocco, Umm al-Qura).
    */
-  hijriCalendar: HijriCalendarId;
+  hijriCalendar: HijriCalendarSetting;
+  /**
+   * Marks that a stored arithmetic calendar was moved to Automatic once
+   * (December 2026, when Automatic arrived): before it, the arithmetic one
+   * was what every install carried without choosing it. Its presence keeps
+   * a later choice of the arithmetic calendar from being moved again.
+   */
+  hijriCalendarFollowsSource: boolean;
   /** Days to move that calendar by, −2…+2: +1 shows tomorrow's date. */
   hijriAdjustDays: number;
   /**
@@ -1058,7 +1067,8 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   androidWidgetTextAccent: false,
   widgetHighlightId: 'green',
   widgetHighlightCustomHex: '#6BC98A',
-  hijriCalendar: 'tabular',
+  hijriCalendar: 'auto',
+  hijriCalendarFollowsSource: true,
   hijriAdjustDays: 0,
   hijriDateFromMaghrib: false,
   carShowNextPrayer: false,

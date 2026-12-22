@@ -28,6 +28,7 @@
  * `useHijriCalendarVersion()` among their dependencies.
  */
 import data from './data/monthStarts.json';
+import { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId } from './authorityCalendars';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
 import type { UserMonthStart } from './userMonthStarts';
@@ -35,9 +36,19 @@ import type { AuthorityId } from './authorities';
 import { announcedRowsFor, type AnnouncedStart, type Announcement } from './announcementsFile';
 import { effectiveMonthStarts, type MonthStartRow } from './effectiveMonthStarts';
 
-export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt';
+export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt' | AuthorityCalendarId;
 
-export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabims', 'khgt'];
+export { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId };
+
+export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabims', 'khgt', ...AUTHORITY_CALENDAR_IDS];
+
+/**
+ * An authority's own calendar (`authorityCalendars.ts`) is the month starts
+ * it prints, laid over the MABIMS table for the months it has not printed
+ * yet (December 2026, #172: Morocco's Rajab began a day after the
+ * arithmetic calendar's). The overlay moves a month by at most two days.
+ */
+const BASE_TABLE: Partial<Record<HijriCalendarId, 'mabims'>> = { habous: 'mabims', ummalqura: 'mabims' };
 
 /** The adjustment's range, in days. */
 export const HIJRI_ADJUST_MIN = -2;
@@ -162,7 +173,7 @@ export const MAX_OVERRIDE_SHIFT_DAYS = 2;
 // The copy bundled with this build, from the first conversion on.
 const bundled = parseOverrides(bundledOverrides);
 let overrides: Partial<Record<HijriCalendarId, MonthStartOverride[]>> = bundled
-  ? { mabims: bundled.mabims, khgt: bundled.khgt }
+  ? { mabims: bundled.mabims, khgt: bundled.khgt, ...bundled.authorities }
   : {};
 let overridesUpdated = bundled?.updated ?? '';
 
@@ -249,7 +260,8 @@ export function monthTable(id: HijriCalendarId): MonthTable | null {
 export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
   if (id === 'tabular') return null;
   if (!baseTables[id]) {
-    const table = expand((data as unknown as Record<string, RawTable | undefined>)[id]);
+    const raw = data as unknown as Record<string, RawTable | undefined>;
+    const table = expand(raw[id] ?? raw[BASE_TABLE[id] ?? id]);
     if (!table) return null;
     baseTables[id] = applyOverrides(table, overrides[id] ?? []);
   }

@@ -18,8 +18,9 @@ import {
   HIJRI_ADJUST_MAX,
   HIJRI_ADJUST_MIN,
   HIJRI_CALENDAR_IDS,
-  type HijriCalendarId,
 } from '../../hijri/calendar';
+import { calendarForSource, type HijriCalendarSetting } from '../../hijri/calendarSetting';
+import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../../settings/effectiveProvider';
 import { formatHijriNow } from '../../hijri/formatHijriLabel';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { SettingsBlock, SettingsGroup, SettingsToggleRow } from './SettingsGroup';
@@ -28,18 +29,26 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
 
-const NAME_DEFAULTS: Record<HijriCalendarId, string> = {
+const NAME_DEFAULTS: Record<HijriCalendarSetting, string> = {
+  auto: 'Automatic',
   tabular: 'Standard (calculated)',
   mabims: 'Indonesia — Government & NU',
   khgt: 'Indonesia — Muhammadiyah',
+  habous: 'Morocco — Ministry of Habous',
+  ummalqura: 'Saudi Arabia — Umm al-Qura',
 };
 
-const DESC_DEFAULTS: Record<HijriCalendarId, string> = {
+const DESC_DEFAULTS: Record<Exclude<HijriCalendarSetting, 'auto'>, string> = {
   tabular: 'A fixed arithmetic calendar. It can differ from local announcements by a day.',
   mabims:
     'The MABIMS rule (crescent 3° high, 6.4° from the sun, seen from Indonesia) used by Kemenag and Nahdlatul Ulama. The final dates for Ramadan and the Eids are confirmed by sighting (sidang isbat).',
   khgt: 'The Global Hijri Calendar (KHGT, crescent 5° high, 8° from the sun anywhere on Earth) used by Muhammadiyah.',
+  habous: 'The month starts printed in the ministry’s monthly timetables, after its moon sighting.',
+  ummalqura: 'The month starts printed in the Umm al-Qura calendar.',
 };
+
+/** The settings' choices: Automatic first, then every calendar. */
+const OPTIONS: readonly HijriCalendarSetting[] = ['auto', ...HIJRI_CALENDAR_IDS];
 
 function HijriCalendarCardImpl() {
   // Left as written, not compiled: while rendering this reads what React
@@ -56,6 +65,15 @@ function HijriCalendarCardImpl() {
   // (The fasting reminders are rescheduled by AppNavigationRoot.)
   useHijriCalendarVersion();
   const adjust = settings.hijriAdjustDays;
+  // The calendar Automatic follows here, with the source as it is now.
+  const following = calendarForSource(
+    getEffectiveDataProvider(
+      settings.dataProviderAuto,
+      settings.dataProvider,
+      resolveCoordsFromSettings(settings),
+      settings.calculationMethod,
+    ),
+  );
 
 
   // The date as the app will now print it, so a change is seen at once —
@@ -79,7 +97,7 @@ function HijriCalendarCardImpl() {
         'settings.hijriCalendarFooter',
         'Calculated in advance from each rule. If the date announced where you live differs, adjust it by a day.',
       )}>
-      {HIJRI_CALENDAR_IDS.map(id => {
+      {OPTIONS.map(id => {
         const selected = settings.hijriCalendar === id;
         return (
           <Pressable
@@ -101,7 +119,12 @@ function HijriCalendarCardImpl() {
               ) : null}
             </View>
             <Text style={[styles.optionDesc, { color: palette.muted }]}>
-              {t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id])}
+              {id === 'auto'
+                ? t('settings.hijriCalendarDesc_auto', {
+                    defaultValue: 'The calendar of the authority your prayer times come from, where it prints its own. Now: {{name}}.',
+                    name: t(`settings.hijriCalendar_${following}`, NAME_DEFAULTS[following]),
+                  })
+                : t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id])}
             </Text>
           </Pressable>
         );

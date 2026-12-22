@@ -27,7 +27,8 @@ import { applyLocationProviders } from '../settings/locationProviders';
 import { enteringMinimal, minimalLook } from '../settings/minimalLook';
 import { resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import { bootMark } from '../boot/bootTimeline';
-import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setHijriUserMonthStarts } from '../hijri/calendar';
+import { applyHijriCalendarSettings } from '../hijri/calendarSetting';
 import { setHijriDateFromMaghrib } from '../hijri/hijriDayStart';
 import { setCarShowsNextPrayer } from '../car/carCatalogue';
 import { applyAnnouncementSettings } from '../hijri/announcements';
@@ -648,15 +649,26 @@ export function PrayerSettingsProvider({
   // changed it; screens printing a Hijri date re-render through
   // `useHijriCalendarVersion`.
   useEffect(() => {
-    setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
+    // Automatic follows the source, which follows the place.
+    applyHijriCalendarSettings(settings);
     setHijriDateFromMaghrib(settings.hijriDateFromMaghrib);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);
     setCarShowsNextPrayer(settings.carShowNextPrayer);
+    // The fields Automatic reads (the source and the place), not the whole settings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     settings.carShowNextPrayer,
     settings.hijriCalendar,
     settings.hijriAdjustDays,
+    settings.dataProviderAuto,
+    settings.dataProvider,
+    settings.calculationMethod,
+    settings.locationMode,
+    settings.manualLatitude,
+    settings.manualLongitude,
+    settings.lastFetchedLatitude,
+    settings.lastFetchedLongitude,
     settings.hijriDateFromMaghrib,
     settings.hijriUserMonthStarts,
     settings.ramadanConfirmEdges,

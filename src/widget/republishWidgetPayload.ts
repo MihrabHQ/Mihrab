@@ -70,7 +70,8 @@ import {
 import { setTodaysMaghrib } from '../hijri/islamicDay';
 import { setCarPrayerDays } from '../car/carNextPrayer';
 import { setCarShowsNextPrayer } from '../car/carCatalogue';
-import { setHijriCalendar, setHijriUserMonthStarts } from '../hijri/calendar';
+import { setHijriUserMonthStarts } from '../hijri/calendar';
+import { applyHijriCalendarSettings } from '../hijri/calendarSetting';
 import { setHijriDateFromMaghrib, setHijriMaghrib } from '../hijri/hijriDayStart';
 import { applyAnnouncementSettings } from '../hijri/announcements';
 import { setRamadanConfirmEdges } from '../ramadan/ramadanSettings';
@@ -384,7 +385,7 @@ export async function republishWidgetPayload(
     // `loadSettings` would set them: this runs headless, from a widget tap
     // or a background task, and the Ramadan flag below must be the user's
     // month and not the calendar's guess. Each setter ignores an equal value.
-    setHijriCalendar(settings.hijriCalendar, settings.hijriAdjustDays);
+    applyHijriCalendarSettings(settings);
     setHijriUserMonthStarts(settings.hijriUserMonthStarts ?? []);
     applyAnnouncementSettings(settings);
     setRamadanConfirmEdges(settings.ramadanConfirmEdges);

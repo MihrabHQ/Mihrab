@@ -12,6 +12,7 @@
  * twice in one calendar.
  */
 import type { MonthStartOverride } from './calendar';
+import { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId } from './authorityCalendars';
 
 export type OverridesFile = {
   schema: 1;
@@ -19,6 +20,12 @@ export type OverridesFile = {
   updated: string;
   mabims: MonthStartOverride[];
   khgt: MonthStartOverride[];
+  /**
+   * The month starts each authority prints in its own timetables, written by
+   * the data jobs (not by hand). A list that does not validate is dropped
+   * alone: one source's slip must not take Indonesia's announcements with it.
+   */
+  authorities: Partial<Record<AuthorityCalendarId, MonthStartOverride[]>>;
 };
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -74,5 +81,11 @@ export function parseOverrides(raw: unknown): OverridesFile | null {
   const mabims = validList(f.mabims ?? []);
   const khgt = validList(f.khgt ?? []);
   if (!mabims || !khgt) return null;
-  return { schema: 1, updated: f.updated, mabims, khgt };
+  const authorities: Partial<Record<AuthorityCalendarId, MonthStartOverride[]>> = {};
+  const given: Record<string, unknown> = f.authorities && typeof f.authorities === 'object' ? (f.authorities as Record<string, unknown>) : {};
+  for (const id of AUTHORITY_CALENDAR_IDS) {
+    const list = given[id] === undefined ? null : validList(given[id]);
+    if (list) authorities[id] = list;
+  }
+  return { schema: 1, updated: f.updated, mabims, khgt, authorities };
 }

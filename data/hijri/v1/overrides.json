@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "updated": "2026-10-08",
-  "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts.",
+  "updated": "2026-12-22",
+  "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts. The `authorities` lists are an authority's own printed month starts (hijri/authorityCalendars.ts): Umm al-Qura's from its calendar as the data job reads it; Morocco's from the Ministry of Habous's announcements until its data job publishes them.",
   "mabims": [
     {
       "year": 1447,
@@ -25,5 +25,200 @@
       "url": "https://www.rctiplus.com/news/detail/nasional/5384723/hari-raya-iduladha-1447-hijriah-serentak-pada-27-mei-2026"
     }
   ],
-  "khgt": []
+  "khgt": [],
+  "authorities": {
+    "habous": [
+      {
+        "year": 1448,
+        "month": 1,
+        "start": "2026-06-17",
+        "source": "Ministry of Habous, 1 Muharram 1448",
+        "url": "https://al3omk.com/?p=1168045"
+      },
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-11",
+        "source": "Ministry of Habous, 1 Rajab 1448",
+        "url": "https://snrtnews.com/article/163852"
+      }
+    ],
+    "ummalqura": [
+      {
+        "year": 1447,
+        "month": 8,
+        "start": "2026-01-20",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1447,
+        "month": 9,
+        "start": "2026-02-18",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1447,
+        "month": 10,
+        "start": "2026-03-20",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1447,
+        "month": 11,
+        "start": "2026-04-18",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1447,
+        "month": 12,
+        "start": "2026-05-18",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 1,
+        "start": "2026-06-16",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 2,
+        "start": "2026-07-15",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 3,
+        "start": "2026-08-14",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 4,
+        "start": "2026-09-12",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 5,
+        "start": "2026-10-12",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 6,
+        "start": "2026-11-11",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-10",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 8,
+        "start": "2027-01-09",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 9,
+        "start": "2027-02-08",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 10,
+        "start": "2027-03-09",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 11,
+        "start": "2027-04-08",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1448,
+        "month": 12,
+        "start": "2027-05-07",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 1,
+        "start": "2027-06-06",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 2,
+        "start": "2027-07-05",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 3,
+        "start": "2027-08-03",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 4,
+        "start": "2027-09-02",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 5,
+        "start": "2027-10-01",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 6,
+        "start": "2027-10-31",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 7,
+        "start": "2027-11-29",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      },
+      {
+        "year": 1449,
+        "month": 8,
+        "start": "2027-12-29",
+        "source": "Umm al-Qura calendar (KACST), as the data job reads it",
+        "url": "https://ummulqura.org.sa"
+      }
+    ]
+  }
 }

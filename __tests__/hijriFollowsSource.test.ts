@@ -1,0 +1,128 @@
+/**
+ * The Hijri date follows the prayer source's own authority (#172, December
+ * 2026): Morocco's Ministry of Habous began Rajab 1448 on 11 December, a day
+ * after the arithmetic calendar and Umm al-Qura, so on 21 December a reader
+ * on its times sees 11 Rajab, as the ministry printed, not 12.
+ *
+ * Pinned here: each authority's calendar on that day; Automatic resolving
+ * to the source's calendar; the one-time move of a stored arithmetic
+ * calendar to Automatic, and who keeps theirs; and a bad authority list in
+ * the server's file dropped alone.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setHijriCalendar } from '../src/hijri/calendar';
+import { gregorianToHijri } from '../src/hijri/convert';
+import { resolveHijriCalendar } from '../src/hijri/calendarSetting';
+import { parseOverrides } from '../src/hijri/overridesFile';
+import { DEFAULT_SETTINGS, type PrayerAppSettings } from '../src/settings/types';
+
+const DEC21 = new Date(2026, 11, 21, 12);
+const dayIn = (id: Parameters<typeof setHijriCalendar>[0]) => {
+  setHijriCalendar(id, 0);
+  const h = gregorianToHijri(DEC21);
+  return `${h.day} ${h.month} ${h.year}`;
+};
+
+afterAll(() => setHijriCalendar('tabular', 0));
+
+describe('each calendar on 21 December 2026', () => {
+  it('Morocco (Habous): 11 Rajab, as the ministry printed', () => {
+    expect(dayIn('habous')).toBe('11 7 1448');
+  });
+  it('Umm al-Qura and the arithmetic calendar: 12 Rajab', () => {
+    expect(dayIn('ummalqura')).toBe('12 7 1448');
+    expect(dayIn('tabular')).toBe('12 7 1448');
+  });
+  it('Umm al-Qura begins Ramadan 1448 on 8 February 2027, as its calendar prints', () => {
+    setHijriCalendar('ummalqura', 0);
+    const h = gregorianToHijri(new Date(2027, 1, 8, 12));
+    expect([h.day, h.month, h.year]).toEqual([1, 9, 1448]);
+  });
+});
+
+describe('Automatic follows the source', () => {
+  const at = (over: Partial<PrayerAppSettings>) =>
+    resolveHijriCalendar({ ...DEFAULT_SETTINGS, locationMode: 'manual', ...over } as PrayerAppSettings);
+
+  it('is the default', () => {
+    expect(DEFAULT_SETTINGS.hijriCalendar).toBe('auto');
+  });
+  it("Rabat on the ministry's times: Morocco's calendar", () => {
+    expect(at({ dataProviderAuto: false, dataProvider: 'habous', manualLatitude: 34.02, manualLongitude: -6.84 })).toBe('habous');
+  });
+  it("Riyadh on Umm al-Qura's times: its calendar", () => {
+    expect(at({ dataProviderAuto: false, dataProvider: 'saudi', manualLatitude: 24.71, manualLongitude: 46.68 })).toBe('ummalqura');
+  });
+  it("Jakarta on Kemenag's times: the government's (MABIMS)", () => {
+    expect(at({ dataProviderAuto: false, dataProvider: 'kemenag', manualLatitude: -6.2, manualLongitude: 106.85 })).toBe('mabims');
+  });
+  it('a source that prints no calendar of its own: the arithmetic one', () => {
+    expect(at({ dataProviderAuto: false, dataProvider: 'aladhan', manualLatitude: 59.33, manualLongitude: 18.07 })).toBe('tabular');
+  });
+  it('a calendar picked by hand stands wherever the reader is', () => {
+    expect(at({ hijriCalendar: 'tabular', dataProviderAuto: false, dataProvider: 'habous', manualLatitude: 34.02, manualLongitude: -6.84 })).toBe('tabular');
+  });
+});
+
+describe('updating into a build with Automatic', () => {
+  const KEY = 'prayerapp.settings.v1';
+  const load = async (stored: Record<string, unknown>) => {
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem(KEY, JSON.stringify(stored));
+    let loaded: PrayerAppSettings | undefined;
+    await jest.isolateModulesAsync(async () => {
+      loaded = await require('../src/settings/storage').loadSettings();
+    });
+    return loaded!;
+  };
+
+  it('a stored arithmetic calendar, never moved, becomes Automatic once', async () => {
+    const s = await load({ hijriCalendar: 'tabular', hijriAdjustDays: 0 });
+    expect(s.hijriCalendar).toBe('auto');
+    expect(s.hijriCalendarFollowsSource).toBe(true);
+  });
+  it('a reader who had moved the date by hand keeps the arithmetic calendar and the adjustment', async () => {
+    const s = await load({ hijriCalendar: 'tabular', hijriAdjustDays: -1 });
+    expect([s.hijriCalendar, s.hijriAdjustDays]).toEqual(['tabular', -1]);
+  });
+  it("Indonesia's calendars stay as chosen", async () => {
+    expect((await load({ hijriCalendar: 'khgt', hijriAdjustDays: 0 })).hijriCalendar).toBe('khgt');
+  });
+  it('the arithmetic calendar chosen after the move stays chosen', async () => {
+    const s = await load({ hijriCalendar: 'tabular', hijriAdjustDays: 0, hijriCalendarFollowsSource: true });
+    expect(s.hijriCalendar).toBe('tabular');
+  });
+});
+
+describe("the server's file", () => {
+  const base = { schema: 1, updated: '2026-12-22', mabims: [], khgt: [] };
+  it('drops a bad authority list alone, and keeps the rest', () => {
+    const f = parseOverrides({
+      ...base,
+      authorities: {
+        habous: [{ year: 1448, month: 7, start: '2026-12-11' }],
+        ummalqura: [{ year: 1448, month: 13, start: '2026-12-10' }],
+      },
+    });
+    expect(f?.authorities).toEqual({ habous: [{ year: 1448, month: 7, start: '2026-12-11' }] });
+  });
+  it('reads a file without authorities as before', () => {
+    expect(parseOverrides(base)?.authorities).toEqual({});
+  });
+});
+
+describe('every month start an authority printed is the one the app shows', () => {
+  // An entry the overlay skips (more than two days from the table, or a
+  // month of 28 or 31 days) would leave the printed date unshown.
+  const file = require('../data/hijri/v1/overrides.json');
+  for (const id of ['habous', 'ummalqura'] as const) {
+    it(`${id}: all ${file.authorities[id].length}`, () => {
+      setHijriCalendar(id, 0);
+      for (const e of file.authorities[id] as { year: number; month: number; start: string }[]) {
+        const [y, m, d] = e.start.split('-').map(Number);
+        const h = gregorianToHijri(new Date(y, m - 1, d, 12));
+        expect([e.start, h.year, h.month, h.day]).toEqual([e.start, e.year, e.month, 1]);
+      }
+    });
+  }
+});
