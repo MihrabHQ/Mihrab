@@ -374,7 +374,7 @@ export type PrayerAppSettings = {
    * Automatic (the prayer source's own authority, where it prints its month
    * starts; `hijri/calendarSetting.ts`), the arithmetic one, Indonesia's
    * government/NU (MABIMS) or Muhammadiyah (KHGT) tables, or an authority's
-   * own (Morocco, Umm al-Qura).
+   * own (`hijri/authorityCalendars.ts`).
    */
   hijriCalendar: HijriCalendarSetting;
   /**

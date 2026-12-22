@@ -35,6 +35,12 @@ const SOURCE_CALENDAR: Partial<Record<PrayerDataProviderId, HijriCalendarId>> = 
   habous: 'habous',
   saudi: 'ummalqura',
   kemenag: 'mabims',
+  diyanet: 'diyanet',
+  jakim: 'jakim',
+  brunei: 'brunei',
+  mjc: 'mjc',
+  banuri: 'banuri',
+  kmsh: 'kmsh',
 };
 
 /** The calendar a source's authority prints, or the arithmetic one. */

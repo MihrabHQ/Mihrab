@@ -48,7 +48,19 @@ export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabim
  * yet (December 2026, #172: Morocco's Rajab began a day after the
  * arithmetic calendar's). The overlay moves a month by at most two days.
  */
-const BASE_TABLE: Partial<Record<HijriCalendarId, 'mabims'>> = { habous: 'mabims', ummalqura: 'mabims' };
+const BASE_TABLE: Partial<Record<HijriCalendarId, 'mabims' | 'khgt'>> = {
+  habous: 'mabims',
+  ummalqura: 'mabims',
+  // Malaysia and Brunei compute by MABIMS themselves.
+  jakim: 'mabims',
+  brunei: 'mabims',
+  mjc: 'mabims',
+  banuri: 'mabims',
+  // Türkiye's calendar is the one adopted in Istanbul in 2016, KHGT's rule;
+  // Albania's follows it.
+  diyanet: 'khgt',
+  kmsh: 'khgt',
+};
 
 /** The adjustment's range, in days. */
 export const HIJRI_ADJUST_MIN = -2;

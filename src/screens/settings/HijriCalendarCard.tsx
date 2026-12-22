@@ -36,7 +36,17 @@ const NAME_DEFAULTS: Record<HijriCalendarSetting, string> = {
   khgt: 'Indonesia — Muhammadiyah',
   habous: 'Morocco — Ministry of Habous',
   ummalqura: 'Saudi Arabia — Umm al-Qura',
+  diyanet: 'Türkiye — Diyanet',
+  jakim: 'Malaysia — JAKIM',
+  brunei: 'Brunei — Ministry of Religious Affairs',
+  mjc: 'Cape Town — Muslim Judicial Council',
+  banuri: 'Pakistan — Jamia Banuri Town',
+  kmsh: 'Albania — Muslim Community of Albania',
 };
+
+/** One line for the calendars that are a timetable's printed dates. */
+const PRINTED = 'The month starts as its own timetable or calendar prints them.';
+const PRINTED_IDS = new Set<HijriCalendarSetting>(['diyanet', 'jakim', 'brunei', 'mjc', 'banuri', 'kmsh']);
 
 const DESC_DEFAULTS: Record<Exclude<HijriCalendarSetting, 'auto'>, string> = {
   tabular: 'A fixed arithmetic calendar. It can differ from local announcements by a day.',
@@ -45,6 +55,12 @@ const DESC_DEFAULTS: Record<Exclude<HijriCalendarSetting, 'auto'>, string> = {
   khgt: 'The Global Hijri Calendar (KHGT, crescent 5° high, 8° from the sun anywhere on Earth) used by Muhammadiyah.',
   habous: 'The month starts printed in the ministry’s monthly timetables, after its moon sighting.',
   ummalqura: 'The month starts printed in the Umm al-Qura calendar.',
+  diyanet: PRINTED,
+  jakim: PRINTED,
+  brunei: PRINTED,
+  mjc: PRINTED,
+  banuri: PRINTED,
+  kmsh: PRINTED,
 };
 
 /** The settings' choices: Automatic first, then every calendar. */
@@ -124,7 +140,9 @@ function HijriCalendarCardImpl() {
                     defaultValue: 'The calendar of the authority your prayer times come from, where it prints its own. Now: {{name}}.',
                     name: t(`settings.hijriCalendar_${following}`, NAME_DEFAULTS[following]),
                   })
-                : t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id])}
+                : PRINTED_IDS.has(id)
+                  ? t('settings.hijriCalendarDesc_printed', PRINTED)
+                  : t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id])}
             </Text>
           </Pressable>
         );

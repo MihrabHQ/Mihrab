@@ -56,6 +56,16 @@ describe('Automatic follows the source', () => {
   it("Jakarta on Kemenag's times: the government's (MABIMS)", () => {
     expect(at({ dataProviderAuto: false, dataProvider: 'kemenag', manualLatitude: -6.2, manualLongitude: 106.85 })).toBe('mabims');
   });
+  it.each([
+    ['diyanet', 'diyanet', 41.01, 28.98],
+    ['jakim', 'jakim', 3.14, 101.69],
+    ['brunei', 'brunei', 4.89, 114.94],
+    ['mjc', 'mjc', -33.92, 18.42],
+    ['banuri', 'banuri', 24.86, 67.01],
+    ['kmsh', 'kmsh', 41.33, 19.82],
+  ] as const)('%s\'s times: its own calendar', (provider, calendar, lat, lon) => {
+    expect(at({ dataProviderAuto: false, dataProvider: provider, manualLatitude: lat, manualLongitude: lon })).toBe(calendar);
+  });
   it('a source that prints no calendar of its own: the arithmetic one', () => {
     expect(at({ dataProviderAuto: false, dataProvider: 'aladhan', manualLatitude: 59.33, manualLongitude: 18.07 })).toBe('tabular');
   });
@@ -115,7 +125,7 @@ describe('every month start an authority printed is the one the app shows', () =
   // An entry the overlay skips (more than two days from the table, or a
   // month of 28 or 31 days) would leave the printed date unshown.
   const file = require('../data/hijri/v1/overrides.json');
-  for (const id of ['habous', 'ummalqura'] as const) {
+  for (const id of Object.keys(file.authorities) as (keyof typeof file.authorities)[]) {
     it(`${id}: all ${file.authorities[id].length}`, () => {
       setHijriCalendar(id, 0);
       for (const e of file.authorities[id] as { year: number; month: number; start: string }[]) {
