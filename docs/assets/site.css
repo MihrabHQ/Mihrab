@@ -790,3 +790,84 @@ footer code { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255,
   .browser-bar span { margin: 0; max-width: none; text-align: center; }
   .browser img { border-radius: 0 0 28px 28px; }
 }
+
+/* ---- /palestine/ ----
+ * A page of its own: the flag's black, white, green and red on plain paper.
+ * It keeps the site's type and measure and drops its sky, which would be the
+ * wrong light for this. */
+.pal { --pal-green: #00703A; --pal-red: #C8102E; --pal-ground: #FFFFFF; --pal-alt: #F5F4F1; --accent: #00703A; --ink: #161616; --ink-soft: #4B4B4B; --line: #DBD8D1; background: var(--pal-ground); }
+.pal main > section { background: var(--pal-ground); padding: 60px 0; }
+.pal main > section:nth-of-type(even) { background: var(--pal-alt); }
+.pal main p { max-width: var(--measure); }
+.pal main h2 + p:not(.lede) { margin-top: 18px; }
+.pal main h3 { font-size: 21px; margin: 44px 0 12px; }
+.pal .eyebrow { color: var(--pal-red); }
+.pal .ref { font-size: .68em; line-height: 0; white-space: nowrap; }
+.pal .ref a { text-decoration: none; padding: 0 2px; }
+.pal-hero { background: #101010; color: #F6F4EF; border-bottom: 6px solid #00843D; box-shadow: inset 0 -6px 0 #C8102E; padding-bottom: 64px; }
+.pal-bar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 56px; }
+.pal-bar a { color: #F6F4EF; text-decoration: none; padding: 6px 0; }
+.pal-bar a:hover { text-decoration: underline; }
+.pal-home { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; }
+.pal-home img { border-radius: 8px; }
+.pal-hero h1 { font-size: clamp(36px, 7vw, 64px); font-weight: 750; max-width: 16ch; }
+.pal-lead { font-size: clamp(18px, 2.2vw, 21px); max-width: 60ch; margin: 24px 0 0; color: #DEDBD4; }
+.pal-lead strong { color: #FFFFFF; }
+.pal-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.pal-btn { display: inline-block; padding: 11px 22px; border-radius: 8px; background: #00703A; color: #FFFFFF; font-weight: 650; text-decoration: none; }
+.pal-btn:hover { background: #005A2F; color: #FFFFFF; }
+.pal-btn.quiet { background: transparent; box-shadow: inset 0 0 0 1.5px #8C8982; }
+.pal-btn.quiet:hover { background: #2A2A2A; }
+.pal :focus-visible { outline-color: currentColor; }
+.pal-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin: 30px 0 34px; }
+.pal-nums.three { grid-template-columns: repeat(3, 1fr); }
+.pal-nums div { border-top: 3px solid var(--pal-red); padding-top: 14px; }
+.pal-nums dt { font-size: clamp(24px, 2.9vw, 34px); font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+.pal-nums dd { margin: 8px 0 0; font-size: 15.5px; color: var(--ink-soft); }
+.pal-orgs { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pal-orgs li { background: var(--pal-ground); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; grid-template: auto 1fr auto / auto 1fr; align-items: center; gap: 8px 14px; }
+.pal-orgs h3, .pal-orgs p { grid-column: 1 / -1; }
+.pal main .pal-orgs h3 { margin: 0; }
+.pal-orgs p { align-self: start; margin: 0 0 12px; font-size: 16px; color: var(--ink-soft); }
+.pal-host { font-size: 14px; color: var(--ink-soft); }
+.pal-tips { max-width: var(--measure); padding-inline-start: 1.2em; }
+.pal-tips li { margin-bottom: 10px; }
+.pal-list { max-width: var(--measure); list-style: none; padding: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.pal-list li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.pal-list b::after { content: ":"; }
+.pal-line { list-style: none; margin: 30px 0 0; padding: 0; max-width: 780px; }
+.pal-line li { display: grid; grid-template-columns: 118px 1fr; gap: 0 30px; }
+.pal-line b { padding-bottom: 24px; }
+.pal-line p { margin: 0; padding: 0 0 24px 26px; border-inline-start: 2px solid var(--line); position: relative; }
+.pal-line p::before { content: ""; position: absolute; inset-inline-start: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--pal-red); }
+.pal-land { margin: 24px 0 0; max-width: 780px; }
+.pal-land div { display: grid; grid-template-columns: 118px 1fr; gap: 0 30px; margin-bottom: 20px; }
+.pal-land dt { font-weight: 650; }
+.pal-land dd { margin: 0; font-size: 15.5px; color: var(--ink-soft); }
+.pal-land .bar { display: block; height: 20px; margin: 3px 0 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.pal-land .bar i { display: block; height: 100%; background: var(--pal-green); }
+.pal .pal-want { font-size: clamp(19px, 2.4vw, 23px); line-height: 1.5; margin-top: 18px; }
+.pal-foot { background: #101010; color: #CFCBC3; font-size: 15px; padding: 48px 0; }
+.pal-foot h2 { font-size: 21px; color: #FFFFFF; margin-bottom: 14px; }
+.pal-foot a { color: #FFFFFF; }
+.pal-foot ol { padding-inline-start: 1.6em; margin: 0 0 24px; }
+.pal-foot li { margin-bottom: 10px; }
+.pal-foot li a { display: inline; padding: 0; }
+.pal-foot li:target { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+@media (max-width: 860px) {
+  .pal-nums { grid-template-columns: 1fr 1fr; }
+  .pal-orgs { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pal-nums.three { grid-template-columns: 1fr; gap: 18px; }
+  .pal-line li, .pal-land div { grid-template-columns: 1fr; }
+  .pal-line li { border-inline-start: 2px solid var(--line); padding: 0 0 22px 20px; position: relative; }
+  .pal-line li::before { content: ""; position: absolute; inset-inline-start: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--pal-red); }
+  .pal-line b { padding: 0; }
+  .pal-line p { border: 0; padding: 0; }
+  .pal-line p::before { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .pal { --pal-green: #2FA567; --pal-red: #F0596B; --pal-ground: #161616; --pal-alt: #1E1E1E; --accent: #6CCB95; --ink: #F1EEE8; --ink-soft: #B9B5AD; --line: #393835; }
+}
+@media print { .pal-hero, .pal-foot { background: none; color: #000; } .pal-foot a, .pal-foot h2, .pal-lead, .pal-lead strong { color: #000; } }

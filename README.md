@@ -1,5 +1,5 @@
 <div align="center">
-  <a href="https://github.com/Safouene1/support-palestine-banner/blob/master/Markdown-pages/Support.md"><img src="https://raw.githubusercontent.com/Safouene1/support-palestine-banner/master/banner-support.svg" alt="Stand with Palestine — ways to help" width="100%"></a>
+  <a href="https://github.com/MihrabHQ/help-palestine"><img src="branding/palestine-banner.svg" alt="Stand with Palestine — how to help" width="100%"></a>
 </div>
 
 <div align="center">

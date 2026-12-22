@@ -46,6 +46,8 @@ const { shippedVersion } = require('./sync-version');
 const { fillPage, figTokens, certification } = require('./copy/site');
 const { AUTHORITY_NAMES, AUTHORITY_ORDER, figures, int, longDate } = require('./copy/figures');
 
+const palestine = require('./site/palestine');
+
 const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const STRINGS = path.join(__dirname, 'site', 'strings.json');
@@ -722,7 +724,7 @@ ${webLd(code, t)}
 <body>
 <a class="skip" href="#main">${esc(t.labels.skip)}</a>
 
-<a class="solidarity" href="https://github.com/Safouene1/support-palestine-banner/blob/master/Markdown-pages/Support.md">
+<a class="solidarity" href="/palestine/">
   <svg class="flag" width="27" height="18" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
     <rect width="30" height="20" fill="#FFFFFF"/>
     <rect width="30" height="6.67" fill="#000000"/>
@@ -932,10 +934,22 @@ ${alts}
   </url>`,
     )
     .join('\n');
+  const pal = Object.values(palestine.PATHS)
+    .map(
+      p => `  <url>
+    <loc>${ORIGIN}${p}</loc>
+    <lastmod>${palestine.UPDATED}</lastmod>
+${Object.entries(palestine.PATHS).map(([c, q]) => `    <xhtml:link rel="alternate" hreflang="${c}" href="${ORIGIN}${q}"/>`).join('\n')}
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`,
+    )
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries}
+${pal}
 </urlset>
 `;
 }
@@ -1036,6 +1050,9 @@ function build() {
       path.join(DOCS, code, 'index.html'),
       fillPage(renderPage(code, langs, version), code),
     );
+  }
+  for (const [code, at] of Object.entries(palestine.PATHS)) {
+    files.set(path.join(DOCS, at, 'index.html'), palestine.page(code, { ORIGIN, CSS_V }));
   }
   files.set(path.join(DOCS, 'sitemap.xml'), sitemap(langs));
   files.set(path.join(DOCS, 'llms.txt'), llmsTxt(langs, version));
