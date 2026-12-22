@@ -20,8 +20,7 @@ import {
   HIJRI_CALENDAR_IDS,
 } from '../../hijri/calendar';
 import { feedCalendarIds, feedCalendarName } from '../../hijri/feedCalendars';
-import { calendarForSource, type HijriCalendarSetting } from '../../hijri/calendarSetting';
-import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../../settings/effectiveProvider';
+import { resolveHijriCalendar, type HijriCalendarSetting } from '../../hijri/calendarSetting';
 import { formatHijriNow } from '../../hijri/formatHijriLabel';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { SettingsBlock, SettingsGroup, SettingsToggleRow } from './SettingsGroup';
@@ -76,16 +75,9 @@ function HijriCalendarCardImpl() {
   // Automatic and the app's own first; the authorities under a heading of their own.
   const own: HijriCalendarSetting[] = ['auto', ...HIJRI_CALENDAR_IDS];
   const others = feedCalendarIds();
-  // The calendar Automatic follows here, with the source as it is now.
-  const following = calendarForSource(
-    getEffectiveDataProvider(
-      settings.dataProviderAuto,
-      settings.dataProvider,
-      resolveCoordsFromSettings(settings),
-      settings.calculationMethod,
-    ),
-  );
-
+  // The calendar Automatic follows here, by the same rule as the date itself
+  // (the source's, else the country's), whichever is chosen now.
+  const following = resolveHijriCalendar({ ...settings, hijriCalendar: 'auto' });
 
   // The date as the app will now print it, so a change is seen at once —
   // tomorrow's after maghrib when the date is set to turn then.
@@ -106,7 +98,7 @@ function HijriCalendarCardImpl() {
       title={t('settings.hijriCalendarTitle', 'Hijri calendar')}
       footer={t(
         'settings.hijriCalendarFooter',
-        'Calculated in advance from each rule. If the date announced where you live differs, adjust it by a day.',
+        'If the date announced where you live differs, adjust it by a day.',
       )}>
       {[...own, ...others].map(id => {
         const selected = settings.hijriCalendar === id;
