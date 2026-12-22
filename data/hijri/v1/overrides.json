@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-22T12:13:26Z",
   "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts. The `authorities` lists are an authority's own printed month starts (hijri/authorityCalendars.ts): Umm al-Qura's from its calendar as the data job reads it; Morocco's from the ministry's own list of announced month starts. Both lists are written by mihrab-methods-data's hijri-months job (ops/hijri-months.mjs), which keeps a month entered here by hand until it reads that month itself.",
   "mabims": [
     {
@@ -34,6 +34,27 @@
         "start": "2026-06-17",
         "source": "Ministry of Habous, 1 Muharram 1448",
         "url": "https://al3omk.com/?p=1168045"
+      },
+      {
+        "year": 1448,
+        "month": 4,
+        "start": "2026-09-13",
+        "source": "Ministry of Habous, its list of announced month starts",
+        "url": "https://habous.gov.ma"
+      },
+      {
+        "year": 1448,
+        "month": 5,
+        "start": "2026-10-13",
+        "source": "Ministry of Habous, its list of announced month starts",
+        "url": "https://habous.gov.ma"
+      },
+      {
+        "year": 1448,
+        "month": 6,
+        "start": "2026-11-11",
+        "source": "Ministry of Habous, its list of announced month starts",
+        "url": "https://habous.gov.ma"
       },
       {
         "year": 1448,
