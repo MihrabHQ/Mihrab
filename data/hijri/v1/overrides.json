@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-22",
-  "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts. The `authorities` lists are an authority's own printed month starts (hijri/authorityCalendars.ts): Umm al-Qura's from its calendar as the data job reads it; Morocco's from the Ministry of Habous's announcements until its data job publishes them.",
+  "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts. The `authorities` lists are an authority's own printed month starts (hijri/authorityCalendars.ts): Umm al-Qura's from its calendar as the data job reads it; Morocco's from the ministry's own list of announced month starts. Both lists are written by mihrab-methods-data's hijri-months job (ops/hijri-months.mjs), which keeps a month entered here by hand until it reads that month itself.",
   "mabims": [
     {
       "year": 1447,
