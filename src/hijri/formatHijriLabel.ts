@@ -35,7 +35,8 @@ function toArabicIndic(n: number): string {
   return String(n).replace(/\d/g, c => ARABIC_INDIC[Number(c)]);
 }
 
-function hijriText(dayN: number, monthN: number, yearN: number): string {
+/** A Hijri day in words, in the reader's language: "30 Ramadan 1448". */
+export function hijriText(dayN: number, monthN: number, yearN: number): string {
   const monthKey = `hijri.month_${monthN}`;
   const month = i18n.exists(monthKey)
     ? i18n.t(monthKey)

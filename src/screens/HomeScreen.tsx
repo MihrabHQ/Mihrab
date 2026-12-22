@@ -122,7 +122,7 @@ import { isRtlLanguage } from '../i18n/layoutDirection';
 import { useIqamahWait } from '../prayer/useIqamahWait';
 import { OddNightRows } from './home/OddNightRows';
 import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
-import { useRamadanQuestion } from './ramadan/useRamadanQuestion';
+import { edgeQuestionTitle, useRamadanQuestion } from './ramadan/useRamadanQuestion';
 import { announcedSentence } from '../ramadan/announcedSentence';
 import { EidScreenHost } from './ramadan/EidScreen';
 import { useNonReadyPhaseElement } from './home/usePhaseRouting';
@@ -1084,10 +1084,7 @@ export function HomeScreen() {
     : null;
   const ramadanNote = ramadanQ.question
     ? {
-        text:
-          ramadanQ.question.kind === 'start'
-            ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
-            : t('ramadan.askEndTitle', 'Eid, or the 30th day?'),
+        text: edgeQuestionTitle(ramadanQ.question, t),
         action: t('ramadan.rowAnswer', 'Answer'),
         onAction: openRamadanQuestion,
         question: true,

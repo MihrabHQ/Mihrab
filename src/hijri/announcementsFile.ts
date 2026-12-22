@@ -95,10 +95,11 @@ export function announcedRowsFor(
   announcements: readonly Announcement[],
   mabims: readonly MonthStartOverride[],
   /**
-   * The authority's own calendar's months, where mihrab-methods' feed carries
-   * it (Morocco's, Saudi Arabia's): its Ramadan and Shawwal are announced
-   * dates too, so a reader there is not asked (December 2026). An
-   * announcement in the file, entered by hand, stands over the same month.
+   * The months of the calendar that mihrab-methods' feed says gives this
+   * authority's announcements (Morocco's; never a calendar printed ahead,
+   * such as Umm al-Qura's): a reader there is not asked (December 2026).
+   * An announcement in the file, entered by hand, stands over the same
+   * month.
    */
   printed: readonly MonthStartOverride[] = [],
 ): AnnouncedStart[] {

@@ -416,6 +416,38 @@ export function hijriUserMonthStarts(): readonly MonthStartRow[] {
   return userStarts;
 }
 
+/**
+ * The first day of a month as the authority of the calendar in force gave
+ * it itself — printed in its calendar or announced — or null when the date
+ * in the table is only a rule's prediction. What the Ramadan core takes for
+ * an unanswered Eid (`ramadan/ramadanYear.ts`): a date the authority put
+ * its name to, never a guess.
+ *
+ *   - an authority's calendar from the feed: its own `months`, not its
+ *     `predicted` ones and not the rule's;
+ *   - Muhammadiyah's (KHGT): the years it has published;
+ *   - the arithmetic calendar and the MABIMS prediction: never.
+ *
+ * Null too when the date is adjusted by hand: the reader has said that the
+ * calendar's day is not theirs.
+ */
+export function authorityMonthStart(year: number, month: number): string | null {
+  if (adjust !== 0) return null;
+  const own = hijriFeed().calendars[active];
+  if (own) return own.months.find(m => m.year === year && m.month === month)?.start ?? null;
+  if (active !== 'khgt') return null;
+  const through = (data as unknown as { khgtOfficialThrough?: string }).khgtOfficialThrough;
+  if (!through || `${year}-${String(month).padStart(2, '0')}` > through) return null;
+  const table = baseMonthTable('khgt');
+  const jd = table?.starts[(year - table.year) * 12 + (month - table.month)];
+  return jd == null ? null : jdToYmd(jd);
+}
+
+/** A Julian Day Number as its civil date (2440588 is 1 January 1970). */
+function jdToYmd(jd: number): string {
+  return new Date((jd - 2440588) * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** A user's month start as a table position: the JDN the lookup will ask for. */
 export type UserStartEntry = { year: number; month: number; jd: number };
 

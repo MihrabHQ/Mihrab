@@ -11,7 +11,7 @@
  */
 import type { UserMonthStart } from '../hijri/userMonthStarts';
 import { calendarGregorianToHijri } from '../hijri/convert';
-import { MAX_OVERRIDE_SHIFT_DAYS } from '../hijri/calendar';
+import { MAX_OVERRIDE_SHIFT_DAYS, activeHijriCalendar, authorityMonthStart } from '../hijri/calendar';
 import { addDaysKey, civilFirstDayOf, daysBetween, type RamadanToday, type RamadanYear } from './ramadanYear';
 
 export type EdgeAnswerId =
@@ -63,6 +63,23 @@ function reachable(year: RamadanYear, answers: readonly EdgeAnswerId[]): readonl
   return kept.length === answers.length ? answers : kept;
 }
 
+/**
+ * What the day after the 29th is by the date the authority printed, if it
+ * printed one that can stand (`ramadanYear.ts`): the 30th of Ramadan or
+ * 1 Shawwal, and whose calendar says so. Null where the calendar only
+ * predicts. For the question to say, since it is what an unanswered one
+ * comes to.
+ */
+export function printedLastDay(q: EdgeQuestion): { day: number; month: 9 | 10; year: number; calendar: string } | null {
+  if (q.kind !== 'end') return null;
+  const S = authorityMonthStart(q.year.hijriYear, 10);
+  if (!S || S !== civilFirstDayOf(q.year.hijriYear, 10)) return null;
+  const length = daysBetween(q.year.start, S);
+  if (length !== 29 && length !== 30) return null;
+  const at = length === 30 ? { day: 30, month: 9 as const } : { day: 1, month: 10 as const };
+  return { ...at, year: q.year.hijriYear, calendar: activeHijriCalendar().id };
+}
+
 /** The question due now, with the answers that fit this moment, or null. */
 export function dueQuestion(today: RamadanToday): EdgeQuestion | null {
   if (!today.question || !today.year) return null;
@@ -75,7 +92,8 @@ export function dueQuestion(today: RamadanToday): EdgeQuestion | null {
       answers: reachable(today.year, moment === 'eve' ? START_EVE : START_DAY),
     };
   }
-  const moment: EdgeMoment = today.phase === 'pending-end' ? 'pending' : 'eve';
+  // On the day after the 29th, whether it is pending or stands on a printed date.
+  const moment: EdgeMoment = today.phase === 'ask-end' ? 'eve' : 'pending';
   return { kind: 'end', moment, year: today.year, answers: moment === 'eve' ? END_EVE : END_PENDING };
 }
 

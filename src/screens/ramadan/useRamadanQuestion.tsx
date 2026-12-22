@@ -22,7 +22,9 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { useIsActive } from '../../hooks/useIsActive';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { withUserMonthStart } from '../../hijri/userMonthStarts';
-import { dueQuestion, rowForAnswer, type EdgeAnswerId, type EdgeQuestion } from '../../ramadan/edgeQuestions';
+import { dueQuestion, printedLastDay, rowForAnswer, type EdgeAnswerId, type EdgeQuestion } from '../../ramadan/edgeQuestions';
+import { hijriCalendarName } from '../../hijri/calendarNames';
+import { hijriText } from '../../hijri/formatHijriLabel';
 import { addDaysKey, civilFirstDayOf, ramadanToday } from '../../ramadan/ramadanYear';
 import { calendarGregorianToHijri } from '../../hijri/convert';
 import { readRamadanAsked, updateRamadanAsked } from '../../ramadan/ramadanAsked';
@@ -58,6 +60,23 @@ export function edgeAnswerLabel(id: EdgeAnswerId, t: TFunction): string {
   return t(key, fallback);
 }
 
+/**
+ * The question's title. On the day after the 29th, standing on the date the
+ * authority printed, it says so — this line is the "not confirmed" beside
+ * the date on Today.
+ */
+export function edgeQuestionTitle(q: EdgeQuestion, t: TFunction): string {
+  if (q.kind === 'start') return t('ramadan.askStartTitle', 'Has Ramadan been announced?');
+  const printed = q.moment === 'pending' ? printedLastDay(q) : null;
+  return printed
+    ? t('ramadan.askEndPrintedTitle', {
+        date: hijriText(printed.day, printed.month, printed.year),
+        defaultValue: '{{date}} by the calendar, not confirmed',
+        interpolation: { escapeValue: false },
+      })
+    : t('ramadan.askEndTitle', 'Eid, or the 30th day?');
+}
+
 /** The question in words, for the sheet. */
 export function edgeQuestionText(
   q: EdgeQuestion,
@@ -65,10 +84,8 @@ export function edgeQuestionText(
   language: string,
 ): ChoiceSheetQuestion<EdgeAnswerId> {
   const eid = t('events.eidAlFitr', 'Eid al-Fitr');
-  const title =
-    q.kind === 'start'
-      ? t('ramadan.askStartTitle', 'Has Ramadan been announced?')
-      : t('ramadan.askEndTitle', 'Eid, or the 30th day?');
+  const title = edgeQuestionTitle(q, t);
+  const printed = printedLastDay(q);
   // After a "not announced yet" the first day in force is our placeholder,
   // not the calendar's, and "the calendar puts it tomorrow" is untrue.
   const calendarStart = civilFirstDayOf(q.year.hijriYear, 9, calendarGregorianToHijri);
@@ -80,6 +97,12 @@ export function edgeQuestionText(
         : q.moment === 'eve'
           ? t('ramadan.askStartEveBody', { date: formatCivilDay(q.year.start, language) })
           : t('ramadan.askStartDayBody')
+      : printed
+        ? t(q.moment === 'eve' ? 'ramadan.askEndEvePrintedBody' : 'ramadan.askEndDayPrintedBody', {
+            calendar: hijriCalendarName(printed.calendar, t, language),
+            date: hijriText(printed.day, printed.month, printed.year),
+            interpolation: { escapeValue: false },
+          })
       : q.moment === 'eve'
         ? t('ramadan.askEndEveBody', { eid })
         : t('ramadan.askEndPendingBody', { eid });

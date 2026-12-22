@@ -112,6 +112,7 @@ turns out not to be buildable as written, stop and report.
 | D15 | Whose announcement the app follows (T10a) | The one the user picks. The default, "Automatic", is the national authority of the location's country **where the app lists one**, and none anywhere else: the app never guesses whom someone outside those countries follows. |
 | D16 | A published announcement against the user's own answer | Own confirmed answer, then the announcement, then the user's "not announced yet" guess, then the calendar. An announced start counts as confirmed and its question is not asked. |
 | D17 | Authorities listed at first | Saudi Arabia, Morocco, Algeria, Indonesia (government). One list; each is an evening of the maintainer's attention twice a year, so it grows only when he says. |
+| D19 | An unanswered Eid, where the authority printed the date (2026-12-22, the maintainer) | The printed 1 Shawwal stands from the first minute of civil day R + 29, unconfirmed: the day is the 30th or 1 Shawwal by it, the question stays on Today saying the date is the calendar's, and the Eid screen still waits for an answer. Only a date the authority itself gave (`authorityMonthStart`), and only where it is the date in force. A rule's prediction leaves the day pending, as before. |
 | D18 | Telling a phone that is not open | No new notification. The question notice that was going to be sent anyway states the announcement instead, when it is known at that moment (`ANNOUNCED_NOTICE`, one constant, to turn off). |
 
 ---
@@ -260,6 +261,9 @@ type RamadanYear = {
   Someone who never answers gets exactly the calendar they chose. An
   unconfirmed S never shows the Eid screen. On the pending day the fast
   can still be recorded from the Log; only Today's check stands down.
+- **A printed 1 Shawwal does not wait for R + 30** (D19): where the
+  authority of the calendar in force printed it, it stands from day
+  R + 29, unconfirmed, with the question still due.
 - **Setting `ramadanConfirmEdges`** (default `true`). When `false`: no
   questions, the calendar's R and S count as confirmed, and the Eid screen
   shows on the calendar's 1 Shawwal.

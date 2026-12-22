@@ -20,7 +20,10 @@
  *   make-up        30 days before the first day, while days are owed
  *
  * A Ramadan day here is a day whose length is settled: never the day after
- * the 29th while nobody has said whether it is the 30th or Eid.
+ * the 29th while nobody has said whether it is the 30th or Eid — unless the
+ * authority printed it as the 30th, which stands from that day's first
+ * minute. So the fast of a day is asked about as ON that day, not as now:
+ * its Suhoor notice is planned the evening before.
  *
  * At most `RAMADAN_LOOK_AHEAD_DAYS` days, and the soonest
  * `RAMADAN_PENDING_LIMIT` of them: iOS keeps only the 64 soonest pending
@@ -169,7 +172,7 @@ export function planRamadanAlerts(p: {
       }
     }
 
-    const fastDay = isSettledRamadanDay(date, opts, today);
+    const fastDay = isSettledRamadanDay(date, opts, date > today ? date : today);
     const fastExcused = p.excused?.(date) === true;
     if (fastDay && !fastExcused && switches.fastLog && times.maghrib && p.fastState(date) === 'blank') {
       out.push({ kind: 'fast-log', at: plus(times.maghrib, FAST_LOG_AFTER_MAGHRIB), date });

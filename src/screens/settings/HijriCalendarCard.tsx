@@ -19,7 +19,8 @@ import {
   HIJRI_ADJUST_MIN,
   HIJRI_CALENDAR_IDS,
 } from '../../hijri/calendar';
-import { feedCalendarIds, feedCalendarName } from '../../hijri/feedCalendars';
+import { feedCalendarIds } from '../../hijri/feedCalendars';
+import { hijriCalendarName } from '../../hijri/calendarNames';
 import { resolveHijriCalendar, type HijriCalendarSetting } from '../../hijri/calendarSetting';
 import { formatHijriNow } from '../../hijri/formatHijriLabel';
 import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
@@ -28,13 +29,6 @@ import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textSca
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
-
-const NAME_DEFAULTS: Record<'auto' | 'tabular' | 'mabims' | 'khgt', string> = {
-  auto: 'Automatic',
-  tabular: 'Standard (calculated)',
-  mabims: 'Indonesia — Government & NU',
-  khgt: 'Indonesia — Muhammadiyah',
-};
 
 /** One line for the calendars that are a timetable's printed dates. */
 const PRINTED = 'The month starts it prints or announces itself. A month it has not published yet is predicted until it does.';
@@ -62,12 +56,7 @@ function HijriCalendarCardImpl() {
   // (The fasting reminders are rescheduled by AppNavigationRoot.)
   useHijriCalendarVersion();
   const adjust = settings.hijriAdjustDays;
-  // The app's own calendars by their translated names; an authority's by
-  // the name mihrab-methods' feed gives it, in the reader's language.
-  const nameOf = (id: string) =>
-    id in NAME_DEFAULTS
-      ? t(`settings.hijriCalendar_${id}`, NAME_DEFAULTS[id as keyof typeof NAME_DEFAULTS])
-      : feedCalendarName(id, i18n.language) ?? id;
+  const nameOf = (id: string) => hijriCalendarName(id, t, i18n.language);
   const descOf = (id: string) =>
     id in DESC_DEFAULTS
       ? t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id as keyof typeof DESC_DEFAULTS])

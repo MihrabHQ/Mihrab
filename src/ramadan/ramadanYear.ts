@@ -27,10 +27,23 @@
  * question on Today. Once civil day R + 30 has begun the question is over
  * and the calendar's S stands, unconfirmed: someone who never answers gets
  * the calendar they chose, and never an Eid screen on a guess.
+ *
+ * ── UNLESS THE AUTHORITY PRINTED IT ───────────────────────────────────
+ *
+ * Umm al-Qura, Diyanet and others print 1 Shawwal long before it comes
+ * (`authorityMonthStart`). Then an unanswered question does not leave the
+ * day open: from the first minute of civil day R + 29 — before Suhoor, when
+ * it matters — the printed date stands, UNCONFIRMED (22 December 2026, the
+ * maintainer). The day is the 30th or 1 Shawwal by it; the question stays
+ * on Today, saying the date is the calendar's; the Eid screen still waits
+ * for an answer, because a sighting can overrule a printed date. It stands
+ * only where it is the date in force: a Ramadan the user moved can leave
+ * the printed Shawwal impossible, and then the day is pending as before.
+ * A date that is only a rule's prediction never does this.
  */
 import { gregorianToHijri, tabularMonthStartJd } from '../hijri/convert';
 import type { HijriDate } from '../hijri/events';
-import { activeHijriCalendar } from '../hijri/calendar';
+import { activeHijriCalendar, authorityMonthStart } from '../hijri/calendar';
 import { civilDayKey } from '../hijri/islamicDay';
 import type { RamadanOptions } from './ramadanSettings';
 
@@ -55,6 +68,8 @@ export type RamadanYear = {
  *   in           a Ramadan day
  *   ask-end      from Maghrib on day 29 while the length is undecided
  *   pending-end  civil day R + 29 while the length is undecided
+ *                (where the authority printed S, that day is `in` or `out`
+ *                by it instead, with the end question still due)
  *   eid          S, once it is confirmed
  */
 export type RamadanPhase = 'out' | 'ask-start' | 'in' | 'ask-end' | 'pending-end' | 'eid';
@@ -173,7 +188,10 @@ export function ramadanYearFor(
   if (sRow && sRow.start === calS) {
     end = calS;
     endConfirmed = sRow.confirmed;
-  } else if (today >= addDaysKey(R, 30)) {
+  } else if (
+    today >= addDaysKey(R, 30) ||
+    (today >= addDaysKey(R, 29) && authorityMonthStart(hijriYear, 10) === calS)
+  ) {
     end = calS;
   }
   return {
@@ -225,15 +243,21 @@ export function undecidedLastDay(
 }
 
 /**
- * 1 Shawwal only by the calendar's guess: the app is asking and Ramadan's
- * length is still undecided. No surface names Eid on such a day — not the
- * event banner, not the widget — until the user says, or the question is
- * over (R + 30) and the calendar's date stands.
+ * 1 Shawwal only by the calendar: the app is asking and nobody has said
+ * so. No surface greets Eid on such a day — not the event banner, not the
+ * widget — until the user says, or the question is over (R + 30) and the
+ * calendar's date stands. A printed date (above) is still being asked
+ * about: the day reads 1 Shawwal, and the greeting waits.
  */
 export function eidIsUndecided(hijri: HijriDate, today: string, opts: RamadanOptions): boolean {
   if (hijri.month !== 10 || hijri.day !== 1) return false;
   const y = ramadanYearFor(hijri.year, today, opts);
-  return y != null && y.end === null;
+  return y != null && (y.end === null || endStillAsked(y, today));
+}
+
+/** The day after the 29th standing on a printed date nobody has confirmed: the question is still due. */
+function endStillAsked(year: RamadanYear, today: string): boolean {
+  return year.end !== null && !year.endConfirmed && daysBetween(year.start, today) === 29;
 }
 
 // ── Today ───────────────────────────────────────────────────────────────
@@ -326,11 +350,22 @@ export function ramadanToday(
       };
     }
     if (limit === 30) {
-      return { phase: 'in', year, day: 30, question: null, oddNight: odd, ramadanIslamicDay };
+      return {
+        phase: 'in',
+        year,
+        day: 30,
+        question: endStillAsked(year, today) ? 'end' : null,
+        oddNight: odd,
+        ramadanIslamicDay,
+      };
     }
   }
   if (year.end && today === year.end) {
-    return { ...OUT(year), phase: year.endConfirmed ? 'eid' : 'out' };
+    return {
+      ...OUT(year),
+      phase: year.endConfirmed ? 'eid' : 'out',
+      question: endStillAsked(year, today) ? 'end' : null,
+    };
   }
   return OUT(year);
 }
