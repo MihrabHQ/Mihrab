@@ -113,7 +113,7 @@ function HijriCalendarCardImpl() {
         return (
           <View key={id}>
             {id === others[0] ? (
-              <Text style={[styles.label, { color: palette.muted }]}>
+              <Text style={[styles.label, styles.othersLabel, { color: palette.muted }]}>
                 {t('settings.hijriCalendarOthers', 'Other calendars')}
               </Text>
             ) : null}
@@ -217,6 +217,8 @@ const styles = StyleSheet.create({
   check: { fontSize: TYPE.body.fontSize, fontWeight: '500', marginStart: SPACING.sm },
   optionDesc: { fontSize: TYPE.footnote.fontSize, lineHeight: 18, marginTop: SPACING.xs },
   label: { fontSize: TYPE.footnote.fontSize, marginBottom: SPACING.xs },
+  // In line with the group's own title above the calendars, with air before it.
+  othersLabel: { marginTop: SPACING.md, paddingHorizontal: SPACING.sm },
   stepRow: {
     flexDirection: 'row',
     alignItems: 'center',
