@@ -7,7 +7,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { REREAD_AFTER_MS, barLacksClock, verticalBarFrom } from '../src/native/VerticalBar';
+import { verticalBarFrom } from '../src/native/VerticalBar';
 import { phonePageGeometry } from '../src/quran/phonePageGeometry';
 import { sheetSides } from '../src/responsive/sheetSides';
 
@@ -53,16 +53,12 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
     ).toEqual({ side: 'right', width: 55, occludedTo: 120 });
   });
 
-  it('reads again when the bar came without its clock, a few times and never without a bar', () => {
-    // A first launch: the side and the width, and no region yet. Today's
-    // buttons were drawn under the clock until the next launch.
-    const early = { edge: 'right' as const, safe: { top: 0, left: 0, bottom: 20, right: 55 }, regions: [] };
-    expect(barLacksClock(verticalBarFrom(early, 400), early)).toBe(true);
-    const settled = { ...early, regions: [{ x: 350, y: 20, width: 45, height: 100 }] };
-    expect(barLacksClock(verticalBarFrom(settled, 400), settled)).toBe(false);
-    const none = { edge: null, safe: { top: 59, left: 0, bottom: 34, right: 0 } };
-    expect(barLacksClock(verticalBarFrom(none, 400), none)).toBe(false);
-    expect(REREAD_AFTER_MS.length).toBeLessThanOrEqual(6);
+  it('is read from the window, not its root view', () => {
+    // Under a full-screen page (the setup) the root view is in no window
+    // and reports no regions; the window always does. Seen on the Duo.
+    const native = read('ios/PrayerApp/MihrabVerticalBar.mm');
+    expect(native).toMatch(/if \(window\.isKeyWindow\) return window;/);
+    expect(native).not.toMatch(/rootViewController/);
   });
 
   it('leaves the phone muṣḥaf page exactly as it was without the bar', () => {

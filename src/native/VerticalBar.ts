@@ -69,36 +69,10 @@ function same(a: VerticalBar | null, b: VerticalBar | null) {
   return a === b || (!!a && !!b && a.side === b.side && a.width === b.width && a.occludedTo === b.occludedTo);
 }
 
-/**
- * How long after a reading without the clock's region to read again.
- *
- * On a first launch the system can report the bar — its side and width —
- * before the region the camera, the clock and the status icons take at its
- * top. Read once, that left `occludedTo` at the top of the screen until the
- * next launch: Today's location, Qibla and Settings buttons under the clock,
- * and touches on them the system's (22 December 2026). So a bar without a
- * region is read again, a few times, until it has one. A phone without a
- * bar is never read again.
- */
-export const REREAD_AFTER_MS: readonly number[] = [100, 250, 500, 1000, 2000, 4000];
-
-/** Is this a bar whose clock has not been measured yet? */
-export function barLacksClock(bar: VerticalBar | null, r: Reading | null | undefined): boolean {
-  return bar != null && bar.occludedTo <= (r?.safe?.top ?? 0);
-}
-
-let reread: ReturnType<typeof setTimeout> | null = null;
-
-async function refresh(attempt = 0) {
+async function refresh() {
   if (!Native?.read) return;
   try {
-    const reading = await Native.read();
-    const next = verticalBarFrom(reading, Dimensions.get('window').width);
-    if (reread) clearTimeout(reread);
-    reread =
-      barLacksClock(next, reading) && attempt < REREAD_AFTER_MS.length
-        ? setTimeout(() => refresh(attempt + 1), REREAD_AFTER_MS[attempt])
-        : null;
+    const next = verticalBarFrom(await Native.read(), Dimensions.get('window').width);
     if (same(next, current)) return;
     current = next;
     listeners.forEach(l => l(next));

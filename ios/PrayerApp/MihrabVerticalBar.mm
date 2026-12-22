@@ -32,12 +32,18 @@ RCT_EXPORT_MODULE();
   return dispatch_get_main_queue();
 }
 
-static UIView *MihrabRootView(void)
+// The WINDOW, never its root view. While a full-screen page is presented
+// (the setup on a first launch) UIKit takes the root view out of the window,
+// and a view in no window has no reserved regions: a reading taken then —
+// coming back to the app from the location question — said the clock took no
+// room, and Today's buttons were drawn under it until the next launch
+// (22 December 2026).
+static UIWindow *MihrabKeyWindow(void)
 {
   for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
     if (![scene isKindOfClass:UIWindowScene.class]) continue;
     for (UIWindow *window in ((UIWindowScene *)scene).windows) {
-      if (window.isKeyWindow) return window.rootViewController.view ?: window;
+      if (window.isKeyWindow) return window;
     }
   }
   return nil;
@@ -47,7 +53,7 @@ static UIView *MihrabRootView(void)
       reject:(RCTPromiseRejectBlock)reject
 {
   NSMutableDictionary *out = [@{ @"edge": [NSNull null], @"regions": @[] } mutableCopy];
-  UIView *view = MihrabRootView();
+  UIView *view = MihrabKeyWindow();
   if (view == nil) {
     resolve(out);
     return;
