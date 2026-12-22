@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated": "2026-12-22T12:47:55Z",
- "notes": "The Hijri month starts each authority prints, for apps that follow its calendar. `months`: the first day of each Hijri month as the authority printed or announced it, kept current by a job; `before`: the rule an app predicts the months it has not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth); `sources`: the Mihrab app's prayer sources whose readers follow it by default; `authority`: its id in certification.json, where it has one.",
+ "updated": "2026-12-22T14:47:25Z",
+ "notes": "The Hijri month starts each authority prints or announces, for apps that follow its calendar; kept current by a job, checked by tools/hijri-check.ts. `basis`: `sighting` — the authority begins a month by seeing the moon and announces it the evening before, so every month here is an announcement; `calculated` — its calendar is printed ahead, and a sighting may still overrule it at Ramadan and the Eids, so its months are not announcements. `months`: the first day of each Hijri month as printed or announced. `before`: the rule an app predicts the months not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth). `fit`: how many of the months here each rule gives alone — how good that prediction is. `sources`: the Mihrab app's prayer sources whose readers follow the calendar by default; `authority`: its id in certification.json, where it has one.",
  "calendars": {
   "habous": {
    "authority": "morocco",
@@ -50,14 +50,25 @@
      "month": 7,
      "start": "2026-12-11"
     }
-   ]
+   ],
+   "basis": "sighting",
+   "fit": {
+    "mabims": {
+     "agree": 2,
+     "of": 5
+    },
+    "khgt": {
+     "agree": 0,
+     "of": 5
+    }
+   }
   },
   "ummalqura": {
    "authority": "saudi",
    "sources": [
     "saudi"
    ],
-   "before": "mabims",
+   "before": "khgt",
    "names": {
     "en": "Saudi Arabia — Umm al-Qura",
     "sv": "Saudiarabien – Umm al-Qura",
@@ -199,7 +210,18 @@
      "month": 8,
      "start": "2027-12-29"
     }
-   ]
+   ],
+   "basis": "calculated",
+   "fit": {
+    "mabims": {
+     "agree": 14,
+     "of": 25
+    },
+    "khgt": {
+     "agree": 24,
+     "of": 25
+    }
+   }
   },
   "diyanet": {
    "authority": "diyanet",
@@ -293,7 +315,18 @@
      "month": 8,
      "start": "2027-12-29"
     }
-   ]
+   ],
+   "basis": "calculated",
+   "fit": {
+    "mabims": {
+     "agree": 8,
+     "of": 14
+    },
+    "khgt": {
+     "agree": 14,
+     "of": 14
+    }
+   }
   },
   "jakim": {
    "authority": null,
@@ -382,7 +415,18 @@
      "month": 7,
      "start": "2026-12-11"
     }
-   ]
+   ],
+   "basis": "calculated",
+   "fit": {
+    "mabims": {
+     "agree": 10,
+     "of": 13
+    },
+    "khgt": {
+     "agree": 4,
+     "of": 13
+    }
+   }
   },
   "brunei": {
    "authority": "brunei",
@@ -501,7 +545,18 @@
      "month": 1,
      "start": "2026-06-17"
     }
-   ]
+   ],
+   "basis": "sighting",
+   "fit": {
+    "mabims": {
+     "agree": 15,
+     "of": 19
+    },
+    "khgt": {
+     "agree": 5,
+     "of": 13
+    }
+   }
   },
   "mjc": {
    "authority": "mjc",
@@ -530,7 +585,18 @@
      "month": 7,
      "start": "2026-12-10"
     }
-   ]
+   ],
+   "basis": "sighting",
+   "fit": {
+    "mabims": {
+     "agree": 1,
+     "of": 1
+    },
+    "khgt": {
+     "agree": 1,
+     "of": 1
+    }
+   }
   },
   "banuri": {
    "authority": "banuri",
@@ -559,7 +625,18 @@
      "month": 7,
      "start": "2026-12-11"
     }
-   ]
+   ],
+   "basis": "sighting",
+   "fit": {
+    "mabims": {
+     "agree": 0,
+     "of": 1
+    },
+    "khgt": {
+     "agree": 0,
+     "of": 1
+    }
+   }
   },
   "kmsh": {
    "authority": "albania",
@@ -602,13 +679,19 @@
      "year": 1448,
      "month": 1,
      "start": "2026-06-16"
-    },
-    {
-     "year": 1448,
-     "month": 3,
-     "start": "2026-08-13"
     }
-   ]
+   ],
+   "basis": "calculated",
+   "fit": {
+    "mabims": {
+     "agree": 3,
+     "of": 4
+    },
+    "khgt": {
+     "agree": 3,
+     "of": 4
+    }
+   }
   }
  }
 }
