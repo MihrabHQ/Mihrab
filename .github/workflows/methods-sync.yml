@@ -85,6 +85,18 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "sha=$methods_sha" >> "$GITHUB_OUTPUT"
           fi
+      # Main caught up some other way (the copies were pushed with the change
+      # that needed them): a pull request left open would put OLDER copies
+      # back if merged (#173, 22 December 2026). Close it, and its branch.
+      - name: Nothing to sync, so no pull request either
+        if: steps.sync.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --head methods-sync --state open --json number -q '.[0].number')
+          [ -n "$pr" ] || exit 0
+          gh pr close "$pr" --delete-branch --comment "Closed by the sync: main already carries what mihrab-methods has, so this branch is older than main."
+          echo "Closed #$pr: main is current." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Install
         if: steps.sync.outputs.changed == 'true'
         run: npm ci --no-audit
