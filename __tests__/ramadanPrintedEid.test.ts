@@ -187,6 +187,43 @@ describe('where the printed date does not decide', () => {
   });
 });
 
+describe('a widget written the evening before, and not touched since', () => {
+  const { buildHijriBlock } = require('../src/widget/widgetBlocks');
+  const { hijriLabelForDateKey } = require('../src/notifications/liveActivity');
+  const { setHijriDateFromMaghrib } = require('../src/hijri/hijriDayStart');
+  afterEach(() => {
+    jest.useRealTimers();
+    setHijriDateFromMaghrib(false);
+  });
+  const evening = (ymd: string) => jest.useFakeTimers().setSystemTime(at(ymd, 20, 30));
+
+  it('says of the next day what the app will say on it: the printed date', () => {
+    evening('2027-03-08');
+    use('ummalqura');
+    expect(buildHijriBlock(at('2027-03-09', 12)).label).toBe('1 Shawwal 1448');
+    expect(hijriLabelForDateKey('2027-03-09')).toBe('1 Shawwal 1448');
+    expect(buildHijriBlock(at('2027-03-08', 12)).label).toBe('29 Ramadan 1448');
+    // while the app itself, that evening, still names the day both ways
+    expect(formatHijriLabel(at('2027-03-09', 12))).toBe('30 Ramadan 1448 or 1 Shawwal 1448');
+    evening('2026-03-18');
+    expect(buildHijriBlock(at('2026-03-19', 12)).label).toBe('30 Ramadan 1447');
+  });
+
+  it('names the day both ways where the date is only predicted', () => {
+    use('habous');
+    const [y, m, d] = civilFirstDayOf(1448, 9)!.split('-').map(Number);
+    jest.useFakeTimers().setSystemTime(new Date(y, m - 1, d + 28, 20, 30));
+    expect(buildHijriBlock(new Date(y, m - 1, d + 29, 12)).label).toBe('30 Ramadan 1448 or 1 Shawwal 1448');
+  });
+
+  it('and where the date changes at Maghrib: the label is read that evening too', () => {
+    evening('2027-03-08');
+    use('ummalqura');
+    setHijriDateFromMaghrib(true);
+    expect(buildHijriBlock(at('2027-03-09', 12)).label).toBe('30 Ramadan 1448 or 1 Shawwal 1448');
+  });
+});
+
 describe('the question says whose date it is, and that it is not confirmed', () => {
   const t = i18n.t.bind(i18n) as never;
   it('the evening before, and on the day', async () => {

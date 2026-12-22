@@ -9,7 +9,7 @@
 import i18n from '../i18n';
 import { gregorianToHijri } from './convert';
 import { civilDayKey } from './islamicDay';
-import { hijriCivilDate } from './hijriDayStart';
+import { hijriCivilDate, hijriDateFromMaghrib } from './hijriDayStart';
 import { undecidedLastDay } from '../ramadan/ramadanYear';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 
@@ -65,6 +65,21 @@ export function formatHijriLabel(d: Date, now: Date = new Date()): string {
   }
   const h = gregorianToHijri(d);
   return hijriText(h.day, h.month, h.year);
+}
+
+/**
+ * `d`'s Hijri date for a surface that is written now and read ON that day —
+ * the widgets' week, the live notification's days ahead: said as it will be
+ * said then. Asked as of now, the day after the 29th of Ramadan is "the 30th
+ * or 1 Shawwal" for as long as nobody opens the app, although the date the
+ * authority printed stands from that day's midnight (`ramadan/ramadanYear`).
+ *
+ * As of now all the same where the date changes at Maghrib: the day's label
+ * is then read from the evening before, and that evening it is undecided.
+ */
+export function formatHijriLabelOnItsDay(d: Date): string {
+  const now = new Date();
+  return formatHijriLabel(d, !hijriDateFromMaghrib() && d.getTime() > now.getTime() ? d : now);
 }
 
 /**

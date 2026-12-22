@@ -48,7 +48,7 @@ import {
 } from '../quran/khatmahStatus';
 import type { RiwayahId } from '../quran/riwayat';
 import { gregorianToHijri } from '../hijri/convert';
-import { formatHijriLabel } from '../hijri/formatHijriLabel';
+import { formatHijriLabelOnItsDay } from '../hijri/formatHijriLabel';
 import { TASBIH_PRESETS, findPreset } from '../tasbih/tasbih';
 import { activeClock } from '../utils/activeClock';
 import i18n from '../i18n';
@@ -712,7 +712,7 @@ export function buildHijriBlock(now: Date = new Date()): WidgetHijriBlock {
     month: h.month,
     year: h.year,
     monthName: hijriMonthName(h.month),
-    label: formatHijriLabel(now),
+    label: formatHijriLabelOnItsDay(now),
     nextMonthName: hijriMonthName(nextMonth),
     nextMonthInDays: inDays,
   };

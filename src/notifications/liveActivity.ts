@@ -59,7 +59,7 @@ import {
   resolveSoundTargets,
 } from './notificationSounds';
 import { shownAlertMode } from '../settings/alertModes';
-import { formatHijriLabel } from '../hijri/formatHijriLabel';
+import { formatHijriLabelOnItsDay } from '../hijri/formatHijriLabel';
 import { quiet } from '../utils/quiet';
 import { adhanVoiceInUse } from '../settings/adhanVoice';
 
@@ -67,7 +67,7 @@ import { adhanVoiceInUse } from '../settings/adhanVoice';
 export function hijriLabelForDateKey(dateKey: string): string {
   const [y, m, d] = dateKey.split('-').map(Number);
   if (!y || !m || !d) return '';
-  return formatHijriLabel(new Date(y, m - 1, d));
+  return formatHijriLabelOnItsDay(new Date(y, m - 1, d, 12));
 }
 
 /** Stable notifee id — fixed so updates replace in place, not stack. */
