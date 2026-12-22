@@ -2058,7 +2058,7 @@
     "askEndTitle": "Idul Fitri, atau hari ke-30?",
     "askEndEveBody": "Hari ini tanggal 29 Ramadan. Apakah {{eid}} diumumkan besok?",
     "askEndPendingBody": "Apakah hari ini {{eid}}, atau hari ke-30 Ramadan?",
-    "askEndPrintedTitle": "{{date}} menurut kalender, belum dipastikan",
+    "askEndPrintedTitle": "{{date}} menurut kalender, belum dikonfirmasi",
     "askEndEvePrintedBody": "Hari ini tanggal 29 Ramadan. Menurut kalender ({{calendar}}), besok {{date}}. Apa yang diumumkan di tempat Anda? Jika Anda tidak menjawab, aplikasi mengikuti kalender.",
     "askEndDayPrintedBody": "Menurut kalender ({{calendar}}), hari ini {{date}}. Apa yang diumumkan di tempat Anda? Jika Anda tidak menjawab, aplikasi mengikuti kalender.",
     "answerEidTomorrow": "Besok Idul Fitri",
