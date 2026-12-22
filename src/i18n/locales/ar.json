@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "التقويم الهجري العالمي الموحد (KHGT: ارتفاع الهلال 5° واستطالته 8° في أي مكان على الأرض) الذي تعتمده المحمدية.",
     "hijriCalendar_auto": "تلقائي",
     "hijriCalendarDesc_auto": "تقويم الجهة التي تأتي منها مواقيت صلاتك، حيث تنشر تقويمها. الآن: {{name}}.",
-    "hijriCalendarDesc_printed": "بدايات الشهور كما يطبعها جدولها أو تقويمها.",
+    "hijriCalendarDesc_printed": "بدايات الشهور كما تطبعها أو تعلنها الجهة نفسها. والشهر الذي لم تنشره بعد يُقدَّر إلى أن تنشره.",
     "hijriCalendarOthers": "تقاويم أخرى",
     "hijriAdjust": "تعديل التاريخ",
     "hijriAdjustNone": "بلا تعديل",

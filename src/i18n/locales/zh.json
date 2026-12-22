@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "穆罕默迪亚采用的全球统一伊斯兰历（KHGT：地球任何地方新月高度 5°、距太阳 8°）。",
     "hijriCalendar_auto": "自动",
     "hijriCalendarDesc_auto": "跟随你的礼拜时间所来自的机构的历法（该机构有发布时）。当前：{{name}}。",
-    "hijriCalendarDesc_printed": "按其自身时间表或历书所印的月首日期。",
+    "hijriCalendarDesc_printed": "该机构自行印出或宣布的月首日期。尚未公布的月份在公布前为推算。",
     "hijriCalendarOthers": "其他历法",
     "hijriAdjust": "调整日期",
     "hijriAdjustNone": "不调整",

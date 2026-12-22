@@ -38,7 +38,7 @@ const NAME_DEFAULTS: Record<'auto' | 'tabular' | 'mabims' | 'khgt', string> = {
 };
 
 /** One line for the calendars that are a timetable's printed dates. */
-const PRINTED = 'The month starts as its own timetable or calendar prints them.';
+const PRINTED = 'The month starts it prints or announces itself. A month it has not published yet is predicted until it does.';
 
 const DESC_DEFAULTS: Record<'tabular' | 'mabims' | 'khgt', string> = {
   tabular: 'A fixed arithmetic calendar. It can differ from local announcements by a day.',

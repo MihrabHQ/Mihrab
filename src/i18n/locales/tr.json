@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "Muhammediye’nin kullandığı Küresel Hicri Takvim (KHGT: dünyanın herhangi bir yerinde hilal 5° yüksekte, güneşten 8° uzakta).",
     "hijriCalendar_auto": "Otomatik",
     "hijriCalendarDesc_auto": "Namaz vakitlerinizin geldiği kurumun, kendi takvimini yayımladığı yerde takvimi. Şu an: {{name}}.",
-    "hijriCalendarDesc_printed": "Ay başları, kendi vakit cetvelinde ya da takviminde basıldığı gibi.",
+    "hijriCalendarDesc_printed": "Kurumun kendisinin bastığı veya ilan ettiği ay başları. Henüz yayımlamadığı ay, yayımlanana kadar tahminidir.",
     "hijriCalendarOthers": "Diğer takvimler",
     "hijriAdjust": "Tarihi kaydır",
     "hijriAdjustNone": "Kaydırma yok",

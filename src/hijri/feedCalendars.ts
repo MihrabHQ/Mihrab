@@ -19,6 +19,16 @@ import bundled from '../providers/data/hijriCalendars.json';
 export type FeedMonth = { year: number; month: number; start: string };
 
 export type FeedCalendar = {
+  /**
+   * How the authority begins a month. By 'sighting': announced the evening
+   * before, so every month listed is an announcement — its Ramadan and
+   * Shawwal are taken as announced (`calendar.ts`). 'calculated': printed
+   * ahead, and a sighting may still overrule it at Ramadan and the Eids
+   * (Umm al-Qura's calendar and Saudi Arabia's announcement), so its months
+   * are never taken for announcements. A feed that does not say is read as
+   * calculated.
+   */
+  basis: 'sighting' | 'calculated';
   /** What the months the authority has not printed yet are predicted by. */
   before: 'mabims' | 'khgt';
   /** The app's prayer sources whose readers follow it on Automatic. */
@@ -52,7 +62,8 @@ function month(e: unknown): FeedMonth | null {
 
 /**
  * The feed, or null when it is not one. A calendar that does not hold (a
- * bad month, a month twice, no English name) is dropped alone: one
+ * bad month, a month twice, no English name, a rule to predict by that
+ * this build does not have) is dropped alone: one
  * authority's slip does not take the others with it.
  */
 export function parseHijriFeed(raw: unknown): HijriFeed | null {
@@ -64,6 +75,8 @@ export function parseHijriFeed(raw: unknown): HijriFeed | null {
   for (const [id, c] of Object.entries(f.calendars as Record<string, unknown>)) {
     const o = c as Record<string, unknown> | null;
     if (!FEED_ID.test(id) || OWN.has(id) || !o || typeof o !== 'object') continue;
+    // A rule this build cannot predict by: the calendar cannot be shown whole.
+    if (o.before !== 'mabims' && o.before !== 'khgt') continue;
     const names = o.names as Record<string, unknown> | undefined;
     if (!names || typeof names.en !== 'string' || !names.en) continue;
     if (!Array.isArray(o.months)) continue;
@@ -72,7 +85,8 @@ export function parseHijriFeed(raw: unknown): HijriFeed | null {
     const keys = new Set((months as FeedMonth[]).map(m => m.year * 100 + m.month));
     if (keys.size !== months.length) continue;
     calendars[id] = {
-      before: o.before === 'khgt' ? 'khgt' : 'mabims',
+      basis: o.basis === 'sighting' ? 'sighting' : 'calculated',
+      before: o.before,
       sources: Array.isArray(o.sources) ? o.sources.filter((s): s is string => typeof s === 'string') : [],
       names: Object.fromEntries(Object.entries(names).filter(([, v]) => typeof v === 'string' && v)) as Record<string, string>,
       months: months as FeedMonth[],

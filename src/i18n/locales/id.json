@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "Kalender Hijriah Global Tunggal (KHGT: tinggi hilal 5°, elongasi 8°, di mana pun di bumi) yang dipakai Muhammadiyah.",
     "hijriCalendar_auto": "Otomatis",
     "hijriCalendarDesc_auto": "Kalender lembaga sumber jadwal salat Anda, bila lembaga itu menerbitkan kalendernya. Sekarang: {{name}}.",
-    "hijriCalendarDesc_printed": "Awal bulan sebagaimana dicetak dalam jadwal atau kalendernya sendiri.",
+    "hijriCalendarDesc_printed": "Awal bulan yang dicetak atau diumumkan lembaga itu sendiri. Bulan yang belum diterbitkannya diperkirakan sampai diterbitkan.",
     "hijriCalendarOthers": "Kalender lain",
     "hijriAdjust": "Sesuaikan tanggal",
     "hijriAdjustNone": "Tanpa penyesuaian",

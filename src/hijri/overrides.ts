@@ -33,7 +33,7 @@ function adopt(file: OverridesFile | null): boolean {
   // a time in `updated` (yyyy-mm-ddThh:mm:ssZ).
   const inForce = hijriOverridesUpdated();
   if (inForce && updatedMs(file.updated) <= updatedMs(inForce)) return false;
-  setHijriOverrides({ mabims: file.mabims, khgt: file.khgt, ...file.authorities }, file.updated);
+  setHijriOverrides({ mabims: file.mabims, khgt: file.khgt }, file.updated);
   return true;
 }
 

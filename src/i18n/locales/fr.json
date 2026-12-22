@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "Le calendrier hégirien global (KHGT : croissant à 5° de hauteur et 8° du soleil n’importe où sur Terre) utilisé par la Muhammadiyah.",
     "hijriCalendar_auto": "Automatique",
     "hijriCalendarDesc_auto": "Le calendrier de l’autorité dont viennent vos horaires de prière, là où elle publie le sien. Actuellement : {{name}}.",
-    "hijriCalendarDesc_printed": "Les débuts de mois tels que son propre horaire ou calendrier les imprime.",
+    "hijriCalendarDesc_printed": "Les débuts de mois qu’elle imprime ou annonce elle-même. Un mois qu’elle n’a pas encore publié est estimé jusqu’à ce qu’elle le publie.",
     "hijriCalendarOthers": "Autres calendriers",
     "hijriAdjust": "Ajuster la date",
     "hijriAdjustNone": "Aucun ajustement",

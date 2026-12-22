@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "The Global Hijri Calendar (KHGT: crescent 5° high, 8° from the sun anywhere on Earth) used by Muhammadiyah.",
     "hijriCalendar_auto": "Automatic",
     "hijriCalendarDesc_auto": "The calendar of the authority your prayer times come from, where it prints its own. Now: {{name}}.",
-    "hijriCalendarDesc_printed": "The month starts as its own timetable or calendar prints them.",
+    "hijriCalendarDesc_printed": "The month starts it prints or announces itself. A month it has not published yet is predicted until it does.",
     "hijriCalendarOthers": "Other calendars",
     "hijriAdjust": "Adjust the date",
     "hijriAdjustNone": "No adjustment",

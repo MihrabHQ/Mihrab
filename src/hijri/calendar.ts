@@ -180,7 +180,7 @@ export const MAX_OVERRIDE_SHIFT_DAYS = 2;
 // The copy bundled with this build, from the first conversion on.
 const bundled = parseOverrides(bundledOverrides);
 let overrides: Partial<Record<HijriCalendarId, MonthStartOverride[]>> = bundled
-  ? { mabims: bundled.mabims, khgt: bundled.khgt, ...bundled.authorities }
+  ? { mabims: bundled.mabims, khgt: bundled.khgt }
   : {};
 let overridesUpdated = bundled?.updated ?? '';
 
@@ -285,15 +285,15 @@ export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
   if (id === 'tabular') return null;
   if (!baseTables[id]) {
     const raw = data as unknown as Record<string, RawTable | undefined>;
-    // An authority's calendar: the feed's months over the table it names. A
-    // calendar only in Mihrab's own Hijri file (builds before the feed) is
-    // laid over MABIMS.
+    // The app's own (mabims, khgt) with the announced corrections; or an
+    // authority's calendar: the feed's months over the table it names. An id
+    // neither has is no calendar, and the arithmetic one answers.
     const fromFeed = hijriFeed().calendars[id];
     const own = raw[id];
-    if (!own && !fromFeed && !overrides[id]) return null;
-    const table = expand(own ?? raw[fromFeed?.before ?? 'mabims']);
+    if (!own && !fromFeed) return null;
+    const table = expand(own ?? raw[fromFeed.before]);
     if (!table) return null;
-    baseTables[id] = applyOverrides(table, fromFeed ? fromFeed.months : overrides[id] ?? []);
+    baseTables[id] = applyOverrides(table, own ? overrides[id] ?? [] : fromFeed.months);
   }
   return baseTables[id] ?? null;
 }
@@ -324,15 +324,27 @@ let userStarts: readonly MonthStartRow[] = [];
  * Recompute the rows in force; true when they changed (the caller rebuilds
  * the tables and wakes the listeners).
  */
-/** The feed calendar whose Ramadan and Shawwal count as an authority's announcement. */
-const CALENDAR_OF_AUTHORITY: Partial<Record<AuthorityId, string>> = { ma: 'habous', sa: 'ummalqura' };
+/**
+ * The feed calendar whose Ramadan and Shawwal count as an authority's
+ * announcement — only one by sighting (`feedCalendars.ts`), whose every
+ * month is an announcement. Not Saudi Arabia's: Umm al-Qura is calculated
+ * ahead, and the kingdom's Ramadan and Eid are announced by sighting and
+ * can differ from it; those stay entered by hand (announcements.json).
+ */
+const CALENDAR_OF_AUTHORITY: Partial<Record<AuthorityId, string>> = { ma: 'habous' };
+
+/** An authority's announced months from its own calendar in the feed, if that calendar is by sighting. */
+function printedAnnouncements(authority: AuthorityId | null): readonly MonthStartOverride[] {
+  const calendar = authority ? hijriFeed().calendars[CALENDAR_OF_AUTHORITY[authority] ?? ''] : undefined;
+  return calendar?.basis === 'sighting' ? calendar.months : [];
+}
 
 function settleEffectiveStarts(): boolean {
   announcedStarts = announcedRowsFor(
     announcementAuthority,
     announcementList,
     overrides.mabims ?? [],
-    announcementAuthority ? hijriFeed().calendars[CALENDAR_OF_AUTHORITY[announcementAuthority] ?? '']?.months ?? [] : [],
+    printedAnnouncements(announcementAuthority),
   );
   const next = effectiveMonthStarts(ownStarts, announcedStarts);
   // Settings are saved whole, so the setters are called with equal values on

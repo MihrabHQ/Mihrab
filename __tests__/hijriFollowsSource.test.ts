@@ -13,7 +13,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setHijriCalendar } from '../src/hijri/calendar';
 import { gregorianToHijri } from '../src/hijri/convert';
 import { resolveHijriCalendar } from '../src/hijri/calendarSetting';
-import { parseOverrides } from '../src/hijri/overridesFile';
 import { DEFAULT_SETTINGS, type PrayerAppSettings } from '../src/settings/types';
 
 const DEC21 = new Date(2026, 11, 21, 12);
@@ -104,23 +103,6 @@ describe('updating into a build with Automatic', () => {
   });
 });
 
-describe("the server's file", () => {
-  const base = { schema: 1, updated: '2026-12-22', mabims: [], khgt: [] };
-  it('drops a bad authority list alone, and keeps the rest', () => {
-    const f = parseOverrides({
-      ...base,
-      authorities: {
-        habous: [{ year: 1448, month: 7, start: '2026-12-11' }],
-        ummalqura: [{ year: 1448, month: 13, start: '2026-12-10' }],
-      },
-    });
-    expect(f?.authorities).toEqual({ habous: [{ year: 1448, month: 7, start: '2026-12-11' }] });
-  });
-  it('reads a file without authorities as before', () => {
-    expect(parseOverrides(base)?.authorities).toEqual({});
-  });
-});
-
 describe('every month start an authority printed is the one the app shows', () => {
   // An entry the overlay skips (more than two days from the table, or a
   // month of 28 or 31 days) would leave the printed date unshown.
@@ -172,19 +154,43 @@ describe("mihrab-methods' feed brings a calendar, and its months, without an upd
     expect(Object.keys(feed.calendars)).toEqual(['good']);
   });
 
-  it("Morocco's Ramadan, as the ministry prints it, is the announcement its readers follow: no question asked", () => {
-    const { setHijriAnnouncementAuthority, hijriUserMonthStarts } = require('../src/hijri/calendar');
+  const withMonth = (id: string, month: { year: number; month: number; start: string }, over: object = {}) => {
     const base = require('../src/providers/data/hijriCalendars.json');
-    setHijriFeed(
-      parseHijriFeed({
-        ...base,
-        updated: '2027-02-08T00:00:00Z',
-        calendars: { ...base.calendars, habous: { ...base.calendars.habous, months: [...base.calendars.habous.months, { year: 1448, month: 9, start: '2027-02-09' }] } },
-      }),
-    );
-    setHijriAnnouncementAuthority('ma');
+    return parseHijriFeed({
+      ...base,
+      updated: '2027-02-08T00:00:00Z',
+      calendars: { ...base.calendars, [id]: { ...base.calendars[id], ...over, months: [...base.calendars[id].months.filter((m: { year: number; month: number }) => !(m.year === month.year && m.month === month.month)), month] } },
+    });
+  };
+  const ramadanFor = (authority: 'ma' | 'sa') => {
+    const { setHijriAnnouncementAuthority, hijriUserMonthStarts } = require('../src/hijri/calendar');
+    setHijriAnnouncementAuthority(authority);
     const row = hijriUserMonthStarts().find((r: { year: number; month: number }) => r.year === 1448 && r.month === 9);
-    expect(row).toMatchObject({ start: '2027-02-09', confirmed: true, announcedBy: 'ma' });
     setHijriAnnouncementAuthority(null);
+    return row;
+  };
+
+  it("Morocco's Ramadan, announced by the ministry after its sighting, is the announcement its readers follow: no question asked", () => {
+    setHijriFeed(withMonth('habous', { year: 1448, month: 9, start: '2027-02-09' }));
+    expect(ramadanFor('ma')).toMatchObject({ start: '2027-02-09', confirmed: true, announcedBy: 'ma' });
+  });
+
+  it("Umm al-Qura's printed Ramadan is NOT Saudi Arabia's announcement: the kingdom announces by sighting, and may differ", () => {
+    // the bundled calendar prints 1 Ramadan 1448 on 8 February 2027
+    setHijriFeed(bundledFeed);
+    expect(hijriFeed().calendars.ummalqura.months).toContainEqual({ year: 1448, month: 9, start: '2027-02-08' });
+    expect(hijriFeed().calendars.ummalqura.basis).toBe('calculated');
+    expect(ramadanFor('sa')).toBeUndefined();
+  });
+
+  it('a calendar that stops saying it is by sighting stops being taken for announcements', () => {
+    setHijriFeed(withMonth('habous', { year: 1448, month: 9, start: '2027-02-09' }, { basis: undefined }));
+    expect(ramadanFor('ma')).toBeUndefined();
+  });
+
+  it('a calendar whose rule this build does not have is dropped, alone', () => {
+    const feed = withMonth('habous', { year: 1448, month: 9, start: '2027-02-09' }, { before: 'tabular' });
+    expect(feed.calendars.habous).toBeUndefined();
+    expect(feed.calendars.ummalqura).toBeDefined();
   });
 });

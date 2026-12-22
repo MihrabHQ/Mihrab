@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "Den globala hijrikalendern (KHGT: månskäran 5° hög, 8° från solen var som helst på jorden) som används av Muhammadiyah.",
     "hijriCalendar_auto": "Automatisk",
     "hijriCalendarDesc_auto": "Kalendern från den myndighet dina bönetider kommer från, där den trycker en egen. Nu: {{name}}.",
-    "hijriCalendarDesc_printed": "Månadsstarterna så som dess egen tabell eller kalender trycker dem.",
+    "hijriCalendarDesc_printed": "Månadsstarterna som den själv trycker eller tillkännager. En månad som den inte har publicerat än är förutsagd tills den gör det.",
     "hijriCalendarOthers": "Andra kalendrar",
     "hijriAdjust": "Justera datumet",
     "hijriAdjustNone": "Ingen justering",

@@ -312,7 +312,7 @@
     "hijriCalendarDesc_khgt": "Der globale Hidschri-Kalender (KHGT: Mondsichel 5° hoch, 8° von der Sonne irgendwo auf der Erde) von Muhammadiyah.",
     "hijriCalendar_auto": "Automatisch",
     "hijriCalendarDesc_auto": "Der Kalender der Stelle, von der deine Gebetszeiten stammen, wo sie einen eigenen druckt. Jetzt: {{name}}.",
-    "hijriCalendarDesc_printed": "Die Monatsanfänge, wie die eigene Tabelle oder der eigene Kalender sie druckt.",
+    "hijriCalendarDesc_printed": "Die Monatsanfänge, die sie selbst druckt oder bekannt gibt. Ein Monat, den sie noch nicht veröffentlicht hat, ist bis dahin geschätzt.",
     "hijriCalendarOthers": "Andere Kalender",
     "hijriAdjust": "Datum anpassen",
     "hijriAdjustNone": "Keine Anpassung",
