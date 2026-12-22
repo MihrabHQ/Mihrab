@@ -155,6 +155,9 @@ const STAYS: Record<string, string> = {
   'hijri.overrides.v1':
     'derived — the announced Hijri month starts, re-downloadable from the server',
   'hijri.overrides.v1.checkedAt': 'describes this phone — when it last asked the server',
+  'hijri.calendars.v1':
+    'derived — the authorities\' Hijri calendars, re-downloadable from mihrab-methods\' feed',
+  'hijri.calendars.v1.checkedAt': 'describes this phone — when it last asked the feed',
   'hijri.announcements.v1':
     'derived — the Ramadan and Eid announcements, re-downloadable from the server; the authority followed is a setting and travels',
   'hijri.announcements.v1.checkedAt': 'describes this phone — when it last asked the server',

@@ -29,6 +29,7 @@ import { coerceSuhoorLead } from '../ramadan/ramadanAlertPlan';
 import { coerceFastCheckUntil } from '../ramadan/fastCheck';
 import { coerceAuthoritySetting } from '../hijri/authorities';
 import { loadCachedHijriOverrides } from '../hijri/overrides';
+import { loadCachedHijriFeed } from '../hijri/feed';
 import { applyAnnouncementSettings, loadCachedAnnouncements } from '../hijri/announcements';
 import { loadCachedMethodCurrency } from '../providers/methodCurrency';
 import {
@@ -303,6 +304,7 @@ export function loadSettings(): Promise<PrayerAppSettings> {
       setRamadanConfirmEdges(s.ramadanConfirmEdges);
       // …with the last announced corrections this phone downloaded.
       void loadCachedHijriOverrides();
+      void loadCachedHijriFeed();
       // …and, where the user has not answered, the announcement of the
       // authority they follow (docs/ramadan-excused-plan.md §4.10).
       applyAnnouncementSettings(s);

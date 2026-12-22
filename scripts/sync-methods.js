@@ -156,6 +156,14 @@ for (const name of PLACES) {
   put(dest, listText(value, raw), sameJson(value));
 }
 
+// The authorities' own Hijri calendars (hijri.json, beside the certification
+// record): bundled, so a phone that has never fetched the feed has them
+// (`hijri/feedCalendars.ts`).
+if (fs.existsSync(path.join(TREE, 'hijri.json'))) {
+  const raw = read(path.join(TREE, 'hijri.json'));
+  put('src/providers/data/hijriCalendars.json', raw, sameJson(JSON.parse(raw)));
+}
+
 // The revision the app says it computes (methodRevisions.ts) is what the live feed matches its lists against:
 // one behind the copy it carries makes every phone keep its bundled list (Tunisia, 13 December 2026).
 {

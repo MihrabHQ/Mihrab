@@ -1,0 +1,614 @@
+{
+ "schema": 1,
+ "updated": "2026-12-22T12:47:55Z",
+ "notes": "The Hijri month starts each authority prints, for apps that follow its calendar. `months`: the first day of each Hijri month as the authority printed or announced it, kept current by a job; `before`: the rule an app predicts the months it has not printed yet by (mabims: crescent 3° high and 6.4° from the sun; khgt: 5° and 8°, anywhere on Earth); `sources`: the Mihrab app's prayer sources whose readers follow it by default; `authority`: its id in certification.json, where it has one.",
+ "calendars": {
+  "habous": {
+   "authority": "morocco",
+   "sources": [
+    "habous"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Morocco — Ministry of Habous",
+    "sv": "Marocko – Habous-ministeriet",
+    "ar": "المغرب — وزارة الأوقاف",
+    "bn": "মরক্কো — হাবুস মন্ত্রণালয়",
+    "ur": "مراکش — وزارتِ اوقاف",
+    "hi": "मोरक्को — हबूस मंत्रालय",
+    "fr": "Maroc — Ministère des Habous",
+    "es": "Marruecos — Ministerio de Habices",
+    "de": "Marokko — Habous-Ministerium",
+    "tr": "Fas — Habous Bakanlığı",
+    "id": "Maroko — Kementerian Habous",
+    "ru": "Марокко — Министерство хабусов",
+    "zh": "摩洛哥 — 宗教基金部"
+   },
+   "months": [
+    {
+     "year": 1448,
+     "month": 1,
+     "start": "2026-06-17"
+    },
+    {
+     "year": 1448,
+     "month": 4,
+     "start": "2026-09-13"
+    },
+    {
+     "year": 1448,
+     "month": 5,
+     "start": "2026-10-13"
+    },
+    {
+     "year": 1448,
+     "month": 6,
+     "start": "2026-11-11"
+    },
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-11"
+    }
+   ]
+  },
+  "ummalqura": {
+   "authority": "saudi",
+   "sources": [
+    "saudi"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Saudi Arabia — Umm al-Qura",
+    "sv": "Saudiarabien – Umm al-Qura",
+    "ar": "السعودية — أم القرى",
+    "bn": "সৌদি আরব — উম্মুল কুরা",
+    "ur": "سعودی عرب — ام القریٰ",
+    "hi": "सऊदी अरब — उम्म अल-क़ुरा",
+    "fr": "Arabie saoudite — Umm al-Qura",
+    "es": "Arabia Saudí — Umm al-Qura",
+    "de": "Saudi-Arabien — Umm al-Qura",
+    "tr": "Suudi Arabistan — Ümmü’l-Kurâ",
+    "id": "Arab Saudi — Umm al-Qura",
+    "ru": "Саудовская Аравия — Умм аль-Кура",
+    "zh": "沙特阿拉伯 — 乌姆古拉"
+   },
+   "months": [
+    {
+     "year": 1447,
+     "month": 8,
+     "start": "2026-01-20"
+    },
+    {
+     "year": 1447,
+     "month": 9,
+     "start": "2026-02-18"
+    },
+    {
+     "year": 1447,
+     "month": 10,
+     "start": "2026-03-20"
+    },
+    {
+     "year": 1447,
+     "month": 11,
+     "start": "2026-04-18"
+    },
+    {
+     "year": 1447,
+     "month": 12,
+     "start": "2026-05-18"
+    },
+    {
+     "year": 1448,
+     "month": 1,
+     "start": "2026-06-16"
+    },
+    {
+     "year": 1448,
+     "month": 2,
+     "start": "2026-07-15"
+    },
+    {
+     "year": 1448,
+     "month": 3,
+     "start": "2026-08-14"
+    },
+    {
+     "year": 1448,
+     "month": 4,
+     "start": "2026-09-12"
+    },
+    {
+     "year": 1448,
+     "month": 5,
+     "start": "2026-10-12"
+    },
+    {
+     "year": 1448,
+     "month": 6,
+     "start": "2026-11-11"
+    },
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-10"
+    },
+    {
+     "year": 1448,
+     "month": 8,
+     "start": "2027-01-09"
+    },
+    {
+     "year": 1448,
+     "month": 9,
+     "start": "2027-02-08"
+    },
+    {
+     "year": 1448,
+     "month": 10,
+     "start": "2027-03-09"
+    },
+    {
+     "year": 1448,
+     "month": 11,
+     "start": "2027-04-08"
+    },
+    {
+     "year": 1448,
+     "month": 12,
+     "start": "2027-05-07"
+    },
+    {
+     "year": 1449,
+     "month": 1,
+     "start": "2027-06-06"
+    },
+    {
+     "year": 1449,
+     "month": 2,
+     "start": "2027-07-05"
+    },
+    {
+     "year": 1449,
+     "month": 3,
+     "start": "2027-08-03"
+    },
+    {
+     "year": 1449,
+     "month": 4,
+     "start": "2027-09-02"
+    },
+    {
+     "year": 1449,
+     "month": 5,
+     "start": "2027-10-01"
+    },
+    {
+     "year": 1449,
+     "month": 6,
+     "start": "2027-10-31"
+    },
+    {
+     "year": 1449,
+     "month": 7,
+     "start": "2027-11-29"
+    },
+    {
+     "year": 1449,
+     "month": 8,
+     "start": "2027-12-29"
+    }
+   ]
+  },
+  "diyanet": {
+   "authority": "diyanet",
+   "sources": [
+    "diyanet"
+   ],
+   "before": "khgt",
+   "names": {
+    "en": "Türkiye — Diyanet",
+    "sv": "Turkiet – Diyanet",
+    "ar": "تركيا — ديانت",
+    "bn": "তুরস্ক — দিয়ানেত",
+    "ur": "ترکی — دیانت",
+    "hi": "तुर्किये — दियानत",
+    "fr": "Turquie — Diyanet",
+    "es": "Turquía — Diyanet",
+    "de": "Türkei — Diyanet",
+    "tr": "Türkiye — Diyanet",
+    "id": "Turki — Diyanet",
+    "ru": "Турция — Диянет",
+    "zh": "土耳其 — 宗教事务局"
+   },
+   "months": [
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-10"
+    },
+    {
+     "year": 1448,
+     "month": 8,
+     "start": "2027-01-09"
+    },
+    {
+     "year": 1448,
+     "month": 9,
+     "start": "2027-02-08"
+    },
+    {
+     "year": 1448,
+     "month": 10,
+     "start": "2027-03-09"
+    },
+    {
+     "year": 1448,
+     "month": 11,
+     "start": "2027-04-08"
+    },
+    {
+     "year": 1448,
+     "month": 12,
+     "start": "2027-05-07"
+    },
+    {
+     "year": 1449,
+     "month": 1,
+     "start": "2027-06-06"
+    },
+    {
+     "year": 1449,
+     "month": 2,
+     "start": "2027-07-05"
+    },
+    {
+     "year": 1449,
+     "month": 3,
+     "start": "2027-08-03"
+    },
+    {
+     "year": 1449,
+     "month": 4,
+     "start": "2027-09-02"
+    },
+    {
+     "year": 1449,
+     "month": 5,
+     "start": "2027-10-01"
+    },
+    {
+     "year": 1449,
+     "month": 6,
+     "start": "2027-10-31"
+    },
+    {
+     "year": 1449,
+     "month": 7,
+     "start": "2027-11-29"
+    },
+    {
+     "year": 1449,
+     "month": 8,
+     "start": "2027-12-29"
+    }
+   ]
+  },
+  "jakim": {
+   "authority": null,
+   "sources": [
+    "jakim"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Malaysia — JAKIM",
+    "sv": "Malaysia – JAKIM",
+    "ar": "ماليزيا — جاكيم",
+    "bn": "মালয়েশিয়া — জাকিম",
+    "ur": "ملائیشیا — جاکِم",
+    "hi": "मलेशिया — जाकिम",
+    "fr": "Malaisie — JAKIM",
+    "es": "Malasia — JAKIM",
+    "de": "Malaysia — JAKIM",
+    "tr": "Malezya — JAKIM",
+    "id": "Malaysia — JAKIM",
+    "ru": "Малайзия — JAKIM",
+    "zh": "马来西亚 — JAKIM"
+   },
+   "months": [
+    {
+     "year": 1447,
+     "month": 7,
+     "start": "2025-12-22"
+    },
+    {
+     "year": 1447,
+     "month": 8,
+     "start": "2026-01-20"
+    },
+    {
+     "year": 1447,
+     "month": 9,
+     "start": "2026-02-19"
+    },
+    {
+     "year": 1447,
+     "month": 10,
+     "start": "2026-03-21"
+    },
+    {
+     "year": 1447,
+     "month": 11,
+     "start": "2026-04-19"
+    },
+    {
+     "year": 1447,
+     "month": 12,
+     "start": "2026-05-18"
+    },
+    {
+     "year": 1448,
+     "month": 1,
+     "start": "2026-06-17"
+    },
+    {
+     "year": 1448,
+     "month": 2,
+     "start": "2026-07-16"
+    },
+    {
+     "year": 1448,
+     "month": 3,
+     "start": "2026-08-14"
+    },
+    {
+     "year": 1448,
+     "month": 4,
+     "start": "2026-09-13"
+    },
+    {
+     "year": 1448,
+     "month": 5,
+     "start": "2026-10-12"
+    },
+    {
+     "year": 1448,
+     "month": 6,
+     "start": "2026-11-11"
+    },
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-11"
+    }
+   ]
+  },
+  "brunei": {
+   "authority": "brunei",
+   "sources": [
+    "brunei"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Brunei — Ministry of Religious Affairs",
+    "sv": "Brunei – religionsministeriet",
+    "ar": "بروناي — وزارة الشؤون الدينية",
+    "bn": "ব্রুনাই — ধর্ম বিষয়ক মন্ত্রণালয়",
+    "ur": "برونائی — وزارتِ مذہبی امور",
+    "hi": "ब्रुनेई — धार्मिक मामलों का मंत्रालय",
+    "fr": "Brunei — Ministère des Affaires religieuses",
+    "es": "Brunéi — Ministerio de Asuntos Religiosos",
+    "de": "Brunei — Ministerium für religiöse Angelegenheiten",
+    "tr": "Brunei — Din İşleri Bakanlığı",
+    "id": "Brunei — Kementerian Hal Ehwal Ugama",
+    "ru": "Бруней — Министерство по делам религии",
+    "zh": "文莱 — 宗教事务部"
+   },
+   "months": [
+    {
+     "year": 1446,
+     "month": 7,
+     "start": "2025-01-01"
+    },
+    {
+     "year": 1446,
+     "month": 8,
+     "start": "2025-01-31"
+    },
+    {
+     "year": 1446,
+     "month": 9,
+     "start": "2025-03-02"
+    },
+    {
+     "year": 1446,
+     "month": 10,
+     "start": "2025-03-31"
+    },
+    {
+     "year": 1446,
+     "month": 11,
+     "start": "2025-04-29"
+    },
+    {
+     "year": 1446,
+     "month": 12,
+     "start": "2025-05-29"
+    },
+    {
+     "year": 1447,
+     "month": 1,
+     "start": "2025-06-27"
+    },
+    {
+     "year": 1447,
+     "month": 2,
+     "start": "2025-07-26"
+    },
+    {
+     "year": 1447,
+     "month": 3,
+     "start": "2025-08-25"
+    },
+    {
+     "year": 1447,
+     "month": 4,
+     "start": "2025-09-23"
+    },
+    {
+     "year": 1447,
+     "month": 5,
+     "start": "2025-10-23"
+    },
+    {
+     "year": 1447,
+     "month": 6,
+     "start": "2025-11-22"
+    },
+    {
+     "year": 1447,
+     "month": 7,
+     "start": "2025-12-22"
+    },
+    {
+     "year": 1447,
+     "month": 8,
+     "start": "2026-01-20"
+    },
+    {
+     "year": 1447,
+     "month": 9,
+     "start": "2026-02-19"
+    },
+    {
+     "year": 1447,
+     "month": 10,
+     "start": "2026-03-21"
+    },
+    {
+     "year": 1447,
+     "month": 11,
+     "start": "2026-04-19"
+    },
+    {
+     "year": 1447,
+     "month": 12,
+     "start": "2026-05-18"
+    },
+    {
+     "year": 1448,
+     "month": 1,
+     "start": "2026-06-17"
+    }
+   ]
+  },
+  "mjc": {
+   "authority": "mjc",
+   "sources": [
+    "mjc"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Cape Town — Muslim Judicial Council",
+    "sv": "Kapstaden – Muslim Judicial Council",
+    "ar": "كيب تاون — المجلس القضائي الإسلامي",
+    "bn": "কেপ টাউন — মুসলিম জুডিশিয়াল কাউন্সিল",
+    "ur": "کیپ ٹاؤن — مسلم جوڈیشل کونسل",
+    "hi": "केप टाउन — मुस्लिम ज्यूडिशियल काउंसिल",
+    "fr": "Le Cap — Muslim Judicial Council",
+    "es": "Ciudad del Cabo — Muslim Judicial Council",
+    "de": "Kapstadt — Muslim Judicial Council",
+    "tr": "Cape Town — Müslüman Yargı Konseyi",
+    "id": "Cape Town — Muslim Judicial Council",
+    "ru": "Кейптаун — Мусульманский судебный совет",
+    "zh": "开普敦 — 穆斯林司法委员会"
+   },
+   "months": [
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-10"
+    }
+   ]
+  },
+  "banuri": {
+   "authority": "banuri",
+   "sources": [
+    "banuri"
+   ],
+   "before": "mabims",
+   "names": {
+    "en": "Pakistan — Jamia Banuri Town",
+    "sv": "Pakistan – Jamia Banuri Town",
+    "ar": "باكستان — جامعة بنوري تاون",
+    "bn": "পাকিস্তান — জামিয়া বানুরী টাউন",
+    "ur": "پاکستان — جامعہ بنوری ٹاؤن",
+    "hi": "पाकिस्तान — जामिया बनूरी टाउन",
+    "fr": "Pakistan — Jamia Banuri Town",
+    "es": "Pakistán — Jamia Banuri Town",
+    "de": "Pakistan — Jamia Banuri Town",
+    "tr": "Pakistan — Jamia Banuri Town",
+    "id": "Pakistan — Jamia Banuri Town",
+    "ru": "Пакистан — Джамия Бануури Таун",
+    "zh": "巴基斯坦 — 巴努里镇学院"
+   },
+   "months": [
+    {
+     "year": 1448,
+     "month": 7,
+     "start": "2026-12-11"
+    }
+   ]
+  },
+  "kmsh": {
+   "authority": "albania",
+   "sources": [
+    "kmsh"
+   ],
+   "before": "khgt",
+   "names": {
+    "en": "Albania — Muslim Community of Albania",
+    "sv": "Albanien – Albaniens muslimska samfund",
+    "ar": "ألبانيا — الجماعة الإسلامية في ألبانيا",
+    "bn": "আলবেনিয়া — আলবেনিয়ার মুসলিম সম্প্রদায়",
+    "ur": "البانیہ — مسلم کمیونٹی آف البانیہ",
+    "hi": "अल्बानिया — अल्बानिया का मुस्लिम समुदाय",
+    "fr": "Albanie — Communauté musulmane d’Albanie",
+    "es": "Albania — Comunidad Musulmana de Albania",
+    "de": "Albanien — Muslimische Gemeinschaft Albaniens",
+    "tr": "Arnavutluk — Arnavutluk Müslüman Cemaati",
+    "id": "Albania — Komunitas Muslim Albania",
+    "ru": "Албания — Мусульманская община Албании",
+    "zh": "阿尔巴尼亚 — 阿尔巴尼亚穆斯林社团"
+   },
+   "months": [
+    {
+     "year": 1447,
+     "month": 9,
+     "start": "2026-02-19"
+    },
+    {
+     "year": 1447,
+     "month": 10,
+     "start": "2026-03-20"
+    },
+    {
+     "year": 1447,
+     "month": 12,
+     "start": "2026-05-18"
+    },
+    {
+     "year": 1448,
+     "month": 1,
+     "start": "2026-06-16"
+    },
+    {
+     "year": 1448,
+     "month": 3,
+     "start": "2026-08-13"
+    }
+   ]
+  }
+ }
+}

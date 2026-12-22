@@ -101,6 +101,15 @@ export const HIJRI_OVERRIDES_URL =
  *  before the month begins, so a few hours is what keeps that night right. */
 export const HIJRI_OVERRIDES_POLL_MS = 3 * 60 * 60 * 1000; // 3 hours
 
+// The authorities' own Hijri calendars — each one's printed month starts,
+// kept current by a job — published by mihrab-methods beside the
+// certification record (`hijri/feed.ts`).
+export const HIJRI_CALENDARS_URL =
+  'https://raw.githubusercontent.com/MihrabHQ/mihrab-methods/main/hijri.json';
+
+/** As often as the announced corrections: a month is announced the evening before it. */
+export const HIJRI_CALENDARS_POLL_MS = 3 * 60 * 60 * 1000; // 3 hours
+
 // ── RAMADAN AND EID ANNOUNCEMENTS ─────────────────────────────────────
 //
 // Who announced 1 Ramadan and 1 Shawwal, per authority, edited by hand in

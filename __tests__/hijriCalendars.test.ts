@@ -166,7 +166,11 @@ describe('the adjustment', () => {
     expect(coerceHijriAdjust(5)).toBe(2);
     expect(coerceHijriAdjust(-9)).toBe(-2);
     expect(coerceHijriAdjust('1')).toBe(0);
-    expect(coerceHijriCalendarId('nu')).toBe('tabular');
+    // an id mihrab-methods' feed may name is kept, and read as the
+    // arithmetic calendar until the feed in hand has it (feedCalendars.ts)
+    expect(coerceHijriCalendarId('nu')).toBe('nu');
+    expect(coerceHijriCalendarId('Not an id!')).toBe('tabular');
+    expect(coerceHijriCalendarId(7)).toBe('tabular');
     expect(coerceHijriCalendarId('khgt')).toBe('khgt');
   });
 

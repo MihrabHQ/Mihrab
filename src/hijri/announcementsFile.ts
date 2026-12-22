@@ -94,12 +94,21 @@ export function announcedRowsFor(
   authority: AuthorityId | null,
   announcements: readonly Announcement[],
   mabims: readonly MonthStartOverride[],
+  /**
+   * The authority's own calendar's months, where mihrab-methods' feed carries
+   * it (Morocco's, Saudi Arabia's): its Ramadan and Shawwal are announced
+   * dates too, so a reader there is not asked (December 2026). An
+   * announcement in the file, entered by hand, stands over the same month.
+   */
+  printed: readonly MonthStartOverride[] = [],
 ): AnnouncedStart[] {
   if (!authority) return [];
+  const fasting = (o: MonthStartOverride) => o.month === 9 || o.month === 10;
+  const byHand = announcements.filter(a => a.authority === authority);
   const source =
     authority === 'id'
-      ? mabims.filter(o => o.month === 9 || o.month === 10)
-      : announcements.filter(a => a.authority === authority);
+      ? mabims.filter(fasting)
+      : [...byHand, ...printed.filter(o => fasting(o) && !byHand.some(a => a.year === o.year && a.month === o.month))];
   return source
     .map(o => ({
       year: o.year,

@@ -5,7 +5,7 @@
  * Asked for in #172 (December 2026): a reader on Morocco's Habous times saw
  * 12 Rajab while the ministry printed 11. So by default the Hijri date
  * follows the source's own authority where it prints its month starts
- * (`authorityCalendars.ts`), and the arithmetic calendar everywhere else.
+ * (`feedCalendars.ts`), and the arithmetic calendar everywhere else.
  * A calendar picked by hand stands, wherever the reader is; the day's
  * adjustment applies on top of either.
  *
@@ -16,6 +16,7 @@
 import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../settings/effectiveProvider';
 import type { PrayerAppSettings, PrayerDataProviderId } from '../settings/types';
 import { coerceHijriCalendarId, setHijriCalendar, type HijriCalendarId } from './calendar';
+import { feedCalendarForSource } from './feedCalendars';
 
 export type HijriCalendarSetting = 'auto' | HijriCalendarId;
 
@@ -27,25 +28,14 @@ export function coerceHijriCalendarSetting(value: unknown): HijriCalendarSetting
 }
 
 /**
- * The calendar each source's authority prints. Kemenag's is the MABIMS
- * prediction the app has carried since October 2026, with the sidang
- * isbat's announcements.
+ * The calendar a source's authority prints: the one mihrab-methods' feed
+ * names for it (`feedCalendars.ts`; a new authority needs no update), or
+ * Kemenag's MABIMS prediction the app has carried since October 2026, with
+ * the sidang isbat's announcements; the arithmetic one for any other.
  */
-const SOURCE_CALENDAR: Partial<Record<PrayerDataProviderId, HijriCalendarId>> = {
-  habous: 'habous',
-  saudi: 'ummalqura',
-  kemenag: 'mabims',
-  diyanet: 'diyanet',
-  jakim: 'jakim',
-  brunei: 'brunei',
-  mjc: 'mjc',
-  banuri: 'banuri',
-  kmsh: 'kmsh',
-};
-
-/** The calendar a source's authority prints, or the arithmetic one. */
 export function calendarForSource(provider: PrayerDataProviderId): HijriCalendarId {
-  return SOURCE_CALENDAR[provider] ?? 'tabular';
+  if (provider === 'kemenag') return 'mabims';
+  return feedCalendarForSource(provider) ?? 'tabular';
 }
 
 /** The calendar in force for these settings. */
@@ -63,7 +53,15 @@ export function resolveHijriCalendar(
   );
 }
 
+let lastSettings: PrayerAppSettings | null = null;
+
 /** Make the settings' calendar, and its adjustment, the one every Hijri date is read in. */
 export function applyHijriCalendarSettings(settings: PrayerAppSettings): void {
+  lastSettings = settings;
   setHijriCalendar(resolveHijriCalendar(settings), settings.hijriAdjustDays);
+}
+
+/** A new feed may name a calendar for the reader's source: resolve Automatic again. */
+export function reapplyHijriCalendarSettings(): void {
+  if (lastSettings) applyHijriCalendarSettings(lastSettings);
 }

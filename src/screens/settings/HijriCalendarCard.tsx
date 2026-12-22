@@ -19,6 +19,7 @@ import {
   HIJRI_ADJUST_MIN,
   HIJRI_CALENDAR_IDS,
 } from '../../hijri/calendar';
+import { feedCalendarIds, feedCalendarName } from '../../hijri/feedCalendars';
 import { calendarForSource, type HijriCalendarSetting } from '../../hijri/calendarSetting';
 import { getEffectiveDataProvider, resolveCoordsFromSettings } from '../../settings/effectiveProvider';
 import { formatHijriNow } from '../../hijri/formatHijriLabel';
@@ -29,42 +30,23 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useRenderClock } from '../../hooks/useRenderClock';
 
-const NAME_DEFAULTS: Record<HijriCalendarSetting, string> = {
+const NAME_DEFAULTS: Record<'auto' | 'tabular' | 'mabims' | 'khgt', string> = {
   auto: 'Automatic',
   tabular: 'Standard (calculated)',
   mabims: 'Indonesia — Government & NU',
   khgt: 'Indonesia — Muhammadiyah',
-  habous: 'Morocco — Ministry of Habous',
-  ummalqura: 'Saudi Arabia — Umm al-Qura',
-  diyanet: 'Türkiye — Diyanet',
-  jakim: 'Malaysia — JAKIM',
-  brunei: 'Brunei — Ministry of Religious Affairs',
-  mjc: 'Cape Town — Muslim Judicial Council',
-  banuri: 'Pakistan — Jamia Banuri Town',
-  kmsh: 'Albania — Muslim Community of Albania',
 };
 
 /** One line for the calendars that are a timetable's printed dates. */
 const PRINTED = 'The month starts as its own timetable or calendar prints them.';
-const PRINTED_IDS = new Set<HijriCalendarSetting>(['diyanet', 'jakim', 'brunei', 'mjc', 'banuri', 'kmsh']);
 
-const DESC_DEFAULTS: Record<Exclude<HijriCalendarSetting, 'auto'>, string> = {
+const DESC_DEFAULTS: Record<'tabular' | 'mabims' | 'khgt', string> = {
   tabular: 'A fixed arithmetic calendar. It can differ from local announcements by a day.',
   mabims:
     'The MABIMS rule (crescent 3° high, 6.4° from the sun, seen from Indonesia) used by Kemenag and Nahdlatul Ulama. The final dates for Ramadan and the Eids are confirmed by sighting (sidang isbat).',
   khgt: 'The Global Hijri Calendar (KHGT, crescent 5° high, 8° from the sun anywhere on Earth) used by Muhammadiyah.',
-  habous: 'The month starts printed in the ministry’s monthly timetables, after its moon sighting.',
-  ummalqura: 'The month starts printed in the Umm al-Qura calendar.',
-  diyanet: PRINTED,
-  jakim: PRINTED,
-  brunei: PRINTED,
-  mjc: PRINTED,
-  banuri: PRINTED,
-  kmsh: PRINTED,
 };
 
-/** The settings' choices: Automatic first, then every calendar. */
-const OPTIONS: readonly HijriCalendarSetting[] = ['auto', ...HIJRI_CALENDAR_IDS];
 
 function HijriCalendarCardImpl() {
   // Left as written, not compiled: while rendering this reads what React
@@ -74,13 +56,26 @@ function HijriCalendarCardImpl() {
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { settings, updateSettings } = usePrayerSettings();
   const { palette } = useAppPalette();
   // Re-render when the calendar moves, so the preview below follows.
   // (The fasting reminders are rescheduled by AppNavigationRoot.)
   useHijriCalendarVersion();
   const adjust = settings.hijriAdjustDays;
+  // The app's own calendars by their translated names; an authority's by
+  // the name mihrab-methods' feed gives it, in the reader's language.
+  const nameOf = (id: string) =>
+    id in NAME_DEFAULTS
+      ? t(`settings.hijriCalendar_${id}`, NAME_DEFAULTS[id as keyof typeof NAME_DEFAULTS])
+      : feedCalendarName(id, i18n.language) ?? id;
+  const descOf = (id: string) =>
+    id in DESC_DEFAULTS
+      ? t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id as keyof typeof DESC_DEFAULTS])
+      : t('settings.hijriCalendarDesc_printed', PRINTED);
+  // Automatic and the app's own first; the authorities under a heading of their own.
+  const own: HijriCalendarSetting[] = ['auto', ...HIJRI_CALENDAR_IDS];
+  const others = feedCalendarIds();
   // The calendar Automatic follows here, with the source as it is now.
   const following = calendarForSource(
     getEffectiveDataProvider(
@@ -113,38 +108,40 @@ function HijriCalendarCardImpl() {
         'settings.hijriCalendarFooter',
         'Calculated in advance from each rule. If the date announced where you live differs, adjust it by a day.',
       )}>
-      {OPTIONS.map(id => {
+      {[...own, ...others].map(id => {
         const selected = settings.hijriCalendar === id;
         return (
-          <Pressable
-            key={id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            onPress={() => updateSettings({ hijriCalendar: id })}
-            style={({ pressed }) => [
-              styles.option,
-              { borderColor: selected ? palette.accent : palette.border },
-              pressed ? styles.pressed : null,
-            ]}>
-            <View style={styles.optionHead}>
-              <Text style={[styles.optionTitle, { color: palette.text }]}>
-                {t(`settings.hijriCalendar_${id}`, NAME_DEFAULTS[id])}
+          <View key={id}>
+            {id === others[0] ? (
+              <Text style={[styles.label, { color: palette.muted }]}>
+                {t('settings.hijriCalendarOthers', 'Other calendars')}
               </Text>
-              {selected ? (
-                <Text style={[styles.check, { color: palette.accent }]}>✓</Text>
-              ) : null}
-            </View>
-            <Text style={[styles.optionDesc, { color: palette.muted }]}>
-              {id === 'auto'
-                ? t('settings.hijriCalendarDesc_auto', {
-                    defaultValue: 'The calendar of the authority your prayer times come from, where it prints its own. Now: {{name}}.',
-                    name: t(`settings.hijriCalendar_${following}`, NAME_DEFAULTS[following]),
-                  })
-                : PRINTED_IDS.has(id)
-                  ? t('settings.hijriCalendarDesc_printed', PRINTED)
-                  : t(`settings.hijriCalendarDesc_${id}`, DESC_DEFAULTS[id])}
-            </Text>
-          </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              onPress={() => updateSettings({ hijriCalendar: id })}
+              style={({ pressed }) => [
+                styles.option,
+                { borderColor: selected ? palette.accent : palette.border },
+                pressed ? styles.pressed : null,
+              ]}>
+              <View style={styles.optionHead}>
+                <Text style={[styles.optionTitle, { color: palette.text }]}>{nameOf(id)}</Text>
+                {selected ? (
+                  <Text style={[styles.check, { color: palette.accent }]}>✓</Text>
+                ) : null}
+              </View>
+              <Text style={[styles.optionDesc, { color: palette.muted }]}>
+                {id === 'auto'
+                  ? t('settings.hijriCalendarDesc_auto', {
+                      defaultValue: 'The calendar of the authority your prayer times come from, where it prints its own. Now: {{name}}.',
+                      name: nameOf(following),
+                    })
+                  : descOf(id)}
+              </Text>
+            </Pressable>
+          </View>
         );
       })}
 

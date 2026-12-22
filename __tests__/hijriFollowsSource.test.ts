@@ -124,15 +124,67 @@ describe("the server's file", () => {
 describe('every month start an authority printed is the one the app shows', () => {
   // An entry the overlay skips (more than two days from the table, or a
   // month of 28 or 31 days) would leave the printed date unshown.
-  const file = require('../data/hijri/v1/overrides.json');
-  for (const id of Object.keys(file.authorities)) {
-    it(`${id}: all ${file.authorities[id].length}`, () => {
+  const file = require('../src/providers/data/hijriCalendars.json');
+  for (const id of Object.keys(file.calendars)) {
+    it(`${id}: all ${file.calendars[id].months.length}`, () => {
       setHijriCalendar(id, 0);
-      for (const e of file.authorities[id] as { year: number; month: number; start: string }[]) {
+      for (const e of file.calendars[id].months as { year: number; month: number; start: string }[]) {
         const [y, m, d] = e.start.split('-').map(Number);
         const h = gregorianToHijri(new Date(y, m - 1, d, 12));
         expect([e.start, h.year, h.month, h.day]).toEqual([e.start, e.year, e.month, 1]);
       }
     });
   }
+});
+
+describe("mihrab-methods' feed brings a calendar, and its months, without an update", () => {
+  const { setHijriFeed } = require('../src/hijri/calendar');
+  const { parseHijriFeed, hijriFeed } = require('../src/hijri/feedCalendars');
+  const bundledFeed = hijriFeed();
+  afterAll(() => setHijriFeed(bundledFeed));
+
+  it('a calendar the build has never heard of: followed on its source, read in its months', () => {
+    const feed = parseHijriFeed({
+      schema: 1,
+      updated: '2027-01-01T00:00:00Z',
+      calendars: {
+        ...require('../src/providers/data/hijriCalendars.json').calendars,
+        egyptsurvey: { sources: ['egypt'], before: 'mabims', names: { en: 'Egypt — Survey Authority' }, months: [{ year: 1448, month: 7, start: '2026-12-11' }] },
+      },
+    });
+    setHijriFeed(feed);
+    const at = resolveHijriCalendar({ ...DEFAULT_SETTINGS, locationMode: 'manual', dataProviderAuto: false, dataProvider: 'egypt', manualLatitude: 30.04, manualLongitude: 31.24 } as PrayerAppSettings);
+    expect(at).toBe('egyptsurvey');
+    expect(dayIn('egyptsurvey')).toBe('11 7 1448');
+  });
+
+  it('drops a calendar that does not hold, alone', () => {
+    const feed = parseHijriFeed({
+      schema: 1,
+      updated: '2027-01-01',
+      calendars: {
+        good: { sources: [], before: 'khgt', names: { en: 'Good' }, months: [{ year: 1448, month: 7, start: '2026-12-10' }] },
+        twice: { sources: [], before: 'mabims', names: { en: 'Twice' }, months: [{ year: 1448, month: 7, start: '2026-12-10' }, { year: 1448, month: 7, start: '2026-12-11' }] },
+        nameless: { sources: [], before: 'mabims', names: {}, months: [] },
+        tabular: { sources: [], before: 'mabims', names: { en: 'Not ours to replace' }, months: [] },
+      },
+    });
+    expect(Object.keys(feed.calendars)).toEqual(['good']);
+  });
+
+  it("Morocco's Ramadan, as the ministry prints it, is the announcement its readers follow: no question asked", () => {
+    const { setHijriAnnouncementAuthority, hijriUserMonthStarts } = require('../src/hijri/calendar');
+    const base = require('../src/providers/data/hijriCalendars.json');
+    setHijriFeed(
+      parseHijriFeed({
+        ...base,
+        updated: '2027-02-08T00:00:00Z',
+        calendars: { ...base.calendars, habous: { ...base.calendars.habous, months: [...base.calendars.habous.months, { year: 1448, month: 9, start: '2027-02-09' }] } },
+      }),
+    );
+    setHijriAnnouncementAuthority('ma');
+    const row = hijriUserMonthStarts().find((r: { year: number; month: number }) => r.year === 1448 && r.month === 9);
+    expect(row).toMatchObject({ start: '2027-02-09', confirmed: true, announcedBy: 'ma' });
+    setHijriAnnouncementAuthority(null);
+  });
 });

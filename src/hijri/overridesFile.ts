@@ -12,7 +12,7 @@
  * twice in one calendar.
  */
 import type { MonthStartOverride } from './calendar';
-import { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId } from './authorityCalendars';
+import { FEED_ID } from './feedCalendars';
 
 export type OverridesFile = {
   schema: 1;
@@ -25,7 +25,7 @@ export type OverridesFile = {
    * the data jobs (not by hand). A list that does not validate is dropped
    * alone: one source's slip must not take Indonesia's announcements with it.
    */
-  authorities: Partial<Record<AuthorityCalendarId, MonthStartOverride[]>>;
+  authorities: Record<string, MonthStartOverride[]>;
 };
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -81,10 +81,12 @@ export function parseOverrides(raw: unknown): OverridesFile | null {
   const mabims = validList(f.mabims ?? []);
   const khgt = validList(f.khgt ?? []);
   if (!mabims || !khgt) return null;
-  const authorities: Partial<Record<AuthorityCalendarId, MonthStartOverride[]>> = {};
+  // Before mihrab-methods' feed carried them (`feedCalendars.ts`), the
+  // authorities' months were written here; a build reads the feed first.
+  const authorities: Record<string, MonthStartOverride[]> = {};
   const given: Record<string, unknown> = f.authorities && typeof f.authorities === 'object' ? (f.authorities as Record<string, unknown>) : {};
-  for (const id of AUTHORITY_CALENDAR_IDS) {
-    const list = given[id] === undefined ? null : validList(given[id]);
+  for (const id of Object.keys(given).filter(k => FEED_ID.test(k) && !['mabims', 'khgt', 'tabular'].includes(k))) {
+    const list = validList(given[id]);
     if (list) authorities[id] = list;
   }
   return { schema: 1, updated: f.updated, mabims, khgt, authorities };

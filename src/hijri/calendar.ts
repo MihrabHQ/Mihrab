@@ -28,7 +28,7 @@
  * `useHijriCalendarVersion()` among their dependencies.
  */
 import data from './data/monthStarts.json';
-import { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId } from './authorityCalendars';
+import { FEED_ID, feedCalendarIds, hijriFeed, replaceHijriFeed, type HijriFeed } from './feedCalendars';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
 import type { UserMonthStart } from './userMonthStarts';
@@ -36,31 +36,22 @@ import type { AuthorityId } from './authorities';
 import { announcedRowsFor, type AnnouncedStart, type Announcement } from './announcementsFile';
 import { effectiveMonthStarts, type MonthStartRow } from './effectiveMonthStarts';
 
-export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt' | AuthorityCalendarId;
-
-export { AUTHORITY_CALENDAR_IDS, type AuthorityCalendarId };
-
-export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabims', 'khgt', ...AUTHORITY_CALENDAR_IDS];
-
 /**
- * An authority's own calendar (`authorityCalendars.ts`) is the month starts
- * it prints, laid over the MABIMS table for the months it has not printed
- * yet (December 2026, #172: Morocco's Rajab began a day after the
- * arithmetic calendar's). The overlay moves a month by at most two days.
+ * 'tabular', 'mabims' and 'khgt' are the app's own; any other is an
+ * authority's, from mihrab-methods' feed (`feedCalendars.ts`): its printed
+ * month starts laid over the MABIMS or KHGT table, as the feed says, for the
+ * months it has not printed yet (December 2026, #172). The overlay moves a
+ * month by at most two days.
  */
-const BASE_TABLE: Partial<Record<HijriCalendarId, 'mabims' | 'khgt'>> = {
-  habous: 'mabims',
-  ummalqura: 'mabims',
-  // Malaysia and Brunei compute by MABIMS themselves.
-  jakim: 'mabims',
-  brunei: 'mabims',
-  mjc: 'mabims',
-  banuri: 'mabims',
-  // Türkiye's calendar is the one adopted in Istanbul in 2016, KHGT's rule;
-  // Albania's follows it.
-  diyanet: 'khgt',
-  kmsh: 'khgt',
-};
+export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt' | (string & {});
+
+/** The app's own calendars. */
+export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabims', 'khgt'];
+
+/** Every calendar a reader may choose: the app's own, then the feed's. */
+export function hijriCalendarIds(): HijriCalendarId[] {
+  return [...HIJRI_CALENDAR_IDS, ...feedCalendarIds()];
+}
 
 /** The adjustment's range, in days. */
 export const HIJRI_ADJUST_MIN = -2;
@@ -71,10 +62,14 @@ let adjust = 0;
 let version = 0;
 const listeners = new Set<() => void>();
 
+/**
+ * A stored calendar: one of the app's own, or an id the feed may name —
+ * kept even when the feed in hand does not have it yet, and read as the
+ * arithmetic calendar until it does (`monthTable`).
+ */
 export function coerceHijriCalendarId(value: unknown): HijriCalendarId {
-  return HIJRI_CALENDAR_IDS.includes(value as HijriCalendarId)
-    ? (value as HijriCalendarId)
-    : 'tabular';
+  if (HIJRI_CALENDAR_IDS.includes(value as HijriCalendarId)) return value as HijriCalendarId;
+  return typeof value === 'string' && FEED_ID.test(value) && value !== 'auto' ? value : 'tabular';
 }
 
 export function coerceHijriAdjust(value: unknown): number {
@@ -209,6 +204,23 @@ export function setHijriOverrides(
   listeners.forEach(l => l());
 }
 
+/** The `updated` of the authorities' calendars in force ('' for none). */
+export function hijriFeedUpdated(): string {
+  return hijriFeed().updated;
+}
+
+/** Make this feed of the authorities' calendars the one in force; every table is rebuilt with it. */
+export function setHijriFeed(next: HijriFeed): void {
+  replaceHijriFeed(next);
+  for (const k of Object.keys(tables) as HijriCalendarId[]) delete tables[k];
+  for (const k of Object.keys(baseTables) as HijriCalendarId[]) delete baseTables[k];
+  // Morocco's and Saudi Arabia's Ramadan and Shawwal are in it: the
+  // announcements in force may have moved.
+  settleEffectiveStarts();
+  version += 1;
+  listeners.forEach(l => l());
+}
+
 /** One calendar's corrections in force (for the authority `id`, its announcements). */
 export function hijriOverrideList(id: HijriCalendarId): readonly MonthStartOverride[] {
   return overrides[id] ?? [];
@@ -273,9 +285,15 @@ export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
   if (id === 'tabular') return null;
   if (!baseTables[id]) {
     const raw = data as unknown as Record<string, RawTable | undefined>;
-    const table = expand(raw[id] ?? raw[BASE_TABLE[id] ?? id]);
+    // An authority's calendar: the feed's months over the table it names. A
+    // calendar only in Mihrab's own Hijri file (builds before the feed) is
+    // laid over MABIMS.
+    const fromFeed = hijriFeed().calendars[id];
+    const own = raw[id];
+    if (!own && !fromFeed && !overrides[id]) return null;
+    const table = expand(own ?? raw[fromFeed?.before ?? 'mabims']);
     if (!table) return null;
-    baseTables[id] = applyOverrides(table, overrides[id] ?? []);
+    baseTables[id] = applyOverrides(table, fromFeed ? fromFeed.months : overrides[id] ?? []);
   }
   return baseTables[id] ?? null;
 }
@@ -306,8 +324,16 @@ let userStarts: readonly MonthStartRow[] = [];
  * Recompute the rows in force; true when they changed (the caller rebuilds
  * the tables and wakes the listeners).
  */
+/** The feed calendar whose Ramadan and Shawwal count as an authority's announcement. */
+const CALENDAR_OF_AUTHORITY: Partial<Record<AuthorityId, string>> = { ma: 'habous', sa: 'ummalqura' };
+
 function settleEffectiveStarts(): boolean {
-  announcedStarts = announcedRowsFor(announcementAuthority, announcementList, overrides.mabims ?? []);
+  announcedStarts = announcedRowsFor(
+    announcementAuthority,
+    announcementList,
+    overrides.mabims ?? [],
+    announcementAuthority ? hijriFeed().calendars[CALENDAR_OF_AUTHORITY[announcementAuthority] ?? '']?.months ?? [] : [],
+  );
   const next = effectiveMonthStarts(ownStarts, announcedStarts);
   // Settings are saved whole, so the setters are called with equal values on
   // every unrelated change; only a real change counts. `confirmed` and
