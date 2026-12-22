@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-22T12:13:26Z",
+  "updated": "2026-12-22T12:47:55Z",
   "notes": "Announced Hijri month starts that replace the app's tables. Add an entry after each Kemenag sidang isbat (mabims) whose result differs from the prediction; entries that agree are kept as a record. Checked by __tests__/hijriOverrides.test.ts. The `authorities` lists are an authority's own printed month starts (hijri/authorityCalendars.ts): Umm al-Qura's from its calendar as the data job reads it; Morocco's from the ministry's own list of announced month starts. Both lists are written by mihrab-methods-data's hijri-months job (ops/hijri-months.mjs), which keeps a month entered here by hand until it reads that month itself.",
   "mabims": [
     {
@@ -239,6 +239,389 @@
         "start": "2027-12-29",
         "source": "Umm al-Qura calendar (KACST), as the data job reads it",
         "url": "https://ummulqura.org.sa"
+      }
+    ],
+    "diyanet": [
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-10",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1448,
+        "month": 8,
+        "start": "2027-01-09",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1448,
+        "month": 9,
+        "start": "2027-02-08",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1448,
+        "month": 10,
+        "start": "2027-03-09",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1448,
+        "month": 11,
+        "start": "2027-04-08",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1448,
+        "month": 12,
+        "start": "2027-05-07",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 1,
+        "start": "2027-06-06",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 2,
+        "start": "2027-07-05",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 3,
+        "start": "2027-08-03",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 4,
+        "start": "2027-09-02",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 5,
+        "start": "2027-10-01",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 6,
+        "start": "2027-10-31",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 7,
+        "start": "2027-11-29",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      },
+      {
+        "year": 1449,
+        "month": 8,
+        "start": "2027-12-29",
+        "source": "Diyanet's timetable, the Hijri date on each day",
+        "url": "https://namazvakitleri.diyanet.gov.tr"
+      }
+    ],
+    "jakim": [
+      {
+        "year": 1447,
+        "month": 7,
+        "start": "2025-12-22",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1447,
+        "month": 8,
+        "start": "2026-01-20",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1447,
+        "month": 9,
+        "start": "2026-02-19",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1447,
+        "month": 10,
+        "start": "2026-03-21",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1447,
+        "month": 11,
+        "start": "2026-04-19",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1447,
+        "month": 12,
+        "start": "2026-05-18",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 1,
+        "start": "2026-06-17",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 2,
+        "start": "2026-07-16",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 3,
+        "start": "2026-08-14",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 4,
+        "start": "2026-09-13",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 5,
+        "start": "2026-10-12",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 6,
+        "start": "2026-11-11",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      },
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-11",
+        "source": "JAKIM's e-solat timetable, the Hijri date on each day",
+        "url": "https://www.e-solat.gov.my"
+      }
+    ],
+    "brunei": [
+      {
+        "year": 1446,
+        "month": 7,
+        "start": "2025-01-01",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1446,
+        "month": 8,
+        "start": "2025-01-31",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1446,
+        "month": 9,
+        "start": "2025-03-02",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1446,
+        "month": 10,
+        "start": "2025-03-31",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1446,
+        "month": 11,
+        "start": "2025-04-29",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1446,
+        "month": 12,
+        "start": "2025-05-29",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 1,
+        "start": "2025-06-27",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 2,
+        "start": "2025-07-26",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 3,
+        "start": "2025-08-25",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 4,
+        "start": "2025-09-23",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 5,
+        "start": "2025-10-23",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 6,
+        "start": "2025-11-22",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 7,
+        "start": "2025-12-22",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 8,
+        "start": "2026-01-20",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 9,
+        "start": "2026-02-19",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 10,
+        "start": "2026-03-21",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 11,
+        "start": "2026-04-19",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1447,
+        "month": 12,
+        "start": "2026-05-18",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      },
+      {
+        "year": 1448,
+        "month": 1,
+        "start": "2026-06-17",
+        "source": "the Ministry of Religious Affairs' timetable, the Hijri date on each day",
+        "url": "https://www.mora.gov.bn"
+      }
+    ],
+    "mjc": [
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-10",
+        "source": "the Muslim Judicial Council's page, the Hijri date of the day",
+        "url": "https://mjc.org.za"
+      }
+    ],
+    "banuri": [
+      {
+        "year": 1448,
+        "month": 7,
+        "start": "2026-12-11",
+        "source": "Jamia Banuri Town's page, the Hijri date of the day",
+        "url": "https://www.banuri.edu.pk"
+      }
+    ],
+    "kmsh": [
+      {
+        "year": 1447,
+        "month": 9,
+        "start": "2026-02-19",
+        "source": "the Muslim Community of Albania's calendar, the days it names",
+        "url": "https://www.kmsh.al"
+      },
+      {
+        "year": 1447,
+        "month": 10,
+        "start": "2026-03-20",
+        "source": "the Muslim Community of Albania's calendar, the days it names",
+        "url": "https://www.kmsh.al"
+      },
+      {
+        "year": 1447,
+        "month": 12,
+        "start": "2026-05-18",
+        "source": "the Muslim Community of Albania's calendar, the days it names",
+        "url": "https://www.kmsh.al"
+      },
+      {
+        "year": 1448,
+        "month": 1,
+        "start": "2026-06-16",
+        "source": "the Muslim Community of Albania's calendar, the days it names",
+        "url": "https://www.kmsh.al"
+      },
+      {
+        "year": 1448,
+        "month": 3,
+        "start": "2026-08-13",
+        "source": "the Muslim Community of Albania's calendar, the days it names",
+        "url": "https://www.kmsh.al"
       }
     ]
   }
