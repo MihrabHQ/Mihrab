@@ -3,34 +3,42 @@
  * basmalah that open every surah.
  *
  * In the Madinah print a surah does not begin with a line of text; it begins
- * with a **band**: a rectangle ruled twice, its border filled with worked
- * ornament, a rosette closing each end, and the surah's name set in the middle.
- * The basmalah follows it, unframed, in the same hand as the page.
+ * with a **band**: a ruled rectangle across the measure, a cartouche in the
+ * middle of it holding the surah's name, and worked ornament either side. The
+ * basmalah follows it, unframed, in the same hand as the page.
  *
  * We are not reproducing the illumination — the print's is polychrome gold and
  * lapis, and imitating it badly is worse than not imitating it. What is drawn
- * here is its *structure*, in one colour, at the app's own weight: the double
- * rule, a dentil course between the rules, and an eight-point rosette at each
- * end. That reads as deliberate at the size a phone actually renders it, which
- * a traced arabesque does not — it turns to mud below about 40 dp of height.
+ * here is its *structure*, in one colour, at the app's own weight: the rule,
+ * the cartouche with its ogee points, and one row of eight-point medallions.
+ *
+ * TWO RULES THE FIELD KEEPS (both broken by the first drawings of it):
+ *   - nothing is ever cut. A medallion is drawn whole or not at all, and the
+ *     row ends a clear gutter short of the cartouche's point and of the frame;
+ *     a lattice run under the cartouche sliced its stars in half.
+ *   - the field is quieter than the frame. At a phone's forty points a busy
+ *     field at the frame's own strength shimmers beside the basmalah's marks;
+ *     the name is what is read, so the ornament sits well under the rules.
  *
  * Everything is expressed as a fraction of the band's height, so it holds
  * together from a phone in portrait to an iPad spread without a second set of
  * numbers.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { FONTS } from '../theme/typography';
-import { findSurah } from './quran';
-import { SPACING } from '../theme/tokens';
+import { MUSHAF_SURAHS } from './pages';
 
-/** Eight-point star: two squares, one at 45°, as a single closed path. */
-function starPath(cx: number, cy: number, r: number): string {
+/**
+ * Eight-point star as a single closed path. `notch` is how deep it is cut:
+ * 0.42 is the solid seal, 0.765 the khatim — two squares, one turned.
+ */
+function starPath(cx: number, cy: number, r: number, notch = 0.42): string {
   const points: string[] = [];
   for (let i = 0; i < 16; i++) {
     // Alternating radii turn the 16 vertices into eight points and eight
     // notches — the standard khatim/seal star of Islamic ornament.
-    const radius = i % 2 === 0 ? r : r * 0.42;
+    const radius = i % 2 === 0 ? r : r * notch;
     const angle = (Math.PI / 8) * i - Math.PI / 2;
     points.push(
       `${(cx + radius * Math.cos(angle)).toFixed(2)},${(
@@ -42,216 +50,265 @@ function starPath(cx: number, cy: number, r: number): string {
   return `M${points.join('L')}Z`;
 }
 
-/** A diamond (square on its point) — the unit of the dentil course. */
+/** A diamond (square on its point) — what stands between two medallions. */
 function diamondPath(cx: number, cy: number, r: number): string {
   return `M${cx.toFixed(2)},${(cy - r).toFixed(2)}L${(cx + r).toFixed(2)},${cy.toFixed(
     2,
   )}L${cx.toFixed(2)},${(cy + r).toFixed(2)}L${(cx - r).toFixed(2)},${cy.toFixed(2)}Z`;
 }
 
-/**
- * The band's two rules and the ornament course between them, as fractions of
- * its height. Exported because the name that sits inside has to be sized from
- * what is left over — see `surahBandFieldHeight`.
- */
-/**
- * The surah name's line box, in em of its size — see `SurahBandRow`. Taller
- * than Amiri's own box (2.45 em), so the leading is positive and both
- * platforms split it evenly: iOS takes a deficit off one side only.
- */
-const BAND_NAME_LINE_EM = 2.6;
-
-const BAND_STROKE = 0.028;
-const BAND_COURSE = 0.12;
+/** The two squares of a khatim, by `starPath`'s notch. */
+const KHATIM = 0.765;
 
 /**
- * The clear height inside both rules — all the room the surah's name has.
- *
- * Arabic in Amiri drops a long way below the baseline (the tail of ق, ر, ن,
- * the ة), and a name sized against the band's *outer* height put those tails
- * straight through the inner rule. Size the name from this instead: it is the
- * only measurement that describes the space actually available.
+ * The cartouche: straight above and below, closing at each end in an ogee.
+ * `flat` is the half-width of the straight run, `tip` of the whole, `half`
+ * half its height.
  */
-export function surahBandFieldHeight(height: number): number {
-  return height * (1 - 2 * (BAND_STROKE + BAND_COURSE));
+function cartouchePath(cx: number, cy: number, flat: number, tip: number, half: number): string {
+  const e = tip - flat;
+  // One end's curve as offsets from the centre, from its shoulder to its point.
+  const curve: Array<[number, number]> = [
+    [flat, half],
+    [flat + e * 0.34, half],
+    [flat + e * 0.3, half * 0.62],
+    [flat + e * 0.52, half * 0.44],
+    [flat + e * 0.72, half * 0.28],
+    [flat + e * 0.8, half * 0.1],
+    [tip, 0],
+  ];
+  const at = (sx: number, sy: number, [dx, dy]: [number, number]) =>
+    `${(cx + sx * dx).toFixed(2)},${(cy + sy * dy).toFixed(2)}`;
+  const run = (sx: number, sy: number, points: Array<[number, number]>) =>
+    `C${points.slice(1, 4).map(p => at(sx, sy, p)).join(' ')}C${points
+      .slice(4, 7)
+      .map(p => at(sx, sy, p))
+      .join(' ')}`;
+  const back = [...curve].reverse();
+  return (
+    `M${at(-1, -1, curve[0])}L${at(1, -1, curve[0])}` +
+    run(1, -1, curve) +
+    run(1, 1, back) +
+    `L${at(-1, 1, curve[0])}` +
+    run(-1, 1, curve) +
+    run(-1, -1, back) +
+    'Z'
+  );
 }
+
+/**
+ * What is actually inked, in ems of Amiri Quran, measured by
+ * `scripts/mushaf/measure_surah_name_ink.py`: each surah's name as
+ * [bottom, top, width] from the baseline, and the basmalah's [bottom, top].
+ */
+const INK = require('./data/surahNameInk.json') as {
+  names: Array<[number, number, number]>;
+  basmalah: [number, number];
+};
+
+/** The tallest and the widest of the 114 names, ems. */
+const TALLEST_NAME_EM = Math.max(...INK.names.map(([bottom, top]) => top - bottom));
+const WIDEST_NAME_EM = Math.max(...INK.names.map(([, , width]) => width));
+
+/**
+ * Where everything in a band goes, from its box and the name it holds.
+ *
+ * The box runs from nine times as wide as it is tall (a line of an ordinary
+ * page, on a phone or an iPad, upright or on its side) down to four (the
+ * framed plates, pages 1 and 2, whose lines are taller). Everything keeps its
+ * proportions to the band's HEIGHT until the width runs short, and then gives
+ * way to it, so both ends of the range keep room for a medallion.
+ *
+ * THE NAME IS ONE SIZE, from the tallest and the widest of the 114, so the
+ * lettering does not change from surah to surah on a page that opens three.
+ * THE CARTOUCHE IS MADE TO THE NAME: its straight run is the name and a
+ * margin, not the longest name's, which left سُورَةُ ق adrift in it — and
+ * never under a minimum, below which it stops looking like a cartouche.
+ */
+export type SurahBandGeometry = {
+  /** The inner rule's inset: the field is what is inside it. */
+  field: number;
+  /** The size the name is set at. */
+  nameSize: number;
+  /** The cartouche's own hairline, this far inside it. */
+  keyline: number;
+  /** The cartouche: half its straight run, half its whole width, half its height. */
+  flat: number;
+  tip: number;
+  half: number;
+  /** The medallions' radius, and their centres — the left side's, and mirrored. */
+  medallion: number;
+  medallions: number[];
+  /** The diamonds between them, both sides. */
+  diamond: number;
+  diamonds: number[];
+};
+
+export function surahBandGeometry(
+  width: number,
+  height: number,
+  /** The surah; left out, the widest name there is. */
+  surah?: number,
+): SurahBandGeometry {
+  const field = height * 0.085;
+  const half = height / 2 - field;
+  const keyline = height * 0.045;
+  const widestTip = Math.min(height * 1.72, width * 0.3);
+  const point = widestTip * 0.36;
+  const widestFlat = widestTip - point;
+  // The tallest name leaves an eighth of the keyline's height clear, half
+  // above its marks and half below: closer, a kasra reads as touching it.
+  const nameSize = Math.min(
+    ((half - keyline) * 2 * 0.88) / TALLEST_NAME_EM,
+    (widestFlat * 2) / WIDEST_NAME_EM,
+  );
+  const nameWidth = (INK.names[(surah ?? 0) - 1]?.[2] ?? WIDEST_NAME_EM) * nameSize;
+  const flat = Math.min(
+    widestFlat,
+    Math.max(widestFlat * 0.62, nameWidth / 2 + height * 0.1),
+  );
+  const tip = flat + point;
+  // A clear gutter at both ends of the row: the frame's, and the point's.
+  const gutter = height * 0.12;
+  const from = field + gutter;
+  const to = width / 2 - tip - gutter;
+  const room = Math.max(0, to - from);
+  // Smaller where a whole one would not fit, never cut and never left out.
+  const medallion = Math.min(half * 0.62, room / 2);
+  const diamond = half * 0.13;
+  const air = half * 0.18;
+  // Whole medallions only, a diamond and its air between two; what is left
+  // over is shared between the gaps, so the row always ends at its gutters.
+  const pitch = 2 * (medallion + diamond + air);
+  const count = 1 + Math.floor((room - medallion * 2) / pitch + 1e-6);
+  const step = count > 1 ? (room - medallion * 2) / (count - 1) : 0;
+  const first = count > 1 ? from + medallion : (from + to) / 2;
+  const left = Array.from({ length: count }, (_, i) => first + i * step);
+  const between = left.slice(1).map(x => x - step / 2);
+  const both = (xs: number[]) => [...xs, ...xs.map(x => width - x)];
+  return {
+    field,
+    nameSize,
+    keyline,
+    flat,
+    tip,
+    half,
+    medallion,
+    medallions: both(left),
+    diamond,
+    diamonds: both(between),
+  };
+}
+
+/** How strongly each part is drawn, of the page's ornament colour. */
+export const BAND_INK = {
+  /** The outer rule and the cartouche. */
+  frame: 0.9,
+  /** The hairlines inside them. */
+  hair: 0.45,
+  /** The medallions and diamonds: under half the frame's strength. */
+  field: 0.4,
+  /** The ground they stand on. */
+  ground: 0.07,
+} as const;
 
 export type SurahBandProps = {
   width: number;
   height: number;
+  /** Whose name it holds: the cartouche is made to it. */
+  surah: number;
   /** The single colour everything is drawn in — the page's ornament colour. */
   color: string;
 };
 
-/**
- * The band itself, drawn behind the surah's name.
- *
- * Returns the horizontal inset the name must keep clear of, so the caller can
- * centre the text without it ever running into the rosettes.
- */
-export function surahBandTextInset(height: number): number {
-  return height * 0.62;
-}
-
-export function SurahBand({ width, height, color }: SurahBandProps) {
+/** The band itself, drawn behind the surah's name. */
+export function SurahBand({ width, height, surah, color }: SurahBandProps) {
+  // Of the window, not read once: it changes when a window is moved to another screen.
+  const { scale } = useWindowDimensions();
   if (width <= 0 || height <= 0) return null;
+  const g = surahBandGeometry(width, height, surah);
+  const cx = width / 2;
+  const cy = height / 2;
+  if (g.half <= 0 || g.flat <= 0) return null;
 
-  const stroke = Math.max(1, height * BAND_STROKE);
-  const hair = Math.max(0.5, height * 0.016);
+  // Whole device pixels for the rules: on an ordinary computer screen a rule
+  // of a pixel and a bit is smeared over two and reads as a grey one.
+  const px = 1 / (scale || 1);
+  const rule = Math.max(px, Math.round((height * 0.02) / px) * px);
+  // A pixel in from the box: its size is seldom whole pixels, the drawing is
+  // cut to the ones it covers, and a rule on the very edge came out thinner
+  // on the right and at the foot than on the other two sides.
+  const edge = px + rule / 2;
+  const hair = Math.max(px * 0.6, height * 0.01);
+  const line = Math.max(px * 0.75, height * 0.013);
 
-  // Outer rule, then the inner one a course inside it. The gap between the
-  // two is where the ornament goes — exactly as the print lays it out.
-  const outerInset = stroke;
-  const course = height * BAND_COURSE;
-  const innerInset = outerInset + course;
-
-  const outer = {
-    x: outerInset,
-    y: outerInset,
-    w: width - outerInset * 2,
-    h: height - outerInset * 2,
-    // Barely rounded. The print's band is a rectangle; rounding it far enough
-    // to notice turns it into a UI pill, which is the thing this replaced.
-    r: height * 0.08,
-  };
-  const inner = {
-    x: innerInset,
-    y: innerInset,
-    w: width - innerInset * 2,
-    h: height - innerInset * 2,
-    r: height * 0.05,
-  };
-  if (inner.w <= 0 || inner.h <= 0) return null;
-
-  // Rosettes sit INSIDE the field, flanking the name — seals, the way the
-  // print sets them. Straddling the inner rule instead let the rule cut
-  // through the star, which just looked like two shapes fighting.
-  const rosetteR = course * 1.05;
-  const rosetteCy = height / 2;
-  const rosetteInset = innerInset + course * 0.45 + rosetteR;
-
-  // Dentil course: diamonds marching along the strip between the two rules,
-  // all the way round. Running them along the top and bottom only left the
-  // short sides bare, which read as unfinished rather than restrained.
-  const dentilR = course * 0.3;
-  const midTop = outerInset + course / 2;
-  const midBottom = height - outerInset - course / 2;
-  const midLeft = outerInset + course / 2;
-  const midRight = width - outerInset - course / 2;
-  const step = course * 1.5;
-
-  /** Diamonds spaced along a run, centred in whatever remainder is left. */
-  const march = (
-    from: number,
-    to: number,
-    place: (t: number) => string,
-  ): string[] => {
-    const span = to - from;
-    const n = Math.floor(span / step);
-    if (n < 1) return [];
-    const lead = from + (span - (n - 1) * step) / 2;
-    return Array.from({ length: n }, (_, i) => place(lead + i * step));
-  };
-
-  const dentils = [
-    ...march(midLeft, midRight, t => diamondPath(t, midTop, dentilR)),
-    ...march(midLeft, midRight, t => diamondPath(t, midBottom, dentilR)),
-    ...march(midTop + step, midBottom - step, t =>
-      diamondPath(midLeft, t, dentilR),
-    ),
-    ...march(midTop + step, midBottom - step, t =>
-      diamondPath(midRight, t, dentilR),
-    ),
-  ];
-  const count = dentils.length;
+  const cartouche = cartouchePath(cx, cy, g.flat, g.tip, g.half);
+  const inner = width - g.field * 2;
+  const tall = height - g.field * 2;
+  // The medallion's inner ring only where there are pixels to keep the two
+  // lines apart; closer than that they merge into one thick, muddy one.
+  const ringed = g.medallion * 0.26 >= px * 4;
+  const rings = g.medallions
+    .map(
+      x =>
+        starPath(x, cy, g.medallion, KHATIM) +
+        (ringed ? starPath(x, cy, g.medallion * 0.74, KHATIM) : ''),
+    )
+    .join('');
+  const seals =
+    g.medallions.map(x => starPath(x, cy, g.medallion * 0.44, 0.5)).join('') +
+    g.diamonds.map(x => diamondPath(x, cy, g.diamond)).join('');
 
   return (
     <Svg width={width} height={height} pointerEvents="none">
+      {/* The ground, with the cartouche left out of it (even-odd). */}
+      <Path
+        d={`M${g.field},${g.field}h${inner}v${tall}h${-inner}Z${cartouche}`}
+        fill={color}
+        fillRule="evenodd"
+        opacity={BAND_INK.ground}
+      />
+      <Path d={rings} fill="none" stroke={color} strokeWidth={line} opacity={BAND_INK.field} />
+      <Path d={seals} fill={color} opacity={BAND_INK.field} />
       <Rect
-        x={outer.x}
-        y={outer.y}
-        width={outer.w}
-        height={outer.h}
-        rx={outer.r}
-        ry={outer.r}
+        x={edge}
+        y={edge}
+        width={width - edge * 2}
+        height={height - edge * 2}
+        rx={height * 0.05}
         fill="none"
         stroke={color}
-        strokeWidth={stroke}
+        strokeWidth={rule}
+        opacity={BAND_INK.frame}
       />
       <Rect
-        x={inner.x}
-        y={inner.y}
-        width={inner.w}
-        height={inner.h}
-        rx={inner.r}
-        ry={inner.r}
+        x={g.field}
+        y={g.field}
+        width={inner}
+        height={tall}
+        rx={height * 0.02}
         fill="none"
         stroke={color}
         strokeWidth={hair}
-        opacity={0.75}
+        opacity={BAND_INK.hair}
       />
-      {count > 0 ? (
-        <Path d={dentils.join(' ')} fill={color} opacity={0.42} />
-      ) : null}
-      {[rosetteInset, width - rosetteInset].map((cx, i) => (
-        <Path
-          key={i}
-          d={starPath(cx, rosetteCy, rosetteR)}
-          fill={color}
-          opacity={0.72}
-        />
-      ))}
-      {[rosetteInset, width - rosetteInset].map((cx, i) => (
-        <Circle
-          key={`c${i}`}
-          cx={cx}
-          cy={rosetteCy}
-          r={rosetteR * 0.2}
-          fill={color}
-        />
-      ))}
-    </Svg>
-  );
-}
-
-export type BasmalahRuleProps = {
-  width: number;
-  height: number;
-  color: string;
-};
-
-/**
- * The flourish either side of the basmalah: a rule that fades as it leaves the
- * text, closed by a small diamond.
- *
- * The print leaves the basmalah bare, and for good reason — it is the phrase
- * that carries the line, not any decoration around it. What this adds is only
- * what a bare centred line of type lacks on a screen: something to sit the
- * phrase between, so it reads as placed rather than as text that happened to
- * land there. It is drawn at a third of the band's weight so it never competes
- * with the band above it.
- */
-export function BasmalahFlourish({ width, height, color }: BasmalahRuleProps) {
-  if (width <= 2 || height <= 0) return null;
-  const cy = height / 2;
-  // The same eight-point seal as the band's, at a quarter of the size — the
-  // two ornaments on the page are then the one motif at two scales, rather
-  // than two unrelated decorations.
-  const r = Math.max(1.5, height * 0.2);
-  const ruleEnd = width - r * 2.6;
-  return (
-    <Svg width={width} height={height} pointerEvents="none">
       <Path
-        d={`M0,${cy.toFixed(2)}H${ruleEnd.toFixed(2)}`}
+        d={cartouche}
+        fill="none"
         stroke={color}
-        strokeWidth={Math.max(0.5, height * 0.045)}
-        opacity={0.22}
+        strokeWidth={rule}
+        opacity={BAND_INK.frame}
       />
-      <Path d={starPath(width - r, cy, r)} fill={color} opacity={0.5} />
+      <Path
+        d={cartouchePath(cx, cy, g.flat - g.keyline * 0.3, g.tip - g.keyline * 2.2, g.half - g.keyline)}
+        fill="none"
+        stroke={color}
+        strokeWidth={hair}
+        opacity={BAND_INK.hair}
+      />
     </Svg>
   );
 }
-
 
 // ── The rows, as a page places them ───────────────────────────────────
 //
@@ -266,7 +323,7 @@ export function BasmalahFlourish({ width, height, color }: BasmalahRuleProps) {
 
 /** What a page's palette has to offer its furniture. */
 export type OrnamentColors = {
-  /** Band strokes, rosettes, the basmalah's flourish. */
+  /** The band: its rules, its cartouche, its medallions. */
   accent: string;
   /** The surah's name inside the band. */
   heading: string;
@@ -274,16 +331,6 @@ export type OrnamentColors = {
   text: string;
 };
 
-/**
- * The word that precedes the name in a band: “sūrat …”.
- *
- * Not named `..._PREFIX`: `syncCompleteness.test.ts` reads the source for
- * `const *_KEY/*_PREFIX = '…'` to find every storage key the app declares,
- * and a constant that merely LOOKS like one fails that test as an
- * undeclared store. The test is right to be blunt about it; this is the
- * cheaper side to fix.
- */
-const SURAH_WORD = 'سورة ';
 const BASMALAH = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 export type SurahBandRowProps = {
@@ -292,29 +339,33 @@ export type SurahBandRowProps = {
   width: number;
   /** Height of the row the band sits in. */
   rowHeight: number;
-  /** The page's text size — the name is capped against it. */
-  fontSize: number;
   colors: OrnamentColors;
   /** Fraction of the row the band itself occupies. */
   bandScale?: number;
-  /** Cap on the name, as a fraction of the page's text size. */
-  nameScale?: number;
 };
-
-/**
- * The surah name's ink, per surah: [bottom, top] in ems from the baseline,
- * measured over "سورة …" in Amiri Quran
- * (`scripts/mushaf/measure_surah_name_ink.py`).
- */
-const SURAH_NAME_INK = require('./data/surahNameInk.json') as Array<[number, number]>;
 
 /** Amiri Quran's vertical metrics, ems: what a line centres. */
 const AMIRI_ASCENT_EM = 1.815;
 const AMIRI_DESCENT_EM = 0.634;
-/** The tallest name's ink, ems (al-Anʿām: the ع's tail to the hamza over its alif). */
-const BAND_NAME_TALLEST_EM = 1.52;
-/** How much of the field's height the tallest name's ink may take. */
-const BAND_NAME_FILL = 0.92;
+
+/**
+ * The line box a phrase of ours is set on, in em of its size. Taller than
+ * Amiri Quran's own box (2.45 em), ALWAYS, and by enough: the deepest marks
+ * (the kasra that ends the basmalah, 0.75 em down) reach past the font's own
+ * descent (0.63), and half of what is added goes below it. A line height shorter than the
+ * font's box is taken out of the ascent and the descent on Android, which
+ * then clips the text to what is left. The tails of ق and ن were cut flat in
+ * the band that way until October 2026, and the basmalah — a line of the
+ * Qurʾān — lost the kasra that ends ٱلرَّحِيمِ on every ordinary page until
+ * December. The view is as tall as the line and does not shrink to its row;
+ * what overhangs is empty, and centred on the row like anything else.
+ */
+const PHRASE_LINE_EM = 3;
+
+/** From the middle of the font's box, which a line centres, to the ink's. */
+function inkLift([bottom, top]: readonly number[]): number {
+  return (AMIRI_ASCENT_EM - AMIRI_DESCENT_EM) / 2 - (bottom + top) / 2;
+}
 
 /**
  * How far to lift a surah's name, in ems of its size, so that its ink —
@@ -322,92 +373,63 @@ const BAND_NAME_FILL = 0.92;
  *
  * A line centres the font's box, whose middle is (ascent − descent)/2 =
  * 0.59 em above the baseline: Amiri's ascent is tall, for the marks it
- * stacks. A name's ink sits far lower — "سورة نوح" runs from 0.53 em
- * below the baseline to 0.61 above — so centred by its metrics every name
- * sat about half an em low, and a name with a tail under the line (the ح
- * of نوح, the ج of الجن) ran it into the band's lower course. Positive is
- * up. Zero for a surah with no measurement.
+ * stacks. A name's ink sits far lower, so centred by its metrics every name
+ * sat about half an em low, and a name with a tail under the line ran it into
+ * the band's lower rule. Positive is up. Zero for a surah with no measurement.
  */
 export function surahNameLift(surah: number): number {
-  const ink = SURAH_NAME_INK[surah - 1];
-  if (!ink) return 0;
-  const boxMiddle = (AMIRI_ASCENT_EM - AMIRI_DESCENT_EM) / 2;
-  const inkMiddle = (ink[0] + ink[1]) / 2;
-  return boxMiddle - inkMiddle;
+  const ink = INK.names[surah - 1];
+  return ink ? inkLift(ink) : 0;
+}
+
+/** A phrase of Amiri Quran with its INK centred on the row, never clipped. */
+function phraseStyle(size: number, lift: number, color: string) {
+  const line = Math.ceil(size * PHRASE_LINE_EM);
+  return {
+    fontFamily: FONTS.arabicQuran,
+    fontSize: size,
+    color,
+    lineHeight: line,
+    // As tall as its line, and not shrunk to the row: a column shrinks a
+    // child to fit by default, which put the taller line's text at the top of
+    // a shorter view. Not shrunk, it is centred on the row, overflow and all.
+    height: line,
+    flexShrink: 0,
+    transform: [{ translateY: -lift * size }],
+    includeFontPadding: false,
+  } as const;
 }
 
 /**
- * A surah's opening: the band, across the whole measure, with the name in it.
- *
- * The name is sized from the clear space INSIDE both rules, never from the
- * band's outer height — Amiri's descenders (the tails of ق, ر, ن and the ة)
- * ran straight through the inner rule when it was sized the other way.
+ * A surah's opening: the band, across the whole measure, with the name in it —
+ * "سُورَةُ …", vocalised, in the hand the basmalah under it is set in.
  */
 export function SurahBandRow({
   surah,
   width,
   rowHeight,
-  fontSize,
   colors,
   bandScale = 0.94,
-  nameScale = 0.78,
 }: SurahBandRowProps) {
   const bandHeight = rowHeight * bandScale;
-  const fieldHeight = surahBandFieldHeight(bandHeight);
-  const nameSize = Math.min(
-    fontSize * nameScale,
-    (fieldHeight * BAND_NAME_FILL) / BAND_NAME_TALLEST_EM,
-  );
-  const name = findSurah(surah)?.arabic ?? '';
-  const lift = surahNameLift(surah) * nameSize;
-  const nameLine = Math.ceil(nameSize * BAND_NAME_LINE_EM);
+  const name = MUSHAF_SURAHS[surah - 1]?.name ?? '';
   return (
     <View style={[rowStyles.row, { height: rowHeight }]}>
       <View style={{ width, height: bandHeight }}>
         <View style={StyleSheet.absoluteFill}>
-          <SurahBand width={width} height={bandHeight} color={colors.accent} />
+          <SurahBand width={width} height={bandHeight} surah={surah} color={colors.accent} />
         </View>
-        <View
-          style={[
-            rowStyles.bandLabel,
-            { paddingHorizontal: surahBandTextInset(bandHeight) },
-          ]}
-        >
+        <View style={rowStyles.bandLabel}>
           <Text
             allowFontScaling={false}
             numberOfLines={1}
-            style={{
-              fontFamily: FONTS.arabicQuran,
-              fontSize: nameSize,
-              color: colors.heading,
-              /**
-               * The line is taller than the field ON PURPOSE. A line
-               * height shorter than the font's own box is taken out of the
-               * ascent AND the descent on Android, which then clips the
-               * text view to what is left: the tails of ق and ن were cut
-               * flat along the band's inner rule. Room for the deepest
-               * tail and the tallest alif both; what overhangs the field
-               * is drawn over the band's course, which is clear there.
-               */
-              lineHeight: nameLine,
-              /**
-               * And the view is that tall too. The line is taller than the
-               * band, and a column shrinks a child to fit by default: the
-               * text view came out the band's height, placed at its top,
-               * with the taller line drawn from there — the name a couple
-               * of points low before anything else. Not shrunk, a child
-               * taller than its column is centred on it, overflow and all.
-               */
-              height: nameLine,
-              flexShrink: 0,
-              // Both platforms centre the font's METRIC box in the line;
-              // this moves the name so its INK is centred instead — see
-              // `surahNameLift`.
-              transform: [{ translateY: -lift }],
-              includeFontPadding: false,
-            }}
+            style={phraseStyle(
+              surahBandGeometry(width, bandHeight, surah).nameSize,
+              surahNameLift(surah),
+              colors.heading,
+            )}
           >
-            {`${SURAH_WORD}${name}`}
+            {name}
           </Text>
         </View>
       </View>
@@ -420,56 +442,34 @@ export type BasmalahRowProps = {
   rowHeight: number;
   fontSize: number;
   colors: OrnamentColors;
-  /** Flourish width, as a fraction of the measure. */
-  flourishScale?: number;
   /** The phrase's size, as a fraction of the page's text size. */
   textScale?: number;
 };
 
 /**
- * The basmalah, set between its two flourishes.
+ * The basmalah: the phrase alone, centred.
  *
  * At the page's own size and in the page's own ink rather than small and
  * grey: in the print this is a line of the muṣḥaf, not a caption above one.
+ * And bare, as the print sets it. It stood between two rules and two stars
+ * while the band above it was a plain box; under a worked cartouche they were
+ * a second header competing with the first.
  */
 export function BasmalahRow({
   width,
   rowHeight,
   fontSize,
   colors,
-  flourishScale = 0.17,
   textScale = 0.84,
 }: BasmalahRowProps) {
-  const flourishWidth = width * flourishScale;
-  const flourishHeight = rowHeight * 0.5;
   return (
-    <View style={[rowStyles.row, { height: rowHeight }]}>
-      <View style={rowStyles.basmalahRow}>
-        <BasmalahFlourish
-          width={flourishWidth}
-          height={flourishHeight}
-          color={colors.accent}
-        />
-        <Text
-          allowFontScaling={false}
-          style={{
-            fontFamily: FONTS.arabicQuran,
-            fontSize: fontSize * textScale,
-            color: colors.text,
-            lineHeight: rowHeight * 0.94,
-          }}
-        >
-          {BASMALAH}
-        </Text>
-        {/* Mirrored, so the pair reads the same from either end. */}
-        <View style={rowStyles.flourishMirror}>
-          <BasmalahFlourish
-            width={flourishWidth}
-            height={flourishHeight}
-            color={colors.accent}
-          />
-        </View>
-      </View>
+    <View style={[rowStyles.row, { width, height: rowHeight }]}>
+      <Text
+        allowFontScaling={false}
+        style={phraseStyle(fontSize * textScale, inkLift(INK.basmalah), colors.text)}
+      >
+        {BASMALAH}
+      </Text>
     </View>
   );
 }
@@ -485,13 +485,4 @@ const rowStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  basmalahRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: SPACING.sm,
-  },
-  // The flourish is drawn pointing one way; the far side is the same drawing
-  // reflected, so the two are guaranteed to match.
-  flourishMirror: { transform: [{ scaleX: -1 }] },
 });

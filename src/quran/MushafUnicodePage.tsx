@@ -1057,10 +1057,8 @@ function MushafUnicodePage({
               surah={block.surah}
               width={width}
               rowHeight={lineHeight * BAND_ROWS}
-              fontSize={fontSize}
               colors={colors}
               bandScale={0.86}
-              nameScale={0.95}
             />
           );
         }
@@ -1543,7 +1541,6 @@ function PrintedPageBody({
                 surah={ornament.surah}
                 width={width}
                 rowHeight={rowHeight}
-                fontSize={fontSize}
                 colors={colors}
               />
             );

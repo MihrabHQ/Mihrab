@@ -435,7 +435,6 @@ const LineView = React.memo(function LineView({
         surah={line.surah}
         width={width}
         rowHeight={lineHeight}
-        fontSize={fontSize}
         colors={colors}
       />
     );
