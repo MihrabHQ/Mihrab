@@ -6,7 +6,14 @@
  */
 import { resolveThemePaletteForMode } from '../src/theme/appPalette';
 import { hexToOklch } from '../src/theme/oklch';
-import { scrubberChrome, TONE_CHROME, toneIsDark } from '../src/quran/mushafTone';
+import { contrastRatio } from '../src/theme/themeMap';
+import {
+  pageOrnament,
+  scrubberChrome,
+  TONE_CHROME,
+  TONE_PAGE_BG,
+  toneIsDark,
+} from '../src/quran/mushafTone';
 
 const verdantGreen = {
   appearance: 'light' as const,
@@ -53,28 +60,31 @@ describe('scrubber chrome follows the page mode, not the app mode', () => {
   });
 });
 
-describe('the page ornament follows the same rule', () => {
-  const { pageOrnament, TONE_ORNAMENT: ORN } = require('../src/quran/mushafTone');
+describe('the page ornament is the accent the plate and the bands wear', () => {
+  const PRESETS = ['green', 'teal', 'blue', 'amber', 'rose', 'violet'] as const;
+  const TONES = ['paper', 'sepia', 'night'] as const;
+  const every = TONES.flatMap(tone =>
+    PRESETS.flatMap(id => [true, false].map(tinted => [tone, id, tinted] as const)),
+  );
+  const paletteFor = (tone: (typeof TONES)[number], id: (typeof PRESETS)[number], tinted: boolean) =>
+    resolveThemePaletteForMode(
+      { ...verdantGreen, appAccentId: id, tintedSurfaces: tinted },
+      toneIsDark(tone),
+    );
 
-  it('themed night page: the surah band takes the dark accent', () => {
-    const page = resolveThemePaletteForMode(verdantGreen, true);
-    expect(pageOrnament('night', page)).toBe('#46A081');
+  it.each(every)('%s, %s, themed %s: one hue, and readable as small text', (tone, id, tinted) => {
+    const page = paletteFor(tone, id, tinted);
+    const accent = scrubberChrome(tone, page).accent;
+    const ornament = pageOrnament(tone, page);
+    expect(contrastRatio(ornament, TONE_PAGE_BG[tone])).toBeGreaterThanOrEqual(4.5);
+    // The accent itself wherever it can be read; its own hue where not.
+    if (contrastRatio(accent, TONE_PAGE_BG[tone]) >= 4.5) expect(ornament).toBe(accent);
+    const turn = Math.abs(((hexToOklch(ornament).h - hexToOklch(accent).h + 540) % 360) - 180);
+    expect(turn).toBeLessThanOrEqual(6);
   });
 
-  it('paper page keeps the print\'s own gold, theme or not', () => {
-    const page = resolveThemePaletteForMode(verdantGreen, false);
-    expect(pageOrnament('paper', page)).toBe(ORN.paper);
-  });
-
-  it('classic night page keeps the night gold', () => {
-    const page = resolveThemePaletteForMode({ ...verdantGreen, tintedSurfaces: false }, true);
-    expect(pageOrnament('night', page)).toBe(ORN.night);
-  });
-
-  it('ornament and scrubber knob agree on a themed night page, every preset', () => {
-    for (const id of ['green', 'teal', 'blue', 'amber', 'rose', 'violet'] as const) {
-      const page = resolveThemePaletteForMode({ ...verdantGreen, appAccentId: id }, true);
-      expect(pageOrnament('night', page)).toBe(scrubberChrome('night', page).accent);
-    }
+  it('is read against the ground the page has, not the tone\'s usual one', () => {
+    const page = paletteFor('night', 'green', true);
+    expect(contrastRatio(pageOrnament('night', page, '#2a3350'), '#2a3350')).toBeGreaterThanOrEqual(4.5);
   });
 });

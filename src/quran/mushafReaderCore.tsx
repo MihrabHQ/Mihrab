@@ -361,11 +361,13 @@ export function useMushafReaderCore({
   // hour's (useScrubberChrome, `usePageGround`).
   const ground = usePageGround(tone);
   const pageBg = !hydrated ? 'transparent' : ground;
-  // The page's own gold — or, on a dark page painted by a colour theme,
-  // that theme's dark accent, so the beginning of a surah and the page
-  // bar's knob are the colour the reader chose (see `pageOrnament`).
+  // The page's accent, as the plate, the bands and the page bar's knob wear
+  // it, at a depth small text can be read in (see `pageOrnament`).
   const pagePalette = usePagePalette(tone);
-  const ornament = pageOrnament(tone, pagePalette);
+  const ornament = useMemo(
+    () => pageOrnament(tone, pagePalette, ground),
+    [tone, pagePalette, ground],
+  );
 
   const initial = useMemo(
     () => initialPage ?? findPageForAyah(surahNumber, 1, riwayah),

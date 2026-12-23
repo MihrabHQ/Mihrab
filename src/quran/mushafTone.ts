@@ -22,6 +22,8 @@ import type { ColorValue } from 'react-native';
 import { PALETTE_OLED } from '../theme/tokens';
 import type { QuranPrefs } from './quranTypes';
 import { solidColor } from '../theme/appPalette';
+import { hexToOklch, oklchToHex } from '../theme/oklch';
+import { contrastRatio } from '../theme/themeMap';
 
 export type MushafTone = 'paper' | 'sepia' | 'night';
 
@@ -99,7 +101,7 @@ export const TONE_PAGE_BG: Record<MushafTone, string> = {
   night: PALETTE_OLED.bg,
 };
 
-/** The ornament ink — medallions, the page number, the header labels. */
+/** The print's own gold: the chrome's accent where no theme gives one. */
 export const TONE_ORNAMENT: Record<MushafTone, string> = {
   paper: '#7a5e1f',
   sepia: '#7a5e1f',
@@ -183,21 +185,37 @@ export function isThemedDarkPage(
   return palette.tintedSurfaces && palette.isDark && toneIsDark(tone);
 }
 
+/** What small text needs against its ground to be read (WCAG AA). */
+const SMALL_TEXT_CONTRAST = 4.5;
+
 /**
- * The ornament ink for a page: the surah bands, the basmalah, the page
- * number, the header labels.
+ * The ornament ink for a page: the page number, the header's labels, the
+ * turn arrows, the line between two facing pages.
  *
- * The page's own gold (`TONE_ORNAMENT`) — the print's colour, not a second
- * accent — except on a themed dark page, where the ornaments take the
- * theme's dark accent so the beginning of a surah is the colour the
- * reader chose, the same colour the page bar's knob is. One rule with
- * `scrubberChrome`, so the two can never disagree.
+ * It is the page's accent, the one the plate, the surah bands and the page
+ * bar's knob are drawn in (`scrubberChrome`), so a page is worked in one
+ * colour. It was the print's gold on every page but a themed night one, from
+ * when the bands were gold too: the bands took the theme's colour, these did
+ * not, and a gold number stood under a blue frame.
+ *
+ * The bands are drawn large and this is small text, so an accent too faint
+ * for that on this ground is taken deeper (lighter on a dark page) in its own
+ * hue, and no further than it takes to be read.
  */
 export function pageOrnament(
   tone: MushafTone,
-  palette: { accentSolid: string; tintedSurfaces: boolean; isDark: boolean },
+  palette: { accentSolid: string },
+  ground: string = TONE_PAGE_BG[tone],
 ): string {
-  return isThemedDarkPage(tone, palette) ? palette.accentSolid : TONE_ORNAMENT[tone];
+  const accent = palette.accentSolid;
+  if (contrastRatio(accent, ground) >= SMALL_TEXT_CONTRAST) return accent;
+  const { L, C, h } = hexToOklch(accent);
+  const step = toneIsDark(tone) ? 0.01 : -0.01;
+  for (let l = L + step; l > 0 && l < 1; l += step) {
+    const ink = oklchToHex({ L: l, C, h });
+    if (contrastRatio(ink, ground) >= SMALL_TEXT_CONTRAST) return ink;
+  }
+  return TONE_CHROME[tone].ink;
 }
 
 export function scrubberChrome(
