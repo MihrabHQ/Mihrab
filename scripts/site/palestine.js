@@ -1,8 +1,11 @@
 /**
- * /palestine/ and /sv/palestine/ — a short history of Palestine and how to
+ * /palestine/, and the same page in the site's other languages — a short history of Palestine and how to
  * help, from the maintainer's own flyers. Every page's banner leads here.
  *
- * One template and two sets of words, so the pages cannot drift. Every claim
+ * One template, and the words of each language: English and Swedish below, the
+ * rest in palestine/<code>.json. Change a sentence or a figure in all of them;
+ * the test fails while a figure or a source differs from the English.
+ * Every claim
  * that can be checked carries the number of its source in the list at the
  * foot, and a company is listed only with the reason a named source gives.
  *
