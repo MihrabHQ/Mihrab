@@ -25,7 +25,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { AGREED_OFFERED } from '../../hadith/catalog';
-import { DAILY_CARDS } from '../../config/features';
+import { DAILY_CARDS, PICTURE_SHARING } from '../../config/features';
 import { dailyHadithCardSubject } from '../../daily/entry';
 import { dailyHadithId, dailyHadithList } from '../../hadith/daily';
 import { loadItem } from '../../hadith/library';
@@ -84,7 +84,7 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
         {title}
       </Text>
       <Text style={[styles.from, { color: palette.muted }]} numberOfLines={1}>{from ?? t('hadith.daily.from')}</Text>
-      {DAILY_CARDS ? (
+      {DAILY_CARDS && PICTURE_SHARING ? (
         // Its own Pressable: it claims the touch, so the card's open-in-reader press does not also fire.
         <Pressable
           accessibilityRole="button"

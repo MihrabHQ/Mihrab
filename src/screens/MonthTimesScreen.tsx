@@ -34,6 +34,7 @@ import {
   MonthRow,
 } from './month/MonthTable';
 import { TYPE } from '../theme/typography';
+import { PICTURE_SHARING } from '../config/features';
 
 export function MonthTimesScreen() {
   // Subscribe to width changes so future master-detail layouts pick up
@@ -62,12 +63,12 @@ export function MonthTimesScreen() {
   const [refreshProgress, setRefreshProgress] = useState<{ current: number; total: number } | null>(null);
   // Settings → About → Help Mihrab opens straight on the sheet.
   const route = useRoute<RouteProp<RootStackParamList, 'MonthTimes'>>();
-  const [isShareView, setIsShareView] = useState(route.params?.share === true);
+  const [isShareView, setIsShareView] = useState(PICTURE_SHARING && route.params?.share === true);
   // The link can arrive while the screen is already open on the table
   // (mihrab://month?share=1 with the month on the stack): React
   // Navigation then updates the params rather than mounting it again.
   useEffect(() => {
-    if (route.params?.share === true) setIsShareView(true);
+    if (PICTURE_SHARING && route.params?.share === true) setIsShareView(true);
   }, [route.params?.share]);
 
   useAndroidSubScreenBack();

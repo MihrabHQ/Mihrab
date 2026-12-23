@@ -97,7 +97,7 @@ import {
 import { RecitationControls, type AyahRange } from '../audio/RecitationControls';
 import { startRangePick, takeRangePick } from '../audio/rangePick';
 import { ShareAyahModal } from './ShareAyahModal';
-import { DAILY_CARDS } from '../../config/features';
+import { DAILY_CARDS, PICTURE_SHARING } from '../../config/features';
 import { readerAyahCardSubject } from '../../daily/entry';
 import { ShareAyahRangeSheet } from './ShareAyahRangeSheet';
 import {
@@ -2066,23 +2066,27 @@ export function AyahActionSheet({
             }),
             onPress: () => void shareWithTafsir(),
           },
-          {
-            id: 'image',
-            title: t('quran.shareAsImage', 'Share as image'),
-            subtitle: t('quran.shareAsImageHelp', 'A card with the ayah on it'),
-            // With the card editor on, the picture is made there, so there is
-            // one share path (§4.5).
-            onPress: () => {
-              if (DAILY_CARDS && navigation) {
-                onClose();
-                navigation.dispatch(
-                  StackActions.push('CardEditor', { subject: readerAyahCardSubject(surah, ayah) }),
-                );
-              } else {
-                setShareCardVisible(true);
-              }
-            },
-          },
+          ...(PICTURE_SHARING
+            ? [
+                {
+                  id: 'image',
+                  title: t('quran.shareAsImage', 'Share as image'),
+                  subtitle: t('quran.shareAsImageHelp', 'A card with the ayah on it'),
+                  // With the card editor on, the picture is made there, so there is
+                  // one share path (§4.5).
+                  onPress: () => {
+                    if (DAILY_CARDS && navigation) {
+                      onClose();
+                      navigation.dispatch(
+                        StackActions.push('CardEditor', { subject: readerAyahCardSubject(surah, ayah) }),
+                      );
+                    } else {
+                      setShareCardVisible(true);
+                    }
+                  },
+                },
+              ]
+            : []),
           {
             // More than this one ayah: a run in the same surah, to share
             // or to copy (a Play review, 12 Nov 2026).

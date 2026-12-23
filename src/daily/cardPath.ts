@@ -4,10 +4,9 @@ import type { CardSubject } from './types';
 const LONGEST_SURAH = 286;
 
 /**
- * A card's subject as it is written in an address: `2-255`, `2-255-257`, or
- * the hadith's id. On the web the address bar is the page, and a subject left
- * to the navigator was written there as "[object Object]": a reload had no
- * ayah to come back to. The day's area is not written; it only suggests a
+ * A card's subject as it is written in a link: `2-255`, `2-255-257`, or the
+ * hadith's id. Left to the navigator, an object is written there as
+ * "[object Object]". The day's area is not written; it only suggests a
  * picture.
  */
 export function cardSubjectToPath(subject: CardSubject): string {

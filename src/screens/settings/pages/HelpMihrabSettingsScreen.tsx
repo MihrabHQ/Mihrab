@@ -47,6 +47,7 @@ import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
 import { SettingsPage } from '../SettingsPage';
 import { SPACING } from '../../../theme/tokens';
 import { TYPE } from '../../../theme/typography';
+import { PICTURE_SHARING } from '../../../config/features';
 
 export function HelpMihrabSettingsScreen() {
   const { t } = useTranslation();
@@ -139,27 +140,31 @@ export function HelpMihrabSettingsScreen() {
         />
       </SettingsGroup>
 
-      <SettingsGroup title={t('helpMihrab.monthTitle', 'Share the prayer times')}>
-        <SettingsLinkRow
-          testID="help-mihrab-month"
-          title={t('helpMihrab.monthRow', "This month's timetable")}
-          help={t(
-            'helpMihrab.monthRowHelp',
-            "This month's prayer times where you are, on one page to send or print.",
-          )}
-          onPress={() => navigation.navigate('MonthTimes', { share: true })}
-        />
-      </SettingsGroup>
-      {/* Its own paragraph, not the group's `footer`: a footer past 140
-          characters is clamped to two lines behind a ⓘ, and the part about
-          printing copies to hand out is the point of this section, not a
-          detail to open. */}
-      <Text style={[styles.after, { color: palette.muted }]}>
-        {t(
-          'helpMihrab.monthFooter',
-          "Send it to the people you love, or print copies to hand out at your mosque, to family and to neighbours. Every sheet carries Mihrab's address, so whoever it reaches can find the app.",
-        )}
-      </Text>
+      {PICTURE_SHARING ? (
+        <>
+          <SettingsGroup title={t('helpMihrab.monthTitle', 'Share the prayer times')}>
+            <SettingsLinkRow
+              testID="help-mihrab-month"
+              title={t('helpMihrab.monthRow', "This month's timetable")}
+              help={t(
+                'helpMihrab.monthRowHelp',
+                "This month's prayer times where you are, on one page to send or print.",
+              )}
+              onPress={() => navigation.navigate('MonthTimes', { share: true })}
+            />
+          </SettingsGroup>
+          {/* Its own paragraph, not the group's `footer`: a footer past 140
+              characters is clamped to two lines behind a ⓘ, and the part about
+              printing copies to hand out is the point of this section, not a
+              detail to open. */}
+          <Text style={[styles.after, { color: palette.muted }]}>
+            {t(
+              'helpMihrab.monthFooter',
+              "Send it to the people you love, or print copies to hand out at your mosque, to family and to neighbours. Every sheet carries Mihrab's address, so whoever it reaches can find the app.",
+            )}
+          </Text>
+        </>
+      ) : null}
 
       <SettingsGroup title={t('helpMihrab.followTitle', 'Follow Mihrab')}>
         <SettingsLinkRow

@@ -23,6 +23,7 @@ import { getProviderLabel } from '../../settings/providersCatalog';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
+import { PICTURE_SHARING } from '../../config/features';
 
 /**
  * Header controls for MonthTimesScreen — task #64 split.
@@ -148,16 +149,18 @@ function MonthControlsImpl({
               : t('month.refreshData')}
           </Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('month.shareView', 'Share')}
-          accessibilityState={{ selected: isShareView }}
-          onPress={onToggleShareView}
-          style={[styles.action, isShareView && { backgroundColor: palette.accentBg }]}>
-          <Text style={[styles.pillLabel, { color: palette.accent }]}>
-            {t('month.shareView', 'Share')}
-          </Text>
-        </Pressable>
+        {PICTURE_SHARING ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('month.shareView', 'Share')}
+            accessibilityState={{ selected: isShareView }}
+            onPress={onToggleShareView}
+            style={[styles.action, isShareView && { backgroundColor: palette.accentBg }]}>
+            <Text style={[styles.pillLabel, { color: palette.accent }]}>
+              {t('month.shareView', 'Share')}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       {/* activity-indicator-allowed: small inline progress beside the

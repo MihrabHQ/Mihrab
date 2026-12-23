@@ -53,7 +53,7 @@ import { findPageForAyah, pagesForRiwayah, totalPagesForRiwayah } from '../quran
 import { hydrateRiwayahData, useRiwayahAvailability } from '../quran/riwayahData';
 import { warmMushafLayout } from '../quran/mushafLayout';
 import { RIWAYAT, resolveRiwayah } from '../quran/riwayat';
-import { DAILY_CARDS } from '../config/features';
+import { DAILY_CARDS, PICTURE_SHARING } from '../config/features';
 import { dailyAyahCardSubject } from '../daily/entry';
 import { ChoiceSheet } from '../components/ui/ChoiceSheet';
 import { ShareAyahRangeSheet } from '../quran/mushaf/ShareAyahRangeSheet';
@@ -923,7 +923,7 @@ function QuranScreenPage() {
                 }),
                 onPress: () => void shareVotdWithTafsir(),
               },
-              ...(DAILY_CARDS
+              ...(DAILY_CARDS && PICTURE_SHARING
                 ? [
                     {
                       id: 'image',
