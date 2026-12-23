@@ -61,7 +61,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useIsActive } from '../hooks/useIsActive';
 import { finishKhatmahPortion } from './khatmahActions';
-import { VEIL_SETTLE_MS } from './fullscreenVeil';
+import { VEIL_MAX_MS, VEIL_SETTLE_MS } from './fullscreenVeil';
 import { useRotationFade } from './rotationFade';
 import MushafTextPageSurface, {
   mushafPageColumnHeight,
@@ -192,6 +192,10 @@ export const LOCK_EXPLAINED_KEY = 'mihrab.quran.touchLockExplained.v1';
 
 const WINDOW_OPENING = 1;
 const WINDOW_READING = 5;
+/** The pages that window keeps on each side of the one on show. */
+const PAGES_EITHER_SIDE = 2;
+/** After a turn: between the two beside it being drawn and the rest. */
+const NEXT_PAGES_MS = 160;
 
 /** How long after opening the neighbours are drawn. */
 const WINDOW_OPEN_MS = 700;
@@ -622,7 +626,17 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // The nav header floats over the content on both platforms now (see
   // MushafSurahScreen's `headerTransparent`); keep the page chrome below
   // it out of fullscreen (0 in fullscreen, where there is no header).
-  const chromePad = !isFullscreen && !props.chromeCleared ? headerHeight : 0;
+  //
+  // Coming back out of fullscreen the header is some frames behind: its
+  // height is 0 until the platform has put it back, and a page laid out
+  // against that was laid out again when it came. The height it had is the
+  // height it will have.
+  const landscape = width > height;
+  const [uprightHeader, setUprightHeader] = useState(0);
+  if (!landscape && headerHeight > 0 && headerHeight !== uprightHeader) setUprightHeader(headerHeight);
+  const headerDue = !isFullscreen && !props.chromeCleared && headerHeight === 0;
+  const chromePad =
+    !isFullscreen && !props.chromeCleared ? headerHeight || (landscape ? 0 : uprightHeader) : 0;
   /**
    * FULLSCREEN PUTS THE PAGE HEADER BESIDE THE CUTOUT, NOT BELOW IT.
    *
@@ -717,18 +731,17 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // Every input that decides a page's box, folded into one value and
   // published once it has stopped moving — see phonePageGeometry.ts for the
   // three layouts per rotation this replaces.
-  const settled = useSettledGeometry(
-    phonePageGeometry({
-      width,
-      height,
-      sideInset,
-      navPad,
-      headerReserve: isFullscreen ? FULLSCREEN_HEADER : PAGE_TOP_GAP,
-      footerGap: isFullscreen ? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP,
-      listH,
-      fillWidth: vbar != null,
-    }),
-  );
+  const live = phonePageGeometry({
+    width,
+    height,
+    sideInset,
+    navPad,
+    headerReserve: isFullscreen ? FULLSCREEN_HEADER : PAGE_TOP_GAP,
+    footerGap: isFullscreen ? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP,
+    listH,
+    fillWidth: vbar != null,
+  });
+  const settled = useSettledGeometry(live);
   /**
    * A settled geometry from before a rotation describes a viewport that is
    * no longer on screen — and the pager's offset is a multiple of ITS
@@ -741,11 +754,17 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // settled and the page has been asked to draw at it — one more frame
   // for that draw, and the veil can go.
   const geometrySig = geometryKey(geometry);
+  /**
+   * A size the page is drawn from is still on its way: the box it is laid
+   * out for is not the box it has, or the header has yet to be put back.
+   * Neither cover comes off a page that is about to change again.
+   */
+  const settling = headerDue || geometryKey(live) !== geometryKey(settled);
   useEffect(() => {
-    if (!veil || !veil.pending() || !geometry) return undefined;
+    if (!veil || !veil.pending() || !geometry || settling) return undefined;
     const id = setTimeout(veil.lift, VEIL_SETTLE_MS);
     return () => clearTimeout(id);
-  }, [geometrySig, geometry, veil]);
+  }, [geometrySig, geometry, settling, veil]);
 
   const data = useMemo(
     () => Array.from({ length: totalPages }, (_, i) => i + 1),
@@ -964,18 +983,43 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // A turn of the phone: the platform covers the window at the turn, and
   // once the geometry fits again the page fades back in rather than
   // cutting in — see `rotationFade.ts`.
+  /**
+   * AFTER A TURN, THE PAGE ON SHOW FIRST. Every page the pager keeps is laid
+   * out again at the new size, four of them out of sight, and putting one on
+   * screen takes the main thread tens of milliseconds: all five landed in
+   * the frames the cover was coming off in. So the page on show is drawn
+   * alone, the two beside it once the cover has gone, and the rest after
+   * them — or all at once for a finger, which is about to need one.
+   */
+  const [drawn, setDrawn] = useState({ landscape, reach: PAGES_EITHER_SIDE });
+  const reach = drawn.landscape === landscape ? drawn.reach : 0;
+  const drawTo = useCallback((to: number) => setDrawn({ landscape, reach: to }), [landscape]);
+  const drawAll = useCallback(() => drawTo(PAGES_EITHER_SIDE), [drawTo]);
+  useEffect(() => {
+    if (reach >= PAGES_EITHER_SIDE) return undefined;
+    // The first step is the cover's to say (`onUncovered`); this one is only
+    // there so that no turn can leave the neighbours undrawn.
+    const id = setTimeout(drawAll, reach === 0 ? VEIL_MAX_MS * 2 : NEXT_PAGES_MS);
+    return () => clearTimeout(id);
+  }, [reach, drawAll]);
+  const drawBeside = useCallback(() => drawTo(1), [drawTo]);
   const rotationFade = useRotationFade({
     covered: geometry == null,
-    landscape: width > height,
+    settling,
+    landscape,
     color: pageBg,
     active: uiActive,
+    onUncovered: drawBeside,
   });
+  // Null once every page is drawn, so that a page turn does not make new
+  // items of them all.
+  const drawnAround = reach >= PAGES_EITHER_SIDE ? null : currentPage;
   const renderItem = useCallback(
     ({ item: page }: { item: number }) => (
       <PhonePageItem
         page={page}
         pageWidth={pageWidth}
-        geometry={geometry}
+        geometry={drawnAround == null || Math.abs(page - drawnAround) <= reach ? geometry : null}
         navPad={navPad}
         isFullscreen={isFullscreen}
         label={label}
@@ -1005,6 +1049,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
       listH,
       pageWidth,
       geometry,
+      drawnAround,
+      reach,
       navPad,
       isFullscreen,
       label,
@@ -1067,6 +1113,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         // means a turn is coming now: draw the neighbours at once.
         onTouchStart={() => {
           widenWindow();
+          if (reach < PAGES_EITHER_SIDE) drawAll();
           // Locked: say why the page did not move, and how to get the
           // controls, rather than look broken.
           if (locked) showLockHint();

@@ -32,7 +32,15 @@ import { isMacCatalyst } from './breakpoints';
 // react-native have no StyleSheet.
 const FILL = { flex: 1 } as const;
 
-const MeasuredWindow = createContext<{ width: number; height: number } | null>(null);
+export type WindowBox = { width: number; height: number };
+
+const MeasuredWindow = createContext<WindowBox | null>(null);
+
+/**
+ * The window a part of the app is to go by while another page covers it, or
+ * null for the real one (`navigation/HoldWhileHidden.tsx`).
+ */
+export const HeldWindow = createContext<WindowBox | null>(null);
 
 /** Wrap the app's root. A plain pass-through except on Mac Catalyst. */
 export function WindowSizeProvider({ children }: { children: ReactNode }) {
@@ -64,9 +72,11 @@ export function WindowSizeProvider({ children }: { children: ReactNode }) {
 export function useWindowSize(): ScaledSize {
   const system = useWindowDimensions();
   const measured = useContext(MeasuredWindow);
+  const held = useContext(HeldWindow);
+  const box = held ?? measured;
   return useMemo(
-    () => (measured ? { ...system, width: measured.width, height: measured.height } : system),
-    [system, measured],
+    () => (box ? { ...system, width: box.width, height: box.height } : system),
+    [system, box],
   );
 }
 

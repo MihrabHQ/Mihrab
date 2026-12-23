@@ -24,6 +24,7 @@ import type { RootStackParamList } from './types';
 import { desktopSize, IS_MAC_CATALYST } from '../responsive/desktop';
 import { useBookPanePadding } from '../native/FoldPosture';
 import { useWindowSize } from '../responsive/windowSize';
+import { HoldWhileHidden } from './HoldWhileHidden';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -63,7 +64,11 @@ function TabsRoot() {
   // navigation prop without pulling a one-shot effect into
   // AppNavigationRoot's tree. The landing route is the tab navigator now.
   useOnboardingAutoRoute();
-  return <MainTabs />;
+  return (
+    <HoldWhileHidden>
+      <MainTabs />
+    </HoldWhileHidden>
+  );
 }
 
 export function RootNavigator() {

@@ -36,6 +36,15 @@
  * takes to reach the native side — so it is already opaque when the hard
  * cover unmounts, and fades from there.
  *
+ * ── NOT WHILE ANYTHING IS STILL MOVING ───────────────────────────────
+ *
+ * The geometry fitting the window's width is not the end of a turn: the
+ * bars go or come back, each on its own schedule, and every one of them is
+ * another size for the page. The cover came off the first size that fitted
+ * and the page was seen to be laid out again. So the reader says when it is
+ * `settling`, and the cover waits for that too, for no longer than
+ * `SETTLING_MAX_MS`: a page must always come back.
+ *
  * NOT ON OPENING. The first geometry is not a rotation: the reader is
  * arriving under the push transition, and the page appears as it always
  * has. Only a cover after a page has been shown fades out.
@@ -50,16 +59,30 @@ import {
   rotationCoverAvailable,
 } from '../native/RotationCover';
 import { useConst } from '../hooks/useConst';
+import { useKeepLatest } from '../hooks/useLatest';
+
+/** The longest a cover waits for a reader that fits but is still settling. */
+export const SETTLING_MAX_MS = 700;
+
+/** Past the end of the fade: the platform starts it a frame or two late. */
+const AFTER_FADE_MS = 80;
 
 export type RotationFadeInput = {
   /** The reader's own cover is up: its geometry does not fit the window. */
   covered: boolean;
+  /** It fits, but a size it is drawn from is still on its way. */
+  settling?: boolean;
   /** The window is wider than it is tall. */
   landscape: boolean;
   /** The page colour, which is what either cover is painted in. */
   color: string;
   /** The reader is in front — the only time the platform cover is armed. */
   active: boolean;
+  /**
+   * The cover has gone and its fade is over: what was put off so as not to
+   * land in those frames can be done now.
+   */
+  onUncovered?: () => void;
 };
 
 /**
@@ -68,15 +91,28 @@ export type RotationFadeInput = {
  */
 export function useRotationFade({
   covered,
+  settling = false,
   landscape,
   color,
   active,
+  onUncovered,
 }: RotationFadeInput): Animated.Value {
   const opacity = useConst(() => new Animated.Value(0));
   /** Has a page been shown yet? Until it has, a cover is the opening. */
   const shown = useRef(false);
   /** Which way up the window was when a page was last shown. */
   const shownLandscape = useRef(landscape);
+  /** A page was covered and has not been given back yet. */
+  const owed = useRef(false);
+  const uncovered = useRef(onUncovered);
+  useKeepLatest(uncovered, onUncovered);
+  const after = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (after.current) clearTimeout(after.current);
+    },
+    [],
+  );
   /** Whether the React sheet went up for the cover now in progress. */
   const sheetUp = useRef(false);
 
@@ -91,6 +127,8 @@ export function useRotationFade({
   useLayoutEffect(() => {
     if (covered) {
       if (!shown.current) return undefined;
+      owed.current = true;
+      if (after.current) clearTimeout(after.current);
       // A turn is the platform's to cover, where it can; anything else,
       // and anywhere it cannot, is ours.
       const turned = landscape !== shownLandscape.current;
@@ -106,12 +144,17 @@ export function useRotationFade({
       shown.current = true;
       return undefined;
     }
+    // Settling with nothing covered is a page changing size in front of the
+    // reader (the player coming up): not a turn, and not ours.
+    if (!owed.current) return undefined;
     // The geometry fits again: one or two frames for the page to draw at
     // it, then the fade. Re-covered in the meantime (a second turn, a
     // window still being dragged) and the timer goes with the effect.
     const id = setTimeout(() => {
+      owed.current = false;
       // A no-op when the platform raised nothing.
       liftRotationCover(VEIL_OUT_MS);
+      after.current = setTimeout(() => uncovered.current?.(), VEIL_OUT_MS + AFTER_FADE_MS);
       if (sheetUp.current) {
         sheetUp.current = false;
         Animated.timing(opacity, {
@@ -120,9 +163,9 @@ export function useRotationFade({
           useNativeDriver: true,
         }).start();
       }
-    }, VEIL_SETTLE_MS);
+    }, settling ? SETTLING_MAX_MS : VEIL_SETTLE_MS);
     return () => clearTimeout(id);
-  }, [covered, landscape, opacity]);
+  }, [covered, settling, landscape, opacity]);
 
   return opacity;
 }

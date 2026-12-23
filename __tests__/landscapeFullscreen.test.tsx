@@ -57,6 +57,51 @@ describe('landscape defaults to fullscreen', () => {
     expect(r.full()).toBe(false);
   });
 
+  it('is one change with the turn: the page never sees landscape with the bars still on', () => {
+    // It was asked for from an effect, behind the veil: the page was laid out
+    // for one, given back, and laid out again for the other in plain view.
+    const seen: string[] = [];
+    function Page({ land, full }: { land: boolean; full: boolean }) {
+      seen.push(`${land ? 'side' : 'upright'} ${full ? 'full' : 'bars'}`);
+      return null;
+    }
+    function Reader({ land }: { land: boolean }) {
+      const [full, setFull] = React.useState(false);
+      useLandscapeFullscreen(land, full, setFull);
+      return <Page land={land} full={full} />;
+    }
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+      tree = create(<Reader land={false} />);
+    });
+    act(() => tree.update(<Reader land />));
+    act(() => tree.update(<Reader land={false} />));
+    expect(seen).toEqual(['upright bars', 'side full', 'upright bars']);
+  });
+
+  it('leaving fullscreen on its side holds for that turn only', () => {
+    let set!: (v: boolean) => void;
+    let full = false;
+    function Reader({ land }: { land: boolean }) {
+      const [f, setF] = React.useState(false);
+      set = setF;
+      full = f;
+      useLandscapeFullscreen(land, f, setF);
+      return null;
+    }
+    let tree!: ReturnType<typeof create>;
+    act(() => {
+      tree = create(<Reader land={false} />);
+    });
+    act(() => tree.update(<Reader land />));
+    act(() => set(false));
+    expect(full).toBe(false);
+    act(() => tree.update(<Reader land={false} />));
+    expect(full).toBe(false);
+    act(() => tree.update(<Reader land />));
+    expect(full).toBe(true);
+  });
+
   it('does nothing without a turn', () => {
     const r = setup(false);
     r.turn(false);

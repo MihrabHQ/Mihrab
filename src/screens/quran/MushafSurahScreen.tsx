@@ -263,7 +263,7 @@ export function MushafSurahScreen({
   useLandscapeFullscreen(
     deviceClass === 'phone' && win.width > win.height,
     isFullscreen,
-    requestFullscreen,
+    setIsFullscreen,
   );
   // A different surah means the reader's page title no longer applies.
   useEffect(() => {

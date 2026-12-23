@@ -23,6 +23,6 @@ it('the spread reader pads below the header on every platform', () => {
 
 it('the phone reader does too', () => {
   expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(
-    /const chromePad = !isFullscreen && !props\.chromeCleared \? headerHeight : 0;/,
+    /const chromePad =\s*!isFullscreen && !props\.chromeCleared \? headerHeight \|\| \(landscape \? 0 : uprightHeader\) : 0;/,
   );
 });

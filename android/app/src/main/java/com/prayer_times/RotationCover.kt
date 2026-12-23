@@ -47,6 +47,8 @@ object RotationCover {
   private var color: Int? = null
   private var orientation: Int = Configuration.ORIENTATION_UNDEFINED
   private var overlay: View? = null
+  /** A lift has been asked for and no turn has come since. */
+  private var lifting = false
   private val safety = Runnable { lift(0) }
 
   /** Main thread. The reader is in front, and its page is this colour. */
@@ -79,6 +81,7 @@ object RotationCover {
       )
       overlay = it
     }
+    lifting = false
     view.animate().cancel()
     view.setBackgroundColor(argb)
     view.alpha = 1f
@@ -99,11 +102,22 @@ object RotationCover {
       remove()
       return
     }
-    view.animate()
-      .alpha(0f)
-      .setDuration(durationMs)
-      .withEndAction { if (overlay === view) remove() }
-      .start()
+    lifting = true
+    // Two frames on: the page it comes off is put on screen by a frame's own
+    // work, tens of milliseconds of it, and a fade begun in the same frame
+    // lost its first steps to that.
+    view.postOnAnimation {
+      view.postOnAnimation {
+        // A turn in the meantime has put it back up, and will lift it itself.
+        if (overlay === view && lifting) {
+          view.animate()
+            .alpha(0f)
+            .setDuration(durationMs)
+            .withEndAction { if (overlay === view) remove() }
+            .start()
+        }
+      }
+    }
   }
 
   private fun remove() {

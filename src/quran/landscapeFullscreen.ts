@@ -11,39 +11,41 @@
  * fullscreen again. Only a change of orientation decides anything here — a
  * toggle within one orientation is the reader's own.
  *
+ * ── IN THE SAME RENDER AS THE TURN ───────────────────────────────────
+ *
+ * It asked for fullscreen from an effect, through the fullscreen veil: the
+ * page was laid out on its side with the bars' room still reserved, that
+ * layout settled, the covers lifted off it, and then fullscreen arrived and
+ * laid the page out again in plain view (measured 2026-12-23: the cover up
+ * at 0 ms, lifted at 291, the page at its last size at 695). A turn is
+ * covered already (`rotationFade.ts`), so it needs no veil of its own: the
+ * mode changes in the render that has the new width, and there is one new
+ * layout instead of two.
+ *
  * Phones only (the caller says which): an iPad on its side is the spread,
  * with room for everything.
  */
-import { useEffect, useRef } from 'react';
-import { useKeepLatest } from '../hooks/useLatest';
+import { useState } from 'react';
 
 export function useLandscapeFullscreen(
   landscape: boolean,
   isFullscreen: boolean,
-  request: (next?: boolean) => void,
+  setFullscreen: (next: boolean) => void,
 ): void {
+  /** The orientation last answered; null before the first. */
+  const [was, setWas] = useState<boolean | null>(null);
   /** Upright's choice, kept while on its side. */
-  const upright = useRef<boolean | null>(null);
-  const was = useRef<boolean | null>(null);
-  // Read at the moment of the turn, not a dependency: a toggle within an
-  // orientation must not run this.
-  const full = useRef(isFullscreen);
-  useKeepLatest(full, isFullscreen);
-  const ask = useRef(request);
-  useKeepLatest(ask, request);
+  const [upright, setUpright] = useState(false);
 
-  useEffect(() => {
-    const before = was.current;
-    was.current = landscape;
-    if (before === landscape) return;
-    if (landscape) {
-      // Opened on its side counts as coming from a windowed upright.
-      upright.current = before == null ? false : full.current;
-      if (!full.current) ask.current(true);
-    } else if (before === true) {
-      const back = upright.current ?? false;
-      upright.current = null;
-      if (full.current !== back) ask.current(back);
-    }
-  }, [landscape]);
+  // State put right while rendering, React's own way for state that follows
+  // a prop: it renders again before anything is drawn.
+  if (was === landscape) return;
+  setWas(landscape);
+  if (landscape) {
+    // Opened on its side counts as coming from a windowed upright.
+    setUpright(was == null ? false : isFullscreen);
+    if (!isFullscreen) setFullscreen(true);
+  } else if (was === true) {
+    if (isFullscreen !== upright) setFullscreen(upright);
+  }
 }

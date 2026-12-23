@@ -15,7 +15,7 @@ import * as React from 'react';
 import { act } from 'react';
 import { create } from 'react-test-renderer';
 import { Animated, NativeModules } from 'react-native';
-import { useRotationFade } from '../src/quran/rotationFade';
+import { SETTLING_MAX_MS, useRotationFade } from '../src/quran/rotationFade';
 import { VEIL_OUT_MS, VEIL_SETTLE_MS } from '../src/quran/fullscreenVeil';
 
 import {
@@ -93,14 +93,18 @@ describe('the rotation fade', () => {
 
   function Probe({
     covered,
+    settling,
     landscape: turned = false,
     active = true,
+    onUncovered,
   }: {
     covered: boolean;
+    settling?: boolean;
+    onUncovered?: () => void;
     landscape?: boolean;
     active?: boolean;
   }) {
-    opacity = useRotationFade({ covered, landscape: turned, color: '#faf6ee', active });
+    opacity = useRotationFade({ covered, settling, landscape: turned, color: '#faf6ee', active, onUncovered });
     return null;
   }
 
@@ -210,6 +214,54 @@ describe('the rotation fade', () => {
       expect(timing).not.toHaveBeenCalled();
     });
 
+    const turnedAndFits = (props: { settling?: boolean; onUncovered?: () => void }) => {
+      let tree!: ReturnType<typeof create>;
+      act(() => {
+        tree = create(<Probe covered />);
+      });
+      act(() => tree.update(<Probe covered={false} />));
+      act(() => tree.update(<Probe covered landscape />));
+      act(() => tree.update(<Probe covered={false} landscape {...props} />));
+      return tree;
+    };
+
+    it('stays up while a size is still on its way, so no page is laid out again in view', () => {
+      const tree = turnedAndFits({ settling: true });
+      act(() => jest.advanceTimersByTime(VEIL_SETTLE_MS * 5));
+      expect(native.lift).not.toHaveBeenCalled();
+      act(() => tree.update(<Probe covered={false} landscape />));
+      act(() => jest.advanceTimersByTime(VEIL_SETTLE_MS));
+      expect(native.lift).toHaveBeenCalledTimes(1);
+    });
+
+    it('but never for good', () => {
+      turnedAndFits({ settling: true });
+      act(() => jest.advanceTimersByTime(SETTLING_MAX_MS));
+      expect(native.lift).toHaveBeenCalledTimes(1);
+    });
+
+    it('says when its fade is over, and not before', () => {
+      const back = jest.fn();
+      turnedAndFits({ onUncovered: back });
+      act(() => jest.advanceTimersByTime(VEIL_SETTLE_MS + VEIL_OUT_MS));
+      expect(back).not.toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(200));
+      expect(back).toHaveBeenCalledTimes(1);
+    });
+
+    it('a page that changes size in front of the reader is not covered or lifted', () => {
+      let tree!: ReturnType<typeof create>;
+      act(() => {
+        tree = create(<Probe covered />);
+      });
+      act(() => tree.update(<Probe covered={false} />));
+      act(() => tree.update(<Probe covered={false} settling />));
+      act(() => tree.update(<Probe covered={false} />));
+      act(() => jest.advanceTimersByTime(SETTLING_MAX_MS * 2));
+      expect(native.lift).not.toHaveBeenCalled();
+      expect(value()).toBe(0);
+    });
+
     it('still covers a change of size that is not a turn itself', () => {
       let tree: ReturnType<typeof create>;
       act(() => {
@@ -234,6 +286,25 @@ describe('the rotation fade', () => {
     expect(source).toMatch(
       /StyleSheet\.absoluteFill,\s*\{ backgroundColor: pageBg, opacity: rotationFade \}/,
     );
+  });
+});
+
+describe('after a turn the page on show is drawn first', () => {
+  const source = read('src/quran/MushafPhoneReader.tsx');
+  it('the pages out of sight wait for the cover to have gone, or for a finger', () => {
+    expect(source).toContain('onUncovered: drawBeside');
+    expect(source).toContain('Math.abs(page - drawnAround) <= reach ? geometry : null');
+    expect(source).toContain('if (reach < PAGES_EITHER_SIDE) drawAll();');
+    // Whatever becomes of the cover, they are drawn.
+    expect(source).toMatch(/setTimeout\(drawAll, reach === 0 \? VEIL_MAX_MS \* 2 : NEXT_PAGES_MS\)/);
+  });
+  it('and neither cover comes off while the page is settling', () => {
+    expect(source).toContain('const settling = headerDue || geometryKey(live) !== geometryKey(settled);');
+    expect(source).toMatch(/!veil\.pending\(\) \|\| !geometry \|\| settling/);
+  });
+  it('Android starts the fade after the frames that draw the page', () => {
+    const kt = read('android/app/src/main/java/com/prayer_times/RotationCover.kt');
+    expect(kt).toMatch(/view\.postOnAnimation \{\s*view\.postOnAnimation \{[\s\S]*?if \(overlay === view && lifting\)/);
   });
 });
 
