@@ -1,5 +1,5 @@
 # A run that failed only because GitHub never gave a job a runner is run
-# again, once.
+# again: up to three times, waiting longer before each.
 #
 # WHY. On 2026-12-04 three runs on main went red without a line of the app
 # being at fault: CI's contract-swift (under a minute when it runs) and the
@@ -11,8 +11,19 @@
 # opens an issue for it. Twice that day a red run was cleared by hand with
 # `gh run rerun --failed`; this does the same thing, the same way.
 #
-# WHAT IT RE-RUNS. Only a first attempt, and only when EVERY job that did
-# not succeed carries that annotation. A run with one real failure in it is
+# ONCE WAS NOT ENOUGH. On 22 December 2026 the methods sync's pull request
+# (#174) lost its iOS simulator job to the same shortage twice, forty minutes
+# apart: the one re-run was spent, nothing tried again, Bot merge (which
+# wakes only for a green run) never looked at it, and it sat red with nobody
+# told. A shortage lasts an hour or two, so: a second attempt at once, a
+# third after ten minutes, a fourth after twenty — each has also sat its
+# fifteen minutes in the queue. Past that the status board in
+# mihrab-methods-data takes over (it runs a starved check of the
+# automation's pull requests again every few hours, and raises an issue for
+# one that stays red).
+#
+# WHAT IT RE-RUNS. Only when EVERY job that did not succeed in the attempt
+# that just ended carries that annotation. A run with one real failure in it is
 # left exactly as it is, starved jobs included: re-running around a real
 # failure would only bury it under a second attempt.
 name: Runner retry
@@ -29,11 +40,11 @@ permissions:
 jobs:
   retry:
     if: >-
-      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.run_attempt <= 3 &&
       (github.event.workflow_run.conclusion == 'failure' ||
        github.event.workflow_run.conclusion == 'cancelled')
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - name: Re-run the jobs that never got a runner
         env:
@@ -41,9 +52,10 @@ jobs:
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
           NAME: ${{ github.event.workflow_run.name }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
-          bad=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/1/jobs" --paginate \
+          bad=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" --paginate \
             --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != null) | .id')
           if [ -z "$bad" ]; then
             echo "$NAME #$RUN: no job failed (cancelled as a whole, e.g. by a newer push) — nothing to do."
@@ -56,5 +68,9 @@ jobs:
               exit 0
             fi
           done
-          echo "$NAME #$RUN: every failed job never got a runner — running them again."
+          wait=$(( (ATTEMPT - 1) * 600 ))
+          echo "$NAME #$RUN, attempt $ATTEMPT: every failed job never got a runner — running them again${wait:+ in $((wait / 60)) min}."
+          sleep "$wait"
+          # a newer push, or a person, may have started it again meanwhile
+          [ "$(gh api "repos/$REPO/actions/runs/$RUN" --jq '"\(.run_attempt) \(.status)"')" = "$ATTEMPT completed" ] || { echo 'Already running again: left.'; exit 0; }
           gh run rerun "$RUN" --failed -R "$REPO"

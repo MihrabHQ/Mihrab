@@ -213,6 +213,13 @@ weaken the test.
   run daily in the maintainer's private monitoring repository, which also
   keeps the status board for every job in this repository and in
   mihrab-methods. A failing or stalled job opens an assigned issue there.
+- A pull request a workflow opens and merges by itself (`methods-sync`,
+  `accuracy-figures`, Dependabot's actions; `bot-merge.yml`) is watched by
+  that board too. A job on one that never got a runner is run again
+  (`runner-retry.yml`, three times; then the board, every few hours); a
+  check that really fails, or a pull request green and unmerged for a day,
+  opens an issue there. A new branch of that kind is added to
+  `pullRequests` in the board's `ops/watch.json`: say so, for the maintainer.
 - A new scheduled workflow here must be added to that board: say so in the
   PR, for the maintainer to do.
 - Every job of a scheduled workflow begins `if: github.repository ==
