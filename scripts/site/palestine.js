@@ -285,7 +285,10 @@ function page(code, { ORIGIN, CSS_V, picker, hreflang }) {
   const p = list => list.map(s => `    <p>${r(s)}</p>`).join('\n');
   const nums = (list, cls = '') => `    <dl class="pal-nums${cls}">\n${list.map(([n, s]) => `      <div><dt>${esc(n)}</dt><dd>${r(s)}</dd></div>`).join('\n')}\n    </dl>`;
   const head = (eye, h, id) => `    <p class="eyebrow">${esc(eye)}</p>\n    <h2 id="${id}-h">${esc(h)}</h2>`;
-  const date = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${UPDATED}T12:00:00Z`)).replace(/\.$/, '');
+  // Hindi's comma comes and goes with the Node that builds the page: see
+  // `steady` in scripts/copy/figures.js.
+  const written = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${UPDATED}T12:00:00Z`)).replace(/\.$/, '');
+  const date = code === 'hi' ? written.replace(/,/g, '') : written;
   const stop = { zh: '。', hi: '।', bn: '।', ur: '۔' }[code] ?? '.';
   const upd = t.review ? `${t.upd}${code === 'zh' ? '：' : code === 'fr' ? '\u00a0: ' : ': '}` : `${t.upd} `;
   return `<!DOCTYPE html>
