@@ -300,7 +300,7 @@ describe('after a turn the page on show is drawn first', () => {
   });
   it('and neither cover comes off while the page is settling', () => {
     expect(source).toContain('const settling = headerDue || geometryKey(live) !== geometryKey(settled);');
-    expect(source).toMatch(/!veil\.pending\(\) \|\| !geometry \|\| settling/);
+    expect(source).toContain('ready: geometry != null && !settling');
   });
   it('Android starts the fade after the frames that draw the page', () => {
     const kt = read('android/app/src/main/java/com/prayer_times/RotationCover.kt');

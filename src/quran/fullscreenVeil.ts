@@ -19,13 +19,15 @@
  *
  * The screen that owns `isFullscreen` owns the veil too, so every way in
  * and out — a tap on the page, the ✕, the header's ⛶, the back button —
- * goes through it. The phone reader draws it (it is the page's colour, so
- * it has to be inside the page) and lifts it when its geometry settles;
- * a timer here lifts it regardless, so the page always comes back.
+ * goes through it. The reader draws it (it is the page's colour, so
+ * it has to be inside the page) and lifts it when its geometry settles
+ * and its lines have their ink (`useVeilLift`); a timer here lifts it
+ * regardless, so the page always comes back.
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Animated } from 'react-native';
 import { useConst } from '../hooks/useConst';
+import { whenPageInked } from './native/pageInk';
 
 /** In is short (the tap should feel answered); out is where the ease shows. */
 export const VEIL_IN_MS = 90;
@@ -34,6 +36,8 @@ export const VEIL_OUT_MS = 220;
 export const VEIL_SETTLE_MS = 32;
 /** The promise that the page always comes back. */
 export const VEIL_MAX_MS = 900;
+/** Past the end of a fade: the platform starts one a frame or two late. */
+export const AFTER_FADE_MS = 80;
 
 export type FullscreenVeil = {
   /** 0 = page visible, 1 = veiled. Drive an Animated.View's opacity. */
@@ -94,4 +98,39 @@ export function useFullscreenVeil(setFullscreen: (next: boolean | ((f: boolean) 
     [opacity, lift],
   );
   return { veil, request };
+}
+
+/**
+ * The reader's half: takes the veil off a page that is `ready`, at the size
+ * it will keep, once its lines are painted. `layout` names that size, so a
+ * page that changes again starts over. `onLifted` is when the fade is over,
+ * for what was put off so as not to land in its frames.
+ */
+export function useVeilLift({
+  veil,
+  ready,
+  layout,
+  onLifted,
+}: {
+  veil: FullscreenVeil | undefined;
+  ready: boolean;
+  layout: string;
+  onLifted: () => void;
+}): void {
+  useEffect(() => {
+    if (!veil || !veil.pending() || !ready) return undefined;
+    let after: ReturnType<typeof setTimeout> | null = null;
+    let cancelInk: (() => void) | null = null;
+    const id = setTimeout(() => {
+      cancelInk = whenPageInked(() => {
+        veil.lift();
+        after = setTimeout(onLifted, VEIL_OUT_MS + AFTER_FADE_MS);
+      });
+    }, VEIL_SETTLE_MS);
+    return () => {
+      clearTimeout(id);
+      cancelInk?.();
+      if (after) clearTimeout(after);
+    };
+  }, [veil, ready, layout, onLifted]);
 }

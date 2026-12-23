@@ -51,7 +51,8 @@
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Animated } from 'react-native';
-import { VEIL_OUT_MS, VEIL_SETTLE_MS } from './fullscreenVeil';
+import { AFTER_FADE_MS, VEIL_OUT_MS, VEIL_SETTLE_MS } from './fullscreenVeil';
+import { whenPageInked } from './native/pageInk';
 import {
   armRotationCover,
   disarmRotationCover,
@@ -63,9 +64,6 @@ import { useKeepLatest } from '../hooks/useLatest';
 
 /** The longest a cover waits for a reader that fits but is still settling. */
 export const SETTLING_MAX_MS = 700;
-
-/** Past the end of the fade: the platform starts it a frame or two late. */
-const AFTER_FADE_MS = 80;
 
 export type RotationFadeInput = {
   /** The reader's own cover is up: its geometry does not fit the window. */
@@ -150,7 +148,8 @@ export function useRotationFade({
     // The geometry fits again: one or two frames for the page to draw at
     // it, then the fade. Re-covered in the meantime (a second turn, a
     // window still being dragged) and the timer goes with the effect.
-    const id = setTimeout(() => {
+    let cancelInk: (() => void) | null = null;
+    const lift = () => {
       owed.current = false;
       // A no-op when the platform raised nothing.
       liftRotationCover(VEIL_OUT_MS);
@@ -163,8 +162,17 @@ export function useRotationFade({
           useNativeDriver: true,
         }).start();
       }
-    }, settling ? SETTLING_MAX_MS : VEIL_SETTLE_MS);
-    return () => clearTimeout(id);
+    };
+    const id = setTimeout(
+      () => {
+        cancelInk = whenPageInked(lift);
+      },
+      settling ? SETTLING_MAX_MS : VEIL_SETTLE_MS,
+    );
+    return () => {
+      clearTimeout(id);
+      cancelInk?.();
+    };
   }, [covered, settling, landscape, opacity]);
 
   return opacity;

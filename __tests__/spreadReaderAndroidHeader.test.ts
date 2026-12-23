@@ -17,7 +17,7 @@ it('the Android muṣḥaf header is transparent', () => {
 
 it('the spread reader pads below the header on every platform', () => {
   const spread = read('src/quran/MushafSpreadReader.tsx');
-  expect(spread).toMatch(/const navPad = !isFullscreen && !props\.chromeCleared \? headerHeight : 0;/);
+  expect(spread).toMatch(/const windowed = !isFullscreen && !props\.chromeCleared;[\s\S]*?const navPad = windowed \? headerHeight \|\| lastHeader : 0;/);
   expect(spread).not.toMatch(/Platform\.OS === 'ios' && !props\.chromeCleared/);
 });
 

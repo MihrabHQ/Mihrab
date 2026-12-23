@@ -293,6 +293,8 @@ class MushafLineView(context: Context) : View(context) {
     val h = height + margin * 2
     // On the screen now, or a neighbour page mounted for the next swipe?
     val onScreen = isShown && getGlobalVisibleRect(visibleProbe)
+    val awaited = firstInk && onScreen
+    if (awaited) inkDue += 1
     PAINTERS.execute(PaintJob(onScreen) {
       val painted = try {
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -314,6 +316,7 @@ class MushafLineView(context: Context) : View(context) {
       // `post` keeps the runnable for an attach that may never come — the
       // bitmap with it, and the page's reveal would wait on this line.
       MAIN.post {
+        if (awaited) inkDue -= 1
         joined?.done()
         if (painted == null) {
           // Free the slot, or this line would draw itself directly on every
@@ -376,6 +379,33 @@ class MushafLineView(context: Context) : View(context) {
      * four. The UI thread still never paints a line.
      */
     private val MAIN = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Lines on the screen with nothing to show yet, being painted. Main thread only. */
+    private var inkDue = 0
+
+    /**
+     * Calls [then] once the lines on the screen have their ink, for whoever
+     * holds a cover over the page. JavaScript knows when a page has been laid
+     * out, not when its lines are painted: a cover taken off at the first
+     * came off an empty page, and the lines arrived in the middle of its fade.
+     *
+     * The first two frames are the page's own: its lines ask to be painted in
+     * the draw that follows the layout. After that, the first frame with none
+     * outstanding — or `INK_WAIT_MS`, past which a line draws itself.
+     * Main thread.
+     */
+    fun whenInked(then: () -> Unit) {
+      val since = android.os.SystemClock.uptimeMillis()
+      val frames = android.view.Choreographer.getInstance()
+      var seen = 0
+      frames.postFrameCallback(object : android.view.Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+          seen += 1
+          val waited = android.os.SystemClock.uptimeMillis() - since
+          if ((seen > 2 && inkDue <= 0) || waited >= INK_WAIT_MS) then() else frames.postFrameCallback(this)
+        }
+      })
+    }
 
     /**
      * A PAGE APPEARS WHOLE.

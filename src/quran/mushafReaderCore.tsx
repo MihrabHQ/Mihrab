@@ -109,10 +109,9 @@ export type MushafReaderProps = {
   /** Single tap on the page toggles fullscreen — no exit button. */
   onToggleFullscreen: () => void;
   /**
-   * The fullscreen veil the screen raises before it toggles — the phone
-   * reader draws it over the page and lifts it once its layout has
-   * settled. See `fullscreenVeil.ts`. Optional: the spread reader and
-   * the tests do without.
+   * The fullscreen veil the screen raises before it toggles — the reader
+   * draws it over the page and lifts it once its layout has settled. See
+   * `fullscreenVeil.ts`. Optional: the tests do without.
    */
   veil?: FullscreenVeil;
   /** Increment to open the unified sheet scrolled to the recitation

@@ -195,6 +195,19 @@ function read(): { buttons: boolean | undefined; barHeight: number } {
   return { buttons: isButtonNavigation(), barHeight: buttonNavigationHeight() };
 }
 
+/**
+ * Whether a full screen here has a bar of BUTTONS to put away: back, home and
+ * recents. Not under gestures, whose handle is a hairline over the page and
+ * whose edge swipes would each need a second go with it hidden.
+ *
+ * Android's own way back applies: a swipe from the edge shows the buttons
+ * over the page for a moment. What hides them is the screen's own option
+ * (`navigationBarHidden`), so they are back the moment another is in front.
+ */
+export function useHasNavigationButtons(): boolean {
+  return useButtonNavigation().buttons === true;
+}
+
 export function useTabBarBottom(): number {
   const { buttons, barHeight } = useButtonNavigation();
   return tabBarBottomFor(useSafeAreaInsets().bottom, buttons, barHeight);

@@ -84,7 +84,7 @@ describe('Android: a page’s lines', () => {
     expect(draw).toMatch(/val left = INK_WAIT_MS - \(android\.os\.SystemClock\.uptimeMillis\(\) - r\.since\)\s*if \(r\.pending > 0 && left > 0\) \{\s*postInvalidateDelayed\(left \+ 1\)\s*return/);
     // Counted out exactly once per job, on the main looper — not `post`,
     // which a view that has left the window never runs.
-    expect(view).toMatch(/MAIN\.post \{\s*joined\?\.done\(\)/);
+    expect(view).toMatch(/MAIN\.post \{\s*if \(awaited\) inkDue -= 1\s*joined\?\.done\(\)/);
     expect(view).not.toMatch(/\n\s+post \{/);
     // A view that leaves stops waiting.
     const detach = view.slice(view.indexOf('override fun onDetachedFromWindow'), view.indexOf('override fun onDraw'));

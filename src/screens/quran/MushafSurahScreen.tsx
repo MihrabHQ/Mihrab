@@ -70,6 +70,7 @@ import { isRtlLanguage } from '../../i18n/layoutDirection';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVerticalBar } from '../../native/VerticalBar';
 import { VERTICAL_BAR_TITLE_H } from '../../quran/phonePageGeometry';
+import { useHasNavigationButtons } from '../../navigation/tabBarInset';
 
 const isIOS = Platform.OS === 'ios';
 
@@ -164,6 +165,8 @@ export function MushafSurahScreen({
   // Follows the screen: a foldable is a phone folded and large unfolded.
   const deviceClass = useDeviceClass();
   const insets = useSafeAreaInsets();
+  /** Android's back, home and recents, which full screen puts away. */
+  const navButtons = useHasNavigationButtons();
   const columnChrome = vbar != null && deviceClass === 'phone' && !isFullscreen;
   /**
    * Every way in and out of fullscreen goes through the veil — see
@@ -497,6 +500,9 @@ export function MushafSurahScreen({
     if (isFullscreen) {
       navigation.setOptions({
         headerShown: false,
+        // Back, home and recents go with the rest: the status bar was hidden
+        // and they stayed, a strip of the page theirs in full screen.
+        ...(navButtons ? { navigationBarHidden: true } : null),
         gestureEnabled,
         // 'default', not 'all'. react-native-screens maps 'all' to Android's
         // SCREEN_ORIENTATION_FULL_SENSOR, which includes UPSIDE-DOWN
@@ -565,6 +571,7 @@ export function MushafSurahScreen({
     navigation.setOptions({
       // Beside a vertical bar the screen draws its own title and column.
       headerShown: !columnChrome,
+      ...(navButtons ? { navigationBarHidden: false } : null),
       gestureEnabled,
       // The mushaf rotates with the device whether or not the chrome is
       // hidden — the phone reader has a landscape layout of its own (a 1.6×
@@ -754,6 +761,7 @@ export function MushafSurahScreen({
     // Urdu is an RTL language this app ships in.
     i18n.language,
     isFullscreen,
+    navButtons,
     readerTitle,
     pageProgress,
     markPage,
@@ -786,7 +794,7 @@ export function MushafSurahScreen({
 
   useEffect(() => {
     return () => {
-      navigation.setOptions({ headerShown: true, orientation: 'portrait' });
+      navigation.setOptions({ headerShown: true, orientation: 'portrait', navigationBarHidden: false });
     };
   }, [navigation]);
 

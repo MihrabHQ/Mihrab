@@ -61,7 +61,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useIsActive } from '../hooks/useIsActive';
 import { finishKhatmahPortion } from './khatmahActions';
-import { VEIL_MAX_MS, VEIL_SETTLE_MS } from './fullscreenVeil';
+import { useVeilLift, VEIL_MAX_MS } from './fullscreenVeil';
 import { useRotationFade } from './rotationFade';
 import MushafTextPageSurface, {
   mushafPageColumnHeight,
@@ -108,6 +108,7 @@ import { useScrubberChrome } from './useScrubberChrome';
 import {
   FULLSCREEN_FOOTER_GAP,
   FULLSCREEN_HEADER,
+  fullscreenFootRoom,
   PAGE_FOOTER_GAP,
   FOOTER_RESERVE,
   PAGE_TOP_GAP,
@@ -129,7 +130,9 @@ import {
   classifySideCutout,
   classifyTopCutout,
   useDisplayCutout,
+  useRoundedCorners,
 } from '../native/DisplayCutout';
+import { useFootRoom } from './useFootRoom';
 import { useVerticalBar } from '../native/VerticalBar';
 import { LIST_LAID_OUT_LTR } from '../utils/listLayout';
 
@@ -659,6 +662,14 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
         insets.top / 2 - PAGE_HEADER_CONTENT_H / 2 - PAGE_HEADER_PAD_TOP,
       )
     : 0;
+  const corners = useRoundedCorners();
+  const footRoom = useFootRoom({
+    isFullscreen,
+    landscape,
+    // On its side the page scrolls under the corners.
+    bare: landscape ? 0 : fullscreenFootRoom(Math.max(corners.bottomLeft, corners.bottomRight)),
+  });
+
   // What sits above the page inside each item — and therefore what the
   // geometry has to take off the viewport.
   const navPad = chromePad + islandPad;
@@ -750,9 +761,6 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * hides the pager entirely, until the two agree again.
    */
   const geometry = phoneGeometryFits(settled, pageWidth) ? settled : null;
-  // The fullscreen veil (see `fullscreenVeil.ts`): the new layout has
-  // settled and the page has been asked to draw at it — one more frame
-  // for that draw, and the veil can go.
   const geometrySig = geometryKey(geometry);
   /**
    * A size the page is drawn from is still on its way: the box it is laid
@@ -760,11 +768,6 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
    * Neither cover comes off a page that is about to change again.
    */
   const settling = headerDue || geometryKey(live) !== geometryKey(settled);
-  useEffect(() => {
-    if (!veil || !veil.pending() || !geometry || settling) return undefined;
-    const id = setTimeout(veil.lift, VEIL_SETTLE_MS);
-    return () => clearTimeout(id);
-  }, [geometrySig, geometry, settling, veil]);
 
   const data = useMemo(
     () => Array.from({ length: totalPages }, (_, i) => i + 1),
@@ -984,25 +987,29 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   // once the geometry fits again the page fades back in rather than
   // cutting in — see `rotationFade.ts`.
   /**
-   * AFTER A TURN, THE PAGE ON SHOW FIRST. Every page the pager keeps is laid
-   * out again at the new size, four of them out of sight, and putting one on
+   * AFTER A TURN, OR FULL SCREEN, THE PAGE ON SHOW FIRST. Every page the
+   * pager keeps is laid out again at the new size, four of them out of sight, and putting one on
    * screen takes the main thread tens of milliseconds: all five landed in
    * the frames the cover was coming off in. So the page on show is drawn
    * alone, the two beside it once the cover has gone, and the rest after
    * them — or all at once for a finger, which is about to need one.
    */
-  const [drawn, setDrawn] = useState({ landscape, reach: PAGES_EITHER_SIDE });
-  const reach = drawn.landscape === landscape ? drawn.reach : 0;
-  const drawTo = useCallback((to: number) => setDrawn({ landscape, reach: to }), [landscape]);
+  const shape = `${landscape ? 'side' : 'upright'}:${isFullscreen ? 'full' : 'bars'}`;
+  const [drawn, setDrawn] = useState({ shape, reach: PAGES_EITHER_SIDE });
+  const reach = drawn.shape === shape ? drawn.reach : 0;
+  const drawTo = useCallback((to: number) => setDrawn({ shape, reach: to }), [shape]);
   const drawAll = useCallback(() => drawTo(PAGES_EITHER_SIDE), [drawTo]);
   useEffect(() => {
     if (reach >= PAGES_EITHER_SIDE) return undefined;
     // The first step is the cover's to say (`onUncovered`); this one is only
-    // there so that no turn can leave the neighbours undrawn.
+    // there so that neither can leave the neighbours undrawn.
     const id = setTimeout(drawAll, reach === 0 ? VEIL_MAX_MS * 2 : NEXT_PAGES_MS);
     return () => clearTimeout(id);
   }, [reach, drawAll]);
   const drawBeside = useCallback(() => drawTo(1), [drawTo]);
+  // The fullscreen veil (see `fullscreenVeil.ts`): the new layout has
+  // settled and its lines are painted, and the veil can go.
+  useVeilLift({ veil, ready: geometry != null && !settling, layout: geometrySig, onLifted: drawBeside });
   const rotationFade = useRotationFade({
     covered: geometry == null,
     settling,
@@ -1094,7 +1101,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           paddingRight: padRight, // rtl-safe: the vertical bar is on a physical side
           // Not beside a vertical bar: the column takes the bottom corner,
           // and the inset there left a band of nothing under the scrubber.
-          paddingBottom: vbar ? 0 : insets.bottom,
+          paddingBottom: vbar ? 0 : footRoom,
         },
       ]}>
       {/* The status bar's glyphs follow the PAGE, like the header's title:
@@ -1261,7 +1268,7 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
           bar lay over the last lines of a page that could not be scrolled
           clear of it. The container's own bottom inset is already under it. */}
       {reciteBarRoom > 0 ? (
-        <View style={{ height: Math.max(0, reciteBarRoom - (vbar ? 0 : insets.bottom)) }} />
+        <View style={{ height: Math.max(0, reciteBarRoom - (vbar ? 0 : footRoom)) }} />
       ) : null}
       {!railYieldsToPlayer && !isFullscreen && reciteBarRoom === 0 ? (
         <MushafPageScrubber

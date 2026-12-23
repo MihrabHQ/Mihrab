@@ -37,6 +37,7 @@ import { NativeModules, Platform } from 'react-native';
 export const ANDROID_ONLY: Record<string, readonly string[]> = {
   SystemClock: ['readNetworkCountryIso', 'readTimeZone'],
   SyncFolder: ['saveFile'],
+  MushafFont: ['whenPageInked'],
   CustomAdhan: ['pickSystemSound', 'pickSystemSoundFor', 'ensureAlarmChannel', 'deleteChannel'],
   CompassModule: ['sensorsAccess', 'hasSystemCompass', 'openSystemCompass'],
   PrayerWidget: [

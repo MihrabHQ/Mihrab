@@ -270,7 +270,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
     // And a page is laid out only against a geometry that belongs to the
     // list on screen — never one from before a rotation.
     expect(spread).toMatch(/spreadGeometryFits\(geometry, pageWidth, paired\)/);
-    expect(spread).toMatch(/fit=\{availH != null \? spreadColumn\(availH, colW, side !== 'single'\) : null\}/);
+    expect(spread).toMatch(/fit=\{draw && availH != null \? spreadColumn\(availH, colW, side !== 'single'\) : null\}/);
   });
 
   it.each(['MushafSpreadReader.tsx', 'MushafPhoneReader.tsx'])(

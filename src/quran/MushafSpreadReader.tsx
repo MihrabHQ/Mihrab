@@ -42,7 +42,9 @@ import { useHeaderHeight } from '@react-navigation/elements';
 import { useTranslation } from 'react-i18next';
 import { useIsActive } from '../hooks/useIsActive';
 import { finishKhatmahPortion } from './khatmahActions';
+import { useVeilLift, VEIL_MAX_MS } from './fullscreenVeil';
 import { useRotationFade } from './rotationFade';
+import { useFootRoom } from './useFootRoom';
 import MushafTextPageSurface from './MushafTextPageSurface';
 import type { AyahRef } from './MushafTextPage';
 import type { WordInk } from './ayahMarks';
@@ -81,6 +83,7 @@ import {
   spreadColumn,
   spreadGeometry,
   spreadGeometryFits,
+  spreadGeometryKey,
   spreadPageWidth,
   useSettledSpreadGeometry,
 } from './spreadPageGeometry';
@@ -282,7 +285,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   // cannot see change — volumeKeysAvailable() (Dimensions.get)
   // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
   'use no memo';
-  const { isFullscreen, onToggleFullscreen } = props;
+  const { isFullscreen, onToggleFullscreen, veil } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -340,6 +343,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
    * item width that is not zero or the pager opens on page one. A frame
    * at the window's guess, then the truth.
    */
+  const footRoom = useFootRoom({ isFullscreen, landscape: width > height, bare: 0 });
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [list, setList] = useState({ w: 0, h: 0 });
   const boxW = box.w || Math.max(0, width - sideInset * 2);
@@ -381,19 +385,29 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   // This was iOS-only after the Android header went transparent: on an
   // Android tablet in landscape the spread and the index sidebar started
   // under the bar, the surah frame and the search field cut off at the top.
-  const navPad = !isFullscreen && !props.chromeCleared ? headerHeight : 0;
+  //
+  // Coming out of fullscreen the header is some frames behind, and its height
+  // is 0 until then: the height it had is the height it will have, and the
+  // pages are laid out for it at once (as on the phone).
+  const windowed = !isFullscreen && !props.chromeCleared;
+  const [lastHeader, setLastHeader] = useState(0);
+  if (headerHeight > 0 && headerHeight !== lastHeader) setLastHeader(headerHeight);
+  const headerDue = windowed && headerHeight === 0 && lastHeader > 0;
+  const navPad = windowed ? headerHeight || lastHeader : 0;
 
   // Every input that decides a page's size, folded into one value and
   // published once it has stopped moving — see spreadPageGeometry.ts.
-  const geometry = useSettledSpreadGeometry(
-    spreadGeometry({
-      listW: list.w,
-      listH: list.h,
-      boxW: box.w,
-      boxH: box.h,
-      navPad,
-    }),
-  );
+  const live = spreadGeometry({
+    listW: list.w,
+    listH: list.h,
+    boxW: box.w,
+    boxH: box.h,
+    navPad,
+  });
+  const geometry = useSettledSpreadGeometry(live);
+  const geometrySig = spreadGeometryKey(geometry);
+  /** A size is still on its way: neither cover comes off yet. */
+  const settling = headerDue || spreadGeometryKey(live) !== geometrySig;
   // A settled geometry from before a rotation names the old width and the
   // old pairing; the new items must not lay their pages out against it.
   const availH = spreadGeometryFits(geometry, pageWidth, paired)
@@ -525,14 +539,36 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   const uiActive = useIsActive();
   // A recitation by ear is drawn and followed where one played aloud is.
   const playingRef = uiActive ? (core.recitingAt ?? playback.active) : null;
+  /**
+   * THE SPREAD ON SHOW FIRST, as on the phone (MushafPhoneReader). Full
+   * screen and a turn lay every page out again, and three spreads are six:
+   * the reader sat on an empty page until the four out of sight were drawn
+   * too. They follow once the cover has gone, or at once for a finger.
+   */
+  const shape = `${paired ? 'side' : 'upright'}:${isFullscreen ? 'full' : 'bars'}`;
+  const [drawnShape, setDrawnShape] = useState(shape);
+  const allDrawn = drawnShape === shape;
+  const drawAll = useCallback(() => setDrawnShape(shape), [shape]);
+  useEffect(() => {
+    if (allDrawn) return undefined;
+    // The cover says when (`onUncovered`, and the veil below); this is only
+    // there so that neither can leave the neighbours undrawn.
+    const id = setTimeout(drawAll, VEIL_MAX_MS * 2);
+    return () => clearTimeout(id);
+  }, [allDrawn, drawAll]);
+  const drawnAround = allDrawn ? null : indexForPage(currentPage);
+  // The fullscreen veil: off once the pages are at the size they will keep.
+  useVeilLift({ veil, ready: availH != null && !settling, layout: geometrySig, onLifted: drawAll });
   // A turn of the iPad: the platform covers the window at the turn, and
   // once the geometry fits again the pages fade back in — see
   // `rotationFade.ts`. (A Mac window being resized gets the React sheet.)
   const rotationFade = useRotationFade({
     covered: availH == null,
+    settling,
     landscape: width > height,
     color: pageBg,
     active: uiActive,
+    onUncovered: drawAll,
   });
 
   /** One page column, or an empty one for the blank half of a spread. */
@@ -542,6 +578,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       colW: number,
       chrome: 'both' | 'label' | 'pill' | 'none',
       side: 'left' | 'right' | 'single' = 'single',
+      draw = true,
     ) => {
       if (page == null || page < 1 || page > totalPages) {
         return <View style={{ width: colW }} />;
@@ -552,7 +589,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           colW={colW}
           chrome={chrome}
           side={side}
-          fit={availH != null ? spreadColumn(availH, colW, side !== 'single') : null}
+          fit={draw && availH != null ? spreadColumn(availH, colW, side !== 'single') : null}
           navPad={navPad}
           isFullscreen={isFullscreen}
           tone={tone}
@@ -602,11 +639,12 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
 
   const renderItem = useCallback(
     ({ item: index }: { item: number }) => {
+      const draw = drawnAround == null || index === drawnAround;
       if (!paired) {
         // Portrait: one centred page fills the item.
         return (
           <View style={[styles.item, { width: pageWidth, backgroundColor: pageBg }]}>
-            {renderColumn(index + 1, pageWidth, 'label')}
+            {renderColumn(index + 1, pageWidth, 'label', 'single', draw)}
           </View>
         );
       }
@@ -623,8 +661,8 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
             styles.spreadRow,
             { width: pageWidth, backgroundColor: pageBg },
           ]}>
-          {renderColumn(spread.left, pageWidth / 2, 'none', 'left')}
-          {renderColumn(spread.right, pageWidth / 2, 'label', 'right')}
+          {renderColumn(spread.left, pageWidth / 2, 'none', 'left', draw)}
+          {renderColumn(spread.right, pageWidth / 2, 'label', 'right', draw)}
           {/* The gutter's own line. A printed muṣḥaf has a fold here and
               the eye uses it: without one, two pages of the same text at
               the same size read as a single wide column. Hairline and
@@ -636,7 +674,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
         </View>
       );
     },
-    [ornament, pageBg, pageWidth, paired, renderColumn, totalPages],
+    [drawnAround, ornament, pageBg, pageWidth, paired, renderColumn, totalPages],
   );
 
   // Pointer environments (iPad trackpad, Catalyst, the Windows/Linux
@@ -657,7 +695,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           // system navigation bar below. The container is the page colour,
           // so this clears the obstruction without opening a seam.
           paddingHorizontal: sideInset,
-          paddingBottom: insets.bottom,
+          paddingBottom: footRoom,
         },
       ]}>
       {/* The status bar's glyphs follow the PAGE, like the header's title:
@@ -702,6 +740,10 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
           const { width: w, height: h } = e.nativeEvent.layout;
           setList(prev => (prev.w === w && prev.h === h ? prev : { w, h }));
         }}
+        // A finger down may be a swipe: the spread beside this one is drawn.
+        // Always a handler: a view that gains or loses one is made or
+        // unmade natively, and every page under it goes blank on the way.
+        onTouchStart={drawAll}
         {...(swipe?.panHandlers ?? {})}>
         <Animated.View style={[styles.lean, swipe?.leanStyle]}>
         <FlatList
@@ -837,6 +879,18 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
       ) : null}
       </View>
       </View>
+
+      {/* The fullscreen veil, over the sidebar and the rail too: they go with
+          the chrome — see `fullscreenVeil.ts`. */}
+      {veil ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: pageBg, opacity: veil.opacity },
+          ]}
+        />
+      ) : null}
 
       {/* The word reader's chip: the held word's meaning, a tap from its card. */}
       <WordReaderChip riwayah={core.riwayah} hidden={core.sheetVisible} onOpen={core.openSelection} />

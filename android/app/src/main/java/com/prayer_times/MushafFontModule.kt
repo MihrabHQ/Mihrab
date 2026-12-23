@@ -3,6 +3,7 @@ package com.prayer_times
 import android.graphics.Typeface
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.UiThreadUtil
 import com.prayer_times.specs.NativeMushafFontSpec
 import com.facebook.react.views.text.ReactFontManager
 import java.io.File
@@ -55,6 +56,11 @@ class MushafFontModule(reactContext: ReactApplicationContext) :
     } catch (e: Exception) {
       promise.reject("font_register_failed", e.message, e)
     }
+  }
+
+  /** Resolves when the lines on the screen have their ink — [MushafLineView.whenInked]. */
+  override fun whenPageInked(promise: Promise) {
+    UiThreadUtil.runOnUiThread { MushafLineView.whenInked { promise.resolve(true) } }
   }
 
   /** True when the platform can parse the file — used to detect a bad download. */

@@ -9,6 +9,8 @@ import { TurboModuleRegistry } from 'react-native';
 export interface Spec extends TurboModule {
   registerFont(family: string, path: string): Promise<boolean>;
   isValidFont(path: string): Promise<boolean>;
+  /** Android: the muṣḥaf's lines are painted by a worker — see `src/quran/native/pageInk.ts`. */
+  whenPageInked?: () => Promise<boolean>;
 }
 
 export default TurboModuleRegistry.get<Spec>('MushafFont');

@@ -42,6 +42,7 @@
  * that anyway.
  */
 import { useEffect, useState } from 'react';
+import { cornerInsetAt } from '../native/DisplayCutout';
 
 /**
  * Breathing room either side of the page inside its column.
@@ -129,6 +130,25 @@ export const PAGE_FOOTER_GAP = 8;
  */
 export const FULLSCREEN_HEADER = 50;
 export const FULLSCREEN_FOOTER_GAP = 4;
+
+/** A gesture phone's strip: the most a page gives up for the corners. */
+const FOOT_ROOM_MAX = 24;
+/** What a page upright keeps clear of its sides, at the least. */
+const PAGE_SIDE_ROOM = 4;
+
+/**
+ * The room under a page in full screen where nothing of the system's is left
+ * at the foot (a phone's navigation buttons, put away): what the display's
+ * rounded corners would take off the ends of the last line, and off the frame
+ * of the two opening pages. None on a square display. Pure.
+ *
+ * A corner is as deep at a distance from the side as it is wide at that
+ * distance from the foot, so the one is asked for the other.
+ */
+export function fullscreenFootRoom(cornerRadius: number): number {
+  const curve = cornerInsetAt(cornerRadius, PAGE_SIDE_ROOM);
+  return Math.min(FOOT_ROOM_MAX, Math.max(0, Math.ceil(curve) - FULLSCREEN_FOOTER_GAP));
+}
 
 /**
  * The title row above the page beside an iPhone's vertical bar. The
