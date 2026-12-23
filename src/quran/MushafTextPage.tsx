@@ -168,6 +168,11 @@ export type MushafTextPageProps = {
    * press then belongs to it, not to `onWordLongPress`.
    */
   wordReader?: boolean;
+  /**
+   * Leave the page's own surah header out: an opening plate has the name in
+   * its arch (`mushafOpeningPlate`), and hands this page the rows under it.
+   */
+  headless?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -196,6 +201,7 @@ function MushafTextPage({
   onWordPress,
   onWordLongPress,
   wordReader = false,
+  headless = false,
   style,
 }: MushafTextPageProps) {
   const layout = useMemo(() => getPageLayout(page), [page]);
@@ -271,7 +277,7 @@ function MushafTextPage({
 
   const lines = (
     <View style={[{ width }, style]} pointerEvents={inert ? 'none' : 'auto'}>
-      {layout.lines.map((line, index) => (
+      {layout.lines.map((line, index) => (headless && index === 0 ? null : (
         <LineView
           key={index}
           line={line}
@@ -286,14 +292,14 @@ function MushafTextPage({
           onPress={handlePress}
           onLongPress={handleLongPress}
         />
-      ))}
+      )))}
     </View>
   );
   if (!wordReader) return lines;
   return (
     <WordReaderSurface
       layout={layout}
-      geometry={{ width, fontSize, lineHeight, measureEm, framed }}>
+      geometry={{ width, fontSize, lineHeight, measureEm, framed, headless }}>
       {lines}
     </WordReaderSurface>
   );

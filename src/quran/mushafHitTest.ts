@@ -24,6 +24,11 @@ export type PageGeometry = {
   lineHeight: number;
   measureEm: number;
   framed: boolean;
+  /**
+   * The page's first line is not drawn with the rest: on an opening plate the
+   * surah's name stands in the arch, and the rows start with the line after.
+   */
+  headless?: boolean;
 };
 
 /**
@@ -37,9 +42,9 @@ export function wordAtPoint(
   y: number,
   geometry: PageGeometry,
 ): MushafWord | null {
-  const { width, fontSize, lineHeight, measureEm, framed } = geometry;
+  const { width, fontSize, lineHeight, measureEm, framed, headless } = geometry;
   if (lineHeight <= 0 || fontSize <= 0) return null;
-  const index = Math.floor(y / lineHeight);
+  const index = Math.floor(y / lineHeight) + (headless && y >= 0 ? 1 : 0);
   const line = layout.lines[index];
   if (!line || line.kind !== 'ayah') return null;
 

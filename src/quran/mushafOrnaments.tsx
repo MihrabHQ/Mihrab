@@ -33,7 +33,7 @@ import { MUSHAF_SURAHS } from './pages';
  * Eight-point star as a single closed path. `notch` is how deep it is cut:
  * 0.42 is the solid seal, 0.765 the khatim — two squares, one turned.
  */
-function starPath(cx: number, cy: number, r: number, notch = 0.42): string {
+export function starPath(cx: number, cy: number, r: number, notch = 0.42): string {
   const points: string[] = [];
   for (let i = 0; i < 16; i++) {
     // Alternating radii turn the 16 vertices into eight points and eight
@@ -51,14 +51,14 @@ function starPath(cx: number, cy: number, r: number, notch = 0.42): string {
 }
 
 /** A diamond (square on its point) — what stands between two medallions. */
-function diamondPath(cx: number, cy: number, r: number): string {
+export function diamondPath(cx: number, cy: number, r: number): string {
   return `M${cx.toFixed(2)},${(cy - r).toFixed(2)}L${(cx + r).toFixed(2)},${cy.toFixed(
     2,
   )}L${cx.toFixed(2)},${(cy + r).toFixed(2)}L${(cx - r).toFixed(2)},${cy.toFixed(2)}Z`;
 }
 
 /** The two squares of a khatim, by `starPath`'s notch. */
-const KHATIM = 0.765;
+export const KHATIM = 0.765;
 
 /**
  * The cartouche: straight above and below, closing at each end in an ogee.
@@ -401,7 +401,7 @@ export function surahNameLift(surah: number): number {
 const BAND_AIR_ABOVE = 0.25;
 
 /** A phrase of Amiri Quran with its INK centred on the row, never clipped. */
-function phraseStyle(size: number, lift: number, color: string) {
+export function phraseStyle(size: number, lift: number, color: string) {
   const line = Math.ceil(size * PHRASE_LINE_EM);
   return {
     fontFamily: FONTS.arabicQuran,

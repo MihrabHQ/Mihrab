@@ -106,10 +106,10 @@ import { riwayahById, type RiwayahId } from './riwayat';
 import { toneIsDark, type MushafTone } from './mushafTone';
 import { useScrubberChrome } from './useScrubberChrome';
 import {
-  FOOTER_GAP,
+  FULLSCREEN_FOOTER_GAP,
+  FULLSCREEN_HEADER,
   PAGE_FOOTER_GAP,
   FOOTER_RESERVE,
-  HEADER_RESERVE,
   PAGE_TOP_GAP,
   phoneGeometryFits,
   geometryKey,
@@ -300,7 +300,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
   const columnViewportH = geometry
     ? geometry.viewportH -
       (finish
-        ? FOOTER_RESERVE - (isFullscreen ? FOOTER_GAP : PAGE_FOOTER_GAP)
+        ? FOOTER_RESERVE - (isFullscreen ? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP)
         : 0)
     : 0;
   /**
@@ -478,6 +478,7 @@ const PhonePageItem = React.memo(function PhonePageItem({
               // Out of fullscreen only: that is where the blank above and
               // below the page was. Fullscreen keeps the fit it had.
               tight={!scrolls && !isFullscreen}
+              openingPlate={!scrolls}
               riwayah={riwayah}
               tone={tone}
               accentColor={accent}
@@ -722,8 +723,8 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
       height,
       sideInset,
       navPad,
-      headerReserve: isFullscreen ? HEADER_RESERVE : PAGE_TOP_GAP,
-      footerGap: isFullscreen ? FOOTER_GAP : PAGE_FOOTER_GAP,
+      headerReserve: isFullscreen ? FULLSCREEN_HEADER : PAGE_TOP_GAP,
+      footerGap: isFullscreen ? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP,
       listH,
       fillWidth: vbar != null,
     }),

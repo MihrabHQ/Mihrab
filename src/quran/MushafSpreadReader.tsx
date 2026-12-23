@@ -219,6 +219,8 @@ const SpreadColumn = React.memo(function SpreadColumn({
               page={page}
               width={fit.pageW}
               height={fit.pageH}
+              // One page upright or two facing, always whole: never scrolled.
+              openingPlate
               riwayah={riwayah}
               tone={tone}
               accentColor={accent}
@@ -249,21 +251,25 @@ const SpreadColumn = React.memo(function SpreadColumn({
           </Pressable>
         ) : null}
       </View>
-      <MushafPageFooter
-        page={page}
-        ornament={ornament}
-        onPress={locked ? () => undefined : onOpenJump}
-        finish={
-          finish
-            ? {
-                day: finish.day,
-                when: finish.when,
-                // Not behind the lock (#113) — see MushafPhoneReader.
-                onPress: finishKhatmahPortion,
-              }
-            : null
-        }
-      />
+      {/* Under its page, which stands nearer the gutter than the middle of its
+          half: the same margins as the page's own. */}
+      <View style={pad}>
+        <MushafPageFooter
+          page={page}
+          ornament={ornament}
+          onPress={locked ? () => undefined : onOpenJump}
+          finish={
+            finish
+              ? {
+                  day: finish.day,
+                  when: finish.when,
+                  // Not behind the lock (#113) — see MushafPhoneReader.
+                  onPress: finishKhatmahPortion,
+                }
+              : null
+          }
+        />
+      </View>
     </View>
   );
 });

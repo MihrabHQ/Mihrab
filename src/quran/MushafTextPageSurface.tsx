@@ -25,12 +25,14 @@ import MushafTextPage, {
   type AyahRef,
 } from './MushafTextPage';
 import MushafUnicodePage from './MushafUnicodePage';
+import { OpeningPlate, openingPlateGeometry, PLATE_TEXT_SHARE } from './mushafOpeningPlate';
 import { useWordReaderEnabled } from './audio/wordReader';
 import {
   MUSHAF_FONT_ASCENT_EM,
   MUSHAF_FONT_DESCENT_EM,
   MUSHAF_PAGE_INSET_EM,
   getPageLayout,
+  isFramedPage,
   lineInkPadding,
   pageBlockEm,
   pageMeasureEm,
@@ -68,6 +70,13 @@ export type MushafTextPageSurfaceProps = {
    * column scrolls (its clip would then cut the first line's marks).
    */
   tight?: boolean;
+  /**
+   * Set pages 1 and 2 on their opening plates (`mushafOpeningPlate`): the
+   * whole page stands in this box and nothing scrolls it — a page upright,
+   * or one of a spread. Off in every column that scrolls. Says nothing about
+   * the other 602.
+   */
+  openingPlate?: boolean;
   /** Which muṣḥaf. Absent means Hafs, which is what every reader meant
    *  before there was a second one. */
   riwayah?: RiwayahId;
@@ -180,8 +189,9 @@ export function mushafPageColors(
  *
  * Pages 1 and 2 keep the same margin. They stood in a double rule until
  * December 2026, which took twice the room at each side and outweighed the
- * surah's own band inside it: a box in a box. The band is their ornament
- * now, and the room is the text's.
+ * surah's own band inside it: a box in a box. On an opening plate the text
+ * is narrower than this by `PLATE_TEXT_SHARE`; where there is none (a page
+ * on its side) the band is their ornament, and the room is the text's.
  */
 export function pageInset(
   page: number,
@@ -389,6 +399,14 @@ export function fitLinesWithInk(
   };
 }
 
+/** Of the height under the arch, what a page of flowing text is fitted to. */
+const PLATE_FLOW_SHARE = 0.95;
+
+/** The plate this page stands on here, or null: see `openingPlate`. */
+function plateFor(page: number, width: number, height: number, wanted: boolean) {
+  return wanted && isFramedPage(page) ? openingPlateGeometry(width, height) : null;
+}
+
 /** The glyph pipeline: one downloaded font per page, exact printed lines. */
 function GlyphPageSurface({
   wordInk,
@@ -410,6 +428,7 @@ function GlyphPageSurface({
   onWordLongPress,
   prefetchRadius = 0,
   tight = false,
+  openingPlate = false,
 }: MushafTextPageSurfaceProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — getPageLayout() (glyphSet)
@@ -517,11 +536,14 @@ function GlyphPageSurface({
     tight ? pageEdgeInk(page, fontSet) : null,
   );
 
+  const plate = plateFor(page, width, height, openingPlate);
+
   const drawn = (
     <MushafTextPage
       page={page}
-      width={textWidth}
-      lineHeight={fit.lineHeight}
+      width={plate ? textWidth * PLATE_TEXT_SHARE : textWidth}
+      lineHeight={plate ? plate.pitch : fit.lineHeight}
+      headless={plate != null}
       fontFamily={family}
       colors={colors}
       selected={selected}
@@ -537,6 +559,14 @@ function GlyphPageSurface({
       wordReader={wordReader}
     />
   );
+
+  if (plate) {
+    return (
+      <OpeningPlate geometry={plate} surah={page} colors={colors} night={nightMode}>
+        {drawn}
+      </OpeningPlate>
+    );
+  }
 
   // The reserve is padding, not margin: it has to be INSIDE the page's box
   // so that whatever clips the page — the landscape column, always — clips
@@ -594,6 +624,7 @@ function UnicodePageSurface({
   onWordPress,
   onWordLongPress,
   tight = false,
+  openingPlate = false,
 }: MushafTextPageSurfaceProps) {
   const nightMode = toneIsDark(tone);
   const handlePress = React.useCallback(
@@ -651,14 +682,17 @@ function UnicodePageSurface({
 
   const inset = pageInset(page, width, null);
   const textWidth = width - inset * 2;
-  const textHeight = Math.max(120, height);
+  const plate = plateFor(page, width, height, openingPlate);
+  // Clear of the row at the foot: this text is fitted to fill what it is given.
+  const textHeight = plate ? plate.bodyHeight * PLATE_FLOW_SHARE : Math.max(120, height);
 
   const drawn = (
     <MushafUnicodePage
       page={page}
       riwayah={riwayah}
-      width={textWidth}
+      width={plate ? textWidth * PLATE_TEXT_SHARE : textWidth}
       height={textHeight}
+      headless={plate != null}
       colors={colors}
       selected={selected}
       playing={playing}
@@ -666,9 +700,17 @@ function UnicodePageSurface({
       endInk={endInk}
       onAyahPress={onWordPress ? handlePress : undefined}
       onAyahLongPress={onWordLongPress ? handleLongPress : undefined}
-      tight={tight}
+      tight={tight && !plate}
     />
   );
+
+  if (plate) {
+    return (
+      <OpeningPlate geometry={plate} surah={page} colors={colors} night={nightMode}>
+        <View style={{ height: plate.bodyHeight, justifyContent: 'center' }}>{drawn}</View>
+      </OpeningPlate>
+    );
+  }
 
   return (
     <View style={[styles.block, { width, paddingHorizontal: inset }]}>
@@ -782,6 +824,11 @@ export function portraitPageScrolls({
   viewportHeight: number;
 }): boolean {
   if (!(textWidth > 0) || !(viewportHeight > 0)) return false;
+  // Eight short rows, not fifteen: wherever the opening plate has room for its
+  // frame its text is at a readable size, and it stands whole. Asked by the
+  // print's proportions these two would scroll — and lose the plate — on a
+  // small phone, or on any phone as the player opened under them.
+  if (isFramedPage(page) && openingPlateGeometry(textWidth, viewportHeight)) return false;
   const natural = mushafPageColumnHeight({
     page,
     riwayah,

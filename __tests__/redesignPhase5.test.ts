@@ -155,6 +155,6 @@ describe('the immersive reader', () => {
     expect(PAGE_TOP_GAP).toBeGreaterThan(0);
     expect(PAGE_TOP_GAP).toBeLessThan(HEADER_RESERVE);
     // And the reader chooses by mode.
-    expect(phone).toMatch(/headerReserve: isFullscreen \? HEADER_RESERVE : PAGE_TOP_GAP/);
+    expect(phone).toMatch(/headerReserve: isFullscreen \? FULLSCREEN_HEADER : PAGE_TOP_GAP/);
   });
 });

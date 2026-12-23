@@ -103,6 +103,13 @@ em, is the glyphs' own side bearings. So an ordinary line's space runs from
 for years, which set every page a seventh narrower than the print and every
 gap two to four times its width.
 
+**Pages 1–2 stand on an opening plate** (`mushafOpeningPlate.tsx`) wherever the
+whole page is on screen — upright, or one of a spread — and never in a column
+that scrolls. The plate draws the surah's name, so the page is drawn `headless`:
+its header row is left out, and the row a finger is on is counted from the row
+after it (`mushafHitTest`). The text is `PLATE_TEXT_SHARE` of the page's
+ordinary width.
+
 **On a framed plate (pages 1–2)** the space may only move inside
 `WORD_SPACE_MIN_EM … WORD_SPACE_MAX_EM`, around a nominal `WORD_SPACE_EM`:
 

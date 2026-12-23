@@ -106,8 +106,8 @@ export const FOOTER_RESERVE = 42;
  * and the band of nothing became no band at all, which reads as the text
  * running UNDER the card. A page wants to end, not stop.
  *
- * This is fullscreen's, unchanged; out of fullscreen the page keeps
- * `PAGE_FOOTER_GAP`.
+ * The default; the phone's reader passes its own two, `PAGE_FOOTER_GAP` and
+ * `FULLSCREEN_FOOTER_GAP`.
  */
 export const FOOTER_GAP = 14;
 
@@ -119,6 +119,16 @@ export const FOOTER_GAP = 14;
  * Fullscreen keeps its own fit and gap — nothing there was asked to move.
  */
 export const PAGE_FOOTER_GAP = 8;
+
+/**
+ * Fullscreen's own two. Its strip holds the way out, a 30dp button between
+ * the row's paddings: 50dp, not the 34 of a row of text. It was reserved as
+ * 34 with `FOOTER_GAP` under it, 48 in all, so every page in fullscreen ran
+ * 2dp past its column — nothing on an ordinary page, whose foot is blank, and
+ * the bottom rule of the frame on an opening plate.
+ */
+export const FULLSCREEN_HEADER = 50;
+export const FULLSCREEN_FOOTER_GAP = 4;
 
 /**
  * The title row above the page beside an iPhone's vertical bar. The

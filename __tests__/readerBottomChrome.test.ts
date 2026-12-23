@@ -89,7 +89,7 @@ describe('the mini player is reserved once, by the layout', () => {
   it('leaves the khatmah pill to the page that draws it', () => {
     const reader = read('src/quran/MushafPhoneReader.tsx');
     expect(reader).toMatch(
-      /geometry\.viewportH -\s*\(finish\s*\?\s*FOOTER_RESERVE - \(isFullscreen \? FOOTER_GAP : PAGE_FOOTER_GAP\)\s*:\s*0\)/,
+      /geometry\.viewportH -\s*\(finish\s*\?\s*FOOTER_RESERVE - \(isFullscreen \? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP\)\s*:\s*0\)/,
     );
     // …and that page's footer comes without the medallion.
     expect(reader).toContain('showPageNumber={false}');
@@ -169,15 +169,17 @@ describe('fullscreen keeps the page fit it had', () => {
     expect(reader).toContain('tight={!scrolls && !isFullscreen}');
   });
 
-  it('keeps the fourteen-point gap below the page in fullscreen', () => {
+  // It was fourteen points on paper and two short of nothing on the screen:
+  // the strip above the page was reserved sixteen points lower than it is.
+  it('keeps a gap below the page in fullscreen, under the strip as drawn', () => {
     const {
-      FOOTER_GAP,
-      PAGE_FOOTER_GAP,
+      FULLSCREEN_FOOTER_GAP,
+      FULLSCREEN_HEADER,
     } = require('../src/quran/phonePageGeometry');
-    expect(FOOTER_GAP).toBe(14);
-    expect(PAGE_FOOTER_GAP).toBeLessThan(FOOTER_GAP);
+    expect(FULLSCREEN_HEADER).toBe(50);
+    expect(FULLSCREEN_FOOTER_GAP).toBeGreaterThan(0);
     expect(reader).toMatch(
-      /footerGap: isFullscreen \? FOOTER_GAP : PAGE_FOOTER_GAP/,
+      /footerGap: isFullscreen \? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP/,
     );
   });
 });

@@ -12,7 +12,7 @@ const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8
 describe('a spread keeps its two pages level', () => {
   it("gives the empty header row the label's line, unseen", () => {
     const core = read('src/quran/mushafReaderCore.tsx');
-    expect(core).toMatch(/show === 'none' \? \(\s*<Text[\s\S]{0,200}styles\.pageHeaderText, styles\.pageHeaderGhost/);
+    expect(core).toMatch(/show === 'none' \? \(\s*<Text[\s\S]{0,200}styles\.pageHeaderText, styles\.pageHeaderGhost\]\}>\s*\{label\}/);
     expect(core).toMatch(/pageHeaderGhost: \{ opacity: 0 \}/);
   });
 
@@ -22,5 +22,11 @@ describe('a spread keeps its two pages level', () => {
     expect(read('src/quran/mushafReaderCore.tsx')).toMatch(
       /testID=\{show === 'none' \? undefined : 'mushaf-lock-badge'\}/,
     );
+  });
+
+  it('puts the page number under the page, by the same margins', () => {
+    const spread = read('src/quran/MushafSpreadReader.tsx');
+    expect(spread).toMatch(/styles\.pageBox, pad\]/);
+    expect(spread).toMatch(/<View style=\{pad\}>\s*<MushafPageFooter/);
   });
 });

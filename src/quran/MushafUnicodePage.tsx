@@ -63,6 +63,7 @@ import {
   WORD_SPACE_MAX_EM,
   WORD_SPACE_MIN_EM,
   gapMetrics,
+  isFramedPage,
 } from './mushafLayout';
 
 import {
@@ -740,6 +741,12 @@ export type MushafUnicodePageProps = {
    * `fitPrintedRows`. Off where the column scrolls.
    */
   tight?: boolean;
+  /**
+   * The surah the page opens with has its name drawn already, in the arch of
+   * an opening plate (`mushafOpeningPlate`): its band is left out here, and
+   * `height` is what the rows under the arch have.
+   */
+  headless?: boolean;
 };
 
 
@@ -861,6 +868,7 @@ function MushafUnicodePage({
   onAyahPress,
   onAyahLongPress,
   tight = false,
+  headless = false,
 }: MushafUnicodePageProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahFontFamily() (fontCache); riwayahPrintedMetrics() (fontCache); FIT_CACHE (written to, src/quran/MushafUnicodePage.tsx)
@@ -926,7 +934,7 @@ function MushafUnicodePage({
   // A page is fitted to a box, so the box is part of its identity. Rounded
   // to whole dp: the measured viewport is a float, and a sub-pixel wobble
   // in it would otherwise throw away a fit that was already correct.
-  const fitKey = `${riwayah}:${page}:${Math.round(width)}x${Math.round(height)}`;
+  const fitKey = `${riwayah}:${page}:${Math.round(width)}x${Math.round(height)}${headless ? ':h' : ''}`;
   const [key, setKey] = useState(fitKey);
   const [fontSize, setFontSize] = useState(
     () => FIT_CACHE.get(fitKey) ?? predictFontSize(extent, width, height),
@@ -1021,6 +1029,7 @@ function MushafUnicodePage({
         onAyahLongPress={onAyahLongPress}
         tajweed={tajweed}
         darkPage={darkPage}
+        headless={headless}
         edge={tight ? printedEdgeInk(riwayah, page, fontFamily !== FONTS.arabicQuran) : null}
       />
     );
@@ -1030,7 +1039,9 @@ function MushafUnicodePage({
     // `minHeight`, never a fixed height with `overflow: hidden` — a page
     // that came out a little tall must scroll in the column it was given,
     // not lose its last ayah to a clip nobody can see happening.
-    <View style={{ width, minHeight: height }}>
+    // Under an arch what is over goes above and below: a plate is set in the
+    // middle of its niche.
+    <View style={{ width, minHeight: height, justifyContent: headless ? 'center' : 'flex-start' }}>
       {/*
         The measurement is taken from an INNER view that is only as tall as
         the text, and this is load-bearing.
@@ -1050,6 +1061,7 @@ function MushafUnicodePage({
       */}
       <View onLayout={onContentLayout}>
       {blocks.map((block, index) => {
+        if (headless && index === 0 && block.kind === 'surah') return null;
         if (block.kind === 'surah') {
           return (
             <SurahBandRow
@@ -1084,7 +1096,10 @@ function MushafUnicodePage({
                 fontSize,
                 lineHeight,
                 color: colors.text,
-                textAlign: TEXT_ALIGN,
+                // The two plates are centred, as every print sets them:
+                // justified, eight short lines are held apart by gaps wider
+                // than their words.
+                textAlign: isFramedPage(page) ? 'center' : TEXT_ALIGN,
               },
             ]}
           >
@@ -1283,6 +1298,7 @@ function PrintedPageBody({
   tajweed = NO_TAJWEED,
   darkPage = false,
   edge = null,
+  headless = false,
 }: {
   /** Identifies the page whose measured line widths are cached. */
   pageKey: string;
@@ -1302,6 +1318,8 @@ function PrintedPageBody({
   darkPage?: boolean;
   /** How far this page's edge rows' ink reaches — the tight fit; null for the loose. */
   edge?: PrintedEdgeInk | null;
+  /** The first row's band is drawn elsewhere — see `MushafUnicodePageProps`. */
+  headless?: boolean;
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — PRINTED_LINE_CACHE (written to, src/quran/MushafUnicodePage.tsx)
@@ -1443,14 +1461,17 @@ function PrintedPageBody({
   const plate = rows.length < PRINTED_ROWS_PER_PAGE;
   const widestEm = plate && ems ? Math.max(0, ...ems) : 0;
   const lineEm = widestEm > 0 ? widestEm * PLATE_LINE_SLACK : metrics.typicalLineEm;
+  // An opening plate has the first row's band in its arch: a row fewer here.
+  const skipsFirst = headless && rows[0]?.empty === true && !rows[0].basmalah;
+  const rowCount = rows.length - (skipsFirst ? 1 : 0);
   const fontSize = Math.max(
     MIN_PRINTED_SIZE,
-    Math.min(height / rows.length / metrics.lineHeightEm, measure / lineEm),
+    Math.min(height / rowCount / metrics.lineHeightEm, measure / lineEm),
   );
   const fit = fitPrintedRows(
     fontSize,
     height,
-    rows.length,
+    rowCount,
     edge,
     metrics.lineHeightEm,
     metrics.ascentEm,
@@ -1508,6 +1529,7 @@ function PrintedPageBody({
       {/* The tight fit's negative margins — see `fitPrintedRows`. */}
       <View style={{ marginTop: -fit.shiftTop, marginBottom: -fit.shiftBottom }}>
       {rows.map((row, index) => {
+        if (skipsFirst && index === 0) return null;
         if (row.empty) {
           // The print's own basmalah, in the page's own face: centred,
           // never justified, as every edition sets it.

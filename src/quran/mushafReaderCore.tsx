@@ -1094,6 +1094,19 @@ export function MushafPageHeader({
     ) : null;
   const pageProgress = usePageProgress(page, riwayah);
   const meta = pageMetaIn(page, riwayah) ?? pagesForRiwayah(riwayah)[0];
+  // What the label's row says, or would: the facing page of a spread holds the
+  // same words unseen, for their height.
+  const label = isFullscreen
+    ? (() => {
+        const surah = surahsForRiwayah(riwayah).find(
+          s => s.number === meta.start.surah,
+        );
+        return surah ? mushafSurahName(surah, i18n.language) : '';
+      })()
+    : t('quran.juzLabel', {
+        defaultValue: 'Juz {{juz}}',
+        juz: easternNumerals(meta.juz),
+      });
   // The pill cycles the CHOICE (auto included), whatever `tone` is drawn.
   const nextChoice = nextMushafTone(mushafToneChoice(useQuranPrefs()));
   return (
@@ -1147,17 +1160,7 @@ export function MushafPageHeader({
             labelMaxWidth != null && { maxWidth: labelMaxWidth },
             { color: ornament },
           ]}>
-          {isFullscreen
-            ? (() => {
-                const surah = surahsForRiwayah(riwayah).find(
-                  s => s.number === meta.start.surah,
-                );
-                return surah ? mushafSurahName(surah, i18n.language) : '';
-              })()
-            : t('quran.juzLabel', {
-                defaultValue: 'Juz {{juz}}',
-                juz: easternNumerals(meta.juz),
-              })}
+          {label}
         </Text>
         </View>
       ) : null}
@@ -1166,13 +1169,16 @@ export function MushafPageHeader({
           made the other one taller: in a spread the page under the label
           sat a line lower than its facing page, the frames visibly out of
           step across the gutter. The same line, unseen, makes the two
-          rows one height at any text size. */}
+          rows one height at any text size. The same WORDS, not a space: the
+          juz is in Eastern figures, whose face stands taller than a space
+          of the label's, and the frames of an opening spread showed the 2dp. */}
       {show === 'none' ? (
         <Text
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
+          numberOfLines={1}
           style={[styles.pageHeaderText, styles.pageHeaderGhost]}>
-          {' '}
+          {label}
         </Text>
       ) : null}
       {exitBtn}
@@ -1748,6 +1754,11 @@ const styles = StyleSheet.create({
   },
   pageNumber: {
     fontSize: TYPE.footnote.fontSize,
+    // Said, not left to the face: the figures are drawn by whichever Arabic
+    // face the system falls back to, whose own line is deeper below them
+    // than above and set them high in the frame.
+    lineHeight: 17,
+    includeFontPadding: false,
     fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
