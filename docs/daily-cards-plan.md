@@ -349,8 +349,20 @@ suit the cards: calm ones, moving ones, and Islamic-inspired ones.
   editor opens on one of these, and lists what is on the phone before
   what is still to download.
 - The northern lights were dropped by Hassan the same day (20 left).
-- **The picker has two rows beside the kinds of scene**: Standard, what
+- **The picker has two rows beside the kinds of scene**: Mihrab, what
   ships in the app; and All, every picture, those on the phone first.
+- **Recommended is gone, and Standard is called Mihrab** (decided
+  2026-12-23). Half of what was under one was under the other, and neither
+  name said that one was about the subject and the other about what is in
+  the app. The day's ayah or hadith now puts the scenes that suit it (§2.5)
+  first in the Mihrab row.
+- **Every way in opens the same way** (decided 2026-12-23): the first card
+  on one of Mihrab's own pictures, and after that on the style and picture
+  last chosen. The first is one of seven (`OPENING_PICTURES`) that a long text
+  reads on; the rest are a tap away. "Share as image" in the readers opened on Paper each time,
+  whatever had been picked there before; the `style` parameter that did it
+  is gone. Where §2.5, §4.4, §4.5 and the build steps below say otherwise,
+  this is what holds.
 - **The picture last chosen is the picture next time**, for an ayah and a
   hadith alike (`CardChoices.background`), replacing "chosen fresh each
   time" in §4: the two editors opened on different pictures, and neither

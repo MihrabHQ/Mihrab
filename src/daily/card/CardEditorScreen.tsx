@@ -2,7 +2,7 @@
  * The card editor (docs/daily-cards-plan.md §4.2, §4.4, §12.6 step 7).
  *
  * One card, previewed at the largest size the screen allows, and the
- * controls that change it: format, background (Recommended first), text
+ * controls that change it: format, background (Mihrab's own first), text
  * tone, dim, blur, and the translation and tafsir toggles. Everything the
  * card shows goes through the same pieces the export will use: the text
  * from `cardText`, the credits from `credits`, the fitting from
@@ -22,9 +22,9 @@
  *
  * ── WHAT IS REMEMBERED ────────────────────────────────────────────────
  *
- * The format, tone, dim, blur and toggles, in `QuranPrefs.cardEditor`
- * (read through `coerceCardChoices`). The background is chosen fresh each
- * time, from Recommended.
+ * The style, format, tone, dim, blur, toggles and the picture last chosen,
+ * in `QuranPrefs.cardEditor` (read through `coerceCardChoices`): the same
+ * for every way in. The first card opens on one of Mihrab's own pictures.
  *
  * Paper and Soft Glass (step 8), the photo library (Phase B, once
  * reviewed) and export (step 9) come next; the controls for them are not
@@ -76,7 +76,7 @@ import type { FitResult } from './fit';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { CloudDownloadIcon } from '../../theme/icons';
 import { formatBytes } from '../../quran/downloadsUi';
-import { PHOTOS, findPhoto, isBundled, photoBackground, photoThumb, photosIn, toCardBackground, type AnyBackground, type PhotoItem } from '../photoBackgrounds';
+import { PHOTOS, findPhoto, isBundled, OPENING_PICTURES, photoBackground, photoThumb, photosIn, toCardBackground, type AnyBackground, type PhotoItem } from '../photoBackgrounds';
 import { backgroundStore } from '../backgroundStoreDevice';
 import { tierFiles } from '../backgroundStore';
 import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
@@ -113,13 +113,12 @@ export function nearestReadable(t: number, readable: readonly number[]): number 
 }
 
 /**
- * The remembered choices. `openStyle` (from the way in, §4.5) is the style
- * this card opens in; it is shown, not saved, until the reader picks a style.
+ * The rows of the background picker: Mihrab's own pictures (`standard`, the
+ * ones that ship in the app), everything, then each kind of scene.
  */
-/** The rows of the background picker: Recommended (a daily card's), what ships in the app, everything, then each kind of scene. */
-export type PickerCategory = BackgroundCategory | 'recommended' | 'standard' | 'all';
+export type PickerCategory = BackgroundCategory | 'standard' | 'all';
 export function isPickerCategory(v: unknown): v is PickerCategory {
-  return v === 'recommended' || v === 'standard' || v === 'all' || (BACKGROUND_CATEGORIES as readonly unknown[]).includes(v);
+  return v === 'standard' || v === 'all' || (BACKGROUND_CATEGORIES as readonly unknown[]).includes(v);
 }
 
 /** The same list with the chosen item moved to the front; the rest keep their order. Pure. */
@@ -127,28 +126,34 @@ export function chosenFirst<T>(items: readonly T[], chosen: (item: T) => boolean
   return [...items.filter(chosen), ...items.filter(i => !chosen(i))];
 }
 
+/**
+ * The size of one style's thumbnail: 132 tall, or less where three of them
+ * beside each other would not fit the panel. A wide card's ran past its
+ * edge, and the last style could not be reached.
+ */
+export function styleThumb(layout: { w: number; h: number }, panelWidth: number): { w: number; h: number } {
+  // The panel's padding, the two gaps, and each frame's border.
+  const widest = (panelWidth - 2 * 16 - 2 * 12) / 3 - 2 * 2;
+  const w = Math.min((132 * layout.w) / layout.h, widest);
+  return { w: Math.floor(w), h: Math.round((w * layout.h) / layout.w) };
+}
+
+/** True for a picture that is Mihrab's own: drawn in code, or shipped in the app. */
+export function ownPicture(id: string): boolean {
+  const photo = findPhoto(id);
+  return photo ? isBundled(photo) : GENERATED_BACKGROUNDS.some(b => b.id === id);
+}
+
 /** The same list with what is on the phone before what is not; each part keeps its order. Pure. */
 export function hereFirst<T>(items: readonly T[], here: (item: T) => boolean): T[] {
   return [...items.filter(here), ...items.filter(i => !here(i))];
 }
 
-function useChoices(openStyle?: CardStyle): [CardChoices, (p: Partial<CardChoices>) => void] {
+/** The remembered choices, whichever way in opened the editor, and how to change them. */
+function useChoices(): [CardChoices, (p: Partial<CardChoices>) => void] {
   const state = useQuranState();
-  const [override, setOverride] = useState<CardStyle | undefined>(openStyle);
   const saved = useMemo(() => coerceCardChoices(state.prefs.cardEditor), [state.prefs.cardEditor]);
-  // Paper, asked for by the door that opened the editor, opens on its cream
-  // page: a light tone kept from a photograph would make it the dark one.
-  const choices = useMemo(
-    () => (override ? { ...saved, style: override, ...(override === 'paper' && saved.style !== 'paper' ? { tone: 'auto' as const } : null) } : saved),
-    [saved, override],
-  );
-  const set = (p: Partial<CardChoices>) => {
-    // Every other change is saved against what is remembered, so opening
-    // on Paper and moving the dim does not make Paper the remembered style.
-    if (p.style) setOverride(undefined);
-    setQuranPrefs({ cardEditor: { ...saved, ...p } });
-  };
-  return [choices, set];
+  return [saved, (p: Partial<CardChoices>) => setQuranPrefs({ cardEditor: { ...saved, ...p } })];
 }
 
 export function CardEditorScreen({ route }: Props) {
@@ -160,7 +165,7 @@ export function CardEditorScreen({ route }: Props) {
   const screen = useResponsive();
   const quran = useQuranState();
   const editionId = useActiveEdition();
-  const [choices, setChoices] = useChoices(route.params.style);
+  const [choices, setChoices] = useChoices();
   const appLang = i18n.language;
   // A hadith is read in the hadith language (Settings → Hadith), which can
   // differ from the app's: the packs on the phone are in that one. Asked in
@@ -354,29 +359,23 @@ export function CardEditorScreen({ route }: Props) {
     () => recommendedCategories(subject.daily?.area, subject.daily?.scene),
     [subject.daily?.area, subject.daily?.scene],
   );
-  // From the reader there is no day's area, and no Recommended row (§4.5).
-  const hasRecommended = !!subject.daily;
-  // THE FIRST CARD IS A PHOTOGRAPH. The editor opened on the first drawn
-  // gradient, the plainest thing it has, and most people share what they
-  // are first shown. It opens on one of the photographs that ship in the
-  // app: one that suits the day's area where there is one, and otherwise
-  // the same photograph for the same ayah or hadith each time, so a card
-  // made twice is the same card.
+  // THE FIRST CARD IS ONE OF MIHRAB'S OWN PICTURES, from every way in. Most
+  // people share what they are first shown, and these are the app's to
+  // give: no licence but its own, in the app already, and drawn once
+  // upright and once wide with the quiet part where the words go. One that
+  // suits the day's area where there is one, and otherwise the same picture
+  // for the same ayah or hadith each time, so a card made twice is the
+  // same card.
   const opening = useMemo(() => {
-    const bundled = PHOTOS.filter(isBundled);
-    if (!bundled.length) return null;
+    const quiet = PHOTOS.filter(p => isBundled(p) && OPENING_PICTURES.includes(p.id));
+    const suits = subject.daily ? quiet.filter(p => recommended.includes(p.category)) : [];
+    // One that suits, unless that would be the same one every time.
+    const pool = suits.length > 1 ? suits : quiet;
+    if (!pool.length) return null;
     const key =
       subject.kind === 'ayah'
         ? subject.surah * 1000 + subject.from
         : [...subject.id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
-    const themed = bundled.filter(p => recommended.includes(p.category));
-    const all = hasRecommended && themed.length ? themed : bundled;
-    // Of those, the calmer ones: text opens over a picture that is quiet
-    // where the text sits (the middle rows of what §5 measured), and the
-    // busier photographs are a tap away for whoever wants one.
-    const middle = (g: readonly (readonly number[])[]) => g.slice(2, 6).flat().reduce((n, v) => n + v, 0);
-    const calm = [...all].sort((a, b) => middle(a.busy.portrait) - middle(b.busy.portrait));
-    const pool = calm.slice(0, Math.max(1, Math.ceil(calm.length * 0.6)));
     return pool[key % pool.length];
     // Once, as the editor opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -390,18 +389,14 @@ export function CardEditorScreen({ route }: Props) {
   // first draw was no choice at all.
   const remembered =
     choices.background && (findPhoto(choices.background) || GENERATED_BACKGROUNDS.some(b => b.id === choices.background)) ? choices.background : null;
-  const openingCategory: PickerCategory =
-    hasRecommended && opening && recommended.includes(opening.category) ? 'recommended' : opening?.category ?? (hasRecommended ? 'recommended' : BACKGROUND_CATEGORIES[0]);
-  // The row shown: the one picked this time, else the one the remembered
-  // picture was chosen from, else the row of the picture the editor opens on.
+  // The row shown: the one picked this time, else Mihrab's own while the
+  // picture is one of them (the first card's always is), whichever row it was
+  // chosen from: that row can be past the edge of the screen, and then none
+  // looked chosen. A downloaded picture opens on the row it came from.
   const [pickedCategory, setCategory] = useState<PickerCategory | null>(null);
   const category: PickerCategory =
     pickedCategory ??
-    (remembered
-      ? isPickerCategory(choices.backgroundCategory) && (choices.backgroundCategory !== 'recommended' || hasRecommended)
-        ? choices.backgroundCategory
-        : 'all'
-      : openingCategory);
+    (!remembered || ownPicture(remembered) ? 'standard' : isPickerCategory(choices.backgroundCategory) ? choices.backgroundCategory : 'all');
   // Which downloaded photos are on the phone: read again whenever a
   // background download ends, here or in Settings → Downloads.
   const bgRun = useBackgroundRun();
@@ -434,25 +429,33 @@ export function CardEditorScreen({ route }: Props) {
       .map(p => ({ id: p.id, category: c, photo: p, rank: isBundled(p) ? 0 : local[p.id] ? 1 : 2 }))
       .sort((x, y) => x.rank - y.rank),
   ];
-  // What is on the phone first, across the whole strip: under Recommended
-  // the categories run one after another, and one category's photos still
-  // to download stood before the next category's that are already here.
+  // What is on the phone first, across the whole strip: under All the
+  // categories run one after another, and one category's photos still to
+  // download stood before the next category's that are already here.
   const inApp = (p: Pick) => p.photo == null || isBundled(p.photo);
-  // Standard: what ships in the app, whatever its kind of scene. All: every
-  // picture there is, the ones on the phone first.
+  // Mihrab's own: what ships in the app, the scenes that suit the day's ayah
+  // or hadith before the rest. All: every picture there is, the ones on the
+  // phone first.
+  const suited = subject.daily ? [...recommended, ...BACKGROUND_CATEGORIES.filter(c => !recommended.includes(c))] : BACKGROUND_CATEGORIES;
   const inCategory = (c: PickerCategory): Pick[] =>
     c === 'standard'
-      ? BACKGROUND_CATEGORIES.flatMap(picksIn).filter(inApp)
+      ? suited.flatMap(picksIn).filter(inApp)
       : hereFirst(
-          c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn) : c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c),
+          c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn) : picksIn(c),
           p => inApp(p) || local[p.photo!.id] != null,
         );
   // The picture: the one picked this time, else the remembered one, else
   // the one the editor opens on.
   const [pickedBg, setPickedBg] = useState<string | null>(null);
   const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id;
+  // The picture the editor opened on leads its row, so the one on the card is
+  // in sight. It stays where it is when another is picked: a row that moved
+  // under the finger could not be gone through.
+  const [ledBy, setLedBy] = useState<string | null>(null);
+  const lead = ledBy ?? bgId;
   // Choosing a picture is remembering it, with the row it was chosen from.
   const setBgId = (id: string) => {
+    setLedBy(lead);
     setPickedBg(id);
     setChoices({ background: id, backgroundCategory: category });
   };
@@ -750,7 +753,9 @@ export function CardEditorScreen({ route }: Props) {
 
   const tafsirChoices = subject.kind === 'ayah' ? offeredTafsirEditions(pick, tafsirEditionsForLocale(lang)) : [];
   const controls = (
-    <ScrollView style={{ width: wide ? panelWidth : undefined }} contentContainerStyle={styles.panel}>
+    // A ScrollView grows by default: beside the card it took half of what was
+    // left, and lay over the card on an upright tablet.
+    <ScrollView style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
       {subject.kind === 'ayah' ? (
         <View style={styles.row}>
           {chip(!videoOn, t('dailyCard.still'), () => setChoices({ mode: 'still' }), 'still')}
@@ -790,8 +795,7 @@ export function CardEditorScreen({ route }: Props) {
       <View style={[styles.row, styles.styleRow]}>
         {STYLES.map(([st, key]) => {
           const on = choices.style === st;
-          const thumbH = 132;
-          const thumbW = Math.round((thumbH * layout.w) / layout.h);
+          const { w: thumbW, h: thumbH } = styleThumb(layout, panelWidth);
           const pick = () => setChoices(st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' } : { style: st });
           return (
             <Pressable key={st} accessibilityRole="button" accessibilityLabel={t(key)} accessibilityState={{ selected: on }} onPress={pick} style={styles.styleChoice}>
@@ -829,13 +833,12 @@ export function CardEditorScreen({ route }: Props) {
       <>
       {label('dailyCard.background')}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {hasRecommended ? chip(category === 'recommended', t('dailyCard.recommended'), () => setCategory('recommended')) : null}
-        {chip(category === 'standard', t('dailyCard.catStandard'), () => setCategory('standard'), 'standard')}
+        {chip(category === 'standard', t('app.name'), () => setCategory('standard'), 'standard')}
         {chip(category === 'all', t('dailyCard.catAll'), () => setCategory('all'), 'all')}
         {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-        {inCategory(category).map(b => {
+        {chosenFirst(inCategory(category), b => b.id === lead).map(b => {
           const missing = b.photo != null && !onPhone(b.photo);
           return (
             <Pressable

@@ -3982,7 +3982,6 @@
     "editorTitle": "Crear una tarjeta",
     "format": "Formato",
     "background": "Fondo",
-    "recommended": "Recomendado",
     "catNight": "Cielo nocturno",
     "catDawn": "Amanecer",
     "catSea": "Mar y agua",
@@ -4047,7 +4046,6 @@
     "explanationNone": "La tarjeta de este hadiz no tiene explicación: es demasiado larga para una tarjeta o no está en tu idioma de hadices.",
     "videoNoTafsir": "Los vídeos muestran las aleyas y la traducción; el tafsir es para tarjetas fijas.",
     "textLanguage": "Idioma de la traducción",
-    "catStandard": "Estándar",
     "catAll": "Todos",
     "hadithLangNotHere": "Los hadices en {{language}} aún no están en este teléfono. Descárgalos para hacer la tarjeta en ese idioma."
   },

@@ -2,6 +2,9 @@
  * How a card's Arabic is set (Dec 2026): pause marks drawn, a short text
  * given larger type, and a few short ayat one to a line.
  */
+import { behind, worstContrast } from '../src/daily/card/readability';
+import { DIM_DEFAULT } from '../src/daily/constants';
+import { findPhoto, isBundled, OPENING_PICTURES } from '../src/daily/photoBackgrounds';
 import fs from 'fs';
 import path from 'path';
 
@@ -115,16 +118,28 @@ describe('where the Arabic\'s lines end', () => {
 describe('the look of a card (Dec 2026)', () => {
   const editor = fs.readFileSync(path.join(__dirname, '..', 'src/daily/card/CardEditorScreen.tsx'), 'utf8');
 
-  it('opens on a photograph that ships in the app, a calm one, the same one for the same text', () => {
-    expect(editor).toContain('const bundled = PHOTOS.filter(isBundled);');
+  it('opens on a picture that ships in the app, a calm one, the same one for the same text', () => {
+    expect(editor).toContain('PHOTOS.filter(p => isBundled(p) && OPENING_PICTURES.includes(p.id))');
     expect(editor).toContain('opening?.id ?? inCategory(category)[0]?.id');
-    expect(editor).toContain('middle(a.busy.portrait) - middle(b.busy.portrait)');
+    for (const id of OPENING_PICTURES) {
+      const p = findPhoto(id)!;
+      expect(isBundled(p)).toBe(true);
+      // White on it clears large text's 3:1 at its worst cell, in either
+      // shape, at the dim the editor starts with, and nothing busy is left.
+      for (const shape of ['portrait', 'landscape'] as const) {
+        const block = { x: 0.12, y: 0.18, w: 0.76, h: 0.64 };
+        const card = shape === 'portrait' ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 };
+        const scene = { bg: { lum: p.lum[shape], busy: p.busy[shape], scrim: p.scrim }, dim: DIM_DEFAULT, block, blurPx: 0, card };
+        const b = behind(scene as never, block);
+        expect(worstContrast(1, 1, b)).toBeGreaterThanOrEqual(3);
+        expect(b.busiest).toBeLessThan(0.15);
+      }
+    }
     expect(editor).not.toMatch(/Math\.random|Date\.now\(\)[^\n]*opening/);
   });
 
   it('opens Paper on its cream page', () => {
     expect(editor).toContain("st === 'paper' && choices.style !== 'paper' ? { style: st, tone: 'auto' }");
-    expect(editor).toContain("override === 'paper' && saved.style !== 'paper' ? { tone: 'auto' as const }");
   });
 
   it('sets a hadith\'s lead-in smaller than its saying, only where the source marks the saying', () => {

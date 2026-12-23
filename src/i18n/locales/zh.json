@@ -3979,7 +3979,6 @@
     "editorTitle": "制作卡片",
     "format": "格式",
     "background": "背景",
-    "recommended": "推荐",
     "catNight": "夜空",
     "catDawn": "黎明",
     "catSea": "海与水",
@@ -4044,7 +4043,6 @@
     "explanationNone": "此圣训卡片没有解释：解释过长放不进卡片，或您的圣训语言中没有。",
     "videoNoTafsir": "视频显示经文和译文；经注仅用于静态卡片。",
     "textLanguage": "译文语言",
-    "catStandard": "标准",
     "catAll": "全部",
     "hadithLangNotHere": "此手机上还没有{{language}}的圣训。下载后即可用该语言制作卡片。"
   },

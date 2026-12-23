@@ -48,6 +48,25 @@ export const findPhoto = (id: string): PhotoItem | undefined => PHOTOS.find(p =>
 /** In the app, without a download. */
 export const isBundled = (p: PhotoItem): boolean => p.tier === 'standard' && STANDARD[p.id] != null;
 
+/**
+ * The pictures a first card may open on: those of Mihrab's own that a long
+ * text reads on in both shapes at the dim the editor starts with, each
+ * looked at with a long ayah and its translation over it. The others are as
+ * good behind a short text and are a tap away, but a lit window behind the
+ * words, a lattice whose lines cross them, or a sunrise on which neither
+ * black nor white stands clear, is not what to be handed. An average of the
+ * middle of the picture chose here before, and let one bright patch by.
+ */
+export const OPENING_PICTURES: readonly string[] = [
+  'm-dunes-starlight',
+  'm-crescent-dusk',
+  'm-niche',
+  'm-nebula',
+  'm-alpenglow',
+  'm-blue-hour-ridges',
+  'm-rain-hills',
+];
+
 /** Wider than tall takes the landscape crop; square and taller, the portrait one. */
 export const orientationFor = (card: { w: number; h: number }): 'portrait' | 'landscape' =>
   card.w > card.h ? 'landscape' : 'portrait';

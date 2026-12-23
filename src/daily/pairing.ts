@@ -2,8 +2,9 @@
  * Which backgrounds are recommended for which card (docs/daily-cards-plan.md §2.5).
  *
  * One table. A pick's own `scene` comes first, then its area's categories,
- * then the calm textures, which suit everything. In the picker these come
- * first, labelled Recommended; every category stays open to choose. There is
+ * then the calm textures, which suit everything. The first card opens on one
+ * of these, and among Mihrab's own pictures they come first; every category
+ * stays open to choose. There is
  * no code path here, or anywhere, that loads an image from outside the
  * manifest.
  */

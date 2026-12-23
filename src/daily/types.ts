@@ -17,7 +17,7 @@ export type CardSubject =
 
 export type CardStyle = 'atmospheric' | 'paper' | 'glass';
 
-/** Remembered between cards, additive, in `QuranPrefs.cardEditor`. The background is not: it is chosen fresh. */
+/** Remembered between cards, additive, in `QuranPrefs.cardEditor`, the picture among them. */
 export type CardChoices = {
   format: CardFormat | 'auto';
   style: CardStyle;

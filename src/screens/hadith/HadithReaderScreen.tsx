@@ -233,7 +233,7 @@ function HadithReaderScreenPage() {
   };
   const sharePicture = () => {
     if (!item) return;
-    if (DAILY_CARDS) navigation.push('CardEditor', { subject: readerHadithCardSubject(item.id), style: 'paper' });
+    if (DAILY_CARDS) navigation.push('CardEditor', { subject: readerHadithCardSubject(item.id) });
     else setPicture(true);
   };
 

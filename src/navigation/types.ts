@@ -1,4 +1,4 @@
-import type { CardStyle, CardSubject } from '../daily/types';
+import type { CardSubject } from '../daily/types';
 import type { DuaCategory } from '../duas/duas';
 
 /** The two pages of the Dhikr tab: the counter, and the library. */
@@ -33,13 +33,12 @@ export type RootStackParamList = {
   DevCardPreview: undefined;
   DevVideoSpike: undefined;
   DevFitSweep: { pass?: string; langs?: string; riwayat?: string; formats?: string; limit?: string; tag?: string } | undefined;
-  /** The daily card editor (docs/daily-cards-plan.md §4). */
-    /**
-   * `style`: the style this card opens in, without changing the remembered
-   * one ("Share as image" opens on Paper, §4.5). `autoExport`: development
-   * only, from the dev link's query, to run an export with no tap.
+  /**
+   * The card editor (docs/daily-cards-plan.md §4).
+   * `autoExport`: development only, from the link's query, to run an export
+   * with no tap.
    */
-  CardEditor: { subject: CardSubject; style?: CardStyle; autoExport?: 'share' | 'save' };
+  CardEditor: { subject: CardSubject; autoExport?: 'share' | 'save' };
   Compass: undefined;
   QuranSurah: {
     surahNumber: number;

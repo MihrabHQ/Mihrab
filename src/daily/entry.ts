@@ -4,8 +4,8 @@
  * The day's ayah and its unit are stored in the Ḥafṣ count; the editor
  * takes the reader's own numbers (§1.7), so the unit goes through
  * `unitInRiwayah` here. From the reader, the ayah is already in the
- * reader's numbers and carries no day's area: those cards have no
- * Recommended row.
+ * reader's numbers and carries no day's area: nothing in the picker is put
+ * first for those cards.
  */
 import { DAILY_AREAS, DAILY_IDS, dailyHadithId } from '../hadith/daily';
 import { anyAyahOfTheDay, dailyAyahPick, dailyAyahUnit, type DailyAyahPick } from '../quran/dailyAyah';

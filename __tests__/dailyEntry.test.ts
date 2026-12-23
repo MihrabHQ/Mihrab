@@ -34,7 +34,7 @@ describe('the ayah of the day as a card', () => {
         // The pick's own anchor, so the editor can offer the tafsir editions that fit it.
         expect(s.daily?.anchor).toBe(pick.a);
       } else {
-        // No signed-off list: the old rule's ayah alone, and no Recommended row.
+        // No signed-off list: the old rule's ayah alone, and no area to match a picture to.
         expect(s.daily).toBeUndefined();
         expect(s.from).toBe(s.to);
       }

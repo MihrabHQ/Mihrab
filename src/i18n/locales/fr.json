@@ -3982,7 +3982,6 @@
     "editorTitle": "Créer une carte",
     "format": "Format",
     "background": "Arrière-plan",
-    "recommended": "Recommandé",
     "catNight": "Ciel nocturne",
     "catDawn": "Aube",
     "catSea": "Mer et eau",
@@ -4047,7 +4046,6 @@
     "explanationNone": "La carte de ce hadith n’a pas d’explication : elle est trop longue pour une carte, ou absente dans votre langue des hadiths.",
     "videoNoTafsir": "Les vidéos montrent les versets et la traduction ; le tafsir est pour les cartes fixes.",
     "textLanguage": "Langue de la traduction",
-    "catStandard": "Standard",
     "catAll": "Tous",
     "hadithLangNotHere": "Les hadiths en {{language}} ne sont pas encore sur ce téléphone. Téléchargez-les pour créer la carte dans cette langue."
   },

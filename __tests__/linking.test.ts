@@ -8,7 +8,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 
-import { getStateFromPath } from '@react-navigation/native';
+import { getPathFromState, getStateFromPath } from '@react-navigation/native';
 
 import { linking, MIHRAB_SCHEME, MONTH_SHARE_LINK } from '../src/navigation/linking';
 
@@ -52,6 +52,23 @@ describe('mihrab:// route table', () => {
     expect(params(MONTH_SHARE_LINK)).toEqual({ share: true });
     // The plain link is still the table.
     expect(params('mihrab://month')).toEqual({});
+  });
+
+  it.each([
+    ['card/4-4', { kind: 'ayah', surah: 4, from: 4, to: 4 }],
+    ['card/2-255-257', { kind: 'ayah', surah: 2, from: 255, to: 257 }],
+    ['card/h:5351', { kind: 'hadith', id: 'h:5351' }],
+  ])('a card has an address, %s, that a reload comes back to', (address, subject) => {
+    const written = getPathFromState({ routes: [{ name: 'CardEditor', params: { subject } }] } as never, linking.config as never);
+    expect(written).toBe(`/${address}`);
+    expect(leaf(stateFor(`mihrab://${address}`))).toBe('CardEditor');
+    expect(params(`mihrab://${address}`)).toEqual({ subject });
+  });
+
+  it('an address that names no ayah opens the first one, never a card of nothing', () => {
+    for (const bad of ['%5Bobject%20Object%5D', '115-1', '2-0', '2-9-3', '2-287', 'h:', '{}']) {
+      expect(params(`mihrab://card/${bad}`)).toEqual({ subject: { kind: 'ayah', surah: 1, from: 1, to: 1 } });
+    }
   });
 
   it('opens Help Mihrab', () => {

@@ -25,6 +25,8 @@ import {
   type LinkingOptions,
 } from '@react-navigation/native';
 import { WEB_BASE_PATH } from '../config/webApp';
+import { cardSubjectFromPath, cardSubjectToPath } from '../daily/cardPath';
+import type { CardSubject } from '../daily/types';
 import notifee, { EventType } from '../native/Alerts';
 import { Linking, Platform } from 'react-native';
 
@@ -104,6 +106,7 @@ const TAB_UNDER: Readonly<Record<string, string>> = {
   HadithReader: 'HadithTab',
   HadithList: 'HadithTab',
   LibraryBook: 'HadithTab',
+  CardEditor: 'QuranTab',
   // Settings is opened from Today's cog.
   Settings: 'TodayTab',
   Backup: 'TodayTab',
@@ -341,6 +344,15 @@ export const linking: LinkingOptions<RootStackParamList> = {
        */
       ...(isDesktop ? {} : { Compass: 'qibla' as const }),
       Fasting: 'fasting',
+      /**
+       * mihrab://card/2-255, /card/2-255-257, /card/h:5351 — the card editor
+       * on those ayat or that hadith (`cardSubjectToPath`).
+       */
+      CardEditor: {
+        path: 'card/:subject',
+        parse: { subject: cardSubjectFromPath },
+        stringify: { subject: (v: unknown) => cardSubjectToPath(v as CardSubject) },
+      },
       /** Dev builds only (src/dev/cardSpike): mihrab://dev/card-spike. */
       ...(__DEV__
         ? {
@@ -348,8 +360,6 @@ export const linking: LinkingOptions<RootStackParamList> = {
             DevCardPreview: 'dev/card-preview',
             DevVideoSpike: 'dev/video-spike',
             DevFitSweep: 'dev/fit-sweep',
-            // mihrab://dev/card-editor/<JSON subject, URI-encoded>, for driving the editor headless.
-            CardEditor: { path: 'dev/card-editor/:subject', parse: { subject: (s: string) => JSON.parse(decodeURIComponent(s)) }, stringify: { subject: (v: unknown) => encodeURIComponent(JSON.stringify(v)) } },
           }
         : {}),
     },

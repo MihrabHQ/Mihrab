@@ -3979,7 +3979,6 @@
     "editorTitle": "Make a card",
     "format": "Format",
     "background": "Background",
-    "recommended": "Recommended",
     "catNight": "Night sky",
     "catDawn": "Dawn",
     "catSea": "Sea & water",
@@ -4044,7 +4043,6 @@
     "explanationNone": "This hadith’s card has no explanation: it is too long for a card, or not in your hadith language.",
     "videoNoTafsir": "Videos show the ayat and the translation; the tafsir is for still cards.",
     "textLanguage": "Language of the translation",
-    "catStandard": "Standard",
     "catAll": "All",
     "hadithLangNotHere": "Hadith in {{language}} are not on this phone yet. Download them to make the card in that language."
   },

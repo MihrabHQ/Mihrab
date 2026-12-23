@@ -3979,7 +3979,6 @@
     "editorTitle": "Skapa ett kort",
     "format": "Format",
     "background": "Bakgrund",
-    "recommended": "Rekommenderat",
     "catNight": "Natthimmel",
     "catDawn": "Gryning",
     "catSea": "Hav & vatten",
@@ -4044,7 +4043,6 @@
     "explanationNone": "Den här hadithens kort har ingen förklaring: den är för lång för ett kort, eller finns inte på ditt hadithspråk.",
     "videoNoTafsir": "Videor visar verserna och översättningen; tafsiren är för stillbildskort.",
     "textLanguage": "Översättningens språk",
-    "catStandard": "Standard",
     "catAll": "Alla",
     "hadithLangNotHere": "Hadither på {{language}} finns inte på den här telefonen än. Ladda ned dem för att göra kortet på det språket."
   },

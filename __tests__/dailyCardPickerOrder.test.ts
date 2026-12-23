@@ -32,8 +32,8 @@ describe('chosenFirst', () => {
 
 describe('the editor uses them', () => {
   const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
-  it('for the background strip, under Recommended too', () => {
-    expect(src).toContain("c === 'recommended' ? recommended.flatMap(picksIn) : picksIn(c),");
+  it('for the background strip, under All too', () => {
+    expect(src).toContain("c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn) : picksIn(c),");
     expect(src).toContain('p => inApp(p) || local[p.photo!.id] != null,');
   });
   it('for the reciters', () => {
@@ -41,19 +41,29 @@ describe('the editor uses them', () => {
   });
 });
 
+describe('beside the card, on a tablet or a phone on its side', () => {
+  it('the controls keep their own width, which the card is sized against', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
+    expect(src).toContain('const boxW = (wide ? pageW - panelWidth : pageW) - 32;');
+    expect(src).toContain('wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null');
+  });
+});
+
 describe('the picker\'s rows', () => {
   const src = fs.readFileSync(path.join(__dirname, '../src/daily/card/CardEditorScreen.tsx'), 'utf8');
-  it('Standard and All are rows of their own, beside each kind of scene', () => {
+  it('Mihrab\'s own and All are rows of their own, beside each kind of scene', () => {
     expect(isPickerCategory('standard')).toBe(true);
     expect(isPickerCategory('all')).toBe(true);
     expect(isPickerCategory('night')).toBe(true);
-    expect(isPickerCategory('recommended')).toBe(true);
+    // A row that was: it overlapped Mihrab's own, and nothing in either name said how they differed.
+    expect(isPickerCategory('recommended')).toBe(false);
     expect(isPickerCategory('nonsense')).toBe(false);
-    expect(src).toContain("chip(category === 'standard', t('dailyCard.catStandard')");
+    expect(src).toContain("chip(category === 'standard', t('app.name')");
     expect(src).toContain("chip(category === 'all', t('dailyCard.catAll')");
   });
-  it('Standard is what ships in the app; All is everything, what is on the phone first', () => {
-    expect(src).toContain("c === 'standard'\n      ? BACKGROUND_CATEGORIES.flatMap(picksIn).filter(inApp)");
+  it('Mihrab\'s own is what ships in the app, the day\'s scenes first; All is everything, what is on the phone first', () => {
+    expect(src).toContain("c === 'standard'\n      ? suited.flatMap(picksIn).filter(inApp)");
+    expect(src).toContain('subject.daily ? [...recommended, ...BACKGROUND_CATEGORIES.filter(c => !recommended.includes(c))]');
     expect(src).toContain("c === 'all' ? BACKGROUND_CATEGORIES.flatMap(picksIn)");
   });
 });

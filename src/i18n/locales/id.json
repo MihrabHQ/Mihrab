@@ -3979,7 +3979,6 @@
     "editorTitle": "Buat kartu",
     "format": "Format",
     "background": "Latar",
-    "recommended": "Disarankan",
     "catNight": "Langit malam",
     "catDawn": "Fajar",
     "catSea": "Laut & air",
@@ -4044,7 +4043,6 @@
     "explanationNone": "Kartu hadis ini tidak punya penjelasan: terlalu panjang untuk kartu, atau tidak ada dalam bahasa hadis Anda.",
     "videoNoTafsir": "Video menampilkan ayat dan terjemahan; tafsir untuk kartu gambar.",
     "textLanguage": "Bahasa terjemahan",
-    "catStandard": "Standar",
     "catAll": "Semua",
     "hadithLangNotHere": "Hadis dalam {{language}} belum ada di ponsel ini. Unduh untuk membuat kartu dalam bahasa itu."
   },

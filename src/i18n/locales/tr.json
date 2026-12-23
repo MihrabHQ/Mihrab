@@ -3979,7 +3979,6 @@
     "editorTitle": "Kart oluştur",
     "format": "Biçim",
     "background": "Arka plan",
-    "recommended": "Önerilen",
     "catNight": "Gece göğü",
     "catDawn": "Şafak",
     "catSea": "Deniz ve su",
@@ -4044,7 +4043,6 @@
     "explanationNone": "Bu hadisin kartında açıklama yok: karta sığmayacak kadar uzun ya da hadis dilinizde bulunmuyor.",
     "videoNoTafsir": "Videolarda ayetler ve meal gösterilir; tefsir sabit kartlar içindir.",
     "textLanguage": "Çevirinin dili",
-    "catStandard": "Standart",
     "catAll": "Tümü",
     "hadithLangNotHere": "{{language}} dilindeki hadisler henüz bu telefonda yok. Kartı o dilde yapmak için indirin."
   },

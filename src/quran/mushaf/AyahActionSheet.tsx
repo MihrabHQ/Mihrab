@@ -2070,13 +2070,13 @@ export function AyahActionSheet({
             id: 'image',
             title: t('quran.shareAsImage', 'Share as image'),
             subtitle: t('quran.shareAsImageHelp', 'A card with the ayah on it'),
-            // With the card editor on, the picture is made there, opening on
-            // Paper (the look of the old card), so there is one share path (§4.5).
+            // With the card editor on, the picture is made there, so there is
+            // one share path (§4.5).
             onPress: () => {
               if (DAILY_CARDS && navigation) {
                 onClose();
                 navigation.dispatch(
-                  StackActions.push('CardEditor', { subject: readerAyahCardSubject(surah, ayah), style: 'paper' }),
+                  StackActions.push('CardEditor', { subject: readerAyahCardSubject(surah, ayah) }),
                 );
               } else {
                 setShareCardVisible(true);

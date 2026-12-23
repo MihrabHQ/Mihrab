@@ -3979,7 +3979,6 @@
     "editorTitle": "Karte erstellen",
     "format": "Format",
     "background": "Hintergrund",
-    "recommended": "Empfohlen",
     "catNight": "Nachthimmel",
     "catDawn": "Morgendämmerung",
     "catSea": "Meer & Wasser",
@@ -4044,7 +4043,6 @@
     "explanationNone": "Die Karte dieses Hadith hat keine Erklärung: Sie ist zu lang für eine Karte oder nicht in deiner Hadith-Sprache vorhanden.",
     "videoNoTafsir": "Videos zeigen die Verse und die Übersetzung; der Tafsir ist für Standbildkarten.",
     "textLanguage": "Sprache der Übersetzung",
-    "catStandard": "Standard",
     "catAll": "Alle",
     "hadithLangNotHere": "Hadithe auf {{language}} sind noch nicht auf diesem Telefon. Lade sie herunter, um die Karte in dieser Sprache zu erstellen."
   },
