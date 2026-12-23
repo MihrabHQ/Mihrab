@@ -363,7 +363,7 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
   };
 
   // ── Full screen: the pages and nothing else ──
-  // The bar, the title and the status bar go. The way back is a button that stays in the corner — a tap on
+  // The bar, the title, the status bar and Android's navigation buttons go (`HadithPage`). The way back is a button that stays in the corner — a tap on
   // the page is not it: a page is tapped by accident, and to select its words — and Android's back button,
   // which leaves the book only once the bars are back.
   const [full, setFull] = useState(false);
@@ -376,6 +376,9 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
     return () => sub.remove();
   }, [full]);
   const insets = useSafeAreaInsets();
+  // A phone on its side has its camera at one end and, with navigation buttons, those at the other: the row
+  // over the pages keeps clear of both ("Add a note" lay under the buttons).
+  const sides = { paddingHorizontal: SPACING.lg + Math.max(insets.left, insets.right) };
 
   // Going to a page by its number.
   const [asking, setAsking] = useState(false);
@@ -436,7 +439,7 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
       {bottom => (
         <View style={styles.flex}>
           {full ? null : (
-          <View style={[styles.bar, { borderBottomColor: palette.border }]}>
+          <View style={[styles.bar, sides, { borderBottomColor: palette.border }]}>
             <Pressable onPress={() => setAsking(true)} accessibilityRole="button" accessibilityLabel={t('quran.jumpToPage')} hitSlop={8} testID="library-pdf-where">
               <Text style={[styles.where, { color: palette.text }]}>{t('hadith.library.chapterOf', { n: at + 1, count: pages })}</Text>
             </Pressable>
@@ -457,7 +460,7 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
           </View>
           )}
           {noting && !full ? (
-            <View style={[styles.goRow, { backgroundColor: palette.card }]} testID="library-pdf-note">
+            <View style={[styles.goRow, sides, { backgroundColor: palette.card }]} testID="library-pdf-note">
               <TextInput
                 value={draft}
                 onChangeText={setDraft}
@@ -483,12 +486,12 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
               <TextAction label={t('common.cancel')} color={palette.mutedSolid} onPress={() => setNoting(false)} />
             </View>
           ) : pageNote && !full ? (
-            <Text style={[styles.pageNoteShown, { color: palette.muted, backgroundColor: palette.card }]} numberOfLines={2} testID="library-pdf-note-shown">
+            <Text style={[styles.pageNoteShown, sides, { color: palette.muted, backgroundColor: palette.card }]} numberOfLines={2} testID="library-pdf-note-shown">
               {pageNote}
             </Text>
           ) : null}
           {finding && system && !full ? (
-            <View style={[styles.goRow, { backgroundColor: palette.card }]}>
+            <View style={[styles.goRow, sides, { backgroundColor: palette.card }]}>
               <TextInput
                 value={words}
                 onChangeText={setWords}
@@ -520,7 +523,7 @@ function PdfReader({ id, title, path, pages, ratio, toPage, rtl }: { id: string;
             </View>
           ) : null}
           {asking && !full ? (
-            <View style={[styles.goRow, { backgroundColor: palette.card }]}>
+            <View style={[styles.goRow, sides, { backgroundColor: palette.card }]}>
               <TextInput
                 value={typed}
                 onChangeText={setTyped}

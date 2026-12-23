@@ -233,6 +233,9 @@ describe('the reader', () => {
     expect(page).toContain('bare={full}');
     expect(page).toContain("t('hadith.library.pdf.fullScreen')");
     expect(frame).toMatch(/if \(bare\) \{[\s\S]*?<StatusBar hidden animated \/>/);
+    // Navigation buttons go with them, and are back when it ends or the page closes.
+    expect(frame).toContain('const hideButtons = useHasNavigationButtons() && bare === true;');
+    expect(frame).toMatch(/if \(!hideButtons\) return undefined;\s*navigation\.setOptions\(\{ navigationBarHidden: true \} as object\);\s*return \(\) => navigation\.setOptions\(\{ navigationBarHidden: false \} as object\);/);
     // The way out is a button in the corner, clear of the camera and the corners of the glass; not a tap on
     // the page, which happens by accident and is how words are selected.
     expect(page).toMatch(/\{full \? \(\s*<Pressable\s*onPress=\{\(\) => setFull\(false\)\}\s*accessibilityRole="button"\s*accessibilityLabel=\{t\('hadith\.library\.pdf\.exitFullScreen'\)\}/);

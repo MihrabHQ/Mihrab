@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { CenteredColumn } from '../../responsive/CenteredColumn';
 import { TabBackButton } from '../../navigation/TabBackButton';
-import { useSystemNavigationReserve } from '../../navigation/tabBarInset';
+import { useHasNavigationButtons, useSystemNavigationReserve } from '../../navigation/tabBarInset';
 import { setSystemBarSurface } from '../../navigation/systemBarSurface';
 import { useAndroidSubScreenBack } from '../../navigation/useAndroidSubScreenBack';
 import { SPACING } from '../../theme/tokens';
@@ -29,8 +29,8 @@ type Props = {
   /** Opposite the back arrow. */
   end?: ReactNode;
   /**
-   * The page alone: no bar and no status bar, the whole glass the body's (a book's pages read full
-   * screen). The caller gives the way back out; Android's back button is the caller's to answer too.
+   * The page alone: no bar, no status bar and none of Android's navigation buttons, the whole glass the
+   * body's (a book's pages read full screen). The caller gives the way back out; Android's back button is the caller's to answer too.
    */
   bare?: boolean;
   /**
@@ -97,6 +97,15 @@ export function HadithPage({ title, end, bare, children }: Props) {
     const now = e.nativeEvent.contentOffset.y > 1;
     setScrolled(was => (was === now ? was : now));
   }, []);
+
+  // Back, home and recents go with the other bars, as in the muṣḥaf's full screen (`MushafSurahScreen`), and
+  // are back with them, or when the page closes. Under gestures there are none to put away.
+  const hideButtons = useHasNavigationButtons() && bare === true;
+  useLayoutEffect(() => {
+    if (!hideButtons) return undefined;
+    navigation.setOptions({ navigationBarHidden: true } as object);
+    return () => navigation.setOptions({ navigationBarHidden: false } as object);
+  }, [hideButtons, navigation]);
 
   const pageBg = typeof palette.bg === 'string' ? palette.bg : null;
   useLayoutEffect(() => {
