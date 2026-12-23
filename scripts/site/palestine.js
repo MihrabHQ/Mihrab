@@ -13,6 +13,11 @@
  *
  * No script, no photo, no third-party request: the site's rules hold here.
  */
+const fs = require('fs');
+const path = require('path');
+
+/** The row of the boycott list that is goods, not a company's name. */
+const FRUIT = 3;
 const REPO = 'https://github.com/MihrabHQ/help-palestine';
 const UPDATED = '2026-12-23';
 const esc = s => s.replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -50,7 +55,7 @@ const NUM = Object.fromEntries(SOURCES.map(([k], i) => [k, i + 1]));
 
 const words = {
   en: {
-    path: '/palestine/', home: '/', other: '/sv/palestine/', otherLang: 'sv', otherName: 'Svenska', source: 'Source', locale: 'en-GB',
+    path: '/palestine/', home: '/', source: 'Source', locale: 'en-GB',
     title: 'Palestine: a brief history, and how to help — Mihrab',
     description: 'A short history of Palestine from 1882 to today, with sources: the Nakba, the occupation and Gaza. And how to help: UNRWA, UNICEF, Doctors Without Borders and Tech for Palestine.',
     skip: 'Skip to content', h1: 'A brief history of Palestine',
@@ -136,7 +141,7 @@ const words = {
     foot: 'This page is part of Mihrab, a free and open-source prayer app:',
   },
   sv: {
-    path: '/sv/palestine/', home: '/sv/', other: '/palestine/', otherLang: 'en', otherName: 'English', source: 'Källa', locale: 'sv-SE',
+    path: '/sv/palestine/', home: '/sv/', source: 'Källa', locale: 'sv-SE',
     title: 'Palestina: en kort historia, och hur du hjälper — Mihrab',
     description: 'Palestinas historia i korthet från 1882 till i dag, med källor: Nakban, ockupationen och Gaza. Och hur du hjälper: UNRWA, UNICEF, Läkare Utan Gränser och Tech for Palestine.',
     skip: 'Hoppa till innehållet', h1: 'En kort historia om Palestina',
@@ -223,7 +228,46 @@ const words = {
   },
 };
 
-function page(code, { ORIGIN, CSS_V }) {
+/**
+ * The other eleven languages: scripts/site/palestine/<code>.json holds the
+ * words and nothing else. Links, years, company names and the widths of the
+ * land bars are the English page's, so a translation cannot drift from it.
+ */
+const site = JSON.parse(fs.readFileSync(path.join(__dirname, 'strings.json'), 'utf-8'));
+/** UNICEF asks in these languages too; every other link is the English one. */
+const UNICEF = {
+  es: 'https://help.unicef.org/es/donate-monthly-for-children-gaza',
+  bn: 'https://help.unicef.org/bn/donate-monthly-for-children-gaza',
+};
+/** The site writes Bengali with its own digits, and everything else with 0–9. */
+const digits = (code, s) => (code === 'bn' ? s.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : s);
+const pair = (code, what, a, b) => {
+  if (a.length !== b.length) throw new Error(`palestine: ${code} has ${b.length} ${what}, English ${a.length}`);
+  return a.map((x, i) => [x, b[i]]);
+};
+for (const [code, l] of Object.entries(site)) {
+  if (words[code]) continue;
+  const en = words.en;
+  const w = JSON.parse(fs.readFileSync(path.join(__dirname, 'palestine', `${code}.json`), 'utf-8'));
+  const { fruit, ...rest } = w;
+  words[code] = {
+    ...rest,
+    path: `${l.path}palestine/`,
+    home: l.path,
+    locale: code === 'bn' ? 'bn' : `${code}-u-ca-gregory-nu-latn`,
+    skip: l.labels.skip,
+    review: 'native',
+    nakbaEye: digits(code, en.nakbaEye),
+    orgs: pair(code, 'orgs', en.orgs, w.orgs).map(([e, [name, what]], i) => [name, what, (i === 1 && UNICEF[code]) || e[2], e[3]]),
+    timeline: pair(code, 'timeline', en.timeline, w.timeline).map(([e, what]) => [digits(code, e[0]), what]),
+    land: pair(code, 'land', en.land, w.land).map(([e, [when, what]]) => [when, e[1], what]),
+    list: pair(code, 'list', en.list, w.list).map(([e, why], i) => [i === FRUIT ? fruit : e[0], why]),
+  };
+}
+const LANGS = Object.fromEntries(Object.entries(site).map(([code, l]) => [code, { ...l, path: words[code].path }]));
+const PATHS = Object.fromEntries(Object.keys(site).map(code => [code, words[code].path]));
+
+function page(code, { ORIGIN, CSS_V, picker, hreflang }) {
   const t = words[code];
   const base = code === 'en' ? '../' : '../../';
   /** **x** is bold, and [[key]] the number of its source. */
@@ -238,9 +282,11 @@ function page(code, { ORIGIN, CSS_V }) {
   const p = list => list.map(s => `    <p>${r(s)}</p>`).join('\n');
   const nums = (list, cls = '') => `    <dl class="pal-nums${cls}">\n${list.map(([n, s]) => `      <div><dt>${esc(n)}</dt><dd>${r(s)}</dd></div>`).join('\n')}\n    </dl>`;
   const head = (eye, h, id) => `    <p class="eyebrow">${esc(eye)}</p>\n    <h2 id="${id}-h">${esc(h)}</h2>`;
-  const date = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${UPDATED}T12:00:00Z`));
+  const date = new Intl.DateTimeFormat(t.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${UPDATED}T12:00:00Z`)).replace(/\.$/, '');
+  const stop = { zh: '。', hi: '।', bn: '।', ur: '۔' }[code] ?? '.';
+  const upd = t.review ? `${t.upd}${code === 'zh' ? '：' : code === 'fr' ? '\u00a0: ' : ': '}` : `${t.upd} `;
   return `<!DOCTYPE html>
-<html lang="${code}">
+<html lang="${code}"${LANGS[code].dir === 'rtl' ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -249,9 +295,7 @@ function page(code, { ORIGIN, CSS_V }) {
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#101010">
 <link rel="canonical" href="${ORIGIN}${t.path}">
-<link rel="alternate" hreflang="en" href="${ORIGIN}${words.en.path}">
-<link rel="alternate" hreflang="sv" href="${ORIGIN}${words.sv.path}">
-<link rel="alternate" hreflang="x-default" href="${ORIGIN}${words.en.path}">
+${hreflang(LANGS, PATHS.en)}
 <link rel="icon" href="${base}assets/img/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="${base}assets/img/icon.png">
 <meta property="og:type" content="article">
@@ -270,7 +314,7 @@ function page(code, { ORIGIN, CSS_V }) {
   <div class="wrap">
     <nav class="pal-bar">
       <a class="pal-home" href="${t.home}"><img src="${base}assets/img/icon.png" width="32" height="32" alt=""><span>Mihrab</span></a>
-      <a href="${t.other}" lang="${t.otherLang}" hreflang="${t.otherLang}">${esc(t.otherName)}</a>
+${picker(LANGS, code)}
     </nav>
     <h1>${esc(t.h1)}</h1>
     <p class="pal-lead">${r(t.lead)}</p>
@@ -278,7 +322,7 @@ function page(code, { ORIGIN, CSS_V }) {
   </div>
 </header>
 
-<main id="main">
+<main id="main"${t.review ? ` data-review="${t.review}"` : ''}>
 <section id="now" aria-labelledby="now-h">
   <div class="wrap">
 ${head(t.nowEye, t.nowH, 'now')}
@@ -363,9 +407,9 @@ ${t.list.map(([who, why]) => `      <li><b>${esc(who)}</b> ${r(why)}</li>`).join
   <div class="wrap">
     <h2>${esc(t.srcH)}</h2>
     <ol>
-${SOURCES.map(([, url, s], i) => `      <li id="s${i + 1}"><a href="${url}">${esc(s[code])}</a></li>`).join('\n')}
+${SOURCES.map(([, url, s], i) => `      <li id="s${i + 1}"><a href="${url}">${esc(s[code] ?? s.en)}</a></li>`).join('\n')}
     </ol>
-    <p>${esc(t.upd)} ${date}. ${esc(t.srcNote)} <a href="https://github.com/MihrabHQ/Mihrab/issues">${esc(t.srcLink)}</a></p>
+    <p>${esc(upd)}${date}${stop} ${esc(t.srcNote)} <a href="https://github.com/MihrabHQ/Mihrab/issues">${esc(t.srcLink)}</a></p>
     <p>${esc(t.foot)} <a href="${t.home}">mihrab.elghamri.se</a></p>
   </div>
 </footer>
@@ -374,4 +418,4 @@ ${SOURCES.map(([, url, s], i) => `      <li id="s${i + 1}"><a href="${url}">${es
 `;
 }
 
-module.exports = { page, PATHS: { en: words.en.path, sv: words.sv.path }, SOURCES, words, REPO, UPDATED };
+module.exports = { page, PATHS, SOURCES, words, REPO, UPDATED };

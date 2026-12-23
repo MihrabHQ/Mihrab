@@ -562,12 +562,12 @@ ${a.cards
 }
 
 /** Reciprocal hreflang: a page that names only itself is ignored. */
-function hreflang(langs) {
+function hreflang(langs, fallback = '/') {
   const lines = Object.entries(langs).map(
     ([code, l]) =>
       `<link rel="alternate" hreflang="${code}" href="${ORIGIN}${l.path}">`,
   );
-  lines.push(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">`);
+  lines.push(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}${fallback}">`);
   return lines.join('\n');
 }
 
@@ -724,7 +724,7 @@ ${webLd(code, t)}
 <body>
 <a class="skip" href="#main">${esc(t.labels.skip)}</a>
 
-<a class="solidarity" href="/palestine/">
+<a class="solidarity" href="/${code}/palestine/">
   <svg class="flag" width="27" height="18" viewBox="0 0 30 20" aria-hidden="true" focusable="false">
     <rect width="30" height="20" fill="#FFFFFF"/>
     <rect width="30" height="6.67" fill="#000000"/>
@@ -1052,7 +1052,7 @@ function build() {
     );
   }
   for (const [code, at] of Object.entries(palestine.PATHS)) {
-    files.set(path.join(DOCS, at, 'index.html'), palestine.page(code, { ORIGIN, CSS_V }));
+    files.set(path.join(DOCS, at, 'index.html'), palestine.page(code, { ORIGIN, CSS_V, picker, hreflang }));
   }
   files.set(path.join(DOCS, 'sitemap.xml'), sitemap(langs));
   files.set(path.join(DOCS, 'llms.txt'), llmsTxt(langs, version));
