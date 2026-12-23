@@ -130,6 +130,8 @@ export type SurahBandGeometry = {
   field: number;
   /** The size the name is set at. */
   nameSize: number;
+  /** How far the name is set above the middle, for the eye — see below. */
+  nameRise: number;
   /** The cartouche's own hairline, this far inside it. */
   keyline: number;
   /** The cartouche: half its straight run, half its whole width, half its height. */
@@ -163,6 +165,13 @@ export function surahBandGeometry(
     (widestFlat * 2) / WIDEST_NAME_EM,
   );
   const nameWidth = (INK.names[(surah ?? 0) - 1]?.[2] ?? WIDEST_NAME_EM) * nameSize;
+  // Centred to the pixel a name still looks low: what reaches the top is two
+  // or three small marks, and the letters' weight is all below them. So it
+  // rises a little — and never by half the air its marks have, or
+  // the ḍamma of the tallest names would be the thing touching a line.
+  const [bottom, top] = INK.names[(surah ?? 0) - 1] ?? [0, TALLEST_NAME_EM];
+  const air = half - keyline - ((top - bottom) * nameSize) / 2;
+  const nameRise = Math.max(0, Math.min(height * 0.022, air * 0.4));
   const flat = Math.min(
     widestFlat,
     Math.max(widestFlat * 0.62, nameWidth / 2 + height * 0.1),
@@ -176,10 +185,10 @@ export function surahBandGeometry(
   // Smaller where a whole one would not fit, never cut and never left out.
   const medallion = Math.min(half * 0.62, room / 2);
   const diamond = half * 0.13;
-  const air = half * 0.18;
+  const spare = half * 0.18;
   // Whole medallions only, a diamond and its air between two; what is left
   // over is shared between the gaps, so the row always ends at its gutters.
-  const pitch = 2 * (medallion + diamond + air);
+  const pitch = 2 * (medallion + diamond + spare);
   const count = 1 + Math.floor((room - medallion * 2) / pitch + 1e-6);
   const step = count > 1 ? (room - medallion * 2) / (count - 1) : 0;
   const first = count > 1 ? from + medallion : (from + to) / 2;
@@ -189,6 +198,7 @@ export function surahBandGeometry(
   return {
     field,
     nameSize,
+    nameRise,
     keyline,
     flat,
     tip,
@@ -382,6 +392,14 @@ export function surahNameLift(surah: number): number {
   return ink ? inkLift(ink) : 0;
 }
 
+/**
+ * The part of a band row's spare height that goes ABOVE the band. The lesser
+ * part: over it is the end of a surah, whose last line seldom reaches down,
+ * and under it the basmalah, whose dagger alif stands taller than anything on
+ * the page and came within a hair of the band's lower rule.
+ */
+const BAND_AIR_ABOVE = 0.25;
+
 /** A phrase of Amiri Quran with its INK centred on the row, never clipped. */
 function phraseStyle(size: number, lift: number, color: string) {
   const line = Math.ceil(size * PHRASE_LINE_EM);
@@ -409,12 +427,18 @@ export function SurahBandRow({
   width,
   rowHeight,
   colors,
-  bandScale = 0.94,
+  bandScale = 0.9,
 }: SurahBandRowProps) {
   const bandHeight = rowHeight * bandScale;
+  const geometry = surahBandGeometry(width, bandHeight, surah);
   const name = MUSHAF_SURAHS[surah - 1]?.name ?? '';
   return (
-    <View style={[rowStyles.row, { height: rowHeight }]}>
+    <View
+      style={[
+        rowStyles.bandRow,
+        { height: rowHeight, paddingTop: (rowHeight - bandHeight) * BAND_AIR_ABOVE },
+      ]}
+    >
       <View style={{ width, height: bandHeight }}>
         <View style={StyleSheet.absoluteFill}>
           <SurahBand width={width} height={bandHeight} surah={surah} color={colors.accent} />
@@ -424,8 +448,8 @@ export function SurahBandRow({
             allowFontScaling={false}
             numberOfLines={1}
             style={phraseStyle(
-              surahBandGeometry(width, bandHeight, surah).nameSize,
-              surahNameLift(surah),
+              geometry.nameSize,
+              surahNameLift(surah) + geometry.nameRise / geometry.nameSize,
               colors.heading,
             )}
           >
@@ -475,6 +499,7 @@ export function BasmalahRow({
 }
 
 const rowStyles = StyleSheet.create({
+  bandRow: { alignItems: 'center' },
   row: {
     alignItems: 'center',
     justifyContent: 'center',

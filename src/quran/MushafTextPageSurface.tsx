@@ -4,9 +4,8 @@
  * Wraps a page renderer with everything the reader shouldn't have to know
  * about: which riwayah is open and therefore which renderer draws it,
  * fetching and registering a glyph page's font, the placeholder shown while
- * that happens, night-mode colours (a repaint, not an image inversion), the
- * opening plates' frame, and the fallback signal when a page's font can't be
- * had at all.
+ * that happens, night-mode colours (a repaint, not an image inversion), and
+ * the fallback signal when a page's font can't be had at all.
  *
  * ── WHY THE DISPATCH LIVES HERE ───────────────────────────────────────
  *
@@ -32,7 +31,6 @@ import {
   MUSHAF_FONT_DESCENT_EM,
   MUSHAF_PAGE_INSET_EM,
   getPageLayout,
-  isFramedPage,
   lineInkPadding,
   pageBlockEm,
   pageMeasureEm,
@@ -67,8 +65,7 @@ export type MushafTextPageSurfaceProps = {
    * The box is the whole page and nothing scrolls it: pull the outer
    * lines' leading to the edges rather than leave it blank above the
    * first line and below the last — see `fitLinesWithInk`. Off where the
-   * column scrolls (its clip would then cut the first line's marks) and
-   * on the plates.
+   * column scrolls (its clip would then cut the first line's marks).
    */
   tight?: boolean;
   /** Which muṣḥaf. Absent means Hafs, which is what every reader meant
@@ -181,19 +178,16 @@ export function mushafPageColors(
  * width, which is one equation rather than a share of the width that
  * shrinks the font it is supposed to be measured in.
  *
- * Framed pages need more room: the text block sits inside a drawn double
- * rule, so its inset has to clear the rule AND its padding, not just the
- * screen edge. The plate pages hold 7-8 lines in the space a normal page
- * gives 15, so they have vertical room to spare; spending some of it on
- * a wider text block makes the opening pages read at a size that matches
- * their weight.
+ * Pages 1 and 2 keep the same margin. They stood in a double rule until
+ * December 2026, which took twice the room at each side and outweighed the
+ * surah's own band inside it: a box in a box. The band is their ornament
+ * now, and the room is the text's.
  */
 export function pageInset(
   page: number,
   width: number,
   layout: MushafPageLayout | null,
 ): number {
-  if (isFramedPage(page)) return width * 0.08;
   // A page with no glyph layout — a Unicode riwayah, set in a bundled face
   // whose ems are not the page font's — keeps a share of the width.
   if (!layout) return width * 0.035;
@@ -395,54 +389,6 @@ export function fitLinesWithInk(
   };
 }
 
-/**
- * Pages 1–2 are ornamental plates in the print. We draw a restrained
- * double rule rather than reproducing the illumination: the frame reads as
- * deliberate, and stays inside the app's "reverent, not heavy" line.
- */
-function FramedPlate({
-  width,
-  height,
-  inset,
-  color,
-  children,
-}: {
-  width: number;
-  height: number;
-  inset: number;
-  color: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <View style={[styles.block, { width, height }]}>
-      <View
-        style={[
-          styles.frameOuter,
-          {
-            borderColor: color,
-            padding: inset * 0.22,
-            borderRadius: inset * 0.5,
-          },
-        ]}
-      >
-        <View
-          style={[
-            styles.frameInner,
-            {
-              borderColor: color,
-              paddingHorizontal: inset * 0.6,
-              paddingVertical: inset * 0.35,
-              borderRadius: inset * 0.32,
-            },
-          ]}
-        >
-          {children}
-        </View>
-      </View>
-    </View>
-  );
-}
-
 /** The glyph pipeline: one downloaded font per page, exact printed lines. */
 function GlyphPageSurface({
   wordInk,
@@ -547,7 +493,6 @@ function GlyphPageSurface({
   const endInk = useMemo(() => ayahEndInk(readingPosition), [readingPosition]);
 
   const lineCount = layout?.lines.length ?? 15;
-  const framed = isFramedPage(page);
   const inset = pageInset(page, width, layout);
   const textWidth = width - inset * 2;
 
@@ -567,10 +512,9 @@ function GlyphPageSurface({
   // solved here without laying anything out.
   const fit = fitLinesWithInk(
     pageFontSize(page, width, layout),
-    height - inset * (framed ? 1.2 : 0),
+    height,
     lineCount,
-    // The plates keep their leading: their frame is drawn to the box.
-    tight && !framed ? pageEdgeInk(page, fontSet) : null,
+    tight ? pageEdgeInk(page, fontSet) : null,
   );
 
   const drawn = (
@@ -597,46 +541,32 @@ function GlyphPageSurface({
   // The reserve is padding, not margin: it has to be INSIDE the page's box
   // so that whatever clips the page — the landscape column, always — clips
   // outside the ink rather than through it.
-  if (!framed) {
-    return (
-      <View
-        style={[
-          styles.block,
-          {
-            width,
-            paddingHorizontal: inset,
-            paddingTop: fit.top,
-            paddingBottom: fit.bottom,
-          },
-        ]}>
-        {/* The edge lines pulled to the edges — the tight fit, see
-            `fitLinesWithInk`: a negative margin, the blank above the
-            first line's ink going above the block, where the padding is.
-            Always this wrapper, zero or not: a wrapper that came and went
-            with the fit was a different tree, and every line on the page
-            was unmounted and mounted again on the way in and out of
-            fullscreen. */}
-        <View
-          style={{
-            marginTop: -fit.shiftTop,
-            marginBottom: -fit.shiftBottom,
-          }}>
-          {drawn}
-        </View>
-      </View>
-    );
-  }
   return (
-    <FramedPlate
-      width={width}
-      height={height}
-      inset={inset}
-      color={colors.accent}
-    >
-      <View style={{ paddingTop: fit.top, paddingBottom: fit.bottom }}>
+    <View
+      style={[
+        styles.block,
+        {
+          width,
+          paddingHorizontal: inset,
+          paddingTop: fit.top,
+          paddingBottom: fit.bottom,
+        },
+      ]}>
+      {/* The edge lines pulled to the edges — the tight fit, see
+          `fitLinesWithInk`: a negative margin, the blank above the
+          first line's ink going above the block, where the padding is.
+          Always this wrapper, zero or not: a wrapper that came and went
+          with the fit was a different tree, and every line on the page
+          was unmounted and mounted again on the way in and out of
+          fullscreen. */}
+      <View
+        style={{
+          marginTop: -fit.shiftTop,
+          marginBottom: -fit.shiftBottom,
+        }}>
         {drawn}
       </View>
-    </FramedPlate>
+    </View>
   );
 }
 
@@ -719,12 +649,9 @@ function UnicodePageSurface({
   // khatmah (#41).
   const endInk = useMemo(() => ayahEndInk(readingPosition), [readingPosition]);
 
-  const framed = isFramedPage(page);
   const inset = pageInset(page, width, null);
   const textWidth = width - inset * 2;
-  // The frame's rules and padding come out of the height the text is fitted
-  // to, or the fit would size a page to a box the frame then shrinks.
-  const textHeight = Math.max(120, height - inset * (framed ? 1.6 : 0));
+  const textHeight = Math.max(120, height);
 
   const drawn = (
     <MushafUnicodePage
@@ -739,27 +666,14 @@ function UnicodePageSurface({
       endInk={endInk}
       onAyahPress={onWordPress ? handlePress : undefined}
       onAyahLongPress={onWordLongPress ? handleLongPress : undefined}
-      // The plates keep their rows where they are, inside their frame.
-      tight={tight && !framed}
+      tight={tight}
     />
   );
 
-  if (!framed) {
-    return (
-      <View style={[styles.block, { width, paddingHorizontal: inset }]}>
-        {drawn}
-      </View>
-    );
-  }
   return (
-    <FramedPlate
-      width={width}
-      height={height}
-      inset={inset}
-      color={colors.accent}
-    >
+    <View style={[styles.block, { width, paddingHorizontal: inset }]}>
       {drawn}
-    </FramedPlate>
+    </View>
   );
 }
 
@@ -923,12 +837,6 @@ const styles = StyleSheet.create({
   block: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  frameOuter: {
-    borderWidth: StyleSheet.hairlineWidth * 3,
-  },
-  frameInner: {
-    borderWidth: StyleSheet.hairlineWidth * 2,
   },
 });
 

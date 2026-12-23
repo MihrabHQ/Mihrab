@@ -239,7 +239,7 @@ export const MUSHAF_INK_LEFT_EM = 0.2;
  * half an em, and the comparison everyone holds the app against keeps a
  * little less. It used to be 3.5% of the block, which on a phone came to
  * 0.57 em a side on top of the box slack, and the text was set that much
- * smaller for it. Framed plates keep their own, wider rule (`pageInset`).
+ * smaller for it. Pages 1 and 2 keep it too (`pageInset`).
  */
 export const MUSHAF_PAGE_INSET_EM = 0.4;
 
@@ -541,7 +541,11 @@ function computeLineTokenStream(line: MushafLine): MushafLinePiece[] {
   return pieces;
 }
 
-/** Pages 1–2 are framed plates: centred lines, larger text, own proportions. */
+/**
+ * Pages 1–2 are framed plates in the print: centred lines, larger text, own
+ * proportions. The app keeps the setting and draws no frame round it — the
+ * surah's band is the ornament (`MushafTextPageSurface`).
+ */
 export function isFramedPage(page: number): boolean {
   return page === 1 || page === 2;
 }

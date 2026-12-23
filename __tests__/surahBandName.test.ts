@@ -34,7 +34,7 @@ const colors = { accent: '#9AAFD3', heading: '#F2EFE6', text: '#E8E4DA' };
 /** Bands as they are met: [width, height] in dp. */
 const BANDS: Array<[string, number, number]> = [
   ['phone, ordinary page', 357, 41],
-  ['phone, pages 1 and 2', 316, 73],
+  ['phone, pages 1 and 2', 352, 78],
   ['phone on its side', 586, 63],
   ['narrow phone', 300, 36],
   ['iPad spread', 420, 48],
@@ -100,6 +100,16 @@ describe('the name', () => {
     expect(least).toBeGreaterThan(h * 0.5);
   });
 
+  it.each(BANDS)('%s: raised for the eye, its top marks still clear', (_what, w, h) => {
+    names.forEach(([bottom, top], i) => {
+      const g = surahBandGeometry(w, h, i + 1);
+      const above = g.half - g.keyline - ((top - bottom) * g.nameSize) / 2 - g.nameRise;
+      expect(g.nameRise).toBeGreaterThan(h * 0.01);
+      expect(g.nameRise).toBeLessThanOrEqual(h * 0.022 + 1e-9);
+      expect(above).toBeGreaterThan(h * 0.025);
+    });
+  });
+
   it('is the vocalised name, with the word sūrah', () => {
     const { text } = phrase(
       React.createElement(SurahBandRow, { surah: 112, width: 357, rowHeight: 44, colors }),
@@ -152,20 +162,43 @@ it('leaves the basmalah bare: no rule, no star beside it', () => {
   expect(drawn).not.toMatch(/Svg|Path/);
 });
 
+it('leaves the band’s spare height mostly under it, over the basmalah’s marks', () => {
+  let tree!: TestRenderer.ReactTestRenderer;
+  act(() => {
+    tree = TestRenderer.create(
+      React.createElement(SurahBandRow, { surah: 112, width: 357, rowHeight: 44, colors }),
+    );
+  });
+  const views = tree.root.findAll(n => (n.type as unknown) === 'View');
+  const row = StyleSheet.flatten(views[0].props.style);
+  const band = StyleSheet.flatten(views[1].props.style);
+  expect(row.height).toBe(44); // the page's own row: no line of a page moves
+  const under = 44 - row.paddingTop - band.height;
+  expect(row.paddingTop).toBeGreaterThan(0.5);
+  expect(under).toBeGreaterThan(row.paddingTop * 2.5);
+});
+
 describe('no phrase is clipped', () => {
-  const rows: Array<[string, React.ReactElement, readonly number[]]> = [
-    ...BANDS.map(([what, w, h]): [string, React.ReactElement, readonly number[]] => [
+  type Row = [string, React.ReactElement, readonly number[], number];
+  const rise = (surah: number) => {
+    const g = surahBandGeometry(357, 44 * 0.9, surah);
+    return g.nameRise / g.nameSize;
+  };
+  const rows: Row[] = [
+    ...BANDS.map(([what, w, h]): Row => [
       `the basmalah, ${what}`,
       React.createElement(BasmalahRow, { width: w, rowHeight: h / 0.94, fontSize: h * 0.52, colors }),
       basmalah,
+      0,
     ]),
-    ...names.map((ink, i): [string, React.ReactElement, readonly number[]] => [
+    ...names.map((ink, i): Row => [
       `the name of surah ${i + 1}`,
       React.createElement(SurahBandRow, { surah: i + 1, width: 357, rowHeight: 44, colors }),
       ink,
+      rise(i + 1),
     ]),
   ];
-  it.each(rows)('%s: the line is taller than the font’s box, the ink centred', (_what, el, ink) => {
+  it.each(rows)('%s: the line is taller than the font’s box, the ink centred', (_what, el, ink, raised) => {
     const { style } = phrase(el);
     expect(style.lineHeight).toBeGreaterThan(style.fontSize * BOX_EM);
     // and holds the marks themselves, which reach past the font's own box:
@@ -176,6 +209,6 @@ describe('no phrase is clipped', () => {
     expect(style.height).toBe(style.lineHeight);
     expect(style.flexShrink).toBe(0);
     const lift = -style.transform[0].translateY / style.fontSize;
-    expect((ink[0] + ink[1]) / 2 + lift).toBeCloseTo(boxMiddle, 6);
+    expect((ink[0] + ink[1]) / 2 + lift - raised).toBeCloseTo(boxMiddle, 6);
   });
 });

@@ -147,8 +147,18 @@ describe('the page inset', () => {
     expect((now * pageMeasureEm(layout)) / screen).toBeGreaterThan(0.92);
   });
 
-  it('keeps the plates and the Unicode pages on their old rule', () => {
-    expect(pageInset(1, width, getPageLayout(1)!)).toBeCloseTo(width * 0.08, 6);
+  it('is the same margin on pages 1 and 2, which have no frame to clear', () => {
+    setNativeMushafLineAvailableForTests(true);
+    for (const page of [1, 2]) {
+      const plate = getPageLayout(page)!;
+      const fontSize = pageFontSize(page, width, plate);
+      expect(pageInset(page, width, plate)).toBeCloseTo(MUSHAF_PAGE_INSET_EM * fontSize, 6);
+      expect(fontSize * pageBlockEm(plate)).toBeGreaterThan(width * 0.92);
+    }
+  });
+
+  it('keeps the Unicode pages on their old rule', () => {
+    expect(pageInset(1, width, null)).toBeCloseTo(width * 0.035, 6);
     expect(pageInset(125, width, null)).toBeCloseTo(width * 0.035, 6);
   });
 });
