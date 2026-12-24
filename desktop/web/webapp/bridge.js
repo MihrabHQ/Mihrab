@@ -18,6 +18,17 @@
  */
 /* global __MIHRAB_WEB_BASE__, __MIHRAB_WEB_VERSION__ */
 const BASE = __MIHRAB_WEB_BASE__;
+
+/**
+ * The stored keys that are never kept unencrypted: the same three as
+ * src/storage/sensitiveKeys.ts and desktop/electron/services.js (a test
+ * holds the lists together).
+ */
+const SENSITIVE_KEYS = new Set([
+  'prayerapp.sync.secret.v1',
+  'prayerapp.sync.peers.v1',
+  'prayerapp.sync.removed.v1',
+]);
 const FILES = `${BASE}/files/`;
 const ROOT = '/mihrab';
 const dirs = {
@@ -369,15 +380,26 @@ window.mihrabDesktop = {
     },
     getCategories: async () => nstore.categories,
   },
+  // A browser has no encrypted store: this is localStorage, which any
+  // script on the page's origin can read. The sync identity and the trust
+  // lists are therefore REFUSED here, as the desktop app refuses them
+  // without a keyring (durableWrite's `sensitive`): a write rejects, and a
+  // read answers nothing and removes a copy that should not be there.
+  // Mihrab Web offers no sync, so nothing asks; this holds if that changes.
   secure: {
     get: async k => {
       try {
+        if (SENSITIVE_KEYS.has(k)) {
+          localStorage.removeItem(SECURE + k);
+          return null;
+        }
         return localStorage.getItem(SECURE + k);
       } catch {
         return null;
       }
     },
     set: async (k, v) => {
+      if (SENSITIVE_KEYS.has(k)) throw new Error('this value is not stored unencrypted');
       try {
         localStorage.setItem(SECURE + k, String(v));
       } catch {

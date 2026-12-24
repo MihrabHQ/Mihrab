@@ -27,6 +27,7 @@ const {
 } = require('electron');
 const { pathToFileURL } = require('url');
 const fsIpc = require('./fsIpc');
+const { readableByPage } = require('./corsScope');
 const notifications = require('./notifications');
 const services = require('./services');
 const background = require('./background');
@@ -92,8 +93,9 @@ function serveScheme() {
  * The phones make plain HTTP requests; a page is held to CORS, and most of
  * the APIs the app reads (the prayer-time providers, GitHub releases, the
  * recitation hosts) send no CORS headers because no browser was ever meant
- * to call them. For requests from our own page only, answer preflights and
- * mark responses readable — which is what the phones' requests already are.
+ * to call them. For requests from our own page only, and to public https
+ * hosts only, answer preflights and mark responses readable — which is what
+ * the phones' requests already are.
  */
 function allowAppRequests() {
   const fromApp = details =>
@@ -101,7 +103,9 @@ function allowAppRequests() {
     win &&
     !win.isDestroyed() &&
     details.webContentsId === win.webContents.id &&
-    /^https?:/.test(details.url);
+    // Public https hosts only: not this computer or the network it is on
+    // (corsScope.js).
+    readableByPage(details.url);
   // The origin each request was sent with. Usually mihrab://app, but after
   // a cross-origin redirect Chromium sends `Origin: null`, as the Fetch
   // spec has it — and GitHub's release downloads redirect to its asset
