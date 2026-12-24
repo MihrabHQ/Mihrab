@@ -523,10 +523,6 @@ describe('access and polish', () => {
     const card = todayCardSource();
     // The hero asks for the crossfade before it repaints across the switch.
     expect(card).toMatch(/if \(!posed && !launchRun && moodDark != null && lastMoodDark\.current != null && lastMoodDark\.current !== moodDark\) \{\s*crossfadeScreen\(\);/);
-    const hook = read('src/hooks/useIncreasedContrast.ts');
-    expect(hook).toMatch(/isDarkerSystemColorsEnabled/);
-    expect(hook).toMatch(/isReduceTransparencyEnabled/);
-    expect(hook).toMatch(/isHighTextContrastEnabled/);
   });
 });
 

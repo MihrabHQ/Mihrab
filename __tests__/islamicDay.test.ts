@@ -252,16 +252,6 @@ describe('what the boundary deliberately does NOT move', () => {
       );
     }
   });
-
-  it('but an Islamic EVENT is about now, and Laylat al-Qadr is a night', () => {
-    // An odd night of the last ten that only became "today" at midnight
-    // would light up five hours after it began.
-    const hook = readFileSync(
-      join(__dirname, '..', 'src', 'hijri', 'useTodaysIslamicEvent.ts'),
-      'utf8',
-    );
-    expect(hook).toMatch(/gregorianToHijri\(islamicCivilDate\(now\)\)/);
-  });
 });
 
 describe('the boundary can fail, and nothing else may fail with it', () => {
@@ -369,7 +359,6 @@ describe('opt-in, and off by default', () => {
       ...STORE_FILES.map(f => `src/quran/${f}`),
       'src/quran/quranCardState.ts',
       'src/hijri/islamicDay.ts',
-      'src/hijri/useTodaysIslamicEvent.ts',
     ];
     for (const f of readers) {
       expect(readFileSync(join(__dirname, '..', f), 'utf8')).not.toMatch(

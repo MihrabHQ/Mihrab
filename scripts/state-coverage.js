@@ -33,7 +33,6 @@ const activityIndicatorRe = /<ActivityIndicator\b/;
 // (small inline progress, not full-screen) or per-file `// tokens-ok:`
 // when they're share-image / branded surfaces.
 const LIBRARY_FILES = new Set([
-  path.join('src', 'components', 'ui', 'AsyncBoundary.tsx'),
   path.join('src', 'components', 'ui', 'Skeleton.tsx'),
   path.join('src', 'components', 'ui', 'Banner.tsx'),
   path.join('src', 'components', 'ui', 'Button.tsx'),

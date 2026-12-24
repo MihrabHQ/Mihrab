@@ -175,6 +175,17 @@ end
 # Ensure Pods-PrayerApp is built before PrayerApp (fixes Swift __preview.dylib / Previews builds
 # that otherwise compile the app before pod products and module maps exist).
 post_integrate do |installer|
+  # React Native writes the app's privacy manifest again at every install,
+  # its entries in whatever order the pods came: the same content, and a
+  # changed file in git after each one. Sorted, it is the same file.
+  privacy = File.join(__dir__, 'PrayerApp', 'PrivacyInfo.xcprivacy')
+  if File.exist?(privacy)
+    manifest = Xcodeproj::Plist.read_from_path(privacy)
+    (manifest['NSPrivacyAccessedAPITypes'] || []).each { |e| e['NSPrivacyAccessedAPITypeReasons']&.sort! }
+    manifest['NSPrivacyAccessedAPITypes']&.sort_by! { |e| e['NSPrivacyAccessedAPIType'] }
+    Xcodeproj::Plist.write_to_path(manifest, privacy)
+  end
+
   scheme_path = File.expand_path('PrayerApp.xcodeproj/xcshareddata/xcschemes/PrayerApp.xcscheme', __dir__)
   pods_target = installer.pods_project.targets.find { |t| t.name == 'Pods-PrayerApp' }
   next unless pods_target && File.exist?(scheme_path)
