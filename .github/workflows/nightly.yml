@@ -1,0 +1,54 @@
+name: Nightly
+
+# What a push does not wait for (ci.yml says what it does):
+#
+#   the whole suite where the clocks move: ci.yml runs only the tests that
+#     have to do with dates there, and this finds one its list leaves out
+#   the type check by TypeScript 5.9 beside 7: ESLint still reads the code
+#     with 5.9, and the two have to agree on it
+#
+# The native builds have a nightly run of their own (native.yml).
+
+on:
+  schedule:
+    - cron: '53 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jest-clocks:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    name: jest, Stockholm ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      TZ: Europe/Stockholm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/3
+
+  typescript-both:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    name: TypeScript 5.9 and 7 agree
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npm run typecheck
+      - run: node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json

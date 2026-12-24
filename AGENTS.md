@@ -28,7 +28,10 @@ unsure whether a change touches 1 or 2, assume it does.
   a PR. Before pushing, the checks pass locally (`tsc`, the full `jest`, and a
   native build where native code changed); after it, watch CI on `main`
   (test, Android, iOS simulator, Mac Catalyst) and fix or revert a red job at
-  once.
+  once. A push builds only the apps it can have changed
+  (`scripts/ci/native-changes.js`) and runs only the date tests in the second
+  time zone (`scripts/ci/date-tests.js`); the rest runs every night, so the
+  morning's status board is read too.
 - **Commits are authored by the maintainer alone.** No `Co-Authored-By`, no
   session links, no "Generated with …" lines — in commits or in PR bodies.
 - **The same for everything posted in the maintainer's name**: comments,

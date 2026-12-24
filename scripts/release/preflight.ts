@@ -451,6 +451,81 @@ export async function nativeBuildsOnMain(ctx: Ctx): Promise<void> {
   );
 }
 
+// …and all three of them on THIS commit. A push builds only what it can
+// have changed (scripts/ci/native-changes.js), so a green native.yml may
+// have built nothing, and TypeScript that breaks only a Mac build waits for
+// the night's run. A release does not: it finds a run that built Android,
+// the iOS simulator and the Mac on this commit, or starts one, and waits.
+// Started before jest and asked for after it, so the two share the time.
+export const NATIVE_JOBS = ['Android', 'iOS simulator', 'Mac Catalyst'];
+type NativeRun = { databaseId: number; status: string; conclusion: string; event: string; url: string };
+type WholeBuild = { state: 'green' | 'running' | 'none' } | { state: 'red'; url: string };
+
+export async function wholeBuildOf(ctx: Ctx, sha: string): Promise<WholeBuild> {
+  const r = await gh(ctx, [
+    'run', 'list', '--workflow=native.yml', '--commit', sha, '--limit', '10',
+    '--json', 'databaseId,status,conclusion,event,url',
+  ]);
+  if (r.code !== 0) return { state: 'none' };
+  const runs = JSON.parse(r.stdout.trim() || '[]') as NativeRun[];
+  for (const run of runs.filter(x => x.conclusion === 'success')) {
+    const v = await gh(ctx, ['run', 'view', String(run.databaseId), '--json', 'jobs']);
+    const jobs = v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Array<{ name: string; conclusion: string }> }).jobs : [];
+    if (NATIVE_JOBS.every(n => jobs.some(j => j.name === n && j.conclusion === 'success'))) return { state: 'green' };
+  }
+  if (runs.some(x => x.status !== 'completed')) return { state: 'running' };
+  // Newest first: one that failed is the answer until another is started.
+  const last = runs.find(x => x.conclusion !== 'cancelled');
+  return last && last.conclusion !== 'success' ? { state: 'red', url: last.url } : { state: 'none' };
+}
+
+const startWholeBuild = (ctx: Ctx) => gh(ctx, ['workflow', 'run', 'native.yml', '--ref', 'main']);
+
+export async function nativeBuildStarted(ctx: Ctx): Promise<void> {
+  if (ctx.shadow) return;
+  const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
+  if ((await wholeBuildOf(ctx, sha)).state !== 'none') return;
+  if (ctx.dryRun) {
+    ctx.report.warn('P10', `no native build of all three apps on ${sha.slice(0, 7)} yet: the release would start one and wait for it`);
+    return;
+  }
+  const r = await startWholeBuild(ctx);
+  if (r.code !== 0) {
+    ctx.report.stop('P10', "could not start the native builds — 'gh workflow run native.yml --ref main', and release once it is green");
+  }
+  ctx.report.ok('P10', `the native builds are started on ${sha.slice(0, 7)}`);
+}
+
+/** An hour and a half as a rule; three, before a queue that does not move is called one. */
+const NATIVE_WAIT_MINUTES = 180;
+
+export async function nativeBuildWhole(ctx: Ctx): Promise<void> {
+  if (ctx.shadow || ctx.dryRun) return;
+  const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
+  const short = sha.slice(0, 7);
+  let restarted = false;
+  let quiet = 0;
+  for (let i = 0; i < NATIVE_WAIT_MINUTES; i++) {
+    const b = await wholeBuildOf(ctx, sha);
+    if (b.state === 'green') {
+      ctx.report.ok('P10', `Android, iOS and the Mac are built on ${short}`);
+      return;
+    }
+    if (b.state === 'red') {
+      ctx.report.stop('P10', `the native builds failed on ${short} — fix it first: ${b.url}`);
+    }
+    // The push's own run was still going when jest started, and built only
+    // what the push touched. (One just started takes a moment to be listed.)
+    if (b.state === 'none' && ++quiet >= 3 && !restarted) {
+      restarted = true;
+      await startWholeBuild(ctx);
+    }
+    if (i === 0) ctx.report.say(`  waiting for the native builds of ${short}`);
+    await ctx.io.clock.sleep(60_000);
+  }
+  ctx.report.stop('P10', `the native builds on ${short} have not finished in ${NATIVE_WAIT_MINUTES / 60} hours — read them, then release: gh run list --workflow=native.yml --commit ${sha}`);
+}
+
 // ── P11 ───────────────────────────────────────────────────────────────
 export const JEST_FAILED = "jest failed — run 'NODE_ENV=test npx jest'";
 export const TSC_FAILED = "tsc failed — run 'npx tsc --noEmit'";
@@ -587,7 +662,9 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
     () => nativeBuildsOnMain(ctx),
     () => xcodeCloudIdle(ctx),
   ]);
+  await nativeBuildStarted(ctx);
   await tests(ctx);
+  await nativeBuildWhole(ctx);
 
   ctx.report.step('What this ships');
   await showUnreleased(ctx);

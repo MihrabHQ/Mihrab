@@ -7,6 +7,12 @@ name: Native builds
 # first compiled on a release machine (docs/rewrite-plan.md, "Open items").
 #
 # Builds only: nothing is signed, bundled for release or uploaded.
+#
+# A push builds what it can have changed: `changes` below lists the files
+# since the last green run (scripts/ci/native-changes.js), and a push with
+# nothing native in it builds nothing and is green. Every night main is built
+# whole, and a release asks for a whole build of the very commit it is cut
+# from (scripts/release/preflight.ts, P10).
 
 on:
   pull_request:
@@ -15,20 +21,43 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md']
+  schedule:
+    - cron: '23 1 * * *'
   workflow_dispatch:
 
 concurrency:
-  group: native-${{ github.ref }}
+  # The nightly run and one started by hand are apart from the pushes: a
+  # push does not cancel them.
+  group: native-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # The run's token reads the repository and nothing else: these jobs build
 # and test, and none of them writes.
 permissions:
   contents: read
+  actions: read # the last green run, and what it built
+  pull-requests: read # the files of a pull request
 
 jobs:
+  changes:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.which.outputs.android }}
+      apple: ${{ steps.which.outputs.apple }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: which
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: node scripts/ci/native-changes.js >> "$GITHUB_OUTPUT"
+
   android:
     name: Android
+    needs: changes
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -75,6 +104,8 @@ jobs:
 
   apple:
     name: ${{ matrix.name }}
+    needs: changes
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple == 'true'
     runs-on: macos-latest
     timeout-minutes: 120
     strategy:

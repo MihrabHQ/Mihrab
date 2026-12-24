@@ -13,6 +13,8 @@ import {
   catalystToolchain,
   ciOnMain,
   nativeBuildsOnMain,
+  nativeBuildStarted,
+  nativeBuildWhole,
   cycleTouched,
   lessonGate,
   notBehindOrigin,
@@ -419,6 +421,67 @@ describe('P10 CI on main is not already red', () => {
     expect(await stopOf(() => ciOnMain(w.ctx()))).toBe(
       `CI on main last concluded '${c}' on "Fix " — fix it before releasing on top of it: https://x/2`,
     );
+  });
+});
+
+describe('P10 all three apps are built on the very commit', () => {
+  const jobs = (mac: string) => ({
+    stdout: JSON.stringify({ jobs: [['Android', 'success'], ['iOS simulator', 'success'], ['Mac Catalyst', mac]].map(([name, conclusion]) => ({ name, conclusion })) }),
+  });
+  const run = (o: object) => ({ databaseId: 5, status: 'completed', conclusion: 'success', event: 'push', url: 'https://x/5', ...o });
+  const at = (...lists: object[][]) => {
+    let i = 0;
+    return world()
+      .on('git rev-parse HEAD', { stdout: 'c0ffee1234\n' })
+      .on('gh workflow run', {})
+      .on('gh run view', jobs('success'))
+      .on('gh run list', () => ({ stdout: JSON.stringify(lists[Math.min(i++, lists.length - 1)]) }));
+  };
+
+  it('a whole green run is enough: nothing is started', async () => {
+    const w = at([run({})]);
+    const ctx = w.ctx();
+    await nativeBuildStarted(ctx);
+    await nativeBuildWhole(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(lines(ctx)).toEqual(['ok P10 Android, iOS and the Mac are built on c0ffee1']);
+  });
+
+  it('a green run that skipped the Mac is not one: a run is started, and waited for', async () => {
+    const w = at([run({})], [run({ status: 'in_progress', conclusion: '' })], [run({})]);
+    let views = 0;
+    w.on('gh run view', () => jobs(views++ === 0 ? 'skipped' : 'success'));
+    const ctx = w.ctx();
+    await nativeBuildStarted(ctx);
+    await nativeBuildWhole(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(1);
+    expect(w.ran('gh workflow run')[0].args).toEqual(['workflow', 'run', 'native.yml', '--ref', 'main']);
+    expect(w.slept).toBe(60_000);
+  });
+
+  it('stops on a build that failed', async () => {
+    const w = at([run({ conclusion: 'failure' })]);
+    expect(await stopOf(() => nativeBuildWhole(w.ctx()))).toBe('the native builds failed on c0ffee1 — fix it first: https://x/5');
+  });
+
+  it('gives up on a queue that does not move', async () => {
+    const w = at([run({ status: 'queued', conclusion: '' })]);
+    expect(await stopOf(() => nativeBuildWhole(w.ctx()))).toContain('have not finished in 3 hours');
+  });
+
+  it('a push’s run that ended without building everything gets a whole one started, once', async () => {
+    const w = at([run({ status: 'in_progress', conclusion: '' })], [run({})]).on('gh run view', jobs('skipped'));
+    await stopOf(() => nativeBuildWhole(w.ctx()));
+    expect(w.ran('gh workflow run')).toHaveLength(1);
+  });
+
+  it('starts nothing in a dry run, and says so', async () => {
+    const w = at([]);
+    const ctx = w.ctx({ dryRun: true });
+    await nativeBuildStarted(ctx);
+    await nativeBuildWhole(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(lines(ctx)[0]).toContain('no native build of all three apps on c0ffee1 yet');
   });
 });
 

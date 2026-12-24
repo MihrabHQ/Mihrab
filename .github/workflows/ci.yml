@@ -3,6 +3,8 @@ name: CI
 # Runs the JS test suite + TypeScript typecheck on every push and PR.
 # Previously there was no CI, so the Jest suite could (and did) drift red
 # without anyone noticing — this workflow makes `npx jest` a merge gate.
+#
+# The jobs run beside each other, and `test` at the end stands for them all.
 
 on:
   push:
@@ -41,22 +43,10 @@ jobs:
   # that on every push for a day — twenty runners held, every other
   # workflow queueing behind them, and "cancelled" where a red X should
   # have been (see __tests__/todayMinimal.test.tsx).
-  test:
-    name: test (${{ matrix.tz }})
+  checks:
+    name: types and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        # The runner is UTC, which has no daylight saving — so a date
-        # counted in multiples of 24 hours looks right there and is a day
-        # off in most of the places Mihrab is used. Three khatmah dates
-        # were (2026-09-29, __tests__/khatmahClockChange.test.ts). So the
-        # suite runs where the clocks do move as well — beside the UTC
-        # run, not after it: one after the other they took 24 minutes.
-        tz: [UTC, Europe/Stockholm]
-    env:
-      TZ: ${{ matrix.tz }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -75,15 +65,105 @@ jobs:
       - name: Lint (errors)
         run: npm run lint:errors
 
+  # The whole suite, a quarter to a machine.
+  jest:
+    name: jest ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+
       # The runner's cores, not one of them: `--runInBand` took sixteen
       # minutes for what the same machine does in a third of that.
       - name: Jest
-        run: npx jest --ci --maxWorkers=100%
+        run: npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/4
 
-      # The render tests again, compiled and as written, held to the same
-      # output (tools/compiler-differential.js; jest/differential.js).
+  # The runner is UTC, which has no daylight saving — so a date counted in
+  # multiples of 24 hours looks right there and is a day off in most of the
+  # places Mihrab is used. Three khatmah dates were (2026-09-29,
+  # __tests__/khatmahClockChange.test.ts). So the tests that have to do with
+  # dates (scripts/ci/date-tests.js) run where the clocks do move as well;
+  # all of them do every night (nightly.yml).
+  jest-clocks:
+    name: jest, Stockholm ${{ matrix.shard }}/2
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      TZ: Europe/Stockholm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+
+      - name: Jest, the tests a clock can change
+        run: |
+          node scripts/ci/date-tests.js > "$RUNNER_TEMP/dates.txt"
+          test "$(wc -l < "$RUNNER_TEMP/dates.txt")" -gt 100
+          xargs npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/2 --runTestsByPath < "$RUNNER_TEMP/dates.txt"
+
+  # The render tests again, compiled and as written, held to the same
+  # output (tools/compiler-differential.js; jest/differential.js). The
+  # answer depends on the files in the key and on nothing else, so a set of
+  # files that passed once is not run again.
+  compiled:
+    name: compiled draws what the code as written draws
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Has this very code passed already?
+        id: passed
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .compiled-passed
+          key: compiled-${{ hashFiles('src/**', 'App.tsx', 'assets/**/*.json', 'data/hijri/**', '__tests__/**', 'jest/**', 'jest.config.js', 'jest.setup.js', 'babel.*.js', 'patches/**', 'package-lock.json', 'tools/compiler-differential.js', '.github/workflows/ci.yml') }}
+
+      - name: Set up Node
+        if: steps.passed.outputs.cache-hit != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.passed.outputs.cache-hit != 'true'
+        run: npm ci --no-audit
+
       - name: Compiled draws what the code as written draws
+        if: steps.passed.outputs.cache-hit != 'true'
         run: node tools/compiler-differential.js
+
+      - name: It has now
+        run: git rev-parse HEAD > .compiled-passed
 
   # The widget contract (docs/rewrite-plan.md, Phase 1): the readers the
   # widgets and Live Activities compile, run over the golden fixtures the
@@ -120,3 +200,21 @@ jobs:
 
       - name: Kotlin readers against the fixtures
         run: scripts/contract-test-native.sh kotlin
+
+  # One name for all of it. Green only when every job above is; a job that
+  # was skipped is one that had nothing to do (dependency-review on a push).
+  test:
+    name: test
+    needs: [dependency-review, checks, jest, jest-clocks, compiled, contract-swift, contract-kotlin]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - name: Every job is green
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

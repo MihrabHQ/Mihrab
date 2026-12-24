@@ -178,3 +178,6 @@ release-maps/
 
 # Ayah of the day: tafsir files read by scripts/quran/tafsir-units.js
 scripts/quran/.cache/
+
+# CI: this set of files passed the compiled comparison (.github/workflows/ci.yml)
+.compiled-passed
