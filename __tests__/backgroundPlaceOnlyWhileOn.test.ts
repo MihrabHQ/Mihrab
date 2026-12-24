@@ -30,7 +30,7 @@ jest.mock('../src/native/BackgroundLocation', () => ({
 import AsyncStorage from '../src/storage/appStorage';
 import { syncBackgroundLocation, turnOffBackgroundLocation, WISH_KEY } from '../src/location/backgroundLocation';
 
-const HERE = { locationMode: 'gps' as const, lastFetchedLatitude: 59.33, lastFetchedLongitude: 18.06 };
+const HERE = { locationMode: 'automatic' as const, lastFetchedLatitude: 59.33, lastFetchedLongitude: 18.06 };
 
 beforeEach(async () => {
   mockCalls.length = 0;
