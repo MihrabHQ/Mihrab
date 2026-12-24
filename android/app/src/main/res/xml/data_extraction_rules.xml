@@ -20,6 +20,9 @@
          from its own setting at its next start, and the place is found
          again there. -->
     <exclude domain="sharedpref" path="mihrab_background_location.xml" />
+    <!-- The key the widgets' links are signed with (LinkGuard.kt): this
+         install's own, made again where it is missing. -->
+    <exclude domain="sharedpref" path="mihrab_link_guard.xml" />
   </cloud-backup>
   <device-transfer>
     <include domain="database" path="RKStorage" />
@@ -33,5 +36,8 @@
          from its own setting at its next start, and the place is found
          again there. -->
     <exclude domain="sharedpref" path="mihrab_background_location.xml" />
+    <!-- The key the widgets' links are signed with (LinkGuard.kt): this
+         install's own, made again where it is missing. -->
+    <exclude domain="sharedpref" path="mihrab_link_guard.xml" />
   </device-transfer>
 </data-extraction-rules>

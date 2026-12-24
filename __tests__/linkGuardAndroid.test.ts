@@ -43,4 +43,12 @@ describe('LinkGuard', () => {
     expect(main).toMatch(/override fun onCreate\(savedInstanceState: Bundle\?\) \{\s+(?:\/\/[^\n]*\n\s+)*LinkGuard\.vet\(this, intent\)\s+super\.onCreate\(null\)/);
     expect(main).toMatch(/override fun onNewIntent\(intent: android\.content\.Intent\) \{\s+LinkGuard\.vet\(this, intent\)\s+super\.onNewIntent\(intent\)/);
   });
+
+  it('the key is in no backup: it is this install’s, and made again', () => {
+    const guard = read('android/app/src/main/java/com/prayer_times/LinkGuard.kt');
+    const name = /private const val PREFS = "([\w.-]+)"/.exec(guard)?.[1];
+    const exclude = `<exclude domain="sharedpref" path="${name}.xml" />`;
+    expect(read('android/app/src/main/res/xml/backup_rules.xml')).toContain(exclude);
+    expect(read('android/app/src/main/res/xml/data_extraction_rules.xml').split(exclude)).toHaveLength(3);
+  });
 });
