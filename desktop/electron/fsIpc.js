@@ -6,9 +6,17 @@ const fs = require('fs');
 const fsp = fs.promises;
 const path = require('path');
 const { ipcMain, net } = require('electron');
-const { roots, inside, readable } = require('./paths');
+const { roots, inside, below, readable } = require('./paths');
 
 const downloads = new Map();
+
+function httpsUrl(url) {
+  try {
+    return typeof url === 'string' && new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function register() {
   ipcMain.handle('fs:dirs', () => roots());
@@ -52,17 +60,19 @@ function register() {
   });
 
   ipcMain.handle('fs:unlink', async (_e, p) => {
-    await fsp.rm(inside(p), { recursive: true, force: true });
+    await fsp.rm(below(p), { recursive: true, force: true });
   });
 
   ipcMain.handle('fs:mv', async (_e, from, to) => {
-    await fsp.mkdir(path.dirname(inside(to)), { recursive: true });
-    await fsp.rename(inside(from), inside(to));
+    await fsp.mkdir(path.dirname(below(to)), { recursive: true });
+    await fsp.rename(below(from), below(to));
   });
 
   ipcMain.handle('fs:cp', async (_e, from, to) => {
-    await fsp.mkdir(path.dirname(inside(to)), { recursive: true });
-    await fsp.cp(readable(from), inside(to), { recursive: true });
+    // `below`, not `inside`: a copy is recursive, and a tree copied onto the
+    // data folder itself would land on the main process's files (paths.js).
+    await fsp.mkdir(path.dirname(below(to)), { recursive: true });
+    await fsp.cp(readable(from), below(to), { recursive: true });
   });
 
   ipcMain.handle('fs:readFile', async (_e, p, encoding) => {
@@ -129,7 +139,14 @@ function register() {
 
   // Streamed to disk, never through the renderer: a mushaf is 180 MB and
   // a surah of audio is tens. Progress is pushed back as it arrives.
+  //
+  // https only. The fetch is the main process's, which the page's
+  // Content-Security-Policy does not bind and which answers `file:` as
+  // readily as `https:`: unchecked, a download was a way to copy any file
+  // on the computer into the data folder, and to reach plain http and the
+  // local network (security review, Dec 2026).
   ipcMain.handle('fs:download', async (event, id, url, dest, headers) => {
+    if (!httpsUrl(url)) throw new Error('only https downloads are supported');
     const target = inside(dest);
     await fsp.mkdir(path.dirname(target), { recursive: true });
     const controller = new AbortController();

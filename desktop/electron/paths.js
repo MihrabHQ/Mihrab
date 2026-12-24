@@ -89,6 +89,27 @@ function inside(p) {
   return resolved;
 }
 
+/**
+ * A path the renderer may write a whole tree to, move, or remove: inside
+ * the data folder and BELOW it, never the folder itself.
+ *
+ * `inside` looks at one path. A recursive copy lands every file of its
+ * source under the destination, so a folder holding a `sync-folders.json`,
+ * copied onto the data folder, replaced the list of folders the user
+ * granted — and the sync calls then read, wrote and removed files wherever
+ * the page said (security review, Dec 2026). The main process's files are
+ * all directly in the data folder, so a tree that cannot land on it cannot
+ * land on them; removing the folder itself would take them too.
+ */
+function below(p) {
+  const resolved = inside(p);
+  const data = roots().data;
+  if (resolved === path.resolve(data) || real(resolved) === real(data)) {
+    throw new Error(`not the app's data folder itself: ${p}`);
+  }
+  return resolved;
+}
+
 /** A path the renderer may read: its data folder, or the app's own bundle. */
 function readable(p) {
   if (typeof p !== 'string' || p.length === 0) throw new Error('path required');
@@ -100,4 +121,4 @@ function readable(p) {
   return resolved;
 }
 
-module.exports = { roots, inside, readable, contained, MAIN_ONLY };
+module.exports = { roots, inside, below, readable, contained, mainOnly, MAIN_ONLY };

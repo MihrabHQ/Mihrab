@@ -8,7 +8,7 @@ const fsp = fs.promises;
 const path = require('path');
 const { app, dialog, ipcMain, powerSaveBlocker, safeStorage } = require('electron');
 const crypto = require('crypto');
-const { contained, inside, readable, roots } = require('./paths');
+const { contained, inside, mainOnly, readable, roots } = require('./paths');
 
 function jsonFile(name) {
   const file = () => path.join(app.getPath('userData'), name);
@@ -114,9 +114,16 @@ const picked = jsonFile('sync-folders.json');
 function grantedFolders() {
   return picked.read().folders ?? [];
 }
+function ownFolder(dir) {
+  return contained(roots().data, path.resolve(dir));
+}
 function folder(handle) {
   const list = grantedFolders();
   if (typeof handle !== 'string' || !list.includes(handle)) throw new Error('no access to that folder');
+  // Never the app's own data folder, or a folder in it: the sync calls take
+  // a bare file name and would read the secure store by it. The picker
+  // refuses one; this holds if the list was ever written another way.
+  if (ownFolder(handle)) throw new Error('no access to that folder');
   return handle;
 }
 /**
@@ -143,7 +150,7 @@ function entry(handle, name) {
   }
   const base = folder(handle);
   const file = path.join(base, name);
-  if (!contained(base, file)) throw new Error('outside the sync folder');
+  if (!contained(base, file) || mainOnly(file)) throw new Error('outside the sync folder');
   return file;
 }
 
@@ -298,6 +305,7 @@ function register(getWindow) {
     });
     if (canceled || !filePaths[0]) return null;
     const handle = filePaths[0];
+    if (ownFolder(handle)) return null;
     const list = grantedFolders();
     if (!list.includes(handle)) picked.write({ folders: [...list, handle] });
     return { handle, label: path.basename(handle) || handle, kind: 'folder' };
