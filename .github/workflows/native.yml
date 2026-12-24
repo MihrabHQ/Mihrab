@@ -102,6 +102,9 @@ jobs:
           -PreactNativeArchitectures=arm64-v8a
           --no-daemon --stacktrace
 
+      - name: Its weight
+        run: node scripts/ci/budgets.js apk android/app/build/outputs/apk/fdroid/release/*.apk
+
   apple:
     name: ${{ matrix.name }}
     needs: changes

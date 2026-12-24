@@ -165,6 +165,27 @@ jobs:
       - name: It has now
         run: git rev-parse HEAD > .compiled-passed
 
+  # What the phones' JavaScript weighs, against scripts/ci/budgets.json.
+  # (A first visit to Mihrab Web is weighed in desktop.yml, F-Droid's app in
+  # native.yml, where each is built.)
+  weight:
+    name: the bundle's weight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+
+      - run: node scripts/ci/budgets.js bundle
+
   # The widget contract (docs/rewrite-plan.md, Phase 1): the readers the
   # widgets and Live Activities compile, run over the golden fixtures the
   # app's own TypeScript wrote (contract-tests/fixtures.json). A payload
@@ -205,7 +226,7 @@ jobs:
   # was skipped is one that had nothing to do (dependency-review on a push).
   test:
     name: test
-    needs: [dependency-review, checks, jest, jest-clocks, compiled, contract-swift, contract-kotlin]
+    needs: [dependency-review, checks, jest, jest-clocks, compiled, weight, contract-swift, contract-kotlin]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

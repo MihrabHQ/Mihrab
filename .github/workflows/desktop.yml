@@ -69,6 +69,7 @@ jobs:
         run: npm ci --no-audit --include=dev
       - working-directory: desktop
         run: npx webpack --mode production --env web
+      - run: node scripts/ci/budgets.js web
       - working-directory: desktop
         run: npx playwright-core install --with-deps chromium firefox webkit
       - working-directory: desktop
