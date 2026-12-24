@@ -239,7 +239,7 @@ Continue while it is unfinished), and the strip and notification name it.
   what happened to it), the display name, dispatch, the space check,
   the first progress, identity, the resume note, and dropping that note
   once the set is whole.
-- `src/quran/QuranDownloadStrip.tsx`, `src/screens/QuranDownloadsScreen.tsx`
+- `src/navigation/TopActivity.tsx`, `src/screens/QuranDownloadsScreen.tsx`
   — the strip's two names; the Downloads row beside the word meanings row.
 - `src/i18n/locales/*.json` — `downloads.wordStudy`, `downloads.wordStudySub`,
   `downloads.wordStudyUnfinished`, `wordStudy.doneBody`, in all 13.

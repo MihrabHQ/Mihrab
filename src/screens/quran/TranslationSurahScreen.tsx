@@ -65,11 +65,7 @@ import { useTranslation } from 'react-i18next';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { TilawahIcon } from '../../quran/audio/PlaybackIcons';
 import { QuranBookIcon } from '../../theme/icons';
-import {
-  QuranDownloadStripView,
-  useQuranDownloadRun,
-} from '../../quran/QuranDownloadStrip';
-import { stripShowsRun } from '../../quran/quranDownloadManager';
+import { TopActivity } from '../../navigation/TopActivity';
 import { desktopSize } from '../../responsive/desktop';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -230,7 +226,6 @@ export function TranslationSurahScreen({
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   /** Whatever the app is downloading — drawn as the strip, see below. */
-  const download = useQuranDownloadRun();
   const { settings } = usePrayerSettings();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -1661,16 +1656,6 @@ export function TranslationSurahScreen({
     // column; the verse-by-verse cards ran on under the bar and its clock.
     // Null on every other device (AGENTS.md §8).
     <View style={[{ flex: 1, backgroundColor: palette.bg }, NO_TEXT_SELECTION, columnPad]}>
-      {/* The download strip — the ayah sheet below starts the per-surah
-          tilāwah download and then closes, so this is where it can be
-          watched from. iOS floats its header over the content, so the
-          strip clears it; Android's is opaque and in flow. */}
-      {stripShowsRun(download) ? (
-        <QuranDownloadStripView
-          run={download}
-          top={Platform.OS === 'ios' ? headerHeight : 0}
-        />
-      ) : null}
       {rows == null ? (
         // The list is NOT mounted yet, and that is the fix rather than an
         // oversight: `initialScrollIndex` is read at mount and never
@@ -1994,6 +1979,10 @@ export function TranslationSurahScreen({
         visible={editionPickerVisible}
         onClose={() => setEditionPickerVisible(false)}
       />
+      {/* A download, over the page: the ayah sheet starts one surah's tilāwah
+          and then closes, so this is where it is watched from. iOS floats
+          its header over the content; Android's is opaque and in flow. */}
+      <TopActivity top={Platform.OS === 'ios' ? headerHeight : 0} />
     </View>
   );
 }

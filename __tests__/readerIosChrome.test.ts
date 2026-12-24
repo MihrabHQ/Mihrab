@@ -16,36 +16,23 @@ import { MODAL_ORIENTATIONS } from '../src/components/modalOrientations';
 const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-describe('the download strip clears the floating header', () => {
+describe('the download card clears the floating header', () => {
   const source = read('src/quran/MushafReader.tsx');
 
-  it('pads itself past the header, or the cutout in fullscreen', () => {
-    // iOS: the floating header, or the top inset in fullscreen. Android:
-    // nothing under its opaque header, but in fullscreen the cutout — the
-    // strip sat under the camera there (the safe-area top reads 0 with
-    // the status bar hidden, so the cutout's own inset is consulted too).
-    // Both platforms float the header now (MushafSurahScreen's
-    // `headerTransparent`), so out of fullscreen the strip clears it on both.
+  it('starts past the header, or the cutout in fullscreen', () => {
+    // Both platforms float the header (MushafSurahScreen's
+    // `headerTransparent`). In fullscreen there is none, and what was here
+    // before sat under the camera: the safe-area top reads 0 with the status
+    // bar hidden, so the cutout's own inset is consulted too.
     expect(source).toMatch(/:\s*insets\.top\s*\n?\s*:[\s\S]{0,200}headerHeight;/);
     expect(source).toMatch(/Math\.max\(cutout\.top, insets\.top\)/);
-    // The reader works the number out; the shared strip is what applies
-    // it. The strip moved out of this file when the tilāwah and reciter
-    // downloads needed one too, so the contract now spans both.
-    expect(source).toContain('top={stripTop}');
-    expect(read('src/quran/QuranDownloadStrip.tsx')).toContain(
-      'paddingTop: top + STRIP_PADDING_TOP',
-    );
+    expect(source).toMatch(/<TopActivity\s+headerless=\{props\.isFullscreen\}\s+pillAt="center"\s+top=\{besideBar \? insets\.top \+ VERTICAL_BAR_TITLE_H : activityTop\}/);
   });
 
-  // And the reader below must not clear the SAME header a second time, or
-  // the page starts two headers down.
-  it('tells the reader the header is already cleared', () => {
-    expect(source).toContain('chromeCleared: strip != null');
-    for (const reader of [
-      'src/quran/MushafPhoneReader.tsx',
-      'src/quran/MushafSpreadReader.tsx',
-    ]) {
-      expect(read(reader)).toContain('!props.chromeCleared');
+  // It lies over the page: neither reader is laid out differently for it.
+  it('and the page is laid out as if it were not there', () => {
+    for (const reader of ['src/quran/MushafPhoneReader.tsx', 'src/quran/MushafSpreadReader.tsx']) {
+      expect(read(reader)).not.toContain('chromeCleared');
     }
   });
 });

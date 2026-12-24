@@ -637,9 +637,9 @@ export const MushafPhoneReader = React.memo(function MushafPhoneReader(
   const landscape = width > height;
   const [uprightHeader, setUprightHeader] = useState(0);
   if (!landscape && headerHeight > 0 && headerHeight !== uprightHeader) setUprightHeader(headerHeight);
-  const headerDue = !isFullscreen && !props.chromeCleared && headerHeight === 0;
+  const headerDue = !isFullscreen && headerHeight === 0;
   const chromePad =
-    !isFullscreen && !props.chromeCleared ? headerHeight || (landscape ? 0 : uprightHeader) : 0;
+    !isFullscreen ? headerHeight || (landscape ? 0 : uprightHeader) : 0;
   /**
    * FULLSCREEN PUTS THE PAGE HEADER BESIDE THE CUTOUT, NOT BELOW IT.
    *

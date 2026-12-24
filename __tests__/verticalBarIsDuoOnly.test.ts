@@ -84,6 +84,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
       'src/native/FoldPosture.ts',
       'src/navigation/MainTabs.tsx',
       'src/navigation/RootNavigator.tsx',
+      'src/navigation/TopActivity.tsx',
       'src/navigation/VerticalTabBar.tsx',
       'src/onboarding/OnboardingChrome.tsx',
       'src/onboarding/screens/SalamScreen.tsx',

@@ -113,7 +113,7 @@ import {
   HOME_DASHBOARD_MIN_WIDTH,
   HOME_ROOMY_MIN_HEIGHT,
 } from '../responsive/breakpoints';
-import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
+import { TopActivity } from '../navigation/TopActivity';
 import { HomeHeaderControls } from '../navigation/HomeHeaderControls';
 import { MihrabHeaderTitle } from '../navigation/MihrabHeaderTitle';
 import { RamadanCountdownCard } from './home/RamadanCountdownCard';
@@ -2261,11 +2261,14 @@ export function HomeScreen() {
             <MihrabHeaderTitle />
             <HomeHeaderControls />
           </View>
-          {/* The playback bar every other screen gets from the navigator's
-              layout. Here it has to come AFTER the top bar above, which
-              is why the layout copy stands down for this tab on Catalyst
-              — see `HeaderPlaybackBar`. */}
-          <HeaderPlaybackBar surface={palette.bg} inline />
+          {/* What is playing and downloading, which every other screen gets
+              from the navigator's layout. Here it has to start BELOW the
+              top bar above, so the layout's copy stands down for this tab
+              on the Mac and in the browser (`TopActivity`). A line of no
+              height to hang from: it takes no room from the page. */}
+          <View style={styles.activityAnchor}>
+            <TopActivity top={0} />
+          </View>
         </>
       ) : null}
     <BarFadeContext.Provider value={barFade}>
@@ -2763,6 +2766,7 @@ const styles = StyleSheet.create({
   // job, and a bar that stops where the cards stop is a row, not chrome.
   // Padded to the screen's own gutter so the wordmark lines up with the
   // left edge of the cards underneath it at the widths where they meet it.
+  activityAnchor: { height: 0, zIndex: 3 },
   macTopBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

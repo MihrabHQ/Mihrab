@@ -27,14 +27,13 @@ describe('the gate', () => {
   });
 
   it('keeps the book on a cancelled or failed run — only the strip goes', () => {
-    // Both gate screens are skipped once reading has begun; the strip is
-    // tied to the download state alone.
+    // Both gate screens are skipped once reading has begun.
     expect(gate).toMatch(/downloadStatus === 'checking' && !reading/);
     expect(gate).toMatch(/downloadStatus === 'needs_download' && !reading/);
-    // The strip is tied to the manager's state alone — ANY download, not
-    // only this screen's fonts, since the ayah sheet's per-surah tilāwah
-    // download is started from inside this reader and then dismissed.
-    expect(gate).toMatch(/stripShowsRun\(run\) \? \(/);
+    // What says how it is going is tied to the manager's state alone — ANY
+    // download, not only this screen's fonts, since the ayah sheet's
+    // per-surah tilāwah download is started here and the sheet then closes.
+    expect(gate).toMatch(/\{reader\}\s*\{notice\}\s*\{activity\}/);
   });
 
   it('says what will happen before it is asked to', () => {

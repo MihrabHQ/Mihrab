@@ -19,7 +19,7 @@ import { join } from 'path';
 
 const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
 const picker = read('src', 'quran', 'audio', 'ReciterPickerSheet.tsx');
-const strip = read('src', 'quran', 'QuranDownloadStrip.tsx');
+const strip = read('src', 'navigation', 'TopActivity.tsx');
 const downloads = read('src', 'screens', 'QuranDownloadsScreen.tsx');
 const route = read('src', 'notifications', 'notificationRoute.ts');
 const linking = read('src', 'navigation', 'linking.ts');
@@ -50,7 +50,7 @@ describe('the reciter row, where the report starts', () => {
 
 describe('the strip, which used to disappear with the download', () => {
   it('stays up for a run that stopped, saying where it got to', () => {
-    expect(strip).toMatch(/if \(!job\) \{[\s\S]{0,400}interrupted/);
+    expect(strip).toMatch(/!run\.running && run\.last\?\.interrupted === true/);
     expect(strip).toContain('quran.downloadStoppedStrip');
   });
 

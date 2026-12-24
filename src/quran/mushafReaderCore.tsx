@@ -139,16 +139,6 @@ export type MushafReaderProps = {
    * drives whichever one is actually on screen.
    */
   keyTurn?: KeyPagingTarget;
-  /**
-   * Something above the reader has already cleared iOS's floating header.
-   *
-   * The download strip is the only such thing: it is drawn ABOVE both
-   * readers, and it pads itself past the header so its percentage and its
-   * Cancel are not behind the blur. Once it has, the reader's own
-   * `navPad` would push the page down a SECOND header's worth, which is
-   * how a download left the page medallion halfway down the screen.
-   */
-  chromeCleared?: boolean;
 };
 
 /**

@@ -389,7 +389,7 @@ export const MushafSpreadReader = React.memo(function MushafSpreadReader(
   // Coming out of fullscreen the header is some frames behind, and its height
   // is 0 until then: the height it had is the height it will have, and the
   // pages are laid out for it at once (as on the phone).
-  const windowed = !isFullscreen && !props.chromeCleared;
+  const windowed = !isFullscreen;
   const [lastHeader, setLastHeader] = useState(0);
   if (headerHeight > 0 && headerHeight !== lastHeader) setLastHeader(headerHeight);
   const headerDue = windowed && headerHeight === 0 && lastHeader > 0;

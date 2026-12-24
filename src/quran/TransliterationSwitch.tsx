@@ -15,7 +15,7 @@ import { IS_WEB_APP } from '../config/webApp';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { SPACING } from '../theme/tokens';
 import { TYPE } from '../theme/typography';
-import { useQuranDownloadRun } from './QuranDownloadStrip';
+import { useQuranDownloadRun } from './useQuranDownloadRun';
 import { queueQuranDownload, riwayahLabel } from './quranDownloadManager';
 import { setQuranPrefs, useQuranPrefs } from './quranState';
 import { resolveRiwayah } from './riwayat';

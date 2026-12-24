@@ -52,7 +52,7 @@ import { forgetOpenedTabs, noteTabOpened, setHoverTint } from './tabBarPress';
 import { showTabBar, useTabBarHidden } from './tabBarVisibility';
 import { HomeScreen } from '../screens/HomeScreen';
 import { HomeHeaderControls } from './HomeHeaderControls';
-import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
+import { TopActivity } from './TopActivity';
 import { useVerticalBar } from '../native/VerticalBar';
 import { VerticalTabBar } from './VerticalTabBar';
 import { BottomTabBar } from '@react-navigation/bottom-tabs';
@@ -204,11 +204,11 @@ export function MainTabs() {
        */
       screenListeners={{ focus: showTabBar }}
       /**
-       * The recitation follows the reader between tabs.
+       * The recitation, and any download, follow the reader between tabs.
        *
-       * Wrapping every tab here rather than adding a bar to six screens:
+       * Wrapping every tab here rather than adding a card to six screens:
        * a screen that forgot to include it would be a screen where the
-       * only way to pause is the notification shade. `HeaderPlaybackBar`
+       * only way to pause is the notification shade. `TopActivity`
        * decides for itself whether it has anything to say.
        */
       screenLayout={({ route, children }) => (
@@ -222,13 +222,8 @@ export function MainTabs() {
               ? [bookPad, { backgroundColor: palette.bg }]
               : null,
           ]}>
-          {/* The bar is the page's own colour, and — since no tab draws a
-              title bar any more — it is the first thing under the status
-              bar and clears it itself (`headerless`). The one tab with a
-              header left is Today on the wide dashboard, where the bar
-              hangs under that header instead. */}
-          {/* Everything that is the page's — the playback bar at its head,
-              the strip behind the status bar at its foot of the stack —
+          {/* Everything that is the page's — the strip behind the status
+              bar, and the card of what is playing and downloading over it —
               rides inside the swipe's wrapper, so under Minimal it stands
               aside with its page: every tab is drawn then, and a band
               left outside would lie over the page on show. */}
@@ -237,10 +232,6 @@ export function MainTabs() {
               touch on its button has nothing to warm (tabBarPress.ts). */}
           <TabHasPage name={route.name} />
           <MinimalSwipe enabled={minimal} routeKey={route.key}>
-          <HeaderPlaybackBar
-            surface={palette.bg}
-            headerless={!(route.name === 'TodayTab' && todayHeader)}
-          />
           {children}
           {/* Over the page, at the other end: the strip behind the status
               bar. Every tab pads its content clear of it, so a band of the
@@ -250,6 +241,11 @@ export function MainTabs() {
               status bar on purpose, and nothing covers it there
               (`HomeStatusBand` only sets the glyphs' ink). */}
           {route.name !== 'TodayTab' ? <StatusBarBand color={palette.bg} /> : null}
+          {/* Over both: what is playing and what is downloading. It lies on
+              the page and moves nothing in it. No tab draws a title bar any
+              more but Today on the wide dashboard, where it hangs under
+              that header instead of clearing the status bar. */}
+          <TopActivity headerless={!(route.name === 'TodayTab' && todayHeader)} />
           {/* Under the bar, over the page: the fade that keeps the two from
               colliding. Same `slide` as the bar, so it leaves with it. */}
           </MinimalSwipe>

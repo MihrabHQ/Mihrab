@@ -35,7 +35,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { startQuranDownload } from './quranDownloadManager';
-import { useQuranDownloadRun } from './QuranDownloadStrip';
+import { useQuranDownloadRun } from './useQuranDownloadRun';
 import { DownloadRow, ProgressTrack, TextAction } from './downloadsUi';
 import { SettingsGroup } from '../screens/settings/SettingsGroup';
 import { ConfirmModal } from '../components/ConfirmModal';

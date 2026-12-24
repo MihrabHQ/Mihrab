@@ -13,7 +13,7 @@ import { MainTabs } from './MainTabs';
 // surah list, the backup page — loaded at every launch for a screen
 // nobody had opened (docs/first-frame-plan.md).
 import { useVerticalBarInsets } from '../native/VerticalBar';
-import { HeaderPlaybackBar } from '../quran/audio/HeaderPlaybackBar';
+import { TopActivity } from './TopActivity';
 import { spacedRoot } from '../quran/wordStudy/labels';
 import { usePrayerSettings } from '../context/PrayerSettingsContext';
 import { arabicI18n, arabicUiOver, useArabicUiAsked } from '../i18n/ArabicUiScope';
@@ -123,9 +123,9 @@ export function RootNavigator() {
   return (
     <Stack.Navigator
       /**
-       * The same playback bar the tabs carry, on the pushed screens too —
-       * settings pages, downloads, the month table. Tilawah and the reader
-       * are excluded by the bar itself, which knows the route it is on.
+       * The same card the tabs carry (what is playing, what is downloading),
+       * on the pushed screens too: settings pages, the month table. It knows
+       * the route it is on, and leaves out what that page says itself.
        */
       screenLayout={({ route, children }) => (
         <View
@@ -141,13 +141,11 @@ export function RootNavigator() {
               ? [bookPad, { backgroundColor: theme.colors.background }]
               : null,
           ]}>
-          {/* `theme.colors.background` is exactly what `headerStyle` below
-              is given, so the bar and the header are one surface. */}
-          <HeaderPlaybackBar
-            surface={theme.colors.background}
-            underTransparentHeader
-          />
           {children}
+          {/* After the page, so it lies over it — and so a scroll view stays
+              the first thing in the screen, which is how iOS finds the one
+              its large title follows. */}
+          <TopActivity underTransparentHeader={isIOS} />
         </View>
       )}
       screenOptions={({ navigation }) => ({

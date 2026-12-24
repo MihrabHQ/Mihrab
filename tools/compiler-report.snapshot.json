@@ -7,6 +7,9 @@
     "src/navigation/TabBackButton.tsx": {
       "(BuildHIR::node.lowerReorderableExpression) Expression type `BinaryExpression` cannot be safely reordered": 1
     },
+    "src/navigation/TopActivity.tsx": {
+      "'use no memo'": 2
+    },
     "src/navigation/tabBarPress.ts": {
       "'use no memo'": 1
     },
@@ -44,9 +47,6 @@
     },
     "src/quran/OngoingDownloads.tsx": {
       "'use no memo'": 1
-    },
-    "src/quran/QuranDownloadStrip.tsx": {
-      "'use no memo'": 2
     },
     "src/quran/QuranFeaturesOffer.tsx": {
       "'use no memo'": 1

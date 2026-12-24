@@ -50,13 +50,9 @@ import {
   fontSetOf,
   quranDownloadState,
   startQuranDownload,
-  stripShowsRun,
   subscribeQuranDownload,
 } from './quranDownloadManager';
-import {
-  QuranDownloadStripView,
-  useQuranDownloadRun,
-} from './QuranDownloadStrip';
+import { TopActivity } from '../navigation/TopActivity';
 import { WordReaderNotice } from './WordReaderNotice';
 import { QuranFeaturesOfferSheet, useQuranFeaturesOffer } from './QuranFeaturesOffer';
 import { useDeviceClass } from '../responsive/deviceClass';
@@ -83,15 +79,6 @@ export function MushafReader(props: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const quranPrefs = useQuranPrefs();
-  /**
-   * Whatever the app is downloading, if anything.
-   *
-   * The reader draws the strip for ALL of them, not only its own fonts —
-   * a per-surah tilāwah download is started from the ayah sheet, which is
-   * hosted here and then dismissed, so this is where it has to be visible.
-   * The gate below still cares only about `fonts`.
-   */
-  const run = useQuranDownloadRun();
   /**
    * Phone reader or spread — and on a foldable, both in one sitting.
    *
@@ -124,16 +111,15 @@ export function MushafReader(props: Props) {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   /**
-   * What the download strip has to clear above it — see where it is used.
-   * Android's header is opaque and in flow, so nothing while it is shown.
+   * What the download card has to clear above it — see where it is used.
    * In fullscreen the status bar is hidden and the window runs to the top
-   * edge, so the strip has to clear the camera itself: it used to sit at
-   * y = 0 with the percentage under the lens. The cutout's own inset is
+   * edge, so it has to clear the camera itself: the strip that was here sat
+   * at y = 0 with the percentage under the lens. The cutout's own inset is
    * the answer (the safe-area top can read 0 there, with the bar hidden).
    */
   const cutout = useDisplayCutout();
   const vbar = useVerticalBar();
-  const stripTop = props.isFullscreen
+  const activityTop = props.isFullscreen
     ? Platform.OS !== 'ios'
       ? Math.max(cutout.top, insets.top)
       : insets.top
@@ -343,44 +329,26 @@ export function MushafReader(props: Props) {
       </View>
     );
   }
-  // ── The strip ───────────────────────────────────────────────────────
-  // While a download runs — the mushaf's fonts, a reciter, or one surah's
-  // tilāwah started from the ayah sheet — the reader carries a line saying
-  // how far it has got, with the one control that matters. It leaves when
-  // the download does, however the download ends.
-  //
-  // ANY download, not only this screen's own: the ayah sheet's per-surah
-  // download is started from inside this reader and then the sheet closes,
-  // so without the strip there was nowhere left for it to be seen.
-  //
-  // `stripTop` is what it has to clear: iOS floats a translucent
-  // navigation header OVER the content, so a strip at y = 0 was drawn
-  // UNDER it, with the percentage behind the blur and Cancel behind the
-  // header's chips. In fullscreen there is no header and the status bar is
-  // hidden, so it clears the cutout instead.
+  // ── What is downloading ─────────────────────────────────────────────
+  // The mushaf's fonts, a reciter, or one surah's tilāwah started from the
+  // ayah sheet — which is hosted here and then closes, so this is where it
+  // has to be seen. ANY download, not only this screen's own, and OVER the
+  // page: the page is laid out as if it were not there, so a font that
+  // lands does not lay the muṣḥaf out again. The recitation is not on it
+  // here (`TopActivity`): the MiniPlayer is.
   //
   // Beside an iPhone's vertical bar there is no navigation header: the
-  // screen draws a one-line title over the page instead (MushafSurahScreen).
-  // The strip goes UNDER that title and stops at the bar — at the top of
-  // the window it ran behind the title and on under the column.
+  // screen draws a one-line title over the page instead (MushafSurahScreen),
+  // and the card goes under that title.
   const besideBar =
     vbar != null && deviceClass === 'phone' && !props.isFullscreen;
-  const strip =
-    stripShowsRun(run) ? (
-      besideBar && vbar ? (
-        <View
-          style={[
-            { marginTop: insets.top + VERTICAL_BAR_TITLE_H },
-            vbar.side === 'right' // rtl-safe: the vertical bar is on a physical side
-              ? { marginRight: vbar.width } // rtl-safe: the vertical bar is on a physical side
-              : { marginLeft: vbar.width }, // rtl-safe: the vertical bar is on a physical side
-          ]}>
-          <QuranDownloadStripView run={run} top={0} />
-        </View>
-      ) : (
-        <QuranDownloadStripView run={run} top={stripTop} />
-      )
-    ) : null;
+  const activity = (
+    <TopActivity
+      headerless={props.isFullscreen}
+      pillAt="center"
+      top={besideBar ? insets.top + VERTICAL_BAR_TITLE_H : activityTop}
+    />
+  );
 
   // ── The route ───────────────────────────────────────────────────────
   // Phone or large, by the screen the app is on — see `deviceClass` above.
@@ -389,9 +357,6 @@ export function MushafReader(props: Props) {
     initialPage: openAt,
     onPageChange: onReaderPage,
     keyTurn: keyTurnRef,
-    // The strip has already padded past iOS's floating header; the reader
-    // must not pad past it a second time.
-    chromeCleared: strip != null,
   };
   const reader =
     deviceClass === 'phone' ? (
@@ -409,20 +374,11 @@ export function MushafReader(props: Props) {
       onClose={offer.close}
     />
   );
-  if (!strip) {
-    return (
-      <View style={styles.withStrip}>
-        {reader}
-        {notice}
-        {offerSheet}
-      </View>
-    );
-  }
   return (
-    <View style={styles.withStrip}>
-      {strip}
+    <View style={styles.page}>
       {reader}
       {notice}
+      {activity}
       {offerSheet}
     </View>
   );
@@ -446,5 +402,5 @@ const styles = StyleSheet.create({
   },
   ctaLabel: { fontSize: TYPE.body.fontSize, fontWeight: '500' },
   // The page's text is the Qur'an's, not a selection — see noTextSelection.
-  withStrip: { flex: 1, ...NO_TEXT_SELECTION },
+  page: { flex: 1, ...NO_TEXT_SELECTION },
 });

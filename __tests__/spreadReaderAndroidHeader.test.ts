@@ -17,12 +17,12 @@ it('the Android muṣḥaf header is transparent', () => {
 
 it('the spread reader pads below the header on every platform', () => {
   const spread = read('src/quran/MushafSpreadReader.tsx');
-  expect(spread).toMatch(/const windowed = !isFullscreen && !props\.chromeCleared;[\s\S]*?const navPad = windowed \? headerHeight \|\| lastHeader : 0;/);
-  expect(spread).not.toMatch(/Platform\.OS === 'ios' && !props\.chromeCleared/);
+  expect(spread).toMatch(/const windowed = !isFullscreen;[\s\S]*?const navPad = windowed \? headerHeight \|\| lastHeader : 0;/);
+  expect(spread).not.toMatch(/Platform\.OS === 'ios' && !isFullscreen/);
 });
 
 it('the phone reader does too', () => {
   expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(
-    /const chromePad =\s*!isFullscreen && !props\.chromeCleared \? headerHeight \|\| \(landscape \? 0 : uprightHeader\) : 0;/,
+    /const chromePad =\s*!isFullscreen \? headerHeight \|\| \(landscape \? 0 : uprightHeader\) : 0;/,
   );
 });

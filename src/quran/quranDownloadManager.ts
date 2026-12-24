@@ -172,10 +172,10 @@ export type QuranDownloadState = {
   running: QuranDownloadJob | null;
   progress: MushafDownloadProgress;
   /**
-   * The reader put the strip away for this run ("Hide", next to Cancel).
+   * The reader put the row away for this run (the ✕ on `TopActivity`).
    * The download goes on exactly as before — the notification still
-   * counts it up, the settings rows still show it — only the line across
-   * the top of every Quran screen is gone. Cleared when the next run
+   * counts it up, the settings rows still show it — only the row over
+   * the top of the page is gone. Cleared when the next run
    * starts: a new download is news again.
    */
   hidden?: boolean;

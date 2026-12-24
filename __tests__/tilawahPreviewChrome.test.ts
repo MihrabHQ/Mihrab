@@ -97,7 +97,7 @@ describe('the way back to the top', () => {
 });
 
 describe('the bar under the title', () => {
-  const bar = read('src/quran/audio/HeaderPlaybackBar.tsx');
+  const bar = read('src/navigation/TopActivity.tsx');
 
   /**
    * The name leads. It answers the question anyone glancing up here is
