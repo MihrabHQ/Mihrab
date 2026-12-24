@@ -122,6 +122,9 @@ jobs:
             destination: generic/platform=macOS,variant=Mac Catalyst
     env:
       MIHRAB_CATALYST: ${{ matrix.catalyst }}
+      USE_CCACHE: '1'
+      CCACHE_DIR: /Users/runner/.ccache-mihrab
+      CCACHE_MAXSIZE: 1500M
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -135,6 +138,22 @@ jobs:
 
       - name: Xcode
         run: xcodebuild -version
+
+      # React Native's C++ is most of these builds and seldom changes, so what
+      # was compiled is kept (ccache, which the Podfile's React Native helper
+      # uses when USE_CCACHE is 1). Here only: nothing a release ships is
+      # built from it.
+      - name: Compiled before
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.ccache-mihrab
+          key: ccache-${{ matrix.name }}-${{ github.sha }}
+          restore-keys: ccache-${{ matrix.name }}-
+
+      - name: ccache
+        run: |
+          command -v ccache || brew install ccache
+          ccache --zero-stats
 
       - name: Pods
         working-directory: ios
@@ -172,6 +191,7 @@ jobs:
           grep -E '^/[^:]*/ios/[^:]+:[0-9]+:[0-9]+: warning:' build/xcodebuild.log \
             | grep -v -e /node_modules/ -e /Pods/ | sort -u
           grep -E 'BUILD (SUCCEEDED|FAILED)' build/xcodebuild.log || true
+          ccache --show-stats
           exit "$status"
 
       - name: Keep the build log

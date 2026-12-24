@@ -84,7 +84,7 @@ target 'PrayerApp' do
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => mihrab_catalyst,
-      # :ccache_enabled => true
+      # ccache: USE_CCACHE=1 turns it on (native.yml does); no release uses it.
     )
 
     if mihrab_catalyst
