@@ -76,7 +76,11 @@ function mainOnly(resolved) {
   const data = roots().data;
   const rel = path.relative(real(data), real(resolved));
   const relSpelt = path.relative(data, resolved);
-  return [rel, relSpelt].some(r => MAIN_ONLY.some(name => r === name || r === `${name}.tmp`));
+  // Without regard to case: Windows opens `Secure-Store.json` as the same
+  // file, and a name that only differs so is nobody's file to keep.
+  return [rel, relSpelt]
+    .map(r => r.toLowerCase())
+    .some(r => MAIN_ONLY.some(name => r === name || r === `${name}.tmp`));
 }
 
 /** A path the renderer may write: inside the app's data folder only. */

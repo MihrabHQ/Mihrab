@@ -90,6 +90,18 @@ describe('a tree cannot land on the data folder', () => {
   });
 });
 
+describe('the main process\'s files, however the name is cased', () => {
+  it.each(['Secure-Store.json', 'SYNC-FOLDERS.JSON', 'Sync-Folders.json.TMP'])('%s is refused', async name => {
+    await expect(call('fs:writeFile', path.join(mockUserData, name), '{}', 'utf8')).rejects.toThrow(/outside the app/);
+    await expect(call('fs:readFile', path.join(mockUserData, name), 'utf8')).rejects.toThrow(/outside the app/);
+  });
+
+  it('Chromium switches from the environment are for an app run from source only', () => {
+    const main = fs.readFileSync(path.join(__dirname, '..', 'desktop/electron/main.js'), 'utf8');
+    expect(main).toContain('if (!app.isPackaged && process.env.MIHRAB_USER_DATA && process.env.MIHRAB_CHROMIUM_ARGS) {');
+  });
+});
+
 describe('the data folder is never a sync folder', () => {
   it('a list that names it gives no way to the secure store or the list', async () => {
     fs.writeFileSync(path.join(mockUserData, 'sync-folders.json'), JSON.stringify({ folders: [mockUserData, path.join(mockUserData, 'Documents')] }));

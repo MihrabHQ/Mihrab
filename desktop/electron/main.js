@@ -42,7 +42,9 @@ const RENDERER = path.join(__dirname, '..', 'build', 'renderer');
 if (process.env.MIHRAB_USER_DATA) app.setPath('userData', process.env.MIHRAB_USER_DATA);
 // …and Chromium switches for it, such as a fake microphone playing a file
 // (scripts/steps-recite.js). Automated runs only: never in a person's app.
-if (process.env.MIHRAB_USER_DATA && process.env.MIHRAB_CHROMIUM_ARGS) {
+// Not in an installed app at all: a switch can turn the sandbox off or open
+// a debugging port, and an environment variable is not a person asking.
+if (!app.isPackaged && process.env.MIHRAB_USER_DATA && process.env.MIHRAB_CHROMIUM_ARGS) {
   for (const a of process.env.MIHRAB_CHROMIUM_ARGS.split(' ').filter(Boolean)) {
     const [name, ...value] = a.replace(/^--/, '').split('=');
     app.commandLine.appendSwitch(name, value.join('='));
