@@ -50,6 +50,12 @@ final class MihrabBackgroundLocation: NSObject, CLLocationManagerDelegate {
   static let moveMeters: CLLocationDistance = 20_000
   private static let handoffGap: TimeInterval = 30 * 60
   private let defaults = UserDefaults.standard
+  /// The last place and the hand-off: coordinates, so not in UserDefaults,
+  /// which goes into every iCloud and computer backup (`PlaceStore`).
+  private let saved = PlaceStore(
+    movingFrom: UserDefaults.standard,
+    keys: [Key.placeLat, Key.placeLng, Key.placeAt, Key.handoffAt, Key.handoffLat, Key.handoffLng]
+  )
   private var manager: CLLocationManager?
   private var askDone: ((Bool) -> Void)?
   private var task: UIBackgroundTaskIdentifier = .invalid
@@ -141,20 +147,20 @@ final class MihrabBackgroundLocation: NSObject, CLLocationManagerDelegate {
   /// not, so the place it already has changes nothing — above all not WHEN
   /// it was found (`confirmPlace`). A new place is as of now.
   func setPlace(latitude: Double, longitude: Double) {
-    if defaults.object(forKey: Key.placeLat) != nil,
-       defaults.double(forKey: Key.placeLat) == latitude,
-       defaults.double(forKey: Key.placeLng) == longitude {
+    if saved.has(Key.placeLat),
+       saved.double(Key.placeLat) == latitude,
+       saved.double(Key.placeLng) == longitude {
       return
     }
-    defaults.set(latitude, forKey: Key.placeLat)
-    defaults.set(longitude, forKey: Key.placeLng)
-    defaults.set(Date().timeIntervalSince1970, forKey: Key.placeAt)
+    saved.set(latitude, Key.placeLat)
+    saved.set(longitude, Key.placeLng)
+    saved.set(Date().timeIntervalSince1970, Key.placeAt)
   }
 
   /// A fresh position has just said the place is where the phone is:
   /// positions older than now are not news.
   func confirmPlace() {
-    defaults.set(Date().timeIntervalSince1970, forKey: Key.placeAt)
+    saved.set(Date().timeIntervalSince1970, Key.placeAt)
   }
 
   /// Ask iOS for "Always". iOS shows its question once; after that only
@@ -219,29 +225,29 @@ final class MihrabBackgroundLocation: NSObject, CLLocationManagerDelegate {
   /// A position iOS has handed over: is it a move the app should update for?
   private func consider(_ location: CLLocation) {
     guard enabled else { return }
-    guard defaults.object(forKey: Key.placeLat) != nil else { return }
+    guard saved.has(Key.placeLat) else { return }
     // Older than the app's own place: not news.
-    guard location.timestamp.timeIntervalSince1970 > defaults.double(forKey: Key.placeAt) else { return }
+    guard location.timestamp.timeIntervalSince1970 > saved.double(Key.placeAt) else { return }
     let place = CLLocation(
-      latitude: defaults.double(forKey: Key.placeLat),
-      longitude: defaults.double(forKey: Key.placeLng)
+      latitude: saved.double(Key.placeLat),
+      longitude: saved.double(Key.placeLng)
     )
     guard location.distance(from: place) >= MihrabBackgroundLocation.moveMeters else { return }
     let now = Date().timeIntervalSince1970
     // Only while the place is still the one the app was updated for: moved
     // since (the app opened somewhere else), that destination is news again.
-    let handoffAt = defaults.double(forKey: Key.handoffAt)
+    let handoffAt = saved.double(Key.handoffAt)
     if now - handoffAt < MihrabBackgroundLocation.handoffGap,
-       defaults.double(forKey: Key.placeAt) <= handoffAt {
+       saved.double(Key.placeAt) <= handoffAt {
       let last = CLLocation(
-        latitude: defaults.double(forKey: Key.handoffLat),
-        longitude: defaults.double(forKey: Key.handoffLng)
+        latitude: saved.double(Key.handoffLat),
+        longitude: saved.double(Key.handoffLng)
       )
       if location.distance(from: last) < MihrabBackgroundLocation.moveMeters { return }
     }
-    defaults.set(now, forKey: Key.handoffAt)
-    defaults.set(location.coordinate.latitude, forKey: Key.handoffLat)
-    defaults.set(location.coordinate.longitude, forKey: Key.handoffLng)
+    saved.set(now, Key.handoffAt)
+    saved.set(location.coordinate.latitude, Key.handoffLat)
+    saved.set(location.coordinate.longitude, Key.handoffLng)
 
     let move: [String: Double] = [
       "latitude": location.coordinate.latitude,
@@ -354,5 +360,96 @@ final class BackgroundLocation: RCTEventEmitter {
 
   @objc func finish() {
     store.endTask()
+  }
+}
+
+/// Where the background keeps the last place it saw: a file of its own in a
+/// folder that is in no backup.
+///
+/// These values were in `UserDefaults.standard`, and UserDefaults is part of
+/// an iCloud backup and of a backup to a computer: the coordinates the app
+/// stores encrypted everywhere else went along in the clear (security
+/// review, Dec 2026). Not the Keychain: a position arrives while the phone
+/// is locked, and an item that can be read then is one more thing to get
+/// wrong; a file is readable after the first unlock, which is when a
+/// position can arrive at all.
+///
+/// The folder is marked as not for backup and the mark is READ BACK from
+/// it, as for the unencrypted fallback (SyncFolder.swift): if it does not
+/// say so itself, nothing is written and the place lives in memory until
+/// the app says it again at its next launch. The values an older build
+/// left in UserDefaults are moved here once and removed there either way.
+final class PlaceStore {
+  private let lock = NSLock()
+  private var values: [String: Double] = [:]
+  private let file: URL?
+
+  init(movingFrom defaults: UserDefaults, keys: [String], folder: URL? = PlaceStore.defaultFolder()) {
+    file = PlaceStore.kept(folder)?.appendingPathComponent("place.plist")
+    if let file = file, let data = try? Data(contentsOf: file),
+       let read = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Double] {
+      values = read
+    }
+    var moved = false
+    for key in keys where defaults.object(forKey: key) != nil {
+      if values[key] == nil {
+        values[key] = defaults.double(forKey: key)
+        moved = true
+      }
+      defaults.removeObject(forKey: key)
+    }
+    if moved { save() }
+  }
+
+  func has(_ key: String) -> Bool {
+    lock.lock(); defer { lock.unlock() }
+    return values[key] != nil
+  }
+
+  func double(_ key: String) -> Double {
+    lock.lock(); defer { lock.unlock() }
+    return values[key] ?? 0
+  }
+
+  func set(_ value: Double, _ key: String) {
+    lock.lock()
+    values[key] = value
+    lock.unlock()
+    save()
+  }
+
+  private func save() {
+    guard let file = file else { return }
+    lock.lock()
+    let snapshot = values
+    lock.unlock()
+    guard let data = try? PropertyListSerialization.data(fromPropertyList: snapshot, format: .binary, options: 0) else { return }
+    try? data.write(to: file, options: .atomic)
+  }
+
+  static func defaultFolder() -> URL? {
+    let fm = FileManager.default
+    guard let support = try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+    // Under the bundle's own name: on the Mac outside the sandbox,
+    // Application Support is every app's.
+    return support
+      .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.hassan.prayerapp", isDirectory: true)
+      .appendingPathComponent("BackgroundLocation", isDirectory: true)
+  }
+
+  /// The folder, once it says itself that it is not for backup; nil otherwise.
+  static func kept(_ folder: URL?) -> URL? {
+    guard var dir = folder else { return nil }
+    do {
+      try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try dir.setResourceValues(values)
+      dir.removeAllCachedResourceValues()
+      guard try dir.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true else { return nil }
+      return dir
+    } catch {
+      return nil
+    }
   }
 }
