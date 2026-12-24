@@ -142,6 +142,46 @@ extension AppDelegate {
       + back.map { command($0, #selector(mihrabBack(_:))) }
   }
 
+  /**
+   ⌘, — Settings, where every Mac app has it: Mihrab → Settings… in the menu
+   bar, which an iPad with a keyboard shows too (and in the sheet a held ⌘
+   brings up). A menu's command is found wherever the focus is, a text field
+   included, which a key command at the end of the responder chain is not.
+   JavaScript opens the page (`src/navigation/useSettingsShortcut.ts`).
+   */
+  override func buildMenu(with builder: UIMenuBuilder) {
+    super.buildMenu(with: builder)
+    guard builder.system == .main else { return }
+    let settings = UIMenu(
+      title: "",
+      identifier: .preferences,
+      options: .displayInline,
+      children: [
+        UIKeyCommand(
+          title: settingsMenuTitle(),
+          action: #selector(mihrabSettings(_:)),
+          input: ",",
+          modifierFlags: .command
+        )
+      ]
+    )
+    if builder.menu(for: .preferences) != nil {
+      builder.replace(menu: .preferences, with: settings)
+    } else if builder.menu(for: .about) != nil {
+      builder.insertSibling(settings, afterMenu: .about)
+    } else {
+      builder.insertChild(settings, atStartOfMenu: .application)
+    }
+  }
+
+  @objc func mihrabSettings(_ sender: Any?) {
+    NotificationCenter.default.post(
+      name: MihrabKeyCommands.notification,
+      object: nil,
+      userInfo: ["action": "settings"]
+    )
+  }
+
   @objc func mihrabForward(_ sender: UIKeyCommand) {
     NotificationCenter.default.post(
       name: MihrabKeyCommands.notification,
@@ -157,4 +197,30 @@ extension AppDelegate {
       userInfo: ["action": "back"]
     )
   }
+}
+
+/**
+ "Settings" in the app's languages, for the menu bar, which is in the
+ device's language and drawn before any JavaScript runs. The words are the
+ app's own (`nav.settings`): `__tests__/settingsShortcut.test.ts` holds them.
+ */
+let settingsMenuWords: [String: String] = [
+    "ar": "الإعدادات",
+    "bn": "সেটিংস",
+    "de": "Einstellungen",
+    "en": "Settings",
+    "es": "Ajustes",
+    "fr": "Paramètres",
+    "hi": "सेटिंग्स",
+    "id": "Pengaturan",
+    "ru": "Настройки",
+    "sv": "Inställningar",
+    "tr": "Ayarlar",
+    "ur": "ترتیبات",
+    "zh": "设置",
+]
+
+func settingsMenuTitle(for languages: [String] = Locale.preferredLanguages) -> String {
+  let code = languages.first.map { String($0.prefix(2)) } ?? "en"
+  return (settingsMenuWords[code] ?? settingsMenuWords["en"] ?? "Settings") + "…"
 }

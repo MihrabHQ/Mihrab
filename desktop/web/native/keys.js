@@ -5,6 +5,8 @@
  *   forward (next page):  ←  A  H
  *   back    (previous):   →  D  L
  *
+ * and Ctrl+, (or ⌘,) for Settings, wherever the focus is.
+ *
  * Letters are ignored while anything editable has focus (a search field),
  * and the arrows only when the app has not claimed them (setArrowPriority),
  * exactly as on the Mac. Events go out through DeviceEventEmitter, which is
@@ -24,6 +26,11 @@ function editing(target) {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.key === ',' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && !e.defaultPrevented) {
+    e.preventDefault();
+    DeviceEventEmitter.emit('MihrabKeyCommand', { action: 'settings' });
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const action = FORWARD.has(key) ? 'forward' : BACK.has(key) ? 'back' : null;

@@ -84,6 +84,7 @@ import { loadCachedHijriOverrides, refreshHijriOverrides } from './hijri/overrid
 import { loadCachedHijriFeed, refreshHijriFeed } from './hijri/feed';
 import { loadCachedAnnouncements, refreshAnnouncements } from './hijri/announcements';
 import { resyncAfterUpdate } from './notifications/afterUpdate';
+import { useSettingsShortcut, type SettingsShortcutTarget } from './navigation/useSettingsShortcut';
 import { refreshMethodCurrency } from './providers/methodCurrency';
 
 /** Gate key for the daily notification reschedules — see utils/resyncGate. */
@@ -708,6 +709,8 @@ export function AppNavigationRoot() {
   // getting an LTR layout with RTL text in it. One rule, one place:
   // see `layoutDirection.ts` for why that matters.
   const layoutDir = layoutDirectionFor(settings.language);
+
+  useSettingsShortcut(navigationRef as unknown as SettingsShortcutTarget);
 
   // On the web (the browser and the Windows/Linux app) a Modal is drawn in
   // an element of its own on <body> (react-native-web's portal), outside
