@@ -433,9 +433,12 @@
           Until this existed every widget tap landed on whatever screen the
           app happened to be on, which is fine for a prayer table and useless
           for a widget whose promise is "carry on from page 3". The scheme is
-          app-private: nothing outside this app is expected to send it, and
-          nothing here acts on a link beyond choosing a tab or a page. See
-          src/navigation/linking.ts for the route table.
+          NOT private: the filter is BROWSABLE, so any web page and any app
+          can open a mihrab:// link. That is safe only because nothing here
+          acts on a link beyond choosing a tab or a page, and it has to stay
+          so: a route that did something on arrival (sent, deleted, paired,
+          imported) could be set off by a page the reader merely visited.
+          See src/navigation/linking.ts for the route table.
 
           singleTask above means a link arriving while the app is already
           running reaches the existing task through onNewIntent rather than
