@@ -89,6 +89,19 @@ jobs:
           checks=$(GH_TOKEN="$RUN_TOKEN" gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" \
             -q '[.check_runs[] | select(.status != "completed" or (.conclusion | IN("success","skipped","neutral") | not)) | "\(.name): \(.conclusion // .status)"] | join(", ")')
           [ -z "$checks" ] || { echo "Not every check is green yet ($checks): left for the next run." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          case "$BRANCH" in dependabot/*)
+            # Only GitHub's own actions merge themselves. A workflow here can
+            # write to main, which installed apps read their data from, and
+            # some are handed secrets: a new version of anybody else's action
+            # is read by a person first (security review, Dec 2026). So is a
+            # change that touches anything but the workflows.
+            base=$(git merge-base origin/main FETCH_HEAD)
+            other=$(git diff --name-only "$base" FETCH_HEAD | grep -v '^\.github/workflows/[^/]*\.yml$' || true)
+            [ -z "$other" ] || { echo "Changes more than the workflows ($(echo $other | tr '\n' ' ')): left for a person." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            theirs=$(git diff -U0 "$base" FETCH_HEAD | grep -E '^\+[^+]' | grep -E 'uses:' | grep -vE 'uses:[[:space:]]*(actions|github)/[A-Za-z0-9._/-]+@[0-9a-f]{40}([[:space:]]|$)' || true)
+            [ -z "$theirs" ] || { { echo 'Not one of GitHub'"'"'s own actions, or not pinned to a commit: left for a person.'; echo "$theirs"; } | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            ;;
+          esac
           if [ "$BRANCH" = methods-sync ]; then
             # the copies of the lists and places only: anything else (a test's
             # expected times, a method) is a person's to read and merge
