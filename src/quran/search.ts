@@ -99,11 +99,11 @@ export async function searchQuran(
 ): Promise<QuranSearchResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const entries = await ensureSearchCorpus();
   const results: QuranSearchResult[] = [];
 
   const hasArabic = /[؀-ۿ]/.test(q);
   if (hasArabic) {
+    const entries = await ensureSearchCorpus();
     const nq = normalizeArabic(q);
     for (const e of entries) {
       if (e.normalized.includes(nq)) {
@@ -117,22 +117,25 @@ export async function searchQuran(
         if (results.length >= limit) return results;
       }
     }
-    return results;
+    if (results.length) return results;
+    // Nothing in the Quran's own words. An Urdu reader's words are in the
+    // same letters, and may be the translation's.
   }
 
-  // Latin-script query → translation search, surah by surah.
+  // The translation, surah by surah. The Arabic index is not built for it —
+  // six megabytes read and folded before the first answer to a word it
+  // cannot hold; the Arabic shown beside a hit is its own surah's.
   const lq = q.toLowerCase();
   for (const s of SURAHS) {
     const texts = await getSurahTranslation(edition, s.number);
+    let arabic: readonly string[] | undefined;
     for (let i = 0; i < texts.length; i++) {
       if (texts[i].toLowerCase().includes(lq)) {
-        const entry = entries.find(
-          e => e.surah === s.number && e.ayah === i + 1,
-        );
+        const verses = (arabic ??= (await loadSurah(s.number))?.arabic ?? []);
         results.push({
           surah: s.number,
           ayah: i + 1,
-          arabic: entry?.arabic ?? '',
+          arabic: verses[i] ?? '',
           translation: texts[i],
           matched: 'translation',
         });

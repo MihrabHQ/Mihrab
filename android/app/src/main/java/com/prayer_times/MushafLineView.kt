@@ -173,7 +173,8 @@ class MushafLineView(context: Context) : View(context) {
     // and it is the one thing that can never go stale. A different answer
     // from the one the bitmap was painted with is a different line.
     val typeface =
-      ReactFontManager.getInstance().getTypeface(fontFamily, Typeface.NORMAL, context.assets)
+      MushafFonts[fontFamily]
+        ?: ReactFontManager.getInstance().getTypeface(fontFamily, Typeface.NORMAL, context.assets)
     if (cacheGeneration == generation && typeface !== cacheTypeface) generation += 1
 
     val bitmap = cache

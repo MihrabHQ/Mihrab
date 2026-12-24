@@ -22,6 +22,7 @@ import React, { memo, useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { SPACING } from '../../theme/tokens';
+import { useRecitedWord } from '../audio/RecitedWords';
 import { tajweedFontSet } from '../mushafFontStore';
 import { findPageForAyah } from '../pages';
 import { ayahGlyphWords, PageWordGlyph, type AyahGlyphSet } from '../tajweed/TajweedAyahGlyphs';
@@ -52,8 +53,6 @@ export type AyahWordBlocksProps = {
   glyphs: AyahGlyphSet;
   /** What is under each word. */
   line: 'meaning' | 'root';
-  /** The word being recited, counted from 0 as the timing counts; −1 for none. */
-  litWord: number;
   /** A block was tapped. Stable across renders: the list's rows are memoised. */
   onWord: (ayah: number, position: number) => void;
   /** The āyah as it is drawn without blocks. */
@@ -71,7 +70,6 @@ function AyahWordBlocksInner({
   arabic,
   glyphs,
   line,
-  litWord,
   onWord,
   fallback,
   arabicStyle,
@@ -83,6 +81,8 @@ function AyahWordBlocksInner({
   'use no memo';
   const { palette, isDark } = useAppPalette();
   const study = useWordStudy(surah, ayah);
+  // The word being recited, counted from 0 as the timing counts; −1 for none.
+  const litWord = useRecitedWord(surah, ayah);
   const set = glyphs === 'v2' ? 'v2' : tajweedFontSet(isDark);
   const glyphWords = useMemo(() => ayahGlyphWords(surah, ayah, glyphs), [surah, ayah, glyphs]);
   const firstPage = glyphWords[0]?.page ?? findPageForAyah(surah, ayah);

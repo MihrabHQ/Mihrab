@@ -105,7 +105,9 @@ import {
   recordReading,
 } from '../../quran/readerMarks';
 import { usePlaybackStatus } from '../../quran/audio/playback';
-import { useActiveWordIndex } from '../../quran/audio/useWordTiming';
+import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
+import { RecitedWords } from '../../quran/audio/RecitedWords';
+import { useIsActive } from '../../hooks/useIsActive';
 import { countedWordIndices } from '../../quran/audio/countedWords';
 import { RangePickBanner } from '../../quran/audio/RangePickBanner';
 import { AyahActionSheet } from '../../quran/mushaf/AyahActionSheet';
@@ -244,11 +246,11 @@ export function TranslationSurahScreen({
   // keepAwakeLock.ts on why the count matters when two are mounted.
   useKeepAwake(quran.prefs.readerKeepAwake);
   const playback = usePlaybackStatus();
+  const onScreen = useIsActive();
   // Header closures read playback via a ref so the nav header doesn't
   // rebuild on every ayah change.
   const playbackRef = useRef(playback);
   useKeepLatest(playbackRef, playback);
-  const activeWord = useActiveWordIndex();
   // The window's settled size, so the header row is rebuilt after a Mac
   // resize instead of answering the mouse where it used to be.
   const win = useWindowSize();
@@ -1183,12 +1185,6 @@ export function TranslationSurahScreen({
       playback.active?.surah === surahNumber &&
       playback.active?.ayah === ayah &&
       playback.playing;
-    const wordIdx =
-      activeWord &&
-      activeWord.surah === surahNumber &&
-      activeWord.ayah === ayah
-        ? activeWord.wordIndex
-        : -1;
     const translation = translations?.[ayah - 1] ?? '';
     // Held to peek: the āyah and any row joined to it, while the finger stays.
     const peeking = peekAyah != null && (peekAyah === ayah || joinedTo(peekAyah).includes(ayah));
@@ -1248,16 +1244,6 @@ export function TranslationSurahScreen({
         {arabic}
       </Text>
     );
-    // The timing counts QPC's words; the text is Tanzil's. Map one onto
-    // the other, or the lit word drifts by one past every pause mark and
-    // the basmalah lights on every first ayah — see `countedWords.ts`.
-    // The lit word is counted in the Ḥafṣ words its timing is cut to: not
-    // on another riwayah's text.
-    const litIndex =
-      wordIdx >= 0 && !ownText
-        ? (countedWordIndices(surahNumber, ayah, words)[wordIdx] ?? -1)
-        : -1;
-
     // Word by word, where it can be: not over a hidden āyah, nor under a
     // Hifz review even once revealed (the reader is checking a recitation,
     // not studying), nor in another riwayah's text.
@@ -1320,23 +1306,7 @@ export function TranslationSurahScreen({
                 );
               });
             })()
-          : litIndex >= 0
-          ? words.map((w, i) => (
-              <Text
-                key={i}
-                style={
-                  i === litIndex
-                    ? {
-                        color: palette.accentSolid,
-                        backgroundColor: palette.accentBg,
-                      }
-                    : undefined
-                }>
-                {w}
-                {i < words.length - 1 ? ' ' : ''}
-              </Text>
-            ))
-          : arabic}
+          : <RecitedWords surah={surahNumber} ayah={ayah} arabic={arabic} />}
       </Text>
     );
 
@@ -1486,7 +1456,6 @@ export function TranslationSurahScreen({
             arabic={arabic}
             glyphs={hafsColours ? 'tajweed' : 'v2'}
             line={studyLine}
-            litWord={wordIdx}
             onWord={openWord}
             fallback={arabicNode}
             arabicStyle={styles.ayahArabic}
@@ -1656,6 +1625,9 @@ export function TranslationSurahScreen({
     // column; the verse-by-verse cards ran on under the bar and its clock.
     // Null on every other device (AGENTS.md §8).
     <View style={[{ flex: 1, backgroundColor: palette.bg }, NO_TEXT_SELECTION, columnPad]}>
+      {/* Publishes the recited word for the cards to follow (activeWordStore.ts),
+          only while something plays and somebody is looking. */}
+      {playback.active && playback.playing && onScreen ? <ActiveWordProbe /> : null}
       {rows == null ? (
         // The list is NOT mounted yet, and that is the fix rather than an
         // oversight: `initialScrollIndex` is read at mount and never
