@@ -522,15 +522,15 @@
   },
   "tunisia": {
     "certified": true,
-    "checkedAt": "2026-12-22",
+    "checkedAt": "2026-12-24",
     "places": 258,
     "checks": [
       {
         "tables": "Tunisia — the Institute’s times",
         "places": 258,
-        "times": 984165,
+        "times": 989105,
         "off": 0,
-        "offWithoutCorrections": 7097,
+        "offWithoutCorrections": 9064,
         "from": "2025-01-01",
         "to": "2027-12-31"
       }
@@ -538,10 +538,10 @@
     "corrections": {
       "from": "2025-01-01",
       "to": "2027-12-31",
-      "entries": 7097,
-      "sha256": "557468b036ff5de0420e499fa5831e8608b556cf66f91d5914ab070761f293a5"
+      "entries": 9064,
+      "sha256": "bc7bd90ddf569df04ff9c91e29645f08985c46440179382ce36d729cdba727d1"
     },
-    "revision": 5
+    "revision": 6
   },
   "saudi": {
     "certified": true,
@@ -706,7 +706,7 @@
   },
   "mjc": {
     "certified": true,
-    "checkedAt": "2026-12-22",
+    "checkedAt": "2026-12-24",
     "places": 1,
     "checks": [
       {
@@ -714,7 +714,7 @@
         "places": 1,
         "times": 372,
         "off": 0,
-        "offWithoutCorrections": 26,
+        "offWithoutCorrections": 27,
         "from": "2026-10-01",
         "to": "2026-12-31"
       }
@@ -722,8 +722,8 @@
     "corrections": {
       "from": "2026-10-01",
       "to": "2026-12-31",
-      "entries": 26,
-      "sha256": "4687ce4fa93e3f92f07b1e94a22a24faa902c8526faa633cacdd92d005ceb7c7"
+      "entries": 27,
+      "sha256": "50fe334b4a83060554ca751ad115fe6dd5bcd664d0460d9c7fdda2bd2369f761"
     },
     "revision": 1
   }

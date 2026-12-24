@@ -42,12 +42,14 @@ describe('Tunisia — Institut National de la Météorologie', () => {
     ['Kairouan', KAIROUAN, new Date(2026, 10, 12, 12), ['05:24', '12:11', '14:54', '17:18', '18:43']],
     // through 2025 the Institute lowered its Fajr and Isha too: two minutes either side
     ['Kairouan', KAIROUAN, new Date(2025, 5, 21, 12), ['03:13', '12:28', '16:10', '19:42', '21:30']],
-    // From 2027 no place's Fajr and Isha have the allowance (revision 3): the
-    // last day of 2026 with it, the first of 2027 without — Fajr four
-    // minutes later, Isha four earlier, the rest as they run.
+    // 2027 keeps the allowance (revision 6; revisions 3 to 5 had none, as the
+    // Institute's first answers for 2027 did): the year turns without a step.
     ['Le Kef', LE_KEF, new Date(2026, 11, 31, 12), ['06:00', '12:35', '15:02', '17:27', '18:57']],
-    ['Le Kef', LE_KEF, new Date(2027, 0, 1, 12), ['06:04', '12:35', '15:03', '17:28', '18:53']],
-    ['Aïn Draham', AIN_DRAHAM, new Date(2027, 0, 7, 12), ['06:06', '12:38', '15:06', '17:31', '18:57']],
+    ['Le Kef', LE_KEF, new Date(2027, 0, 1, 12), ['06:00', '12:35', '15:03', '17:28', '18:58']],
+    ['Le Kef', LE_KEF, new Date(2027, 5, 21, 12), ['03:11', '12:34', '16:17', '19:53', '21:43']],
+    ['Aïn Draham', AIN_DRAHAM, new Date(2027, 0, 7, 12), ['06:02', '12:38', '15:06', '17:31', '19:01']],
+    // and Kairouan has it back after 2026 without
+    ['Kairouan', KAIROUAN, new Date(2027, 5, 21, 12), ['03:13', '12:28', '16:10', '19:42', '21:30']],
     // a delegation of its own, not a governorate's seat (revision 5)
     ['Ghannouch', GHANNOUCH, new Date(2026, 0, 1, 12), ['05:55', '12:30', '15:03', '17:24', '18:52']],
   ] as const)('gives %s the day as the Institute does', async (_name, at, date, five) => {
@@ -62,15 +64,13 @@ describe('Tunisia — Institut National de la Météorologie', () => {
     expect(Math.abs(noon - minutes(t.Sunrise) - (sunset - noon))).toBeLessThanOrEqual(2);
   });
 
-  it('beyond the days the Institute has given, 2027 is still a plain 18° at a high place', async () => {
-    // Midsummer at Le Kef, 0.88° of horizon: with the allowance (2026) Fajr
-    // is earlier and Isha later by about five minutes each; sunset keeps it.
-    const with_ = (await getTunisiaTimes({ ...LE_KEF, date: new Date(2026, 5, 21, 12), school: 0 })).timings;
-    const without = (await getTunisiaTimes({ ...LE_KEF, date: new Date(2027, 5, 21, 12), school: 0 })).timings;
-    expect(minutes(without.Fajr) - minutes(with_.Fajr)).toBeGreaterThanOrEqual(4);
-    expect(minutes(with_.Isha) - minutes(without.Isha)).toBeGreaterThanOrEqual(4);
-    expect(Math.abs(minutes(without.Maghrib) - minutes(with_.Maghrib))).toBeLessThanOrEqual(1);
-    expect(Math.abs(minutes(without.Dhuhr) - minutes(with_.Dhuhr))).toBeLessThanOrEqual(1);
+  it('the allowance goes on past the days the Institute has given', async () => {
+    // Midsummer at Le Kef, 0.88° of horizon: 2028 is within a minute of 2026.
+    const known = (await getTunisiaTimes({ ...LE_KEF, date: new Date(2026, 5, 21, 12), school: 0 })).timings;
+    const later = (await getTunisiaTimes({ ...LE_KEF, date: new Date(2028, 5, 21, 12), school: 0 })).timings;
+    for (const k of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const) {
+      expect(Math.abs(minutes(later[k]) - minutes(known[k]))).toBeLessThanOrEqual(1);
+    }
   });
 
   it('a Hanafi reader’s Asr is the method’s at two shadow lengths, later than the Institute’s', async () => {

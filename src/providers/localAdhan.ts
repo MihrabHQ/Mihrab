@@ -768,11 +768,11 @@ export function computeLocalAdhanInstants(
     // side of a minute. The list is for the Institute's Asr, at one shadow
     // length; a Hanafi reader's is the method's own at two. It gives no
     // sunrise, so the list never touches the method's.
-    // Kairouan and Sidi Bouzid: the Institute lowered their Fajr and Isha
-    // through 2025 and not after, so the place says which year has which.
+    // Kairouan, Sidi Bouzid and the delegations around them had a plain 18°
+    // at Fajr and Isha in 2026 alone, so the place says which year has which.
     const place = tunisiaPlaceAt(params.latitude, params.longitude);
     const twilight = place
-      ? tunisiaTwilightDip({ dipDeg: place.dip, dipDegEarlier: place.dipEarlier, dipDegUntil: place.dipEarlierUntil }, y)
+      ? tunisiaTwilightDip({ dipDeg: place.dip, dipDegEarlier: place.dipEarlier, dipDegFrom: place.dipEarlierFrom, dipDegUntil: place.dipEarlierUntil }, y)
       : undefined;
     const at = tunisiaTimes(params.latitude, params.longitude, y, m, day, params.school === 1 ? 2 : 1, twilight, place?.dipSunset);
     if (at) return corrected(at, correctionFor('tunisia', params.latitude, params.longitude, y, m, day), params.school ?? 0);
