@@ -79,6 +79,10 @@ async function check(engine) {
   const up = () => page.waitForFunction(() => document.getElementById('root')?.innerText.trim().length > 40 && !document.getElementById('loading'), null, { timeout: 60_000 });
   const tables = () => page.evaluate(() => ({ waits: window.__mihrabTables.waits, here: window.__mihrabTables.texts.size + window.__mihrabTables.tables.size }));
   try {
+    // As a version without the store left it. (A page of no script, once.)
+    await page.route('**/before', r => r.fulfill({ contentType: 'text/html', body: '' }));
+    await page.goto(`${base}/before`);
+    await page.evaluate(() => localStorage.setItem('before.the.move', 'y'.repeat(1_000_000)));
     sent.length = 0;
     delay = 40;
     const t0 = Date.now();
@@ -104,6 +108,25 @@ async function check(engine) {
     await page.waitForTimeout(1500);
     await shot('2-today');
     say('text:', (await page.evaluate(() => document.getElementById('root').innerText)).replace(/\s+/g, ' ').slice(0, 160));
+
+    // The store (web/store.js): what a version before it left is taken over,
+    // it holds more than localStorage does, and a page closed in the middle
+    // of a write has written.
+    const has = (k, n) => page.evaluate(([key]) => localStorage.getItem(key)?.length ?? 0, [k]).then(l => l === n || failures.push(`the store: ${k} is ${l}, not ${n}`));
+    if (!(await page.evaluate(() => !!window.__mihrabStore))) failures.push('the store did not open');
+    await has('before.the.move', 1_000_000);
+    await page.evaluate(() => {
+      for (let i = 0; i < 12; i++) localStorage.setItem(`big.${i}`, 'x'.repeat(1_000_000));
+    });
+    await page.evaluate(() => window.__mihrabStore.settled());
+    await page.evaluate(() => {
+      localStorage.setItem('last.word', 'Fajr');
+      location.reload();
+    });
+    await page.waitForTimeout(500);
+    await up();
+    await has('big.11', 1_000_000);
+    await has('last.word', 4);
 
     // Everything fetched, everything kept.
     await page.waitForFunction(() => window.__mihrabTables.texts.size + window.__mihrabTables.tables.size > 70, null, { timeout: 90_000 }).catch(() => failures.push('the tables did not all arrive'));

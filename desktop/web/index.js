@@ -5,6 +5,7 @@
 import { bringFirst, bringPlaces, bringRest } from './lazyData';
 import { bringScreens } from './lazyScreen';
 import { installPlainFetch } from './plainFetch';
+import { openStore } from './store';
 
 /** The first screen, and a moment for what it fetches itself. */
 const REST_AFTER_MS = 3000;
@@ -12,7 +13,8 @@ const PLACES_AFTER_MS = 700;
 
 installPlainFetch();
 
-export default bringFirst()
+export default openStore()
+  .then(bringFirst)
   .then(() => import(/* webpackMode: "eager" */ './app'))
   .then(() => {
     // Not beside what the first screen draws from.

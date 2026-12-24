@@ -145,6 +145,6 @@ describe('what a page may send', () => {
     expect(plainRequest(undefined)).toBeUndefined();
   });
   it('is installed before the app asks for anything, in the browser and on the desktop', () => {
-    expect(read('desktop/web/index.js')).toMatch(/installPlainFetch\(\);[\s\S]*bringFirst\(\)/);
+    expect(read('desktop/web/index.js')).toMatch(/installPlainFetch\(\);[\s\S]*bringFirst/);
   });
 });

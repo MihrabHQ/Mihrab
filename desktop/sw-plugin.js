@@ -7,8 +7,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-/** The two files whose `import()` is the start of the app, not a piece of it. */
-const START = /[\\/]web[\\/](webapp[\\/])?index\.js$/;
+/** The files whose `import()` is the start of the app, not a piece of it. */
+const START = /[\\/]web[\\/](webapp[\\/])?(index|start)\.js$/;
 
 /** Every file the first screen's code is in: the entry, and what the start imports. */
 function startFiles(entry) {

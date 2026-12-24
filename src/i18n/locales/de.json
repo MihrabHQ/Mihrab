@@ -2017,6 +2017,7 @@
     "loadFailedBody": "Deine Daten sind auf dem Gerät sicher, konnten aber gerade nicht gelesen werden. Öffne das Protokoll erneut.",
     "saveFailedTitle": "Konnte nicht gespeichert werden",
     "saveFailedBody": "Bitte erneut versuchen.",
+    "notKeptBody": "Die letzte Änderung konnte auf diesem Gerät nicht gespeichert werden. Der Speicher ist möglicherweise voll.",
     "noteLabel": "Persönliche Notiz (privat, verschlüsselt)",
     "notYet": "Noch nicht – die Zeit ist noch nicht gekommen",
     "jam": "Jamʿ",

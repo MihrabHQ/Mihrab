@@ -2017,6 +2017,7 @@
     "loadFailedBody": "你的数据在设备上是安全的，但此刻无法读取。请重新打开记录。",
     "saveFailedTitle": "无法保存",
     "saveFailedBody": "请重试。",
+    "notKeptBody": "上次更改未能保存到此设备。存储空间可能已满。",
     "noteLabel": "私人笔记（私密、已加密）",
     "notYet": "还未到——时间尚未到来",
     "jam": "并礼",

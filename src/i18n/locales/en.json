@@ -2017,6 +2017,7 @@
     "loadFailedBody": "Your data is safe on disk but could not be read right now. Please try opening the journal again.",
     "saveFailedTitle": "Could not save",
     "saveFailedBody": "Please try again.",
+    "notKeptBody": "The last change could not be kept on this device. Its storage may be full.",
     "noteLabel": "Personal note (private, encrypted)",
     "notYet": "Not yet — its time has not come",
     "jam": "Jamʿ",

@@ -2017,6 +2017,7 @@
     "loadFailedBody": "Dina data finns kvar på enheten men kunde inte läsas just nu. Försök öppna loggen igen.",
     "saveFailedTitle": "Kunde inte spara",
     "saveFailedBody": "Försök igen.",
+    "notKeptBody": "Den senaste ändringen kunde inte sparas på den här enheten. Lagringsutrymmet kan vara fullt.",
     "noteLabel": "Personlig anteckning (privat, krypterad)",
     "notYet": "Inte än – tiden har inte kommit",
     "jam": "Jamʿ",

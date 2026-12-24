@@ -2017,6 +2017,7 @@
     "loadFailedBody": "Data Anda aman di perangkat tetapi tidak dapat dibaca sekarang. Coba buka catatan lagi.",
     "saveFailedTitle": "Tidak dapat menyimpan",
     "saveFailedBody": "Silakan coba lagi.",
+    "notKeptBody": "Perubahan terakhir tidak dapat disimpan di perangkat ini. Penyimpanannya mungkin penuh.",
     "noteLabel": "Catatan pribadi (privat, terenkripsi)",
     "notYet": "Belum — waktunya belum tiba",
     "jam": "Jamak",
