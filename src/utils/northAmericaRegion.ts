@@ -11,12 +11,12 @@
 import shape from './data/northAmericaShape.json';
 import { inRing, memoByCoordinate, ring, type Ring } from './countryAt';
 
-const DATA = shape as { scale: number; rings: number[][] };
+const outline = () => shape as { scale: number; rings: number[][] };
 let rings: Ring[] | null = null;
 
 export const isCoordinateInUsOrCanada = memoByCoordinate((latitude: number, longitude: number): boolean => {
   // The cheap box first: this is asked on every settings read. (The Aleutians cross the date line.)
   if (latitude < 18.8 || latitude > 83.2 || (longitude > -52 && longitude < 172)) return false;
-  rings ??= DATA.rings.map(r => ring(r, DATA.scale));
+  rings ??= outline().rings.map(r => ring(r, outline().scale));
   return rings.some(r => inRing(r, longitude, latitude));
 });

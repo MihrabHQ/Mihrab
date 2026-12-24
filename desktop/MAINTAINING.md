@@ -38,6 +38,17 @@ one of the three is a patch for all of them:
   Notifications bridge, no sync folder (a browser cannot keep one), skipping
   the release mirror (CORS), and touch paging (`WEB_TOUCH_PAGING`, which
   would take the trackpad's scroll away on a desktop).
+- The page comes in pieces, in both builds. The app's large JSON tables and
+  the release notes are files under `data/` (`lazy-data-loader.js`,
+  `web/lazyData.js` says when each is fetched), and the screens the
+  navigators require are chunks (`lazy-screens-loader.js`). Nothing in `src/`
+  knows, with one rule: a module must not read a table while it loads, only
+  when it is asked something (`const outlines = () => shapes`, not
+  `const DATA = shapes`), or every start pays for it.
+- Mihrab Web keeps itself for when there is no network (`web/webapp/sw.js`).
+  `node scripts/web-check.js chromium webkit --files <site>/files` opens it in
+  real browsers, weighs the first visit, and opens it again with the server
+  gone; CI does the same with Firefox too.
 - Before pushing, run both: `npx webpack --mode production --env web` and
   `npm run build` + `node scripts/drive.js` against Electron.
 

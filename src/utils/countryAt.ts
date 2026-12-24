@@ -23,7 +23,8 @@ type Shapes = {
   national: Record<string, number[][][]>;
   foreign: number[][][];
 };
-const DATA = shapes as Shapes;
+// Read when a place is asked about, not when this module loads.
+const outlines = () => shapes as Shapes;
 /** Offshore, or a coast the outline cut: the nearest country this close. */
 export const COASTAL_REACH_KM = 25;
 
@@ -99,11 +100,11 @@ function build(source: Record<string, number[][][]>): Country[] {
     let built: Poly[] | null = null;
     return {
       code,
-      ...bounds(polys, DATA.scale),
+      ...bounds(polys, outlines().scale),
       get polys(): Poly[] {
         return (built ??= polys.map(rings => ({
-          outer: ring(rings[0], DATA.scale),
-          holes: rings.slice(1).map(r => ring(r, DATA.scale)),
+          outer: ring(rings[0], outlines().scale),
+          holes: rings.slice(1).map(r => ring(r, outlines().scale)),
         })));
       },
     };
@@ -111,7 +112,7 @@ function build(source: Record<string, number[][][]>): Country[] {
 }
 
 function load(): Country[] {
-  if (!countries) countries = build(DATA.countries);
+  if (!countries) countries = build(outlines().countries);
   return countries;
 }
 
@@ -306,10 +307,9 @@ function nearestWithin(
  * Astara, ten kilometres and more over the border, and gave them the
  * neighbour's method.
  */
-export const NATIONAL_METHOD_COUNTRIES: readonly string[] = Object.keys(
-  DATA.national,
-).sort();
-const NATIONAL_SET = new Set(NATIONAL_METHOD_COUNTRIES);
+export const nationalMethodCountries = (): string[] => Object.keys(outlines().national).sort();
+let nationalSet: Set<string> | null = null;
+const hasNationalMethod = (code: string) => (nationalSet ??= new Set(nationalMethodCountries())).has(code);
 export const NATIONAL_REACH_KM = 10;
 
 let national: Country[] | null = null;
@@ -328,7 +328,7 @@ function inCountry(c: Country, x: number, y: number): boolean {
  * from a rough outline and inside its reach, are not on its method.
  */
 function onForeignLand(latitude: number, longitude: number): boolean {
-  if (!foreign) [foreign] = build({ foreign: DATA.foreign ?? [] });
+  if (!foreign) [foreign] = build({ foreign: outlines().foreign ?? [] });
   return inCountry(foreign, longitude, latitude);
 }
 
@@ -338,20 +338,20 @@ export const nationalMethodCountryAt = memoByCoordinate(
     const precise = locate(latitude, longitude);
     // Inside a precise outline: that country, whatever the rough ones say.
     if (precise.onLand) {
-      return precise.code && NATIONAL_SET.has(precise.code)
+      return precise.code && hasNationalMethod(precise.code)
         ? precise.code
         : null;
     }
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
     if (onForeignLand(latitude, longitude)) return null;
-    if (!national) national = build(DATA.national);
+    if (!national) national = build(outlines().national);
     for (const c of national) {
       if (inCountry(c, longitude, latitude)) return c.code;
     }
     // Off the precise outlines' land, but within their reach of one: a
     // national one answers; a neighbour's reach does not outvote the
     // national outline's below (Dagestan, a few kilometres from Georgia's).
-    if (precise.code && NATIONAL_SET.has(precise.code)) return precise.code;
+    if (precise.code && hasNationalMethod(precise.code)) return precise.code;
     return nearestWithin(national, longitude, latitude, NATIONAL_REACH_KM);
   },
 );

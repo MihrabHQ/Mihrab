@@ -31,7 +31,7 @@ export const NORWAY_PLACE_KM = 15;
 export const NORWAY_COAST_KM = 20;
 const NEIGHBOURS: ReadonlySet<string> = new Set(['SE', 'FI', 'RU']);
 
-const DATA = shape as { scale: number; polys: number[][][] };
+const outline = () => shape as { scale: number; polys: number[][][] };
 let polys: { outer: Ring; holes: Ring[] }[] | null = null;
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -52,7 +52,7 @@ export function nearestNorwayPlace(latitude: number, longitude: number): (Norway
 export const isCoordinateInNorway = memoByCoordinate((latitude: number, longitude: number): boolean => {
   // The cheap box first: Lindesnes to Svalbard, Jan Mayen to Grense Jakobselv. This is asked on every settings read.
   if (latitude < 57.7 || latitude > 81.0 || longitude < -9.2 || longitude > 35.0) return false;
-  polys ??= DATA.polys.map(p => ({ outer: ring(p[0], DATA.scale), holes: p.slice(1).map(r => ring(r, DATA.scale)) }));
+  polys ??= outline().polys.map(p => ({ outer: ring(p[0], outline().scale), holes: p.slice(1).map(r => ring(r, outline().scale)) }));
   if (polys.some(p => inRing(p.outer, longitude, latitude) && !p.holes.some(h => inRing(h, longitude, latitude)))) return true;
   const near = nearestNorwayPlace(latitude, longitude);
   if (near !== null && near.distanceKm <= NORWAY_PLACE_KM) return true;

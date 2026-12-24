@@ -19,24 +19,27 @@ import { edgeKm, inRing, memoByCoordinate, ring, type Ring } from './countryAt';
 type Shapes = { scale: number; fahrenheit: number[][][]; others: number[][][] };
 type Poly = { outer: Ring; holes: Ring[] };
 
-const DATA = shapes as Shapes;
+// Read when a place is asked about, not when this module loads: most
+// starts never ask, and a browser fetches the outlines apart.
+const outlines = () => shapes as Shapes;
 /** Offshore, or a coast the outline cut: the nearest land this close. */
 export const REACH_KM = 25;
 
 let built: { fahrenheit: Poly[]; others: Poly[] } | null = null;
 
-function polys(source: number[][][]): Poly[] {
+function polys(source: number[][][], scale: number): Poly[] {
   return source.map(rings => ({
-    outer: ring(rings[0], DATA.scale),
-    holes: rings.slice(1).map(r => ring(r, DATA.scale)),
+    outer: ring(rings[0], scale),
+    holes: rings.slice(1).map(r => ring(r, scale)),
   }));
 }
 
 function load(): { fahrenheit: Poly[]; others: Poly[] } {
-  return (built ??= {
-    fahrenheit: polys(DATA.fahrenheit),
-    others: polys(DATA.others),
-  });
+  if (!built) {
+    const { scale, fahrenheit, others } = outlines();
+    built = { fahrenheit: polys(fahrenheit, scale), others: polys(others, scale) };
+  }
+  return built;
 }
 
 function holds(ps: Poly[], x: number, y: number): boolean {

@@ -15,7 +15,9 @@ module.exports = async ({ page, shot, log }) => {
     window.mihrabDesktop.notifications.triggers().then(t => t.map(x => ({ title: x.notification.title, at: new Date(x.trigger.timestamp).toISOString() }))));
   await page.waitForTimeout(4000);
   if (await page.getByText(/^What.s new$/).count()) await tap(/^Close$/, 1200);
-  await tap(/^Settings$/);
+  // Settings is the cog at the end of the top row; it has a name for a screen reader, not words.
+  const cog = page.getByRole('button', { name: /^Settings$/ });
+  if (await cog.count()) { await cog.last().click(); await page.waitForTimeout(1500); } else await tap(/^Settings$/);
   log('widgets row', await page.getByText(/^Widgets$/).count());
   await tap(/^Notifications$/);
   const before = await triggers();

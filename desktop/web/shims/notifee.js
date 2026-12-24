@@ -158,4 +158,7 @@ const notifee = {
   async hideNotificationDrawer() {},
 };
 
+/** An alert as it would be handed over (src/native/Alerts.ts): there is no engine here to make it ready for. */
+export const asPosted = (notification, trigger) => ({ notification, trigger });
+
 export default notifee;

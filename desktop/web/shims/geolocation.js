@@ -29,4 +29,12 @@ const Geolocation = {
   stopObserving() {},
 };
 
+/**
+ * As on an iPhone: nothing here can say beforehand whether a fix will come,
+ * so the app asks for one and hears what the browser answers.
+ */
+export async function locationAvailability() {
+  return api() ? 'ok' : 'none';
+}
+
 export default Geolocation;

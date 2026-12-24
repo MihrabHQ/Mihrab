@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+/**
+ * Mihrab Web in real browsers: what a first visit costs, that the pieces
+ * arrive, and that the page opens again with no network.
+ *
+ *   npx webpack --mode production --env web
+ *   node scripts/web-check.js [chromium|firefox|webkit …] [--files <site>/files] [--shots <dir>]
+ *
+ * --files  the preloaded tree of a built site (build-web.js), for the muṣḥaf's
+ *          fonts; without it the app has none and the Quran page says so.
+ *
+ * Serves build/web on this machine, gzipped as GitHub Pages does, and counts
+ * what goes over the wire until Today is drawn. Fails above FIRST_MAX, on an
+ * error in the page, and on a tab that does not open.
+ */
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+const zlib = require('zlib');
+const playwright = require('playwright-core');
+
+const args = process.argv.slice(2);
+const opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const engines = args.filter(a => ['chromium', 'firefox', 'webkit'].includes(a));
+const files = opt('--files');
+const shots = opt('--shots');
+const ROOT = path.join(__dirname, '..', 'build', 'web');
+/** The first visit's scripts and tables, gzipped, bytes. */
+const FIRST_MAX = 1.5e6;
+
+const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png', wasm: 'application/wasm', ttf: 'font/ttf' };
+const sent = [];
+const zipped = new Map();
+let delay = 0;
+
+function serve(req, res) {
+  const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const inFiles = files && p.startsWith('/files/');
+  let f = inFiles ? path.join(files, p.slice(7)) : path.join(ROOT, p === '/' ? 'index.html' : p);
+  let status = 200;
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+    f = path.join(ROOT, '404.html');
+    status = 404;
+  }
+  const type = TYPES[path.extname(f).slice(1)] ?? 'application/octet-stream';
+  let body = fs.readFileSync(f);
+  const headers = { 'content-type': type, 'cache-control': 'max-age=600' };
+  if (/text|json/.test(type)) {
+    if (!zipped.has(f)) zipped.set(f, zlib.gzipSync(body));
+    body = zipped.get(f);
+    headers['content-encoding'] = 'gzip';
+  }
+  headers['content-length'] = body.length;
+  sent.push({ p, bytes: body.length, at: Date.now() });
+  setTimeout(() => {
+    res.writeHead(status, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
+  }, delay);
+}
+
+async function check(engine) {
+  const failures = [];
+  const say = (...a) => console.log(`[${engine}]`, ...a);
+  const server = http.createServer(serve);
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://localhost:${server.address().port}`;
+  const browser = await playwright[engine].launch();
+  const ctx = await browser.newContext({
+    viewport: { width: 1100, height: 900 },
+    locale: opt('--locale') ?? 'en-US',
+    geolocation: { latitude: 59.33, longitude: 18.07 },
+    ...(engine === 'chromium' ? { permissions: ['geolocation'] } : {}),
+  });
+  const page = await ctx.newPage();
+  let online = true;
+  // WebKit reports a fetch that found no network as an error of the page.
+  page.on('pageerror', e => (!online && /cannot load|Load failed|NetworkError/.test(String(e))) || failures.push(`error in the page: ${String(e).slice(0, 200)}`));
+  const shot = n => shots && page.screenshot({ path: path.join(shots, `${engine}-${n}.png`) });
+  const up = () => page.waitForFunction(() => document.getElementById('root')?.innerText.trim().length > 40 && !document.getElementById('loading'), null, { timeout: 60_000 });
+  const tables = () => page.evaluate(() => ({ waits: window.__mihrabTables.waits, here: window.__mihrabTables.texts.size + window.__mihrabTables.tables.size }));
+  try {
+    sent.length = 0;
+    delay = 40;
+    const t0 = Date.now();
+    await page.goto(base);
+    await up();
+    const first = sent.filter(s => /\.(js|json|html)$|^\/$/.test(s.p) && !s.p.startsWith('/files/'));
+    const bytes = first.reduce((n, s) => n + s.bytes, 0);
+    say(`first screen after ${Date.now() - t0} ms, ${(bytes / 1e6).toFixed(2)} MB in ${first.length} files`);
+    say('tables that held the page:', (await tables()).waits.join(' ') || 'none');
+    if (bytes > FIRST_MAX) failures.push(`the first visit is ${(bytes / 1e6).toFixed(2)} MB`);
+    await shot('1-first');
+    delay = 0;
+
+    // Through the welcome, by its buttons.
+    const next = page.getByText(/^(Yes, that.s right|Continue|Next|Skip|Not now|Get started|Done|Maybe later|Start|Got it)$/);
+    for (let i = 0, idle = 0; i < 40 && idle < 4; i++) {
+      const there = await next.last().isVisible().catch(() => false);
+      idle = there ? 0 : idle + 1;
+      if (there) await next.last().click({ timeout: 2000 }).catch(() => undefined);
+      await page.waitForTimeout(700);
+      await shot(`1-welcome-${i}`);
+    }
+    await page.waitForTimeout(1500);
+    await shot('2-today');
+    say('text:', (await page.evaluate(() => document.getElementById('root').innerText)).replace(/\s+/g, ' ').slice(0, 160));
+
+    // Everything fetched, everything kept.
+    await page.waitForFunction(() => window.__mihrabTables.texts.size + window.__mihrabTables.tables.size > 70, null, { timeout: 90_000 }).catch(() => failures.push('the tables did not all arrive'));
+    await page
+      .waitForFunction(
+        async () => {
+          for (const n of await caches.keys()) if (n.startsWith('mihrab-app-') && (await (await caches.open(n)).keys()).length > 120) return true;
+          return false;
+        },
+        null,
+        { timeout: 90_000, polling: 1000 },
+      )
+      .catch(() => failures.push('the page did not keep itself'));
+
+    const TABS = ['Today', 'Quran', 'Hadith', 'Dhikr', 'Log'];
+    const tab = name => page.getByText(new RegExp(`^${name}$`)).last();
+    if (!(await tab('Hadith').count())) failures.push('the welcome did not end on Today');
+    const round = async what => {
+      for (const name of TABS) {
+        await tab(name).click({ timeout: 5000 });
+        await page.waitForTimeout(1200);
+        const text = await page.evaluate(() => document.getElementById('root').innerText.replace(/\s+/g, ' ').trim());
+        if (text.length < 80) failures.push(`${what}: ${name} is empty`);
+        await shot(`${what}-${name}`);
+      }
+    };
+    await round('3-online');
+
+    // No network at all: the server is gone, and the page is opened again.
+    online = false;
+    await new Promise(r => {
+      server.close(r);
+      server.closeAllConnections();
+    });
+    await page.goto(base).catch(e => failures.push(`offline: the page did not open (${String(e).slice(0, 80)})`));
+    await up().catch(() => failures.push('offline: nothing was drawn'));
+    await page.waitForTimeout(2500);
+    await shot('4-offline');
+    say('offline text:', (await page.evaluate(() => document.getElementById('root').innerText)).replace(/\s+/g, ' ').slice(0, 160));
+    await round('5-offline');
+    say('offline, tables that held the page:', (await tables()).waits.join(' ') || 'none');
+  } catch (e) {
+    failures.push(String(e).slice(0, 300));
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  for (const f of failures) say('✗', f);
+  if (!failures.length) say('✓');
+  return failures.length;
+}
+
+(async () => {
+  let bad = 0;
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  for (const e of engines.length ? engines : ['chromium']) bad += await check(e);
+  process.exit(bad ? 1 : 0);
+})();

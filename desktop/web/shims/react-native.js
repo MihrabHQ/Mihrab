@@ -12,6 +12,9 @@ export * from 'react-native-web/dist/index';
 
 const desktop = () => (typeof window !== 'undefined' ? window.mihrabDesktop : undefined);
 
+/** A native view with no counterpart here: nothing is drawn, and the app does not put one on the page. */
+export const codegenNativeComponent = () => () => null;
+
 /** TurboModules are the app's own NativeModules on the desktop. */
 export const TurboModuleRegistry = {
   get: name => NativeModules[name] ?? null,

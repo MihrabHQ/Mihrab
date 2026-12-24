@@ -14,9 +14,12 @@
  * live in desktop/node_modules so the React Native project, and F-Droid's
  * `npm ci` of it, never download an Electron binary.
  */
+const fs = require('fs');
 const path = require('path');
 const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const { LazyDataIndex } = require('./lazy-data-loader');
+const ServiceWorkerPlugin = require('./sw-plugin');
 
 const ROOT = path.resolve(__dirname, '..');
 const APP_MODULES = path.join(ROOT, 'node_modules');
@@ -31,6 +34,19 @@ const TRANSPILE = [
   '@react-navigation',
   '@sayem314',
 ];
+
+/**
+ * The tables that are files of their own (lazy-data-loader.js): any JSON of
+ * the app's above this size. English is not one: every language falls back
+ * to it, so every start reads it.
+ */
+const TABLE_BYTES = 24 * 1024;
+const isTable = p =>
+  /[\\/](src|assets|data)[\\/].*\.json$/.test(p) &&
+  p.startsWith(ROOT) &&
+  !p.includes('node_modules') &&
+  !/[\\/]locales[\\/]en\.json$/.test(p) &&
+  fs.statSync(p).size > TABLE_BYTES;
 
 module.exports = (env = {}, argv) => {
   const dev = argv.mode !== 'production';
@@ -81,10 +97,33 @@ module.exports = (env = {}, argv) => {
       },
     },
     module: {
+      // A name the app imports and a stand-in does not have stops the build.
+      // It was a warning, and "Use my location" called a function that was
+      // not there.
+      parser: { javascript: { exportsPresence: 'error' } },
       rules: [
         // Packages marked "type": "module" import './x' without an
         // extension, as Metro allows; webpack would insist on './x.js'.
         { test: /\.m?js$/, resolve: { fullySpecified: false } },
+        // The screens the navigators name are pieces of their own.
+        {
+          test: /[\\/]src[\\/](navigation[\\/](MainTabs|RootNavigator)|screens[\\/]settings[\\/]subpages)\.tsx$/,
+          enforce: 'pre',
+          loader: path.join(__dirname, 'lazy-screens-loader.js'),
+        },
+        // Every release's notes: a table too, written as TypeScript.
+        {
+          test: /[\\/]releaseNotes\.generated\.ts$/,
+          enforce: 'pre',
+          loader: path.join(__dirname, 'lazy-data-loader.js'),
+          options: { esm: false, named: 'RELEASE_NOTES' },
+        },
+        ...['esm', 'commonjs'].map(dependency => ({
+          dependency,
+          include: isTable,
+          type: 'javascript/auto',
+          use: { loader: path.join(__dirname, 'lazy-data-loader.js'), options: { esm: dependency === 'esm' } },
+        })),
         // An AudioWorklet loads its module as it is: a file of its own,
         // untouched (shims/reciteCapture.worklet.js).
         { test: /\.worklet\.js$/, type: 'asset/resource', generator: { filename: '[name].[contenthash:8][ext]' } },
@@ -122,6 +161,7 @@ module.exports = (env = {}, argv) => {
       ],
     },
     plugins: [
+      new LazyDataIndex(),
       // React Navigation's back button is Android-only (a web build uses
       // browser history instead). Here back is BackHandler — Esc, Alt+←,
       // the mouse's back button — so take the native hook.
@@ -179,7 +219,10 @@ module.exports = (env = {}, argv) => {
       // GitHub Pages answers an unknown path with 404.html: the same page,
       // so a reload of /quran opens the app on the Quran tab.
       ...(webApp
-        ? [new HtmlWebpackPlugin({ template: path.join(__dirname, 'web', 'webapp', 'index.html'), filename: '404.html', base })]
+        ? [
+            new HtmlWebpackPlugin({ template: path.join(__dirname, 'web', 'webapp', 'index.html'), filename: '404.html', base }),
+            new ServiceWorkerPlugin(),
+          ]
         : []),
     ],
     performance: { hints: false },
