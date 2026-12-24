@@ -55,6 +55,8 @@ open class MainActivity : ReactActivity() {
    * live activity took the app down with exactly this stack.
    */
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Before anything reads the link this was opened with (LinkGuard).
+    LinkGuard.vet(this, intent)
     super.onCreate(null)
     // In front from here: the Live Update service can be (re)started by
     // the system in the moment between this and onResume — a launch after
@@ -75,6 +77,7 @@ open class MainActivity : ReactActivity() {
    * window. Without the extra the intent is handled as it always was.
    */
   override fun onNewIntent(intent: android.content.Intent) {
+    LinkGuard.vet(this, intent)
     super.onNewIntent(intent)
     if (intent.getBooleanExtra("mihrab.profile", false)) {
       profileFor(intent.getIntExtra("mihrab.profileMs", 8000).coerceIn(500, 30000).toLong())

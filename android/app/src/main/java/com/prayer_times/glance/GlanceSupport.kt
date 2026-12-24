@@ -1129,5 +1129,7 @@ internal fun openRoute(context: Context, uri: String, clearTop: Boolean = false)
       setPackage(context.packageName)
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       if (clearTop) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      // The app's own link: what it asks to happen on arrival is honoured (LinkGuard).
+      com.prayer_times.LinkGuard.sign(context, this)
     },
   )
