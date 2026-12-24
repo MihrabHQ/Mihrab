@@ -98,6 +98,10 @@ export function makeToken(creds: AscCreds, pem: string, nowSeconds: number): str
 // what `?.` already says, and none of them would check anything more.
 export type Json = any;
 
+/** Failures that pass: try again. */
+export const PASSING = new Set([429, 500, 502, 503, 504]);
+const WAITS = [5_000, 20_000, 60_000];
+
 export class Asc {
   private readonly io: Io;
   private readonly home: string;
@@ -160,14 +164,28 @@ export class Asc {
     body: Json,
     describe: (status: number, text: string) => string,
   ): Promise<Json> {
-    const headers: Record<string, string> = { Authorization: `Bearer ${this.token()}` };
-    if (body) headers['Content-Type'] = 'application/json';
-    const res = await this.io.http.request({
-      method,
-      url: this.url(path),
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    // A bad moment at Apple is waited out: four tries, longer waits. Asking
+    // and PATCHing a second time change nothing the first did not, so those
+    // go again on any passing failure. A POST makes something, and may have
+    // made it before the answer was lost — two Xcode Cloud runs kill each
+    // other — so it goes again only when Apple says it was turned away.
+    // Everything that POSTs looks first at what is there, so running the
+    // command again is the way to finish one.
+    let res;
+    for (let i = 0; ; i++) {
+      const headers: Record<string, string> = { Authorization: `Bearer ${this.token()}` };
+      if (body) headers['Content-Type'] = 'application/json';
+      res = await this.io.http.request({
+        method,
+        url: this.url(path),
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const again = method === 'POST' ? res.status === 429 : PASSING.has(res.status);
+      if (!again || i >= WAITS.length) break;
+      const asked = Number(res.headers['retry-after']);
+      await this.io.clock.sleep(asked > 0 ? Math.min(asked * 1000, 300_000) : WAITS[i]);
+    }
     if (res.status < 200 || res.status >= 300) throw new AscExit(describe(res.status, res.text));
     return JSON.parse(res.text || '{}');
   }

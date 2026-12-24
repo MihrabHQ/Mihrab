@@ -101,6 +101,11 @@ async function play(ctx: Ctx, rel: Release): Promise<PlayState> {
 // what to run when it has.
 const NOT_YET = /no build of|not VALID yet/;
 const POLL_MS = 60_000;
+/** Apple in a bad moment, as appstore-submit.py and xcode-cloud.py print it. */
+const PASSING_FAILURE = /HTTP (429|50[0234])\b|URLError|timed out|Connection reset/;
+/** What the script says of a version whose submission went through although its answer was lost. */
+const SUBMITTED = /in state (WAITING_FOR_REVIEW|IN_REVIEW)\b/;
+const SUBMIT_TRIES = 4;
 
 async function appStore(ctx: Ctx, rel: Release, ios: IosState): Promise<AppStoreState> {
   const r = ctx.report;
@@ -158,7 +163,7 @@ async function appStore(ctx: Ctx, rel: Release, ios: IosState): Promise<AppStore
     const ready = await ctx.io.exec.run(submit, [rel.version, '--dry-run'], { cwd: ctx.root });
     if (ready.code === 0) break;
     const why = lastLine(ready);
-    if (!NOT_YET.test(why)) {
+    if (!NOT_YET.test(why) && !PASSING_FAILURE.test(why)) {
       r.warn('G3', `App Store Connect would not take the submission: ${why} — when that is cleared: ./scripts/appstore-submit.py ${rel.version}`);
       return 'failed';
     }
@@ -172,7 +177,18 @@ async function appStore(ctx: Ctx, rel: Release, ios: IosState): Promise<AppStore
   const sent = await irreversible(
     ctx,
     `submit ${rel.version} to App Review`,
-    () => ctx.io.exec.run(submit, [rel.version], { cwd: ctx.root }),
+    // The script looks at what is there before each step (a build attached,
+    // a submission open, the version in it), so running it again goes on
+    // from where it was cut off.
+    async () => {
+      for (let i = 1; ; i++) {
+        const res = await ctx.io.exec.run(submit, [rel.version], { cwd: ctx.root });
+        if (res.code === 0 || (i > 1 && SUBMITTED.test(lastLine(res)))) return OK;
+        if (i >= SUBMIT_TRIES || !PASSING_FAILURE.test(`${res.stderr}${res.stdout}`)) return res;
+        r.say(`      ⧗ ${lastLine(res)}; submitting again in a minute`);
+        await ctx.io.clock.sleep(POLL_MS);
+      }
+    },
     OK,
   );
   if (sent.code !== 0) {

@@ -31,6 +31,7 @@ import {
   versionMoves,
   xcodeCloudIdle,
 } from '../scripts/release/preflight.ts';
+import { Asc } from '../scripts/release/asc.ts';
 import { GOOD_CASK, GRADLE, ROOT, TAP, World, lines, stopOf } from './fixtures/releaseWorld';
 
 const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 282, code: 283 };
@@ -588,6 +589,37 @@ describe('P12 no Xcode Cloud run in flight (2.12.0)', () => {
     const ctx = w.ctx();
     await xcodeCloudIdle(ctx);
     expect(lines(ctx)).toEqual(['ok P12 no Xcode Cloud run in flight']);
+  });
+});
+
+describe('App Store Connect in a bad moment (scripts/release/asc.ts)', () => {
+  const at = (w: World, statuses: number[]) => {
+    w.file('/home/mac/.config/mihrab/asc.json', JSON.stringify({ keyPath: '/k.p8', keyId: 'K', issuerId: 'I' }));
+    w.file('/k.p8', require('crypto').generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' }));
+    let i = 0;
+    w.url('https://api.appstoreconnect.apple.com/v1/x', () => ({ status: statuses[Math.min(i++, statuses.length - 1)], text: '{"data":1}' }));
+    return new Asc(w.io(), '/home/mac');
+  };
+
+  it('asks again on 503, twice, and has its answer', async () => {
+    const w = world();
+    expect(await at(w, [503, 503, 200]).call('/v1/x')).toEqual({ data: 1 });
+    expect(w.slept).toBe(25_000);
+  });
+
+  it('gives up after four, and not before', async () => {
+    const w = world();
+    await expect(at(w, [502]).patch('/v1/x', {})).rejects.toThrow('HTTP 502');
+    expect(w.requests).toHaveLength(4);
+  });
+
+  it('never POSTs again what may have arrived, only what was turned away', async () => {
+    const w = world();
+    await expect(at(w, [500]).call('/v1/x', { a: 1 })).rejects.toThrow('HTTP 500');
+    expect(w.requests).toHaveLength(1);
+    const v = world();
+    await at(v, [429, 201]).call('/v1/x', { a: 1 });
+    expect(v.requests).toHaveLength(2);
   });
 });
 

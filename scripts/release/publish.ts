@@ -169,6 +169,40 @@ export interface Published {
   ios: IosState;
 }
 
+/**
+ * Files under data/ the app is built with. The rest of data/ is what
+ * installed apps download, written by scheduled jobs at any hour of a
+ * release. (__tests__/releaseToolBuildPublish.test.ts reads src/ for these.)
+ */
+export const BUNDLED_DATA = ['data/hijri/v1/overrides.json'];
+
+/**
+ * U4's push. Refused because a scheduled job wrote its data to main in the
+ * forty minutes since preflight, it goes on top of that and is pushed again:
+ * the apps are already built, and nothing they are built from moved. Refused
+ * for anything else, it stops the release, as it always has.
+ */
+export async function pushMain(ctx: Ctx): Promise<boolean> {
+  for (let i = 0; i < 3; i++) {
+    if ((await shown(ctx, git(ctx, ['push', '-q', 'origin', 'main']))).code === 0) return true;
+    if ((await git(ctx, ['fetch', '-q', 'origin', 'main'])).code !== 0) return false;
+    const there = await git(ctx, ['diff', '--name-only', 'HEAD...origin/main']);
+    const files = there.stdout.trim().split('\n').filter(Boolean);
+    if (there.code !== 0 || !files.length) return false;
+    const other = files.filter(f => !f.startsWith('data/') || BUNDLED_DATA.includes(f));
+    if (other.length) {
+      ctx.report.sayErr(`      main has moved on in what the app is built from: ${other.slice(0, 5).join(', ')}${other.length > 5 ? ` and ${other.length - 5} more` : ''}`);
+      return false;
+    }
+    if ((await shown(ctx, git(ctx, ['rebase', '-q', 'origin/main']))).code !== 0) {
+      await git(ctx, ['rebase', '--abort']);
+      return false;
+    }
+    ctx.report.say(`      main had ${files.length} new data file${files.length === 1 ? '' : 's'} from a scheduled job; the release goes on top of them`);
+  }
+  return false;
+}
+
 export async function publish(
   ctx: Ctx,
   rel: Release,
@@ -213,11 +247,6 @@ export async function publish(
     true,
   );
   r.ok('U2', 'committed');
-  // THE COMMIT iOS IS CUT FROM, named here and nowhere else. The shell once
-  // read `$RELEASE_SHA` without anything setting it, and under `set -u`
-  // every release since that line took the local iOS route (2.19.0).
-  const releaseSha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
-
   const x: xc.XcCtx = {
     asc: new Asc(ctx.io, ctx.home),
     io: ctx.io,
@@ -251,12 +280,7 @@ export async function publish(
   // moved here. A MIXED reset in the recovery, not --soft: --soft left the
   // stamps staged, REVERT restores from the index and put them straight
   // back, and the rerun died on "tracked changes" (2.25.1).
-  const pushedMain = await irreversible(
-    ctx,
-    'push main to origin',
-    async () => (await shown(ctx, git(ctx, ['push', '-q', 'origin', 'main']))).code === 0,
-    true,
-  );
+  const pushedMain = await irreversible(ctx, 'push main to origin', () => pushMain(ctx), true);
   if (!pushedMain) {
     r.stop(
       'U4',
@@ -266,6 +290,11 @@ export async function publish(
     );
   }
   r.ok('U4', 'main pushed');
+  // THE COMMIT iOS IS CUT FROM, named here and nowhere else — after the
+  // push, which may have moved it. The shell once read `$RELEASE_SHA`
+  // without anything setting it, and under `set -u` every release since
+  // that line took the local iOS route (2.19.0).
+  const releaseSha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
 
   // ── U5 ──
   const tagged = await irreversible(

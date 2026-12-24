@@ -181,3 +181,33 @@ describe('G3 when the last release is still waiting for App Review', () => {
     expect(w.ran(REPLACE)).toEqual([]);
   });
 });
+
+describe('G3 Apple in a bad moment', () => {
+  it('keeps asking while App Store Connect answers 503', async () => {
+    let asked = 0;
+    const w = world().on(`${SUBMIT} --dry-run`, () => (asked++ < 2 ? { code: 1, stderr: 'HTTP 503: Service Unavailable\n' } : {}));
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('submitted');
+    expect(w.slept).toBe(120_000);
+  });
+
+  it('submits again after a 500, and takes a version already in review as the answer it lost', async () => {
+    let sent = 0;
+    const w = world().on(new RegExp(`${SUBMIT.replace(/[.]/g, '\\.')}$`), () =>
+      sent++
+        ? { code: 1, stderr: 'not editable/submittable in state WAITING_FOR_REVIEW\n' }
+        : { code: 1, stderr: 'PATCH /v1/reviewSubmissions/s -> HTTP 500: oops\n' },
+    );
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('submitted');
+    expect(sent).toBe(2);
+  });
+
+  it('does not submit twice what Apple refused', async () => {
+    let sent = 0;
+    const w = world().on(new RegExp(`${SUBMIT.replace(/[.]/g, '\\.')}$`), () => {
+      sent++;
+      return { code: 1, stderr: 'POST /v1/reviewSubmissionItems -> HTTP 409: not ready\n' };
+    });
+    expect((await stores(w.ctx(), rel, 'local')).appStore).toBe('failed');
+    expect(sent).toBe(1);
+  });
+});

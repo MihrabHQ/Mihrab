@@ -29,6 +29,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { playApi, PASSING } = require('./play-api.js');
 
 const PKG = 'com.prayer_times';
 const ROOT = path.resolve(__dirname, '..');
@@ -46,25 +47,17 @@ async function token() {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: `grant_type=${encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer')}&assertion=${head}.${claim}.${sig}`,
-  });
-  const j = await r.json();
-  if (!j.access_token) throw new Error('no token: ' + JSON.stringify(j).slice(0, 200));
-  return j.access_token;
-}
-let T = '';
-const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}`;
-const UP = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}`;
-async function call(method, url, body, type) {
-  const r = await fetch(url, {
-    method,
-    headers: { authorization: `Bearer ${T}`, ...(type ? { 'content-type': type } : body ? { 'content-type': 'application/json' } : {}) },
-    body: body == null ? undefined : type ? body : JSON.stringify(body),
-    signal: AbortSignal.timeout(20 * 60_000),
+  }).catch(e => {
+    throw Object.assign(e, { passing: true });
   });
   const text = await r.text();
-  if (!r.ok) throw new Error(`${method} ${url.replace(API, '').replace(UP, '')} -> ${r.status} ${text.slice(0, 600)}`);
-  return text ? JSON.parse(text) : {};
+  const token = r.ok ? JSON.parse(text).access_token : undefined;
+  if (!token) throw Object.assign(new Error(`no token: ${r.status} ${text.slice(0, 200)}`), { passing: PASSING.has(r.status) });
+  return token;
 }
+const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PKG}`;
+const UP = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PKG}`;
+const { call } = playApi({ signIn: token, fetch, base: API });
 
 const argv = process.argv.slice(2);
 const mode = argv[0];
@@ -113,7 +106,9 @@ const heldBy = tracks => tracks.flatMap(t => (t.releases ?? []).flatMap(r => r.v
 async function upload(edit, code) {
   if (!fs.existsSync(AAB)) throw new Error(`no bundle at ${path.relative(ROOT, AAB)}`);
   console.log(`uploading ${path.relative(ROOT, AAB)} (${Math.round(fs.statSync(AAB).size / 1e6)} MB)…`);
-  const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream');
+  const bundle = await call('POST', `${UP}/edits/${edit}/bundles?uploadType=media`, fs.readFileSync(AAB), 'application/octet-stream', async () =>
+    ((await call('GET', `${API}/edits/${edit}/bundles`)).bundles ?? []).find(b => Number(b.versionCode) === code),
+  );
   if (Number(bundle.versionCode) !== code) {
     throw new Error(`the bundle is versionCode ${bundle.versionCode}, and ${code} was wanted — build it again`);
   }
@@ -125,8 +120,28 @@ async function put(edit, track, release) {
   console.log(`${track}: ${describe(release)}, notes in ${release.releaseNotes.map(n => n.language).join(' ')}`);
 }
 
+/**
+ * Did the commit whose answer was lost go through? An edit that can still be
+ * read was not committed, and is left alone: opening another would discard
+ * it. One that is gone was, if the track holds the build now.
+ */
+async function committed(edit, track, code) {
+  const open = await call('GET', `${API}/edits/${edit}`).then(
+    () => true,
+    () => false,
+  );
+  if (open) return undefined;
+  const look = (await call('POST', `${API}/edits`, {})).id;
+  try {
+    const held = await call('GET', `${API}/edits/${look}/tracks/${track}`);
+    return heldBy([held]).includes(code) ? { id: 'answer lost, found on the track' } : undefined;
+  } finally {
+    await call('DELETE', `${API}/edits/${look}`).catch(() => undefined);
+  }
+}
+
 /** Validate, then commit — or, on a dry run, delete the edit. Returns whether Play changed. */
-async function finish(edit) {
+async function finish(edit, track, code) {
   await call('POST', `${API}/edits/${edit}:validate`);
   console.log('validated');
   if (dry) {
@@ -134,7 +149,7 @@ async function finish(edit) {
     console.log('dry run; edit deleted, nothing changed on Play');
     return false;
   }
-  const done = await call('POST', `${API}/edits/${edit}:commit`);
+  const done = await call('POST', `${API}/edits/${edit}:commit`, undefined, undefined, () => committed(edit, track, code));
   console.log(`committed (edit ${done.id})`);
   return true;
 }
@@ -158,7 +173,7 @@ async function publish(edit, tracks) {
   // And to the testers, whole and at once: a phone on the internal track
   // must not sit on a test build while everyone else has the release.
   if (track === 'production') await put(edit, 'internal', { ...release, status: 'completed' });
-  if (await finish(edit)) console.log(`${want.name} (${want.code}) is with Google for review on ${track}`);
+  if (await finish(edit, track, want.code)) console.log(`${want.name} (${want.code}) is with Google for review on ${track}`);
 }
 
 async function internal(edit, tracks) {
@@ -190,7 +205,7 @@ async function internal(edit, tracks) {
       status: 'completed',
       releaseNotes: [{ language: 'en-US', text: [...text].slice(0, 500).join('') }],
     });
-    if (!(await finish(next))) return;
+    if (!(await finish(next, 'internal', code))) return;
   } catch (e) {
     await call('DELETE', `${API}/edits/${next}`).catch(() => undefined);
     throw e;
@@ -202,7 +217,6 @@ async function internal(edit, tracks) {
 
 async function main() {
   if (!['status', 'publish', 'internal'].includes(mode)) throw new Error('usage: play-release.js status | publish [--track T] [--fraction F] [--dry-run] | internal [--dry-run]');
-  T = await token();
   const edit = (await call('POST', `${API}/edits`, {})).id;
   try {
     const tracks = (await call('GET', `${API}/edits/${edit}/tracks`)).tracks ?? [];

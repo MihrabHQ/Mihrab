@@ -19,6 +19,7 @@ import {
   stampPbxproj,
 } from '../scripts/release/build.ts';
 import {
+  BUNDLED_DATA,
   attemptsFor,
   bumpCask,
   ciOnRelease,
@@ -27,6 +28,7 @@ import {
   inReleaseCommit,
   journalEntry,
   publish,
+  pushMain,
   summary,
 } from '../scripts/release/publish.ts';
 import { GOOD_CASK, GRADLE, HOME, ROOT, TAP, World, lines, sha, stopOf } from './fixtures/releaseWorld';
@@ -554,5 +556,62 @@ describe('the release commit', () => {
     expect(inReleaseCommit('docs/sv/index.html')).toBe(true);
     expect(inReleaseCommit('fastlane/metadata/android/en-US/changelogs/283.txt')).toBe(true);
     expect(inReleaseCommit('src/App.tsx')).toBe(false);
+  });
+});
+
+describe('U4 main moved while the apps were built', () => {
+  const moved = (files: string, pushes: number[]) => {
+    let i = 0;
+    return publishWorld()
+      .on('git push -q origin main', () => ({ code: pushes[Math.min(i++, pushes.length - 1)] }))
+      .on('git fetch -q origin main', {})
+      .on('git diff --name-only HEAD...origin/main', { stdout: files })
+      .on('git rebase', {});
+  };
+
+  it('goes on top of a scheduled job’s data, and pushes again', async () => {
+    const w = moved('data/prayer-times/singapore/v1/index.json\ndata/namazvakti/v1/a.json\n', [1, 0]);
+    expect(await pushMain(w.ctx())).toBe(true);
+    expect(w.ran('git rebase')).toHaveLength(1);
+    expect(w.ran('git push')).toHaveLength(2);
+  });
+
+  it.each(['src/App.tsx', 'data/hijri/v1/overrides.json', 'docs/index.html'])('stops when %s moved', async f => {
+    const w = moved(`data/namazvakti/v1/a.json\n${f}\n`, [1]);
+    expect(await pushMain(w.ctx())).toBe(false);
+    expect(w.ran('git rebase')).toHaveLength(0);
+    expect(w.ran('git push')).toHaveLength(1);
+  });
+
+  it('stops when the push was refused for another reason', async () => {
+    const w = moved('', [1]);
+    expect(await pushMain(w.ctx())).toBe(false);
+  });
+
+  it('leaves no half-done rebase behind', async () => {
+    const w = moved('data/a.json\n', [1]).on('git rebase -q origin/main', { code: 1 });
+    expect(await pushMain(w.ctx())).toBe(false);
+    expect(w.ran('git rebase --abort')).toHaveLength(1);
+  });
+
+  it('knows every file of data/ the app is built with', () => {
+    const fs = require('fs') as typeof import('fs');
+    const nodePath = require('path') as typeof import('path');
+    const root = nodePath.join(__dirname, '..');
+    const found = new Set<string>();
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const p = nodePath.join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (/\.(tsx?|js)$/.test(e.name)) {
+          for (const m of fs.readFileSync(p, 'utf8').matchAll(/(?:from|require\(|import\()\s*'(\.[^']+)'/g)) {
+            const to = nodePath.relative(root, nodePath.resolve(dir, m[1]));
+            if (to.startsWith('data/')) found.add(to);
+          }
+        }
+      }
+    };
+    walk(nodePath.join(root, 'src'));
+    expect([...found].sort()).toEqual(BUNDLED_DATA);
   });
 });

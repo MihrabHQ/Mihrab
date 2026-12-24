@@ -567,6 +567,7 @@ export async function tests(ctx: Ctx): Promise<void> {
 // state field of the line (`#N STATE/STATUS …`) for the same reason.
 export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
   let live = false;
+  let enabled: boolean | undefined;
   try {
     const x: xc.XcCtx = {
       asc: new Asc(ctx.io, ctx.home),
@@ -578,6 +579,7 @@ export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
       `/v1/ciProducts/${await xc.product(x)}/buildRuns?limit=1&sort=-number`,
     );
     live = data.data.some(xc.isLive);
+    enabled = await xc.workflowEnabled(x, await xc.defaultWorkflow(x, await xc.product(x)));
   } catch {
     // no answer; see above
   }
@@ -588,6 +590,15 @@ export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
     );
   }
   ctx.report.ok('P12', 'no Xcode Cloud run in flight');
+  // Asked here rather than found out after the push: a paused workflow
+  // builds nothing, and the release then archives and uploads on this Mac.
+  if (enabled !== undefined && !ctx.shadow) {
+    ctx.report.say(
+      enabled
+        ? '      Xcode Cloud is on: the push to main builds the App Store version'
+        : '      Xcode Cloud is paused: the App Store version is archived and uploaded from this Mac',
+    );
+  }
 }
 
 /** Which of the shipping commits touched the cycle itself, since `base`. */
