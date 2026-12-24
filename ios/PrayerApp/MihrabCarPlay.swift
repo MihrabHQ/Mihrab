@@ -83,6 +83,19 @@ class MihrabCarPlay: RCTEventEmitter {
     }
   }
 
+  /// A request that was waited for (`CarPlayStore.ask`) is done.
+  @objc(finished:resolve:reject:)
+  func finished(
+    _ id: String,
+    resolve: @escaping RCTPromiseResolveBlock,
+    reject: @escaping RCTPromiseRejectBlock
+  ) {
+    DispatchQueue.main.async {
+      CarPlayStore.shared.finished(id)
+      resolve(nil)
+    }
+  }
+
   /// What the car asked for before anyone was listening, oldest first.
   @objc(takePending:reject:)
   func takePending(
@@ -181,5 +194,27 @@ final class CarPlayStore {
       pending.append(body)
       needsEngine?()
     }
+  }
+
+  /// Under the 30 s iOS gives a widget's button.
+  private static let patience: TimeInterval = 25
+  private var asked: [String: CheckedContinuation<Void, Never>] = [:]
+
+  /// The same request, waited for until JavaScript says it is done: the
+  /// Tilawah widget's buttons, which keep the app running for as long as they
+  /// wait (TilawahWidgetBridge.swift).
+  @MainActor func ask(_ body: [String: Any]) async {
+    let id = UUID().uuidString
+    await withCheckedContinuation { done in
+      asked[id] = done
+      request(body.merging(["id": id]) { _, new in new })
+      DispatchQueue.main.asyncAfter(deadline: .now() + CarPlayStore.patience) { [weak self] in
+        self?.finished(id)
+      }
+    }
+  }
+
+  func finished(_ id: String) {
+    asked.removeValue(forKey: id)?.resume()
   }
 }

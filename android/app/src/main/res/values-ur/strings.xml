@@ -184,12 +184,14 @@
     <string name="widget_intent_log_prayer">نماز درج کریں</string>
     <string name="widget_intent_refresh">ویجٹ تازہ کریں</string>
     <string name="widget_intent_tasbih">ذکر شمار کریں</string>
+    <string name="widget_intent_tilawah">ہوم اسکرین سے تلاوت چلائیں</string>
     <string name="widget_ios_description_prayer_times">آج کی نماز کے اوقات، طلوع آفتاب سمیت۔ عشاء کے بعد، کل کے اوقات دکھاتا ہے۔</string>
     <string name="widget_ios_description_hijri">آج کی ہجری تاریخ۔ لاک اسکرین پر، اگلی نماز کے ساتھ۔</string>
     <string name="widget_ios_description_log">کسی نماز کو وقت پر درج کرنے کے لیے تھپتھپائیں۔ اسے منسوخ کرنے کے لیے ایک منٹ کے اندر دوبارہ تھپتھپائیں۔</string>
     <string name="widget_ios_description_reading">جہاں آپ نے چھوڑا تھا، اور آج کے ختم کا حصہ کیا مانگتا ہے۔</string>
     <string name="widget_ios_description_streak">آپ کی بروقت نماز کا تسلسل اور عمل کے گراف کے آخری دس ہفتے۔</string>
     <string name="widget_ios_description_tasbih">ایپ کھولے بغیر ذکر شمار کریں۔</string>
+    <string name="widget_ios_description_tilawah">ہوم اسکرین سے تلاوت چلائیں۔</string>
     <string name="widget_reading_no_bookmarks">ابھی کوئی نشان نہیں</string>
     <string name="widget_reading_page_today">صفحہ %1$d \u00b7 آج %2$d/%3$d</string>
     <string name="widget_streak_inline">تسلسل %1$d دن</string>

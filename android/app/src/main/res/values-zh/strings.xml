@@ -169,12 +169,14 @@
     <string name="widget_intent_log_prayer">记录礼拜</string>
     <string name="widget_intent_refresh">刷新小部件</string>
     <string name="widget_intent_tasbih">记数记主</string>
+    <string name="widget_intent_tilawah">在主屏幕上播放诵读</string>
     <string name="widget_ios_description_prayer_times">今日礼拜时间，包含日出。宵礼后将显示明天的时间。</string>
     <string name="widget_ios_description_hijri">今日希吉来历日期。锁屏上与下一次礼拜一同显示。</string>
     <string name="widget_ios_description_log">点击某次礼拜即可按时记录。一分钟内再次点击可撤销。</string>
     <string name="widget_ios_description_reading">显示您上次阅读到的位置，以及今日通读计划的诵读任务。</string>
     <string name="widget_ios_description_streak">显示您的按时礼拜连续天数，以及最近十周的功修记录图。</string>
     <string name="widget_ios_description_tasbih">无需打开应用即可记数记主。</string>
+    <string name="widget_ios_description_tilawah">在主屏幕上播放诵读。</string>
     <string name="widget_reading_no_bookmarks">尚无书签</string>
     <string name="widget_reading_page_today">第 %1$d 页 \u00b7 今日 %2$d/%3$d</string>
     <string name="widget_streak_inline">连续 %1$d天</string>

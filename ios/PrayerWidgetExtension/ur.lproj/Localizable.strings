@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "نماز درج کریں";
 "widget_intent_refresh" = "ویجٹ تازہ کریں";
 "widget_intent_tasbih" = "ذکر شمار کریں";
+"widget_intent_tilawah" = "ہوم اسکرین سے تلاوت چلائیں";
 "widget_ios_description_prayer_times" = "آج کی نماز کے اوقات، طلوع آفتاب سمیت۔ عشاء کے بعد، کل کے اوقات دکھاتا ہے۔";
 "widget_ios_description_hijri" = "آج کی ہجری تاریخ۔ لاک اسکرین پر، اگلی نماز کے ساتھ۔";
 "widget_ios_description_log" = "کسی نماز کو وقت پر درج کرنے کے لیے تھپتھپائیں۔ اسے منسوخ کرنے کے لیے ایک منٹ کے اندر دوبارہ تھپتھپائیں۔";
 "widget_ios_description_reading" = "جہاں آپ نے چھوڑا تھا، اور آج کے ختم کا حصہ کیا مانگتا ہے۔";
 "widget_ios_description_streak" = "آپ کی بروقت نماز کا تسلسل اور عمل کے گراف کے آخری دس ہفتے۔";
 "widget_ios_description_tasbih" = "ایپ کھولے بغیر ذکر شمار کریں۔";
+"widget_ios_description_tilawah" = "ہوم اسکرین سے تلاوت چلائیں۔";
 "widget_reading_no_bookmarks" = "ابھی کوئی نشان نہیں";
 "widget_reading_page_today" = "صفحہ %1$d · آج %2$d/%3$d";
 "widget_streak_inline" = "تسلسل %1$d دن";

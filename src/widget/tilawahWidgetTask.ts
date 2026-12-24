@@ -1,7 +1,8 @@
 /**
  * A TAP ON THE TILAWAH WIDGET — HeadlessJS task 'TilawahWidget'.
  *
- * Started by TilawahWidgetHeadlessService for each control on the card,
+ * Started by TilawahWidgetHeadlessService for each control on the card (on
+ * the iPhone and iPad it is called by car/carPlay.ts, not started as a task),
  * with the app in front, behind the home screen, or not running at all.
  * Each control is the Tilawah page's own, called the way the page calls it:
  *
@@ -159,5 +160,5 @@ export async function tilawahWidgetTask(data?: { action?: string } | null): Prom
     quiet('widget/tilawahWidgetTask', quietError);
   }
   // The card as the tap left it — the truth over the native side's guess.
-  await publishTilawahWidget().catch(() => undefined);
+  await publishTilawahWidget({ always: true }).catch(() => undefined);
 }

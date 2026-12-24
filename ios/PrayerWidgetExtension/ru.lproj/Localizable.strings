@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "Отметить намаз";
 "widget_intent_refresh" = "Обновить виджет";
 "widget_intent_tasbih" = "Считать зикр";
+"widget_intent_tilawah" = "Тиляват с главного экрана";
 "widget_ios_description_prayer_times" = "Сегодняшнее время намазов, включая восход. После Иши показывает завтрашнее.";
 "widget_ios_description_hijri" = "Сегодняшняя дата хиджры. На экране блокировки, вместе со следующим намазом.";
 "widget_ios_description_log" = "Нажмите на намаз, чтобы отметить его вовремя. Нажмите ещё раз в течение минуты, чтобы отменить.";
 "widget_ios_description_reading" = "Где вы остановились и какую часть хатмы нужно прочитать сегодня.";
 "widget_ios_description_streak" = "Ваша серия намазов вовремя и график за последние десять недель.";
 "widget_ios_description_tasbih" = "Считайте зикр, не открывая приложение.";
+"widget_ios_description_tilawah" = "Тиляват с главного экрана.";
 "widget_reading_no_bookmarks" = "Ещё нет закладок";
 "widget_reading_page_today" = "Стр. %1$d · %2$d/%3$d сегодня";
 "widget_streak_inline" = "Серия %1$dд";

@@ -219,6 +219,7 @@
     <string name="widget_intent_log_prayer">Log prayer</string>
     <string name="widget_intent_refresh">Refresh widget</string>
     <string name="widget_intent_tasbih">Count dhikr</string>
+    <string name="widget_intent_tilawah">Play Tilawah from the home screen</string>
     <!-- The picker blurbs, iOS's own. Android's say "4×2, resizable" because
          that is what a launcher grid is; iOS has families, not cells, and a
          widget that offers to be resized on a phone that cannot resize it is
@@ -230,6 +231,7 @@
     <string name="widget_ios_description_reading">Where you left off, and what today\'s khatmah portion asks.</string>
     <string name="widget_ios_description_streak">Your on-time streak and the last ten weeks of the graph.</string>
     <string name="widget_ios_description_tasbih">Count dhikr without opening the app.</string>
+    <string name="widget_ios_description_tilawah">Play Tilawah from the home screen.</string>
     <string name="widget_reading_no_bookmarks">No bookmarks yet</string>
     <string name="widget_reading_page_today">Page %1$d \u00b7 %2$d/%3$d today</string>
     <!-- The Lock Screen's one-line accessory, where the whole widget is a

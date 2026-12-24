@@ -2092,5 +2092,10 @@ struct PrayerWidgetExtensionBundle: WidgetBundle {
     ReadingWidget()
     LogTodayWidget()
     TasbihWidget()
+    // iPhone and iPad. On a Mac the buttons would run in the widget's own
+    // process, which has no player.
+    #if !targetEnvironment(macCatalyst)
+    TilawahWidget()
+    #endif
   }
 }

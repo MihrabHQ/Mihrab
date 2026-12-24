@@ -221,12 +221,14 @@
     <string name="widget_intent_log_prayer">Отметить намаз</string>
     <string name="widget_intent_refresh">Обновить виджет</string>
     <string name="widget_intent_tasbih">Считать зикр</string>
+    <string name="widget_intent_tilawah">Тиляват с главного экрана</string>
     <string name="widget_ios_description_prayer_times">Сегодняшнее время намазов, включая восход. После Иши показывает завтрашнее.</string>
     <string name="widget_ios_description_hijri">Сегодняшняя дата хиджры. На экране блокировки, вместе со следующим намазом.</string>
     <string name="widget_ios_description_log">Нажмите на намаз, чтобы отметить его вовремя. Нажмите ещё раз в течение минуты, чтобы отменить.</string>
     <string name="widget_ios_description_reading">Где вы остановились и какую часть хатмы нужно прочитать сегодня.</string>
     <string name="widget_ios_description_streak">Ваша серия намазов вовремя и график за последние десять недель.</string>
     <string name="widget_ios_description_tasbih">Считайте зикр, не открывая приложение.</string>
+    <string name="widget_ios_description_tilawah">Тиляват с главного экрана.</string>
     <string name="widget_reading_no_bookmarks">Ещё нет закладок</string>
     <string name="widget_reading_page_today">Стр. %1$d \u00b7 %2$d/%3$d сегодня</string>
     <string name="widget_streak_inline">Серия %1$dд</string>

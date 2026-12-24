@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "Log prayer";
 "widget_intent_refresh" = "Refresh widget";
 "widget_intent_tasbih" = "Count dhikr";
+"widget_intent_tilawah" = "Play Tilawah from the home screen";
 "widget_ios_description_prayer_times" = "Today's prayer times including Sunrise. After Isha, shows tomorrow.";
 "widget_ios_description_hijri" = "Today's Hijri date. On the Lock Screen, with the next prayer.";
 "widget_ios_description_log" = "Tap a prayer to log it on time. Tap again within a minute to undo.";
 "widget_ios_description_reading" = "Where you left off, and what today's khatmah portion asks.";
 "widget_ios_description_streak" = "Your on-time streak and the last ten weeks of the graph.";
 "widget_ios_description_tasbih" = "Count dhikr without opening the app.";
+"widget_ios_description_tilawah" = "Play Tilawah from the home screen.";
 "widget_reading_no_bookmarks" = "No bookmarks yet";
 "widget_reading_page_today" = "Page %1$d · %2$d/%3$d today";
 "widget_streak_inline" = "Streak %1$dd";

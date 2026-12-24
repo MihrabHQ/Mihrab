@@ -104,6 +104,9 @@ export interface PrayerWidgetInterface {
     textAccent?: boolean;
   } | null>;
 
+  /** The same card, for the iPhone's and iPad's Tilawah widget. Absent on a binary older than the one that added it. */
+  setIosTilawahWidget?(json: string | null): Promise<void>;
+
   // ── iOS appearance ────────────────────────────────────────────────────────
   setIosWidgetHighlightAppearance?(
     highlightId: string,

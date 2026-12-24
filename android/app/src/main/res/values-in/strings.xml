@@ -179,12 +179,14 @@
     <string name="widget_intent_log_prayer">Catat salat</string>
     <string name="widget_intent_refresh">Segarkan widget</string>
     <string name="widget_intent_tasbih">Hitung zikir</string>
+    <string name="widget_intent_tilawah">Putar tilawah dari layar utama</string>
     <string name="widget_ios_description_prayer_times">Waktu salat hari ini, termasuk matahari terbit. Setelah Isya, menampilkan waktu besok.</string>
     <string name="widget_ios_description_hijri">Tanggal Hijriah hari ini. Di layar kunci, bersama salat berikutnya.</string>
     <string name="widget_ios_description_log">Ketuk salat untuk mencatatnya tepat waktu. Ketuk lagi dalam satu menit untuk membatalkannya.</string>
     <string name="widget_ios_description_reading">Tempat terakhir Anda berhenti, dan porsi khatam hari ini.</string>
     <string name="widget_ios_description_streak">Rentetan salat tepat waktu Anda dan sepuluh minggu terakhir grafik.</string>
     <string name="widget_ios_description_tasbih">Hitung zikir tanpa membuka aplikasi.</string>
+    <string name="widget_ios_description_tilawah">Putar tilawah dari layar utama.</string>
     <string name="widget_reading_no_bookmarks">Belum ada penanda</string>
     <string name="widget_reading_page_today">Halaman %1$d \u00b7 %2$d/%3$d hari ini</string>
     <string name="widget_streak_inline">Rentetan %1$dh</string>

@@ -60,7 +60,7 @@ export const IOS_ONLY: Record<string, readonly string[]> = {
   MihrabRecite: ['requestPermission'],
   SyncFolder: ['excludeFromBackup'],
   BackgroundLocation: ['requestAlways', 'takePending', 'finish'],
-  PrayerWidget: ['setWidgetHighlightDynamic', 'setIosWidgetHighlightAppearance'],
+  PrayerWidget: ['setWidgetHighlightDynamic', 'setIosTilawahWidget', 'setIosWidgetHighlightAppearance'],
 };
 
 const views = new Map<string, { of: object; view: object }>();

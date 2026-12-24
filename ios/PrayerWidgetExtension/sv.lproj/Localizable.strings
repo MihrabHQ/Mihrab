@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "Logga bön";
 "widget_intent_refresh" = "Uppdatera widgeten";
 "widget_intent_tasbih" = "Räkna dhikr";
+"widget_intent_tilawah" = "Spela tilawah från hemskärmen";
 "widget_ios_description_prayer_times" = "Dagens tider, inklusive soluppgång. Efter Isha visas morgondagens tider.";
 "widget_ios_description_hijri" = "Dagens hijridatum. På låsskärmen, tillsammans med nästa bön.";
 "widget_ios_description_log" = "Tryck på en bön för att logga den i tid. Tryck igen inom en minut för att ångra.";
 "widget_ios_description_reading" = "Var du slutade, och vad dagens khatma-portion kräver.";
 "widget_ios_description_streak" = "Din räcka i tid och de senaste tio veckorna i aktivitetsgrafen.";
 "widget_ios_description_tasbih" = "Räkna dhikr utan att öppna appen.";
+"widget_ios_description_tilawah" = "Spela tilawah från hemskärmen.";
 "widget_reading_no_bookmarks" = "Inga bokmärken än";
 "widget_reading_page_today" = "Sida %1$d · %2$d/%3$d idag";
 "widget_streak_inline" = "Räcka %1$dd";

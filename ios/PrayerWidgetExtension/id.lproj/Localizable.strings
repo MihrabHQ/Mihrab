@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "Catat salat";
 "widget_intent_refresh" = "Segarkan widget";
 "widget_intent_tasbih" = "Hitung zikir";
+"widget_intent_tilawah" = "Putar tilawah dari layar utama";
 "widget_ios_description_prayer_times" = "Waktu salat hari ini, termasuk matahari terbit. Setelah Isya, menampilkan waktu besok.";
 "widget_ios_description_hijri" = "Tanggal Hijriah hari ini. Di layar kunci, bersama salat berikutnya.";
 "widget_ios_description_log" = "Ketuk salat untuk mencatatnya tepat waktu. Ketuk lagi dalam satu menit untuk membatalkannya.";
 "widget_ios_description_reading" = "Tempat terakhir Anda berhenti, dan porsi khatam hari ini.";
 "widget_ios_description_streak" = "Rentetan salat tepat waktu Anda dan sepuluh minggu terakhir grafik.";
 "widget_ios_description_tasbih" = "Hitung zikir tanpa membuka aplikasi.";
+"widget_ios_description_tilawah" = "Putar tilawah dari layar utama.";
 "widget_reading_no_bookmarks" = "Belum ada penanda";
 "widget_reading_page_today" = "Halaman %1$d · %2$d/%3$d hari ini";
 "widget_streak_inline" = "Rentetan %1$dh";

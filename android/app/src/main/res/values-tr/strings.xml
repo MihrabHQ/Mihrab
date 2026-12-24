@@ -179,12 +179,14 @@
     <string name="widget_intent_log_prayer">Namazı kaydet</string>
     <string name="widget_intent_refresh">Widget\'ı yenile</string>
     <string name="widget_intent_tasbih">Zikir sayın</string>
+    <string name="widget_intent_tilawah">Tilaveti ana ekrandan çalın</string>
     <string name="widget_ios_description_prayer_times">Bugünün namaz vakitleri, gündoğumu dahil. Yatsıdan sonra yarının vakitlerini gösterir.</string>
     <string name="widget_ios_description_hijri">Bugünün hicri tarihi. Kilit ekranında, sıradaki namazla birlikte.</string>
     <string name="widget_ios_description_log">Bir namazı vaktinde kaydetmek için dokunun. Geri almak için bir dakika içinde tekrar dokunun.</string>
     <string name="widget_ios_description_reading">Kaldığınız yer ve bugünün vird miktarı.</string>
     <string name="widget_ios_description_streak">Vaktinde kılma seriniz ve ibadet grafiğinin son on haftası.</string>
     <string name="widget_ios_description_tasbih">Uygulamayı açmadan zikir sayın.</string>
+    <string name="widget_ios_description_tilawah">Tilaveti ana ekrandan çalın.</string>
     <string name="widget_reading_no_bookmarks">Henüz yer imi yok</string>
     <string name="widget_reading_page_today">Sayfa %1$d \u00b7 bugün %2$d/%3$d</string>
     <string name="widget_streak_inline">Seri %1$dg</string>

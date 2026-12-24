@@ -13,6 +13,7 @@ export interface Spec extends TurboModule {
   setError(message: string | null): Promise<void>;
   setShuffle(on: boolean): Promise<void>;
   takePending(): Promise<Array<Object>>;
+  finished(id: string): Promise<void>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
 }

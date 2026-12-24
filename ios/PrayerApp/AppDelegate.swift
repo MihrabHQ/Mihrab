@@ -72,6 +72,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     CarPlayStore.shared.needsEngine = { [weak self] in
       self?.startEngineForCar()
     }
+    // The Tilawah widget's buttons, which take the same way in.
+    TilawahWidgetBridge.start()
 
     // Register the Live Activity background-refresh task (local rollover, no
     // server). MUST run before launch finishes. No-op when no activity exists.

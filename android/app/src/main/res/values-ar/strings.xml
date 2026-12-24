@@ -224,12 +224,14 @@
     <string name="widget_intent_log_prayer">سجّل الصلاة</string>
     <string name="widget_intent_refresh">تحديث الودجة</string>
     <string name="widget_intent_tasbih">عدّ الذكر</string>
+    <string name="widget_intent_tilawah">شغّل التلاوة من الشاشة الرئيسية</string>
     <string name="widget_ios_description_prayer_times">أوقات الصلاة اليوم، بما فيها الشروق. بعد العشاء، يعرض أوقات الغد.</string>
     <string name="widget_ios_description_hijri">التاريخ الهجري لليوم. على شاشة القفل، مع الصلاة التالية.</string>
     <string name="widget_ios_description_log">اضغط على صلاة لتسجيلها في وقتها. اضغط مرة أخرى خلال دقيقة للتراجع.</string>
     <string name="widget_ios_description_reading">من حيث توقفت، ومقدار وِرد الختمة لليوم.</string>
     <string name="widget_ios_description_streak">تتابعك في الالتزام بالوقت، وآخر عشرة أسابيع من الرسم البياني للالتزام.</string>
     <string name="widget_ios_description_tasbih">عدّ الذكر دون فتح التطبيق.</string>
+    <string name="widget_ios_description_tilawah">شغّل التلاوة من الشاشة الرئيسية.</string>
     <string name="widget_reading_no_bookmarks">لا إشارات مرجعية بعد</string>
     <string name="widget_reading_page_today">صفحة %1$d \u00b7 %2$d/%3$d اليوم</string>
     <string name="widget_streak_inline">التتابع %1$dي</string>

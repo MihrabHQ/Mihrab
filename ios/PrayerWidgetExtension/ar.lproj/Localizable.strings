@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "سجّل الصلاة";
 "widget_intent_refresh" = "تحديث الودجة";
 "widget_intent_tasbih" = "عدّ الذكر";
+"widget_intent_tilawah" = "شغّل التلاوة من الشاشة الرئيسية";
 "widget_ios_description_prayer_times" = "أوقات الصلاة اليوم، بما فيها الشروق. بعد العشاء، يعرض أوقات الغد.";
 "widget_ios_description_hijri" = "التاريخ الهجري لليوم. على شاشة القفل، مع الصلاة التالية.";
 "widget_ios_description_log" = "اضغط على صلاة لتسجيلها في وقتها. اضغط مرة أخرى خلال دقيقة للتراجع.";
 "widget_ios_description_reading" = "من حيث توقفت، ومقدار وِرد الختمة لليوم.";
 "widget_ios_description_streak" = "تتابعك في الالتزام بالوقت، وآخر عشرة أسابيع من الرسم البياني للالتزام.";
 "widget_ios_description_tasbih" = "عدّ الذكر دون فتح التطبيق.";
+"widget_ios_description_tilawah" = "شغّل التلاوة من الشاشة الرئيسية.";
 "widget_reading_no_bookmarks" = "لا إشارات مرجعية بعد";
 "widget_reading_page_today" = "صفحة %1$d · %2$d/%3$d اليوم";
 "widget_streak_inline" = "التتابع %1$dي";

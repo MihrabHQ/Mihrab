@@ -25,6 +25,7 @@ export interface Spec extends TurboModule {
   setAndroidCarCatalogue?: (json: string | null) => Promise<void>;
   setAndroidCarError?: (message: string | null) => Promise<void>;
   setWidgetHighlightDynamic?: (enabled: boolean) => Promise<void>;
+  setIosTilawahWidget?: (json: string | null) => Promise<void>;
   setIosWidgetHighlightAppearance?: (highlightId: string, hex: string, dynamic: boolean, tinted: boolean) => Promise<void>;
 }
 

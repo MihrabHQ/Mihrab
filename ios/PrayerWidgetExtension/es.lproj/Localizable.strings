@@ -100,12 +100,14 @@
 "widget_intent_log_prayer" = "Registrar oración";
 "widget_intent_refresh" = "Actualizar widget";
 "widget_intent_tasbih" = "Contar dhikr";
+"widget_intent_tilawah" = "Reproduce la tilawah desde la pantalla de inicio";
 "widget_ios_description_prayer_times" = "Los horarios de hoy, incluido el amanecer. Después del Isha, muestra los de mañana.";
 "widget_ios_description_hijri" = "La fecha hijri de hoy. En la pantalla de bloqueo, con la próxima oración.";
 "widget_ios_description_log" = "Toca una oración para registrarla a tiempo. Tócala de nuevo dentro de un minuto para deshacerlo.";
 "widget_ios_description_reading" = "Dónde lo dejaste y qué pide la porción del khatmah de hoy.";
 "widget_ios_description_streak" = "Tu racha de oraciones a tiempo y las últimas diez semanas del gráfico de práctica.";
 "widget_ios_description_tasbih" = "Cuenta dhikr sin abrir la app.";
+"widget_ios_description_tilawah" = "Reproduce la tilawah desde la pantalla de inicio.";
 "widget_reading_no_bookmarks" = "Aún sin marcadores";
 "widget_reading_page_today" = "Página %1$d · %2$d/%3$d hoy";
 "widget_streak_inline" = "Racha %1$dd";

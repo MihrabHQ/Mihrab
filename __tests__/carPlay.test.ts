@@ -143,6 +143,7 @@ describe('what the car asks, done by the app', () => {
     setError: jest.fn(async () => {}),
     setShuffle: jest.fn(async () => {}),
     takePending: jest.fn(async () => [] as object[]),
+    finished: jest.fn(async () => {}),
     addListener: jest.fn(),
     removeListeners: jest.fn(),
   };
@@ -195,6 +196,17 @@ describe('what the car asks, done by the app', () => {
     void handle({ action: 'playId', mediaId: 's:1' });
     await handle({ action: 'playId', mediaId: 's:2' });
     expect(order).toEqual(['first', 'second']);
+  });
+
+  it('tells the Tilawah widget’s button that it is done, and the car’s nothing', async () => {
+    const { handle } = load();
+    const turn = () => new Promise<void>(r => setImmediate(r));
+    await handle({ action: 'control', control: 'play' });
+    await turn();
+    expect(native.finished).not.toHaveBeenCalled();
+    await handle({ action: 'control', control: 'play', id: 'tap-1' });
+    await turn();
+    expect(native.finished).toHaveBeenCalledWith('tap-1');
   });
 
   it('takes what the car asked before it was listening, and says whether surahs are shuffled', async () => {

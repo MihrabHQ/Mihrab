@@ -1,5 +1,6 @@
 /**
- * THE TILAWAH WIDGET'S CARD — what the Android home-screen player draws.
+ * THE TILAWAH WIDGET'S CARD — what the home-screen player draws, on Android
+ * and on the iPhone and iPad.
  *
  * The widget is Tilawah's, not the reader's. It shows the listen's own place
  * (`listenProgress`: the last ayah a continuous listen reached, or where the
@@ -16,13 +17,16 @@
  * burst, and only when the card would be drawn differently. That covers the app in
  * front, the app behind the home screen with a listen playing, and the
  * headless task a tap on the widget starts with the app closed
- * (tilawahWidgetTask.ts), which writes the card it leaves behind.
+ * (tilawahWidgetTask.ts; on iOS by way of car/carPlay.ts), which writes the
+ * card it leaves behind.
  *
  * What is stored outlives the process: the card keeps the last place and
  * reciter after the app is gone, and play resumes from it. Whether it is
  * PLAYING does not outlive it — a process that died mid-listen took the
  * player with it — so the native side stamps the writer's process and draws
- * "paused" for a stamp that is not its own (TilawahWidgetStore.kt).
+ * "paused" for a stamp that is not its own (TilawahWidgetStore.kt). On iOS
+ * the widget is another process: there the app says so as it closes, and
+ * "playing" is not believed for ever (TilawahCard.swift).
  *
  * The words are written here, in the app's language, from the app's own
  * translations: the surah's name, the reciter, "Ayah 5 of 286" and the
@@ -49,7 +53,7 @@ import {
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { quiet } from '../utils/quiet';
 
-/** The card, as `TilawahWidgetStore.kt` reads it. Add fields; never rename one. */
+/** The card, as `TilawahWidgetStore.kt` and `TilawahCard.swift` read it. Add fields; never rename one. */
 export type TilawahWidgetState = {
   v: 1;
   surah: number;
@@ -125,16 +129,26 @@ export function tilawahWidgetState(): TilawahWidgetState {
 let lastWritten: string | null = null;
 let queued = false;
 
-/** Write the card now, if it changed. Resolves once it is written. */
-export async function publishTilawahWidget(): Promise<void> {
-  if (Platform.OS !== 'android') return;
+/** Whoever draws the card here; undefined where there is no such widget. */
+function writer(): ((json: string) => Promise<void>) | undefined {
   const native = getPrayerWidgetModule();
-  if (typeof native?.setAndroidTilawahWidget !== 'function') return;
+  const write = Platform.OS === 'android' ? native?.setAndroidTilawahWidget : Platform.OS === 'ios' ? native?.setIosTilawahWidget : undefined;
+  return typeof write === 'function' ? json => write.call(native, json) : undefined;
+}
+
+/**
+ * Write the card now, if it changed. Resolves once it is written. `always`
+ * writes it though this side sees no change: after a tap, the native card
+ * holds a guess this side knows nothing of.
+ */
+export async function publishTilawahWidget({ always = false } = {}): Promise<void> {
+  const write = writer();
+  if (!write) return;
   try {
     const json = JSON.stringify(tilawahWidgetState());
-    if (json === lastWritten) return;
+    if (json === lastWritten && !always) return;
     lastWritten = json;
-    await native.setAndroidTilawahWidget(json);
+    await write(json);
   } catch (quietError) {
     lastWritten = null;
     quiet('widget/tilawahWidget', quietError);
@@ -168,7 +182,7 @@ let started = false;
  * Started from index.js, so the headless tasks have it too. Once.
  */
 export function startTilawahWidgetSync(): void {
-  if (started || Platform.OS !== 'android') return;
+  if (started || !writer()) return;
   started = true;
   subscribePlayback(schedule);
   subscribeListenProgress(schedule);

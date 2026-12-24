@@ -226,6 +226,14 @@ RCT_EXPORT_MODULE();
   resolve(nil);
 }
 
+/** The Tilawah widget's card (src/widget/tilawahWidget.ts); redraws that widget alone. */
+- (void)setIosTilawahWidget:(NSString *)json
+                    resolve:(RCTPromiseResolveBlock)resolve
+                     reject:(RCTPromiseRejectBlock)reject
+{
+  [TilawahWidgetBridge store:json];
+  resolve(nil);
+}
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params
 {
