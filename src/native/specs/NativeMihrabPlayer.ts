@@ -8,7 +8,6 @@ import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
-  enabled(): boolean;
   setup(options: Object): Promise<void>;
   add(tracks: Array<Object>, insertBeforeIndex: number): Promise<void>;
   /** The indexes are numbers; a list of them has no plainer type here. */

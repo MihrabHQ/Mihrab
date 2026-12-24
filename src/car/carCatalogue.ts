@@ -2,7 +2,7 @@
  * THE CAR'S CATALOGUE — what Android Auto lists under Mihrab.
  *
  * The car draws its own screens from a tree the app hands it, and it asks
- * for that tree from a service (`MihrabMediaBrowserService.kt`) that has to
+ * for that tree from a service (`player/MihrabPlaybackService.kt`) that has to
  * answer with the app closed and no JavaScript running. So the whole tree
  * is written here, whenever this JavaScript is alive, in the app's
  * language, and kept on the native side: the arrangement the widgets and

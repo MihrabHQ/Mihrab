@@ -629,9 +629,5 @@ class MihrabPlaybackService : MediaLibraryService() {
         }
       }
     }
-
-    /** Whether this build plays through this service (res/values/player.xml), or the old library's. */
-    @JvmStatic
-    fun enabled(context: Context): Boolean = context.resources.getBoolean(R.bool.mihrab_own_player)
   }
 }

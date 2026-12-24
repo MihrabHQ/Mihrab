@@ -464,12 +464,7 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
    */
   override fun setAndroidCarError(message: String?, promise: Promise) {
     try {
-      // Whichever player this build plays through holds the session.
-      if (com.prayer_times.player.MihrabPlaybackService.enabled(reactContext)) {
-        com.prayer_times.player.SessionCallback.error(message)
-      } else {
-        com.doublesymmetry.trackplayer.service.MusicService.carError(message)
-      }
+      com.prayer_times.player.SessionCallback.error(message)
       promise.resolve(null)
     } catch (e: Exception) {
       promise.reject("E_CAR_ERROR", e.message, e)

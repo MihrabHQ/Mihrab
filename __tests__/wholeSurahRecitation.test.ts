@@ -736,29 +736,6 @@ describe('the iOS player, natively', () => {
   });
 });
 
-describe('the Android seam, natively', () => {
-  const patchText = readFileSync(
-    path.join(__dirname, '..', 'patches', 'react-native-track-player+4.1.2.patch'),
-    'utf8',
-  );
-  it('moves a file of its own on exactly as before', () => {
-    expect(patchText).toMatch(/if \(clipEnd == null\) \{[\s\S]{0,200}if \(player\.nextItem != null\) player\.next\(\)/);
-  });
-
-  const patch = readFileSync(
-    path.join(__dirname, '..', 'patches', 'react-native-track-player+4.1.2.patch'),
-    'utf8',
-  );
-  it('falls back to a plain skip when it cannot reach the player inside', () => {
-    expect(patch).toMatch(/if \(e == null \|\| ms <= 0L\) \{\s*\+\s*player\.jumpToItem\(index\)/);
-  });
-  it('stops at the last clip, or loops it, rather than playing on', () => {
-    expect(patch).toMatch(/private fun endOfClips\(\)/);
-    expect(patch).toMatch(/RepeatMode\.ALL\) \{\s*\+\s*jumpTo\(0, startOf\(0\)\)/);
-    expect(patch).toMatch(/player\.stop\(\)/);
-  });
-});
-
 describe('the seam at the end of a clip (iOS, from JS)', () => {
   const clip = { id: '2:3:0', url: 'file:///docs/2.mp3', trimStart: 2030, clipEnd: 2040 };
   beforeEach(() => {

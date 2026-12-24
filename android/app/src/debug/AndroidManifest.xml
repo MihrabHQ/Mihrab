@@ -9,7 +9,7 @@
             android:name="com.android.automotive"
             android:resource="@xml/automotive_app_desc" />
         <!-- Debug builds only: plays the car's part against
-             MihrabMediaBrowserService, from adb. CarProbeReceiver.kt. -->
+             MihrabPlaybackService, from adb. CarProbeReceiver.kt. -->
         <receiver
             android:name="com.prayer_times.CarProbeReceiver"
             android:exported="true" />

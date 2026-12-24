@@ -2,7 +2,7 @@
  * THE CAR ASKED FOR SOMETHING — HeadlessJS task 'CarPlayback'.
  *
  * Android Auto's requests reach the player's media session; the ones the
- * player cannot answer by itself are handed here (MihrabMediaBrowserService
+ * player cannot answer by itself are handed here (MihrabPlaybackService
  * → TilawahWidgetHeadlessService), with the app in front, behind the home
  * screen or not running at all:
  *

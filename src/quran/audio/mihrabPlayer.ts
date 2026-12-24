@@ -6,7 +6,7 @@
  * Media3 (android/…/player/MihrabPlaybackService.kt). This file gives it
  * the calls and events of react-native-track-player, which `playback.ts`,
  * `seams.ts` and `PlaybackService.ts` speak, so none of them knows which
- * player it is talking to (`engine.ts` chooses).
+ * player it is talking to (`enginePlayer.android.ts`).
  *
  * Kept exactly, because the listen logic rests on them:
  *
@@ -23,12 +23,11 @@ import { useEffect, useState } from 'react';
 import { DeviceEventEmitter, Image } from 'react-native';
 import NativeMihrabPlayer from '../../native/specs/NativeMihrabPlayer';
 import { nativeModule } from '../../native/nativeModule';
+import type { Progress } from './playerTypes';
 
-type Progress = { position: number; duration: number; buffered: number };
 type Track = Record<string, unknown>;
 
 type Native = {
-  enabled(): boolean;
   setup(options: object): Promise<void>;
   add(tracks: object[], insertBeforeIndex: number): Promise<void>;
   remove(indexes: number[]): Promise<void>;
@@ -52,15 +51,6 @@ type Native = {
 };
 
 const native = nativeModule(NativeMihrabPlayer, 'MihrabPlayer') as Native | undefined;
-
-/** Whether this build plays through this player (Android, and only where the native side says so). */
-export function ownPlayerEnabled(): boolean {
-  try {
-    return native?.enabled() === true;
-  } catch {
-    return false;
-  }
-}
 
 function player(): Native {
   if (!native) throw new Error('The player is not available.');

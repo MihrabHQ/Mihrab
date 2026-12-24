@@ -13,7 +13,7 @@ import android.util.Log
 /**
  * DEBUG BUILDS ONLY — the car's part, played from adb.
  *
- * Android Auto connects a media browser to MihrabMediaBrowserService, reads
+ * Android Auto connects a media browser to MihrabPlaybackService, reads
  * rows from it, and controls the player through the session it is handed.
  * This does the same and logs what it was given (tag MihrabCarProbe), so the
  * service can be checked on an emulator with no Android Auto on it:
@@ -26,7 +26,7 @@ import android.util.Log
  *       --es transport pause        pause | play | next | previous | stop
  *
  * It is this app talking to itself (same uid), so it says nothing about who
- * else the service answers; `MihrabMediaBrowserService.allowed` has that.
+ * else the service answers; `SessionCallback` (player/MihrabSession.kt) has that.
  */
 class CarProbeReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
@@ -97,12 +97,7 @@ class CarProbeReceiver : BroadcastReceiver() {
         Log.w(TAG, "connection failed")
       }
     }
-    // Whichever service is this build's media browser (res/values/player.xml).
-    val service = if (com.prayer_times.player.MihrabPlaybackService.enabled(app)) {
-      com.prayer_times.player.MihrabPlaybackService::class.java
-    } else {
-      MihrabMediaBrowserService::class.java
-    }
+    val service = com.prayer_times.player.MihrabPlaybackService::class.java
     browser = MediaBrowserCompat(app, ComponentName(app, service), callback, null)
     browser.connect()
     // A receiver has about ten seconds; the connection and one request fit.

@@ -829,31 +829,19 @@
         android:exported="false"
         android:foregroundServiceType="mediaPlayback" />
 
-      <!-- Android Auto (docs/android-auto-plan.md). The car lists Mihrab
-           among its media apps because of the meta-data below, and reads
-           what to show from this service: a tree of rows, and the player's
-           own media session. Exported because the car is another app;
-           MihrabMediaBrowserService.onGetRoot answers only the car, the
-           Assistant and the system with anything. The meta-data's name is a
-           string Android Auto looks for, not a Google library: the F-Droid
-           build carries it too. -->
-      <service
-        android:name=".MihrabMediaBrowserService"
-        android:enabled="@bool/mihrab_library_player"
-        android:exported="true">
-        <intent-filter>
-          <action android:name="android.media.browse.MediaBrowserService" />
-        </intent-filter>
-      </service>
       <!-- The recitation's player on Media3 (docs/media3-player-plan.md):
            ExoPlayer, and the one media session the notification, the lock
-           screen and the car use. It is also the car's media browser, so
-           where it is on (res/values/player.xml: one switch, read by the
-           two services and by the player's module) the service above is
-           off. Exported for the car; SessionCallback says who gets what. -->
+           screen and the car use.
+
+           It is also Android Auto's media browser (docs/android-auto-plan.md).
+           The car lists Mihrab among its media apps because of the meta-data
+           below, and reads what to show from this service: a tree of rows,
+           and the session. Exported because the car is another app;
+           SessionCallback answers only the car, the Assistant and the system
+           with anything. The meta-data's name is a string Android Auto looks
+           for, not a Google library: the F-Droid build carries it too. -->
       <service
         android:name=".player.MihrabPlaybackService"
-        android:enabled="@bool/mihrab_own_player"
         android:exported="true"
         android:foregroundServiceType="mediaPlayback">
         <intent-filter>

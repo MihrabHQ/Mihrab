@@ -17,11 +17,8 @@ import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import TrackPlayer, {
   RepeatMode,
-  AppKilledPlaybackBehavior,
   Capability,
   Event,
-  IOSCategory,
-  IOSCategoryMode,
   State,
   type Track,
 } from './engine';
@@ -253,21 +250,6 @@ export function usePlaybackStatus(): PlaybackStatus {
  */
 async function applyPlayerOptions(): Promise<void> {
   await TrackPlayer.updateOptions({
-    android: {
-      /**
-       * Swiping the app away does NOT stop the recitation.
-       *
-       * It used to, which was defensible while the only way to start
-       * audio was "play from here" inside the reader — you were looking
-       * at the page, and closing the app meant you were done. It stopped
-       * being defensible the moment there was a listening page: someone
-       * puts a surah on, locks the phone, clears their recents an hour
-       * later out of habit, and the recitation dies mid-ayah. No music
-       * player behaves that way, and the notification's own controls are
-       * what the person would reach for instead.
-       */
-      appKilledPlaybackBehavior: AppKilledPlaybackBehavior.ContinuePlayback,
-    },
     capabilities: [
       Capability.Play,
       Capability.Pause,
@@ -324,13 +306,11 @@ async function ensureSetup(): Promise<void> {
          * long-form audio apps to adopt (it keeps the recitation on the
          * route the user picked, e.g. an AirPlay speaker, instead of
          * following the system route, and is a requirement for the
-         * HomePod/Siri audio integration). The library's TypeScript type
-         * omits the policy key, but its Swift reads it — see
-         * RNTrackPlayer.swift, `iosCategoryPolicy`.
+         * HomePod/Siri audio integration).
          */
-        iosCategory: IOSCategory.Playback,
-        iosCategoryMode: IOSCategoryMode.SpokenAudio,
-        ...({ iosCategoryPolicy: 'longFormAudio' } as object),
+        iosCategory: 'playback',
+        iosCategoryMode: 'spokenAudio',
+        iosCategoryPolicy: 'longFormAudio',
         /**
          * Android: a disk cache under ExoPlayer's network source. A
          * whole-surah recitation streamed is one file queued as many
@@ -338,9 +318,7 @@ async function ensureSetup(): Promise<void> {
          * item's bytes afresh — so every ayah began with a second or two
          * of buffering, though the previous clip had already pulled the
          * next minute of the same file. With the cache, those bytes are
-         * on disk and the next clip starts from them. Bytes, not the
-         * kilobytes the library's type says: MusicService hands the number
-         * to the evictor as it is.
+         * on disk and the next clip starts from them. Bytes.
          */
         maxCacheSize: STREAM_CACHE_BYTES,
       });

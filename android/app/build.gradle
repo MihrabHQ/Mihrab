@@ -495,9 +495,8 @@ dependencies {
     // our tree (android/alerts/build.gradle says why, and what must not be
     // renamed). DownloadForegroundService extends its foreground service.
     implementation project(':alerts')
-    // Android Auto's media browser (MihrabMediaBrowserService): AndroidX's
-    // media compat library, which the player already brings in at this
-    // version. No Google Play Services in it.
+    // Android Auto's rows (CarCatalogue.kt) are AndroidX's media compat
+    // library's. No Google Play Services in it.
     implementation "androidx.media:media:1.6.0"
     // The recitation's player on Android (docs/media3-player-plan.md):
     // Google's Media3, Apache-2.0, AndroidX. ExoPlayer plays; the session

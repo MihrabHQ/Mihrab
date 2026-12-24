@@ -227,7 +227,7 @@ headphones pulled out, a widget tapped on a home screen with the app
 closed, a drill with rests, a long listen with the screen off, and
 Android Auto itself.
 
-Left: a release after one
-that has gone well, delete `MihrabMediaBrowserService`, the Android half of
-the patch and the library's Android module, and move `CarPlayback` to a
-file of its own. Until then the way back is the two booleans.
+Done on 25 December 2026, a release after the switch: the old library's
+Android half, its patch, `MihrabMediaBrowserService` and the two booleans are
+gone, and the player's words (`playerTypes.ts`) are our own. iPhone and the
+Mac still play through the library.
