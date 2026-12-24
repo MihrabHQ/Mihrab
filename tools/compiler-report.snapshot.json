@@ -130,6 +130,9 @@
     "src/screens/QuranSurahScreen.tsx": {
       "Existing memoization could not be preserved": 1
     },
+    "src/screens/home/AyahOfDayCard.tsx": {
+      "'use no memo'": 1
+    },
     "src/screens/home/DataStatsPanel.tsx": {
       "Support value blocks (conditional, logical, optional chaining, etc) within a try/catch statement": 1
     },

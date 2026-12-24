@@ -399,9 +399,9 @@ describe('the hero under the theme', () => {
     // others in Realistic's, running into the page the theme draws.
     expect(card).toMatch(/const heroVariant: SkyVariant = skyTheme \? skyVariant : 'realistic';/);
     // the glow just above the block, where the hero has measured it (`glowAt`, __tests__/skyTurn)
-    expect(card).toMatch(/if \(skyTheme\) return themedSkyFrame\(f, mood, glowAt, blockAt\);/);
+    expect(card).toMatch(/if \(skyTheme \|\| panel\) return themedSkyFrame\(f, mood, glowAt, blockAt\);/);
     expect(card).toMatch(/themedSkyFrame\(f, \{ \.\.\.mood, heroFoot: pageBg \}, glowAt, blockAt\)/);
-    expect(card).toMatch(/\[skyTheme, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt\]/);
+    expect(card).toMatch(/\[skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt\]/);
     expect(card).toMatch(/const f = paint\(skyFrame\(skyMoment\(day, at, tomorrowFajr\)/);
     // The countdown is flat ink in every sky: no halo, no tint of the hour.
     expect(card).not.toMatch(/textShadow/);

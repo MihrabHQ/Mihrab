@@ -44,6 +44,7 @@ describe('every way to a picture asks first', () => {
   it.each([
     ['quran/mushaf/AyahActionSheet.tsx', "...(PICTURE_SHARING\n            ? ["],
     ['screens/QuranScreen.tsx', '...(DAILY_CARDS && PICTURE_SHARING'],
+    ['screens/home/AyahOfDayCard.tsx', '{DAILY_CARDS && PICTURE_SHARING ? ('],
     ['screens/home/HadithOfDayCard.tsx', '{DAILY_CARDS && PICTURE_SHARING ? ('],
     ['screens/hadith/HadithReaderScreen.tsx', "const canPicture = !!item && Platform.OS !== 'web'"],
     ['screens/settings/pages/HelpMihrabSettingsScreen.tsx', '{PICTURE_SHARING ? ('],
@@ -64,6 +65,7 @@ describe('every way to a picture asks first', () => {
       'quran/mushaf/AyahActionSheet.tsx',
       'screens/QuranScreen.tsx',
       'screens/hadith/HadithReaderScreen.tsx',
+      'screens/home/AyahOfDayCard.tsx',
       'screens/home/HadithOfDayCard.tsx',
       'screens/settings/pages/HelpMihrabSettingsScreen.tsx',
     ]);

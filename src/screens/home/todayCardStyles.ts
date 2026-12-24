@@ -49,6 +49,17 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
     marginHorizontal: HOME_SCREEN_PADDING,
   },
+  // The wide page (widePage.ts): the sky a panel, the day a card under it
+  // with the page's cards beside; in a low window the two side by side.
+  widePage: {},
+  wideBeside: { flexDirection: 'row' },
+  wideRow: { flexDirection: 'row', alignItems: 'flex-start', flexGrow: 1, flexShrink: 1 },
+  wideRowBeside: { flexBasis: 0 },
+  wideDayAlone: { flex: 1 },
+  wideDayOfTwo: { flex: 1.25 },
+  wideDayOfThree: { flex: 1.2 },
+  heroWrapWide: { flexGrow: 0, flexShrink: 0, borderRadius: HOME_TABLE_RADIUS, overflow: 'hidden' },
+  heroWrapBeside: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
   tableBleed: {},
   /**
    * The day bar: a chevron at each edge and the day between them.

@@ -148,7 +148,8 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
       expect(src).not.toMatch(/cogUnder|settingsUnder|heroCogUnder|SETTINGS_UNDER|GLYPH_UNDER/);
     }
     // The sky's band begins at the row's foot again, with the row's own margin under it.
-    expect(hero).toMatch(/\+ topRowH \+ SPACING\.md\n\s*: 0;/);
+    expect(hero).toMatch(/const aboveScene = [^;]*\+ topRowH;/);
+    expect(hero).toMatch(/const sceneTop = banded && !panel \? aboveScene \+ SPACING\.md : 0;/);
     // And the cog is the size it is under Minimal: one cog, one size on the sky.
     expect(chip).toMatch(/size=\{column \? 20 : GLYPH\} strokeWidth=\{SETTINGS_GLYPH_STROKE\}/);
   });

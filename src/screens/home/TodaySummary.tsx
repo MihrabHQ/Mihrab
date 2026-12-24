@@ -119,12 +119,52 @@ function Line({
   );
 }
 
-function TodaySummaryImpl({ onOpenLog }: Props) {
+/** Today's facts, a line each; nothing where there are none, or before the stores are read. */
+export function TodayLines() {
   const { t } = useTranslation();
-  const { palette } = useAppPalette();
   const { hydrated, logged, excused, fasted, fastType, dhikrSets } = usePracticeToday();
   // Out of the prayers that were owed: an excused one is not a gap (§4.6).
   const total = LOGGABLE_PRAYERS - excused;
+  if (!hydrated) return null;
+  if (logged === 0 && !fasted && dhikrSets === 0) return null;
+  return (
+    <View>
+      {logged > 0 ? (
+        <Line
+          first
+          fraction={total > 0 ? logged / total : 1}
+          label={t('home.prayersLogged', {
+            defaultValue: '{{count}} of {{total}} prayers logged',
+            count: logged,
+            total,
+          })}
+        />
+      ) : null}
+      {fasted ? (
+        <Line
+          first={logged === 0}
+          label={t(`home.fastKept.${fastType ?? 'voluntary'}`, {
+            defaultValue: 'Fast kept',
+          })}
+        />
+      ) : null}
+      {dhikrSets > 0 ? (
+        <Line
+          first={logged === 0 && !fasted}
+          label={t('home.dhikrSets', {
+            defaultValue: '{{count}} dhikr sets completed',
+            count: dhikrSets,
+          })}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function TodaySummaryImpl({ onOpenLog }: Props) {
+  const { t } = useTranslation();
+  const { palette } = useAppPalette();
+  const { hydrated, logged, fasted, dhikrSets } = usePracticeToday();
 
   // Nothing to report before the encrypted stores have been read — an empty
   // card that fills in a beat later reads as a glitch.
@@ -141,44 +181,17 @@ function TodaySummaryImpl({ onOpenLog }: Props) {
         { borderRadius: HOME_TABLE_RADIUS, ...cardEdgeStyle(palette) },
       ]}
     >
+      {/* No heading. The card sits on the Today tab; a label reading
+          "Today" above three facts about today was the one overline that
+          said nothing at all (redesign-plan P1). The accessibility label
+          on the Pressable still names it. */}
       <Pressable
         accessibilityRole={onOpenLog ? 'button' : 'summary'}
         accessibilityLabel={t('home.todaySummary', 'Today')}
         onPress={onOpenLog}
         style={styles.inner}
       >
-        {/* No heading. The card sits on the Today tab; a label reading
-            "Today" above three facts about today was the one overline that
-            said nothing at all (redesign-plan P1). The accessibility label
-            on the Pressable still names it. */}
-        {logged > 0 ? (
-          <Line
-            first
-            fraction={total > 0 ? logged / total : 1}
-            label={t('home.prayersLogged', {
-              defaultValue: '{{count}} of {{total}} prayers logged',
-              count: logged,
-              total,
-            })}
-          />
-        ) : null}
-        {fasted ? (
-          <Line
-            first={logged === 0}
-            label={t(`home.fastKept.${fastType ?? 'voluntary'}`, {
-              defaultValue: 'Fast kept',
-            })}
-          />
-        ) : null}
-        {dhikrSets > 0 ? (
-          <Line
-            first={logged === 0 && !fasted}
-            label={t('home.dhikrSets', {
-              defaultValue: '{{count}} dhikr sets completed',
-              count: dhikrSets,
-            })}
-          />
-        ) : null}
+        <TodayLines />
       </Pressable>
     </GlassSurface>
   );

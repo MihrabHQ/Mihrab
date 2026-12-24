@@ -14,7 +14,7 @@ const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8
 const action = read('src', 'prayer', 'refreshStoredData.ts');
 const home = read('src', 'screens', 'HomeScreen.tsx');
 const settings = read('src', 'screens', 'settings', 'DataSourceCard.tsx');
-const month = read('src', 'screens', 'MonthTimesScreen.tsx');
+const month = read('src', 'screens', 'month', 'useMonthTable.ts');
 const view = read('src', 'screens', 'home', 'PullToRefresh.tsx');
 const en = JSON.parse(read('src', 'i18n', 'locales', 'en.json'));
 

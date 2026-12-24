@@ -56,7 +56,10 @@ type Props = {
   onNext: () => void;
   onThisMonth: () => void;
   onRefreshCache: () => void;
-  onToggleShareView: () => void;
+  /** Absent: no Share here (the month under Today). */
+  onToggleShareView?: () => void;
+  /** On a card of its own (the month under Today): no ground, no page's padding. */
+  bare?: boolean;
 };
 
 function MonthControlsImpl({
@@ -79,6 +82,7 @@ function MonthControlsImpl({
   onThisMonth,
   onRefreshCache,
   onToggleShareView,
+  bare = false,
 }: Props) {
   const { t } = useTranslation();
 
@@ -87,6 +91,7 @@ function MonthControlsImpl({
       style={[
         styles.controls,
         { backgroundColor: palette.bg, borderBottomColor: palette.border },
+        bare && styles.controlsBare,
       ]}>
       {/* The same stepper the Log's day view uses (redesign-plan §2.6). The
           provenance line — provider, method, months stored — is its
@@ -149,7 +154,7 @@ function MonthControlsImpl({
               : t('month.refreshData')}
           </Text>
         </Pressable>
-        {PICTURE_SHARING ? (
+        {PICTURE_SHARING && onToggleShareView ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('month.shareView', 'Share')}
@@ -185,6 +190,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10, // tokens-ok-line: 10px sits between sm (8) and md (12) — lifted from iOS HIG header padding
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  controlsBare: { backgroundColor: 'transparent', paddingTop: SPACING.md, paddingBottom: SPACING.xs, borderBottomWidth: 0 },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'center',

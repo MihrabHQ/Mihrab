@@ -120,6 +120,7 @@ import { clearNativeAlertOverride } from '../../native/MihrabLiveActivity';
 import { ymdLocal } from '../../notifications/scheduling';
 import { QiblaChipCorner } from './QiblaChip';
 import { HOME_TABLE_RADIUS } from './tokens';
+import { WIDE_TABLE_GUESS, wideHeroHeight, type WidePage } from './widePage';
 import { SPACING } from '../../theme/tokens';
 import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTier } from './homeBudget';
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
@@ -280,8 +281,6 @@ export type TodayCardProps = {
    * top row. The dashboard and the Mac carry it in their header instead.
    */
   onOpenSettings?: () => void;
-  /** Wide iPad/Mac dashboard: the hero gets more presence. */
-  expanded?: boolean;
   /**
    * The phone layout: the hero runs to the top edge of the screen, under
    * the status bar, and carries the location chip and the Qibla chip in
@@ -309,6 +308,14 @@ export type TodayCardProps = {
    * bar, and the column centres itself in the page instead.
    */
   roomy?: boolean;
+  /**
+   * The wide page (`widePage.ts`): the sky a panel the width of the page
+   * and the times a card under it, with `sides` — the page's columns of
+   * cards — beside the times, and `under`, those that follow the times in
+   * their own column. The sky takes the height the window leaves
+   * (`page.room`), or stands beside the times in a low window.
+   */
+  wide?: { page: WidePage; sides: ReactNode; under: ReactNode };
   /**
    * The page's size — roomy, comfortable or compact — picked by the
    * budget (homeBudget.ts) for every segment at once. Comfortable where
@@ -402,10 +409,10 @@ function TodayCardImpl({
   onOpenQibla,
   onHelpMihrab,
   onOpenSettings,
-  expanded = false,
   fullBleed = false,
   bannerAbove = false,
   roomy = false,
+  wide,
   tier = 'comfortable',
   daruriBelow = false,
   onDaruriWrap,
@@ -473,7 +480,6 @@ function TodayCardImpl({
     ? [
         minimal ? 'minimal' : 'full',
         roomy ? 'roomy' : tier,
-        expanded ? 'x' : '',
         `${Math.round(layoutWindow.width)}x${Math.round(layoutWindow.height)}`,
         `${Math.round(layoutInsets.top)}/${Math.round(layoutInsets.bottom)}`,
         currentFontScale().toFixed(2),
@@ -1447,10 +1453,27 @@ function TodayCardImpl({
       ? Math.round(heroHeight)
       : Math.round(Math.min(Math.max(windowHeight * 0.34, 300), 460))
     : undefined;
-  const Outer = fullBleed ? View : GlassSurface;
+  // The wide page: the times' own height, and what it leaves the sky.
+  const [wideTable, setWideTable] = useState(WIDE_TABLE_GUESS);
+  const onWideTable = useCallback((e: LayoutChangeEvent) => {
+    const h = Math.round(e.nativeEvent.layout.height);
+    setWideTable(prev => (Math.abs(prev - h) > 1 ? h : prev));
+  }, []);
+  // …and the row's, with the cards beside them.
+  const [wideRow, setWideRow] = useState(WIDE_TABLE_GUESS);
+  const onWideRow = useCallback((e: LayoutChangeEvent) => {
+    const h = Math.round(e.nativeEvent.layout.height);
+    setWideRow(prev => (Math.abs(prev - h) > 1 ? h : prev));
+  }, []);
+  const widePanel = wide ? wideHeroHeight(wide.page, wideTable, wideRow) : 0;
+  const wideTier: HomeTier = widePanel < 240 ? 'compact' : 'comfortable';
+  const heroTier: HomeTier = fullBleed ? tier : wide ? wideTier : 'comfortable';
+  const heroExpanded = !!wide && !wide.page.beside && widePanel >= 280 && wide.page.width >= 720;
+  const heroFill = fullBleed || !!wide;
+  const Outer = fullBleed || wide ? View : GlassSurface;
   // Minimal: the sky runs on under the dots at the page's foot, so the
   // hero's foot takes the bar's inset as well as its own padding.
-  const footPad = HERO_FOOT_PAD[fullBleed ? tier : 'comfortable'] + (minimal ? footInset : 0);
+  const footPad = HERO_FOOT_PAD[heroTier] + (minimal ? footInset : 0);
   // Minimal: a drag up on the hero opens the day's times too — only a
   // clearly upward one, so a sideways drag is still the tabs' and a drag
   // down the page's (the pull to refresh).
@@ -1845,204 +1868,8 @@ function TodayCardImpl({
   if (liveSheetDays) lastSheetDays.current = liveSheetDays;
   const sheetDaysShown = liveSheetDays ?? lastSheetDays.current;
 
-  return (
-    <Outer
-      style={
-        fullBleed
-          ? roomy
-            ? styles.cardRoomy
-            : styles.cardBleed
-          : [styles.card, { borderRadius: HOME_TABLE_RADIUS, ...cardEdgeStyle(palette) }]
-      }>
-      {/* Full-bleed, the hero GROWS: the card fills the page and the hero
-          takes whatever the table leaves, so the sky ends at the tab bar
-          and the page has no band of nothing under the rows. */}
-      <PanGestureHandler
-        enabled={minimal}
-        activeOffsetY={-14}
-        failOffsetX={[-18, 18]}
-        onGestureEvent={swipeUpEvent}
-        onHandlerStateChange={onSwipeUpState}>
-      <HeroWrap
-        // A REAL VIEW, ALWAYS. The handler above is bound to this view by
-        // its tag, and a view with nothing to draw is one Fabric is free to
-        // flatten out of the native tree — leaving the handler the tag of
-        // a view that is not there. MinimalSwipe's views carry the same
-        // prop for the same reason.
-        collapsable={false}
-        // Minimal: the whole hero is the way to the day's times — by the
-        // drag up above, and for a screen reader by its prayer's line.
-        {...(minimal
-          ? {
-              // Not an element of its own: as one it swallowed the page —
-              // the figures, the prayer's line, the footer and the heart
-              // inside it were one "button" that said none of them. Its
-              // children are read instead, and the prayer's line is the
-              // screen reader's way to the times (HeroToday, `onOpenTimes`).
-              accessible: false,
-            }
-          : {})}
-        style={[
-          styles.heroWrap,
-          { paddingBottom: footPad },
-          heroColumnPad,
-          { paddingTop: heroTop },
-          fullBleed && !roomy && styles.heroWrapBleed,
-          // Tabletop (a foldable half open, flat on a table): the hero
-          // stands to the hinge, not to the page's slack — see `heroHeight`.
-          fullBleed && !roomy && heroHeight != null && { flexGrow: 0, height: Math.round(heroHeight) },
-          roomy && [styles.heroWrapRoomy, { height: roomyHeroHeight }],
-          // Full-bleed, the sky IS the wrap's ground — a tint under it
-          // would show as a band wherever the two disagreed by a pixel.
-          { backgroundColor: fullBleed ? 'transparent' : palette.accentBg },
-        ]}>
-        {/* The posed twin, under the real hero and never seen: what the
-            kept launch picture shows instead of the hero as it is —
-            boot/poseHero.ts. Only when there is an interval to pose at,
-            nothing chosen, and no launch run drawing. */}
-        {twinUp && interval && heroBox && target ? (
-          // THE CAPTURED BOX IS THE SKY'S, NOT THE HERO'S. The twin is
-          // drawn to a file by its ref (poseHero.ts, view-shot), and the
-          // file is the ref's own bounds: the hero's box, which its sky
-          // bleeds out of — under the status bar and out to the edges.
-          // Captured at the box, the picture lost the bleed, and the
-          // kept launch picture drew the posed hero into a frame of the
-          // real hero's sky as it was when the picture was taken: under
-          // the Sky theme, where the sky moves through a prayer, a dark
-          // square of Fajr inside the dawn's rose. So the ref is a view
-          // the size of the sky, and the hero sits inside it at the
-          // bleed's inset — the same box as before, drawn whole.
-          <View
-            ref={poseRef}
-            collapsable={false}
-            pointerEvents="none"
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-            // Beside a vertical bar the sky also runs on under the column
-            // (HeroSky), so the box takes that in too — cut at the hero's
-            // edge, the picture showed the column's strip of sky as it was
-            // when kept, beside the posed one.
-            style={{
-              position: 'absolute',
-              left: heroBox.x - skySide - twinBarLeft,
-              top: heroBox.y - heroTop,
-              width: heroBox.w + skySide * 2 + twinBarLeft + twinBarRight,
-              height: heroBox.h + heroTop + SPACING.lg,
-            }}>
-            {vbar && (twinBarLeft || twinBarRight) ? (
-              <View
-                style={[
-                  styles.twinColumn,
-                  twinBarRight ? { right: 0 } : { left: 0 }, // rtl-safe: the vertical bar is on a physical side
-                  {
-                    width: vbar.width,
-                    top: vbar.occludedTo + SPACING.md - (heroBox.y - heroTop),
-                  },
-                ]}>
-                <VerticalBarActionsBand actions={columnActions} />
-              </View>
-            ) : null}
-            <View
-              collapsable={false}
-              style={{
-                position: 'absolute',
-                left: skySide + twinBarLeft,
-                top: heroTop,
-                width: heroBox.w,
-                height: heroBox.h,
-              }}>
-            <HeroToday
-              target={heroTarget ?? target}
-              chosen={false}
-              onExpire={noop}
-              today={timings}
-              skyToday={skyDay}
-              latitude={latitude}
-              longitude={longitude}
-              tomorrowFajr={skyTomorrowFajr}
-              dayClock={dayClock}
-              expanded={expanded}
-              tier={fullBleed ? tier : 'comfortable'}
-              bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
-              statusBarInset={underStatusBar ? insets.top : 0}
-              fill={fullBleed}
-              topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
-              minimal={minimal}
-              footer={footer}
-              night={minimal ? null : heroNight}
-              captionLead={captionLead}
-              frozenAt={interval.fromAt}
-              skyTheme={settings.appearance === 'sky'}
-              skyVariant={settings.skyVariant}
-              heroLook={settings.heroLook}
-              band={desktopLayout}
-            />
-            </View>
-          </View>
-        ) : null}
-        {target ? (
-          <HeroToday
-            target={heroTarget ?? target}
-            chosen={chosenKey !== null}
-            onExpire={clearChosen}
-            onInterval={onInterval}
-            onLayout={onRealHeroLayout}
-            launchRun={runWanted}
-            skyTheme={settings.appearance === 'sky'}
-            skyVariant={settings.skyVariant}
-            heroLook={settings.heroLook}
-            band={desktopLayout}
-            today={timings}
-            skyToday={skyDay}
-            latitude={latitude}
-            longitude={longitude}
-            tomorrowFajr={skyTomorrowFajr}
-            dayClock={dayClock}
-            layoutKey={layoutKey}
-            expanded={expanded}
-            tier={fullBleed ? tier : 'comfortable'}
-            bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
-            statusBarInset={underStatusBar ? insets.top : 0}
-            fill={fullBleed}
-            topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}
-            minimal={minimal}
-            recess={recess}
-            footer={footer}
-            onFooterPress={onFooterPress}
-            night={minimal ? null : heroNight}
-            captionLead={captionLead}
-            onOpenTimes={minimal ? onOpenTimes : undefined}
-            // Not on a roomy page: the hero is not under the status bar
-            // there, so the bar takes the page's ink like every other tab.
-            ownsStatusBar={underStatusBar}
-          />
-        ) : null}
-        {/* Parked in the corner rather than in the hero's own markup, and
-            LAST among the wrapper's children on purpose: the eyebrow above
-            the countdown is a full-width `Text`, so it overlaps the corner,
-            and a later sibling wins the hit test whatever `zIndex` says. */}
-        {/* Keyed on the BEARING, not on the callback: on a Mac there is
-            no compass screen to open and `onOpenQibla` is undefined, but
-            the bearing is trigonometry on two coordinates and is just as
-            true there. The chip becomes a readout. */}
-        {/* No ink here: the corner variant is only used on the roomy
-            layouts, where the hero is a card on the page rather than the
-            page itself, and the chip reads against that card. The ink
-            belongs to the full-bleed top row, where the sky IS the
-            background — and it is computed inside the hero, which this
-            sits outside of on purpose (see the note above). */}
-        {fullBleed ? null : (
-          <QiblaChipCorner
-            bearing={qiblaBearing ?? null}
-            onPress={onOpenQibla}
-          />
-        )}
-      </HeroWrap>
-      </PanGestureHandler>
-
-      {/* Minimal: no table — the day’s times are a drag up away (HomeScreen's
-          sheet), and the hero has the page. */}
-      {minimal ? null : (
+  // The day's bar and its times.
+  const table = (
       <View style={[fullBleed ? styles.tableBleed : null, columnPad]}>
         {/* THE DAY LINE, where the week strip was. The strip put seven
             chips where the eye lands under the hero and answered "which
@@ -2062,7 +1889,7 @@ function TodayCardImpl({
             is in a box — the chevrons are ink with a hit slop, and "back
             to today" is a word in the accent rather than a tinted pill,
             because every other control on this page reads that way. */}
-        <View style={[styles.dayBar, compact && styles.dayBarCompact, { backgroundColor: palette.bg }]}>
+        <View style={[styles.dayBar, compact && styles.dayBarCompact, { backgroundColor: wide ? 'transparent' : palette.bg }]}>
           {/* The chevrons at the edges, where a thumb finds them; beside the
               day, its doors: the month's calendar on the trailing side and
               — with the data statistics on, a diagnostic setting — the way
@@ -2281,6 +2108,226 @@ function TodayCardImpl({
           )}
         </View>
       </View>
+  );
+
+  return (
+    <Outer
+      style={
+        fullBleed
+          ? roomy
+            ? styles.cardRoomy
+            : styles.cardBleed
+          : wide
+            ? [styles.widePage, { gap: wide.page.gap }, wide.page.beside && styles.wideBeside]
+            : [styles.card, { borderRadius: HOME_TABLE_RADIUS, ...cardEdgeStyle(palette) }]
+      }>
+      {/* Full-bleed, the hero GROWS: the card fills the page and the hero
+          takes whatever the table leaves, so the sky ends at the tab bar
+          and the page has no band of nothing under the rows. */}
+      <PanGestureHandler
+        enabled={minimal}
+        activeOffsetY={-14}
+        failOffsetX={[-18, 18]}
+        onGestureEvent={swipeUpEvent}
+        onHandlerStateChange={onSwipeUpState}>
+      <HeroWrap
+        // A REAL VIEW, ALWAYS. The handler above is bound to this view by
+        // its tag, and a view with nothing to draw is one Fabric is free to
+        // flatten out of the native tree — leaving the handler the tag of
+        // a view that is not there. MinimalSwipe's views carry the same
+        // prop for the same reason.
+        collapsable={false}
+        // Minimal: the whole hero is the way to the day's times — by the
+        // drag up above, and for a screen reader by its prayer's line.
+        {...(minimal
+          ? {
+              // Not an element of its own: as one it swallowed the page —
+              // the figures, the prayer's line, the footer and the heart
+              // inside it were one "button" that said none of them. Its
+              // children are read instead, and the prayer's line is the
+              // screen reader's way to the times (HeroToday, `onOpenTimes`).
+              accessible: false,
+            }
+          : {})}
+        style={[
+          styles.heroWrap,
+          { paddingBottom: footPad },
+          heroColumnPad,
+          { paddingTop: heroTop },
+          fullBleed && !roomy && styles.heroWrapBleed,
+          // Tabletop (a foldable half open, flat on a table): the hero
+          // stands to the hinge, not to the page's slack — see `heroHeight`.
+          fullBleed && !roomy && heroHeight != null && { flexGrow: 0, height: Math.round(heroHeight) },
+          roomy && [styles.heroWrapRoomy, { height: roomyHeroHeight }],
+          wide && [styles.heroWrapWide, cardEdgeStyle(palette), wide.page.beside ? styles.heroWrapBeside : { height: widePanel }],
+          // Full-bleed, the sky IS the wrap's ground — a tint under it
+          // would show as a band wherever the two disagreed by a pixel.
+          { backgroundColor: heroFill ? 'transparent' : palette.accentBg },
+        ]}>
+        {/* The posed twin, under the real hero and never seen: what the
+            kept launch picture shows instead of the hero as it is —
+            boot/poseHero.ts. Only when there is an interval to pose at,
+            nothing chosen, and no launch run drawing. */}
+        {twinUp && interval && heroBox && target ? (
+          // THE CAPTURED BOX IS THE SKY'S, NOT THE HERO'S. The twin is
+          // drawn to a file by its ref (poseHero.ts, view-shot), and the
+          // file is the ref's own bounds: the hero's box, which its sky
+          // bleeds out of — under the status bar and out to the edges.
+          // Captured at the box, the picture lost the bleed, and the
+          // kept launch picture drew the posed hero into a frame of the
+          // real hero's sky as it was when the picture was taken: under
+          // the Sky theme, where the sky moves through a prayer, a dark
+          // square of Fajr inside the dawn's rose. So the ref is a view
+          // the size of the sky, and the hero sits inside it at the
+          // bleed's inset — the same box as before, drawn whole.
+          <View
+            ref={poseRef}
+            collapsable={false}
+            pointerEvents="none"
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            // Beside a vertical bar the sky also runs on under the column
+            // (HeroSky), so the box takes that in too — cut at the hero's
+            // edge, the picture showed the column's strip of sky as it was
+            // when kept, beside the posed one.
+            style={{
+              position: 'absolute',
+              left: heroBox.x - skySide - twinBarLeft,
+              top: heroBox.y - heroTop,
+              width: heroBox.w + skySide * 2 + twinBarLeft + twinBarRight,
+              height: heroBox.h + heroTop + SPACING.lg,
+            }}>
+            {vbar && (twinBarLeft || twinBarRight) ? (
+              <View
+                style={[
+                  styles.twinColumn,
+                  twinBarRight ? { right: 0 } : { left: 0 }, // rtl-safe: the vertical bar is on a physical side
+                  {
+                    width: vbar.width,
+                    top: vbar.occludedTo + SPACING.md - (heroBox.y - heroTop),
+                  },
+                ]}>
+                <VerticalBarActionsBand actions={columnActions} />
+              </View>
+            ) : null}
+            <View
+              collapsable={false}
+              style={{
+                position: 'absolute',
+                left: skySide + twinBarLeft,
+                top: heroTop,
+                width: heroBox.w,
+                height: heroBox.h,
+              }}>
+            <HeroToday
+              target={heroTarget ?? target}
+              chosen={false}
+              onExpire={noop}
+              today={timings}
+              skyToday={skyDay}
+              latitude={latitude}
+              longitude={longitude}
+              tomorrowFajr={skyTomorrowFajr}
+              dayClock={dayClock}
+              expanded={heroExpanded}
+              tier={heroTier}
+              bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
+              statusBarInset={underStatusBar ? insets.top : 0}
+              fill={heroFill}
+              topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
+              minimal={minimal}
+              footer={footer}
+              night={minimal ? null : heroNight}
+              captionLead={captionLead}
+              frozenAt={interval.fromAt}
+              skyTheme={settings.appearance === 'sky'}
+              skyVariant={settings.skyVariant}
+              heroLook={settings.heroLook}
+              band={desktopLayout}
+              panel={!!wide}
+            />
+            </View>
+          </View>
+        ) : null}
+        {target ? (
+          <HeroToday
+            target={heroTarget ?? target}
+            chosen={chosenKey !== null}
+            onExpire={clearChosen}
+            onInterval={onInterval}
+            onLayout={onRealHeroLayout}
+            launchRun={runWanted}
+            skyTheme={settings.appearance === 'sky'}
+            skyVariant={settings.skyVariant}
+            heroLook={settings.heroLook}
+            band={desktopLayout}
+              panel={!!wide}
+            today={timings}
+            skyToday={skyDay}
+            latitude={latitude}
+            longitude={longitude}
+            tomorrowFajr={skyTomorrowFajr}
+            dayClock={dayClock}
+            layoutKey={layoutKey}
+            expanded={heroExpanded}
+            tier={heroTier}
+            bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
+            statusBarInset={underStatusBar ? insets.top : 0}
+            fill={heroFill}
+            topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}
+            minimal={minimal}
+            recess={recess}
+            footer={footer}
+            onFooterPress={onFooterPress}
+            night={minimal ? null : heroNight}
+            captionLead={captionLead}
+            onOpenTimes={minimal ? onOpenTimes : undefined}
+            // Not on a roomy page: the hero is not under the status bar
+            // there, so the bar takes the page's ink like every other tab.
+            ownsStatusBar={underStatusBar}
+          />
+        ) : null}
+        {/* Parked in the corner rather than in the hero's own markup, and
+            LAST among the wrapper's children on purpose: the eyebrow above
+            the countdown is a full-width `Text`, so it overlaps the corner,
+            and a later sibling wins the hit test whatever `zIndex` says. */}
+        {/* Keyed on the BEARING, not on the callback: on a Mac there is
+            no compass screen to open and `onOpenQibla` is undefined, but
+            the bearing is trigonometry on two coordinates and is just as
+            true there. The chip becomes a readout. */}
+        {/* No ink here: the corner variant is only used on the roomy
+            layouts, where the hero is a card on the page rather than the
+            page itself, and the chip reads against that card. The ink
+            belongs to the full-bleed top row, where the sky IS the
+            background — and it is computed inside the hero, which this
+            sits outside of on purpose (see the note above). */}
+        {fullBleed ? null : (
+          <QiblaChipCorner
+            bearing={qiblaBearing ?? null}
+            onPress={onOpenQibla}
+          />
+        )}
+      </HeroWrap>
+      </PanGestureHandler>
+
+      {/* Minimal: no table — the day’s times are a drag up away (HomeScreen's
+          sheet), and the hero has the page. */}
+      {minimal ? null : wide ? (
+        <View onLayout={onWideRow} style={[styles.wideRow, { gap: wide.page.gap }, wide.page.beside && styles.wideRowBeside]}>
+          <View
+            style={[
+              { gap: wide.page.gap },
+              wide.page.sides === 2 ? styles.wideDayOfThree : wide.page.sides === 1 ? styles.wideDayOfTwo : styles.wideDayAlone,
+            ]}>
+            <GlassSurface onLayout={onWideTable} style={[styles.card, { borderRadius: HOME_TABLE_RADIUS, ...cardEdgeStyle(palette) }]}>
+              {table}
+            </GlassSurface>
+            {wide.under}
+          </View>
+          {wide.sides}
+        </View>
+      ) : (
+        table
       )}
       {excusedSheets}
       {/* The question a tap on a passed prayer opens — from the rows, or

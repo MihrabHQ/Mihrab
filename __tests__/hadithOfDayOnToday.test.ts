@@ -15,12 +15,14 @@ describe('the hadith of the day on Today', () => {
   const home = read('src/screens/HomeScreen.tsx');
   const card = read('src/screens/home/HadithOfDayCard.tsx');
 
-  it('is in the dashboard’s side column and the book’s second page, under the Qur’an’s card, and nowhere else', () => {
+  it('is among the wide page’s cards and on the book’s second page, under the Qur’an’s card, and nowhere else', () => {
     const uses = home.split('{hadithOfDay}').length - 1;
-    expect(uses).toBe(2);
-    expect(home.split(/\{quranShortcut\}\s+\{hadithOfDay\}\s+\{toolsGrid\}/).length - 1).toBe(2);
-    // Each of the two is inside a side column.
-    for (const part of home.split('{hadithOfDay}').slice(0, 2)) expect(part.slice(-220)).toContain('styles.dashSide');
+    expect(uses).toBe(1);
+    expect(home.split(/\{quranShortcut\}\s+\{hadithOfDay\}\s+\{toolsGrid\}/).length - 1).toBe(1);
+    expect(home.split('{hadithOfDay}')[0].slice(-220)).toContain('styles.dashSide');
+    // The wide page's own copy, which offers the way to the hadith where there are none.
+    expect(home.split('<HadithOfDayCard ').length - 1).toBe(2);
+    expect(home).toMatch(/wideCards[\s\S]*<AyahOfDayCard day=\{today\} \/>[\s\S]*<HadithOfDayCard day=\{today\} offer \/>[\s\S]*const dayTable/);
   });
 
   it('is the day’s own hadith, opened in "Agreed upon" when it is one of them; nothing where it is not on the device or in a browser', () => {

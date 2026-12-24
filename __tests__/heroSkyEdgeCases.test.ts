@@ -427,7 +427,7 @@ describe('the hero grows but never shrinks under its text', () => {
   });
 
   it('the sky is the wrap’s only ground on the phone', () => {
-    expect(card).toMatch(/backgroundColor: fullBleed \? 'transparent' : palette\.accentBg/);
+    expect(card).toMatch(/backgroundColor: heroFill \? 'transparent' : palette\.accentBg/);
   });
 
   it('reads the sky from the raw day and the rail from the drawn one', () => {

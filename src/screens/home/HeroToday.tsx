@@ -108,6 +108,8 @@ const MINIMAL_CAPTION_SPAN = 0.012;
 const MINIMAL_SECONDS_UNDER = 5 * 60;
 /** How far under Minimal's top row (the heart, the cog) the sun and the moon stay, dp: `skyScene`. */
 const MINIMAL_SKY_HEADROOM = 56;
+/** The wide page's panel: the same, under the Qibla chip in its corner. */
+const PANEL_SKY_HEADROOM = 28;
 /** The unit letters' size in the figures' em, and the seconds' unit in theirs. */
 const UNIT_EM = 0.4;
 const SECONDS_UNIT_EM = 0.7;
@@ -288,6 +290,7 @@ export const HeroToday = memo(function HeroToday({
   skyVariant = 'realistic',
   heroLook = 'sky',
   band = false,
+  panel = false,
   dayClock,
   minimal = false,
   recess,
@@ -308,6 +311,12 @@ export const HeroToday = memo(function HeroToday({
    * draw, laid out for a sky that is the whole hero.
    */
   band?: boolean;
+  /**
+   * The wide page's panel (widePage.ts): a card with an edge of its own,
+   * so its sky does not run into the page at the foot, and nothing stands
+   * over it at the top.
+   */
+  panel?: boolean;
   /**
    * Minimal: open the day's times — for a screen reader, from the prayer's
    * line. A finger opens them by the drag up on the page (TodayCardImpl).
@@ -646,12 +655,12 @@ export const HeroToday = memo(function HeroToday({
   const paint = useCallback(
     (f: SkyFrame): SkyFrame => {
       const mood = skyMoodFor(f.passage, f.t, undefined, heroVariant, f.light);
-      if (skyTheme) return themedSkyFrame(f, mood, glowAt, blockAt);
+      if (skyTheme || panel) return themedSkyFrame(f, mood, glowAt, blockAt);
       // Its own page under it: the sky runs into it. Another's: the same sky, whole, and the turn in the last of the hero.
       if (mood.isDark === pageDark) return themedSkyFrame(f, { ...mood, heroFoot: pageBg }, glowAt, blockAt);
       return themedSkyFrame(f, mood, glowAt, blockAt, { at: lowMidAt, page: pageBg });
     },
-    [skyTheme, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt],
+    [skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt],
   );
   /**
    * The Track look (trackModel.ts) at a moment: the band as a chart of
@@ -1147,9 +1156,9 @@ export const HeroToday = memo(function HeroToday({
   // In the card the sky bleeds past the box by the hero's own padding, so
   // the band's top is the bleed and the top row, as the status bar and the
   // top row are on the page.
-  const sceneTop = banded
-    ? (fill ? statusBarInset : bleedTop + (expanded ? SPACING.md : 0)) + topRowH + SPACING.md
-    : 0;
+  const aboveScene = (fill ? statusBarInset : bleedTop + (expanded ? SPACING.md : 0)) + topRowH;
+  // The wide page's panel has nothing above it: its sky is open to the top edge.
+  const sceneTop = banded && !panel ? aboveScene + SPACING.md : 0;
   const sceneBottom = banded && block ? heroH - block.y + bleedBottom : 0;
 
 
@@ -1187,7 +1196,7 @@ export const HeroToday = memo(function HeroToday({
         sceneTop={sceneTop}
         sceneBottom={sceneBottom}
         // Minimal: the bodies keep clear of the heart and the cog.
-        bodyHeadroom={minimal ? MINIMAL_SKY_HEADROOM : 0}
+        bodyHeadroom={minimal ? MINIMAL_SKY_HEADROOM : panel ? PANEL_SKY_HEADROOM : 0}
         track={track}
         trackInk={inkBand.text}
         trackLabelInk={inkBand.muted}

@@ -6,7 +6,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Animated,
   Platform,
@@ -100,6 +100,10 @@ import { quiet } from '../utils/quiet';
 import { QuranCard } from './home/QuranCard';
 import { PermissionBanners, bringBackNotice, permissionBannersShown } from './home/PermissionBanners';
 import { PracticeCard } from './home/PracticeCard';
+import { MonthOnToday } from './month/MonthOnToday';
+import { AyahOfDayCard } from './home/AyahOfDayCard';
+import { LogCard } from './home/LogCard';
+import { WIDE_TABLE_GUESS, dealCards, widePage, type WideCard } from './home/widePage';
 import { HadithOfDayCard } from './home/HadithOfDayCard';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { TodaySummary } from './home/TodaySummary';
@@ -419,28 +423,22 @@ export function HomeScreen() {
     screenWidth > MAX_CONTENT_WIDTH
       ? Math.round((screenWidth - MAX_CONTENT_WIDTH) / 2)
       : 0;
-  // Adapt to the window instead of a fixed cap: up to 1360pt of content
-  // on big Mac windows, with the main column taking a proportional share
-  // (clamped so the day table keeps a comfortable measure).
-  const dashCap = Math.min(1360, screenWidth - 48);
-  const HOME_MAIN_COL = isDashboard
-    ? Math.max(620, Math.min(740, Math.round(dashCap * 0.54)))
-    : 620;
-  // Desktop zoom (Mac feedback 2026-07-16, "still a lot of empty
-  // space"): past the width cap, ADAPT BY SCALING — the whole dashboard
-  // zooms uniformly to the window, bounded by both axes and capped at
-  // 1.45× so type never turns cartoonish. A pure width cap left the
-  // dashboard floating tiny in a 2560×1440 fullscreen window.
-  const DASH_BASE_HEIGHT = 940; // hero + day table + shortcut + padding
-  const dashScale = isDashboard
-    ? Math.min(
-        1.45,
-        Math.max(
-          1,
-          Math.min((screenWidth - 64) / dashCap, screenHeight / DASH_BASE_HEIGHT),
-        ),
-      )
-    : 1;
+  /**
+   * THE WIDE PAGE: a desktop window at every size, and a tablet on its
+   * side (`home/widePage.ts`). Planned from the window and from the height
+   * the page itself has — under the top bar, over the tabs — so the sky
+   * takes what the day's times leave and the times stay in the window.
+   */
+  const [scrollH, setScrollH] = useState(0);
+  const onScrollLayout = useCallback((e: LayoutChangeEvent) => {
+    const h = Math.round(e.nativeEvent.layout.height);
+    setScrollH(prev => (prev === h ? prev : h));
+  }, []);
+  const isWidePage = desktopLayout || isDashboard;
+  const page = widePage(screenWidth, scrollH > 0 ? scrollH : screenHeight - 120);
+  // Past the page's own width a larger window is filled by zooming the
+  // page, bounded by both axes ("still a lot of empty space", 2026-07-16).
+  const dashScale = isWidePage ? page.scale : 1;
   /**
    * How far the Mac top bar has to start below the window's own top.
    *
@@ -2257,7 +2255,7 @@ export function HomeScreen() {
           held clear of the window's own title bar by `macTopBarInset`. */}
       {desktopLayout ? (
         <>
-          <View style={[styles.macTopBar, { paddingTop: macTopBarInset }]}>
+          <View style={[styles.macTopBar, { paddingTop: macTopBarInset, paddingHorizontal: page.gutter }]}>
             <MihrabHeaderTitle />
             <HomeHeaderControls />
           </View>
@@ -2294,6 +2292,7 @@ export function HomeScreen() {
       // (TodayCard's pan) — a scroll view that still took the drag would
       // have it. The pull to refresh is its own handler, and keeps working.
       scrollEnabled={!minimal}
+      onLayout={onScrollLayout}
       style={[styles.scroll, { backgroundColor: palette.bg }]}
       contentContainerStyle={[
         styles.scrollContent,
@@ -2302,6 +2301,10 @@ export function HomeScreen() {
         // Roomy: the content is a block in the middle of the page rather
         // than a page-height column.
         isRoomy && styles.scrollContentRoomy,
+        // The month under it makes the page longer than the screen, so it
+        // starts at the top rather than standing in the middle: clear of
+        // the status bar by itself.
+        isRoomy && { paddingTop: insets.top + SPACING.md },
         // Tabletop: from the top, so the hero's foot can be placed on the hinge.
         tabletop && styles.scrollContentTop,
         // Breathing room under the last card — and NOTHING for the tab
@@ -2320,10 +2323,10 @@ export function HomeScreen() {
         // runs under it. Anything more was a band of nothing under the
         // last card — the hero grows into that room instead.
         vbarPad && { paddingBottom: Math.max(insets.bottom, SPACING.md) },
-        // Fill the viewport on the dashboard: when the two columns are
-        // shorter than the window, center them vertically instead of
-        // leaving the bottom half of a Mac/iPad window empty (§B1).
-        isDashboard && styles.scrollContentDash,
+        // The wide page keeps its own edge, and a zoomed one that is
+        // shorter than the window stands in its middle.
+        isWidePage && { paddingHorizontal: page.gutter, paddingTop: page.gap, paddingBottom: page.gap + tabBarInset },
+        isWidePage && dashScale > 1 && styles.scrollContentDash,
       ]}
       // On the phone the hero clears the status bar itself; letting iOS add
       // the inset too would push the sky down by a status bar.
@@ -2333,7 +2336,7 @@ export function HomeScreen() {
           own gap: SPACING.md stopped separating them (2.7.36 regression — the
           carousel dots overlapped the day table and the Quran button). */}
       <CenteredColumn
-        maxWidth={isDashboard ? dashCap : book || wideInset > 0 ? screenWidth : undefined}
+        maxWidth={isWidePage ? page.width : book || wideInset > 0 ? screenWidth : undefined}
         style={[
           styles.homeColumn,
           !isDashboard && !desktopLayout && !isRoomy && styles.fillColumn,
@@ -2413,69 +2416,6 @@ export function HomeScreen() {
         // bar and carries the location chip; the tab's header is hidden.
         // The dashboard (iPad/Mac) keeps its card and its header.
         const fullBleed = !isDashboard && !desktopLayout;
-        const dayTable = (
-          <TodayCard
-            week={view.table.week}
-            past={view.table.past}
-            // The raw day, Sunrise included whatever the rows say: the sky
-            // needs it to know where dawn ends.
-            skyTimings={state.phase === 'ready' ? state.today : undefined}
-            dayClock={state.phase === 'ready' ? state.clock : undefined}
-            latitude={readyLat}
-            longitude={readyLng}
-            nextInfo={nextInfo}
-            resetKey={carouselResetKey}
-            getDayLabel={getDayLabel}
-            getDayDate={getDayDate}
-            getHijriDate={getHijriDate}
-            getWeekday={getWeekday}
-            onOpenMonth={handleOpenMonth}
-            qiblaBearing={qiblaBearing}
-            onOpenQibla={handleOpenQibla}
-            onHelpMihrab={settings.showHelpMihrabOnHome ? handleOpenHelpMihrab : undefined}
-            onOpenSettings={handleOpenSettings}
-            minimal={minimal}
-            footer={minimalFooter}
-            captionLead={minimal ? minimalCaptionLead : heroLead}
-            heroNight={heroNight}
-            onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
-            suhoorEndsAt={suhoorEndsAt}
-            iqamahWait={iqamahWait}
-            footInset={tabBarInset}
-            placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
-            timesSource={minimalSource}
-            onOpenPlace={() => navigation.navigate('SettingsLocation', { highlight: 'savedLocations' })}
-            expanded={isDashboard}
-            fullBleed={fullBleed}
-            roomy={isRoomy}
-            tier={tier}
-            daruriBelow={daruriBelow}
-            onDaruriWrap={onDaruriWrap}
-            heroHeight={tabletopHeroHeight}
-            sideInset={wideInset}
-            // The hero is under the status bar only when nothing is above
-            // it. A permission banner takes that place, and takes the
-            // inset and the bar's ink with it.
-            bannerAbove={bannerInFlow}
-            renderLocation={
-              fullBleed
-                ? (ink, column) => (
-                    <LocationChip
-                      compactHeader
-                      column={column}
-                      ink={ink}
-                      onAddLocation={() =>
-                        navigation.navigate('SettingsLocation', {
-                          highlight: 'savedLocations',
-                          activateOnAdd: true,
-                        })
-                      }
-                    />
-                  )
-                : undefined
-            }
-          />
-        );
         const ramadanRows = (bare: boolean) => (
           // Its countdown and its time are read on the phone's clock. The
           // question row above it ("Has Ramadan been announced?") draws
@@ -2522,43 +2462,148 @@ export function HomeScreen() {
           </ErrorBoundary>
         ) : null;
 
-        if (isDashboard) {
+        // The wide page's cards, in reading order: what to open, the day's
+        // two readings, the record of the day, and Ramadan's in its season.
+        const today = new Date().toDateString();
+        // The whole month, further down the page: a computer's, a browser's
+        // and a tablet's Today. A phone's ends where its screen does.
+        const month = isWidePage || isRoomy || (Platform.OS === 'ios' && Platform.isPad && !minimal && !book && screenWidth >= BREAKPOINT_REGULAR) ? (
+          <ErrorBoundary label="MonthOnToday">
+            <MonthOnToday day={today} stamp={JSON.stringify(view.table.week)} />
+          </ErrorBoundary>
+        ) : null;
+        const wideCards: (WideCard<ReactNode> | null)[] = isWidePage
+          ? [
+              ramadanShown.countdown || ramadanShown.night || ramadanShown.question > 0
+                ? { weight: 90, card: <View key="ramadan" style={styles.wideStack}>{ramadanCard}</View> }
+                : null,
+              { weight: 70, card: <View key="quran">{quranShortcut}</View> },
+              {
+                weight: 240,
+                card: (
+                  <ErrorBoundary key="ayah" label="AyahOfDayCard">
+                    <AyahOfDayCard day={today} />
+                  </ErrorBoundary>
+                ),
+              },
+              {
+                weight: 130,
+                card: (
+                  <ErrorBoundary key="hadith" label="HadithOfDayCard">
+                    <HadithOfDayCard day={today} offer />
+                  </ErrorBoundary>
+                ),
+              },
+              {
+                weight: 180,
+                card: (
+                  <ErrorBoundary key="log" label="LogCard">
+                    <LogCard onOpenLog={handleOpenLog} />
+                  </ErrorBoundary>
+                ),
+              },
+            ]
+          : [];
+        // Beside the times, the first of the columns being the times' own.
+        const besideTimes = page.sides > 0 ? dealCards(wideCards, page.sides + 1, WIDE_TABLE_GUESS) : [];
+        const dayTable = (
+          <TodayCard
+            week={view.table.week}
+            past={view.table.past}
+            // The raw day, Sunrise included whatever the rows say: the sky
+            // needs it to know where dawn ends.
+            skyTimings={state.phase === 'ready' ? state.today : undefined}
+            dayClock={state.phase === 'ready' ? state.clock : undefined}
+            latitude={readyLat}
+            longitude={readyLng}
+            nextInfo={nextInfo}
+            resetKey={carouselResetKey}
+            getDayLabel={getDayLabel}
+            getDayDate={getDayDate}
+            getHijriDate={getHijriDate}
+            getWeekday={getWeekday}
+            onOpenMonth={handleOpenMonth}
+            qiblaBearing={qiblaBearing}
+            onOpenQibla={handleOpenQibla}
+            onHelpMihrab={settings.showHelpMihrabOnHome ? handleOpenHelpMihrab : undefined}
+            onOpenSettings={handleOpenSettings}
+            minimal={minimal}
+            footer={minimalFooter}
+            captionLead={minimal ? minimalCaptionLead : heroLead}
+            heroNight={heroNight}
+            onFooterPress={minimal && oddNight != null ? openNightDua : undefined}
+            suhoorEndsAt={suhoorEndsAt}
+            iqamahWait={iqamahWait}
+            footInset={tabBarInset}
+            placeLabel={minimal && locationLabel ? cityOf(locationLabel) : undefined}
+            timesSource={minimalSource}
+            onOpenPlace={() => navigation.navigate('SettingsLocation', { highlight: 'savedLocations' })}
+            wide={
+              isWidePage
+                ? {
+                    page,
+                    under: besideTimes[0]?.length ? besideTimes[0] : null,
+                    sides: besideTimes.slice(1).map((column, i) => (
+                      <View key={i} style={[styles.wideColumn, { gap: page.gap }]}>{column}</View>
+                    )),
+                  }
+                : undefined
+            }
+            fullBleed={fullBleed}
+            roomy={isRoomy}
+            tier={tier}
+            daruriBelow={daruriBelow}
+            onDaruriWrap={onDaruriWrap}
+            heroHeight={tabletopHeroHeight}
+            sideInset={wideInset}
+            // The hero is under the status bar only when nothing is above
+            // it. A permission banner takes that place, and takes the
+            // inset and the bar's ink with it.
+            bannerAbove={bannerInFlow}
+            renderLocation={
+              fullBleed
+                ? (ink, column) => (
+                    <LocationChip
+                      compactHeader
+                      column={column}
+                      ink={ink}
+                      onAddLocation={() =>
+                        navigation.navigate('SettingsLocation', {
+                          highlight: 'savedLocations',
+                          activateOnAdd: true,
+                        })
+                      }
+                    />
+                  )
+                : undefined
+            }
+          />
+        );
+
+        if (isWidePage) {
           return (
-            // transform-scale zoom: layout stays at the capped size (so
+            // transform-scale zoom: layout stays at the page's own size (so
             // the carousel paging math is untouched); the rendered
             // result grows around the centered box to fill the window.
             <View
               onLayout={onDashRowLayout}
               style={[
-                styles.dashRow,
+                { gap: page.gap },
                 dashScale > 1 && {
                   transform: [{ scale: dashScale }],
                   // What the scale paints outside the box — see dashOverflow.
                   marginVertical: dashOverflow,
                 },
               ]}>
-              {/* The main column carries the day table AND NOTHING ELSE.
-                  It is the tallest thing on the screen by a wide margin —
-                  hero, day strip, six rows and the month link — and on an
-                  11" iPad in landscape it uses essentially the whole
-                  window on its own. Anything stacked under it therefore
-                  falls off the bottom, which is exactly what happened to
-                  the Quran card: the one card on Home you are meant to
-                  ACT on was the one card you had to scroll to find
-                  (reported 2026-08-02).
-
-                  So the Quran card moves across to the side column, and
-                  goes FIRST in it — the side column was half empty, and
-                  a shortcut outranks a read-only summary. Home now fits
-                  the window on iPad with nothing to scroll to. */}
-              <View style={{ width: HOME_MAIN_COL, gap: SPACING.md }}>{dayTable}</View>
-              <View style={styles.dashSide}>
-                {quranShortcut}
-                {hadithOfDay}
-                {toolsGrid}
-                {practiceCard}
-                {ramadanCard}
-              </View>
+              {dayTable}
+              {page.sides === 0 ? (
+                <View style={[styles.wideBelow, { gap: page.gap }]}>
+                  {dealCards(wideCards, page.below).map((column, i) => (
+                    <View key={i} style={[styles.wideColumn, { gap: page.gap }]}>{column}</View>
+                  ))}
+                </View>
+              ) : null}
+              {month}
             </View>
           );
         }
@@ -2619,6 +2664,7 @@ export function HomeScreen() {
               {minimal ? null : quranShortcut}
               {minimal ? null : ramadanRows(fullBleed)}
             </View>
+            {month ? <View style={styles.monthBelow}>{month}</View> : null}
           </>
         );
       })()}
@@ -2737,20 +2783,16 @@ const styles = StyleSheet.create({
     zIndex: 30,
     elevation: 30,
   },
-  // Expanded-width dashboard: fixed "today" main column + flexible tools
-  // sidebar, so Home fills a wide window and fits without scrolling.
-  dashRow: {
-    flexDirection: 'row',
-    // Stretch (not flex-start): the sidebar's last card can breathe to
-    // the main column's height, so the two columns read as one piece.
-    alignItems: 'stretch',
-    gap: SPACING.xl,
-  },
+  // The wide page's columns of cards, beside the times or under them.
+  wideColumn: { flex: 1, minWidth: 0 },
+  wideStack: { gap: SPACING.md },
+  wideBelow: { flexDirection: 'row', alignItems: 'flex-start' },
   // A foldable held as a book — see `book` above.
   bookRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
   },
+  monthBelow: { paddingHorizontal: HOME_SCREEN_PADDING, paddingTop: SPACING.md },
   scrollContentTop: { justifyContent: 'flex-start' },
   dashSide: {
     flex: 1,

@@ -123,6 +123,16 @@ export function skyScene({
 }
 
 /**
+ * What a halo's reach is a percentage of: the geometric mean of the sky's
+ * sides, a wide sky counted as no wider than twice its height. On the wide
+ * page's panel (1400 by 300) the mean alone gave a glow taller than the
+ * sky, cut flat along its top.
+ */
+export function haloSpan(width: number, height: number): number {
+  return Math.sqrt(Math.min(width, height * 2) * height);
+}
+
+/**
  * The drawn sky behind today's hero — see skyModel.ts for the passages,
  * the keyframes, and why it is painted at full strength whatever the theme.
  *
@@ -363,7 +373,7 @@ function HeroSkyImpl({
                 // one radial form React Native reads right (skyPaint.ts).
                 const r =
                   ((HALO_MIN_R + (HALO_MAX_R - HALO_MIN_R) * Math.sqrt(light.halo / SUN_GLOW_PEAK)) / 100) *
-                  Math.sqrt(size.width * height);
+                  haloSpan(size.width, height);
                 const cx = bodyXY.x * size.width;
                 const cy = body.kind === 'sun' && typeof sunCy === 'number' ? sunCy : yDp(bodyXY.y);
                 return (
@@ -665,7 +675,7 @@ function SkyRunLayersImpl({
 
   // The halo's own square: twice the widest it ever reaches, centred on
   // the body and scaled down to the keyframe's reach.
-  const haloR = (HALO_MAX_R / 100) * Math.sqrt(width * height);
+  const haloR = (HALO_MAX_R / 100) * haloSpan(width, height);
 
   return (
     <>

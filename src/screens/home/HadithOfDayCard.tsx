@@ -16,7 +16,8 @@
  * notification for whoever asks for one (Settings → Notifications).
  *
  * Nothing is drawn until the hadith are on the device and the day's is
- * among them; nothing in a browser, which does not hold the list.
+ * among them — unless the page asks for a way to them (`offer`): the wide
+ * page has a place for the card, and says there how to get it.
  */
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
@@ -39,7 +40,15 @@ import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { HOME_TABLE_RADIUS } from './tokens';
 
-function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any string that changes with it. */ day: string }) {
+function HadithOfDayCardImpl({
+  day,
+  offer = false,
+}: {
+  /** The reader's calendar day, as any string that changes with it. */
+  day: string;
+  /** With no hadith on the device: the way to them, not nothing. */
+  offer?: boolean;
+}) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const rtl = useLayoutRtl();
@@ -50,8 +59,10 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
   const id = useMemo(() => (AGREED_OFFERED ? dailyHadithId(new Date()) : null), [day]);
   const [title, setTitle] = useState<string | null>(null);
   const [from, setFrom] = useState<string | null>(null);
+  const [absent, setAbsent] = useState(false);
   useEffect(() => {
     setTitle(null);
+    setAbsent(false);
     if (!id) return undefined;
     let live = true;
     loadItem(id, lang)
@@ -59,6 +70,7 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
         if (live) {
           setTitle(item?.title ?? null);
           setFrom(item?.attribution ?? null);
+          setAbsent(!item?.title);
         }
       })
       .catch(() => undefined);
@@ -66,6 +78,19 @@ function HadithOfDayCardImpl({ day }: { /** The reader's calendar day, as any st
       live = false;
     };
   }, [id, lang, here]);
+  if (offer && id && absent) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('HadithTab' as never)}
+        style={({ pressed }) => [styles.card, cardEdgeStyle(palette), { backgroundColor: palette.card }, pressed && styles.pressed]}
+        testID="home-hadith-of-day-offer"
+      >
+        <Text style={[styles.label, { color: palette.accentSolid }]}>{t('hadith.daily.title')}</Text>
+        <Text style={[styles.title, { color: palette.text }]}>{t('hadith.welcomeTitle')}</Text>
+      </Pressable>
+    );
+  }
   if (!id || !title) return null;
   const arabic = /[؀-ۿ]/.test(title);
   return (

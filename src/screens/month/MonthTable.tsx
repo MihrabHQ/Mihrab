@@ -75,12 +75,16 @@ type ColumnHeaderProps = {
   colHeaders: string[];
   /** Localised "Day" label used for the first column. */
   dayLabel: string;
+  columns?: readonly DisplayPrayerKey[];
+  large?: boolean;
 };
 
 function MonthColumnHeaderImpl({
   palette,
   colHeaders,
   dayLabel,
+  columns = TABLE_COLUMNS,
+  large = false,
 }: ColumnHeaderProps) {
   const vbar = useVerticalBar();
   const oneLine = vbar ? ONE_LINE : null;
@@ -91,10 +95,10 @@ function MonthColumnHeaderImpl({
         styles.colHeader,
         { backgroundColor: palette.card, borderBottomColor: palette.accent },
       ]}>
-      <Text {...oneLine} style={[styles.colHeaderDay, { color: palette.muted }]}>
+      <Text {...oneLine} style={[styles.colHeaderDay, large && styles.large, { color: palette.muted }]}>
         {dayLabel}
       </Text>
-      {TABLE_COLUMNS.map((key, idx) => {
+      {columns.map(key => {
         const salah = isSalah(key);
         return (
           <Text
@@ -103,9 +107,10 @@ function MonthColumnHeaderImpl({
             style={[
               salah ? styles.colHeaderTime : styles.colHeaderTimeQuiet,
               gap,
+              large && styles.large,
               { color: salah ? palette.accent : palette.muted },
             ]}>
-            {colHeaders[idx]}
+            {colHeaders[(TABLE_COLUMNS as readonly DisplayPrayerKey[]).indexOf(key)]}
           </Text>
         );
       })}
@@ -122,6 +127,12 @@ type RowProps = {
   todayDay: number;
   /** Draw the Mālikī first-time ends under Fajr, ʿAṣr and Ishāʾ. */
   showDaruri?: boolean;
+  /** The columns drawn: all nine, or fewer where nine do not fit (the month under Today). */
+  columns?: readonly DisplayPrayerKey[];
+  /** A step larger, on a page wide enough. */
+  large?: boolean;
+  /** Fridays' ground, where the table is on a card and the card's colour would not show. */
+  fridayGround?: AppPalette['card'];
 };
 
 function MonthRowImpl({
@@ -130,6 +141,9 @@ function MonthRowImpl({
   isCurrentMonth,
   todayDay,
   showDaruri = false,
+  columns = TABLE_COLUMNS,
+  large = false,
+  fridayGround = palette.card,
 }: RowProps) {
   const clock = useClockFormatter();
   const vbar = useVerticalBar();
@@ -147,7 +161,7 @@ function MonthRowImpl({
         { height: monthRowHeight(showDaruri) },
         { borderBottomColor: palette.border },
         isToday && { backgroundColor: palette.accentBg },
-        isFriday && !isToday && { backgroundColor: palette.card },
+        isFriday && !isToday && { backgroundColor: fridayGround },
       ]}>
       {isToday && (
         <View
@@ -158,6 +172,7 @@ function MonthRowImpl({
         {...oneLine}
         style={[
           styles.cellDay,
+          large && styles.largeDay,
           {
             color: isToday
               ? palette.accent
@@ -169,7 +184,7 @@ function MonthRowImpl({
         ]}>
         {dayLabel}
       </Text>
-      {TABLE_COLUMNS.map((key: DisplayPrayerKey) => {
+      {columns.map((key: DisplayPrayerKey) => {
         const raw = item.timings[key];
         const timeStr = raw ? clock(raw) : '—';
         const salah = isSalah(key);
@@ -181,6 +196,7 @@ function MonthRowImpl({
             style={[
               salah ? styles.cellTimeSalah : styles.cellTime,
               gap,
+              large && styles.large,
               {
                 color: isToday
                   ? palette.accent
@@ -234,6 +250,8 @@ const styles = StyleSheet.create({
   // A gap the text keeps when it shrinks to fit: without it the narrow
   // table ran its times together (12:3814:56). Beside a vertical bar only.
   cellGap: { paddingHorizontal: 2 },
+  large: { fontSize: TYPE.footnote.fontSize, lineHeight: TYPE.footnote.lineHeight },
+  largeDay: { fontSize: TYPE.callout.fontSize, lineHeight: TYPE.callout.lineHeight },
   colHeader: {
     flexDirection: 'row',
     paddingHorizontal: SPACING.md,
