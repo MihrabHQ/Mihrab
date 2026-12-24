@@ -18,13 +18,12 @@ import { ayahsOnPage, keepOnPages } from './mushafRecite';
 import { AppVersionModule } from '../../native/AppVersion';
 import { hopFor, reciteDir, reciteModelPresent, setMeasuredCapability, storeCapability, storedBenchmark, storedCapability } from './reciteStore';
 import { createSession, type Permission, type ReciteEngine, type ReciteSession, type ReciteWhere } from './session';
+import { fromBase64 } from '../../sync/secureRandom';
 import { installReciteSession, reciteSession } from './sessionStore';
 
 function decode(b64: string, T: number): Float32Array {
-  const bin = globalThis.atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length / 4));
+  const bytes = fromBase64(b64);
+  return new Float32Array(bytes.buffer, 0, Math.min(T * 31, bytes.length >> 2));
 }
 
 /** Debug builds: each window's letters in the log (`adb logcat -s ReactNativeJS`). */

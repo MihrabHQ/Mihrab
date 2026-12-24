@@ -241,7 +241,7 @@ export function CardSpikeScreen() {
     if (!ready || ran.current) return;
     ran.current = true;
     (async () => {
-      await new Promise(r => setTimeout(r, 2500)); // images decoded, fonts in
+      await new Promise<void>(r => setTimeout(() => r(), 2500)); // images decoded, fonts in
       const shots: Record<string, { w: number; h: number; path: string } | string> = {};
       for (const [name, view] of refs.current) {
         if (!view) continue;

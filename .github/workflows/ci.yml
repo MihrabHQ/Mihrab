@@ -70,7 +70,7 @@ jobs:
         run: npm ci --no-audit
 
       - name: TypeScript typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Lint (errors)
         run: npm run lint:errors

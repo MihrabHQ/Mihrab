@@ -25,7 +25,7 @@ for (const [date, row] of Object.entries(table)) {
   if (range && (date < range[0] || date > range[1])) continue;
   const key = range ? date : date.slice(0, 7);
   if (!months.has(key)) months.set(key, PRAYERS.map(() => []));
-  PRAYERS.forEach((p, k) => {
+  PRAYERS.forEach((_p, k) => {
     let diff = minutes(clockIn(place.tz, ours[k])) - minutes(row[k + 1]);
     if (diff > 720) diff -= 1440;
     if (diff <= -720) diff += 1440;

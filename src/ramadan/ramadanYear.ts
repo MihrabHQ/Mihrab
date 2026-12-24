@@ -218,7 +218,7 @@ function yearAround(today: string, opts: RamadanOptions): RamadanYear | null {
 export function ramadanDayOfDate(
   date: string,
   opts: RamadanOptions,
-  today: string = date,
+  _today: string = date,
 ): number | null {
   const y = yearAround(date, opts);
   if (!y) return null;

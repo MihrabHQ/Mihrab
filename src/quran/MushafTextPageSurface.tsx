@@ -194,7 +194,7 @@ export function mushafPageColors(
  * on its side) the band is their ornament, and the room is the text's.
  */
 export function pageInset(
-  page: number,
+  _page: number,
   width: number,
   layout: MushafPageLayout | null,
 ): number {

@@ -155,14 +155,14 @@ const NOT_TOURED: Record<string, string> = {
 };
 
 class Catch extends React.Component<{ children: React.ReactNode; onError: (e: unknown) => void }, { failed: boolean }> {
-  state = { failed: false };
+  override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch(error: unknown) {
+  override componentDidCatch(error: unknown) {
     this.props.onError(error);
   }
-  render() {
+  override render() {
     return this.state.failed ? null : this.props.children;
   }
 }

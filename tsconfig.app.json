@@ -1,0 +1,11 @@
+{
+  // The app alone: what ships. No Jest and no Node types, so a test's or a
+  // script's global used in src/ is an error here (it is not there on a
+  // phone). The root configuration checks everything together.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "index.js", "App.tsx"],
+  "exclude": ["**/node_modules"]
+}

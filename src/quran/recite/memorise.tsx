@@ -148,7 +148,7 @@ export function useMemorise(surah: number) {
 
   // The reciter finished the āyah: the microphone opens on the next step.
   useEffect(() => {
-    if (!running || place?.step !== 'listen') return;
+    if (!running || place?.step !== 'listen') return undefined;
     if (playback.playing) played.current = true;
     else if (played.current && !playback.loading) {
       played.current = false;
@@ -156,6 +156,7 @@ export function useMemorise(surah: number) {
       const h = setTimeout(() => go(nextStep(place)), 300);
       return () => clearTimeout(h);
     }
+    return undefined;
   }, [running, place, playback.playing, playback.loading, go]);
 
   // A step heard to its end: clean moves on; a miss repeats once, then waits.
