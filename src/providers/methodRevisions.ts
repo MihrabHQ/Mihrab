@@ -33,5 +33,5 @@ export const METHOD_REVISION = {
   mjc: 1,
   iggo: 1,
   oman: 1,
-  tunisia: 5,
+  tunisia: 6,
 } as const;
