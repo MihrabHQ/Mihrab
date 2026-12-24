@@ -981,6 +981,8 @@
     "searching": "正在寻找..."
   },
   "alertCopy": {
+    "coverageEndsTitle": "打开 Mihrab 以继续接收礼拜提醒",
+    "coverageEndsBody": "您的设备只能预先保存有限数量的提醒。打开一次应用，即可设置后续提醒。",
     "atPrayer": "祈祷时间",
     "prePrayer": "{{count}} 分钟后开始",
     "iqamahIn": "{{count}} 分钟后伊卡麦",

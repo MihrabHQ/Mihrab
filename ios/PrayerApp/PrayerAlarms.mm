@@ -34,6 +34,11 @@ RCT_EXPORT_MODULE(PrayerAlarms)
   [self clear:resolve rejecter:reject];
 }
 
+- (void)saveAlertPlan:(NSString *)json resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  [self saveAlertPlan:json resolver:resolve rejecter:reject];
+}
+
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params
 {
   return std::make_shared<facebook::react::NativePrayerAlarmsSpecJSI>(params);

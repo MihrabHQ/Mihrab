@@ -981,6 +981,8 @@
     "searching": "Suche..."
   },
   "alertCopy": {
+    "coverageEndsTitle": "Mihrab öffnen, damit die Gebetshinweise weiterlaufen",
+    "coverageEndsBody": "Dein Gerät merkt sich nur eine begrenzte Zahl von Hinweisen im Voraus. Öffne die App einmal, dann werden die nächsten gesetzt.",
     "atPrayer": "Gebetszeit",
     "prePrayer": "Beginnt in {{count}} Min",
     "iqamahIn": "Iqama in {{count}} Min",

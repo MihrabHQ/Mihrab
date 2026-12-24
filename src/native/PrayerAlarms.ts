@@ -45,6 +45,8 @@ type PrayerAlarmsNative = {
   requestAccess(): Promise<AlarmAccess>;
   schedule(alarms: PrayerAlarm[]): Promise<number>;
   clear(): Promise<void>;
+  /** Absent on a binary older than the one that added it. */
+  saveAlertPlan?(json: string): Promise<void>;
 };
 
 const native: PrayerAlarmsNative | undefined =
@@ -107,5 +109,18 @@ export async function clearPrayerAlarms(): Promise<void> {
     await native.clear();
   } catch (e) {
     console.warn('PrayerAlarms.clear:', e);
+  }
+}
+
+/**
+ * Hand the native side the alerts made ahead, for it to register more of in
+ * the background (`notifications/alertPlan.ts`), or null to forget them.
+ * Never throws: without it the alerts already registered stand.
+ */
+export async function saveAlertPlan(plan: object | null): Promise<void> {
+  try {
+    await native?.saveAlertPlan?.(plan ? JSON.stringify(plan) : '');
+  } catch (e) {
+    console.warn('PrayerAlarms.saveAlertPlan:', e);
   }
 }

@@ -61,7 +61,7 @@ describe('what an alert carries', () => {
 
   it('is written into every prayer alert by the scheduler', () => {
     const scheduler = read('src/notifications/prayerNotifications.ts');
-    expect(scheduler).toContain('const coveredUntil = coveredUntilOf(audibleEvents);');
+    expect(scheduler).toContain('const coveredUntil = coveredUntilOf(audibleEvents.filter(registered));');
     expect(scheduler).toContain('...(coveredUntil ? { [COVERED_UNTIL_KEY]: coveredUntil } : {}),');
   });
 });

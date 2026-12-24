@@ -22,3 +22,19 @@
  */
 export { default } from './notifee';
 export * from './notifee';
+
+import validateNotification from './notifee/validators/validateNotification';
+import validateTrigger from './notifee/validators/validateTrigger';
+import type { Notification, Trigger } from './notifee';
+
+/**
+ * An alert as `createTriggerNotification` hands it to the native engine,
+ * without handing it over: for alerts kept to be posted later
+ * (notifications/alertPlan.ts).
+ */
+export function asPosted(
+  notification: Notification,
+  trigger: Trigger,
+): { notification: object; trigger: object } {
+  return { notification: validateNotification(notification), trigger: validateTrigger(trigger) };
+}

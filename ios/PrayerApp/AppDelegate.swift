@@ -326,9 +326,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
 
   func sceneDidEnterBackground(_ scene: UIScene) {
-    // Queue the next Live Activity refresh as we background, so iOS has a
-    // pending task to run while suspended (no-op when no activity is
-    // running). This was `applicationDidEnterBackground`, which a
+    // Queue the next background refresh as we background (the Live
+    // Activity's and the prayer alerts'), so iOS has a pending task to run
+    // while suspended (no-op with neither). This was `applicationDidEnterBackground`, which a
     // scene-based app never receives.
     LiveActivityRefresher.scheduleRefresh()
   }

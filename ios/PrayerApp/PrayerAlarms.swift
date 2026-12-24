@@ -48,6 +48,18 @@ import SwiftUI
 class PrayerAlarms: NSObject {
   @objc static func requiresMainQueueSetup() -> Bool { false }
 
+  /// The alerts made ahead (AlertPlan.swift). Here because it is the same
+  /// subject to JavaScript, the iPhone's prayer alerts; no AlarmKit in it.
+  @objc(saveAlertPlan:resolver:rejecter:)
+  func saveAlertPlan(
+    _ json: String,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    AlertPlan.save(json)
+    resolve(nil)
+  }
+
   /// Whether this build and this OS can schedule alarms at all.
   @objc(isAvailable:rejecter:)
   func isAvailable(

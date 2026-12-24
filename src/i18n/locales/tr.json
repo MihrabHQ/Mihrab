@@ -981,6 +981,8 @@
     "searching": "Arama…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Namaz bildirimlerinin sürmesi için Mihrab'ı açın",
+    "coverageEndsBody": "Cihazınız ileriye dönük yalnızca sınırlı sayıda bildirim tutar. Uygulamayı bir kez açın, sonrakiler ayarlanır.",
     "atPrayer": "Namaz vakti",
     "prePrayer": "{{count}} dk. içinde başlıyor",
     "iqamahIn": "Kamete {{count}} dk",

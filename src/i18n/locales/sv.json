@@ -981,6 +981,8 @@
     "searching": "Söker…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Öppna Mihrab för att behålla dina böneaviseringar",
+    "coverageEndsBody": "Enheten rymmer bara ett visst antal aviseringar i förväg. Öppna appen en gång så läggs de nästa in.",
     "atPrayer": "Bönetid",
     "prePrayer": "Börjar om {{count}} min",
     "iqamahIn": "Iqamah om {{count}} min",

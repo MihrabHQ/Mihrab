@@ -982,6 +982,8 @@
     "searching": "Búsqueda…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Abre Mihrab para mantener tus avisos de oración",
+    "coverageEndsBody": "Tu dispositivo solo guarda un número limitado de avisos por adelantado. Abre la app una vez y se programan los siguientes.",
     "atPrayer": "tiempo de oración",
     "prePrayer": "Comienza en {{count}} minutos",
     "iqamahIn": "Iqama en {{count}} min",

@@ -150,6 +150,9 @@
 		FA22B0071AD0000000000014 /* MushafFont.mm in Sources */ = {isa = PBXBuildFile; fileRef = FA22B0071AD0000000000012 /* MushafFont.mm */; };
 		FABE63D27A73A0AE708840DB /* LiveActivityV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740F53BC32BAAD6E2D7AC76D /* LiveActivityV1.swift */; };
 		FC36F1E91AF5B74243B9D9A7 /* WallClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8E4C81A93DFA1C5C47E89E /* WallClock.swift */; };
+		355D9D4987A45810861A3929 /* AlertPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBCFD985D0AB568385FA6EAD /* AlertPlan.swift */; };
+		0BE7A630C3455F5D99C9E581 /* AlertPlan.mm in Sources */ = {isa = PBXBuildFile; fileRef = 126728A3944653EBA1F77ED7 /* AlertPlan.mm */; };
+		29016BEDB6585DC9847044D9 /* AlertPlanChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF9662FE29051168134D0A8 /* AlertPlanChoice.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -353,6 +356,9 @@
 		FA22B0071AD0000000000011 /* MushafFont.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MushafFont.swift; path = PrayerApp/MushafFont.swift; sourceTree = "<group>"; };
 		FA22B0071AD0000000000012 /* MushafFont.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MushafFont.mm; path = PrayerApp/MushafFont.mm; sourceTree = "<group>"; };
 		FF612DC5FB291B9813A7FC5F /* MihrabKeepAwake.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabKeepAwake.mm; path = PrayerApp/MihrabKeepAwake.mm; sourceTree = "<group>"; };
+		DBCFD985D0AB568385FA6EAD /* AlertPlan.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AlertPlan.swift; path = PrayerApp/AlertPlan.swift; sourceTree = "<group>"; };
+		126728A3944653EBA1F77ED7 /* AlertPlan.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = AlertPlan.mm; path = PrayerApp/AlertPlan.mm; sourceTree = "<group>"; };
+		ACF9662FE29051168134D0A8 /* AlertPlanChoice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AlertPlanChoice.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -477,6 +483,8 @@
 				13C068400FE8DA49D224D1D2 /* MihrabRotationCover.swift */,
 				3724683D47039D24908609B2 /* MihrabRotationCover.mm */,
 				9A651B99721F579DACF85F03 /* PrayerAlarms.swift */,
+				126728A3944653EBA1F77ED7 /* AlertPlan.mm */,
+				DBCFD985D0AB568385FA6EAD /* AlertPlan.swift */,
 				70749AEAE86BFDCC88842505 /* PrayerAlarms.mm */,
 				CE7D0E2116402CF3BC73A498 /* MihrabLaunchSnapshot.swift */,
 				6AD1D8EB060C0094B4668B9A /* MihrabLaunchSnapshot.mm */,
@@ -512,6 +520,7 @@
 			children = (
 				96544E1D56A76E31598DEF4D /* WidgetContract.generated.swift */,
 				6E8E4C81A93DFA1C5C47E89E /* WallClock.swift */,
+				ACF9662FE29051168134D0A8 /* AlertPlanChoice.swift */,
 				6BDC072298C265946EC98634 /* WidgetPayloadV1.swift */,
 				740F53BC32BAAD6E2D7AC76D /* LiveActivityV1.swift */,
 				2271776D742EACAA08FEDCAC /* TilawahCard.swift */,
@@ -913,6 +922,9 @@
 				CD071F0287B88D4CD0A3477F /* WidgetPayloadV1.swift in Sources */,
 				FABE63D27A73A0AE708840DB /* LiveActivityV1.swift in Sources */,
 				C91FF31C28F220A6A5556B3E /* PrayerAlarms.swift in Sources */,
+				29016BEDB6585DC9847044D9 /* AlertPlanChoice.swift in Sources */,
+				0BE7A630C3455F5D99C9E581 /* AlertPlan.mm in Sources */,
+				355D9D4987A45810861A3929 /* AlertPlan.swift in Sources */,
 				021434408468B96D4F4664A6 /* PrayerAlarms.mm in Sources */,
 				B379360A69172FCA74343651 /* PrayerAlarmMetadata.swift in Sources */,
 				4C2D89A89BCFB5AA86162950 /* MihrabLaunchSnapshot.swift in Sources */,

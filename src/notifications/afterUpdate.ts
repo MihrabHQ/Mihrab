@@ -28,6 +28,7 @@ import { applyOffsets } from '../settings/prayerOffsets';
 import { applyImsakRule } from '../providers/imsak';
 import { rescheduleRamadanAlerts } from './ramadanAlerts';
 import { loadSettings } from '../settings/storage';
+import type { PrayerAppSettings } from '../settings/types';
 import { resolveAppPalette } from '../theme/appPalette';
 import { activeClock } from '../utils/activeClock';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
@@ -59,24 +60,23 @@ export function installedBuildStamp(): string | null {
   return `${name ?? '?'}+${build ?? '?'}`;
 }
 
+/** The days the alerts are written from, as this phone holds them, and the settings they were read under. */
+export type AlertWindow = {
+  settings: PrayerAppSettings;
+  /** From today on, as the alerts take them: the rows that are on, the second times where they alert. */
+  alertWeek: TimingsMap[];
+  /** The same days with every row, for where a prayer ends. */
+  windowWeek: TimingsMap[];
+  yesterday?: TimingsMap;
+};
+
 /**
- * Write the prayer alerts from what the phone holds, as Today would: the
- * cached window (or the provider's answer computed on the phone), the
- * user's offsets, the night times, the rows they have on, and the Mālikī
- * second times when those alert. False when there is nothing to write
- * from — no location yet.
+ * The cached window (or the provider's answer computed on the phone) with
+ * the user's offsets, the night times, the rows they have on, and the
+ * Mālikī second times when those alert. Null when there is nothing to read
+ * from: no location yet.
  */
-export async function resyncPrayerAlertsFromStorage(
-  now: Date = new Date(),
-  /**
-   * `prayerSyncsAsked()` when the work began. Today may write the schedule
-   * while this one is built from storage; its write is from the live
-   * location and the fetched days, and this one, later in the chain, would
-   * replace it. Then this build's code has already written the alerts, and
-   * this one stands down.
-   */
-  asked: number = prayerSyncsAsked(),
-): Promise<boolean> {
+export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | null> {
   const settings = await loadSettings();
   const coords = resolveCoordsFromSettings(settings);
   if (
@@ -85,7 +85,7 @@ export async function resyncPrayerAlertsFromStorage(
     !Number.isFinite(coords.longitude) ||
     (coords.latitude === 0 && coords.longitude === 0)
   ) {
-    return false;
+    return null;
   }
   const { yesterday: rawYesterday, days: raw } = await rawWindowWithYesterday(
     {
@@ -102,7 +102,7 @@ export async function resyncPrayerAlertsFromStorage(
     },
     now,
   );
-  if (raw.length === 0) return false;
+  if (raw.length === 0) return null;
   // Unfiltered: Fajr ends at sunrise whether or not its row is shown.
   // Ishrāq, where it is on — before the filter, as it follows Sunrise
   // whether or not Sunrise is shown (`prayer/ishraqTime.ts`).
@@ -165,6 +165,30 @@ export async function resyncPrayerAlertsFromStorage(
         )[0]
       : shown;
   }
+  return { settings, alertWeek, windowWeek, yesterday };
+}
+
+/**
+ * Write the prayer alerts from what the phone holds, as Today would: the
+ * cached window (or the provider's answer computed on the phone), the
+ * user's offsets, the night times, the rows they have on, and the Mālikī
+ * second times when those alert. False when there is nothing to write
+ * from — no location yet.
+ */
+export async function resyncPrayerAlertsFromStorage(
+  now: Date = new Date(),
+  /**
+   * `prayerSyncsAsked()` when the work began. Today may write the schedule
+   * while this one is built from storage; its write is from the live
+   * location and the fetched days, and this one, later in the chain, would
+   * replace it. Then this build's code has already written the alerts, and
+   * this one stands down.
+   */
+  asked: number = prayerSyncsAsked(),
+): Promise<boolean> {
+  const stored = await alertWindowFromStorage(now);
+  if (!stored) return false;
+  const { settings, alertWeek, windowWeek, yesterday } = stored;
   let accentColor: string | undefined;
   try {
     const palette = resolveAppPalette({

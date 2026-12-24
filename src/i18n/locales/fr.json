@@ -982,6 +982,8 @@
     "searching": "Recherche…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Ouvrez Mihrab pour garder vos alertes de prière",
+    "coverageEndsBody": "Votre appareil ne garde qu’un nombre limité d’alertes à l’avance. Ouvrez l’app une fois et les suivantes sont programmées.",
     "atPrayer": "Heure de prière",
     "prePrayer": "Commence dans {{count}} minutes",
     "iqamahIn": "Iqama dans {{count}} min",

@@ -28,6 +28,12 @@ if [[ "$which" == all || "$which" == swift ]]; then
     ios/PrayerApp/ReciteFbank.swift \
     contract-tests/swift-recite/main.swift
   "$out/recite-fbank-test" __tests__/fixtures/recite/fbank.json
+  # Which of the alerts made ahead an iPhone registers now, against the same
+  # cases as src/notifications/alertPlan.ts.
+  swiftc -O -o "$out/alert-plan-test" \
+    ios/Contract/AlertPlanChoice.swift \
+    contract-tests/swift-alert-plan/main.swift
+  "$out/alert-plan-test" contract-tests/alert-plan.json
 fi
 
 if [[ "$which" == all || "$which" == kotlin ]]; then

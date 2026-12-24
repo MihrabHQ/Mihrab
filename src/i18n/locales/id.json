@@ -981,6 +981,8 @@
     "searching": "Mencari…"
   },
   "alertCopy": {
+    "coverageEndsTitle": "Buka Mihrab agar pengingat salat tetap berjalan",
+    "coverageEndsBody": "Perangkat Anda hanya menyimpan sejumlah terbatas pengingat ke depan. Buka aplikasi sekali dan pengingat berikutnya akan diatur.",
     "atPrayer": "Waktunya sholat",
     "prePrayer": "Dimulai dalam {{count}} menit",
     "iqamahIn": "Iqamah dalam {{count}} menit",
