@@ -34,7 +34,13 @@ module.exports = {
     '/notifee_fork/',
     '/__tests__/fixtures/',
   ],
-  modulePathIgnorePatterns: ['/notifee_fork/'],
+  // Build output too, as in metro.config.js and .watchmanconfig.
+  modulePathIgnorePatterns: [
+    '/notifee_fork/',
+    '<rootDir>/ios/(build|Pods)/',
+    '<rootDir>/android/(.*/)?(build|\\.cxx|\\.gradle)/',
+    '<rootDir>/desktop/(build|dist)/',
+  ],
   // The typed contracts of the native modules are "not there" in a test,
   // and the wrappers fall back to `NativeModules.X` — jest/nativeSpecStandIn.js.
   // (With the preset's own mappings: a key here replaces the preset's, it

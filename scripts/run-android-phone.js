@@ -72,6 +72,11 @@ function main() {
   }
 
   const passthrough = process.argv.slice(2);
+  // Only the processor this phone has: the default builds four, and three
+  // of them are compiled for nothing.
+  if (!passthrough.some(a => a.startsWith('--active-arch-only') || a.includes('reactNativeArchitectures'))) {
+    passthrough.push('--active-arch-only');
+  }
   const hasMode = passthrough.some(
     a => a === '--mode' || a.startsWith('--mode='),
   );
