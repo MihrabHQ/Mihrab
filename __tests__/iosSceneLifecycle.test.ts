@@ -92,7 +92,7 @@ describe('iOS scene life cycle', () => {
     // The link that later opens the app is not that engine's launch link:
     // it is handed over when the first screen is up.
     expect(code).toMatch(/let engineWasRunning = app\.reactNativeFactory\?\.rootViewFactory\.hasEngine == true/);
-    expect(code).toMatch(/RCTContentDidAppearNotification[\s\S]{0,260}RCTLinkingManager\.scene\(scene, openURLContexts: contexts\)/);
+    expect(code).toMatch(/RCTContentDidAppearNotification[\s\S]{0,260}self\?\.deliver\(contexts\)/);
     // And the entry of the JavaScript listens before any screen.
     const index = readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
     expect(index).toMatch(/startBackgroundMoveListener\(\)/);
@@ -103,14 +103,16 @@ describe('iOS scene life cycle', () => {
     expect(code).toMatch(/launchOptions\[\.url\]/);
   });
 
-  it('hands a link that arrives while running to RCTLinkingManager', () => {
+  it('hands a link that arrives while running to the Linking module', () => {
     expect(code).toMatch(/func scene\(_ scene: UIScene, openURLContexts/);
     // By the scene's door. From React Native 0.88 the app delegate's
     // (`RCTLinkingManager.application(_:open:options:)`) answers NO and does
     // nothing in an app with a scene delegate: called from here, as it was,
-    // every link that found the app running was dropped.
-    expect(code).toMatch(/RCTLinkingManager\.scene\(scene, openURLContexts: URLContexts\)/);
-    expect(code).toMatch(/RCTLinkingManager\.scene\(scene, openURLContexts: connectionOptions\.urlContexts\)/);
+    // every link that found the app running was dropped. Since the security
+    // review the link is vetted first and posted as that door posts it
+    // (`linkGuardIos.test.ts`), from both places a running app is handed one.
+    expect(code).toMatch(/func scene\(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>\) \{\s+deliver\(URLContexts\)/);
+    expect(code).toMatch(/deliver\(connectionOptions\.urlContexts\)/);
     expect(code).not.toMatch(/RCTLinkingManager\.application\(/);
     // …and the library still has that door, and still shuts the other.
     const rn = readFileSync(
