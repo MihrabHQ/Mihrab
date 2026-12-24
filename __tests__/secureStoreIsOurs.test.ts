@@ -106,9 +106,15 @@ describe('iOS', () => {
     expect(write).not.toContain('SecItemDelete');
     expect(write).toMatch(/OSStatus status = SecItemUpdate\([\s\S]*?if \(status == errSecItemNotFound\) \{[\s\S]*?status = SecItemAdd\(/);
     // An item written with no service is not found by a query naming one.
-    for (const attribute of ['kSecAttrService', 'kSecAttrAccessGroup', 'kSecAttrAccessible', 'kSecAttrSynchronizable']) {
+    for (const attribute of ['kSecAttrService', 'kSecAttrAccessGroup', 'kSecAttrSynchronizable']) {
       expect(m).not.toContain(attribute);
     }
+    // Accessibility is the one attribute set (the sync keys are this device
+    // only, `secureStoreDeviceOnlyIos.test.ts`), and only on what is written:
+    // never in a query, where it would hide the items an older build stored.
+    const queries = [...m.matchAll(/NSDictionary \*query = @\{[\s\S]*?\};/g)].map(q => q[0]);
+    expect(queries).toHaveLength(3);
+    for (const q of queries) expect(q).not.toContain('kSecAttrAccessible');
   });
 
   it('tells a failed read from an absent key', () => {

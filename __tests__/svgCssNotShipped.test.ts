@@ -18,7 +18,7 @@ const root = path.join(__dirname, '..');
 
 function sources(dir: string, out: string[] = []): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === 'node_modules' || e.name === 'build' || e.name === 'dist') continue;
+    if (e.name === 'node_modules' || e.name === 'build' || e.name === 'dist' || e.name === 'tmp') continue; // tmp/ is git-ignored build output
     const p = path.join(dir, e.name);
     if (e.isDirectory()) sources(p, out);
     else if (/\.(tsx?|jsx?|mjs|cjs)$/.test(e.name)) out.push(p);
