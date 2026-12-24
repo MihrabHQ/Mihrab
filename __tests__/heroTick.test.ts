@@ -1,43 +1,35 @@
 import { heroTickDelay } from '../src/screens/home/heroTick';
 import { _resetClockJumpsForTests, noteClockTick, onClockJump } from '../src/utils/clockJumps';
 
-const UNDER = 5 * 60;
 // A prayer on the minute, and a moment some way before it.
 const target = Date.UTC(2026, 10, 10, 13, 15, 0);
 
 describe('heroTickDelay', () => {
-  it('ticks on the clock’s seconds on the full page', () => {
-    expect(heroTickDelay(target - 3_600_000 + 250, target, null)).toBe(750);
-    expect(heroTickDelay(target - 10_000, target, null)).toBe(1000);
-  });
-
-  it('ticks when Minimal’s minute changes, outside the last five minutes', () => {
+  it('ticks when the minute shown changes', () => {
     // 44m 30.25s left: the figures read 44m until 44m 0s left.
     const now = target - (44 * 60_000 + 30_250);
-    const d = heroTickDelay(now, target, UNDER);
+    const d = heroTickDelay(now, target);
     expect(d).toBeGreaterThanOrEqual(30_250);
     expect(d).toBeLessThan(30_300);
     // Landed there, the minute shown is the next one…
     expect(Math.floor((target - (now + d)) / 60_000)).toBe(43);
     // …and the next tick is a whole minute on.
-    expect(heroTickDelay(now + d, target, UNDER)).toBeGreaterThan(59_000);
+    expect(heroTickDelay(now + d, target)).toBeGreaterThan(59_000);
   });
 
-  it('lands on the five minutes’ mark and ticks on the seconds from there', () => {
-    const now = target - (6 * 60_000 + 10_000);
-    const d = heroTickDelay(now, target, UNDER);
-    const at = now + d;
-    expect(Math.floor((target - at) / 60_000)).toBe(5);
-    const d2 = heroTickDelay(at, target, UNDER);
-    const at2 = at + d2;
-    // The mark itself: 5m 0s left, a hair past it — under five minutes.
-    expect((target - at2) / 1000).toBeLessThan(UNDER);
-    expect(heroTickDelay(at2, target, UNDER)).toBeLessThanOrEqual(1000);
-    expect(heroTickDelay(target - 90_000, target, UNDER)).toBeLessThanOrEqual(1000);
+  it('on the mark itself, moves on at once: the figure is true for that instant alone', () => {
+    const now = target - 53 * 60_000;
+    const d = heroTickDelay(now, target);
+    expect(d).toBeLessThan(50);
+    expect(Math.floor((target - (now + d)) / 60_000)).toBe(52);
+  });
+
+  it('ticks at the prayer itself', () => {
+    expect(heroTickDelay(target - 12_000, target)).toBe(12_005);
   });
 
   it('ticks on the seconds past the target, while the next prayer is put up', () => {
-    expect(heroTickDelay(target + 400, target, UNDER)).toBe(600);
+    expect(heroTickDelay(target + 400, target)).toBe(600);
   });
 });
 

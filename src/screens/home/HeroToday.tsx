@@ -36,6 +36,7 @@ import {
 } from '../../boot/launchWarp';
 import { crossfadeScreen, setLaunchHeroState } from '../../native/LaunchSnapshot';
 import { useHeroClock } from './useHeroClock';
+import { HeroFigures } from './HeroFigures';
 import { dayRailOf, intervalRail } from './heroRail';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
@@ -45,7 +46,7 @@ import {
   tabularNumeralStyle,
 } from '../../theme/textScale';
 import type { TimingsMap } from '../../types/prayer';
-import { countdownPieces, wallClockDate } from '../../utils/prayerTimes';
+import { wallClockDate } from '../../utils/prayerTimes';
 import { isRtlLanguage } from '../../i18n/layoutDirection';
 import { HeroSky, type SkyRun } from './HeroSky';
 import { trackFrame, trackWindow } from './trackModel';
@@ -106,6 +107,8 @@ const MINIMAL_CAPTION_UP = 0.014;
 const MINIMAL_CAPTION_SPAN = 0.012;
 /** Minimal: the seconds appear this close to the prayer — the last five minutes. */
 const MINIMAL_SECONDS_UNDER = 5 * 60;
+/** The full page: inside the last hour. */
+const FULL_SECONDS_UNDER = 60 * 60;
 /** How far under Minimal's top row (the heart, the cog) the sun and the moon stay, dp: `skyScene`. */
 const MINIMAL_SKY_HEADROOM = 56;
 /** The wide page's panel: the same, under the Qibla chip in its corner. */
@@ -115,8 +118,6 @@ const UNIT_EM = 0.4;
 const SECONDS_UNIT_EM = 0.7;
 /** The dashboard card's sky band, dp: the room a desktop has to spare. */
 const HERO_SCENE_EXPANDED = 96;
-/** The hair space (U+200A) between a figure and its unit letter. */
-const UNIT_HAIR = '\u200A';
 
 /** A system face's ascender, in ems — only until the real one is measured. */
 const HERO_ASCENT_EM = 0.93;
@@ -510,11 +511,11 @@ export const HeroToday = memo(function HeroToday({
   // tear the clock down and set it up again.
   const resumeWanted = useRef(launchRunWanted && !reduceMotion && !posed);
   useKeepLatest(resumeWanted, launchRunWanted && !reduceMotion && !posed);
-  // The clock: on the seconds, or on Minimal's minute (useHeroClock.ts).
+  // The clock: on the minute (useHeroClock.ts). The seconds, while they are
+  // on show, are the figures' own (HeroFigures.tsx).
   const liveNow = useHeroClock({
     running: active && !posed,
     targetMs: target.at.getTime(),
-    secondsUnder: minimal ? MINIMAL_SECONDS_UNDER : null,
     shown,
     resumeWanted,
   });
@@ -792,10 +793,6 @@ export const HeroToday = memo(function HeroToday({
     [t],
   );
   const shownRemaining = warp ? warpRemaining(warp, remainingSeconds, warpE) : remainingSeconds;
-  const pieces = countdownPieces(shownRemaining, units);
-  // Latin units are a clock run, read left to right whatever the app's
-  // language; a language's own letters ("س") are read in its direction.
-  const unitLang = /^[a-z]*$/i.test(units.hour) ? 'en-US' : undefined;
 
   /**
    * The sky, from the CLOCK — not from the target. Someone aiming the
@@ -988,10 +985,8 @@ export const HeroToday = memo(function HeroToday({
   const countdownSize = minimal ? MINIMAL_COUNTDOWN_SIZE : HERO_COUNTDOWN_SIZE[tier];
   const secondsSize = minimal ? MINIMAL_SECONDS_SIZE : HERO_SECONDS_SIZE[tier];
   const bigSize = expanded ? styles.heroCountdownExpanded.fontSize : countdownSize;
-  // Precision follows the distance (see the line below): the seconds are
-  // kept inside the last hour on the full page, and under Minimal only
-  // inside the last minutes, where the page quickens as the prayer comes.
-  const showSeconds = minimal ? shownRemaining < MINIMAL_SECONDS_UNDER : pieces.h === 0;
+  // The seconds show this close in (HeroFigures.tsx).
+  const secondsUnder = minimal ? MINIMAL_SECONDS_UNDER : FULL_SECONDS_UNDER;
   const atShift = Math.max(
     0,
     countdownBase != null && atBase != null
@@ -1304,72 +1299,24 @@ export const HeroToday = memo(function HeroToday({
       */}
       <UnderBarFade>
       <View style={[styles.heroCountdownRow, minimal && styles.heroCountdownRowMinimal]}>
-        <Text
-          style={[
-            styles.heroCountdownLine,
-            minimal && styles.heroCountdownLineMinimal,
-            tabularNumeralStyle,
-            // Right to left only when the units are the language's own
-            // letters. Urdu's are Latin ("h", "m"), and a right-to-left
-            // paragraph of separate spans set "2h 52m" as "h 52m 2" on
-            // iOS — the hours' unit on the minutes. A Latin clock run
-            // reads left to right (`unitLang`).
-            { writingDirection: rtl && !unitLang ? 'rtl' : 'ltr' },
-          ]}
-          numberOfLines={1}
-          maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
-          accessibilityLanguage={unitLang}
-          onTextLayout={onCountdownLine}>
-          {/* THE FIGURES CARRY THE LINE; THE UNITS ONLY CONFIRM. The unit
-              letters used to be set in the digits' own size and ink, and
-              "5h 49m" read as five marks of equal weight. Each unit is now
-              a span of its own — under half the size, in the muted ink, on
-              the same baseline — so the eye reads "5 49" and the letters
-              only say which is which, as a clock's small caps do. */}
-          <Text
-            style={[
-              styles.heroCountdown,
-              { fontSize: countdownSize },
-              minimal && styles.heroCountdownMinimal,
-              expanded && styles.heroCountdownExpanded,
-              { color: digitInk },
-            ]}>
-            {/* A hair of space before each unit: the figures are tracked
-                tight (−1.5), which pulls the letter under the last digit's
-                overhang — a "4" and an "h" touched. The hair space is the
-                figures' own size, a tenth of an em, and unlike a margin it
-                survives inside one line of nested text. */}
-            {pieces.hours ? (
-              <>
-                {pieces.h}
-                {UNIT_HAIR}
-                <Text style={unitStyle}>{units.hour}</Text>
-                {' '}
-              </>
-            ) : null}
-            {pieces.m}
-            {UNIT_HAIR}
-            <Text style={unitStyle}>{units.minute}</Text>
-          </Text>
-          {/* The seconds come and go with the distance: on the full page
-              inside the last hour, under Minimal inside the last minutes
-              (`showSeconds`) — three units ticking at once never looked
-              still, and a second only means something close in. */}
-          {showSeconds ? (
-            <Text
-              style={[
-                styles.heroSeconds,
-                { fontSize: secondsSize },
-                expanded && styles.heroSecondsExpanded,
-                { color: ink.muted },
-              ]}>
-              {' '}
-              {pieces.s}
-              {UNIT_HAIR}
-              <Text style={secondsUnitStyle}>{units.second}</Text>
-            </Text>
-          ) : null}
-        </Text>
+        <HeroFigures
+          running={active && !posed && !launchRun}
+          remaining={shownRemaining}
+          targetMs={target.at.getTime()}
+          secondsUnder={secondsUnder}
+          shown={shown}
+          units={units}
+          rtl={rtl}
+          minimal={minimal}
+          expanded={expanded}
+          countdownSize={countdownSize}
+          secondsSize={secondsSize}
+          ink={digitInk}
+          mutedInk={ink.muted}
+          unitStyle={unitStyle}
+          secondsUnitStyle={secondsUnitStyle}
+          onTextLayout={onCountdownLine}
+        />
         {minimal ? null : (
           <Text
             style={[
