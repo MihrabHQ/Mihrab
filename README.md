@@ -269,6 +269,8 @@ npm run e2e         # Maestro end-to-end flows (needs a running emulator/simulat
 Mihrab is part of the **[MihrabHQ](https://github.com/MihrabHQ)** open-source ecosystem:
 
 - **[mihrab-methods](https://github.com/MihrabHQ/mihrab-methods)** — Standalone, certified prayer-time calculation library in **TypeScript, Python, Swift, Kotlin, and Dart**, plus a free HTTP API. Use it in your own apps and websites.
+- **[mihrab-cli](https://github.com/MihrabHQ/mihrab-cli)** — Offline-first prayer times (Salah/Namaz), Qibla, Hijri & Ramadan CLI, status-bar widget (Waybar, Polybar, tmux, Starship), and self-hosted Docker / homelab server with Home Assistant MQTT & Add-on, Nextcloud CalDAV & Talk, iCalendar, RSS, Prometheus, and Quran OpenSubsonic streaming.
+- **[mihrab-nextcloud](https://github.com/MihrabHQ/mihrab-nextcloud)** — Prayer times on the Nextcloud dashboard and Quran recitations in Subsonic music players, powered by `mihrab-cli`.
 - **[MihrabHQ.github.io](https://github.com/MihrabHQ/MihrabHQ.github.io)** — Mihrab Web, rebuilt from each release.
 - **[packages](https://github.com/MihrabHQ/packages)** · **[homebrew-tap](https://github.com/MihrabHQ/homebrew-tap)** · **[scoop-bucket](https://github.com/MihrabHQ/scoop-bucket)** — Signed Linux repositories, macOS Homebrew cask, and Windows Scoop bucket.
 
