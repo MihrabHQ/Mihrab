@@ -21,6 +21,22 @@
 @interface MihrabSecureStore : NSObject <NativeMihrabSecureStoreSpec>
 @end
 
+/// The keys that never leave this device: the same three the Android and
+/// desktop stores refuse to keep unencrypted (SecureStoreModule.kt,
+/// desktop/electron/services.js).
+static NSSet<NSString *> *MihrabDeviceOnlyKeys(void) {
+  static NSSet<NSString *> *keys;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    keys = [NSSet setWithArray:@[
+      @"prayerapp.sync.secret.v1",
+      @"prayerapp.sync.peers.v1",
+      @"prayerapp.sync.removed.v1",
+    ]];
+  });
+  return keys;
+}
+
 @implementation MihrabSecureStore
 
 RCT_EXPORT_MODULE(MihrabSecureStore)
@@ -61,14 +77,28 @@ static void rejectWith(RCTPromiseRejectBlock reject, NSString *message, OSStatus
     (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
     (__bridge id)kSecAttrAccount : key,
   };
-  NSDictionary *change = @{ (__bridge id)kSecValueData : data };
+  NSMutableDictionary *change = [@{ (__bridge id)kSecValueData : data } mutableCopy];
+  // This device's sync identity, and who it trusts, stay on this device.
+  // An item with no accessibility of its own is "when unlocked", which
+  // goes into an encrypted backup and comes back on another phone: two
+  // devices would then be one to their peers (security review, Dec 2026).
+  // Android's store has never been in a backup, and a phone set up from
+  // another gets a new identity there too. Set on the update as well, so
+  // an item an older build added is moved over at its next write. The
+  // records kept here (the journal, the place) are NOT device-only: they
+  // are what a backup is for.
+  NSDictionary *deviceOnly = [MihrabDeviceOnlyKeys() containsObject:key]
+    ? @{ (__bridge id)kSecAttrAccessible : (__bridge id)kSecAttrAccessibleWhenUnlockedThisDeviceOnly }
+    : @{};
+  [change addEntriesFromDictionary:deviceOnly];
   OSStatus status = SecItemUpdate((__bridge CFDictionaryRef)query, (__bridge CFDictionaryRef)change);
   if (status == errSecItemNotFound) {
-    NSDictionary *item = @{
+    NSMutableDictionary *item = [@{
       (__bridge id)kSecClass : (__bridge id)kSecClassGenericPassword,
       (__bridge id)kSecAttrAccount : key,
       (__bridge id)kSecValueData : data,
-    };
+    } mutableCopy];
+    [item addEntriesFromDictionary:deviceOnly];
     status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
   }
   if (status == errSecSuccess) {
