@@ -46,7 +46,7 @@
     "react": "19.3.0",
     "react-i18next": "^17.0.2",
     "react-native": "0.88.1",
-    "react-native-blob-util": "^0.24.10",
+    "react-native-blob-util": "^0.24.13",
     "react-native-gesture-handler": "^2.33.0",
     "react-native-mmkv": "^3.3.3",
     "react-native-safe-area-context": "^5.10.1",
@@ -81,6 +81,11 @@
     "react-test-renderer": "19.3.0",
     "sharp": "^0.34.5",
     "typescript": "^5.8.3"
+  },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
   },
   "engines": {
     "node": ">= 22.11.0"

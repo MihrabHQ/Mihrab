@@ -1352,7 +1352,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-blob-util (0.24.10):
+  - react-native-blob-util (0.24.13):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2465,7 +2465,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: 50c4d7a1ff3f18413cbaf897c8b5ce46baa491b3
   React-microtasksnativemodule: 0207d6133274a7cbfc3d0dae326e3055c8cfcf9e
   React-mutationobservernativemodule: b97a67c29f724d18a92379e7390f24350acb433a
-  react-native-blob-util: 6ef95aac342d9bae7e51cb0dbf430f925eef17d1
+  react-native-blob-util: 856a7b6dc3b03c7dab6d6b7d1b6dccae3c9c05c9
   react-native-keep-awake: 50ada2d42af3fb8229652ced8eddabb774f0d70d
   react-native-mmkv: ec4d4e5d4f08c8dcd3fd69e92733bb6b248fc3f1
   react-native-netinfo: 687391ecedb199c6d67fbc46c87cbae3277de967
