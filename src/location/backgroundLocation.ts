@@ -122,7 +122,7 @@ export async function turnOnBackgroundLocation(): Promise<
     // told now, not after the journey.
     if (!(await probeBackgroundPosition())) return 'declined';
     await AsyncStorage.setItem(WISH_KEY, '1').catch(() => {});
-    if (await setBackgroundLocationEnabled(true)) return 'on';
+    if (await enableWithPlace()) return 'on';
     await turnOffBackgroundLocation();
     return 'declined';
   }
@@ -130,7 +130,7 @@ export async function turnOnBackgroundLocation(): Promise<
     // iOS asks once ("Change to Always Allow"); after that only the
     // Settings app changes the answer, and this reports what it is.
     await AsyncStorage.setItem(WISH_KEY, '1').catch(() => {});
-    if ((await requestAlwaysLocation()) && (await setBackgroundLocationEnabled(true)))
+    if ((await requestAlwaysLocation()) && (await enableWithPlace()))
       return 'on';
     await turnOffBackgroundLocation();
     return 'declined';
@@ -160,9 +160,27 @@ export async function turnOnBackgroundLocation(): Promise<
       return 'declined';
     }
   }
-  if (await setBackgroundLocationEnabled(true)) return 'on';
+  if (await enableWithPlace()) return 'on';
   await turnOffBackgroundLocation();
   return 'declined';
+}
+
+/**
+ * The place the app is on, for the background to measure a move from — in
+ * memory here, and handed to the native side only while the setting is ON.
+ *
+ * It used to be handed over at every launch whether or not anyone had asked
+ * for "My location" in the background, so the native side kept coordinates,
+ * in a plain file, for people who never turned the setting on (security
+ * review, Dec 2026). Now the native side has a place only while it is
+ * listening, and drops it when the setting goes off.
+ */
+let place: { latitude: number; longitude: number } | null = null;
+
+/** Turn the native side on, telling it the place first: it measures from there. */
+async function enableWithPlace(): Promise<boolean> {
+  if (place) setBackgroundPlace(place.latitude, place.longitude);
+  return setBackgroundLocationEnabled(true);
 }
 
 export async function turnOffBackgroundLocation(): Promise<void> {
@@ -184,14 +202,14 @@ export async function syncBackgroundLocation(
 ): Promise<void> {
   if (Platform.OS !== 'android' && Platform.OS !== 'ios' && Platform.OS !== 'web') return;
   const follows = s.locationMode !== 'manual';
-  if (
+  place =
     follows &&
     typeof s.lastFetchedLatitude === 'number' &&
     typeof s.lastFetchedLongitude === 'number'
-  ) {
-    setBackgroundPlace(s.lastFetchedLatitude, s.lastFetchedLongitude);
-  }
-  await setBackgroundLocationEnabled(follows && (await backgroundLocationWished()));
+      ? { latitude: s.lastFetchedLatitude, longitude: s.lastFetchedLongitude }
+      : null;
+  if (follows && (await backgroundLocationWished())) await enableWithPlace();
+  else await setBackgroundLocationEnabled(false);
 }
 
 export type LocationMovedData = {

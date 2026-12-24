@@ -81,6 +81,7 @@ import java.util.concurrent.TimeUnit
 object BackgroundLocation {
   const val TAG = "MihrabBgLocation"
   private const val PREFS = "mihrab_background_location"
+  private val PLACE_KEYS = listOf("placeLat", "placeLng", "placeAt", "handoffAt", "handoffFixAt", "handoffLat", "handoffLng")
   const val ACTION_PASSIVE = "com.prayer_times.BACKGROUND_LOCATION"
   private const val WORK_CHECK = "mihrab-travel-check"
   private const val WORK_CHECK_NOW = "mihrab-travel-check-now"
@@ -140,7 +141,12 @@ object BackgroundLocation {
   fun enabled(c: Context): Boolean = prefs(c).getBoolean("enabled", false)
 
   fun setEnabled(c: Context, on: Boolean) {
-    prefs(c).edit().putBoolean("enabled", on).apply()
+    val e = prefs(c).edit().putBoolean("enabled", on)
+    // Off: the place goes too. Nothing listens any more, so nothing needs
+    // it, and coordinates are not left in a plain file for a setting that
+    // is not in use. The app says the place again when it is turned on.
+    if (!on) for (key in PLACE_KEYS) e.remove(key)
+    e.apply()
     if (on) register(c) else unregister(c)
   }
 

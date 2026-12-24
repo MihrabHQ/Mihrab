@@ -140,6 +140,9 @@ final class MihrabBackgroundLocation: NSObject, CLLocationManagerDelegate {
 
   func setEnabled(_ on: Bool) {
     defaults.set(on, forKey: Key.enabled)
+    // Off: the place goes too. Nothing listens any more, so nothing needs
+    // it; the app says the place again when the setting is turned on.
+    if !on { saved.clear() }
     DispatchQueue.main.async { self.apply() }
   }
 
@@ -416,6 +419,14 @@ final class PlaceStore {
     values[key] = value
     lock.unlock()
     save()
+  }
+
+  /// Everything gone, and the file with it.
+  func clear() {
+    lock.lock()
+    values = [:]
+    lock.unlock()
+    if let file = file { try? FileManager.default.removeItem(at: file) }
   }
 
   private func save() {
