@@ -18,8 +18,11 @@ import mihrab.methods.REVISIONS
 object NativeDays {
   val MAY_ANSWER: Set<String> = emptySet()
 
+  /** A debug build answers for every one of them, to be tried (`mayAnswer` in src/providers/nativeDays.ts). */
+  val allowed: Set<String> get() = if (BuildConfig.DEBUG) REVISIONS.keys else MAY_ANSWER
+
   /** `revision`: the method's, as the days on this phone were made with it. */
-  fun mayAnswer(authority: String, revision: Int, allowed: Set<String> = MAY_ANSWER): Boolean =
+  fun mayAnswer(authority: String, revision: Int, allowed: Set<String> = NativeDays.allowed): Boolean =
     // java.time, which the methods read their clocks by, came with Android 8.
     Build.VERSION.SDK_INT >= 26 && authority in allowed && REVISIONS[authority] == revision
 }

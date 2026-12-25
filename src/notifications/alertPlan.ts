@@ -51,6 +51,9 @@ export const PRAYER_ALERTS_FLOOR = 40;
 export const COVERAGE_NOTICE_ID = 'alerts-end';
 
 const HOUR = 60 * 60 * 1000;
+/** Safety cap for how long a delivered prayer notification lingers before it
+ *  auto-dismisses, when the next prayer is unusually far off (e.g. Isha→Fajr). */
+export const MAX_LINGER_MS = 12 * HOUR;
 /** The last alert comes at least this long before the alerts end … */
 export const NOTICE_BEFORE_END_MS = 12 * HOUR;
 /** … and is not set at all when that is sooner than this. */

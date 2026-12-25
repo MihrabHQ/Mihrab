@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import compared from '../contract-tests/native-methods/compared.json';
+import { NATIVE_DAYS } from '../src/providers/nativeDays';
 import { METHOD_REVISION } from '../src/providers/methodRevisions';
 
 const read = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -14,7 +15,10 @@ const kotlin = names(/MAY_ANSWER: Set<String> = (.*)/.exec(read('android/app/src
 const swift = names(/let mayAnswer: Set<String> = (.*)/.exec(read('ios/Methods/NativeDays/NativeDays.swift'))![1]);
 type Record_ = { revision: number; places: number; days: number; kotlin: number; swift: number };
 
-it('one list on both sides', () => expect(swift).toEqual(kotlin));
+it('one list on every side', () => {
+  expect(swift).toEqual(kotlin);
+  expect([...NATIVE_DAYS].sort()).toEqual(kotlin);
+});
 
 it('only what was compared whole, at this revision, and never differed', () => {
   for (const a of kotlin) {

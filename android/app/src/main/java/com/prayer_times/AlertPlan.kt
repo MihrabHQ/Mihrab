@@ -22,12 +22,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * JavaScript registers four days of alerts and leaves up to ten more here,
  * made to the last word and sound. When an alert is shown with little of the
  * registered days left, the next four are registered from this file. No time
- * is worked out here and nothing is known of settings, places or the
- * reader's record: an alert is posted as it was made. When the file has no
- * more, JavaScript is started, as it was every second day before.
+ * is worked out here and nothing is known of settings or the reader's record:
+ * an alert is posted as it was made. When the file has no more, the days after
+ * are made where the authority's own method is on this side and gives the
+ * app's days again to the minute (FurtherAlerts.kt; no authority yet); else
+ * JavaScript is started, as it was every second day before.
  *
- * The file says what the alerts say, not where the reader is, and is in no
- * backup.
+ * The file says what the alerts say and, for those further days alone, the
+ * place on the authority's list they are computed at. It is in no backup.
  */
 object AlertPlan {
   private const val TAG = "MihrabAlertPlan"
@@ -35,6 +37,10 @@ object AlertPlan {
   /** The last instant whose alerts are registered, and the last one held (epoch ms). */
   private const val REGISTERED = "registeredUntil"
   private const val HELD = "heldUntil"
+  /** Whether more may be made here once those have run out. */
+  private const val FURTHER = "further"
+  /** Days made at a time. */
+  private const val FURTHER_DAYS = 10
 
   /** Days registered at a time; `ALERT_DAYS` in alertPlan.ts. */
   const val REGISTER_AHEAD_MS = 4L * 24 * 60 * 60 * 1000
@@ -63,7 +69,8 @@ object AlertPlan {
           file.failWrite(out)
           throw t
         }
-        prefs(context).edit().putLong(REGISTERED, plan.getLong(REGISTERED)).putLong(HELD, held).commit()
+        val further = plan.optJSONObject("further")?.let(FurtherAlerts::possible) ?: false
+        prefs(context).edit().putLong(REGISTERED, plan.getLong(REGISTERED)).putLong(HELD, held).putBoolean(FURTHER, further).commit()
       }
       done(null)
     } catch (t: Throwable) {
@@ -75,6 +82,33 @@ object AlertPlan {
   fun hasMore(context: Context, now: Long): Boolean {
     val p = prefs(context)
     return p.getLong(HELD, 0) > maxOf(p.getLong(REGISTERED, 0), now)
+  }
+
+  /** Can the alerts be gone on with, without JavaScript: from what it left, or by making more? */
+  fun canGoOn(context: Context, now: Long): Boolean = hasMore(context, now) || prefs(context).getBoolean(FURTHER, false)
+
+  /** The days after the last that are held, in place of those; none of them where the method is not the app's to the minute. */
+  private fun makeMore(context: Context) {
+    val file = file(context)
+    val plan = JSONObject(String(file.readFully()))
+    val further = plan.getJSONObject("further")
+    val (alerts, last) = FurtherAlerts.make(further, if (plan.isNull("madeTo")) null else plan.getString("madeTo"), FURTHER_DAYS)
+    if (alerts.isEmpty()) {
+      // Not to be asked again: the next alert shown starts JavaScript.
+      prefs(context).edit().putBoolean(FURTHER, false).commit()
+      return
+    }
+    plan.put("alerts", JSONArray(alerts)).put("madeTo", last)
+    val out = file.startWrite()
+    try {
+      out.write(plan.toString().toByteArray())
+      file.finishWrite(out)
+    } catch (t: Throwable) {
+      file.failWrite(out)
+      throw t
+    }
+    prefs(context).edit().putLong(HELD, alerts.maxOf { it.getLong("at") }).commit()
+    Log.i(TAG, "made ${alerts.size} alerts, to $last, without the app")
   }
 
   /**
@@ -92,6 +126,7 @@ object AlertPlan {
 
   /** How many were registered. */
   fun topUp(context: Context, now: Long, post: (Context, Bundle, Bundle) -> Unit): Int {
+    if (!hasMore(context, now) && canGoOn(context, now)) makeMore(context)
     if (!hasMore(context, now)) return 0
     val p = prefs(context)
     val alerts = JSONObject(String(file(context).readFully())).getJSONArray("alerts")

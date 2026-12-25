@@ -35,8 +35,8 @@ import io.invertase.notifee.BackgroundEvents
  *    and each carries where that schedule ends (`coveredUntil`,
  *    src/notifications/alertCoverage.ts). With under two days left,
  *    the next four are registered from the ones made ahead (AlertPlan.kt),
- *    without JavaScript; when those have run out too, it is started to
- *    make more.
+ *    without JavaScript; when those have run out too, and no more can be
+ *    made without it (FurtherAlerts.kt), it is started to make more.
  *
  * Anything this cannot read is answered "yes": an event too many is the
  * old cost, an event too few is a lost tap or a missed prayer.
@@ -94,7 +94,7 @@ object AlertEventGate : BackgroundEvents.Gate {
       return "queues unreadable"
     }
     if (eventType == TYPE_DELIVERED && coverageRunsLow(coveredUntil(notification), now)) {
-      if (notification?.getBundle("data")?.getString("kind") != PRAYER_ALERT || !AlertPlan.hasMore(context, now)) {
+      if (notification?.getBundle("data")?.getString("kind") != PRAYER_ALERT || !AlertPlan.canGoOn(context, now)) {
         return "alerts end soon"
       }
       AlertPlan.topUpLater(context, now)

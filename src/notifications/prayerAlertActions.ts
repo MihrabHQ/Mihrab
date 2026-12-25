@@ -67,6 +67,9 @@ export function snoozeChoices(): string[] {
   return SNOOZE_PRESETS.map(snoozeChoiceLabel);
 }
 
+/** Every length with its button's words. */
+export const snoozeLabels = (): Array<[number, string]> => SNOOZE_PRESETS.map(m => [m, snoozeChoiceLabel(m)]);
+
 /** "Last chance to pray Dhuhr" — what the last snooze button says once no
  *  snooze length fits before the prayer ends (see `snoozeWindow`). */
 export function lastChanceLabel(prayer: string): string {

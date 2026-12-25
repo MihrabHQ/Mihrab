@@ -100,12 +100,15 @@ import {
   ANDROID_ALERT_DAYS,
   COVERAGE_NOTICE_ID,
   IOS_ALERT_DAYS,
+  MAX_LINGER_MS,
   alertBudget,
   noticeTimeFor,
   noticeTimes,
   registeredUntil,
 } from './alertPlan';
+import type { AlertWindow } from './afterUpdate';
 import { daysBeforeRamadanNotice } from './daysBeforeRamadanNotice';
+import { furtherAlerts, type FurtherAlerts } from './furtherAlerts';
 
 /** Sunrise + the two night times are not salāh: default sound, no adhan, no
  *  journal action. The predicate lives in types/prayer beside the list, so
@@ -174,9 +177,6 @@ export function parseDaruriStartId(
     : null;
 }
 
-/** Safety cap for how long a delivered prayer notification lingers before it
- *  auto-dismisses, when the next prayer is unusually far off (e.g. Isha→Fajr). */
-const MAX_LINGER_MS = 12 * 60 * 60 * 1000;
 /** Where the week cannot say when a second time ends: how long past the
  *  boundary a silent first-time alert stays. */
 const DARURI_STAYS_FALLBACK_MS = 2 * 60 * 60 * 1000;
@@ -715,7 +715,7 @@ async function daysAhead(
   params: { today: TimingsMap; tomorrow?: TimingsMap; week?: TimingsMap[]; windowWeek?: TimingsMap[]; baseDate?: Date },
   now: Date,
   days: number,
-): Promise<{ week?: TimingsMap[]; windowWeek?: TimingsMap[] }> {
+): Promise<{ week?: TimingsMap[]; windowWeek?: TimingsMap[]; stored?: AlertWindow }> {
   const held = params.week ?? (params.tomorrow ? [params.today, params.tomorrow] : undefined);
   // Android's further days are looked through for Ramadan's below: without
   // that look, four.
@@ -743,6 +743,7 @@ async function daysAhead(
       windowWeek: params.windowWeek
         ? [...params.windowWeek, ...stored.windowWeek.slice(params.windowWeek.length)]
         : undefined,
+      stored,
     };
   } catch (quietError) {
     quiet('notifications/prayerNotifications', quietError);
@@ -767,6 +768,7 @@ async function keepAlertPlan(
   now: Date,
   days: number,
   sound: string | undefined,
+  further: FurtherAlerts | null,
 ): Promise<void> {
   try {
     const offered = noticeTimes(now, days);
@@ -790,6 +792,7 @@ async function keepAlertPlan(
     await saveAlertPlan({
       v: 1,
       alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })),
+      further,
       noticeTimes: offered,
       // The time is the native side's to set, where it moves the alert on.
       notice: asPosted(notice, noticeTrigger(offered[offered.length - 1] ?? now.getTime() + 60_000)),
@@ -991,7 +994,7 @@ async function syncPrayerNotificationsNow(params: {
   // keeps the rest (alertPlan.ts); everywhere else, four days.
   const alertDays =
     Platform.OS === 'ios' ? IOS_ALERT_DAYS : Platform.OS === 'android' && keepsAlertPlan() ? ANDROID_ALERT_DAYS : ALERT_DAYS;
-  const { week, windowWeek } = await daysAhead(params, now, alertDays);
+  const { week, windowWeek, stored } = await daysAhead(params, now, alertDays);
 
   const salahEvents = buildUpcomingSalahEvents(
     params.today,
@@ -1691,11 +1694,24 @@ async function syncPrayerNotificationsNow(params: {
     );
   }
 
-  if (Platform.OS === 'ios') await keepAlertPlan(planned, until, now, alertDays, reminderSound.iosSound);
+  // What the native side may make itself once these have run out (furtherAlerts.ts).
+  const base = startOfLocalDay(params.baseDate ?? now);
+  const further =
+    stored && week && planned.length > 0
+      ? await furtherAlerts({
+          made: planned, week: stored.windowWeek.slice(0, week.length), base,
+          from: Platform.OS === 'ios' ? 1 : ALERT_DAYS + 1, source: stored.source,
+          hour12: clock.hour12, locale: i18n.language, ramadan: Platform.OS === 'android' ? stored.settings : null,
+        }).catch(quietError => {
+          quiet('notifications/prayerNotifications', quietError);
+          return null;
+        })
+      : null;
+  if (Platform.OS === 'ios') await keepAlertPlan(planned, until, now, alertDays, reminderSound.iosSound, further);
   else if (alertDays > ALERT_DAYS) {
     await saveAlertPlan(
       planned.length > 0
-        ? { v: 1, registeredUntil: until, alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })) }
+        ? { v: 1, registeredUntil: until, alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })), further }
         : null,
     );
   }

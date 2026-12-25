@@ -12,8 +12,13 @@ import UserNotifications
  made: no time is worked out here, and nothing is known here of settings,
  places or the reader's record. Which ones is `AlertPlanChoice`.
 
- THE FILE holds what the alerts say (a prayer's name, its time, a sound),
- not where the reader is. It is in no backup, since a phone restored from
+ WHEN THE LIST RUNS LOW, the days after it are made here where the authority's
+ own method is on this side and gives the app's days again to the minute
+ (ios/Methods/NativeDays/FurtherAlerts.swift; no authority yet).
+
+ THE FILE holds what the alerts say (a prayer's name, its time, a sound) and,
+ for those further days alone, the place on the authority's list they are
+ computed at. It is in no backup, since a phone restored from
  one has its app opened first, and it is readable after the first unlock,
  which is when a refresh can run at all.
  */
@@ -63,8 +68,8 @@ final class AlertPlan: NSObject {
   static func topUp(now: Date = Date(), done: @escaping (Int) -> Void) {
     queue.async {
       guard let post, let url = file, let data = try? Data(contentsOf: url),
-            let plan = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-            let alerts = plan["alerts"] as? [[String: Any]]
+            let held = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+            let plan = goneOn(held, at: url, now: now), let alerts = plan["alerts"] as? [[String: Any]]
       else { return done(0) }
       UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
         let nowMs = now.timeIntervalSince1970 * 1000
@@ -98,6 +103,31 @@ final class AlertPlan: NSObject {
         group.notify(queue: queue) { done(added) }
       }
     }
+  }
+
+  /// The list with the days after it, where it ends in less than two weeks and more can be made; else as it was.
+  private static func goneOn(_ plan: [String: Any], at url: URL, now: Date) -> [String: Any]? {
+    let nowMs = now.timeIntervalSince1970 * 1000, day = 86_400_000.0
+    guard let further = plan["further"] as? [String: Any], let alerts = plan["alerts"] as? [[String: Any]],
+          (alerts.compactMap { number($0["at"]) }.max() ?? 0) < nowMs + 14 * day else { return plan }
+    let more = FurtherAlerts.make(further, after: plan["madeTo"] as? String, count: 30)
+    guard !more.alerts.isEmpty else { return plan }
+    var out = plan
+    out["alerts"] = alerts.filter { (number($0["at"]) ?? 0) > nowMs } + more.alerts
+    out["madeTo"] = more.last
+    // 12:30 by the phone's clock on each of the days ahead (`noticeTimes` in alertPlan.ts).
+    out["noticeTimes"] = (0..<45).compactMap { i -> Double? in
+      let c = Calendar.current
+      guard let d = c.date(byAdding: .day, value: i, to: now) else { return nil }
+      return c.date(bySettingHour: 12, minute: 30, second: 0, of: d).map { $0.timeIntervalSince1970 * 1000 }
+    }
+    if let data = try? JSONSerialization.data(withJSONObject: out) {
+      try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+      var kept = url, values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? kept.setResourceValues(values)
+    }
+    return out
   }
 
   static func instant(of id: String) -> Double? {

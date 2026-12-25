@@ -136,6 +136,12 @@ export function correctionFor(
   return index.get(`${lat.toFixed(3)},${lon.toFixed(3)}`)?.get(date);
 }
 
+/** One point's corrections in force and the dates the list covers, as the list has them. */
+export function pointList(authority: CorrectionAuthority, lat: number, lon: number): { from: string; to: string; entries: readonly string[] } {
+  const { from, to, points } = listInForce(authority);
+  return { from, to, entries: points[`${lat.toFixed(3)},${lon.toFixed(3)}`] ?? [] };
+}
+
 /** A list's identity: the dates it covers and how many times it moves (as mihrab-methods' certification.json gives it). */
 export type CorrectionsSummary = { from: string; to: string; entries: number };
 export function summarize(list: Corrections): CorrectionsSummary {

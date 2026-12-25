@@ -34,6 +34,7 @@ import { activeClock } from '../utils/activeClock';
 import { filterOptionalTimes, injectNightTimes } from '../utils/nightTimes';
 import { injectIshraq } from '../prayer/ishraqTime';
 import type { TimingsMap } from '../types/prayer';
+import type { DayWindowParams } from '../prayer/widgetDayWindow';
 import { addDays } from '../utils/prayerTimes';
 import {
   rawWindowWithYesterday,
@@ -68,6 +69,8 @@ export type AlertWindow = {
   /** The same days with every row, for where a prayer ends. */
   windowWeek: TimingsMap[];
   yesterday?: TimingsMap;
+  /** What the days were read by: the source in use, the place, the method. */
+  source: DayWindowParams;
 };
 
 /**
@@ -87,21 +90,19 @@ export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | n
   ) {
     return null;
   }
-  const { yesterday: rawYesterday, days: raw } = await rawWindowWithYesterday(
-    {
-      provider: getEffectiveDataProvider(
-        settings.dataProviderAuto,
-        settings.dataProvider,
-        coords,
-        settings.calculationMethod,
-      ),
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      calculationMethod: settings.calculationMethod,
-      school: settings.school,
-    },
-    now,
-  );
+  const source: DayWindowParams = {
+    provider: getEffectiveDataProvider(
+      settings.dataProviderAuto,
+      settings.dataProvider,
+      coords,
+      settings.calculationMethod,
+    ),
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    calculationMethod: settings.calculationMethod,
+    school: settings.school,
+  };
+  const { yesterday: rawYesterday, days: raw } = await rawWindowWithYesterday(source, now);
   if (raw.length === 0) return null;
   // Unfiltered: Fajr ends at sunrise whether or not its row is shown.
   // Ishrāq, where it is on — before the filter, as it follows Sunrise
@@ -165,7 +166,7 @@ export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | n
         )[0]
       : shown;
   }
-  return { settings, alertWeek, windowWeek, yesterday };
+  return { settings, alertWeek, windowWeek, yesterday, source };
 }
 
 /**

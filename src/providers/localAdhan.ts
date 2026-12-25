@@ -405,7 +405,7 @@ export type PrayerInstants = {
   isha: Date;
 };
 
-type LocalAdhanParams = {
+export type LocalAdhanParams = {
   latitude: number;
   longitude: number;
   date: Date;
@@ -481,6 +481,18 @@ export const HORIZON_DIP_DEGREES_PER_SQRT_M: Readonly<Record<number, number>> =
   };
 const DEFAULT_DIP_DEGREES_PER_SQRT_M = 0.0293;
 
+/** Who listens to what is asked of the calculation (nativeDays.ts): nobody, but for the length of one question. */
+let listener: ((params: LocalAdhanParams, methodId: number) => void) | null = null;
+export function onCalculation(heard: (params: LocalAdhanParams, methodId: number) => void): () => void {
+  listener = heard;
+  return () => {
+    if (listener === heard) listener = null;
+  };
+}
+
+/** Whose method an id computes, where it is an authority's own. */
+export const authorityOfMethod = (methodId: number): CorrectionAuthority | undefined => PACK_AUTHORITY[methodId];
+
 /**
  * The day's prayers as instants (Date), from the method's parameters —
  * what `computeLocalAdhanTimes` formats on the phone's clock. Exposed so
@@ -502,6 +514,7 @@ export function computeLocalAdhanInstants(
     params.calculationMethod === 'auto'
       ? autoMethodForCoords(params.latitude, params.longitude)
       : params.calculationMethod;
+  listener?.(params, methodId);
   // A newer revision of the authority's method, taken from the feed and in
   // use for this point (`methodPackUse.ts`): its times, with its own list.
   // Null for nearly every call — no pack held, not an authority a pack
