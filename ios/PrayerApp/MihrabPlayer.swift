@@ -83,7 +83,7 @@ final class MihrabPlayer: RCTEventEmitter {
   private var assets: [(url: URL, asset: AVURLAsset)] = []
 
   @objc override static func requiresMainQueueSetup() -> Bool { true }
-  override var methodQueue: DispatchQueue! { .main }
+  override var methodQueue: DispatchQueue { .main }
 
   override func supportedEvents() -> [String]! {
     [

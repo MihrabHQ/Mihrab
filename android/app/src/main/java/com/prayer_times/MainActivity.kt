@@ -7,7 +7,6 @@ import android.view.KeyEvent
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
-import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.facebook.react.modules.appearance.AppearanceModule
 import com.google.android.material.color.DynamicColors
@@ -22,7 +21,7 @@ open class MainActivity : ReactActivity() {
   override fun getMainComponentName(): String = "PrayerApp"
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+      DefaultReactActivityDelegate(this, mainComponentName)
 
   /**
    * `null`, deliberately. Passing the real bundle crashes the app.

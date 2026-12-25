@@ -46,7 +46,7 @@ Expect: `android/app/build/outputs/apk/fdroid/release/app-fdroid-release.apk`
       - find $RNG -name build.gradle.kts -exec sed -i '/jvmToolchain/d' {} \;
     scanignore:
       - node_modules
-    ndk: 27.1.12297006
+    ndk: 28.2.13676358
 ```
 
 > **Keep prebuild lines under 80 columns.** `fdroid rewritemeta` wraps longer lines
@@ -68,7 +68,7 @@ old entries that predate the log-quieting flags overflow GitLab's 4 MB job-log c
 ### 1. Blank line between entries (breaks `fdroid rewritemeta`)
 Every build entry **must** be separated by **exactly one** blank line — neither zero nor two:
 ```yaml
-    ndk: 27.1.12297006
+    ndk: 28.2.13676358
               ← exactly one blank line
   - versionName: X.Y.Z
 ```
