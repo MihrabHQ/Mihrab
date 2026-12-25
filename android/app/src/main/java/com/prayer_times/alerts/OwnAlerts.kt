@@ -23,13 +23,11 @@ import java.io.File
  * wait on, and their showing, in place of the library's (a database, a job
  * queue and Google's futures, about 9,000 lines for what is done here).
  *
- * THE FIRST START WITH IT ([install]) moves every waiting alert over from the
- * library's store: only one of the two holds any. Until that is done whoever
- * asks for the alerts waits for it (OwnEngine.get), an alarm that has just
- * gone off among them. If it cannot be done the library has them still, and
- * the next start tries again. A debug build can go back and forth:
+ * SWITCHED OFF. `turn(on)` moves every waiting alert from the one to the
+ * other; only one of the two holds any. It goes on by itself nowhere: a debug
+ * build turns it on with
  *
- *     adb shell am broadcast -a com.prayer_times.OWN_ALERTS --ez on false -p com.prayer_times.debug
+ *     adb shell am broadcast -a com.prayer_times.OWN_ALERTS --ez on true -p com.prayer_times.debug
  *
  * What it answers is what the app asks (`__tests__/alertsCallsUsed.test.ts`):
  * one-time alerts at a moment, and the fields the app gives a notification. A
@@ -259,23 +257,8 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     OwnEngine.use(OwnAlerts.on)
   }
 
-  /** At the start of the process, before a receiver of it can run. */
-  fun install() {
-    if (store.begun()) return use(true)
-    val moved = OwnEngine.moving()
-    Thread({
-      try {
-        turn(true)
-        Log.i(TAG, "${waitingIds().size} waiting alerts moved over")
-      } catch (t: Throwable) {
-        Log.e(TAG, "not moved over; the library has them still", t)
-        // Written, but not all of them set: they are ours, and are set at the next start or by JavaScript.
-        use(store.begun())
-      } finally {
-        moved.countDown()
-      }
-    }, "alerts-move").start()
-  }
+  /** At the start of the process: on if it was left on. */
+  fun install() = use(store.begun())
 
   companion object {
     private const val TAG = "MihrabAlerts"

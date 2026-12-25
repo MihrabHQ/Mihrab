@@ -31,7 +31,7 @@ enum FurtherAlerts {
   /// None where the method is not the app's to the minute, or past the last
   /// day it may answer for.
   static func make(
-    _ further: [String: Any], after: String?, count: Int, allowed: Set<String> = NativeDays.mayAnswer, zone: TimeZone = .current
+    _ further: [String: Any], after: String?, count: Int, allowed: Set<String> = NativeDays.allowed, zone: TimeZone = .current
   ) -> (alerts: [[String: Any]], last: String?) {
     let none: ([[String: Any]], String?) = ([], after)
     guard let p = further["place"] as? [String: Any], let authority = p["authority"] as? String, let revision = p["revision"] as? Int,
@@ -101,7 +101,7 @@ enum FurtherAlerts {
   }
 
   /// The authority's method at the place the app computed, with its corrections there.
-  struct Method {
+  private struct Method {
     let place: Place
     let corrections: CorrectionList
     let shadow: Double
@@ -121,31 +121,14 @@ enum FurtherAlerts {
       place.highland = p["highland"] as? Bool ?? false
       place.twilightDip = p["twilightDip"] as? Bool ?? false
       if let a = p["afternoon"] as? [NSNumber], a.count == 2 { place.afternoon = (a[0].doubleValue, a[1].doubleValue) }
-      place.prayerMinutes = (p["prayerMinutes"] as? [NSNumber])?.map(\.doubleValue)
-      place.dipDegEarlier = n("dipDegEarlier")
-      place.dipDegUntil = n("dipDegUntil").map { Int($0) }
-      place.dipDegFrom = n("dipDegFrom").map { Int($0) }
-      place.ishaDeg = n("ishaDeg")
-      if let clock = p["clock"] as? [[Any]] {
-        place.clock = clock.compactMap { row in
-          guard row.count == 2, let from = row[0] as? String, let minutes = (row[1] as? NSNumber)?.intValue else { return nil }
-          return (from: from, offsetMinutes: minutes)
-        }
-      }
-      if let years = p["prayerPoints"] as? [String: [NSNumber]] {
-        place.prayerPoints = Dictionary(uniqueKeysWithValues: years.compactMap { year, row in
-          Int(year).map { ($0, stride(from: 0, to: row.count - 1, by: 2).map { (row[$0].doubleValue, row[$0 + 1].doubleValue) }) }
-        })
-      }
       self.place = place
       self.corrections = corrections
       shadow = n("asrShadow") ?? 1
     }
 
-    /// The six instants of a date, or nil where the method has none, or its morning begins on the evening before (by the midnight sun).
+    /// The six instants of a date, or nil where the method has none.
     func on(_ date: String) -> [String: Double]? {
-      guard let day = timesFor(place, date, corrections: corrections, asrShadow: shadow), min(day.minutes[.fajr]!, day.minutes[.sunrise]!) + day.clock >= 0 else { return nil }
-      let minutes = day.minutes
+      guard let minutes = timesFor(place, date, corrections: corrections, asrShadow: shadow)?.minutes else { return nil }
       let start = Double(FurtherAlerts.number(date)) * FurtherAlerts.day
       return Dictionary(uniqueKeysWithValues: FurtherAlerts.edges.map { ($0.0, start + Double(minutes[$0.1]!) * FurtherAlerts.minute) })
     }

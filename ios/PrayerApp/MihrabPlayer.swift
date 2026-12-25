@@ -8,7 +8,9 @@ import UIKit
 /**
  The recitation's player on iPhone, iPad and the Mac: AVQueuePlayer behind the
  calls and events `src/quran/audio/mihrabPlayer.ts` speaks, which Android's
- own player (android/…/player/) answers too.
+ own player (android/…/player/) answers too. SWITCHED OFF until it has been
+ lived with (`enginePlayer.ios.ts` says how to turn it on); until then
+ react-native-track-player plays.
 
  THE QUEUE IS OURS, not AVQueuePlayer's. A track is one ayah — a file of its
  own, or a clip of the surah's — and a queue holds hundreds. AVFoundation is

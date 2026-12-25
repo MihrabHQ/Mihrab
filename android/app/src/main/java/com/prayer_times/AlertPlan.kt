@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * is worked out here and nothing is known of settings or the reader's record:
  * an alert is posted as it was made. When the file has no more, the days after
  * are made where the authority's own method is on this side and gives the
- * app's days again to the minute (FurtherAlerts.kt); else
+ * app's days again to the minute (FurtherAlerts.kt; no authority yet); else
  * JavaScript is started, as it was every second day before.
  *
  * The file says what the alerts say and, for those further days alone, the
