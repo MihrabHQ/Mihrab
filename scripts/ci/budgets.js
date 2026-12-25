@@ -64,7 +64,9 @@ const measure = {
     delete env.NODE_ENV;
     execFileSync(
       process.execPath,
-      [path.join(ROOT, 'node_modules/react-native/cli.js'), 'bundle', '--platform', 'android', '--dev', 'false', '--entry-file', 'index.js', '--bundle-output', out, '--reset-cache'],
+      [path.join(ROOT, 'node_modules/react-native/cli.js'), 'bundle', '--platform', 'android', '--dev', 'false', '--entry-file', 'index.js', '--bundle-output', out, '--reset-cache',
+        // Hermes' own profile, the command's default since 0.89, leaves the code as it is and one module over many lines.
+        '--unstable-transform-profile', 'default'],
       { cwd: ROOT, env, stdio: ['ignore', 'ignore', 'inherit'] },
     );
     const files = modulesOf(fs.readFileSync(out, 'utf8'), fs.readFileSync(map, 'utf8'));
