@@ -15,6 +15,12 @@ const desktop = () => (typeof window !== 'undefined' ? window.mihrabDesktop : un
 /** A native view with no counterpart here: nothing is drawn, and the app does not put one on the page. */
 export const codegenNativeComponent = () => () => null;
 
+/**
+ * Metro turns `require('x.png')` into a number this registry resolves; webpack
+ * turns it into a URL, so no number ever reaches here. react-native-svg asks.
+ */
+export const AssetRegistry = { getAssetByID: () => null, registerAsset: () => 0 };
+
 /** TurboModules are the app's own NativeModules on the desktop. */
 export const TurboModuleRegistry = {
   get: name => NativeModules[name] ?? null,

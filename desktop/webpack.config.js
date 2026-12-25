@@ -89,7 +89,6 @@ module.exports = (env = {}, argv) => {
         'react-native-blob-util$': shim('blob-util.js'),
         'react-native-share$': shim('share.js'),
         'react-native-view-shot$': shim('view-shot.js'),
-        '@react-native/assets-registry/registry$': shim('assets-registry.js'),
         'react-native-safe-area-context$': shim('safe-area.js'),
         '@sayem314/react-native-keep-awake$': shim('keep-awake.js'),
         // gesture-handler probes for reanimated in a try/catch; there is none.
@@ -180,7 +179,7 @@ module.exports = (env = {}, argv) => {
         if (!/react-native-web[\\/]dist[\\/]exports[\\/]StyleSheet/.test(resource.context || '') && !/StyleSheet[\\/]preprocess/.test(resource.request)) return;
         resource.request = shim('rnw-preprocess.js');
       }),
-      new webpack.NormalModuleReplacementPlugin(/^react-native\/Libraries\//, shim('rn-internal.js')),
+      new webpack.NormalModuleReplacementPlugin(/^react-native\/(Libraries\/|unstable-internals-do-not-use$|src\/unstable-internals)/, shim('rn-internal.js')),
       // A modal shown later is drawn over one shown earlier, as on a phone —
       // see the shim.
       new webpack.NormalModuleReplacementPlugin(/^\.\/ModalPortal$/, resource => {
