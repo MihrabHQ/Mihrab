@@ -9,6 +9,7 @@ import { expectedWordsOfAyah, type ExpectedWord } from '../src/quran/recite/expe
 import { VOCAB } from '../src/quran/recite/letters';
 import {
   createSession, type Permission, type ReciteEngine, type ReciteWindow, type ReciteWhere,
+  reciteWhereOf,
 } from '../src/quran/recite/session';
 
 type Fx = { words: string[]; hops: { T: number; lp: string; speech: [boolean, boolean] }[] };
@@ -135,6 +136,15 @@ describe('starting', () => {
     await t.s.startRecite(REVIEW);
     expect(t.s.getSnapshot()).toMatchObject({ phase: 'idle', reason: 'busy' });
     expect(t.eng.listening()).toBe(false);
+  });
+
+  test('why it could not begin stays with the place it was asked for, until it is put away', async () => {
+    const { s } = setup(IKHLAS_WORDS, { startFails: 'no-input' });
+    await s.startRecite(REVIEW);
+    expect(s.getSnapshot()).toMatchObject({ phase: 'idle', where: null, reason: 'no-input', tried: REVIEW });
+    expect(reciteWhereOf(s.getSnapshot())).toEqual(REVIEW);
+    s.stopRecite('stop');
+    expect(s.getSnapshot()).toMatchObject({ phase: 'idle', reason: null, tried: null });
   });
 });
 

@@ -19,11 +19,11 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { ayahIndexOf } from '../ayahIndex';
 import { HIFZ_COLOR, hifzInk } from '../hifz';
 import { MicIcon } from '../audio/PlaybackIcons';
-import { startQuranDownload } from '../quranDownloadManager';
+import { queueQuranDownload } from '../quranDownloadManager';
 import { appReciteSession } from './nativeEngine';
 import { RECITE_DOWNLOAD_BYTES } from './reciteSource';
 import { hasReciteModel, reciteTooSlow, useReciteTooSlow } from './reciteStore';
-import type { ReciteWhere } from './session';
+import { reciteWhereOf, type ReciteWhere } from './session';
 import { useReciteSnapshot } from './sessionStore';
 import appStorage from '../../storage/appStorage';
 import { quiet } from '../../utils/quiet';
@@ -107,6 +107,7 @@ export function useReviewRecite(opts: {
   const absFrom = ayahIndexOf(surah, from);
   const absTo = ayahIndexOf(surah, to);
   const mine = snap.where?.kind === 'review' && snap.where.from === absFrom && snap.where.to === absTo;
+  const tried = snap.tried?.kind === 'review' && snap.tried.from === absFrom && snap.tried.to === absTo;
   const active = mine && (snap.phase === 'preparing' || snap.phase === 'finding' || snap.phase === 'listening' || snap.phase === 'paused');
   const [firstSheet, setFirstSheet] = useState(false);
   const asked = useRef(false);
@@ -223,7 +224,8 @@ export function useReviewRecite(opts: {
   // Leaving the screen ends it.
   useEffect(() => () => {
     const s = appReciteSession();
-    const w = s?.getSnapshot().where;
+    const now = s?.getSnapshot();
+    const w = now ? reciteWhereOf(now) : null;
     if (w?.kind === 'review' && w.from === absFrom && w.to === absTo) s?.stopRecite('leave');
   }, [absFrom, absTo]);
 
@@ -237,7 +239,7 @@ export function useReviewRecite(opts: {
       session.toggleAyahShown(surah, ayah);
     }
   }, [surah]);
-  return { available, active, snap: mine ? snap : null, start, stop, peek, tapShown, firstSheet, setFirstSheet, resumeAt, resume };
+  return { available, active, snap: mine || tried ? snap : null, start, stop, peek, tapShown, firstSheet, setFirstSheet, resumeAt, resume };
 }
 
 /**
@@ -348,7 +350,7 @@ export function ReciteFirstSheet(props: { visible: boolean; onClose: () => void 
           title: t('recite.download', 'Download'),
           subtitle: t('recite.firstSize', { defaultValue: '{{mb}} MB, once', mb }),
           onPress: () => {
-            startQuranDownload({ kind: 'recite' });
+            queueQuranDownload({ kind: 'recite' });
             props.onClose();
           },
         },

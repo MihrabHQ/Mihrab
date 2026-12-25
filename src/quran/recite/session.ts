@@ -53,6 +53,8 @@ export type SessionSnapshot = {
   silentInput: boolean;
   resumable: { where: ReciteWhere; cursor: WordKey | null; at: number } | null;
   reason: SessionReason | null;
+  /** Where listening was asked for and could not begin (`reason` says why). */
+  tried: ReciteWhere | null;
   endedWhy: StopWhy | null;
 };
 
@@ -100,8 +102,14 @@ export type SessionDeps = {
 
 const IDLE: SessionSnapshot = {
   phase: 'idle', where: null, level: 0, words: [], ayahs: new Map(), cursor: null,
-  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, endedWhy: null,
+  stuck: false, stepAside: false, stillReciting: false, silentInput: false, resumable: null, reason: null, tried: null, endedWhy: null,
 };
+
+/**
+ * Whose the snapshot is: where it listens, or where it was asked to and could
+ * not. A screen that looked at `where` alone never said why nothing happened.
+ */
+export const reciteWhereOf = (s: SessionSnapshot): ReciteWhere | null => s.where ?? s.tried;
 
 /** Unload the model this long after a session ends. */
 const UNLOAD_AFTER_MS = 60_000;
@@ -299,7 +307,11 @@ export function createSession(deps: SessionDeps) {
   }
 
   function end(why: StopWhy) {
-    if (!active()) return;
+    if (!active()) {
+      // Nothing listens, but why it could not may still be said: put away.
+      if (snap.reason) set({ ...IDLE, resumable: snap.resumable });
+      return;
+    }
     generation += 1;
     release();
     clearTimers();
@@ -356,7 +368,7 @@ export function createSession(deps: SessionDeps) {
     if (!restore) forget();
     set({ ...IDLE, phase: 'preparing', where, resumable: restore ? snap.resumable : null });
     const fail = (reason: SessionReason) => {
-      if (gen === generation) set({ ...IDLE, reason, resumable: snap.resumable });
+      if (gen === generation) set({ ...IDLE, reason, tried: where, resumable: snap.resumable });
     };
     if (!engine.modelPresent()) return fail('no-model');
     let perm = await engine.permission();

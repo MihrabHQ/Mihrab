@@ -166,15 +166,7 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
       .build()
     if (am.requestAudioFocus(req) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return promise.reject("busy", "busy")
     focus = req
-    val minBuf = AudioRecord.getMinBufferSize(SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
-    val rec = try {
-      AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SR, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT, maxOf(minBuf, SR / 5 * 4))
-    } catch (e: Throwable) {
-      am.abandonAudioFocusRequest(req)
-      return promise.reject("no-input", "no-input")
-    }
-    if (rec.state != AudioRecord.STATE_INITIALIZED) {
-      rec.release()
+    val rec = microphone() ?: run {
       am.abandonAudioFocusRequest(req)
       return promise.reject("no-input", "no-input")
     }
@@ -203,14 +195,39 @@ class MihrabReciteModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(null)
   }
 
+  /**
+   * The microphone, in floats where the phone gives them and in 16-bit
+   * samples where it does not: a Pixel 2 refuses to open one in floats
+   * ("unsupported AUDIO FORMAT"), and nothing was heard there. 16-bit is the
+   * one format every phone must have.
+   */
+  private fun microphone(): AudioRecord? {
+    for (format in intArrayOf(AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_16BIT)) {
+      val sample = if (format == AudioFormat.ENCODING_PCM_FLOAT) 4 else 2
+      val rec = try {
+        val minBuf = AudioRecord.getMinBufferSize(SR, AudioFormat.CHANNEL_IN_MONO, format)
+        AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SR, AudioFormat.CHANNEL_IN_MONO, format, maxOf(minBuf, SR / 5 * sample))
+      } catch (e: Throwable) {
+        continue
+      }
+      if (rec.state == AudioRecord.STATE_INITIALIZED) return rec
+      rec.release()
+    }
+    return null
+  }
+
   private fun readLoop(rec: AudioRecord) {
     val chunk = FloatArray(SR / 50) // 20 ms
+    val shorts = if (rec.audioFormat == AudioFormat.ENCODING_PCM_16BIT) ShortArray(chunk.size) else null
     var sinceLevel = 0
     var levelSum = 0.0
     val feed = debugFeed()
     val hiss = Random(7)
     while (running) {
-      val n = rec.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
+      val n = if (shorts == null) rec.read(chunk, 0, chunk.size, AudioRecord.READ_BLOCKING)
+      else rec.read(shorts, 0, shorts.size, AudioRecord.READ_BLOCKING).also { got ->
+        for (i in 0 until got) chunk[i] = shorts[i] / 32768f
+      }
       if (n <= 0) {
         if (n == AudioRecord.ERROR_DEAD_OBJECT) interrupted("system")
         continue

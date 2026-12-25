@@ -48,7 +48,8 @@ export function HifzTestScreen() {
   const place = places[i] ?? null;
   const finished = i >= places.length;
   const mine = snap.where?.kind === 'test' && place != null && snap.where.place === place.from;
-  const line = useReciteLine(mine ? snap : null);
+  const tried = snap.tried?.kind === 'test' && place != null && snap.tried.place === place.from;
+  const line = useReciteLine(mine || tried ? snap : null);
   const decided = useRef(-1);
 
   // The Arabic of the prompt and the three after it.
