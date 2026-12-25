@@ -44,7 +44,7 @@ jobs:
     # Never in a copy of this repository: these jobs act under this project's name.
     if: github.repository == 'MihrabHQ/Mihrab'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       HAS_APP: ${{ secrets.MIHRAB_APP_PRIVATE_KEY != '' && vars.MIHRAB_APP_CLIENT_ID != '' }}
     steps:
@@ -77,7 +77,7 @@ jobs:
           '
           node scripts/build-corrections-summaries.ts
           methods_sha=$(git -C _methods rev-parse --short HEAD)
-          rm -rf _methods
+          mv _methods "$RUNNER_TEMP/methods"
           if [ -z "$(git status --porcelain -- src)" ]; then
             echo 'The methods are current.' | tee -a "$GITHUB_STEP_SUMMARY"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -100,6 +100,14 @@ jobs:
       - name: Install
         if: steps.sync.outputs.changed == 'true'
         run: npm ci --no-audit
+      # A revision that moved: the native copies held to it at every place and
+      # day, or that authority's days are the app's alone again.
+      - name: Compare the native methods
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          [ -s moved.txt ] || exit 0
+          (cd "$RUNNER_TEMP/methods" && npm ci --no-audit --ignore-scripts && npm run embed)
+          node scripts/ci/native-days.ts "$RUNNER_TEMP/methods"
       - name: Check
         if: steps.sync.outputs.changed == 'true'
         run: |
@@ -156,7 +164,7 @@ jobs:
           git config user.name "${ident%%|*}"
           git config user.email "${ident##*|}"
           git checkout -q -B "$branch"
-          git add -A src/providers
+          git add -A src/providers android/app/src/main/java ios/Methods contract-tests/native-methods contract-tests/alerts
           git commit -q -m "$title"
           if [ "$prepared" = golden ]; then
             git add __tests__/fixtures/providerMatrixInstants.json

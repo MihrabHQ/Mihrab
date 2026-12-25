@@ -18,7 +18,7 @@ import { fetchPrayerTimesUnified } from './fetchPrayerTimes';
 import { onCalculation, type Heard } from './calculationHeard';
 import { METHOD_REVISION } from './methodRevisions';
 import { packListInUse } from './methodPackUse';
-import { CORRECTION_AUTHORITIES, pointList, type Corrections, type CorrectionAuthority } from './swedenCorrections';
+import { pointList, type Corrections, type CorrectionAuthority } from './swedenCorrections';
 import { jordanZoneAt } from './ministryPlaces';
 import { tatarstanDipAt } from './russiaPlaces';
 import { uaeZoneAt } from './uaeTimetable';
@@ -32,7 +32,7 @@ import { diyanetIshaDeg, nearestDiyanetPlace } from './diyanetMethod';
  * has (NativeDays.kt says what each was held to first, and
  * __tests__/nativeDays.test.ts holds the three lists to one another).
  */
-export const NATIVE_DAYS: readonly CorrectionAuthority[] = CORRECTION_AUTHORITIES;
+export const NATIVE_DAYS: readonly CorrectionAuthority[] = ['sweden', 'diyanet', 'morocco', 'algeria', 'indonesia', 'tatarstan', 'cdum', 'albania', 'bulgaria', 'egypt', 'kuwait', 'qatar', 'jordan', 'kazakhstan', 'brunei', 'banuri', 'uae', 'tehran', 'wifaq', 'tunisia', 'saudi', 'norway', 'maldives', 'oman', 'srilanka', 'mjc', 'iggo'];
 
 const mayAnswer = (a: CorrectionAuthority): boolean => NATIVE_DAYS.includes(a);
 

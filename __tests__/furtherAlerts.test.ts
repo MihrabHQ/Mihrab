@@ -158,7 +158,9 @@ afterEach(() => {
     const rows = Object.entries(file).sort(([a], [b]) => (a < b ? -1 : 1)).map(([zone, of]) => `${JSON.stringify(zone)}: [\n${(of as object[]).map(c => JSON.stringify(c)).join(',\n')}\n]`);
     fs.writeFileSync(FILE, `{\n${rows.join(',\n')}\n}\n`);
   }
-  expect(JSON.parse(JSON.stringify(cases))).toEqual(file[ZONE]);
+  // The corrections in force are renewed by themselves (methods-sync.yml); the file has those it was written with.
+  const asWritten = (c: unknown) => JSON.parse(JSON.stringify(c, (k, v) => (k === 'corrections' || k === 'to' && !Array.isArray(v) ? undefined : v)));
+  expect(asWritten(cases)).toEqual(asWritten(file[ZONE]));
 });
 
 // In midwinter Fajr is at the same minute for days on end: an Isha's "Next: Fajr at 06:04" is tomorrow's, not this morning's.
