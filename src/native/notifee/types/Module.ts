@@ -6,37 +6,12 @@ import { Event, ForegroundServiceTask, InitialNotification, Notification } from 
 import { Trigger } from './Trigger';
 import {
   AndroidChannel,
-  AndroidChannelGroup,
   NativeAndroidChannel,
-  NativeAndroidChannelGroup,
 } from './NotificationAndroid';
 import { IOSNotificationCategory, IOSNotificationPermissions } from './NotificationIOS';
-import { PowerManagerInfo } from './PowerManagerInfo';
 import { DisplayedNotification, NotificationSettings, TriggerNotification } from '..';
 
 export interface Module {
-  /**
-   * API used to cancel all notifications.
-   *
-   * The `cancelAllNotifications` API removes any displayed notifications from the users device and
-   * any pending trigger notifications.
-   *
-   * This method does not cancel Android [Foreground Service](/react-native/android/foreground-service)
-   * notifications.
-   * @param notificationIds An array of notifications IDs. This is automatically generated and returned
-   * when creating a notification, or has been set manually via the `id` property.
-   *
-   * @param tag The tag set when creating the notification. This is only relative to Android.
-   */
-  cancelAllNotifications(notificationIds?: string[], tag?: string): Promise<void>;
-
-  /**
-   * API used to cancel any displayed notifications.
-   *
-   * This method does not cancel Android [Foreground Service](/react-native/android/foreground-service)
-   * notifications.
-   */
-  cancelDisplayedNotifications(notificationIds?: string[]): Promise<void>;
 
   /**
    * API used to cancel any trigger notifications.
@@ -102,48 +77,6 @@ export interface Module {
   createChannel(channel: AndroidChannel): Promise<string>;
 
   /**
-   * API to create and update multiple channels on supported Android devices.
-   *
-   * This API is used to perform a single operation to create or update channels. See the
-   * [`createChannel`](/react-native/reference/createchannel) documentation for more information.
-   *
-   * @platform android
-   * @param channels An array of [`AndroidChannel`](/react-native/reference/androidchannel) interfaces.
-   */
-  createChannels(channels: AndroidChannel[]): Promise<void>;
-
-  /**
-   * API to create or update a channel group on supported Android devices.
-   *
-   * Creates a new Android channel group. Groups are used to further organize the appearance of your
-   * channels in the settings UI. Groups allow users to easily identify and control multiple
-   * notification channels.
-   *
-   * Channels can be assigned to groups during creation using the
-   * [`createChannel`](/react-native/reference/createchannel) method.
-   *
-   * The channel group ID is returned once the operation has completed.
-   *
-   * View the [Channels & Groups](/react-native/android/channels) documentation for more information.
-   *
-   * @platform android
-   * @param channelGroup The [`AndroidChannelGroup`](/react-native/reference/androidchannelgroup)
-   * interface used to create/update a group.
-   */
-  createChannelGroup(channelGroup: AndroidChannelGroup): Promise<string>;
-
-  /**
-   * API to create and update multiple channel groups on supported Android devices.
-   *
-   * This API is used to perform a single operation to create or update channel groups. See the
-   * [`createChannelGroup`](/react-native/reference/createchannelgroup) documentation for more information.
-   *
-   * @platform android
-   * @param channelGroups An array of [`AndroidChannelGroup`](/react-native/reference/androidchannelgroup) interfaces.
-   */
-  createChannelGroups(channelGroups: AndroidChannelGroup[]): Promise<void>;
-
-  /**
    * API used to delete a channel by ID on supported Android devices.
    *
    * Channels can be deleted using this API by providing the channel ID. Channel information (including
@@ -157,22 +90,6 @@ export interface Module {
    * @param channelId The unique channel ID to delete.
    */
   deleteChannel(channelId: string): Promise<void>;
-
-  /**
-   * API used to delete a channel group by ID on supported Android devices.
-   *
-   * Channel groups can be deleted using this API by providing the channel ID. Channel information (including
-   * the ID) can be retrieved from the [`getChannels`](/react-native/reference/getchannels) API.
-   *
-   * Deleting a group does not delete channels which are assigned to the group, they will instead be
-   * unassigned the group and continue to function as expected.
-   *
-   * View the [Channels & Groups](/react-native/android/channels) documentation for more information.
-   *
-   * @platform android
-   * @param channelGroupId The unique channel group ID to delete.
-   */
-  deleteChannelGroup(channelGroupId: string): Promise<void>;
 
   /**
    * API used to immediately display or update a notification on the users device.
@@ -251,74 +168,6 @@ export interface Module {
   getChannel(channelId: string): Promise<NativeAndroidChannel | null>;
 
   /**
-   * API used to check if a channel is created.
-   *
-   * On iOS, this will default to true
-   *
-   * @platform android
-   */
-  isChannelCreated(channelId: string): Promise<boolean>;
-
-  /**
-   * API used to check if a channel is blocked.
-   *
-   * On iOS, this will default to false
-   *
-   * @platform android
-   */
-  isChannelBlocked(channelId: string): Promise<boolean>;
-
-  /**
-   * API used to return all channels on supported Android devices.
-   *
-   * This API is used to return a `NativeAndroidChannel`. Returns an empty array if no channels
-   * exist.
-   *
-   * A "native channel" also includes additional properties about the channel at the time it's
-   * retrieved from the device. View the [`NativeAndroidChannel`](/react-native/reference/nativeandroidchannel)
-   * documentation for more information.
-   *
-   * View the [Channels & Groups](/react-native/android/channels) documentation for more information.
-   *
-   * @platform android
-   */
-  getChannels(): Promise<NativeAndroidChannel[]>;
-
-  /**
-   * API used to return a channel group on supported Android devices.
-   *
-   * This API is used to return an `NativeAndroidChannelGroup`. Returns `null` if no channel could be matched to
-   * the given ID.
-   *
-   * A "native channel group" also includes additional properties about the channel group at the time it's
-   * retrieved from the device. View the [`NativeAndroidChannelGroup`](/react-native/reference/nativeandroidchannelgroup)
-   * documentation for more information.
-   *
-   * View the [Channels & Groups](/react-native/android/channels) documentation for more information.
-   *
-   * @platform android
-   * @param channelGroupId The channel ID created with [`createChannelGroup`](/react-native/reference/createchannelgroup). If
-   * a unknown channel group ID is provided, `null` is returned.
-   */
-  getChannelGroup(channelGroupId: string): Promise<NativeAndroidChannelGroup | null>;
-
-  /**
-   * API used to return all channel groups on supported Android devices.
-   *
-   * This API is used to return a `NativeAndroidChannelGroup`. Returns an empty array if no channel
-   * groups exist.
-   *
-   * A "native channel group" also includes additional properties about the channel group at the time it's
-   * retrieved from the device. View the [`NativeAndroidChannelGroup`](/react-native/reference/nativeandroidchannelgroup)
-   * documentation for more information.
-   *
-   * View the [Channels & Groups](/react-native/android/channels) documentation for more information.
-   *
-   * @platform android
-   */
-  getChannelGroups(): Promise<NativeAndroidChannelGroup[]>;
-
-  /**
    * API used to fetch the notification which causes the application to open.
    *
    * This API can be used to fetch which notification & press action has caused the application to
@@ -368,27 +217,6 @@ export interface Module {
    * is in a foreground state.
    */
   onForegroundEvent(observer: (event: Event) => void): () => void;
-
-  /**
-   * API used to open the Android System settings for the application.
-   *
-   * If the API version is >= 26:
-   * - With no `channelId`, the notification settings screen is displayed.
-   * - With a `channelId`, the notification settings screen for the specific channel is displayed.
-   *
-   * If the API version is < 26, the application settings screen is displayed. The `channelId`
-   * is ignored.
-   *
-   * If an invalid `channelId` is provided (e.g. does not exist), the settings screen will redirect
-   * back to your application.
-   *
-   * On iOS, this is a no-op & instantly resolves.
-   *
-   * @platform android
-   * @param channelId The ID of the channel which will be opened. Can be ignored/omitted to display the
-   * overall notification settings.
-   */
-  openNotificationSettings(channelId?: string): Promise<void>;
 
   /**
    * API used to register a foreground service on Android devices.
@@ -471,49 +299,6 @@ export interface Module {
   getNotificationSettings(): Promise<NotificationSettings>;
 
   /**
-   * Get the current badge count value for this application on the current device.
-   *
-   * Returns `0` on Android.
-   *
-   * @platform ios
-   */
-  getBadgeCount(): Promise<number>;
-
-  /**
-   * Set the badge count value for this application on the current device.
-   *
-   * If set to zero, the badge count is removed from the device. The count must also
-   * be a positive number.
-   *
-   * @platform ios
-   *
-   * @param count The number value to set as the badge count.
-   */
-  setBadgeCount(count: number): Promise<void>;
-
-  /**
-   * Increments the badge count for this application on the current device by a specified
-   * value.
-   *
-   * Defaults to an increment of `1`.
-   *
-   * @platform ios
-   *
-   * @param incrementBy The value to increment the badge count by.
-   */
-  incrementBadgeCount(incrementBy?: number): Promise<void>;
-
-  /**
-   * Decrements the badge count for this application on the current device by a specified
-   * value.
-   *
-   * Defaults to an decrement of `1`.
-   *
-   * @platform ios
-   */
-  decrementBadgeCount(decrementBy?: number): Promise<void>;
-
-  /**
    * API used to open the Android System settings for the application.
    *
    * If the API version is >= 23, the battery optimization settings screen is displayed, otherwise,
@@ -535,79 +320,6 @@ export interface Module {
    * @platform android
    */
   isBatteryOptimizationEnabled(): Promise<boolean>;
-
-  /**
-   * API used to get information about the device and its power manager settings, including manufacturer, model, version and activity.
-   *
-   * If `activity` is `null`, `openPowerManagerSettings()` will be noop.
-   *
-   * On iOS, an instance of `PowerManagerInfo` will be returned with `activity` set to `null`.
-   *
-   * View the [Background Restrictions](/react-native/android/background-restrictions) documentation for more information.
-   *
-   * ```js
-   * import notifee from `@notifee/react-native`;
-   *
-   * const powerManagerInfo = await notifee.getPowerManagerInfo();
-   *
-   * if (powerManagerInfo.activity) {
-   *  // 1. ask the user to adjust their Power Manager settings
-   *  // ...
-   *
-   *  // 2. open settings
-   *  await notifee.openPowerManagerSettings();
-   * }
-   * ```
-   *
-   * @platform android
-   */
-  getPowerManagerInfo(): Promise<PowerManagerInfo>;
-
-  /**
-   * API used to navigate to the appropriate Android System settings for the device.
-   *
-   * Call `getPowerManagerInfo()` first to find out if the user's device is supported.
-   *
-   * View the [Background Restrictions](/react-native/android/background-restrictions) documentation for more information.
-   *
-   * ```js
-   * import notifee from `@notifee/react-native`;
-   *
-   * const powerManagerInfo = await notifee.getPowerManagerInfo
-   *
-   * if (powerManagerInfo.activity) {
-   * // 1. ask the user to adjust their Power Manager settings
-   * // ...
-   *
-   * // 2. if yes, navigate them to settings
-   * await notifee.openPowerManagerSettings();
-   * }
-   * ```
-   *
-   * @platform android
-   */
-  openPowerManagerSettings(): Promise<void>;
-
-  /**
-   * API used to hide the notification drawer, for example,
-   * when the user presses one of the quick actions on the notification, you may wish to hide the drawer.
-   *
-   * Please use this functionality carefully as it could potentially be quite intrusive to the user.
-   *
-   * Requires the following permission to be added to your `AndroidManifest.xml`:
-   * ```xml
-   * <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
-   * ```
-   *
-   * ```js
-   * import notifee from `@notifee/react-native`;
-   *
-   * notifee.hideNotificationDrawer();
-   * ```
-   *
-   * @platform android
-   */
-  hideNotificationDrawer(): void;
 }
 
 /**
