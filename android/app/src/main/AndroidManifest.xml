@@ -384,7 +384,7 @@
         android:foregroundServiceType="dataSync"
         tools:replace="android:foregroundServiceType" />
 
-      <!-- Our own code for the alerts, where it is switched on
+      <!-- Our own code for the alerts
            (alerts/OwnAlerts.kt): the service a download runs in, and the
            two that hear a tap on an alert. -->
       <service

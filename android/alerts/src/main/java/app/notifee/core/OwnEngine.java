@@ -4,16 +4,18 @@ import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.os.Bundle;
+import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import app.notifee.core.event.InitialNotificationEvent;
 import app.notifee.core.model.NotificationModel;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Where Mihrab's own code for the waiting alerts and their showing
- * (com.prayer_times.alerts.OwnAlerts) takes this engine's place, when it is
- * switched on. The names an installed app's alarms and notifications point at
+ * (com.prayer_times.alerts.OwnAlerts) takes this engine's place. The names an installed app's alarms and notifications point at
  * (NotificationAlarmReceiver, the restart's, ReceiverService) stay these
  * classes: they are doors, and lead to whichever is on. Only one of the two
  * ever holds an alert that is waiting.
@@ -40,6 +42,8 @@ public final class OwnEngine {
   }
 
   private static volatile Engine engine;
+  /** The waiting alerts are on their way from the one to the other, until this is down. */
+  private static volatile CountDownLatch moving;
 
   private OwnEngine() {}
 
@@ -47,8 +51,25 @@ public final class OwnEngine {
     engine = own;
   }
 
+  /** What the library holds is about to be ours: whoever asks for the alerts now waits till it is. */
+  public static CountDownLatch moving() {
+    return moving = new CountDownLatch(1);
+  }
+
+  /** The alerts have been moved, or need not be. Waits for it, but not for ever. */
+  public static void settle() {
+    CountDownLatch under = moving;
+    if (under == null || Thread.currentThread().getName().equals("alerts-move")) return;
+    try {
+      if (!under.await(8, TimeUnit.SECONDS)) Log.w("MihrabAlerts", "the alerts are long in moving");
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
   @Nullable
   static Engine get() {
+    settle();
     return engine;
   }
 
@@ -82,7 +103,7 @@ public final class OwnEngine {
           if (e != null) out.completeExceptionally(e);
           else out.complete(list);
         });
-    return out.get(20, java.util.concurrent.TimeUnit.SECONDS);
+    return out.get(20, TimeUnit.SECONDS);
   }
 
   /** The library forgets its rows; the alarms stay. */
@@ -95,6 +116,6 @@ public final class OwnEngine {
   /** An alert given to the library, whichever engine is on. */
   public static void giveToTheLibrary(Bundle notification, Bundle trigger) throws Exception {
     NotificationManager.createTriggerNotificationInLibrary(NotificationModel.fromBundle(notification), trigger)
-        .get(20, java.util.concurrent.TimeUnit.SECONDS);
+        .get(20, TimeUnit.SECONDS);
   }
 }

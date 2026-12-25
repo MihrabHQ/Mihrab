@@ -12,7 +12,7 @@
  * Proposals inside a flagged range (daily-excluded.json) are deliberate and
  * say why in `why`. Over-proposed on purpose: Hassan keeps what passes.
  */
-export default [
+const rows: Array<[number, number, number, number, string, string | null, string, string]> = [
   // ── Mercy & forgiveness ────────────────────────────────────────────────
   [39, 53, 53, 53, 'mercy', 'sea', 'The widest promise of forgiveness, addressed to everyone who has wronged himself; complete in one ayah.', 'No one is beyond forgiveness; do not give up on mercy.'],
   [15, 49, 49, 49, 'mercy', null, 'A short, direct declaration of forgiveness and mercy.', 'God is the Forgiving, the Merciful.'],
@@ -206,3 +206,5 @@ export default [
   [2, 195, 195, 195, 'hope', null, 'Flagged (spending in Allah\'s cause): do good; Allah loves the doers of good. The opening is about spending, not fighting.', 'Do good; God loves those who do good.'],
   [21, 47, 47, 47, 'justice', null, 'The scales of justice on the Day; no soul is wronged in the least.', 'No one will be wronged in the least.'],
 ];
+
+export default rows;

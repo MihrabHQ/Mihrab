@@ -22,7 +22,7 @@ const TRANSLATION_WORDS = 90;
 const AREAS = ['mercy', 'gratitude', 'patience', 'trust', 'character', 'justice', 'signs', 'remembrance', 'knowledge', 'hope'];
 const SCENES = ['night', 'dawn', 'sea', 'green', 'mountains', 'fields', 'space', 'textures'];
 
-const words = (s: { trim: () => { (): any; new(): any; split: { (arg0: RegExp): { (): any; new(): any; filter: { (arg0: BooleanConstructor): { (): any; new(): any; length: { trim: () => { (): any; new(): any; split: { (arg0: RegExp): { (): any; new(): any; filter: { (arg0: BooleanConstructor): { (): any; new(): any; length: any; }; new(): any; }; }; new(): any; }; }; }; }; new(): any; }; }; new(): any; }; }; }) => s.trim().split(/\s+/).filter(Boolean).length;
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 import { surahArabic as arabic } from './arabic.ts';
 import rows from './daily-draft.src.ts';
 

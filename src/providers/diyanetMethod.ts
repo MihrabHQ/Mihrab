@@ -33,6 +33,7 @@ import { diyanetUsesCongressIsha } from './diyanetRegion';
 import { diyanetCorrection, iggoCorrection } from './swedenCorrections';
 import { isCoordinateInTurkey } from '../utils/turkeyRegion';
 import { packInstants } from './methodPackCompute';
+import { heard } from './calculationHeard';
 
 /** Isha's depression in Diyanet's tables for the country a spot is in (`diyanetRegion.ts`). */
 export function diyanetIshaDeg(latitude: number, longitude: number): number {
@@ -219,6 +220,7 @@ export function diyanetInstants(latitude: number, longitude: number, date: Date,
   const asrShadow = school === 1 ? 2 : 1;
   // The clock the day is kept in — Diyanet walks its summer transition on it (`congressMethod.ts`)
   const place = nearestDiyanetPlace(latitude, longitude);
+  heard({ latitude: place?.lat ?? latitude, longitude: place?.lon ?? longitude, school, zone }, list ?? 'diyanet');
   const zoneNoon = zone ? instantOnZoneClock(zone, y, m, d, 12, 0) : null;
   const dayOffset =
     (zone && zoneNoon ? zoneOffsetMinutes(zone, zoneNoon) : null) ?? -new Date(y, m, d, 12).getTimezoneOffset();

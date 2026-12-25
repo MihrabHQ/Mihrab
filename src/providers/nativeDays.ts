@@ -12,78 +12,130 @@
  * again, to the minute.
  */
 import { getDatasetPrayerDayOrNull } from '../prayer/preparedTimetables';
-import { authorityOfMethod, onCalculation, type LocalAdhanParams } from './localAdhan';
+import type { TimingsMap } from '../types/prayer';
+import { fetchPrayerTimesUnified } from './fetchPrayerTimes';
+import { onCalculation, type Heard } from './calculationHeard';
 import { METHOD_REVISION } from './methodRevisions';
 import { packListInUse } from './methodPackUse';
-import { pointList, type Corrections, type CorrectionAuthority } from './swedenCorrections';
-import { clockFor } from './locationClock';
-import { DEVICE_CLOCK } from '../utils/prayerTimes';
+import { CORRECTION_AUTHORITIES, pointList, type Corrections, type CorrectionAuthority } from './swedenCorrections';
 import { jordanZoneAt } from './ministryPlaces';
 import { tatarstanDipAt } from './russiaPlaces';
+import { uaeZoneAt } from './uaeTimetable';
+import { tunisiaPlaceAt } from '../utils/tunisiaRegion';
+import { maldivesGroupAt } from '../utils/maldivesRegion';
+import { srilankaZoneAt } from '../utils/srilankaRegion';
+import { diyanetIshaDeg, nearestDiyanetPlace } from './diyanetMethod';
 
 /**
- * The authorities the native side may answer for. NONE YET: NativeDays.kt says
- * when one goes on the list, and __tests__/nativeDays.test.ts holds the three
- * lists to one another. A debug build answers for all of them, to be tried.
+ * The authorities the native side may answer for: all of them whose method it
+ * has (NativeDays.kt says what each was held to first, and
+ * __tests__/nativeDays.test.ts holds the three lists to one another).
  */
-export const NATIVE_DAYS: readonly CorrectionAuthority[] = [];
+export const NATIVE_DAYS: readonly CorrectionAuthority[] = CORRECTION_AUTHORITIES;
 
-const mayAnswer = (a: CorrectionAuthority): boolean => __DEV__ || NATIVE_DAYS.includes(a);
+const mayAnswer = (a: CorrectionAuthority): boolean => NATIVE_DAYS.includes(a);
 
 /** A place as the native copies of the methods take it (`Place` in Api.kt and Api.swift). */
 export type NativePlace = {
   authority: CorrectionAuthority; revision: number; lat: number; lon: number; tz: string;
-  /** The first shadow length, or the Hanafi one. */
+  /** The first shadow length, or the Hanafi one; 1 where the method has the printed one alone. */
   asrShadow: 1 | 2;
   dipDeg?: number; dipMaghribDeg?: number; fajrMinutes?: number;
   highland?: boolean; twilightDip?: boolean; afternoon?: readonly [number, number];
+  prayerMinutes?: readonly number[];
+  dipDegEarlier?: number; dipDegUntil?: number; dipDegFrom?: number;
+  /** Diyanet's: the angle of Isha, the table's own clock, and for each year the six points (lat, lon, in one row). */
+  ishaDeg?: number; clock?: ReadonlyArray<readonly [string, number]>; prayerPoints?: Readonly<Record<string, readonly number[]>>;
   /** The corrections at this point, `YYYY-MM-DD prayer ±1`, and the dates the list covers. */
   corrections: Pick<Corrections, 'from' | 'to'> & { entries: readonly string[] };
 };
 
-/** Of its own point alone. The rest have figures of their own, or are not handed over yet. */
+/** Of its own point alone. */
 const POINT_ONLY: ReadonlySet<CorrectionAuthority> = new Set([
   'sweden', 'algeria', 'egypt', 'kuwait', 'qatar', 'kazakhstan', 'brunei', 'cdum', 'albania', 'bulgaria',
   'saudi', 'norway', 'oman', 'mjc', 'wifaq', 'tehran', 'banuri',
 ]);
 
+/** Whose method has one Asr, the one its table prints, whatever is asked: it is asked as the table has it. */
+const AS_PRINTED: ReadonlySet<CorrectionAuthority> = new Set(['kazakhstan', 'tatarstan', 'cdum', 'banuri', 'norway', 'wifaq']);
+/**
+ * Where the app has another Asr besides, of its own reckoning (banuri) or by a
+ * list of its own: the reader of that one is not answered for.
+ */
+const ONE_ASR: Readonly<Partial<Record<CorrectionAuthority, 1 | 2>>> = { banuri: 2, wifaq: 2, srilanka: 1 };
+
 /** The authority's own figures for the point, or null where they are not handed over. */
-function figures(a: CorrectionAuthority, p: LocalAdhanParams): Partial<NativePlace> | null {
+function figures(a: CorrectionAuthority, p: Heard): Partial<NativePlace> | null {
   if (POINT_ONLY.has(a)) return {};
-  if (a === 'morocco') return p.horizonDipDeg === undefined ? null : { dipDeg: p.horizonDipDeg, dipMaghribDeg: p.horizonDipMaghribDeg };
-  if (a === 'indonesia') return { highland: (p.horizonMin ?? 0) > 0, twilightDip: p.twilightDip === true, afternoon: p.afternoonPoint };
-  if (a === 'tatarstan') return { dipDeg: tatarstanDipAt(p.latitude, p.longitude) };
-  if (a === 'jordan') {
-    const z = jordanZoneAt(p.latitude, p.longitude);
-    return { dipDeg: z?.dipEast, dipMaghribDeg: z?.dipWest, fajrMinutes: z?.fajrMinutes };
+  const { latitude: lat, longitude: lon } = p;
+  switch (a) {
+    case 'morocco':
+      return p.horizonDipDeg === undefined ? null : { dipDeg: p.horizonDipDeg, dipMaghribDeg: p.horizonDipMaghribDeg };
+    case 'indonesia':
+      return { highland: (p.horizonMin ?? 0) > 0, twilightDip: p.twilightDip === true, afternoon: p.afternoonPoint };
+    case 'tatarstan':
+      return { dipDeg: tatarstanDipAt(lat, lon) };
+    case 'jordan': {
+      const z = jordanZoneAt(lat, lon);
+      return z ? { dipDeg: z.dipEast, dipMaghribDeg: z.dipWest, fajrMinutes: z.fajrMinutes } : null;
+    }
+    case 'uae': {
+      const z = uaeZoneAt(lat, lon);
+      return z ? { dipDeg: z.dipEast, dipMaghribDeg: z.dipWest, fajrMinutes: z.morningMinutes } : null;
+    }
+    case 'tunisia': {
+      const z = tunisiaPlaceAt(lat, lon);
+      return z ? { dipDeg: z.dip, dipMaghribDeg: z.dipSunset, dipDegEarlier: z.dipEarlier, dipDegFrom: z.dipEarlierFrom, dipDegUntil: z.dipEarlierUntil } : null;
+    }
+    case 'maldives':
+      return minutesOf(maldivesGroupAt(lat, lon));
+    case 'srilanka':
+      return minutesOf(srilankaZoneAt(lat, lon));
+    case 'diyanet':
+    case 'iggo': {
+      // Away from every listed place the method is worked at the reader's own spot.
+      const place = nearestDiyanetPlace(lat, lon);
+      return { ishaDeg: place?.ishaDeg ?? diyanetIshaDeg(lat, lon), clock: place?.clock, prayerPoints: place?.years };
+    }
   }
   return null;
 }
+const minutesOf = (z: { minutes: readonly number[] } | null | undefined): Partial<NativePlace> | null => (z ? { prayerMinutes: z.minutes } : null);
+
+type Source = Omit<Parameters<typeof getDatasetPrayerDayOrNull>[0], 'date'>;
+/** Diyanet's method answers for these as it is asked, with no prepared table (fetchPrayerTimes.ts); nothing is fetched. */
+const DIYANETS: ReadonlySet<string> = new Set(['diyanet', 'igmg', 'iggo']);
+
+/** The source's day as the app has it, where the phone itself works it out; else null. */
+export async function dayWorkedOut(source: Source, date: Date): Promise<TimingsMap | null> {
+  if (!DIYANETS.has(source.provider)) return (await getDatasetPrayerDayOrNull({ ...source, date }))?.timings ?? null;
+  return (await fetchPrayerTimesUnified({ ...source, date }).catch(() => null))?.timings ?? null;
+}
 
 /** The place behind a source's days, or null where the native side may not answer. */
-export async function nativePlaceFor(source: Omit<Parameters<typeof getDatasetPrayerDayOrNull>[0], 'date'>, date: Date): Promise<NativePlace | null> {
-  let asked: { params: LocalAdhanParams; methodId: number } | null = null;
-  const stop = onCalculation((params, methodId) => {
-    asked = { params, methodId };
+export async function nativePlaceFor(source: Source, date: Date): Promise<NativePlace | null> {
+  let asked: { params: Heard; authority: CorrectionAuthority | undefined } | null = null;
+  const stop = onCalculation((params, authority) => {
+    asked = { params, authority };
   });
   try {
-    if (!(await getDatasetPrayerDayOrNull({ ...source, date }))) return null;
+    if (!(await dayWorkedOut(source, date))) return null;
   } finally {
     stop();
   }
-  const { params, methodId } = (asked ?? {}) as { params?: LocalAdhanParams; methodId?: number };
-  const authority = methodId === undefined ? undefined : authorityOfMethod(methodId);
+  const { params, authority } = (asked ?? {}) as { params?: Heard; authority?: CorrectionAuthority };
   // A pack is JavaScript: the days it made are not the native method's.
   if (!params || !authority || !mayAnswer(authority) || packListInUse(authority)) return null;
+  const asrShadow = params.school === 1 ? 2 : 1;
+  if ((ONE_ASR[authority] ?? asrShadow) !== asrShadow) return null;
   const own = figures(authority, params);
   if (!own) return null;
   const { latitude: lat, longitude: lon } = params;
-  const { zone } = clockFor(params.placeClock);
   return {
     authority, revision: METHOD_REVISION[authority], lat, lon,
     // The day's own zone, for the Asr of its declination alone; the instants are the point's.
-    tz: zone !== DEVICE_CLOCK && zone ? zone : Intl.DateTimeFormat().resolvedOptions().timeZone,
-    asrShadow: params.school === 1 ? 2 : 1,
+    tz: params.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+    asrShadow: AS_PRINTED.has(authority) ? 1 : asrShadow,
     ...own,
     corrections: pointList(authority, lat, lon),
   };

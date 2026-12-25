@@ -44,6 +44,7 @@ import {
 } from './swedenCorrections';
 import { DIYANET_METHOD_ID } from './diyanetMethodId';
 import { diyanetInstants } from './diyanetMethod';
+import { heard } from './calculationHeard';
 import { algeriaTimes } from './algeriaMethod';
 import { tatarstanTimes } from './tatarstanMethod';
 import { cdumTimes } from './cdumMethod';
@@ -483,18 +484,6 @@ export const HORIZON_DIP_DEGREES_PER_SQRT_M: Readonly<Record<number, number>> =
   };
 const DEFAULT_DIP_DEGREES_PER_SQRT_M = 0.0293;
 
-/** Who listens to what is asked of the calculation (nativeDays.ts): nobody, but for the length of one question. */
-let listener: ((params: LocalAdhanParams, methodId: number) => void) | null = null;
-export function onCalculation(heard: (params: LocalAdhanParams, methodId: number) => void): () => void {
-  listener = heard;
-  return () => {
-    if (listener === heard) listener = null;
-  };
-}
-
-/** Whose method an id computes, where it is an authority's own. */
-export const authorityOfMethod = (methodId: number): CorrectionAuthority | undefined => PACK_AUTHORITY[methodId];
-
 /**
  * The day's prayers as instants (Date), from the method's parameters —
  * what `computeLocalAdhanTimes` formats on the phone's clock. Exposed so
@@ -516,7 +505,8 @@ export function computeLocalAdhanInstants(
     params.calculationMethod === 'auto'
       ? autoMethodForCoords(params.latitude, params.longitude)
       : params.calculationMethod;
-  listener?.(params, methodId);
+  const written = clockFor(params.placeClock).zone;
+  heard({ ...params, zone: written === DEVICE_CLOCK ? undefined : written }, PACK_AUTHORITY[methodId]);
   // A newer revision of the authority's method, taken from the feed and in
   // use for this point (`methodPackUse.ts`): its times, with its own list.
   // Null for nearly every call — no pack held, not an authority a pack
@@ -591,7 +581,6 @@ export function computeLocalAdhanInstants(
     // Türkiye's method is Diyanet's: computed as its tables are, for the
     // spot (`diyanetMethod.ts`) — not adhan.js's "Turkey" preset, which is
     // its angles without the temkins, the floors or the summer rule.
-    const written = clockFor(params.placeClock).zone;
     return diyanetInstants(
       params.latitude,
       params.longitude,

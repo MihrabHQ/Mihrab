@@ -35,7 +35,7 @@ object FurtherAlerts {
   private class Day(val date: String, val at: Map<String, Long>)
 
   /** May this plan's days be gone on with here? Asked before anything is promised. */
-  fun possible(further: JSONObject, allowed: Set<String> = NativeDays.allowed): Boolean {
+  fun possible(further: JSONObject, allowed: Set<String> = NativeDays.MAY_ANSWER): Boolean {
     val place = further.getJSONObject("place")
     return NativeDays.mayAnswer(place.getString("authority"), place.getInt("revision"), allowed)
   }
@@ -45,7 +45,7 @@ object FurtherAlerts {
    * where it is null), as the plan keeps them. None where the method is not
    * the app's to the minute, or past the last day it may answer for.
    */
-  fun make(further: JSONObject, after: String?, count: Int, allowed: Set<String> = NativeDays.allowed, zone: ZoneId = ZoneId.systemDefault()): Pair<List<JSONObject>, String?> {
+  fun make(further: JSONObject, after: String?, count: Int, allowed: Set<String> = NativeDays.MAY_ANSWER, zone: ZoneId = ZoneId.systemDefault()): Pair<List<JSONObject>, String?> {
     val none = emptyList<JSONObject>() to after
     if (!possible(further, allowed)) return none
     val method = Method(further.getJSONObject("place"))
@@ -100,7 +100,7 @@ object FurtherAlerts {
   }
 
   /** The authority's method at the place the app computed, with its corrections there. */
-  private class Method(p: JSONObject) {
+  internal class Method(p: JSONObject) {
     private val shadow = p.getDouble("asrShadow")
     private val place = Place(
       authority = Authority.valueOf(p.getString("authority")),
@@ -113,15 +113,26 @@ object FurtherAlerts {
       highland = p.optBoolean("highland"),
       twilightDip = p.optBoolean("twilightDip"),
       afternoon = p.optJSONArray("afternoon")?.let { it.getDouble(0) to it.getDouble(1) },
+      prayerMinutes = p.optJSONArray("prayerMinutes")?.let { a -> DoubleArray(a.length()) { a.getDouble(it) } },
+      dipDegEarlier = p.number("dipDegEarlier"),
+      dipDegUntil = p.number("dipDegUntil")?.toInt(),
+      dipDegFrom = p.number("dipDegFrom")?.toInt(),
+      ishaDeg = p.number("ishaDeg"),
+      clock = p.optJSONArray("clock")?.let { a -> List(a.length()) { i -> a.getJSONArray(i).let { it.getString(0) to it.getInt(1) } } },
+      prayerPoints = p.optJSONObject("prayerPoints")?.let { years ->
+        years.keys().asSequence().associate { y -> y.toInt() to years.getJSONArray(y).let { a -> List(a.length() / 2) { a.getDouble(2 * it) to a.getDouble(2 * it + 1) } } }
+      },
     )
     private val corrections = p.getJSONObject("corrections").let { c ->
       val entries = c.getJSONArray("entries")
       CorrectionList(mapOf(mihrab.methods.pointKey(place.lat, place.lon) to List(entries.length()) { entries.getString(it) }), c.getString("from"), c.getString("to"))
     }
 
-    /** The six instants of a date, or null where the method has none. */
+    /** The six instants of a date, or null where the method has none, or its morning begins on the evening before (by the midnight sun). */
     fun on(date: LocalDate): Map<String, Long>? {
-      val minutes = timesFor(place, "$date", corrections, shadow)?.minutes ?: return null
+      val day = timesFor(place, "$date", corrections, shadow) ?: return null
+      val minutes = day.minutes
+      if (minOf(minutes.getValue(Prayer.fajr), minutes.getValue(Prayer.sunrise)) + day.clock < 0) return null
       return EDGES.associate { (edge, prayer) -> edge to date.toEpochDay() * DAY + minutes.getValue(prayer) * MINUTE }
     }
 

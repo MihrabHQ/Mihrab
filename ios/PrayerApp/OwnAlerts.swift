@@ -8,9 +8,10 @@ import UserNotifications
  (MihrabAlerts.swift). The waiting is iOS's, so nothing is moved over when
  this is switched on; it is read once, as the app starts.
 
- SWITCHED OFF, and in a release it cannot be turned on. In a debug build:
+ The library is in the build still, for what an alert it made carries, and
+ stands down. A debug build can be run on it, to compare:
 
-     xcrun simctl spawn booted defaults write <bundle id> ownAlerts -bool YES
+     xcrun simctl spawn booted defaults write <bundle id> ownAlerts -bool NO
 
  It knows the fields the app gives (`contract-tests/alerts/posted-ios.json`,
  which contract-tests/swift-alerts makes through both and compares), and says
@@ -20,9 +21,9 @@ import UserNotifications
 final class OwnAlerts: NSObject {
   @objc static let isOn: Bool = {
     #if DEBUG
-    UserDefaults.standard.bool(forKey: "ownAlerts")
+    UserDefaults.standard.object(forKey: "ownAlerts") as? Bool ?? true
     #else
-    false
+    true
     #endif
   }()
 
