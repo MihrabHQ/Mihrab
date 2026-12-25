@@ -12,6 +12,7 @@ is kept for the device recipes in it; do not run `build_store.py` — it
 overwrites the published images with the old plain panels.
 
 ```sh
+sh branding/tools/artwork.sh                                              # once: the pictures' own repository, linked into branding/
 python3 branding/tools/panels/prep_raw.py <device> <name> <capture.png>   # a capture into branding/store-raw/<device>/
 node branding/tools/panels/build.mjs <set> --lang=all                     # sets/<set>.mjs -> branding/store-panels/<set>/<lang>/
 SHOWCASE=1 node branding/tools/panels/build.mjs showcase                  # and 2, 3: the every-device pictures
@@ -33,7 +34,8 @@ devices. App Store screenshots cannot be changed
 while a version is waiting for review; the Microsoft Store and the
 Chromebook set are uploaded by hand from `branding/store-upload/`.
 
-Only `store-panels/<set>/en` is in git; the other languages are built when
+`store-raw`, `store-panels` and the older sets are in the private MihrabHQ/mihrab-artwork,
+and what these tools write there is committed there. Only `store-panels/<set>/en` is in git; the other languages are built when
 needed and `publish.py` copies whatever is built. The README and the site
 show the Play phone panels by position (`PHONE_PANELS` in
 `scripts/build-site.js`, the alt text in `README.md`): change both when the

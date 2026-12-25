@@ -561,6 +561,7 @@ the fastlane order, not the date — has a say. So:
 `build.mjs fdroid-en` among the sets):
 
 ```sh
+sh branding/tools/artwork.sh              # once: the captures and panels, from MihrabHQ/mihrab-artwork
 python3 branding/tools/panels/publish.py
 python3 branding/tools/fdroid_served.py   # what F-Droid serves now, against these folders: no STALE line
 python3 branding/tools/verify_store.py    # ALL STORE ASSETS PASS — it compares each picture with its panel, in F-Droid's order
