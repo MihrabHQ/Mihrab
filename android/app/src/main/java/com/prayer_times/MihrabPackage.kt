@@ -75,6 +75,7 @@ class MihrabPackage : BaseReactPackage() {
         "SecureRandom" -> SecureRandomModule(reactContext)
         "SyncFolder" -> SyncFolderModule(reactContext)
         "SystemClock" -> SystemClockModule(reactContext)
+        "MihrabTables" -> MihrabTablesModule(reactContext)
         "SystemTheme" -> SystemThemeModule(reactContext)
         "WordPlayer" -> WordPlayerModule(reactContext)
         else -> null
@@ -125,6 +126,7 @@ class MihrabPackage : BaseReactPackage() {
             "SecureRandom" to SecureRandomModule::class.java,
             "SyncFolder" to SyncFolderModule::class.java,
             "SystemClock" to SystemClockModule::class.java,
+            "MihrabTables" to MihrabTablesModule::class.java,
             "SystemTheme" to SystemThemeModule::class.java,
             "WordPlayer" to WordPlayerModule::class.java,
         )

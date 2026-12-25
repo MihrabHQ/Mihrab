@@ -46,7 +46,7 @@ describe('the muṣḥaf line cache', () => {
 describe('warming the layout', () => {
   it('warms the file the reader will decode from — the tajwīd one for a tajwīd reader', () => {
     const layout = read('src/quran/mushafLayout.ts');
-    expect(layout).toMatch(/if \(tajweed\) loadRawV4\(\);\s*else loadRaw\(\);/);
+    expect(layout).toMatch(/warmLayoutTable\(tajweed \? 'mushafLayoutV4' : 'mushafLayoutV2'\)/);
     expect(read('src/screens/QuranScreen.tsx')).toContain('warmMushafLayout(riwayahForWarm, tajweedForWarm)');
     expect(read('src/screens/home/QuranCard.tsx')).toContain('warmMushafLayout(riwayah, tajweed)');
   });

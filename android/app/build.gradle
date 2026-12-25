@@ -202,6 +202,8 @@ android {
             // "Refresh watch face" hands it to Gadgetbridge to install. A
             // build without it (F-Droid's, CI's) simply has no face to offer.
             assets.srcDirs += ["$buildDir/generated/garminAssets"]
+            // The tables that are files beside the app's code (copyTables below).
+            assets.srcDirs += ["$buildDir/generated/tableAssets"]
         }
     }
 
@@ -630,6 +632,17 @@ tasks.register('copyGarminFace', Copy) {
     }
     into "$buildDir/generated/garminAssets/garmin"
 }
+/*
+ * The tables that are files beside the app's code (src/native/Tables.ts),
+ * from where they are kept: one copy in the repository.
+ */
+tasks.register('copyTables', Copy) {
+    from("$rootDir/../src/quran/data") {
+        include 'mushafLayoutV2.json'
+        include 'mushafLayoutV4.json'
+    }
+    into "$buildDir/generated/tableAssets/tables"
+}
 tasks.named('preBuild') {
-    dependsOn 'copyGarminFace'
+    dependsOn 'copyGarminFace', 'copyTables'
 }

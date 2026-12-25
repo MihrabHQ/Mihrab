@@ -21,6 +21,7 @@
  * demand — decoding all 604 up front would cost time and memory the reader
  * never needs, since it only ever shows a handful of pages.
  */
+import { layoutPage, warmLayoutTable } from './mushafLayoutData';
 import { riwayahById, type RiwayahId } from './riwayat';
 import { nativeMushafLineAvailable } from './native/MushafLineView';
 
@@ -42,7 +43,7 @@ type RawLine = {
   s?: number;
 };
 
-type RawPage = { p: number; m: number; l: RawLine[] };
+export type RawPage = { p: number; m: number; l: RawLine[] };
 
 export type MushafWord = {
   /** The codepoint(s) to draw with the page font. */
@@ -550,7 +551,6 @@ export function isFramedPage(page: number): boolean {
   return page === 1 || page === 2;
 }
 
-let raw: RawPage[] | null = null;
 /** Decoded pages, keyed by set and page — `cacheKey`. */
 const decoded = new Map<string, MushafPageLayout>();
 
@@ -601,35 +601,13 @@ export function setMushafGlyphSet(next: MushafGlyphSet): void {
 
 const cacheKey = (page: number, set: MushafGlyphSet) => `${set}:${page}`;
 
-/** The 1441H print's pages, by page − 1; null where the build has none. */
-let rawV4: Array<RawPage | null> | null = null;
-
-function loadRawV4(): Array<RawPage | null> {
-  if (rawV4 == null) {
-    rawV4 = require('./data/mushafLayoutV4.json') as Array<RawPage | null>;
-  }
-  return rawV4;
-}
-
-function loadRaw(): RawPage[] {
-  if (raw == null) {
-    // Required lazily: the mushaf reader is one screen of many, and this is
-    // the largest data file in the app.
-    raw = require('./data/mushafLayoutV2.json') as RawPage[];
-  }
-  return raw;
-}
-
 /** The raw page for a set: the tajwīd file's where it has the page, else V2's. */
 function rawPage(page: number, set: MushafGlyphSet): RawPage | null {
   if (set === 'tajweed') {
-    const entry = loadRawV4()[page - 1];
+    const entry = layoutPage('mushafLayoutV4', page);
     if (entry && entry.p === page) return entry;
   }
-  const pages = loadRaw();
-  const entry = pages[page - 1];
-  if (entry && entry.p === page) return entry;
-  return pages.find(p => p.p === page) ?? null;
+  return layoutPage('mushafLayoutV2', page);
 }
 
 /**
@@ -655,8 +633,7 @@ export function warmMushafLayout(riwayah?: RiwayahId, tajweed = false): void {
   // The set the reader will draw in (its tajwīd preference): the tajwīd
   // reader decodes from the 1441H file, and warming V2 for them would leave
   // that 1.4 MB parse on the JS thread at their first page.
-  if (tajweed) loadRawV4();
-  else loadRaw();
+  warmLayoutTable(tajweed ? 'mushafLayoutV4' : 'mushafLayoutV2');
 }
 
 function decodeLine(line: RawLine): MushafLine | null {

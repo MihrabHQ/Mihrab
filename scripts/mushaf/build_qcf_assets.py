@@ -40,6 +40,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
+from layout_file import write_pages
+
 FONT_BASE = "https://raw.githubusercontent.com/nuqayah/qpc-fonts/master/mushaf-v2"
 API = "https://api.quran.com/api/v4"
 PAGES = 604
@@ -520,8 +522,7 @@ def main() -> int:
     }
 
     layout_path = os.path.join(out, "mushaf-layout-v2.json")
-    with open(layout_path, "w", encoding="utf-8") as fh:
-        json.dump([layouts[p] for p in sorted(layouts)], fh, ensure_ascii=False, separators=(",", ":"))
+    write_pages(layout_path, [layouts[p] for p in sorted(layouts)])
     print(f"   layout: {os.path.getsize(layout_path) / 1024:.0f} KB → {layout_path}")
 
     if warnings:

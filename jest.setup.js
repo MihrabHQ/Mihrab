@@ -556,3 +556,12 @@ beforeEach(() => {
     pendingIntervals.clear();
   });
 }
+
+// A table that is a file in the app (src/native/Tables.ts) is read from
+// where it is kept.
+jest.mock('./src/native/Tables', () => ({
+  readTable: name => {
+    const file = require('path').join(__dirname, 'src/quran/data', `${name}.json`);
+    return require('fs').existsSync(file) ? require('fs').readFileSync(file, 'utf8') : null;
+  },
+}));

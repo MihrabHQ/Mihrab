@@ -28,6 +28,9 @@
 		2A6B7C8D9E0F1A2B3C4D5E62 /* adhan_aqsa.caf in Resources */ = {isa = PBXBuildFile; fileRef = 2A6B7C8D9E0F1A2B3C4D5E52 /* adhan_aqsa.caf */; };
 		2A9B8C7D6E5F4A3B2C1D0E9F /* AppVersion.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */; };
 		2A9B8C7D6E5F4A3B2C1D1A02 /* SystemClock.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */; };
+		2A9B8C7D6E5F4A3B2C1D1B02 /* MihrabTables.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B01 /* MihrabTables.mm */; };
+		2A9B8C7D6E5F4A3B2C1D1B04 /* mushafLayoutV2.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */; };
+		2A9B8C7D6E5F4A3B2C1D1B06 /* mushafLayoutV4.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */; };
 		2C5CEB29AC508FCD14DF3B46 /* MushafLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FF43166B10774D1533521FC /* MushafLine.swift */; };
 		2D8A62EBF3085E762015BDFB /* MihrabCardVideo.mm in Sources */ = {isa = PBXBuildFile; fileRef = CBFB81A46A6B038E493FD692 /* MihrabCardVideo.mm */; };
 		33D4CD3C7FCC01FC84056305 /* WidgetPayloadV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDC072298C265946EC98634 /* WidgetPayloadV1.swift */; };
@@ -209,6 +212,9 @@
 		2A6B7C8D9E0F1A2B3C4D5E52 /* adhan_aqsa.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_aqsa.caf; path = PrayerApp/adhan_aqsa.caf; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = AppVersion.mm; path = PrayerApp/AppVersion.mm; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = SystemClock.mm; path = PrayerApp/SystemClock.mm; sourceTree = "<group>"; };
+		2A9B8C7D6E5F4A3B2C1D1B01 /* MihrabTables.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabTables.mm; path = PrayerApp/MihrabTables.mm; sourceTree = "<group>"; };
+		2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = mushafLayoutV2.json; path = ../src/quran/data/mushafLayoutV2.json; sourceTree = "<group>"; };
+		2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = mushafLayoutV4.json; path = ../src/quran/data/mushafLayoutV4.json; sourceTree = "<group>"; };
 		349D19369E75B33792CF0776 /* MagneticDeclination.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MagneticDeclination.swift; path = PrayerApp/MagneticDeclination.swift; sourceTree = "<group>"; };
 		3677D65A9EE39814B1FF01A4 /* adhan_halab.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_halab.caf; path = PrayerApp/adhan_halab.caf; sourceTree = "<group>"; };
 		3724683D47039D24908609B2 /* MihrabRotationCover.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabRotationCover.mm; path = PrayerApp/MihrabRotationCover.mm; sourceTree = "<group>"; };
@@ -403,6 +409,9 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */,
 				2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */,
+				2A9B8C7D6E5F4A3B2C1D1B01 /* MihrabTables.mm */,
+				2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */,
+				2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */,
 				FA11B0071AC0000000000001 /* RateApp.mm */,
 				2A6B7C8D9E0F1A2B3C4D5E50 /* adhan_makkah.caf */,
 				ADFR0000000000 /* adhan_abdul_basit.mp3 */,
@@ -741,6 +750,8 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				2A6B7C8D9E0F1A2B3C4D5E60 /* adhan_makkah.caf in Resources */,
+				2A9B8C7D6E5F4A3B2C1D1B04 /* mushafLayoutV2.json in Resources */,
+				2A9B8C7D6E5F4A3B2C1D1B06 /* mushafLayoutV4.json in Resources */,
 				ADBF0000000000 /* adhan_abdul_basit.mp3 in Resources */,
 				ADBF0000000001 /* adhan_abdul_ghaffar.mp3 in Resources */,
 				ADBF0000000002 /* adhan_abdul_hakam.mp3 in Resources */,
@@ -880,6 +891,7 @@
 			files = (
 				2A9B8C7D6E5F4A3B2C1D0E9F /* AppVersion.mm in Sources */,
 				2A9B8C7D6E5F4A3B2C1D1A02 /* SystemClock.mm in Sources */,
+				2A9B8C7D6E5F4A3B2C1D1B02 /* MihrabTables.mm in Sources */,
 				FA11B0071AC0000000000002 /* RateApp.mm in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				F1A10000C294A1A2E3B4C5E0 /* WidgetTimelineReloader.swift in Sources */,

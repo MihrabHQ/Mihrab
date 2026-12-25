@@ -184,6 +184,7 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `AppVersion` | `AppVersionModule.kt` | `AppVersion.mm` | inline | Exposes versionName + versionCode |
 | `SystemTheme` | `SystemThemeModule.kt` | — | inline | Material You dynamic-color current accent |
 | `SystemClock` | `SystemClockModule.kt` | `SystemClock.mm` | `src/native/SystemClock.ts` | Is the device clock set to 24-hour time? (issue #18 — neither platform exposes this to JS). Constant `is24Hour` + method `readIs24Hour()` — **different names on purpose**: a method and a constant sharing a name leaves one unreachable in every bridge mode. |
+| `MihrabTables` | `MihrabTablesModule.kt` | `MihrabTables.mm` | `src/native/Tables.ts` | A large table kept as a file in the app and not inside its code: the two muṣḥaf layouts (`src/quran/mushafLayoutData.native.ts`). The file is the one under `src/`; Gradle's `copyTables` and Xcode's resources name it. |
 | `LaunchSnapshot` | `LaunchSnapshot.kt` + `LaunchSnapshotModule.kt` | `MihrabLaunchSnapshot.swift` + `.mm` | `src/native/LaunchSnapshot.ts` | The last Today screen kept as a picture and shown as a launch's first frame — see §6 |
 | `FullScreenAlarm` | `FullScreenAlarmModule.kt` + `PrayerAlarmActivity.kt` | — | `src/native/FullScreenAlarm.ts` | The full-screen prayer alert over the lock screen (#63), painted in the Sky theme's hour when the app wears it |
 | `PrayerAlarms` | — | `PrayerAlarms.swift` + `.mm` | `src/native/PrayerAlarms.ts` | iOS 26 AlarmKit: ring like the Clock app, with Stop and Snooze (#63) |
