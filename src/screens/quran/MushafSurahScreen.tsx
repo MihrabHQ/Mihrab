@@ -268,10 +268,14 @@ export function MushafSurahScreen({
     isFullscreen,
     setIsFullscreen,
   );
-  // A different surah means the reader's page title no longer applies.
-  useEffect(() => {
+  // A different surah means the reader's page title no longer applies. Taken back while
+  // rendering, not in an effect: the reader's own effects run first, and one that opened
+  // where the reciter is had said its title by then and never said it again.
+  const [titledSurah, setTitledSurah] = useState(surahNumber);
+  if (titledSurah !== surahNumber) {
+    setTitledSurah(surahNumber);
     setReaderTitle(null);
-  }, [surahNumber]);
+  }
 
   useEffect(() => {
     if (!surah) return;

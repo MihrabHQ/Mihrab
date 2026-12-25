@@ -6,18 +6,22 @@ import { useMemo, useState, useCallback } from 'react';
 import { weeksToCover } from '../../practice/historyWeeks';
 import { buildStrip } from '../../practice/stripRecord';
 import { computePracticeStats } from '../../practice/practiceStats';
+import { dateFromKey } from './logScreenParts';
 
 /** The strip of days, how far back it goes, and the counts under it. */
 export function useLogStats({
   entries,
   fasts,
   selected,
+  today,
   sunnah,
   excused,
 }: {
   entries: JournalEntry[];
   fasts: FastEntry[];
   selected: string;
+  /** Today's key. The graph and the counts are of this day, and are made again when it turns with the Log left open. */
+  today: string;
   sunnah: SunnahLog;
   excused: ExcusedFn;
 }) {
@@ -72,8 +76,8 @@ export function useLogStats({
 
   const stripDays = useMemo(() => {
     const fasted = new Set(liveFasts(fasts).filter(f => f.completed).map(f => f.date));
-    return buildStrip(entries, fasted, new Date(), spanWeeks, sunnah, firstPrayerLogged, excused);
-  }, [entries, fasts, sunnah, spanWeeks, firstPrayerLogged, excused]);
+    return buildStrip(entries, fasted, dateFromKey(today), spanWeeks, sunnah, firstPrayerLogged, excused);
+  }, [entries, fasts, sunnah, spanWeeks, firstPrayerLogged, excused, today]);
 
   const streak = computeCurrentStreak(entries, new Date(), excused);
   const longestStreak = computeLongestStreak(entries, excused);
@@ -81,10 +85,9 @@ export function useLogStats({
   /**
    * The four headline numbers, and the owed list behind the fourth.
    *
-   * `now` is left to default rather than pinned: the only thing it decides
-   * is which calendar month the sunnah rate and the fast count belong to,
-   * this recomputes on every write, and a pinned clock would go stale at
-   * midnight on the 1st for anyone who left the screen open.
+   * `now` decides only which calendar month the sunnah rate and the fast
+   * count belong to: it is today's, so the 1st is not left on the month
+   * before for anyone who left the screen open.
    */
   const stats = useMemo(
     () =>
@@ -95,8 +98,9 @@ export function useLogStats({
         sunnah,
         streak,
         bestStreak: longestStreak,
+        now: dateFromKey(today),
       }),
-    [entries, excused, fasts, sunnah, streak, longestStreak],
+    [entries, excused, fasts, sunnah, streak, longestStreak, today],
   );
   return { showMore, stripDays, stats };
 }

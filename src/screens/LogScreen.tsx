@@ -376,7 +376,7 @@ export function LogScreen() {
     void writeNotFasted(selected);
   }, [selected, hydratedRef]);
 
-  const { showMore, stripDays, stats } = useLogStats({ entries, fasts, selected, sunnah, excused });
+  const { showMore, stripDays, stats } = useLogStats({ entries, fasts, selected, today, sunnah, excused });
 
   /**
    * Owed mode — the fourth tile's answer to "which days".
