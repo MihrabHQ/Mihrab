@@ -57,7 +57,8 @@ class FurtherAlertsTest {
 
   @Test fun noneWhereItMayNotAnswer() {
     assertEquals(35, make(further()))
-    assertEquals("no authority may yet", 0, make(further(), NativeDays.MAY_ANSWER))
+    assertEquals("as the app is", 35, make(further(), NativeDays.MAY_ANSWER))
+    assertEquals("an authority not on the list", 0, make(further(), setOf("norway")))
     assertEquals("another revision", 0, make(further().apply { getJSONObject("place").put("revision", 99) }))
     assertEquals("the last day it may answer for has gone by", 0, make(further().apply { put("to", "2027-03-01") }))
   }

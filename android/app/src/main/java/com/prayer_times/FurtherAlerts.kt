@@ -35,7 +35,7 @@ object FurtherAlerts {
   private class Day(val date: String, val at: Map<String, Long>)
 
   /** May this plan's days be gone on with here? Asked before anything is promised. */
-  fun possible(further: JSONObject, allowed: Set<String> = NativeDays.allowed): Boolean {
+  fun possible(further: JSONObject, allowed: Set<String> = NativeDays.MAY_ANSWER): Boolean {
     val place = further.getJSONObject("place")
     return NativeDays.mayAnswer(place.getString("authority"), place.getInt("revision"), allowed)
   }
@@ -45,7 +45,7 @@ object FurtherAlerts {
    * where it is null), as the plan keeps them. None where the method is not
    * the app's to the minute, or past the last day it may answer for.
    */
-  fun make(further: JSONObject, after: String?, count: Int, allowed: Set<String> = NativeDays.allowed, zone: ZoneId = ZoneId.systemDefault()): Pair<List<JSONObject>, String?> {
+  fun make(further: JSONObject, after: String?, count: Int, allowed: Set<String> = NativeDays.MAY_ANSWER, zone: ZoneId = ZoneId.systemDefault()): Pair<List<JSONObject>, String?> {
     val none = emptyList<JSONObject>() to after
     if (!possible(further, allowed)) return none
     val method = Method(further.getJSONObject("place"))
@@ -57,6 +57,7 @@ object FurtherAlerts {
     // One more than is made: a night's alert names the morning after it.
     while (days.size <= count && (to == null || date <= to)) {
       val at = method.on(date) ?: break
+      if (!beginsInside(at, date, zone)) break
       days += Day("$date", at.mapValues { (k, v) -> v + apart.getValue(k) * MINUTE })
       date = date.plusDays(1)
     }
@@ -83,6 +84,10 @@ object FurtherAlerts {
     return out to last
   }
 
+  /** By the midnight sun a day's morning can come before its midnight, and the app has rules of its own for that: it makes those. */
+  private fun beginsInside(at: Map<String, Long>, date: LocalDate, zone: ZoneId): Boolean =
+    minOf(at.getValue("Fajr"), at.getValue("Sunrise")) >= date.atStartOfDay(zone).toInstant().toEpochMilli()
+
   /** How many minutes the app's times are from the method's, for each prayer; null where that is not one number. */
   private fun apart(method: Method, made: JSONArray): Map<String, Long>? {
     val out = HashMap<String, Long>()
@@ -100,7 +105,7 @@ object FurtherAlerts {
   }
 
   /** The authority's method at the place the app computed, with its corrections there. */
-  private class Method(p: JSONObject) {
+  internal class Method(p: JSONObject) {
     private val shadow = p.getDouble("asrShadow")
     private val place = Place(
       authority = Authority.valueOf(p.getString("authority")),
@@ -113,6 +118,15 @@ object FurtherAlerts {
       highland = p.optBoolean("highland"),
       twilightDip = p.optBoolean("twilightDip"),
       afternoon = p.optJSONArray("afternoon")?.let { it.getDouble(0) to it.getDouble(1) },
+      prayerMinutes = p.optJSONArray("prayerMinutes")?.let { a -> DoubleArray(a.length()) { a.getDouble(it) } },
+      dipDegEarlier = p.number("dipDegEarlier"),
+      dipDegUntil = p.number("dipDegUntil")?.toInt(),
+      dipDegFrom = p.number("dipDegFrom")?.toInt(),
+      ishaDeg = p.number("ishaDeg"),
+      clock = p.optJSONArray("clock")?.let { a -> List(a.length()) { i -> a.getJSONArray(i).let { it.getString(0) to it.getInt(1) } } },
+      prayerPoints = p.optJSONObject("prayerPoints")?.let { years ->
+        years.keys().asSequence().associate { y -> y.toInt() to years.getJSONArray(y).let { a -> List(a.length() / 2) { a.getDouble(2 * it) to a.getDouble(2 * it + 1) } } }
+      },
     )
     private val corrections = p.getJSONObject("corrections").let { c ->
       val entries = c.getJSONArray("entries")

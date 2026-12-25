@@ -286,11 +286,15 @@ class OwnAlertsTest {
     assertTrue("${file.readLines().size} lines", file.readLines().size <= 240)
   }
 
-  @Test fun everyWaitingAlertGoesOverAndBack() {
-    val done = CountDownLatch(2)
-    for (i in 1..2) alert(now + i * 60_000, "a$i").let { Notifee.getInstance().createTriggerNotification(it.first, it.second) { _, _ -> done.countDown() } }
+  private fun givenToTheLibrary(vararg ids: String) {
+    val done = CountDownLatch(ids.size)
+    ids.forEachIndexed { i, id -> alert(now + (i + 1) * 60_000, id).let { Notifee.getInstance().createTriggerNotification(it.first, it.second) { _, _ -> done.countDown() } } }
     val t = System.currentTimeMillis()
     while (done.count > 0 && System.currentTimeMillis() - t < 10_000) { ShadowLooper.idleMainLooper(); done.await(20, TimeUnit.MILLISECONDS) }
+  }
+
+  @Test fun everyWaitingAlertGoesOverAndBack() {
+    givenToTheLibrary("a1", "a2")
     val o = own
     o.turn(true)
     assertEquals(setOf("a1", "a2"), own.waitingIds().toSet())
@@ -300,6 +304,24 @@ class OwnAlertsTest {
     assertFalse(file.exists())
     assertEquals(setOf("a1", "a2"), OwnEngine.heldByTheLibrary().map { it.getBundle("notification")!!.getString("id") }.toSet())
     assertEquals(2, alarms.size)
+  }
+
+  /** The first start with our own code: what the library holds is ours before anyone is answered. */
+  @Test fun theFirstStartMovesThemOver() {
+    givenToTheLibrary("a1", "a2")
+    val first = OwnAlerts(ctx, file)
+    first.install()
+    OwnEngine.settle()
+    assertTrue(OwnAlerts.on === first)
+    assertEquals(setOf("a1", "a2"), first.waitingIds().toSet())
+    assertEquals(emptyList<Bundle>(), OwnEngine.heldByTheLibrary())
+    assertEquals(2, alarms.size)
+    // The next start finds them as they are.
+    val next = OwnAlerts(ctx, file)
+    next.install()
+    assertTrue(OwnAlerts.on === next)
+    assertEquals(setOf("a1", "a2"), next.waitingIds().toSet())
+    next.turn(false)
   }
 
   private companion object {

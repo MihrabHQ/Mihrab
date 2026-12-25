@@ -4,12 +4,13 @@
  * pattern of a day's alerts (alertPattern.ts), and the last days made here,
  * which the native method has to give again before it is believed.
  *
- * Null for nearly every reader: no authority is answered natively yet, and
- * where one is, days that are not alike have no pattern. The plan then ends
+ * Null where the times are a published table's or a general convention's, not
+ * a method's that the native side has, and where the days are not alike and so
+ * have no pattern. The plan then ends
  * where it ends and the app is opened, or started, for more.
  */
 import { asPosted, type Notification, type Trigger } from '../native/Alerts';
-import { nativePlaceFor, NATIVE_DAYS, type NativePlace } from '../providers/nativeDays';
+import { nativePlaceFor, type NativePlace } from '../providers/nativeDays';
 import { repeatsFrom } from '../providers/swedenCorrections';
 import type { TimingsMap } from '../types/prayer';
 import { ymdLocal } from './scheduling';
@@ -67,7 +68,6 @@ export async function furtherAlerts(p: {
   /** Where the app makes the days with a Ramadan notice in them itself: the reader's switches for those. */
   ramadan: RamadanAlertSettings | null;
 }): Promise<FurtherAlerts | null> {
-  if (!__DEV__ && NATIVE_DAYS.length === 0) return null;
   const days = patternDays(p.week.slice(Math.max(0, p.from - 1)), addDays(p.base, Math.max(0, p.from - 1)));
   if (!days) return null;
   const clock = patternClock(p.hour12, p.locale);

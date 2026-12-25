@@ -1,6 +1,6 @@
 /**
- * Which player iPhone, iPad and the Mac play through: the library, unless this
- * launch was told to use our own (`-MihrabOwnPlayer YES`) and the build has it.
+ * Which player iPhone, iPad and the Mac play through: our own where the build
+ * has it, unless this launch was told not to (`-MihrabOwnPlayer NO`).
  * And seams.ts keeps the joins exactly where the player does not.
  */
 const answers: { value: unknown } = { value: undefined };
@@ -24,14 +24,14 @@ function load(native: boolean) {
 }
 
 describe('the player on Apple devices', () => {
-  it.each([undefined, null, false, 0, 'NO', 'no'])('is the library with the setting %p', value => {
+  it.each([false, 0, 'NO', '0'])('is the library with the setting %p', value => {
     answers.value = value;
     const e = load(true);
     expect(e.player).toBe(e.library);
     expect(e.joinsInPlayer).toBe(false);
   });
 
-  it.each([true, 1, 'YES'])('is our own with the setting %p', value => {
+  it.each([undefined, null, true, 1, 'YES'])('is our own with the setting %p', value => {
     answers.value = value;
     const e = load(true);
     expect(e.player).toBe(e.own);

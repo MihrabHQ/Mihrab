@@ -31,7 +31,7 @@ enum FurtherAlerts {
   /// None where the method is not the app's to the minute, or past the last
   /// day it may answer for.
   static func make(
-    _ further: [String: Any], after: String?, count: Int, allowed: Set<String> = NativeDays.allowed, zone: TimeZone = .current
+    _ further: [String: Any], after: String?, count: Int, allowed: Set<String> = NativeDays.mayAnswer, zone: TimeZone = .current
   ) -> (alerts: [[String: Any]], last: String?) {
     let none: ([[String: Any]], String?) = ([], after)
     guard let p = further["place"] as? [String: Any], let authority = p["authority"] as? String, let revision = p["revision"] as? Int,
@@ -48,7 +48,7 @@ enum FurtherAlerts {
       date = following(date)
       // Dates written this way stand in their order.
       if let to, date > to { break }
-      guard let at = method.on(date) else { break }
+      guard let at = method.on(date), beginsInside(at, date, zone) else { break }
       days.append(Made(date: date, at: Dictionary(uniqueKeysWithValues: at.map { ($0, $1 + apart[$0]! * minute) })))
     }
     guard days.count >= 2 else { return none }
@@ -68,6 +68,12 @@ enum FurtherAlerts {
   }
 
   // MARK: Days, counted without a clock
+
+  /// By the midnight sun a day's morning can come before its midnight, and the app has rules of its own for that: it makes those.
+  static func beginsInside(_ at: [String: Double], _ date: String, _ zone: TimeZone) -> Bool {
+    let first = Date(timeIntervalSince1970: min(at["Fajr"]!, at["Sunrise"]!) / 1000)
+    return first.timeIntervalSince1970 + Double(zone.secondsFromGMT(for: first)) >= Double(number(date)) * day / 1000
+  }
 
   private static func number(_ date: String) -> Int {
     let p = date.split(separator: "-").map { Int($0) ?? 0 }
@@ -101,7 +107,7 @@ enum FurtherAlerts {
   }
 
   /// The authority's method at the place the app computed, with its corrections there.
-  private struct Method {
+  struct Method {
     let place: Place
     let corrections: CorrectionList
     let shadow: Double
@@ -121,6 +127,22 @@ enum FurtherAlerts {
       place.highland = p["highland"] as? Bool ?? false
       place.twilightDip = p["twilightDip"] as? Bool ?? false
       if let a = p["afternoon"] as? [NSNumber], a.count == 2 { place.afternoon = (a[0].doubleValue, a[1].doubleValue) }
+      place.prayerMinutes = (p["prayerMinutes"] as? [NSNumber])?.map(\.doubleValue)
+      place.dipDegEarlier = n("dipDegEarlier")
+      place.dipDegUntil = n("dipDegUntil").map { Int($0) }
+      place.dipDegFrom = n("dipDegFrom").map { Int($0) }
+      place.ishaDeg = n("ishaDeg")
+      if let clock = p["clock"] as? [[Any]] {
+        place.clock = clock.compactMap { row in
+          guard row.count == 2, let from = row[0] as? String, let minutes = (row[1] as? NSNumber)?.intValue else { return nil }
+          return (from: from, offsetMinutes: minutes)
+        }
+      }
+      if let years = p["prayerPoints"] as? [String: [NSNumber]] {
+        place.prayerPoints = Dictionary(uniqueKeysWithValues: years.compactMap { year, row in
+          Int(year).map { ($0, stride(from: 0, to: row.count - 1, by: 2).map { (row[$0].doubleValue, row[$0 + 1].doubleValue) }) }
+        })
+      }
       self.place = place
       self.corrections = corrections
       shadow = n("asrShadow") ?? 1

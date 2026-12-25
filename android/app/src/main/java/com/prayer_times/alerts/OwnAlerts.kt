@@ -23,11 +23,13 @@ import java.io.File
  * wait on, and their showing, in place of the library's (a database, a job
  * queue and Google's futures, about 9,000 lines for what is done here).
  *
- * SWITCHED OFF. `turn(on)` moves every waiting alert from the one to the
- * other; only one of the two holds any. It goes on by itself nowhere: a debug
- * build turns it on with
+ * THE FIRST START WITH IT ([install]) moves every waiting alert over from the
+ * library's store: only one of the two holds any. Until that is done whoever
+ * asks for the alerts waits for it (OwnEngine.get), an alarm that has just
+ * gone off among them. If it cannot be done the library has them still, and
+ * the next start tries again. A debug build can go back and forth:
  *
- *     adb shell am broadcast -a com.prayer_times.OWN_ALERTS --ez on true -p com.prayer_times.debug
+ *     adb shell am broadcast -a com.prayer_times.OWN_ALERTS --ez on false -p com.prayer_times.debug
  *
  * What it answers is what the app asks (`__tests__/alertsCallsUsed.test.ts`):
  * one-time alerts at a moment, and the fields the app gives a notification. A
@@ -211,10 +213,34 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     }
   }
 
-  fun takeDown(ids: List<String>, tag: String?) {
-    val notifications = NotificationManagerCompat.from(context)
-    ids.forEach { notifications.cancel(tag, it.hashCode()) }
+  /** Not on the main thread: it may wait for Android. */
+  @Synchronized fun takeDown(ids: List<String>, tag: String?) {
+    ids.forEach { id ->
+      if (isHeld(tag, id.hashCode())) letGo(tag, id.hashCode()) else NotificationManagerCompat.from(context).cancel(tag, id.hashCode())
+    }
     if (ids.isNotEmpty()) MihrabGroup.tidy(context, ids.mapTo(HashSet()) { "${tag.orEmpty()}:${it.hashCode()}" })
+  }
+
+  private fun up(tag: String?, id: Int): Notification? =
+    context.getSystemService(NotificationManager::class.java).activeNotifications.firstOrNull { it.id == id && it.tag == tag }?.notification
+
+  private fun isHeld(tag: String?, id: Int) = Build.VERSION.SDK_INT >= 35 && (up(tag, id)?.flags ?: 0) and HELD_BY_ITS_ANSWER != 0
+
+  /**
+   * From Android 15 an alert answered in a field or by a choice of its own
+   * (Snooze: how long) is held up by the system: taking it away does nothing
+   * until it has been posted once more, and that posting, silent, takes some
+   * tenths of a second to count. So it is asked until it is gone, two seconds
+   * at the most.
+   */
+  private fun letGo(tag: String?, id: Int) {
+    val all = context.getSystemService(NotificationManager::class.java)
+    repeat(8) {
+      val alert = up(tag, id) ?: return
+      if (alert.flags and HELD_BY_ITS_ANSWER != 0) all.notify(tag, id, Notification.Builder.recoverBuilder(context, alert).setOnlyAlertOnce(true).build())
+      else all.cancel(tag, id)
+      Thread.sleep(250)
+    }
   }
 
   /** Fields given that nothing here knows. */
@@ -257,8 +283,23 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     OwnEngine.use(OwnAlerts.on)
   }
 
-  /** At the start of the process: on if it was left on. */
-  fun install() = use(store.begun())
+  /** At the start of the process, before a receiver of it can run. */
+  fun install() {
+    if (store.begun()) return use(true)
+    val moved = OwnEngine.moving()
+    Thread({
+      try {
+        turn(true)
+        Log.i(TAG, "${waitingIds().size} waiting alerts moved over")
+      } catch (t: Throwable) {
+        Log.e(TAG, "not moved over; the library has them still", t)
+        // Written, but not all of them set: they are ours, and are set at the next start or by JavaScript.
+        use(store.begun())
+      } finally {
+        moved.countDown()
+      }
+    }, "alerts-move").start()
+  }
 
   companion object {
     private const val TAG = "MihrabAlerts"
@@ -266,6 +307,9 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     /** The one that has the alerts, or null: the library has them. */
     @Volatile var on: OwnAlerts? = null
       private set
+
+    /** Notification.FLAG_LIFETIME_EXTENDED_BY_DIRECT_REPLY, which the SDK keeps to itself. */
+    private const val HELD_BY_ITS_ANSWER = 0x00010000
 
     // AlarmType in src/native/notifee: SET, SET_AND_ALLOW_WHILE_IDLE, SET_EXACT, SET_EXACT_AND_ALLOW_WHILE_IDLE.
     private const val EXACT = 2

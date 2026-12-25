@@ -18,11 +18,12 @@ import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
 import com.prayer_times.specs.NativeMihrabAlertsSpec
+import app.notifee.core.OwnEngine
 import java.util.concurrent.Executors
 
 /**
  * The alerts as JavaScript asks for them (src/native/specs/NativeMihrabAlerts.ts),
- * answered by our own code. Asked only where that is on (`isOn`; OwnAlerts.kt).
+ * answered by our own code (OwnAlerts.kt).
  * One thing at a time and in the order asked: what is taken away and set anew
  * in one breath is not then taken away.
  */
@@ -33,7 +34,11 @@ class MihrabAlertsModule(private val reactContext: ReactApplicationContext) : Na
   private val own by lazy { OwnAlerts.on ?: OwnAlerts(app) }
   private val shown = NotificationManagerCompat.from(app)
 
-  override fun isOn(): Boolean = OwnAlerts.on != null
+  /** JavaScript asks once, and keeps to the answer: not before the alerts are moved over. */
+  override fun isOn(): Boolean {
+    OwnEngine.settle()
+    return OwnAlerts.on != null
+  }
 
   private fun <T> answer(promise: Promise, what: () -> T) = queue.execute {
     try {

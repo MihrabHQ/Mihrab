@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.util.Log
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import app.notifee.core.OwnEngine
 
@@ -95,7 +94,8 @@ object AlertTaps {
     // A tap on the alert takes it away by itself; a tap on a button of it does not.
     val android = notification.getBundle("android")
     if (button && android?.getBoolean("autoCancel") == true) {
-      NotificationManagerCompat.from(context).cancel(android.getString("tag"), notification.getString("id").hashCode())
+      val app = context.applicationContext
+      Thread { (OwnAlerts.on ?: OwnAlerts(app)).takeDown(listOf(requireNotNull(notification.getString("id"))), android.getString("tag")) }.start()
     }
     if (action?.getString("launchActivity") != null) opened = Bundle(more).apply { putBundle(NOTIFICATION, notification) }
     AlertEvents.say(context, kind, notification, more)

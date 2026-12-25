@@ -14,7 +14,7 @@ import UserNotifications
 
  WHEN THE LIST RUNS LOW, the days after it are made here where the authority's
  own method is on this side and gives the app's days again to the minute
- (ios/Methods/NativeDays/FurtherAlerts.swift; no authority yet).
+ (ios/Methods/NativeDays/FurtherAlerts.swift).
 
  THE FILE holds what the alerts say (a prayer's name, its time, a sound) and,
  for those further days alone, the place on the authority's list they are

@@ -55,6 +55,7 @@ jest.mock('../src/native/Alerts', () => {
 });
 let mockWindow: object;
 let mockNight = false;
+let mockSunrise = false;
 jest.mock('../src/notifications/afterUpdate', () => ({ alertWindowFromStorage: async () => mockWindow }));
 
 import { alertOf } from '../src/notifications/alertPattern';
@@ -102,7 +103,7 @@ async function made(system: 'android' | 'ios', base: Date, extra: object): Promi
   const source = { provider: getEffectiveDataProvider(true, 'aladhan', coords, 'auto'), ...coords, calculationMethod: 'auto' as const, school: 0 as const };
   const week: TimingsMap[] = [];
   for (let i = 0; i < 30; i++) week.push((await getDatasetPrayerDayOrNull({ ...source, date: addDays(base, i) }))!.timings);
-  const alertWeek = week.map(({ Sunrise: _, ...d }) => (mockNight ? { ...d, Lastthird: '02:10' } : d));
+  const alertWeek = week.map(({ Sunrise, ...rest }) => (mockSunrise ? { Sunrise, ...rest } : rest)).map(d => (mockNight ? { ...d, Lastthird: '02:10' } : d));
   mockWindow = { settings: RAMADAN_OFF, alertWeek, windowWeek: week, source };
   mockSave.mockClear();
   await syncPrayerNotifications({
@@ -158,6 +159,20 @@ afterEach(() => {
     fs.writeFileSync(FILE, `{\n${rows.join(',\n')}\n}\n`);
   }
   expect(JSON.parse(JSON.stringify(cases))).toEqual(file[ZONE]);
+});
+
+// In midwinter Fajr is at the same minute for days on end: an Isha's "Next: Fajr at 06:04" is tomorrow's, not this morning's.
+(place === PLACES['Europe/Stockholm'] ? it : it.skip)('a pattern in every month of the year, with an alert at sunrise', async () => {
+  mockSunrise = true;
+  const none = [];
+  for (let m = 0; m < 12; m++) {
+    for (const day of [3, 17]) {
+      const { plan } = await made('android', new Date(2027, m, day), { notificationSound: 'adhan_makkah', prePrayerReminderMinutes: 0, hour12: true, alertModes: { Sunrise: 'bell' } });
+      if (!plan.further) none.push(`${m + 1}-${day}`);
+    }
+  }
+  mockSunrise = false;
+  expect(none).toEqual([]);
 });
 
 describe('no pattern where one day is not like another', () => {

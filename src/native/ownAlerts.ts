@@ -1,8 +1,8 @@
 /**
  * Our own code for the notifications (OwnAlerts.kt, OwnAlerts.swift) under
  * the names the library's module has, so that NotifeeApiModule.ts and all
- * above it are the same whichever is on. Null where it is not: every release
- * so far, the desktop and the browser.
+ * above it are the same whichever is on. Null where there is none: the desktop
+ * and the browser.
  */
 import { Platform } from 'react-native';
 import NativeMihrabAlerts, { type Spec } from './specs/NativeMihrabAlerts';

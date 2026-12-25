@@ -123,13 +123,14 @@ const dayAt = (days: readonly PatternDay[], i: number): PatternDay => sure(days[
 /** One alert of day `i`, its times named. `next`: the alert at a prayer's time that comes after it. */
 function named(m: Made, edge: Edge, i: number, days: readonly PatternDay[], next: { edge: Edge; day: number } | null, clock: PatternClock, labels: SnoozeLabels): AlertPattern {
   const minutes = (m.at - dayAt(days, i).at[edge]) / MIN;
-  // Its own instant first, its prayer's next, then the nearest: two of them can be written alike.
+  // Its own instant first, its prayer's next, then what comes after it, the nearest first, and what came before: two
+  // of them can be written alike, and an alert speaks of what is next (this morning's Fajr and tomorrow's, at 6:04 both).
   const known = [
     { of: `${edge}:0:${minutes}`, ms: m.at },
     { of: `${edge}:0:0`, ms: dayAt(days, i).at[edge] },
     ...[0, 1]
       .flatMap(day => EDGES.map(e => ({ of: `${e}:${day}:0`, ms: dayAt(days, i + day).at[e] })))
-      .sort((a, b) => Math.abs(a.ms - m.at) - Math.abs(b.ms - m.at)),
+      .sort((a, b) => Number(a.ms < m.at) - Number(b.ms < m.at) || Math.abs(a.ms - m.at) - Math.abs(b.ms - m.at)),
   ];
   const text = (s: string): string => {
     let out = s;

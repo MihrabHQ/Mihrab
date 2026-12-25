@@ -34,7 +34,8 @@ check(cases.count == 8, "a place of each kind")
 let stockholm = cases["Europe/Stockholm"]![0]["further"] as! Object
 func count(_ f: Object, _ allowed: Set<String> = every) -> Int { FurtherAlerts.make(f, after: nil, count: 7, allowed: allowed, zone: TimeZone(identifier: "Europe/Stockholm")!).alerts.count }
 check(count(stockholm) == 35, "seven days of five")
-check(count(stockholm, NativeDays.mayAnswer) == 0, "no authority may yet")
+check(count(stockholm, NativeDays.mayAnswer) == 35, "as the app is")
+check(count(stockholm, ["norway"]) == 0, "an authority not on the list")
 var other = stockholm, place = stockholm["place"] as! Object
 place["revision"] = 99
 other["place"] = place
