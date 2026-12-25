@@ -19,7 +19,10 @@
  *     at which revision;
  *   - data/corrections/<a>.json -> src/providers/data/<a>Corrections.json;
  *   - data/places/<f>.json -> src/providers/data/<f>.json, where the app
- *     keeps the same list.
+ *     keeps the same list;
+ *   - ports/kotlin/src and ports/swift, the methods for the native side
+ *     (NativeDays.kt says when they may answer), and test/vectors.json,
+ *     which scripts/contract-test-native.sh holds both to.
  * A list is compared by what it says, not by its spacing, and rewritten
  * only when what it says has changed.
  */
@@ -154,6 +157,25 @@ for (const name of PLACES) {
   let value = JSON.parse(raw);
   if (LEFT_OUT[name]) value = value.filter(v => !LEFT_OUT[name].includes(v.id));
   put(dest, listText(value, raw), sameJson(value));
+}
+
+// The same methods for the native side, whole.
+for (const [from, to] of [
+  ['ports/kotlin/src', 'android/app/src/main/java/mihrab/methods'],
+  ['ports/swift/Sources/MihrabMethods', 'ios/Methods'],
+]) {
+  if (!fs.existsSync(path.join(TREE, from))) continue;
+  fs.mkdirSync(path.join(ROOT, to), { recursive: true });
+  const names = fs.readdirSync(path.join(TREE, from)).filter(f => /\.(kt|swift)$/.test(f));
+  for (const f of names) {
+    const text = `// A copy of mihrab-methods' ${from}/${f}, made by scripts/sync-methods.js. Never edit it here.\n${read(path.join(TREE, from, f))}`;
+    put(path.join(to, f), text, had => had === text);
+  }
+  for (const f of fs.readdirSync(path.join(ROOT, to))) if (!names.includes(f)) differs.push(`${to}/${f} is not mihrab-methods'`);
+}
+if (fs.existsSync(path.join(TREE, 'test/vectors.json'))) {
+  const raw = read(path.join(TREE, 'test/vectors.json'));
+  put('contract-tests/native-methods/vectors.json', raw, had => had === raw);
 }
 
 // The authorities' own Hijri calendars (hijri.json, beside the certification

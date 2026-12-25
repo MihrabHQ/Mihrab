@@ -29,6 +29,8 @@ sourceSets {
     kotlin.srcDir("../../android/app/src/main/java/com/prayer_times/recite")
     // What a restart does with an alert whose time passed while the phone was
     // off (issue #151): the alerts engine's rule, kept Android-free for this.
+    // The calculation methods, as mihrab-methods has them in Kotlin.
+    kotlin.srcDir("../../android/app/src/main/java/mihrab/methods")
     java.srcDir("../../android/alerts/src/main/java/app/notifee/core/boot")
   }
 }
@@ -43,9 +45,14 @@ tasks.test {
   systemProperty("recite.fbank", file("../../__tests__/fixtures/recite/fbank.json").absolutePath)
   inputs.dir("../../__tests__/fixtures/recite")
   systemProperty("recite.dir", file("../../__tests__/fixtures/recite").absolutePath)
+  inputs.file("../native-methods/vectors.json")
+  inputs.dir("../../src/providers/data")
+  systemProperty("app.root", file("../..").absolutePath)
+  // contract-tests/native-methods/README.md: every place and day, by name.
+  System.getenv("MIHRAB_NATIVE_DAYS")?.let { systemProperty("native.days", it); maxHeapSize = "6g" }
   testLogging {
     events("failed")
     exceptionFormat = TestExceptionFormat.FULL
-    showStandardStreams = false
+    showStandardStreams = System.getenv("MIHRAB_NATIVE_DAYS") != null
   }
 }
