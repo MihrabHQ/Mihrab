@@ -577,6 +577,8 @@ export function HomeScreen() {
   );
 
   const { view, firstNextRef, nextInfo, alertSettings, phoneView } = useTodayView({ state, settings, nextInfoState });
+  // What the alerts are written in: the language, and the madhab (it names dawn).
+  const alertWording = `${i18n.language}:${settings.madhab ?? ''}`;
   const { iqamahWait, ramadanQ, onOddAsk, oddNightNote, ramadanNote } = useHeroNotes({ phoneView, state, settings, practiceForHero, t, i18n });
   const hasBanner =
     locationNote != null ||
@@ -749,6 +751,7 @@ export function HomeScreen() {
         alertOverridePrint,
         excusedPrint: excusedSchedulePrint,
         prayedPrint: prayedSchedulePrint,
+        wording: alertWording,
       }),
       'effect',
     );
@@ -762,6 +765,7 @@ export function HomeScreen() {
     // same, the seven reminders it would write are the seven already there.
     const eodPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       String(settings.endOfDayLogReminderEnabled),
       // A day all excused gets no prompt (§4.6): the periods are an input.
       excusedSchedulePrint,
@@ -790,6 +794,7 @@ export function HomeScreen() {
     // when Fajr is.
     const duaPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       `${settings.morningDuaReminderEnabled}:${settings.eveningDuaReminderEnabled}`,
       state.baseDate.getTime(),
       weekTimesKey(phoneView.table.week),
@@ -821,6 +826,7 @@ export function HomeScreen() {
     };
     const ramadanPrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       // An announcement that arrives (§4.10) takes the questions away.
       JSON.stringify([ramadanAlertSettings, hijriAnnouncedStarts(), excusedSchedulePrint]),
       state.baseDate.getTime(),
@@ -842,6 +848,7 @@ export function HomeScreen() {
     // week rather than the drawn one, for the reason the alerts use it.
     const silencePrint = dayTzFingerprint(
       new Date(),
+      alertWording,
       JSON.stringify(settings.prayerSilence),
       // A prayer prayed has no quiet left to keep.
       prayedSchedulePrint,
@@ -872,6 +879,7 @@ export function HomeScreen() {
     settings.adhanKeepsPlaying,
     settings.prayerAlertFullScreen,
     clockHour12,
+    alertWording,
     palette.accentSolid,
     // Tinted surfaces recolours the shade, so re-schedule when it flips.
     settings.tintedSurfaces,
@@ -997,6 +1005,7 @@ export function HomeScreen() {
           alertOverridePrint,
           excusedPrint: excusedSchedulePrint,
           prayedPrint: prayedSchedulePrint,
+          wording: alertWording,
         }),
         'focus',
       );
@@ -1099,6 +1108,7 @@ export function HomeScreen() {
       settings.ramadanOddNightAlert,
       settings.ramadanFastLogAlert,
       clockHour12,
+      alertWording,
       // Pressing reset on a row changes nothing this screen owns, so
       // without this the effect keeps its identity, the focus pass never
       // re-runs, and the alarm keeps whatever the card gave it.

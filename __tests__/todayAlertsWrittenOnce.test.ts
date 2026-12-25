@@ -132,3 +132,11 @@ test('a new day or a new zone is a different answer', () => {
   const a = todayAlertsJob(input(), NOW).print;
   expect(todayAlertsJob(input(), new Date(2026, 10, 26, 0, 1)).print).not.toBe(a);
 });
+
+test('another language is another answer: the waiting alerts are written again in it', async () => {
+  sync.mockResolvedValue(undefined);
+  expect(writeTodayAlerts(todayAlertsJob(input({ wording: 'en:shafii' }), NOW), 'effect', T0)).toBe(true);
+  await flush();
+  expect(writeTodayAlerts(todayAlertsJob(input({ wording: 'en:shafii' }), NOW), 'focus', T0 + 500)).toBe(false);
+  expect(writeTodayAlerts(todayAlertsJob(input({ wording: 'ar:shafii' }), NOW), 'effect', T0 + 1000)).toBe(true);
+});
