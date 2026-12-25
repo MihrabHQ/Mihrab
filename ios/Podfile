@@ -62,6 +62,11 @@ target 'PrayerApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
+  # Built from source, a pod in Swift needs a module map of each pod it reads
+  # (NitroModules and NitroMmkv read this one). React Native 0.89 gives all
+  # but this one theirs; the prebuilt core has them inside.
+  pod 'React-FabricImage', :path => "#{config[:reactNativePath]}/ReactCommon", :modular_headers => true if ENV['MIHRAB_CATALYST'] == '1'
+
   # The alerts' engine (notifee, in our tree): ios/Alerts/MihrabAlerts.podspec.
   pod 'MihrabAlerts', :path => './Alerts'
 
