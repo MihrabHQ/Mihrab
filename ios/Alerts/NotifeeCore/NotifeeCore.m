@@ -29,6 +29,22 @@
 
 #pragma mark - Library Methods
 
+static UNMutableNotificationContent * (^sOwnContent)(NSDictionary *, NSDictionary *);
+static UNNotificationTrigger * (^sOwnMoment)(NSDictionary *);
+
++ (UNMutableNotificationContent * (^)(NSDictionary *, NSDictionary *))ownContent {
+  return sOwnContent;
+}
++ (void)setOwnContent:(UNMutableNotificationContent * (^)(NSDictionary *, NSDictionary *))own {
+  sOwnContent = [own copy];
+}
++ (UNNotificationTrigger * (^)(NSDictionary *))ownMoment {
+  return sOwnMoment;
+}
++ (void)setOwnMoment:(UNNotificationTrigger * (^)(NSDictionary *))own {
+  sOwnMoment = [own copy];
+}
+
 + (void)setCoreDelegate:(id<NotifeeCoreDelegate>)coreDelegate {
   [NotifeeCoreDelegateHolder instance].delegate = coreDelegate;
 }
@@ -239,7 +255,8 @@
   dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
     UNMutableNotificationContent *content = [self buildNotificationContent:notification
                                                                withTrigger:trigger];
-    UNNotificationTrigger *unTrigger = [NotifeeCoreUtil triggerFromDictionary:trigger];
+    UNNotificationTrigger *unTrigger = sOwnMoment ? sOwnMoment(trigger) : nil;
+    if (unTrigger == nil) unTrigger = [NotifeeCoreUtil triggerFromDictionary:trigger];
 
     if (unTrigger == nil) {
       // do nothing if trigger is null
@@ -302,6 +319,9 @@
 
 + (UNMutableNotificationContent *)buildNotificationContent:(NSDictionary *)notification
                                                withTrigger:(NSDictionary *)trigger {
+  // Mihrab: made by the app's own code, where that is on.
+  UNMutableNotificationContent *own = sOwnContent ? sOwnContent(notification, trigger) : nil;
+  if (own != nil) return own;
   NSDictionary *iosDict = notification[@"ios"];
   UNMutableNotificationContent *content = [[UNMutableNotificationContent alloc] init];
 

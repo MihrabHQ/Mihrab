@@ -48,6 +48,8 @@ if [[ "$which" == all || "$which" == swift ]]; then
     contract-tests/swift-native-methods/main.swift
   # shellcheck disable=SC2086
   "$out/native-methods-test" . ${MIHRAB_NATIVE_DAYS:-}
+  # The alerts, made by the library and by our own code.
+  sh contract-tests/swift-alerts/run.sh
   # What the widgets show and when, by the extension's own code.
   sh contract-tests/swift-widgets/run.sh 2> "$out/widgets.log" || { cat "$out/widgets.log" >&2; exit 1; }
 fi

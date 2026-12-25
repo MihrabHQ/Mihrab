@@ -60,6 +60,12 @@ typedef NS_ENUM(NSInteger, NotifeeCoreEventType) {
 
 @interface NotifeeCore : NSObject
 
+/// Mihrab's own making of an alert (ios/PrayerApp/OwnAlerts.swift), asked before the library's;
+/// nil, or an answer of nil, leaves it to the library.
+@property(class, nonatomic, copy, nullable) UNMutableNotificationContent *_Nullable (^ownContent)
+    (NSDictionary *_Nonnull notification, NSDictionary *_Nullable trigger);
+@property(class, nonatomic, copy, nullable) UNNotificationTrigger *_Nullable (^ownMoment)(NSDictionary *_Nonnull trigger);
+
 + (void)setCoreDelegate:(id<NotifeeCoreDelegate>)coreDelegate;
 
 + (void)cancelNotification:(NSString *)notificationId

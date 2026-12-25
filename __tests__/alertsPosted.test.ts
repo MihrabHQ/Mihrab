@@ -1,16 +1,20 @@
 /**
  * Notifications as the app hands them to the engine that shows them, kept in
  * contract-tests/alerts/posted.json for Android's two engines to be compared on
- * (OwnAlertsTest.kt). Changed the app? `MIHRAB_WRITE_POSTED=1 npx jest alertsPosted`.
+ * (OwnAlertsTest.kt), and in posted-ios.json for the iPhone's (contract-tests/swift-alerts). Changed the app? `MIHRAB_WRITE_POSTED=1 npx jest alertsPosted`.
  */
 import fs from 'fs';
 import path from 'path';
 import { Platform } from 'react-native';
 
 jest.mock('../src/native/PrayerAlarms', () => ({ ...jest.requireActual('../src/native/PrayerAlarms'), keepsAlertPlan: () => false }));
+// The validators ask which system they are on as they load: here, each time.
+jest.mock('../src/native/notifee/utils', () => {
+  const { Platform: p } = require('react-native');
+  const real = jest.requireActual('../src/native/notifee/utils');
+  return Object.defineProperties({ ...real }, { isAndroid: { get: () => p.OS === 'android' }, isIOS: { get: () => p.OS === 'ios' } });
+});
 jest.mock('../src/native/Alerts', () => {
-  // The validators ask which system they are on as they load.
-  Object.defineProperty(require('react-native').Platform, 'OS', { value: 'android', configurable: true });
   const trigger = jest.requireActual('../src/native/notifee/validators/validateTrigger').default;
   const notification = jest.requireActual('../src/native/notifee/validators/validateNotification').default;
   return {
@@ -44,13 +48,12 @@ import { syncPrayerNotifications } from '../src/notifications/prayerNotification
 import validateNotification from '../src/native/notifee/validators/validateNotification';
 import validateTrigger from '../src/native/notifee/validators/validateTrigger';
 
-const FILE = path.join(__dirname, '../contract-tests/alerts/posted.json');
+const FILES = { android: '../contract-tests/alerts/posted.json', ios: '../contract-tests/alerts/posted-ios.json' };
 const NOW = new Date(2026, 9, 5, 0, 30);
 const DAY = { Fajr: '05:10', Sunrise: '06:50', Dhuhr: '12:10', Asr: '15:00', Maghrib: '18:00', Isha: '19:30' };
 const os = Platform.OS;
 beforeAll(() => {
   jest.useFakeTimers({ now: NOW, doNotFake: ['nextTick', 'setImmediate'] });
-  Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
 });
 afterAll(() => {
   jest.useRealTimers();
@@ -58,7 +61,9 @@ afterAll(() => {
 });
 
 // Its moments are UTC's: the suite is run in other zones too.
-(new Date(2026, 9, 5).getTimezoneOffset() === 0 ? it : it.skip)('the sample is what the app posts', async () => {
+(new Date(2026, 9, 5).getTimezoneOffset() === 0 ? it : it.skip).each(['android', 'ios'] as const)('the sample is what the app posts: %s', async system => {
+  Object.defineProperty(Platform, 'OS', { value: system, configurable: true });
+  const FILE = path.join(__dirname, FILES[system]);
   const create = notifee.createTriggerNotification as jest.Mock;
   const out: object[] = [];
   const kinds: object[] = [
