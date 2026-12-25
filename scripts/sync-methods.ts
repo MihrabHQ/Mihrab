@@ -166,12 +166,14 @@ for (const [from, to] of [
 ]) {
   if (!fs.existsSync(path.join(TREE, from))) continue;
   fs.mkdirSync(path.join(ROOT, to), { recursive: true });
-  const names = fs.readdirSync(path.join(TREE, from)).filter(f => /\.(kt|swift)$/.test(f));
+  const code = (dir: string) => fs.readdirSync(dir).filter(f => /\.(kt|swift)$/.test(f));
+  const names = code(path.join(TREE, from));
   for (const f of names) {
     const text = `// A copy of mihrab-methods' ${from}/${f}, made by scripts/sync-methods.ts. Never edit it here.\n${read(path.join(TREE, from, f))}`;
     put(path.join(to, f), text, (had) => had === text);
   }
-  for (const f of fs.readdirSync(path.join(ROOT, to))) if (!names.includes(f)) differs.push(`${to}/${f} is not mihrab-methods'`);
+  // Files only: a folder beside them (ios/Methods/NativeDays) is the app's own.
+  for (const f of code(path.join(ROOT, to))) if (!names.includes(f)) differs.push(`${to}/${f} is not mihrab-methods'`);
 }
 if (fs.existsSync(path.join(TREE, 'test/vectors.json'))) {
   const raw: any = read(path.join(TREE, 'test/vectors.json'));
