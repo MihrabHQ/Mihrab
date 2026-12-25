@@ -1,0 +1,6 @@
+# A fresh install that has been through the welcome.
+appId: com.prayer_times
+---
+- launchApp:
+    clearState: true
+- runFlow: welcome.yaml

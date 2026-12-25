@@ -1,0 +1,5 @@
+# The flows in flows/; parts/ is what they share.
+flows:
+  - flows/*
+executionOrder:
+  continueOnFailure: true

@@ -166,6 +166,9 @@ export function MonthTimesScreen() {
       {controlsHeader}
       {columnHeader}
       <FlatList
+        // A list of its own for each month: another month opens on its first
+        // day, and this one on today, wherever the last was left.
+        key={`${viewYear}-${viewMonth}`}
         style={{ flex: 1 }}
         data={nightRows ?? []}
         contentInsetAdjustmentBehavior="never"

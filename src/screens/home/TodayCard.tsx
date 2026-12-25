@@ -1996,6 +1996,7 @@ function TodayCardImpl({
 
           {onOpenMonth ? (
             <Pressable
+              testID="today-month"
               accessibilityRole="button"
               accessibilityLabel={t('home.monthTimesLink')}
               accessibilityHint={t('a11y.openMonth')}

@@ -170,6 +170,7 @@ export function SalamScreen({ onAdvance }: { onAdvance: () => void }) {
       progress={null}
       topRow={
         <Pressable
+          testID="onboarding-language"
           accessibilityRole="button"
           accessibilityLabel={t('onboarding.welcome.language', 'Language')}
           accessibilityHint={current}

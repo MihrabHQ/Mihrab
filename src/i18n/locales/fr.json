@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "L'emplacement n'est pas prêt",
     "locationNotReadyBody": "Ouvrez Accueil et chargez les heures d'aujourd'hui une fois pour que cet écran puisse utiliser votre position GPS.",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
     "thisMonth": "Ce mois-ci",
     "standardView": "Standard",
     "shareView": "Partageable",

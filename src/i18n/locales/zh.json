@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "位置未准备好",
     "locationNotReadyBody": "打开主页并加载一次今天的时间，以便此屏幕可以使用您的 GPS 位置。",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
     "thisMonth": "本月",
     "standardView": "标准",
     "shareView": "可分享",

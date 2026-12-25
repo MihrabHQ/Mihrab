@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "स्थान तैयार नहीं है",
     "locationNotReadyBody": "होम खोलें और आज के समय को एक बार लोड करें ताकि यह स्क्रीन आपकी जीपीएस स्थिति का उपयोग कर सके।",
+    "previousMonth": "पिछला महीना",
+    "nextMonth": "अगला महीना",
     "thisMonth": "इस महीने",
     "standardView": "मानक",
     "shareView": "साझा करने योग्य",

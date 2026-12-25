@@ -1,0 +1,28 @@
+# Dhuhr's alert is made silent from its row on Today, and is still silent
+# after the app has been closed.
+appId: com.prayer_times
+name: An alert
+---
+- runFlow: ../parts/fresh.yaml
+- scrollUntilVisible:
+    element:
+      id: alert-Dhuhr
+    centerElement: true
+- assertVisible:
+    id: alert-Dhuhr
+    text: "Dhuhr — (Alert|Adhan)"
+- repeat:
+    times: 3
+    while:
+      notVisible: "Dhuhr — Silent"
+    commands:
+      - tapOn:
+          id: alert-Dhuhr
+          waitToSettleTimeoutMs: 800
+      - waitForAnimationToEnd
+- assertVisible: "Dhuhr — Silent"
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element: "Dhuhr — Silent"
+    timeout: 20000

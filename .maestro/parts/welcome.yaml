@@ -1,0 +1,51 @@
+# Through the welcome of a fresh install, in Stockholm. Everything is found by
+# its fixed name, so that it works in every language.
+appId: com.prayer_times
+---
+- tapOn:
+    id: onboarding-salam-continue
+    waitToSettleTimeoutMs: 800
+- tapOn:
+    id: location-search
+- tapOn:
+    id: location-latitude
+- inputText: "59.3293"
+- tapOn:
+    id: location-longitude
+- inputText: "18.0686"
+- hideKeyboard
+- tapOn:
+    id: location-apply
+- extendedWaitUntil:
+    visible:
+      id: onboarding-madhab-unsure
+    timeout: 20000
+- tapOn:
+    id: onboarding-madhab-shafii
+- tapOn:
+    id: onboarding-madhab-continue
+# Asked first when the phone has not said yes already; then the adhans.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-alerts-(continue|grant)
+    timeout: 15000
+- tapOn:
+    id: onboarding-alerts-grant
+    optional: true
+- tapOn:
+    id: onboarding-alerts-continue
+- scrollUntilVisible:
+    element:
+      id: personalise-verse-by-verse
+    centerElement: true
+- tapOn:
+    id: personalise-verse-by-verse
+- tapOn:
+    id: onboarding-personalise-(done|skip)
+- tapOn:
+    id: onboarding-start
+    waitToSettleTimeoutMs: 800
+- extendedWaitUntil:
+    visible:
+      id: tab-today
+    timeout: 20000

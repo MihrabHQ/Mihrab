@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "Konum hazır değil",
     "locationNotReadyBody": "Bu ekranın GPS konumunuzu kullanabilmesi için Ana Sayfa'yı açın ve bugünün saatlerini bir kez yükleyin.",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
     "thisMonth": "Bu ay",
     "standardView": "Standart",
     "shareView": "Paylaşılabilir",

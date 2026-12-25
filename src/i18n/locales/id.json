@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "Lokasi belum siap",
     "locationNotReadyBody": "Buka Beranda dan muat waktu hari ini satu kali agar layar ini dapat menggunakan posisi GPS Anda.",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
     "thisMonth": "Bulan ini",
     "standardView": "Standar",
     "shareView": "Dapat dibagikan",

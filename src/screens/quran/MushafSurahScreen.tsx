@@ -560,6 +560,7 @@ export function MushafSurahScreen({
     // that is not there would be a button that does nothing.
     const viewChip = onToggleMode ? (
       <Pressable
+        testID="reader-to-verses"
         accessibilityRole="button"
         accessibilityLabel={t('quran.switchToTranslation', 'Switch to translation view')}
         onPress={onToggleMode}
@@ -913,6 +914,7 @@ export function MushafSurahScreen({
               </Pressable>
               {onToggleMode ? (
                 <Pressable
+                  testID="reader-to-verses"
                   accessibilityRole="button"
                   accessibilityLabel={t(
                     'quran.switchToTranslation',

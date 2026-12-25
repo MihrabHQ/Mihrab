@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "Platsen är inte klar",
     "locationNotReadyBody": "Öppna Hem och ladda dagens tider en gång så att den här skärmen kan använda din GPS-position.",
+    "previousMonth": "Föregående månad",
+    "nextMonth": "Nästa månad",
     "thisMonth": "Den här månaden",
     "standardView": "Standard",
     "shareView": "Delbar",

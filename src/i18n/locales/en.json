@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "Location not ready",
     "locationNotReadyBody": "Open Home and load today's times once so this screen can use your GPS position.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
     "thisMonth": "This month",
     "standardView": "Standard",
     "shareView": "Shareable",

@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "অবস্থান প্রস্তুত নয়",
     "locationNotReadyBody": "হোম খুলুন এবং আজকের সময়গুলি একবার লোড করুন যাতে এই স্ক্রীনটি আপনার GPS অবস্থান ব্যবহার করতে পারে৷",
+    "previousMonth": "আগের মাস",
+    "nextMonth": "পরের মাস",
     "thisMonth": "এই মাসে",
     "standardView": "স্ট্যান্ডার্ড",
     "shareView": "ভাগ করা যায়",

@@ -494,6 +494,7 @@ export function MainTabs() {
         options={{
           title: t('nav.today', 'Today'),
           tabBarIcon: TabHomeIcon,
+          tabBarButtonTestID: 'tab-today',
           /**
            * NO HEADER ON THE PHONE (and on any window narrower than the
            * dashboard). Today's hero runs to the top of the screen, under
@@ -546,6 +547,7 @@ export function MainTabs() {
         options={{
           title: t('nav.quran'),
           tabBarIcon: TabBookIcon,
+          tabBarButtonTestID: 'tab-quran',
           /**
            * NO TITLE BAR ON ANY TAB. The page begins at the status bar
            * (`useTabPageTop`), and what the bar used to hold moved into
@@ -563,6 +565,7 @@ export function MainTabs() {
         options={{
           title: t('nav.hadith'),
           tabBarIcon: TabHadithIcon,
+          tabBarButtonTestID: 'tab-hadith',
           headerShown: false,
         }}
       />
@@ -572,6 +575,7 @@ export function MainTabs() {
         options={{
           title: t('nav.dhikr'),
           tabBarIcon: TabDhikrIcon,
+          tabBarButtonTestID: 'tab-dhikr',
           headerShown: false,
         }}
       />
@@ -581,6 +585,7 @@ export function MainTabs() {
         options={{
           title: t('log.title', 'Log'),
           tabBarIcon: TabLogIcon,
+          tabBarButtonTestID: 'tab-log',
           headerShown: false,
         }}
       />

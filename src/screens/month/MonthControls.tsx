@@ -121,8 +121,9 @@ function MonthControlsImpl({
           // month: past its correction list, or awaiting an update.
           (methodNote ? ` · ${methodNote}` : '')
         }
-        prevLabel={t('common.back')}
-        nextLabel={t('common.continue')}
+        testID="month-step"
+        prevLabel={t('month.previousMonth')}
+        nextLabel={t('month.nextMonth')}
         onPrev={onPrev}
         onNext={onNext}
       />

@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
 import {
   TABLE_COLUMNS,
@@ -23,6 +24,7 @@ import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { SPACING } from '../../theme/tokens';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { useVerticalBar } from '../../native/VerticalBar';
+import { shortWeekdays } from '../../utils/shortWeekdays';
 
 /**
  * Row + column-header presentational components for MonthTimesScreen —
@@ -67,7 +69,6 @@ const DARURI_CELL: Partial<Record<DisplayPrayerKey, string>> = {
   Asr: 'AsrDaruri',
   Isha: 'IshaDaruri',
 };
-const DAYS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
 type ColumnHeaderProps = {
   palette: AppPalette;
@@ -145,6 +146,7 @@ function MonthRowImpl({
   large = false,
   fridayGround = palette.card,
 }: RowProps) {
+  const { i18n } = useTranslation();
   const clock = useClockFormatter();
   const vbar = useVerticalBar();
   const oneLine = vbar ? ONE_LINE : null;
@@ -152,10 +154,11 @@ function MonthRowImpl({
   const d = item.date;
   const isToday = isCurrentMonth && d.getDate() === todayDay;
   const isFriday = d.getDay() === 5;
-  const dayLabel = `${DAYS_SHORT[d.getDay()]} ${d.getDate()}`;
+  const dayLabel = `${shortWeekdays(i18n.language)[d.getDay()]} ${d.getDate()}`;
 
   return (
     <View
+      testID={`month-day-${d.getDate()}`}
       style={[
         styles.row,
         { height: monthRowHeight(showDaruri) },
@@ -169,6 +172,7 @@ function MonthRowImpl({
         />
       )}
       <Text
+        numberOfLines={1}
         {...oneLine}
         style={[
           styles.cellDay,

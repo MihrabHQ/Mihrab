@@ -150,6 +150,8 @@
   "month": {
     "locationNotReadyTitle": "مقام تیار نہیں ہے۔",
     "locationNotReadyBody": "ہوم کھولیں اور آج کے اوقات کو ایک بار لوڈ کریں تاکہ یہ اسکرین آپ کی GPS پوزیشن استعمال کر سکے۔",
+    "previousMonth": "پچھلا مہینہ",
+    "nextMonth": "اگلا مہینہ",
     "thisMonth": "اس مہینے",
     "standardView": "معیاری",
     "shareView": "قابل اشتراک",

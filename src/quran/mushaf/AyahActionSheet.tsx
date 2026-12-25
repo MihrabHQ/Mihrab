@@ -895,6 +895,7 @@ export function AyahActionSheet({
         onLayout={cap.onContainerLayout}
       />
       <View
+        testID="ayah-sheet"
         style={[
           styles.sheet,
           // Not '82%': on Android the Modal's box changes size after the

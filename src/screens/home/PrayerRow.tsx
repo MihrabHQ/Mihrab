@@ -435,6 +435,7 @@ function PrayerRowImpl({
               palette={palette}
               onPress={onCycleAlertMode}
               prayerLabel={t(keyUnder('prayer', prayerKey))}
+              testID={`alert-${prayerKey}`}
               secondary={isSecondary}
               // The accent only where this prayer differs from the standing
               // setting: a list on the default reads quiet, and the one Fajr

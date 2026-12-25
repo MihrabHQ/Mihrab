@@ -1,0 +1,26 @@
+# From Today to the whole month, a month ahead, and back.
+appId: com.prayer_times
+name: Today to the month
+---
+- runFlow: ../parts/fresh.yaml
+- tapOn:
+    id: today-month
+    waitToSettleTimeoutMs: 800
+- extendedWaitUntil:
+    visible:
+      id: month-day-.*
+    timeout: 20000
+- tapOn: "Next month"
+- extendedWaitUntil:
+    visible: "This month"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: month-day-1
+    timeout: 20000
+- assertVisible: "[0-9]{1,2}:[0-9]{2}.*"
+- tapOn: "This month"
+- assertVisible: "[A-Z][a-z] [0-9]+"
+- back
+- assertVisible:
+    id: today-month

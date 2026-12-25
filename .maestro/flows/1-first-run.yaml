@@ -1,0 +1,17 @@
+# A fresh install: the welcome, a place, and Today with that place's times.
+appId: com.prayer_times
+name: First run
+---
+- runFlow: ../parts/fresh.yaml
+- assertVisible: "Fajr"
+- assertVisible: "Maghrib"
+- assertVisible: "[0-9]{1,2}:[0-9]{2}.*"
+# The welcome is over for good.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-today
+    timeout: 20000
+- assertNotVisible:
+    id: onboarding-salam-continue

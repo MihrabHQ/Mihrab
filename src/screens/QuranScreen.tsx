@@ -1213,6 +1213,7 @@ function QuranScreenPage() {
             ? e => setSurahRowH(e.nativeEvent.layout.height)
             : undefined
         }
+        testID={`surah-${item.number}`}
         accessibilityRole="button"
         accessibilityLabel={`${item.number}. ${item.romanized} — ${t('quran.pageLabel', { page: startPage })}`}
         onPress={() => openSurah(item.number)}

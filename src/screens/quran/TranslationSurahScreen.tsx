@@ -1312,6 +1312,7 @@ export function TranslationSurahScreen({
 
     return (
       <Pressable
+        testID={`ayah-${ayah}`}
         accessibilityRole="button"
         accessibilityLabel={t('quran.ayahA11y', {
           defaultValue: 'Ayah {{ayah}} — tap for actions',
