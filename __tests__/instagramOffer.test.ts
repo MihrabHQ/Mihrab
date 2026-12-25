@@ -18,6 +18,7 @@ import {
   instagramRidesWithAlertsOffer,
 } from '../src/home/instagramTurn';
 import { MIHRAB_INSTAGRAM, MIHRAB_INSTAGRAM_APP, MIHRAB_INSTAGRAM_HANDLE } from '../src/config/links';
+import { sourceOf } from '../jest/sourceOf';
 
 const NOW = 2_000_000_000_000;
 /** Somebody from before, who has answered both earlier offers. */
@@ -104,7 +105,7 @@ describe('wiring', () => {
   });
 
   it('is mounted on the home screen behind the same gate as the other offers', () => {
-    const src = read('src/screens/HomeScreen.tsx');
+    const src = sourceOf('src/screens/HomeScreen.tsx');
     expect(src).toMatch(/<InstagramOffer\s+ready=\{\s*hydrated &&\s*settings\.onboardingComplete &&\s*changelogSince === null &&\s*!changelogShown\s*\}/);
   });
 

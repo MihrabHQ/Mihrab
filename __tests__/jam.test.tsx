@@ -30,6 +30,7 @@ import { useJamOffer } from '../src/journal/useJamOffer';
 import { JamButton } from '../src/screens/log/JamButton';
 import { LogCheck } from '../src/screens/home/LogCheck';
 import type { JournalPrayer } from '../src/journal/journal';
+import { sourceOf } from '../jest/sourceOf';
 
 const palette = {
   text: '#111111',
@@ -188,8 +189,8 @@ describe("Today's check for a prayer logged before its time", () => {
 });
 
 describe('the wiring', () => {
-  const log = readFileSync(join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
-  const today = readFileSync(join(__dirname, '../src/screens/home/TodayCard.tsx'), 'utf8');
+  const log = sourceOf('src/screens/LogScreen.tsx');
+  const today = sourceOf('src/screens/home/TodayCard.tsx');
 
   it('the Log offers after a mark in its own window today, by the time of the offered prayer, and logs it on time', () => {
     expect(log).toMatch(/const phase = isToday && todayTimesForJam \? quickLogPhase\(prayer, todayTimesForJam, now\) : 'not-yet';/);

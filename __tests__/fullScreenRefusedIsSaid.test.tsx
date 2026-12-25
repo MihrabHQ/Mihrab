@@ -22,6 +22,7 @@ jest.mock('../src/native/FullScreenAlarm', () => ({
 }));
 
 import { PermissionBanners, permissionBannersShown } from '../src/screens/home/PermissionBanners';
+import { sourceOf } from '../jest/sourceOf';
 
 const base = {
   usingLocalFallback: false,
@@ -74,7 +75,7 @@ describe('the notice on Today', () => {
 });
 
 describe('Today asks', () => {
-  const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
 
   it('only while alerts and the full-screen switch are both on', () => {
     expect(home).toMatch(

@@ -23,12 +23,13 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) =>
   readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 const HOOK = src('src/hooks/usePrayerDay.ts');
-const HOME = src('src/screens/HomeScreen.tsx');
+const HOME = sourceOf('src/screens/HomeScreen.tsx');
 
 /**
  * Where the hook first publishes times to the screen, and where the

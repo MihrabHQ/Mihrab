@@ -22,8 +22,6 @@ import {
   Animated,
   FlatList,
   Modal,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
   type ScrollViewInstance,
   Pressable,
   Share,
@@ -34,8 +32,7 @@ import {
 } from 'react-native';
 import { afterInteractions } from '../utils/afterInteractions';
 import { useTranslation } from 'react-i18next';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { useLayoutRtl } from '../i18n/useLayoutRtl';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
@@ -53,7 +50,7 @@ import { dailyAyahCardSubject } from '../daily/entry';
 import { ChoiceSheet } from '../components/ui/ChoiceSheet';
 import { ShareAyahRangeSheet } from '../quran/mushaf/ShareAyahRangeSheet';
 import { ayahShareText, ayahWithTafsirShareText } from '../share/shareText';
-import { findSurah, loadSurah, SURAHS, type SurahIndex } from '../quran/quran';
+import { findSurah, type SurahIndex } from '../quran/quran';
 import { getAyahTranslation } from '../quran/translations';
 import { useActiveEdition } from '../quran/useActiveEdition';
 import {
@@ -62,7 +59,6 @@ import {
   useQuranState,
   BOOKMARK_COLORS,
 } from '../quran/quranState';
-import { activeKhatmah } from '../quran/khatmahProgress';
 import {
   removeBookmark,
   setBookmarkFollows,
@@ -71,14 +67,9 @@ import {
   toggleStar,
 } from '../quran/readerMarks';
 import { loadTafsir, resolveTafsirEdition } from '../quran/tafsir';
-import { useIslamicDay } from '../hijri/useIslamicDay';
-import { selectQuranCardState } from '../quran/quranCardState';
 import { ResumeDoors } from '../quran/ResumeDoors';
-import { searchQuran, type QuranSearchResult } from '../quran/search';
+import { type QuranSearchResult } from '../quran/search';
 import { isolate, spacedRoot } from '../quran/wordStudy/labels';
-import { rootForQuery } from '../quran/wordStudy/rootPage';
-import { wordStudyRoots } from '../quran/wordStudy/wordStudyStore';
-import { useVerseOfTheDay } from '../quran/useVerseOfTheDay';
 import { SyncHint } from './sync/SyncHint';
 import { cardEdgeStyle } from '../theme/chrome';
 import { TYPE } from '../theme/typography';
@@ -110,14 +101,13 @@ import {
   HEADER_GAP,
   styles,
 } from './quran/quranScreenParts';
+import { useQuranTabTop, type Tab, TABS } from './quran/useQuranTabTop';
+import { useQuranTabRows } from './quran/useQuranTabRows';
+import { useQuranTabTexts } from './quran/useQuranTabTexts';
 
-type Tab = 'surah' | 'juz' | 'bookmarks';
-const TABS: Tab[] = ['surah', 'juz', 'bookmarks'];
 /** A page that is not the one in front is a card, set back this far. */
 const CARD_SCALE = 0.92;
 const CARD_DIM = 0.55;
-/** How far, in dp, a touch on the shared top travels before it is a drag (#158). */
-const TOP_DRAG_SLOP = 16;
 /** The lists report their offset on the native driver — the shared top follows it there. */
 const AnimatedFlatList = Animated.FlatList;
 
@@ -213,90 +203,7 @@ function QuranScreenPage() {
   const tabBarScroll = useTabBarScroll();
   const [pageJumpVisible, setPageJumpVisible] = useState(false);
   const [pageJumpText, setPageJumpText] = useState('');
-  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Debounced full-text search (QR-22).
-  useEffect(() => {
-    if (searchTimer.current) clearTimeout(searchTimer.current);
-    const q = query.trim();
-    if (q.length < 2) {
-      setResults(null);
-      return;
-    }
-    searchTimer.current = setTimeout(() => {
-      void searchQuran(q, edition, 50).then(setResults);
-    }, 300);
-    return () => {
-      if (searchTimer.current) clearTimeout(searchTimer.current);
-    };
-  }, [query, edition]);
-
-  // A root typed as three or four Arabic letters (word study, #147): a row
-  // above the text results that opens its page. Only with the set on the
-  // device and the muṣḥaf in Ḥafṣ, whose words the set describes; Latin,
-  // or anything else, changes nothing.
-  const [rootHit, setRootHit] = useState<{ root: string; n: number } | null>(null);
-  useEffect(() => {
-    let live = true;
-    const q = query.trim();
-    if (IS_WEB_APP || listRiwayah !== 'hafs' || !/[\u0621-\u064A]/.test(q)) {
-      setRootHit(null);
-      return;
-    }
-    void wordStudyRoots().then(
-      index => {
-        if (!live) return;
-        const root = index ? rootForQuery(q, index) : null;
-        const entry = root && index ? index[root] : undefined;
-        setRootHit(root && entry ? { root, n: entry.n } : null);
-      },
-      () => {
-        if (live) setRootHit(null);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [query, listRiwayah]);
-
-  // Verse of the day (QR-23). The hook re-reads the date at midnight and on
-  // resume, so the card and the daily notification — which now schedules the
-  // same date-seeded verse — never show different ayahs.
-  const votdRef = useVerseOfTheDay();
-  // A setting now (Settings → Quran), off unless asked for: the card is
-  // one more thing above the surah list, and most readers never opened
-  // it. Off, nothing below is fetched either.
-  const votdOn = quran.prefs.verseOfDay;
-  const [votdArabic, setVotdArabic] = useState('');
-  useEffect(() => {
-    if (!votdOn) return;
-    let cancelled = false;
-    void loadSurah(votdRef.surah).then(loaded => {
-      if (cancelled || !loaded) return;
-      setVotdArabic(loaded.arabic[votdRef.ayah - 1] ?? '');
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [votdRef, votdOn]);
-  // Fetched, not read: the editions live on disk now rather than in the
-  // JS bundle. Empty for the first frame, which the card already handles
-  // — it falls back to the reference alone.
-  const [votdTranslation, setVotdTranslation] = useState('');
-  useEffect(() => {
-    if (!votdOn) return;
-    let cancelled = false;
-    getAyahTranslation(edition, votdRef.surah, votdRef.ayah)
-      .then(text => {
-        if (!cancelled) setVotdTranslation(text);
-      })
-      .catch(() => {
-        if (!cancelled) setVotdTranslation('');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [edition, votdRef, votdOn]);
+  const { rootHit, votdRef, votdOn, votdArabic, votdTranslation } = useQuranTabTexts({ query, setResults, edition, listRiwayah, quran });
   const votdSurah = findSurah(votdRef.surah);
   // Second row of the card follows the app-wide companion mode (v2.7.40) —
   // the toggle here IS the global switch, and the edition caption below
@@ -396,105 +303,7 @@ function QuranScreenPage() {
     openSurah(surah, undefined, page);
   };
 
-  // ── Surah tab data (name filter applies instantly) ──────────────────
-  const filteredSurahs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return SURAHS;
-    return SURAHS.filter(
-      s =>
-        s.romanized.toLowerCase().includes(q) ||
-        s.english.toLowerCase().includes(q) ||
-        s.arabic.includes(query.trim()) ||
-        String(s.number) === q,
-    );
-  }, [query]);
-
-  // ── Juz tab data ────────────────────────────────────────────────────
-  const juzRows: JuzRow[] = useMemo(() => {
-    const rows: JuzRow[] = [];
-    for (let j = 1; j <= 30; j++) {
-      const firstPage = pagesForRiwayah(listRiwayah).find(p => p.juz === j);
-      if (!firstPage) continue;
-      rows.push({
-        juz: j,
-        page: firstPage.page,
-        startSurah: findSurah(firstPage.start.surah),
-      });
-    }
-    return rows;
-  }, [listRiwayah]);
-
-  /**
-   * The Juz tab answers the search field too.
-   *
-   * It ignored it: "Kahf" typed on the Juz tab left all thirty parts
-   * standing under "0 ayah matches", which reads as "no part holds
-   * al-Kahf". A part is kept when its number is the query, or when any
-   * of its pages carries a surah the name filter kept.
-   */
-  const shownJuz: JuzRow[] = useMemo(() => {
-    const q = query.trim();
-    if (!q) return juzRows;
-    const wanted = new Set(filteredSurahs.map(s => s.number));
-    return juzRows.filter(row => {
-      if (String(row.juz) === q) return true;
-      return pagesForRiwayah(listRiwayah).some(p => {
-        if (p.juz !== row.juz) return false;
-        const last = p.end == null ? 114 : p.end.ayah === 1 ? p.end.surah - 1 : p.end.surah;
-        for (let s = p.start.surah; s <= last; s++) if (wanted.has(s)) return true;
-        return false;
-      });
-    });
-  }, [query, filteredSurahs, juzRows, listRiwayah]);
-
-  // ── Header (cards + tabs + search) ──────────────────────────────────
-  // The two doors, from the selector Home's card uses (#41). Subscribed
-  // to the boundary because the day's portion turns at maghrib and no
-  // state this screen holds turns with it.
-  useIslamicDay();
-  const doors = selectQuranCardState(quran, clock);
-  const plan = activeKhatmah(quran);
-  // Bar widths. Clamped because a plan synced from another device can
-  // claim more read than the book holds, and a negative width crashes.
-
-  /**
-   * An honest scroll indicator — v2.14.5.
-   *
-   * Without `getItemLayout` a virtualised list can only report the height
-   * of what it has actually measured, and it says so: the tail spacer is
-   * capped at the highest measured frame. So the content starts out
-   * looking about a dozen rows long, the indicator is drawn huge, and it
-   * shrinks all the way down the surah list as the real height arrives —
-   * which means its POSITION was lying too, from the top, where it
-   * matters most.
-   *
-   * Both numbers are measured rather than assumed, because both move
-   * with the user's font-size setting: the header once (it holds the
-   * search box, the tabs and the continue-reading card), and the first
-   * row once. Until both have arrived `getItemLayout` is undefined and
-   * the list behaves exactly as it did before.
-   *
-   * The rows are separated by the content container's `gap`, and it sits
-   * inside its `padding`, so both belong in the offset — hence the two
-   * named constants shared with the stylesheet rather than two numbers
-   * typed twice.
-   */
-  /**
-   * THE PAGER — Surah, Juz and Bookmarks side by side.
-   *
-   * A swipe drags the next page in under the finger, and the pages read
-   * as CARDS while they move: the one leaving sinks back and dims, the one
-   * arriving rises to full size, with a darker gap between them. Release
-   * past half way (or flick) and it settles on the next; otherwise it
-   * springs back. The segmented control drives the same pager, so a tap
-   * slides the cards too, rather than swapping the list out from under.
-   *
-   * The pager itself is pinned left-to-right and, in a mirrored layout,
-   * takes its pages in reverse — Surah stays at the start of the row and
-   * a swipe towards the end of the row is still "next". Each page then
-   * lays itself out in the app's own direction.
-   */
-  const layoutRtl = useLayoutRtl();
+  const { filteredSurahs, shownJuz, doors, plan, layoutRtl } = useQuranTabRows({ query, listRiwayah, quran, clock });
   const reduceMotion = useReduceMotion();
   const order = useMemo<Tab[]>(() => (layoutRtl ? [...TABS].reverse() : TABS), [layoutRtl]);
   const [pageW, setPageW] = useState(0);
@@ -526,79 +335,7 @@ function QuranScreenPage() {
    */
   const [topH, setTopH] = useState(0);
   const [pagerH, setPagerH] = useState(0);
-  const scrollYs = useRef<Record<Tab, Animated.Value>>({
-    surah: new Animated.Value(0),
-    juz: new Animated.Value(0),
-    bookmarks: new Animated.Value(0),
-  }).current;
-  const lastY = useRef<Record<Tab, number>>({ surah: 0, juz: 0, bookmarks: 0 });
-  const topHRef = useRef(topH);
-  useKeepLatest(topHRef, topH);
-  const alignPages = useCallback(() => {
-    const from = tabRef.current;
-    const y = lastY.current[from];
-    const h = topHRef.current;
-    for (const p of TABS) {
-      if (p === from) continue;
-      const target = y < h ? y : Math.max(lastY.current[p], h);
-      if (Math.abs(target - lastY.current[p]) < 0.5) continue;
-      pageRefs.current[p]?.scrollToOffset({ offset: target, animated: false });
-      lastY.current[p] = target;
-      scrollYs[p].setValue(target);
-    }
-  }, [scrollYs]);
-  const onListScroll = useMemo(() => {
-    const make = (p: Tab) =>
-      Animated.event([{ nativeEvent: { contentOffset: { y: scrollYs[p] } } }], {
-        useNativeDriver: true,
-        listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          lastY.current[p] = e.nativeEvent.contentOffset.y;
-          tabBarScroll.onScroll?.(e);
-        },
-      });
-    return { surah: make('surah'), juz: make('juz'), bookmarks: make('bookmarks') };
-  }, [scrollYs, tabBarScroll]);
-  const topShift = useMemo(() => {
-    const h = Math.max(1, topH);
-    return scrollYs[tab].interpolate({ inputRange: [0, h], outputRange: [0, -h], extrapolate: 'clamp' });
-  }, [scrollYs, tab, topH]);
-  /**
-   * A drag that starts on the top scrolls the list under it, as it did
-   * when the top was the list's own header — it is only laid over it now.
-   *
-   * It waits for TOP_DRAG_SLOP of travel before it takes the touch (#158).
-   * Everything on the top is a button — the Hifz door, "Revise today" and
-   * its rows — and a pan that wins takes the press with it. The list below
-   * gives a press the system's touch slop, which is 8 dp on most phones but
-   * more on some (EMUI among them), so a tap that wandered 9–12 dp opened a
-   * surah in the list and did nothing on the card above it. Past every
-   * slop a phone ships with, the top is never stricter than the list.
-   */
-  const dragFrom = useRef(0);
-  const topDrag = useMemo(
-    () =>
-      Gesture.Pan()
-        .activeOffsetY([-TOP_DRAG_SLOP, TOP_DRAG_SLOP])
-        .failOffsetX([-TOP_DRAG_SLOP - 8, TOP_DRAG_SLOP + 8])
-        .runOnJS(true)
-        .onStart(() => {
-          dragFrom.current = lastY.current[tabRef.current];
-        })
-        .onUpdate(e => {
-          listRef.current?.scrollToOffset({
-            offset: Math.max(0, dragFrom.current - e.translationY),
-            animated: false,
-          });
-        })
-        .onEnd(e => {
-          if (Math.abs(e.velocityY) < 300) return;
-          listRef.current?.scrollToOffset({
-            offset: Math.max(0, dragFrom.current - e.translationY - e.velocityY * 0.25),
-            animated: true,
-          });
-        }),
-    [],
-  );
+  const { alignPages, onListScroll, topShift, topDrag } = useQuranTabTop({ topH, tabRef, pageRefs, tabBarScroll, tab, listRef });
   const searching = searchOpen || query.trim() !== '' || results != null;
   // Where the pager opens, and only that: worked out again for a new width
   // or order, never for a new tab. Fabric writes a changed `contentOffset`

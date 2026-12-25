@@ -17,6 +17,7 @@ import {
   markResynced,
   shouldResync,
 } from '../src/utils/resyncGate';
+import { sourceOf } from '../jest/sourceOf';
 
 const KEY = 'test.key';
 const T0 = 1_700_000_000_000;
@@ -136,7 +137,7 @@ describe('the call sites are gated', () => {
   });
 
   test('the prayer-alarm rewrite and the end-of-day rewrite', () => {
-    const src = read('src/screens/HomeScreen.tsx');
+    const src = sourceOf('src/screens/HomeScreen.tsx');
     // The alarms' gate is Today's two writers' own (`writeTodayAlerts.ts`).
     const alerts = read('src/screens/home/writeTodayAlerts.ts');
     expect(alerts).toMatch(/shouldResync\(NOTIF_RESYNC_KEY/);

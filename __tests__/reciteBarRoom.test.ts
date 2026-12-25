@@ -6,11 +6,12 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('the listening bar has its own room', () => {
-  const reader = read('src/quran/MushafPhoneReader.tsx');
+  const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
 
   it('the phone reader makes room for the bar, whatever the fullscreen state', () => {
     expect(reader).toContain('const reciteBarRoom = useReciteBarHeight();');
@@ -76,7 +77,7 @@ describe('a blank word is blank on Android too', () => {
 });
 
 describe('the āyah list follows a recitation', () => {
-  const screen = read('src/screens/quran/TranslationSurahScreen.tsx');
+  const screen = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 
   it('a Hifz review that listens is followed as the header listening is', () => {
     expect(screen).toContain('const reciteAyah = recite.cursor?.ayah ?? listenAyah;');
@@ -97,7 +98,7 @@ describe('the āyah list follows a recitation', () => {
  */
 describe('the āyah being recited, tapped, in each view', () => {
   const hand = read('src/quran/recite/ayahsRecite.tsx');
-  const list = read('src/screens/quran/TranslationSurahScreen.tsx');
+  const list = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 
   it('the muṣḥaf: the āyah being recited is shown or hidden; any other is the place', () => {
     expect(hand).toMatch(/if \(here && where\.hidden === true\) session\.toggleAyahShown\(surah, ayah\);\s*else session\.placeAt\(surah, ayah\);/);

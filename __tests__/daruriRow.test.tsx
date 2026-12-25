@@ -59,8 +59,7 @@ jest.mock('react-i18next', () => ({
 
 import { PrayerRow } from '../src/screens/home/PrayerRow';
 import { ExtraTimesStrip } from '../src/screens/home/ExtraTimesStrip';
-import fs from 'fs';
-import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 /** Every run of text the row actually put on screen, in order. */
 function render(props: Record<string, unknown>): string[] {
@@ -255,7 +254,7 @@ describe("Fajr's tag on Sunrise's strip, where the tags have left the names' lin
   });
 
   it("is Fajr's alone, and only over a strip that holds Sunrise", () => {
-    const card = fs.readFileSync(path.join(__dirname, '..', 'src/screens/home/TodayCard.tsx'), 'utf-8');
+    const card = sourceOf('src/screens/home/TodayCard.tsx');
     expect(card).toMatch(/key === 'Fajr' &&\s+groups\[at \+ 1\]\?\.kind === 'strip' &&[\s\S]{0,90}keys\.includes\('Sunrise'\)/);
     expect(card).toContain('fajrTag && fajrTagInStrip(index - 1)');
   });

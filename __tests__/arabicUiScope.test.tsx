@@ -17,6 +17,7 @@ import { surahName } from '../src/quran/surahName';
 import { useLayoutRtl } from '../src/i18n/useLayoutRtl';
 import { hadithUiIsArabic } from '../src/hadith/HadithUiScope';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (f: string) => readFileSync(path.join(__dirname, '..', f), 'utf-8');
 const ar = require('../src/i18n/locales/ar.json');
@@ -202,7 +203,7 @@ describe('a tab in Arabic over an app in another language', () => {
     // `settings.language`; a hook's `i18n.language` there would turn a
     // Swedish reader's translation off with the switch.
     expect(read('src/quran/useActiveEdition.ts')).toContain('defaultEditionForLocale(settings.language)');
-    expect(read('src/screens/quran/TranslationSurahScreen.tsx')).toContain(
+    expect(sourceOf('src/screens/quran/TranslationSurahScreen.tsx')).toContain(
       'resolveTransliteration(quran.prefs.transliterationStyle, settings.language)',
     );
   });

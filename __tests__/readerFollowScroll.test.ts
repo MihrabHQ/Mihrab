@@ -41,7 +41,7 @@ describe('where a following column scrolls to', () => {
 });
 
 describe('the reader follows only where a column scrolls', () => {
-  const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+  const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
 
   it('does nothing on a page that fits, and nothing on a silent page', () => {
     // `scrolls`: landscape, or a portrait page too tall for the screen.
@@ -88,6 +88,7 @@ describe('the reader follows only where a column scrolls', () => {
 
 import { activeWordLineIndex, phoneFollowOffset, windowOffset } from '../src/quran/mushafFollowScroll';
 import { getPageLayout } from '../src/quran/mushafLayout';
+import { sourceOf } from '../jest/sourceOf';
 
 describe('word-highlighted follow', () => {
   it('puts the recited line at the top of the window', () => {

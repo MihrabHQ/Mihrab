@@ -20,7 +20,6 @@ import {
   launchRunDurationMs,
   type WarpStart,
   markLaunchRunReady,
-  useLaunchWarp,
   warpPct,
   warpRemaining,
   warpSkyAt,
@@ -29,7 +28,6 @@ import { crossfadeScreen, setLaunchHeroState } from '../../native/LaunchSnapshot
 import { useHeroClock } from './useHeroClock';
 import { HeroFigures } from './HeroFigures';
 import { dayRailOf, intervalRail } from './heroRail';
-import { useAppPalette } from '../../hooks/useAppPalette';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { TABULAR_MAX_FONT_SCALE, tabularNumeralStyle } from '../../theme/textScale';
 import type { TimingsMap } from '../../types/prayer';
@@ -45,8 +43,6 @@ import {
   SKY_THEME_MID_AT,
   skyFrame,
   skyInkAt,
-  skyInkAcross,
-  MUTED_INK_FLOOR,
   HERO_SPAN,
   skyMoment,
   themedSkyFrame,
@@ -87,9 +83,6 @@ function skyHeights(blockTop: number, blockFoot: number): { turn: number; glow: 
     block: Math.round(blockTop * 200) / 200,
   };
 }
-/** Minimal's line under the figures: how far above the block's foot its middle is, and its half height, as fractions of the sky. */
-const MINIMAL_CAPTION_UP = 0.014;
-const MINIMAL_CAPTION_SPAN = 0.012;
 /** Minimal: the seconds appear this close to the prayer — the last five minutes. */
 const MINIMAL_SECONDS_UNDER = 5 * 60;
 /** The full page: inside the last hour. */
@@ -110,6 +103,8 @@ const HERO_ASCENT_EM = 0.93;
 import { type HeroNight } from './HeroNightChip';
 import { keyUnder } from '../../i18n/textKey';
 import { EYEBROW_HALF_LINE, HeroTopRow, SUHOOR_ENDS, ISHA_ENDS, HeroEyebrow } from './heroTodayParts';
+import { useHeroInks } from './useHeroInks';
+import { useLaunchRun } from './useLaunchRun';
 
 export { SUHOOR_ENDS, IQAMAH_WAIT, ISHA_ENDS } from './heroTodayParts';
 
@@ -414,67 +409,7 @@ export const HeroToday = memo(function HeroToday({
   const rail = useMemo(() => intervalRail(today, now, target.at, dayClock), [today, now, target.at, dayClock]);
   const dayRail = useMemo(() => (minimal ? dayRailOf(today, now, dayClock) : null), [minimal, today, now, dayClock]);
 
-  /**
-   * A cold start that opened on the kept picture of this screen draws the
-   * hero first with the picture's numbers — the posed ones, at the prayer
-   * — so the fade from picture to live is invisible, then runs them to
-   * the live ones: src/boot/launchWarp.ts. Not for the posed twin, and
-   * not with the setting off — then the hero is live from the first
-   * frame and changes inside the fade.
-   */
-  const launchRun = useLaunchWarp(reduceMotion || !launchRunWanted, !posed, rail?.from.at.getTime() ?? null);
-  /**
-   * A PICTURE OF A PRAYER THAT HAS PASSED runs from THIS prayer's start.
-   * The picture is kept posed at the prayer the hero was counting from
-   * when the app was left; left in the background across a prayer, it
-   * opens on a picture of the last one — "Dhuhr in 5h 26m" at a quarter
-   * past two. Run from that, the hero swept from sunrise's sky to now,
-   * the countdown from a number that was never this prayer's. The
-   * picture is still what the fade opens on (there is no other), but the
-   * run starts where every launch is meant to: at the start of the
-   * interval the hero is in, the countdown whole, the rail empty, the sky
-   * at the prayer's hour. Decided once, when the run is: the start must
-   * not move under a run.
-   */
-  const ownStart = useRef<WarpStart | null>(null);
-  const ownDecided = useRef(false);
-  const pictured = launchRun?.start ?? null;
-  if (!launchRun) {
-    ownStart.current = null;
-    ownDecided.current = false;
-  } else if (!ownDecided.current) {
-    ownDecided.current = true;
-    // No picture at all (launchWarp.ts, `decide`), or a picture of a
-    // prayer that has passed: the interval's own start.
-    if (rail && (!pictured || pictured.targetAt !== target.at.getTime())) {
-      ownStart.current = {
-        remaining: Math.max(0, Math.floor((target.at.getTime() - rail.from.at.getTime()) / 1000)),
-        pct: 0,
-        at: rail.from.at.getTime(),
-        targetAt: target.at.getTime(),
-      };
-    }
-  }
-  const warp = ownStart.current ?? pictured;
-  const warpE = launchRun?.e ?? 1;
-  /**
-   * The run's sky is drawn off the JS thread (HeroSky, `SkyRunLayers`):
-   * built once when the run is decided — the sky at a few keyframes from
-   * the picture's hour to now — and driven by this one native value, the
-   * run's eased progress, set once a frame below. Kept for the run and
-   * let go when it is over, when the live sky takes over in one render.
-   */
-  const runProgress = useRef<Animated.Value | null>(null);
-  if (!runProgress.current) runProgress.current = new Animated.Value(0, { useNativeDriver: true });
-  /**
-   * The hero's sky as drawn: the Sky theme's design — three stops, the
-   * horizon's glow low in the sky, running into the page — in every look.
-   * Under Sky, the chosen colours over a page that wears the hour; under
-   * System, Light and Dark, Realistic's colours run into the page the
-   * theme draws. (The real sky's two-stop gradient, which stopped at the
-   * page with an edge, is what the other looks had before.)
-   */
-  const { palette: pagePalette } = useAppPalette();
+  const { launchRun, warp, warpE, runProgress, pagePalette } = useLaunchRun({ reduceMotion, launchRunWanted, posed, rail, target });
   const heroVariant: SkyVariant = skyTheme ? skyVariant : 'realistic';
   const pageBg = solidColor(pagePalette, 'bg');
   const pageDark = pagePalette.isDark;
@@ -647,7 +582,7 @@ export const HeroToday = memo(function HeroToday({
     // A value to take: the one the run starts from.
     v.setValue(0);
     return () => v.removeListener(id);
-  }, [waiting]);
+  }, [waiting, runProgress]);
 
   const units = useMemo(
     () => ({
@@ -881,69 +816,7 @@ export const HeroToday = memo(function HeroToday({
   // The Track's band: from under the top row to the eyebrow, inked for the worst of it.
   const yBand = (yRow + yEyebrow) / 2;
   const inkBand = useMemo(() => skyInkAt(frame, yBand, Math.max(0, (yEyebrow - yRow) * 0.4)), [frame, yBand, yEyebrow, yRow]);
-  /**
-   * The figures' ink. Under Minimal the prayer's name and time stand
-   * under the figures in the same ink, at the block's foot: one ink for
-   * the two, scored by each one's own floor (`skyInkAcross`) — at dusk
-   * the figures stand on the ember and the line under them on the darker
-   * sky below it, and the ink that suited the figures alone left the
-   * line at 3.4:1.
-   */
-  const yCaption = Math.max(yCountdown, yFoot - MINIMAL_CAPTION_UP);
-  const ink = useMemo(
-    () =>
-      minimal && measured
-        ? skyInkAcross(frame, [
-            { y: yCountdown, span: HERO_SPAN.countdown, floor: 3 },
-            { y: yCaption, span: MINIMAL_CAPTION_SPAN, floor: MUTED_INK_FLOOR },
-          ])
-        : skyInkAt(frame, yCountdown, HERO_SPAN.countdown),
-    [frame, yCountdown, yCaption, minimal, measured],
-  );
-  /**
-   * The Track look (trackModel.ts): the band as a chart of the sky, from
-   * the reader's coordinates — nothing without them, when the painted sky
-   * stands. Once a minute, with the frame: the body moves on the engine's
-   * tick, the ring at the next prayer, the track once a day. By night the
-   * band follows the moon from the evening's Maghrib to the morning's
-   * sunrise; otherwise the sun over the local day.
-   */
-  const track = useMemo(
-    () => trackAt(new Date(minuteKey * 60_000), frame.passage),
-    [trackAt, minuteKey, frame.passage],
-  );
-  /**
-   * Where a sky turns into a page of the other polarity (a night sky over
-   * the Light theme's page, a day's over the Dark's) it does so under the
-   * block, in the last of the hero. The rail and its two names are the
-   * block's foot: on the sky, not in the turn. Sampled across the turn,
-   * the foot's ink came out the PAGE's — a black rail and black names on
-   * a night sky, every night under Light — so there it is taken from the
-   * sky just above the turn.
-   */
-  const turnAt = frame.turnAt ?? null;
-  const yFootInk = turnAt != null ? Math.min(yFoot, turnAt - HERO_SPAN.foot) : yFoot;
-  const inkFoot = useMemo(() => skyInkAt(frame, yFootInk, HERO_SPAN.foot), [frame, yFootInk]);
-  /**
-   * Minimal stacks the countdown, its line and the rail in the middle of
-   * the page, and the rail took the foot's ink while the figures over it
-   * took the middle's: on an evening sky, where the glow's band lies
-   * between them, white figures stood over a black rail. One stack, one
-   * ink — the figures'. The full page keeps the rail at the foot, in the
-   * foot's.
-   */
-  const railInk = minimal ? ink : inkFoot;
-  /**
-   * Minimal's footer is at the page's foot, far under the block's, and it
-   * was inked for the block's foot: dark words on the night band under an
-   * evening sky. Its own ink, at where it is.
-   */
-  const [footerAt, setFooterAt] = useState<number | null>(null);
-  const onFooterLayout = useCallback((e: LayoutChangeEvent) => {
-    const { y, height } = e.nativeEvent.layout;
-    const mid = Math.round(y + height / 2);
-    setFooterAt(prev => (prev === mid ? prev : mid));
-  }, []);
+  const { ink, track, railInk, footerAt, onFooterLayout } = useHeroInks({ yCountdown, yFoot, minimal, measured, frame, trackAt, minuteKey });
   const yFooter =
     minimal && footerAt != null && skyH > 0 ? Math.min(1, (bleedTop + footerAt) / skyH) : yFoot;
   const inkFooter = useMemo(() => skyInkAt(frame, yFooter, HERO_SPAN.eyebrow), [frame, yFooter]);

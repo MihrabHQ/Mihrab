@@ -37,7 +37,6 @@ import {
   type HostInstance,
 } from 'react-native';
 import { useWindowSize } from '../../responsive/windowSize';
-import { rememberedTodayLayout, rememberTodayLayout } from './todayLayoutMemory';
 import { MinimalGlyph } from './MinimalGlyph';
 import { useTranslation } from 'react-i18next';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -45,17 +44,11 @@ import { applySettingsAndRestart } from '../../settings/applyAndRestart';
 import { useIsOnScreen } from '../../hooks/useIsActive';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { useLaunchRunActive } from '../../boot/launchWarp';
-import { useAfterFirstPaint } from '../../boot/firstPaint';
 import { holdLaunchSnapshot, setLaunchRunWanted } from '../../native/LaunchSnapshot';
 import { registerPoseHero } from '../../boot/poseHero';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
 import { usePrayerSettings, usePrayerSettingsNow } from '../../context/PrayerSettingsContext';
-import {
-  cycleAlertModePatch,
-  shownAlertMode,
-  type PrayerAlertMode,
-} from '../../settings/alertModes';
 import { GlassSurface } from '../../components/GlassSurface';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { TITLE_BAND_MAX_FONT_SCALE } from '../../theme/textScale';
@@ -72,7 +65,6 @@ import {
   daruriRowState,
   type DaruriKey,
 } from '../../prayer/daruriTimes';
-import { dayTurnsAt, ishaChosenTimeEnd } from '../../prayer/dayRollover';
 import type { TimingsMap } from '../../types/prayer';
 import { addDays, eventAt, onClock, onDeviceClock, startOfLocalDay } from '../../utils/prayerTimes';
 import { isRtlLanguage } from '../../i18n/layoutDirection';
@@ -88,21 +80,16 @@ import { JAM_PARTNER, jamOfferAfter } from '../../journal/jam';
 import { useJamOffer } from '../../journal/useJamOffer';
 import { dayKey, usePracticeHistory } from '../../practice/practiceStore';
 import { useExcusedFlow } from '../log/useExcusedFlow';
-import { pagerPosition } from './pagerPosition';
 import { LogPassedPrayerSheet } from './LogPassedPrayerSheet';
 import { useFastCheck } from './useFastCheck';
 import {
-  PanGestureHandler,
-  State,
-  type HandlerStateChangeEvent,
-  type PanGestureHandlerEventPayload,
+  PanGestureHandler
 } from 'react-native-gesture-handler';
 import {
   TodayTimesSheet,
   type TimesSheetDay,
   type TimesSheetRow,
 } from './TodayTimesSheet';
-import { pageRecess } from './MinimalSheet';
 import { type SkyInkColors } from './skyModel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVerticalBarActions, useVerticalBar } from '../../native/VerticalBar';
@@ -112,11 +99,9 @@ import { SettingsChip } from './SettingsChip';
 import { ExtraTimesStrip } from './ExtraTimesStrip';
 import { PrayerRow } from './PrayerRow';
 import {
-  useNextAlertOverride,
   clearNextAlertOverride,
 } from '../../notifications/adhanMute';
 import { clearNativeAlertOverride } from '../../native/MihrabLiveActivity';
-import { ymdLocal } from '../../notifications/scheduling';
 import { QiblaChipCorner } from './QiblaChip';
 import { HOME_TABLE_RADIUS } from './tokens';
 import { WIDE_TABLE_GUESS, wideHeroHeight } from './widePage';
@@ -124,47 +109,23 @@ import { SPACING } from '../../theme/tokens';
 import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTier } from './homeBudget';
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
-import { HeroToday, IQAMAH_WAIT, ISHA_ENDS, SUHOOR_ENDS, SWIPE_UP_PULL, SWIPE_UP_REACH } from './HeroToday';
-import { coerceTodayTurn } from '../../prayer/todayTurn';
-import { useIsActive } from '../../hooks/useIsActive';
+import { HeroToday, IQAMAH_WAIT, ISHA_ENDS, SUHOOR_ENDS } from './HeroToday';
 import { styles } from './todayCardStyles';
 import { useConst } from '../../hooks/useConst';
-import { useKeepLatest } from '../../hooks/useLatest';
 import { useRenderClock } from '../../hooks/useRenderClock';
 import { LIST_LAID_OUT_LTR } from '../../utils/listLayout';
 import { Chevron, DayBarSlot, MonthGlyph, type TodayCardProps } from './todayCardParts';
+import { useSwipeUp } from './useSwipeUp';
+import { useRowLog } from './useRowLog';
+import { useAlertModes } from './useAlertModes';
+import { useDayPager } from './useDayPager';
+import { useTableHeight } from './useTableHeight';
+import { useSpentDay } from './useSpentDay';
 
 export { type TodayCardProps } from './todayCardParts';
 
 // The launch run's steps, for the onboarding preview and the tests.
 export { SKY_RUN_KEYFRAMES_MAX, SKY_RUN_STEPS } from './HeroToday';
-
-/** How long the day line carries an answer to a tap it could not record. */
-const HINT_MS = 2600;
-
-/**
- * The height the pager holds a page at, given the height the page has
- * just measured.
- *
- * The two feed each other. The pager is held to the page's height; the
- * hero above fills what the pager leaves; so a change in the pager's
- * height moves every row by a fraction of a point, the pixel grid rounds
- * each row at its new place, and the page measures a fraction different
- * (331.43, then 331.05, on a Pixel 10 Pro). It was `Math.round` of the
- * measure, which is steady until two such measures fall either side of a
- * half: then 331 and 332 answer each other without end, and React stops
- * the app ("Maximum update depth exceeded") — the crash at launch on
- * 2026-11-27, once rows with a line under them brought the heights there.
- *
- * So the held height only moves for a real change: it stays while it is
- * at least the measure and less than a point and a half above it, and
- * otherwise becomes the measure rounded UP — never shorter than the page,
- * so nothing is cut, and never chasing a fraction.
- */
-export function settledPageHeight(held: number | undefined, measured: number): number {
-  if (held != null && held >= measured - 0.01 && held - measured < 1.5) return held;
-  return Math.ceil(measured - 0.01);
-}
 
 /**
  * The countdown half of the hero, isolated so the clock tick re-renders one
@@ -382,70 +343,7 @@ function TodayCardImpl({
    */
   const [spentTick, setSpentTick] = useState(0);
   const quickLog = useQuickLog();
-  /**
-   * ── NOT THE MOMENT ʿISHĀʾ BEGINS ─────────────────────────────────────
-   *
-   * Turning when the last row came took ʿIshāʾ's row, and its check, off the
-   * screen just as ʿIshāʾ became the prayer to pray. The page now waits for
-   * what the reader chose in Settings › Prayer times (`todayTurn`): by
-   * default until ʿIshāʾ is logged or its chosen time is over
-   * (`dayTurnsAt`, `ishaChosenTimeEnd`).
-   *
-   * Logged as of the last time the page was put in front of someone, not
-   * live: a tap on ʿIshāʾ's check that slid the table to tomorrow under the
-   * finger would take the tick away before it was seen, and the way to
-   * undo it with it. The hero answers at once (below); the table turns the
-   * next time the page is opened.
-   */
-  const todayTurn = coerceTodayTurn(settings.todayTurn);
-  const todayStart = startOfLocalDay(new Date(renderClock));
-  const ishaDoneNow =
-    quickLog.hydrated &&
-    (quickLog.statusOf('Isha', todayStart) != null || quickLog.excusedOn('Isha', todayStart));
-  const active = useIsActive();
-  const [ishaDoneAtFocus, setIshaDoneAtFocus] = useState(ishaDoneNow);
-  useEffect(() => {
-    if (active) setIshaDoneAtFocus(ishaDoneNow);
-    // Read when the page comes in front, or the journal is first read —
-    // never on the reader's own tap (above).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, quickLog.hydrated]);
-  const ishaEnd = useMemo(
-    () => ishaChosenTimeEnd(week[0] ?? {}, week[1], startOfLocalDay(new Date()), dayClock),
-    [week, dayClock],
-  );
-  const lastToday = useMemo(
-    () => dayTurnsAt(todayTurn, week[0] ?? {}, week[1], startOfLocalDay(new Date()), ishaDoneAtFocus, dayClock),
-    [todayTurn, week, ishaDoneAtFocus, dayClock],
-  );
-  /**
-   * Only with a tomorrow to land on. A one-day week — the offline cache
-   * down to its last day — has nowhere to go, and a card that landed on a
-   * page it did not have would be blank.
-   */
-  const spent =
-    week.length > 1 && lastToday != null && renderClock > lastToday.getTime();
-  const landing = spent ? 1 : 0;
-  landingRef.current = landing;
-  /**
-   * One timeout to the last time of the day, so the turn happens AT it
-   * rather than at whatever else next re-renders the card. The same shape
-   * as the Mālikī boundary tick below, and for the same reason: the card
-   * carries no per-second clock and this does not add one.
-   */
-  useEffect(() => {
-    // The turn, and ʿIshāʾ's end: the hero counts to that until it comes.
-    const nowMs = Date.now();
-    const ahead = [lastToday, ishaEnd]
-      .map(d => (d ? d.getTime() - nowMs : -1))
-      .filter(ms => ms > 0);
-    if (!ahead.length) return undefined;
-    const id = setTimeout(
-      () => setSpentTick(n => n + 1),
-      Math.min(Math.min(...ahead) + 250, 0x7fffffff),
-    );
-    return () => clearTimeout(id);
-  }, [lastToday, ishaEnd, spentTick]);
+  const { todayTurn, ishaDoneNow, ishaEnd, spent, landing } = useSpentDay({ settings, renderClock, quickLog, week, dayClock, landingRef, setSpentTick, spentTick });
 
   /**
    * Where the card is turned to. Starts where the day says; a reader who
@@ -502,157 +400,8 @@ function TodayCardImpl({
    * renderer) today's table is drawn on its own.
    */
   const [pageWidth, setPageWidth] = useState(0);
-  // After the launch's first paint: the pager and the hero's twin wait for it.
-  const paintedOnce = useAfterFirstPaint();
-  /**
-   * The day pager: its two weeks of pages — eighty-odd rows — were
-   * mounted the frame after the first paint, under the launch run, and
-   * were the run's one stall (65 ms on a Pixel 10 Pro, 2.35). The plain
-   * day stands in, the same height to the pixel, until the run is over;
-   * a return (no run) mounts it at once, as before.
-   */
-  const pagerMayMount = paintedOnce;
-  const onTableLayout = useCallback((e: LayoutChangeEvent) => {
-    const w = Math.round(e.nativeEvent.layout.width);
-    setPageWidth(prev => (prev === w ? prev : w));
-  }, []);
-  /**
-   * ── EVERY DAY IS ONE HEIGHT ──────────────────────────────────────────
-   *
-   * What follows was the rule before, and it is why each page still
-   * reports its height. It left the table a different size on different
-   * days — a few dp for a pill, a line for a tag, forty for the carried
-   * fast — and the table changed size, and the hero with it, every time
-   * the days were swiped. Now every page is LAID OUT as today's is
-   * (`renderDay`: the check column, the bells' room and the room of a tag
-   * that has gone are held on every day; the carried fast is above the
-   * pages), so the pages measure the same and the launch does not settle;
-   * and the list is held to the tallest of them, so the one line that can
-   * still be on a single day — an alert overridden "just this once" —
-   * holds its room on the other thirteen instead of moving them.
-   *
-   * ── (AS IT WAS) THE PAGER IS AS TALL AS THE DAY ON SHOW ──────────────
-   *
-   * A horizontal list is as tall as its tallest page, and the pages are
-   * not all one height: a row with a line under it — an alert overridden
-   * "just this once", a Mālikī second time — is a line taller, and that
-   * line can be on any day of the two weeks. So the whole table, today's
-   * included, took the tallest day's height, and the hero above it (which
-   * fills what the table leaves) gave up that line; and since the lines
-   * come with what loads after the first frame (the journal, the
-   * override), the table grew and the hero shrank half a second into
-   * every launch — the page settling in front of the reader, 19dp on a
-   * Pixel 10 Pro (2.35). Each page reports its height, and the list is
-   * held to the height of the page on show; a taller day gets its height
-   * as it is turned to.
-   */
-  const [pageHeights, setPageHeights] = useState<Record<number, number>>(() => {
-    const kept = layoutKey ? rememberedTodayLayout(layoutKey)?.table : undefined;
-    return kept ? { [landedAtMount]: kept } : {};
-  });
-  const onPageLayout = useCallback((offset: number, e: LayoutChangeEvent) => {
-    const raw = e.nativeEvent.layout.height;
-    setPageHeights(prev => {
-      const h = settledPageHeight(prev[offset], raw);
-      return prev[offset] === h ? prev : { ...prev, [offset]: h };
-    });
-  }, []);
-  /** The tallest page: the height every day's table is held to. */
-  const tableHeight = useMemo(() => {
-    const all = Object.values(pageHeights);
-    return all.length ? Math.max(...all) : undefined;
-  }, [pageHeights]);
-  useEffect(() => {
-    if (layoutKey && tableHeight) rememberTodayLayout(layoutKey, { table: tableHeight });
-  }, [layoutKey, tableHeight]);
-  const pagerRef = useRef<FlatList<TimingsMap>>(null);
-  /** Where a page sits along the scroll axis — see `pagerPosition`. */
-  const pagePosition = useCallback(
-    (index: number) => pagerPosition(index, pages.length, rtl),
-    [rtl, pages.length],
-  );
-  const scrollToDay = useCallback(
-    (offset: number, animated: boolean) => {
-      if (pageWidth <= 0) return;
-      pagerRef.current?.scrollToIndex({
-        index: pagePosition(offset + todayIndex),
-        animated,
-      });
-    },
-    [pageWidth, todayIndex, pagePosition],
-  );
-  /**
-   * ── WHERE THE PAGER OPENS, AND ONLY THAT ─────────────────────────────
-   *
-   * `contentOffset` is for the pager's first frame (see the FlatList). It
-   * must not follow the day: Fabric writes a changed `contentOffset` onto
-   * the scroll view at once, and a chevron or "Back to today" changes the
-   * day in the same breath as it starts the animated `scrollToDay`. On the
-   * Mac (Catalyst) that animation then carries on its full page from where
-   * the jump put it, so the table settled a day past the one pressed and
-   * the settle (`onPageSettled`) took that day as the reader's: every press
-   * moved two days, and after the night's last time — the card on
-   * Tomorrow — today could not be reached at all (2.38.2, Nov 17).
-   * So the offset is worked out from the day on show only when the pages'
-   * width or layout changes — a resized window, the days behind arriving —
-   * never because the day did.
-   *
-   * UNTIL THE PAGER IS THERE, though, where it opens IS the day on show.
-   * The pager is mounted after the launch's first paint (`pagerMayMount`),
-   * and the day can turn before that: the place kept from the last launch
-   * is drawn first, and a start in another town whose night has already
-   * begun turns the card to Tomorrow a few hundred milliseconds in. The
-   * offset stayed where it was worked out — today's page — while the list
-   * was told to start at tomorrow's (`initialScrollIndex`) and so drew no
-   * page before it: the pager opened on the gap where today's page would
-   * have been, a bar saying "Tomorrow" over an empty table, until the day
-   * was turned by hand or the app started again (iPhone 13, Nov 2026 —
-   * São Paulo in the afternoon, then London in the evening). So before
-   * the pager is mounted the offset follows the day; from then on it does
-   * not, as above.
-   */
-  const selectedNow = useRef(selected);
-  useKeepLatest(selectedNow, selected);
-  const pagerUp = pageWidth > 0 && pagerMayMount;
-  const openingDay = pagerUp ? null : selected;
-  const openingOffset = useMemo(
-    () => ({
-      x: pagePosition(todayIndex + (openingDay ?? selectedNow.current)) * pageWidth,
-      y: 0,
-    }),
-    [pageWidth, todayIndex, pagePosition, openingDay],
-  );
-  // And the pager, once there, is put on the day on show — nothing moves
-  // when it opened there, which is every time but a day that turned in
-  // the very render that mounted it.
-  useEffect(() => {
-    if (pagerUp) scrollToDay(selectedNow.current, false);
-    // Only as the pager arrives: `scrollToDay` is new with every layout,
-    // and the layout's own changes are followed below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagerUp]);
-  /**
-   * ── THE PAGES MOVE UNDER A PAGER THAT DOES NOT ──────────────────────
-   *
-   * The pager is told where to open once, at mount (`initialScrollIndex`),
-   * and after that keeps its scroll offset. But the pages are the days
-   * behind us THEN today and the week, and the days behind arrive late: the
-   * first paint (the on-device week, or a cache read) can have none, the
-   * real load a week of them. Every page index then moves by that many while
-   * the offset stays put, and the page on screen is another day's — seen on
-   * a device as yesterday's rows, with yesterday's log, under a bar saying
-   * "Tomorrow", until the day was turned by hand. (Right to left the pages
-   * are counted from the other end, so a week that grows moves them too.)
-   * So whenever the layout of pages changes, put the pager back on the day
-   * the card is on — without animation: nothing moved for the reader.
-   */
-  const pagesLayoutKey = `${todayIndex}:${pages.length}`;
-  const laidOutAs = useRef(pagesLayoutKey);
-  useEffect(() => {
-    if (laidOutAs.current === pagesLayoutKey) return;
-    laidOutAs.current = pagesLayoutKey;
-    scrollToDay(selected, false);
-  }, [pagesLayoutKey, selected, scrollToDay]);
+  const { paintedOnce, pagerMayMount, onTableLayout, onPageLayout, tableHeight } = useTableHeight({ setPageWidth, layoutKey, landedAtMount });
+  const { pagerRef, pagePosition, scrollToDay, openingOffset } = useDayPager({ pages, rtl, pageWidth, todayIndex, selected, pagerMayMount });
   const onPageSettled = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (pageWidth <= 0) return;
@@ -678,94 +427,7 @@ function TodayCardImpl({
   // aim-and-countdown memos below depend on it.
   const timings = useMemo(() => week[0] ?? {}, [week]);
 
-  /**
-   * How each row announces itself, and the tap that cycles it — v2.14.5.
-   *
-   * Read through `alertModeFor` rather than straight from the map: the
-   * map is sparse, and an absent row means "whatever the app did before
-   * this control existed", which depends on whether an adhan is chosen.
-   * Writing is a merge for the same reason — one row's answer must not
-   * become an answer for all five.
-   */
-  /**
-   * The row and the master switch cannot disagree — see `shownAlertMode`
-   * and `cycleAlertModePatch`, which is where the rule lives and where it
-   * is tested. Both directions: off silences every row without forgetting
-   * what it was, and switching a row on turns the master back on.
-   */
-  const alertsEnabled = settings.notificationsEnabled;
-  const alertModeOf = useCallback(
-    (key: string): PrayerAlertMode =>
-      shownAlertMode(
-        key,
-        settings.prayerAlertModes,
-        settings.notificationSound !== 'default',
-        alertsEnabled,
-      ),
-    [alertsEnabled, settings.prayerAlertModes, settings.notificationSound],
-  );
-  const cycleAlertMode = useCallback(
-    (key: string) => {
-      updateSettings(
-        cycleAlertModePatch(
-          key,
-          alertModeOf(key),
-          settings.prayerAlertModes,
-          alertsEnabled,
-        ),
-      );
-    },
-    [alertModeOf, alertsEnabled, settings.prayerAlertModes, updateSettings],
-  );
-  const visibleRows = useMemo(
-    () => displayRowsFor(timings),
-    [timings],
-  );
-  /**
-   * The one occurrence the Live Activity's button has put on a different
-   * alert — and which row of THIS day, if any, that is.
-   *
-   * Matched on the event AND the day it falls on, which is what an
-   * occurrence is: silencing tonight's Ishāʾ says nothing about
-   * tomorrow's, and the name alone would put the marker on both.
-   *
-   * The day comes from `eventAt`, the scheduler's own answer to "when
-   * does this row happen" — not from the card's date. The First Third of
-   * the night belongs to the evening it starts in, so at a long summer
-   * latitude it sits on this card while its instant is tomorrow's; asking
-   * any other way named a different occurrence than the one the alert was
-   * written against, and the marker never appeared for it at all.
-   *
-   * It follows the occurrence onto whichever card holds it, which after
-   * Ishāʾ is tomorrow's.
-   */
-  const override = useNextAlertOverride();
-  const overrideKeyFor = useCallback(
-    (offset: number, dayTimings: TimingsMap, rows: readonly string[]): string | null => {
-      if (!override) return null;
-      // WITH NOTIFICATIONS OFF THERE IS NOTHING TO EXPLAIN. The master
-      // switch has already made every row silent, so a line promising
-      // "Alert just this once" would be promising an alert that cannot
-      // happen. The override is inert, not gone: turn the switch back on
-      // before that instant and the line returns with it.
-      if (!alertsEnabled) return null;
-      const base = addDays(startOfLocalDay(new Date()), offset);
-      for (const key of rows) {
-        if (key !== override.name) continue;
-        if (ymdLocal(eventAt(key, dayTimings, base, dayClock)) !== override.date) continue;
-        // AND ONLY WHEN IT STILL DIFFERS FROM THE ROW. An override is
-        // written against an instant and the standing setting can move
-        // under it: silence one Fajr from the card, then set the Fajr row
-        // to silent here, and the two now say the same thing. Calling that
-        // "just this once" would tell the reader their permanent change had
-        // not taken. The card drops its own marker on the same test, and
-        // the two must not disagree about whether anything is temporary.
-        return override.mode === alertModeOf(key) ? null : key;
-      }
-      return null;
-    },
-    [override, alertsEnabled, alertModeOf, dayClock],
-  );
+  const { alertModeOf, cycleAlertMode, visibleRows, override, overrideKeyFor } = useAlertModes({ settings, updateSettings, timings, dayClock });
   /**
    * What the row is set to when nobody has overridden it — what reset
    * puts back. Read the same way the cycling control reads it, master
@@ -1024,100 +686,7 @@ function TodayCardImpl({
   const logNow = new Date(renderClock);
   // The day's fast beside Maghrib, in Ramadan (`ramadan/fastCheck.ts`).
   const fastCheck = useFastCheck(logNow, dayClock);
-  /**
-   * The question a tap on a passed prayer opens — see quickLog.ts. Holds
-   * the prayer and the day it is about; the sheet reads the labels off it
-   * and `answerPassed` writes the answer to that day.
-   */
-  const [question, setQuestion] = useState<{
-    prayer: JournalPrayer;
-    offset: number;
-    /** What may be answered at this moment, and which question fits — #40. */
-    answers: readonly PassedPrayerAnswer[];
-    secondOpen: boolean;
-  } | null>(null);
-  /**
-   * The answer to a tap that could not be recorded — shown under the day,
-   * in the line the Hijri date sits on, for a moment.
-   *
-   * A check whose prayer has not come cannot record anything; it used to
-   * take no press at all, which is a control that looks live and does
-   * nothing, and it was reported as exactly that. It takes the press now
-   * and says why — and at one in the morning, when none of today's
-   * prayers has come, the way to yesterday is the chevron beside it.
-   */
-  const [hint, setHint] = useState<string | null>(null);
-  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const say = useCallback((message: string) => {
-    setHint(message);
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-    hintTimer.current = setTimeout(() => setHint(null), HINT_MS);
-  }, []);
-  useEffect(
-    () => () => {
-      if (hintTimer.current) clearTimeout(hintTimer.current);
-    },
-    [],
-  );
-  const toggleLog = useCallback(
-    async (prayer: JournalPrayer, dayTimings: TimingsMap, offset: number) => {
-      const day = addDays(startOfLocalDay(new Date()), offset);
-      // Excused: the tap is about the period, not the prayer.
-      if (quickLog.excusedOn(prayer, day)) {
-        const period = excusedPeriodAt(dayKey(day), prayer);
-        if (period) openExcusedPeriod(period.id, { date: dayKey(day), prayer });
-        return;
-      }
-      const options = { day, tomorrow: dayAt(offset + 1), clock: dayClock };
-      const wasLogged = quickLog.statusOf(prayer, day) != null;
-      const phaseBefore = quickLogPhase(prayer, dayTimings, new Date(), options.tomorrow, day, dayClock);
-      const outcome = await quickLog.toggle(prayer, dayTimings, options);
-      if (outcome === 'written') {
-        // Ticked in its own window: offer the prayer it can be joined with.
-        // Un-ticked: its offer goes with it.
-        if (!wasLogged && offset === 0) offerJam(prayer, day, 'on-time', phaseBefore === 'in-window');
-        else if (wasLogged && jam.offer?.with === prayer) jam.show(null);
-      }
-      if (outcome === 'nothing') {
-        // The one reason a tap is refused that the reader can act on: the
-        // prayer has not come. (An unread journal takes no press at all.)
-        if (
-          quickLogPhase(prayer, dayTimings, new Date(), options.tomorrow, day, dayClock) ===
-          'not-yet'
-        ) {
-          say(t('journal.notYet', 'Not yet — its time has not come'));
-        }
-        return;
-      }
-      if (outcome !== 'ask') return;
-      const { phase, answers } = quickLog.askedAt(prayer, dayTimings, options);
-      // A set that came back empty would be a sheet with nothing on it:
-      // the phase changed under the tap (the boundary fell between the
-      // two reads), and doing nothing is better than an empty card.
-      if (!answers.length) return;
-      setQuestion({
-        prayer,
-        offset,
-        answers,
-        secondOpen: phase === 'after-first',
-      });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quickLog, dayAt, say, t, dayClock, offerJam, jam.offer, jam.show, excusedPeriodAt, openExcusedPeriod],
-  );
-  const answerPassed = useCallback(
-    (status: PassedPrayerAnswer) => {
-      const q = question;
-      setQuestion(null);
-      if (!q) return;
-      const day = addDays(startOfLocalDay(new Date()), q.offset);
-      void quickLog.record(q.prayer, day, status);
-      // The Mālikī second window is still the prayer's own time (#40).
-      if (q.offset === 0) offerJam(q.prayer, day, status, q.secondOpen);
-    },
-    [question, quickLog, offerJam],
-  );
-  const dismissQuestion = useCallback(() => setQuestion(null), []);
+  const { question, hint, toggleLog, answerPassed, dismissQuestion } = useRowLog({ quickLog, excusedPeriodAt, openExcusedPeriod, dayAt, dayClock, offerJam, jam, t });
 
   /**
    * Re-render at the instant a preferred window closes today, so the
@@ -1265,83 +834,7 @@ function TodayCardImpl({
   // Minimal: the sky runs on under the dots at the page's foot, so the
   // hero's foot takes the bar's inset as well as its own padding.
   const footPad = HERO_FOOT_PAD[heroTier] + (minimal ? footInset : 0);
-  // Minimal: a drag up on the hero opens the day's times too — only a
-  // clearly upward one, so a sideways drag is still the tabs' and a drag
-  // down the page's (the pull to refresh).
-  // The page answers the finger before the sheet is there: it eases back
-  // a little as the drag rises (a third of the way at most), and the
-  // sheet's own rise carries on from wherever the finger let go — or the
-  // page springs back if it let go short.
-  //
-  // ON THE UI THREAD. The drag went through JavaScript on every move
-  // (`runOnJS`, then `setValue`), and this is the page whose countdown
-  // renders on that thread: the page answered the finger a beat late. The
-  // handler writes its translation into `pullRaw` now (`Animated.event`,
-  // native driver) and `pulled` is that as a share of the rise — an
-  // interpolation, so native too. What the page recedes by is the sheet's
-  // rise and the pull together (`recess` below); JavaScript hears once,
-  // at the lift, and there hands the pull over to the rise in one step,
-  // so the sheet's spring still carries on from where the finger let go.
-  const pullRaw = useConst(() => new Animated.Value(0));
-  const pulled = useMemo(
-    () =>
-      pullRaw.interpolate({
-        inputRange: [-SWIPE_UP_PULL * SWIPE_UP_REACH, 0],
-        outputRange: [SWIPE_UP_PULL, 0],
-        extrapolate: 'clamp',
-      }),
-    [pullRaw],
-  );
-  const swipeUpEvent = useMemo(
-    () => Animated.event([{ nativeEvent: { translationY: pullRaw } }], { useNativeDriver: true }),
-    [pullRaw],
-  );
-  const onSwipeUpState = useMemo(
-    () => (e: HandlerStateChangeEvent<PanGestureHandlerEventPayload>) => {
-      const { state, oldState, translationY, velocityY } = e.nativeEvent;
-      if (state === State.ACTIVE) {
-        // A finger back on a page still springing home takes it from there.
-        pullRaw.stopAnimation();
-        return;
-      }
-      if (oldState !== State.ACTIVE) return;
-      // A release opens; a drag taken from the finger (another
-      // handler, the system) only puts the page back.
-      if (state === State.END && (translationY < -30 || velocityY < -400)) {
-        // The pull becomes the rise, in the one step: the same share of
-        // the way, now the sheet's to carry on from.
-        sheetProgress.setValue(
-          reduceMotion ? 0 : Math.min(SWIPE_UP_PULL, Math.max(0, -translationY / SWIPE_UP_REACH)),
-        );
-        pullRaw.setValue(0);
-        onOpenTimes();
-      } else {
-        Animated.spring(pullRaw, {
-          toValue: 0,
-          damping: 24,
-          stiffness: 320,
-          mass: 1,
-          useNativeDriver: true,
-        }).start();
-      }
-    },
-    [onOpenTimes, pullRaw, reduceMotion, sheetProgress],
-  );
-  // Minimal: the hero's foreground recedes under the sheet — see
-  // MinimalSheet. Built once: the card renders every second with the
-  // countdown, and each build is a new native node on the rise.
-  const recess = useMemo(
-    () => (minimal ? { transform: pageRecess(Animated.add(sheetProgress, pulled), reduceMotion) } : null),
-    [minimal, sheetProgress, pulled, reduceMotion],
-  );
-  // Minimal: the drag up opens the day's times, and only the drag — a tap
-  // on the page opened them too, and a page that opens a sheet wherever it
-  // is touched is a page that cannot be touched. A screen reader, which
-  // has no drag up, opens them from the prayer's line (HeroToday).
-  // An Animated.View though nothing on it moves: the handler hands its
-  // child `onGestureEvent`, and a native Animated.event on a plain View
-  // is a crash at the first drag (MinimalSwipe has the same note).
-  const HeroWrap = Animated.View;
+  const { swipeUpEvent, onSwipeUpState, recess, HeroWrap } = useSwipeUp({ sheetProgress, reduceMotion, onOpenTimes, minimal });
   const compact = fullBleed && tier === 'compact';
   const renderQibla = (ink: SkyInkColors, column?: boolean) =>
     fullBleed && qiblaBearing != null ? (

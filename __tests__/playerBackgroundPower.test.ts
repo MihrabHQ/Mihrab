@@ -14,6 +14,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
@@ -68,7 +69,7 @@ describe('the word being recited', () => {
         /\{playback\.active && playback\.playing && uiActive \? \(\s*<ActiveWordProbe \/>\s*\) : null\}/,
       );
     }
-    expect(read('src/screens/quran/TilawahScreen.tsx')).toMatch(
+    expect(sourceOf('src/screens/quran/TilawahScreen.tsx')).toMatch(
       /showPage && active && status\.active && status\.playing \? \(\s*<ActiveWordProbe/,
     );
   });
@@ -129,7 +130,7 @@ describe('the engine, per ayah', () => {
 
 describe('the other clock that was still ticking', () => {
   it('the Log minute tick stops in a pocket too', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toMatch(/const logActive = useIsActive\(\);/);
     expect(log).toMatch(/if \(!isToday \|\| !logActive\) return;/);
   });

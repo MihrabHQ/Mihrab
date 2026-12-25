@@ -120,7 +120,7 @@ describe('"Hide while reviewing" is offered only where it does something', () =>
   });
 
   it('is asked for by the translation view and by no mushaf reader', () => {
-    expect([read('src/screens/quran/TranslationSurahScreen.tsx'), read('src/screens/quran/translationSurahParts.tsx')].join('\n')).toMatch(
+    expect(sourceOf('src/screens/quran/TranslationSurahScreen.tsx')).toMatch(
       /<AyahActionSheet[\s\S]{0,400}showHideForReview\b/,
     );
     for (const reader of [

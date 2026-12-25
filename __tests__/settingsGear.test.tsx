@@ -26,6 +26,7 @@ import { SETTINGS_GLYPH, SETTINGS_GLYPH_STROKE } from '../src/screens/home/Setti
 import { SKY_CRAMPED_BELOW } from '../src/screens/home/HeroSky';
 import { HERO_SCENE_MIN, HOME_TIERS } from '../src/screens/home/homeBudget';
 import { SPACING } from '../src/theme/tokens';
+import { sourceOf } from '../jest/sourceOf';
 
 /** The opening of Lucide's cog outline — the shared gear's own path. */
 const COG_PATH_PREFIX = 'M12.22 2h-.44';
@@ -121,8 +122,8 @@ describe("Today's way into Settings", () => {
  */
 describe('the cog on the full page, at the row’s right-hand end beside the Qibla chip', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = [read('HeroToday.tsx'), read('heroTodayParts.tsx')].join('\n');
-  const card = [read('TodayCard.tsx'), read('todayCardParts.tsx')].join('\n');
+  const hero = sourceOf('src/screens/home/HeroToday.tsx');
+  const card = sourceOf('src/screens/home/TodayCard.tsx');
   const styles = read('todayCardStyles.ts');
   const chip = read('SettingsChip.tsx');
 
@@ -176,7 +177,7 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
 
 describe('the cog under Minimal, across the row from the heart', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = [read('HeroToday.tsx'), read('heroTodayParts.tsx')].join('\n');
+  const hero = sourceOf('src/screens/home/HeroToday.tsx');
   const styles = read('todayCardStyles.ts');
   const heart = read('HelpMihrabChip.tsx');
 
@@ -223,7 +224,7 @@ describe('the cog under Minimal, across the row from the heart', () => {
   });
 
   it('the heart holds still on the left and its line opens to the right, in Arabic as in English', () => {
-    expect([read('TodayCard.tsx'), read('todayCardParts.tsx')].join('\n')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
+    expect(sourceOf('src/screens/home/TodayCard.tsx')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
     // Heart first from the left whatever the language; elsewhere it ends its row and opens back along it.
     expect(heart).toMatch(/pillLeft: \{ flexDirection: 'row', direction: 'ltr' \}/);
     expect(heart).toMatch(/pill: \{[^}]*flexDirection: 'row-reverse'/s);

@@ -7,8 +7,6 @@
 import * as React from 'react';
 import { act } from 'react';
 import { create, type ReactTestRenderer } from '../jest/tree';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 import { Text, View } from 'react-native';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
@@ -37,6 +35,7 @@ import { _resetActiveWordForTests, publishActiveWord } from '../src/quran/audio/
 import { AyahWordBlocks } from '../src/quran/wordStudy/AyahWordBlocks';
 import { parseWordLine } from '../src/quran/wordStudy/parse';
 import { coerceQuranState, DEFAULT_QURAN_STATE } from '../src/quran/quranState';
+import { sourceOf } from '../jest/sourceOf';
 
 const FATIHAH_1 = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 const words = [
@@ -220,7 +219,7 @@ describe('the preference', () => {
 });
 
 describe('the verse view', () => {
-  const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'quran', 'TranslationSurahScreen.tsx'), 'utf8');
+  const screen = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 
   it('offers it on Ḥafṣ in the page fonts, never in the browser', () => {
     expect(screen).toMatch(

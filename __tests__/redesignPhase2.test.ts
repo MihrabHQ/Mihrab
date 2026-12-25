@@ -8,6 +8,7 @@ import { execSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { TYPE } from '../src/theme/typography';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = join(__dirname, '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -64,7 +65,7 @@ describe('the label token', () => {
 
 describe('labels that said nothing', () => {
   it('"Practice" and "Today" are gone as headings', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).not.toMatch(/<Text[^>]*>\s*\{t\('log\.practiceTitle'\)\}/);
     const summary = read('src/screens/home/TodaySummary.tsx');
     expect(summary).not.toMatch(/<Text[^>]*>\s*\{t\('home\.todaySummary'/);

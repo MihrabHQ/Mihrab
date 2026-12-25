@@ -28,6 +28,7 @@ import {
   stepReadingScale,
 } from '../src/theme/readingText';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
+import { sourceOf } from '../jest/sourceOf';
 
 const SRC = path.join(__dirname, '..', 'src');
 const read = (...p: string[]) => readFileSync(path.join(SRC, ...p), 'utf8');
@@ -199,7 +200,7 @@ describe('the surfaces it reaches, and the ones it must not', () => {
         expect(line).not.toMatch(/arabic/i);
       }
     }
-    const surah = read('screens', 'quran', 'TranslationSurahScreen.tsx');
+    const surah = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // Its colour and the side it sits on (foreignText.ownSideAlign), and no size.
     expect(surah).toMatch(/styles\.ayahArabic, \{ color: palette\.text, textAlign: arabicAlign \}\]/);
   });
@@ -216,7 +217,7 @@ describe('the surfaces it reaches, and the ones it must not', () => {
     // Verse of the day and search results live in fixed boxes behind
     // `numberOfLines`; growing the text there hides it rather than
     // showing more of it.
-    expect(read('screens', 'QuranScreen.tsx')).not.toContain('useReadingText');
+    expect(sourceOf('src/screens/QuranScreen.tsx')).not.toContain('useReadingText');
   });
 });
 
@@ -237,7 +238,7 @@ describe('the surfaces it reaches, and the ones it must not', () => {
  */
 describe('where the size control is', () => {
   it('is in the reader’s header bar, beside the way back', () => {
-    const src = read('screens', 'quran', 'TranslationSurahScreen.tsx');
+    const src = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // A native stack's `headerLeft` takes the back button's slot rather
     // than sharing it, so the arrow is drawn here — the app's own, the
     // one a tab's header uses, popping rather than going to Today.

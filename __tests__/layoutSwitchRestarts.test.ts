@@ -7,6 +7,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const card = fs.readFileSync(
   path.join(__dirname, '..', 'src', 'screens', 'settings', 'AppearanceCard.tsx'),
@@ -43,7 +44,7 @@ describe('the layout switch on Android', () => {
 });
 
 describe('the layout shortcut on Today (shown with the data stats)', () => {
-  const today = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'TodayCard.tsx'), 'utf8');
+  const today = sourceOf('src/screens/home/TodayCard.tsx');
   const shared = fs.readFileSync(path.join(__dirname, '..', 'src', 'settings', 'applyAndRestart.ts'), 'utf8');
 
   it('never changes the layout in place on Android: both doors ask, as Settings does', () => {

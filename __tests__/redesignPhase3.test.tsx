@@ -162,7 +162,7 @@ describe('the screens use them', () => {
   });
 
   it('a future prayer on the Log is one quiet line, not four dead chips', () => {
-    const src = [read('src/screens/LogScreen.tsx'), read('src/screens/log/logScreenParts.ts')].join('\n');
+    const src = sourceOf('src/screens/LogScreen.tsx');
     expect(src).toContain("t('journal.notYet'");
     expect(src).not.toContain('styles.statusChip');
   });

@@ -26,9 +26,7 @@
 import { Chip, Stepper } from '../components/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Animated,
-  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -40,8 +38,7 @@ import {
 import { useWindowSize } from '../responsive/windowSize';
 import { useTranslation } from 'react-i18next';
 import { useIsFocused, useNavigation, useScrollToTop } from '@react-navigation/native';
-import notifee, { EventType } from '../native/Alerts';
-import { JOURNAL_LOG_ACTION_ID } from '../notifications/prayerNotifications';
+import '../native/Alerts';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useKeyboardAwareScroll } from '../hooks/useKeyboardAwareScroll';
 import { useIsActive } from '../hooks/useIsActive';
@@ -56,39 +53,23 @@ import { JAM_PARTNER, jamOfferAfter } from '../journal/jam';
 import { useJamOffer } from '../journal/useJamOffer';
 import { quickLogPhase } from '../journal/quickLog';
 import { PracticeStatsRow } from './log/PracticeStatsRow';
-import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { IshaExtras } from './log/IshaExtras';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
 import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { usePrayerDay } from '../hooks/usePrayerDay';
 import {
-  durableEncryptedGet,
   durableEncryptedSet,
 } from '../storage/durableWrite';
 import {
-  FASTING_KEY,
-  JOURNAL_KEY,
   SUNNAH_KEY,
   dayKey,
-  primePractice,
-  usePracticeHistory,
+  primePractice
 } from '../practice/practiceStore';
-import { weeksToCover } from '../practice/historyWeeks';
-import { buildStrip } from '../practice/stripRecord';
 import { PracticeStrip } from '../practice/PracticeStrip';
 import { formatHijriLabel } from '../hijri/formatHijriLabel';
-import { computePracticeStats, owedDays } from '../practice/practiceStats';
-import { getCachedPrayerTimes } from '../prayer/prayerStorage';
-import { getEffectiveDataProvider } from '../settings/effectiveProvider';
-import { applyOffsets } from '../settings/prayerOffsets';
-import { applyImsakRule } from '../providers/imsak';
-import { injectNightTimes } from '../utils/nightTimes';
-import type { TimingsMap } from '../types/prayer';
+import { owedDays } from '../practice/practiceStats';
 import {
-  coerceJournalEntries,
-  computeCurrentStreak,
-  computeLongestStreak,
   getEntryStatus,
   clearEntry,
   clearRange,
@@ -97,38 +78,22 @@ import {
   upsertEntry,
   type JournalEntry,
   type JournalPrayer,
-  type JournalStatus,
-  withoutExcused,
+  type JournalStatus
 } from '../journal/journal';
 import {
-  SUNNAH_UNITS,
-  coerceSunnahLog,
-  cycleSunnah,
   dayAt,
   fieldFor,
-  setSunnah,
   type SunnahLog,
 } from '../journal/sunnah';
 import { isDuhaUpcoming, upcomingPrayers } from '../journal/upcoming';
 import { onDeviceClock } from '../utils/prayerTimes';
-import { dragTranslation, swipeDayDelta } from '../journal/daySwipe';
-import { applyBackfill, planBackfill } from '../journal/backfill';
-import { excusedFnFor, excusesFast, excusesPrayer, livePeriods, NEVER_EXCUSED, type ExcusedFn } from '../excused/excused';
-import { setExcusedPreferences, setExcusedThisDeviceOnly, storedExcusedFn } from '../excused/excusedStore';
+import { excusesFast, excusesPrayer, livePeriods } from '../excused/excused';
+import { setExcusedPreferences, setExcusedThisDeviceOnly } from '../excused/excusedStore';
 import { useExcusedFlow } from './log/useExcusedFlow';
-import { applyMonthFill, planMonthFill } from '../journal/fillMonths';
 import { resetPlans, type ResetPlan } from '../journal/resetLog';
-import { installedOnDay } from '../journal/installDate';
-import { syncEndOfDayReminderForDay } from '../notifications/endOfDayLog';
 import { RamadanSummaryCard } from './ramadan/RamadanSummaryCard';
-import { dropDaruriAlertsForLogged } from '../notifications/prayerNotifications';
-import { clearLeftoversForPrayed } from '../notifications/prayedLeftovers';
-import { prayedOn } from '../notifications/prayedStore';
-import { loggedPrayersOn } from '../journal/loggedPrayers';
 import {
-  coerceFastEntries,
   findFastEntry,
-  liveFasts,
   isNoFastDate,
   isRecommendedVoluntaryFastDay,
   ramadanDayNumber,
@@ -144,7 +109,7 @@ import { RamadanChoiceSheet } from './ramadan/RamadanChoiceSheet';
 import { cardEdgeStyle, inputChromeStyle } from '../theme/chrome';
 import { tabularNumeralStyle } from '../theme/textScale';
 import { useClockFormatter } from '../hooks/useClockFormatter';
-import { useMinimalUi, useTabBarInset } from '../navigation/tabBarInset';
+import { useTabBarInset } from '../navigation/tabBarInset';
 import { useTabPageTop } from '../navigation/useTabPageTop';
 import { useTabBarScroll } from '../navigation/tabBarVisibility';
 import { TYPE } from '../theme/typography';
@@ -163,6 +128,12 @@ import {
   earliestEntryOf,
   styles,
 } from './log/logScreenParts';
+import { type PendingFill, useBackfill } from './log/useBackfill';
+import { useLogDayTimes } from './log/useLogDayTimes';
+import { useLogStats } from './log/useLogStats';
+import { useSunnahTaps } from './log/useSunnahTaps';
+import { useLogRecords } from './log/useLogRecords';
+import { useDaySwipe } from './log/useDaySwipe';
 
 export function LogScreen() {
   const { t, i18n } = useTranslation();
@@ -266,284 +237,9 @@ export function LogScreen() {
   /** Forward is barred past today — see the header comment. */
   const canGoForward = selected < today;
 
-  const stepDay = useCallback(
-    (delta: number) => {
-      setSelected(cur => {
-        const d = dateFromKey(cur);
-        d.setDate(d.getDate() + delta);
-        const next = dayKey(d);
-        return next > today ? cur : next;
-      });
-    },
-    [today],
-  );
+  const { stepDay, panX, panWidth, panResponder } = useDaySwipe({ setSelected, today, canGoForward, setActionTargetPrayer });
 
-  /**
-   * ── The day panel is a page you can throw sideways ──────────────────
-   *
-   * The arrows are precise and slow: reaching last month is thirty taps,
-   * and the graph above already shows the square you want. Dragging the
-   * panel is how anyone expects to move between days, and both remain —
-   * the arrows for one day at a time, the drag for the habit.
-   *
-   * PanResponder rather than a paged ScrollView because this lives INSIDE
-   * a vertical ScrollView: the responder only claims the gesture once it
-   * is decisively horizontal, so scrolling the page still works with a
-   * finger anywhere on the panel, including on top of it.
-   *
-   * The decision itself is `swipeDayDelta`, kept out of here and unit
-   * tested — a gesture cannot be tested in Jest, an intent can.
-   */
-  const panX = useRef(new Animated.Value(0)).current;
-  const panWidth = useRef(0);
-  const canGoForwardRef = useRef(false);
-  canGoForwardRef.current = canGoForward;
-  /**
-   * Which way a swipe runs — from the app's language, NOT `I18nManager`.
-   *
-   * The app mirrors itself with a Yoga `direction` rather than `forceRTL`,
-   * so `I18nManager.isRTL` follows the phone, not the app: an English phone
-   * with the app in Arabic reported `false` while the arrows either side of
-   * the date were mirrored. The gesture then ran opposite to the buttons
-   * doing the same job six points away. See `useLayoutRtl`.
-   *
-   * Held in a ref because the pan responder must NOT be rebuilt when the
-   * language changes mid-gesture, and read at gesture time so a language
-   * switch still takes effect on the next swipe.
-   */
-  const rtlLayout = useLayoutRtl();
-  const rtlRef = useRef(rtlLayout);
-  rtlRef.current = rtlLayout;
-  const settle = useCallback(
-    (delta: -1 | 0 | 1) => {
-      if (delta === 0) {
-        Animated.spring(panX, {
-          toValue: 0,
-          useNativeDriver: true,
-          bounciness: 0,
-          speed: 18,
-        }).start();
-        return;
-      }
-      // Out, swap the day, then in from the other side: the day being
-      // replaced leaves the way the finger sent it, which is what makes it
-      // read as a page rather than a redraw.
-      const width = panWidth.current || 320;
-      const rtl = rtlRef.current;
-      const outward = (delta === -1 ? 1 : -1) * (rtl ? -1 : 1) * width;
-      Animated.timing(panX, {
-        toValue: outward,
-        duration: 120,
-        useNativeDriver: true,
-      }).start(() => {
-        stepDay(delta);
-        panX.setValue(-outward);
-        Animated.spring(panX, {
-          toValue: 0,
-          useNativeDriver: true,
-          bounciness: 0,
-          speed: 18,
-        }).start();
-      });
-    },
-    [panX, stepDay],
-  );
-
-  // As the navigator reads it (tabBarInset.ts): where the swipe is off
-  // — the Mac, beside a vertical bar — the days keep their own.
-  const minimalUi = useMinimalUi();
-  const minimalRef = useRef(minimalUi);
-  minimalRef.current = minimalUi;
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        // Never on touch-down: a tap on a status chip must reach the chip.
-        onStartShouldSetPanResponder: () => false,
-        // Under Minimal a sideways drag turns the TAB (MinimalSwipe), so
-        // the card does not take it; the chevrons still step the days.
-        onMoveShouldSetPanResponder: (_e, g) =>
-          !minimalRef.current && Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
-        onPanResponderMove: (_e, g) => {
-          panX.setValue(
-            dragTranslation({
-              dx: g.dx,
-              canGoForward: canGoForwardRef.current,
-              rtl: rtlRef.current,
-            }),
-          );
-        },
-        onPanResponderTerminationRequest: () => false,
-        onPanResponderRelease: (_e, g) => {
-          settle(
-            swipeDayDelta({
-              dx: g.dx,
-              vx: g.vx,
-              width: panWidth.current || 320,
-              canGoForward: canGoForwardRef.current,
-              rtl: rtlRef.current,
-            }),
-          );
-        },
-        onPanResponderTerminate: () => settle(0),
-      }),
-    [panX, settle],
-  );
-
-  /**
-   * A press on the notification's "Log prayer" writes the entry itself —
-   * `prayerLogAction` owns that, and it works with the app closed, which is
-   * the only way a button on a notification is any use. This handler is the
-   * cosmetic half: if the Log happens to be open, jump to the day it landed
-   * on and flash the row, so the record visibly gains what was just claimed
-   * rather than changing behind the user's back.
-   */
-  useEffect(() => {
-    const sub = notifee.onForegroundEvent(({ type, detail }) => {
-      if (type !== EventType.ACTION_PRESS) return;
-      const id = detail.pressAction?.id ?? '';
-      if (!id.startsWith(JOURNAL_LOG_ACTION_ID)) return;
-      const data = detail.notification?.data as
-        | Record<string, unknown>
-        | undefined;
-      const fromId = id.startsWith(`${JOURNAL_LOG_ACTION_ID}:`)
-        ? id.slice(JOURNAL_LOG_ACTION_ID.length + 1)
-        : null;
-      const name = (fromId ?? data?.prayer) as JournalPrayer;
-      if (!PRAYERS.includes(name)) return;
-      // The day the ALERT was for, which after midnight is not today — the
-      // write lands there, so the screen must follow it there.
-      const date = data?.targetDate;
-      setSelected(
-        typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
-          ? date
-          : dayKey(),
-      );
-      setActionTargetPrayer(name);
-      setTimeout(() => setActionTargetPrayer(null), 4000);
-    });
-    return sub;
-  }, []);
-
-  /**
-   * Bumped by the "try again" button of the load-failed alert, so a read
-   * that failed can be repeated without leaving the tab.
-   */
-  const [loadAttempt, setLoadAttempt] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    // STRICT reads, and a failure is a failure. These used to swallow
-    // their errors into null, which read as "nothing logged yet": the
-    // screen hydrated onto three empty stores, drew a blank record, and
-    // the next tap wrote that blank record plus one entry back to disk
-    // (issue #38). Now a store that exists and cannot be read leaves the
-    // screen unhydrated — every write below refuses until it is.
-    void Promise.all([
-      durableEncryptedGet(JOURNAL_KEY, { strict: true }),
-      durableEncryptedGet(FASTING_KEY, { strict: true }),
-      durableEncryptedGet(SUNNAH_KEY, { strict: true }),
-    ])
-      .then(([j, f, s]) => {
-        if (cancelled) return;
-        if (j) setEntries(coerceJournalEntries(JSON.parse(j)));
-        if (f) setFasts(coerceFastEntries(JSON.parse(f)));
-        if (s) setSunnahLog(coerceSunnahLog(JSON.parse(s)));
-        setHydrated(true);
-      })
-      .catch(e => {
-        if (cancelled) return;
-        console.warn('LogScreen load failed:', e);
-        Alert.alert(
-          t('journal.loadFailedTitle', 'Could not load journal'),
-          t(
-            'journal.loadFailedBody',
-            'Your data is safe on disk but could not be read right now. Please try opening the journal again.',
-          ),
-          [
-            { text: t('common.cancel', 'Cancel'), style: 'cancel' },
-            {
-              text: t('common.tryAgain', 'Try again'),
-              onPress: () => setLoadAttempt(n => n + 1),
-            },
-          ],
-        );
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [t, loadAttempt]);
-
-  /**
-   * The one lock on every write this screen makes. `entries`, `fasts` and
-   * `sunnah` start empty and fill in when the read above lands; a write
-   * before that — or after a read that failed — would be "empty plus this
-   * tap", and that is how a record is lost. Read through a ref so the
-   * persist callbacks below need not be rebuilt for it.
-   */
-  const hydratedRef = useRef(hydrated);
-  hydratedRef.current = hydrated;
-
-  /**
-   * Anything that writes practice data from OUTSIDE this screen — the
-   * end-of-day notification's "log the day" button, most of all — lands
-   * here without a reload. The screen keeps its own copy as the thing it
-   * renders and writes; this only pulls in changes it did not make.
-   */
-  const store = usePracticeHistory();
-  /**
-   * Excused prayers (docs/ramadan-excused-plan.md §4.6), from the same read
-   * as the journal: out of the streaks and the graph's gaps, and left alone
-   * by every fill. With no periods it excuses nothing.
-   */
-  const excused = useMemo(() => excusedFnFor(store.excused), [store.excused]);
-  const excusedRef = useRef(excused);
-  excusedRef.current = excused;
-  useEffect(() => {
-    if (!hydrated || !store.hydrated) return;
-    setEntries(cur => (cur === store.journal ? cur : store.journal));
-    setFasts(cur => (cur === store.fasts ? cur : store.fasts));
-    setSunnahLog(cur => (cur === store.sunnah ? cur : store.sunnah));
-  }, [hydrated, store.hydrated, store.journal, store.fasts, store.sunnah]);
-
-  const persistJournal = useCallback(
-    /** `dates` names the days this write touched — one, normally; every
-     *  backfilled day when the button below is used. */
-    async (next: JournalEntry[], dates: string[] = [selectedRef.current]) => {
-      if (!hydratedRef.current) return;
-      const prev = entries;
-      setEntries(next);
-      // Published before the write, not after it. Encrypting and writing a
-      // journal with a year in it is long enough to watch, and every other
-      // surface — Home's graph, the Today summary — used to sit on the old
-      // value until it finished. `primePractice` hands over the value we
-      // already have rather than sending everyone back to disk for it.
-      primePractice({ journal: next });
-      try {
-        await durableEncryptedSet(JOURNAL_KEY, JSON.stringify(next));
-        // A day that is now fully recorded has answered the evening's
-        // "log today's prayers?" prompt before it was asked, so the prompt
-        // is retired here rather than left to fire at us tonight.
-        for (const date of dates) {
-          void syncEndOfDayReminderForDay(date, next, excusedRef.current);
-          // Same idea, one prayer at a time: a recorded prayer's own
-          // second-time alerts have nothing left to say, and saying it
-          // anyway is the app contradicting its own journal.
-          void dropDaruriAlertsForLogged(date, loggedPrayersOn(next, date));
-          // And what was still waiting for a prayer now prayed: a snoozed
-          // reminder, its iqamah alert, the quiet the phone is in for it.
-          void clearLeftoversForPrayed(date, prayedOn(next, date));
-        }
-      } catch (e) {
-        console.warn('LogScreen journal persist failed', e);
-        setEntries(prev);
-        primePractice({ journal: prev });
-        Alert.alert(
-          t('journal.saveFailedTitle', 'Could not save'),
-          t('journal.saveFailedBody', 'Please try again.'),
-        );
-      }
-    },
-    [entries, t],
-  );
+  const { hydratedRef, store, excused, persistJournal } = useLogRecords({ setEntries, setFasts, setSunnahLog, setHydrated, t, hydrated, selectedRef, entries });
 
 
   const persistSunnah = useCallback(
@@ -560,72 +256,13 @@ export function LogScreen() {
         primePractice({ sunnah: prev });
       }
     },
-    [sunnah],
+    [sunnah, hydratedRef],
   );
 
   /** The day on screen, as sunnah counts. Never undefined. */
   const sunnahToday = dayAt(sunnah, selected);
 
-  /**
-   * One tile per prayer, cycling. The count is the tile's whole state, so
-   * tapping past the last one returns to nothing rather than needing a
-   * second control to undo it — the row already carries four buttons.
-   */
-  const onSunnahTap = useCallback(
-    (prayer: JournalPrayer) => {
-      const field = fieldFor(prayer);
-      // Asr, whose tile is not pressable. Belt and braces.
-      if (!field) return;
-      const max = SUNNAH_UNITS[prayer];
-      const current = sunnahToday[field] as number;
-      void persistSunnah(
-        setSunnah(sunnah, selected, { [field]: cycleSunnah(current, max) }),
-      );
-    },
-    [sunnah, selected, sunnahToday, persistSunnah],
-  );
-
-  const onToggleWitr = useCallback(() => {
-    void persistSunnah(
-      setSunnah(sunnah, selected, { witr: !sunnahToday.witr }),
-    );
-  }, [sunnah, selected, sunnahToday.witr, persistSunnah]);
-
-  const onToggleDuha = useCallback(() => {
-    void persistSunnah(
-      setSunnah(sunnah, selected, { duha: !sunnahToday.duha }),
-    );
-  }, [sunnah, selected, sunnahToday.duha, persistSunnah]);
-
-  const onAddQiyam = useCallback(() => {
-    void persistSunnah(
-      setSunnah(sunnah, selected, { qiyam: sunnahToday.qiyam + 1 }),
-    );
-  }, [sunnah, selected, sunnahToday.qiyam, persistSunnah]);
-
-  const onResetQiyam = useCallback(() => {
-    if (sunnahToday.qiyam === 0) return;
-    void persistSunnah(setSunnah(sunnah, selected, { qiyam: 0 }));
-  }, [sunnah, selected, sunnahToday.qiyam, persistSunnah]);
-
-  /**
-   * Note drafts belong to the day on screen, so they are re-read whenever
-   * the day changes — not once on hydrate. Getting this wrong would carry
-   * one day's private note onto another and save it there.
-   */
-  useEffect(() => {
-    if (!hydrated) return;
-    const next: Record<string, string> = {};
-    for (const p of PRAYERS) {
-      const e = entries.find(x => x.date === selected && x.prayer === p);
-      next[p] = e?.note ?? '';
-    }
-    setDraftNotes(next);
-    setOpenNote(null);
-    // Deliberately not keyed on `entries`: re-running on every save would
-    // wipe whatever the user has typed since.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, selected]);
+  const { onSunnahTap, onToggleWitr, onToggleDuha, onAddQiyam, onResetQiyam } = useSunnahTaps({ sunnahToday, persistSunnah, sunnah, selected, hydrated, entries, setDraftNotes, setOpenNote });
 
   /**
    * Jamʿ (`journal/jam.ts`): for ten seconds after Ẓuhr or Maghrib is
@@ -727,95 +364,19 @@ export function LogScreen() {
       return;
     }
     void writeFasted(selected, 'voluntary');
-  }, [selected, dayFastState, selectedRamadanDay, makeUp]);
+  }, [selected, dayFastState, selectedRamadanDay, makeUp, hydratedRef]);
   /** "Fasted" on a day already marked not fasted: the other answer, in one tap. */
   const markFastedInstead = useCallback(() => {
     if (!hydratedRef.current) return;
     void writeFasted(selected, 'ramadan');
-  }, [selected]);
+  }, [selected, hydratedRef]);
   /** A Ramadan day not fasted: owed (`fasting/balance.ts`). */
   const markNotFasted = useCallback(() => {
     if (!hydratedRef.current) return;
     void writeNotFasted(selected);
-  }, [selected]);
+  }, [selected, hydratedRef]);
 
-  // ── The graph ────────────────────────────────────────────────────────
-  /**
-   * The oldest day with anything on it, across both stores — the graph is
-   * drawn back to this and no further. Fasts count as well as prayers: a
-   * Ramadan logged before the journal was ever used is still history.
-   */
-  const earliestLogged = useMemo(() => {
-    let earliest: string | null = null;
-    for (const e of entries) {
-      if (!isLogged(e)) continue;
-      if (earliest === null || e.date < earliest) earliest = e.date;
-    }
-    for (const f of liveFasts(fasts)) {
-      if (earliest === null || f.date < earliest) earliest = f.date;
-    }
-    return earliest;
-  }, [entries, fasts]);
-
-  /**
-   * The first day with a PRAYER entry — where the unaccounted marks begin.
-   *
-   * Deliberately not `earliestLogged`, which counts fasts as well so the
-   * grid can reach back to a Ramadan logged before the journal was used.
-   * Marking every day since that Ramadan as "not filled in" would be the
-   * app inventing an obligation the user never took on.
-   */
-  const firstPrayerLogged = useMemo(() => {
-    let first: string | null = null;
-    for (const e of entries) {
-      if (!isLogged(e)) continue;
-      if (first === null || e.date < first) first = e.date;
-    }
-    return first;
-  }, [entries]);
-
-  /**
-   * How far back the graph is drawn.
-   *
-   * Three inputs, because the graph has to cover everything the user can
-   * reach by any route: their first entry, the day they have currently
-   * open (the arrows walk into months with nothing logged in them, and a
-   * graph that stopped at the first entry left the open day off its own
-   * chart), and whatever they have asked for by dragging the grid back.
-   */
-  const [extraWeeks, setExtraWeeks] = useState(0);
-  const spanWeeks =
-    Math.max(weeksToCover(earliestLogged), weeksToCover(selected)) + extraWeeks;
-  const showMore = useCallback(() => setExtraWeeks(w => w + 26), []);
-
-  const stripDays = useMemo(() => {
-    const fasted = new Set(liveFasts(fasts).filter(f => f.completed).map(f => f.date));
-    return buildStrip(entries, fasted, new Date(), spanWeeks, sunnah, firstPrayerLogged, excused);
-  }, [entries, fasts, sunnah, spanWeeks, firstPrayerLogged, excused]);
-
-  const streak = computeCurrentStreak(entries, new Date(), excused);
-  const longestStreak = computeLongestStreak(entries, excused);
-
-  /**
-   * The four headline numbers, and the owed list behind the fourth.
-   *
-   * `now` is left to default rather than pinned: the only thing it decides
-   * is which calendar month the sunnah rate and the fast count belong to,
-   * this recomputes on every write, and a pinned clock would go stale at
-   * midnight on the 1st for anyone who left the screen open.
-   */
-  const stats = useMemo(
-    () =>
-      computePracticeStats({
-        // Owed prayers too: one logged as missed and then excused is not owed.
-        entries: withoutExcused(entries, excused),
-        fasts,
-        sunnah,
-        streak,
-        bestStreak: longestStreak,
-      }),
-    [entries, excused, fasts, sunnah, streak, longestStreak],
-  );
+  const { showMore, stripDays, stats } = useLogStats({ entries, fasts, selected, sunnah, excused });
 
   /**
    * Owed mode — the fourth tile's answer to "which days".
@@ -839,79 +400,7 @@ export function LogScreen() {
   }, []);
   const toggleOwed = useCallback(() => setShowOwed(v => !v), []);
 
-  /**
-   * The selected day's prayer times, for the row labels and the iftar line.
-   *
-   * Today comes straight from `usePrayerDay`, which is already loaded and
-   * already carries the user's per-prayer offsets. An older day is read
-   * from the local cache and put through the same two transforms, so the
-   * time next to "Asr" here is the one the rest of the app would have
-   * shown that day rather than a raw provider value four minutes off.
-   *
-   * A miss is normal and silent: the cache holds about a year, and a day
-   * older than that — or one logged in another city — simply shows no
-   * times. Nothing on this screen depends on them.
-   */
-  const [pastTimes, setPastTimes] = useState<TimingsMap | null>(null);
-  const coords =
-    state.phase === 'ready'
-      ? { latitude: state.latitude, longitude: state.longitude }
-      : null;
-  const lat = coords?.latitude;
-  const lon = coords?.longitude;
-  useEffect(() => {
-    if (isToday || lat === undefined || lon === undefined) {
-      setPastTimes(null);
-      return;
-    }
-    let cancelled = false;
-    void getCachedPrayerTimes({
-      provider: getEffectiveDataProvider(
-        settings.dataProviderAuto,
-        settings.dataProvider,
-        { latitude: lat, longitude: lon },
-        settings.calculationMethod,
-      ),
-      latitude: lat,
-      longitude: lon,
-      date: dateFromKey(selected),
-      calculationMethod: settings.calculationMethod,
-      school: settings.school,
-    })
-      .then(raw => {
-        if (cancelled) return;
-        setPastTimes(
-          raw
-            ? injectNightTimes([
-                applyImsakRule(applyOffsets(raw, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
-              ])[0] ?? null
-            : null,
-        );
-      })
-      .catch(() => {
-        if (!cancelled) setPastTimes(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    isToday,
-    selected,
-    lat,
-    lon,
-    settings.dataProviderAuto,
-    settings.dataProvider,
-    settings.calculationMethod,
-    settings.school,
-    settings.prayerOffsets,
-    settings.imsakRule,
-  ]);
-
-  const dayTimes = isToday
-    ? state.phase === 'ready'
-      ? state.today
-      : undefined
-    : pastTimes ?? undefined;
+  const { lat, lon, dayTimes } = useLogDayTimes({ state, isToday, settings, selected });
 
   const maghrib = dayTimes?.Maghrib;
   const isSunnahDay = isRecommendedVoluntaryFastDay(selectedDate);
@@ -1066,228 +555,13 @@ export function LogScreen() {
    * long as the user takes to read it, and what gets written must be what
    * was described to them.
    */
-  const [pendingFill, setPendingFill] = useState<{
-    title: string;
-    days: number;
-    prayers: number;
-    range: string;
-    preserved: string;
-    /** Days deliberately not touched — shown as a figure, not a sentence. */
-    skipped?: number;
-    apply: () => void;
-  } | null>(null);
+  const [pendingFill, setPendingFill] = useState<PendingFill | null>(null);
   /** A dialog that reports rather than asks — nothing to fill, or refused. */
   /** The scope sheet, and the plan it handed back for confirmation. */
   const [resetOpen, setResetOpen] = useState(false);
   const [pendingReset, setPendingReset] = useState<ResetPlan | null>(null);
 
-  const [notice, setNotice] = useState<{
-    title: string;
-    message: string;
-  } | null>(null);
-
-  /** "13 May – 7 August", in the user's own language. */
-  const formatRange = useCallback(
-    (from: string, to: string) => {
-      const fmt = (key: string) =>
-        dateFromKey(key).toLocaleDateString(i18n.language, {
-          day: 'numeric',
-          month: 'long',
-        });
-      return from === to ? fmt(from) : `${fmt(from)} – ${fmt(to)}`;
-    },
-    [i18n.language],
-  );
-
-  /**
-   * What a reset covers, said as a span rather than as a scope name.
-   *
-   * "Everything" has no dates and needs none; the other three do, and a
-   * user about to clear a year is owed the years' worth of dates rather
-   * than the word "year".
-   */
-  const resetRangeLabel = useCallback(
-    (plan: ResetPlan) =>
-      plan.from === null || plan.to === null
-        ? t('log.resetRangeAll', 'the whole log')
-        : formatRange(plan.from, plan.to),
-    [formatRange, t],
-  );
-
-  /** The write half, shared by both buttons: persist, or refuse loudly. */
-  const commitFill = useCallback(
-    (build: () => JournalEntry[], previous: JournalEntry[]) => {
-      try {
-        const next = build();
-        if (next === previous) return;
-        void persistJournal(
-          next,
-          // Every filled day is now complete, so each one's evening prompt
-          // is retired with it.
-          next.map(e => e.date).filter((d, idx, all) => all.indexOf(d) === idx),
-        );
-      } catch (e) {
-        // The no-data-loss assertion failed, which means a bug in this app.
-        // The only safe response is to write nothing at all and say so.
-        console.error('LogScreen fill refused', e);
-        setNotice({
-          title: t('log.backfillRefusedTitle', 'Nothing was changed'),
-          message: t('log.backfillRefusedBody', {
-            defaultValue:
-              'Filling in those days would have altered something you had already logged, so it was stopped. Your journal is untouched.',
-          }),
-        });
-      }
-    },
-    [persistJournal, t],
-  );
-
-  const runBackfill = useCallback(async () => {
-    if (backfilling) return;
-    // Never from an unhydrated screen. `entries` starts as [] and fills in a
-    // beat later; backfilling against that empty array and writing the
-    // result would replace the user's whole journal with the days this
-    // button invented. The button is disabled until hydration, and this is
-    // the second lock on the same door.
-    if (!hydrated) return;
-    setBackfilling(true);
-    try {
-      // Read from DISK, not from the screen's copy. The screen's copy is a
-      // render value: correct in every case anyone thought of, and this is
-      // the one write in the app where being wrong loses a year of someone's
-      // record. If the read fails we abort — a journal we could not read is
-      // not one we may overwrite.
-      let stored: JournalEntry[];
-      let storedExcused: ExcusedFn = NEVER_EXCUSED;
-      try {
-        const raw = await durableEncryptedGet(JOURNAL_KEY, { strict: true });
-        stored = raw ? coerceJournalEntries(JSON.parse(raw)) : [];
-        // Beside the journal, as strictly: a fill that did not know which
-        // prayers are excused would record prayers she did not pray.
-        storedExcused = await storedExcusedFn({ strict: true });
-      } catch (e) {
-        console.warn('LogScreen backfill: journal unreadable', e);
-        setNotice({
-          title: t('journal.loadFailedTitle', 'Could not load journal'),
-          message: t('log.backfillUnreadable', {
-            defaultValue:
-              'Your journal could not be read just now, so nothing was changed. Please try again.',
-          }),
-        });
-        return;
-      }
-      const installedOn = await installedOnDay(
-        earliestEntryOf(stored) ?? earliestEntry,
-      );
-      const plan = planBackfill(stored, installedOn, new Date(), storedExcused);
-      if (!plan.from || !plan.to) {
-        setNotice({
-          title: t('log.backfillNothingTitle', 'Nothing to fill in'),
-          message: t(
-            'log.backfillNothingBody',
-            'Every day before today is already recorded.',
-          ),
-        });
-        return;
-      }
-      setPendingFill({
-        title: t('log.backfillTitle', 'Fill in earlier days?'),
-        days: plan.days,
-        prayers: plan.prayers,
-        range: formatRange(plan.from, plan.to),
-        preserved: t('log.backfillPreserved', {
-          defaultValue:
-            'Days you have already logged are left alone, and today is not touched.',
-        }),
-        // Against `stored`, the copy read from disk and planned against —
-        // not the screen's state, which may have moved on while the dialog
-        // was open.
-        apply: () =>
-          commitFill(() => applyBackfill(stored, installedOn, new Date(), storedExcused), stored),
-      });
-    } finally {
-      setBackfilling(false);
-    }
-  }, [backfilling, commitFill, earliestEntry, formatRange, hydrated, t]);
-
-  /**
-   * ── Filling three months, for a practice older than the app ─────────
-   *
-   * The button above stops where the app's own history stops. This one
-   * reaches past it, because someone who has prayed for years did not
-   * start doing so when they installed this.
-   *
-   * What pays for that reach is the strictness: it only writes to days
-   * holding NOTHING — no status, no note, no fast. A half-described day is
-   * left exactly as it was, in full, rather than having four claims added
-   * next to the one the user actually made. `fillMonths` has the whole
-   * argument; this is the half that asks first.
-   */
-  const runMonthFill = useCallback(async () => {
-    if (backfilling || !hydrated) return;
-    setBackfilling(true);
-    try {
-      let storedJournal: JournalEntry[];
-      let storedFasts: FastEntry[];
-      let storedExcused: ExcusedFn = NEVER_EXCUSED;
-      try {
-        // From disk, both stores, for the same reason as the button above:
-        // planning against a stale render value is how a fill becomes a
-        // replacement.
-        const [j, f, ex] = await Promise.all([
-          durableEncryptedGet(JOURNAL_KEY, { strict: true }),
-          durableEncryptedGet(FASTING_KEY, { strict: true }),
-          storedExcusedFn({ strict: true }),
-        ]);
-        storedJournal = j ? coerceJournalEntries(JSON.parse(j)) : [];
-        storedFasts = f ? coerceFastEntries(JSON.parse(f)) : [];
-        storedExcused = ex;
-      } catch (e) {
-        console.warn('LogScreen month fill: stores unreadable', e);
-        setNotice({
-          title: t('journal.loadFailedTitle', 'Could not load journal'),
-          message: t('log.backfillUnreadable', {
-            defaultValue:
-              'Your journal could not be read just now, so nothing was changed. Please try again.',
-          }),
-        });
-        return;
-      }
-
-      const plan = planMonthFill(storedJournal, storedFasts, new Date(), undefined, storedExcused);
-      if (!plan.from || !plan.to) {
-        setNotice({
-          title: t('log.backfillNothingTitle', 'Nothing to fill in'),
-          message: t('log.fillMonthsNothingBody', {
-            defaultValue:
-              'Every day in the past three months already has something logged.',
-          }),
-        });
-        return;
-      }
-      setPendingFill({
-        title: t('log.fillMonthsTitle', 'Fill the past three months?'),
-        days: plan.days,
-        prayers: plan.prayers,
-        range: formatRange(plan.from, plan.to),
-        // The reassurance this button most needs, and the reason it is
-        // safe. The COUNT of untouched days rides in the figures block, so
-        // this sentence names no numbers and needs no plural forms.
-        skipped: plan.skipped,
-        preserved: t('log.fillMonthsPreserved', {
-          defaultValue:
-            'Days already holding a status, a note or a fast are left exactly as they are. Today is not touched.',
-        }),
-        apply: () =>
-          commitFill(
-            () => applyMonthFill(storedJournal, storedFasts, new Date(), undefined, storedExcused),
-            storedJournal,
-          ),
-      });
-    } finally {
-      setBackfilling(false);
-    }
-  }, [backfilling, commitFill, formatRange, hydrated, t]);
+  const { notice, setNotice, resetRangeLabel, runBackfill, runMonthFill } = useBackfill({ i18n, t, persistJournal, backfilling, hydrated, setBackfilling, earliestEntry, setPendingFill });
 
   /** "Sunday 2 August" — the day's own name, not a raw key. */
   const selectedLabel = useMemo(

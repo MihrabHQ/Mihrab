@@ -21,6 +21,7 @@ import {
   acquireKeepAwake,
 } from '../src/quran/keepAwakeLock';
 import { coerceQuranState } from '../src/quran/quranState';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
@@ -114,7 +115,7 @@ describe('reading and listening are two questions', () => {
   });
 
   it('while the coffee button keeps its own, and keeps working', () => {
-    const tilawah = read('src/screens/quran/TilawahScreen.tsx');
+    const tilawah = sourceOf('src/screens/quran/TilawahScreen.tsx');
     expect(tilawah).toMatch(/setQuranPrefs\(\{ keepAwake: !keepAwake \}\)/);
     expect(tilawah).toContain('useKeepAwake(keepAwake)');
     // And it does not hold the readers' flag (prose may name it).

@@ -7,6 +7,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { withoutMatchingDaruri } from '../src/prayer/daruriTimes';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 const LOCALES = ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ru', 'tr', 'ur', 'zh'];
@@ -53,7 +54,7 @@ describe('a second time that is the next prayer\'s own time', () => {
 
   it('is off until asked for, and only ever about what is drawn', () => {
     expect(DEFAULT_SETTINGS.malikiSecondTimeHideMatching).toBe(false);
-    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toContain('settings.malikiSecondTimeHideMatching ? days.map(withoutMatchingDaruri) : days;');
     // The alerts read the boundaries from the week this was not applied to.
     expect(home).toContain('alertWeek: tableWithDaruri ?? table.week,');

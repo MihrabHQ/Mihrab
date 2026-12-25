@@ -93,7 +93,7 @@ function get(url: any, { json = true, binary = false } = {}, hops = 0) {
           const text = buf.toString('utf8');
           try {
             resolve(json ? JSON.parse(text) : text);
-          } catch (e) {
+          } catch {
             reject(new Error(`bad JSON from ${url}`));
           }
         });

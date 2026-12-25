@@ -5,12 +5,13 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
 describe('Today', () => {
   const card = todayCardSource();
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   const panel = read('src/screens/home/DataStatsPanel.tsx');
 
   it('keeps diagnostics out of the hero and in the data panel', () => {
@@ -39,7 +40,7 @@ describe('Today', () => {
 });
 
 describe('the Quran tab', () => {
-  const src = read('src/screens/QuranScreen.tsx');
+  const src = sourceOf('src/screens/QuranScreen.tsx');
   // The live plan's card is its own component on the tab; starting one
   // is its own page.
   const khatmah = read('src/screens/quran/KhatmahCard.tsx');

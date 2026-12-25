@@ -26,6 +26,7 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const SRC = path.join(__dirname, '..', 'src');
 /**
@@ -33,8 +34,9 @@ const SRC = path.join(__dirname, '..', 'src');
  * here" note beside these very elements, and a check that reads prose as
  * if it were props would fail on the warning that keeps it fixed.
  */
-const read = (...p: string[]) =>
-  readFileSync(path.join(SRC, ...p), 'utf8')
+const read = (...p: string[]) => bare(readFileSync(path.join(SRC, ...p), 'utf8'));
+const bare = (code: string) =>
+  code
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^[ \t]*\/\/.*$/gm, '');
 
@@ -64,7 +66,7 @@ describe('the surah-name glyph is never auto-shrunk', () => {
   }
 
   it('the Quran list holds the glyph at a fixed size', () => {
-    const src = [read('screens', 'QuranScreen.tsx'), read('screens', 'quran/quranScreenParts.tsx')].join('\n');
+    const src = bare(sourceOf('src/screens/QuranScreen.tsx'));
     const blocks = [...src.matchAll(/<Text\b[^>]*>\s*\{[^}]*surahHeaderGlyph\([^)]*\)[^}]*\}/g)];
     // Both rows that carry a name — the surah row and the juz row.
     expect(blocks.length).toBe(2);

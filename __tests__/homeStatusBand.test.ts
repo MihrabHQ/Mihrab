@@ -16,6 +16,7 @@ import {
 import fs from 'fs';
 import path from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
@@ -39,7 +40,7 @@ describe('the store the hero publishes through', () => {
 });
 
 describe('the band is wired to the page', () => {
-  const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   const card = todayCardSource();
   const band = read('src/screens/home/HomeStatusBand.tsx');
 
@@ -116,17 +117,17 @@ describe('the tabs that are not Today', () => {
   it('leaves Today to its own band — the sky has to show at rest', () => {
     // Both exist, and neither is on the other's screen: the flat band is
     // in the tabs' layout, the sky band inside Today.
-    expect([read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n')).toContain('<HomeStatusBand');
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toContain('<HomeStatusBand');
     // The elements, not the names: each file NAMES the other in a comment,
     // which is the point — they are two halves of one idea.
-    expect([read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n')).not.toMatch(/<StatusBarBand/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).not.toMatch(/<StatusBarBand/);
     expect(tabs).not.toMatch(/<HomeStatusBand/);
   });
 });
 
 describe('nothing stands between the screen’s top and the sky', () => {
   it('mounts the notices only when one is drawn — an empty one still took the column’s gap', () => {
-    const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/\{permissionBannersShown\(\{[\s\S]{0,320}\}\) && !floatBanners \? \(\s*<View/);
     // The banners decide by the same rule, so the two cannot disagree.
     expect(read('src/screens/home/PermissionBanners.tsx')).toMatch(/!permissionBannersShown\(\{/);
@@ -137,7 +138,7 @@ describe('nothing stands between the screen’s top and the sky', () => {
 describe('a notice is a card over the page, not a row of it (the phone)', () => {
   const fs = require('fs');
   const path = require('path');
-  const home: string = [fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8'), fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home/homeScreenStyles.ts'), 'utf8')].join('\n');
+  const home: string = sourceOf('src/screens/HomeScreen.tsx');
   const banners: string = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'PermissionBanners.tsx'), 'utf8');
 
   it('floats on the phone, under the status bar, and the page does not move for it', () => {

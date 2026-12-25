@@ -102,6 +102,9 @@
     "src/quran/mushafReaderCore.tsx": {
       "'use no memo'": 1
     },
+    "src/quran/phoneReaderRooms.ts": {
+      "'use no memo'": 1
+    },
     "src/quran/recite/mushafReview.tsx": {
       "'use no memo'": 1
     },
@@ -116,6 +119,9 @@
     },
     "src/quran/useKeyPaging.ts": {
       "This value cannot be modified": 1
+    },
+    "src/quran/useTouchLock.tsx": {
+      "'use no memo'": 1
     },
     "src/quran/useVolumeKeyPaging.ts": {
       "'use no memo'": 1
@@ -133,7 +139,7 @@
       "(BuildHIR::lowerStatement) Handle TryStatement without a catch clause": 1
     },
     "src/screens/QuranScreen.tsx": {
-      "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.": 1
+      "Cannot access refs during render": 1
     },
     "src/screens/QuranSurahScreen.tsx": {
       "Existing memoization could not be preserved": 1
@@ -152,6 +158,48 @@
     },
     "src/screens/home/TodayCard.tsx": {
       "Expected the dependency list to be an array of simple expressions (e.g. `x`, `x.y.z`, `x?.y?.z`)": 1
+    },
+    "src/screens/home/useAlertModes.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useDayPager.ts": {
+      "Cannot access refs during render": 1
+    },
+    "src/screens/home/useDayWords.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useHeroInks.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useHeroNotes.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useHomeDoors.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useHomeNotes.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useHomeRefresh.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useLaunchRun.ts": {
+      "Cannot access refs during render": 1
+    },
+    "src/screens/home/useRowLog.ts": {
+      "Existing memoization could not be preserved": 1
+    },
+    "src/screens/home/useSpentDay.ts": {
+      "Cannot access refs during render": 1
+    },
+    "src/screens/home/useSwipeUp.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useTableHeight.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/home/useTodayView.ts": {
+      "'use no memo'": 1
     },
     "src/screens/quran/HifzEntry.tsx": {
       "'use no memo'": 1
@@ -175,6 +223,30 @@
       "'use no memo'": 1
     },
     "src/screens/quran/TranslationSurahScreen.tsx": {
+      "This value cannot be modified": 1
+    },
+    "src/screens/quran/useOwnRiwayah.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/quran/useQuranTabRows.ts": {
+      "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.": 1
+    },
+    "src/screens/quran/useQuranTabTexts.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/quran/useQuranTabTop.ts": {
+      "Cannot access refs during render": 1
+    },
+    "src/screens/quran/useReviewGrade.ts": {
+      "This value cannot be modified": 1
+    },
+    "src/screens/quran/useRowWindow.ts": {
+      "This value cannot be modified": 1
+    },
+    "src/screens/quran/useSleepTimer.ts": {
+      "'use no memo'": 1
+    },
+    "src/screens/quran/useSurahBar.ts": {
       "'use no memo'": 1
     },
     "src/screens/settings/BackgroundLocationCard.tsx": {

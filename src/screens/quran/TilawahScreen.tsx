@@ -66,12 +66,10 @@ import { ayahLineIndex } from '../../quran/mushafFollowScroll';
 import { ayahCountForRiwayah, findPageForAyah } from '../../quran/pages';
 import { hydrateRiwayahData, useRiwayahAvailability } from '../../quran/riwayahData';
 import { resolveRiwayah } from '../../quran/riwayat';
-import { riwayahAyahOf } from '../../quran/riwayahAudio';
 import { SURAHS, type SurahIndex } from '../../quran/quran';
 import {
   isListening,
   listenFrom,
-  playRange,
   listenNextSurah,
   listenPreviousSurah,
   setShuffleSurahs,
@@ -88,14 +86,11 @@ import { findReciter } from '../../quran/audio/reciters';
 import { ReciterPickerSheet } from '../../quran/audio/ReciterPickerSheet';
 import { WholeSurahNotice } from '../../quran/audio/WholeSurahNotice';
 import { ReadingVoiceHint } from '../../quran/audio/ReadingVoiceHint';
-import {
-} from '../../quran/audio/audioStore';
 import { setQuranPrefs, useQuranPrefs } from '../../quran/quranState';
 import { useBreakpoint } from '../../responsive/breakpoints';
 import { surahHeaderGlyph, surahNameSize } from '../../quran/surahHeaderGlyph';
 import { InfoButton } from '../../components/ui/InfoSheet';
 import { isListenStale, useListenProgress } from '../../quran/audio/listenProgress';
-import type { ListenSuggestion } from '../../quran/audio/listenSuggestions';
 import { todaysMaghrib } from '../../hijri/islamicDay';
 import { ListenAgainPanel } from './ListenAgainPanel';
 import { useRenderClock } from '../../hooks/useRenderClock';
@@ -111,6 +106,8 @@ import {
   OptionChip,
   styles,
 } from './tilawahParts';
+import { useSurahBar } from './useSurahBar';
+import { useSleepTimer, SLEEP_END_OF_SURAH } from './useSleepTimer';
 
 /** Playback speeds, matching the reader's own chips. */
 const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -121,8 +118,6 @@ const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
  * off mid-ayah by a clock is worse than one that runs four minutes long.
  */
 const SLEEP_CHOICES = [0, 15, 30, 60, -1] as const;
-const SLEEP_END_OF_SURAH = -1;
-
 /**
  * How much of the page is on screen at once.
  *
@@ -210,78 +205,7 @@ function TilawahScreenPage() {
   const reciter = findReciter(reciterId);
 
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [sleepMinutes, setSleepMinutes] = useState(0);
-  const [sleepEndsAt, setSleepEndsAt] = useState<number | null>(null);
-
-  // ── The sleep timer ─────────────────────────────────────────────────
-  //
-  // A wall-clock deadline rather than a countdown in state: the screen can
-  // be closed, and a timer that only exists while a component is mounted
-  // is not a sleep timer. The pause itself is a `setTimeout`, which lives
-  // as long as the JS context does — the same context the playback service
-  // runs in, so it survives the screen and the app being backgrounded.
-  const sleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const clearSleep = useCallback(() => {
-    if (sleepTimer.current) clearTimeout(sleepTimer.current);
-    sleepTimer.current = null;
-    setSleepEndsAt(null);
-  }, []);
-
-  const chooseSleep = useCallback(
-    (choice: number) => {
-      setSleepMinutes(choice);
-      clearSleep();
-      if (choice === 0) return;
-      if (choice === SLEEP_END_OF_SURAH) return; // handled on track change
-      const at = Date.now() + choice * 60_000;
-      setSleepEndsAt(at);
-      sleepTimer.current = setTimeout(() => {
-        void pausePlayback();
-        clearSleep();
-        setSleepMinutes(0);
-      }, choice * 60_000);
-    },
-    [clearSleep],
-  );
-
-  // End-of-surah: watch the active ayah and stop when the surah turns over.
-  const surahAtArm = useRef<number | null>(null);
-  useEffect(() => {
-    if (sleepMinutes !== SLEEP_END_OF_SURAH) {
-      surahAtArm.current = null;
-      return;
-    }
-    const current = status.active?.surah ?? null;
-    if (surahAtArm.current == null) {
-      surahAtArm.current = current;
-      return;
-    }
-    if (current != null && current !== surahAtArm.current) {
-      void pausePlayback();
-      setSleepMinutes(0);
-      surahAtArm.current = null;
-    }
-  }, [sleepMinutes, status.active?.surah]);
-
-  useEffect(() => () => clearSleep(), [clearSleep]);
-
-  // ── Playing ─────────────────────────────────────────────────────────
-
-  /**
-   * What the card is ABOUT — which is not the same as what is playing.
-   *
-   * Idle, it is about what pressing play would start, and it says so.
-   * "Nothing playing" told the reader what the silence had already told
-   * them, and left the biggest text on the screen doing no work; where
-   * they left off reading is an answer to a question they might actually
-   * have.
-   *
-   * Where they left off LISTENING, not reading. This used to be the
-   * reading marker (`lastRead`), so a listen stopped half way through
-   * Al-Baqarah came back as whatever the muṣḥaf had been opened at since.
-   * The two places are kept apart now — see `listenProgress`.
-   */
-  const idle = status.active == null;
+  const { sleepMinutes, sleepEndsAt, chooseSleep, idle } = useSleepTimer({ status });
   const listened = useListenProgress();
   const shownSurah =
     SURAHS.find(
@@ -328,70 +252,7 @@ function TilawahScreenPage() {
     void listenFrom(1 + Math.floor(Math.random() * SURAHS.length), 1);
   }, []);
   const riwayah = resolveRiwayah(quranPrefs.riwayah);
-  const playSuggestion = useCallback(
-    (sg: ListenSuggestion) => {
-      // Suggestions are written in the Ḥafṣ count; the queue speaks the
-      // reader's (riwayahAudio.ts).
-      const from = { surah: sg.surah, ayah: riwayahAyahOf(riwayah, sg.surah, sg.ayah) };
-      if (sg.to) {
-        // A passage: just these ayahs, and stop.
-        const to = {
-          surah: sg.to.surah,
-          ayah: riwayahAyahOf(riwayah, sg.to.surah, sg.to.ayah, true),
-        };
-        void playRange(from, to, { useRepeats: false });
-        return;
-      }
-      void listenFrom(from.surah, from.ayah);
-    },
-    [riwayah],
-  );
-
-  // ── Two progressions, one inside the other ──────────────────────────
-  //
-  // The surah is what a listener is actually in the middle of: an ayah is
-  // six seconds and a surah is an hour, and a bar that fills and empties
-  // every six seconds tells you nothing about either. So the surah leads
-  // and the ayah sits under it, thinner, for the person who wants to
-  // scrub back over the line just recited.
-  //
-  // The surah's own bar is measured in AYAHS, not seconds — nothing knows
-  // how long a surah runs until it has been played — refined by how far
-  // into the current ayah we are, so it advances smoothly rather than in
-  // steps.
-  const ayahRatio =
-    progress.duration > 0 ? progress.position / progress.duration : 0;
-  const surahRatio = idle
-    ? 0
-    : Math.max(
-        0,
-        Math.min(1, (shownAyah - 1 + ayahRatio) / shownAyahCount),
-      );
-
-  const seekSurah = useCallback(
-    (ratio: number) => {
-      // Dragging the surah bar moves to an AYAH, and moving to an ayah
-      // means rebuilding the queue from there — which is exactly what
-      // starting a listen does.
-      const target = Math.max(
-        1,
-        Math.min(shownAyahCount, Math.floor(ratio * shownAyahCount) + 1),
-      );
-      void listenFrom(shownSurah.number, target);
-    },
-    [shownSurah, shownAyahCount],
-  );
-
-  /**
-   * Shuffle is a preference, and the player is where it takes effect.
-   *
-   * The pref is the record; the playback module holds the live flag,
-   * because the queue's own step function is what consults it and that
-   * runs long after this screen is gone. Pushed on mount too — a listen
-   * resumed from the notification after a restart has to shuffle if that
-   * is what the user last chose.
-   */
-  const shuffleOn = quranPrefs.shuffleSurahs;
+  const { playSuggestion, ayahRatio, surahRatio, seekSurah, shuffleOn } = useSurahBar({ riwayah, progress, idle, shownAyah, shownAyahCount, shownSurah, quranPrefs });
   useEffect(() => {
     setShuffleSurahs(shuffleOn);
   }, [shuffleOn]);

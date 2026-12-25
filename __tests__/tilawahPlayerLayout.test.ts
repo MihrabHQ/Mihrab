@@ -7,11 +7,9 @@
  * surah. These pin the calmer shape: one hero, one transport, one row of
  * options, divided rows for the surahs.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
-const src = [read('src/screens/quran/TilawahScreen.tsx'), read('src/screens/quran/tilawahParts.tsx')].join('\n');
+const src = sourceOf('src/screens/quran/TilawahScreen.tsx');
 
 describe('the player', () => {
   it('keeps the explanation behind an ⓘ, not a paragraph above the player', () => {

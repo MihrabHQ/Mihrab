@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -33,7 +34,7 @@ describe('iOS text alignment in a mirrored layout', () => {
 
 describe('the Quran pager on first open', () => {
   it('tells the cards where it starts', () => {
-    expect(read('src/screens/QuranScreen.tsx')).toMatch(
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toMatch(
       /pagerRef\.current\?\.scrollTo\(\{ x, y: 0, animated: false \}\)[;,]?[\s\S]{0,700}scrollX\.setValue\(x\);/,
     );
   });

@@ -26,6 +26,7 @@ import {
   todaysMaghrib,
 } from '../src/hijri/islamicDay';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 /** The Qur'an store, and the parts of it that were split out of it. */
 const STORE_FILES = [
@@ -215,10 +216,7 @@ describe('what the boundary deliberately does NOT move', () => {
      * table turned — the same `dayOffset` feeds all three, so a shifted
      * base plus an offset of one read two days ahead of the times below.
      */
-    const home = readFileSync(
-      join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'),
-      'utf8',
-    );
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/formatHijriLabel\(addDays\(new Date\(\), dayOffset\)\)/);
     expect(home).not.toMatch(/islamicCivilDate/);
   });

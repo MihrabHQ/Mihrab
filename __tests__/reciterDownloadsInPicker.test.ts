@@ -21,6 +21,7 @@ import {
   downloadedReciters,
   totalAyahCount,
 } from '../src/quran/audio/audioStore';
+import { sourceOf } from '../jest/sourceOf';
 
 const fs = ReactNativeBlobUtil.fs as unknown as {
   exists: jest.Mock;
@@ -106,7 +107,7 @@ const src = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
 describe('the card is gone and the controls are on the rows', () => {
   const picker = src('src/quran/audio/ReciterPickerSheet.tsx');
-  const tilawah = src('src/screens/quran/TilawahScreen.tsx');
+  const tilawah = sourceOf('src/screens/quran/TilawahScreen.tsx');
 
   it('leaves no download UI on the listening page', () => {
     // The whole point of the move: Tilāwah renders a player and a surah

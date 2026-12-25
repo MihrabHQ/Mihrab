@@ -41,6 +41,7 @@ import {
 } from '../src/quran/readingSession';
 import { sessionColorOf } from '../src/quran/SessionDot';
 import { mergeKhatmah, mergeQuran } from '../src/sync/merge';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const marker = () => getQuranState().lastRead;
@@ -765,7 +766,7 @@ describe('the verse-by-verse reader gets the dot too', () => {
   // one where nothing is touched for twenty minutes and "is this being
   // recorded" is least answerable from the screen.
   it('draws it from the same hook, told which reader it is', () => {
-    const screen = [src('src/screens/quran/TranslationSurahScreen.tsx'), src('src/screens/quran/translationSurahParts.tsx')].join('\n');
+    const screen = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     expect(screen).toContain("useSessionColor('translation')");
     expect(screen).toMatch(/<SessionDot color=\{sessionColor\}/);
     // Re-issued when the session changes, or a bookmark switched to
@@ -801,7 +802,7 @@ describe('the wiring', () => {
   });
 
   it('every bookmark door sends its id along, following or not', () => {
-    const tab = [src('src/screens/QuranScreen.tsx'), src('src/screens/quran/quranScreenParts.tsx')].join('\n');
+    const tab = sourceOf('src/screens/QuranScreen.tsx');
     expect(tab).toMatch(/openSurah\(b\.surah, b\.ayah, b\.page, b\.id\)/);
     // The reader's own index claims it unconditionally too — no
     // `if (item.follows)` deciding whose visit it is.

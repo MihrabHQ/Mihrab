@@ -6,6 +6,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -49,7 +50,7 @@ it('those pages pad their own end', () => {
 });
 
 it('Tilawah pads its own list end on Android and lifts the to-top button', () => {
-  const src = read('src/screens/quran/TilawahScreen.tsx');
+  const src = sourceOf('src/screens/quran/TilawahScreen.tsx');
   expect(src).toMatch(/listBottom = Platform\.OS === 'android' \? insets\.bottom : 0/);
   expect(src).toMatch(/bottom: 24 \+ insets\.bottom/);
 });

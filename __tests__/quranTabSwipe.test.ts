@@ -2,10 +2,9 @@
  * Surah / Juz / Bookmarks on the Qur'an tab are a pager of cards: a swipe
  * drags the next page in, the pages set back and dim while they move.
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const screen = [readFileSync(join(__dirname, '..', 'src', 'screens', 'QuranScreen.tsx'), 'utf8'), readFileSync(join(__dirname, '..', 'src', 'screens', 'quran/quranScreenParts.tsx'), 'utf8')].join('\n');
+const screen = sourceOf('src/screens/QuranScreen.tsx');
 
 describe('the pager', () => {
   it('is a horizontal paging scroll view, one page per tab', () => {

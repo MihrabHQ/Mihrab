@@ -15,13 +15,14 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
 
 const SERVICE = read('src/quran/audio/PlaybackService.ts');
 const PLAYBACK = read('src/quran/audio/playback.ts');
-const TILAWAH = read('src/screens/quran/TilawahScreen.tsx');
+const TILAWAH = sourceOf('src/screens/quran/TilawahScreen.tsx');
 
 describe('the remote arrows', () => {
   it('move by surah, not by ayah', () => {

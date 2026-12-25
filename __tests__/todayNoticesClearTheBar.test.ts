@@ -4,10 +4,9 @@
  * notice's Dismiss sat under the camera and the bar's clock. Off the Duo
  * nothing changes (AGENTS.md §8: `vbar ? <new> : <exactly what was there>`).
  */
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const home = [readFileSync(join(__dirname, '..', 'src/screens/HomeScreen.tsx'), 'utf8'), readFileSync(join(__dirname, '..', 'src/screens/home/homeScreenStyles.ts'), 'utf8')].join('\n')
+const home = sourceOf('src/screens/HomeScreen.tsx')
   .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
 describe("Today's floating notices beside the vertical bar", () => {

@@ -25,6 +25,7 @@ import {
   FULLSCREEN_HEADER,
   phonePageGeometry,
 } from '../src/quran/phonePageGeometry';
+import { sourceOf } from '../jest/sourceOf';
 
 /** Page boxes as the readers hand them over, dp. */
 const BOXES: Array<[string, number, number]> = [
@@ -78,9 +79,9 @@ describe('the plate stands where a whole page does', () => {
   });
 
   it('asked for by the readers only where nothing scrolls', () => {
-    const phone = [readFileSync('src/quran/MushafPhoneReader.tsx', 'utf-8'), readFileSync('src/quran/PhonePageItem.tsx', 'utf-8')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     const spread = readFileSync('src/quran/MushafSpreadReader.tsx', 'utf-8');
-    const tilawah = [readFileSync('src/screens/quran/TilawahScreen.tsx', 'utf-8'), readFileSync('src/screens/quran/tilawahParts.tsx', 'utf-8')].join('\n');
+    const tilawah = sourceOf('src/screens/quran/TilawahScreen.tsx');
     expect(phone).toContain('openingPlate={!scrolls}');
     expect(spread).toMatch(/\n\s+openingPlate\n/);
     expect(tilawah).not.toContain('openingPlate');

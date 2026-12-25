@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { enteringMinimal, minimalLook } from '../src/settings/minimalLook';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -103,9 +104,9 @@ describe('Minimal is not offered on a desktop page', () => {
     expect(todayCardSource()).toContain("{settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (");
     // Nor beside an iPhone's vertical bar, where Minimal stands down.
     expect(read('src/settings/useMinimalOffered.ts')).toContain('return MINIMAL_OFFERED && !vbar;');
-    expect(read('src/screens/HomeScreen.tsx')).toContain('const minimal = minimalUi && !isDashboard && !isRoomy && !book;');
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toContain('const minimal = minimalUi && !isDashboard && !isRoomy && !book;');
     // Never turned off for another device's sake: the setting travels.
     expect(card).not.toContain('updateSettings({ minimalUi: false })');
-    expect(read('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
   });
 });

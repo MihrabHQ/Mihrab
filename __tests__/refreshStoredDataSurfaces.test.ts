@@ -9,10 +9,11 @@
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
 const action = read('src', 'prayer', 'refreshStoredData.ts');
-const home = read('src', 'screens', 'HomeScreen.tsx');
+const home = sourceOf('src/screens/HomeScreen.tsx');
 const settings = read('src', 'screens', 'settings', 'DataSourceCard.tsx');
 const month = read('src', 'screens', 'month', 'useMonthTable.ts');
 const view = read('src', 'screens', 'home', 'PullToRefresh.tsx');

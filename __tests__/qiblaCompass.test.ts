@@ -20,6 +20,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { normalizeHeadingDeg, qiblaBearingFrom } from '../src/utils/qibla';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const repo = (...parts: string[]) =>
   readFileSync(path.join(__dirname, '..', ...parts), 'utf8');
@@ -32,8 +33,9 @@ const repo = (...parts: string[]) =>
  * version of it — which is exactly the trap that let an earlier version
  * of a test in this repo pass against its own documentation.
  */
-const code = (...parts: string[]) =>
-  repo(...parts)
+const code = (...parts: string[]) => bare(repo(...parts));
+const bare = (text: string) =>
+  text
     .split('\n')
     .filter(line => {
       const l = line.trim();
@@ -97,7 +99,7 @@ describe('the bearing the chip shows', () => {
 });
 
 describe('the way back in', () => {
-  const home = repo('src', 'screens', 'HomeScreen.tsx');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   const card = todayCardSource();
   const chip = repo('src', 'screens', 'home', 'QiblaChip.tsx');
 
@@ -263,7 +265,7 @@ describe('the page does not exist on a desktop', () => {
   });
 
   test('the home screen offers no way to open it', () => {
-    const home = code('src', 'screens', 'HomeScreen.tsx');
+    const home = bare(sourceOf('src/screens/HomeScreen.tsx'));
     expect(home).toMatch(/isDesktop\s*\?\s*undefined/);
   });
 

@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
@@ -47,7 +48,7 @@ describe('warming the layout', () => {
   it('warms the file the reader will decode from — the tajwīd one for a tajwīd reader', () => {
     const layout = read('src/quran/mushafLayout.ts');
     expect(layout).toMatch(/warmLayoutTable\(tajweed \? 'mushafLayoutV4' : 'mushafLayoutV2'\)/);
-    expect(read('src/screens/QuranScreen.tsx')).toContain('warmMushafLayout(riwayahForWarm, tajweedForWarm)');
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('warmMushafLayout(riwayahForWarm, tajweedForWarm)');
     expect(read('src/screens/home/QuranCard.tsx')).toContain('warmMushafLayout(riwayah, tajweed)');
   });
 });

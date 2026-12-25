@@ -13,6 +13,7 @@ import {
   FOOTER_GAP,
   phonePageGeometry,
 } from '../src/quran/phonePageGeometry';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
@@ -51,7 +52,7 @@ describe('the Qibla is one instrument', () => {
 
 describe('the immersive reader', () => {
   const screen = read('src/screens/quran/MushafSurahScreen.tsx');
-  const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+  const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
   const scrubber = read('src/quran/MushafPageScrubber.tsx');
 
   it('paints the header in the page tone on Android as well as iOS', () => {

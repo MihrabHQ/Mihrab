@@ -9,6 +9,7 @@ import { ODD_ASK_DAYS, oddNightAskDue, oddNightNumber } from '../src/ramadan/odd
 import { addDaysKey, civilFirstDayOf, ramadanToday, type RamadanToday } from '../src/ramadan/ramadanYear';
 import { coerceRamadanAsked } from '../src/ramadan/ramadanAsked';
 import { findDua } from '../src/duas/duas';
+import { sourceOf } from '../jest/sourceOf';
 
 const OPTS = { confirmEdges: false, rows: [] };
 let R = '';
@@ -119,7 +120,7 @@ describe('what is said', () => {
   });
 
   test('Today mounts the rows; the Ramadan row no longer carries the label', () => {
-    expect(read('screens/HomeScreen.tsx')).toMatch(/<OddNightRows bare notice=\{onOddAsk\}/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/<OddNightRows bare notice=\{onOddAsk\}/);
     const CARD = read('screens/home/RamadanCountdownCard.tsx');
     expect(CARD).not.toMatch(/ramadan\.oddNight'/);
     // On the phone's page the night and Suhoor are one row, with the dua's door.
@@ -171,7 +172,7 @@ describe("Ramadan's rows are in Today's budget", () => {
   });
 
   test('Today passes them to the budget, through the calendar', () => {
-    const HOME = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+    const HOME = sourceOf('src/screens/HomeScreen.tsx');
     expect(HOME).toMatch(/ramadanRowsHeight\(\{ \.\.\.ramadanShown, question: 0, countdown: false, night: false \}, fontScale\)/);
     expect(HOME).toMatch(/const ramadanShown = inCalendar\(hijriVersion,/);
   });

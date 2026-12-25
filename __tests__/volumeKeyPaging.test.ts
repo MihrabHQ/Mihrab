@@ -13,6 +13,7 @@ import {
   volumeKeyDirection,
   volumeKeysShouldTurnPages,
 } from '../src/quran/useVolumeKeyPaging';
+import { sourceOf } from '../jest/sourceOf';
 
 const ALL_TRUE = {
   enabled: true,
@@ -59,7 +60,7 @@ describe('the reading lock and the buttons (#72, #75)', () => {
   });
 
   it('stops the swipe and the tap, and a hold brings the controls', () => {
-    const phone = [readFileSync(path.join(__dirname, '..', 'src/quran/MushafPhoneReader.tsx'), 'utf8'), readFileSync(path.join(__dirname, '..', 'src/quran/PhonePageItem.tsx'), 'utf8')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/scrollEnabled=\{!locked && !swipe\}/);
     expect(phone).toMatch(/useWebSwipePaging\(\{ turnPage, enabled: !locked \}\)/);
     expect(phone).toMatch(/const onTap = locked \? undefined : onToggleFullscreen;/);

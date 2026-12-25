@@ -15,6 +15,7 @@ import {
 } from '../src/settings/prePrayerReminder';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
 import { readWidgetContractLiveActivityAndroid } from '../src/widget/contract.generated';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = path.join(__dirname, '..');
 const read = (...p: string[]) => readFileSync(path.join(ROOT, ...p), 'utf8');
@@ -51,7 +52,7 @@ describe('the row in Settings', () => {
   });
 
   it('re-pushes the card the moment it changes', () => {
-    expect(read('src', 'screens', 'HomeScreen.tsx')).toMatch(/settings\.liveActivityShowBeforeMinutes,/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/settings\.liveActivityShowBeforeMinutes,/);
   });
 });
 

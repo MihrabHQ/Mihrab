@@ -12,6 +12,7 @@ import path from 'path';
 import { HERO_SPAN, MUTED_INK_FLOOR, SKY_FADE_LOW_MID_AT, SKY_GLOW_FALL, SKY_THEME_MID_AT, SKY_TURN_HALF_AT, SUN_HORIZON_Y, luminance, skyColorAt, skyFrame, skyInkAcross, skyInkAt, skyMoment, skyStops, themedSkyFrame } from '../src/screens/home/skyModel';
 import { ACCENT_CROSSING, accentCrossing, contrastOf, mixHexHorizon, mixHexOklab, mixMoods, skyMoodOf, skyMoodsOf } from '../src/theme/skyMoods';
 import { hexToOklch } from '../src/theme/oklch';
+import { sourceOf } from '../jest/sourceOf';
 
 // A night sky and a day's, each whole — glow, block, its own foot — over a page that is not its polarity.
 const NIGHT = { top: '#0e1f52', mid: '#533b77', midAt: 0.52, low: '#2b2a55', lowAt: 0.61, bottom: '#121c35', page: '#FAF7F2' };
@@ -62,7 +63,7 @@ describe('the turn into a page of the other polarity', () => {
     }
     // Sampled across the turn, the foot's ink was the page's: black on a night sky.
     expect(skyInkAt({ ...NIGHT, turnAt: 0.97 }, 0.985, 0.012).text).toBe('#000000');
-    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'HeroToday.tsx'), 'utf8');
+    const src = sourceOf('src/screens/home/HeroToday.tsx');
     expect(src).toMatch(/const turnAt = frame\.turnAt \?\? null;/);
     expect(src).toMatch(/const yFootInk = turnAt != null \? Math\.min\(yFoot, turnAt - HERO_SPAN\.foot\) : yFoot;/);
     expect(src).toMatch(/skyInkAt\(frame, yFootInk, HERO_SPAN\.foot\)/);
@@ -138,7 +139,7 @@ describe('each of the hero’s words is inked where it stands', () => {
     expect(row.text).toBe('#FFFFFF');
     expect(contrastOf(row.text, skyColorAt(DUSK, 0.21))).toBeGreaterThanOrEqual(4.5);
     expect(skyInkAt(DUSK, 0.03).text).toBe('#FFFFFF');
-    const hero = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'HeroToday.tsx'), 'utf8');
+    const hero = sourceOf('src/screens/home/HeroToday.tsx');
     expect(hero).toMatch(/<HeroTopRow topRow=\{topRow\} ink=\{inkRow\}/);
     expect(hero).toMatch(/\{topRow\.renderHelp\?\.\(inkRow, true\)\}/);
     expect(hero).toMatch(/\{topRow\.renderSettings\?\.\(inkRow\)\}/);
@@ -147,7 +148,7 @@ describe('each of the hero’s words is inked where it stands', () => {
   });
 
   it('the glow stands above the block, so no word of the block is written across it', () => {
-    const hero = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'HeroToday.tsx'), 'utf8');
+    const hero = sourceOf('src/screens/home/HeroToday.tsx');
     expect(hero).toMatch(/glow: Math\.max\(SKY_GLOW_MIN_AT, Math\.min\(SKY_THEME_MID_AT, Math\.round\(\(blockTop - SKY_GLOW_ABOVE_BLOCK\) \* 200\) \/ 200\)\),/);
     // With the glow ON the eyebrow's line (0.62 of the sky, as it was) the best ink for the eyebrow is under AA…
     const on = { ...DUSK, mid: '#c25a68', midAt: 0.62 };
@@ -273,7 +274,7 @@ describe('the glow is a band, and the block stands under it', () => {
 });
 
 describe('the launch run rides the sky the hero then stands in', () => {
-  const hero = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', 'HeroToday.tsx'), 'utf8');
+  const hero = sourceOf('src/screens/home/HeroToday.tsx');
 
   it('the heights the sky is painted by start from the last launch’s layout, not from their unmeasured defaults', () => {
     // one rule for the three heights, used for the first frame and for every measured one
@@ -344,7 +345,7 @@ describe('Vibrant’s sun by day', () => {
 
 describe('the page’s sizes count what the page draws, and a new reader’s doors go to one line with the rest', () => {
   it('the page’s foot is the one the sum counts', () => {
-    const home = fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'), 'utf8');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/const tier: HomeTier = budgeted \? pickHomeTier\(budgetInput\) : 'comfortable';/);
     expect(home).toMatch(/\{ paddingBottom: minimal \? 0 : \(budgeted \? FOOT_GAP\[tier\] : SPACING\.xl\) \+ tabBarInset \},/);
   });

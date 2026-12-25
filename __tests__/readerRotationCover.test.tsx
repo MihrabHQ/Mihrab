@@ -23,6 +23,7 @@ import {
   phonePageGeometry,
   geometryKey,
 } from '../src/quran/phonePageGeometry';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
@@ -290,7 +291,7 @@ describe('the rotation fade', () => {
 });
 
 describe('after a turn the page on show is drawn first', () => {
-  const source = read('src/quran/MushafPhoneReader.tsx');
+  const source = sourceOf('src/quran/MushafPhoneReader.tsx');
   it('the pages out of sight wait for the cover to have gone, or for a finger', () => {
     expect(source).toContain('onUncovered: drawBeside');
     expect(source).toContain('Math.abs(page - drawnAround) <= reach ? geometry : null');

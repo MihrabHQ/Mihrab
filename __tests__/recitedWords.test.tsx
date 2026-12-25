@@ -12,6 +12,7 @@ jest.mock('../src/hooks/useAppPalette', () => ({ useAppPalette: () => ({ palette
 
 import { RecitedWords } from '../src/quran/audio/RecitedWords';
 import { _resetActiveWordForTests, publishActiveWord } from '../src/quran/audio/activeWordStore';
+import { sourceOf } from '../jest/sourceOf';
 
 const surah = (n: number): string[] =>
   JSON.parse(readFileSync(path.join(__dirname, '..', 'assets/quran/surahs', `${String(n).padStart(3, '0')}.json`), 'utf8')).arabic;
@@ -81,7 +82,7 @@ it('ten words recited draw the one ayah ten times, and the others not at all', (
 });
 
 it('the screen itself does not read the polled word', () => {
-  const src = readFileSync(path.join(__dirname, '..', 'src/screens/quran/TranslationSurahScreen.tsx'), 'utf8');
+  const src = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
   expect(src).not.toContain('useActiveWordIndex');
   expect(src).toContain('playback.active && playback.playing && onScreen ? <ActiveWordProbe /> : null');
 });

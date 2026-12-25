@@ -39,6 +39,7 @@ import { upsertEntry, type JournalEntry } from '../src/journal/journal';
 import * as storage from '../src/settings/storage';
 import * as silenceNative from '../src/native/PrayerSilence';
 import type { TimingsMap } from '../src/types/prayer';
+import { sourceOf } from '../jest/sourceOf';
 
 jest.mock('../src/native/CustomAdhan', () => ({
   ...jest.requireActual('../src/native/CustomAdhan'),
@@ -201,7 +202,7 @@ describe('a log that came another way', () => {
     expect(prayedInPrint(prayedPrint(true, [], now))).toEqual([]);
   });
   test('Today clears on a changed print, and the hero drops a prayed prayer’s iqamah wait', () => {
-    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toContain('for (const { date, prayers } of prayedInPrint(prayedSchedulePrint)) {');
     expect(home).toContain('void clearLeftoversForPrayed(date, prayers);');
     expect(home).toContain('}, [practiceForHero.hydrated, prayedSchedulePrint]);');
@@ -373,7 +374,7 @@ describe('at the log', () => {
 
   test('every writer of the journal asks for it', () => {
     expect(src('src/journal/quickLog.ts')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
-    expect([src('src/screens/LogScreen.tsx'), src('src/screens/log/logScreenParts.ts')].join('\n')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
+    expect(sourceOf('src/screens/LogScreen.tsx')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
     expect(src('src/notifications/prayerLogAction.ts')).toContain(
       'await clearLeftoversForPrayed(date, [prayer], now.getTime());',
     );
@@ -468,7 +469,7 @@ describe('the schedule does not put them back', () => {
   test('Today rewrites the schedule when the answer changes', () => {
     const today_ = src('src/screens/home/writeTodayAlerts.ts');
     expect(today_).toContain("i.prayedPrint ?? '',");
-    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home.match(/prayedPrint: prayedSchedulePrint,/g)).toHaveLength(2);
     expect(home).toContain('prayedPrint(settings.clearAlertsWhenPrayed, practiceForHero.journal)');
   });

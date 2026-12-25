@@ -16,6 +16,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 jest.mock('react-native', () => {
   const rn = jest.requireActual('react-native');
@@ -52,7 +53,7 @@ describe('no palette colour is turned into a string by String()', () => {
   });
 
   it("Today's sky runs into the page's colour as solidColor gives it", () => {
-    const hero = fs.readFileSync(path.join(ROOT, 'screens', 'home', 'HeroToday.tsx'), 'utf8');
+    const hero = sourceOf('src/screens/home/HeroToday.tsx');
     expect(hero).toMatch(/const pageBg = solidColor\(pagePalette, 'bg'\);/);
   });
 });

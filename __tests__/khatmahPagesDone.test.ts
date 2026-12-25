@@ -894,10 +894,7 @@ describe('the marks belong to a khatmah reading, not to the muṣḥaf', () => {
   });
 
   it('the khatmah’s own doors say so, and no other door does', () => {
-    const tab = [readFileSync(
-      join(__dirname, '..', 'src', 'screens', 'QuranScreen.tsx'),
-      'utf8',
-    ), readFileSync(
+    const tab = [sourceOf('src/screens/QuranScreen.tsx'), readFileSync(
       join(__dirname, '..', 'src', 'screens', 'quran/quranScreenParts.tsx'),
       'utf8',
     )].join('\n');

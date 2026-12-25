@@ -13,6 +13,13 @@ import { READING_BASE } from '../../theme/readingText';
 import { useReadingText } from '../../hooks/useReadingText';
 import { RADIUS, SPACING } from '../../theme/tokens';
 
+/** The list's `initialNumToRender`. */
+export const LIST_FIRST_ROWS = 8;
+export type AyahRow = {
+  ayah: number; // 1-based
+  arabic: string;
+};
+
 /** How far Amiri Quran's ink can run under its last line, dp (`ayahArabic`). */
 const ARABIC_INK_BELOW = 14;
 

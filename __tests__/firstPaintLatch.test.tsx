@@ -23,6 +23,7 @@ import {
   markFirstPaint,
   useAfterFirstPaint,
 } from '../src/boot/firstPaint';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -115,7 +116,7 @@ describe('the hook', () => {
 });
 
 describe('what is behind it', () => {
-  const home = src('src/screens/HomeScreen.tsx');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   const root = src('src/AppNavigationRoot.tsx');
 
   it('is marked by the Today card one frame after its first ready commit', () => {

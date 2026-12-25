@@ -15,6 +15,7 @@ import {
   type FastEntry,
 } from '../src/fasting/fasting';
 import { computePracticeStats } from '../src/practice/practiceStats';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
@@ -55,7 +56,7 @@ describe('a fast taken off a day', () => {
   });
 
   it('is not drawn on the Log grid, nor taken as today on Home', () => {
-    expect(read('src/screens/LogScreen.tsx')).toMatch(
+    expect(sourceOf('src/screens/LogScreen.tsx')).toMatch(
       /const fasted = new Set\(liveFasts\(fasts\)\.filter\(f => f\.completed\)/,
     );
     expect(read('src/practice/practiceStore.ts')).toMatch(

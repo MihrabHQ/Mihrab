@@ -73,6 +73,7 @@ import {
   noteTopActivity,
   topActivityOpen,
 } from '../src/navigation/topActivityState';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
@@ -298,7 +299,7 @@ describe('it lies over the page', () => {
     for (const page of ['src/screens/QuranScreen.tsx', 'src/screens/quran/TranslationSurahScreen.tsx', 'src/quran/MushafReader.tsx']) {
       expect(read(page)).not.toMatch(/stripShowsRun|useQuranDownloadRun/);
     }
-    expect([read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n')).toMatch(/activityAnchor: \{ height: 0/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/activityAnchor: \{ height: 0/);
   });
 });
 
@@ -391,6 +392,6 @@ describe('where it is mounted', () => {
   });
 
   it('the Quran page has no now-playing row of its own', () => {
-    expect([read('src/screens/QuranScreen.tsx'), read('src/screens/quran/quranScreenParts.tsx')].join('\n')).not.toMatch(/nowPlaying|usePlaybackStatus/);
+    expect(sourceOf('src/screens/QuranScreen.tsx')).not.toMatch(/nowPlaying|usePlaybackStatus/);
   });
 });

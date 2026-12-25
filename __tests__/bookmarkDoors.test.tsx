@@ -58,6 +58,7 @@ import {
 } from '../src/quran/readerMarks';
 import { selectQuranCardState } from '../src/quran/quranCardState';
 import { ResumeDoors } from '../src/quran/ResumeDoors';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const marks = () => getQuranState().bookmarks;
@@ -199,7 +200,7 @@ describe('the starred bookmark', () => {
   });
 
   it('is disabled on the list while a khatmah runs, and the list says what it does', () => {
-    const screen = src('src/screens/QuranScreen.tsx');
+    const screen = sourceOf('src/screens/QuranScreen.tsx');
     expect(screen).toContain('disabled={plan != null}');
     expect(screen).toMatch(/t\(\s*'quran\.homeBookmarkHelp'/);
     expect(screen).toMatch(/t\(\s*'quran\.homeBookmarkHelpKhatmah'/);
@@ -281,7 +282,7 @@ describe('the verse of the day', () => {
     expect(getQuranState().prefs.verseOfDay).toBe(false);
     expect(coerceQuranState({ prefs: { verseOfDay: true } }).prefs.verseOfDay).toBe(true);
     expect(coerceQuranState({ prefs: { verseOfDay: 'yes' } }).prefs.verseOfDay).toBe(false);
-    const screen = src('src/screens/QuranScreen.tsx');
+    const screen = sourceOf('src/screens/QuranScreen.tsx');
     expect(screen).toContain('{votdOn && votdArabic ? (');
     expect(screen.match(/if \(!votdOn\) return;/g)).toHaveLength(2);
     expect(screen).toContain("if (!votdOn || votdMode !== 'tafsir') return;");

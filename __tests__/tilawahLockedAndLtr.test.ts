@@ -8,11 +8,9 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const screen = [readFileSync(
-  path.join(__dirname, '..', 'src/screens/quran/TilawahScreen.tsx'),
-  'utf8',
-), readFileSync(
+const screen = [sourceOf('src/screens/quran/TilawahScreen.tsx'), readFileSync(
   path.join(__dirname, '..', 'src/screens/quran/tilawahParts.tsx'),
   'utf8',
 )].join('\n');

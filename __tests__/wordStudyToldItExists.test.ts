@@ -7,6 +7,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const root = path.join(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -38,7 +39,7 @@ describe('Settings › Quran', () => {
 describe('a chevron that leads on points the way the layout reads', () => {
   it('on the card’s root line and on the search’s root row', () => {
     expect(read('src/quran/wordStudy/WordCard.tsx')).toContain("{rtl ? '‹' : '›'}");
-    expect(read('src/screens/QuranScreen.tsx')).toContain("{layoutRtl ? '‹' : '›'}");
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain("{layoutRtl ? '‹' : '›'}");
   });
 });
 

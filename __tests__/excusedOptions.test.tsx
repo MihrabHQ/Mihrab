@@ -85,6 +85,7 @@ import { ScrollView } from 'react-native';
 import { LogOptionsSheet, type ExcusedOptions } from '../src/screens/log/LogOptionsSheet';
 import { ExcusedSlotPicker } from '../src/screens/log/ExcusedSlotPicker';
 import type { ExcusedPeriod } from '../src/excused/excused';
+import { sourceOf } from '../jest/sourceOf';
 
 function texts(r: ReactTestRenderer): string[] {
   return r.root.findAllByType(Text).map(t => [].concat(t.props.children as never).join(''));
@@ -342,7 +343,7 @@ describe('the Excused chip on a prayer row', () => {
   it('the Log shows it only while the feature is on, opens a period it falls in, and starts one on the row', () => {
     const read = (f: string): string => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8');
     // The Log's controls, and the flow they call into (shared with Today).
-    const src = read('../src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
+    const src = sourceOf('src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
     // Not on a prayer inside a "fasting only" period: it does not excuse
     // the prayer, and no other period can start there. Its fast's line opens it.
     expect(src).toMatch(/excusedStore\.enabled && \(inPeriod \? excusesPrayer\(inPeriod\) : !notYet\) \? \(\s*<ExcusedChip/);

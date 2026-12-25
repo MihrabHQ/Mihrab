@@ -6,11 +6,11 @@
 import fs from 'fs';
 import path from 'path';
 import { untilNextAdhan } from '../src/prayer/useIqamahWait';
+import { sourceOf } from '../jest/sourceOf';
 
-const read = (f: string) => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8');
-const home = [read('screens/HomeScreen.tsx'), read('screens/home/homeScreenStyles.ts')].join('\n');
-const card = [read('screens/home/TodayCard.tsx'), read('screens/home/todayCardParts.tsx')].join('\n');
-const hero = [read('screens/home/HeroToday.tsx'), read('screens/home/heroTodayParts.tsx')].join('\n');
+const home = sourceOf('src/screens/HomeScreen.tsx');
+const card = sourceOf('src/screens/home/TodayCard.tsx');
+const hero = sourceOf('src/screens/home/HeroToday.tsx');
 
 describe('the iqamah in the hero', () => {
   it('is no row of the page or of Minimal\'s sheet any more', () => {

@@ -13,6 +13,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { cachedDaysBefore, PAST_DAYS } from '../src/prayer/widgetDayWindow';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const mockDataset = jest.fn();
 const mockMany = jest.fn();
@@ -32,8 +33,9 @@ jest.mock('../src/prayer/prayerStorage', () => ({
     ),
 }));
 
+const bare = (code: string) => code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const read = (p: string) =>
-  readFileSync(join(__dirname, '..', p), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  bare(readFileSync(join(__dirname, '..', p), 'utf8'));
 
 /** A cache that holds the days for which `has(date)` is true. */
 const cacheWith = (has: (d: Date) => boolean) =>
@@ -149,7 +151,7 @@ describe('the pages', () => {
 
 describe('the day bar', () => {
   const card = todayCardSource();
-  const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
+  const home = bare(sourceOf('src/screens/HomeScreen.tsx'));
   const bar = card.slice(
     card.indexOf('<View style={[styles.dayBar'),
     card.indexOf('onLayout={onTableLayout}'),

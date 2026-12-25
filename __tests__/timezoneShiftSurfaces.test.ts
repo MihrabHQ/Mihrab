@@ -9,11 +9,12 @@
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (...p: string[]) => readFileSync(join(__dirname, '..', ...p), 'utf8');
 const hook = read('src', 'hooks', 'usePrayerDay.ts');
 const banners = read('src', 'screens', 'home', 'PermissionBanners.tsx');
-const home = read('src', 'screens', 'HomeScreen.tsx');
+const home = sourceOf('src/screens/HomeScreen.tsx');
 const month = read('src', 'screens', 'month', 'useMonthTable.ts');
 const habous = read('src', 'providers', 'habousDataset.ts');
 const ifis = read('src', 'providers', 'islamiskaForbundetDataset.ts');

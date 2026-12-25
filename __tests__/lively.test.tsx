@@ -10,6 +10,7 @@ import React from 'react';
 import { act, create } from '../jest/tree';
 import { LIVELY_MS, useLively } from '../src/hooks/useLively';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (rel: string) => readFileSync(path.join(__dirname, '..', rel), 'utf8');
 
@@ -64,7 +65,7 @@ describe('what the window gates', () => {
   });
 
   it('and the hero moves on at the prayer’s own instant, not the watchdog’s half-minute', () => {
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toContain('const FLIP_AFTER_MS = 300;');
     expect(home).toContain('const delay = next.at.getTime() - Date.now() + FLIP_AFTER_MS;');
     expect(home).toContain('armFlip(next);');

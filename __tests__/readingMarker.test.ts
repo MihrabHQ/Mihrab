@@ -32,6 +32,7 @@ import {
 import { ayahEndInk, ayahTint } from '../src/quran/ayahMarks';
 import { lineMarks } from '../src/quran/MushafTextPage';
 import type { MushafLine, MushafWord } from '../src/quran/mushafLayout';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const marker = () => getQuranState().lastRead;
@@ -210,7 +211,7 @@ describe('the readers', () => {
   });
 
   it('land on the ayah asked for, and record only what the reader scrolls to — translation', () => {
-    const t = src('src/screens/quran/TranslationSurahScreen.tsx');
+    const t = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // The landing is not a scroll. The list is handed a WINDOW of the
     // surah that begins at the ayah, so it opens there with nothing
     // measured, scrolled or retried (#41, and the walk that fix left).
@@ -261,7 +262,7 @@ describe('the readers', () => {
   });
 
   it('do not mount the list until it knows where it opens — translation', () => {
-    const t = src('src/screens/quran/TranslationSurahScreen.tsx');
+    const t = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     // A list mounted against an empty array has already decided it opens
     // at the top. The rows arrive asynchronously, so the list waits for
     // them and the loading card stands in — which is what the empty state

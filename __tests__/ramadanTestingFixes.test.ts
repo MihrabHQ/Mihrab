@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fastExcusedFn } from '../src/excused/excusedRamadan';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf-8');
 const LOCALES = 'en sv ar bn de es fr hi id ru tr ur zh'.split(' ');
@@ -26,7 +27,7 @@ describe('the Suhoor/Iftar countdown inside a right-to-left line', () => {
 });
 
 describe("the Log's Ramadan fast row", () => {
-  const log = [read('src/screens/LogScreen.tsx'), read('src/screens/log/logScreenParts.ts')].join('\n');
+  const log = sourceOf('src/screens/LogScreen.tsx');
 
   it('wraps its header, so a long "All upcoming →" is not cut at the card edge', () => {
     expect(log).toContain('styles.prayerHead, styles.ramadanHead');

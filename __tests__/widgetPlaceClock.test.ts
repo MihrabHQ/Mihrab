@@ -10,6 +10,7 @@ import { join } from 'path';
 import { contractClock, formatContractMinutes } from '../src/widget/wallClock';
 import { placeClockShiftMinutes } from '../src/utils/prayerTimes';
 import { timePair, widgetMoment } from '../src/widget/widgetPayloadV2';
+import { sourceOf } from '../jest/sourceOf';
 
 const src = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
 
@@ -78,7 +79,7 @@ describe('the three clocks agree, and the widget is told the place\'s', () => {
     expect(src('src/widget/syncPrayerWidget.ts')).toContain(
       'contractClock(activeClock().hour12, i18n.language, placeClockShiftMinutes(placeClock, now))',
     );
-    const home = src('src/screens/HomeScreen.tsx');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home.match(/phoneView\.widget\.yesterday,\s*\/\/ Written on the place's clock[^\n]*\n\s*state\.clock,/g)).toHaveLength(2);
     const republish = src('src/widget/republishWidgetPayload.ts');
     expect(republish).toContain('const clock = place[0]?.clock;');

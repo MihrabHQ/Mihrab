@@ -18,9 +18,10 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const SRC = path.join(__dirname, '..', 'src', 'screens');
-const HOME = [fs.readFileSync(path.join(SRC, 'HomeScreen.tsx'), 'utf-8'), fs.readFileSync(path.join(SRC, 'home/homeScreenStyles.ts'), 'utf-8')].join('\n');
+const HOME = sourceOf('src/screens/HomeScreen.tsx');
 
 describe('HomeScreen integration (tasks #45–#47)', () => {
   test('imports the Today summary', () => {

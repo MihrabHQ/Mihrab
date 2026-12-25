@@ -7,6 +7,7 @@ import { tajweedUnavailable, tajweedColoursShown, COLOUR_FONT_MIN_ANDROID_API } 
 import { riwayahHasTajweed } from '../src/quran/tajweed/rules';
 import { offerableQuranFeatures } from '../src/quran/QuranFeaturesOffer';
 import type { RiwayahId } from '../src/quran/riwayat';
+import { sourceOf } from '../jest/sourceOf';
 
 const fs = require('fs');
 const read = (p: string) => fs.readFileSync(require('path').join(__dirname, '..', p), 'utf8');
@@ -75,7 +76,7 @@ describe('a switch turned on elsewhere', () => {
   it('is what everything that colours a page asks', () => {
     expect(read('src/quran/mushaf/AyahActionSheet.tsx')).toMatch(/glyphs=\{tajweedColoursShown\(shownRiwayah, state\.prefs\.tajweedColours\) \? 'tajweed' : 'v2'\}/);
     expect(read('src/quran/tajweed/TajweedAyahSection.tsx')).toMatch(/const coloursOn = tajweedColoursShown\(riwayah, prefs\.tajweedColours\);/);
-    expect(read('src/screens/QuranScreen.tsx')).toMatch(/tajweedForWarm = tajweedColoursShown\(/);
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toMatch(/tajweedForWarm = tajweedColoursShown\(/);
     expect(read('src/screens/home/QuranCard.tsx')).toMatch(/const tajweed = tajweedColoursShown\(riwayah, quran\.prefs\.tajweedColours\);/);
     for (const f of ['src/quran/tajweed/TajweedGuideScreen.tsx', 'src/screens/settings/pages/TajweedSettingsScreen.tsx'])
       expect(read(f)).toMatch(/value=\{prefs\.tajweedColours && coloured\}/);

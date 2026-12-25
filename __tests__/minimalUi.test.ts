@@ -6,13 +6,14 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => readFileSync(path.join(__dirname, '..', p), 'utf8');
 const tabs = read('src/navigation/MainTabs.tsx');
 const bar = read('src/navigation/MinimalTabBar.tsx');
 const swipe = read('src/navigation/MinimalSwipe.tsx');
 const inset = read('src/navigation/tabBarInset.ts');
-const home = read('src/screens/HomeScreen.tsx');
+const home = sourceOf('src/screens/HomeScreen.tsx');
 const card = todayCardSource();
 
 describe('the setting', () => {
@@ -210,8 +211,8 @@ describe('the swipe', () => {
 
   it('is the only sideways gesture under Minimal', () => {
     // The Quran's three lists and the Log's days used to page sideways.
-    expect(read('src/screens/QuranScreen.tsx')).toContain('scrollEnabled={!searching && !minimal}');
-    expect(read('src/screens/LogScreen.tsx')).toMatch(/!minimalRef\.current && Math\.abs\(g\.dx\) > 14/);
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('scrollEnabled={!searching && !minimal}');
+    expect(sourceOf('src/screens/LogScreen.tsx')).toMatch(/!minimalRef\.current && Math\.abs\(g\.dx\) > 14/);
     // The day pager on Today is not drawn at all.
   });
 });
@@ -340,7 +341,7 @@ describe('the minimal Today', () => {
 
 describe('the Log, in both modes', () => {
   it('says the way back to today once the day is another', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = sourceOf('src/screens/LogScreen.tsx');
     expect(log).toMatch(/\{isToday \? null : \(\s*<Pressable[\s\S]*?onPress=\{\(\) => setSelected\(today\)\}[\s\S]*?\{t\('log\.backToToday'\)\}/);
   });
 });
@@ -362,8 +363,8 @@ describe('one answer to "is Minimal on"', () => {
     expect(tabs).not.toContain('useMinimalUi() && !vbar');
     expect(home).toContain('const minimalUi = useMinimalUi();');
     expect(home).toContain('const minimal = minimalUi && !isDashboard && !isRoomy && !book;');
-    expect(read('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
-    expect(read('src/screens/LogScreen.tsx')).toMatch(
+    expect(sourceOf('src/screens/QuranScreen.tsx')).toContain('const minimal = useMinimalUi();');
+    expect(sourceOf('src/screens/LogScreen.tsx')).toMatch(
       /const minimalUi = useMinimalUi\(\);\s*const minimalRef = useRef\(minimalUi\);\s*minimalRef\.current = minimalUi;/,
     );
     // Nothing else reads the raw setting to decide a face.
@@ -486,7 +487,7 @@ describe('nothing under a finger goes through JavaScript', () => {
   // the finger only as fast as that thread answered.
   const files = {
     swipe: read('src/navigation/MinimalSwipe.tsx'),
-    card: read('src/screens/home/TodayCard.tsx'),
+    card: sourceOf('src/screens/home/TodayCard.tsx'),
     sheet: read('src/screens/home/MinimalSheet.tsx'),
   };
 

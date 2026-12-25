@@ -9,6 +9,7 @@ import {
 import { SNOOZE_PRESETS } from '../src/notifications/prayerAlertActions';
 import { fullScreenAlarmData } from '../src/notifications/fullScreenAlarm';
 import { lastChanceLabel, prayerAlertActions } from '../src/notifications/prayerAlertActions';
+import { sourceOf } from '../jest/sourceOf';
 
 const MIN = 60_000;
 const D = 1_000_000_000_000; // the deadline
@@ -160,7 +161,7 @@ describe('Fajr ends at sunrise even when the Sunrise row is hidden', () => {
   it('wires the unfiltered week from the home screen into the scheduler', () => {
     const fs = require('fs');
     const path = require('path');
-    const home = fs.readFileSync(path.join(__dirname, '../src/screens/HomeScreen.tsx'), 'utf8');
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     // Both sync call sites, the unfiltered week on the phone's clock.
     expect((home.match(/windowWeek: phoneView\.windowWeek/g) ?? []).length).toBe(2);
     expect(home).toMatch(/windowWeek: (state\.week|days\(state\.week\))/);

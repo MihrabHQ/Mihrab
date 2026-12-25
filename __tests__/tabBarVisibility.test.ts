@@ -9,6 +9,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { nextTabBarState } from '../src/navigation/tabBarVisibility';
+import { sourceOf } from '../jest/sourceOf';
 
 const step = (
   y: number,
@@ -155,10 +156,7 @@ describe('the bar can always be got back', () => {
     // and the tab bar's handler rides along as that event's listener. The
     // guarantee is the same one the spread gives everywhere else: the
     // hook's result reaches the ScrollView.
-    const src = readFileSync(
-      path.join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'),
-      'utf8',
-    );
+    const src = sourceOf('src/screens/HomeScreen.tsx');
     expect(src).toContain('useTabBarScroll');
     expect(src).toMatch(/listener: tabBarScroll\.onScroll/);
     /**

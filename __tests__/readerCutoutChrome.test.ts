@@ -13,12 +13,13 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('the page header shares the cutout band', () => {
-  const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+  const reader = sourceOf('src/quran/MushafPhoneReader.tsx');
 
   it('does not pad the window down by the top inset', () => {
     expect(reader).not.toMatch(/paddingTop: isFullscreen \? insets\.top/);
@@ -48,7 +49,7 @@ describe('the page header shares the cutout band', () => {
     expect(core).toContain('island && labelMaxWidth == null && styles.pageHeaderTextIsland');
     expect(core).toContain('labelMaxWidth != null && { maxWidth: labelMaxWidth }');
     expect(core).toContain("pageHeaderTextIsland: { maxWidth: '38%' }");
-    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/classifyTopCutout\(cutout, width\)/);
   });
 
@@ -66,7 +67,7 @@ describe('the page header shares the cutout band', () => {
    * pass it.
    */
   it('is a phone rule: only the phone asks for it', () => {
-    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/labelMaxWidth=\{label\.maxWidth\}[\s\S]{0,1200}\n\s+island\n/);
     const spread = read('src/quran/MushafSpreadReader.tsx');
     expect(spread).not.toMatch(/\bisland\b/);

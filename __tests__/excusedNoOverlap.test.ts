@@ -59,6 +59,7 @@ import {
   switchExcusedOn,
 } from '../src/excused/excusedStore';
 import { EXCUSED_KEY, _resetPracticeStore } from '../src/practice/practiceStore';
+import { sourceOf } from '../jest/sourceOf';
 
 const s = (date: string, prayer: Slot['prayer']): Slot => ({ date, prayer });
 const P = (id: string, from: Slot, to: Slot | null, extra: Partial<ExcusedPeriod> = {}): ExcusedPeriod => ({
@@ -436,7 +437,7 @@ describe('ending a period at a prayer tapped inside it (endChoicesAt)', () => {
 describe('the Log offers it from the chip', () => {
   const read = (f: string) => require('fs').readFileSync(require('path').join(__dirname, f), 'utf8') as string;
   // The Log's controls, and the flow they call into (shared with Today).
-  const src = read('../src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
+  const src = sourceOf('src/screens/LogScreen.tsx') + read('../src/screens/log/useExcusedFlow.tsx');
 
   it('the chip opens its period with the prayer it was tapped on; the options sheet without one', () => {
     expect(src).toContain('if (periodId) excusedFlow.openPeriodSheet(periodId, slot);');

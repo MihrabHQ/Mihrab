@@ -41,12 +41,13 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 import { RiwayahPicker } from '../src/quran/RiwayahPicker';
+import { sourceOf } from '../jest/sourceOf';
 
 const ROOT = path.join(__dirname, '..');
 const read = (...p: string[]) => readFileSync(path.join(ROOT, ...p), 'utf8');
 
 const mushaf = read('src', 'screens', 'quran', 'MushafSurahScreen.tsx');
-const translation = read('src', 'screens', 'quran', 'TranslationSurahScreen.tsx');
+const translation = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
 const core = read('src', 'quran', 'mushafReaderCore.tsx');
 
 describe('the header row is rebuilt when the window changes size', () => {

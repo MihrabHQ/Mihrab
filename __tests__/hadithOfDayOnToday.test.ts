@@ -8,11 +8,12 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('the hadith of the day on Today', () => {
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = sourceOf('src/screens/HomeScreen.tsx');
   const card = read('src/screens/home/HadithOfDayCard.tsx');
 
   it('is among the wide page’s cards and on the book’s second page, under the Qur’an’s card, and nowhere else', () => {

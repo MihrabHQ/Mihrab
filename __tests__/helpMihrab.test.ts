@@ -9,6 +9,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { todayCardSource } from './fixtures/todayCardSource';
+import { sourceOf } from '../jest/sourceOf';
 
 const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => readFileSync(path.join(REPO, p), 'utf8');
@@ -117,7 +118,7 @@ describe('the page', () => {
     expect(row.indexOf('renderHelp?.(ink)')).toBeGreaterThan(row.indexOf('<View style={styles.heroEyebrowRow}>'));
     expect(card).toMatch(/<HeroEyebrow\s+label=\{eyebrowLabel\}[\s\S]*?ink=\{inkTop\}\s+renderHelp=\{topRow\?\.renderHelp\}\s+night=\{night\}\s*\/>/);
     expect(card).toMatch(/t\('home\.nextPrayerIn', \{/);
-    expect([read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n')).toMatch(/navigate\('SettingsHelpMihrab'\)/);
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/navigate\('SettingsHelpMihrab'\)/);
   });
 
   it('opens after a moment, then folds back into the circle after 15 seconds', () => {
@@ -129,7 +130,7 @@ describe('the page', () => {
   });
 
   it('can be taken off Today from the page it opens', () => {
-    expect([read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n')).toMatch(
+    expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(
       /onHelpMihrab=\{settings\.showHelpMihrabOnHome \? handleOpenHelpMihrab : undefined\}/,
     );
     expect(page).toMatch(/updateSettings\(\{ showHelpMihrabOnHome: v \}\)/);

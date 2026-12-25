@@ -10,6 +10,7 @@ import React, { act } from 'react';
 import { create, type ReactTestRenderer } from '../jest/tree';
 import { Animated } from 'react-native';
 import { TodayTimesSheet, type TimesSheetRow } from '../src/screens/home/TodayTimesSheet';
+import { sourceOf } from '../jest/sourceOf';
 
 jest.mock('../src/screens/home/MinimalSheet', () => ({
   MinimalSheet: ({ children }: { children: React.ReactNode }) => children,
@@ -99,10 +100,7 @@ describe('second times and bells on the minimal sheet', () => {
 });
 
 describe('what the sheet is fed', () => {
-  const src = require('fs').readFileSync(
-    require('path').join(__dirname, '../src/screens/home/TodayCard.tsx'),
-    'utf8',
-  ) as string;
+  const src = sourceOf('src/screens/home/TodayCard.tsx') as string;
 
   it("tags ʿAṣr and Ishāʾ, leads Sunrise with Fajr's, and never Ẓuhr or Maghrib", () => {
     expect(src).toMatch(/const secondTime = \(key: 'Fajr' \| 'Asr' \| 'Isha'\) =>/);

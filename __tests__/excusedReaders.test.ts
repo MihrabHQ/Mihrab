@@ -22,6 +22,7 @@ import { answeredByDate, loggedByDate } from '../src/journal/loggedPrayers';
 import { owedPrayers } from '../src/practice/practiceStats';
 import { buildDaruriAlertEvents, localYmd } from '../src/prayer/daruriTimes';
 import type { TimingsMap } from '../src/types/prayer';
+import { sourceOf } from '../jest/sourceOf';
 
 const realProcess = require('vm').runInThisContext('process') as NodeJS.Process;
 const ZONE_BEFORE = realProcess.env.TZ;
@@ -214,7 +215,7 @@ describe.each(['Europe/Stockholm', 'America/Los_Angeles'])('in %s', zone => {
     });
 
     it('"mark all on time" skips excused prayers (LogScreen)', () => {
-      const log = fs.readFileSync(path.join(__dirname, '../src/screens/LogScreen.tsx'), 'utf8');
+      const log = sourceOf('src/screens/LogScreen.tsx');
       const mark = /const markAllOnTime = useCallback\(\(\) => \{[\s\S]*?\}, \[[^\]]*\]\);/.exec(log)?.[0] ?? '';
       expect(mark).toMatch(/if \(excused\(selected, p\)\) continue;/);
       expect(mark).toMatch(/\[entries, selected, persistJournal, upcoming, excused\]/);
@@ -232,7 +233,7 @@ describe('the check on Today and "N of 5"', () => {
     expect(check).toMatch(/isExcused && styles\.excused/);
     // Pressable stays enabled: only an unread journal disables it.
     expect(check).toMatch(/disabled=\{!ready\}/);
-    const card = read('src/screens/home/TodayCard.tsx');
+    const card = sourceOf('src/screens/home/TodayCard.tsx');
     expect(card.match(/excused: quickLog\.excusedOn\(key, day\),/g)).toHaveLength(2);
     // The tap is about the period: nothing is logged or un-logged.
     expect(card).toMatch(/if \(quickLog\.excusedOn\(prayer, day\)\) \{\s*const period = excusedPeriodAt\(dayKey\(day\), prayer\);\s*if \(period\) openExcusedPeriod\(period\.id, \{ date: dayKey\(day\), prayer \}\);\s*return;/);

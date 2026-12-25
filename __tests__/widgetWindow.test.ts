@@ -111,10 +111,7 @@ describe('the widget window', () => {
   });
 
   it('the widget is fed the long window, not the carousel week', () => {
-    const home = require('fs').readFileSync(
-      require('path').join(__dirname, '..', 'src', 'screens', 'HomeScreen.tsx'),
-      'utf-8',
-    );
+    const home = sourceOf('src/screens/HomeScreen.tsx');
     expect(home).toMatch(/widget:\s*\{[\s\S]*state\.widgetWeek/);
   });
 });

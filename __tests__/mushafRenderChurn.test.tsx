@@ -141,6 +141,7 @@ jest.mock('../src/quran/useMushafPageFont', () => ({
 }));
 
 import MushafTextPageSurface from '../src/quran/MushafTextPageSurface';
+import { sourceOf } from '../jest/sourceOf';
 
 function Harness({ onWordPress }: { onWordPress: () => void }) {
   const [, bump] = useState(0);
@@ -246,7 +247,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
     // page carried the playing ayah and the selection whether or not they
     // were on it — so a recited ayah re-rendered the pages either side of
     // the one it was on.
-    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/const PhonePageItem = React\.memo\(function PhonePageItem/);
     expect(phone).toMatch(/selected=\{selectedPage === page \? selected : null\}/);
     expect(phone).toMatch(/playing=\{playingPage === page \? playingRef : null\}/);
@@ -284,7 +285,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
   );
 
   it('the phone reader warms fonts once per turn, not through a per-page prop', () => {
-    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/warmAround\(currentPage, WARM_RADIUS, fontSet\)/);
     expect(phone).not.toMatch(/prefetchRadius=/);
     // And the font hook does not re-run its pin/load effect for the
@@ -299,7 +300,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
   // the neighbours — the stutter at the start of a swipe. The rotation
   // frame that rule protected against is now covered natively at the turn.
   it('the phone reader opens on one page, then keeps the neighbours drawn', () => {
-    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+    const phone = sourceOf('src/quran/MushafPhoneReader.tsx');
     expect(phone).toMatch(/const WINDOW_OPENING = 1;/);
     expect(phone).toMatch(/const WINDOW_READING = 5;/);
     expect(phone).toMatch(/useState\(WINDOW_OPENING\)/);
