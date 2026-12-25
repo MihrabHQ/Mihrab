@@ -24,8 +24,8 @@
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "babel-loader": "^10.0.0",
-    "electron": "^44.4.3",
-    "electron-builder": "^26.15.3",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "html-webpack-plugin": "^5.6.3",
     "playwright-core": "^1.63.0",
     "webpack": "^5.111.1",
