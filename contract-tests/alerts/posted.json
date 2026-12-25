@@ -1,0 +1,3488 @@
+[
+ {
+  "notification": {
+   "id": "0-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Fajr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Fajr"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Fajr\nNext: Sunrise at 06:50"
+    },
+    "timeoutAfter": 6000000,
+    "timestamp": 1791177000000
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Next: Dhuhr at 12:10"
+    },
+    "timeoutAfter": 19200000,
+    "timestamp": 1791183000000
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Dhuhr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Dhuhr"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Dhuhr\nNext: Asr at 15:00"
+    },
+    "timeoutAfter": 10200000,
+    "timestamp": 1791202200000
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Asr"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Asr\nNext: Maghrib at 18:00"
+    },
+    "timeoutAfter": 10800000,
+    "timestamp": 1791212400000
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Maghrib"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Maghrib"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Maghrib\nNext: Isha at 19:30"
+    },
+    "timeoutAfter": 5400000,
+    "timestamp": 1791223200000
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Isha"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Isha"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Isha"
+    },
+    "timeoutAfter": 43200000,
+    "timestamp": 1791228600000
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791176400000-Fajr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "06:50 · Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Sunrise",
+   "body": "06:50 · Starts in 10 min",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791201600000-Dhuhr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791211800000-Asr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791222600000-Maghrib",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-pre-1791228000000-Isha",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "05:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "15:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "18:05"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "0-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "19:40"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "keep": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791183000000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#204b8d",
+    "fsSkyMid": "#df6864",
+    "fsSkyBottom": "#09182f",
+    "fsInk": "light",
+    "fsText": "#e6ecf3",
+    "fsAccent": "#e28b62",
+    "fsOnAccent": "#21120a",
+    "fsNext": "Next: Sunrise at 06:50",
+    "fsLog": "Log prayer",
+    "fsKeep": "1"
+   },
+   "android": {
+    "autoCancel": false,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze 10 min",
+      "pressAction": {
+       "id": "adhan_snooze"
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Fajr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Fajr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "fullScreenAction": {
+     "id": "default",
+     "launchActivity": "com.prayer_times.PrayerAlarmActivity",
+     "mainComponent": "mihrab-prayer-alarm"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Fajr\nNext: Sunrise at 06:50"
+    },
+    "timeoutAfter": 6000000,
+    "timestamp": 1791177000000
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Next: Dhuhr at 12:10"
+    },
+    "timeoutAfter": 19200000,
+    "timestamp": 1791183000000
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "keep": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791212400000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#277ae0",
+    "fsSkyMid": "#aad3ff",
+    "fsSkyBottom": "#eef6ff",
+    "fsInk": "dark",
+    "fsText": "#1b222b",
+    "fsAccent": "#2e66ae",
+    "fsOnAccent": "#ffffff",
+    "fsNext": "Next: Asr at 15:00",
+    "fsLog": "Log prayer",
+    "fsKeep": "1"
+   },
+   "android": {
+    "autoCancel": false,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze 10 min",
+      "pressAction": {
+       "id": "adhan_snooze"
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Dhuhr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Dhuhr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "fullScreenAction": {
+     "id": "default",
+     "launchActivity": "com.prayer_times.PrayerAlarmActivity",
+     "mainComponent": "mihrab-prayer-alarm"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Dhuhr\nNext: Asr at 15:00"
+    },
+    "timeoutAfter": 10200000,
+    "timestamp": 1791202200000
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "keep": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791223200000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#519de0",
+    "fsSkyMid": "#e1ddcd",
+    "fsSkyBottom": "#f5f6f2",
+    "fsInk": "dark",
+    "fsText": "#1a232b",
+    "fsAccent": "#8d4b8a",
+    "fsOnAccent": "#ffffff",
+    "fsNext": "Next: Maghrib at 18:00",
+    "fsLog": "Log prayer",
+    "fsKeep": "1"
+   },
+   "android": {
+    "autoCancel": false,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze 10 min",
+      "pressAction": {
+       "id": "adhan_snooze"
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Asr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "fullScreenAction": {
+     "id": "default",
+     "launchActivity": "com.prayer_times.PrayerAlarmActivity",
+     "mainComponent": "mihrab-prayer-alarm"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Asr\nNext: Maghrib at 18:00"
+    },
+    "timeoutAfter": 10800000,
+    "timestamp": 1791212400000
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "keep": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsDeadline": "1791228600000",
+    "fsMainOpts": "[{\"m\":10,\"l\":\"Snooze 10 min\"},{\"m\":5,\"l\":\"Snooze 5 min\"}]",
+    "fsChipOpts": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsLastChance": "Snooze {minutes} min",
+    "fsRtl": "0",
+    "fsSkyTop": "#264a8e",
+    "fsSkyMid": "#e26847",
+    "fsSkyBottom": "#0b172f",
+    "fsInk": "light",
+    "fsText": "#e7ebf3",
+    "fsAccent": "#e38b64",
+    "fsOnAccent": "#21110b",
+    "fsNext": "Next: Isha at 19:30",
+    "fsLog": "Log prayer",
+    "fsKeep": "1"
+   },
+   "android": {
+    "autoCancel": false,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze 10 min",
+      "pressAction": {
+       "id": "adhan_snooze"
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Maghrib"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Maghrib"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "fullScreenAction": {
+     "id": "default",
+     "launchActivity": "com.prayer_times.PrayerAlarmActivity",
+     "mainComponent": "mihrab-prayer-alarm"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Maghrib\nNext: Isha at 19:30"
+    },
+    "timeoutAfter": 5400000,
+    "timestamp": 1791223200000
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "keep": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000",
+    "fullScreen": "1",
+    "fsStop": "Stop",
+    "fsSnooze": "Snooze 10 min",
+    "fsSnoozeMinutes": "10",
+    "fsSnoozeAlt": "[{\"m\":5,\"l\":\"5 min\"},{\"m\":15,\"l\":\"15 min\"},{\"m\":30,\"l\":\"30 min\"},{\"m\":60,\"l\":\"1 hour\"}]",
+    "fsRtl": "0",
+    "fsSkyTop": "#0a1235",
+    "fsSkyMid": "#283380",
+    "fsSkyBottom": "#0f162f",
+    "fsInk": "light",
+    "fsText": "#e8ebf4",
+    "fsAccent": "#88a5da",
+    "fsOnAccent": "#0e1624",
+    "fsLog": "Log prayer",
+    "fsKeep": "1"
+   },
+   "android": {
+    "autoCancel": false,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze 10 min",
+      "pressAction": {
+       "id": "adhan_snooze"
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Isha"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Isha"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "fullScreenAction": {
+     "id": "default",
+     "launchActivity": "com.prayer_times.PrayerAlarmActivity",
+     "mainComponent": "mihrab-prayer-alarm"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Isha"
+    },
+    "timeoutAfter": 43200000,
+    "timestamp": 1791228600000
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791176400000-Fajr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Fajr",
+    "prayerAt": "1791177000000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "05:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "06:50 · Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Sunrise",
+   "body": "06:50 · Starts in 10 min",
+   "subtitle": "06:50"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791201600000-Dhuhr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Dhuhr",
+    "prayerAt": "1791202200000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791211800000-Asr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Asr",
+    "prayerAt": "1791212400000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "15:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791222600000-Maghrib",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Maghrib",
+    "prayerAt": "1791223200000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "18:00"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-pre-1791228000000-Isha",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Isha",
+    "prayerAt": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "19:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "05:30"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "15:10"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "18:05"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "1-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": true,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1d6b52",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "19:40"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791177000000-Fajr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Fajr",
+    "deadline": "1791183000000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Fajr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Fajr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Fajr\nNext: Sunrise at 6:50 AM"
+    },
+    "timeoutAfter": 6000000,
+    "timestamp": 1791177000000
+   },
+   "title": "Fajr",
+   "body": "It is time for Fajr",
+   "subtitle": "5:10 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791177000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791183000000-Sunrise",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "0",
+    "targetDate": "2026-10-05",
+    "prayer": "Sunrise",
+    "adhanSound": "default",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Next: Dhuhr at 12:10 PM"
+    },
+    "timeoutAfter": 19200000,
+    "timestamp": 1791183000000
+   },
+   "title": "Sunrise",
+   "body": "Next: Dhuhr at 12:10 PM",
+   "subtitle": "6:50 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791183000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791202200000-Dhuhr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Dhuhr",
+    "deadline": "1791212400000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Dhuhr"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Dhuhr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Dhuhr\nNext: Asr at 3:00 PM"
+    },
+    "timeoutAfter": 10200000,
+    "timestamp": 1791202200000
+   },
+   "title": "Dhuhr",
+   "body": "It is time for Dhuhr",
+   "subtitle": "12:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791212400000-Asr",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Asr",
+    "deadline": "1791223200000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Asr"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Asr\nNext: Maghrib at 6:00 PM"
+    },
+    "timeoutAfter": 10800000,
+    "timestamp": 1791212400000
+   },
+   "title": "Asr",
+   "body": "It is time for Asr",
+   "subtitle": "3:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791212400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791223200000-Maghrib",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Maghrib",
+    "deadline": "1791228600000",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Maghrib"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Maghrib"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Maghrib\nNext: Isha at 7:30 PM"
+    },
+    "timeoutAfter": 5400000,
+    "timestamp": 1791223200000
+   },
+   "title": "Maghrib",
+   "body": "It is time for Maghrib",
+   "subtitle": "6:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-1791228600000-Isha",
+   "data": {
+    "kind": "prayer_time",
+    "usesAdhan": "1",
+    "targetDate": "2026-10-05",
+    "prayer": "Isha",
+    "adhanSound": "adhan_makkah",
+    "coveredUntil": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": true,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Snooze",
+      "pressAction": {
+       "id": "adhan_snooze"
+      },
+      "input": {
+       "allowFreeFormInput": false,
+       "allowGeneratedReplies": false,
+       "choices": [
+        "Snooze 5 min",
+        "Snooze 10 min",
+        "Snooze 15 min",
+        "Snooze 30 min",
+        "Snooze 1 hour"
+       ]
+      }
+     },
+     {
+      "title": "Log prayer",
+      "pressAction": {
+       "id": "journal-log-prayer:Isha"
+      }
+     },
+     {
+      "title": "Log with sunnah",
+      "pressAction": {
+       "id": "journal-log-sunnah:Isha"
+      }
+     }
+    ],
+    "category": "alarm",
+    "channelId": "prayer-times-adhan-makkah",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "It is time for Isha"
+    },
+    "timeoutAfter": 43200000,
+    "timestamp": 1791228600000
+   },
+   "title": "Isha",
+   "body": "It is time for Isha",
+   "subtitle": "7:30 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791176400000-Fajr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Fajr",
+    "prayerAt": "1791177000000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr",
+   "body": "Starts in 10 min",
+   "subtitle": "5:10 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791176400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791182400000-Sunrise",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "6:50 AM · Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Sunrise",
+   "body": "6:50 AM · Starts in 10 min",
+   "subtitle": "6:50 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791182400000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791201600000-Dhuhr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Dhuhr",
+    "prayerAt": "1791202200000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr",
+   "body": "Starts in 10 min",
+   "subtitle": "12:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791201600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791211800000-Asr",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Asr",
+    "prayerAt": "1791212400000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr",
+   "body": "Starts in 10 min",
+   "subtitle": "3:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791211800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791222600000-Maghrib",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Maghrib",
+    "prayerAt": "1791223200000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib",
+   "body": "Starts in 10 min",
+   "subtitle": "6:00 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791222600000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-pre-1791228000000-Isha",
+   "data": {
+    "kind": "pre_reminder",
+    "prayer": "Isha",
+    "prayerAt": "1791228600000"
+   },
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "actions": [
+     {
+      "title": "Skip adhan",
+      "pressAction": {
+       "id": "adhan_skip"
+      }
+     }
+    ],
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Starts in 10 min"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha",
+   "body": "Starts in 10 min",
+   "subtitle": "7:30 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791228000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791178200000-Fajr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Fajr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "5:30 AM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791178200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791202800000-Dhuhr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Dhuhr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "12:20 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791202800000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791213000000-Asr",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Asr iqamah",
+   "body": "Iqamah now",
+   "subtitle": "3:10 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791213000000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791223500000-Maghrib",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Maghrib iqamah",
+   "body": "Iqamah now",
+   "subtitle": "6:05 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791223500000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "2-pt-iqamah-1791229200000-Isha",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": false,
+    "loopSound": false,
+    "onlyAlertOnce": false,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 1,
+    "circularLargeIcon": false,
+    "category": "reminder",
+    "channelId": "prayer-times-tone",
+    "color": "#1F5F4A",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "style": {
+     "type": 1,
+     "text": "Iqamah now"
+    },
+    "timeoutAfter": 600000
+   },
+   "title": "Isha iqamah",
+   "body": "Iqamah now",
+   "subtitle": "7:40 PM"
+  },
+  "trigger": {
+   "type": 0,
+   "timestamp": 1791229200000,
+   "repeatFrequency": -1,
+   "alarmManager": {
+    "type": 3
+   }
+  }
+ },
+ {
+  "notification": {
+   "id": "download",
+   "data": {},
+   "android": {
+    "autoCancel": true,
+    "asForegroundService": false,
+    "lightUpScreen": false,
+    "badgeIconType": 2,
+    "colorized": false,
+    "chronometerDirection": "up",
+    "defaults": [
+     -1
+    ],
+    "groupAlertBehavior": 0,
+    "groupSummary": false,
+    "localOnly": false,
+    "ongoing": true,
+    "loopSound": false,
+    "onlyAlertOnce": true,
+    "importance": 3,
+    "showTimestamp": false,
+    "smallIcon": "ic_stat_prayer",
+    "showChronometer": false,
+    "visibility": 0,
+    "circularLargeIcon": false,
+    "channelId": "downloads",
+    "pressAction": {
+     "id": "default",
+     "launchActivity": "default"
+    },
+    "progress": {
+     "indeterminate": false,
+     "max": 604,
+     "current": 12
+    }
+   },
+   "title": "Quran",
+   "body": "12 of 604"
+  }
+ }
+]

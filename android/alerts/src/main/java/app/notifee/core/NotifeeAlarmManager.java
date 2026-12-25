@@ -61,6 +61,12 @@ class NotifeeAlarmManager {
       return;
     }
 
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      alarmManagerExecutor.execute(() -> own.ring(id));
+      return;
+    }
+
     WorkDataRepository workDataRepository = new WorkDataRepository(getApplicationContext());
 
     ListenableFuture<?> displayFuture =
@@ -285,6 +291,11 @@ class NotifeeAlarmManager {
   }
 
   void rescheduleNotifications() {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      alarmManagerExecutor.execute(own::setAgain);
+      return;
+    }
     Logger.d(TAG, "Reschedule Notifications on reboot");
     Futures.addCallback(
         getScheduledNotifications(),

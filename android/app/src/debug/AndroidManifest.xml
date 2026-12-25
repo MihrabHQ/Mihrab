@@ -13,5 +13,9 @@
         <receiver
             android:name="com.prayer_times.CarProbeReceiver"
             android:exported="true" />
+        <!-- Our own code for the alerts, on or off (alerts/OwnAlerts.kt). From adb: nothing else may ask. -->
+        <receiver android:name="com.prayer_times.alerts.OwnAlertsSwitch" android:exported="true" android:permission="android.permission.DUMP">
+            <intent-filter><action android:name="com.prayer_times.OWN_ALERTS" /></intent-filter>
+        </receiver>
     </application>
 </manifest>

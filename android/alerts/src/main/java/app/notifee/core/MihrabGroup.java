@@ -49,7 +49,7 @@ import app.notifee.core.model.NotificationAndroidModel;
  * the newest that is left.
  */
 public final class MihrabGroup {
-  static final String KEY = "mihrab.notifications";
+  static final String KEY = "mihrab.notifications"; // OwnEngine.GROUP
   private static final String SUMMARY_TAG = "mihrab.notifications.summary";
   private static final int SUMMARY_ID = 0x4d494852; // "MIHR"
   /** The summary outlives its last notification by this much, so the two never race. */

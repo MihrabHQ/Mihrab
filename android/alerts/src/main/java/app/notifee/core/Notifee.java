@@ -295,6 +295,11 @@ public class Notifee {
 
   @KeepForSdk
   public void getTriggerNotificationIds(MethodCallResult<List<String>> result) {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      getListeningExecutorService().execute(() -> result.onComplete(null, own.waitingIds()));
+      return;
+    }
     NotificationManager.getTriggerNotificationIds(result);
   }
 
@@ -318,6 +323,11 @@ public class Notifee {
 
   @KeepForSdk
   public void getTriggerNotifications(MethodCallResult<List<Bundle>> result) {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      getListeningExecutorService().execute(() -> result.onComplete(null, own.waiting()));
+      return;
+    }
     NotificationManager.getTriggerNotifications(result);
   }
 

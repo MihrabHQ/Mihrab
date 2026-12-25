@@ -205,6 +205,8 @@ All Android Kotlin modules live in `android/app/src/main/java/com/prayer_times/`
 | `WidgetQueueWatcher` | `WidgetQueueEvents.kt` | `WidgetQueueWatcher` (Darwin notification, Mac/iPad) | `src/native/WidgetQueueWatcher.ts` | The third drain trigger: a widget's log queue changed while the app was in front |
 | `MihrabKeepAwake` / `Haptics` / `KeyCommands` / `RateApp` | — | `.swift` + `.mm` | inline | Screen awake while reading; haptics; Mac keyboard shortcuts; the App Store review prompt |
 
+**Our own code for the alerts, switched off.** `android/…/alerts/OwnAlerts.kt` keeps the waiting alerts in one file, sets their alarms and shows them, in place of the library's database, job queue and builder. `OwnEngine.java` is the seam in the library: with ours on, the calls and the alarms' receivers lead to it, and only one of the two ever holds a waiting alert. `OwnAlertsTest.kt` shows the app's own notifications (`contract-tests/alerts/posted.json`) through both and compares them field by field. A debug build turns it on over adb (the class says how); a release cannot. The channels, the taps' way back to JavaScript, the download service and the permission pages are still the library's.
+
 All modules are registered in:
 - Android — `MainApplication.kt` `packageList`.
 - iOS — automatic via `RCT_EXPORT_MODULE` + Pods autolinking (no manual registration needed).

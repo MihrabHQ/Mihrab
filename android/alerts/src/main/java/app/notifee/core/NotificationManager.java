@@ -471,6 +471,18 @@ class NotificationManager {
   }
 
   static ListenableFuture<Void> cancelAllNotifications(@NonNull int notificationType) {
+    // Mihrab: the engine that holds what is waiting (OwnEngine).
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      return LISTENING_CACHED_THREAD_POOL.submit(
+          () -> {
+            if (notificationType != NOTIFICATION_TYPE_TRIGGER) {
+              NotificationManagerCompat.from(getApplicationContext()).cancelAll();
+            }
+            if (notificationType != NOTIFICATION_TYPE_DISPLAYED) own.cancelWaiting(null);
+            return null;
+          });
+    }
     return new ExtendedListenableFuture<>(
             LISTENING_CACHED_THREAD_POOL.submit(
                 () -> {
@@ -514,6 +526,22 @@ class NotificationManager {
 
   static ListenableFuture<Void> cancelAllNotificationsWithIds(
       @NonNull int notificationType, @NonNull List<String> ids, String tag) {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      return LISTENING_CACHED_THREAD_POOL.submit(
+          () -> {
+            if (notificationType != NOTIFICATION_TYPE_TRIGGER) {
+              java.util.Set<String> cleared = new java.util.HashSet<>();
+              for (String id : ids) {
+                NotificationManagerCompat.from(getApplicationContext()).cancel(tag, id.hashCode());
+                cleared.add(MihrabGroup.key(tag, id.hashCode()));
+              }
+              if (!cleared.isEmpty()) MihrabGroup.tidy(getApplicationContext(), cleared);
+            }
+            if (notificationType != NOTIFICATION_TYPE_DISPLAYED) own.cancelWaiting(ids);
+            return null;
+          });
+    }
     return new ExtendedListenableFuture<>(
             LISTENING_CACHED_THREAD_POOL.submit(
                 () -> {
@@ -582,6 +610,14 @@ class NotificationManager {
 
   static ListenableFuture<Void> displayNotification(
       NotificationModel notificationModel, Bundle triggerBundle) {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      return LISTENING_CACHED_THREAD_POOL.submit(
+          () -> {
+            own.show(notificationModel.toBundle(), triggerBundle);
+            return null;
+          });
+    }
     return new ExtendedListenableFuture<>(notificationBundleToBuilder(notificationModel))
         .continueWith(
             (taskResult) -> {
@@ -640,6 +676,20 @@ class NotificationManager {
   }
 
   static ListenableFuture<Void> createTriggerNotification(
+      NotificationModel notificationModel, Bundle triggerBundle) {
+    OwnEngine.Engine own = OwnEngine.get();
+    if (own != null) {
+      return LISTENING_CACHED_THREAD_POOL.submit(
+          () -> {
+            own.schedule(notificationModel.toBundle(), triggerBundle);
+            OwnEngine.say(NotificationEvent.TYPE_TRIGGER_NOTIFICATION_CREATED, notificationModel.toBundle());
+            return null;
+          });
+    }
+    return createTriggerNotificationInLibrary(notificationModel, triggerBundle);
+  }
+
+  static ListenableFuture<Void> createTriggerNotificationInLibrary(
       NotificationModel notificationModel, Bundle triggerBundle) {
     return LISTENING_CACHED_THREAD_POOL.submit(
         () -> {
