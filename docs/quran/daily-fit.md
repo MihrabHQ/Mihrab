@@ -1,6 +1,6 @@
 # The ayah of the day — fit on a device
 
-Written by `scripts/daily/fit-summary.js` from the reports of the dev-only fit
+Written by `scripts/daily/fit-summary.ts` from the reports of the dev-only fit
 sweep (`src/dev/CardFitSweep.tsx`, docs/daily-cards-plan.md §12.6 step 11).
 Each case is laid out the way the editor lays it out, at the export size,
 in the real fonts. **one**: the card fits on one page; **pages**: the

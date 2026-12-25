@@ -20,7 +20,7 @@
  *
  * READING THE STACK. A release build's stack is positions in the bundle
  * (`index.android.bundle:1:1482910`) and, for native frames outside our
- * own package, names R8 has shortened. `scripts/symbolicate-crash.js`
+ * own package, names R8 has shortened. `scripts/symbolicate-crash.ts`
  * turns both back into files and lines from the maps kept at each release
  * (docs/DISTRIBUTION.md, "Crash reports").
  */

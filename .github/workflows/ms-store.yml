@@ -2,7 +2,7 @@ name: Microsoft Store
 
 # Submits a release to the Microsoft Store: the mihrab-microsoft-store
 # artifact (the x64 and arm64 .appx) of a tag's green Desktop run goes up
-# through the Partner Center API by scripts/ms-store-submit.js —
+# through the Partner Center API by scripts/ms-store-submit.ts —
 # old packages out, new ones in, "What's new" from release-notes/, committed
 # for certification. It is live when it passes.
 #
@@ -91,9 +91,9 @@ jobs:
           STORE_PRODUCT_ID: 9N43KNMJHBWV
         run: |
           ls -l store
-          node scripts/ms-store-submit.js --dir store --root release --dry-run
+          node scripts/ms-store-submit.ts --dir store --root release --dry-run
           if [ -z "$STORE_CLIENT_SECRET" ]; then
             echo "::notice::No STORE_* secrets: upload the mihrab-microsoft-store artifact in Partner Center by hand (./scripts/fetch-store-packages.sh)."
             exit 0
           fi
-          node scripts/ms-store-submit.js --dir store --root release
+          node scripts/ms-store-submit.ts --dir store --root release

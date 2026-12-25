@@ -1,5 +1,5 @@
 {
- "note": "Written by scripts/quran/tafsir-units.js; do not edit.",
+ "note": "Written by scripts/quran/tafsir-units.ts; do not edit.",
  "editions": [
   "en-tafisr-ibn-kathir",
   "en-tafsir-maarif-ul-quran",

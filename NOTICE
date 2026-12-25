@@ -52,7 +52,7 @@ Open-Hadith-Data (https://github.com/mhashim6/Open-Hadith-Data), made available
 under the Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/),
 its contents under the Database Contents License 1.0. Mihrab's copies, published
 as assets of the data-hadith-v1 release of this repository, are derived from
-those sources by scripts/hadith/build-packs.js and are offered under the same
+those sources by scripts/hadith/build-packs.ts and are offered under the same
 terms.
 The Garmin watch face's fonts (garmin/watchface/resources/fonts) are bitmaps
 made from Tektur, copyright 2023 The Tektur Project Authors, under the SIL Open

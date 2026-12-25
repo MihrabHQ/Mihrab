@@ -2,7 +2,7 @@
  * Mihrab Web in pieces (desktop/lazy-data-loader.js, lazy-screens-loader.js,
  * web/lazyData.js, web/plainFetch.js): the rules the browser build rests on.
  * What a first visit weighs and whether the page opens offline is measured in
- * real browsers by desktop/scripts/web-check.js.
+ * real browsers by desktop/scripts/web-check.ts.
  */
 import fs from 'fs';
 import path from 'path';

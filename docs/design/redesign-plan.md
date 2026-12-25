@@ -352,7 +352,7 @@ Before changing pixels, make it possible to see what changed.
   and **Arabic RTL** — the audit did not capture RTL, and P2/P3 touch
   `paddingStart/End` everywhere. Commit the script as
   `scripts/design/screen-sweep.sh`; keep the images out of git.
-- **Burn-down numbers** in `scripts/tokens-audit.js` output: findings by
+- **Burn-down numbers** in `scripts/tokens-audit.ts` output: findings by
   rule, and the four counts from §7 printed at the end. The CI job stays
   advisory until Phase 4; it stops being advisory then.
 - **`Card`-in-`Card` dev warning** (§2.5).
@@ -412,7 +412,7 @@ locale that stores a label in caps is a bug to fix in that locale.
 - **P5**: the token sweep. 505 `fontSize` literals → `typeStyle()`; 244
   `borderRadius` literals → `RADIUS`; spacing literals → `SPACING`.
   Mechanical, boring, one screen per commit, `theme-scenarios.sh` after each.
-  **`design-qa.js` passes at the end of this phase and CI blocks on it from
+  **`design-qa.ts` passes at the end of this phase and CI blocks on it from
   then on.**
 
 ### Phase 5 — The two design pieces *(done — 2.18.1)*
@@ -471,7 +471,7 @@ Both get easier because this plan ran first. Neither is part of it.
 | pill buttons on Log day view | 20 + 5 chips | 3 filled + 9 text | 0 filled until chosen; 1 suggested tint; a `Stepper` and a `Group` of 3 rows |
 | settings rows over 90 characters | ~12 | 0 | 0 — `HelpText` clamps at 140 chars / 2 lines with ⓘ |
 | screens where content passes under the tab bar | 5 | 0 | 0 — `TabBarScrim` on every tab |
-| `design-qa.js` | FAIL | PASS | Tokens · Icons · Responsive PASS; Components (4 `ActivityIndicator`s), Accessibility (heuristic scan), Locales (drift heuristics), States pre-date this plan and are outside it |
+| `design-qa.ts` | FAIL | PASS | Tokens · Icons · Responsive PASS; Components (4 `ActivityIndicator`s), Accessibility (heuristic scan), Locales (drift heuristics), States pre-date this plan and are outside it |
 
 Verified on the Pixel 10 Pro at each phase (light, dark, RTL; the muṣḥaf in
 all three tones and in fullscreen), installed as 2.18.1 (265).
@@ -513,5 +513,5 @@ an iPad and a Mac window, before the release is cut.
 - `docs/archive/material-direction.md` §6, §9.1 — the tonal engine (after) and the
   motion springs (Phase 1).
 - `docs/themes-plan.md` — the scene layer (after).
-- `scripts/tokens-audit.js`, `scripts/design-qa.js`,
+- `scripts/tokens-audit.ts`, `scripts/design-qa.ts`,
   `scripts/theme-scenarios.sh` — the gates.

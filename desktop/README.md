@@ -96,7 +96,7 @@ Center as a new submission. The version is the release's (`2.36.0` →
 `2.36.0.0`), so each one is higher than the last, as the Store requires.
 
 `.github/workflows/ms-store.yml` can submit a tag through the Partner Center
-API instead (`scripts/ms-store-submit.js`), run by hand. It needs an
+API instead (`scripts/ms-store-submit.ts`), run by hand. It needs an
 Entra tenant and app with the Manager role in Partner Center, and three
 secrets: `STORE_TENANT_ID`, `STORE_CLIENT_ID`, `STORE_CLIENT_SECRET`.
 
@@ -146,11 +146,11 @@ Things worth knowing before changing anything:
 ## Check it without looking
 
 ```sh
-node scripts/drive.js scripts/steps-onboard.js --profile /tmp/p   # onboarding → Stockholm → Home
-node scripts/drive.js scripts/steps-mushaf.js  --profile /tmp/p   # download the mushaf, shoot a page
-node scripts/drive.js scripts/steps-keys.js    --profile /tmp/p   # page with ← A H / → D L
-node scripts/drive.js scripts/steps-back.js    --profile /tmp/p   # Esc / mouse back / reload
-node scripts/drive.js scripts/steps-adhan.js   --profile /tmp/p   # a trigger fires with its sound
+node scripts/drive.ts scripts/steps-onboard.ts --profile /tmp/p   # onboarding → Stockholm → Home
+node scripts/drive.ts scripts/steps-mushaf.ts  --profile /tmp/p   # download the mushaf, shoot a page
+node scripts/drive.ts scripts/steps-keys.ts    --profile /tmp/p   # page with ← A H / → D L
+node scripts/drive.ts scripts/steps-back.ts    --profile /tmp/p   # Esc / mouse back / reload
+node scripts/drive.ts scripts/steps-adhan.ts   --profile /tmp/p   # a trigger fires with its sound
 ```
 
 Screenshots land in `build/shots/`. `MIHRAB_USER_DATA` gives a run its own

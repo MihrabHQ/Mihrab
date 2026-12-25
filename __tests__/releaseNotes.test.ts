@@ -26,7 +26,7 @@ import {
   unseenReleases,
   unseenVersionSet,
 } from '../src/polish/releaseNotes';
-const { generate, OUT } = require('../scripts/build-release-notes.js');
+const { generate, OUT } = require('../scripts/build-release-notes.ts');
 
 const CHANGELOG = changelog();
 const NEWEST = CHANGELOG[0];

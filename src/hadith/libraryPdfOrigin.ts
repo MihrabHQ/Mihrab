@@ -6,7 +6,7 @@
  * for when it cannot be reached: the pack is the one written here, and
  * the file is fetched from the publisher and kept only when it is the
  * same file byte for byte — the SHA-256 in that pack, which is the one
- * our copy was published with. Written by `scripts/library/pdf-origins.js`.
+ * our copy was published with. Written by `scripts/library/pdf-origins.ts`.
  */
 import ORIGINS from './libraryPdfOrigins.json';
 import type { LibraryFile, ManifestEntry } from './packTypes';

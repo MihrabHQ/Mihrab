@@ -1,7 +1,7 @@
 /**
  * The language hadith are read in (`src/hadith/hadithLang.ts`, Settings →
  * Hadith → Hadith language), and the fifty-nine HadeethEnc languages
- * beyond the app's thirteen (`scripts/hadith/merge-langs.js`).
+ * beyond the app's thirteen (`scripts/hadith/merge-langs.ts`).
  *
  * What must hold: nothing changes for a reader who never opens the
  * setting; a language is told by its whole code; a language our copy
@@ -121,7 +121,7 @@ describe('the setting', () => {
 });
 
 describe('adding languages to the published packs', () => {
-  const { plan } = require('../scripts/hadith/merge-langs.js');
+  const { plan } = require('../scripts/hadith/merge-langs.ts');
   const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-langs-'));
   const put = (rel: string, body: string) => {
@@ -152,9 +152,9 @@ describe('adding languages to the published packs', () => {
     expect(plan(here, there, '/nowhere', dir, []).add).toHaveLength(1);
     const wrong = { henc: { all: { langs: { bs: { ...entry, sha256: sha('other'), count: 2 } } } }, categories: { bs: cats } };
     expect(() => plan(here, wrong, '/nowhere', dir, [])).toThrow(/not the file its manifest names/);
-    const script = read('scripts/hadith/merge-langs.js');
+    const script = read('scripts/hadith/merge-langs.ts');
     // Each published entry is compared by its own key: the sections do not list the languages in one order.
-    expect(script).toContain("const changed = before.filter(([k, v]) => after.get(k) !== v).map(([k]) => k);");
+    expect(script).toContain("const changed = before.filter(([k, v]: any) => after.get(k) !== v)");
     expect(script).toContain('throw new Error(`an existing entry changed: nothing written');
     // It publishes nothing.
     expect(script).not.toContain('gh release');

@@ -6,7 +6,7 @@
  *     nothing else, and the grade "صحيح" and nothing else. A qualified
  *     attribution — a wording, a second narration from one of the two, a
  *     note — is not listed: telling those apart would be a reading of
- *     ours (`scripts/hadith/agreed-list.js`).
+ *     ours (`scripts/hadith/agreed-list.ts`).
  *   • The list is HadeethEnc entries the app already serves: none of the
  *     ids it holds is one the packs withhold.
  *   • It is read from the one HadeethEnc pack, in the list's order, and
@@ -32,7 +32,7 @@ import { AGREED_IDS, AGREED_LIST, AGREED_OFFERED, parseList } from '../src/hadit
 import { listRows } from '../src/hadith/library';
 import { packsForList } from '../src/hadith/useHadith';
 
-const { agreedUpon } = require('../scripts/hadith/agreed-list.js') as {
+const { agreedUpon } = require('../scripts/hadith/agreed-list.ts') as {
   agreedUpon: (e: { a?: string; g?: string }) => boolean;
 };
 
@@ -71,7 +71,7 @@ describe('the rule', () => {
 
 describe('the list', () => {
   it('is written by the script, with the day of the pack it was read from', () => {
-    expect(AGREED.note).toContain('scripts/hadith/agreed-list.js');
+    expect(AGREED.note).toContain('scripts/hadith/agreed-list.ts');
     expect(AGREED.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(AGREED_IDS).toBe(AGREED.ids);
   });

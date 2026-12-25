@@ -1,4 +1,4 @@
-// A copy of mihrab-methods' ports/kotlin/src/Api.kt, made by scripts/sync-methods.js. Never edit it here.
+// A copy of mihrab-methods' ports/kotlin/src/Api.kt, made by scripts/sync-methods.ts. Never edit it here.
 // A place and a date in, the day's six times out: the authority's method,
 // then its correction list — what `timesFor` does in the TypeScript library.
 package mihrab.methods

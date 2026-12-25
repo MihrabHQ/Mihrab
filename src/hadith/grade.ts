@@ -6,7 +6,7 @@
  * ways in each language ("Authentic", "Authentic hadith", "Sahih/Authentic
  * by virtue of corroborating evidence"…); the Arabic is nine times in ten
  * one of two words. The packs carry the answer as `q`
- * (`scripts/hadith/build-packs.js`, the same rule); this copy is for a
+ * (`scripts/hadith/build-packs.ts`, the same rule); this copy is for a
  * pack rebuilt from HadeethEnc itself (`origin.ts`).
  *
  * ── A TRANSLATION'S GRADE CAN BE AN OLDER ONE ──────────────────────────

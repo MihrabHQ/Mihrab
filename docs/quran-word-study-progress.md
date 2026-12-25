@@ -17,7 +17,7 @@ newest last. On `main`.
   `wordStudySource.ts` will be tested against it.
 - `scripts/word-study/NOTICE.txt` (new): the corpus's notice, which ships
   beside the files in the mirror (T3) and beside the fixtures.
-- `scripts/word-study/make-fixtures.js` (new): fetches the pinned files,
+- `scripts/word-study/make-fixtures.ts` (new): fetches the pinned files,
   checks each against its size and hash, places the unlocated lines by the
   located v0.4 file, and writes the fixtures.
 - `__tests__/fixtures/wordStudy/` (new, made by the script):
@@ -43,7 +43,7 @@ is placed on its exact line by the layout's counts alone; 1:1–7, 37:130
 beside the excerpts is the corpus's.
 
 **Commands run and their result.**
-- `node scripts/word-study/make-fixtures.js` — all five files passed their
+- `node scripts/word-study/make-fixtures.ts` — all five files passed their
   size and SHA-256; "words 77429, ayahs 6236, graphs 7373; 74 samples, 22
   lemma lines, 54 graphs".
 - `npx jest __tests__/wordStudyAlignment.test.ts` — 7 passed. (The first
@@ -156,12 +156,12 @@ beside the excerpts is the corpus's.
   files' names, paths, sizes and SHA-256s; `wordStudyOriginalUrl`
   (pinned commit), `wordStudyMirrorUrl`, `WORD_STUDY_DOWNLOAD_BYTES`.
 - `src/config/mirrors.ts` — `MIRROR_TAGS.qac = 'data-qac-v1'`.
-- `scripts/word-study/source.js` (new) — reads those pins out of the
+- `scripts/word-study/source.ts` (new) — reads those pins out of the
   TypeScript for the scripts.
-- `scripts/word-study/pins.json` — removed. `make-fixtures.js` reads the
-  pins through `source.js`; the v0.4 reference, used only there, is a
+- `scripts/word-study/pins.json` — removed. `make-fixtures.ts` reads the
+  pins through `source.ts`; the v0.4 reference, used only there, is a
   constant in that script. The fixtures rebuild byte-identical.
-- `scripts/mirror/build-mirror.js` — `mirrorQac()`: fetches each file at
+- `scripts/mirror/build-mirror.ts` — `mirrorQac()`: fetches each file at
   the pinned commit, stops on any size or hash mismatch, writes the four
   files, `NOTICE.txt` (`scripts/word-study/NOTICE.txt`, verbatim) and
   `manifest.json` (`{ v, repository, commit, files: [{ name, bytes,
@@ -173,7 +173,7 @@ beside the excerpts is the corpus's.
 **Commands run and their result.**
 - `gh release view -R MihrabHQ/Mihrab` before: Latest is `v2.41.0`;
   `data-qac-v1` did not exist.
-- `MIRROR_ONLY=qac node scripts/mirror/build-mirror.js` — six files in
+- `MIRROR_ONLY=qac node scripts/mirror/build-mirror.ts` — six files in
   `/tmp/mihrab-mirror/data-qac-v1`; the four data files' SHA-256s equal
   the pins; `NOTICE.txt` equals the repository's.
 - `gh release create data-qac-v1 -R MihrabHQ/Mihrab --latest=false --title
@@ -243,8 +243,8 @@ Continue while it is unfinished), and the strip and notification name it.
   — the strip's two names; the Downloads row beside the word meanings row.
 - `src/i18n/locales/*.json` — `downloads.wordStudy`, `downloads.wordStudySub`,
   `downloads.wordStudyUnfinished`, `wordStudy.doneBody`, in all 13.
-- `scripts/word-study/check-index.js` (new) — fetches and checks the pinned
-  files (`make-fixtures.js`), then runs the two full-file suites.
+- `scripts/word-study/check-index.ts` (new) — fetches and checks the pinned
+  files (`make-fixtures.ts`), then runs the two full-file suites.
 - `jest.setup.js` — the in-memory `fs.unlink` now removes a directory with
   everything under it, as the platform's does; the stores delete by folder,
   and the mock had made that untestable.
@@ -259,7 +259,7 @@ Continue while it is unfinished), and the strip and notification name it.
   `downloadManagerStability.test.ts` gains the job in its random runs.
 
 **Commands run and their result.**
-- `node scripts/word-study/check-index.js` — the fixtures rebuilt
+- `node scripts/word-study/check-index.ts` — the fixtures rebuilt
   byte-identical; 10 passed: 114 surahs, 77,429 words, 1,642 roots, 488
   two-stem words, 7,373 graphs, 2,436 āyahs with graphs (none outside
   surahs 1–9 and 59–114), 34,880 word lines with only 6:150:2 unexplained,
@@ -318,7 +318,7 @@ name the download.
   failing that, the corpus's repository on `raw.githubusercontent.com`.
   Effective date 2026-12-03 in both.
 - `scripts/copy/store/full.en.txt` — "word grammar" in the list of what is
-  downloaded when asked; `node scripts/build-copy.js` rewrote
+  downloaded when asked; `node scripts/build-copy.ts` rewrote
   `fastlane/metadata/android/en-US/full_description.txt`,
   `fastlane/metadata/ios/en-US/description.txt` and
   `branding/store/mihrab-play-store-listing.csv`.
@@ -334,7 +334,7 @@ name the download.
   `raw.githubusercontent.com` were already in the policy.
 
 **Commands run and their result.**
-- `node scripts/build-copy.js` — wrote the three store files; `--check`
+- `node scripts/build-copy.ts` — wrote the three store files; `--check`
   runs in preflight.
 - `npx jest networkHosts` — 30 passed. `npx tsc --noEmit` — clean.
 - `npm run preflight` — passed (11,797 tests; the F-Droid APK builds).
@@ -636,7 +636,7 @@ whose set is not ready (drawn as before).
 
 **Commands run and their result.**
 - `npx tsc --noEmit` — clean; `npx eslint` — no new warnings.
-- `node tools/compiler-report.js --update` — records `AyahWordBlocks`'s
+- `node tools/compiler-report.ts --update` — records `AyahWordBlocks`'s
   `'use no memo'` (it reads `findPageForAyah`'s cache while rendering, as
   `TajweedAyahGlyphs` does).
 - `npm run preflight` — passed (11,869 tests; the F-Droid APK builds).
@@ -938,7 +938,7 @@ word study; one older fault found in the verse view and left for its own
 change (below).
 
 **Automated, on the real corpus.**
-- `node scripts/word-study/check-index.js` — the index built from the
+- `node scripts/word-study/check-index.ts` — the index built from the
   four real files matches phase 0: 77,429 words, 6,236 āyahs, 7,373
   graphs, the totals of T4. Passed.
 - Every word-study suite (`npx jest wordStudy quranFeaturesOffer
@@ -1132,7 +1132,7 @@ The whole implementation read again beside `docs/quran-word-study-plan.md`,
 section by section, at the maintainer's request.
 
 **What was checked.**
-- The data: `node scripts/word-study/check-index.js` over the real files —
+- The data: `node scripts/word-study/check-index.ts` over the real files —
   77,429 words, 6,236 āyahs, 7,373 graphs, the index 13.9 MB; "the index
   matches phase 0". The fixtures it rewrites came out byte-identical.
 - The mirror: `data-qac-v1` holds the six assets; each of the four data

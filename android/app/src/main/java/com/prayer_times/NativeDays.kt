@@ -5,7 +5,7 @@ import mihrab.methods.REVISIONS
 
 /**
  * Whether the native side may work out an authority's days itself, with the
- * copy of its method in `mihrab.methods` (scripts/sync-methods.js) — for the
+ * copy of its method in `mihrab.methods` (scripts/sync-methods.ts) — for the
  * day the days left by the app have run out. The iPhone's half: NativeDays.swift.
  *
  * NONE MAY YET. An authority goes on the list when every listed place and

@@ -49,7 +49,7 @@ describe('the pinned faces', () => {
   });
 
   it('is what the mirror builder reads its list from', () => {
-    // The same expression `scripts/mirror/build-mirror.js` uses, so a
+    // The same expression `scripts/mirror/build-mirror.ts` uses, so a
     // reshaped table breaks here rather than in a release build.
     const src = fs.readFileSync(path.join(__dirname, '..', 'src/quran/riwayahFonts.ts'), 'utf8');
     const faces = [...src.matchAll(/(\w+): \{\s*name: '([^']+\.(?:ttf|otf))',[\s\S]*?original: `\$\{QURANPEDIA_FONTS\}\/([^`]+)`/g)];

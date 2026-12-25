@@ -10,7 +10,7 @@ import { playValidates, stores, storesDone } from '../scripts/release/stores.ts'
 import { ROOT, World, lines, stopOf } from './fixtures/releaseWorld';
 
 const rel = { version: '2.28.0', tag: 'v2.28.0', oldVersion: '2.27.1', oldCode: 282, code: 283 };
-const PLAY = `node ${ROOT}/scripts/play-release.js publish`;
+const PLAY = `node ${ROOT}/scripts/play-release.ts publish`;
 const SUBMIT = `${ROOT}/scripts/appstore-submit.py 2.28.0`;
 const META = /main\.ts appstore-metadata --create 2\.28\.0$/;
 const REPLACE = /main\.ts appstore-replace-pending 2\.28\.0 --wait-min \d+$/;
@@ -107,7 +107,7 @@ describe('G2 and G3, after the release is out', () => {
     const sold = await stores(ctx, rel, 'local');
     expect(sold).toEqual({ play: 'failed', appStore: 'submitted' });
     expect(storesDone(sold)).toBe(false);
-    expect(w.err.join('\n')).toContain('node scripts/play-release.js publish');
+    expect(w.err.join('\n')).toContain('node scripts/play-release.ts publish');
   });
 
   it.each(['skipped', 'none'] as const)('with no iOS build (%s) there is nothing to submit, and nothing is asked of Apple', async ios => {

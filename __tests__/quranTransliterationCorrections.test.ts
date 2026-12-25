@@ -148,7 +148,7 @@ describe('where it is applied, and said', () => {
     expect(t).toMatch(/correctTransliteration\(edition\.id, surah, ayah, text\)/);
     expect(t).toMatch(/correctSurahTransliteration\(edition\.id, surah, rows\)/);
     expect(src('src/quran/surahStore.ts')).not.toMatch(/transliterationCorrections/);
-    expect(src('scripts/mirror/build-mirror.js')).not.toMatch(/transliterationCorrections/);
+    expect(src('scripts/mirror/build-mirror.ts')).not.toMatch(/transliterationCorrections/);
   });
 
   it('the credits say the text was checked and how many ayahs were put right', () => {

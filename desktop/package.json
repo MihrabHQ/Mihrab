@@ -12,7 +12,7 @@
   "main": "electron/main.js",
   "scripts": {
     "setup": "npm install --include=dev && node node_modules/electron/install.js",
-    "bundle": "node scripts/bundle-assets.js",
+    "bundle": "node scripts/bundle-assets.ts",
     "build:web": "rspack build --mode production",
     "watch:web": "rspack build --watch --mode development",
     "build": "npm run bundle && npm run build:web",

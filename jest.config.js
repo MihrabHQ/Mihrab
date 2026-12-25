@@ -18,7 +18,7 @@ const OUR_SPECS = require('fs')
 module.exports = {
   preset: '@react-native/jest-preset',
   // The first does nothing in an ordinary run: it is the recorder of
-  // tools/compiler-differential.js (compiled and as written, held equal).
+  // tools/compiler-differential.ts (compiled and as written, held equal).
   // First, so that its end-of-test hook runs before jest.setup.js unmounts
   // the trees it has to look at.
   setupFilesAfterEnv: ['<rootDir>/jest/differential.js', '<rootDir>/jest.setup.js'],
@@ -53,7 +53,7 @@ module.exports = {
   // are `require`d like images, and stand in for themselves the same way.
   // Merged with the preset's own transforms, not in place of them.
   transform: {
-    '^.+\\.(js|ts|tsx)$': 'babel-jest',
+    '^.+\\.(js|mjs|ts|tsx)$': 'babel-jest',
     '^.+\\.(mp3|wav)$': require.resolve(
       '@react-native/jest-preset/jest/assetFileTransformer.js',
     ),

@@ -1,7 +1,7 @@
 /**
  * The word-study pins (src/quran/wordStudy/wordStudySource.ts) are the one
  * place the corpus's commit, sizes and hashes live. The mirror build and
- * the fixture script read them through scripts/word-study/source.js; this
+ * the fixture script read them through scripts/word-study/source.ts; this
  * checks that reading gives exactly what the app checks downloads against,
  * and that both hosts are pinned (docs/quran-word-study-plan.md §3).
  */

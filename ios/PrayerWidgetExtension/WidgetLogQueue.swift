@@ -103,7 +103,7 @@ enum WidgetLogQueue {
   static let prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
   /// `{d: yyyy-MM-dd, p: prayer, t: epoch ms}` — the widget contract's
-  /// LogQueueEntry (scripts/contract/widget-contract.js), so the three
+  /// LogQueueEntry (scripts/contract/widget-contract.ts), so the three
   /// implementations cannot disagree about the shape. The rules are below.
   typealias Entry = WidgetContract.LogQueueEntry
 

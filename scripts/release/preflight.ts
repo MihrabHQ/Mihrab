@@ -55,7 +55,7 @@ export const CYCLE_PATHS = [
   'scripts/verify-release.sh',
   'scripts/build-catalyst.sh',
   'scripts/build-ios-appstore.sh',
-  'scripts/sync-version.js',
+  'scripts/sync-version.ts',
   'scripts/xcode-cloud.py',
   'scripts/release',
   '.github/workflows',
@@ -158,7 +158,7 @@ export async function onMainAndClean(ctx: Ctx): Promise<void> {
 
 // ── P13 ───────────────────────────────────────────────────────────────
 // The app's methods and correction lists are copies of mihrab-methods'
-// (scripts/sync-methods.js). A release cut from a checkout of it that is
+// (scripts/sync-methods.ts). A release cut from a checkout of it that is
 // behind ships a revision the certification has already moved past, and
 // every phone on it says "update" until the next release — "The app's
 // sources" failing on Bulgaria's revision 2, 8 December 2026. Nothing is
@@ -173,11 +173,11 @@ export async function methodsAreCurrent(ctx: Ctx): Promise<void> {
     ctx.report.stop('P13', "cannot reach mihrab-methods' origin to check the methods are current");
   }
   if ((await git(ctx, ['rev-list', 'HEAD..origin/main'], { cwd: tree })).stdout.trim()) {
-    ctx.report.stop('P13', '../mihrab-methods is behind its origin — pull it, then: node scripts/sync-methods.js (and commit what it changes)');
+    ctx.report.stop('P13', '../mihrab-methods is behind its origin — pull it, then: node scripts/sync-methods.ts (and commit what it changes)');
   }
-  const same = await ctx.io.exec.run('node', [`${ctx.root}/scripts/sync-methods.js`, '--check'], { cwd: ctx.root });
+  const same = await ctx.io.exec.run('node', [`${ctx.root}/scripts/sync-methods.ts`, '--check'], { cwd: ctx.root });
   if (same.code !== 0) {
-    ctx.report.stop('P13', "the app's methods or lists differ from ../mihrab-methods — run node scripts/sync-methods.js and commit");
+    ctx.report.stop('P13', "the app's methods or lists differ from ../mihrab-methods — run node scripts/sync-methods.ts and commit");
   }
   ctx.report.ok('P13', "methods and correction lists match mihrab-methods' main");
 }
@@ -465,7 +465,7 @@ export async function nativeBuildsOnMain(ctx: Ctx): Promise<void> {
 }
 
 // …and all three of them on THIS commit. A push builds only what it can
-// have changed (scripts/ci/native-changes.js), so a green native.yml may
+// have changed (scripts/ci/native-changes.ts), so a green native.yml may
 // have built nothing, and TypeScript that breaks only a Mac build waits for
 // the night's run. A release does not: it finds a run that built Android,
 // the iOS simulator and the Mac on this commit, or starts one, and waits.
@@ -556,13 +556,13 @@ export async function tests(ctx: Ctx): Promise<void> {
   // The React Compiler: what it compiles draws what the code as written
   // draws, and a build with it has been lived with. The second is said and
   // not held: what is compiled changes with most releases, so as a stop it
-  // would wait a week for each (tools/compiler-soak.js has why it is asked).
-  const same = await ctx.io.exec.run('node', ['tools/compiler-differential.js'], { cwd: ctx.root });
-  if (same.code !== 0) ctx.report.stop('P11', "compiled and as written differ — run 'node tools/compiler-differential.js'");
+  // would wait a week for each (tools/compiler-soak.ts has why it is asked).
+  const same = await ctx.io.exec.run('node', ['tools/compiler-differential.ts'], { cwd: ctx.root });
+  if (same.code !== 0) ctx.report.stop('P11', "compiled and as written differ — run 'node tools/compiler-differential.ts'");
   ctx.report.ok('P11', 'compiled draws what the code as written draws');
-  const lived = await ctx.io.exec.run('node', ['tools/compiler-soak.js', '--check'], { cwd: ctx.root });
+  const lived = await ctx.io.exec.run('node', ['tools/compiler-soak.ts', '--check'], { cwd: ctx.root });
   if (lived.code !== 0) {
-    const why = `${lived.stdout}\n${lived.stderr}`.split('\n').find(l => l.startsWith('✗')) ?? 'node tools/compiler-soak.js --check';
+    const why = `${lived.stdout}\n${lived.stderr}`.split('\n').find(l => l.startsWith('✗')) ?? 'node tools/compiler-soak.ts --check';
     ctx.report.warn('P11', `the React Compiler: ${why.replace(/^✗ */, '')}`);
   }
 }

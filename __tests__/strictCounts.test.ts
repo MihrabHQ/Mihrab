@@ -1,5 +1,5 @@
-/** The counts that may only go down (scripts/ci/strict.js). */
-const { count, risen, RULES } = require('../scripts/ci/strict.js');
+/** The counts that may only go down (scripts/ci/strict.ts). */
+const { count, risen, RULES } = require('../scripts/ci/strict.ts');
 const kept = require('../scripts/ci/strict.json');
 
 it('counts by folder, and leaves mihrab-methods’ copies to mihrab-methods', () => {

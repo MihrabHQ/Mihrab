@@ -2,7 +2,7 @@
  * The tour: every screen the app has, rendered once.
  *
  * It asserts little — that a screen renders, and that the list of screens
- * that do does not shrink. What it is FOR is `tools/compiler-differential.js`:
+ * that do does not shrink. What it is FOR is `tools/compiler-differential.ts`:
  * under its recorder each of these trees is drawn compiled and as written,
  * then shaken (the clock a day on, the language, the text size, a render
  * from the top) and drawn again, and the two must agree

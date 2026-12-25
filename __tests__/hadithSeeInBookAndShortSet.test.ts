@@ -2,11 +2,11 @@
  * Two things made from what the app already holds (2026-11-26):
  *
  *   • "See it in Sahih al-Bukhari / Muslim" on a HadeethEnc entry
- *     (`scripts/hadith/see-in-book.js` → src/hadith/seeInBook.json): the
+ *     (`scripts/hadith/see-in-book.ts` → src/hadith/seeInBook.json): the
  *     book HadeethEnc names, the row found with confidence, and the same
  *     Companion's. The fourteen least sure of 1,579 were read; all were
  *     the right hadith. Nobody has read them all.
- *   • The set "Short hadith to memorise" (`scripts/hadith/short-set.js`):
+ *   • The set "Short hadith to memorise" (`scripts/hadith/short-set.ts`):
  *     the forty shortest of "Agreed upon", by length and nothing else.
  */
 import fs from 'fs';
@@ -23,7 +23,7 @@ describe('see it in the book', () => {
   const rows = SEE.rows as unknown as Record<string, [string, number]>;
 
   it('is a list of numbers the script wrote: an entry, a book of the two, a row', () => {
-    expect(SEE.note).toContain('scripts/hadith/see-in-book.js');
+    expect(SEE.note).toContain('scripts/hadith/see-in-book.ts');
     const ids = Object.keys(rows);
     expect(ids.length).toBeGreaterThan(1000);
     for (const id of ids) {
@@ -44,8 +44,8 @@ describe('see it in the book', () => {
   });
 
   it('is found by the compilations’ rule, and for the same Companion', () => {
-    const script = read('scripts/hadith/see-in-book.js');
-    expect(script).toContain("require('./build-compilation.js')");
+    const script = read('scripts/hadith/see-in-book.ts');
+    expect(script).toContain("from './build-compilation.ts'");
     expect(script).toContain('p.share >= PAIR_AT && sameNarrator(w, books[b].W[p.i])');
     // Only an attribution that says which book and nothing more.
     expect(script).toMatch(/const plainly = /);
@@ -62,12 +62,12 @@ describe('short hadith to memorise', () => {
     expect(new Set(set.ids).size).toBe(40);
     const agreed = new Set((AGREED as { ids: string[] }).ids);
     for (const id of set.ids!) expect(agreed.has(id)).toBe(true);
-    expect(set.chosenBy).toContain('scripts/hadith/short-set.js');
+    expect(set.chosenBy).toContain('scripts/hadith/short-set.ts');
     // Only hadith the English pack has: every other language falls back to English.
-    expect(read('scripts/hadith/short-set.js')).toContain('if (!e || !english.has(id)) return;');
-    // Not "rules": draft-sets.js leaves a set alone whose choosing is not its own.
+    expect(read('scripts/hadith/short-set.ts')).toContain('if (!e || !english.has(id)) return;');
+    // Not "rules": draft-sets.ts leaves a set alone whose choosing is not its own.
     expect(set.chosenBy).not.toBe('rules');
-    expect(read('scripts/hadith/draft-sets.js')).toContain("set.chosenBy !== 'rules'");
+    expect(read('scripts/hadith/draft-sets.ts')).toContain("set.chosenBy !== 'rules'");
   });
 
   it('is a set for someone starting, with its name in every language', () => {

@@ -275,7 +275,7 @@ android {
         // for hunting one down; `off` opts out.
         manifestPlaceholders.memtagMode = (project.findProperty("memtagMode") ?: "async")
         // An internal test build for Play takes a build number of its own
-        // (`-PinternalBuildNumber=N`, from scripts/play-release.js): Play
+        // (`-PinternalBuildNumber=N`, from scripts/play-release.ts): Play
         // wants one it has not seen, and the number above is the shipped
         // release's, which the site and the F-Droid recipe are stamped from.
         if (project.hasProperty("internalBuildNumber")) {

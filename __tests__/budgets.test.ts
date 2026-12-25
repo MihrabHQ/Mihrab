@@ -1,8 +1,8 @@
-/** The app's weight against its budgets (scripts/ci/budgets.js): what fails, and what it says. */
+/** The app's weight against its budgets (scripts/ci/budgets.ts): what fails, and what it says. */
 import fs from 'fs';
 import path from 'path';
 
-const { judge, modulesOf, parts } = require('../scripts/ci/budgets.js');
+const { judge, modulesOf, parts } = require('../scripts/ci/budgets.ts');
 const KB = 1024;
 const budget = { bytes: 1000 * KB, parts: { 'src/a.json': 400 * KB, 'src/quran/…': 100 * KB } };
 
@@ -49,7 +49,7 @@ it('every budget has its reason, and is asked for in CI', () => {
     expect(b.why.length).toBeGreaterThan(10);
     expect(b.bytes).toBeGreaterThan(0);
   }
-  expect(read('.github/workflows/ci.yml')).toContain('node scripts/ci/budgets.js bundle');
-  expect(read('.github/workflows/desktop.yml')).toContain('node scripts/ci/budgets.js web');
-  expect(read('.github/workflows/native.yml')).toContain('node scripts/ci/budgets.js apk');
+  expect(read('.github/workflows/ci.yml')).toContain('node scripts/ci/budgets.ts bundle');
+  expect(read('.github/workflows/desktop.yml')).toContain('node scripts/ci/budgets.ts web');
+  expect(read('.github/workflows/native.yml')).toContain('node scripts/ci/budgets.ts apk');
 });

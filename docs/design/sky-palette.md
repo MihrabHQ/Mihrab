@@ -517,7 +517,7 @@ These are already wrong today under Material You — this plan just makes
 it obvious. The sweep: `onAccent` for anything sitting on the accent,
 `text`/`muted` for anything sitting on a surface, and an icon whose
 colour was never passed gets the palette rather than a default. Then
-extend `scripts/tokens-audit.js` with a rule that fails a bare `'#fff'`
+extend `scripts/tokens-audit.ts` with a rule that fails a bare `'#fff'`
 or `'#000'` in a style prop outside the `tokens-ok` set, so the class
 cannot come back.
 

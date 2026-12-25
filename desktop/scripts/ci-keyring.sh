@@ -8,7 +8,7 @@
 # session, a keyring unlocked with a throwaway password, and Chromium told
 # to use it (MIHRAB_PASSWORD_STORE, read by the scripts that launch the app).
 #
-#   dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.js
+#   dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.ts
 set -euo pipefail
 
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then

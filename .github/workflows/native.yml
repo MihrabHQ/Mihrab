@@ -9,7 +9,7 @@ name: Native builds
 # Builds only: nothing is signed, bundled for release or uploaded.
 #
 # A push builds what it can have changed: `changes` below lists the files
-# since the last green run (scripts/ci/native-changes.js), and a push with
+# since the last green run (scripts/ci/native-changes.ts), and a push with
 # nothing native in it builds nothing and is green. Every night main is built
 # whole, and a release asks for a whole build of the very commit it is cut
 # from (scripts/release/preflight.ts, P10).
@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PULL: ${{ github.event.pull_request.number }}
-        run: node scripts/ci/native-changes.js >> "$GITHUB_OUTPUT"
+        run: node scripts/ci/native-changes.ts >> "$GITHUB_OUTPUT"
 
   android:
     name: Android
@@ -108,6 +108,7 @@ jobs:
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('android/app/build.gradle', 'android/alerts/build.gradle') }}
+          restore-keys: robolectric-
 
       # The alarms, the silence, the full-screen adhan and the rest, run
       # against Android's own classes (android/*/src/test).
@@ -118,7 +119,7 @@ jobs:
           $t || { grep -rqs MavenArtifactFetcher */build/test-results && sleep 60 && $t; }
 
       - name: Its weight
-        run: node scripts/ci/budgets.js apk android/app/build/outputs/apk/fdroid/release/*.apk
+        run: node scripts/ci/budgets.ts apk android/app/build/outputs/apk/fdroid/release/*.apk
 
   apple:
     name: ${{ matrix.name }}

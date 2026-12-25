@@ -14,7 +14,7 @@
  * ── THE CHECK ──────────────────────────────────────────────────────────
  *
  * Our copy's `manifest.json` names each pack's SHA-256
- * (`scripts/hadith/build-packs.js`). The check reads it, hashes each pack
+ * (`scripts/hadith/build-packs.ts`). The check reads it, hashes each pack
  * on the device, and a pack that is not the file the manifest names is
  * fetched again from our copy, over the one here (`replacePack`).
  *

@@ -11,7 +11,7 @@ name: Nightly
 #     with 5.9, and the two have to agree on it
 #
 #   a stricter check of the types, counted by folder: it only goes down
-#     (scripts/ci/strict.js; a minute of the compiler's)
+#     (scripts/ci/strict.ts; a minute of the compiler's)
 #
 #   six flows through the app on an Android emulator, as a person taps them
 #     (.maestro/README.md)
@@ -62,8 +62,8 @@ jobs:
       - name: jest, counting
         run: |
           set -f
-          npx jest --ci --silent --maxWorkers=100% --coverage --coverageReporters=json-summary $(node scripts/ci/coverage.js --from)
-      - run: node scripts/ci/coverage.js
+          npx jest --ci --silent --maxWorkers=100% --coverage --coverageReporters=json-summary $(node scripts/ci/coverage.ts --from)
+      - run: node scripts/ci/coverage.ts
 
   typescript-both:
     if: github.repository == 'MihrabHQ/Mihrab'
@@ -79,7 +79,7 @@ jobs:
       - run: npm ci --no-audit
       - run: npm run typecheck
       - run: node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
-      - run: node scripts/ci/strict.js
+      - run: node scripts/ci/strict.ts
 
   phone-flows:
     if: github.repository == 'MihrabHQ/Mihrab'

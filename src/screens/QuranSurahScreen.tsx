@@ -51,7 +51,7 @@ import { withArabicUi } from '../i18n/ArabicUiScope';
 function QuranSurahScreenPage() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahDataHydrated() (hydrated); resolveRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   useBreakpoint();
   const { t } = useTranslation();

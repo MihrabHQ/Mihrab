@@ -1,5 +1,5 @@
 {
- "note": "Picked by Hassan from the card candidates (scripts/hadith/daily-card-draft.json), reading each as a card in the app languages, 2026-12-16: complete alone, no ruling to explain, nothing graphic, nothing that speaks of women or of a people as a warning out of context. Move ids in or out here, then run scripts/hadith/daily-list.js.",
+ "note": "Picked by Hassan from the card candidates (scripts/hadith/daily-card-draft.json), reading each as a card in the app languages, 2026-12-16: complete alone, no ruling to explain, nothing graphic, nothing that speaks of women or of a people as a warning out of context. Move ids in or out here, then run scripts/hadith/daily-list.ts.",
  "reviewed": true,
  "picks": [
   "3272",

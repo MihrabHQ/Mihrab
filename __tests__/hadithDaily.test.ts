@@ -114,7 +114,7 @@ describe('on the Hadith tab', () => {
 
 describe('the hadith of the day is picked from the card candidates', () => {
   const { DAILY_IDS } = require('../src/hadith/daily') as typeof import('../src/hadith/daily');
-  const { candidates, INCLUDE, EXCLUDE } = require('../scripts/hadith/daily-list.js') as {
+  const { candidates, INCLUDE, EXCLUDE } = require('../scripts/hadith/daily-list.ts') as {
     candidates: (ids: string[], en: unknown, tree: unknown, longest?: number) => Array<{ id: string }>;
     INCLUDE: string[];
     EXCLUDE: string[];

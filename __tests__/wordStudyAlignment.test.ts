@@ -10,7 +10,7 @@
  * the sample lines by the layout's counts alone.
  *
  * Fixtures: __tests__/fixtures/wordStudy, made by
- * scripts/word-study/make-fixtures.js from the pinned files; verbatim
+ * scripts/word-study/make-fixtures.ts from the pinned files; verbatim
  * excerpts, with the corpus's notice beside them.
  */
 import fs from 'fs';

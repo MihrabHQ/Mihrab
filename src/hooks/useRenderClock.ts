@@ -10,7 +10,7 @@
  *
  * A hook's result is something the compiler does not keep, so the time is
  * taken here and handed on: `dayKey(new Date(clock))`, `khatmahDay(plan,
- * clock)`. `tools/compiler-impure.js` finds a component that reads the
+ * clock)`. `tools/compiler-impure.ts` finds a component that reads the
  * clock any other way, and `__tests__/reactCompilerScope.test.ts` fails on
  * one.
  *

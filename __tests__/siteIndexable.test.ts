@@ -283,7 +283,7 @@ describe('the Swedish page answers Swedish questions', () => {
  * audiences searching in their own language could not find it: Google
  * classifies a page by its language, so "Gebetszeiten" and "namaz
  * vakitleri" are not queries an English page wins. Eleven of the pages are
- * rendered by scripts/build-site.js from one template; English and Swedish
+ * rendered by scripts/build-site.ts from one template; English and Swedish
  * are hand-written and only patched between markers. What every page must
  * agree about is generated into all thirteen.
  */
@@ -454,7 +454,7 @@ describe('every language the app speaks has a page', () => {
   it('is what the generator would write right now', () => {
     // The check the release cut runs: a page edited by hand, or a string
     // changed without rebuilding, fails here rather than shipping.
-    execFileSync('node', [path.join(ROOT, 'scripts', 'build-site.js'), '--check'], {
+    execFileSync('node', [path.join(ROOT, 'scripts', 'build-site.ts'), '--check'], {
       cwd: ROOT,
     });
   });

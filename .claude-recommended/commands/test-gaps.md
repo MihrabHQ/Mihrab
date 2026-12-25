@@ -1,12 +1,12 @@
 ---
 description: List source files under src/ that have no corresponding test under __tests__/. Keeps coverage gaps visible.
-allowed-tools: Bash(node scripts/test-gaps.js)
+allowed-tools: Bash(node scripts/test-gaps.ts)
 ---
 
 Find source files without tests:
 
 ```bash
-node scripts/test-gaps.js
+node scripts/test-gaps.ts
 ```
 
 The script lists `src/**/*.{ts,tsx}` files where:

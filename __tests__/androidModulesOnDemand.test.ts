@@ -21,7 +21,7 @@ const listed = [...pkg.matchAll(/^\s+"(\w+)" to (\w+)::class\.java,$/gm)].map(m 
 
 /** Every Kotlin class that implements a contract: [the name it answers to, the class]. */
 const modules = fs
-  .readdirSync(dir)
+  .readdirSync(dir, { recursive: true, encoding: 'utf8' })
   .filter(f => f.endsWith('.kt'))
   .flatMap(f => {
     const text = read(f);

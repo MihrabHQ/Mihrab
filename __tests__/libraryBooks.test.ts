@@ -1,6 +1,6 @@
 /**
  * The Library: whole books beside the hadith (`src/hadith/libraryShelf.ts`,
- * `scripts/library/build-library.js`, docs/hadith-policy.md §6).
+ * `scripts/library/build-library.ts`, docs/hadith-policy.md §6).
  *
  * What must hold: a book is its author's text, whole — the builder stops
  * on markup it does not know and never writes a chapter with a piece
@@ -17,8 +17,8 @@ import { blockKind } from '../src/screens/hadith/LibraryBookScreen';
 
 const REPO = path.join(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf8');
-const builder = require('../scripts/library/build-library.js');
-const pdfBuilder = require('../scripts/library/build-pdf-books.js');
+const builder = require('../scripts/library/build-library.ts');
+const pdfBuilder = require('../scripts/library/build-pdf-books.ts');
 
 describe('the builder', () => {
   const { blocksOf, linksOf, packOf, MAQAMAT, HALVES } = builder;
@@ -110,7 +110,7 @@ describe('the builder', () => {
   });
 
   it('adds its own entries to the manifest and nothing else, and publishes nothing', () => {
-    const src = read('scripts/library/build-library.js');
+    const src = read('scripts/library/build-library.ts');
     expect(src).toContain("if (JSON.stringify({ ...manifest, library: undefined }) !== others) throw new Error('the manifest changed outside `library`: nothing written');");
     expect(src).not.toContain('gh release');
   });
@@ -507,7 +507,7 @@ describe('a matn with no chapter headings, bound with another work', () => {
     for (const kept of ['من الدين نور', 'كان ن والقلم', 'المؤمنين، نور']) expect(kept.replace(debris, ' ')).toBe(kept);
   });
 
-  describe('words a transcription broke, joined (mends.js)', () => {
+  describe('words a transcription broke, joined (mends.ts)', () => {
     const { mend, MENDS } = builder;
     const pack = (b: unknown[]) => ({ id: 'test', chapters: [{ t: 'باب', b }] });
 
@@ -619,7 +619,7 @@ describe('a matn with no chapter headings, bound with another work', () => {
       expect(policy).toContain('**Or where its publisher gives leave to pass it on.**');
       expect(policy).not.toContain('None is included yet.');
       expect(policy).toContain('**We pass books on; we do not vouch for them.**');
-      expect(policy).toContain('`scripts/library/mends.js`');
+      expect(policy).toContain('`scripts/library/mends.ts`');
       expect(read('src/hadith/libraryShelf.ts')).toContain("b.lang === 'ar' || reads.some(l => sameLanguage(l, b.lang))");
     });
 

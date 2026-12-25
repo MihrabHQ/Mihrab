@@ -1,10 +1,10 @@
 # The hadith of the day — for review
 
-Written by `scripts/hadith/daily-list.js`; do not edit. To change what is
+Written by `scripts/hadith/daily-list.ts`; do not edit. To change what is
 shown, move ids in or out of `scripts/hadith/daily-picks.json` and run the
 script. HadeethEnc's English titles, as of 2026-11-25.
 
-280 candidates by the rule (daily-card-candidates.js has it);
+280 candidates by the rule (daily-card-candidates.ts has it);
 267 picked, 13 not. ¹ Its explanation does not fit a
 card, so its card is offered without it (D42).
 

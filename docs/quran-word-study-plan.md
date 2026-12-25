@@ -290,7 +290,7 @@ NOTICE.txt         manifest.json
   repository and the pinned commit.
 - `manifest.json`: `{ v: 1, commit, files: [{ name, bytes, sha256 }] }`.
 - Add the tag to `MIRROR_TAGS` in `src/config/mirrors.ts` (`qac:
-  'data-qac-v1'`) and the build to `scripts/mirror/build-mirror.js`, which
+  'data-qac-v1'`) and the build to `scripts/mirror/build-mirror.ts`, which
   fetches from the pinned commit and verifies before writing.
 - Publish it exactly so (and write the same lines into the mirror
   script's header):
@@ -298,7 +298,7 @@ NOTICE.txt         manifest.json
   ```sh
   gh release create data-qac-v1 -R MihrabHQ/Mihrab --latest=false \
     --title "Data mirror: data-qac-v1" \
-    --notes "Mirror of open data the app downloads (built by scripts/mirror/build-mirror.js). The app reads these first and falls back to the original host. Not an app release."
+    --notes "Mirror of open data the app downloads (built by scripts/mirror/build-mirror.ts). The app reads these first and falls back to the original host. Not an app release."
   gh release upload data-qac-v1 -R MihrabHQ/Mihrab /tmp/mihrab-mirror/data-qac-v1/*
   ```
 
@@ -752,7 +752,7 @@ use on its own; stop after any of them and the app is whole.
   character sets; known pairs (`smw` → سمو, `rHm` → رحم, `Amn` → أمن,
   `{som` → ٱسْم); a malformed line or an unknown tag is an error, not a
   guess.
-- **T3 — Mirror.** `build-mirror.js`, `MIRROR_TAGS`, `NOTICE.txt`,
+- **T3 — Mirror.** `build-mirror.ts`, `MIRROR_TAGS`, `NOTICE.txt`,
   `manifest.json`; build the release directory, check the hashes, then
   create the release `data-qac-v1` **with `--latest=false`** and upload
   the six assets, exactly as §3.1 writes it (the maintainer asked for the
@@ -763,7 +763,7 @@ use on its own; stop after any of them and the app is whole.
   the manager, the Downloads screen row, delete, resume, the index build,
   `useWordStudy`. Tests: accept/reject by hash, resume,
   mirror-then-original, rebuild on a version bump; and a script
-  (`scripts/word-study/check-index.js`) that builds the index from the
+  (`scripts/word-study/check-index.ts`) that builds the index from the
   real files and prints the totals of §2 (77,429 words, 1,642 roots,
   488 two-stem words, 7,373 graphs over 2,436 āyahs, 34,879 of 34,880
   word nodes explained by the segment rule, root رحم 339 places in 62

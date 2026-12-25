@@ -1,0 +1,18 @@
+{
+  // The scripts run under Node's own type stripping, which only erases types: no enums, no
+  // namespaces, and a type import says `import type`. (scripts/release has the same, stricter.)
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2024",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "noEmit": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["**/*.ts", "../tools/**/*.ts", "../desktop/scripts/**/*.ts"],
+  "exclude": ["release", "../tools/hijri-calendars", "../tools/api-health"]
+}

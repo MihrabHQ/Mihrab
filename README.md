@@ -107,7 +107,7 @@ Prayer times computed with **[mihrab-methods](https://github.com/MihrabHQ/mihrab
 
 </details>
 
-<sub>Last checked 22 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.js</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
+<sub>Last checked 22 December 2026. Generated from mihrab-methods’ <code>certification.json</code> by <code>scripts/build-copy.ts</code>. Mihrab is independent and not affiliated with any of these authorities.</sub>
 <!-- accuracy:end -->
 
 ---
@@ -200,7 +200,7 @@ sudo pacman -Syu mihrab
 
 ## Build
 
-You need Node 22.11 or later; for Android, the Android SDK (compile SDK 37, NDK 27.1) and a JDK; for iOS and the Mac, Xcode on a Mac.
+You need Node 22.18 or later; for Android, the Android SDK (compile SDK 37, NDK 27.1) and a JDK; for iOS and the Mac, Xcode on a Mac.
 
 ```sh
 npm install
@@ -249,7 +249,7 @@ npm run dist:linux   # or dist:win
 ```sh
 cd desktop
 npx rspack build --mode production --env web
-node scripts/build-web.js
+node scripts/build-web.ts
 ```
 
 It is published from [MihrabHQ.github.io](https://github.com/MihrabHQ/MihrabHQ.github.io).
@@ -336,7 +336,7 @@ Religious content is sourced and attributed (also listed in-app under Settings �
 Everything the app downloads from those sources — the tafsir, the
 translations that are not bundled, the word meanings, the riwāyāt, the
 IndoPak text and font — is also **mirrored in this repository's releases**,
-byte for byte as the source answered. `scripts/mirror/build-mirror.js`
+byte for byte as the source answered. `scripts/mirror/build-mirror.ts`
 builds them; the `data-…` tags hold them, a release per text edition
 (a release takes at most 1,000 assets, and twenty-five tafsir editions at
 114 surahs each is 2,850).

@@ -38,7 +38,7 @@ export type CardBase = Omit<CardContent, 'credits'> & {
 };
 
 
-/** Picks whose explanation is too long for a card (scripts/hadith/daily-list.js, D42). */
+/** Picks whose explanation is too long for a card (scripts/hadith/daily-list.ts, D42). */
 const NO_EXPLANATION: ReadonlySet<string> = new Set(HADITH_DAILY.noExplanation ?? []);
 
 export async function loadCardBase(

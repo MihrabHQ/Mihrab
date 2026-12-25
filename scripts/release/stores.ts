@@ -3,7 +3,7 @@
  * Store. Until 2026-12 the release ended with "Still yours to do": upload
  * the bundle in the Play Console, and press Submit in App Store Connect
  * once the build had processed. Both are API calls the repo already had
- * (scripts/play-release.js, appstore-metadata, scripts/appstore-submit.py);
+ * (scripts/play-release.ts, appstore-metadata, scripts/appstore-submit.py);
  * this runs them as part of the cut.
  *
  *   G1  BEFORE anything is public: Play is handed the bundle and asked
@@ -48,7 +48,7 @@ export interface Stores {
 
 const OK: ExecResult = { code: 0, stdout: '', stderr: '' };
 const lastLine = (res: ExecResult) => (res.stderr.trim() || res.stdout.trim()).split('\n').pop() ?? '';
-const playScript = (ctx: Ctx) => `${ctx.root}/scripts/play-release.js`;
+const playScript = (ctx: Ctx) => `${ctx.root}/scripts/play-release.ts`;
 
 // ── G1 ────────────────────────────────────────────────────────────────
 // Play says no for reasons nothing on this Mac can see: a versionCode it
@@ -84,7 +84,7 @@ async function play(ctx: Ctx, rel: Release): Promise<PlayState> {
     OK,
   );
   if (res.code !== 0) {
-    r.warn('G2', `Play did not take the release: ${lastLine(res)} — retry with: node scripts/play-release.js publish`);
+    r.warn('G2', `Play did not take the release: ${lastLine(res)} — retry with: node scripts/play-release.ts publish`);
     return 'failed';
   }
   r.ok('G2', `${rel.version} (${rel.code}) is with Google for review, and on the internal track`);

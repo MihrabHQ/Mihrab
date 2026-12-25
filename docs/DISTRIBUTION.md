@@ -149,10 +149,10 @@ release now does both (`scripts/release/stores.ts`).
 
 - **Before anything is public (G1).** Once the bundle is built, Play is
   handed it and asked whether it would take it:
-  `play-release.js publish --dry-run`, an edit that is validated and
+  `play-release.ts publish --dry-run`, an edit that is validated and
   deleted. A refusal is a stop, and a `--dry-run` of the release asks too.
 - **Play (G2).** After the release is out and verified,
-  `play-release.js publish`: the bundle to the production track with the
+  `play-release.ts publish`: the bundle to the production track with the
   release notes of its versionCode, and to the internal track, sent for
   review.
 - **The last release still waiting for review (G3, first).** App Store
@@ -378,7 +378,7 @@ warns and the schedules are the only way in, as before.
 The installers are attached only while the repository variable
 `DESKTOP_RELEASE` is `true` (Settings → Secrets and variables → Actions →
 Variables). `desktop/package.json` and its lockfile are stamped by
-`sync-version.js` with everything else and go into the release commit — a
+`sync-version.ts` with everything else and go into the release commit — a
 tag with the previous desktop version would build installers the Store
 refuses, since a package must be newer than the last. `verify-release.sh`
 checks the installers, the repositories and the web (V13); until each has
@@ -408,11 +408,11 @@ For known build pitfalls — Kotlin 2.2 SAM regressions, RemoteViews allowed-vie
 
 ## 3. Google Play
 
-After `release.sh` has built the bundle, `node scripts/play-release.js publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
+After `release.sh` has built the bundle, `node scripts/play-release.ts publish` uploads it and puts it on the production track with the release notes of its versionCode (`--dry-run` validates and changes nothing; `--fraction 0.2` for a staged rollout; `status` says what each track holds). It is a step of its own, after the release, and not yet one of the release tool's. The Console (below) still works.
 
 ### Internal testing (unreleased builds from Play)
 
-`node scripts/play-release.js internal` builds the working tree as a Play bundle and puts it on the internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). `--dry-run` builds, uploads and validates, and changes nothing. The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
+`node scripts/play-release.ts internal` builds the working tree as a Play bundle and puts it on the internal testing track: no review, there within minutes, for the addresses on the track's tester list (Console › Internal testing › Testers; opt in once at <https://play.google.com/apps/internaltest/4701249046448341819>). `--dry-run` builds, uploads and validates, and changes nothing. The service account needs "Release apps to testing tracks" on the app as well as the production permission (granted 2026-12-11; without it `edits.validate` answers 403).
 
 - **The build number is its own.** `build.gradle`'s `versionCode` is the shipped release's (the site and the F-Droid recipe are stamped from it, and `siteVersion.test.ts` holds them to it), so an internal build is given one on the command line (`-PinternalBuildNumber=N`). The script picks N: the first after the shipped code, after every code in `android/play-internal-codes.txt` and after every code Play holds. It writes N into that file. **Commit the file.**
 - **The release steps over those numbers.** Play never takes a code twice, and says so only at the upload, which is after the tag. `release.sh` (and `scripts/release/common.ts` `nextCode`) take the first code after `build.gradle`'s and after every one in the file: 2.43.0 (306), then internal 307, makes the next release 308.
@@ -767,7 +767,7 @@ By hand, after Xcode Cloud finishes the **Release** workflow:
 The app sends nothing by itself. When it crashes it writes a report on the device, and the next launch offers to email it to `mihrab@elghamri.se` from the person's own mail app (`ARCHITECTURE.md` §6, "Crash reports"). A report from a release build has a stack made of positions in the Hermes bundle, and native frames outside `com.prayer_times` carry names R8 shortened.
 
 - **At release:** `scripts/release.sh` runs `scripts/keep-release-maps.sh` after the Android builds. It copies each flavor's bundle source map and R8 `mapping.txt`, gzipped, to `release-maps/<versionName>-<versionCode>/` (about 30 MB a release, not in git). They are overwritten in `android/app/build` by the next build, so a release whose maps were not kept cannot have its reports read: keep the folder, and back it up with the keystore.
-- **Reading one:** save the email's text and run `node scripts/symbolicate-crash.js report.txt` (or `pbpaste | node scripts/symbolicate-crash.js -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
+- **Reading one:** save the email's text and run `node scripts/symbolicate-crash.ts report.txt` (or `pbpaste | node scripts/symbolicate-crash.ts -`). It finds the build from the report's `App:` line, prints the JavaScript stack as files and lines, and passes a native trace through `retrace` where the Android command-line tools are installed.
 - **iOS:** the bundle is built by Xcode Cloud and its map is not kept here; a report still names the functions, the screen and what led up to the crash. Native iOS crashes arrive through Xcode's Organizer, not through this.
 
 ## Recitation listening — what the stores are told

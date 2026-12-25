@@ -243,7 +243,7 @@ export async function verify(ctx: Ctx, tag: string, opts: { self?: string } = {}
   // three versions because nothing looked at either.
   const site = fs.readText(`${ctx.root}/docs/index.html`);
   if (has(site, `Version ${version} (`) && has(site, `Mihrab ${version} (`)) ok('V9', `docs/index.html names ${version}`);
-  else fail('V9', `docs/index.html does not name ${version} — run: node scripts/sync-version.js`);
+  else fail('V9', `docs/index.html does not name ${version} — run: node scripts/sync-version.ts`);
   const bust = `${SITE_URL}?bust=${Math.floor(ctx.io.clock.now() / 1000)}`;
   const liveRes = await ctx.io.http.request({ method: 'GET', url: bust, timeoutMs: 20_000 });
   const live = liveRes.status >= 200 && liveRes.status < 300 ? liveRes.text : '';

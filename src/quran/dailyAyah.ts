@@ -8,7 +8,7 @@
  * `daily-list.json`: ayat a person chose because each reads correctly on
  * its own, with the ayat that complete its meaning (its UNIT), and reads
  * well to someone who is not Muslim. The list is written by
- * `scripts/quran/daily-list.js` from `scripts/quran/daily-picks.json`, and
+ * `scripts/quran/daily-list.ts` from `scripts/quran/daily-picks.json`, and
  * only that file decides.
  *
  * ── THE SAME DAY FOR EVERYONE ─────────────────────────────────────────

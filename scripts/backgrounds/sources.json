@@ -1,5 +1,5 @@
 {
- "note": "Background candidates and Hassan's decisions (docs/daily-cards-plan.md §2). gather.js appends candidates with keep: null; only Hassan sets keep, tier, category and focus (through the contact sheet, build.js --apply). Never fetched by the app.",
+ "note": "Background candidates and Hassan's decisions (docs/daily-cards-plan.md §2). gather.ts appends candidates with keep: null; only Hassan sets keep, tier, category and focus (through the contact sheet, build.ts --apply). Never fetched by the app.",
  "items": [
   {
    "id": "c-73619296",

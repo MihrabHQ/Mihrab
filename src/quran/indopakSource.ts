@@ -10,7 +10,7 @@
  * every byte that arrives is checked against the SHA-256 recorded here
  * before it is read. Changing the edition means changing this file —
  * after `tools/indopak/check.ts` has passed on the new commit and the
- * mirror release has been rebuilt from it (`scripts/mirror/build-mirror.js`
+ * mirror release has been rebuilt from it (`scripts/mirror/build-mirror.ts`
  * reads `INDOPAK_COMMIT` from this file, so the two cannot disagree).
  *
  * ── MIRROR FIRST ──────────────────────────────────────────────────────

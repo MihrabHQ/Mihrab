@@ -67,7 +67,7 @@ jobs:
 
       # Two stricter checks, counted by folder: they only go down.
       - name: Stricter checks
-        run: node scripts/ci/strict.js
+        run: node scripts/ci/strict.ts
 
       # The generators and checks written in Python (pyproject.toml).
       - name: Python
@@ -114,7 +114,7 @@ jobs:
   # multiples of 24 hours looks right there and is a day off in most of the
   # places Mihrab is used. Three khatmah dates were (2026-09-29,
   # __tests__/khatmahClockChange.test.ts). So the tests that have to do with
-  # dates (scripts/ci/date-tests.js) run where the clocks do move as well;
+  # dates (scripts/ci/date-tests.ts) run where the clocks do move as well;
   # all of them do every night (nightly.yml).
   jest-clocks:
     name: jest, Stockholm ${{ matrix.shard }}/2
@@ -140,12 +140,12 @@ jobs:
 
       - name: Jest, the tests a clock can change
         run: |
-          node scripts/ci/date-tests.js > "$RUNNER_TEMP/dates.txt"
+          node scripts/ci/date-tests.ts > "$RUNNER_TEMP/dates.txt"
           test "$(wc -l < "$RUNNER_TEMP/dates.txt")" -gt 100
           xargs npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/2 --runTestsByPath < "$RUNNER_TEMP/dates.txt"
 
   # The render tests again, compiled and as written, held to the same
-  # output (tools/compiler-differential.js; jest/differential.js). The
+  # output (tools/compiler-differential.ts; jest/differential.js). The
   # answer depends on the files in the key and on nothing else, so a set of
   # files that passed once is not run again.
   compiled:
@@ -162,7 +162,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .compiled-passed
-          key: compiled-${{ hashFiles('src/**', 'App.tsx', 'assets/**/*.json', 'data/hijri/**', '__tests__/**', 'jest/**', 'jest.config.js', 'jest.setup.js', 'babel.*.js', 'patches/**', 'package-lock.json', 'tools/compiler-differential.js', '.github/workflows/ci.yml') }}
+          key: compiled-${{ hashFiles('src/**', 'App.tsx', 'assets/**/*.json', 'data/hijri/**', '__tests__/**', 'jest/**', 'jest.config.js', 'jest.setup.js', 'babel.*.js', 'patches/**', 'package-lock.json', 'tools/compiler-differential.ts', '.github/workflows/ci.yml') }}
 
       - name: Set up Node
         if: steps.passed.outputs.cache-hit != 'true'
@@ -177,7 +177,7 @@ jobs:
 
       - name: Compiled draws what the code as written draws
         if: steps.passed.outputs.cache-hit != 'true'
-        run: node tools/compiler-differential.js
+        run: node tools/compiler-differential.ts
 
       - name: It has now
         run: git rev-parse HEAD > .compiled-passed
@@ -201,7 +201,7 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit
 
-      - run: node scripts/ci/budgets.js bundle
+      - run: node scripts/ci/budgets.ts bundle
 
   # The widget contract (docs/rewrite-plan.md, Phase 1): the readers the
   # widgets and Live Activities compile, run over the golden fixtures the

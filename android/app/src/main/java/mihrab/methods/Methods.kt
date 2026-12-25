@@ -1,4 +1,4 @@
-// A copy of mihrab-methods' ports/kotlin/src/Methods.kt, made by scripts/sync-methods.js. Never edit it here.
+// A copy of mihrab-methods' ports/kotlin/src/Methods.kt, made by scripts/sync-methods.ts. Never edit it here.
 // The methods: Sweden and Diyanet (the Congress method), Morocco, Algeria,
 // Indonesia, Türkiye Takvimi, Kazakhstan, Egypt, Brunei, Qatar, Kuwait, Jordan, Tatarstan, Russia's Central Muftiate, Albania, Bulgaria, Pakistan's Jamia Banuri Town, the United Arab Emirates, Iran's Institute of Geophysics, the United Kingdom's Wifaqul Ulama and Tunisia's Institut National de la Météorologie. A port of src/methods/*.ts — the TypeScript is the reference,
 // docs/methods.md says what each does, and the vector check holds this to it.

@@ -13,8 +13,8 @@
  * topics (virtues, character, remembrance, the heart, the Prophet ﷺ, the
  * hereafter — never punishments, family law, battles or the grave) that fit
  * a card in every app language, and a reader picks from those the ones
- * complete on their own (`scripts/hadith/daily-card-candidates.js`, then
- * `scripts/hadith/daily-list.js`; the list for review is
+ * complete on their own (`scripts/hadith/daily-card-candidates.ts`, then
+ * `scripts/hadith/daily-list.ts`; the list for review is
  * docs/hadith/daily-review.md). One that is "Agreed upon" opens in that
  * list; one that is not opens alone (`dailyHadithList`).
  *
@@ -38,7 +38,7 @@
  * of a cycle stays where the shuffle put it, so the next cycle can know it
  * without working out the one before that.
  *
- * When the list is rebuilt (`scripts/hadith/daily-list.js`) its length
+ * When the list is rebuilt (`scripts/hadith/daily-list.ts`) its length
  * changes and so do the cycles: tomorrow's hadith is another than it
  * would have been. Nothing depends on yesterday's.
  */
@@ -51,7 +51,7 @@ export { cycleOrder, dailyIndex, dayNumber, seeded } from '../daily/cycle';
 
 /** The hadith of the day's list (HadeethEnc ids), in HadeethEnc's order. */
 export const DAILY_IDS: readonly string[] = DAILY.ids;
-/** Each one's subject area (`scripts/hadith/daily-list.js`): two days running are kept apart by it. */
+/** Each one's subject area (`scripts/hadith/daily-list.ts`): two days running are kept apart by it. */
 export const DAILY_AREAS: readonly string[] = DAILY.areas;
 
 /** The entry id (`h:<HadeethEnc id>`) of the hadith of this calendar day, or null where the list is empty. */

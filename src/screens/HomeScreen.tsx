@@ -207,7 +207,7 @@ const noFullScreenChange = () => {};
 export function HomeScreen() {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — bootMark() (reported)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The system's text size, from a subscription (hooks/useFontScale.ts).
   const fontScale = useFontScale();

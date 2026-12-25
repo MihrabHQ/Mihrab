@@ -7,7 +7,7 @@ name: Bot merge
 #     of the correction lists and places under src/providers/data/ (what
 #     phones already download by themselves) — not a test's expected times.
 #   - "Accuracy figures" when nothing the figures claim got worse
-#     (scripts/copy/figures-guard.js, run here again on main's copy of the
+#     (scripts/copy/figures-guard.ts, run here again on main's copy of the
 #     script against the branch: every authority still certified, no time
 #     off, no authority, place, check or dated span lost, only generated
 #     files touched). Anything else it finds waits.
@@ -102,7 +102,7 @@ jobs:
             git show "$base:data/methods/certification.json" > "$RUNNER_TEMP/before.json"
             git show FETCH_HEAD:data/methods/certification.json > "$RUNNER_TEMP/after.json"
             git diff --name-only "$base" FETCH_HEAD > "$RUNNER_TEMP/changed.txt"
-            if ! node scripts/copy/figures-guard.js "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json" "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/held.txt"; then
+            if ! node scripts/copy/figures-guard.ts "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json" "$RUNNER_TEMP/changed.txt" > "$RUNNER_TEMP/held.txt"; then
               { echo 'Figures that claim something new: left for a person.'; cat "$RUNNER_TEMP/held.txt"; } | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

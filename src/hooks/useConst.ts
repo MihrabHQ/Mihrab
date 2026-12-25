@@ -5,7 +5,7 @@
  * In place of `useRef(new Animated.Value(0)).current`, which the app used
  * everywhere and which has two costs: the value is built again on every
  * render and thrown away, and reading `.current` while rendering keeps the
- * React Compiler out of the whole component (tools/compiler-report.js).
+ * React Compiler out of the whole component (tools/compiler-report.ts).
  * State that is never set is the same thing without either.
  */
 import { useState } from 'react';

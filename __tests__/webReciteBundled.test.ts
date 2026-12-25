@@ -1,6 +1,6 @@
 /**
  * Mihrab Web carries the recitation model instead of offering a download
- * (desktop/scripts/build-web.js): the same files the app pins, from the same
+ * (desktop/scripts/build-web.ts): the same files the app pins, from the same
  * release, laid out where the app keeps them with the marker a passed
  * download writes — so listening starts in a browser with nothing to fetch.
  */
@@ -27,7 +27,7 @@ jest.mock('react-native-blob-util', () => ({
   },
 }));
 
-const { recitePins, reciteModel } = require('../desktop/scripts/build-web.js') as {
+const { recitePins, reciteModel } = require('../desktop/scripts/build-web.ts') as {
   recitePins: () => { version: number; tag: string; files: Array<{ name: string; bytes: number; sha256: string }> };
   reciteModel: (dest: string) => Promise<unknown>;
 };

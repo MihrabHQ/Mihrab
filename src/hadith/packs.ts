@@ -9,7 +9,7 @@
  * Settings → Downloads lists them and deletes them (`HadithDownloadsSection`).
  *
  * IN MIHRAB WEB NOTHING IS DOWNLOADED. The site carries the packs, laid
- * out under its `files/` as this folder is (`desktop/scripts/build-web.js`),
+ * out under its `files/` as this folder is (`desktop/scripts/build-web.ts`),
  * and the web app's file layer answers from them as a disk would
  * (`desktop/web/webapp/bridge.js`) — so the browser takes the same path as
  * a phone: the packs are found where they are kept, and every one the site

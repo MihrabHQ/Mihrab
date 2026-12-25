@@ -32,7 +32,7 @@ One feature in five parts. Each part ships on its own:
 | Piece | Where | State |
 |---|---|---|
 | Verse of the day | `src/quran/search.ts` `verseOfTheDayRef`, `useVerseOfTheDay.ts` | **Random over all 6,236 ayat** (date-seeded hash). It can open someone's day on a ruling or half a sentence. This is what gets replaced. |
-| Hadith of the day | `src/hadith/daily.ts`, `daily-list.json`, `scripts/hadith/daily-list.js`, `daily-picks.json`, `docs/hadith/daily-review.md` | Rule-drawn candidates, then human picks; 104 picks in 9 areas; a date-seeded **cycle shuffle** that keeps two days running in different areas. `reviewed: false`. **The model to copy.** |
+| Hadith of the day | `src/hadith/daily.ts`, `daily-list.json`, `scripts/hadith/daily-list.ts`, `daily-picks.json`, `docs/hadith/daily-review.md` | Rule-drawn candidates, then human picks; 104 picks in 9 areas; a date-seeded **cycle shuffle** that keeps two days running in different areas. `reviewed: false`. **The model to copy.** |
 | Share cards | `src/quran/mushaf/ShareAyahModal.tsx`, `src/screens/hadith/ShareHadithModal.tsx` | A fixed dark card, `react-native-view-shot` → `react-native-share`. |
 | Tafsir | `src/quran/tafsir.ts`, `textSources.ts` | ~25 editions from the Quran.com corpus and Tanzil, mirrored on Mihrab's GitHub. **Al-Mukhtasar is in the app and mirrored for ar, en, fr, es, id, bn, ru, tr, zh and hi** (`tafsir.ts`; `data-tafsir-<id>` releases with all 114 surahs, checked 2026-12-15). **No short tafsir for de, sv or ur.** |
 | Downloads | `src/config/mirrors.ts`, the download manager | GitHub Release assets first, the original host as backup. |
@@ -123,10 +123,10 @@ the default.
 
 The hadith pipeline, again:
 
-1. `scripts/quran/daily-candidates.js`: a mechanical filter that drops
+1. `scripts/quran/daily-candidates.ts`: a mechanical filter that drops
    ayat over the length cap and in ruled-out ranges, and the
    *muqaṭṭaʿāt*. It narrows the 6,236 down to a few thousand candidates.
-2. `scripts/quran/tafsir-units.js` reads every edition's groups for every
+2. `scripts/quran/tafsir-units.ts` reads every edition's groups for every
    candidate from the mirror (§0), and records each group and its source.
 3. **First pass (a draft for a person, never a decision):** for each
    candidate, in/out, a one-line reason against §1.2, a proposed area
@@ -139,7 +139,7 @@ The hadith pipeline, again:
      from the anchor alone;
    - optional `scene`: a background category for this ayah, overriding
      the area's pairing (6:97, the stars → night sky).
-5. `scripts/quran/daily-list.js` writes `src/quran/daily-list.json` and
+5. `scripts/quran/daily-list.ts` writes `src/quran/daily-list.json` and
    `docs/quran/daily-review.md`.
 
 **The review document is built to test the bar, not just to list picks.**
@@ -339,7 +339,7 @@ suit the cards: calm ones, moving ones, and Islamic-inspired ones.
   them, at WebP quality 90. The portrait is composed so that its 4:5 and
   1:1 centre crops still hold the subject, and the middle, where the words
   go, is the quiet part of the picture.
-- `node scripts/backgrounds/build.js --own` lists them in `sources.json`
+- `node scripts/backgrounds/build.ts --own` lists them in `sources.json`
   as undecided; like every other picture, one is built only when `keep` is
   set. The first 21 were kept as Standard on Hassan's instruction to add
   them, and are his to drop on the review sheet.
@@ -1213,8 +1213,8 @@ entry.
 **Files:**
 - `src/daily/cycle.ts`, extracted from `src/hadith/daily.ts`; the hadith's
   tests stay where they are and stay green untouched.
-- `scripts/quran/daily-candidates.js`, `tafsir-units.js`,
-  `daily-list.js`, `daily-picks.json`.
+- `scripts/quran/daily-candidates.ts`, `tafsir-units.ts`,
+  `daily-list.ts`, `daily-picks.json`.
 - `src/quran/daily-list.json`, `src/quran/dailyAyah.ts`
   (`verseOfTheDayRef`, `dailyAyahUnit`, and `unitInRiwayah`: the §1.7
   mapping, built on `riwayahAyahOf` / `meaningSpan` from
@@ -1234,7 +1234,7 @@ entry.
 
 ### B — Backgrounds
 **Files:**
-- `scripts/backgrounds/sources.json`, `build.js` (crops, thumbnails,
+- `scripts/backgrounds/sources.json`, `build.ts` (crops, thumbnails,
   `lum`/`busy`, manifest, contact sheet);
 - `assets/backgrounds/`;
 - `src/daily/pairing.ts`;
@@ -1460,11 +1460,11 @@ Where this section and an earlier one differ, this one is the newer.
   then `npm ci` with it unset.
 - **Each step ends with** `unset NODE_ENV; npx tsc --noEmit -p .` and the
   step's own jest file green. Each phase ends with the full jest run,
-  `node scripts/audit-locales.js`, and the F-Droid debug build
+  `node scripts/audit-locales.ts`, and the F-Droid debug build
   (`./android/gradlew -p android assembleFdroidDebug
   -PreactNativeArchitectures=arm64-v8a`).
 - **Strings:** every new key goes into all 13 locales in the same commit
-  (`node scripts/add-locale-key-translated.js`, or `/locale-add`), using
+  (`node scripts/add-locale-key-translated.ts`, or `/locale-add`), using
   the religious-term table of the `locale-translator` agent. Keys live
   under `dailyCard.*`.
 - **Where things are tested (D40, 2026-12-15).** Correctness is tested
@@ -1526,7 +1526,7 @@ loosens a cap without Hassan seeing the change.
 // same join thirteen times would be noise. An edition that groups gives the
 // union of `unit` and its group (never less than either); `groups` carries
 // only the groups that widen the unit, read from the mirror by
-// tafsir-units.js, so the app needs no tafsir file to know them. Over the
+// tafsir-units.ts, so the app needs no tafsir file to know them. Over the
 // cap, that edition is not offered that day (dailyAyahUnit). As built,
 // 2026-12-15.
 
@@ -1564,14 +1564,14 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    next 400 days, recorded **before** the move, equal after.
    `__tests__/hadithDaily.test.ts` and `hadithOfDayOnToday.test.ts` stay
    green untouched.
-2. **Candidates.** `scripts/quran/daily-candidates.js` reads the bundled
+2. **Candidates.** `scripts/quran/daily-candidates.ts` reads the bundled
    Arabic and `en.sahih`, and writes `scripts/quran/daily-candidates.json`:
    every ayah under the word caps, not a *muqaṭṭaʿāt* ayah, and not in the
    ruled-out list `scripts/quran/daily-excluded.json`. That list holds
    ranges with a reason each (rulings, fighting, named groups, specific
    events), is drafted by the run, and is in the review for Hassan to
    correct.
-3. **Units.** `scripts/quran/tafsir-units.js` downloads each tafsir
+3. **Units.** `scripts/quran/tafsir-units.ts` downloads each tafsir
    edition's 114 surah files from the mirror (`data-tafsir-<id>`) into
    `scripts/quran/.cache/` (gitignored), finds each candidate's group
    (consecutive identical texts), and writes
@@ -1579,14 +1579,14 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    naming note shared by its first ayat (Muyassar, §0) is detected by the
    note's heading and not treated as a group.
 4. **First pass.** The run writes `scripts/quran/daily-draft.json`
-   (from `daily-draft.src.js`, through `daily-draft.js`, which checks every
+   (from `daily-draft.src.ts`, through `daily-draft.ts`, which checks every
    reference against the text): **173** proposed picks as built, fewer
    than the 250 aimed for, because weak proposals were left out rather
    than padded, each with an area, a one-line reason against
    §1.2, the proposed unit for the ayah-by-ayah editions with the tafsir
    words that justify it, and an optional scene. It over-proposes on
    purpose, so that about 120 survive.
-5. **Review document.** `scripts/quran/daily-list.js --draft` writes
+5. **Review document.** `scripts/quran/daily-list.ts --draft` writes
    `docs/quran/daily-review.md` from the draft (§1.4's shape; the
    translation shown is `en.sahih`, the tafsir is English Al-Mukhtasar,
    with the Arabic Al-Mukhtasar beside it).
@@ -1594,9 +1594,9 @@ type CardChoices = {                 // remembered, additive in QuranPrefs.cardE
    `scripts/quran/daily-picks.json`, or edits them. Nothing else decides.
    **Done 2026-12-16:** Hassan approved all 173 proposals as drafted. The
    picks file holds them (`reviewed: true`, with his sign-off noted), and
-   `daily-list.js` wrote the list; the verse of the day and its
+   `daily-list.ts` wrote the list; the verse of the day and its
    notification now come from it.
-7. **Generate and wire.** `daily-list.js` writes
+7. **Generate and wire.** `daily-list.ts` writes
    `src/quran/daily-list.json`. `src/quran/dailyAyah.ts` gets
    `verseOfTheDayRef` (moved from `search.ts`, which re-exports it, so
    `QuranScreen`, `useVerseOfTheDay` and `notifications/ayahOfDay.ts`
@@ -1625,7 +1625,7 @@ STOP 1. A fallback is not needed: an empty or missing list makes
    app, and the F-Droid build never runs it, because its outputs are
    committed or uploaded). Originals live outside the repo, in
    `~/Mihrab-backgrounds/originals/`.
-2. **Gather.** `scripts/backgrounds/gather.js [category…]` queries the
+2. **Gather.** `scripts/backgrounds/gather.ts [category…]` queries the
    sources of §2.6 for each category and appends candidates to
    `scripts/backgrounds/sources.json` with `keep: null`, saving each
    item's licence evidence. It enforces the licence filter and the size
@@ -1644,11 +1644,11 @@ STOP 1. A fallback is not needed: an empty or missing list makes
    `{{Cc-zero}}` (§2.1): pre-June-2017 Unsplash photos were CC0, but
    whether one predates the change rests on the uploader's word.
    320 candidates, 40 in each category.
-3. **Contact sheet.** `scripts/backgrounds/build.js --sheet` writes
+3. **Contact sheet.** `scripts/backgrounds/build.ts --sheet` writes
    `~/Mihrab-backgrounds/review.html` (outside the repo; it shows the
    previews from disk). Keep/drop, tier, category and a click-to-set focus
    are set on the sheet, which exports `background-decisions.json`;
-   `build.js --apply <file>` writes them into `sources.json`. The sheet
+   `build.ts --apply <file>` writes them into `sources.json`. The sheet
    shows both crops as they would be cut over the preview, the focus
    dot, the measured scrim colour as a swatch, and the licence evidence.
    No sample text: §5 keeps any card readable, so the sheet is for
@@ -1656,7 +1656,7 @@ STOP 1. A fallback is not needed: an empty or missing list makes
 4. **STOP 2.** Hassan sets `keep: true | false`, the category, and
    `tier` (`standard` for one per category, `extended` for 8) on each
    item in `sources.json`. Unmarked items are never built.
-5. **Build.** `scripts/backgrounds/build.js` writes (and also
+5. **Build.** `scripts/backgrounds/build.ts` writes (and also
    `src/daily/backgroundAssets.generated.ts`, the static `require` of
    every thumbnail and Standard photo, since Metro cannot `require` a
    computed path):
@@ -1709,7 +1709,7 @@ Folder `src/daily/card/`. Steps, one commit each:
 
    **Done 2026-12-15: all three pass on API 37, API 29 and iOS 26.4
    (iPhone 17).** The screen is `src/dev/cardSpike/` (dev builds,
-   `mihrab://dev/card-spike`); `node scripts/daily/spike-compare.js
+   `mihrab://dev/card-spike`); `node scripts/daily/spike-compare.ts
    <folder>` reads its captures and prints the numbers. Rerun both after
    any change to fonts, `react-native-view-shot`, `react-native-svg` or
    the Image pipeline.
@@ -1955,10 +1955,10 @@ Folder `src/daily/card/`. Steps, one commit each:
    **Done 2026-12-16** as `createBackgroundStore` (logic, tested on a fake)
    and `backgroundStoreDevice.ts` (react-native-blob-util). Tiers are
    cumulative; deleting Full keeps Extended. Tiers themselves:
-   `scripts/backgrounds/suggest-tiers.js` writes a sheet with the calmest
+   `scripts/backgrounds/suggest-tiers.ts` writes a sheet with the calmest
    photo of each category suggested for Standard and the next seven for
    Extended; Hassan confirms, and its export goes through
-   `build.js --apply`.
+   `build.ts --apply`.
 2. URLs come from `mirrorUrl('data-backgrounds-v1', asset)`. On Mihrab
    Web the same files come from the site (`/backgrounds/…`), copied in by
    the web build for the Extended tier only.
@@ -1978,18 +1978,18 @@ Folder `src/daily/card/`. Steps, one commit each:
    when a translation is republished, which §3 had not provided for: the
    hadith credit line now carries the pack's retrieval date, the version
    the API offered ("Source: HadeethEnc.com · 2026-11-25", `hencVersion`).
-2. Extend `scripts/hadith/daily-list.js`: draw candidates from the whole
+2. Extend `scripts/hadith/daily-list.ts`: draw candidates from the whole
    "Agreed upon" list (`src/hadith/agreed.json`), apply the word caps in
    each app language that has the hadith (the 13 `henc.all.<lang>.json`
    packs from `data-hadith-v1`), then the existing topic rule. Write the
    review document in §1.4's shape, with each exclusion and its cause and
    the languages each candidate exists in.
    **Done 2026-12-15, as a separate script**,
-   `scripts/hadith/daily-card-candidates.js` → `docs/hadith/daily-card-review.md`
-   and `scripts/hadith/daily-card-draft.json`. Changing `daily-list.js`'s
+   `scripts/hadith/daily-card-candidates.ts` → `docs/hadith/daily-card-review.md`
+   and `scripts/hadith/daily-card-draft.json`. Changing `daily-list.ts`'s
    rule now would fail its build on today's picks (72 of them no longer
    fit), so the shipped list stays as it is until STOP 3; then
-   `daily-list.js` takes the caps as its rule. Measured on the
+   `daily-list.ts` takes the caps as its rule. Measured on the
    2026-11-25 packs:
    - 1,243 "Agreed upon"; 234 through the topic rule;
    - **55** fit one card with their explanation in every language that has
@@ -2001,13 +2001,13 @@ Folder `src/daily/card/`. Steps, one commit each:
    day** (§6): now 1,651 in the pool, 522 by topic, 6 duplicates set
    aside, **199 + 81**. The
    review shows each candidate's attribution and whether it is "Agreed
-   upon". After STOP 3, `daily-list.js` takes this pool and these caps as
+   upon". After STOP 3, `daily-list.ts` takes this pool and these caps as
    its rule; `src/hadith/daily.ts` already takes any HadeethEnc id.
 3. **STOP 3.** Hassan edits `scripts/hadith/daily-picks.json`.
    **Done 2026-12-16:** Hassan read the 280 candidates as cards
-   (`scripts/hadith/daily-card-sheet.js`) and kept 267, 68 of them without
+   (`scripts/hadith/daily-card-sheet.ts`) and kept 267, 68 of them without
    their explanation (`noExplanation` in `src/hadith/daily-list.json`; their
-   card has no explanation switch). `daily-list.js` now takes the card
+   card has no explanation switch). `daily-list.ts` now takes the card
    rule's candidates. Today and the Hadith tab show each hadith's own
    attribution, and one that is not "Agreed upon" opens alone.
 4. Hadith areas in `pairing.ts`; the hadith subject in `cardText.ts`;

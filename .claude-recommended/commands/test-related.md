@@ -1,13 +1,13 @@
 ---
 description: Run only the Jest tests related to the given source file. Speeds the inner loop.
 argument-hint: <path/to/source/file.ts>
-allowed-tools: Bash(npx jest:*), Bash(node scripts/test-related.js:*)
+allowed-tools: Bash(npx jest:*), Bash(node scripts/test-related.ts:*)
 ---
 
 Run Jest tests related to `$ARGUMENTS`:
 
 ```bash
-node scripts/test-related.js "$ARGUMENTS"
+node scripts/test-related.ts "$ARGUMENTS"
 ```
 
 The script:

@@ -89,8 +89,8 @@ data/                         Bundled datasets (regional timetables, Hijri overr
 docs/                         The website (index.html + 12 generated languages) and the
                               design docs (data-sources.md, design/, release/, release-log.md)
 release-notes/                The in-app "What's new", one file per versionCode and language
-scripts/                      release.sh + scripts/release/ (the cut), build-site.js,
-                              build-release-notes.js, the audits (.claude/commands wrap them)
+scripts/                      release.sh + scripts/release/ (the cut), build-site.ts,
+                              build-release-notes.ts, the audits (.claude/commands wrap them)
 tools/                        Dataset builders (habous, MARW, hijri-calendars, qiraat)
 .claude/                      Slash commands + subagents (designer, reviewer, …)
 fastlane/metadata/            Play / App Store listing copy and the Play changelogs
@@ -147,7 +147,7 @@ cd ios && pod install && cd ..
 ### Run on Android emulator/device
 
 ```sh
-npm run android                       # iPhone-paired Pixel by default (scripts/run-android-phone.js)
+npm run android                       # iPhone-paired Pixel by default (scripts/run-android-phone.ts)
 ./android/gradlew -p android installFdroidDebug
 ./android/gradlew -p android installPlayDebug
 ```
@@ -276,7 +276,7 @@ Every network provider response must pass through `validateTimings()` (asserts a
 After Isha, `buildWidgetPayload()` switches to tomorrow's data. iOS WidgetKit's `Provider.getTimeline()` mirrors this — when every `HH:MM` is in the past, it uses tomorrow's calendar date as the timeline base.
 
 ### Widget contract (payload v2)
-`scripts/contract/widget-contract.js` describes what the app hands its widgets and what they hand back; `npm run gen-widget-contract` generates the TypeScript types and reference readers (`src/widget/contract.generated.ts`), Swift (`ios/Contract/`) and Kotlin (`android/…/contract/`). Never edit the generated files. The readers are lenient by construction: a missing or mistyped required field makes its object unreadable, anything else falls back to its default, and a list drops the elements it cannot read. Times travel as wall clock — minutes after local midnight of the day's `dateKey`, with the UTC offset they were built under — and only `WallClock` (one per platform) turns them into text or instants.
+`scripts/contract/widget-contract.ts` describes what the app hands its widgets and what they hand back; `npm run gen-widget-contract` generates the TypeScript types and reference readers (`src/widget/contract.generated.ts`), Swift (`ios/Contract/`) and Kotlin (`android/…/contract/`). Never edit the generated files. The readers are lenient by construction: a missing or mistyped required field makes its object unreadable, anything else falls back to its default, and a list drops the elements it cannot read. Times travel as wall clock — minutes after local midnight of the day's `dateKey`, with the UTC offset they were built under — and only `WallClock` (one per platform) turns them into text or instants.
 
 The app writes v2 beside v1 in one native call (`setDataV2`; plain `setData` removes v2). The widgets read v2 when it is there and reads, through an adapter (`WidgetPayloadV1` in Swift and Kotlin) that produces the v1 JSON their renderers already draw — so the renderers are unchanged, and v1 is still the fallback. `contract-tests/` holds the cases every platform is held to: `npm run contract-fixtures` records the app's answers, `scripts/contract-test-native.sh` runs them through Swift and Kotlin, and CI runs both.
 
@@ -339,7 +339,7 @@ Play shows a JavaScript crash without its message, so the app keeps its own note
 - **`CrashRecorder.kt`** (Android) — early in `Application.onCreate`: the default uncaught-exception handler writes any thread's exception to `files/crash/last.json` and hands on to the previous handler; at the next start it appends what `ApplicationExitInfo` says of native crashes and ANRs (Android 11+) to `files/crash/exits.json`. Plain files, read from JavaScript with blob-util: no native module, no contract.
 - **`src/crash/crashReport.ts`** — reads all three, lays them out as an email to `MIHRAB_CONTACT` (`mailto:`, or the share sheet), most useful first. `CrashReportOffer.tsx` asks once, three seconds into the next launch; `CrashAtLaunchScreen.tsx` asks *before* the app is drawn when the last run died within 15 s of starting (`takeLaunchCrash`), so a crash at every launch can still be reported; Settings › About keeps a row while a report exists (14 days).
 
-iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.js report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
+iOS has the JavaScript half only: a native crash there reaches Apple's own reports with its stack. To read a report: `node scripts/symbolicate-crash.ts report.txt`, with the maps `scripts/keep-release-maps.sh` keeps at each release under `release-maps/` (not in git).
 
 ### Ramadan (docs/ramadan-excused-plan.md)
 

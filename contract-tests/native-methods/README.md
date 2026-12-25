@@ -1,7 +1,7 @@
 # The methods on the native side
 
 `android/app/src/main/java/mihrab/methods` and `ios/Methods` are mihrab-methods'
-own Kotlin and Swift, copied by `scripts/sync-methods.js` like the TypeScript
+own Kotlin and Swift, copied by `scripts/sync-methods.ts` like the TypeScript
 the app computes with. They are there for a phone whose app has not been opened
 until the days it left have run out. **No authority is answered by them yet**:
 the list in `NativeDays.kt` and `NativeDays.swift` is empty.

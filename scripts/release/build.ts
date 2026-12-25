@@ -91,13 +91,13 @@ export async function stamp(ctx: Ctx, rel: Release): Promise<void> {
   const pbxFile = `${ctx.root}/${PBXPROJ}`;
   ctx.io.fs.writeText(gradleFile, stampGradle(ctx.io.fs.readText(gradleFile), rel));
   ctx.io.fs.writeText(pbxFile, stampPbxproj(ctx.io.fs.readText(pbxFile), rel));
-  // BOTH HALVES. `npm run sync-version` is `sync-version.js &&
-  // build-site.js`, and the cut once ran only the first: the eleven
+  // BOTH HALVES. `npm run sync-version` is `sync-version.ts &&
+  // build-site.ts`, and the cut once ran only the first: the eleven
   // generated locale pages kept the previous version while
-  // docs/index.html moved, and `build-site.js --check` failed after the tag.
-  if ((await node(ctx, 'sync-version.js')).code !== 0) ctx.report.stop('B1', 'sync-version failed');
-  if ((await node(ctx, 'build-site.js')).code !== 0) ctx.report.stop('B1', 'build-site failed');
-  if ((await node(ctx, 'build-site.js', ['--check'])).code !== 0) {
+  // docs/index.html moved, and `build-site.ts --check` failed after the tag.
+  if ((await node(ctx, 'sync-version.ts')).code !== 0) ctx.report.stop('B1', 'sync-version failed');
+  if ((await node(ctx, 'build-site.ts')).code !== 0) ctx.report.stop('B1', 'build-site failed');
+  if ((await node(ctx, 'build-site.ts', ['--check'])).code !== 0) {
     ctx.report.stop('B1', 'the generated site is still out of date after rebuilding it');
   }
   if (gradleCode(ctx.io.fs.readText(gradleFile)) !== rel.code) ctx.report.stop('B1', 'gradle stamp did not take');
@@ -113,10 +113,10 @@ export async function stamp(ctx: Ctx, rel: Release): Promise<void> {
 // run before the stamp it would treat this release's notes as a future
 // one, and the APK would carry a changelog that stops one release short.
 export async function releaseNotesTable(ctx: Ctx, rel: Release): Promise<void> {
-  if ((await node(ctx, 'build-release-notes.js')).code !== 0) {
+  if ((await node(ctx, 'build-release-notes.ts')).code !== 0) {
     ctx.report.stop('B2', 'could not rebuild src/polish/releaseNotes.generated.ts');
   }
-  if ((await node(ctx, 'build-release-notes.js', ['--check'])).code !== 0) {
+  if ((await node(ctx, 'build-release-notes.ts', ['--check'])).code !== 0) {
     ctx.report.stop('B2', 'the in-app changelog is still out of date after rebuilding it');
   }
   const table = ctx.io.fs.readText(`${ctx.root}/src/polish/releaseNotes.generated.ts`);

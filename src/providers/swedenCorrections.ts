@@ -157,7 +157,7 @@ const summaries: Partial<Record<CorrectionAuthority, CorrectionsSummary>> = {};
 export function correctionsInForce(authority: CorrectionAuthority): CorrectionsSummary {
   return (summaries[authority] ??= inForce[authority]
     ? summarize(inForce[authority])
-    : // The bundled list's, written at build time (scripts/build-corrections-summaries.js),
+    : // The bundled list's, written at build time (scripts/build-corrections-summaries.ts),
       // so the comparison at launch does not run the list itself.
       (require('./data/correctionsSummaries.json') as Record<CorrectionAuthority, CorrectionsSummary>)[authority]);
 }

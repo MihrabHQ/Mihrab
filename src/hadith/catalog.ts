@@ -66,7 +66,7 @@ export type HadithSet = {
   level: Level;
   /** HadeethEnc entries, chosen and in reading order. */
   ids?: string[];
-  /** The HadeethEnc topics `ids` were chosen from (`scripts/hadith/draft-sets.js`). */
+  /** The HadeethEnc topics `ids` were chosen from (`scripts/hadith/draft-sets.ts`). */
   categories?: string[];
   /** an-Nawawi's Forty, in his order. */
   nawawi?: boolean;
@@ -112,7 +112,7 @@ export const HADITH_LANGS = ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id
  * (`hadithLang.ts`). `rtl` is read off the pack's own text — Uyghur,
  * Persian, Dari, Pashto and both Kurdish packs are in the Arabic script.
  * A browser is offered the thirteen: they are the ones Mihrab Web carries
- * (`desktop/scripts/build-web.js`).
+ * (`desktop/scripts/build-web.ts`).
  */
 export type HadithLanguage = { code: string; native: string; rtl?: boolean };
 export const HADITH_LANGUAGES: readonly HadithLanguage[] = IS_WEB_APP
@@ -138,7 +138,7 @@ export function packLangs(appLang: string): string[] {
 /**
  * "Agreed upon": the entries HadeethEnc attributes to al-Bukhārī and
  * Muslim both — "متفق عليه" and nothing else — and grades ṣaḥīḥ, in the
- * packs' order (`scripts/hadith/agreed-list.js` has the rule and writes
+ * packs' order (`scripts/hadith/agreed-list.ts` has the rule and writes
  * the list). The nearest thing here to the two Ṣaḥīḥs in translation:
  * the books themselves are Arabic only.
  *
@@ -151,7 +151,7 @@ export const AGREED_OFFERED = true;
 /**
  * A compilation: a book whose compiler says which collection each hadith
  * is from, held here as an INDEX into the hadith the app already serves
- * (`scripts/hadith/build-compilation.js` has the rule and writes it;
+ * (`scripts/hadith/build-compilation.ts` has the rule and writes it;
  * docs/hadith-policy.md §1 is the maintainer's clause it is under).
  *
  * A row is the compiler's number, the book he attributes it to, the row's
@@ -236,7 +236,7 @@ export function compilationNeeds(c: Compilation): string[] {
 /**
  * The books ("كتاب") a collection is divided into by its compiler — the
  * Book of Faith, the Book of Prayer — for the seven collections
- * (`scripts/hadith/book-chapters.js` finds where each begins among our
+ * (`scripts/hadith/book-chapters.ts` finds where each begins among our
  * rows). Of a book served by its grades a chapter may hold nothing here
  * (`from === to`): it keeps its number and is not offered. A chapter is `no` (the compiler's count; Muslim's introduction
  * is 0) and the places its rows run between, `from` up to but not `to`.
@@ -323,7 +323,7 @@ export function findHub(id: string): HadithHub | undefined {
  * The row of al-Bukhārī's or Muslim's own text that is the same hadith as
  * a HadeethEnc entry, as an entry id (`b:<book>:<place>`) with its book —
  * or null where none was found with confidence
- * (`scripts/hadith/see-in-book.js` has the rule and writes the list). A
+ * (`scripts/hadith/see-in-book.ts` has the rule and writes the list). A
  * way from one served text to the other: nothing of either's standing is
  * carried across.
  */

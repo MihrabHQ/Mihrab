@@ -27,7 +27,7 @@ byte-identical `Amiri-Regular.ttf` for months — 431 KB on every Android
 download — because one screen hardcoded the iOS-shaped name behind a
 `Platform.select`. Ask for `FONTS.arabicBody` from
 `src/theme/typography.ts` and the question does not come up.
-`node scripts/font-check.js` fails if two files here are the same bytes.
+`node scripts/font-check.ts` fails if two files here are the same bytes.
 
 Sources
 -------

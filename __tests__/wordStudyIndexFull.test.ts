@@ -2,7 +2,7 @@
  * The whole index, built from the four pinned files with the app's own
  * builder and the bundled muṣḥaf layout, against the totals of
  * docs/quran-word-study-plan.md §2. Runs only with WORD_STUDY_DIR set —
- * `node scripts/word-study/check-index.js` fetches the files, checks their
+ * `node scripts/word-study/check-index.ts` fetches the files, checks their
  * pins and runs this.
  */
 import * as fs from 'fs';

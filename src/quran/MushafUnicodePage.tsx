@@ -768,7 +768,7 @@ function inkIsLight(ink: string): boolean {
 function useWarshTajweed(riwayah: RiwayahId, surahs: readonly number[]): WarshTajweedLookup {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — loadRiwayahText() (textCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const prefs = useQuranPrefs();
   const on = prefs.tajweedColours && riwayah === 'warsh';
@@ -851,7 +851,7 @@ function MushafUnicodePage({
 }: MushafUnicodePageProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — riwayahFontFamily() (fontCache); riwayahPrintedMetrics() (fontCache); FIT_CACHE (written to, src/quran/MushafUnicodePage.tsx)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The dataset can arrive AFTER the page has mounted — Tilawah's preview
   // opens on a page before the table is read from disk — and the blocks
@@ -1302,7 +1302,7 @@ function PrintedPageBody({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — PRINTED_LINE_CACHE (written to, src/quran/MushafUnicodePage.tsx)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const measure = width;
   // How many of each āyah's words the rows above have drawn — the render

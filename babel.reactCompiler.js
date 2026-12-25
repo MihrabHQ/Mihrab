@@ -70,7 +70,7 @@ const ROOT = `${__dirname}${path.sep}`;
  *    date from the first midnight the app stayed open through.
  *
  * So it is on again under one condition, held by a test
- * (`__tests__/reactCompilerScope.test.ts`): `tools/compiler-impure.js`
+ * (`__tests__/reactCompilerScope.test.ts`): `tools/compiler-impure.ts`
  * finds NO compiled component that reads changing state while rendering —
  * the clock, a module-level value or cache that is written to, a live
  * singleton (the `i18n` instance, `Dimensions`), directly or through a
@@ -86,14 +86,14 @@ const ROOT = `${__dirname}${path.sep}`;
  * A cache that is a pure function of its key is not changing state; the
  * ones read and found to be so are named in `tools/compiler-pure-caches.json`,
  * each with a fingerprint of the code that was read: edit that code and the
- * test fails until it is read again (`tools/compiler-pure-caches.js`).
+ * test fails until it is read again (`tools/compiler-pure-caches.ts`).
  *
  * WHAT ELSE HOLDS IT. That check reads the code, errs toward reporting,
  * and cannot see everything — a method on an object handed in as a prop, a
  * native getter. So there are three more, each for what the one before
  * cannot do:
  *
- *  - BY WHAT IS DRAWN. `tools/compiler-differential.js` runs every render
+ *  - BY WHAT IS DRAWN. `tools/compiler-differential.ts` runs every render
  *    test compiled and as written — the tour of every screen among them
  *    (`__tests__/compiledScreensTour.test.tsx`) — renders every component
  *    again after moving the clock, the text size and the language, and
@@ -102,11 +102,11 @@ const ROOT = `${__dirname}${path.sep}`;
  *    run (the installed version, in the changelog sheet).
  *  - WHAT IS COMPILED DOES NOT CHANGE UNSEEN. The compiler is one exact
  *    version (package.json), and what it leaves as written is a recorded
- *    snapshot (`tools/compiler-report.js --check`): a new compiler, or a
+ *    snapshot (`tools/compiler-report.ts --check`): a new compiler, or a
  *    `'use no memo'` come or gone, fails the test until it is looked at.
  *  - LIVED WITH. A release carries the compiler only after a build with it
  *    has been on a phone for a week, counted again when what is compiled
- *    changes (`tools/compiler-soak.js`; `scripts/release.sh` asks it).
+ *    changes (`tools/compiler-soak.ts`; `scripts/release.sh` asks it).
  *
  * `ON = false` is the way back: the hand-written memoisation is all still
  * in the code, so with this off the app renders as 2.39 did.
@@ -134,7 +134,7 @@ function isListed(filename) {
  * it did. Where the suppressed list is a `useMemo`'s or a `useCallback`'s
  * and really is short, the compiler's own check that existing memoisation
  * is kept (on by default) refuses the component, and it stays as written —
- * `tools/compiler-report.js` lists those.
+ * `tools/compiler-report.ts` lists those.
  */
 const OPTIONS = {
   target: '19',
@@ -142,7 +142,7 @@ const OPTIONS = {
 };
 
 /**
- * AS WRITTEN, FOR A TEST RUN. `tools/compiler-differential.js` runs the
+ * AS WRITTEN, FOR A TEST RUN. `tools/compiler-differential.ts` runs the
  * render tests twice — compiled, and with this set — and holds the two to
  * the same output. Jest only (its NODE_ENV): no build of the app reads it.
  */

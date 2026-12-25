@@ -168,7 +168,7 @@ function MushafPageScrubberImpl({
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — totalPagesForRiwayah() (pageCache); juzForPageIn() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const totalPages = totalPagesForRiwayah(riwayah);

@@ -53,7 +53,7 @@ export type TafsirEdition = {
    *
    * Measured 2026-11-05 off a complete mirror build — every surah of every
    * edition fetched, then summed in the compact form this app writes
-   * (`scripts/mirror/build-mirror.js`, then the sizes read back from its
+   * (`scripts/mirror/build-mirror.ts`, then the sizes read back from its
    * output). The figures before that were taken ayah by ayah over a flaky
    * run, and a surah that failed to answer was quietly counted as nothing:
    * the Bengali Ibn Kathir was recorded as 53 MB and is 90, the Urdu as 35
@@ -64,7 +64,7 @@ export type TafsirEdition = {
 
 /**
  * Every edition here has been fetched whole into the app's own mirror
- * (`scripts/mirror/build-mirror.js`): 114 surahs each, no empty files.
+ * (`scripts/mirror/build-mirror.ts`): 114 surahs each, no empty files.
  * Locales without a native edition fall back to Ibn Kathir (English).
  */
 export const TAFSIR_EDITIONS: ReadonlyArray<TafsirEdition> = [

@@ -71,11 +71,11 @@ jobs:
         working-directory: .
       - working-directory: desktop
         run: npx rspack build --mode production --env web
-      - run: node scripts/ci/budgets.js web
+      - run: node scripts/ci/budgets.ts web
       - working-directory: desktop
         run: npx playwright-core install --with-deps chromium firefox webkit
       - working-directory: desktop
-        run: node scripts/web-check.js chromium firefox webkit --shots ${{ runner.temp }}/shots
+        run: node scripts/web-check.ts chromium firefox webkit --shots ${{ runner.temp }}/shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
@@ -185,9 +185,9 @@ jobs:
             # has none: give it one (scripts/ci-keyring.sh).
             sudo apt-get install -yq gnome-keyring libsecret-tools dbus-x11 >/dev/null
             timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" \
-              dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.js
+              dbus-run-session -- bash scripts/ci-keyring.sh node scripts/sync-pair.ts
           else
-            timeout 300 node scripts/sync-pair.js
+            timeout 300 node scripts/sync-pair.ts
           fi
 
       - name: Keep the sync check's screens
@@ -206,9 +206,9 @@ jobs:
           BACKUP_DIR: ${{ runner.temp }}/backup
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
-            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" node scripts/backup-roundtrip.js
+            timeout 300 xvfb-run -a -s "-screen 0 1280x900x24" node scripts/backup-roundtrip.ts
           else
-            timeout 300 node scripts/backup-roundtrip.js
+            timeout 300 node scripts/backup-roundtrip.ts
           fi
 
       - name: Keep the backup check's screens

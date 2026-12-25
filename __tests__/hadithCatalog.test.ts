@@ -147,7 +147,7 @@ describe('the sets', () => {
   });
 
   it('say who chose them: a rule, until a person has', () => {
-    // "rules" is scripts/hadith/draft-sets.js. A set a person has settled
+    // "rules" is scripts/hadith/draft-sets.ts. A set a person has settled
     // names them, and the script then leaves it alone.
     for (const s of chosen) expect([s.id, typeof (s as { chosenBy?: string }).chosenBy]).toEqual([s.id, 'string']);
   });

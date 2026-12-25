@@ -105,8 +105,8 @@ decided before any is served.
 |---|---|---|
 | **HadeethEnc** (the sets, the topics, an-Nawawi's Forty in translation) | Every entry its Arabic grade calls sound and nowhere weak | `servedGrade`, `src/hadith/grade.ts`; the ids left out on the day the packs were built are `src/hadith/withheld.json` |
 | **Ṣaḥīḥ al-Bukhārī, Ṣaḥīḥ Muslim** | Whole | The standing of the collections. They are not graded hadith by hadith in any open dataset, and a hadith's page says exactly that — it does not show a grade of ours |
-| **Sunan Abī Dāwūd, Jāmiʿ at-Tirmidhī, Sunan an-Nasāʾī, Sunan Ibn Mājah, the Muwaṭṭaʾ** | Only the hadith every grader who ruled calls ṣaḥīḥ or ḥasan — and at least one did | `scripts/hadith/book-grades.js` (the build), `src/hadith/bookGrades.ts` (the app reads every row again and refuses a pack with one that does not pass) |
-| **Riyāḍ aṣ-Ṣāliḥīn** (a compilation, §1) | The hadith an-Nawawī attributes to a book the app serves, each as that book's own row — in the five graded books, only a row every grader calls sound — or the HadeethEnc entry that is the same hadith, for its translation. One he himself calls weak is left out | `scripts/hadith/build-compilation.js` writes `src/hadith/compilations/riyad.json`: his number, the book, the row |
+| **Sunan Abī Dāwūd, Jāmiʿ at-Tirmidhī, Sunan an-Nasāʾī, Sunan Ibn Mājah, the Muwaṭṭaʾ** | Only the hadith every grader who ruled calls ṣaḥīḥ or ḥasan — and at least one did | `scripts/hadith/book-grades.ts` (the build), `src/hadith/bookGrades.ts` (the app reads every row again and refuses a pack with one that does not pass) |
+| **Riyāḍ aṣ-Ṣāliḥīn** (a compilation, §1) | The hadith an-Nawawī attributes to a book the app serves, each as that book's own row — in the five graded books, only a row every grader calls sound — or the HadeethEnc entry that is the same hadith, for its translation. One he himself calls weak is left out | `scripts/hadith/build-compilation.ts` writes `src/hadith/compilations/riyad.json`: his number, the book, the row |
 | **ʿUmdat al-Aḥkām** (a compilation, §1) | Its compiler's condition is that every hadith is in al-Bukhārī and Muslim both: each is served as the row of one of the two that has its words, or as its HadeethEnc entry | The same script; `src/hadith/compilations/umdah.json` |
 | **al-Kalim aṭ-Ṭayyib** (a compilation, §1) | The supplications Ibn Taymiyyah attributes to a book the app serves, each as that book's row | The same script; `src/hadith/compilations/kalim.json` |
 | **al-Adhkār** (a compilation, §1) | The reports an-Nawawī leads with the book they are from ("روينا في صحيح مسلم عن…") where that is a book the app serves, each as that book's row. One he calls weak is left out; one he gives to "the same book" or to Ibn as-Sunnī is not read | The same script (`attributionLed`); `src/hadith/compilations/adhkar.json`. Input: OpenITI's transcription, read and never republished |
@@ -120,7 +120,7 @@ decided before any is served.
 **"Agreed upon"** (Look up, above the books) is not a further source: it
 is the HadeethEnc entries whose Arabic attribution is "متفق عليه" and
 nothing else, and whose Arabic grade is "صحيح" and nothing else
-(`scripts/hadith/agreed-list.js` writes `src/hadith/agreed.json`). An
+(`scripts/hadith/agreed-list.ts` writes `src/hadith/agreed.json`). An
 entry attributed with any qualification is served in its topics and in
 search, and is not on that list.
 
@@ -135,7 +135,7 @@ Two details that follow from the rule:
   Wrong the other way would put a weak hadith under a sound one's grade.
 
 How many hadith each rule keeps and leaves out is printed by the builder
-(`scripts/hadith/build-packs.js`) and recorded in `CHANGELOG.md` when it
+(`scripts/hadith/build-packs.ts`) and recorded in `CHANGELOG.md` when it
 changes. No count is typed here.
 
 ## 4. What the app says
@@ -155,7 +155,7 @@ is never the question. And it stands alone: a ruling read out of the
 chapter it is taught in (a punishment, an inheritance share, a battle)
 is not shown there, however sound. A rule makes the candidates from
 HadeethEnc's own topics, and a reader picks from them the ones complete
-on their own (`scripts/hadith/daily-list.js`, the picks in
+on their own (`scripts/hadith/daily-list.ts`, the picks in
 `scripts/hadith/daily-picks.json`, the list for review in
 `docs/hadith/daily-review.md`). Nothing left out is hidden: every one is
 still in its topics, its sets and every search.
@@ -188,7 +188,7 @@ there is **not hadith served by this rule**:
 - **What is published is a transcription, and one kind of slip in it is
   mended:** a word the conversion cut in two with a space, and an آ it
   wrote as an alif and a space. Each place is read and listed with how
-  often it must be found (`scripts/library/mends.js`) — a list, never a
+  often it must be found (`scripts/library/mends.ts`) — a list, never a
   rule, because a lone letter is often the author's. What is not the
   author's at all (a printer's title page, a footnote's mark, the
   conversion's own marks) is left out by name. Nothing else is touched: a
@@ -202,7 +202,7 @@ there is **not hadith served by this rule**:
   and is never shown with a grade or beside one.
 - A book is included where its author's work is in the public domain
   everywhere the app ships and the edition read may be republished; its
-  page names the source and the licence (`scripts/library/build-library.js`).
+  page names the source and the licence (`scripts/library/build-library.ts`).
 - **Or where its publisher gives leave to pass it on.** A modern work, or a
   translation, may be included when the publisher states in public that it
   may be republished, and then only on the publisher's terms: unaltered,
@@ -210,7 +210,7 @@ there is **not hadith served by this rule**:
   version the source publishes. Its page says whose it is and where it is
   from. The first are nine Indonesian books from IslamHouse.com, each its
   own PDF file passed on byte for byte and read in the app
-  (`scripts/library/build-pdf-books.js`).
+  (`scripts/library/build-pdf-books.ts`).
 - **A book may be in any language the app has readers of**, and stands on
   the shelf for those who read that language; the Arabic books stand for
   everyone.
@@ -232,5 +232,5 @@ only what §1 accepts. The Library is a shelf beside it.
   compiler's attribution to one of those.
 - A change to the rule itself is the maintainer's decision. It is made on
   this page first, then in `grade.ts` / `bookGrades.ts` /
-  `book-grades.js` and their tests, with a line in `CHANGELOG.md` saying
+  `book-grades.ts` and their tests, with a line in `CHANGELOG.md` saying
   what readers will and will not see.

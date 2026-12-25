@@ -58,7 +58,7 @@ These are **non-negotiable**. The `reviewer` subagent in `.claude/agents/reviewe
 - **Every network provider response goes through `validateTimings()`.** Local adhan (on-device math) is the only exempt path.
 - **Re-check exact-alarm permission immediately before scheduling**, not just at boot.
 - **Schema migrations are additive only.** Removing or repurposing fields in `prayerapp.settings.v1` breaks upgraders.
-- **A compiled component reads nothing that changes behind React's back.** The React Compiler memoises the folders listed in `babel.reactCompiler.js` and keeps a component's output until its props, state or hook results change. A read of the clock (`Date.now()`, `new Date()`), of a module-level value or cache that is written to, or of a live singleton (`i18n.language`, `Dimensions.get`) while rendering — directly or through a helper — goes stale without an error. Take the render's clock from `useRenderClock()` and hand it on as an argument, subscribe (`useFontScale()`), or put `'use no memo';` at the top of the component with a line saying what it reads. `node tools/compiler-impure.js` lists the reads (the test `reactCompilerScope` fails on one); `node tools/compiler-report.js` says what is compiled and what is left as written, and why. `node tools/compiler-differential.js` (part of `npm run preflight`) is the same rule held by what is drawn: every render test is run compiled and as written, and must draw the same — so **a new screen goes on the tour** (`__tests__/compiledScreensTour.test.tsx`; a test fails until it is), and a failure there is fixed in the component, not in the tool. Three things ask for a deliberate step, and the failing test names it: a cache on the reviewed-as-pure list was edited (`node tools/compiler-pure-caches.js --update` after reading the change), the set of components left as written changed or the compiler was upgraded (`node tools/compiler-report.js --update` after looking), and a release (`node tools/compiler-soak.js`: a week on a phone first).
+- **A compiled component reads nothing that changes behind React's back.** The React Compiler memoises the folders listed in `babel.reactCompiler.js` and keeps a component's output until its props, state or hook results change. A read of the clock (`Date.now()`, `new Date()`), of a module-level value or cache that is written to, or of a live singleton (`i18n.language`, `Dimensions.get`) while rendering — directly or through a helper — goes stale without an error. Take the render's clock from `useRenderClock()` and hand it on as an argument, subscribe (`useFontScale()`), or put `'use no memo';` at the top of the component with a line saying what it reads. `node tools/compiler-impure.ts` lists the reads (the test `reactCompilerScope` fails on one); `node tools/compiler-report.ts` says what is compiled and what is left as written, and why. `node tools/compiler-differential.ts` (part of `npm run preflight`) is the same rule held by what is drawn: every render test is run compiled and as written, and must draw the same — so **a new screen goes on the tour** (`__tests__/compiledScreensTour.test.tsx`; a test fails until it is), and a failure there is fixed in the component, not in the tool. Three things ask for a deliberate step, and the failing test names it: a cache on the reviewed-as-pure list was edited (`node tools/compiler-pure-caches.ts --update` after reading the change), the set of components left as written changed or the compiler was upgraded (`node tools/compiler-report.ts --update` after looking), and a release (`node tools/compiler-soak.ts`: a week on a phone first).
 
 ### Religious content
 
@@ -134,9 +134,12 @@ change; no new one is added (`__tests__/oldWays.test.ts`).
 
 ## Scripts
 
-A new script is TypeScript: Node runs it as it is. One in JavaScript is
-converted the next time it needs a change, in a commit of its own, with its
-output compared byte for byte. The same list counts them.
+Every script is TypeScript, and Node (22.18 or later) runs it as it is: types
+are erased, not compiled, so no enums and no namespaces, a type is imported
+with `import type`, and a file of ours is imported with its `.ts`.
+`npm run typecheck` reads them all (`scripts/tsconfig.json`). Jest runs them
+as CommonJS, and `jest/importMeta.js` gives them their `import.meta` there. The
+one JavaScript file, `scripts/copy/figures.mjs`, is a copy of mihrab-methods'.
 
 ## Keys of the texts
 

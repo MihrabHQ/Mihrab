@@ -1,5 +1,5 @@
 /// Whether the native side may work out an authority's days itself, with the
-/// copy of its method beside this folder (scripts/sync-methods.js). None may
+/// copy of its method beside this folder (scripts/sync-methods.ts). None may
 /// yet: android/…/NativeDays.kt says when one goes on the list. What they are
 /// for is FurtherAlerts.swift.
 enum NativeDays {

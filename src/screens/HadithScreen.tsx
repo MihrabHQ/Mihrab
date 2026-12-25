@@ -43,7 +43,7 @@
  * nothing else, which hid what the tab is until it had been downloaded.
  *
  * In Mihrab Web nothing is downloaded at all: the site carries the packs
- * (`desktop/scripts/build-web.js`), and the app finds them in place.
+ * (`desktop/scripts/build-web.ts`), and the app finds them in place.
  *
  * Sources: HadeethEnc.com (texts, translations, explanations); an-Nawawi's
  * Arabic from fawazahmed0/hadith-api; the books from

@@ -9,7 +9,7 @@
  * A release checklist that asks a human to retype a number in two files is
  * not a mechanism, it is a wish. This is the mechanism: the release cut
  * runs the suite, and a stale site fails it before anything is tagged.
- * `node scripts/sync-version.js` fixes it in one command.
+ * `node scripts/sync-version.ts` fixes it in one command.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -148,7 +148,7 @@ describe('the other language pages', () => {
   });
 
   it('sync-version knows about every one of them', () => {
-    const { OTHER_SITES } = require('../scripts/sync-version.js');
+    const { OTHER_SITES } = require('../scripts/sync-version.ts');
     expect(OTHER_SITES.map((s: { lang: string }) => s.lang).sort()).toEqual([...langs].sort());
   });
 });

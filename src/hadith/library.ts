@@ -119,7 +119,7 @@ async function indexOf(keys: PackKey[]): Promise<Map<string, HencEntry>> {
 
 /**
  * The version of a language's HadeethEnc text on this device: the date its
- * pack was read from the API (`build-packs.js` writes it into every pack).
+ * pack was read from the API (`build-packs.ts` writes it into every pack).
  * HadeethEnc asks that the version be named wherever a translation is
  * republished, which a shared daily card is (docs/data-sources.md). Null
  * when the language's whole pack is not on the device.

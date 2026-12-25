@@ -86,7 +86,7 @@ export function useVolumeKeyPaging(
 ): void {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — volumeKeysAvailable() (Dimensions.get)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const focused = useIsFocused();
   const on = volumeKeysShouldTurnPages({

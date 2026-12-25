@@ -1,7 +1,7 @@
-/** The nightly floor under what the tests run through (scripts/ci/coverage.js). */
+/** The nightly floor under what the tests run through (scripts/ci/coverage.ts). */
 import path from 'path';
 
-const { byPart, fallen, PARTS, SLACK } = require('../scripts/ci/coverage.js');
+const { byPart, fallen, PARTS, SLACK } = require('../scripts/ci/coverage.ts');
 const floor = require('../scripts/ci/coverage.json');
 
 const file = (covered: number, total: number) => ({ lines: { covered, total }, branches: { covered, total } });

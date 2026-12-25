@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "scripts": {
-    "android": "node scripts/run-android-phone.js",
+    "android": "node scripts/run-android-phone.ts",
     "android:rn": "react-native run-android",
     "android:fdroid": "react-native run-android --mode fdroidDebug",
     "android:github": "react-native run-android --mode githubDebug",
@@ -19,18 +19,18 @@
     "postinstall": "patch-package",
     "start": "react-native start",
     "test": "jest",
-    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release",
+    "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release && node node_modules/typescript7/bin/tsc -p scripts && node node_modules/typescript7/bin/tsc --noEmit -p tools/api-health",
     "test:android": "cd android && ./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest",
-    "preflight": "npm run typecheck && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/build-site.js --check && node scripts/build-copy.js --check && node scripts/sync-methods.js --check && jest --ci --silent && node tools/compiler-differential.js && sh scripts/fdroid-check.sh --if-android-changed",
+    "preflight": "npm run typecheck && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/build-site.ts --check && node scripts/build-copy.ts --check && node scripts/sync-methods.ts --check && jest --ci --silent && node tools/compiler-differential.ts && sh scripts/fdroid-check.sh --if-android-changed",
     "fdroid-check": "sh scripts/fdroid-check.sh",
-    "generate-icons": "node scripts/generate-app-icons.js",
+    "generate-icons": "node scripts/generate-app-icons.ts",
     "e2e": "maestro test .maestro/flows",
-    "sync-version": "node scripts/sync-version.js && node scripts/build-site.js",
-    "build-site": "node scripts/build-site.js",
-    "build-release-notes": "node scripts/build-release-notes.js",
-    "build-corrections-summaries": "node scripts/build-corrections-summaries.js",
-    "sync-widget-strings": "node scripts/sync-widget-strings.js",
-    "gen-widget-contract": "node scripts/gen-widget-contract.js",
+    "sync-version": "node scripts/sync-version.ts && node scripts/build-site.ts",
+    "build-site": "node scripts/build-site.ts",
+    "build-release-notes": "node scripts/build-release-notes.ts",
+    "build-corrections-summaries": "node scripts/build-corrections-summaries.ts",
+    "sync-widget-strings": "node scripts/sync-widget-strings.ts",
+    "gen-widget-contract": "node scripts/gen-widget-contract.ts",
     "contract-fixtures": "UPDATE_CONTRACT_FIXTURES=1 jest __tests__/widgetContractFixtures.test.ts",
     "contract-test-native": "scripts/contract-test-native.sh",
     "verify-release": "./scripts/verify-release.sh"
@@ -92,7 +92,7 @@
     "typescript7": "npm:typescript@^7.1.2"
   },
   "engines": {
-    "node": ">= 22.11.0"
+    "node": ">= 22.18.0"
   },
   "codegenConfig": {
     "name": "MihrabSpec",

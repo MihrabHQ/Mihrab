@@ -66,7 +66,7 @@ describe('what counts as changing the cycle', () => {
     'scripts/release.sh',
     'scripts/verify-release.sh',
     'scripts/build-catalyst.sh',
-    'scripts/sync-version.js',
+    'scripts/sync-version.ts',
     'scripts/xcode-cloud.py',
     '.github/workflows',
     'docs/DISTRIBUTION.md',

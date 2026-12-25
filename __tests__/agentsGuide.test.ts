@@ -20,8 +20,8 @@ describe('AGENTS.md', () => {
   it('names the checks package.json runs as preflight', () => {
     const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
     expect(guide).toMatch(/npm run preflight/);
-    expect(pkg.scripts.preflight).toMatch(/build-site\.js --check/);
-    expect(pkg.scripts.preflight).toMatch(/build-copy\.js --check/);
+    expect(pkg.scripts.preflight).toMatch(/build-site\.ts --check/);
+    expect(pkg.scripts.preflight).toMatch(/build-copy\.ts --check/);
     expect(pkg.scripts.preflight).toMatch(/jest/);
   });
 

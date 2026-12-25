@@ -10,8 +10,8 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { NATIVE_JOBS } from '../scripts/release/preflight.ts';
 
-const { jobsFor, decide, BUILD_JOBS } = require('../scripts/ci/native-changes.js');
-const { dateTests } = require('../scripts/ci/date-tests.js');
+const { jobsFor, decide, BUILD_JOBS } = require('../scripts/ci/native-changes.ts');
+const { dateTests } = require('../scripts/ci/date-tests.ts');
 
 const read = (f: string) => readFileSync(path.join(__dirname, '..', f), 'utf8');
 const both = { android: true, apple: true };

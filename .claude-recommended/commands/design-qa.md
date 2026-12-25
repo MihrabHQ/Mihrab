@@ -1,12 +1,12 @@
 ---
 description: Run the full design quality assurance sweep — tokens, components, icons, accessibility, locales, states. Single report. Gates release readiness for design refresh.
-allowed-tools: Bash(node scripts/design-qa.js)
+allowed-tools: Bash(node scripts/design-qa.ts)
 ---
 
 Run the full design QA sweep:
 
 ```bash
-node scripts/design-qa.js
+node scripts/design-qa.ts
 ```
 
 Orchestrates and combines the output of:

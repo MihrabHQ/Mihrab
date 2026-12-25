@@ -1,6 +1,6 @@
 /**
  * Only sound hadith are served (`src/hadith/bookGrades.ts`, `grade.ts`,
- * `scripts/hadith/book-grades.js`) — the maintainer's rule of 2026-11-25:
+ * `scripts/hadith/book-grades.ts`) — the maintainer's rule of 2026-11-25:
  * nothing weak, nothing the graders disagree on, nothing ungraded.
  *
  * What that has to mean, each held here:
@@ -42,8 +42,9 @@ import { bookRows, entryServed, loadItem, searchHadith } from '../src/hadith/lib
 import { BOOK_FILES, servedEntry } from '../src/hadith/origin';
 import { validPack } from '../src/hadith/packTypes';
 import WITHHELD from '../src/hadith/withheld.json';
+import { withoutTypes } from '../jest/withoutTypes';
 
-const script = require('../scripts/hadith/book-grades.js') as {
+const script = require('../scripts/hadith/book-grades.ts') as {
   GRADED_BOOKS: Record<string, string>;
   bookGradeVerdict: (g: string) => 'weak' | 'sound' | null;
   soundByAll: (g: string[]) => boolean;
@@ -88,14 +89,9 @@ describe("a grader's verdict", () => {
       const src = read(file);
       const body = src.slice(src.indexOf('// book-grade-rule:start'), src.indexOf('// book-grade-rule:end'));
       expect(body.length).toBeGreaterThan(400);
-      // The same lines, but for the types and `export` a TypeScript file writes.
-      return body
-        .replace(/export /g, '')
-        .replace(/: string \| null \| undefined\): 'weak' \| 'sound' \| null/, ')')
-        .replace(/: ReadonlyArray<string \| null \| undefined>\): boolean/, ')')
-        .replace(/\s+/g, ' ');
+      return withoutTypes(body);
     };
-    expect(rule('src/hadith/bookGrades.ts')).toBe(rule('scripts/hadith/book-grades.js'));
+    expect(rule('src/hadith/bookGrades.ts')).toBe(rule('scripts/hadith/book-grades.ts'));
   });
 });
 
@@ -259,7 +255,7 @@ describe('the books that are offered', () => {
 
   it('are the ones the builder grades and builds', () => {
     expect(Object.keys(script.GRADED_BOOKS).sort()).toEqual([...GRADED_BOOKS].sort());
-    const builder = read('scripts/hadith/build-packs.js');
+    const builder = read('scripts/hadith/build-packs.ts').replace('const BOOKS: any =', 'const BOOKS =');
     const built = builder.slice(builder.indexOf('const BOOKS = {'), builder.indexOf('};', builder.indexOf('const BOOKS = {')));
     expect([...built.matchAll(/^\s+(\w+): \{ dir:/gm)].map(m => m[1]).sort()).toEqual([...ALL_BOOKS].sort());
   });
@@ -291,12 +287,9 @@ describe('a HadeethEnc entry that is served', () => {
       const src = read(file);
       const body = src.slice(src.indexOf('// served-rule:start'), src.indexOf('// served-rule:end'));
       expect(body.length).toBeGreaterThan(300);
-      return body
-        .replace(/export /g, '')
-        .replace(/: string \| null \| undefined\): boolean/, ')')
-        .replace(/\s+/g, ' ');
+      return withoutTypes(body);
     };
-    expect(rule('src/hadith/grade.ts')).toBe(rule('scripts/hadith/build-packs.js'));
+    expect(rule('src/hadith/grade.ts')).toBe(rule('scripts/hadith/build-packs.ts'));
   });
 
   it("the builder's list of what it left out is ids, each once, in order", () => {

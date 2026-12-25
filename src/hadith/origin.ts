@@ -3,7 +3,7 @@
  * (the `data-hadith-v1` release) cannot be reached, and always in a
  * browser, which cannot read a release asset.
  *
- * The same files `scripts/hadith/build-packs.js` writes, built the same
+ * The same files `scripts/hadith/build-packs.ts` writes, built the same
  * way: HadeethEnc's own API for its entries and its topics (every value
  * kept as sent), fawazahmed0's Arabic of an-Nawawi's Forty, and
  * Open-Hadith-Data's vowelled matn column for the books. A HadeethEnc pack

@@ -1,5 +1,5 @@
 /**
- * Payload v2 — the widget contract (scripts/contract/widget-contract.js) —
+ * Payload v2 — the widget contract (scripts/contract/widget-contract.ts) —
  * built from the v1 payload the app already assembles.
  *
  * Derived rather than built beside it from the raw timings, on purpose:

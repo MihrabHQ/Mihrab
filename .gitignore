@@ -164,14 +164,14 @@ fastlane/screenshots/*/
 !fastlane/screenshots/ipad/
 !fastlane/screenshots/mac/
 
-# Hadith pack builder cache (scripts/hadith/build-packs.js)
+# Hadith pack builder cache (scripts/hadith/build-packs.ts)
 scripts/hadith/.cache/
 scripts/library/.cache/
 
 # The maps that read a crash report's stack (scripts/keep-release-maps.sh).
 release-maps/
 
-# Ayah of the day: tafsir files read by scripts/quran/tafsir-units.js
+# Ayah of the day: tafsir files read by scripts/quran/tafsir-units.ts
 scripts/quran/.cache/
 
 # CI: this set of files passed the compiled comparison (.github/workflows/ci.yml)

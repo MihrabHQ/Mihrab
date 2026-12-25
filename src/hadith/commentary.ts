@@ -9,7 +9,7 @@
  * One so far: Ibn Rajab's Jāmiʿ al-ʿUlūm wa'l-Ḥikam, on an-Nawawī's
  * forty-two and the eight he added. Its pack is his preface and then a
  * chapter a hadith, so hadith N is chapter N (`scripts/library/
- * build-library.js`, `jami`). The hadith is known by its number among the
+ * build-library.ts`, `jami`). The hadith is known by its number among the
  * Forty, or — for the eight — by its place in the list of his additions.
  */
 import { NAWAWI_CROSSWALK, findCompilation } from './catalog';

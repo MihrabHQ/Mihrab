@@ -277,7 +277,7 @@ function describe(run: QuranDownloadState) {
 function Pill({ playback, download }: { playback: boolean; download: QuranDownloadState | null }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — jobDisplayName() (i18n.t)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();
@@ -448,7 +448,7 @@ function PlaybackRow() {
 function DownloadRow({ run }: { run: QuranDownloadState }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — jobDisplayName() (i18n.t)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t } = useTranslation();
   const { palette } = useAppPalette();

@@ -446,7 +446,7 @@ export const HeroToday = memo(function HeroToday({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — skyMoment() (new Date()); rememberedTodayLayout() (memory)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // iPhone Duo: the location and the Qibla stand in the vertical bar's
   // column instead (HomeScreen hands them to the tab bar there).

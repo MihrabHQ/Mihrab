@@ -1,7 +1,7 @@
 /**
  * A compilation — Riyāḍ aṣ-Ṣāliḥīn — as an index into the hadith the app
  * already serves (docs/hadith-policy.md §1, the maintainer's clause of
- * 2026-11-26; `scripts/hadith/build-compilation.js`).
+ * 2026-11-26; `scripts/hadith/build-compilation.ts`).
  *
  *   • The attribution is the COMPILER'S, and read strictly: his first
  *     "متفق عليه" or "رواه …", and in the second only the names before
@@ -33,7 +33,7 @@ import { COMPILATIONS, compilationBooks, compilationNeeds, findCompilation, pars
 import { compilationRows, compilationWaiting, listRows } from '../src/hadith/library';
 import { packsForList } from '../src/hadith/useHadith';
 
-const builder = require('../scripts/hadith/build-compilation.js') as {
+const builder = require('../scripts/hadith/build-compilation.ts') as {
   attribution: (body: string) => string[];
   attributionAround: (body: string) => string[];
   saysWeak: (body: string) => boolean;
@@ -132,7 +132,7 @@ describe('the index', () => {
   const rows = RIYAD.rows as Row[];
 
   it('is written by the script, and holds numbers — none of the compilation’s words', () => {
-    expect(RIYAD.note).toContain('scripts/hadith/build-compilation.js');
+    expect(RIYAD.note).toContain('scripts/hadith/build-compilation.ts');
     for (const [n, b, i, h] of rows) {
       expect(Number.isInteger(n) && n > 0 && n <= RIYAD.of).toBe(true);
       expect(['b', 'm', 'd', 't', 'n', 'j', 'k', 'h']).toContain(b);
@@ -167,7 +167,7 @@ describe('every compilation’s index', () => {
 
   it('is written by the script, in the compiler’s order, and accounts for every hadith of the book', () => {
     for (const c of all) {
-      expect([c.id, c.note.includes('scripts/hadith/build-compilation.js')]).toEqual([c.id, true]);
+      expect([c.id, c.note.includes('scripts/hadith/build-compilation.ts')]).toEqual([c.id, true]);
       const ns = c.rows.map(r => r[0]);
       expect(ns).toEqual([...ns].sort((a, b) => a - b));
       expect(new Set(ns).size).toBe(ns.length);
@@ -186,7 +186,7 @@ describe('every compilation’s index', () => {
     expect(umdah.of).toBe(414);
     expect(umdah.rows.length).toBeGreaterThan(300);
     for (const [, b] of umdah.rows) expect(['b', 'm', 'h']).toContain(b);
-    expect(read('scripts/hadith/build-compilation.js')).toContain("attribution: () => ['bukhari', 'muslim'],");
+    expect(read('scripts/hadith/build-compilation.ts')).toContain("attribution: () => ['bukhari', 'muslim'],");
   });
 
   it('al-Kalim aṭ-Ṭayyib has no numbers of its compiler’s, and shows none', async () => {
@@ -290,11 +290,11 @@ describe('in the app', () => {
   });
 
   it('reads al-Adhkār by the book an-Nawawī names before each report, and al-Wābil aṣ-Ṣayyib as its model is read', () => {
-    const build = read('scripts/hadith/build-compilation.js');
+    const build = read('scripts/hadith/build-compilation.ts');
     const rule = build.slice(build.indexOf('// attribution-rule:start'), build.indexOf('// attribution-rule:end'));
     // The names end where the narrator begins; "other than the two Ṣaḥīḥs" is not them; "in it" names nothing.
-    expect(rule).toContain('function attributionLed(para)');
-    const { attributionLed, reportLed } = require('../scripts/hadith/build-compilation.js');
+    expect(rule).toContain('function attributionLed(para');
+    const { attributionLed, reportLed } = require('../scripts/hadith/build-compilation.ts');
     expect(attributionLed('وروينا في " صحيح مسلم " عن أبي هريرة رضي الله عنه قال')).toEqual(['muslim']);
     expect(attributionLed('روينا في صحيحي البخاري ومسلم عن أنس')).toEqual(['bukhari', 'muslim']);
     expect(attributionLed('وروينا في " صحيحيهما " عن أبي ذر')).toEqual(['bukhari', 'muslim']);
@@ -306,7 +306,7 @@ describe('in the app', () => {
     expect(attributionLed('وعن أبي هريرة رضي الله عنه أن رسول الله قال')).toEqual([]);
     expect(reportLed('وروينا في صحيح مسلم عن علي قال: قل اللهم اهدني وسددني وفي رواية: اللهم إني أسألك الهدى')).not.toContain('اسالك');
     // What he calls weak is left out, and "Abū Dāwūd did not weaken it" is not that.
-    expect(build).toContain("weak: body => SAYS_WEAK.test(plain(body).replace(/لم يضعفه/g, ' ')),");
+    expect(build).toContain("weak: (body: any) => SAYS_WEAK.test(plain(body).replace(/لم يضعفه/g, ' ')),");
     const adhkar = findCompilation('adhkar')!;
     const wabil = findCompilation('wabil')!;
     expect(adhkar.numbered).toBe(true);
@@ -324,7 +324,7 @@ describe('in the app', () => {
   });
 
   it('reads Kitāb at-Tawḥīd by what follows a report or leads into it, and not its author’s own points', () => {
-    const { attributionTawhid } = require('../scripts/hadith/build-compilation.js');
+    const { attributionTawhid } = require('../scripts/hadith/build-compilation.ts');
     expect(attributionTawhid('عن ابن مسعود قال: [من مات وهو يدعو من دون الله ندا دخل النار] رواه البخاري.')).toEqual(['bukhari']);
     expect(attributionTawhid('عن معاذ قال [كنت رديف النبي على حمار] أخرجاه في الصحيحين')).toEqual(['bukhari', 'muslim']);
     expect(attributionTawhid('وفي الصحيح عن أبي هريرة عن النبي قال: [إذا قضى الله الأمر في السماء] ')).toEqual(['bukhari', 'muslim']);
@@ -334,7 +334,7 @@ describe('in the app', () => {
     expect(attributionTawhid('وعن ابن عباس قال: [هذه أسماء رجال صالحين] ')).toEqual([]);
     // "رواه أحمد" after it is his attribution, whatever stood before.
     expect(attributionTawhid('وفي الصحيح ذكر كذا. وعن عمران [أن النبي رأى رجلا في يده حلقة] رواه أحمد بسند لا بأس به')).toEqual([]);
-    const build = read('scripts/hadith/build-compilation.js');
+    const build = read('scripts/hadith/build-compilation.ts');
     expect(build).toContain(".replace(/فيه مسائل:?[\\s\\S]*?(?=\\n=+[^=\\n]+=+|$)/g, '\\n')");
     const tawhid = findCompilation('tawhid')!;
     expect(tawhid.numbered).toBe(false);
@@ -346,7 +346,7 @@ describe('in the app', () => {
   });
 
   it('reads Bulugh al-Maram in Ibn Hajar\'s own shorthand, and leaves out what he reports as found wanting', () => {
-    const { attributionBulugh, reportBulugh, weakBulugh } = require('../scripts/hadith/build-compilation.js');
+    const { attributionBulugh, reportBulugh, weakBulugh } = require('../scripts/hadith/build-compilation.ts');
     const six = ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah'];
     const sunan = ['abudawud', 'tirmidhi', 'nasai', 'ibnmajah'];
     // His preface: السبعة and الستة are the six (Aḥmad is not served); الخمسة and الأربعة the four Sunan; الثلاثة three of them.
@@ -405,7 +405,7 @@ describe('in the app', () => {
       const c = JSON.parse(read(`src/i18n/locales/${lang}.json`)).hadith.comp.rajab;
       expect([lang, Object.keys(c).sort()]).toEqual([lang, ['blurb', 'compiler', 'title']]);
     }
-    expect(read('scripts/hadith/build-compilation.js')).toContain("input: { wikisource: 'جامع العلوم والحكم/الحديث ', cache: 'wikisource-rajab.json' }");
+    expect(read('scripts/hadith/build-compilation.ts')).toContain("input: { wikisource: 'جامع العلوم والحكم/الحديث ', cache: 'wikisource-rajab.json' }");
   });
 
   it('offers the hadith qudsi of the two Ṣaḥīḥs as a list of its own, not as the selection it was read from', () => {
@@ -485,6 +485,6 @@ describe('in the app', () => {
   it('is under the policy’s clause for compilations', () => {
     const policy = read('docs/hadith-policy.md');
     expect(policy).toContain('A hadith in a compilation is served when its compiler attributes it');
-    expect(policy).toContain('scripts/hadith/build-compilation.js');
+    expect(policy).toContain('scripts/hadith/build-compilation.ts');
   });
 });

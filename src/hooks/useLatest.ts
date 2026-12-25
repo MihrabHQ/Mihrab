@@ -10,7 +10,7 @@
  * Compiler out of the components that did it — the muṣḥaf's pager,
  * Minimal's swipe, the hero's clock among them: a ref written during
  * render is something the compiler cannot reason about, so it leaves the
- * whole component as written (tools/compiler-report.js).
+ * whole component as written (tools/compiler-report.ts).
  *
  * Here the write happens when the render is committed, in an insertion
  * effect: before any layout effect of any component, so nothing that runs

@@ -1,5 +1,5 @@
 {
- "note": "Pairings a person has read and signed (docs/hadith-policy.md §1): a compilation's hadith that is plainly in the book its compiler names, where the measure in build-compilation.js falls short because he words one narration and the book holds another. Each entry: his number, the book, the row's place in the pack (and the number the pack gives it), words the row must hold, who decided and when. Kept short on purpose. A signature never goes outside the compiler's attribution or to a row the app does not serve; the builder refuses one that does.",
+ "note": "Pairings a person has read and signed (docs/hadith-policy.md §1): a compilation's hadith that is plainly in the book its compiler names, where the measure in build-compilation.ts falls short because he words one narration and the book holds another. Each entry: his number, the book, the row's place in the pack (and the number the pack gives it), words the row must hold, who decided and when. Kept short on purpose. A signature never goes outside the compiler's attribution or to a row the app does not serve; the builder refuses one that does.",
  "riyad": [
   {
    "n": 1,

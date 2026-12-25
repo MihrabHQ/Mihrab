@@ -55,7 +55,7 @@ const NO_HAND: ReadonlySet<number> = new Set();
 export function useMushafReview(review: PageReview | undefined, surah: number) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — runSittings() (hifzSittings.ts), for the suggested grade,
-  // as the cards' review does (tools/compiler-impure.js).
+  // as the cards' review does (tools/compiler-impure.ts).
   'use no memo';
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const hifz = useQuranHifz();

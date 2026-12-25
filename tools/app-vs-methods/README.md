@@ -22,7 +22,7 @@ tools/app-vs-methods/run.sh            # all; METHODS_DIR=../mihrab-methods OUT=
 tools/app-vs-methods/run.sh uae mjc    # some
 ```
 
-1. `live-lists.js` — which authorities can be held to the tree today. A phone
+1. `live-lists.ts` — which authorities can be held to the tree today. A phone
    takes a renewed correction list live, for the revision it computes; a new
    method revision or a changed list of places waits for Methods sync and a
    release, so those authorities are set aside (⏸) and named, not failed. With
@@ -58,7 +58,7 @@ tools/app-vs-methods/run.sh uae mjc    # some
 ## Set aside, with reasons (`authorities.ts`)
 
 - Jordan 33, Jerusalem — printed by the Ministry, not served by the app
-  (`LEFT_OUT` in `scripts/sync-methods.js`).
+  (`LEFT_OUT` in `scripts/sync-methods.ts`).
 - Albania 12–22 — the Community's columns for towns abroad (Kosovo, North
   Macedonia, Montenegro, Preševo); the app carries Albania's own eleven towns.
 - Morocco 303, Tahla — listed twice; city 94 stands at the same point, so a

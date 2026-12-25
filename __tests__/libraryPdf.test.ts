@@ -334,8 +334,8 @@ describe('the page drawn on each platform', () => {
 });
 
 describe('the books that are files, as they are built', () => {
-  const { pdfPack, BOOKS, MAX_BYTES, SOURCE } = require('../scripts/library/build-pdf-books.js');
-  const script = read('scripts/library/build-pdf-books.js');
+  const { pdfPack, BOOKS, MAX_BYTES, SOURCE } = require('../scripts/library/build-pdf-books.ts');
+  const script = read('scripts/library/build-pdf-books.ts');
 
   it('copies the publisher\'s file byte for byte, and reads none of its words', () => {
     expect(script).toContain("fs.copyFileSync(cache, path.join(OUT, 'library', `${book.id}.pdf`));");

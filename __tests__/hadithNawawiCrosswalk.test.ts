@@ -9,7 +9,7 @@
  * different three. The app showed that one under "an-Nawawi's Forty · 14".
  *
  * The fixture holds both Arabic texts for every number, as the pack build
- * read them (`scripts/hadith/build-packs.js` writes it, and refuses to
+ * read them (`scripts/hadith/build-packs.ts` writes it, and refuses to
  * write a crosswalk that fails this same check).
  */
 import CROSSWALK from '../src/hadith/nawawi40.json';
@@ -76,7 +76,7 @@ describe("an-Nawawi's Forty against HadeethEnc", () => {
   });
 
   it('lets a hand-reviewed entry win over the matcher, and checks it in the build', () => {
-    const build = require('fs').readFileSync(require('path').join(__dirname, '..', 'scripts', 'hadith', 'build-packs.js'), 'utf8');
+    const build = require('fs').readFileSync(require('path').join(__dirname, '..', 'scripts', 'hadith', 'build-packs.ts'), 'utf8');
     expect(build).toContain('henc: reviewed ?? (best ? best.id : null)');
     expect(build).toContain('mismatches(cross, nawawi');
   });

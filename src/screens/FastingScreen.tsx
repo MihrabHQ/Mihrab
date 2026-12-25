@@ -71,7 +71,7 @@ type CellAnswer = 'fasted' | 'not-fasted' | 'clear';
  * Jāmiʿ at-Tirmidhī 747 as it is usually cited (sunnah.com, Darussalam),
  * which the library's edition (Open-Hadith-Data) numbers 678. Its id is
  * the row's place in that file, 677 — checked against the pack build
- * (`scripts/hadith/book-grades.js` keeps it: Shakir Sahih, al-Albani Sahih,
+ * (`scripts/hadith/book-grades.ts` keeps it: Shakir Sahih, al-Albani Sahih,
  * Bashar ʿAwwad Hasan, Zubair ʿAli Zai Isnaad Hasan).
  */
 const TIRMIDHI_747 = 'b:tirmidhi:677';

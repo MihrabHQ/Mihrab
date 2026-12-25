@@ -170,7 +170,7 @@ done, in the order it was done, with the numbers; §4.9 is what is left.
 started with `--ez mihrab.profile true` and dumps it to logcat
 (`tools/startup-trace/profile.sh`); 100 Hz is too coarse for one launch,
 so ten to sixteen are aggregated between two boot marks
-(`profile-annotate.js` names the frames from the bundle's source map,
+(`profile-annotate.ts` names the frames from the bundle's source map,
 `profile-aggregate.py` counts them). Every number below is from that,
 on the Pixel 10 Pro, with the sky theme on and a sync folder paired.
 
@@ -245,7 +245,7 @@ The five items this section listed are done or closed:
   built at the variant's first use (`skyMoodsOf`, `trackOf`); a classic
   theme never pays, a Sky theme pays for its own variant only.
 - **The bundled Diyanet list at launch**: the bundled lists' summaries are
-  written at build time (`scripts/build-corrections-summaries.js`,
+  written at build time (`scripts/build-corrections-summaries.ts`,
   pinned to the lists by a test) and the launch compares against those.
 - **`releaseNotes.generated.ts` at the first render**: `changelog()`
   requires the table at its first call; the sheet reads it once visible,

@@ -1,12 +1,12 @@
 ---
 description: Flag responsive-layout issues — hardcoded widths, missing useWindowDimensions gating, single-column-only layouts, missing hover styles for iPad/Mac.
-allowed-tools: Bash(node scripts/responsive-scan.js)
+allowed-tools: Bash(node scripts/responsive-scan.ts)
 ---
 
 Run the responsive layout audit (for iPad/macOS task #33):
 
 ```bash
-node scripts/responsive-scan.js
+node scripts/responsive-scan.ts
 ```
 
 Reports:

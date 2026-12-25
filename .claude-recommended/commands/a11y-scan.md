@@ -1,12 +1,12 @@
 ---
 description: Flag accessibility issues — missing accessibilityLabel/Role/Hint, hardcoded Left/Right styles, hit targets <44pt, missing live regions on dynamic content.
-allowed-tools: Bash(node scripts/a11y-scan.js)
+allowed-tools: Bash(node scripts/a11y-scan.ts)
 ---
 
 Run the accessibility audit:
 
 ```bash
-node scripts/a11y-scan.js
+node scripts/a11y-scan.ts
 ```
 
 Reports:

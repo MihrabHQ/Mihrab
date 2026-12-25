@@ -29,6 +29,7 @@ import { lookUpReference, NAWAWI_REF, parseReference } from '../src/hadith/refer
 import { reportedInSahihayn } from '../src/hadith/sahihayn';
 import { packEntry } from '../src/hadith/origin';
 import { findHub, HADITH_HUBS, type HadithSet } from '../src/hadith/catalog';
+import { withoutTypes } from '../jest/withoutTypes';
 
 const entry = (id: string, t: string, c: string[], extra: Record<string, unknown> = {}) => ({
   id,
@@ -179,13 +180,9 @@ describe('"al-Bukhari or Muslim"', () => {
       const src = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
       const body = src.slice(src.indexOf('// sahihayn-rule:start'), src.indexOf('// sahihayn-rule:end'));
       expect(body.length).toBeGreaterThan(200);
-      // The same lines, but for the types and `export` a TypeScript file writes.
-      return body
-        .replace(/export /g, '')
-        .replace(/: string \| null \| undefined\): boolean/, ')')
-        .replace(/\s+/g, ' ');
+      return withoutTypes(body);
     };
-    expect(rule('src/hadith/sahihayn.ts')).toBe(rule('scripts/hadith/build-packs.js'));
+    expect(rule('src/hadith/sahihayn.ts')).toBe(rule('scripts/hadith/build-packs.ts'));
   });
 });
 

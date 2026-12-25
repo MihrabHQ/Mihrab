@@ -324,7 +324,7 @@ export function useMushafReaderCore({
 >): MushafReaderCore {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — resolveRiwayah() (pageCache); totalPagesForRiwayah() (pageCache)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const quran = useQuranState();
   const playback = usePlaybackStatus();
@@ -1032,7 +1032,7 @@ export function MushafPageHeader({
 }) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — pageMetaIn() (pageCache); pagesForRiwayah() (pageCache); surahsForRiwayah() (pageCache); mushafSurahName() (i18n.language  [src/i18n/index.ts)
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   const { t, i18n } = useTranslation();
   const sessionColor = useSessionColor();

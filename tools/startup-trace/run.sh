@@ -34,8 +34,8 @@ if [ "$BUILD" = 1 ]; then
   if [ "$TRACE" = 1 ]; then
     : > "$OUT/modules.tsv"
     export MIHRAB_TRACE_MAP="$OUT/modules.tsv"
-    node "$ROOT/tools/startup-trace/patch-require.js" apply
-    trap 'node "$ROOT/tools/startup-trace/patch-require.js" restore' EXIT
+    node "$ROOT/tools/startup-trace/patch-require.ts" apply
+    trap 'node "$ROOT/tools/startup-trace/patch-require.ts" restore' EXIT
   fi
   # --rerun on the bundle task: its inputs do not include node_modules, so
   # a patched (or freshly restored) loader would otherwise be skipped.

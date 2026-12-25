@@ -438,7 +438,7 @@ function TodayCardImpl({
 }: TodayCardProps) {
   // Left as written, not compiled: while rendering this reads what React
   // cannot see change — currentFontScale() (PixelRatio.getFontScale); quickLogPhase() (new Date()); daruriRowState() (new Date())
-  // (tools/compiler-impure.js; babel.reactCompiler.js has why that matters).
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
   // The time as of this render, as a value the React Compiler sees change
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.

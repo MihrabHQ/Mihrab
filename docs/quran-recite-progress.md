@@ -627,7 +627,7 @@ words) played into a fake microphone:
   past the start, and misses the same three (67:3 من فطور, 67:4 ثم — across
   an āyah's end) with them at 0.05–0.15 s. Where the 0.4 s hops fall
   decides it. A weak spot for the follower, on phones too.
-- The desktop app (`steps-recite.js`): the model through the download
+- The desktop app (`steps-recite.ts`): the model through the download
   manager, then followed. Electron reads a fake microphone's file only with
   the audio service in-process (the switches in `desktop/MAINTAINING.md`).
 

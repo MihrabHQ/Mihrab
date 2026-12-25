@@ -1,6 +1,6 @@
 # The ayah of the day — the list
 
-Written by `scripts/quran/daily-list.js`; do not edit. The bar is
+Written by `scripts/quran/daily-list.ts`; do not edit. The bar is
 docs/daily-cards-plan.md §1.2: a pick passes when its plain reading, its
 tafsir and the ayat around it all agree.
 

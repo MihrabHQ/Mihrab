@@ -16,14 +16,14 @@ const copy = require('../scripts/build-copy') as {
   build: () => { out: Map<string, string>; problems: string[] };
   LIMITS: Record<string, Record<string, number>>;
 };
-const figures = require('../scripts/copy/figures') as {
+const figures = require('../scripts/copy/figures.mjs') as {
   figures: (c: unknown) => { total: { times: number; off: number; checkedAt: string } };
   namedFigures: (c: unknown, lang?: string) => Record<string, string>;
 };
 const cert = JSON.parse(readFileSync(path.join(ROOT, 'data', 'methods', 'certification.json'), 'utf-8'));
 
 describe('the generated copy is current', () => {
-  it('every site page is what scripts/build-site.js writes', () => {
+  it('every site page is what scripts/build-site.ts writes', () => {
     for (const [file, text] of site.build()) {
       expect({ file: path.relative(ROOT, file), current: readFileSync(file, 'utf-8') === text }).toEqual({
         file: path.relative(ROOT, file),
@@ -32,7 +32,7 @@ describe('the generated copy is current', () => {
     }
   });
 
-  it('the store listings and the README are what scripts/build-copy.js writes, within every limit', () => {
+  it('the store listings and the README are what scripts/build-copy.ts writes, within every limit', () => {
     const { out, problems } = copy.build();
     expect(problems).toEqual([]);
     for (const [file, text] of out) {
@@ -69,7 +69,7 @@ describe('figures come from the record', () => {
   });
 
   it('a figure the record lacks fails the build rather than printing a blank', () => {
-    const { fillFigures, namedFigures } = require('../scripts/copy/figures');
+    const { fillFigures, namedFigures } = require('../scripts/copy/figures.mjs');
     expect(() => fillFigures('<!--fig:nowhere.times-->1<!--/fig-->', namedFigures(cert), 'test')).toThrow(/certify/);
     const broken = JSON.parse(JSON.stringify(cert));
     delete broken.morocco.checks[0].offWithoutCorrections;
@@ -146,8 +146,8 @@ describe('the privacy claims match what the code sends', () => {
 });
 
 describe('the copy machinery stays in one piece', () => {
-  it('figures.js is the generated copy of mihrab-methods’ figures.mjs, not a hand edit', () => {
-    const text = readFileSync(path.join(ROOT, 'scripts/copy/figures.js'), 'utf-8');
+  it('figures.mjs is the generated copy of mihrab-methods’ figures.mjs, not a hand edit', () => {
+    const text = readFileSync(path.join(ROOT, 'scripts/copy/figures.mjs'), 'utf-8');
     expect(text.startsWith("/*\n * GENERATED from mihrab-methods' scripts/figures.mjs")).toBe(true);
   });
 });

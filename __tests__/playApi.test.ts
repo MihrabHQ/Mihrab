@@ -1,11 +1,11 @@
 /**
- * Google Play in a bad moment (scripts/play-api.js), against a real server
+ * Google Play in a bad moment (scripts/play-api.ts), against a real server
  * on this machine that fails in each of the ways one can.
  */
 import http from 'http';
 import type { AddressInfo } from 'net';
 
-const { playApi } = require('../scripts/play-api.js');
+const { playApi } = require('../scripts/play-api.ts');
 
 /** Node's own http in fetch's clothes: the jest environment's fetch is React Native's. */
 const fetch = (url: string, o: { method: string; headers: Record<string, string>; body?: string }) =>

@@ -13,7 +13,7 @@
  * (`feed.ts`), and the newest by `updated` is in force.
  *
  * THE READER IS mihrab-methods' OWN (`feedReader.ts`, a copy made by
- * scripts/sync-methods.js): what this app accepts is what that repository
+ * scripts/sync-methods.ts): what this app accepts is what that repository
  * tests, and what its daily feed check holds its main to. It ignores what
  * it does not know and drops only a calendar it cannot honour, so the file
  * may grow for years under an installed app. Do not parse the feed

@@ -139,11 +139,9 @@
     },
     {
       "files": [
-        "scripts/**/*.js",
-        "scripts/**/*.mjs",
-        "tools/**/*.js",
-        "tools/**/*.mjs",
-        "desktop/scripts/**/*.js"
+        "scripts/**/*.{ts,mjs}",
+        "tools/**/*.{ts,mjs}",
+        "desktop/scripts/**/*.ts"
       ],
       "rules": {
         "no-unused-vars": "warn"

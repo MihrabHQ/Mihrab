@@ -665,7 +665,7 @@ where these settings live.
 
 Tokens only: `SPACING`, `RADIUS.md` for the primary button, `RADIUS.lg`
 for grouped cards, `palette.accent` for the one primary action per screen,
-`palette.muted` for every secondary. `node scripts/tokens-audit.js
+`palette.muted` for every secondary. `node scripts/tokens-audit.ts
 --summary` must still print `audit findings 0` — the Arabic salām's
 hand-set 30/50 is the existing `tokens-ok-line` exception and stays the
 only one.

@@ -1,11 +1,11 @@
 # The hadith of the day on cards — for review (STOP 3)
 
-Written by `scripts/hadith/daily-card-candidates.js`; do not edit. HadeethEnc’s
+Written by `scripts/hadith/daily-card-candidates.ts`; do not edit. HadeethEnc’s
 texts as of 2026-11-25. The plan is docs/daily-cards-plan.md §6.
 
 **How to pick:** put the ids you keep in `scripts/hadith/daily-picks.json`
 (`picks`), set `reviewed: true` when you are done, and tell the agent:
-`daily-list.js` then takes these caps as its rule and rebuilds the list.
+`daily-list.ts` then takes these caps as its rule and rebuilds the list.
 The bar is §1.2’s: complete alone, needs no ruling explained, reads
 well to someone with no background.
 

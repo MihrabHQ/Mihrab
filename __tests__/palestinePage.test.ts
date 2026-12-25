@@ -2,7 +2,7 @@
  * /palestine/ and its twelve translations: every banner leads to the page in
  * its own language, the ways to help are on each, and what is claimed says
  * where it comes from. The page is the
- * project's own (scripts/site/palestine.js); it replaced a link to someone
+ * project's own (scripts/site/palestine.ts); it replaced a link to someone
  * else's list, which could change or vanish without anyone here knowing.
  */
 import { readFileSync } from 'fs';

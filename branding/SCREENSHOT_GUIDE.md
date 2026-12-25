@@ -17,7 +17,7 @@ python3 branding/tools/panels/prep_raw.py <device> <name> <capture.png>   # a ca
 node branding/tools/panels/build.mjs <set> --lang=all                     # sets/<set>.mjs -> branding/store-panels/<set>/<lang>/
 SHOWCASE=1 node branding/tools/panels/build.mjs showcase                  # and 2, 3: the every-device pictures
 python3 branding/tools/panels/publish.py                                  # fastlane, store-upload, README, the site
-node scripts/build-site.js
+node scripts/build-site.ts
 python3 branding/tools/verify_store.py                                    # must print ALL STORE ASSETS PASS
 ```
 
@@ -38,7 +38,7 @@ Chromebook set are uploaded by hand from `branding/store-upload/`.
 and what these tools write there is committed there. Only `store-panels/<set>/en` is in git; the other languages are built when
 needed and `publish.py` copies whatever is built. The README and the site
 show the Play phone panels by position (`PHONE_PANELS` in
-`scripts/build-site.js`, the alt text in `README.md`): change both when the
+`scripts/build-site.ts`, the alt text in `README.md`): change both when the
 order changes, and bump `SHOT_V`.
 
 **The recite retake (2026-12-07).** A `recite` panel in `_phone.mjs`
@@ -118,7 +118,7 @@ How each was taken:
   `xcrun simctl openurl <udid> mihrab://month` and the muṣḥaf by
   `mihrab://read/67?initialPage=562`. The month is shot in the afternoon:
   after Maghrib the Sky theme draws it dark.
-- **Desktop** by `desktop/scripts/steps-store-home.js` through `drive.js`:
+- **Desktop** by `desktop/scripts/steps-store-home.ts` through `drive.ts`:
   Playwright's clock holds the hour, `TZ=Africa/Abidjan`, 1440×900 at 2×.
 - **iPad** on the iPad Pro 13″ simulator, the same build and helpers. The
   simulator is turned without its window (so with the Mac locked) by
@@ -494,7 +494,7 @@ front, every screen's top in view, on a transparent ground:
 
 They are built by `branding/tools/fan.py OUT.png A B C D E` from 1080×2400
 captures; the result is 1600×926. The site lists them in `FANS` in
-`scripts/build-site.js`, each with its own cache-buster — bump it when a
+`scripts/build-site.ts`, each with its own cache-buster — bump it when a
 fan is retaken — and captioned from `shots.fans` in
 `scripts/site/strings.json` in all thirteen languages;
 `__tests__/shotParity.test.ts` holds the README and site copies to the same
@@ -516,7 +516,7 @@ everything:
 ```sh
 python3 branding/tools/build_store.py    # the four store sets + Play's two assets
 python3 branding/tools/build_shots.py    # the site gallery, the README grid, the cache stamp
-node scripts/build-site.js               # rewrite the thirteen language pages
+node scripts/build-site.ts               # rewrite the thirteen language pages
 python3 branding/tools/verify_store.py   # must print ALL STORE ASSETS PASS
 ```
 

@@ -85,7 +85,7 @@ export function typeStyle(
  * staying robust to that fallback.
  *
  * Both fonts are SIL OFL 1.1 — explicitly permitted in commercial /
- * F-Droid distributions. Run `node scripts/font-check.js` to verify
+ * F-Droid distributions. Run `node scripts/font-check.ts` to verify
  * the binaries are in place before a release.
  */
 export const FONTS = {

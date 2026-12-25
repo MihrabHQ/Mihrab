@@ -517,10 +517,10 @@ describe('P11 tests', () => {
   });
 
   it('stops where compiled and as written differ; a compiler not yet lived with is said, not held', async () => {
-    const differs = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.js', { code: 1 });
-    expect(await stopOf(() => tests(differs.ctx()))).toBe("compiled and as written differ — run 'node tools/compiler-differential.js'");
-    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.js', {})
-      .on('node tools/compiler-soak.js --check', { code: 1, stderr: '✗ what is compiled has changed since 2026-11-25\n' });
+    const differs = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.ts', { code: 1 });
+    expect(await stopOf(() => tests(differs.ctx()))).toBe("compiled and as written differ — run 'node tools/compiler-differential.ts'");
+    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.ts', {})
+      .on('node tools/compiler-soak.ts --check', { code: 1, stderr: '✗ what is compiled has changed since 2026-11-25\n' });
     const ctx = w.ctx();
     await tests(ctx);
     expect(lines(ctx).at(-1)).toBe('warn P11 the React Compiler: what is compiled has changed since 2026-11-25');

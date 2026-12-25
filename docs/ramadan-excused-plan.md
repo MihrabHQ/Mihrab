@@ -1209,7 +1209,7 @@ The Log widget decides in native code which prayer is due
 (`__tests__/logWidgetDueness.test.ts` explains why), and the prayer
 alert's "Log prayer" action is attached when the alert is scheduled. For
 an excused prayer both should neither ask nor show it as prayed. That
-needs a field in the widget contract (`scripts/contract/widget-contract.js`
+needs a field in the widget contract (`scripts/contract/widget-contract.ts`
 → `npm run gen-widget-contract`, `contract-tests/`, both native readers
 and renderers, `scripts/contract-test-native.sh`), and a resync of the
 prayer alerts when a period starts or ends. Until it is done, the widget

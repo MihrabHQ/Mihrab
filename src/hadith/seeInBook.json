@@ -1,5 +1,5 @@
 {
- "note": "For a HadeethEnc entry, the row of al-Bukhari (b) or Muslim (m) that is the same hadith: the book HadeethEnc names, the row found with confidence. Written by scripts/hadith/see-in-book.js; do not edit.",
+ "note": "For a HadeethEnc entry, the row of al-Bukhari (b) or Muslim (m) that is the same hadith: the book HadeethEnc names, the row found with confidence. Written by scripts/hadith/see-in-book.ts; do not edit.",
  "asOf": "2026-11-25",
  "rule": "attribution is one plain sentence naming al-Bukhari or Muslim; a row of it holds 0.85 of the entry's words in order and close together",
  "left": {"elsewhere":1240,"tooShort":54,"notFound":699},

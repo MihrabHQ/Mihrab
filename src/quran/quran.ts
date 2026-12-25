@@ -14,7 +14,7 @@
  * **Bundling state:** Surah al-Fatihah (1) ships fully bundled in this
  * file as the inline reference and as `data/surahs/001.json`. The
  * remaining 113 surahs are loaded from JSON files that get populated by
- * `scripts/quran-import.js` once the Tanzil corpus is dropped into
+ * `scripts/quran-import.ts` once the Tanzil corpus is dropped into
  * `data/source/quran-uthmani.json` + `data/source/en.sahih.json`. Until
  * then, `loadSurah(n)` returns the index entry with `arabic: []` and
  * `translation: []` so consumers can render a "translation pending"
@@ -311,7 +311,7 @@ export async function loadSurah(n: number): Promise<LoadedSurah | null> {
     };
   }
 
-  // Per-surah data files (populated by scripts/quran-import.js).
+  // Per-surah data files (populated by scripts/quran-import.ts).
   // Wrapped in try/catch so a missing file degrades gracefully to the
   // "translation pending" placeholder rather than crashing the screen.
   try {

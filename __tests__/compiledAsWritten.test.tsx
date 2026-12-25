@@ -1,5 +1,5 @@
 /**
- * The canary of `tools/compiler-differential.js`.
+ * The canary of `tools/compiler-differential.ts`.
  *
  * That tool holds every render test to the same output compiled and as
  * written, and what gives it its reach is THE SHAKE its recorder gives each

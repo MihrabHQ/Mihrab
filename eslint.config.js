@@ -14,7 +14,7 @@ const COMPILED_GLOBS = require('./babel.reactCompiler').COMPILED.map(p =>
  * (it is what the component was before the compiler), and worth knowing while
  * the file is open: warnings, in the editor and in `npm run lint`. What is NOT
  * safe — a read the compiler cannot see, through a helper — is not these
- * rules' to find: tools/compiler-impure.js and tools/compiler-differential.js
+ * rules' to find: tools/compiler-impure.ts and tools/compiler-differential.ts
  * do, and they fail the tests.
  */
 module.exports = [

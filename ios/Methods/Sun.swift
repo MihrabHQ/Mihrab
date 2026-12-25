@@ -1,4 +1,4 @@
-// A copy of mihrab-methods' ports/swift/Sources/MihrabMethods/Sun.swift, made by scripts/sync-methods.js. Never edit it here.
+// A copy of mihrab-methods' ports/swift/Sources/MihrabMethods/Sun.swift, made by scripts/sync-methods.ts. Never edit it here.
 // The suns the methods take: Meeus's apparent sun (Morocco), NOAA's (Algeria)
 // and the precise apparent sun (Indonesia). A port of src/methods/morocco.ts,
 // src/methods/algeria.ts and src/sun/preciseSun.ts; the TypeScript is the

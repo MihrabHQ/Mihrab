@@ -1,6 +1,6 @@
 /**
  * The methods sync rewrites the provider matrix's expected instants only
- * where the renewed lists moved them (scripts/methods-sync-explain.js, used
+ * where the renewed lists moved them (scripts/methods-sync-explain.ts, used
  * by .github/workflows/methods-sync.yml): a minute, on a date a list
  * changed. Anything else is left failing for a person.
  */

@@ -26,5 +26,5 @@ it('the engine, its Java half and what Gradle looks for are one version', () => 
 });
 
 it('a release cannot be cut without it', () => {
-  for (const f of ['scripts/release/build.ts', 'scripts/play-release.js']) expect(read(f)).toMatch(/tools\/ort-reduced\/build\.sh[`']\)?, \['--if-older'\]/);
+  for (const f of ['scripts/release/build.ts', 'scripts/play-release.ts']) expect(read(f)).toMatch(/tools\/ort-reduced\/build\.sh[`']\)?, \['--if-older'\]/);
 });

@@ -3,7 +3,7 @@
  *
  * Dev builds only (`mihrab://dev/card-spike`). It answers three questions
  * the editor is built on, and writes everything it made to
- * <Documents>/card-spike/ for the Mac to compare (scripts/daily/spike-compare.js):
+ * <Documents>/card-spike/ for the Mac to compare (scripts/daily/spike-compare.ts):
  *
  *  1. A bundled WebP loads through `require`, and the same file from a
  *     `file://` path.

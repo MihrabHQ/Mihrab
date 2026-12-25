@@ -57,9 +57,9 @@ describe('B1 stamping', () => {
     const ctx = w.ctx();
     await stamp(ctx, rel);
     expect(w.calls.map(c => c.args[0].replace(`${ROOT}/scripts/`, '') + (c.args[1] ? ` ${c.args[1]}` : ''))).toEqual([
-      'sync-version.js',
-      'build-site.js',
-      'build-site.js --check',
+      'sync-version.ts',
+      'build-site.ts',
+      'build-site.ts --check',
     ]);
     expect(lines(ctx)).toEqual(['ok B1 build.gradle, pbxproj, site and F-Droid recipe all say 2.28.0 (283)']);
   });
@@ -461,7 +461,7 @@ describe('a command that decides a stop says why it failed', () => {
       .file(`${ROOT}/android/app/build.gradle`, GRADLE)
       .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, PBX)
       .on('node', { stderr: 'a warning nobody asked about\n' })
-      .on(/build-site\.js$/, { code: 1, stderr: 'TypeError: cannot read the locale table\n' });
+      .on(/build-site\.ts$/, { code: 1, stderr: 'TypeError: cannot read the locale table\n' });
     expect(await stopOf(() => stamp(w.ctx(), rel))).toBe('build-site failed');
     expect(w.err).toEqual(['    TypeError: cannot read the locale table', '\n  ✗ build-site failed\n']);
   });

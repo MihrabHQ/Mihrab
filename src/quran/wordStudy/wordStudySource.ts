@@ -9,8 +9,8 @@
  * branch: it names a commit, and every byte that arrives is checked against
  * the size and SHA-256 recorded here before it is kept. The app never
  * trusts a downloaded manifest for these. Changing the data means changing
- * this file, rebuilding the mirror from it (`scripts/mirror/build-mirror.js`
- * and `scripts/word-study/make-fixtures.js` read these pins from here, so
+ * this file, rebuilding the mirror from it (`scripts/mirror/build-mirror.ts`
+ * and `scripts/word-study/make-fixtures.ts` read these pins from here, so
  * they cannot disagree) and publishing a NEW mirror tag.
  *
  * ── MIRROR FIRST ──────────────────────────────────────────────────────

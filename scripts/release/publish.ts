@@ -112,12 +112,12 @@ export const RELEASE_COMMIT_PATHS = [
   'fastlane/metadata/android',
   'release-notes',
   'src/polish/releaseNotes.generated.ts',
-  // Stamped by sync-version.js since 2.31.0 and left out of that release's
+  // Stamped by sync-version.ts since 2.31.0 and left out of that release's
   // commit: the tag said 2.31.0 everywhere but package.json, which went on
   // saying 2.30.0 as an uncommitted change in the working tree.
   'package.json',
   'package-lock.json',
-  // The Windows/Linux app's version, stamped by sync-version.js like the
+  // The Windows/Linux app's version, stamped by sync-version.ts like the
   // root's. Left out, the tag's desktop build — the installers, the Store
   // package, the Linux repositories — would carry the previous version,
   // and the Store refuses a package no newer than the last.
@@ -704,7 +704,7 @@ export function summary(
               Nothing to upload.`
       : `upload ${built.aab}
               (release notes for this build are already in the repo)
-              or: node scripts/play-release.js publish`;
+              or: node scripts/play-release.ts publish`;
   const mine = [sold?.play !== 'published', sold?.appStore !== 'submitted', true].filter(Boolean).length;
   out.push(`
   Still yours to do — ${mine === 3 ? 'all three need' : mine === 2 ? 'two need' : 'one needs'} a human at a console:

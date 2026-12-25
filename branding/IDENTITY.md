@@ -161,10 +161,10 @@ mention and *القرآن* after, *المصحف المدني*, *الأذكار*,
 
 | Surface | Source in this repo | Limits |
 |---|---|---|
-| Google Play | `fastlane/metadata/android/<locale>/` → `branding/store/mihrab-play-store-listing.csv` for the Console import (`node scripts/store-listing-csv.js`) | title 30 · short 80 · full 4000 |
+| Google Play | `fastlane/metadata/android/<locale>/` → `branding/store/mihrab-play-store-listing.csv` for the Console import (`node scripts/store-listing-csv.ts`) | title 30 · short 80 · full 4000 |
 | F-Droid | `fastlane/metadata/android/<locale>/` (read straight from the repo) | same |
 | App Store | `fastlane/metadata/ios/<locale>/` | name 30 · subtitle 30 · keywords 100 · promotional text 170 · description 4000 |
-| Website | `docs/index.html`, `docs/sv/index.html` by hand; the other eleven from `scripts/site/strings.json` via `node scripts/build-site.js` | `<title>` about 60 visible |
+| Website | `docs/index.html`, `docs/sv/index.html` by hand; the other eleven from `scripts/site/strings.json` via `node scripts/build-site.ts` | `<title>` about 60 visible |
 | GitHub | README intro, the repo's About line, the MihrabHQ org description and its `profile/README.md` | About: one sentence |
 | In the app | `share.tagline` on shared images | one short line |
 

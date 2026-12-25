@@ -18,7 +18,7 @@
  * report's name).
  *
  * Writes `<Documents>/card-fit-<pass>.json` as it goes and logs
- * `FITSWEEP progress n/N` and `FITSWEEP done`. `scripts/daily/fit-summary.js`
+ * `FITSWEEP progress n/N` and `FITSWEEP done`. `scripts/daily/fit-summary.ts`
  * turns the reports into docs/quran/daily-fit.md.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';

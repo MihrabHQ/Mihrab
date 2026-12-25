@@ -10,5 +10,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "desktop", "**/Pods", "notifee_fork", "tools/hijri-calendars"]
+  "exclude": ["**/node_modules", "desktop", "scripts", "tools", "**/Pods", "notifee_fork"]
 }

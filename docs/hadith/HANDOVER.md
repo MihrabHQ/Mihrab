@@ -16,16 +16,16 @@ longer true.
 | Search answers with the nearest match first; a × in the field | `matchDistance` in `src/hadith/library.ts` |
 | Reader: title keeps a gap from − A +, a line under the bar when scrolled, a heading cut from a long hadith says so | `src/screens/hadith/HadithPage.tsx`, `src/hadith/heading.ts` |
 | Settings → Hadith (starting level, downloads) | `src/screens/settings/pages/HadithSettingsScreen.tsx` |
-| "Agreed upon": HadeethEnc entries attributed to both Ṣaḥīḥs | `scripts/hadith/agreed-list.js` → `src/hadith/agreed.json` |
-| Books to read: Riyāḍ aṣ-Ṣāliḥīn (1,525 of 1,896), ʿUmdat al-Aḥkām (320 of 414), al-Kalim aṭ-Ṭayyib (68 of 187) | `scripts/hadith/build-compilation.js` → `src/hadith/compilations/*.json` |
-| All seven collections by their compilers' books (al-Bukhārī 97, Muslim 57, Abū Dāwūd 43, at-Tirmidhī 49, an-Nasāʾī 51, Ibn Mājah 38, the Muwaṭṭaʾ 61). In a graded book a chapter with no row kept holds nothing and is not offered (the Muwaṭṭaʾ's 59) | `scripts/hadith/book-chapters.js` → `src/hadith/chapters.json`; names in `src/hadith/chapterNames.json` |
+| "Agreed upon": HadeethEnc entries attributed to both Ṣaḥīḥs | `scripts/hadith/agreed-list.ts` → `src/hadith/agreed.json` |
+| Books to read: Riyāḍ aṣ-Ṣāliḥīn (1,525 of 1,896), ʿUmdat al-Aḥkām (320 of 414), al-Kalim aṭ-Ṭayyib (68 of 187) | `scripts/hadith/build-compilation.ts` → `src/hadith/compilations/*.json` |
+| All seven collections by their compilers' books (al-Bukhārī 97, Muslim 57, Abū Dāwūd 43, at-Tirmidhī 49, an-Nasāʾī 51, Ibn Mājah 38, the Muwaṭṭaʾ 61). In a graded book a chapter with no row kept holds nothing and is not offered (the Muwaṭṭaʾ's 59) | `scripts/hadith/book-chapters.ts` → `src/hadith/chapters.json`; names in `src/hadith/chapterNames.json` |
 | Hadith of the day, at the top of Learn | `src/hadith/daily.ts` |
 | Copy and Share carry the reference (book, number, chapter) | `hadithReference` in `src/screens/hadith/HadithReaderScreen.tsx` |
-| "See it in al-Bukhārī / Muslim" on a HadeethEnc entry (1,579) | `scripts/hadith/see-in-book.js` → `src/hadith/seeInBook.json`, `seeInBook` in `catalog.ts` |
-| Hadith Qudsi from the two Ṣaḥīḥs (30 of a selection's 40), as a list of the app's own | `build-compilation.js qudsi` → `compilations/qudsi.json` (`own: true`) |
-| Ibn Rajab's additions to the Forty (7 of 8, nos. 43–49; no. 50 he gives to Aḥmad) | `build-compilation.js rajab` → `compilations/rajab.json` |
-| al-Adhkār (406 of 1,219 numbered reports) and al-Wābil aṣ-Ṣayyib (50 of 203 bracketed reports) | `build-compilation.js adhkar` / `wabil`; al-Adhkār's attribution leads the report (`attributionLed`) and its input is OpenITI's text (Wikisource has one chapter) |
-| The set "Short hadith to memorise" (the forty shortest of "Agreed upon") | `scripts/hadith/short-set.js` → `sets.json` |
+| "See it in al-Bukhārī / Muslim" on a HadeethEnc entry (1,579) | `scripts/hadith/see-in-book.ts` → `src/hadith/seeInBook.json`, `seeInBook` in `catalog.ts` |
+| Hadith Qudsi from the two Ṣaḥīḥs (30 of a selection's 40), as a list of the app's own | `build-compilation.ts qudsi` → `compilations/qudsi.json` (`own: true`) |
+| Ibn Rajab's additions to the Forty (7 of 8, nos. 43–49; no. 50 he gives to Aḥmad) | `build-compilation.ts rajab` → `compilations/rajab.json` |
+| al-Adhkār (406 of 1,219 numbered reports) and al-Wābil aṣ-Ṣayyib (50 of 203 bracketed reports) | `build-compilation.ts adhkar` / `wabil`; al-Adhkār's attribution leads the report (`attributionLed`) and its input is OpenITI's text (Wikisource has one chapter) |
+| The set "Short hadith to memorise" (the forty shortest of "Agreed upon") | `scripts/hadith/short-set.ts` → `sets.json` |
 | Related hadith: others in the same HadeethEnc topic, folded under the one read | `relatedHadith` in `src/hadith/library.ts`, `__tests__/hadithRelated.test.ts` |
 | "What the grades mean": Settings → Hadith, and the foot of a hadith | `src/screens/settings/pages/HadithGradesSettingsScreen.tsx`, `hadith.grades.*`, `__tests__/hadithGradesGuide.test.ts` |
 
@@ -39,7 +39,7 @@ nothing of it is searched, graded or shown outside the book.
 
 | What | Where |
 |---|---|
-| The builder: Wikisource pages → paragraphs, headings, verse; stops on markup it does not know | `scripts/library/build-library.js` (cache `scripts/library/.cache`, ignored) |
+| The builder: Wikisource pages → paragraphs, headings, verse; stops on markup it does not know | `scripts/library/build-library.ts` (cache `scripts/library/.cache`, ignored) |
 | The books the app can name | `src/hadith/libraryBooks.json`, `src/hadith/libraryShelf.ts` (offered when the manifest names the pack or it is on the device) |
 | The shelf, and a book / a chapter | `src/screens/hadith/LibraryShelf.tsx`, `LibraryBookScreen.tsx` (route `LibraryBook`) |
 | Tests | `__tests__/libraryBooks.test.ts` |
@@ -86,7 +86,7 @@ under the Qur'an's own `readerKeepAwake` setting (the maintainer's yes,
 
 Bulūgh al-Marām (`bulugh`, 703 of 1,582) was added the same day at the
 maintainer's request: `attributionBulugh` / `reportBulugh` / `weakBulugh`
-in `build-compilation.js`, the row in the policy table. Left out: 346
+in `build-compilation.ts`, the row in the policy table. Left out: 346
 attributed elsewhere, 109 he reports as found wanting, 312 not found with
 confidence, 99 too short to tell, 13 not in the text read. Known
 conservative miss: "رواه أحمد، واللفظ له، والثلاثة" stops at "واللفظ".
@@ -185,7 +185,7 @@ Features that add no hadith:
 2. ~~Related hadith~~ — done 2026-11-26 (§1).
 3. ~~Arabic and translation side by side~~ — done 2026-11-26: from 800
    points across (`PAIR_MIN_WIDTH`). Seen in the desktop app only
-   (`desktop/scripts/drive.js`; run `npm ci` in `desktop/` first if React
+   (`desktop/scripts/drive.ts`; run `npm ci` in `desktop/` first if React
    says its versions differ). Not seen on an iPad, a Mac, or in Urdu.
 4. ~~Share as an image~~ — done 2026-11-26 (`ShareHadithModal.tsx`): the
    text whole or no picture (`fitsACard`, 1,200 characters).
@@ -218,7 +218,7 @@ Content, all under the policy's compilation clause or from what is held:
    selection). ~~Ibn Rajab's eight additions to the Forty~~ — done
    2026-11-26, seven of the eight (§1). A "short hadith to memorise" set from
    "Agreed upon", by length. "See it in al-Bukhārī / Muslim" on a
-   HadeethEnc entry (the pairing exists in `build-compilation.js`).
+   HadeethEnc entry (the pairing exists in `build-compilation.ts`).
 9. ~~al-Wābil aṣ-Ṣayyib, al-Adhkār~~ — done 2026-11-26 (§1). In
    al-Adhkār 244 reports he gives to a served book were not found with
    confidence and 512 name no served book in their own lead ("وروينا
@@ -248,7 +248,7 @@ feature is the maintainer's call.
 ## 4. Waiting on the maintainer
 
 - **HadeethEnc's other 59 languages: published 2026-11-26**, on the
-  maintainer's yes to the list of files. `merge-langs.js --write` then
+  maintainer's yes to the list of files. `merge-langs.ts --write` then
   `upload-packs.sh`: 118 packs and the manifest went up, the 36 others
   were skipped as unchanged (the thirteen languages byte for byte), and
   the release holds 155 assets. The app offers a language once the
@@ -258,11 +258,11 @@ feature is the maintainer's call.
   scripts the reading font may not carry want a look. Some are thin
   (Akan 73 hadith, Yao 79); English stands in for the rest. To refresh a
   language later, build it in a tree of its own and bring it across with
-  `merge-langs.js` — which only ADDS languages; replacing one that is
+  `merge-langs.ts` — which only ADDS languages; replacing one that is
   published is a correction sent to every device and wants its own care.
 - **Bulūgh al-Marām**: skipped by the maintainer. No clean input text was
   found; the only clean copies are taken from sunnah.com, which
-  `build-packs.js` says is never read.
+  `build-packs.ts` says is never read.
 - **Narrator information** and **word meanings in translation**: no
   source. Not to be written or machine-translated here.
 - **Dorar and sunnah.com** (verdicts for Musnad Aḥmad and the rest): the
@@ -275,15 +275,15 @@ feature is the maintainer's call.
 ## 5. How the builders are run
 
 All three read the packs in `build/hadith/v1` (ignored; on the
-maintainer's Mac after `node scripts/hadith/build-packs.js`, or the
+maintainer's Mac after `node scripts/hadith/build-packs.ts`, or the
 `data-hadith-v1` release's `books.*.json` and `henc.all.ar.json` saved
 there under `books/<id>.json` and `henc/all/ar.json`) and cache their
 inputs under `scripts/hadith/.cache` (ignored).
 
 ```sh
-node scripts/hadith/agreed-list.js
-node scripts/hadith/build-compilation.js riyad --review   # also: umdah, kalim
-node scripts/hadith/book-chapters.js
+node scripts/hadith/agreed-list.ts
+node scripts/hadith/build-compilation.ts riyad --review   # also: umdah, kalim
+node scripts/hadith/book-chapters.ts
 ```
 
 - Run them again whenever the packs are rebuilt: the preflight cannot

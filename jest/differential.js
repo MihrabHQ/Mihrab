@@ -1,11 +1,11 @@
 /**
- * The recorder of `tools/compiler-differential.js` — and nothing at all in
+ * The recorder of `tools/compiler-differential.ts` — and nothing at all in
  * an ordinary test run (no MIHRAB_DIFFERENTIAL, no effect).
  *
  * WHAT IT IS FOR. The React Compiler keeps a component's output until its
  * props, state or hook results change. A component that reads anything
  * else while rendering goes stale when compiled, silently
- * (babel.reactCompiler.js has the two times it did). `tools/compiler-impure.js`
+ * (babel.reactCompiler.js has the two times it did). `tools/compiler-impure.ts`
  * finds such reads by reading the code, and cannot see all of them. This
  * finds them by what is drawn: every render test is run compiled and as
  * written, and the two must draw the same thing at every step.
