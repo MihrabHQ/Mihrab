@@ -91,6 +91,8 @@ jobs:
       MAESTRO_CLI_NO_ANALYTICS: '1'
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
       API: 34
+      # Where avdmanager writes and the emulator looks: they do not agree by themselves here.
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -125,6 +127,7 @@ jobs:
           SDK=$ANDROID_HOME/cmdline-tools/latest/bin
           IMAGE="system-images;android-$API;google_apis;x86_64"
           yes | "$SDK/sdkmanager" --install "$IMAGE" emulator platform-tools > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SDK/avdmanager" create avd -n flows -k "$IMAGE" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd flows -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /tmp/emulator.log 2>&1 &
           timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
