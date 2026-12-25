@@ -196,7 +196,7 @@ class SystemThemeModule(private val reactContext: ReactApplicationContext) :
     val r = (color shr 16) and 0xFF
     val g = (color shr 8) and 0xFF
     val b = color and 0xFF
-    return String.format("#%02X%02X%02X", r, g, b)
+    return String.format(java.util.Locale.ROOT, "#%02X%02X%02X", r, g, b)
   }
 
   /**

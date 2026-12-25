@@ -582,7 +582,7 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
       // hour — so the service wakes the phone once an hour for it rather
       // than once a minute all night (`untilAmbientChange`). Under an hour,
       // the minutes, re-posted as each one passes.
-      return if (h > 0) "${h}h+" else String.format("%d:--", m)
+      return if (h > 0) "${h}h+" else "$m:--"
     }
 
     /** Top-level entry point — used by both the JS bridge (as a

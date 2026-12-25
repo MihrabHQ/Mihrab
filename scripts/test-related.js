@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync, spawnSync } = require('child_process');
+const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const TESTS = path.join(ROOT, '__tests__');
@@ -25,7 +25,6 @@ if (!target) {
   process.exit(1);
 }
 
-const targetFull = path.isAbsolute(target) ? target : path.join(ROOT, target);
 const base = path.basename(target).replace(/\.(ts|tsx)$/, '');
 
 function walk(dir, results = []) {

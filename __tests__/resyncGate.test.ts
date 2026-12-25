@@ -157,7 +157,7 @@ describe('the opportunistic year-ahead fill can be stopped', () => {
   ) as string;
 
   test('it asks between batches, and keeps what it fetched', () => {
-    expect(src).toMatch(/shouldContinue\?\: \(\) => boolean/);
+    expect(src).toMatch(/shouldContinue\?: \(\) => boolean/);
     // `break`, not `return`: the single write after the loop is what makes a
     // stop resumable. A `return` here would throw away the whole run.
     expect(src).toMatch(

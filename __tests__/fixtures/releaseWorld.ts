@@ -94,7 +94,7 @@ export class World {
   }
 
   io(): Io {
-    // eslint-disable-next-line consistent-this -- the fakes below close over the world
+    // The fakes below close over the world
     const world = this;
     return {
       env: this.env,

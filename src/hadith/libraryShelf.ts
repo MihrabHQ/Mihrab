@@ -272,7 +272,7 @@ export function libraryFold(s: string): string {
     .replace(/\u0649/g, '\u064A')
     .replace(/\u0629/g, '\u0647')
     .toLowerCase()
-    .replace(/[’'`ʿʾ\-]/g, '')
+    .replace(/[’'`ʿʾ-]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

@@ -71,6 +71,13 @@ jobs:
           v=$(grep -A1 '^name = "ruff"' uv.lock | sed -n 's/^version = "\(.*\)"/\1/p')
           pipx run "ruff==$v" check
 
+      # The Kotlin, read for mistakes (android/config/detekt.yml).
+      - name: Kotlin
+        run: |
+          curl -sSLf -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+          echo "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar" | sha256sum -c -
+          java -jar detekt.jar --input android/app/src,contract-tests/kotlin/src --config android/config/detekt.yml --build-upon-default-config
+
   # The whole suite, a quarter to a machine.
   jest:
     name: jest ${{ matrix.shard }}/4

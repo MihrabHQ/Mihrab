@@ -1,0 +1,153 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "react",
+    "import",
+    "jest"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "off",
+    "pedantic": "off",
+    "perf": "off",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "env": {
+    "es2024": true,
+    "node": true,
+    "browser": true
+  },
+  "rules": {
+    "jest/no-conditional-expect": "off",
+    "jest/expect-expect": "off",
+    "jest/require-to-throw-message": "off",
+    "jest/no-standalone-expect": "off",
+    "jest/valid-title": "off",
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/purity": "off",
+    "react/preserve-manual-memoization": "off",
+    "react/globals": "off",
+    "react/immutability": "off",
+    "react/static-components": "off",
+    "react/use-memo": "off",
+    "react/no-this-in-sfc": "off",
+    "typescript/no-wrapper-object-types": "off",
+    "typescript/no-this-alias": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-thenable": "off",
+    "no-control-regex": "off",
+    "no-misleading-character-class": "off",
+    "no-loss-of-precision": "off",
+    "no-unused-expressions": "off",
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "varsIgnorePattern": "^_",
+        "args": "none",
+        "caughtErrors": "none"
+      }
+    ],
+    "no-eval": "error",
+    "no-new-func": "error",
+    "no-unreachable": "error",
+    "no-self-compare": "error",
+    "no-extend-native": "error",
+    "no-fallthrough": "error",
+    "no-labels": "error",
+    "no-proto": "error",
+    "no-script-url": "error",
+    "no-new-wrappers": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-string-refs": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/jsx-no-undef": "error",
+    "jest/no-disabled-tests": "error",
+    "jest/no-focused-tests": "error",
+    "jest/no-identical-title": "error"
+  },
+  "ignorePatterns": [
+    "contract-tests/kotlin/build/",
+    "contract-tests/kotlin/.gradle/",
+    "desktop/build/",
+    "desktop/dist/",
+    "desktop/node_modules/",
+    "garmin/",
+    "android/",
+    "ios/",
+    "branding/",
+    "coverage/",
+    "tmp/"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.js",
+        "**/*.mjs",
+        "**/*.cjs"
+      ],
+      "rules": {
+        "no-undef": "error"
+      },
+      "globals": {
+        "__DEV__": "readonly",
+        "__MIHRAB_WEB_BASE__": "readonly"
+      }
+    },
+    {
+      "files": [
+        "desktop/web/**"
+      ],
+      "env": {
+        "serviceworker": true,
+        "worker": true
+      },
+      "globals": {
+        "__webpack_public_path__": "readonly",
+        "__BUILD__": "readonly",
+        "__SHELL__": "readonly",
+        "__PIECES__": "readonly", "__MIHRAB_WEB_VERSION__": "readonly", "AudioWorkletProcessor": "readonly", "registerProcessor": "readonly"
+      }
+    },
+    {
+      "files": [
+        "jest.setup.js",
+        "jest/**/*.js",
+        "__tests__/**",
+        "**/__mocks__/**"
+      ],
+      "env": {
+        "jest": true
+      }
+    },
+    {
+      "files": [
+        "__tests__/fixtures/**"
+      ],
+      "rules": {
+        "no-fallthrough": "off"
+      }
+    },
+    {
+      "files": [
+        "scripts/**/*.js",
+        "scripts/**/*.mjs",
+        "tools/**/*.js",
+        "tools/**/*.mjs",
+        "desktop/scripts/**/*.js"
+      ],
+      "rules": {
+        "no-unused-vars": "warn"
+      }
+    }
+  ]
+}

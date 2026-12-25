@@ -1,0 +1,28 @@
+# What the Kotlin is read for: mistakes, not layout and not length. Formatting
+# is not here on purpose; see CONTRIBUTING.md, "Linting".
+config:
+  validation: true
+complexity: { active: false }
+style: { active: false }
+naming: { active: false }
+comments: { active: false }
+empty-blocks:
+  active: true
+  # `catch (_: Throwable) {}` is this app's way of saying "carry on".
+  EmptyCatchBlock: { active: false }
+  EmptyFunctionBlock: { active: false }
+exceptions:
+  active: true
+  # A widget, an alarm or a tile that throws takes the alert with it.
+  TooGenericExceptionCaught: { active: false }
+  SwallowedException: { active: false }
+  # An exception named after what it is, caught by its parent, on old Androids
+  # that lack the class.
+  InstanceOfCheckForException: { active: false }
+performance:
+  active: true
+  SpreadOperator: { active: false }
+potential-bugs:
+  active: true
+coroutines:
+  active: true

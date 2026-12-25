@@ -222,7 +222,7 @@ function writeSets(chosen) {
     if (!ids || (set.chosenBy && set.chosenBy !== 'rules')) return set;
     return { ...set, ids, chosenBy: 'rules' };
   });
-  const row = v => `    ${JSON.stringify(v).replace(/([:,])(?=["\[{0-9a-z])/g, '$1 ')}`;
+  const row = v => `    ${JSON.stringify(v).replace(/([:,])(?=["[{0-9a-z])/g, '$1 ')}`;
   const out = [
     '{',
     '  "sets": [',

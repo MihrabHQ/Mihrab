@@ -475,6 +475,7 @@ export async function buildCatalyst(ctx: Ctx, args: string[]): Promise<number> {
         try {
           await handBackTheMachine(false);
         } catch (e) {
+          // eslint-disable-next-line no-unsafe-finally -- anything but a stop is the news
           if (!(e instanceof ReleaseStop)) throw e;
         }
       }

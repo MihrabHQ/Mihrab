@@ -6,7 +6,7 @@ const [,, prof, map] = process.argv;
   const d = JSON.parse(fs.readFileSync(prof, 'utf8'));
   const sm = await new SourceMapConsumer(JSON.parse(fs.readFileSync(map, 'utf8')));
   const cache = new Map();
-  for (const [id, f] of Object.entries(d.stackFrames)) {
+  for (const f of Object.values(d.stackFrames)) {
     if (f.category !== 'JavaScript') continue;
     const addr = Number(f.funcVirtAddr) + Number(f.offset);
     let r = cache.get(addr);

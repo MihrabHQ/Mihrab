@@ -110,3 +110,16 @@ app. What it needs is in `pyproject.toml`, by kind of work, and locked in
 --group lint ruff check` (CI runs the last). A generator run from the lock
 writes the files that are committed, byte for byte; when one does not, the
 difference is looked at before it is committed.
+
+## Linting
+
+- **JavaScript and TypeScript: oxlint** (`.oxlintrc.json`, `npm run
+  lint:errors`; half a second for the whole repository). ESLint is left with
+  the React Compiler's own rules, as warnings, in the editor and in `npm run
+  lint`. `__tests__/lintRules.test.ts` shows each rule something it must refuse.
+- **Imports point one way**, from screens to components to logic:
+  `__tests__/importDirections.test.ts`, with the old exceptions by name.
+- **Kotlin: detekt**, for mistakes only (`android/config/detekt.yml`; CI runs
+  it). Neither Kotlin nor Swift has a formatter yet: putting one in rewrites
+  every native file at once, so it waits for a moment when no other branch
+  with native code is open.
