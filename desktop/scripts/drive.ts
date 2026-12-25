@@ -3,25 +3,24 @@
  * Drive the desktop app from a script — for checking a build without a
  * person at the keyboard.
  *
- *   node scripts/drive.ts <steps.js> [--profile <dir>] [--keep]
+ *   node scripts/drive.ts <steps.ts> [--profile <dir>] [--keep]
  *
- * <steps.js> exports `async ({ page, shot, app, log }) => { … }`. Each
+ * <steps.ts> exports, by default, `async ({ page, shot, app, log }) => { … }`. Each
  * `shot(name)` saves build/shots/<name>.png. The page's console is echoed.
  * A fresh profile is used unless --profile names one (reuse it to continue
  * from where a previous run left the app).
  */
-import { createRequire } from 'module';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import { pathToFileURL } from 'url';
 import playwrightCore from 'playwright-core';
-const require = createRequire(import.meta.url);
 const { _electron: electron } = playwrightCore;
 
 async function main() {
   const args = process.argv.slice(2);
   const stepsFile = args.find(a => !a.startsWith('--'));
-  if (!stepsFile) throw new Error('usage: drive.ts <steps.js> [--profile dir]');
+  if (!stepsFile) throw new Error('usage: drive.ts <steps.ts> [--profile dir]');
   const pi = args.indexOf('--profile');
   const profile = pi >= 0 ? path.resolve(args[pi + 1]) : fs.mkdtempSync(path.join(os.tmpdir(), 'mihrab-'));
   const shots = path.join(import.meta.dirname, '..', 'build', 'shots');
@@ -49,7 +48,8 @@ async function main() {
   };
   const log = (...a: any[]) => console.log('[drive]', ...a);
   try {
-    await require(path.resolve(stepsFile))({ page, shot, app, log, profile });
+    const steps = (await import(pathToFileURL(path.resolve(stepsFile)).href)).default;
+    await steps({ page, shot, app, log, profile });
   } finally {
     if (!args.includes('--keep')) await app.close();
   }

@@ -59,6 +59,10 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit
 
+      # The desktop's scripts are checked against its own packages.
+      - name: Install the desktop's dependencies
+        run: npm ci --no-audit --ignore-scripts --prefix desktop
+
       - name: TypeScript typecheck
         run: npm run typecheck
 
