@@ -77,6 +77,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit
+      - run: npm ci --no-audit --ignore-scripts --prefix desktop
       - run: npm run typecheck
       - run: node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
       - run: node scripts/ci/strict.ts

@@ -12,7 +12,6 @@
  *   node scripts/quran/daily-draft.ts           # writes daily-draft.json
  *   node scripts/quran/daily-draft.ts --print   # also prints every unit's text, for checking the references
  */
-import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 
@@ -25,10 +24,9 @@ const SCENES = ['night', 'dawn', 'sea', 'green', 'mountains', 'fields', 'space',
 
 const words = (s: { trim: () => { (): any; new(): any; split: { (arg0: RegExp): { (): any; new(): any; filter: { (arg0: BooleanConstructor): { (): any; new(): any; length: { trim: () => { (): any; new(): any; split: { (arg0: RegExp): { (): any; new(): any; filter: { (arg0: BooleanConstructor): { (): any; new(): any; length: any; }; new(): any; }; }; new(): any; }; }; }; }; new(): any; }; }; new(): any; }; }; }) => s.trim().split(/\s+/).filter(Boolean).length;
 import { surahArabic as arabic } from './arabic.ts';
-const require = createRequire(import.meta.url);
+import rows from './daily-draft.src.ts';
 
 function main() {
-  const rows = require('./daily-draft.src.ts');
   const sahih = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'quran', 'translations', 'en.sahih.json'), 'utf8'));
   const excluded = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'daily-excluded.json'), 'utf8')).ranges;
   const errors = [];
