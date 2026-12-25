@@ -1,8 +1,9 @@
 name: Nightly
 
-# What a push does not wait for (ci.yml says what it does):
+# What neither a push nor a release waits for (release-checks.yml says what
+# they do):
 #
-#   the whole suite where the clocks move: ci.yml runs only the tests that
+#   the whole suite where the clocks move: a release runs only the tests that
 #     have to do with dates there, and this finds one its list leaves out
 #   how much of the prayer times, the providers, the Hijri dates, the
 #     notifications and sync the tests run through, held to what it was
@@ -16,7 +17,7 @@ name: Nightly
 #   six flows through the app on an Android emulator, as a person taps them
 #     (.maestro/README.md)
 #
-# The native builds have a nightly run of their own (native.yml).
+# The release's own checks run every night too (release-checks.yml).
 
 on:
   schedule:

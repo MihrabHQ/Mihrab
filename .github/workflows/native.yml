@@ -8,41 +8,29 @@ name: Native builds
 #
 # Builds only: nothing is signed, bundled for release or uploaded.
 #
-# A push builds what it can have changed: `changes` below lists the files
-# since the last green run (scripts/ci/native-changes.ts), and a push with
-# nothing native in it builds nothing and is green. The Mac app is built for
-# what can break it and not iOS (the pods, the packages, the project, Swift
-# that asks whether it is on a Mac): it is forty minutes of a machine GitHub is
-# short of, and the iOS build compiles the same files. Every night main is built
-# whole, and a release asks for a whole build of the very commit it is cut
-# from (scripts/release/preflight.ts, P10).
+# A push to main builds nothing here: GitHub is short of Macs for hours at a
+# time, and three builds a push cost 250 hours of machines in three weeks. A
+# commit that changes native code is built on the maintainer's Mac before it is
+# pushed (AGENTS.md); everything is built for a release and every night
+# (release-checks.yml), and a pull request builds what it changes
+# (scripts/ci/native-changes.ts).
 
 on:
   pull_request:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md']
-  push:
-    branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
-  schedule:
-    - cron: '23 1 * * *'
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  # The nightly run and one started by hand are apart from the pushes: a
-  # push does not cancel them.
+  # Only a pull request's newer push replaces the build before it.
   group: native-${{ github.event_name }}-${{ github.ref }}
-  # A build of main that has begun is finished: on busy days each push threw
-  # the one before away half built, and hours went by without a verdict. What
-  # is waiting is still replaced by the newest push, which builds its changes
-  # too (they count from the last green run).
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The run's token reads the repository and nothing else: these jobs build
 # and test, and none of them writes.
 permissions:
   contents: read
-  actions: read # the last green run, and what it built
   pull-requests: read # the files of a pull request
 
 jobs:
@@ -131,7 +119,7 @@ jobs:
   apple:
     name: ${{ matrix.name }}
     needs: changes
-    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple != '[]'
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple == 'true'
     # The machine by name: `macos-latest` moves to another when GitHub decides.
     # (Not `xcode-27`: its macOS has Morocco's old clock, which the Swift's
     # tests notice.) No name is a way round the shortage: tried side by side on
@@ -141,9 +129,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # "iOS simulator", "Mac Catalyst" or both. React is built from source
-        # for the Mac (the Podfile, under MIHRAB_CATALYST), so that is the slow one.
-        name: ${{ fromJSON(needs.changes.outputs.apple) }}
+        # React is built from source for the Mac (the Podfile, under
+        # MIHRAB_CATALYST), so that is the slow one.
+        name: [iOS simulator, Mac Catalyst]
     env:
       MIHRAB_CATALYST: ${{ matrix.name == 'Mac Catalyst' && '1' || '0' }}
       USE_CCACHE: '1'

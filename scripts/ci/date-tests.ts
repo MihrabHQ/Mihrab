@@ -5,7 +5,7 @@
  * CI's machines are on UTC, which never moves its clocks, so a date counted
  * in multiples of 24 hours looks right there and is a day off where the app
  * is used (three khatmah dates were: __tests__/khatmahClockChange.test.ts).
- * These run again in Europe/Stockholm on every push; the whole suite runs
+ * These run again in Europe/Stockholm for a release; the whole suite runs
  * there every night (nightly.yml), which finds one this list leaves out.
  *
  * A test is on it when it names a date itself, or imports the code that

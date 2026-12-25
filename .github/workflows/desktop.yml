@@ -4,11 +4,9 @@ name: Desktop
 # Mac, rendered with react-native-web in Electron. This workflow is the whole
 # of its build and release, so a release costs the Mac nothing:
 #
-#   push to main  Linux only: build, launch the packaged app, fail if it
-#                 draws nothing or throws while starting. NOT a required
-#                 check — a core change that breaks the desktop still merges,
-#                 and the red run is the desktop maintainer's to fix
-#                 (desktop/MAINTAINING.md).
+#   a release     called by release-checks.yml before the tag, and by it every
+#                 night (Linux only): build, launch the packaged app, fail if
+#                 it draws nothing or throws while starting. Not on a push.
 #   tag v*        Windows and Linux, x64 and arm64, both launched; and, when
 #                 the repository variable DESKTOP_RELEASE is 'true', the
 #                 installers (exe, AppImage, deb, rpm) attached to the release
@@ -27,9 +25,8 @@ name: Desktop
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-    paths-ignore: ['docs/**', '**/*.md', 'fastlane/**', 'release-notes/**', 'ios/**', 'android/**', 'garmin/**', '__tests__/**', 'data/**']
+  workflow_call:
   workflow_dispatch:
     inputs:
       preview:
@@ -41,7 +38,6 @@ permissions:
   contents: write
 
 concurrency:
-  # By hand and by push apart: a push must not cancel a preview being built.
   group: desktop-${{ github.event_name }}-${{ github.ref }}
   # A run that has begun is finished; only one still waiting is replaced.
   cancel-in-progress: false
@@ -119,7 +115,7 @@ jobs:
         working-directory: desktop
         run: npm ci --no-audit --include=dev && node node_modules/electron/install.js
 
-      # On a push the installer is not the point, the launch is: x64 only.
+      # At night the installer is not the point, the launch is: x64 only.
       - name: Build
         working-directory: desktop
         run: |

@@ -80,8 +80,15 @@ machine's caches and none of its build artefacts, and it is the copy
 everyone else reads to decide whether the tree is healthy. Nothing in the
 cycle mentioned it existed, so a red `main` was invisible from inside the
 only tool anyone ran — and a permanently red `main` teaches people to stop
-opening CI at all, which costs more than the failure it is reporting. Two
+opening CI at all, which costs more than the failure it is reporting. These
 gates now ask, and they deliberately ask different questions:
+
+- **preflight, everything on the very commit** — `ci.yml` on a push is the
+  small check (types, lint, jest). The release starts `release-checks.yml` on
+  the commit it is cut from, unless it is green there already, and waits: all
+  of CI, Android as F-Droid builds it, iOS, the Mac, desktop and web. About an
+  hour. Start it yourself beforehand and the release does not wait:
+  `gh workflow run release-checks.yml --ref main`.
 
 - **preflight** — the last *completed* `ci.yml` run on `main`. Not the
   newest, which is usually still in flight on the commit being released
@@ -384,10 +391,9 @@ refuses, since a package must be newer than the last. `verify-release.sh`
 checks the installers, the repositories and the web (V13); until each has
 caught up it is pending, not failed.
 
-Every push to `main` builds and launches the Linux app too. That check is
-not required: a change to the app that breaks the desktop still merges, and
-the red run goes to the desktop maintainer — but cut no release over a red
-one, or the tag's installers will not build.
+The app is built and launched every night on Linux, and before every release on
+Windows too (`release-checks.yml`). A push does not wait for it, so a change to
+the app that breaks the desktop still lands; the release stops on a red one.
 
 Not yet: code signing on Windows (SmartScreen warns on the .exe; Scoop
 unpacks it without running it, and the Store and winget's Store package are

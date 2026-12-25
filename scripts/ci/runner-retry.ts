@@ -51,7 +51,7 @@ export function badJobs(jobs: Job[]): Job[] {
 /**
  * Whether nothing went wrong but that GitHub had no machine: every job that
  * did not end well never did a thing. For a reader who has the jobs and not
- * GitHub's notes (native-changes.ts, scripts/release/preflight.ts).
+ * GitHub's notes (scripts/release/preflight.ts).
  */
 export function neverStarted(jobs: Job[]): boolean {
   const bad = badJobs(jobs);

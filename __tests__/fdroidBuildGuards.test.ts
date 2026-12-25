@@ -55,7 +55,8 @@ describe('the F-Droid build is guarded', () => {
     expect(ci).not.toContain('assembleFdroidDebug');
   });
 
-  it('4. before a tag: the release stops on native builds that are red', () => {
-    expect(read('scripts/release/preflight.ts')).toContain('() => nativeBuildsOnMain(ctx),');
+  it('4. before a tag: the release waits for all of it, on its own commit', () => {
+    expect(read('scripts/release/preflight.ts')).toContain('await releaseChecksGreen(ctx);');
+    expect(read('.github/workflows/release-checks.yml')).toContain('uses: ./.github/workflows/native.yml');
   });
 });

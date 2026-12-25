@@ -1,8 +1,9 @@
 name: CI
 
-# Runs the JS test suite + TypeScript typecheck on every push and PR.
-# Previously there was no CI, so the Jest suite could (and did) drift red
-# without anyone noticing — this workflow makes `npx jest` a merge gate.
+# On a push to main: the types, the lint and the whole jest suite. That is all
+# a commit waits for. The jobs marked "not on a push" are for a pull request
+# and for a release, which runs this whole file with the native and desktop
+# builds beside it (release-checks.yml says which check is whose).
 #
 # The jobs run beside each other, and `test` at the end stands for them all.
 
@@ -11,6 +12,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 # NO `cancel-in-progress` HERE, unlike the build workflows. The release
 # reads this workflow's last COMPLETED run on main and stops on anything
@@ -121,6 +123,7 @@ jobs:
   # dates (scripts/ci/date-tests.ts) run where the clocks do move as well;
   # all of them do every night (nightly.yml).
   jest-clocks:
+    if: github.event_name != 'push' # not on a push
     name: jest, Stockholm ${{ matrix.shard }}/2
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -153,6 +156,7 @@ jobs:
   # answer depends on the files in the key and on nothing else, so a set of
   # files that passed once is not run again.
   compiled:
+    if: github.event_name != 'push' # not on a push
     name: compiled draws what the code as written draws
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -190,6 +194,7 @@ jobs:
   # (A first visit to Mihrab Web is weighed in desktop.yml, F-Droid's app in
   # native.yml, where each is built.)
   weight:
+    if: github.event_name != 'push' # not on a push
     name: the bundle's weight
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -218,8 +223,9 @@ jobs:
   # (runner-retry.yml), and this one-minute job then turned all of CI red.
   # Linux has a Swift, and runs what does not depend on Apple's own
   # frameworks; all of it runs on a Mac in native.yml, in the job that has one
-  # anyway, whenever the Swift or a fixture changed and every night.
+  # anyway.
   contract-swift:
+    if: github.event_name != 'push' # not on a push
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -229,6 +235,7 @@ jobs:
         run: scripts/contract-test-native.sh swift-linux
 
   contract-kotlin:
+    if: github.event_name != 'push' # not on a push
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -248,7 +255,7 @@ jobs:
         run: scripts/ci/again.sh scripts/contract-test-native.sh kotlin
 
   # One name for all of it. Green only when every job above is; a job that
-  # was skipped is one that had nothing to do (dependency-review on a push).
+  # was skipped is one this run does not ask for.
   test:
     name: test
     needs: [dependency-review, checks, jest, jest-clocks, compiled, weight, contract-swift, contract-kotlin]

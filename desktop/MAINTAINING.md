@@ -73,10 +73,10 @@ in `rspack.config.js`. When `main`:
   bundle resolves; the app keeps a `<Text>`/JS path for platforms without it;
 - **asks for the native animation driver**, the shim already turns it off.
 
-The `desktop.yml` run on every push to `main` builds and launches the Linux
-app. It is deliberately not a required check: a change to the app that
-breaks the desktop still merges, and the red run is the signal to fix it
-here.
+`desktop.yml` builds and launches the app every night (Linux) and before every
+release (Windows too), called by `release-checks.yml`. A push does not wait for
+it: a change to the app that breaks the desktop still lands on `main`, the red
+night is the signal to fix it here, and no release is cut until it is.
 
 ## Checking a change
 

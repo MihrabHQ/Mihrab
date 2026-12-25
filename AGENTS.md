@@ -26,11 +26,16 @@ unsure whether a change touches 1 or 2, assume it does.
   there is a reason to hold the change back (it waits on the maintainer's
   decision, a release is being cut, it comes from outside) — then a branch and
   a PR. Before pushing, the checks pass locally (`tsc`, the full `jest`, and a
-  native build where native code changed); after it, watch CI on `main`
-  (test, Android, iOS simulator, Mac Catalyst) and fix or revert a red job at
-  once. A push builds only the apps it can have changed
-  (`scripts/ci/native-changes.ts`) and runs only the date tests in the second
-  time zone (`scripts/ci/date-tests.ts`); the rest runs every night, so the
+  native build where native code changed); after it, watch CI on `main` and
+  fix or revert a red job at once.
+- **Two kinds of check.** A commit gets the small one: CI on `main`, the
+  types, the lint and the whole jest suite. A release gets everything:
+  `release-checks.yml` (all of CI, Android as F-Droid builds it, iOS, the Mac,
+  desktop and web), which `scripts/release.sh` starts and waits for, and which
+  runs once a night. So a commit that changes native code, the packages, or
+  what the desktop or web build reads is built here before the push: nothing on
+  GitHub does until the night. When in doubt, start it by hand:
+  `gh workflow run release-checks.yml --ref main`. The
   morning's status board is read too.
 - **Commits are authored by the maintainer alone.** No `Co-Authored-By`, no
   session links, no "Generated with …" lines — in commits or in PR bodies.
@@ -225,8 +230,7 @@ weaken the test.
 - **GitHub is short of Macs, for hours at a time.** A red run whose only
   failed jobs "were not acquired by Runner" is not a red build:
   `scripts/ci/runner-retry.ts` runs it again, newest first. So nothing runs on
-  a Mac that Linux can run: CI has no Mac job, and a push builds Mac Catalyst
-  only for what can break it and not iOS (`scripts/ci/native-changes.ts`).
+  a Mac that Linux can run, and nothing on a push does.
   A command that fetches from a registry goes through `scripts/ci/again.sh`.
 - A new scheduled workflow here must be added to that board: say so in the
   PR, for the maintainer to do.

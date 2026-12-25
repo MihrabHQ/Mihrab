@@ -10,9 +10,8 @@ import {
   catalystToolchain,
   ciOnMain,
   methodsAreCurrent,
-  nativeBuildsOnMain,
-  nativeBuildStarted,
-  nativeBuildWhole,
+  releaseChecksGreen,
+  releaseChecksStarted,
   cycleTouched,
   lessonGate,
   notBehindOrigin,
@@ -417,117 +416,67 @@ describe('P10 CI on main is not already red', () => {
   });
 });
 
-describe('P10 all three apps are built on the very commit', () => {
-  const jobs = (mac: string, steps: object[] = [{ name: 'Build', conclusion: mac }]) => ({
-    stdout: JSON.stringify({ jobs: [['Android', 'success'], ['iOS simulator', 'success'], ['Mac Catalyst', mac]].map(([name, conclusion]) => ({ name, conclusion, steps })) }),
-  });
-  const run = (o: object) => ({ databaseId: 5, status: 'completed', conclusion: 'success', event: 'push', url: 'https://x/5', ...o });
+describe('P10 the release checks are green on the very commit', () => {
+  const jobs = (steps: object[]) => ({ stdout: JSON.stringify({ jobs: [{ name: 'CI / jest 1/4', conclusion: 'success', steps: [{}] }, { name: 'Native / Mac Catalyst', conclusion: 'failure', steps }] }) });
+  const run = (o: object) => ({ databaseId: 5, status: 'completed', conclusion: 'success', url: 'https://x/5', ...o });
   const at = (...lists: object[][]) => {
     let i = 0;
     return world()
       .on('git rev-parse HEAD', { stdout: 'c0ffee1234\n' })
       .on('gh workflow run', {})
-      .on('gh run view', jobs('success'))
+      .on('gh run view', jobs([{ name: 'Build', conclusion: 'failure' }]))
       .on('gh run list', () => ({ stdout: JSON.stringify(lists[Math.min(i++, lists.length - 1)]) }));
   };
+  const green = 'ok P10 the release checks are green on c0ffee1: CI, Android, iOS, the Mac, desktop and web';
 
-  it('a whole green run is enough: nothing is started', async () => {
+  it('green there already: nothing is started', async () => {
     const w = at([run({})]);
     const ctx = w.ctx();
-    await nativeBuildStarted(ctx);
-    await nativeBuildWhole(ctx);
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
     expect(w.ran('gh workflow run')).toHaveLength(0);
-    expect(lines(ctx)).toEqual(['ok P10 Android, iOS and the Mac are built on c0ffee1']);
+    expect(w.ran('gh run list')[0].args).toEqual(expect.arrayContaining(['--workflow=release-checks.yml', '--commit', 'c0ffee1234']));
+    expect(lines(ctx)).toEqual([green]);
   });
 
-  it('a green run that skipped the Mac is not one: a run is started, and waited for', async () => {
-    const w = at([run({})], [run({ status: 'in_progress', conclusion: '' })], [run({})]);
-    let views = 0;
-    w.on('gh run view', () => jobs(views++ === 0 ? 'skipped' : 'success'));
+  it('not run there: started, and waited for', async () => {
+    const w = at([], [run({ status: 'in_progress', conclusion: '' })], [run({})]);
     const ctx = w.ctx();
-    await nativeBuildStarted(ctx);
-    await nativeBuildWhole(ctx);
-    expect(w.ran('gh workflow run')).toHaveLength(1);
-    expect(w.ran('gh workflow run')[0].args).toEqual(['workflow', 'run', 'native.yml', '--ref', 'main']);
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
+    expect(w.ran('gh workflow run').map(r => r.args)).toEqual([['workflow', 'run', 'release-checks.yml', '--ref', 'main']]);
     expect(w.slept).toBe(60_000);
+    expect(lines(ctx)).toEqual(['ok P10 the release checks are started on c0ffee1', green]);
   });
 
-  it('stops on a build that failed', async () => {
-    const w = at([run({ conclusion: 'failure' })]).on('gh run view', jobs('failure'));
-    expect(await stopOf(() => nativeBuildWhole(w.ctx()))).toBe('the native builds failed on c0ffee1 — fix it first: https://x/5');
+  it('stops on a red one, before jest and after it', async () => {
+    const w = at([run({ conclusion: 'cancelled' }), run({ conclusion: 'failure' })]);
+    const says = 'the release checks failed on c0ffee1 — fix it first: https://x/5';
+    expect(await stopOf(() => releaseChecksStarted(w.ctx()))).toBe(says);
+    expect(await stopOf(() => releaseChecksGreen(w.ctx()))).toBe(says);
   });
 
-  it('a run GitHub had no Mac for is waited for, not called broken: it is run again by itself', async () => {
-    const w = at([run({ conclusion: 'failure' })], [run({ conclusion: 'failure' })], [run({})]);
-    let views = 0;
-    w.on('gh run view', () => (views++ < 2 ? jobs('cancelled', []) : jobs('success')));
+  it('one GitHub had no Mac for is waited for, not called broken: it is run again by itself', async () => {
+    const w = at([run({ conclusion: 'failure' })], [run({ conclusion: 'failure' })], [run({})]).on('gh run view', jobs([]));
     const ctx = w.ctx();
-    await nativeBuildWhole(ctx);
+    await releaseChecksGreen(ctx);
     expect(w.ran('gh workflow run')).toHaveLength(0);
-    expect(lines(ctx)).toEqual(['ok P10 Android, iOS and the Mac are built on c0ffee1']);
+    expect(lines(ctx)).toEqual([green]);
   });
 
-  it('gives up on a queue that does not move', async () => {
-    const w = at([run({ status: 'queued', conclusion: '' })]);
-    expect(await stopOf(() => nativeBuildWhole(w.ctx()))).toContain('have not finished in 3 hours');
-  });
-
-  it('a push’s run that ended without building everything gets a whole one started, once', async () => {
-    const w = at([run({ status: 'in_progress', conclusion: '' })], [run({})]).on('gh run view', jobs('skipped'));
-    await stopOf(() => nativeBuildWhole(w.ctx()));
+  it('one that was cancelled is started again, once, and a queue that does not move is given up on', async () => {
+    const w = at([run({ conclusion: 'cancelled' })]);
+    expect(await stopOf(() => releaseChecksGreen(w.ctx()))).toContain('have not finished in 3 hours');
     expect(w.ran('gh workflow run')).toHaveLength(1);
   });
 
   it('starts nothing in a dry run, and says so', async () => {
     const w = at([]);
     const ctx = w.ctx({ dryRun: true });
-    await nativeBuildStarted(ctx);
-    await nativeBuildWhole(ctx);
+    await releaseChecksStarted(ctx);
+    await releaseChecksGreen(ctx);
     expect(w.ran('gh workflow run')).toHaveLength(0);
-    expect(lines(ctx)[0]).toContain('no native build of all three apps on c0ffee1 yet');
-  });
-});
-
-describe('P10 the native builds on main are not red: F-Droid builds what is tagged', () => {
-  const gh = (w: World, ...rows: string[]) =>
-    w
-      .on('gh run list', {
-        stdout: JSON.stringify(rows.filter(Boolean).map((r, i) => {
-          const [conclusion, displayTitle, url] = r.split('|');
-          return { databaseId: i, conclusion, displayTitle, url };
-        })),
-      })
-      .on('gh run view', { stdout: JSON.stringify({ jobs: [{ name: 'Android', conclusion: 'failure', steps: [{ name: 'Build', conclusion: 'failure' }] }] }) });
-
-  it('asks the workflow that builds the F-Droid APK, for the last run that reached a verdict', async () => {
-    const w = gh(world(), 'success|Library: a PDF|https://x/1');
-    const ctx = w.ctx();
-    await nativeBuildsOnMain(ctx);
-    const args = w.ran('gh run list')[0].args;
-    expect(args).toEqual(expect.arrayContaining(['--workflow=native.yml', '--branch', 'main', '--status', 'completed']));
-    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are success']);
-  });
-
-  it('treats no completed runs as a fresh clone', async () => {
-    const w = gh(world(), '');
-    const ctx = w.ctx();
-    await nativeBuildsOnMain(ctx);
-    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are not reporting (no completed runs)']);
-  });
-
-  it('passes over a run the push after it cancelled, and one GitHub had no machine for', async () => {
-    const w = gh(world(), 'cancelled|A|https://x/1', 'failure|B|https://x/2', 'success|C|https://x/3')
-      .on('gh run view', { stdout: JSON.stringify({ jobs: [{ name: 'Mac Catalyst', conclusion: 'cancelled', steps: [] }] }) });
-    const ctx = w.ctx();
-    await nativeBuildsOnMain(ctx);
-    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are success']);
-  });
-
-  it.each(['failure', 'timed_out'])('stops on %s, and says why it matters', async c => {
-    const w = gh(world(), `${c}|Library: a PDF|https://x/2`);
-    expect(await stopOf(() => nativeBuildsOnMain(w.ctx()))).toBe(
-      `the native builds on main (F-Droid, iOS, Mac) last concluded '${c}' on "Library: a PDF" — F-Droid builds what is tagged; fix it first: https://x/2`,
-    );
+    expect(lines(ctx)[0]).toContain('the release checks have not run on c0ffee1 yet');
   });
 });
 

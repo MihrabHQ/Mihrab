@@ -10,7 +10,7 @@ name: Runner retry
 
 on:
   workflow_run:
-    workflows: [CI, Native builds, Desktop, Nightly]
+    workflows: [CI, Native builds, Desktop, Release checks, Nightly]
     types: [completed]
 
 permissions:

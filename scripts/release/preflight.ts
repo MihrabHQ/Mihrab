@@ -442,115 +442,78 @@ export async function ciOnMain(ctx: Ctx): Promise<void> {
   );
 }
 
-// …and the native builds, the F-Droid build among them (native.yml: the
-// F-Droid APK at F-Droid's own SDK, the iOS simulator, Mac Catalyst).
-// F-Droid's bot builds whatever is tagged, and three pushes went out on a
-// red F-Droid job before anyone read it (2026-11-28). The last run that
-// reached a verdict: one cancelled by the push after it reached none, nor did
-// one GitHub had no machine for (scripts/ci/runner-retry.ts runs it again).
-async function jobsOf(ctx: Ctx, run: number): Promise<Job[]> {
-  const v = await gh(ctx, ['run', 'view', String(run), '--json', 'jobs']);
-  return v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Job[] }).jobs : [];
-}
+// …and everything else on THIS commit. A push runs only the small check, so
+// the release asks for the whole of it: release-checks.yml (all of CI,
+// Android as F-Droid builds it, iOS, the Mac, desktop and web). It finds a run
+// of it on this commit or starts one, and waits. F-Droid's bot builds
+// whatever is tagged, and three pushes went out on a red F-Droid job before
+// anyone read it (2026-11-28). Started before jest and asked for after it, so
+// the two share the time.
+const CHECKS = 'release-checks.yml';
+type ChecksRun = { databaseId: number; status: string; conclusion: string; url: string };
+type Checks = { state: 'green' | 'running' | 'none' } | { state: 'red'; url: string };
 
-export async function nativeBuildsOnMain(ctx: Ctx): Promise<void> {
-  const r = await gh(ctx, [
-    'run', 'list', '--workflow=native.yml', '--branch', 'main', '--status', 'completed', '--limit', '6',
-    '--json', 'databaseId,conclusion,displayTitle,url',
-  ]);
-  const runs = r.code === 0 ? (JSON.parse(r.stdout.trim() || '[]') as Array<{ databaseId: number; conclusion: string; displayTitle: string; url: string }>) : [];
-  let conclusion = '';
-  let title = '';
-  let url = '';
-  for (const run of runs) {
-    if (run.conclusion === 'cancelled') continue;
-    if (run.conclusion !== 'success' && neverStarted(await jobsOf(ctx, run.databaseId))) continue;
-    ({ conclusion, displayTitle: title, url } = run);
-    break;
-  }
-  if (conclusion === '' || conclusion === 'success') {
-    ctx.report.ok('P10', `the native builds on main are ${conclusion || 'not reporting (no completed runs)'}`);
-    return;
-  }
-  ctx.report.stop(
-    'P10',
-    `the native builds on main (F-Droid, iOS, Mac) last concluded '${conclusion}' on "${title}" — F-Droid builds what is tagged; fix it first: ${url}`,
-  );
-}
-
-// …and all three of them on THIS commit. A push builds only what it can
-// have changed (scripts/ci/native-changes.ts), so a green native.yml may
-// have built nothing, and TypeScript that breaks only a Mac build waits for
-// the night's run. A release does not: it finds a run that built Android,
-// the iOS simulator and the Mac on this commit, or starts one, and waits.
-// Started before jest and asked for after it, so the two share the time.
-export const NATIVE_JOBS = ['Android', 'iOS simulator', 'Mac Catalyst'];
-type NativeRun = { databaseId: number; status: string; conclusion: string; event: string; url: string };
-type WholeBuild = { state: 'green' | 'running' | 'none' } | { state: 'red'; url: string };
-
-export async function wholeBuildOf(ctx: Ctx, sha: string): Promise<WholeBuild> {
-  const r = await gh(ctx, [
-    'run', 'list', '--workflow=native.yml', '--commit', sha, '--limit', '10',
-    '--json', 'databaseId,status,conclusion,event,url',
-  ]);
-  if (r.code !== 0) return { state: 'none' };
-  const runs = JSON.parse(r.stdout.trim() || '[]') as NativeRun[];
-  for (const run of runs.filter(x => x.conclusion === 'success')) {
-    const jobs = await jobsOf(ctx, run.databaseId);
-    if (NATIVE_JOBS.every(n => jobs.some(j => j.name === n && j.conclusion === 'success'))) return { state: 'green' };
-  }
+export async function releaseChecksOf(ctx: Ctx, sha: string): Promise<Checks> {
+  const r = await gh(ctx, ['run', 'list', `--workflow=${CHECKS}`, '--commit', sha, '--limit', '10', '--json', 'databaseId,status,conclusion,url']);
+  const runs = r.code === 0 ? (JSON.parse(r.stdout.trim() || '[]') as ChecksRun[]) : [];
+  if (runs.some(x => x.conclusion === 'success')) return { state: 'green' };
   if (runs.some(x => x.status !== 'completed')) return { state: 'running' };
   // Newest first: one that failed is the answer until another is started.
   const last = runs.find(x => x.conclusion !== 'cancelled');
-  if (!last || last.conclusion === 'success') return { state: 'none' };
-  // No machine is not a verdict: it is run again, and waited for.
-  return neverStarted(await jobsOf(ctx, last.databaseId)) ? { state: 'running' } : { state: 'red', url: last.url };
+  if (!last) return { state: 'none' };
+  // One GitHub had no machine for is no verdict: it is run again by itself
+  // (scripts/ci/runner-retry.ts), and waited for.
+  const v = await gh(ctx, ['run', 'view', String(last.databaseId), '--json', 'jobs']);
+  const jobs = v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Job[] }).jobs : [];
+  return neverStarted(jobs) ? { state: 'running' } : { state: 'red', url: last.url };
 }
 
-const startWholeBuild = (ctx: Ctx) => gh(ctx, ['workflow', 'run', 'native.yml', '--ref', 'main']);
+const startChecks = (ctx: Ctx) => gh(ctx, ['workflow', 'run', CHECKS, '--ref', 'main']);
 
-export async function nativeBuildStarted(ctx: Ctx): Promise<void> {
+export async function releaseChecksStarted(ctx: Ctx): Promise<void> {
   const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
-  if ((await wholeBuildOf(ctx, sha)).state !== 'none') return;
+  const now = await releaseChecksOf(ctx, sha);
+  // Said now rather than after jest.
+  if (now.state === 'red') ctx.report.stop('P10', checksFailed(sha, now.url));
+  if (now.state !== 'none') return;
   if (ctx.dryRun) {
-    ctx.report.warn('P10', `no native build of all three apps on ${sha.slice(0, 7)} yet: the release would start one and wait for it`);
+    ctx.report.warn('P10', `the release checks have not run on ${sha.slice(0, 7)} yet: the release would start them and wait`);
     return;
   }
-  const r = await startWholeBuild(ctx);
-  if (r.code !== 0) {
-    ctx.report.stop('P10', "could not start the native builds — 'gh workflow run native.yml --ref main', and release once it is green");
+  if ((await startChecks(ctx)).code !== 0) {
+    ctx.report.stop('P10', `could not start the release checks — 'gh workflow run ${CHECKS} --ref main', and release once they are green`);
   }
-  ctx.report.ok('P10', `the native builds are started on ${sha.slice(0, 7)}`);
+  ctx.report.ok('P10', `the release checks are started on ${sha.slice(0, 7)}`);
 }
 
-/** An hour and a half as a rule; three, before a queue that does not move is called one. */
-const NATIVE_WAIT_MINUTES = 180;
+const checksFailed = (sha: string, url: string) => `the release checks failed on ${sha.slice(0, 7)} — fix it first: ${url}`;
 
-export async function nativeBuildWhole(ctx: Ctx): Promise<void> {
+/** An hour as a rule; three, before a queue that does not move is called one. */
+const CHECKS_WAIT_MINUTES = 180;
+
+export async function releaseChecksGreen(ctx: Ctx): Promise<void> {
   if (ctx.dryRun) return;
   const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
   const short = sha.slice(0, 7);
   let restarted = false;
   let quiet = 0;
-  for (let i = 0; i < NATIVE_WAIT_MINUTES; i++) {
-    const b = await wholeBuildOf(ctx, sha);
-    if (b.state === 'green') {
-      ctx.report.ok('P10', `Android, iOS and the Mac are built on ${short}`);
+  for (let i = 0; i < CHECKS_WAIT_MINUTES; i++) {
+    const c = await releaseChecksOf(ctx, sha);
+    if (c.state === 'green') {
+      ctx.report.ok('P10', `the release checks are green on ${short}: CI, Android, iOS, the Mac, desktop and web`);
       return;
     }
-    if (b.state === 'red') {
-      ctx.report.stop('P10', `the native builds failed on ${short} — fix it first: ${b.url}`);
-    }
-    // The push's own run was still going when jest started, and built only
-    // what the push touched. (One just started takes a moment to be listed.)
-    if (b.state === 'none' && ++quiet >= 3 && !restarted) {
+    if (c.state === 'red') ctx.report.stop('P10', checksFailed(sha, c.url));
+    // One just started takes a moment to be listed; one that was cancelled
+    // meanwhile is started again, once.
+    if (c.state === 'none' && ++quiet >= 3 && !restarted) {
       restarted = true;
-      await startWholeBuild(ctx);
+      await startChecks(ctx);
     }
-    if (i === 0) ctx.report.say(`  waiting for the native builds of ${short}`);
+    if (i === 0) ctx.report.say(`  waiting for the release checks of ${short}`);
     await ctx.io.clock.sleep(60_000);
   }
-  ctx.report.stop('P10', `the native builds on ${short} have not finished in ${NATIVE_WAIT_MINUTES / 60} hours — read them, then release: gh run list --workflow=native.yml --commit ${sha}`);
+  ctx.report.stop('P10', `the release checks on ${short} have not finished in ${CHECKS_WAIT_MINUTES / 60} hours — read them, then release: gh run list --workflow=${CHECKS} --commit ${sha}`);
 }
 
 // ── P11 ───────────────────────────────────────────────────────────────
@@ -699,12 +662,11 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
     () => caskGate(ctx, rel),
     () => lessonGate(ctx),
     () => ciOnMain(ctx),
-    () => nativeBuildsOnMain(ctx),
     () => xcodeCloudIdle(ctx),
   ]);
-  await nativeBuildStarted(ctx);
+  await releaseChecksStarted(ctx);
   await tests(ctx);
-  await nativeBuildWhole(ctx);
+  await releaseChecksGreen(ctx);
 
   ctx.report.step('What this ships');
   await showUnreleased(ctx);
