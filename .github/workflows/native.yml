@@ -132,11 +132,10 @@ jobs:
     name: ${{ matrix.name }}
     needs: changes
     if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple != '[]'
-    # NOT `macos-latest`. On 25 December 2026, in a shortage, a job asking for
-    # it waited over ten minutes while two asking for `macos-26` and `macos-15`
-    # at the same time had a machine in three seconds. It is the same image.
-    # (The `xcode-27` machines waited as long, and their macOS has Morocco's
-    # old clock, which the Swift's tests notice.)
+    # The machine by name: `macos-latest` moves to another when GitHub decides.
+    # (Not `xcode-27`: its macOS has Morocco's old clock, which the Swift's
+    # tests notice.) No name is a way round the shortage: tried side by side on
+    # 25 December 2026, each was given in seconds one minute and not the next.
     runs-on: macos-26
     timeout-minutes: 120
     strategy:

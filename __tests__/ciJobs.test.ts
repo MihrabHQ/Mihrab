@@ -7,7 +7,7 @@
  * them, and what happens to a path neither knows.
  */
 import { spawnSync } from 'child_process';
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import { NATIVE_JOBS } from '../scripts/release/preflight.ts';
@@ -154,7 +154,7 @@ describe('a run that GitHub had no machine for', () => {
 
   it('is run again, the job that sums the others up or not', () => {
     expect(ask([fine, starved, sum])).toMatchObject({ wait: 0 });
-    expect(ask([starved], 3)).toMatchObject({ wait: 20 });
+    expect(ask([starved], 3)).toMatchObject({ wait: 10 });
   });
   it('is left when a job failed on its own', () => {
     expect(ask([starved, broken, sum])).toEqual({ wait: null, why: '"jest 1/4" failed on its own' });
@@ -200,7 +200,6 @@ describe('ci.yml', () => {
   const ci = read('.github/workflows/ci.yml');
   it('needs no Mac: GitHub is out of them for hours at a time', () => {
     expect(ci).not.toMatch(/runs-on: *(macos|xcode)/);
-    for (const f of readdirSync(path.join(__dirname, '../.github/workflows'))) expect(read(`.github/workflows/${f}`)).not.toMatch(/runs-on:.*macos-latest/);
     expect(read('.github/workflows/native.yml')).toContain('scripts/contract-test-native.sh swift && ios/CompassTests/run.sh');
   });
   it('ends in one job that waits for every other', () => {

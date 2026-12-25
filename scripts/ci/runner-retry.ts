@@ -16,15 +16,18 @@
  *     replaced: it would take a Mac from the run that matters. One in five
  *     re-runs did, on the days Macs were scarcest.
  *
- * It waits longer each time, for up to some eight hours in all: the shortages of
- * 22 to 25 December outlasted the three attempts there were before.
+ * The first attempts come soon: a job mostly has its Mac within a minute, and
+ * one that has not is often passed over while jobs that came after it are
+ * served (137 of 270 were), so asking anew beats waiting. Then it waits longer
+ * each time, for some eight hours in all: the shortages of 22 to 25 December
+ * outlasted the three attempts there were before.
  *
  * On a runner: REPO, RUN (the run's id) and GH_TOKEN; .github/workflows/runner-retry.yml.
  */
 import { execFileSync } from 'child_process';
 
 /** Minutes before the second attempt, the third, … One more attempt than there are entries. */
-export const WAITS = [0, 10, 20, 30, 45, 60, 60, 60, 60];
+export const WAITS = [0, 5, 10, 20, 30, 45, 60, 60, 60];
 
 /** What GitHub writes on a job it had no machine for. */
 export const NO_MACHINE = /was not acquired by Runner/;
