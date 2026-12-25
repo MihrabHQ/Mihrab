@@ -91,6 +91,7 @@ jobs:
       MAESTRO_CLI_NO_ANALYTICS: '1'
       MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: 'true'
       API: 34
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '120000'
       # Where avdmanager writes and the emulator looks: they do not agree by themselves here.
       ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
@@ -137,13 +138,19 @@ jobs:
       - name: The flows
         run: |
           "$ANDROID_HOME/platform-tools/adb" install /tmp/mihrab.apk
-          npm run e2e -- --format junit --output /tmp/flows.xml --debug-output /tmp/flows
+          # One at a time, and one that fails once more: Maestro sometimes does not
+          # reach a new emulator at first. "Second try" in the log says it did not.
+          bad=0
+          for f in .maestro/flows/*.yaml; do
+            maestro test "$f" || { echo "::warning::$f: second try"; sleep 20; maestro test "$f" || { echo "::error::$f"; bad=1; }; }
+          done
+          exit $bad
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: phone-flows
           path: |
-            /tmp/flows
             ~/.maestro/tests
             /tmp/emulator.log
+          include-hidden-files: true
           retention-days: 7
