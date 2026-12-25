@@ -525,6 +525,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
         {exporting ? (
           <View
             style={styles.progress}
+            accessible
             accessibilityRole="progressbar"
             accessibilityLiveRegion="polite"
             accessibilityValue={

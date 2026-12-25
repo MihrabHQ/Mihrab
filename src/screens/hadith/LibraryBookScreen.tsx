@@ -109,7 +109,7 @@ const ProgressLine = forwardRef<{ set: (f: number) => void }, { start: number; t
   const [f, setF] = useState(start);
   useImperativeHandle(ref, () => ({ set: setF }), []);
   return (
-    <View style={[styles.progress, { backgroundColor: track }]} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(f * 100) }} testID="library-progress">
+    <View style={[styles.progress, { backgroundColor: track }]} accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(f * 100) }} testID="library-progress">
       <View style={[styles.progressFill, { backgroundColor: fill, width: `${Math.round(f * 1000) / 10}%` }]} />
     </View>
   );

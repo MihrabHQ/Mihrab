@@ -7,12 +7,9 @@
  * (SavedLocationsCard). The banner must not say "Location applied" in the
  * second kind — that lie sent people back to an unchanged home screen. The
  * `confirmVariant` prop picks the honest copy.
- *
- * i18n is not initialised under test, so `t('x')` returns the key `x`; the
- * assertions check which key the banner reaches for.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { Text, TextInput } from 'react-native';
+import { fireEvent, renderApp, screen } from '../jest/render';
+import { placeSearch as en } from '../src/i18n/locales/en.json';
 import { PlaceSearchSection } from '../src/components/PlaceSearchSection';
 
 const mockPlace = {
@@ -30,49 +27,23 @@ const PAL = {
   accentBg: '#efe', card: '#fff', danger: '#a00', flatChrome: false,
 } as const;
 
-const flatten = (c: unknown): string =>
-  Array.isArray(c) ? c.map(flatten).join('') : c == null ? '' : String(c);
-
-/** Drive query → debounced search → tap the one result row. */
+/** Search, wait out the 350 ms the box waits, and tap the one result. */
 const pickAResult = async (variant?: 'applied' | 'selected') => {
-  let tree!: ReactTestRenderer;
-  await act(async () => {
-    tree = create(
-      <PlaceSearchSection
-        palette={PAL}
-        onSelectPlace={() => {}}
-        confirmVariant={variant}
-      />,
-    );
-  });
-  await act(async () => {
-    tree.root.findByType(TextInput).props.onChangeText('Goteborg');
-  });
-  // Let the 350ms debounce fire and the mocked search resolve.
-  await act(async () => {
-    await new Promise(r => setTimeout(r, 450));
-  });
-  const row = tree.root.find(
-    n =>
-      typeof n.props?.onPress === 'function' &&
-      n.props?.accessibilityLabel === mockPlace.displayName,
-  );
-  await act(async () => {
-    row.props.onPress();
-  });
-  return tree.root.findAllByType(Text).map(n => flatten(n.props.children));
+  await renderApp(<PlaceSearchSection palette={PAL} onSelectPlace={() => {}} confirmVariant={variant} />);
+  await fireEvent.changeText(screen.getByPlaceholderText(/./), 'Goteborg');
+  await fireEvent.press(await screen.findByRole('button', { name: mockPlace.displayName }));
 };
 
 describe('PlaceSearchSection confirmation banner', () => {
   it('says "selected" (not "applied") when confirmVariant=selected', async () => {
-    const texts = await pickAResult('selected');
-    expect(texts).toContain('placeSearch.selectedTitle');
-    expect(texts).not.toContain('placeSearch.appliedTitle');
+    await pickAResult('selected');
+    expect(screen.getByText(en.selectedTitle)).toBeTruthy();
+    expect(screen.queryByText(en.appliedTitle)).toBeNull();
   });
 
   it('still says "applied" by default (immediate-apply hosts)', async () => {
-    const texts = await pickAResult();
-    expect(texts).toContain('placeSearch.appliedTitle');
-    expect(texts).not.toContain('placeSearch.selectedTitle');
+    await pickAResult();
+    expect(screen.getByText(en.appliedTitle)).toBeTruthy();
+    expect(screen.queryByText(en.selectedTitle)).toBeNull();
   });
 });

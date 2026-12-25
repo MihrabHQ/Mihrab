@@ -3,29 +3,12 @@
  * then an edition within it. Twenty-nine translations and twenty-five
  * tafsirs have to fit, and a tap has to land on the edition it names.
  */
-import * as React from 'react';
-import { act } from 'react';
-import { create, type ReactTestInstance } from 'react-test-renderer';
+import { fireEvent, renderApp, screen } from '../jest/render';
 import { EditionPicker, pickerLanguages } from '../src/quran/mushaf/EditionPicker';
 import { QURAN_TRANSLATIONS } from '../src/quran/translations';
 import { TAFSIR_EDITIONS } from '../src/quran/tafsir';
 
-jest.mock('../src/hooks/useAppPalette', () => ({
-  useAppPalette: () => ({
-    palette: { accentBg: '#eee', accentSolid: '#000', border: '#ccc', muted: '#666' },
-  }),
-}));
-
-/** The radio chips, by their accessibility label. */
-function chips(root: ReactTestInstance): Map<string, ReactTestInstance> {
-  const out = new Map<string, ReactTestInstance>();
-  for (const n of root.findAllByProps({ accessibilityRole: 'radio' })) {
-    if (typeof n.props.onPress === 'function') {
-      out.set(String(n.props.accessibilityLabel), n);
-    }
-  }
-  return out;
-}
+const chip = (name: string) => screen.queryByRole('radio', { name });
 
 describe('pickerLanguages', () => {
   it("leads with the app's language, then English, then the rest as listed", () => {
@@ -44,67 +27,56 @@ describe('pickerLanguages', () => {
 });
 
 describe('EditionPicker', () => {
-  it('shows the editions of the selected language only, with their names', () => {
+  it('shows the editions of the selected language only, with their names', async () => {
     const onSelect = jest.fn();
-    let tree!: ReturnType<typeof create>;
-    act(() => {
-      tree = create(
-        <EditionPicker
-          kind="translation"
-          editions={QURAN_TRANSLATIONS}
-          selectedId="tr.diyanet"
-          appLocale="tr"
-          onSelect={onSelect}
-        />,
-      );
-    });
-    const c = chips(tree.root);
-    expect(c.has('Turkish — Diyanet İşleri')).toBe(true);
-    expect(c.has('Turkish — Diyanet Vakfı')).toBe(true);
-    expect(c.has('Turkish — Elmalılı Hamdi Yazır')).toBe(true);
-    expect(c.has('English — Hilali & Khan')).toBe(false);
+    await renderApp(
+      <EditionPicker
+        kind="translation"
+        editions={QURAN_TRANSLATIONS}
+        selectedId="tr.diyanet"
+        appLocale="tr"
+        onSelect={onSelect}
+      />,
+    );
+    expect(chip('Turkish — Diyanet İşleri')).toBeTruthy();
+    expect(chip('Turkish — Diyanet Vakfı')).toBeTruthy();
+    expect(chip('Turkish — Elmalılı Hamdi Yazır')).toBeTruthy();
+    expect(chip('English — Hilali & Khan')).toBeNull();
     // Far fewer chips than editions: the languages plus one language's editions.
-    expect(c.size).toBeLessThan(QURAN_TRANSLATIONS.length);
-    act(() => c.get('Turkish — Elmalılı Hamdi Yazır')!.props.onPress());
+    expect(screen.getAllByRole('radio').length).toBeLessThan(QURAN_TRANSLATIONS.length);
+    await fireEvent.press(chip('Turkish — Elmalılı Hamdi Yazır')!);
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'tr.yazir' }));
   });
 
-  it("tapping a language opens that language's first edition", () => {
+  it("tapping a language opens that language's first edition", async () => {
     const onSelect = jest.fn();
-    let tree!: ReturnType<typeof create>;
-    act(() => {
-      tree = create(
-        <EditionPicker
-          kind="tafsir"
-          editions={TAFSIR_EDITIONS}
-          selectedId="en-tafisr-ibn-kathir"
-          appLocale="en"
-          onSelect={onSelect}
-        />,
-      );
-    });
-    const c = chips(tree.root);
-    act(() => c.get('Indonesian')!.props.onPress());
+    await renderApp(
+      <EditionPicker
+        kind="tafsir"
+        editions={TAFSIR_EDITIONS}
+        selectedId="en-tafisr-ibn-kathir"
+        appLocale="en"
+        onSelect={onSelect}
+      />,
+    );
+    await fireEvent.press(chip('Indonesian')!);
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'indonesian-mokhtasar' }));
     onSelect.mockClear();
-    act(() => c.get('English')!.props.onPress());
+    await fireEvent.press(chip('English')!);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('has no edition row for a language with one edition', () => {
-    let tree!: ReturnType<typeof create>;
-    act(() => {
-      tree = create(
-        <EditionPicker
-          kind="translation"
-          editions={QURAN_TRANSLATIONS}
-          selectedId="ms.basmeih"
-          appLocale="en"
-          onSelect={() => {}}
-        />,
-      );
-    });
-    expect(tree.root.findAllByProps({ testID: 'translation-picker-editions' })).toHaveLength(0);
-    expect(tree.root.findAllByProps({ testID: 'translation-picker-languages' }).length).toBeGreaterThan(0);
+  it('has no edition row for a language with one edition', async () => {
+    await renderApp(
+      <EditionPicker
+        kind="translation"
+        editions={QURAN_TRANSLATIONS}
+        selectedId="ms.basmeih"
+        appLocale="en"
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.queryByTestId('translation-picker-editions')).toBeNull();
+    expect(screen.getByTestId('translation-picker-languages')).toBeTruthy();
   });
 });

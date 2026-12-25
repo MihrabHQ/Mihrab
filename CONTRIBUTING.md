@@ -112,6 +112,22 @@ prayer time; the full-screen adhan; the watch's messages. A rule about what
 that code *does* belongs there. A Jest test that reads Kotlin as text is for
 what must not change in the source itself, such as a class's name.
 
+## A test that draws something
+
+`jest/render.tsx`: `renderApp(<Page />, { settings })` puts the app's own
+settings, language and theme around the piece, and `screen` finds things by
+text, role and label, as a reader or a screen reader does. Mock only what is
+outside the app. A control the test cannot find by its role is one a screen
+reader cannot find either. The files that still draw with react-test-renderer
+are listed in `scripts/ci/old-ways.json` and are converted when they need a
+change; no new one is added (`__tests__/oldWays.test.ts`).
+
+## Scripts
+
+A new script is TypeScript: Node runs it as it is. One in JavaScript is
+converted the next time it needs a change, in a commit of its own, with its
+output compared byte for byte. The same list counts them.
+
 ## Keys of the texts
 
 `t()` takes only keys that are in `src/i18n/locales/en.json`: a misspelled one
