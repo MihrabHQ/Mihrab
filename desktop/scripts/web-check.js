@@ -74,7 +74,16 @@ async function check(engine) {
   const page = await ctx.newPage();
   let online = true;
   // WebKit reports a fetch that found no network as an error of the page.
-  page.on('pageerror', e => (!online && /cannot load|Load failed|NetworkError/.test(String(e))) || failures.push(`error in the page: ${String(e).slice(0, 200)}`));
+  // The same for a service that turned the machine away (AlAdhan's 429 has no
+  // CORS header; CI's machines share an address): theirs, not the page's. Our
+  // own hosts are not on this list: a refusal there is how Safari never got
+  // the live feed.
+  const THEIRS = /cannot load https?:\s?\/+(api\.aladhan\.com|ipwho\.is)\//;
+  page.on('pageerror', e => {
+    const said = String(e);
+    if (THEIRS.test(said) || (!online && /cannot load|Load failed|NetworkError/.test(said))) return;
+    failures.push(`error in the page: ${said.slice(0, 200)}`);
+  });
   const shot = n => shots && page.screenshot({ path: path.join(shots, `${engine}-${n}.png`) });
   const up = () => page.waitForFunction(() => document.getElementById('root')?.innerText.trim().length > 40 && !document.getElementById('loading'), null, { timeout: 60_000 });
   const tables = () => page.evaluate(() => ({ waits: window.__mihrabTables.waits, here: window.__mihrabTables.texts.size + window.__mihrabTables.tables.size }));
