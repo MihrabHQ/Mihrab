@@ -5,6 +5,7 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import app.notifee.core.Notifee
@@ -20,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -80,7 +82,8 @@ class OwnAlertsTest {
     put("defaults", n.defaults); put("icon", n.smallIcon?.resId); put("sound", n.sound); put("badge", n.badgeIconType); put("number", n.number)
     put("content", n.contentIntent != null); put("delete", n.deleteIntent != null)
     put("full screen", n.fullScreenIntent?.let { shadowOf(it).savedIntent.component?.className })
-    put("actions", n.actions?.map { a -> listOf(a.title.toString(), keep(shadowOf(a.actionIntent).savedIntents.last().getBundleExtra("pressAction"))) })
+    put("actions", n.actions?.map { a -> listOf(a.title.toString(), keep(shadowOf(a.actionIntent).savedIntents.last().getBundleExtra("pressAction")),
+      a.allowGeneratedReplies.takeIf { a.remoteInputs != null }, a.remoteInputs?.map { r -> listOf(r.label, r.allowFreeFormInput, r.choices?.toList()) }) })
     put("tap", keep(shadowOf(n.contentIntent).savedIntents.last().getBundleExtra("pressAction")))
     put("tap's notification", keep(shadowOf(n.contentIntent).savedIntents.last().getBundleExtra("notification")))
     for (k in n.extras.keySet()) if (k !in PER_BUILD) put("extra $k", keep(n.extras.get(k)))
@@ -155,9 +158,115 @@ class OwnAlertsTest {
     val o = own
     for (at in listOf(now - 60_000, now + 60_000)) alert(at).let { o.schedule(it.first, it.second) }
     alarms.toList().forEach { a -> ctx.getSystemService(AlarmManager::class.java).cancel(a.operation!!) }
-    own.setAgain()
+    own.setAgain(restarted = true)
     assertEquals(listOf(now + 60_000), alarms.map { it.triggerAtMs })
     assertEquals(1, own.waitingIds().size)
+  }
+
+  @Test fun oneThatIsLateStillWaitsWhereNothingWasRestarted() {
+    alert(now - 5_000).let { own.schedule(it.first, it.second) }
+    own.setAgain(restarted = false)
+    assertEquals(1, own.waitingIds().size)
+    assertEquals(1, alarms.size)
+  }
+
+  // ── Channels ───────────────────────────────────────────────────────────
+
+  private val channels = listOf(
+    """{"id":"a","name":"Adhan","importance":4,"sound":"adhan","vibration":true,"lights":true,"badge":true,"bypassDnd":false}""",
+    """{"id":"b","name":"Quiet","description":"No sound","importance":2,"vibration":false,"lights":false,"badge":false}""",
+    """{"id":"c","name":"The phone's","importance":3,"sound":"default","vibrationPattern":[300,500],"lightColor":"#ff112233","visibility":1}""",
+    """{"id":"d","name":"Its own file","importance":4,"sound":"content://media/tone/1","bypassDnd":true}""",
+    """{"id":"e","name":"No such file","importance":4,"sound":"not_there"}""",
+  ).map { Bundles.of(JSONObject(it)) }
+
+  private fun wait(what: (done: (Any?) -> Unit) -> Unit): Any? {
+    val done = CountDownLatch(1)
+    var got: Any? = null
+    what { got = it; done.countDown() }
+    val t = System.currentTimeMillis()
+    while (done.count > 0 && System.currentTimeMillis() - t < 10_000) { ShadowLooper.idleMainLooper(); done.await(20, TimeUnit.MILLISECONDS) }
+    return got
+  }
+
+  @Test fun theSameChannels() {
+    val ours = AlertChannels(ctx)
+    for (c in channels) {
+      val id = c.getString("id")!!
+      assertNull(wait { done -> Notifee.getInstance().createChannel(Bundle(c)) { e, _ -> done(e) } })
+      val theirs = shown.getNotificationChannel(id)
+      val read = wait { done -> Notifee.getInstance().getChannel(id) { _, b -> done(b) } } as Bundle
+      shown.deleteNotificationChannel(id)
+      ours.create(Bundle(c))
+      assertEquals(theirs, shown.getNotificationChannel(id))
+      val got = ours.get(id)!!
+      @Suppress("DEPRECATION") for (k in got.keySet()) assertEquals("$id $k", read.get(k), got.get(k))
+      ours.delete(id)
+      assertNull(shown.getNotificationChannel(id))
+    }
+    assertNull(ours.get("none"))
+  }
+
+  // ── Taps ───────────────────────────────────────────────────────────────
+
+  private fun press(intent: Intent) {
+    if (intent.component!!.className == AlertTapActivity::class.java.name) Robolectric.buildActivity(AlertTapActivity::class.java, intent).create()
+    else Robolectric.buildService(AlertTapService::class.java, intent).create().startCommand(0, 1)
+  }
+
+  @Test fun aTapOpensTheAppAndSaysWhatWasTapped() {
+    val n = samples.first { it.first.getBundle("android")!!.getBundle("pressAction") != null }.first
+    own.show(Bundle(n), null)
+    press(shadowOf(posted(n).contentIntent).savedIntents.last())
+    val tap = AlertTaps.openedBy(null)!!
+    assertEquals(n.getString("id"), tap.getBundle("notification")!!.getString("id"))
+    assertEquals("default", tap.getBundle("pressAction")!!.getString("id"))
+    assertNull("once", AlertTaps.openedBy(null))
+  }
+
+  @Test fun aButtonIsHeardWithoutOpeningTheApp() {
+    val n = samples.first { (it.first.getBundle("android")!!.get("actions") as? List<*>)?.isNotEmpty() == true }.first
+    own.show(Bundle(n), null)
+    val button = shadowOf(posted(n).actions.first().actionIntent)
+    assertEquals("no page of the app's", 1, button.savedIntents.size)
+    press(button.savedIntents.single())
+    assertNull(AlertTaps.openedBy(null))
+    if (n.getBundle("android")!!.getBoolean("autoCancel")) assertNull("taken down", up(n))
+  }
+
+  @Test fun everyButtonHasATapOfItsOwn() {
+    for ((n, _) in samples) {
+      own.show(Bundle(n), null)
+      val p = posted(n)
+      val taps = listOfNotNull(p.contentIntent, p.deleteIntent) + p.actions.orEmpty().map { it.actionIntent }
+      assertEquals(n.getString("id"), taps.size, taps.map { shadowOf(it).savedIntents.last().dataString }.toSet().size)
+    }
+  }
+
+  // ── The download's service ─────────────────────────────────────────────
+
+  @Test fun aDownloadRunsUnderItsServiceUntilItIsStopped() {
+    val n = Bundles.of(JSONObject("""{"id":"quran-download","title":"Al-Baqarah","android":{"channelId":"c","smallIcon":"ic_stat_prayer","asForegroundService":true,"foregroundServiceTypes":[1],"ongoing":true,"onlyAlertOnce":true,"progress":{"max":100,"current":1}}}"""))
+    own.show(Bundle(n), null)
+    val start = shadowOf(ctx as Application).nextStartedService
+    assertEquals(AlertService::class.java.name, start.component!!.className)
+    val service = Robolectric.buildService(AlertService::class.java, start).create().startCommand(0, 1)
+    assertEquals("quran-download".hashCode(), shadowOf(service.get()).lastForegroundNotificationId)
+    AlertService.stop(ctx)
+    service.withIntent(shadowOf(ctx as Application).nextStartedService).startCommand(0, 2)
+    assertTrue(shadowOf(service.get()).isStoppedBySelf)
+    assertTrue(shadowOf(service.get()).isForegroundStopped)
+  }
+
+  // ── On show ────────────────────────────────────────────────────────────
+
+  @Test fun whatIsUpIsListedAsTheLibraryListsItAndTakenDown() {
+    val n = samples.first { it.second != null }
+    own.show(Bundle(n.first), n.second)
+    @Suppress("UNCHECKED_CAST") val theirs = wait { done -> Notifee.getInstance().getDisplayedNotifications { _, l -> done(l) } } as List<Bundle>
+    assertEquals(theirs.map(::keep).sorted(), own.shown().map(::keep).sorted())
+    own.takeDown(listOf(n.first.getString("id")!!), null)
+    assertNull(up(n.first))
   }
 
   @Test fun aLineCutShortCostsThatLineAlone() {

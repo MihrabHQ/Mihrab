@@ -60,11 +60,9 @@ typedef NS_ENUM(NSInteger, NotifeeCoreEventType) {
 
 @interface NotifeeCore : NSObject
 
-/// Mihrab's own making of an alert (ios/PrayerApp/OwnAlerts.swift), asked before the library's;
-/// nil, or an answer of nil, leaves it to the library.
-@property(class, nonatomic, copy, nullable) UNMutableNotificationContent *_Nullable (^ownContent)
-    (NSDictionary *_Nonnull notification, NSDictionary *_Nullable trigger);
-@property(class, nonatomic, copy, nullable) UNNotificationTrigger *_Nullable (^ownMoment)(NSDictionary *_Nonnull trigger);
+/// Mihrab: the app's own code has the alerts (ios/PrayerApp/OwnAlertsCenter.swift), and the library is not
+/// the notification centre's delegate. Set before the app has started.
+@property(class, nonatomic) BOOL standsDown;
 
 + (void)setCoreDelegate:(id<NotifeeCoreDelegate>)coreDelegate;
 

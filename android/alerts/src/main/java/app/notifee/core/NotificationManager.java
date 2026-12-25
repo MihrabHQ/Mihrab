@@ -682,7 +682,6 @@ class NotificationManager {
       return LISTENING_CACHED_THREAD_POOL.submit(
           () -> {
             own.schedule(notificationModel.toBundle(), triggerBundle);
-            OwnEngine.say(NotificationEvent.TYPE_TRIGGER_NOTIFICATION_CREATED, notificationModel.toBundle());
             return null;
           });
     }

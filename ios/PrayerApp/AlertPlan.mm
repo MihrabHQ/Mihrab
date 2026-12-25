@@ -13,6 +13,10 @@
 + (void)load
 {
   MihrabAlertPlan.post = ^(NSDictionary *notification, NSDictionary *trigger, void (^done)(NSError *)) {
+    if (MihrabOwnAlerts.isOn) {
+      [MihrabOwnAlerts add:notification trigger:trigger done:done];
+      return;
+    }
     [NotifeeCore createTriggerNotification:notification
                                withTrigger:trigger
                                  withBlock:^(NSError *error) {

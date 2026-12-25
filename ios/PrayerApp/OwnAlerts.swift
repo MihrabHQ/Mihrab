@@ -3,8 +3,10 @@ import UserNotifications
 
 /**
  MIHRAB'S OWN MAKING OF AN ALERT, in place of the library's: what the
- notification says and does, and its moment. The waiting is iOS's, so nothing
- is moved over when this is switched on.
+ notification says and does, and its moment. Beside it: the centre they wait
+ in and the taps (OwnAlertsCenter.swift), and the module JavaScript asks
+ (MihrabAlerts.swift). The waiting is iOS's, so nothing is moved over when
+ this is switched on; it is read once, as the app starts.
 
  SWITCHED OFF, and in a release it cannot be turned on. In a debug build:
 
@@ -16,19 +18,18 @@ import UserNotifications
  */
 @objc(MihrabOwnAlerts)
 final class OwnAlerts: NSObject {
-  @objc static var isOn: Bool {
+  @objc static let isOn: Bool = {
     #if DEBUG
     UserDefaults.standard.bool(forKey: "ownAlerts")
     #else
     false
     #endif
-  }
+  }()
 
   /// Fields of `ios` something is done with, here or as the alert is presented (the library's delegate).
   static let known: Set<String> = ["sound", "categoryId", "foregroundPresentationOptions"]
   private(set) static var unknown = Set<String>()
 
-  @objc(contentFor:trigger:)
   static func content(for alert: [String: Any], trigger: [String: Any]?) -> UNMutableNotificationContent {
     let ios = alert["ios"] as? [String: Any] ?? [:]
     for field in ios.keys where !known.contains(field) {
@@ -52,7 +53,6 @@ final class OwnAlerts: NSObject {
   }
 
   /// The minute and second by the phone's calendar and clock, once; nil for another kind of trigger.
-  @objc(momentFor:)
   static func moment(for trigger: [String: Any]) -> UNNotificationTrigger? {
     guard (trigger["type"] as? NSNumber)?.intValue == 0, (trigger["repeatFrequency"] as? NSNumber)?.intValue ?? -1 == -1,
           let ms = (trigger["timestamp"] as? NSNumber)?.doubleValue else { return nil }

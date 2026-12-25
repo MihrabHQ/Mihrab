@@ -29,6 +29,25 @@ for row in sample {
     same(NotifeeCoreUtil.trigger(from: t), OwnAlerts.moment(for: t), "\(id) moment")
   }
 }
+// The buttons: read back and given again they are what they were, and a plain one never becomes a text field.
+let buttons: [[String: Any]] = [
+  ["id": "stop", "title": "Stop", "foreground": false, "destructive": true],
+  ["id": "log", "title": "Log prayer", "foreground": true, "authenticationRequired": true],
+  ["id": "snooze", "title": "Snooze", "foreground": false, "input": ["buttonText": "Snooze", "placeholderText": "Minutes"]],
+]
+let first = OwnAlertsCenter.category(["id": "adhan", "actions": buttons])!.actions
+let again = OwnAlertsCenter.category(OwnAlertsCenter.said(OwnAlertsCenter.category(["id": "adhan", "actions": buttons])!))!.actions
+let lib = NotifeeCoreUtil.notificationActions(fromDictionaryArray: buttons) as! [UNNotificationAction]
+let libAgain = NotifeeCoreUtil.notificationActions(fromDictionaryArray: NotifeeCoreUtil.notificationActions(toDictionaryArray: lib) as! [[String: Any]]) as! [UNNotificationAction]
+for (name, set) in [("ours", first), ("ours again", again), ("the library's", lib), ("the library's again", libAgain)] {
+  for (i, a) in set.enumerated() {
+    let field = a as? UNTextInputNotificationAction
+    same(field != nil, buttons[i]["input"] != nil, "\(name) \(a.identifier) is a field")
+    same(a.title, buttons[i]["title"] as? String, "\(name) \(a.identifier) title")
+    same(a.options.rawValue, first[i].options.rawValue, "\(name) \(a.identifier) options")
+    if let field { same(field.textInputPlaceholder, "Minutes", "\(name) placeholder"); same(field.textInputButtonTitle, "Snooze", "\(name) button") }
+  }
+}
 if sample.count < 30 { wrong += 1; print("✗ only \(sample.count) alerts") }
 if !OwnAlerts.unknown.isEmpty { wrong += 1; print("✗ fields nothing is done with: \(OwnAlerts.unknown.sorted())") }
 if OwnAlerts.moment(for: ["type": 1, "interval": 5]) != nil { wrong += 1; print("✗ a trigger it does not know") }

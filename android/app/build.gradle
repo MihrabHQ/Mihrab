@@ -584,6 +584,8 @@ dependencies {
     // work-runtime itself, so the two versions ship the same classes
     // and the build stops on duplicates. The 2.8 ktx is the empty shell
     // that lines them up.
+    // Is the app in front (alerts/AlertEvents.kt)? The version is what :alerts asks for.
+    implementation("androidx.lifecycle:lifecycle-process:2.3.1")
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     // The encrypted preferences behind SecureStoreModule. The version
     // react-native-encrypted-storage shipped with: the file it wrote is the

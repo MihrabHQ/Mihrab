@@ -33,6 +33,6 @@ public class RebootBroadcastReceiver extends BroadcastReceiver {
     if (ContextHolder.getApplicationContext() == null) {
       ContextHolder.setApplicationContext(context.getApplicationContext());
     }
-    new NotifeeAlarmManager().rescheduleNotifications();
+    new NotifeeAlarmManager().rescheduleNotifications(true);
   }
 }

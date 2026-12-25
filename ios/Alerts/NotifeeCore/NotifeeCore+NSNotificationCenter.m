@@ -17,6 +17,7 @@
 
 #import <UIKit/UIKit.h>
 #import "NotifeeCore+NSNotificationCenter.h"
+#import "NotifeeCore.h"
 #import "NotifeeCore+UNUserNotificationCenter.h"
 
 @implementation NotifeeCoreNSNotificationCenter
@@ -58,6 +59,7 @@
 #pragma mark Application Notifications
 
 - (void)application_onDidFinishLaunchingNotification:(nonnull NSNotification *)notification {
+  if (NotifeeCore.standsDown) return;  // Mihrab
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
   UILocalNotification *launchNotification =

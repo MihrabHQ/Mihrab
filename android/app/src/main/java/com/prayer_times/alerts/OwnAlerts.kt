@@ -3,6 +3,7 @@ package com.prayer_times.alerts
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.graphics.Color
 import android.os.Build
@@ -11,7 +12,9 @@ import android.util.Log
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 import androidx.core.text.HtmlCompat
+import app.notifee.core.MihrabGroup
 import app.notifee.core.OwnEngine
 import java.io.File
 
@@ -31,8 +34,11 @@ import java.io.File
  * field it does not know is said in the log and in `unknown`, which the tests
  * hold empty for every alert the app makes.
  *
- * Still the library's: the channels, the taps on their way back to
- * JavaScript, the service a download runs in, the permission pages.
+ * Beside this: the channels (AlertChannels), the taps and their way back to
+ * JavaScript (AlertTaps, AlertEvents), the service a download runs in
+ * (AlertService), and the module JavaScript asks (MihrabAlertsModule). Still
+ * the library's: the names an installed app's alarms and notifications point
+ * at (OwnEngine), and the group's summary (MihrabGroup, which is ours).
  */
 class OwnAlerts(private val context: Context, file: File = File(context.noBackupFilesDir, "alerts-waiting.jsonl")) : OwnEngine.Engine {
   private val store = WaitingAlerts(file)
@@ -72,11 +78,12 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     store.remove(listOf(id))
   }
 
-  override fun setAgain() {
+  override fun setAgain(restarted: Boolean) {
     val now = System.currentTimeMillis()
     for ((id, alert) in store.all()) {
       // Its time came while the phone was off: dropped, and not rung as it comes back on (#151).
-      if (alert.at < now) store.remove(listOf(id)) else setAlarm(id, alert)
+      // Without a restart its alarm is still there, late, and will ring.
+      if (alert.at >= now) setAlarm(id, alert) else if (restarted) store.remove(listOf(id))
     }
   }
 
@@ -103,12 +110,12 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     val built = build(notification, trigger)
     val id = requireNotNull(notification.getString("id")).hashCode()
     if (a.getBoolean("asForegroundService")) {
-      OwnEngine.asService(id, built, notification)
+      AlertService.start(context, built, notification)
     } else {
       NotificationManagerCompat.from(context).notify(a.getString("tag"), id, built)
       if (joinsGroup(a)) OwnEngine.summarise(context, built)
     }
-    OwnEngine.say(DELIVERED, notification)
+    AlertEvents.say(context, AlertEvents.DELIVERED, notification)
   }
 
   private fun joinsGroup(a: Bundle) = !a.getBoolean("ongoing") && !a.getBoolean("asForegroundService")
@@ -123,8 +130,8 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
       putBundle("notifee.notification", n)
       trigger?.let { putBundle("notifee.trigger", it) }
     })
-    b.setDeleteIntent(OwnEngine.swipedAway(n))
-    b.setContentIntent(OwnEngine.tap(n, a.getBundle("pressAction"), false))
+    b.setDeleteIntent(AlertTaps.swipedAway(context, n))
+    b.setContentIntent(AlertTaps.tap(context, n, a.getBundle("pressAction"), false))
     n.getString("title")?.let { b.setContentTitle(html(it)) }
     n.getString("subtitle")?.let { b.setSubText(html(it)) }
     n.getString("body")?.let { b.setContentText(html(it)) }
@@ -162,10 +169,52 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     }
     @Suppress("DEPRECATION") (a.get("actions") as? Iterable<*>)?.forEach { it ->
       val action = it as Bundle
-      b.addAction(NotificationCompat.Action.Builder(null, html(action.getString("title").orEmpty()), OwnEngine.tap(n, action.getBundle("pressAction"), true)).build())
+      val input = action.getBundle("input")
+      val made = NotificationCompat.Action.Builder(null, html(action.getString("title").orEmpty()), AlertTaps.tap(context, n, action.getBundle("pressAction"), true, answers = input != null))
+      input?.let { made.setAllowGeneratedReplies(it.getBoolean("allowGeneratedReplies")).addRemoteInput(answerTo(it)) }
+      b.addAction(made.build())
     }
-    a.getBundle("fullScreenAction")?.let { OwnEngine.fullScreen(context, n, it) }?.let { b.setFullScreenIntent(it, true) }
+    a.getBundle("fullScreenAction")?.let { AlertTaps.fullScreen(context, n, it) }?.let { b.setFullScreenIntent(it, true) }
     return b.build()
+  }
+
+  /** A button answered with one of some choices, or in a field of its own (Snooze: how long). */
+  private fun answerTo(input: Bundle): RemoteInput {
+    val b = RemoteInput.Builder(AlertTaps.INPUT)
+    if (input.containsKey("allowFreeFormInput")) b.setAllowFreeFormInput(input.getBoolean("allowFreeFormInput"))
+    input.getString("placeholder")?.let(b::setLabel)
+    @Suppress("DEPRECATION") (input.get("choices") as? Iterable<*>)?.let { all -> b.setChoices(all.map { it as CharSequence }.toTypedArray()) }
+    return b.build()
+  }
+
+  // ── On show ────────────────────────────────────────────────────────────
+
+  /** Every notification of the app's that is up, with what it was made of where it was made here or by the library. */
+  fun shown(): List<Bundle> = context.getSystemService(NotificationManager::class.java).activeNotifications.map { up ->
+    val extras = up.notification.extras
+    val made = extras.getBundle("notifee.notification") ?: Bundle().apply {
+      putString("id", "${up.id}")
+      for ((name, from) in listOf("title" to Notification.EXTRA_TITLE, "body" to Notification.EXTRA_TEXT, "subtitle" to Notification.EXTRA_SUB_TEXT)) {
+        extras.getCharSequence(from)?.let { putString(name, it.toString()) }
+      }
+      putBundle("android", Bundle().apply {
+        if (Build.VERSION.SDK_INT >= 26) putString("channelId", up.notification.channelId)
+        putString("tag", up.tag)
+        putString("group", up.notification.group)
+      })
+    }
+    Bundle().apply {
+      putString("id", made.getString("id"))
+      putBundle("notification", made)
+      extras.getBundle("notifee.trigger")?.let { putBundle("trigger", it) }
+      putString("date", "${up.postTime}")
+    }
+  }
+
+  fun takeDown(ids: List<String>, tag: String?) {
+    val notifications = NotificationManagerCompat.from(context)
+    ids.forEach { notifications.cancel(tag, it.hashCode()) }
+    if (ids.isNotEmpty()) MihrabGroup.tidy(context, ids.mapTo(HashSet()) { "${tag.orEmpty()}:${it.hashCode()}" })
   }
 
   /** Fields given that nothing here knows. */
@@ -194,7 +243,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
       store.begin(held.toMap())
       use(true)
       OwnEngine.emptyTheLibrary(context)
-      setAgain()
+      setAgain(restarted = false)
     } else {
       val held = store.all().values.toList()
       use(false)
@@ -203,14 +252,20 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     }
   }
 
-  private fun use(on: Boolean) = OwnEngine.use(if (on) this else null)
+  private fun use(on: Boolean) {
+    OwnAlerts.on = if (on) this else null
+    OwnEngine.use(OwnAlerts.on)
+  }
 
   /** At the start of the process: on if it was left on. */
   fun install() = use(store.begun())
 
   companion object {
     private const val TAG = "MihrabAlerts"
-    private const val DELIVERED = 3 // NotificationEvent.TYPE_DELIVERED
+
+    /** The one that has the alerts, or null: the library has them. */
+    @Volatile var on: OwnAlerts? = null
+      private set
 
     // AlarmType in src/native/notifee: SET, SET_AND_ALLOW_WHILE_IDLE, SET_EXACT, SET_EXACT_AND_ALLOW_WHILE_IDLE.
     private const val EXACT = 2

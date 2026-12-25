@@ -5,6 +5,7 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
+import com.prayer_times.alerts.MihrabAlertsModule
 
 /**
  * The app's own native modules, in one package: each is made when
@@ -75,6 +76,7 @@ class MihrabPackage : BaseReactPackage() {
         "SecureRandom" -> SecureRandomModule(reactContext)
         "SyncFolder" -> SyncFolderModule(reactContext)
         "SystemClock" -> SystemClockModule(reactContext)
+        "MihrabAlerts" -> MihrabAlertsModule(reactContext)
         "MihrabTables" -> MihrabTablesModule(reactContext)
         "SystemTheme" -> SystemThemeModule(reactContext)
         "WordPlayer" -> WordPlayerModule(reactContext)
@@ -126,6 +128,7 @@ class MihrabPackage : BaseReactPackage() {
             "SecureRandom" to SecureRandomModule::class.java,
             "SyncFolder" to SyncFolderModule::class.java,
             "SystemClock" to SystemClockModule::class.java,
+            "MihrabAlerts" to MihrabAlertsModule::class.java,
             "MihrabTables" to MihrabTablesModule::class.java,
             "SystemTheme" to SystemThemeModule::class.java,
             "WordPlayer" to WordPlayerModule::class.java,

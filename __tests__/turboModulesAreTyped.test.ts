@@ -38,7 +38,7 @@ const contracts: Contract[] = fs
   });
 
 const kotlin = fs
-  .readdirSync(KOTLIN)
+  .readdirSync(KOTLIN, { recursive: true, encoding: 'utf8' })
   .filter(f => f.endsWith('.kt'))
   .map(f => ({ file: f, text: fs.readFileSync(path.join(KOTLIN, f), 'utf8') }));
 const objc = fs
@@ -73,7 +73,7 @@ describe('the contracts', () => {
         const params = line.slice(line.indexOf('(') + 1, line.lastIndexOf(')'));
         for (const p of params.split(',').map(s => s.trim()).filter(Boolean)) {
           const type = p.slice(p.indexOf(':') + 1).trim();
-          expect(`${c.name}: ${type}`).toMatch(/: (string|number|boolean|Object|Array<Object>)( \| null)?$/);
+          expect(`${c.name}: ${type}`).toMatch(/: (string|number|boolean|Object|Array<Object>|Array<string>)( \| null)?$/);
         }
       }
     }

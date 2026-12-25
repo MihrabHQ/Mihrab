@@ -3,6 +3,7 @@
  */
 
 import NotifeeJSEventEmitter from './NotifeeJSEventEmitter';
+import { ownAlerts } from '../ownAlerts';
 import { EventSubscription, NativeEventEmitter, NativeModules } from 'react-native';
 
 // React Native no longer exports this type (it did when notifee was written).
@@ -41,7 +42,8 @@ export default class NotifeeNativeModule {
       return this._nativeModule;
     }
 
-    this._nativeModule = NativeModules[this._moduleConfig.nativeModuleName];
+    // Mihrab: our own code in the library's place, where that is on.
+    this._nativeModule = ownAlerts() ?? NativeModules[this._moduleConfig.nativeModuleName];
     if (this._nativeModule == null) {
       throw new Error('Notifee native module not found.');
     }

@@ -384,6 +384,24 @@
         android:foregroundServiceType="dataSync"
         tools:replace="android:foregroundServiceType" />
 
+      <!-- Our own code for the alerts, where it is switched on
+           (alerts/OwnAlerts.kt): the service a download runs in, and the
+           two that hear a tap on an alert. -->
+      <service
+        android:name=".alerts.AlertService"
+        android:exported="false"
+        android:foregroundServiceType="dataSync" />
+      <service
+        android:name=".alerts.AlertTapService"
+        android:exported="false" />
+      <activity
+        android:name=".alerts.AlertTapActivity"
+        android:excludeFromRecents="true"
+        android:exported="false"
+        android:noHistory="true"
+        android:taskAffinity=""
+        android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
       <service
         android:name=".MihrabLiveActivityService"
         android:exported="false"

@@ -12,5 +12,5 @@ for f in ios/Alerts/NotifeeCore/*.m; do
 done
 swiftc -target "$target" -sdk "$sdk" -Fsystem "$frameworks" -I "$sdk/System/iOSSupport/usr/lib/swift" -L "$sdk/System/iOSSupport/usr/lib/swift" \
   -Xcc -Iios/Alerts/NotifeeCore -import-objc-header contract-tests/swift-alerts/bridge.h -framework UserNotifications -framework UIKit -framework Intents \
-  -o "$out/alerts-test" ios/PrayerApp/OwnAlerts.swift contract-tests/swift-alerts/main.swift "$out"/*.o
+  -o "$out/alerts-test" ios/PrayerApp/OwnAlerts.swift ios/PrayerApp/OwnAlertsCenter.swift contract-tests/swift-alerts/main.swift "$out"/*.o
 "$out/alerts-test" contract-tests/alerts/posted-ios.json

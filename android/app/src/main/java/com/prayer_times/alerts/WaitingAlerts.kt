@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 
 /**
  * The alerts that are waiting, in one small file.
@@ -28,8 +29,14 @@ class WaitingAlerts(private val file: File) {
   @Synchronized operator fun get(id: String): Alert? = read()[id]
 
   @Synchronized fun put(id: String, alert: Alert) {
-    read()[id] = alert
-    append(line(id, alert))
+    val was = read().put(id, alert)
+    try {
+      append(line(id, alert))
+    } catch (e: IOException) {
+      // Not written, so not promised: whoever asked hears of it, and what is held is what the file says.
+      if (was == null) read().remove(id) else read()[id] = was
+      throw e
+    }
   }
 
   @Synchronized fun remove(ids: Collection<String>) {

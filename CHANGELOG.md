@@ -36,6 +36,7 @@ All notable changes to this project are documented here. The format is inspired 
 ### Fixed
 - **CarPlay: the speed button shows the speed.** It read "0×" whatever the speed was.
 - **Android: "listen while I recite" works on phones whose microphone gives no floating-point sound.** On a Pixel 2 nothing happened when the microphone was pressed: the phone refuses the format the app asked for. It now takes 16-bit sound where the other is refused.
+- **iPhone, iPad and Mac: "Stop" and "Log prayer" on a prayer's alert are buttons again.** With the end-of-day log or the Ramadan question about the day's fast switched on, all the buttons of a prayer's alert could turn into empty text fields to be filled in and sent, and "Snooze" lost its "Minutes".
 - **When listening cannot begin, the page says why.** No permission, another app using the microphone, no microphone: the words were written, and the muṣḥaf, the verse list, a Hifz review, "Test me" and memorising never showed them. Pressing the microphone looked as if it did nothing.
 - **The listening model's download waits its turn.** Asked for while the muṣḥaf's pages were still coming, it was dropped without a word, and the microphone asked for it again.
 - **Screen readers: the month's arrows say "Previous month" and "Next month"**; they said "Back" and "Continue". (New texts in 13 languages, for native review.)

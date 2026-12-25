@@ -52,7 +52,9 @@
     notificationActionDict[@"authenticationRequired"] =
         @(((notificationAction.options & UNNotificationActionOptionAuthenticationRequired) != 0));
 
-    if ([[notificationAction class] isKindOfClass:[UNTextInputNotificationAction class]]) {
+    // Mihrab: asked of the action, not of its class, which is never one — so a text field was
+    // read back as a plain button, and given again below as a field without its words.
+    if ([notificationAction isKindOfClass:[UNTextInputNotificationAction class]]) {
       UNTextInputNotificationAction *notificationInputAction =
           (UNTextInputNotificationAction *)notificationAction;
       if ([notificationInputAction textInputButtonTitle] == nil &&
@@ -108,7 +110,7 @@
                                                                        options:options
                                                           textInputButtonTitle:buttonText
                                                           textInputPlaceholder:placeholderText];
-    } else if (actionDictionary[@"input"] != nil) {  // BOOL
+    } else if ([actionDictionary[@"input"] isEqual:@(YES)]) {  // Mihrab: `NO` is a plain button
       notificationAction = [UNTextInputNotificationAction actionWithIdentifier:id
                                                                          title:title
                                                                        options:options];

@@ -290,10 +290,10 @@ class NotifeeAlarmManager {
     }
   }
 
-  void rescheduleNotifications() {
+  void rescheduleNotifications(boolean restarted) {
     OwnEngine.Engine own = OwnEngine.get();
     if (own != null) {
-      alarmManagerExecutor.execute(own::setAgain);
+      alarmManagerExecutor.execute(() -> own.setAgain(restarted));
       return;
     }
     Logger.d(TAG, "Reschedule Notifications on reboot");

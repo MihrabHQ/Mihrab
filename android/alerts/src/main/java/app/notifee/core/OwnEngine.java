@@ -3,14 +3,11 @@ package app.notifee.core;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import app.notifee.core.event.NotificationEvent;
-import app.notifee.core.model.NotificationAndroidPressActionModel;
+import app.notifee.core.event.InitialNotificationEvent;
 import app.notifee.core.model.NotificationModel;
-import app.notifee.core.utility.IntentUtils;
 import java.util.List;
 
 /**
@@ -20,9 +17,6 @@ import java.util.List;
  * (NotificationAlarmReceiver, the restart's, ReceiverService) stay these
  * classes: they are doors, and lead to whichever is on. Only one of the two
  * ever holds an alert that is waiting.
- *
- * <p>What is here besides is what a notification of its own must carry to come
- * back through those doors: the taps, the event, the full-screen page.
  */
 public final class OwnEngine {
   public interface Engine {
@@ -33,8 +27,8 @@ public final class OwnEngine {
     /** An alarm went off. */
     void ring(@NonNull String id);
 
-    /** The phone was restarted, or alarms may be set to the minute (again). */
-    void setAgain();
+    /** The phone was restarted; or not: alarms may be set to the minute (again). */
+    void setAgain(boolean restarted);
 
     /** Null: all of them. */
     void cancelWaiting(@Nullable List<String> ids);
@@ -58,52 +52,14 @@ public final class OwnEngine {
     return engine;
   }
 
-  public static void say(int type, Bundle notification) {
-    EventBus.post(new NotificationEvent(type, NotificationModel.fromBundle(notification)));
-  }
-
-  /** The tap: on the notification (action null) or on one of its buttons. */
-  public static PendingIntent tap(Bundle notification, @Nullable Bundle pressAction, boolean button) {
-    String[] keys = new String[] {"notification", "pressAction"};
-    if (android.os.Build.VERSION.SDK_INT >= 31) {
-      return NotificationPendingIntent.createIntent(
-          NotificationModel.fromBundle(notification).getHashCode(),
-          pressAction,
-          button ? NotificationEvent.TYPE_ACTION_PRESS : NotificationEvent.TYPE_PRESS,
-          keys,
-          notification,
-          pressAction);
-    }
-    return ReceiverService.createIntent(
-        button ? ReceiverService.ACTION_PRESS_INTENT : ReceiverService.PRESS_INTENT, keys, notification, pressAction);
-  }
-
-  public static PendingIntent swipedAway(Bundle notification) {
-    return ReceiverService.createIntent(ReceiverService.DELETE_INTENT, new String[] {"notification"}, notification);
-  }
-
-  /** The page an alert opens over the lock screen, or null where there is none of that name. */
+  /** The tap on an alert the library showed that opened the app, once; or null. */
   @Nullable
-  public static PendingIntent fullScreen(Context context, Bundle notification, Bundle action) {
-    NotificationAndroidPressActionModel model = NotificationAndroidPressActionModel.fromBundle(action);
-    Class<?> page = IntentUtils.getLaunchActivity(model.getLaunchActivity());
-    if (page == null) return null;
-    Intent intent = new Intent(context, page);
-    if (model.getLaunchActivityFlags() != -1) intent.addFlags(model.getLaunchActivityFlags());
-    if (model.getMainComponent() != null) {
-      intent.putExtra("mainComponent", model.getMainComponent());
-      intent.putExtra("notification", notification);
-      EventBus.postSticky(new app.notifee.core.event.MainComponentEvent(model.getMainComponent()));
-    }
-    return PendingIntent.getActivity(
-        context,
-        NotificationModel.fromBundle(notification).getHashCode(),
-        intent,
-        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-  }
-
-  public static void asService(int id, Notification notification, Bundle bundle) {
-    ForegroundService.start(id, notification, bundle);
+  public static Bundle openedByLibrary() {
+    InitialNotificationEvent event = EventBus.removeStickEvent(InitialNotificationEvent.class);
+    if (event == null) return null;
+    Bundle tap = new Bundle(event.getExtras());
+    tap.putBundle("notification", event.getNotificationModel().toBundle());
+    return tap;
   }
 
   /** The group every alert joins but what is ongoing (MihrabGroup). */
