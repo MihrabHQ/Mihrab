@@ -33,7 +33,6 @@ describe('the plural rules Hermes runs', () => {
       const t = i18n.createInstance();
       await t.init({
         lng: 'ar',
-        compatibilityJSON: 'v4',
         resources: {
           ar: { translation: { p: '{{count}} مقطع', p_one: 'مقطع واحد', p_two: 'مقطعان', p_few: '{{count}} مقاطع', p_many: '{{count}} مقطعًا' } },
           ru: { translation: { p: '{{count}} отрывка', p_one: '{{count}} отрывок', p_few: '{{count}} отрывка', p_many: '{{count}} отрывков' } },

@@ -58,7 +58,7 @@ const TEXT: Record<string, string> = {
 const key = (at: WordPlace) => `${at.surah}:${at.ayah}:${at.position}`;
 const record = (at: WordPlace) => RECORDS[key(at)];
 const text = (at: WordPlace) => TEXT[key(at)] ?? null;
-const t = i18n.t.bind(i18n) as (k: string, o?: Record<string, unknown>) => string;
+const t = i18n.t.bind(i18n) as unknown as (k: string, o?: Record<string, unknown>) => string;
 const read = (lines: ReturnType<typeof relationLines>) =>
   lines.map(l => `${nodeText(i18n.t, l.dep, text)} | ${t(`wordStudy.rel.${l.label}`)} | ${nodeText(i18n.t, l.head, text)}`);
 

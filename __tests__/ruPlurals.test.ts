@@ -31,11 +31,10 @@ beforeAll(async () => {
   await inst.init({
     lng: 'ru',
     fallbackLng: 'en',
-    compatibilityJSON: 'v4',
     resources: { ru: { translation: ru }, en: { translation: load('en') } },
     interpolation: { escapeValue: false },
   });
-  t = inst.t.bind(inst) as typeof t;
+  t = inst.t.bind(inst) as unknown as typeof t;
 });
 
 describe('Russian plurals', () => {

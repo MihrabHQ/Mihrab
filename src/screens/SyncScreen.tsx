@@ -598,7 +598,7 @@ export function SyncScreen() {
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
         });
-        tell(t(report.title), t(report.body, report.vars));
+        tell(t(report.title), t(report.body, { defaultValue: report.body, ...report.vars }));
       } finally {
         setSyncing(false);
       }

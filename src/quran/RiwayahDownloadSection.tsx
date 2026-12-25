@@ -193,7 +193,7 @@ function RiwayahCard({
     last && !last.complete && !last.cancelled && last.error ? last.error : null;
   const shownError =
     error ??
-    (lastError ? t(lastError.key, lastError.fallback, lastError.params) : null);
+    (lastError ? t(lastError.key, lastError.fallback, lastError.params ?? {}) : null);
   const shownDetail = error ? detail : lastError?.detail ?? null;
   /** Whether the reader has asked for the by-hand way in. */
   const [manual, setManual] = useState(false);
@@ -261,7 +261,7 @@ function RiwayahCard({
         onChanged?.();
         return;
       }
-      setError(t(result.error.key, result.error.fallback, result.error.params));
+      setError(t(result.error.key, result.error.fallback, result.error.params ?? {}));
       setDetail(result.error.detail ?? null);
     } catch (e) {
       setError(t('downloads.riwayahUnreadable', 'That file could not be read.'));

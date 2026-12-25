@@ -186,7 +186,7 @@ export function LogOptionsSheet({
         const report = reportForRound(result, await listPeers(), {
           unnamedDevice: t('sync.unnamedDevice'),
         });
-        runAfterClose(() => tell(t(report.title), t(report.body, report.vars)));
+        runAfterClose(() => tell(t(report.title), t(report.body, { defaultValue: report.body, ...report.vars })));
       } finally {
         setSyncing(false);
       }
