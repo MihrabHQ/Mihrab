@@ -52,7 +52,7 @@ self.onmessage = async e => {
       self.postMessage({ id, ok: true });
     } else if (type === 'score') {
       const { logp, T } = await score(e.data.wave);
-      self.postMessage({ id, ok: true, logp, T }, [logp.buffer]);
+      self.postMessage({ id, ok: true, logp, T }, { transfer: [logp.buffer] });
     } else if (type === 'unload') {
       await session?.release?.();
       session = null;

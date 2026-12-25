@@ -27,5 +27,6 @@ window.addEventListener('mihrab-store-failed', () => {
 });
 
 AppRegistry.runApplication('PrayerApp', {
-  rootTag: document.getElementById('root'),
+  initialProps: {},
+  rootTag: /** @type {any} */ (document.getElementById('root')),
 });

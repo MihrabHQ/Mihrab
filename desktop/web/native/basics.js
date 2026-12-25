@@ -102,7 +102,6 @@ export const AdhanPlayer = {
   },
   stop: async () => {
     stopNotificationSound();
-    return true;
   },
   isPlaying: async () => isNotificationSoundPlaying(),
 };

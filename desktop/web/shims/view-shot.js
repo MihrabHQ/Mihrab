@@ -12,6 +12,7 @@ function nodeOf(ref) {
   if (!target) return null;
   if (typeof target.capture === 'function' && target.__node) return target.__node;
   if (target instanceof Element) return target;
+  /** @type {any} */
   const n = findNodeHandle(target);
   return n instanceof Element ? n : null;
 }
@@ -45,7 +46,7 @@ export const releaseCapture = async uri => {
   if (d && typeof uri === 'string' && uri.startsWith('/')) await d.fs.unlink(uri).catch(() => undefined);
 };
 
-const ViewShot = forwardRef(function ViewShot({ options, children, style, ...rest }, ref) {
+const ViewShot = forwardRef(function ViewShot(/** @type {any} */ { options, children, style, ...rest }, ref) {
   const inner = useRef(null);
   useImperativeHandle(ref, () => ({
     capture: () => captureRef(inner, options),

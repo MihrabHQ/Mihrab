@@ -431,7 +431,7 @@ window.mihrabDesktop = {
     },
   },
   // No `syncFolder`: a browser has no folder to sync through, and without
-  // it the app offers no sync (see desktop/web/native/install.js).
+  // it the app offers no sync (see desktop/web/native/install.ts).
   clipboard: {
     read: () => navigator.clipboard?.readText?.() ?? Promise.resolve(''),
     write: text => navigator.clipboard?.writeText?.(String(text ?? '')) ?? Promise.resolve(),
@@ -585,7 +585,7 @@ export const ready = (async () => {
         tx.oncomplete = resolve;
         tx.onerror = resolve;
       } catch {
-        resolve();
+        resolve(undefined);
       }
     });
   }

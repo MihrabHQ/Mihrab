@@ -27,7 +27,7 @@ let foregroundService = null;
 if (d) {
   d.notifications.onEvent(event => {
     if (event.type === 3 /* DELIVERED */ && event.sound && event.sound !== 'default') {
-      void playNotificationSound(event.sound, event.detail?.notification);
+      void playNotificationSound(event.sound);
     }
     const payload = { type: event.type, detail: event.detail };
     if (foreground.size > 0) {

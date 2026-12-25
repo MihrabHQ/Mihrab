@@ -26,9 +26,7 @@ export const SyncFolder = {
   pickFile: async () => {
     const picked = await need().pickFile();
     if (picked && picked.tooLarge) {
-      const e = new Error(`that file is ${picked.size} bytes`);
-      e.code = 'too_large';
-      throw e;
+      throw Object.assign(new Error(`that file is ${picked.size} bytes`), { code: 'too_large' });
     }
     return picked;
   },

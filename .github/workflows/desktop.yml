@@ -67,6 +67,8 @@ jobs:
       - run: npm ci --no-audit
       - working-directory: desktop
         run: npm ci --no-audit --include=dev
+      - run: node scripts/ci/desktop-types.mts
+        working-directory: .
       - working-directory: desktop
         run: npx webpack --mode production --env web
       - run: node scripts/ci/budgets.js web

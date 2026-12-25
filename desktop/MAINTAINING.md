@@ -52,6 +52,15 @@ one of the three is a patch for all of them:
 - Before pushing, run both: `npx webpack --mode production --env web` and
   `npm run build` + `node scripts/drive.js` against Electron.
 
+## Types
+
+`node scripts/ci/desktop-types.mts` has TypeScript read `web/` and
+`electron/` (`desktop/tsconfig.json`); preflight and the Desktop workflow run
+it. The modules in `web/native/` are held to the definitions the phones' are
+built from (`web/native/standsFor.ts`): a call added to one in
+`src/native/specs/` fails this build until it is answered here, or named as one
+the desktop does not have. A new file here is TypeScript.
+
 ## What breaks, and why
 
 The app imports native modules — notifications, audio, storage, sensors —

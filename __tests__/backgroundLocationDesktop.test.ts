@@ -34,7 +34,7 @@ describe('background location in the desktop app', () => {
   });
 
   it('the desktop app only — Mihrab Web is not running when its tab is closed', () => {
-    expect(read('desktop/web/native/install.js')).toContain('...(desktop()?.location ? { BackgroundLocation } : null),');
+    expect(read('desktop/web/native/install.ts')).toContain('...(desktop()?.location ? { BackgroundLocation: ');
   });
 
   it('turning it on asks the computer for a position first, and is off without one', () => {

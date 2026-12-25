@@ -100,7 +100,7 @@ function register() {
     const algo = { md5: 'md5', sha1: 'sha1', sha224: 'sha224', sha256: 'sha256', sha384: 'sha384', sha512: 'sha512' }[algorithm] ?? 'md5';
     const h = crypto.createHash(algo);
     await new Promise((resolve, reject) => {
-      fs.createReadStream(readable(p)).on('data', c => h.update(c)).on('end', resolve).on('error', reject);
+      fs.createReadStream(readable(p)).on('data', c => h.update(c)).on('end', () => resolve(undefined)).on('error', reject);
     });
     return h.digest('hex');
   });
@@ -154,7 +154,7 @@ function register() {
         if (done) break;
         received += value.length;
         if (!out.write(Buffer.from(value))) {
-          await new Promise(r => out.once('drain', r));
+          await new Promise(r => out.once('drain', () => r(undefined)));
         }
         const now = Date.now();
         if (now - lastSent > 100 && !event.sender.isDestroyed()) {
@@ -162,7 +162,7 @@ function register() {
           event.sender.send('fs:progress', id, received, total);
         }
       }
-      await new Promise((resolve, reject) => out.end(err => (err ? reject(err) : resolve())));
+      await new Promise((resolve, reject) => out.end(err => (err ? reject(err) : resolve(undefined))));
       await fsp.rename(tmp, target);
       return { status: res.status, bytes: received, headers: Object.fromEntries(res.headers) };
     } catch (e) {

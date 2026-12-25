@@ -40,7 +40,7 @@ const asked = request =>
   });
 const done = tx =>
   new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => resolve(undefined);
     tx.onabort = () => reject(tx.error ?? new Error('aborted'));
     tx.onerror = () => reject(tx.error);
   });
@@ -87,7 +87,7 @@ async function move(db, old) {
  * The store, or null where there is no database to keep it in.
  * `old` is the browser's own localStorage; `channel` a BroadcastChannel.
  */
-export async function createStore({ idb, old, channel, onFail = () => undefined, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
+export async function createStore({ idb, old, channel, onFail = (/** @type {unknown} */ _e) => {}, wait = ms => new Promise(r => setTimeout(r, ms)) }) {
   let db;
   let memory;
   try {
@@ -213,7 +213,9 @@ export function openStore() {
         idb: window.indexedDB,
         old: window.localStorage,
         channel: typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(DB),
-        onFail: e => window.dispatchEvent(new CustomEvent('mihrab-store-failed', { detail: String(e) })),
+        onFail: e => {
+          window.dispatchEvent(new CustomEvent('mihrab-store-failed', { detail: String(e) }));
+        },
       });
       if (!store) return;
       Object.defineProperty(window, 'localStorage', { configurable: true, value: store.face });

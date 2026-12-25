@@ -96,8 +96,8 @@ export const Linking = {
 const headless = new Set(['registerHeadlessTask', 'startHeadlessTask', 'cancelHeadlessTask']);
 export const AppRegistry = new Proxy(RNW.AppRegistry, {
   get(target, key) {
-    if (headless.has(key)) return () => undefined;
-    const v = target[key];
+    if (headless.has(String(key))) return () => undefined;
+    const v = /** @type {any} */ (target)[key];
     return typeof v === 'function' ? v.bind(target) : v;
   },
 });
@@ -148,7 +148,7 @@ export const BackHandler = {
       },
     };
   },
-  removeEventListener(type, handler) {
+  removeEventListener(_type, handler) {
     const i = backHandlers.lastIndexOf(handler);
     if (i >= 0) backHandlers.splice(i, 1);
   },
@@ -166,7 +166,7 @@ export const BackHandler = {
 import React from 'react';
 
 const FlatStyle = RNW.StyleSheet;
-export const View = React.forwardRef(function View(props, ref) {
+export const View = React.forwardRef(function View(/** @type {any} */ props, ref) {
   const style = props.style;
   if (style != null) {
     const flat = FlatStyle.flatten(style);
@@ -223,7 +223,7 @@ export const Animated = {
  * happens: an explicit width is the width, and clip clips.
  */
 const TEXT_CLIP = { maxWidth: 'none', textOverflow: 'clip' };
-export const Text = React.forwardRef(function Text(props, ref) {
+export const Text = React.forwardRef(function Text(/** @type {any} */ props, ref) {
   if (props.ellipsizeMode === 'clip') {
     return React.createElement(RNW.Text, { ...props, ref, style: [props.style, TEXT_CLIP] });
   }
@@ -241,7 +241,7 @@ Text.displayName = 'Text';
  * day. Read once, at mount, as on a phone. A subclass, not a wrapper:
  * libraries test `instanceof` against the list classes.
  */
-export class FlatList extends RNW.FlatList {
+export class FlatList extends /** @type {any} */ (RNW.FlatList) {
   componentDidMount() {
     if (super.componentDidMount) super.componentDidMount();
     const o = this.props.contentOffset;
