@@ -87,7 +87,7 @@ describe('the mini player is reserved once, by the layout', () => {
    * hundred and three pages for a button on one of them.
    */
   it('leaves the khatmah pill to the page that draws it', () => {
-    const reader = read('src/quran/MushafPhoneReader.tsx');
+    const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(reader).toMatch(
       /geometry\.viewportH -\s*\(finish\s*\?\s*FOOTER_RESERVE - \(isFullscreen \? FULLSCREEN_FOOTER_GAP : PAGE_FOOTER_GAP\)\s*:\s*0\)/,
     );
@@ -96,7 +96,7 @@ describe('the mini player is reserved once, by the layout', () => {
   });
 
   it('draws no page number anywhere else on the phone', () => {
-    const reader = read('src/quran/MushafPhoneReader.tsx');
+    const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     // The footer is rendered only for a finish page now.
     expect(reader).toMatch(/\{finish \? \(\s*\n\s*<MushafPageFooter/);
     expect(reader).not.toMatch(/hideFooter/);
@@ -113,7 +113,7 @@ describe('the mini player is reserved once, by the layout', () => {
   // portrait column is exactly the viewport, and padding it pushed the
   // medallion off the bottom of a page with nothing to scroll.
   it('pads the column only where the column scrolls', () => {
-    expect(read('src/quran/MushafPhoneReader.tsx')).toContain(
+    expect([read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n')).toContain(
       'scrolls ? styles.columnContent : undefined',
     );
   });
@@ -148,7 +148,7 @@ describe('the Android navigation bar takes the page colour', () => {
   // The reader claims it, so the glyphs follow the PAGE: a night page in
   // a light app theme wants light back/home/recents.
   it('the reader claims it, and the root reads it for the glyphs', () => {
-    expect(read('src/quran/mushafReaderCore.tsx')).toContain(
+    expect([read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n')).toContain(
       'setSystemBarSurface({',
     );
     expect(read('src/AppNavigationRoot.tsx')).toContain(
@@ -160,10 +160,13 @@ describe('the Android navigation bar takes the page colour', () => {
 describe('fullscreen keeps the page fit it had', () => {
   const { readFileSync } = require('fs') as typeof import('fs');
   const { join } = require('path') as typeof import('path');
-  const reader = readFileSync(
+  const reader = [readFileSync(
     join(__dirname, '..', 'src/quran/MushafPhoneReader.tsx'),
     'utf8',
-  );
+  ), readFileSync(
+    join(__dirname, '..', 'src/quran/PhonePageItem.tsx'),
+    'utf8',
+  )].join('\n');
 
   it('pulls the page to its ink only out of fullscreen', () => {
     expect(reader).toContain('tight={!scrolls && !isFullscreen}');
@@ -187,10 +190,13 @@ describe('fullscreen keeps the page fit it had', () => {
 describe('a change of layout gives the page and the rail new views', () => {
   const { readFileSync } = require('fs') as typeof import('fs');
   const { join } = require('path') as typeof import('path');
-  const reader = readFileSync(
+  const reader = [readFileSync(
     join(__dirname, '..', 'src/quran/MushafPhoneReader.tsx'),
     'utf8',
-  );
+  ), readFileSync(
+    join(__dirname, '..', 'src/quran/PhonePageItem.tsx'),
+    'utf8',
+  )].join('\n');
   const surface = readFileSync(
     join(__dirname, '..', 'src/quran/MushafTextPageSurface.tsx'),
     'utf8',

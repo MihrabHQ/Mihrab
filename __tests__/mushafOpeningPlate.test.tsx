@@ -78,9 +78,9 @@ describe('the plate stands where a whole page does', () => {
   });
 
   it('asked for by the readers only where nothing scrolls', () => {
-    const phone = readFileSync('src/quran/MushafPhoneReader.tsx', 'utf-8');
+    const phone = [readFileSync('src/quran/MushafPhoneReader.tsx', 'utf-8'), readFileSync('src/quran/PhonePageItem.tsx', 'utf-8')].join('\n');
     const spread = readFileSync('src/quran/MushafSpreadReader.tsx', 'utf-8');
-    const tilawah = readFileSync('src/screens/quran/TilawahScreen.tsx', 'utf-8');
+    const tilawah = [readFileSync('src/screens/quran/TilawahScreen.tsx', 'utf-8'), readFileSync('src/screens/quran/tilawahParts.tsx', 'utf-8')].join('\n');
     expect(phone).toContain('openingPlate={!scrolls}');
     expect(spread).toMatch(/\n\s+openingPlate\n/);
     expect(tilawah).not.toContain('openingPlate');

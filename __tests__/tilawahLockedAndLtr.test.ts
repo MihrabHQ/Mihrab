@@ -9,10 +9,13 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 
-const screen = readFileSync(
+const screen = [readFileSync(
   path.join(__dirname, '..', 'src/screens/quran/TilawahScreen.tsx'),
   'utf8',
-);
+), readFileSync(
+  path.join(__dirname, '..', 'src/screens/quran/tilawahParts.tsx'),
+  'utf8',
+)].join('\n');
 
 it('locks the player while the choice is open', () => {
   const i = screen.indexOf('{offerAgain ? null : (');

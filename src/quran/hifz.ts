@@ -25,113 +25,52 @@
  */
 import { ayahAtIndex, ayahCount, ayahIndexOf, TOTAL_AYAHS } from './ayahIndex';
 import { hifzPagesOf, hifzPieces, sameHifzCell } from './hifzPages';
-import { mergeRemovals, removedAfter } from './quranState';
-import type { Removal } from './quranTypes';
+import { mergeRemovals } from './quranState';
 import { sure } from '../utils/sure';
+import {
+  type HifzGrade,
+  type HifzPortion,
+  type HifzCap,
+  type HifzState,
+  HIFZ_MIN_CAP,
+  HIFZ_MAX_CAP,
+  HIFZ_MAX_BUDGET,
+  REVIEWS_KEPT,
+  MISSED_KEPT,
+  dayOf,
+  addDays,
+  daysBetween,
+  capOf,
+  intervalSteps,
+} from './hifzModel';
+import { onPageScale } from './hifzPageScale';
 
-/** How a recitation from memory went. */
-export type HifzGrade = 'again' | 'fine' | 'fluent';
+export { coerceHifz, mergeHifz } from './hifzStored';
 
-export type HifzReview = { at: number; grade: HifzGrade };
+export { splitToPages } from './hifzPageScale';
 
-export type HifzPortion = {
-  id: string;
-  /** Absolute ayah indices (`ayahIndexOf`, 1-based), both inclusive. */
-  start: number;
-  end: number;
-  /** Epoch ms it was marked memorised. */
-  memorisedAt: number;
-  /** Epoch ms of the last change, for the merge. */
-  updatedAt: number;
-  /**
-   * Epoch ms the SCHEDULE alone was last moved by the app rather than by
-   * the reader: the rota laid again, the cycle changed, a pause ended.
-   *
-   * Those used to restamp `updatedAt`, and a portion stamped after its
-   * removal outranks the removal (`removedAfter`) — the rule that lets a
-   * recitation survive a removal made on another device. So a range taken
-   * out on one device came back when another device, before the two
-   * synced, merely added stock and laid the rota again (#157). A day that
-   * the app moved is not the reader saying the portion is held: it gets
-   * this stamp, `updatedAt` is left alone, and between two copies of one
-   * `updatedAt` the later-laid one is the schedule (`mergeHifz`).
-   */
-  laidAt?: number;
-  /** Days between the last recitation and the next; the schedule's step. */
-  interval: number;
-  /** The day it is next due, local `YYYY-MM-DD`. */
-  due: string;
-  /** The last recitations, newest last; kept to `REVIEWS_KEPT`. */
-  reviews: HifzReview[];
-  /**
-   * The ayahs (absolute indices) marked "missed" in the last sitting, if
-   * any: the next read-over shows them, and the portion counts as weak
-   * until a sitting without one.
-   */
-  missed?: number[];
-};
+export {
+  HIFZ_REV,
+  HIFZ_INTERVALS,
+  HIFZ_DEFAULT_CAP,
+  HIFZ_CAPS,
+  HIFZ_MIN_CAP,
+  HIFZ_MAX_CAP,
+  HIFZ_MAX_BUDGET,
+  EMPTY_HIFZ,
+  HIFZ_DAY_TURNS_AT,
+  dayOf,
+  addDays,
+  daysBetween,
+  capOf,
+  intervalSteps,
+  type HifzGrade,
+  type HifzReview,
+  type HifzPortion,
+  type HifzCap,
+  type HifzState,
+} from './hifzModel';
 
-/** The cycle, in days: the longest any portion waits. 3 to 60; the page offers `HIFZ_CAPS`. */
-export type HifzCap = number;
-
-export type HifzState = {
-  portions: HifzPortion[];
-  /** Portions the reader took away, with the time — a tombstone, as for bookmarks. */
-  removed?: Removal[];
-  /** No portion waits longer than this many days between recitations. */
-  cap?: HifzCap;
-  /**
-   * How many PAGES a day's revision asks for before the rest wait for
-   * tomorrow (`hifzPages.ts`). It was a count of portions while a portion
-   * could be a whole surah; the stored number is read as pages now.
-   */
-  budget?: number;
-  /**
-   * The weekdays the reader recites on (0 Sunday … 6 Saturday), when not
-   * every day. The rota's shares fall on these days only, and the amount
-   * that follows the stock is sized for them; a day off is never "missed".
-   */
-  days?: number[];
-  /**
-   * Which lay-out of the old stock this state has had (`ensureLaid`): 1
-   * once stock laid out the old way has been put in the order of the
-   * muṣḥaf — and the reader has yet to be told; 2 when there is nothing
-   * to tell (they were told, or it was in order from the start).
-   */
-  laid?: number;
-  /**
-   * Revision paused since this day: nothing is asked for, nothing falls
-   * behind, and on resuming every date moves on by the days away.
-   */
-  pausedAt?: string;
-  /** When cap or budget last changed, for the merge. */
-  prefsUpdatedAt?: number;
-  /**
-   * Written by a build that knows `days` and `pausedAt` (2). A copy
-   * without it came through a build that does not: that build drops the
-   * two fields from whatever it writes, so their absence there says
-   * nothing — see `mergeHifz`.
-   */
-  rev?: number;
-};
-
-/** The revision this build writes (`HifzState.rev`). */
-export const HIFZ_REV = 2;
-
-export const HIFZ_INTERVALS = [1, 3, 7, 14, 30] as const;
-export const HIFZ_DEFAULT_CAP: HifzCap = 30;
-export const HIFZ_CAPS: readonly HifzCap[] = [7, 10, 14, 20, 30];
-export const HIFZ_MIN_CAP = 3;
-export const HIFZ_MAX_CAP = 60;
-/** Pages a day, at most: a seven-day cycle of the whole Qur'an is 87. */
-export const HIFZ_MAX_BUDGET = 100;
-/**
- * Nothing reads further back than the last recitation and today's. Thirty
- * of them on each of 700 portions was 400 KB in a blob that is synced
- * whole.
- */
-const REVIEWS_KEPT = 3;
-const MISSED_KEPT = 60;
 /** The colour the reader draws Hifz in — a green apart from the khatmah's teal and the marker's rust. */
 export const HIFZ_COLOR = '#2e7d4f';
 /**
@@ -141,53 +80,6 @@ export const HIFZ_COLOR = '#2e7d4f';
  */
 export function hifzInk(isDark: boolean): string {
   return isDark ? '#7fd3a3' : HIFZ_COLOR;
-}
-
-export const EMPTY_HIFZ: HifzState = { portions: [] };
-
-// ── Days ─────────────────────────────────────────────────────────────
-
-/**
- * The Hifz day turns at 03:00, not at midnight: a recitation after the
- * night prayer, at half past twelve, belongs to the evening it was made
- * in — it is that day's revision done, not tomorrow's begun.
- */
-export const HIFZ_DAY_TURNS_AT = 3;
-
-const key = (d: Date) => {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
-
-/** The Hifz day of an instant, `YYYY-MM-DD`: the local calendar day, turning at 03:00. */
-export function dayOf(ms: number): string {
-  const d = new Date(ms);
-  d.setHours(d.getHours() - HIFZ_DAY_TURNS_AT);
-  return key(d);
-}
-
-/** `days` calendar days after a day key. */
-export function addDays(day: string, days: number): string {
-  const [y = NaN, m = NaN, d = NaN] = day.split('-').map(Number);
-  return key(new Date(y, m - 1, d + days));
-}
-
-/** Whole days from `a` to `b` (negative when `b` is earlier). */
-export function daysBetween(a: string, b: string): number {
-  const [ay = NaN, am = NaN, ad] = a.split('-').map(Number);
-  const [by = NaN, bm = NaN, bd] = b.split('-').map(Number);
-  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 864e5);
-}
-
-// ── The schedule ─────────────────────────────────────────────────────
-
-export function capOf(state: HifzState): HifzCap {
-  return state.cap ?? HIFZ_DEFAULT_CAP;
-}
-
-/** The ladder for a cycle: 1, 3, 7, 14, 30 as far as the cycle goes, and the cycle itself on top. */
-export function intervalSteps(cap: HifzCap): number[] {
-  return [...HIFZ_INTERVALS.filter(d => d < cap), cap];
 }
 
 /**
@@ -758,7 +650,7 @@ export function restorePortions(state: HifzState, before: readonly HifzPortion[]
  * A portion made or changed in this same instant needs no second stamp:
  * its own says as much.
  */
-function laid(p: HifzPortion, now: number): HifzPortion {
+export function laid(p: HifzPortion, now: number): HifzPortion {
   return now > p.updatedAt ? { ...p, laidAt: now } : p;
 }
 
@@ -775,115 +667,6 @@ function remove(state: HifzState, ids: string[], now: number): HifzState {
   if (ids.length === 0) return state;
   const removed = mergeRemovals(state.removed ?? [], ids.map(id => ({ id, at: now })));
   return { ...state, portions: state.portions.filter(p => !ids.includes(p.id)), removed };
-}
-
-/**
- * Portions on the page scale: any that crosses a page or a surah is cut
- * there (`hifzPieces`). What was marked while a portion could be a whole
- * surah — al-Baqarah as one — becomes a portion a page.
- *
- * DETERMINISTIC, because two devices will each do it to the same portion
- * before they sync: the first piece keeps the portion's id, the others
- * take `id.1`, `id.2`…, and every piece is stamped one past the portion's
- * own stamp — so both arrive at the same portions, and either outranks
- * the uncut copy. Each piece keeps the schedule and the recitations; the
- * due dates are laid one a day across the portion's interval, so forty-
- * eight pages due "in 30 days" do not all fall on one morning.
- */
-export function splitToPages(portions: readonly HifzPortion[]): HifzPortion[] {
-  let changed = false;
-  const out: HifzPortion[] = [];
-  for (const p of portions) {
-    const pieces = hifzPieces(p.start, p.end);
-    if (pieces.length <= 1) {
-      out.push(p);
-      continue;
-    }
-    changed = true;
-    const spread = Math.max(1, p.interval);
-    pieces.forEach((piece, k) => {
-      out.push({
-        ...p,
-        id: k === 0 ? p.id : `${p.id}.${k}`,
-        start: piece.start,
-        end: piece.end,
-        due: addDays(p.due, k % spread),
-        updatedAt: p.updatedAt + 1,
-      });
-    });
-  }
-  if (!changed) return portions as HifzPortion[];
-  // A piece id already held (cut on another device, then edited there)
-  // keeps its newest copy.
-  const byId = new Map<string, HifzPortion>();
-  for (const p of out) {
-    const have = byId.get(p.id);
-    if (!have || p.updatedAt > have.updatedAt) byId.set(p.id, p);
-  }
-  return [...byId.values()].sort((a, b) => a.start - b.start);
-}
-
-/**
- * Portions that share a cell of the grid and touch are one portion. They
- * are never left apart by marking (`markPiece` joins them); they are found
- * apart only when the grid itself has moved under them — a crumb that was
- * a portion of its own while the scale was the bare page.
- *
- * DETERMINISTIC like the cut: the earliest keeps its id and takes the
- * whole stretch, the sooner due date and the shorter interval of them
- * (the weaker schedule: nothing is recited later for having been joined),
- * stamped one past the newest of them. The others are REMOVED with a
- * tombstone dated at their own stamp, so a device still holding one drops
- * it on the next merge instead of joining it all over again — and a copy
- * recited since, stamped later, survives its tombstone and is joined anew
- * with what it learned.
- */
-function joinWithinCells(portions: readonly HifzPortion[]): { portions: HifzPortion[]; absorbed: Removal[] } {
-  const sorted = [...portions].sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
-  const out: HifzPortion[] = [];
-  const absorbed: Removal[] = [];
-  for (const p of sorted) {
-    const keep = out[out.length - 1];
-    if (keep && p.start <= keep.end + 1 && sameHifzCell(keep.start, p.start) && sameHifzCell(keep.start, p.end)) {
-      out[out.length - 1] = {
-        ...keep,
-        end: Math.max(keep.end, p.end),
-        due: p.due < keep.due ? p.due : keep.due,
-        interval: Math.min(keep.interval, p.interval),
-        memorisedAt: Math.min(keep.memorisedAt, p.memorisedAt),
-        updatedAt: Math.max(keep.updatedAt, p.updatedAt) + 1,
-      };
-      absorbed.push({ id: p.id, at: p.updatedAt });
-    } else out.push(p);
-  }
-  return { portions: absorbed.length > 0 ? out : (portions as HifzPortion[]), absorbed };
-}
-
-/**
- * The live portions, on the grid. The removals are applied on both sides
- * of the cut: before it, so a portion removed whole does not come back as
- * its pages (they would carry ids no removal names); after it, so a page
- * taken away since the cut stays away.
- */
-function pageScaled(portions: readonly HifzPortion[], removed: readonly Removal[]): { portions: HifzPortion[]; removed: Removal[] } {
-  const gone = (list: readonly Removal[]) => (p: HifzPortion) => removedAfter(list, p.id, p.updatedAt);
-  const cut = splitToPages(portions.filter(p => !gone(removed)(p))).filter(p => !gone(removed)(p));
-  const joined = joinWithinCells(cut);
-  const all = joined.absorbed.length > 0 ? mergeRemovals([...removed], joined.absorbed) : [...removed];
-  return {
-    portions: joined.portions.filter(p => !gone(all)(p)).sort((a, b) => a.start - b.start),
-    removed: all,
-  };
-}
-
-function onPageScale(state: HifzState): HifzState {
-  const next = pageScaled(state.portions, state.removed ?? []);
-  const same =
-    next.portions.length === state.portions.length &&
-    next.portions.every((p, k) => p === state.portions[k]) &&
-    next.removed.length === (state.removed ?? []).length;
-  if (same) return state;
-  return { ...state, portions: next.portions, ...(next.removed.length > 0 ? { removed: next.removed } : {}) };
 }
 
 /**
@@ -1254,151 +1037,3 @@ export function hifzStock(state: HifzState): { ayahs: number; surahs: number } {
   return { ayahs, surahs };
 }
 
-// ── Storage and sync ─────────────────────────────────────────────────
-
-const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function coercePortion(v: unknown): HifzPortion | null {
-  if (!v || typeof v !== 'object') return null;
-  const r = v as Record<string, unknown>;
-  if (typeof r.id !== 'string' || !r.id) return null;
-  const start = r.start, end = r.end;
-  if (typeof start !== 'number' || typeof end !== 'number' || !Number.isInteger(start) || !Number.isInteger(end)) return null;
-  if (start < 1 || end < start || end > TOTAL_AYAHS) return null;
-  const num = (x: unknown, d: number) => (typeof x === 'number' && Number.isFinite(x) ? x : d);
-  const memorisedAt = num(r.memorisedAt, 0);
-  const updatedAt = num(r.updatedAt, memorisedAt);
-  const interval = Math.max(1, Math.min(HIFZ_MAX_CAP, Math.round(num(r.interval, 1))));
-  const due = typeof r.due === 'string' && DAY_RE.test(r.due) ? r.due : dayOf(memorisedAt || 0);
-  const reviews: HifzReview[] = [];
-  if (Array.isArray(r.reviews)) {
-    for (const x of r.reviews) {
-      const rv = x as Record<string, unknown>;
-      if (!rv || typeof rv !== 'object') continue;
-      if (typeof rv.at !== 'number' || !Number.isFinite(rv.at)) continue;
-      if (rv.grade !== 'again' && rv.grade !== 'fine' && rv.grade !== 'fluent') continue;
-      reviews.push({ at: rv.at, grade: rv.grade });
-    }
-  }
-  const missed = Array.isArray(r.missed)
-    ? r.missed.filter((x): x is number => typeof x === 'number' && Number.isInteger(x) && x >= start && x <= end).slice(0, MISSED_KEPT)
-    : [];
-  return {
-    id: r.id,
-    start,
-    end,
-    memorisedAt,
-    updatedAt,
-    interval,
-    due,
-    reviews: reviews.slice(-REVIEWS_KEPT),
-    ...(missed.length > 0 ? { missed } : {}),
-    ...(typeof r.laidAt === 'number' && Number.isFinite(r.laidAt) && r.laidAt > updatedAt ? { laidAt: r.laidAt } : {}),
-  };
-}
-
-/** A blob's Hifz, or null when it holds none; shapes it cannot read are dropped. */
-export function coerceHifz(raw: unknown): HifzState | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const portions = (Array.isArray(r.portions) ? r.portions : []).map(coercePortion).filter((p): p is HifzPortion => p !== null);
-  const removedRaw = mergeRemovals(
-    (Array.isArray(r.removed) ? r.removed : [])
-      .filter((x): x is Removal => !!x && typeof x === 'object' && typeof (x as Removal).id === 'string' && typeof (x as Removal).at === 'number')
-      .map(x => ({ id: x.id, at: x.at })),
-    [],
-  );
-  const scaled = pageScaled(portions, removedRaw);
-  const live = scaled.portions;
-  const removed = scaled.removed;
-  const cap =
-    typeof r.cap === 'number' && Number.isInteger(r.cap) && r.cap >= HIFZ_MIN_CAP && r.cap <= HIFZ_MAX_CAP ? r.cap : undefined;
-  const laid = r.laid === 1 || r.laid === 2 ? r.laid : undefined;
-  const pausedAt = typeof r.pausedAt === 'string' && DAY_RE.test(r.pausedAt) ? r.pausedAt : undefined;
-  const rev = r.rev === HIFZ_REV ? HIFZ_REV : undefined;
-  const dayList = Array.isArray(r.days)
-    ? [...new Set(r.days.filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6))].sort((a, b) => a - b)
-    : [];
-  const days = dayList.length > 0 && dayList.length < 7 ? dayList : undefined;
-  const budget =
-    typeof r.budget === 'number' && Number.isFinite(r.budget)
-      ? Math.max(0.5, Math.min(HIFZ_MAX_BUDGET, Math.round(r.budget * 2) / 2))
-      : undefined;
-  const prefsUpdatedAt = typeof r.prefsUpdatedAt === 'number' && r.prefsUpdatedAt > 0 ? r.prefsUpdatedAt : undefined;
-  if (live.length === 0 && removed.length === 0 && cap === undefined && budget === undefined && laid === undefined && days === undefined && pausedAt === undefined) return null;
-  return {
-    portions: live,
-    ...(removed.length > 0 ? { removed } : {}),
-    ...(cap !== undefined ? { cap } : {}),
-    ...(budget !== undefined ? { budget } : {}),
-    ...(days !== undefined ? { days } : {}),
-    ...(pausedAt !== undefined ? { pausedAt } : {}),
-    ...(laid !== undefined ? { laid } : {}),
-    ...(prefsUpdatedAt !== undefined ? { prefsUpdatedAt } : {}),
-    ...(rev !== undefined ? { rev } : {}),
-  };
-}
-
-/**
- * Two devices' Hifz as one: a portion's newest copy wins by id (ties keep
- * the local), a removal beats a copy older than it, and the preferences
- * follow their stamp. `mergeHifz(a, a)` is `a`, and the result is the same
- * whichever side is local when no stamps tie.
- */
-export function mergeHifz(local: HifzState | undefined, incoming: HifzState | undefined): HifzState | undefined {
-  if (!local) return incoming;
-  if (!incoming) return local;
-  // A tie keeps the local copy — unless only the incoming one was written
-  // by a build that knows everything this one does: then it is the fuller
-  // of two copies of the same moment (the other has been through an older
-  // build, which drops what it does not know).
-  const theirsFuller = incoming.rev === HIFZ_REV && local.rev !== HIFZ_REV;
-  const byId = new Map(local.portions.map(p => [p.id, p]));
-  for (const p of incoming.portions) {
-    const mine = byId.get(p.id);
-    if (!mine || p.updatedAt > mine.updatedAt) {
-      byId.set(p.id, p);
-      continue;
-    }
-    if (p.updatedAt < mine.updatedAt) continue;
-    // The same portion as the reader left it, on both: the copy whose
-    // schedule the app moved last is the schedule (`HifzPortion.laidAt`).
-    const theirs = p.laidAt ?? 0;
-    const ours = mine.laidAt ?? 0;
-    if (theirs > ours || (theirs === ours && theirsFuller)) byId.set(p.id, p);
-  }
-  const scaled = pageScaled([...byId.values()], mergeRemovals(local.removed ?? [], incoming.removed ?? []));
-  const removed = scaled.removed;
-  // A build before the 10- and 20-day cycles schedules to 30 days whatever
-  // the cycle is: what it recited comes back within the cycle here.
-  const theirsNewer =
-    (incoming.prefsUpdatedAt ?? 0) > (local.prefsUpdatedAt ?? 0) ||
-    (theirsFuller && (incoming.prefsUpdatedAt ?? 0) === (local.prefsUpdatedAt ?? 0));
-  const cycle = (theirsNewer ? incoming.cap : local.cap) ?? HIFZ_DEFAULT_CAP;
-  const portions = scaled.portions.map(p => (p.interval > cycle ? { ...p, interval: cycle } : p));
-  const prefs = theirsNewer ? incoming : local;
-  /**
-   * `days` and `pausedAt` from a copy that could have written them. A
-   * build before them rebuilds the preferences from the fields it knows,
-   * so a cycle changed on such a device arrives newer and WITHOUT them —
-   * which used to read as "every day" and "not paused": a pause ended in
-   * silence, with everything behind. When the newer side lacks the mark
-   * (`rev`) and the other has it, the two fields are the other side's.
-   */
-  const other = theirsNewer ? local : incoming;
-  const knows = prefs.rev === HIFZ_REV || other.rev !== HIFZ_REV ? prefs : other;
-  const rev = local.rev === HIFZ_REV || incoming.rev === HIFZ_REV ? HIFZ_REV : undefined;
-  const prefsUpdatedAt = Math.max(local.prefsUpdatedAt ?? 0, incoming.prefsUpdatedAt ?? 0);
-  return {
-    portions,
-    ...(removed.length > 0 ? { removed } : {}),
-    ...(prefs.cap !== undefined ? { cap: prefs.cap } : {}),
-    ...(prefs.budget !== undefined ? { budget: prefs.budget } : {}),
-    ...(knows.days !== undefined ? { days: knows.days } : {}),
-    ...(knows.pausedAt !== undefined ? { pausedAt: knows.pausedAt } : {}),
-    // Laid out once is laid out, and told once is told: the further of the two.
-    ...(Math.max(local.laid ?? 0, incoming.laid ?? 0) >= 1 ? { laid: Math.max(local.laid ?? 0, incoming.laid ?? 0) } : {}),
-    ...(prefsUpdatedAt > 0 ? { prefsUpdatedAt } : {}),
-    ...(rev !== undefined ? { rev } : {}),
-  };
-}

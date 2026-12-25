@@ -29,7 +29,10 @@
       "Existing memoization could not be preserved": 1
     },
     "src/quran/MushafPhoneReader.tsx": {
-      "'use no memo'": 2
+      "'use no memo'": 1
+    },
+    "src/quran/MushafPrintedPage.tsx": {
+      "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.": 1
     },
     "src/quran/MushafReader.tsx": {
       "'use no memo'": 1
@@ -42,10 +45,12 @@
     },
     "src/quran/MushafUnicodePage.tsx": {
       "'use no memo'": 1,
-      "(BuildHIR::lowerExpression) Handle UpdateExpression to variables captured within lambdas.": 1,
       "Cannot access refs during render": 1
     },
     "src/quran/OngoingDownloads.tsx": {
+      "'use no memo'": 1
+    },
+    "src/quran/PhonePageItem.tsx": {
       "'use no memo'": 1
     },
     "src/quran/QuranFeaturesOffer.tsx": {
@@ -91,8 +96,11 @@
     "src/quran/mushaf/ShareAyahRangeSheet.tsx": {
       "(BuildHIR::lowerStatement) Handle TryStatement with a finalizer ('finally') clause": 1
     },
+    "src/quran/mushafReaderBars.tsx": {
+      "'use no memo'": 1
+    },
     "src/quran/mushafReaderCore.tsx": {
-      "'use no memo'": 2
+      "'use no memo'": 1
     },
     "src/quran/recite/mushafReview.tsx": {
       "'use no memo'": 1

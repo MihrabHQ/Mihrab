@@ -60,8 +60,17 @@ import { noteListenPaused, recordListened } from './listenProgress';
 import { onAudioRouteLost } from '../../native/AudioRoute';
 import { onBeforeAdhanPlays } from '../../native/AdhanPlayer';
 import { quiet } from '../../utils/quiet';
+import {
+  type AyahRef,
+  MAX_QUEUE_TRACKS,
+  trackId,
+  parseTrackId,
+  ARTWORK,
+  LENGTH_SLACK_S,
+  nextAyahRef,
+} from './playbackTracks';
 
-export type AyahRef = { surah: number; ayah: number };
+export { trackId, parseTrackId, nextAyahRef, type AyahRef } from './playbackTracks';
 
 export type PlaybackStatus = {
   /** Ayah currently loaded (playing or paused). Null when idle. */
@@ -649,21 +658,6 @@ async function keepUpcomingSurahs({ queue, idx }: QueueSnapshot): Promise<void> 
   }
 }
 
-// ── Queue building ───────────────────────────────────────────────────
-
-/** Hard cap so repeat expansion can never build a pathological queue. */
-const MAX_QUEUE_TRACKS = 700;
-
-export function trackId(surah: number, ayah: number, index: number): string {
-  return `${surah}:${ayah}:${index}`;
-}
-
-export function parseTrackId(id: string): AyahRef | null {
-  const m = /^(\d+):(\d+):\d+$/.exec(id);
-  if (!m) return null;
-  return { surah: Number(m[1]), ayah: Number(m[2]) };
-}
-
 /**
  * WHOSE NUMBERING THE QUEUE IS IN.
  *
@@ -674,10 +668,10 @@ export function parseTrackId(id: string): AyahRef | null {
  * issue #83). Fixed when a queue is built, so a queue never changes
  * numbering halfway through.
  */
-let queueRiwayah: RiwayahId = DEFAULT_RIWAYAH;
+export let queueRiwayah: RiwayahId = DEFAULT_RIWAYAH;
 
 /** Ayahs in a surah, counted as the queue counts them. */
-function ayahsIn(surah: number, riwayah: RiwayahId = queueRiwayah): number {
+export function ayahsIn(surah: number, riwayah: RiwayahId = queueRiwayah): number {
   return ayahCountForRiwayah(riwayah, surah);
 }
 
@@ -751,23 +745,6 @@ export function applyRepeats(
   for (let i = 0; i < whole; i++) out.push(...once);
   return out.slice(0, MAX_QUEUE_TRACKS);
 }
-
-/**
- * What the lock screen shows next to the transport.
- *
- * The app's own icon. A media notification with no artwork is a grey
- * rectangle and a line of text, and the phone's own player, the car and
- * the watch all reserve the space whether we fill it or not. There is
- * nothing to picture for a recitation — no cover exists — so the honest
- * thing to put there is the app it is coming from.
- *
- * The SQUARE icon, not the rounded one. Every player draws album art in
- * its own frame — the lock screen's card, the notification's thumbnail —
- * and rounds it itself. The rounded PNG had transparent corners, which
- * iOS composited onto the card's white, so the icon sat in a square with
- * four white corners on the lock screen.
- */
-const ARTWORK = require('../../../assets/app-icon-square.png');
 
 async function buildTracks(
   refs: AyahRef[],
@@ -1132,8 +1109,6 @@ function clipOf(track: Track | null | undefined): { start: number; end: number }
  * session. Logged, so a report can say which.
  */
 const offLength = new Set<string>();
-const LENGTH_SLACK_S = 2;
-
 async function checkClipFile(track: Track | null | undefined, ref: AyahRef): Promise<void> {
   if (clipEndOf(track) == null) return;
   const reciterId = status.reciterId;
@@ -1353,18 +1328,6 @@ let listening = false;
 let listenCursor: AyahRef | null = null;
 /** Monotonic, so an appended track can never reuse an id. */
 let listenIndex = 0;
-
-/** The ayah after this one, or null at 114:6. */
-export function nextAyahRef(
-  ref: AyahRef,
-  riwayah: RiwayahId = queueRiwayah,
-): AyahRef | null {
-  if (!findSurah(ref.surah)) return null;
-  if (ref.ayah < ayahsIn(ref.surah, riwayah))
-    return { surah: ref.surah, ayah: ref.ayah + 1 };
-  if (ref.surah >= 114) return null;
-  return { surah: ref.surah + 1, ayah: 1 };
-}
 
 /**
  * SHUFFLE IS A SURAH SHUFFLE, AND ONLY EVER COULD BE.

@@ -51,7 +51,7 @@ describe('the Qibla is one instrument', () => {
 
 describe('the immersive reader', () => {
   const screen = read('src/screens/quran/MushafSurahScreen.tsx');
-  const phone = read('src/quran/MushafPhoneReader.tsx');
+  const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
   const scrubber = read('src/quran/MushafPageScrubber.tsx');
 
   it('paints the header in the page tone on Android as well as iOS', () => {

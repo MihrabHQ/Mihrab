@@ -71,7 +71,7 @@ describe('the mark on each platform', () => {
   });
 
   it('is what both page layouts draw', () => {
-    const page = read('src', 'quran', 'MushafUnicodePage.tsx').toString();
+    const page = [read('src', 'quran', 'MushafUnicodePage.tsx'), read('src', 'quran', 'mushafAyahMark.ts'), read('src', 'quran', 'mushafUnicodeFit.ts'), read('src', 'quran', 'mushafUnicodeWords.tsx'), read('src', 'quran', 'MushafPrintedPage.tsx')].join('\n').toString();
     expect(page.match(/ayahMark\((ayah\.ayah|token\.mark)\)\.text/g)).toHaveLength(2);
     expect(page.match(/fontFamily: ayahMark\((ayah\.ayah|token\.mark)\)\.fontFamily/g)).toHaveLength(2);
   });

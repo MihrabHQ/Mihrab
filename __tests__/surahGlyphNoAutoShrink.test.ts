@@ -64,7 +64,7 @@ describe('the surah-name glyph is never auto-shrunk', () => {
   }
 
   it('the Quran list holds the glyph at a fixed size', () => {
-    const src = read('screens', 'QuranScreen.tsx');
+    const src = [read('screens', 'QuranScreen.tsx'), read('screens', 'quran/quranScreenParts.tsx')].join('\n');
     const blocks = [...src.matchAll(/<Text\b[^>]*>\s*\{[^}]*surahHeaderGlyph\([^)]*\)[^}]*\}/g)];
     // Both rows that carry a name — the surah row and the juz row.
     expect(blocks.length).toBe(2);

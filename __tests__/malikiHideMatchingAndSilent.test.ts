@@ -53,7 +53,7 @@ describe('a second time that is the next prayer\'s own time', () => {
 
   it('is off until asked for, and only ever about what is drawn', () => {
     expect(DEFAULT_SETTINGS.malikiSecondTimeHideMatching).toBe(false);
-    const home = src('src/screens/HomeScreen.tsx');
+    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
     expect(home).toContain('settings.malikiSecondTimeHideMatching ? days.map(withoutMatchingDaruri) : days;');
     // The alerts read the boundaries from the week this was not applied to.
     expect(home).toContain('alertWeek: tableWithDaruri ?? table.week,');
@@ -65,7 +65,7 @@ describe('a second time that is the next prayer\'s own time', () => {
 });
 
 describe('the second times\' notifications, silently', () => {
-  const notif = src('src/notifications/prayerNotifications.ts');
+  const notif = [src('src/notifications/prayerNotifications.ts'), src('src/notifications/prayerNotificationIds.ts'), src('src/notifications/prayerChannels.ts')].join('\n');
 
   it('is off until asked for', () => {
     expect(DEFAULT_SETTINGS.malikiSecondTimeAlertsSilent).toBe(false);
@@ -119,7 +119,7 @@ describe('the second times\' notifications, silently', () => {
  */
 describe('a silent second-time alert stays until it stops being true', () => {
   const { daruriAlertRelevantUntil } = require('../src/prayer/daruriTimes');
-  const notif = src('src/notifications/prayerNotifications.ts');
+  const notif = [src('src/notifications/prayerNotifications.ts'), src('src/notifications/prayerNotificationIds.ts'), src('src/notifications/prayerChannels.ts')].join('\n');
   const day = { Fajr: '05:40', Sunrise: '08:08', Dhuhr: '11:41', Asr: '12:51', Maghrib: '14:53', Isha: '16:58' };
   const base = new Date(2026, 10, 28);
   const at = (d: number, h: number, m: number) => new Date(2026, 10, d, h, m).getTime();

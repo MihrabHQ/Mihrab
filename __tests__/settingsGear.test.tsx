@@ -121,8 +121,8 @@ describe("Today's way into Settings", () => {
  */
 describe('the cog on the full page, at the row’s right-hand end beside the Qibla chip', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = read('HeroToday.tsx');
-  const card = read('TodayCard.tsx');
+  const hero = [read('HeroToday.tsx'), read('heroTodayParts.tsx')].join('\n');
+  const card = [read('TodayCard.tsx'), read('todayCardParts.tsx')].join('\n');
   const styles = read('todayCardStyles.ts');
   const chip = read('SettingsChip.tsx');
 
@@ -176,7 +176,7 @@ describe('the cog on the full page, at the row’s right-hand end beside the Qib
 
 describe('the cog under Minimal, across the row from the heart', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
-  const hero = read('HeroToday.tsx');
+  const hero = [read('HeroToday.tsx'), read('heroTodayParts.tsx')].join('\n');
   const styles = read('todayCardStyles.ts');
   const heart = read('HelpMihrabChip.tsx');
 
@@ -223,7 +223,7 @@ describe('the cog under Minimal, across the row from the heart', () => {
   });
 
   it('the heart holds still on the left and its line opens to the right, in Arabic as in English', () => {
-    expect(read('TodayCard.tsx')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
+    expect([read('TodayCard.tsx'), read('todayCardParts.tsx')].join('\n')).toContain('<HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />');
     // Heart first from the left whatever the language; elsewhere it ends its row and opens back along it.
     expect(heart).toMatch(/pillLeft: \{ flexDirection: 'row', direction: 'ltr' \}/);
     expect(heart).toMatch(/pill: \{[^}]*flexDirection: 'row-reverse'/s);

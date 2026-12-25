@@ -14,7 +14,7 @@ import * as path from 'path';
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('audio session configuration', () => {
-  const src = read('src/quran/audio/playback.ts');
+  const src = [read('src/quran/audio/playback.ts'), read('src/quran/audio/playbackTracks.ts')].join('\n');
 
   it('sets up the player for long-form spoken playback on iOS', () => {
     expect(src).toMatch(/iosCategory:\s*'playback'/);

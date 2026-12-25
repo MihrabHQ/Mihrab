@@ -15,7 +15,7 @@ import { FONTS } from '../src/theme/typography';
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('a printed line is measured by its own width', () => {
-  const page = read('src/quran/MushafUnicodePage.tsx');
+  const page = [read('src/quran/MushafUnicodePage.tsx'), read('src/quran/mushafAyahMark.ts'), read('src/quran/mushafUnicodeFit.ts'), read('src/quran/mushafUnicodeWords.tsx'), read('src/quran/MushafPrintedPage.tsx')].join('\n');
 
   it('reads the box on the web and the laid-out line on the phones', () => {
     expect(page).toMatch(/const MEASURE_BY_LAYOUT = Platform\.OS === 'web';/);
@@ -37,7 +37,7 @@ describe('a printed line is measured by its own width', () => {
 describe('a word gap on Apple is a spacer of its width', () => {
   // CoreText switches letter spacing off in Arabic, so a gap widened with
   // it does not widen on iOS or the Mac — the lines stopped short.
-  const page = read('src/quran/MushafUnicodePage.tsx');
+  const page = [read('src/quran/MushafUnicodePage.tsx'), read('src/quran/mushafAyahMark.ts'), read('src/quran/mushafUnicodeFit.ts'), read('src/quran/mushafUnicodeWords.tsx'), read('src/quran/MushafPrintedPage.tsx')].join('\n');
 
   it('is a view of the gap width on iOS, the space elsewhere', () => {
     expect(page).toMatch(/const GAP_AS_SPACER = Platform\.OS === 'ios';/);

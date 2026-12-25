@@ -246,7 +246,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
     // page carried the playing ayah and the selection whether or not they
     // were on it — so a recited ayah re-rendered the pages either side of
     // the one it was on.
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/const PhonePageItem = React\.memo\(function PhonePageItem/);
     expect(phone).toMatch(/selected=\{selectedPage === page \? selected : null\}/);
     expect(phone).toMatch(/playing=\{playingPage === page \? playingRef : null\}/);
@@ -284,7 +284,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
   );
 
   it('the phone reader warms fonts once per turn, not through a per-page prop', () => {
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/warmAround\(currentPage, WARM_RADIUS, fontSet\)/);
     expect(phone).not.toMatch(/prefetchRadius=/);
     // And the font hook does not re-run its pin/load effect for the
@@ -299,7 +299,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
   // the neighbours — the stutter at the start of a swipe. The rotation
   // frame that rule protected against is now covered natively at the turn.
   it('the phone reader opens on one page, then keeps the neighbours drawn', () => {
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/const WINDOW_OPENING = 1;/);
     expect(phone).toMatch(/const WINDOW_READING = 5;/);
     expect(phone).toMatch(/useState\(WINDOW_OPENING\)/);
@@ -316,7 +316,7 @@ describe('the readers hand the page a handler, not an arrow around one', () => {
     // Every page turn writes `lastRead`, which is a new state object; with
     // the state as the key the marks — and the tint every line memoises on
     // — were rebuilt on the turn that should have touched nothing.
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     // `readingKey` is the PINNED marker as a string — a pin is rare and
     // deliberate, so the key does not move on a page turn either (#41).
     // `anchorBookmarkId` is the following bookmark being DRAWN (#54): it

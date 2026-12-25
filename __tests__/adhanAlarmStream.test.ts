@@ -101,13 +101,13 @@ describe('wiring that would fail silently if it drifted', () => {
     // If anyone ever "simplifies" this to notifee.createChannel, the sound
     // goes back to the notification stream and the feature silently stops
     // working with no other symptom.
-    const ts = read('src/notifications/prayerNotifications.ts');
+    const ts = [read('src/notifications/prayerNotifications.ts'), read('src/notifications/prayerNotificationIds.ts'), read('src/notifications/prayerChannels.ts')].join('\n');
     expect(ts).toContain('ensureAlarmAdhanChannel');
     expect(ts).toContain('deleteAdhanChannel');
   });
 
   it('only the adhan gets the alarm twin', () => {
-    const ts = read('src/notifications/prayerNotifications.ts');
+    const ts = [read('src/notifications/prayerNotifications.ts'), read('src/notifications/prayerNotificationIds.ts'), read('src/notifications/prayerChannels.ts')].join('\n');
     // The gate is `wantsAdhan`, and `wantsAdhan` is the whole claim: a
     // real prayer, set to the adhan for THIS occurrence (v2.14.5 — before
     // that the mode was global, so being a prayer at all was the whole
@@ -124,7 +124,7 @@ describe('wiring that would fail silently if it drifted', () => {
     // The alarm stream exists so the CALL TO PRAYER survives a silenced
     // ringer. A row cycled to the ordinary tone has asked for an alert,
     // not for something that overrides the phone being silenced.
-    const ts = read('src/notifications/prayerNotifications.ts');
+    const ts = [read('src/notifications/prayerNotifications.ts'), read('src/notifications/prayerNotificationIds.ts'), read('src/notifications/prayerChannels.ts')].join('\n');
     expect(ts).toMatch(/const eventSound = wantsAdhan \? prayerTimeSound : reminderSound/);
   });
 

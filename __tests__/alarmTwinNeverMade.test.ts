@@ -59,7 +59,7 @@ describe('a notification is never addressed to a twin that was not made', () => 
 });
 
 describe('the twin of the system\'s own tone', () => {
-  const sync = read('src/notifications/prayerNotifications.ts');
+  const sync = [read('src/notifications/prayerNotifications.ts'), read('src/notifications/prayerNotificationIds.ts'), read('src/notifications/prayerChannels.ts')].join('\n');
   const native = read('android/app/src/main/java/com/prayer_times/CustomAdhanModule.kt');
 
   it('is made with the phone\'s notification tone, not handed over as "the imported recording"', () => {

@@ -11,7 +11,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
-const src = read('src/screens/quran/TilawahScreen.tsx');
+const src = [read('src/screens/quran/TilawahScreen.tsx'), read('src/screens/quran/tilawahParts.tsx')].join('\n');
 
 describe('the player', () => {
   it('keeps the explanation behind an ⓘ, not a paragraph above the player', () => {

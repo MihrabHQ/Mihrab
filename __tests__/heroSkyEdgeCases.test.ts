@@ -391,7 +391,7 @@ describe('the open sky, on every phone and every table', () => {
 
 describe('the hero grows but never shrinks under its text', () => {
   const card = todayCardSource();
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
   it('every link in the chain is grow-only', () => {
     for (const key of ['cardBleed', 'heroWrapBleed', 'heroFill']) {
       const m = card.match(new RegExp(`${key}: \\{[^}]*\\}`, 's'));
@@ -416,7 +416,7 @@ describe('the hero grows but never shrinks under its text', () => {
   });
 
   it('the Log gives up graph height on a short phone, never the day', () => {
-    const log = read('src/screens/LogScreen.tsx');
+    const log = [read('src/screens/LogScreen.tsx'), read('src/screens/log/logScreenParts.ts')].join('\n');
     expect(log).toMatch(/LOG_DENSE_BELOW_HEIGHT = 760/);
     expect(log).toMatch(/HEATMAP_SHORT_SCALE = 0\.8/);
     expect(log).toMatch(/compact=\{shortScreen\}/);

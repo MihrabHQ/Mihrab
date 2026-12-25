@@ -587,7 +587,7 @@ describe('what a new bookmark starts as', () => {
     // Not a dialog on the way to a bookmark: that taxes the common case
     // to serve the rare one. A line under the colours, one tap, and it
     // changes THIS bookmark rather than the default.
-    const sheet = src('src/quran/mushaf/AyahActionSheet.tsx');
+    const sheet = [src('src/quran/mushaf/AyahActionSheet.tsx'), src('src/quran/mushaf/ayahActionSheetParts.tsx')].join('\n');
     expect(sheet).toMatch(/setBookmarkFollows\(bookmark\.id, !bookmark\.follows\)/);
     expect(sheet).toMatch(/accessibilityRole="switch"/);
     // Emphasised while the reader has asked to be asked.
@@ -765,7 +765,7 @@ describe('the verse-by-verse reader gets the dot too', () => {
   // one where nothing is touched for twenty minutes and "is this being
   // recorded" is least answerable from the screen.
   it('draws it from the same hook, told which reader it is', () => {
-    const screen = src('src/screens/quran/TranslationSurahScreen.tsx');
+    const screen = [src('src/screens/quran/TranslationSurahScreen.tsx'), src('src/screens/quran/translationSurahParts.tsx')].join('\n');
     expect(screen).toContain("useSessionColor('translation')");
     expect(screen).toMatch(/<SessionDot color=\{sessionColor\}/);
     // Re-issued when the session changes, or a bookmark switched to
@@ -801,7 +801,7 @@ describe('the wiring', () => {
   });
 
   it('every bookmark door sends its id along, following or not', () => {
-    const tab = src('src/screens/QuranScreen.tsx');
+    const tab = [src('src/screens/QuranScreen.tsx'), src('src/screens/quran/quranScreenParts.tsx')].join('\n');
     expect(tab).toMatch(/openSurah\(b\.surah, b\.ayah, b\.page, b\.id\)/);
     // The reader's own index claims it unconditionally too — no
     // `if (item.follows)` deciding whose visit it is.
@@ -839,7 +839,7 @@ describe('the wiring', () => {
   });
 
   it('both headers carry the dot, and only while a session is live', () => {
-    const core = src('src/quran/mushafReaderCore.tsx');
+    const core = [src('src/quran/mushafReaderCore.tsx'), src('src/quran/mushafReaderBars.tsx')].join('\n');
     expect(core).toMatch(/isFullscreen && sessionColor \? \(\s*<SessionDot/);
     const screen = src('src/screens/quran/MushafSurahScreen.tsx');
     expect(screen).toMatch(/\.\.\.\(sessionColor/);
@@ -876,7 +876,7 @@ describe('the wiring', () => {
   });
 
   it('the scrub anchors the session, and the page marks take the anchor', () => {
-    const core = src('src/quran/mushafReaderCore.tsx');
+    const core = [src('src/quran/mushafReaderCore.tsx'), src('src/quran/mushafReaderBars.tsx')].join('\n');
     expect(core).toMatch(/moveSessionToPage\(clamped, riwayah\)/);
     expect(core).toMatch(/anchorBookmarkId,/);
     // `jumpToPage` still commits a step-0 turn: a jump is not reading.

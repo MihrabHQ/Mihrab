@@ -144,7 +144,7 @@ describe('which alerts are left over', () => {
     expect(src('src/notifications/notificationActions.ts')).toContain(
       `const SNOOZE_ID_PREFIX = '${SNOOZED_ALERT_ID_PREFIX}';`,
     );
-    const sched = src('src/notifications/prayerNotifications.ts');
+    const sched = [src('src/notifications/prayerNotifications.ts'), src('src/notifications/prayerNotificationIds.ts'), src('src/notifications/prayerChannels.ts')].join('\n');
     expect(sched).toContain("const PRAYER_NOTIFICATION_ID_PREFIX = 'pt-';");
     expect(sched).toContain('`${PRAYER_NOTIFICATION_ID_PREFIX}pre-${e.at.getTime()}-${');
     expect(iqamahAlertId(5, 'Asr')).toBe('pt-iqamah-5-Asr');
@@ -182,7 +182,7 @@ describe('an Isha past midnight, recorded on the card it closes', () => {
     expect(leftoverAlertIds(held, instant, ['Isha'], times)).toEqual([held[3].id, held[4].id, held[5].id]);
   });
   test('the alert is stamped with the card’s day, so "Log prayer" on it writes where the Log does', () => {
-    const sched = src('src/notifications/prayerNotifications.ts');
+    const sched = [src('src/notifications/prayerNotifications.ts'), src('src/notifications/prayerNotificationIds.ts'), src('src/notifications/prayerChannels.ts')].join('\n');
     expect(sched).toContain('targetDate: cardDayOfPrayerAt(e.name, e.at.getTime()),');
     expect(src('src/notifications/adhanMute.ts')).toContain('targetDate: cardDayOfPrayerAt(name, epoch),');
   });
@@ -201,7 +201,7 @@ describe('a log that came another way', () => {
     expect(prayedInPrint(prayedPrint(true, [], now))).toEqual([]);
   });
   test('Today clears on a changed print, and the hero drops a prayed prayer’s iqamah wait', () => {
-    const home = src('src/screens/HomeScreen.tsx');
+    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
     expect(home).toContain('for (const { date, prayers } of prayedInPrint(prayedSchedulePrint)) {');
     expect(home).toContain('void clearLeftoversForPrayed(date, prayers);');
     expect(home).toContain('}, [practiceForHero.hydrated, prayedSchedulePrint]);');
@@ -373,7 +373,7 @@ describe('at the log', () => {
 
   test('every writer of the journal asks for it', () => {
     expect(src('src/journal/quickLog.ts')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
-    expect(src('src/screens/LogScreen.tsx')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
+    expect([src('src/screens/LogScreen.tsx'), src('src/screens/log/logScreenParts.ts')].join('\n')).toContain('void clearLeftoversForPrayed(date, prayedOn(next, date));');
     expect(src('src/notifications/prayerLogAction.ts')).toContain(
       'await clearLeftoversForPrayed(date, [prayer], now.getTime());',
     );
@@ -468,7 +468,7 @@ describe('the schedule does not put them back', () => {
   test('Today rewrites the schedule when the answer changes', () => {
     const today_ = src('src/screens/home/writeTodayAlerts.ts');
     expect(today_).toContain("i.prayedPrint ?? '',");
-    const home = src('src/screens/HomeScreen.tsx');
+    const home = [src('src/screens/HomeScreen.tsx'), src('src/screens/home/homeScreenStyles.ts')].join('\n');
     expect(home.match(/prayedPrint: prayedSchedulePrint,/g)).toHaveLength(2);
     expect(home).toContain('prayedPrint(settings.clearAlertsWhenPrayed, practiceForHero.journal)');
   });

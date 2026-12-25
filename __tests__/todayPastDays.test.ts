@@ -149,7 +149,7 @@ describe('the pages', () => {
 
 describe('the day bar', () => {
   const card = todayCardSource();
-  const home = read('src/screens/HomeScreen.tsx');
+  const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
   const bar = card.slice(
     card.indexOf('<View style={[styles.dayBar'),
     card.indexOf('onLayout={onTableLayout}'),

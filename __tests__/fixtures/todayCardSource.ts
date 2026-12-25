@@ -16,7 +16,7 @@ import { join } from 'path';
 const HOME = join(__dirname, '..', '..', 'src', 'screens', 'home');
 
 /** The card's files, in the order their text stood in the one file. */
-export const TODAY_CARD_FILES = ['TodayCard.tsx', 'HeroToday.tsx', 'HeroFigures.tsx', 'heroRail.ts', 'useHeroClock.ts', 'todayCardStyles.ts'] as const;
+export const TODAY_CARD_FILES = ['TodayCard.tsx', 'todayCardParts.tsx', 'heroTodayParts.tsx', 'HeroToday.tsx', 'HeroFigures.tsx', 'heroRail.ts', 'useHeroClock.ts', 'todayCardStyles.ts'] as const;
 
 export function todayCardSource(): string {
   const card = readFileSync(join(HOME, 'TodayCard.tsx'), 'utf8');

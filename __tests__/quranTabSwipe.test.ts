@@ -5,7 +5,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const screen = readFileSync(join(__dirname, '..', 'src', 'screens', 'QuranScreen.tsx'), 'utf8');
+const screen = [readFileSync(join(__dirname, '..', 'src', 'screens', 'QuranScreen.tsx'), 'utf8'), readFileSync(join(__dirname, '..', 'src', 'screens', 'quran/quranScreenParts.tsx'), 'utf8')].join('\n');
 
 describe('the pager', () => {
   it('is a horizontal paging scroll view, one page per tab', () => {

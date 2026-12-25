@@ -41,7 +41,7 @@ describe('where a following column scrolls to', () => {
 });
 
 describe('the reader follows only where a column scrolls', () => {
-  const reader = read('src/quran/MushafPhoneReader.tsx');
+  const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
 
   it('does nothing on a page that fits, and nothing on a silent page', () => {
     // `scrolls`: landscape, or a portrait page too tall for the screen.

@@ -18,7 +18,7 @@ const read = (p: string) =>
   fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
 describe('the page header shares the cutout band', () => {
-  const reader = read('src/quran/MushafPhoneReader.tsx');
+  const reader = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
 
   it('does not pad the window down by the top inset', () => {
     expect(reader).not.toMatch(/paddingTop: isFullscreen \? insets\.top/);
@@ -44,11 +44,11 @@ describe('the page header shares the cutout band', () => {
   // the lens begins and put on the side away from it; where it is not
   // (iOS's centred island) it keeps the near half of the window and no more.
   it('caps the label short of the camera', () => {
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     expect(core).toContain('island && labelMaxWidth == null && styles.pageHeaderTextIsland');
     expect(core).toContain('labelMaxWidth != null && { maxWidth: labelMaxWidth }');
     expect(core).toContain("pageHeaderTextIsland: { maxWidth: '38%' }");
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/classifyTopCutout\(cutout, width\)/);
   });
 
@@ -66,7 +66,7 @@ describe('the page header shares the cutout band', () => {
    * pass it.
    */
   it('is a phone rule: only the phone asks for it', () => {
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/labelMaxWidth=\{label\.maxWidth\}[\s\S]{0,1200}\n\s+island\n/);
     const spread = read('src/quran/MushafSpreadReader.tsx');
     expect(spread).not.toMatch(/\bisland\b/);
@@ -80,7 +80,7 @@ describe('the page header shares the cutout band', () => {
    * it is allowed to be.
    */
   it('caps the row, which has a width, not the text, which does not', () => {
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     const row = core.indexOf('styles.pageHeaderLabelRow,');
     const island = core.indexOf('island && labelMaxWidth == null');
     const text = core.indexOf('styles.pageHeaderText,');
@@ -92,7 +92,7 @@ describe('the page header shares the cutout band', () => {
 });
 
 describe('the ayah sheet clears the cutout in landscape', () => {
-  const sheet = read('src/quran/mushaf/AyahActionSheet.tsx');
+  const sheet = [read('src/quran/mushaf/AyahActionSheet.tsx'), read('src/quran/mushaf/ayahActionSheetParts.tsx')].join('\n');
 
   it('takes the side insets on itself, symmetrically', () => {
     expect(sheet).toContain(

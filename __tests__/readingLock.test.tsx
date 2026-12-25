@@ -9,16 +9,16 @@
 import * as React from 'react';
 import { act } from 'react';
 import { create, type ReactTestRenderer } from '../jest/tree';
-import { readFileSync } from 'fs';
 import path from 'path';
 import { readingLock } from '../src/quran/useVolumeKeyPaging';
 import { HOLD_MS, ReadingLockBadge } from '../src/quran/ReadingLockBadge';
 import { coerceQuranState } from '../src/quran/quranState';
+import { sourceOf } from '../jest/sourceOf';
 
 jest.mock('../src/polish/haptics', () => ({ hapticTick: jest.fn(async () => undefined) }));
 
 const root = path.join(__dirname, '..');
-const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
+const read = sourceOf;
 
 describe('what the lock lets through', () => {
   it('is its own switch — no buttons needed', () => {
@@ -160,10 +160,10 @@ describe('the lock button', () => {
     expect(src).toMatch(/testID="settings-lock-button"[\s\S]{0,300}setQuranPrefs\(\{ lockButton: next \}\)/);
   });
   it('is shown only when asked for, or on a locked page', () => {
-    expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(
+    expect([read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n')).toMatch(
       /\{core\.quran\.prefs\.lockButton \|\| locked \? \(\s*<MushafLockButton/,
     );
-    expect(read('src/quran/mushafReaderCore.tsx')).toMatch(/if \(!lockButton && !locked\) return null;/);
+    expect([read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n')).toMatch(/if \(!lockButton && !locked\) return null;/);
   });
 });
 
@@ -181,7 +181,7 @@ describe('the readers', () => {
     }
     // The phone's lock is in its page bar; the spread's is in the screen
     // header, because an upright iPad has no bar to carry it.
-    expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(
+    expect([read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n')).toMatch(
       /<MushafLockButton[\s\S]{0,400}onLock=\{\(\) => setLock\(true\)\}[\s\S]{0,100}onUnlock=\{\(\) => setLock\(false\)\}/,
     );
     expect(read('src/screens/quran/MushafSurahScreen.tsx')).toMatch(
@@ -190,7 +190,7 @@ describe('the readers', () => {
   });
 
   it('puts the badge in the fullscreen band, and the bar button needs a hold to unlock', () => {
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     expect(core).toMatch(/\{lock \? \([\s\S]{0,200}<ReadingLockBadge/);
     expect(core).toMatch(/const hold = useHoldToUnlock\(unlock, onHint\);[\s\S]{0,900}if \(locked\) hold\.begin\(\);[\s\S]{0,200}if \(locked\) hold\.end\(\);/);
     // The lift that ends the unlocking hold must not be the tap that locks.
@@ -220,11 +220,11 @@ describe('the readers', () => {
     const rail = read('src/quran/MushafPageScrubber.tsx');
     expect(rail).toMatch(/\{\.\.\.\(locked \? \{ onTouchStart: onLockedTouch \} : pan\.panHandlers\)\}/);
     expect(rail).toMatch(/onPress=\{locked \? onLockedTouch : onOpenJump\}/);
-    expect(read('src/quran/MushafPhoneReader.tsx')).toMatch(/locked=\{locked\}\s*onLockedTouch=/);
+    expect([read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n')).toMatch(/locked=\{locked\}\s*onLockedTouch=/);
   });
 
   it('explains itself the first time, once per device', () => {
-    const phone = read('src/quran/MushafPhoneReader.tsx');
+    const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
     expect(phone).toMatch(/LOCK_EXPLAINED_KEY = 'mihrab\.quran\.touchLockExplained\.v1'/);
     expect(phone).toMatch(/AsyncStorage\.getItem\(LOCK_EXPLAINED_KEY\)[\s\S]{0,300}showLockHint\('explain'\)/);
   });

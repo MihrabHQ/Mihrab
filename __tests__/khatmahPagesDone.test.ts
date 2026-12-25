@@ -55,6 +55,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { mergeKhatmah } from '../src/sync/merge';
 import { pageProgressOf } from '../src/quran/PageProgressMark';
+import { sourceOf } from '../jest/sourceOf';
 
 const plan = () => activeKhatmah(getQuranState())!;
 const read = (from: number, to: number) => {
@@ -886,17 +887,20 @@ describe('the marks belong to a khatmah reading, not to the muṣḥaf', () => {
       'src/quran/mushafReaderCore.tsx',
       'src/screens/quran/MushafSurahScreen.tsx',
     ]) {
-      const s = readFileSync(join(__dirname, '..', f), 'utf8');
+      const s = sourceOf(f);
       expect(s).toMatch(/usePageProgress\(/);
       expect(s).not.toMatch(/pageProgressOf\(/);
     }
   });
 
   it('the khatmah’s own doors say so, and no other door does', () => {
-    const tab = readFileSync(
+    const tab = [readFileSync(
       join(__dirname, '..', 'src', 'screens', 'QuranScreen.tsx'),
       'utf8',
-    );
+    ), readFileSync(
+      join(__dirname, '..', 'src', 'screens', 'quran/quranScreenParts.tsx'),
+      'utf8',
+    )].join('\n');
     expect(tab).toMatch(/openSurah\(target\.surah, target\.ayah, target\.page, undefined, true\)/);
     const card = readFileSync(
       join(__dirname, '..', 'src', 'screens', 'home', 'QuranCard.tsx'),
@@ -918,10 +922,13 @@ describe('the marks belong to a khatmah reading, not to the muṣḥaf', () => {
 });
 
 describe('the khatmah pin in the ayah sheet obeys the same window', () => {
-  const sheet = readFileSync(
+  const sheet = [readFileSync(
     join(__dirname, '..', 'src', 'quran', 'mushaf', 'AyahActionSheet.tsx'),
     'utf8',
-  );
+  ), readFileSync(
+    join(__dirname, '..', 'src', 'quran', 'mushaf', 'ayahActionSheetParts.tsx'),
+    'utf8',
+  )].join('\n');
 
   it('is not offered on a page the plan has not reached', () => {
     // Moving the position fifty portions ahead is not a move; it is a

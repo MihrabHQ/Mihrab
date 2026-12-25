@@ -80,9 +80,9 @@ describe('a fast the hero says nothing about', () => {
 
 describe('where it is said', () => {
   const read = (f: string) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const home = read('src/screens/HomeScreen.tsx');
-  const card = read('src/screens/home/TodayCard.tsx');
-  const hero = read('src/screens/home/HeroToday.tsx');
+  const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
+  const card = [read('src/screens/home/TodayCard.tsx'), read('src/screens/home/todayCardParts.tsx')].join('\n');
+  const hero = [read('src/screens/home/HeroToday.tsx'), read('src/screens/home/heroTodayParts.tsx')].join('\n');
 
   it('in the hero on both layouts, and a fast that is excused or not kept is left out', () => {
     expect(home).not.toMatch(/const ramadanOnMinimal = !minimal/);
@@ -140,8 +140,8 @@ describe('the footer', () => {
 describe('the wiring', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf-8');
   it('puts the lead before the prayer on the caption, and the rows in the sheet', () => {
-    expect(read('src/screens/home/HeroToday.tsx')).toContain('captionLead?.[target.name]');
-    const home = read('src/screens/HomeScreen.tsx');
+    expect([read('src/screens/home/HeroToday.tsx'), read('src/screens/home/heroTodayParts.tsx')].join('\n')).toContain('captionLead?.[target.name]');
+    const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
     // The question is a notice over the page now, on Minimal as on the full page.
     expect(home).not.toContain('onMinimalFooterPress');
   });

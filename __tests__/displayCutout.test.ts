@@ -47,8 +47,8 @@ describe('classifyTopCutout', () => {
 });
 
 describe('the fullscreen phone reader', () => {
-  const phone = read('src/quran/MushafPhoneReader.tsx');
-  const core = read('src/quran/mushafReaderCore.tsx');
+  const phone = [read('src/quran/MushafPhoneReader.tsx'), read('src/quran/PhonePageItem.tsx')].join('\n');
+  const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
   const reader = read('src/quran/MushafReader.tsx');
 
   it('puts the surah name on the side away from the camera', () => {

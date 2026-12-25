@@ -7,7 +7,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const home = readFileSync(join(__dirname, '..', 'src/screens/HomeScreen.tsx'), 'utf8')
+const home = [readFileSync(join(__dirname, '..', 'src/screens/HomeScreen.tsx'), 'utf8'), readFileSync(join(__dirname, '..', 'src/screens/home/homeScreenStyles.ts'), 'utf8')].join('\n')
   .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
 describe("Today's floating notices beside the vertical bar", () => {

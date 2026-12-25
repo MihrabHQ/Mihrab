@@ -5,6 +5,7 @@
  * translation out of step. The passage is found, and said once.
  */
 import { tafsirPassage } from '../src/quran/tafsir';
+import { sourceOf } from '../jest/sourceOf';
 
 const passage = 'Say: "I know not whether… (25) …(26) …(27) …(28) and the commentary.';
 const jinn: Record<string, string> = {
@@ -32,10 +33,7 @@ describe('tafsirPassage', () => {
   });
 
   it('the reader says it once: under the first ayah, headed with the range', () => {
-    const src = require('fs').readFileSync(
-      require('path').join(__dirname, '..', 'src', 'screens', 'quran', 'TranslationSurahScreen.tsx'),
-      'utf8',
-    );
+    const src = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     const row = src.slice(src.indexOf('function TafsirRowText('));
     expect(row).toContain('loadTafsirPassage(');
     expect(row).toMatch(/shared && ayah > passage\.from[\s\S]{0,400}quran\.tafsirPassageAbove/);

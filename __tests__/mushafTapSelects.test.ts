@@ -7,11 +7,10 @@
  * is what everyone tries first when they want the ayah, and the long press
  * is what nobody guesses.
  */
-import { readFileSync } from 'fs';
-import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
 const read = (f: string) =>
-  readFileSync(path.join(__dirname, '..', 'src', 'quran', f), 'utf8');
+  sourceOf(`src/quran/${f}`);
 
 describe.each(['MushafSpreadReader.tsx', 'MushafPhoneReader.tsx'])('%s', file => {
   const src = read(file);

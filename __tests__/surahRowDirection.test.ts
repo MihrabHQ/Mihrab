@@ -15,15 +15,15 @@ it('the row direction is LTR', () => {
 });
 
 it('the Tilawah surah row and the Quran surah and juz rows carry it', () => {
-  expect(read('src/screens/quran/TilawahScreen.tsx')).toMatch(
+  expect([read('src/screens/quran/TilawahScreen.tsx'), read('src/screens/quran/tilawahParts.tsx')].join('\n')).toMatch(
     /surahRow: \{[^}]*\.\.\.SURAH_ROW_DIRECTION/,
   );
-  const q = read('src/screens/QuranScreen.tsx');
+  const q = [read('src/screens/QuranScreen.tsx'), read('src/screens/quran/quranScreenParts.tsx')].join('\n');
   expect(q).toMatch(/nameRow: SURAH_ROW_DIRECTION/);
   expect(q.match(/styles\.nameRow,/g)).toHaveLength(2);
 });
 
 it('the Tilawah list has no lip under An-Nas', () => {
-  const src = read('src/screens/quran/TilawahScreen.tsx');
+  const src = [read('src/screens/quran/TilawahScreen.tsx'), read('src/screens/quran/tilawahParts.tsx')].join('\n');
   expect(src).toMatch(/!palette\.flatChrome && item\.number < SURAHS\.length/);
 });

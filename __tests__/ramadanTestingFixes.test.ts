@@ -26,7 +26,7 @@ describe('the Suhoor/Iftar countdown inside a right-to-left line', () => {
 });
 
 describe("the Log's Ramadan fast row", () => {
-  const log = read('src/screens/LogScreen.tsx');
+  const log = [read('src/screens/LogScreen.tsx'), read('src/screens/log/logScreenParts.ts')].join('\n');
 
   it('wraps its header, so a long "All upcoming →" is not cut at the card edge', () => {
     expect(log).toContain('styles.prayerHead, styles.ramadanHead');

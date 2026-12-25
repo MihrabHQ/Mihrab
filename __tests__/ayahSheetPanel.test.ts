@@ -11,11 +11,15 @@ import {
   getQuranState,
   setQuranPrefs,
 } from '../src/quran/quranState';
+import { sourceOf } from '../jest/sourceOf';
 
-const sheet = readFileSync(
+const sheet = [readFileSync(
   join(__dirname, '..', 'src', 'quran', 'mushaf', 'AyahActionSheet.tsx'),
   'utf8',
-);
+), readFileSync(
+  join(__dirname, '..', 'src', 'quran', 'mushaf', 'ayahActionSheetParts.tsx'),
+  'utf8',
+)].join('\n');
 
 beforeEach(() => __resetQuranStateForTests());
 
@@ -116,7 +120,7 @@ describe('"Hide while reviewing" is offered only where it does something', () =>
   });
 
   it('is asked for by the translation view and by no mushaf reader', () => {
-    expect(read('src/screens/quran/TranslationSurahScreen.tsx')).toMatch(
+    expect([read('src/screens/quran/TranslationSurahScreen.tsx'), read('src/screens/quran/translationSurahParts.tsx')].join('\n')).toMatch(
       /<AyahActionSheet[\s\S]{0,400}showHideForReview\b/,
     );
     for (const reader of [
@@ -132,10 +136,7 @@ describe('an open section is one block that can be folded away', () => {
   // Asked for 2026-11-24: the section's area was not apparent — its text
   // followed the tabs on the sheet's own ground — nor that it could be
   // hidden: "Hide" was a small link under the text.
-  const src = require('fs').readFileSync(
-    require('path').join(__dirname, '../src/quran/mushaf/AyahActionSheet.tsx'),
-    'utf8',
-  );
+  const src = sourceOf('src/quran/mushaf/AyahActionSheet.tsx');
 
   it('the tabs, the text and Hide share a ground and an edge, only while one is open', () => {
     const card = src.slice(src.indexOf("panel !== 'none'\n                ? [\n                    styles.panelCard"));

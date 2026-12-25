@@ -13,10 +13,19 @@
 import fs from 'fs';
 import path from 'path';
 
-const source = fs.readFileSync(
+const source = [fs.readFileSync(
   path.join(__dirname, '..', 'src/quran/audio/audioStore.ts'),
   'utf8',
-);
+), fs.readFileSync(
+  path.join(__dirname, '..', 'src/quran/audio/audioPaths.ts'),
+  'utf8',
+), fs.readFileSync(
+  path.join(__dirname, '..', 'src/quran/audio/audioSizes.ts'),
+  'utf8',
+), fs.readFileSync(
+  path.join(__dirname, '..', 'src/quran/audio/timingFiles.ts'),
+  'utf8',
+)].join('\n');
 
 describe('the timings fetch has a second transport', () => {
   it('falls back to RN networking when the streaming download dies', () => {

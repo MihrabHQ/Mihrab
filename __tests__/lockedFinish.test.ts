@@ -4,10 +4,9 @@
  * end of the day's portion still locked; the finish pill answers there,
  * and the rest of the page stays locked.
  */
-import { readFileSync } from 'fs';
-import path from 'path';
+import { sourceOf } from '../jest/sourceOf';
 
-const read = (rel: string) => readFileSync(path.join(__dirname, '..', rel), 'utf8');
+const read = sourceOf;
 
 describe('the finish pill on a locked page (#113)', () => {
   it('finishes the portion whatever the lock says, in both readers', () => {
@@ -21,7 +20,7 @@ describe('the finish pill on a locked page (#113)', () => {
   });
 
   it('is not taken for a touch the lock refused', () => {
-    const core = read('src/quran/mushafReaderCore.tsx');
+    const core = [read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n');
     const pill = core.slice(core.indexOf('onPress={finish.onPress}'), core.indexOf('styles.finishPill'));
     expect(pill).toContain('onTouchStart={e => e.stopPropagation()}');
   });

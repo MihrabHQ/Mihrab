@@ -20,6 +20,7 @@ import {
   PDI,
   RLI,
 } from '../src/i18n/foreignText';
+import { sourceOf } from '../jest/sourceOf';
 
 describe('when the text and the layout agree', () => {
   it('does nothing at all', () => {
@@ -157,10 +158,7 @@ describe('ownSideAlign: a line against its own edge, whichever way the layout ru
   });
 
   it('the verse-by-verse reader sets its Arabic, translation and tafsir by it', () => {
-    const src = require('fs').readFileSync(
-      require('path').join(__dirname, '../src/screens/quran/TranslationSurahScreen.tsx'),
-      'utf8',
-    );
+    const src = sourceOf('src/screens/quran/TranslationSurahScreen.tsx');
     expect(src).toMatch(/ownSideAlign\(true, layoutRtl\)/);
     expect(src).toMatch(/textAlign: ownSideAlign\(rtl, layoutRtl\)/);
     expect(src).toMatch(/foreignText\(findTranslationEdition\(edition\)\?\.rtl \? 'ar' : 'en', i18n\.language\)/);

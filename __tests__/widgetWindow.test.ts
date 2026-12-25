@@ -16,6 +16,7 @@
 import { buildWidgetPayload } from '../src/widget/buildWidgetPayload';
 import { WIDGET_WINDOW_DAYS } from '../src/prayer/widgetDayWindow';
 import type { TimingsMap } from '../src/types/prayer';
+import { sourceOf } from '../jest/sourceOf';
 
 /** A day whose times drift a minute per day, so days are distinguishable. */
 function day(i: number): TimingsMap {
@@ -84,10 +85,7 @@ describe('the widget window', () => {
     // and stayed in the hook, while the widget's window moved to
     // prayer/widgetDayWindow.ts so the headless republish can share one
     // definition with it rather than keep a second copy in step by hand.
-    const hook = require('fs').readFileSync(
-      require('path').join(__dirname, '..', 'src', 'hooks', 'usePrayerDay.ts'),
-      'utf-8',
-    );
+    const hook = sourceOf('src/hooks/usePrayerDay.ts');
     const weekDays = Number(/const WEEK_DAYS = (\d+)/.exec(hook)?.[1]);
     expect(weekDays).toBeGreaterThan(0);
     expect(WIDGET_WINDOW_DAYS).toBeGreaterThan(weekDays);

@@ -1,6 +1,5 @@
 import notifee, {
   AndroidCategory,
-  AndroidImportance,
   AndroidStyle,
   AndroidVisibility,
   AuthorizationStatus,
@@ -17,33 +16,16 @@ import {
   buildDaruriAlertEvents,
   buildDaruriEndEvents,
   daruriAlertRelevantUntil,
-  DARURI_KEYS,
   DARURI_OF,
   daruriAlertDay,
-  localYmd,
   type DaruriKey,
   type LoggedByDate,
 } from '../prayer/daruriTimes';
 import { buildIqamahAlertEvents, type IqamahMinutes } from '../prayer/iqamah';
 import i18n from '../i18n';
 import { APP_ACCENT_SWATCHES } from '../settings/widgetAccent';
-import {
-  getNotificationSoundOption,
-  NOTIFICATION_SOUND_OPTIONS,
-  registerCustomAdhan,
-  resolveSoundTargets,
-  registerAlarmTwin,
-  isCustomAdhanReady,
-  SYSTEM_DEFAULT_ALARM_SOUND,
-  alarmChannelId,
-  type NotificationSoundId,
-} from './notificationSounds';
-import {
-  ensureCustomAdhanChannel,
-  ensureAlarmAdhanChannel,
-  deleteAdhanChannel,
-  syncCustomAdhan,
-} from '../native/CustomAdhan';
+import { getNotificationSoundOption, resolveSoundTargets, type NotificationSoundId } from './notificationSounds';
+import { syncCustomAdhan } from '../native/CustomAdhan';
 import {
   ADHAN_ACTION_SKIP,
   ADHAN_CONTROLS_CATEGORY_ID,
@@ -76,7 +58,6 @@ import {
 } from './scheduling';
 import { quiet } from '../utils/quiet';
 import { loadSettings } from '../settings/storage';
-import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
 // Re-exported: this was its home before the Live Activity's button became
 // a second writer of the same alerts and the primitives had to move
@@ -109,73 +90,22 @@ import {
 import type { AlertWindow } from './afterUpdate';
 import { daysBeforeRamadanNotice } from './daysBeforeRamadanNotice';
 import { furtherAlerts, type FurtherAlerts } from './furtherAlerts';
+import {
+  daruriDatesFrom,
+  iqamahAlertId,
+  daruriEndId,
+  parseDaruriEndId,
+  parseDaruriStartId,
+  PRAYER_NOTIFICATION_ID_PREFIX,
+} from './prayerNotificationIds';
+import { ensureChannel, DARURI_SILENT_CHANNEL_ID, daruriDelivery } from './prayerChannels';
 
-/** Sunrise + the two night times are not salāh: default sound, no adhan, no
- *  journal action. The predicate lives in types/prayer beside the list, so
- *  every path that has to ask asks the same question — this file used to own
- *  the only copy, and the mute task did not have one. */
+export { DARURI_SILENT_CHANNEL_ID } from './prayerChannels';
 
-/** The days a second-time schedule can reach: today and the cached week. */
-function daruriDatesFrom(base: Date): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < 8; i++) {
-    const d = new Date(base);
-    d.setDate(d.getDate() + i);
-    out.push(localYmd(d));
-  }
-  return out;
-}
+export { iqamahAlertId, daruriEndId, parseDaruriEndId, parseDaruriStartId } from './prayerNotificationIds';
 
-/**
- * The id of an end-of-window notification, carrying the prayers it covers.
- *
- * The keys are IN THE ID on purpose. Ẓuhr and ʿAṣr expire together at
- * Maghrib and are therefore one notification, so when only one of them is
- * logged the right move is not to cancel it but to redraw it naming the
- * other — and the code that does that runs from a journal write, in a
- * background handler that has no prayer times and no schedule in front of
- * it. Everything it needs is the instant and the keys, and both are here.
- */
-/** An iqamah alert's id: under the prayer prefix, so the keep/cancel diff manages it with the rest. */
-export function iqamahAlertId(ms: number, name: string): string {
-  return `${PRAYER_NOTIFICATION_ID_PREFIX}iqamah-${ms}-${name}`;
-}
 /** How long an iqamah alert stays in the shade after the iqamah, minutes. */
 const IQAMAH_ALERT_STAYS_MIN = 10;
-
-export function daruriEndId(ms: number, keys: readonly DaruriKey[]): string {
-  return `${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-${ms}-${keys.join('+')}`;
-}
-
-/** Read an end-of-window id back. Null for anything else. */
-export function parseDaruriEndId(
-  id: string,
-): { ms: number; keys: DaruriKey[] } | null {
-  const m = new RegExp(
-    `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-(\\d+)-(.+)$`,
-  ).exec(id);
-  if (!m) return null;
-  const keys = (m[2] ?? '')
-    .split('+')
-    .filter((k): k is DaruriKey =>
-      (DARURI_KEYS as readonly string[]).includes(k),
-    );
-  return keys.length ? { ms: Number(m[1]), keys } : null;
-}
-
-/** Read a boundary (start) alert id back. Null for anything else. */
-export function parseDaruriStartId(
-  id: string,
-): { ms: number; key: DaruriKey } | null {
-  const m = new RegExp(
-    `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-(\\d+)-(\\w+)$`,
-  ).exec(id);
-  if (!m) return null;
-  const key = m[2] ?? '';
-  return (DARURI_KEYS as readonly string[]).includes(key)
-    ? { ms: Number(m[1]), key: key as DaruriKey }
-    : null;
-}
 
 /** Where the week cannot say when a second time ends: how long past the
  *  boundary a silent first-time alert stays. */
@@ -226,11 +156,6 @@ async function clearStaleDisplayedPrayerNotifications(
   }
 }
 
-/** Prefix used for all prayer-time and pre-prayer trigger notification IDs.
- *  Used to identify "ours" vs other notifications (e.g. the adhan preview)
- *  in the diff-based cancellation pass.
- */
-const PRAYER_NOTIFICATION_ID_PREFIX = 'pt-';
 /** The brand green (APP_ACCENT_SWATCHES.green), for a caller with no palette to hand. */
 const DEFAULT_NOTIFICATION_ACCENT =
   APP_ACCENT_SWATCHES.find(s => s.id === 'green')?.light ??
@@ -238,116 +163,6 @@ const DEFAULT_NOTIFICATION_ACCENT =
 
 const PREVIEW_NOTIFICATION_ID = 'adhan_preview';
 let _previewCancelTimeout: ReturnType<typeof setTimeout> | null = null;
-
-async function ensureChannel(
-  selectedSound: NotificationSoundId,
-  alarmStream = false,
-) {
-  // BEFORE the Android-only part, because iOS needs this too: what it
-  // registers is the converted clip's filename, which is how the notification
-  // addresses the user's recording there.
-  if (selectedSound === 'custom') {
-    const imported = await syncCustomAdhan();
-    if (imported) {
-      const channelId = await ensureCustomAdhanChannel(
-        `Prayer times (${imported.name})`,
-      );
-      registerCustomAdhan({ ...imported, channelId: channelId ?? undefined });
-    }
-  }
-  if (Platform.OS !== 'android') {
-    return;
-  }
-  const selected = getNotificationSoundOption(selectedSound);
-  const defaultOption = getNotificationSoundOption('default');
-  // Only two channels are ever used: the `default` channel (pre-prayer
-  // reminders + Sunrise) and the selected adhan channel (the five daily
-  // prayers). Previously ALL 17 adhan channels were created on every sync,
-  // leaving users with 17 near-identical "Prayer times" entries in Android's
-  // notification settings. We now create only what's needed and delete the
-  // surplus so existing users' settings get cleaned up too. (Channel sound is
-  // immutable after creation, which is why each sound still needs its own
-  // channel rather than mutating one.)
-  //
-  // The user's own recording is handled above and is deliberately absent from
-  // the loop below: its channel is built natively, around a token derived from
-  // the file, because Notifee's channel `sound` only ever resolves a `res/raw`
-  // resource. If its file has gone — a reinstall drops it while the setting
-  // that selects it survives — `resolveSoundTargets` has already fallen back
-  // to the default channel, which is what gets created here.
-  const needed = new Set([
-    defaultOption.androidChannelId,
-    resolveSoundTargets(selectedSound).androidChannelId,
-  ]);
-  for (const option of NOTIFICATION_SOUND_OPTIONS) {
-    // Notifee neither created nor owns the custom channel, and this entry's
-    // ids are placeholders — deleting by them would take out the default
-    // channel. The native module prunes its own stale channels on import.
-    if (option.id === 'custom') continue;
-    if (needed.has(option.androidChannelId)) {
-      await notifee.createChannel({
-        id: option.androidChannelId,
-        name:
-          option.id === selected.id
-            ? `Prayer times (${i18n.t(option.labelKey)})`
-            : 'Prayer times',
-        importance: AndroidImportance.HIGH,
-        vibration: true,
-        // A bundled adhan by its res/raw name, otherwise the phone's own
-        // tone — said outright, because a channel that names no sound is
-        // silent (#134, `systemTone.ts`).
-        sound: option.androidSound ?? SYSTEM_TONE,
-      });
-    } else {
-      // No-op when the channel was never created (e.g. fresh installs).
-      await notifee.deleteChannel(option.androidChannelId).catch(() => {});
-    }
-  }
-
-  // Before #134 the default channel was `prayer-times-default`, created
-  // without a sound and so silent. Everything this sync schedules goes to
-  // its successor; nothing is left pointing at it.
-  await retireSilentChannel(SILENT_CHANNEL_IDS.prayerDefault);
-
-  // ── THE ALARM-STREAM TWIN (issue #9) ────────────────────────────────
-  //
-  // Built natively, because Notifee's `createChannel` cannot express audio
-  // attributes and `USAGE_ALARM` is the entire point: it routes the adhan
-  // to the alarm stream, which the ringer switch does not silence.
-  //
-  // Only ever ONE of these exists — the twin of whatever adhan is
-  // selected. The ordinary channels above are still created either way:
-  // the pre-prayer reminder and Sunrise keep using them, because a
-  // reminder that overrides a silenced phone is not what was asked for.
-  //
-  // Turning the setting off deletes it, so Android's notification settings
-  // do not keep an entry that nothing posts to any more.
-  const selectedTargets = resolveSoundTargets(selectedSound);
-  const alarmId = alarmChannelId(selectedTargets.androidChannelId);
-  if (alarmStream) {
-    const option = getNotificationSoundOption(selectedSound);
-    // The imported recording only while it is there: with its file gone the
-    // channel above has fallen back to the default one, and so does this.
-    const imported = selectedSound === 'custom' && isCustomAdhanReady();
-    const made = await ensureAlarmAdhanChannel(
-      alarmId,
-      `Prayer times (${i18n.t(option.labelKey)}) — alarm`,
-      // null means "the imported recording", which the native side reads
-      // from disk. Bundled adhans name their res/raw resource. The system's
-      // own tone ("Default notification") has neither: it was handed over
-      // as null, the native side found no recording and made no channel,
-      // and every prayer set to Adhan was posted to a channel that did not
-      // exist — no sound, no card (#129).
-      imported ? null : option.androidSound ?? SYSTEM_DEFAULT_ALARM_SOUND,
-    );
-    // Said either way: a twin that could not be made is not addressed
-    // (notificationSounds.ts, `registerAlarmTwin`).
-    registerAlarmTwin(made);
-  } else {
-    await deleteAdhanChannel(alarmId);
-    registerAlarmTwin(undefined);
-  }
-}
 
 function iosNotificationsAllowed(status: AuthorizationStatus): boolean {
   return (
@@ -496,64 +311,6 @@ export type SyncPrayerNotificationsResult =
  * fixed 2026-08-07.
  */
 export { JOURNAL_LOG_ACTION_ID };
-
-/**
- * A prayer has just been recorded — take its boundaries off the schedule.
- *
- * The counterpart to `syncEndOfDayReminderForDay`, and it exists for the
- * same reason: the schedule was written before the journal knew anything,
- * and by the time a boundary fires the person may have answered the
- * question it is about. An alert saying ʿAṣr's preferred time has closed,
- * or that ʿAṣr is now qaḍāʾ, sent to someone who prayed ʿAṣr at 16:35 and
- * logged it, is the app contradicting its own records.
- *
- * Runs off the PENDING IDS rather than off the times, because this is
- * called from a journal write — including the one inside a notification
- * action handler, where there is no screen, no week of prayer times and
- * no settings in front of us. Everything needed is in the ids.
- *
- * The end-of-window notification is shared: Ẓuhr and ʿAṣr expire together
- * at Maghrib. Logging one of them must not cancel the other's warning, so
- * a partially-answered one is REDRAWN with the remaining prayers rather
- * than dropped — same instant, same trigger, one fewer name.
- */
-/** The second times' silent channel on Android: in the shade, no sound, no vibration. */
-export const DARURI_SILENT_CHANNEL_ID = 'prayer-second-times-silent';
-
-/**
- * HOW A SECOND-TIME NOTIFICATION IS DELIVERED: as the reminders are, or
- * silently (`malikiSecondTimeAlertsSilent`).
- *
- * A boundary is not a prayer, and someone who wants to be told that
- * ʿAṣr's first time is closing may not want five more sounds a day for
- * it. Silent is Android's own notion — a channel of LOW importance, which
- * the shade files under "Silent": no sound, no vibration, no heads-up —
- * and iOS's nearest: a passive notification with no sound, which is
- * added to the list without lighting the screen.
- *
- * The channel is made here, when something is about to be scheduled on
- * it, and named for what it carries so it can be found in Android's
- * settings.
- */
-async function daruriDelivery(
-  silent: boolean,
-  normal: { iosSound: string | undefined; androidChannelId: string },
-): Promise<{ ios: { sound?: string; interruptionLevel?: 'passive' }; androidChannelId: string }> {
-  if (!silent) return { ios: { sound: normal.iosSound }, androidChannelId: normal.androidChannelId };
-  if (Platform.OS === 'android') {
-    await notifee
-      .createChannel({
-        id: DARURI_SILENT_CHANNEL_ID,
-        name: i18n.t('settings.malikiSilentChannel', { defaultValue: 'Second times (silent)' }),
-        importance: AndroidImportance.LOW,
-        vibration: false,
-        // Silent on purpose, and said so (#134, `systemTone.ts`).
-        sound: undefined,
-      })
-      .catch(() => {});
-  }
-  return { ios: { interruptionLevel: 'passive' }, androidChannelId: DARURI_SILENT_CHANNEL_ID };
-}
 
 export async function dropDaruriAlertsForLogged(
   date: string,

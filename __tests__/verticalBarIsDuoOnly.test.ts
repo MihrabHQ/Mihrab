@@ -91,7 +91,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
       'src/quran/MushafPhoneReader.tsx',
       'src/quran/MushafReader.tsx',
       'src/quran/mushaf/AyahActionSheet.tsx',
-      'src/quran/mushafReaderCore.tsx',
+      'src/quran/mushafReaderBars.tsx',
       'src/responsive/ResponsiveModal.tsx',
       'src/responsive/sheetSides.ts',
       'src/screens/HomeScreen.tsx',
@@ -125,12 +125,12 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
     // The other Modal hosts carry the bar's padding on their dimmed root.
     expect(read('src/responsive/ResponsiveModal.tsx')).toContain('barPad,');
     expect(read('src/components/ResetScopePicker.tsx')).toContain('barPad]}');
-    expect(read('src/quran/mushafReaderCore.tsx')).toContain('barPad,');
+    expect([read('src/quran/mushafReaderCore.tsx'), read('src/quran/mushafReaderBars.tsx')].join('\n')).toContain('barPad,');
   });
 
   it('keeps the Today notices clear of the bar', () => {
     // The clocks-changed notice ran under the bar, its Dismiss with it.
-    const home = read('src/screens/HomeScreen.tsx');
+    const home = [read('src/screens/HomeScreen.tsx'), read('src/screens/home/homeScreenStyles.ts')].join('\n');
     const notices = home.slice(home.indexOf('permissionBannersShown({'), home.indexOf('<PermissionBanners'));
     expect(notices).toContain('vbarPad]');
   });
@@ -140,7 +140,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
     // which draws its own column. The verse-by-verse cards ran on under the
     // bar and its clock, and the "Download the mushaf" page's lines under
     // the column's buttons (seen on the Duo simulator, 2026-11-24).
-    const reader = read('src/screens/quran/TranslationSurahScreen.tsx');
+    const reader = [read('src/screens/quran/TranslationSurahScreen.tsx'), read('src/screens/quran/translationSurahParts.tsx')].join('\n');
     expect(reader).toContain('const columnPad = useVerticalBarInsets();');
     expect(reader).toMatch(/NO_TEXT_SELECTION, columnPad\]/);
     const gate = read('src/quran/MushafReader.tsx');
