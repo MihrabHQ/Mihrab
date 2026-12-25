@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is inspired 
 ## [Unreleased]
 
 ### Added
+- **Android: the play button on your headphones carries on with the recitation when Mihrab is closed**, where Mihrab was the last to play.
 - **The whole month under Today: Mac, Windows, Linux, the browser and tablets.** Scroll down on Today and the month's times are there, with the arrows to another month and the same "Refresh stored data" as the month's own page, which the calendar button still opens. A phone's Today still ends where its screen does.
 - **⌘, opens Settings on the Mac and on an iPad with a keyboard**, from any page; on the Mac it is also in the menu bar, Mihrab › Settings…. Ctrl + , does the same on Windows and Linux.
 - **Mac, Windows, Linux and the browser: a new Today, laid out for the window it is in.** The sky runs the width of the page with the countdown in it, and the day's times are under it with the cards beside them: the Quran, the ayah of the day (new on Today, with its translation), the hadith of the day, the Log with what is recorded today and the practice graph, and Ramadan's in its season. A wide window has two columns of cards, a middling one has one, a narrow one sets them below the times, and a low one puts the sky beside the times so that they stay in view. Before, any window under 1180 points had the phone's column between two bare sides and none of those cards, and a wider one had a half-empty second column. An iPad on its side has the same page. The phone's Today is as it was.

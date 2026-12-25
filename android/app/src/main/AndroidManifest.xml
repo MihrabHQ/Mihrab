@@ -849,6 +849,16 @@
           <action android:name="android.media.browse.MediaBrowserService" />
         </intent-filter>
       </service>
+      <!-- A headset's play button with the app closed: the last listen, taken
+           up again (player/MediaButtonReceiver). Exported, as the system
+           is what sends it. -->
+      <receiver
+        android:name=".player.MediaButtonReceiver"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.MEDIA_BUTTON" />
+        </intent-filter>
+      </receiver>
       <meta-data
         android:name="com.google.android.gms.car.application"
         android:resource="@xml/automotive_app_desc" />
