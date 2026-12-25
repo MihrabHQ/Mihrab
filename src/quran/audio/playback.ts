@@ -38,6 +38,8 @@ import {
   surahAudioUrl,
   type Reciter,
 } from './reciters';
+import { reciterName } from './reciterName';
+import { surahName } from '../surahName';
 import { ayahClip, surahFileSeconds } from './surahRecitation';
 import { recordedAyahs } from './recordedAyahs';
 import {
@@ -850,11 +852,11 @@ async function buildTracks(
        * like it is answering and is not.
        */
       title: meta
-        ? `${meta.romanized} · ${r.ayah} / ${ayahsIn(r.surah, riwayah)}`
+        ? `${surahName(meta)} · ${r.ayah} / ${ayahsIn(r.surah, riwayah)}`
         : `${r.surah}:${r.ayah}`,
-      artist: reciter.name,
+      artist: reciterName(reciter),
       // The surah on its own, for the surfaces that show an album line.
-      album: meta?.romanized ?? undefined,
+      album: meta ? surahName(meta) : undefined,
       artwork: ARTWORK,
     };
     tracks.push(ayahTrack);
@@ -1001,10 +1003,10 @@ async function buildClipTracks(
       // The file is the surah: a place in it is the place in the surah.
       ...(surahLength != null ? { surahOffset: 0, surahSeconds: surahLength } : {}),
       title: meta
-        ? `${meta.romanized} · ${r.ayah} / ${ayahsIn(r.surah, reader)}`
+        ? `${surahName(meta)} · ${r.ayah} / ${ayahsIn(r.surah, reader)}`
         : `${r.surah}:${r.ayah}`,
-      artist: reciter.name,
-      album: meta?.romanized ?? undefined,
+      artist: reciterName(reciter),
+      album: meta ? surahName(meta) : undefined,
       artwork: ARTWORK,
     };
     tracks.push(track);

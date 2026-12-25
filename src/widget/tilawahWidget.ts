@@ -40,6 +40,7 @@ import { ayahCountForRiwayah } from '../quran/pages';
 import { resolveRiwayah } from '../quran/riwayat';
 import { getQuranState, subscribeQuranState } from '../quran/quranState';
 import { findReciter } from '../quran/audio/reciters';
+import { reciterName } from '../quran/audio/reciterName';
 import {
   getPlaybackStatus,
   isListening,
@@ -106,7 +107,7 @@ export function tilawahWidgetState(): TilawahWidgetState {
     ayah,
     ayahCount,
     title: surahName(meta, i18n.language),
-    reciter: reciter.name,
+    reciter: reciterName(reciter),
     position: t('quran.tilawahAyahOf', 'Ayah {{done}} of {{total}}', {
       done: ayah,
       total: ayahCount,

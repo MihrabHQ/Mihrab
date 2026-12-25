@@ -30,6 +30,7 @@ import { resolveRiwayah, type RiwayahId } from '../quran/riwayat';
 import { juzStarts } from '../quran/juzCheck';
 import { getQuranState, subscribeQuranState } from '../quran/quranState';
 import { findReciter, sortedReciters } from '../quran/audio/reciters';
+import { reciterName } from '../quran/audio/reciterName';
 import { downloadedReciters } from '../quran/audio/audioStore';
 import { listenSuggestions } from '../quran/audio/listenSuggestions';
 import {
@@ -42,6 +43,8 @@ import { todaysMaghrib } from '../hijri/islamicDay';
 import { getPrayerWidgetModule } from '../native/PrayerWidget';
 import { MihrabCarPlay, carPlayAvailable } from '../native/MihrabCarPlay';
 import { quiet } from '../utils/quiet';
+import { loadSettings } from '../settings/storage';
+import { applyReaderLanguage } from '../i18n/readerLanguage';
 import {
   type AyahAt,
   CAR_ID_HIFZ_TODAY,
@@ -164,7 +167,7 @@ export function carTree(
   const prayers = showNextPrayer ? carNextPrayerRows(now) : null;
   if (prayers) listen.push(prayers.row);
   // The Carry on row is the live document's; this is its place in the list.
-  listen.push({ id: CAR_ID_RESUME, k: 'play', t: nameOf(1), s: chosen.name });
+  listen.push({ id: CAR_ID_RESUME, k: 'play', t: nameOf(1), s: reciterName(chosen) });
   const forNow = t('hifz.suggested', 'Suggested');
   for (const s of listenSuggestions(now, todaysMaghrib())) {
     listen.push({
@@ -175,7 +178,7 @@ export function carTree(
       g: forNow,
     });
   }
-  listen.push({ id: CAR_ID_SHUFFLE, k: 'play', t: t('quran.tilawahShuffle', 'Shuffle surahs'), s: chosen.name });
+  listen.push({ id: CAR_ID_SHUFFLE, k: 'play', t: t('quran.tilawahShuffle', 'Shuffle surahs'), s: reciterName(chosen) });
   // Filled in below, once the rows it names exist.
   const recentAt = listen.length;
 
@@ -227,7 +230,7 @@ export function carTree(
         id: CAR_ID_HIFZ_TODAY,
         k: 'play',
         t: t('car.hifzAll', "All of today's revision"),
-        s: chosen.name,
+        s: reciterName(chosen),
         g: t('hifz.today', 'Revise today'),
       });
     }
@@ -242,7 +245,7 @@ export function carTree(
         id: carHifzId({ surah: span.surah, ayah: span.from }, { surah: span.endSurah, ayah: span.to }),
         k: 'play',
         t: title,
-        s: chosen.name,
+        s: reciterName(chosen),
         g: t('hifz.today', 'Revise today'),
       });
     }
@@ -270,7 +273,7 @@ export function carTree(
     .map(({ r }) => ({
       id: carReciterId(r.id),
       k: 'play' as const,
-      t: arabic && r.arabicName ? r.arabicName : r.name,
+      t: reciterName(r),
       ...(r.id === chosen.id ? { s: t('car.reciterChosen', 'Playing now') } : {}),
       ...(downloaded.has(r.id) ? { d: 1 as const } : {}),
     }));
@@ -326,7 +329,7 @@ export function carLive(): CarLive {
   const riwayah = resolveRiwayah(prefs.riwayah);
   const place = getListenProgress();
   if (!place) {
-    return { v: 2, resume: { t: nameOf(1), s: findReciter(prefs.reciterId).name }, at: null };
+    return { v: 2, resume: { t: nameOf(1), s: reciterName(findReciter(prefs.reciterId)) }, at: null };
   }
   const total = ayahCountForRiwayah(place.riwayah ?? riwayah, place.surah);
   return {
@@ -336,7 +339,7 @@ export function carLive(): CarLive {
       s: `${nameOf(place.surah)} · ${t('quran.tilawahAyahOf', 'Ayah {{done}} of {{total}}', {
         done: place.ayah,
         total,
-      })} · ${findReciter(place.reciterId || prefs.reciterId).name}`,
+      })} · ${reciterName(findReciter(place.reciterId || prefs.reciterId))}`,
     },
     at: { id: carSurahId(place.surah), p: total > 0 ? Math.min(1, Math.max(0, (place.ayah - 1) / total)) : 0 },
   };
@@ -396,7 +399,7 @@ export async function publishCarCatalogue(): Promise<void> {
 // A microtask, not a timer: with no activity in front React Native holds
 // timers, and this runs in headless tasks too (tilawahWidget.ts has the story).
 function schedule(): void {
-  if (queued) return;
+  if (queued || !languageKnown) return;
   queued = true;
   void Promise.resolve().then(() => {
     queued = false;
@@ -405,6 +408,23 @@ function schedule(): void {
 }
 
 let started = false;
+/**
+ * Nothing is written before the reader's language is known. A process started
+ * for the car has no screen to set it, and wrote the lists in English over the
+ * reader's own (seen in CarPlay, the app in Arabic: English rows under Arabic tabs).
+ */
+let languageKnown = false;
+
+async function readReader(): Promise<void> {
+  try {
+    const settings = await loadSettings();
+    await applyReaderLanguage(settings);
+    showNextPrayer = settings.carShowNextPrayer === true;
+  } catch (quietError) {
+    quiet('car/carCatalogue', quietError);
+  }
+  languageKnown = true;
+}
 
 /** Keep the catalogue in step for as long as this JavaScript runs. Once, from index.js. */
 export function startCarCatalogueSync(): void {
@@ -415,5 +435,5 @@ export function startCarCatalogueSync(): void {
   subscribeCarRecents(schedule);
   void loadCarRecents();
   i18n.on('languageChanged', schedule);
-  void loadListenProgress().then(schedule, schedule);
+  void Promise.allSettled([loadListenProgress(), readReader()]).then(schedule);
 }
