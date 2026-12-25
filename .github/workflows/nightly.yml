@@ -144,5 +144,6 @@ jobs:
           name: phone-flows
           path: |
             /tmp/flows
+            ~/.maestro/tests
             /tmp/emulator.log
           retention-days: 7

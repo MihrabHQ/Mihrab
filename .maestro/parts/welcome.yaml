@@ -14,6 +14,11 @@ appId: com.prayer_times
     id: location-longitude
 - inputText: "18.0686"
 - hideKeyboard
+# In a longer language, or on a lower screen, it is below the edge.
+- scrollUntilVisible:
+    element:
+      id: location-apply
+    centerElement: true
 - tapOn:
     id: location-apply
 - extendedWaitUntil:
