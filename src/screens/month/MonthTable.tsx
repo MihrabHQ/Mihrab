@@ -154,7 +154,11 @@ function MonthRowImpl({
   const d = item.date;
   const isToday = isCurrentMonth && d.getDate() === todayDay;
   const isFriday = d.getDay() === 5;
-  const dayLabel = `${shortWeekdays(i18n.language)[d.getDay()]} ${d.getDate()}`;
+  const weekday = shortWeekdays(i18n.language)[d.getDay()] ?? '';
+  const dayInk = {
+    color: isToday ? palette.accent : isFriday ? palette.text : palette.muted,
+    fontWeight: isFriday || isToday ? ('500' as const) : ('400' as const),
+  };
 
   return (
     <View
@@ -171,23 +175,20 @@ function MonthRowImpl({
           style={[styles.todayBar, { backgroundColor: palette.accent }]}
         />
       )}
-      <Text
-        numberOfLines={1}
-        {...oneLine}
-        style={[
-          styles.cellDay,
-          large && styles.largeDay,
-          {
-            color: isToday
-              ? palette.accent
-              : isFriday
-                ? palette.text
-                : palette.muted,
-            fontWeight: isFriday || isToday ? '500' : '400',
-          },
-        ]}>
-        {dayLabel}
-      </Text>
+      {/* Two texts: beside nine columns a long day name (جمعرات) does not fit,
+          and the name is set smaller, and it is the name that gives way, never the
+          number. */}
+      <View style={styles.dayCell} accessible accessibilityLabel={`${weekday} ${d.getDate()}`}>
+        <Text
+          numberOfLines={1}
+          {...oneLine}
+          style={[styles.dayText, styles.dayName, !large && weekday.length > 3 && { fontSize: weekday.length > 5 ? 9 : 10 }, large && styles.largeDay, dayInk]}>
+          {weekday}
+        </Text>
+        <Text numberOfLines={1} {...oneLine} style={[styles.dayText, large && styles.largeDay, dayInk]}>
+          {d.getDate()}
+        </Text>
+      </View>
       {columns.map((key: DisplayPrayerKey) => {
         const raw = item.timings[key];
         const timeStr = raw ? clock(raw) : '—';
@@ -303,6 +304,9 @@ const styles = StyleSheet.create({
     flex: COL_DAY,
     paddingStart: SPACING.xs,
   },
+  dayCell: { flex: COL_DAY, flexDirection: 'row', gap: SPACING.xs, paddingStart: SPACING.xs, overflow: 'hidden' },
+  dayText: { ...typeStyle('footnote') },
+  dayName: { flexShrink: 1 },
   cellTime: {
     ...typeStyle('caption'),
     flex: COL_TIME,

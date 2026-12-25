@@ -14,7 +14,9 @@ const Row = () => <MonthRow item={FRIDAY} palette={useAppPalette().palette} isCu
 
 it.each([['en', 'Fr 25'], ['ar', 'جمعة 25'], ['sv', 'fre 25'], ['fr', 'ven 25'], ['ru', 'пт 25']])('%s: %s', async (language, says) => {
   await renderApp(<Row />, { settings: { language: language as never } });
-  expect(screen.getByText(says)).toBeTruthy();
+  expect(screen.getByLabelText(says)).toBeTruthy();
+  // The number on its own, so that a long name beside it never costs it.
+  expect(screen.getByText('25')).toBeTruthy();
 });
 
 it('every language has seven different days, short enough for the column', () => {
