@@ -10,6 +10,9 @@ name: Nightly
 #   the type check by TypeScript 5.9 beside 7: ESLint still reads the code
 #     with 5.9, and the two have to agree on it
 #
+#   a stricter check of the types, counted by folder: it only goes down
+#     (scripts/ci/strict.js; a minute of the compiler's)
+#
 # The native builds have a nightly run of their own (native.yml).
 
 on:
@@ -73,3 +76,4 @@ jobs:
       - run: npm ci --no-audit
       - run: npm run typecheck
       - run: node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json
+      - run: node scripts/ci/strict.js

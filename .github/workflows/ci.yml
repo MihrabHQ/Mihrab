@@ -65,6 +65,10 @@ jobs:
       - name: Lint (errors)
         run: npm run lint:errors
 
+      # Two stricter checks, counted by folder: they only go down.
+      - name: Stricter checks
+        run: node scripts/ci/strict.js
+
       # The generators and checks written in Python (pyproject.toml).
       - name: Python
         run: |
