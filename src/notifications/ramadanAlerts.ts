@@ -414,10 +414,10 @@ const ASK_KINDS: Record<string, 9 | 10> = { 'ask-start': 9, 'ask-end': 10, 'ask-
 /** The kind and evening of a question notice, from its id; null for any other. */
 function askOf(id: string | undefined): { kind: string; date: string; month: 9 | 10 } | null {
   if (!id || !id.startsWith(RAMADAN_ALERT_PREFIX)) return null;
-  for (const kind of Object.keys(ASK_KINDS)) {
+  for (const [kind, month] of Object.entries(ASK_KINDS)) {
     const prefix = ramadanAlertId(kind, '');
     if (id.startsWith(prefix) && DATE.test(id.slice(prefix.length))) {
-      return { kind, date: id.slice(prefix.length), month: ASK_KINDS[kind] };
+      return { kind, date: id.slice(prefix.length), month };
     }
   }
   return null;

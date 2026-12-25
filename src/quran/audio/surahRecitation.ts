@@ -90,13 +90,16 @@ const B64_VALUE: number[] = (() => {
   return out;
 })();
 
+/** A byte, or 0 past the end, as the shifts below take a missing one. */
+const at = (bytes: readonly number[], i: number): number => bytes[i] ?? 0;
+
 function bytesOf(b64: string): number[] {
   const clean = b64.replace(/=+$/, '');
   const bytes: number[] = [];
   let bits = 0;
   let value = 0;
   for (let i = 0; i < clean.length; i++) {
-    value = ((value << 6) | B64_VALUE[clean.charCodeAt(i)]) & 0xffffff;
+    value = ((value << 6) | (B64_VALUE[clean.charCodeAt(i)] ?? 0)) & 0xffffff;
     bits += 6;
     if (bits >= 8) {
       bits -= 8;
@@ -111,7 +114,7 @@ function uint24s(b64: string): number[] {
   const bytes = bytesOf(b64);
   const out: number[] = [];
   for (let i = 0; i + 2 < bytes.length; i += 3) {
-    out.push(((bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2]) / 100);
+    out.push(((at(bytes, i) << 16) | (at(bytes, i + 1) << 8) | at(bytes, i + 2)) / 100);
   }
   return out;
 }
@@ -123,7 +126,7 @@ function uint32s(b64: string): number[] {
   for (let i = 0; i + 3 < bytes.length; i += 4) {
     // `>>> 0`: a size over 2 GiB would otherwise read as negative.
     out.push(
-      ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0,
+      ((at(bytes, i) << 24) | (at(bytes, i + 1) << 16) | (at(bytes, i + 2) << 8) | at(bytes, i + 3)) >>> 0,
     );
   }
   return out;
@@ -172,10 +175,10 @@ function tableOf(reciterId: string): Decoded | null {
       const inOrder = bounds.every(
         (b, i) =>
           b.length >= 2 &&
-          b.every((t, k) => k === 0 || t > b[k - 1]) &&
+          b.every((t, k) => k === 0 || t > (b[k - 1] ?? NaN)) &&
           // The last ayah ends inside its file (a little slack for how the
           // length was rounded).
-          b[b.length - 1] <= lengths[i] + 0.5,
+          (b[b.length - 1] ?? NaN) <= (lengths[i] ?? NaN) + 0.5,
       );
       let confirmed: boolean[][] | null = null;
       if (table.v === 3 && typeof table.c === 'string') {
@@ -239,7 +242,9 @@ export function ayahClip(
   const bounds = tableOf(reciterId)?.bounds[surah - 1];
   if (!bounds || ayah < 1 || ayah >= bounds.length) return null;
   const start = ayah === 1 && withOpening ? 0 : bounds[ayah - 1];
-  return { start, end: bounds[ayah] };
+  const end = bounds[ayah];
+  if (start === undefined || end === undefined) return null;
+  return { start, end };
 }
 
 /** Ayahs per surah as this recitation counts them, or null. */
@@ -252,7 +257,7 @@ export function clipAyahCount(reciterId: string, surah: number): number | null {
 export function surahRecitationBytes(reciterId: string): number | null {
   const table = tableOf(reciterId);
   if (!table) return null;
-  return table.excluded.reduce((a, s) => a - table.sizes[s - 1], table.bytes);
+  return table.excluded.reduce((a, s) => a - (table.sizes[s - 1] ?? 0), table.bytes);
 }
 
 /**

@@ -174,7 +174,7 @@ const HEATMAP_SHORT_SCALE = 0.8;
  * think to report it.
  */
 function dateFromKey(key: string): Date {
-  const [y, m, d] = key.split('-').map(Number);
+  const [y = NaN, m, d] = key.split('-').map(Number);
   return new Date(y, (m ?? 1) - 1, d ?? 1, 12, 0, 0, 0);
 }
 
@@ -926,7 +926,7 @@ export function LogScreen() {
           raw
             ? injectNightTimes([
                 applyImsakRule(applyOffsets(raw, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
-              ])[0]
+              ])[0] ?? null
             : null,
         );
       })

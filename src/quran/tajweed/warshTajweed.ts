@@ -105,14 +105,15 @@ export function warshRuns(
     const start = Math.max(0, s.start);
     const end = Math.min(text.length, s.end);
     for (let i = start; i < end; i++) {
-      if (rank(s.rule) > rank(at[i])) at[i] = s.rule;
+      if (rank(s.rule) > rank(at[i] ?? null)) at[i] = s.rule;
     }
   }
   const runs: WarshRun[] = [];
   for (let i = 0; i < text.length; i++) {
     const last = runs[runs.length - 1];
-    if (last && last.rule === at[i]) last.text += text[i];
-    else runs.push({ text: text[i], rule: at[i] });
+    const rule = at[i] ?? null, letter = text.charAt(i);
+    if (last && last.rule === rule) last.text += letter;
+    else runs.push({ text: letter, rule });
   }
   return runs;
 }
@@ -194,12 +195,14 @@ function firstBase(text: string): number | null {
 export function shapedRuns(runs: readonly WarshRun[]): WarshRun[] {
   const out = runs.map(r => ({ ...r }));
   for (let i = 0; i + 1 < out.length; i++) {
-    const before = lastBase(out[i].text);
-    const after = firstBase(out[i + 1].text);
+    const here = out[i], next = out[i + 1];
+    if (!here || !next) continue;
+    const before = lastBase(here.text);
+    const after = firstBase(next.text);
     if (before == null || after == null) continue;
     if (joinsForward(before) && joinsBack(after)) {
-      out[i].text += ZWJ;
-      out[i + 1].text = ZWJ + out[i + 1].text;
+      here.text += ZWJ;
+      next.text = ZWJ + next.text;
     }
   }
   return out;

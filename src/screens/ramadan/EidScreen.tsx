@@ -109,7 +109,7 @@ function EidScreenHostImpl() {
 
   if (!showing) return null;
   const effort = ramadanEffort(store, showing);
-  const [y, m, d] = today.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = today.split('-').map(Number);
   const close = () => setShowing(null);
   const openDuas = () => {
     setShowing(null);

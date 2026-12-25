@@ -50,7 +50,7 @@ export function isPreviousYearsRow(
   longitude: number,
   timeZone: string,
 ): boolean {
-  const [y, m, d] = dateKey.split('-').map(Number);
+  const [y = NaN, m = NaN, d = NaN] = dateKey.split('-').map(Number);
   if (!(y > 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return false;
   const row = [clockMinutes(fajr), clockMinutes(isha)];
   const thisYear = fajrIsha(y, m - 1, d, latitude, longitude, timeZone);
@@ -58,7 +58,7 @@ export function isPreviousYearsRow(
   return row.some(
     (v, i) =>
       Number.isFinite(v) &&
-      circular(v, thisYear[i]) >= ANOTHER_YEAR_MIN &&
-      circular(v, lastYear[i]) <= SAME_AS_LAST_YEAR_MIN,
+      circular(v, thisYear[i] ?? NaN) >= ANOTHER_YEAR_MIN &&
+      circular(v, lastYear[i] ?? NaN) <= SAME_AS_LAST_YEAR_MIN,
   );
 }

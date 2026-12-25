@@ -40,6 +40,7 @@
 import type { RiwayahId } from '../riwayat';
 import { hasSurahTable } from './surahRecitation';
 import { IS_WEB_APP, WEB_APP_RECITER_ID } from '../../config/webApp';
+import { sure } from '../../utils/sure';
 
 export type Reciter = {
   /** Stable id used in settings + file paths. */
@@ -818,9 +819,9 @@ export function playableReciters(): Reciter[] {
 export function findReciter(id: string): Reciter {
   const found = RECITERS.find(r => r.id === id);
   if (found && isPlayable(found)) return found;
-  return (
-    RECITERS.find(r => r.id === DEFAULT_RECITER_ID) ??
-    RECITERS[0]
+  return sure(
+    RECITERS.find(r => r.id === DEFAULT_RECITER_ID) ?? RECITERS[0],
+    'a reciter',
   );
 }
 

@@ -122,7 +122,7 @@ export function useMushafReview(review: PageReview | undefined, surah: number) {
       if (!review || review.practice) return;
       const all = new Map<number, 'knew' | 'missed'>();
       for (const [key, m] of heard) {
-        const [s, a] = key.split(':').map(Number);
+        const [s, a = NaN] = key.split(':').map(Number);
         if (s === surah && a >= review.from && a <= review.to && m !== 'unchecked') all.set(a, m);
       }
       if ((review.rest ?? []).length > 0) {

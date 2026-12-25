@@ -137,10 +137,11 @@ function GarminWatchCardImpl() {
         return;
       }
       const garmin = list.filter(d => d.garmin);
-      if (garmin.length === 1) {
+      const [only] = garmin;
+      if (only && garmin.length === 1) {
         setChoices(null);
-        setDraft(garmin[0].address);
-        apply({ ...watch, address: garmin[0].address });
+        setDraft(only.address);
+        apply({ ...watch, address: only.address });
         return;
       }
       if (list.length === 0) {

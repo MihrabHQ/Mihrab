@@ -9,6 +9,7 @@ import { SUN_GLOW_PEAK } from './skyLight';
 import { HeroTrack, type TrackLabels } from './HeroTrack';
 import type { TrackFrame } from './trackModel';
 import { useConst } from '../../hooks/useConst';
+import { sure } from '../../utils/sure';
 
 /**
  * How wide the halo reaches, as a percentage of the sky, at no light and
@@ -577,17 +578,19 @@ function SkyRunLayersImpl({
   const { frames, progress } = run;
   const K = frames.length;
   const built = useMemo(() => {
-    const es = frames.map((_, i) => (K <= 1 ? 1 : i / (K - 1)));
+    const at = (i: number) => (K <= 1 ? 1 : i / (K - 1));
+    const es = frames.map((_, i) => at(i));
     const yPx = (fraction: number) => (scene.banded && scene.room > 0 ? scene.y(fraction) : fraction * height);
     /** In at its keyframe, held until the next is in, then dropped. */
     const layerOpacity = (i: number, peak: number) => {
       if (K <= 1) return progress.interpolate({ inputRange: [0, 1], outputRange: [peak, peak] });
       if (i === 0) {
-        return progress.interpolate({ inputRange: [0, es[1], es[1] + EPS], outputRange: [peak, peak, 0], extrapolate: 'clamp' });
+        const leaves = at(1);
+        return progress.interpolate({ inputRange: [0, leaves, leaves + EPS], outputRange: [peak, peak, 0], extrapolate: 'clamp' });
       }
-      if (i === K - 1) return progress.interpolate({ inputRange: [es[i - 1], 1], outputRange: [0, peak], extrapolate: 'clamp' });
+      if (i === K - 1) return progress.interpolate({ inputRange: [at(i - 1), 1], outputRange: [0, peak], extrapolate: 'clamp' });
       return progress.interpolate({
-        inputRange: [es[i - 1], es[i], es[i + 1], es[i + 1] + EPS],
+        inputRange: [at(i - 1), at(i), at(i + 1), at(i + 1) + EPS],
         outputRange: [0, peak, peak, 0],
         extrapolate: 'clamp',
       });
@@ -595,7 +598,7 @@ function SkyRunLayersImpl({
     /** A value per keyframe, followed through the run. */
     const through = (values: number[]) =>
       K <= 1
-        ? progress.interpolate({ inputRange: [0, 1], outputRange: [values[0], values[0]] })
+        ? progress.interpolate({ inputRange: [0, 1], outputRange: [values[0] ?? 0, values[0] ?? 0] })
         : progress.interpolate({ inputRange: es, outputRange: values, extrapolate: 'clamp' });
     /** Where a body is at each keyframe — held where it is not there. */
     /** The sun's centre, dp: that much of a radius under the horizon when it is `below` it. */
@@ -632,7 +635,7 @@ function SkyRunLayersImpl({
       };
     };
     const halos = [halo('sun'), halo('moon')].filter(<T,>(h: T | null): h is T => h != null);
-    const starsPeak = frames.reduce((m, f) => (f.stars > m.stars ? f : m), frames[0]);
+    const starsPeak = frames.reduce((m, f) => (f.stars > m.stars ? f : m), sure(frames[0], 'a frame of the sky'));
     const starsOpacity = through(frames.map(f => (scene.cramped ? 0 : f.stars)));
     const moonFrame = frames.find(f => f.body.kind === 'moon');
     const moonOpacity = through(frames.map(f => (f.body.kind === 'moon' && !scene.cramped ? f.body.alpha : 0)));
@@ -919,8 +922,8 @@ function TwinkleImpl({
       Animated.loop(
         Animated.sequence([
           Animated.delay(tw.delay),
-          Animated.timing(values[i], { toValue: 1, duration: tw.period / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-          Animated.timing(values[i], { toValue: 0, duration: tw.period / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(sure(values[i], 'a value for each star'), { toValue: 1, duration: tw.period / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(sure(values[i], 'a value for each star'), { toValue: 0, duration: tw.period / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
         ]),
       ),
     );
@@ -931,7 +934,8 @@ function TwinkleImpl({
   return (
     <>
       {TWINKLERS.map((tw, i) => {
-        const [x, y, r] = STAR_FIELD_DENSE[tw.star];
+        const [x, y, r] = sure(STAR_FIELD_DENSE[tw.star], `star ${tw.star}`);
+        const lit = sure(values[i], 'a value for each star');
         const yPx = scene.banded && scene.room > 0 ? scene.starY(y / 100) : (y / 100) * height;
         const size = (r + 0.8) * 2;
         return (
@@ -945,7 +949,7 @@ function TwinkleImpl({
               height: size,
               borderRadius: size / 2,
               backgroundColor: glow,
-              opacity: Animated.multiply(values[i], 0.75 * stars),
+              opacity: Animated.multiply(lit, 0.75 * stars),
             }}
           />
         );

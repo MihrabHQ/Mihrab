@@ -171,7 +171,7 @@ export function clockParts(
   const normalised = ((hour % 24) + 24) % 24;
   const dayPeriod = normalised < 12 ? names.am : names.pm;
   const isolate =
-    RTL_LANGUAGES.has(locale.split(/[-_]/)[0].toLowerCase()) && LATIN_MARKER.test(dayPeriod);
+    RTL_LANGUAGES.has((locale.split(/[-_]/)[0] ?? locale).toLowerCase()) && LATIN_MARKER.test(dayPeriod);
   return {
     digits: `${hour12Of(normalised)}:${m}`,
     dayPeriod,
@@ -201,8 +201,8 @@ export function formatClock(
 ): string {
   const match = /(\d{1,2}):(\d{2})/.exec(timeStr);
   if (!match) return timeStr;
-  const hour = parseInt(match[1], 10);
-  const minute = parseInt(match[2], 10);
+  const hour = parseInt(match[1] ?? '', 10);
+  const minute = parseInt(match[2] ?? '', 10);
   if (!Number.isFinite(hour) || !Number.isFinite(minute)) return timeStr;
   return joinClockParts(clockParts(hour, minute, hour12, locale));
 }
@@ -237,8 +237,8 @@ export function makeClockFormatter(
     const match = /(\d{1,2}):(\d{2})/.exec(timeStr);
     if (!match) return null;
     return clockParts(
-      parseInt(match[1], 10),
-      parseInt(match[2], 10),
+      parseInt(match[1] ?? '', 10),
+      parseInt(match[2] ?? '', 10),
       hour12,
       locale,
     );

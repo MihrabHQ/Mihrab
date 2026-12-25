@@ -140,17 +140,17 @@ export function CardFitSweep({ route }: Props) {
     if (i < 0) return;
     const measured = new Set(rows.current.map(keyOf));
     let next = i;
-    while (next < all.length && measured.has(keyOf(all[next]))) next++;
+    for (let one = all[next]; one && measured.has(keyOf(one)); one = all[next]) next++;
     if (next !== i) {
       setI(next);
       return;
     }
-    if (i >= all.length) {
+    const c = all[i];
+    if (!c) {
       void save(true).then(() => console.log(`FITSWEEP done ${pass} ${path}`));
       setStatus('done');
       return;
     }
-    const c = all[i];
     let live = true;
     setContent(null);
     (async () => {
@@ -189,7 +189,7 @@ export function CardFitSweep({ route }: Props) {
 
   const onDone = (r: FitResult) => {
     const c = all[i];
-    if (rows.current.some(x => keyOf(x) === keyOf(c))) return;
+    if (!c || rows.current.some(x => keyOf(x) === keyOf(c))) return;
     const pages = content && r.kind !== 'tooLong' ? pagesOf(content, r).length : undefined;
     rows.current.push({
       ...c,
@@ -212,7 +212,7 @@ export function CardFitSweep({ route }: Props) {
       <Text style={{ padding: 12 }}>
         Fit sweep · {pass} · {status}
       </Text>
-      {content && i >= 0 && i < all.length ? <Probe key={i} content={content} format={all[i].format} onDone={onDone} /> : null}
+      {content && all[i] ? <Probe key={i} content={content} format={all[i].format} onDone={onDone} /> : null}
     </ScrollView>
   );
 }

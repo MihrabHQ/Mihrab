@@ -76,7 +76,7 @@ export function hadithCardLanguage(chosen: string | undefined, own: string, onPh
  * nothing offered at all it is the reader's own, and the loaders decide.
  */
 export function cardLanguage(chosen: string | undefined, own: string, offered: readonly string[]): string {
-  const base = own.split(/[-_]/)[0].toLowerCase();
+  const base = (own.split(/[-_]/)[0] ?? own).toLowerCase();
   if (chosen && offered.includes(chosen)) return chosen;
   if (offered.includes(base)) return base;
   if (offered.includes('en')) return 'en';

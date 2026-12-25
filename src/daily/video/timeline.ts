@@ -105,7 +105,7 @@ export function buildTimeline(opts: {
     if (files.length === 0) {
       // The second half of a split: heard in the file the screen before
       // already plays, so it joins that screen.
-      if (screens.length) screens[screens.length - 1].ayat.push(a);
+      screens[screens.length - 1]?.ayat.push(a);
       continue;
     }
     const screen: TimelineScreen = { ayat: [a], files, startMs: screens.length ? t : 0, endMs: 0, fadeInMs: screens.length ? FADE_MS : 0, fadeOutMs: 0 };
@@ -115,8 +115,9 @@ export function buildTimeline(opts: {
       audio.push({ hafsAyah: h, startMs: t, durationMs: d });
       if (riwayah === 'hafs') {
         for (const seg of timings?.[`${surah}:${h}`] ?? []) {
-          if (seg.length < 4 || !(seg[3] > seg[2])) continue;
-          words.push({ screen: screens.length, hafsAyah: h, word: seg[0], startMs: t + seg[2], endMs: t + Math.min(seg[3], d) });
+          const [word, , from = NaN, until = NaN] = seg;
+          if (word === undefined || !(until > from)) continue;
+          words.push({ screen: screens.length, hafsAyah: h, word, startMs: t + from, endMs: t + Math.min(until, d) });
         }
       }
       t += d;
@@ -126,10 +127,10 @@ export function buildTimeline(opts: {
   if (!screens.length) return null;
 
   const durationMs = t + HOLD_MS;
-  for (let i = 0; i < screens.length; i++) {
+  for (const [i, screen] of screens.entries()) {
     const next = screens[i + 1];
-    screens[i].endMs = next ? next.startMs + FADE_MS : durationMs;
-    screens[i].fadeOutMs = next ? FADE_MS : 0;
+    screen.endMs = next ? next.startMs + FADE_MS : durationMs;
+    screen.fadeOutMs = next ? FADE_MS : 0;
   }
   const ayatCount = to - from + 1;
   const over = ayatCount > MAX_AYAT ? 'ayat' : durationMs > MAX_MS ? 'length' : null;
@@ -138,7 +139,7 @@ export function buildTimeline(opts: {
 
 /** The screen showing at `ms` (the incoming one during a cross-fade), or -1. */
 export function screenAt(tl: Timeline, ms: number): number {
-  for (let i = tl.screens.length - 1; i >= 0; i--) if (ms >= tl.screens[i].startMs) return i;
+  for (let i = tl.screens.length - 1; i >= 0; i--) if (ms >= (tl.screens[i]?.startMs ?? Infinity)) return i;
   return -1;
 }
 

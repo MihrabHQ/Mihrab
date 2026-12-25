@@ -174,7 +174,7 @@ describe('a notice is a card over the page, not a row of it (the phone)', () => 
 
   it('over the page: one card at a time, the rest counted, a long note held to two lines until touched', () => {
     // the first only — the others wait behind it and come forward as it is put away
-    expect(banners).toMatch(/if \(floating\) \{\s*const n = notices\[0\];\s*const more = notices\.length - 1;/);
+    expect(banners).toMatch(/if \(floating\) \{\s*const n = front;\s*const more = notices\.length - 1;/);
     expect(banners).toMatch(/\{`\+\$\{more\}`\}/);
     expect(banners).toMatch(/numberOfLines=\{open \? undefined : FLOATING_LINES\}/);
     expect(banners).toMatch(/export const FLOATING_LINES = 2;/);

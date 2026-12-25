@@ -168,7 +168,7 @@ function SpaceProbe({ family, onSpace }: { family: string | null; onSpace: (w: n
 
 async function ensureRiwayah(id: RiwayahId): Promise<string | null> {
   await hydrateRiwayahData();
-  if (riwayahAyahText(id, SURAH, AYAT[0]) && riwayahTextFontFamily(id)) return null;
+  if (riwayahAyahText(id, SURAH, AYAT[0] ?? 1) && riwayahTextFontFamily(id)) return null;
   const def = RIWAYAT.find(r => r.id === id);
   const outcome = await downloadRiwayah(id, { direct: def?.source?.direct }).promise;
   await hydrateRiwayahData();

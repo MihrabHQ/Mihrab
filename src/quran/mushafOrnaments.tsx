@@ -28,6 +28,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { FONTS } from '../theme/typography';
 import { MUSHAF_SURAHS } from './pages';
+import { sure } from '../utils/sure';
 
 /**
  * Eight-point star as a single closed path. `notch` is how deep it is cut:
@@ -85,11 +86,12 @@ function cartouchePath(cx: number, cy: number, flat: number, tip: number, half: 
       .map(p => at(sx, sy, p))
       .join(' ')}`;
   const back = [...curve].reverse();
+  const start = sure(curve[0], 'where the band’s end begins');
   return (
-    `M${at(-1, -1, curve[0])}L${at(1, -1, curve[0])}` +
+    `M${at(-1, -1, start)}L${at(1, -1, start)}` +
     run(1, -1, curve) +
     run(1, 1, back) +
-    `L${at(-1, 1, curve[0])}` +
+    `L${at(-1, 1, start)}` +
     run(-1, 1, curve) +
     run(-1, -1, back) +
     'Z'
@@ -373,7 +375,7 @@ const AMIRI_DESCENT_EM = 0.634;
 const PHRASE_LINE_EM = 3;
 
 /** From the middle of the font's box, which a line centres, to the ink's. */
-function inkLift([bottom, top]: readonly number[]): number {
+function inkLift([bottom = 0, top = 0]: readonly number[]): number {
   return (AMIRI_ASCENT_EM - AMIRI_DESCENT_EM) / 2 - (bottom + top) / 2;
 }
 

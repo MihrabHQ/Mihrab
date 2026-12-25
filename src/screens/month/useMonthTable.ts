@@ -18,6 +18,7 @@ import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
 import { TABLE_COLUMNS } from '../../types/prayer';
 import { injectNightTimes } from '../../utils/nightTimes';
 import { monthRowHeight } from './MonthTable';
+import { sure } from '../../utils/sure';
 
 /** `stamp`: read the month again when this changes (Today passes its own times). */
 export function useMonthTable(stamp?: string) {
@@ -187,13 +188,13 @@ export function useMonthTable(stamp?: string) {
     if (showDaruri && rows.length > 0) {
       times = injectDaruriTimes(
         times,
-        rows[0].date,
+        sure(rows[0], 'a day of the month').date,
         lat,
         lng,
         settings.school === 1 ? 2 : 1,
       );
     }
-    return rows.map((r, i) => ({ ...r, timings: times[i] }));
+    return rows.map((r, i) => ({ ...r, timings: times[i] ?? r.timings }));
   }, [rows, showDaruri, lat, lng, settings.school]);
 
   // Abbreviated column headers from localized prayer names

@@ -86,7 +86,7 @@ function readCell(raw: string | undefined): { star: boolean; min: number } | nul
 /** A parsed year (`parseNamazvaktiXml`) in the mirror's form. */
 export function packYear(year: Pick<NamazvaktiYear, 'days' | 'year' | 'fetchedAt'>): PackedYear {
   const keys = Object.keys(year.days).sort();
-  const s = keys[0];
+  const s = keys[0] ?? '';
   const n = Math.round((Date.parse(`${keys[keys.length - 1]}T00:00:00Z`) - Date.parse(`${s}T00:00:00Z`)) / 86_400_000) + 1;
   const c = PACK_COLUMNS.map(col => {
     let out = '';
@@ -132,11 +132,12 @@ export function unpackYear(p: PackedYear, cityId: number, city = ''): Namazvakti
         min = Number(str.slice(i + 1, i + 5));
         i += 5;
       } else {
-        min = prev + ALPHABET.indexOf(str[i]) - SPAN;
+        min = prev + ALPHABET.indexOf(str[i] ?? '') - SPAN;
         i++;
       }
       prev = min;
-      days[key][col] = `${star ? '*' : ''}${Math.floor(min / 60)}:${pad2(min % 60)}`;
+      const cells = days[key];
+      if (cells) cells[col] = `${star ? '*' : ''}${Math.floor(min / 60)}:${pad2(min % 60)}`;
       day++;
     }
   });

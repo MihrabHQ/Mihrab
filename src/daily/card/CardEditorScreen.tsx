@@ -47,7 +47,7 @@ import { useActiveEdition } from '../../quran/useActiveEdition';
 import { QURAN_TRANSLATIONS } from '../../quran/translations';
 import { useResponsive } from '../../responsive/breakpoints';
 import { BLUR_MAX, CARD_FORMATS, DIM_MAX, type CardFormat } from '../constants';
-import { GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
+import { firstBackground, GENERATED_BACKGROUNDS, type GeneratedBackground } from '../generated';
 import { recommendedCategories, BACKGROUND_CATEGORIES, type BackgroundCategory } from '../pairing';
 import { coerceCardChoices, type CardChoices, type CardStyle, type CardSubject } from '../types';
 import { composeCard, loadCardBase, type CardBase } from './cardContent';
@@ -81,12 +81,13 @@ import { backgroundStore } from '../backgroundStoreDevice';
 import { tierFiles } from '../backgroundStore';
 import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
 import type { TextKey } from '../../i18n/textKey';
+import { sure } from '../../utils/sure';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
 const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
 /** `dailyCard.catNature`: a kind of background's name. */
-const categoryKey = (c: BackgroundCategory) => `dailyCard.cat${(c[0].toUpperCase() + c.slice(1)) as Capitalize<BackgroundCategory>}` as const;
+const categoryKey = (c: BackgroundCategory) => `dailyCard.cat${(c.charAt(0).toUpperCase() + c.slice(1)) as Capitalize<BackgroundCategory>}` as const;
 
 const STYLES: [CardStyle, TextKey][] = [
   ['atmospheric', 'dailyCard.styleAtmospheric'],
@@ -451,7 +452,7 @@ export function CardEditorScreen({ route }: Props) {
   // The picture: the one picked this time, else the remembered one, else
   // the one the editor opens on.
   const [pickedBg, setPickedBg] = useState<string | null>(null);
-  const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? GENERATED_BACKGROUNDS[0].id;
+  const bgId = pickedBg ?? remembered ?? opening?.id ?? inCategory(category)[0]?.id ?? firstBackground().id;
   // The picture the editor opened on leads its row, so the one on the card is
   // in sight. It stays where it is when another is picked: a row that moved
   // under the finger could not be gone through.
@@ -471,7 +472,7 @@ export function CardEditorScreen({ route }: Props) {
     // The remembered picture is a download that is no longer on the phone
     // (or not read yet): the one the editor would have opened on.
     (opening ? photoBackground(opening, fmt, null) : null) ??
-    GENERATED_BACKGROUNDS[0];
+    firstBackground();
   // A photo not on the phone is offered for download (§12.7 step 4), and
   // chosen once it arrives.
   const [offer, setOffer] = useState<PhotoItem | null>(null);
@@ -584,7 +585,7 @@ export function CardEditorScreen({ route }: Props) {
       const video = { reciter: reciter.name, wordTimings: prepared.wordTimings };
       const screens: CardContent[] = [];
       for (const sc of prepared.timeline.screens) {
-        const sub = { kind: 'ayah' as const, surah: subject.surah, from: sc.ayat[0], to: sc.ayat[sc.ayat.length - 1] };
+        const sub = { kind: 'ayah' as const, surah: subject.surah, from: sure(sc.ayat[0], 'a screen’s first ayah'), to: sure(sc.ayat[sc.ayat.length - 1], 'a screen’s last ayah') };
         const b = await loadCardBase(sub, { riwayah: cardRiwayah, translationId: cardEdition, tafsir: tafsirEdition, language: lang });
         if (!b) throw new Error('no text');
         // The unit decides, not each screen: with one āyah's translation
@@ -608,7 +609,7 @@ export function CardEditorScreen({ route }: Props) {
         type: result.type,
         accent,
         highlight: highlightFor(light, choices.style === 'paper' ? undefined : bg.scrim),
-        sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: screens[0].credits }),
+        sharedText: sharedText({ arabic: content.arabic.map(a => a.text).join(' '), translation: content.translation?.text, credits: sure(screens[0], 'a screen of the video').credits }),
         stem: `mihrab-${subject.surah}-${subject.from}${subject.to !== subject.from ? `-${subject.to}` : ''}`,
         action,
       });

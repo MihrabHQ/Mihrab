@@ -79,7 +79,7 @@ export async function furtherAlerts(p: {
   const ends: string[] = repeatsFrom(place.authority) ? [] : [place.corrections.to];
   if (p.ramadan) {
     // Only where the notices fall is asked: the times of the last day do for all of them.
-    const like = Array.from({ length: LOOK_DAYS }, () => p.week[p.week.length - 1]);
+    const like = Array.from({ length: LOOK_DAYS }, () => p.week[p.week.length - 1] ?? {});
     const free = daysBeforeRamadanNotice(p.ramadan, like, addDays(end, 1));
     ends.push(ymdLocal(addDays(end, free)));
   }

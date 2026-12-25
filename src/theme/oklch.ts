@@ -34,7 +34,7 @@ function linearToSrgb(c: number): number {
 function parseHex(hex: string): [number, number, number] | null {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return null;
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
 }
 
@@ -106,7 +106,7 @@ export function oklchToHex({ L, C, h }: Oklch): string {
     rgb = toRgb(lo);
   }
   const to255 = (c: number) => Math.round(linearToSrgb(c) * 255);
-  const [r, g, b] = rgb.map(to255);
+  const [r, g, b] = [to255(rgb[0]), to255(rgb[1]), to255(rgb[2])];
   return (
     '#' +
     r.toString(16).padStart(2, '0') +

@@ -30,6 +30,7 @@ import {
   type CacheEntry,
   type V2Shape,
 } from './prayerCacheEviction';
+import { sure } from '../utils/sure';
 
 export type StoredPrayerData = {
   provider: PrayerDataProviderId;
@@ -319,9 +320,10 @@ function isCurrentSlot(storedKey: string, entry: CacheEntry): boolean {
   }
   const parts = storedKey.split('|');
   // 2.31 and earlier: provider|lat|lng|method|school, no preferences part.
-  if (parts.length < 6) return false;
+  const preferences = parts[5];
+  if (preferences === undefined) return false;
   try {
-    return cacheKeyWith(entry, parts[5]) === storedKey;
+    return cacheKeyWith(entry, preferences) === storedKey;
   } catch (quietError) {
     quiet('prayer/prayerStorage', quietError);
     return false;
@@ -597,12 +599,12 @@ export async function getStoredPrayerData(): Promise<StoredPrayerData | null> {
   const keys = Object.keys(v2.caches);
   if (keys.length === 0) return null;
   const newest = keys.reduce((a, b) => {
-    const ta = Date.parse(v2.caches[a].lastAccessedAt) || 0;
-    const tb = Date.parse(v2.caches[b].lastAccessedAt) || 0;
+    const ta = Date.parse(v2.caches[a]?.lastAccessedAt ?? '') || 0;
+    const tb = Date.parse(v2.caches[b]?.lastAccessedAt ?? '') || 0;
     return ta >= tb ? a : b;
   });
   // Strip lastAccessedAt to keep the public StoredPrayerData shape stable.
-  const { lastAccessedAt: _ts, fallbackDays: _marks, clock: _clock, dayClocks: _dayClocks, ...rest } = v2.caches[newest];
+  const { lastAccessedAt: _ts, fallbackDays: _marks, clock: _clock, dayClocks: _dayClocks, ...rest } = sure(v2.caches[newest], 'the newest place kept');
   return rest;
 }
 
@@ -622,7 +624,7 @@ export async function getCachedPrayerTimes(
   params: Omit<StoredPrayerData, 'months'> & { date: Date },
 ): Promise<TimingsMap | null> {
   const [day] = await getCachedPrayerTimesMany(params, [params.date]);
-  return day;
+  return day ?? null;
 }
 
 /**

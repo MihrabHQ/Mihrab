@@ -68,6 +68,7 @@ import {
 import type { PrayerTimesResult } from './types';
 import { clockFor, placeCivilDay, type PlaceClock } from './locationClock';
 import { placeZoneFor } from './placeZone';
+import { sure } from '../utils/sure';
 
 const PROVIDER = 'namazvakti';
 const TILE_PREFIX = 'namazvakti.tile.v1.';
@@ -808,8 +809,9 @@ export function fitNamazvaktiPoint(
     const x = d - dFirst;
     const k = Math.min(samples.length - 2, Math.max(1, Math.round(x)));
     const u = x - k;
+    const before = sure(samples[k - 1], 'a sun before'), here = sure(samples[k], 'the sun'), after = sure(samples[k + 1], 'a sun after');
     const q = (f: (s: { dec: number; eot: number }) => number) => {
-      const a = f(samples[k - 1]), b = f(samples[k]), c = f(samples[k + 1]);
+      const a = f(before), b = f(here), c = f(after);
       return b + (u * (c - a)) / 2 + (u * u * (c - 2 * b + a)) / 2;
     };
     return { dec: q(s => s.dec), eot: q(s => s.eot) };
@@ -825,7 +827,7 @@ export function fitNamazvaktiPoint(
     { col: NV_COL.isha, s: 1, add: 0, up: true, night: true, ev: e => e.isha17() },
   ];
   const published = keys.map(k => {
-    const row = year.days[k];
+    const row = year.days[k] ?? [];
     return COLS.map(c => {
       const m = /^(\*?)(\d{1,2}):(\d{2})$/.exec((row[c.col] ?? '').trim());
       // Held night times (`*`) are not the day's own.
@@ -838,12 +840,15 @@ export function fitNamazvaktiPoint(
   COLS.forEach((c, j) => {
     let from = -1;
     keys.forEach((k, i) => {
-      if (Number.isFinite(published[i][j])) from = i;
-      else if (from >= 0 && c.night && (year.days[k][c.col] ?? '').trim().startsWith('*')) weight[from][j]++;
+      if (Number.isFinite(published[i]?.[j])) from = i;
+      else {
+        const row = weight[from];
+        if (row && c.night && (year.days[k]?.[c.col] ?? '').trim().startsWith('*')) row[j] = (row[j] ?? 0) + 1;
+      }
     });
   });
   const days = keys.map(k => {
-    const [y, mo, d] = k.split('-').map(Number);
+    const [y = NaN, mo = NaN, d] = k.split('-').map(Number);
     return new Date(y, mo - 1, d);
   });
   const sign = (v: number) => (v < 0 ? -1 : 1);
@@ -858,13 +863,13 @@ export function fitNamazvaktiPoint(
     days.forEach((day, i) => {
       const e = sunEvents(lat, city.lon, day, sun);
       COLS.forEach((c, j) => {
-        const o = published[i][j];
+        const o = published[i]?.[j] ?? NaN;
         const x = c.ev(e);
         if (!Number.isFinite(o) || !Number.isFinite(x)) return;
         // Published minute o: rounded up, o − 1 < x + add + s·T + a + zone ≤ o.
         let r = o - (x + c.add + c.s * T0) - (c.up ? 1 : 0);
         r -= 15 * Math.round(r / 15);
-        out.push({ lo: r, s: c.s, w: weight[i][j] });
+        out.push({ lo: r, s: c.s, w: weight[i]?.[j] ?? 0 });
       });
     });
     return out;
@@ -877,12 +882,12 @@ export function fitNamazvaktiPoint(
       const i0 = Math.max(0, Math.ceil((lo + SPAN) / STEP - 1e-9));
       const i1 = Math.min(NB, Math.ceil((lo + 1 + SPAN) / STEP - 1e-9));
       if (i0 >= i1) continue;
-      hist[i0] += b.w;
-      hist[i1] -= b.w;
+      hist[i0] = (hist[i0] ?? 0) + b.w;
+      hist[i1] = (hist[i1] ?? 0) - b.w;
     }
     let run = 0, best = -1, bi = 0, bj = 0;
     for (let i = 0; i < NB; i++) {
-      run += hist[i];
+      run += hist[i] ?? 0;
       if (run > best) { best = run; bi = bj = i; } else if (run === best && bj === i - 1) bj = i;
     }
     return [best, ((bi + bj) / 2) * STEP - SPAN];

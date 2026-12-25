@@ -205,10 +205,10 @@ function QuranSurahScreenPage() {
     const here = [first];
     for (const p of run.slice(1)) {
       const last = here[here.length - 1];
-      if (p.start !== last.end + 1 || portionSpan(p).surah !== surahNumber) break;
+      if (p.start !== (last?.end ?? NaN) + 1 || portionSpan(p).surah !== surahNumber) break;
       here.push(p);
     }
-    const lastSpan = portionSpan(here[here.length - 1]);
+    const lastSpan = portionSpan(here[here.length - 1] ?? first);
     return {
       id: first.id,
       ids: here.map(p => p.id),

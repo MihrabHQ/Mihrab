@@ -79,12 +79,12 @@ export function scrubTier(distance: number, current: number): number {
   // Deeper?
   while (
     tier + 1 < SCRUB_TIERS.length &&
-    d >= SCRUB_TIERS[tier + 1].from + TIER_HYSTERESIS
+    d >= (SCRUB_TIERS[tier + 1]?.from ?? Infinity) + TIER_HYSTERESIS
   ) {
     tier += 1;
   }
   // Shallower?
-  while (tier > 0 && d < SCRUB_TIERS[tier].from - TIER_HYSTERESIS) {
+  while (tier > 0 && d < (SCRUB_TIERS[tier]?.from ?? 0) - TIER_HYSTERESIS) {
     tier -= 1;
   }
   return tier;
@@ -139,7 +139,7 @@ export function createRailDrag(input: {
       const step = dx - lastDx;
       lastDx = dx;
       // Right-to-left: moving right goes BACK towards page 1.
-      pos = clamp(pos - step * pagesPerDp * SCRUB_TIERS[tier].rate);
+      pos = clamp(pos - step * pagesPerDp * (SCRUB_TIERS[tier]?.rate ?? 1));
       return { page: page(), tier };
     },
     page,

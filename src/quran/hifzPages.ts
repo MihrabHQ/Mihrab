@@ -41,15 +41,15 @@ function pageSlot(index: number): number {
   let hi = PAGE_STARTS.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (PAGE_STARTS[mid] <= index) lo = mid;
+    if ((PAGE_STARTS[mid] ?? Infinity) <= index) lo = mid;
     else hi = mid - 1;
   }
   return lo;
 }
 
 function pageBounds(slot: number): { first: number; last: number } {
-  const first = PAGE_STARTS[slot];
-  const last = slot + 1 < PAGE_STARTS.length ? PAGE_STARTS[slot + 1] - 1 : TOTAL_AYAHS;
+  const first = PAGE_STARTS[slot] ?? 1;
+  const last = (PAGE_STARTS[slot + 1] ?? TOTAL_AYAHS + 1) - 1;
   return { first, last };
 }
 
@@ -92,7 +92,9 @@ const CELL_STARTS: number[] = (() => {
       const next = cells[k + 1];
       const into = prev && (!next || prev.w >= next.w) ? k - 1 : k + 1;
       const a = Math.min(k, into);
-      cells.splice(a, 2, { start: cells[a].start, end: cells[a + 1].end, w: cells[a].w + cells[a + 1].w });
+      const one = cells[a], two = cells[a + 1];
+      if (!one || !two) break;
+      cells.splice(a, 2, { start: one.start, end: two.end, w: one.w + two.w });
     }
     for (const c of cells) starts.push(c.start);
   }
@@ -105,7 +107,7 @@ export function hifzCellOf(index: number): number {
   let hi = CELL_STARTS.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (CELL_STARTS[mid] <= index) lo = mid;
+    if ((CELL_STARTS[mid] ?? Infinity) <= index) lo = mid;
     else hi = mid - 1;
   }
   return lo;
@@ -114,7 +116,7 @@ export function hifzCellOf(index: number): number {
 /** The last index of the cell holding `index`. */
 function cellEnd(index: number): number {
   const slot = hifzCellOf(index);
-  return slot + 1 < CELL_STARTS.length ? CELL_STARTS[slot + 1] - 1 : TOTAL_AYAHS;
+  return (CELL_STARTS[slot + 1] ?? TOTAL_AYAHS + 1) - 1;
 }
 
 /** Whether two indices belong to one portion's worth: one cell of the grid. */

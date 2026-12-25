@@ -29,7 +29,7 @@ let built: { fahrenheit: Poly[]; others: Poly[] } | null = null;
 
 function polys(source: number[][][], scale: number): Poly[] {
   return source.map(rings => ({
-    outer: ring(rings[0], scale),
+    outer: ring(rings[0] ?? [], scale),
     holes: rings.slice(1).map(r => ring(r, scale)),
   }));
 }

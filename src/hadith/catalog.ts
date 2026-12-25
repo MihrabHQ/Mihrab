@@ -130,7 +130,7 @@ export function hadithLangIsRtl(code: string | null | undefined): boolean {
 /** A language as a pack language, and English beside it when it is neither English nor Arabic. */
 export function packLangs(appLang: string): string[] {
   // "sv-SE" is Swedish; "prs" and "kmr" are codes of their own.
-  const base = appLang.split(/[-_]/)[0].toLowerCase();
+  const base = (appLang.split(/[-_]/)[0] ?? appLang).toLowerCase();
   const lang = languageByCode.has(base) ? base : 'en';
   return lang === 'en' || lang === 'ar' ? [lang] : [lang, 'en'];
 }
@@ -492,7 +492,7 @@ export class CategoryTree {
   path(id: string): string[] {
     const out = [id];
     for (let i = 0; i < 10; i++) {
-      const parent = this.byId.get(out[out.length - 1])?.[1];
+      const parent = this.byId.get(out[out.length - 1] ?? id)?.[1];
       if (!parent || out.includes(parent)) break;
       out.push(parent);
     }

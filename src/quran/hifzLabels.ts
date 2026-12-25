@@ -53,7 +53,8 @@ export function hifzPortionName(p: HifzPortion, t: TFunction, language: string):
  * "Al-Ikhlas – An-Nas" (whole surahs), "Juz' 30" when it is exactly one.
  */
 export function hifzRunName(run: HifzRun, t: TFunction, language: string): string {
-  if (run.portions.length === 1) return hifzPortionName(run.portions[0], t, language);
+  const [only] = run.portions;
+  if (only && run.portions.length === 1) return hifzPortionName(only, t, language);
   const juz = juzExactly(run.start, run.end);
   if (juz != null) return t('hifz.juz', { defaultValue: "Juz' {{number}}", number: juz });
   const a = ayahAtIndex(run.start);
@@ -72,7 +73,7 @@ export function hifzRunName(run: HifzRun, t: TFunction, language: string): strin
 
 /** The portion of a run that is due soonest: what the row says about when. */
 export function hifzRunSoonest(run: HifzRun): HifzPortion {
-  return run.portions.reduce((x, p) => (p.due < x.due ? p : x), run.portions[0]);
+  return run.portions.reduce((x, p) => (p.due < x.due ? p : x));
 }
 
 /** When the portion is next due, as a short note: today, tomorrow, in N days, N days overdue. */

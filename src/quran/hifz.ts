@@ -27,6 +27,7 @@ import { ayahAtIndex, ayahCount, ayahIndexOf, TOTAL_AYAHS } from './ayahIndex';
 import { hifzPagesOf, hifzPieces, sameHifzCell } from './hifzPages';
 import { mergeRemovals, removedAfter } from './quranState';
 import type { Removal } from './quranTypes';
+import { sure } from '../utils/sure';
 
 /** How a recitation from memory went. */
 export type HifzGrade = 'again' | 'fine' | 'fluent';
@@ -167,14 +168,14 @@ export function dayOf(ms: number): string {
 
 /** `days` calendar days after a day key. */
 export function addDays(day: string, days: number): string {
-  const [y, m, d] = day.split('-').map(Number);
+  const [y = NaN, m = NaN, d = NaN] = day.split('-').map(Number);
   return key(new Date(y, m - 1, d + days));
 }
 
 /** Whole days from `a` to `b` (negative when `b` is earlier). */
 export function daysBetween(a: string, b: string): number {
-  const [ay, am, ad] = a.split('-').map(Number);
-  const [by, bm, bd] = b.split('-').map(Number);
+  const [ay = NaN, am = NaN, ad] = a.split('-').map(Number);
+  const [by = NaN, bm = NaN, bd] = b.split('-').map(Number);
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 864e5);
 }
 
@@ -203,7 +204,7 @@ export function strandOf(p: { interval: number }, cap: HifzCap): HifzStrand {
 
 /** Whether the last recitation of a portion needed help. */
 export function neededHelpLast(p: HifzPortion): boolean {
-  return p.reviews.length > 0 && p.reviews[p.reviews.length - 1].grade === 'again';
+  return p.reviews[p.reviews.length - 1]?.grade === 'again';
 }
 
 /** Weak: needed help last time, or had ayahs missed in its last sitting. */
@@ -226,10 +227,12 @@ export function nextInterval(interval: number, grade: HifzGrade, cap: HifzCap, a
   const steps = intervalSteps(cap);
   // The step the portion is on: the largest not above its interval.
   let i = 0;
-  for (let k = 0; k < steps.length; k++) if (steps[k] <= interval) i = k;
-  if (grade === 'again') return againBefore ? 1 : steps[Math.max(0, i - 2)];
+  steps.forEach((step, k) => {
+    if (step <= interval) i = k;
+  });
+  if (grade === 'again') return againBefore ? 1 : steps[Math.max(0, i - 2)] ?? 1;
   const up = grade === 'fluent' ? 2 : 1;
-  return steps[Math.min(i + up, steps.length - 1)];
+  return steps[Math.min(i + up, steps.length - 1)] ?? 1;
 }
 
 /** The portion after a recitation on `today`, graded. */
@@ -285,7 +288,7 @@ export function recitationDays(state: HifzState): number[] {
 
 /** The weekday of a day key, 0 Sunday … 6 Saturday. */
 export function weekdayOf(day: string): number {
-  const [y, m, d] = day.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = day.split('-').map(Number);
   return new Date(y, m - 1, d).getDay();
 }
 
@@ -452,7 +455,7 @@ function knownPortion(state: HifzState, start: number, end: number, today: strin
  */
 export function weakInterval(cap: HifzCap): number {
   const steps = intervalSteps(cap);
-  return steps[Math.max(0, Math.min(2, steps.length - 2))];
+  return steps[Math.max(0, Math.min(2, steps.length - 2))] ?? 1;
 }
 
 /**
@@ -503,7 +506,8 @@ export function relayOld(state: HifzState, today: string, now: number, fresh?: R
     const n = ayahAtIndex(p.start).surah;
     const lastUnit = units[units.length - 1];
     const whole = (bySurah.get(n) ?? 0) < 2;
-    if (whole && lastUnit && ayahAtIndex(lastUnit.ps[0].start).surah === n) {
+    const opens = lastUnit?.ps[0];
+    if (whole && lastUnit && opens && ayahAtIndex(opens.start).surah === n) {
       lastUnit.ps.push(p);
       lastUnit.w += portionPages(p);
     } else units.push({ ps: [p], w: portionPages(p) });
@@ -528,7 +532,7 @@ export function relayOld(state: HifzState, today: string, now: number, fresh?: R
     let cost = 0;
     for (const p of old) {
       if (fresh?.has(p.id)) continue;
-      const moved = on[(slot.get(p.id)! + r) % shares] - daysBetween(today, p.due);
+      const moved = (on[(slot.get(p.id)! + r) % shares] ?? 0) - daysBetween(today, p.due);
       cost += portionPages(p) * (moved > 0 ? moved : -moved * 0.25);
       if (cost >= bestCost) break;
     }
@@ -537,7 +541,7 @@ export function relayOld(state: HifzState, today: string, now: number, fresh?: R
       best = r;
     }
   }
-  const dueOf = (p: HifzPortion) => addDays(today, on[(slot.get(p.id)! + best) % shares]);
+  const dueOf = (p: HifzPortion) => addDays(today, on[(slot.get(p.id)! + best) % shares] ?? 0);
   let changed = false;
   const portions = state.portions.map(p => {
     if (!slot.has(p.id)) return p;
@@ -675,7 +679,7 @@ export function stockBySurah(state: HifzState): HifzSurahStock[] {
         ranges,
         held: ranges.reduce((n, r) => n + r.to - r.from + 1, 0),
         total: ayahCount(surah),
-        soonest: mine.reduce((x, q) => (q.due < x.due ? q : x), mine[0]),
+        soonest: mine.reduce((x, q) => (q.due < x.due ? q : x)),
       });
     }
   }
@@ -709,7 +713,7 @@ export function rangeEndingAt(state: HifzState, surah: number, ayah: number): Hi
   const ranges = surahRanges(state, surah);
   if (ranges.some(r => r.from <= ayah && ayah <= r.to)) return { from: ayah, to: ayah };
   const before = ranges.filter(r => r.to < ayah);
-  return { from: before.length > 0 ? before[before.length - 1].to + 1 : 1, to: ayah };
+  return { from: (before[before.length - 1]?.to ?? 0) + 1, to: ayah };
 }
 
 /**
@@ -934,7 +938,7 @@ function markPiece(state: HifzState, start: number, end: number, today: string, 
           : newPortion(start, end, today, now);
     return { ...state, portions: [...state.portions, fresh].sort((a, b) => a.start - b.start) };
   }
-  const keep = [...touching].sort((a, b) => a.due.localeCompare(b.due) || a.start - b.start)[0];
+  const keep = sure([...touching].sort((a, b) => a.due.localeCompare(b.due) || a.start - b.start)[0], 'a portion touched');
   const lo = Math.min(start, ...touching.map(p => p.start));
   const hi = Math.max(end, ...touching.map(p => p.end));
   // Already held, exactly: nothing changes, and nothing is restamped.
@@ -1209,7 +1213,7 @@ export function demotePortions(
 ): HifzState {
   const cap = capOf(state);
   const steps = intervalSteps(cap);
-  const interval = to === 'new' ? 1 : steps[Math.max(0, Math.min(steps.length - 2, 2))];
+  const interval = to === 'new' ? 1 : steps[Math.max(0, Math.min(steps.length - 2, 2))] ?? 1;
   const set = new Set(ids);
   return {
     ...state,
@@ -1228,7 +1232,7 @@ export function demotePortions(
 export function rebuildStock(state: HifzState, today: string, now: number): HifzState {
   const cap = capOf(state);
   const steps = intervalSteps(cap);
-  const below = steps[Math.max(0, steps.length - 2)];
+  const below = steps[Math.max(0, steps.length - 2)] ?? 1;
   const laid = restartCycle(state, today, now);
   return {
     ...laid,

@@ -93,8 +93,8 @@ export default function validateAndroidNotification(
 
     const actions = [];
     try {
-      for (let i = 0; i < android.actions.length; i++) {
-        actions.push(validateAndroidAction(android.actions[i]));
+      for (const action of android.actions) {
+        actions.push(validateAndroidAction(action));
       }
     } catch (e: any) {
       throw new Error(`'notification.android.actions' invalid AndroidAction. ${e.message}.`);
@@ -241,8 +241,8 @@ export default function validateAndroidNotification(
 
     const defaults = Object.values(AndroidDefaults);
 
-    for (let i = 0; i < android.defaults.length; i++) {
-      if (!defaults.includes(android.defaults[i])) {
+    for (const one of android.defaults) {
+      if (!defaults.includes(one)) {
         throw new Error(
           "'notification.android.defaults' invalid array value, expected an AndroidDefaults value.",
         );
@@ -409,8 +409,8 @@ export default function validateAndroidNotification(
 
     const defaults = Object.values(AndroidForegroundServiceType);
 
-    for (let i = 0; i < android.foregroundServiceTypes.length; i++) {
-      if (!defaults.includes(android.foregroundServiceTypes[i])) {
+    for (const type of android.foregroundServiceTypes) {
+      if (!defaults.includes(type)) {
         throw new Error(
           "'notification.android.foregroundServiceTypes' invalid array value, expected an AndroidForegroundServiceType value.",
         );
@@ -434,8 +434,8 @@ export default function validateAndroidNotification(
 
     const defaults = Object.values(AndroidFlags);
 
-    for (let i = 0; i < android.flags.length; i++) {
-      if (!defaults.includes(android.flags[i])) {
+    for (const flag of android.flags) {
+      if (!defaults.includes(flag)) {
         throw new Error(
           "'notification.android.flags' invalid array value, expected an AndroidFlags value.",
         );

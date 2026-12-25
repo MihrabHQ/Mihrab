@@ -113,6 +113,7 @@ export function pagesOfWords(words: readonly WordKey[]): number[] {
   if (words.length === 0) return [];
   const first = words[0];
   const last = words[words.length - 1];
+  if (!first || !last) return [];
   const a = findPageForAyah(first.surah, first.ayah);
   const b = Math.max(a, pageOfWord(last, findPageForAyah(last.surah, last.ayah)));
   const out: number[] = [];

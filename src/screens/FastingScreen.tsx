@@ -40,6 +40,7 @@ import { useScrollBottomInset } from '../navigation/pageBottom';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
+import { sure } from '../utils/sure';
 
 /** How many Ramadans back the grid steps (docs/ramadan-excused-plan.md D12). */
 const YEARS_BACK = 5;
@@ -140,7 +141,7 @@ export function FastingScreen() {
     ? Math.max(0, daysBetween(today, civilDayKey(nextRamadan)))
     : null;
   const inRamadan = ramadan != null && ramadan.start <= today && cells.length > 0 &&
-    today <= cells[cells.length - 1].date;
+    today <= sure(cells[cells.length - 1], 'a day of Ramadan').date;
   const showRamadanCountdown = !inRamadan && daysToRamadan != null && daysToRamadan <= 90;
   const upcomingEvents = useMemo(() => getUpcomingFastingEvents(now), [now]);
   const allLoggedDates = useMemo(

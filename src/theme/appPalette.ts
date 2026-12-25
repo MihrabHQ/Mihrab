@@ -288,7 +288,7 @@ const ACCENT_SWATCHES: Record<
 function shiftHex(hex: string, amount: number): string {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return hex;
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   let r = (n >> 16) & 0xff;
   let g = (n >> 8) & 0xff;
   let b = n & 0xff;
@@ -491,7 +491,7 @@ function brandAccents(
 export function readableOn(hex: string): string {
   const m = /^#([0-9a-fA-F]{6})$/.exec(hex.trim());
   if (!m) return '#FFFFFF';
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   const channel = (c: number) => {
     const s = c / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);

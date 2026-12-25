@@ -185,7 +185,7 @@ export function useReviewRecite(opts: {
     if (!mine) return;
     for (const [key, mark] of snap.ayahs) {
       if (mark === 'unchecked') continue;
-      const [s, a] = key.split(':').map(Number);
+      const [s, a = NaN] = key.split(':').map(Number);
       if (s !== surah || a < from || a > to || handMarked.has(a)) continue;
       if (applied.current.get(a) === mark) continue;
       applied.current.set(a, mark);

@@ -298,7 +298,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
       rows.map(r => r.timings),
       rows[0]?.date,
     );
-    return rows.map((r, i) => ({ ...r, timings: times[i] }));
+    return rows.map((r, i) => ({ ...r, timings: times[i] ?? r.timings }));
   }, [rows]);
 
   const shareSheet = useCallback(

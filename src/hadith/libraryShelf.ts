@@ -136,7 +136,7 @@ export function libraryOwnLanguages(...langs: (string | null | undefined)[]): st
   const out: string[] = [];
   for (const l of langs) {
     const base = typeof l === 'string' ? l.toLowerCase().split(/[-_]/)[0] : '';
-    if (/^[a-z]{2,3}$/.test(base) && !out.includes(base)) out.push(base);
+    if (base !== undefined && /^[a-z]{2,3}$/.test(base) && !out.includes(base)) out.push(base);
   }
   return out;
 }
@@ -250,7 +250,7 @@ export function libraryProgress(r: Pick<LibraryReading, 'c' | 'f' | 'n'>): numbe
 export function recentlyRead(readings: Record<string, LibraryReading>, ids: readonly string[], n = 3): string[] {
   return ids
     .filter(id => readings[id])
-    .sort((a, b) => readings[b].at - readings[a].at)
+    .sort((a, b) => (readings[b]?.at ?? 0) - (readings[a]?.at ?? 0))
     .slice(0, n);
 }
 
@@ -287,9 +287,9 @@ export async function libraryAllBookmarks(): Promise<(LibraryBookmark & { book: 
   const out: (LibraryBookmark & { book: string })[] = [];
   for (const [key, m] of Object.entries(getHadithRecord().library ?? {})) {
     if (m[0] !== 1) continue;
-    const [book, c, b] = key.split(':');
+    const [book = '', c, b] = key.split(':');
     const n = getHadithRecord().libraryNotes?.[key]?.[0];
-    out.push({ book, c: Number(c), b: Number(b), at: m[1], ...(n ? { n } : {}) });
+    out.push({ book, c: Number(c), b: Number(b), at: m[1] ?? 0, ...(n ? { n } : {}) });
   }
   return out.sort((x, y) => y.at - x.at);
 }
@@ -309,7 +309,7 @@ export function libraryReport(kind: 'mistake' | 'ask', prompt: string, app: stri
 /** The book last read, of those given. */
 export function lastReadBook(readings: Record<string, LibraryReading>, ids: readonly string[]): string | null {
   let best: string | null = null;
-  for (const id of ids) if (readings[id] && (best == null || readings[id].at > readings[best].at)) best = id;
+  for (const id of ids) if (readings[id] && (best == null || (readings[id]?.at ?? 0) > (readings[best]?.at ?? 0))) best = id;
   return best;
 }
 

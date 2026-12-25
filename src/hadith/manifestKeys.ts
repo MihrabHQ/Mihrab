@@ -53,8 +53,9 @@ export function manifestSigned(
     if (!s || typeof s !== 'object' || s.alg !== 'ed25519' || typeof s.key !== 'string' || typeof s.sig !== 'string') {
       return false;
     }
-    if (!Object.prototype.hasOwnProperty.call(keys, s.key)) return false;
-    const publicKey = fromBase64(keys[s.key]);
+    const ours = Object.prototype.hasOwnProperty.call(keys, s.key) ? keys[s.key] : undefined;
+    if (ours === undefined) return false;
+    const publicKey = fromBase64(ours);
     const sig = fromBase64(s.sig);
     if (publicKey.length !== nacl.sign.publicKeyLength || sig.length !== nacl.sign.signatureLength) return false;
     return nacl.sign.detached.verify(utf8Encode(text), sig, publicKey);

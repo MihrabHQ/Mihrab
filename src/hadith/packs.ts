@@ -98,7 +98,7 @@ const stopped = new Set<string>();
 function publish(next: Record<string, PackStatus>): void {
   statuses = next;
   const ready = Object.keys(next)
-    .filter(k => next[k].state === 'ready')
+    .filter(k => next[k]?.state === 'ready')
     .sort()
     .join('|');
   readyKey = revision ? `${ready}#${revision}` : ready;
@@ -187,7 +187,7 @@ export const isPackReady = (key: PackKey) => packStatus(key).state === 'ready';
 
 /** The packs on this device. */
 export function readyPackKeys(): PackKey[] {
-  return Object.keys(statuses).filter(k => statuses[k].state === 'ready') as PackKey[];
+  return Object.keys(statuses).filter(k => statuses[k]?.state === 'ready') as PackKey[];
 }
 
 /**
@@ -619,13 +619,13 @@ export function fetchManifest(fresh = false): Promise<Manifest | null> {
  */
 function signedEntry(m: Manifest | null, key: PackKey): ManifestEntry | null {
   if (!m) return null;
-  const [kind, a] = key.split('/');
+  const [kind, a = ''] = key.split('/');
   return kind === 'library' ? m.library?.[a] ?? null : manifestEntry(m, key);
 }
 
 /** What the manifest says of `key`, or null when it does not name it. */
 export function manifestEntry(m: Manifest | null, key: PackKey): ManifestEntry | null {
-  const [kind, a, b] = key.split('/');
+  const [kind, a = '', b = ''] = key.split('/');
   // A Library book that is a file is known to the app itself (`libraryPdfOrigin.ts`): it can be offered,
   // and weighed, when our copy's manifest cannot be reached.
   if (kind === 'library') return m?.library?.[a] ?? libraryPdfOriginEntry(a);

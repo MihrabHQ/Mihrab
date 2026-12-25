@@ -195,7 +195,7 @@ export function ruleCounts(rule: TajweedRule, riwayah?: string): string | undefi
 
 /** The i18n key of the rule's explanation for this riwayah. */
 export function ruleHelpKey(rule: TajweedRule, riwayah?: string): TextKey {
-  const own = riwayah === 'warsh' && RIWAYAH_COUNTS.warsh[rule.id] != null;
+  const own = riwayah === 'warsh' && RIWAYAH_COUNTS.warsh?.[rule.id] != null;
   return keyUnder('tajweed.rule', rule.id, own ? 'helpWarsh' : 'help');
 }
 

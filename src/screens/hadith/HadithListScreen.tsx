@@ -147,7 +147,7 @@ function HadithListScreenPage() {
       : hub
         ? hub.topics.length > 1
           ? hub.topics
-          : tree.children(hub.topics[0])
+          : tree.children(hub.topics[0] ?? '')
         : [];
   // The topics this list is drawn from, for its field to search within.
   const topicsKey = ref?.kind === 'cat' ? ref.id : hub ? hub.topics.join(',') : '';

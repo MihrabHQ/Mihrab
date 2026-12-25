@@ -90,7 +90,7 @@ export function fixedOffsetMinutes(zone: string): number | null {
   // it, so it is only ever read here, by arithmetic.
   const m = /^Etc\/GMT([+-])(\d{1,2})(?::(30|45))?$/.exec(zone);
   if (!m) return null;
-  const hours = parseInt(m[2], 10);
+  const hours = parseInt(m[2] ?? '', 10);
   if (hours > 14) return null;
   return (m[1] === '+' ? -1 : 1) * (hours * 60 + (m[3] ? parseInt(m[3], 10) : 0));
 }

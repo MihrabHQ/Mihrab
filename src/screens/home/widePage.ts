@@ -97,8 +97,8 @@ export function dealCards<T>(cards: readonly (WideCard<T> | null)[], columns: nu
   const tall = out.map((_, i) => (i === 0 ? day : 0));
   for (const { card, weight } of here) {
     const to = tall.indexOf(Math.min(...tall));
-    out[to].push(card);
-    tall[to] += weight;
+    out[to]?.push(card);
+    tall[to] = (tall[to] ?? 0) + weight;
   }
   return out;
 }

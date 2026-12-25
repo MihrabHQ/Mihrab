@@ -439,7 +439,7 @@ export async function refreshPrayerDataCache(
     for (const mk of [...byMonth.keys()].sort()) {
       const dates = byMonth.get(mk)!;
       if (dates.length < 2) continue;
-      const [y, m] = mk.split('-').map(Number);
+      const [y = NaN, m = NaN] = mk.split('-').map(Number);
       // Past the floor, a month is opportunistic and may be stopped.
       if (new Date(y, m - 1, 1) > floorEnd && shouldContinue && !shouldContinue()) {
         stopped = true;
@@ -627,7 +627,7 @@ async function refetchFallbackDaysOnce(
     const batch = order.slice(i, i + FALLBACK_REFETCH_BATCH);
     const answers = await Promise.all(
       batch.map(async dayKey => {
-        const [y, m, d] = dayKey.split('-').map(Number);
+        const [y = NaN, m = NaN, d] = dayKey.split('-').map(Number);
         try {
           const res = await fetchPrayerTimesUnified({
             provider: params.provider,

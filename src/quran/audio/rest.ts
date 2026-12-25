@@ -32,6 +32,7 @@
 import { loadSurah } from '../quran';
 import { spokenSecondsOf } from './recitationEdges';
 import { DEFAULT_SECONDS_PER_WORD, type Reciter } from './reciters';
+import { sure } from '../../utils/sure';
 
 /** The longest rest, in seconds. */
 export const MAX_REST_SECONDS = 30;
@@ -48,7 +49,7 @@ export const REST_PIECES: ReadonlyArray<{ ms: number; asset: number }> = [
   { ms: 500, asset: require('../../../assets/audio/silence-500ms.mp3') },
 ];
 
-const SHORTEST_MS = REST_PIECES[REST_PIECES.length - 1].ms;
+const SHORTEST_MS = Math.min(...REST_PIECES.map(p => p.ms));
 
 /**
  * The silent pieces a rest is made of, longest first, in ms: the rest to
@@ -71,7 +72,7 @@ export function restPieces(seconds: number): number[] {
 
 /** The bundled file for a piece. */
 export function restAsset(ms: number): number {
-  return (REST_PIECES.find(p => p.ms === ms) ?? REST_PIECES[0]).asset;
+  return sure(REST_PIECES.find(p => p.ms === ms) ?? REST_PIECES[0], 'a silent file').asset;
 }
 
 /** A rest track's id: never one `parseTrackId` reads as an ayah. */

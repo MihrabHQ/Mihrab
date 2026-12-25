@@ -113,11 +113,12 @@ export function pickEvictableMonthKey(
   now: Date = new Date(),
 ): string | null {
   const keys = Object.keys(data.months).sort();
-  if (keys.length === 0) return null;
-  const current = getMonthKey(now);
-  if (keys[0] < current) return keys[0];
+  const [oldest] = keys;
   const last = keys[keys.length - 1];
-  return last > current ? last : keys[0];
+  if (!oldest || !last) return null;
+  const current = getMonthKey(now);
+  if (oldest < current) return oldest;
+  return last > current ? last : oldest;
 }
 
 export function evictOldestMonth(entry: CacheEntry): CacheEntry | null {
@@ -137,8 +138,8 @@ export function pickStalestCacheKey(v2: V2Shape, exclude: string): string | null
   const keys = Object.keys(v2.caches).filter(k => k !== exclude);
   if (keys.length === 0) return null;
   return keys.reduce((a, b) => {
-    const ta = Date.parse(v2.caches[a].lastAccessedAt) || 0;
-    const tb = Date.parse(v2.caches[b].lastAccessedAt) || 0;
+    const ta = Date.parse(v2.caches[a]?.lastAccessedAt ?? '') || 0;
+    const tb = Date.parse(v2.caches[b]?.lastAccessedAt ?? '') || 0;
     return ta <= tb ? a : b;
   });
 }
@@ -161,7 +162,7 @@ export function capToSize(v2: V2Shape, activeKey: string): { shape: V2Shape; jso
   let json = JSON.stringify(v2);
   if (json.length <= CACHE_MAX_CHARS) return { shape: v2, json };
   const caches = { ...v2.caches };
-  const stamp = (k: string) => Date.parse(caches[k]?.lastAccessedAt) || 0;
+  const stamp = (k: string) => Date.parse(caches[k]?.lastAccessedAt ?? '') || 0;
   const others = Object.keys(caches)
     .filter(k => k !== activeKey)
     .sort((a, b) => stamp(a) - stamp(b));

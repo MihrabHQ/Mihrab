@@ -352,10 +352,10 @@ export function selfTest(pack: MethodPack, vectorsText: string, expect: { author
     }
     if (!got) return `${at}: no times`;
     const day = Date.UTC(c.date[0], c.date[1], c.date[2]);
-    for (let i = 0; i < KEYS.length; i++) {
-      const t = got.times[KEYS[i]];
-      if (t !== c.times[i]) return `${at}: ${KEYS[i]} is ${t}, not ${c.times[i]}`;
-      if (!Number.isFinite(t) || Math.abs(t - day) > 2 * 86_400_000) return `${at}: ${KEYS[i]} is not a time of that day`;
+    for (const [i, key] of KEYS.entries()) {
+      const t = got.times[key];
+      if (t !== c.times[i]) return `${at}: ${key} is ${t}, not ${c.times[i]}`;
+      if (!Number.isFinite(t) || Math.abs(t - day) > 2 * 86_400_000) return `${at}: ${key} is not a time of that day`;
     }
     if (got.printedAsr !== c.printedAsr) return `${at}: which Asr it is`;
     withTimes++;
@@ -447,7 +447,9 @@ export function hydrateMethodPacks(): Promise<void> {
           state.bad[hash] = why;
           if (state.strikes) delete state.strikes[hash];
         }
-        if (isKnown(a) && state.held[a] && (!hash || state.held[a]!.sha256 === hash)) await drop(state, a, why);
+        const known = a !== undefined && isKnown(a) ? a : undefined;
+        const held = known && state.held[known];
+        if (known && held && (!hash || held.sha256 === hash)) await drop(state, known, why);
       }
       dirty = true;
       await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
@@ -618,8 +620,9 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
     const e = index.packs[a];
     if (!e || e.revision <= METHOD_REVISION[a] || withdrawn(a, e.revision)) continue;
     if (state.held[a]?.sha256 === e.sha256) continue;
-    if (state.bad[e.sha256]) {
-      refused[a] = state.bad[e.sha256];
+    const was = state.bad[e.sha256];
+    if (was) {
+      refused[a] = was;
       continue;
     }
     if (e.bytes > MAX_PACK_BYTES || !e.pack.startsWith(`${a}/`) || !e.vectors.startsWith(`${a}/`)) {
@@ -659,8 +662,9 @@ async function refreshOnce(fetchText: (path: string) => Promise<string | null>, 
         : selfTest(pack, vectors, { authority: a, revision: e.revision, cases: e.cases });
     await AsyncStorage.removeItem(LOADING_KEY).catch(() => {});
     if (why || !pack) {
-      state.bad[e.sha256] = why ?? 'it could not be run';
-      refused[a] = state.bad[e.sha256];
+      const said = why ?? 'it could not be run';
+      state.bad[e.sha256] = said;
+      refused[a] = said;
       continue;
     }
     const stored: Stored = { revision: e.revision, sha256: e.sha256, global: index.global, source, vectors };

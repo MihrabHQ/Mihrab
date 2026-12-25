@@ -57,5 +57,5 @@ export async function pdfPage(path: string, page: number, width: number): Promis
 export function pdfRenderWidth(shownWidth: number, pixelRatio: number, zoom = 1): number {
   const wanted = shownWidth * Math.min(3, Math.max(1, pixelRatio)) * zoom;
   const rungs = [720, 1080, 1440, 2160, 3000];
-  return rungs.find(r => r >= wanted * 0.9) ?? rungs[rungs.length - 1];
+  return rungs.find(r => r >= wanted * 0.9) ?? 3000;
 }

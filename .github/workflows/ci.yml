@@ -65,7 +65,7 @@ jobs:
       - name: Lint (errors)
         run: npm run lint:errors
 
-      # Two stricter checks, counted by folder: they only go down.
+      # A stricter check of the types: a missing `list[i]` is thought of.
       - name: Stricter checks
         run: node scripts/ci/strict.ts
 

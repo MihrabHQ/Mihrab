@@ -15,6 +15,7 @@ import { gregorianToHijri } from '../hijri/convert';
 import { isNoFastDay, type HijriDate } from '../hijri/events';
 import { civilDayKey } from '../hijri/islamicDay';
 import { ramadanDayOfDate } from '../ramadan/ramadanYear';
+import { sure } from '../utils/sure';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
 
 export type FastType = 'ramadan' | 'voluntary' | 'qadha';
@@ -185,7 +186,7 @@ export function upsertFastEntry(
   // Logging a day that was deleted brings it back: the tombstone's
   // `cleared` must not ride along, or the write lands on a row every
   // reader skips — "Mark as fasted" on a day once unmarked did nothing.
-  const kept: FastEntry = { ...next[idx] };
+  const kept: FastEntry = { ...sure(next[idx], 'the fast found above') };
   delete kept.cleared;
   // A fast kept is not a fast owed, and a change the patch does not say
   // came from the excused link is a hand edit (`via`).

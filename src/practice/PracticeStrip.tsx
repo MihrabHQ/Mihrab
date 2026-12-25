@@ -259,7 +259,7 @@ function PracticeStripImpl({ days, selectedKey, emphasise, onSelectDay, onReachO
           {weeks.map((week, w) => {
             if (!weekIsDrawn(drawn, w, weekCount)) {
               // A week not on show: its width, and nothing in it.
-              return <View key={`blank-${week[0].key}`} style={styles.blankWeek} />;
+              return <View key={`blank-${week[0]?.key}`} style={styles.blankWeek} />;
             }
             return week.map(day => {
             const selected = !day.future && day.key === selectedKey;

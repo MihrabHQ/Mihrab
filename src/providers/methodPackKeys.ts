@@ -76,8 +76,9 @@ export function methodPackIndexSigned(
     ) {
       return false;
     }
-    if (!Object.prototype.hasOwnProperty.call(keys, s.keyId)) return false;
-    const publicKey = fromBase64(keys[s.keyId]);
+    const ours = Object.prototype.hasOwnProperty.call(keys, s.keyId) ? keys[s.keyId] : undefined;
+    if (ours === undefined) return false;
+    const publicKey = fromBase64(ours);
     const sig = fromBase64(s.signature);
     if (publicKey.length !== nacl.sign.publicKeyLength || sig.length !== nacl.sign.signatureLength) return false;
     if (!nacl.sign.detached.verify(utf8Encode(indexText), sig, publicKey)) return false;

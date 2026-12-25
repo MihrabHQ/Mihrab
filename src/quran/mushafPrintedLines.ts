@@ -107,11 +107,12 @@ export function exactPageFor(
   // this they were stretched to the scale ceiling before being centred.
   const nextPageOpensSurah = table.pages[page]?.[0]?.[0] === 'h';
   for (let i = 0; i < out.length; i++) {
-    if (out[i].empty) continue;
+    const row = out[i];
+    if (!row || row.empty) continue;
     const next = out[i + 1];
     const last = !next;
     if (last ? page === table.pages.length || nextPageOpensSurah : next.empty) {
-      out[i].closes = true;
+      row.closes = true;
     }
   }
   return out;
@@ -197,9 +198,9 @@ function unpack(rows: number[][][]): PrintedPage {
   for (const row of rows) {
     const line: PrintedSpan[] = [];
     for (const span of row) {
-      if (span.length === 3) surah = span[0];
-      const [ayah, percent] = span.length === 3 ? [span[1], span[2]] : span;
-      line.push({ surah, ayah, share: percent / 100 });
+      const [last = 0, before = 0, first] = [...span].reverse();
+      if (first !== undefined) surah = first;
+      line.push({ surah, ayah: before, share: last / 100 });
     }
     out.push(line);
   }
@@ -225,16 +226,16 @@ function unpack(rows: number[][][]): PrintedPage {
 function settle(rows: PrintedPage): PrintedPage {
   let i = 0;
   while (i < rows.length) {
-    if (rows[i].length > 0) {
+    if (rows[i]?.length) {
       i += 1;
       continue;
     }
     let j = i;
-    while (j < rows.length && rows[j].length === 0) j += 1;
+    while (rows[j]?.length === 0) j += 1;
     const opens = rows[j]?.[0];
     if (opens && opens.ayah === 1) {
       for (let k = 0; k < i; k++) {
-        rows[k] = rows[k].filter(span => span.surah !== opens.surah);
+        rows[k] = (rows[k] ?? []).filter(span => span.surah !== opens.surah);
       }
     }
     i = j > i ? j : i + 1;
@@ -423,7 +424,7 @@ export function allocate(
 
   const perLine: AllocatedAyah[][] = rows.map(() => []);
   for (const [key, { rows: on, shares }] of spread) {
-    const [surah, ayah] = key.split(':').map(Number);
+    const [surah = NaN, ayah = NaN] = key.split(':').map(Number);
     const text = textOf(surah, ayah);
     if (text == null) return null;
     const words = text.split(/\s+/).filter(Boolean);
@@ -448,7 +449,7 @@ export function allocate(
     const pieces = all.slice(before > 0 ? 1 : 0, after > 0 ? -1 : undefined);
 
     pieces.forEach((piece, i) => {
-      perLine[on[i]].push({
+      perLine[on[i] ?? -1]?.push({
         surah,
         ayah,
         text: piece.join(' '),
@@ -463,7 +464,7 @@ export function allocate(
     // Restore the print's order within the line: the table is written
     // right to left, which is the order it is read in.
     const order = new Map(line.map((s, i) => [`${s.surah}:${s.ayah}`, i]));
-    const ayahs = perLine[index].slice().sort(
+    const ayahs = (perLine[index] ?? []).slice().sort(
       (a, b) =>
         (order.get(`${a.surah}:${a.ayah}`) ?? 0) -
         (order.get(`${b.surah}:${b.ayah}`) ?? 0),
@@ -530,15 +531,16 @@ export function splitByShare(
   // characters from the START of the ayah — not from the last cut.
   const wanted: number[] = [];
   let running = 0;
-  for (let i = 0; i < shares.length - 1; i++) {
-    running += (shares[i] / weight) * total;
+  for (const share of shares.slice(0, -1)) {
+    running += (share / weight) * total;
     wanted.push(running);
   }
 
   // The running count at every word boundary, so a cut can be judged
   // against the whole ayah in one comparison.
   const upTo: number[] = [0];
-  for (let i = 0; i < widths.length; i++) upTo.push(upTo[i] + widths[i]);
+  let reached = 0;
+  for (const width of widths) upTo.push((reached += width));
 
   const out: string[][] = [];
   let at = 0;
@@ -557,7 +559,7 @@ export function splitByShare(
     // same number. That tie ended the search on the wrong boundary — see
     // `NON_ADVANCING`. The window is a few dozen boundaries at most.
     for (let k = first; k <= last; k++) {
-      const off = Math.abs(upTo[k] - wanted[i]);
+      const off = Math.abs((upTo[k] ?? NaN) - (wanted[i] ?? NaN));
       if (off < best) {
         best = off;
         cut = k;

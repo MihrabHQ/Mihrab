@@ -28,6 +28,7 @@ import type {
   MushafDownloadHandle,
   MushafDownloadProgress,
 } from './mushafDownload';
+import { sure } from '../utils/sure';
 
 export type TafsirEdition = {
   id: string;
@@ -370,7 +371,7 @@ export function resolveTafsirEdition(
 ): TafsirEdition {
   return (
     TAFSIR_EDITIONS.find(e => e.id === storedId) ??
-    tafsirEditionsForLocale(locale)[0]
+    sure(tafsirEditionsForLocale(locale)[0], 'a tafsir for this language')
   );
 }
 

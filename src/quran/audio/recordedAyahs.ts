@@ -32,9 +32,9 @@ export function recordedAyahs(
   if (sameAyahCount(reader, recording)) return [ayah, ayah];
   // First map the reader's ayah to its Ḥafṣ (Kufan) ayahs.
   const hafsFiles = filesOf(reader, surah, ayah, afterPrevious);
-  if (hafsFiles.length === 0) return null;
   const hafsFirst = hafsFiles[0];
   const hafsLast = hafsFiles[hafsFiles.length - 1];
+  if (hafsFirst === undefined || hafsLast === undefined) return null;
   // If the recording itself uses the Kufan (Ḥafṣ) count, we are done.
   if (sameAyahCount(recording, 'hafs')) return [hafsFirst, hafsLast];
   // Otherwise map the Ḥafṣ span into the recording's own count.

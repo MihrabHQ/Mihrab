@@ -100,7 +100,7 @@ export function parseNamazvaktiXml(xml: string, fallbackYear: number, fetchedAt 
     const doy = Number(m[1]);
     const day = Number(m[2]);
     const month = Number(m[3]);
-    const cols = m[4].split('\t').map(s => s.trim()).filter(s => s !== '');
+    const cols = (m[4] ?? '').split('\t').map(s => s.trim()).filter(s => s !== '');
     if (cols.length < NV_COLUMNS) continue;
     // Day 0 is 31 December of the year before; the last two rows are the
     // first days of the year after.

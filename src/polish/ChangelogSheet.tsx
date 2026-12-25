@@ -127,7 +127,7 @@ export async function readLastSeenVersion(): Promise<string | null> {
       SEEN_KEY,
       LEGACY_TOUR_KEY,
     ]);
-    return lastSeenFrom(stored[1], legacy[1] === '1');
+    return lastSeenFrom(stored?.[1] ?? null, legacy?.[1] === '1');
   } catch {
     // Storage unavailable → err on the side of NOT interrupting.
     return getInstalledAppVersionName();
@@ -397,7 +397,7 @@ function PlatformGroups({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const groups = useMemo(() => groupByPlatform(blocks), [blocks]);
-  if (groups.length === 1 && groups[0].platform === 'all') {
+  if (groups.length === 1 && groups[0]?.platform === 'all') {
     return <NoteBody blocks={blocks} language={language} reader={reader} />;
   }
   return (

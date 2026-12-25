@@ -128,6 +128,7 @@ export function withSettingsUnder<S extends { routes: Array<{ name: string }> }>
 ): S | undefined {
   if (!state || state.routes.length !== 1) return state;
   const only = state.routes[0];
+  if (!only) return state;
   const tab = tabUnder(only.name);
   if (!tab) return state;
   const home = { name: 'Home', state: { index: 0, routes: [{ name: tab }] } };

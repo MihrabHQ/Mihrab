@@ -97,6 +97,7 @@ import { CDUM_METHOD_ID, TATARSTAN_METHOD_ID, tatarstanDipAt } from './russiaPla
 import { moroccoTimes, moroccoDipEast, moroccoDipWest } from './moroccoMethod';
 import { kemenagTimes } from './indonesiaMethod';
 import { jakimTimes } from './malaysiaMethod';
+import { sure } from '../utils/sure';
 
 // ── METHOD IDS ARE ALADHAN'S, AND SO ARE THE ANGLES ───────────────────
 //
@@ -366,8 +367,9 @@ function allTimesValid(pt: PrayerTimes): boolean {
   const times = [pt.fajr, pt.sunrise, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
   if (!times.every(d => d instanceof Date && !Number.isNaN(d.getTime())))
     return false;
-  for (let i = 1; i < times.length; i++) {
-    if (!(times[i - 1].getTime() < times[i].getTime())) return false;
+  for (const [i, at] of times.entries()) {
+    const before = times[i - 1];
+    if (before && !(before.getTime() < at.getTime())) return false;
   }
   return true;
 }
@@ -861,7 +863,7 @@ export function computeLocalAdhanInstants(
         : methodId === KAZAKHSTAN_METHOD_ID
         ? kazakhstanTimes(lat, lon, y, m, day)
         : bruneiTimes(lon, y, m, day, shadow);
-    const authority = MINISTRY_AUTHORITY[methodId];
+    const authority = sure(MINISTRY_AUTHORITY[methodId], 'the ministry of this method');
     if (at)
       return corrected(
         at,

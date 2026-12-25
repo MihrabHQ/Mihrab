@@ -33,7 +33,7 @@ const HIJRI_MONTHS_EN = [
  *  when the app language is Arabic — the Hijri calendar is an Arabic system. */
 const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
 function toArabicIndic(n: number): string {
-  return String(n).replace(/\d/g, c => ARABIC_INDIC[Number(c)]);
+  return String(n).replace(/\d/g, c => ARABIC_INDIC[Number(c)] ?? c);
 }
 
 /** A Hijri day in words, in the reader's language: "30 Ramadan 1448". */

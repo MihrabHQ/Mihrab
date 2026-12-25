@@ -101,20 +101,20 @@ export function leftoverAlertIds(
     }
     const iq = IQAMAH_ID.exec(id);
     if (iq) {
-      if (!asked.has(iq[2])) continue;
-      const wait = Number(times.iqamahMinutes[iq[2]]);
+      if (!asked.has(iq[2] ?? '')) continue;
+      const wait = Number(times.iqamahMinutes[iq[2] ?? '']);
       const shownAt = Number(iq[1]);
       // Shown `lead` before the iqamah, which is `wait` after the adhan.
       const adhanAt = Number.isFinite(wait)
         ? shownAt + (iqamahAlertLead(wait, times.iqamahAlertLeadMinutes) - wait) * MINUTE
         : shownAt;
-      if (cardDayOfPrayerAt(iq[2], adhanAt) === date) out.push(id);
+      if (cardDayOfPrayerAt(iq[2] ?? '', adhanAt) === date) out.push(id);
       continue;
     }
     const pre = PRE_REMINDER_ID.exec(id);
     if (pre) {
-      if (!asked.has(pre[2])) continue;
-      if (cardDayOfPrayerAt(pre[2], Number(pre[1]) + times.reminderMinutes * MINUTE) === date) {
+      if (!asked.has(pre[2] ?? '')) continue;
+      if (cardDayOfPrayerAt(pre[2] ?? '', Number(pre[1]) + times.reminderMinutes * MINUTE) === date) {
         out.push(id);
       }
     }
@@ -144,13 +144,13 @@ export function shownOwnAlertIds(
   const out: string[] = [];
   for (const n of shown) {
     const m = typeof n.id === 'string' ? OWN_ALERT_ID.exec(n.id) : null;
-    if (!m || !asked.has(m[2])) continue;
+    if (!m || !asked.has(m[2] ?? '')) continue;
     // Not while its adhan may still be sounding: on Android the adhan is
     // the notification's own sound, and taking the notification away cuts
     // it off mid-call. Whether a log should silence an adhan is a decision
     // of its own, not a side effect of tidying the shade.
     if (nowMs - Number(m[1]) < ADHAN_MAY_STILL_SOUND_MS) continue;
-    if (cardDayOfPrayerAt(m[2], Number(m[1])) === date) out.push(n.id as string);
+    if (cardDayOfPrayerAt(m[2] ?? '', Number(m[1])) === date) out.push(n.id as string);
   }
   return out;
 }

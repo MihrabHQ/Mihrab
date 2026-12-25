@@ -588,7 +588,7 @@ export function ayahsThroughHafsPage(page: number): number {
       pageEnds.push(ayahsThroughPage(p, DEFAULT_RIWAYAH));
     }
   }
-  return pageEnds[Math.max(0, Math.min(KHATMAH_TOTAL_PAGES, page))];
+  return pageEnds[Math.max(0, Math.min(KHATMAH_TOTAL_PAGES, page))] ?? 0;
 }
 
 /**

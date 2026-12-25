@@ -140,7 +140,7 @@ export function hencIndex(appLang: string): Promise<HencIndex> {
     indexCache = {
       key: cacheKey,
       index: (async () => ({
-        lang: await indexOf(keys[0]),
+        lang: keys[0] ? await indexOf(keys[0]) : new Map(),
         en: keys[1] ? await indexOf(keys[1]) : new Map(),
         langs,
       }))(),
@@ -178,7 +178,7 @@ function hencItem(id: string, idx: HencIndex): HadithItem | null {
     title: entry.t,
     arabic: arabicPack ? entry.h : entry.ar ?? '',
     text: arabicPack ? null : entry.h,
-    textLang: arabicPack ? null : primary ? idx.langs[0] : 'en',
+    textLang: arabicPack ? null : primary ? idx.langs[0] ?? null : 'en',
     fallback: !arabicPack && !primary,
     attribution: entry.a,
     grade: entry.g,
@@ -413,7 +413,7 @@ async function nawawiRows(idx: HencIndex): Promise<ListRow[]> {
   const file = await loadPack<NawawiFile>(NAWAWI_KEY);
   const arabic = new Map(file?.hadiths.map(h => [h[0], h[1]]) ?? []);
   return nawawiIds().map((id, i) => {
-    const n = NAWAWI_CROSSWALK[i].n;
+    const n = NAWAWI_CROSSWALK[i]?.n ?? i + 1;
     const row = id.startsWith('h:') ? rowOf(id.slice(2), idx) : null;
     // Its HadeethEnc entry, or an-Nawawi's Arabic in its place.
     return row
@@ -456,7 +456,7 @@ export function chapterCounts(book: string, rows: readonly ListRow[]): Map<numbe
   for (const r of rows) {
     const place = Number(r.id.slice(r.id.lastIndexOf(':') + 1));
     // The rows are in the book's order, and so are its chapters.
-    while (at + 1 < chapters.length && place >= chapters[at].to) at++;
+    while (at + 1 < chapters.length && place >= (chapters[at]?.to ?? Infinity)) at++;
     const c = chapters[at];
     if (c && place >= c.from && place < c.to) counts.set(c.no, (counts.get(c.no) ?? 0) + 1);
   }
@@ -652,7 +652,7 @@ export function snippetAround(text: string, words: readonly string[], before = 4
   const parts = text.split(/\s+/).filter(Boolean);
   let at = -1;
   for (let i = 0; i < parts.length && at < 0; i++) {
-    const f = foldForSearch(parts[i]);
+    const f = foldForSearch(parts[i] ?? '');
     if (f && words.some(w => f.includes(w))) at = i;
   }
   if (at < 0) return null;
@@ -901,15 +901,17 @@ export async function searchHadith(query: string, appLang: string, options: Sear
       const file = await loadPack<BookFile>(bookKey(book));
       const rows = file?.hadiths ?? [];
       for (let i = 0; i < rows.length && !full(); i++) {
+        const row = rows[i];
+        if (!row) continue;
         await breathe();
-        if (matches(folded(rows[i], () => rows[i][1]))) {
+        if (matches(folded(row, () => row[1]))) {
           hits.push({
-            id: `b:${book}:${rowIndex(rows[i], i)}`,
-            title: bookRowTitle(rows[i][1]),
-            number: rows[i][0],
+            id: `b:${book}:${rowIndex(row, i)}`,
+            title: bookRowTitle(row[1]),
+            number: row[0],
             where: 'book',
             book,
-            snippet: snippetAround(rows[i][1], words) ?? undefined,
+            snippet: snippetAround(row[1], words) ?? undefined,
           });
         }
       }

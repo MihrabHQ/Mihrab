@@ -292,7 +292,7 @@ export function HifzEntry() {
       {shown.map(run => {
         const name = hifzRunName(run, t, i18n.language);
         return (
-          <View key={run.portions[0].id} style={styles.portion}>
+          <View key={run.portions[0]?.id} style={styles.portion}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`${name} — ${t('hifz.reciteFromMemory', 'Recite from memory')}`}

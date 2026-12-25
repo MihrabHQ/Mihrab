@@ -32,7 +32,7 @@ export function slotDayKey(d: Date): string {
 
 /** The civil day `n` days from `ymd` (noon-anchored, so no DST edge moves it). */
 export function addSlotDays(ymd: string, n: number): string {
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y = NaN, m = NaN, d = NaN] = ymd.split('-').map(Number);
   return slotDayKey(new Date(y, m - 1, d + n, 12));
 }
 
@@ -75,8 +75,9 @@ export function slotRefusal(
 /** The prayer after `slot`: the next of the five, or the next day's Fajr after Isha. */
 export function nextSlot(slot: Slot): Slot {
   const i = EXCUSED_PRAYERS.indexOf(slot.prayer);
-  return i < EXCUSED_PRAYERS.length - 1
-    ? { date: slot.date, prayer: EXCUSED_PRAYERS[i + 1] }
+  const later = EXCUSED_PRAYERS[i + 1];
+  return later
+    ? { date: slot.date, prayer: later }
     : { date: addSlotDays(slot.date, 1), prayer: 'Fajr' };
 }
 
@@ -185,6 +186,6 @@ export function checkInAt(store: ExcusedStore): Date | null {
     .filter(p => !p.deleted && p.to == null)
     .sort((a, b) => compareSlots(a.from, b.from))[0];
   if (!open) return null;
-  const [y, m, d] = open.from.date.split('-').map(Number);
+  const [y = NaN, m = NaN, d = NaN] = open.from.date.split('-').map(Number);
   return new Date(y, m - 1, d + store.checkInDays, CHECK_IN_HOUR, 0, 0, 0);
 }

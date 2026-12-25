@@ -28,7 +28,7 @@ export const EID_SCREEN_DAYS = 3;
 export const SUMMARY_DAYS = 30;
 
 function yearEnded(today: string, opts: RamadanOptions): RamadanYear | null {
-  const [y, m, d] = today.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = today.split('-').map(Number);
   const h = gregorianToHijri(new Date(y, m - 1, d, 12));
   // Shawwal is in the same Hijri year as the Ramadan before it.
   const year = ramadanYearFor(h.year, today, opts);

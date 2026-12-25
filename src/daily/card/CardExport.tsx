@@ -30,6 +30,7 @@ import type { CardStyle } from '../types';
 import { CardView, type CardContent, type CardType } from './CardView';
 import { useCardTone } from './useCardTone';
 import { withAltText } from './pngAltText';
+import { sure } from '../../utils/sure';
 
 export type ExportJob = {
   pages: CardContent[];
@@ -125,7 +126,7 @@ function ExportPage({ job, index, onCaptured, onFailed }: { job: ExportJob; inde
         shadow={tone.choice?.shadow}
         style={job.style}
         accent={job.accent}
-        content={job.pages[index]}
+        content={sure(job.pages[index], 'the page being drawn')}
         type={job.type}
         block={tone.block}
         onBlocks={tone.onBlocks}

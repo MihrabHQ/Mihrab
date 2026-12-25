@@ -27,6 +27,7 @@ export default class NotifeeNativeModule {
     this._nativeEmitter = new NativeEventEmitter(this.native as EventSubscription['subscriber']);
     for (let i = 0; i < config.nativeEvents.length; i++) {
       const eventName = config.nativeEvents[i];
+      if (eventName === undefined) continue;
       this._nativeEmitter.addListener(eventName, (payload: any) => {
         this.emitter.emit(eventName, payload);
       });

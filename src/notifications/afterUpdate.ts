@@ -45,6 +45,7 @@ import {
   syncPrayerNotifications,
 } from './prayerNotifications';
 import { quiet } from '../utils/quiet';
+import { sure } from '../utils/sure';
 
 /** The installed version the alerts were last written for. */
 export const ALERTS_VERSION_KEY = 'mihrab.alertsWrittenForVersion';
@@ -144,21 +145,23 @@ export async function alertWindowFromStorage(now: Date): Promise<AlertWindow | n
   // ahead in the small hours (`rowDateShift`).
   let yesterday: TimingsMap | undefined;
   if (rawYesterday) {
-    const [y] = injectNightTimes(
-      [rawYesterday, raw[0]].map(day =>
+    const nights = injectNightTimes(
+      [rawYesterday, ...raw.slice(0, 1)].map(day =>
         applyImsakRule(applyOffsets(day, settings.prayerOffsets), settings.imsakRule, settings.prayerOffsets),
       ),
       addDays(now, -1),
     );
-    const shown = filterOptionalTimes(withIshraq([y], addDays(now, -1))[0], {
-      Sunrise: settings.sunriseEnabled,
-      Midnight: settings.islamicMidnightEnabled,
-      Lastthird: settings.lastThirdEnabled,
-      Firstthird: settings.firstThirdEnabled,
-    });
-    yesterday = settings.malikiSecondTimesEnabled
+    const [shown] = withIshraq(nights.slice(0, 1), addDays(now, -1)).map(day =>
+      filterOptionalTimes(day, {
+        Sunrise: settings.sunriseEnabled,
+        Midnight: settings.islamicMidnightEnabled,
+        Lastthird: settings.lastThirdEnabled,
+        Firstthird: settings.firstThirdEnabled,
+      }),
+    );
+    yesterday = settings.malikiSecondTimesEnabled && shown
       ? injectDaruriTimes(
-          [shown, week[0]],
+          [shown, ...week.slice(0, 1)],
           addDays(now, -1),
           coords.latitude,
           coords.longitude,
@@ -216,7 +219,7 @@ export async function resyncPrayerAlertsFromStorage(
     adhanUsesAlarmStream: settings.adhanUsesAlarmStream,
     adhanKeepsPlaying: settings.adhanKeepsPlaying,
     prayerAlertFullScreen: settings.prayerAlertFullScreen,
-    today: alertWeek[0],
+    today: sure(alertWeek[0], 'today’s times'),
     tomorrow: alertWeek[1],
     yesterday,
     baseDate: new Date(now.getFullYear(), now.getMonth(), now.getDate()),

@@ -97,7 +97,7 @@ export function ReadyScreen({
    */
   const next = useMemo(() => {
     if (!day) return null;
-    const five = Object.fromEntries(PREVIEW_ROWS.map(r => [r, day[r]]));
+    const five = Object.fromEntries(PREVIEW_ROWS.map(r => [r, day[r] ?? '']));
     return getNextPrayerDisplay(five, undefined, new Date());
   }, [day]);
 
@@ -162,7 +162,7 @@ export function ReadyScreen({
                     tabularNumeralStyle,
                     { color: isNext ? palette.accentSolid : palette.text },
                   ]}>
-                  {clock(day[row])}
+                  {clock(day[row] ?? '')}
                 </Text>
               </View>
             );

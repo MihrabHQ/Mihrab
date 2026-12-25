@@ -197,7 +197,7 @@ export type RiwayahDefinition = {
  * Order is display order. Hafs first because it is the default and the one
  * most of the world reads.
  */
-export const RIWAYAT: readonly RiwayahDefinition[] = [
+export const RIWAYAT: readonly [RiwayahDefinition, ...RiwayahDefinition[]] = [
   {
     id: 'hafs',
     reading: 'hafs',

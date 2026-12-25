@@ -63,7 +63,7 @@ type SurahBody = { basmalah: string | null; arabic: string; translation: string 
 
 const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 const arabicNumber = (n: number) =>
-  String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
+  String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)] ?? d);
 
 /**
  * The bundled text, laid out for reading aloud: the basmalah on a line of
@@ -80,7 +80,7 @@ export function surahBody(
   const ayahs = [...arabic];
   let basmalah: string | null = null;
   if (surah !== 1 && surah !== 9) {
-    const words = ayahs[0].split(' ');
+    const words = (ayahs[0] ?? '').split(' ');
     if (words.length > 4) {
       basmalah = words.slice(0, 4).join(' ');
       ayahs[0] = words.slice(4).join(' ');

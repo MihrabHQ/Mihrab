@@ -381,12 +381,13 @@ export function untangle(periods: readonly ExcusedPeriod[], now: string): Excuse
   }
   const out = new Map(periods.map(p => [p.id, p] as const));
   for (const group of groups) {
-    if (group.length < 2) continue;
+    const [head] = group;
+    if (!head || group.length < 2) continue;
     const pieces = piecesOf(group);
-    const base = group[0].id.slice(0, 56);
+    const base = head.id.slice(0, 56);
     const kept = new Set<string>();
     pieces.forEach((piece, k) => {
-      const id = k === 0 ? group[0].id : `${base}-u${k}`;
+      const id = k === 0 ? head.id : `${base}-u${k}`;
       kept.add(id);
       const was = out.get(id);
       const same =

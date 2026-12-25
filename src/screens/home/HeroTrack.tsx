@@ -159,13 +159,14 @@ function HeroTrackImpl({
     const flush = () => {
       if (seg.length > 1) {
         const mid = seg[Math.floor(seg.length / 2)];
-        const stroke = track.kind === 'sun' ? tintedBy(SUN_SURFACE, mid.altitude) : (moonLight ?? ink);
+        const stroke = track.kind === 'sun' && mid ? tintedBy(SUN_SURFACE, mid.altitude) : (moonLight ?? ink);
         out.push({ d: seg.map((p, i) => `${i ? 'L' : 'M'}${X(p).toFixed(1)} ${Y(p).toFixed(1)}`).join(' '), stroke });
       }
       seg = [];
     };
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
+      if (p === undefined) continue;
       const prev = pts[i - 1];
       // The seam of a circumpolar circle, and the horizon: a run ends.
       const seam = prev && Math.abs(p.x - prev.x) > 0.5;
@@ -198,8 +199,9 @@ function HeroTrackImpl({
     const parts: string[] = [];
     for (let i = 1; i < pts.length; i++) {
       const p = pts[i];
+      if (p === undefined) continue;
       const prev = pts[i - 1];
-      if ((!p.under && !prev.under) || breaks(p, prev)) continue;
+      if (!prev || (!p.under && !prev.under) || breaks(p, prev)) continue;
       parts.push(`M${X(prev).toFixed(1)} ${Y(prev).toFixed(1)} L${X(p).toFixed(1)} ${Y(p).toFixed(1)}`);
     }
     return parts.join(' ');
@@ -210,8 +212,9 @@ function HeroTrackImpl({
     const pts = track.points;
     for (let i = 1; i < pts.length; i++) {
       const p = pts[i];
+      if (p === undefined) continue;
       const prev = pts[i - 1];
-      if (!p.remaining || !prev.remaining) continue;
+      if (!prev?.remaining || !p.remaining) continue;
       if (Math.abs(p.x - prev.x) > 0.5) continue;
       if (depth) {
         // To the floor and back: the stretch follows the track either side of the line.
@@ -259,7 +262,7 @@ function HeroTrackImpl({
     const ups = places.map(p => (p && p.up ? 1 : 0));
     const through = (values: number[]) =>
       K <= 1
-        ? run.progress.interpolate({ inputRange: [0, 1], outputRange: [values[0], values[0]] })
+        ? run.progress.interpolate({ inputRange: [0, 1], outputRange: [values[0] ?? 0, values[0] ?? 0] })
         : run.progress.interpolate({ inputRange: es, outputRange: values, extrapolate: 'clamp' });
     // The moon, where the chart has it at each keyframe: its own place,
     // not the sun's, and held where it is not up.

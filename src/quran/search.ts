@@ -130,13 +130,14 @@ export async function searchQuran(
     const texts = await getSurahTranslation(edition, s.number);
     let arabic: readonly string[] | undefined;
     for (let i = 0; i < texts.length; i++) {
-      if (texts[i].toLowerCase().includes(lq)) {
+      const text = texts[i];
+      if (text?.toLowerCase().includes(lq)) {
         const verses = (arabic ??= (await loadSurah(s.number))?.arabic ?? []);
         results.push({
           surah: s.number,
           ayah: i + 1,
           arabic: verses[i] ?? '',
-          translation: texts[i],
+          translation: text,
           matched: 'translation',
         });
         if (results.length >= limit) return results;

@@ -760,7 +760,7 @@ export function HomeScreen() {
             settings.ishraqRule,
             { latitude: state.latitude, longitude: state.longitude },
             state.clock,
-          )[0]
+          )[0] ?? day
         : day;
     const today = ishraq(state.today, 0);
     const tomorrow = state.tomorrow ? ishraq(state.tomorrow, 1) : undefined;
@@ -826,7 +826,7 @@ export function HomeScreen() {
     return {
       table: drawDaruri && drawnWeek
         ? {
-            today: drawnWeek[0],
+            today: drawnWeek[0] ?? table.today,
             tomorrow: drawnWeek[1],
             week: drawnWeek,
             past: pastWithDaruri ? drawn(pastWithDaruri) : table.past,

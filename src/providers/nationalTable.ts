@@ -160,7 +160,8 @@ export function seedTuple(
     return undefined;
   }
   const m = flat.slice(i * 7, i * 7 + 7);
-  return [clock(m[0]), clock(m[1]), clock(m[2]), clock(m[3]), clock(m[4]), clock(m[5]), clock(m[6])];
+  const at = (k: number) => clock(m[k] ?? NaN);
+  return [at(0), at(1), at(2), at(3), at(4), at(5), at(6)];
 }
 
 function jitter(ms: number): number {

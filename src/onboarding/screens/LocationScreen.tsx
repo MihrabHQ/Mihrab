@@ -212,7 +212,7 @@ export function LocationScreen({
                   tabularNumeralStyle,
                   { color: palette.text },
                 ]}>
-                {clock(times[row])}
+                {clock(times[row] ?? '')}
               </Text>
             </View>
           ))}

@@ -299,7 +299,8 @@ function QuranScreenPage() {
       index => {
         if (!live) return;
         const root = index ? rootForQuery(q, index) : null;
-        setRootHit(root && index ? { root, n: index[root].n } : null);
+        const entry = root && index ? index[root] : undefined;
+        setRootHit(root && entry ? { root, n: entry.n } : null);
       },
       () => {
         if (live) setRootHit(null);
@@ -700,7 +701,7 @@ function QuranScreenPage() {
       if (pageW <= 0) return;
       const slot = Math.max(0, Math.min(order.length - 1, Math.round(x / pageW)));
       const next = order[slot];
-      if (next !== tabRef.current) setTab(next);
+      if (next !== undefined && next !== tabRef.current) setTab(next);
     },
     [order, pageW],
   );
@@ -1074,7 +1075,6 @@ function QuranScreenPage() {
 
       {/* Manage downloads (v2.7.28), and beside it the way to a second
           muṣḥaf.
-          
           Both land on the same screen. "Manage downloads" is where you go
           when you already know something is on the device; nobody reads it
           as "and here is how to read Warsh", which is a feature that
@@ -1330,7 +1330,7 @@ function QuranScreenPage() {
     () =>
       quran.starred
         .map(k => {
-          const [s, a] = k.split(':').map(Number);
+          const [s = NaN, a = NaN] = k.split(':').map(Number);
           return { surah: s, ayah: a };
         })
         .filter(r => Number.isFinite(r.surah) && Number.isFinite(r.ayah))

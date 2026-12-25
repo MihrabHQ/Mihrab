@@ -20,7 +20,7 @@ import { View } from 'react-native';
 import { MAX_PAGES } from '../constants';
 import { arabicLayout, CardView, type CardContent, type CardMeasure } from './CardView';
 import { decide, lineBreaks, growSteps, tafsirPages, typeSteps, type FitResult, type Line } from './fit';
-import { GENERATED_BACKGROUNDS } from '../generated';
+import { firstBackground } from '../generated';
 
 type Trial = { phase: 'whole' | 'main'; step: number };
 
@@ -103,7 +103,7 @@ export function useCardFit(opts: { width: number; height: number; exportWidth: n
           width={width}
           height={height}
           exportWidth={exportWidth}
-          background={{ kind: 'generated', bg: GENERATED_BACKGROUNDS[0] }}
+          background={{ kind: 'generated', bg: firstBackground() }}
           dim={0}
           blur={0}
           tone={1}

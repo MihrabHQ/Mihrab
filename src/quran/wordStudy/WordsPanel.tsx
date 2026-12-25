@@ -73,7 +73,7 @@ export function WordsPanel({
     const places = new Set<string>([`${surah}:${ayah}`]);
     for (const g of view.graphs) for (const n of g.nodes) if (Array.isArray(n)) places.add(`${n[0]}:${n[1]}`);
     for (const key of places) {
-      const [s, a] = key.split(':').map(Number);
+      const [s = NaN, a = NaN] = key.split(':').map(Number);
       const here = s === surah && a === ayah;
       const text = here ? arabic : bundledSurahArabic(s)?.[a - 1] ?? '';
       const count = here ? view.words.length : wordStudyAyahCached(s, a)?.words.length ?? 0;

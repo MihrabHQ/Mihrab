@@ -351,7 +351,7 @@ export async function getSurahTranslation(
   const keys = Object.keys(ayahs)
     .map(k => Number(k))
     .sort((a, b) => a - b);
-  return keys.map(k => ayahs[String(k)]);
+  return keys.map(k => ayahs[String(k)] ?? '');
 }
 
 // ─── Downloads ──────────────────────────────────────────────────────────

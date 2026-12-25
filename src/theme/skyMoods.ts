@@ -46,6 +46,7 @@
  */
 import type { SkyPassage } from '../screens/home/skyModel';
 import { hexToOklch, lchToAb, oklabToHex, oklchToHex, type Oklch } from './oklch';
+import { sure } from '../utils/sure';
 
 export type SkyMoodName = 'night' | 'dawn' | 'morning' | 'midday' | 'golden' | 'sunset';
 
@@ -612,8 +613,8 @@ const shift = (hex: string, d: Partial<Oklch>): string => {
 function luminanceOf(hex: string): number {
   const c = hex.replace('#', '');
   const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const [r, g, b] = [0, 2, 4].map(i => lin(parseInt(c.slice(i, i + 2), 16) / 255));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const at = (i: number) => lin(parseInt(c.slice(i, i + 2), 16) / 255);
+  return 0.2126 * at(0) + 0.7152 * at(2) + 0.0722 * at(4);
 }
 export function contrastOf(a: string, b: string): number {
   const la = luminanceOf(a);
@@ -857,13 +858,14 @@ let realisticMoods: Record<SkyMoodName, SkyMood> | null = null;
 const realisticMoodsOf = (): Record<SkyMoodName, SkyMood> => {
   if (realisticMoods) return realisticMoods;
   const track = realisticTrackOf();
+  const moodAt = (stations: StationAt[], i: number) => sure(stations[i], `station ${i} of the sky`).mood;
   return (realisticMoods = {
-    night: track.night[1].mood,
-    dawn: track.dark.morning[2].mood,
-    morning: track.light.morning[1].mood,
-    midday: track.light.morning[4].mood,
-    golden: track.light.afternoon[0].mood,
-    sunset: track.dark.evening[1].mood,
+    night: moodAt(track.night, 1),
+    dawn: moodAt(track.dark.morning, 2),
+    morning: moodAt(track.light.morning, 1),
+    midday: moodAt(track.light.morning, 4),
+    golden: moodAt(track.light.afternoon, 0),
+    sunset: moodAt(track.dark.evening, 1),
   });
 };
 
@@ -1006,14 +1008,14 @@ const smooth = (v: number) => {
 
 /** Which two stations `at` lies between on a limb, and how far. */
 function between(stations: StationAt[], at: number): { from: SkyMood; to: SkyMood; u: number } {
-  const first = stations[0];
-  const last = stations[stations.length - 1];
+  const first = sure(stations[0], 'a sky’s first station');
+  const last = sure(stations[stations.length - 1], 'a sky’s last station');
   if (at <= first.at) return { from: first.mood, to: first.mood, u: 0 };
   if (at >= last.at) return { from: last.mood, to: last.mood, u: 0 };
   for (let i = 1; i < stations.length; i += 1) {
-    if (at <= stations[i].at) {
-      const a = stations[i - 1];
-      const b = stations[i];
+    const a = stations[i - 1];
+    const b = stations[i];
+    if (a && b && at <= b.at) {
       return { from: a.mood, to: b.mood, u: (at - a.at) / (b.at - a.at || 1) };
     }
   }

@@ -637,6 +637,7 @@ async function keepUpcomingSurahs({ queue, idx }: QueueSnapshot): Promise<void> 
         if (!snap) return;
         for (let i = snap.idx + 2; i < snap.queue.length && i <= snap.idx + 2 + PREFETCH_AHEAD; i++) {
           const tr = snap.queue[i];
+          if (tr === undefined) continue;
           const ref = parseTrackId(String(tr?.id ?? ''));
           if (ref?.surah === surah) await swapToLocal(i, String(tr.id), path);
         }
@@ -824,12 +825,14 @@ async function buildTracks(
   if (restFactor > 0) {
     const restByAyah = new Map<string, number[]>();
     for (let i = 0; i < plan.length; i++) {
-      const { r, n } = plan[i];
+      const here = plan[i], next = plan[i + 1];
+      if (!here) continue;
+      const { r, n } = here;
       // Not after the ayah's first file when it has a second, and not after
       // the last of the queue: the drill is over there.
-      if (i + 1 >= plan.length || plan[i + 1].n === n) continue;
+      if (!next || next.n === n) continue;
       let first = i;
-      while (first > 0 && plan[first - 1].n === n) first--;
+      while (plan[first - 1]?.n === n) first--;
       const files = plan.slice(first, i + 1).map(p => p.file);
       const key = `${r.surah}:${files.join(',')}`;
       let pieces = restByAyah.get(key);
@@ -980,6 +983,7 @@ async function buildClipTracks(
   let before = previous;
   for (let n = 0; n < refs.length; n++) {
     const r = refs[n];
+    if (r === undefined) continue;
     if (!sources.has(r.surah)) {
       const source = await surahSource(reciter.id, r.surah);
       sources.set(r.surah, 'url' in source ? source.url : null);
@@ -992,7 +996,7 @@ async function buildClipTracks(
     if (!path) {
       lastBuildStop = {
         surah: r.surah,
-        afterId: tracks.length ? String(tracks[tracks.length - 1].id) : null,
+        afterId: tracks.length ? String(tracks[tracks.length - 1]?.id) : null,
       };
       break;
     }
@@ -1279,8 +1283,9 @@ export async function seekInRecitation(position: number): Promise<void> {
   // The nearest such ayah to here: a drill holds the same one many times.
   let found = -1;
   for (let d = 1; d < snap.queue.length && found < 0; d++) {
-    if (snap.idx + d < snap.queue.length && holds(snap.queue[snap.idx + d])) found = snap.idx + d;
-    else if (snap.idx - d >= 0 && holds(snap.queue[snap.idx - d])) found = snap.idx - d;
+    const later = snap.queue[snap.idx + d], earlier = snap.queue[snap.idx - d];
+    if (later && holds(later)) found = snap.idx + d;
+    else if (earlier && holds(earlier)) found = snap.idx - d;
   }
   if (found >= 0) {
     await TrackPlayer.skip(found, position);
@@ -1383,7 +1388,7 @@ function pickNextSurah(after: number): number {
   const left: number[] = [];
   for (let n = 1; n <= 114; n++) if (!heard.has(n) && n !== after) left.push(n);
   if (left.length === 0) return after === 114 ? 1 : after + 1;
-  return left[Math.floor(Math.random() * left.length)];
+  return left[Math.floor(Math.random() * left.length)] ?? after;
 }
 
 /**
@@ -1687,8 +1692,9 @@ export async function playRanges(
   spans: ReadonlyArray<{ from: AyahRef; to: AyahRef }>,
   opts: { loop?: boolean } = {},
 ): Promise<void> {
-  if (spans.length === 0) return;
-  if (spans.length === 1) return playRange(spans[0].from, spans[0].to, { useRepeats: false, loop: opts.loop });
+  const [only] = spans;
+  if (!only) return;
+  if (spans.length === 1) return playRange(only.from, only.to, { useRepeats: false, loop: opts.loop });
   await ensureSetup();
   endListening();
   const prefs = getQuranState().prefs;

@@ -22,6 +22,7 @@ import { clockParts, joinClockParts } from '../utils/clockFormat';
 import { ADHAN_ACTION_SNOOZE } from './adhanActionIds';
 import { MAX_LINGER_MS } from './alertPlan';
 import { SNOOZE_KEEP_MIN } from './snoozeWindow';
+import { sure } from '../utils/sure';
 
 export const EDGES = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const;
 export type Edge = (typeof EDGES)[number];
@@ -84,11 +85,11 @@ const TOKEN = /\{\{(ms|clock):(\w+):(\d):(-?\d+)\}\}|\{\{day:(\d)\}\}/g;
 
 /** A pattern with the times of `days[i]` and the day after it. */
 export function fill<T>(pattern: T, days: readonly PatternDay[], i: number, clock: PatternClock): T {
-  const instant = (edge: string, day: number, minutes: number) => days[i + day].at[edge as Edge] + minutes * MIN;
+  const instant = (edge: string, day: number, minutes: number) => dayAt(days, i + day).at[edge as Edge] + minutes * MIN;
   const walk = (v: Json): Json => {
     if (typeof v === 'string') {
       return v.replace(TOKEN, (_, what: string | undefined, edge: string, day: string, minutes: string, date: string) => {
-        if (!what) return days[i + Number(date)].date;
+        if (!what) return dayAt(days, i + Number(date)).date;
         const ms = instant(edge, Number(day), Number(minutes));
         return what === 'ms' ? String(ms) : writeClock(ms, clock);
       });
@@ -115,15 +116,19 @@ const edgeOf = (m: Made): Edge | undefined => {
   return EDGES.find(e => e === last);
 };
 
+
+/** Every day a pattern is read against is in the list it was made from, or nothing is made (`patternOf`, `furtherAlerts.ts`). */
+const dayAt = (days: readonly PatternDay[], i: number): PatternDay => sure(days[i], `day ${i} of the pattern`);
+
 /** One alert of day `i`, its times named. `next`: the alert at a prayer's time that comes after it. */
 function named(m: Made, edge: Edge, i: number, days: readonly PatternDay[], next: { edge: Edge; day: number } | null, clock: PatternClock, labels: SnoozeLabels): AlertPattern {
-  const minutes = (m.at - days[i].at[edge]) / MIN;
+  const minutes = (m.at - dayAt(days, i).at[edge]) / MIN;
   // Its own instant first, its prayer's next, then the nearest: two of them can be written alike.
   const known = [
     { of: `${edge}:0:${minutes}`, ms: m.at },
-    { of: `${edge}:0:0`, ms: days[i].at[edge] },
+    { of: `${edge}:0:0`, ms: dayAt(days, i).at[edge] },
     ...[0, 1]
-      .flatMap(day => EDGES.map(e => ({ of: `${e}:${day}:0`, ms: days[i + day].at[e] })))
+      .flatMap(day => EDGES.map(e => ({ of: `${e}:${day}:0`, ms: dayAt(days, i + day).at[e] })))
       .sort((a, b) => Math.abs(a.ms - m.at) - Math.abs(b.ms - m.at)),
   ];
   const text = (s: string): string => {
@@ -133,12 +138,12 @@ function named(m: Made, edge: Edge, i: number, days: readonly PatternDay[], next
       const t = writeClock(k.ms, clock).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       out = out.replace(new RegExp(`(?<![\\d:])${t}(?![\\d:])`, 'g'), `{{clock:${k.of}}}`);
     }
-    for (const day of [0, 1]) out = out.split(days[i + day].date).join(`{{day:${day}}}`);
+    for (const day of [0, 1]) out = out.split(dayAt(days, i + day).date).join(`{{day:${day}}}`);
     return out;
   };
   // Where the prayer ends, and which snoozes that leaves.
-  const ends = known.slice(2).filter(k => k.ms > m.at).sort((a, b) => a.ms - b.ms)[0];
-  const [endEdge, endDay] = ends.of.split(':');
+  const ends = sure(known.slice(2).filter(k => k.ms > m.at).sort((a, b) => a.ms - b.ms)[0], 'what ends the prayer');
+  const [endEdge = '', endDay] = ends.of.split(':');
   const fits = fitting(labels, ends.ms - m.at);
   let chosen = false;
   const walk = (v: Json | undefined, key?: string): Json => {
@@ -149,7 +154,7 @@ function named(m: Made, edge: Edge, i: number, days: readonly PatternDay[], next
     if (key === COVERED) return '0';
     if (typeof v === 'string') return text(v);
     if (v === m.at) return { $ms: [edge, 0, minutes] };
-    if (key === 'timeoutAfter' && next && v === stays(days[i + next.day].at[next.edge] - m.at)) return { $until: [edge, minutes, next.edge, next.day] };
+    if (key === 'timeoutAfter' && next && v === stays(dayAt(days, i + next.day).at[next.edge] - m.at)) return { $until: [edge, minutes, next.edge, next.day] };
     if (Array.isArray(v)) return v.map(x => walk(x));
     if (v == null || typeof v !== 'object') return v ?? null;
     return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, walk(x, k)]));
@@ -173,10 +178,10 @@ const plain = (m: { notification: object; trigger: object }): string =>
 export function alertOf(p: AlertPattern, days: readonly PatternDay[], i: number, clock: PatternClock, lengths: readonly number[]): Made | null {
   if (p.snooze) {
     const [edge, day] = p.snooze.to;
-    const n = fitting(lengths.map(m => [m, '']), days[i + day].at[edge] - days[i].at[p.edge] - p.minutes * MIN).length;
+    const n = fitting(lengths.map(m => [m, '']), dayAt(days, i + day).at[edge] - dayAt(days, i).at[p.edge] - p.minutes * MIN).length;
     if (n < p.snooze.least || n > p.snooze.most) return null;
   }
-  return { at: days[i].at[p.edge] + p.minutes * MIN, ...fill({ notification: p.notification, trigger: p.trigger }, days, i, clock) };
+  return { at: dayAt(days, i).at[p.edge] + p.minutes * MIN, ...fill({ notification: p.notification, trigger: p.trigger }, days, i, clock) };
 }
 
 /**
@@ -194,9 +199,9 @@ export function patternOf(made: readonly Made[], days: readonly PatternDay[], cl
     // A day's own: within half a day of that prayer's time on it.
     const i = days.findIndex(d => Math.abs(m.at - d.at[edge]) < 12 * 60 * MIN);
     if (i < 0) continue;
-    byDay[i].push(m);
+    byDay[i]?.push(m);
   }
-  const main = (i: number) => byDay[i].filter(m => /^pt-\d+-/.test((m.notification as { id: string }).id)).sort((a, b) => a.at - b.at);
+  const main = (i: number) => (byDay[i] ?? []).filter(m => /^pt-\d+-/.test((m.notification as { id: string }).id)).sort((a, b) => a.at - b.at);
   const nextOf = (m: Made): { edge: Edge; day: number } | null => {
     for (const day of [0, 1]) {
       const n = main(last + day).find(x => x.at > m.at);
@@ -205,10 +210,10 @@ export function patternOf(made: readonly Made[], days: readonly PatternDay[], cl
     }
     return null;
   };
-  const pattern = byDay[last].map(m => named(m, edgeOf(m)!, last, days, nextOf(m), clock, labels));
+  const pattern = (byDay[last] ?? []).map(m => named(m, edgeOf(m)!, last, days, nextOf(m), clock, labels));
   if (pattern.length === 0) return null;
   for (let i = 1; i <= last; i++) {
-    const want = byDay[i].map(plain).sort();
+    const want = (byDay[i] ?? []).map(plain).sort();
     const filled = pattern.map(p => alertOf(p, days, i, clock, labels.map(([m]) => m)));
     const got = filled.map(f => (f ? plain(f) : '')).sort();
     if (want.length !== got.length || want.some((w, k) => w !== got[k])) return null;

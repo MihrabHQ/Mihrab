@@ -59,7 +59,7 @@ export async function getMarwDatasetTimes(params: {
         `away (> ${MAX_DATASET_CITY_KM} km) — outside the Ministry's coverage.`,
     );
   }
-  const [lat, lon] = METHOD_POINTS[String(nearest.id)] ?? [nearest.lat, nearest.lon];
+  const [lat = nearest.lat, lon = nearest.lon] = METHOD_POINTS[String(nearest.id)] ?? [];
   return {
     ...computeLocalAdhanTimes({
       latitude: lat,

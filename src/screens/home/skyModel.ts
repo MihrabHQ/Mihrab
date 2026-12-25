@@ -54,6 +54,7 @@ import {
   SUN_SURFACE,
   tintedBy,
 } from './skyLight';
+import { sure } from '../../utils/sure';
 
 export type SkyPassage = 'night' | 'dawn' | 'day' | 'sunset' | 'dusk';
 
@@ -87,7 +88,7 @@ export function mixHex(a: string, b: string, t: number): string {
 /** WCAG relative luminance of a hex colour. */
 export function luminance(hex: string): number {
   const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-  const [r, g, b] = hexToRgb(hex).map(v => lin(v / 255));
+  const [r = 0, g = 0, b = 0] = hexToRgb(hex).map(v => lin(v / 255));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -532,13 +533,15 @@ export function skyColorAt(frame: SkyGradient, y: number): string {
   const k = Math.max(0, Math.min(1, y));
   const stops = skyStops(frame);
   for (let i = 1; i < stops.length; i += 1) {
-    const [to, at] = stops[i];
+    const here = stops[i], before = stops[i - 1];
+    if (!here || !before) continue;
+    const [to, at] = here;
     if (k <= at || i === stops.length - 1) {
-      const [from, start] = stops[i - 1];
+      const [from, start] = before;
       return at > start ? mixHex(from, to, Math.max(0, Math.min(1, (k - start) / (at - start)))) : to;
     }
   }
-  return stops[stops.length - 1][0];
+  return sure(stops[stops.length - 1], 'a stop of the sky')[0];
 }
 
 /** Where in the turn its half-way colour stands: a little late, so the sky's side is the longer and the page arrives softly. */
@@ -725,9 +728,9 @@ export function skyInkAt(
   }
   // Without a span this is the old rule exactly: white under
   // INK_SWITCH_LUMINANCE, where the two inks read alike.
-  const light = span > 0 ? worstWhite >= worstBlack : luminance(skies[0]) < INK_SWITCH_LUMINANCE;
+  const light = span > 0 ? worstWhite >= worstBlack : luminance(sure(skies[0], 'a sky to write on')) < INK_SWITCH_LUMINANCE;
   const ladder = light ? MUTED_WHITE : MUTED_BLACK;
-  let alpha: number = ladder[ladder.length - 1];
+  let alpha: number = ladder[ladder.length - 1] ?? 1;
   for (const step of ladder) {
     let worst = Infinity;
     for (const sky of skies) worst = Math.min(worst, ratio(inkLuminanceOver(light, step, sky), luminance(sky)));
@@ -783,7 +786,7 @@ export function skyInkAcross(
   const ladder = light ? MUTED_WHITE : MUTED_BLACK;
   // The muted ink is the small elements': strong enough for each of them where it stands.
   const small = parts.filter(p => p.floor >= MUTED_INK_FLOOR);
-  let alpha: number = ladder[ladder.length - 1];
+  let alpha: number = ladder[ladder.length - 1] ?? 1;
   for (const step of ladder) {
     let worst = Infinity;
     for (const p of small.length ? small : parts) {

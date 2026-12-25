@@ -948,11 +948,11 @@ function TilawahScreenPage() {
   // the two rows of chips offered — see the options row in the header.
   const cycleRate = useCallback(() => {
     const i = RATES.findIndex(r => Math.abs(quranPrefs.playbackRate - r) < 0.01);
-    setRate(RATES[(i + 1) % RATES.length]);
+    setRate(RATES[(i + 1) % RATES.length] ?? 1);
   }, [quranPrefs.playbackRate, setRate]);
   const cycleSleep = useCallback(() => {
     const i = SLEEP_CHOICES.indexOf(sleepMinutes as (typeof SLEEP_CHOICES)[number]);
-    chooseSleep(SLEEP_CHOICES[(i + 1) % SLEEP_CHOICES.length]);
+    chooseSleep(SLEEP_CHOICES[(i + 1) % SLEEP_CHOICES.length] ?? SLEEP_CHOICES[0]);
   }, [sleepMinutes, chooseSleep]);
   const sleepLabel =
     sleepMinutes === 0
@@ -1419,7 +1419,6 @@ function TilawahScreenPage() {
         scrollEventThrottle={16}
       />
       {/* Back to the player.
-          
           The page is the transport and then a hundred and fourteen rows
           under it, so someone who has scrolled down to find a surah is a
           long way from the controls they started at. The button appears

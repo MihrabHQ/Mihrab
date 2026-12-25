@@ -18,6 +18,7 @@ import type { Background, Grid } from './card/readability';
 import { luminanceOf } from './card/readability';
 import type { BackgroundCategory } from './pairing';
 import { mixHexOklab, skyMoodsOf, type SkyMoodName } from '../theme/skyMoods';
+import { sure } from '../utils/sure';
 
 export type GeneratedBackground = Background & {
   id: string;
@@ -33,29 +34,28 @@ const hexToRgb = (hex: string) => {
   const n = parseInt(hex.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
+const mixRgb = (a: number[], b: number[], u: number) => rgbToHex(a.map((v, k) => v + ((b[k] ?? v) - v) * u));
 const rgbToHex = (c: number[]) => `#${c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 
 /** The colour an SVG linear gradient draws at `t` (sRGB interpolation, as the renderers do). */
 export function colorAt(stops: GeneratedBackground['stops'], t: number): string {
-  if (t <= stops[0].offset) return stops[0].color;
+  const first = sure(stops[0], 'a gradient’s first colour');
+  if (t <= first.offset) return first.color;
   for (let i = 1; i < stops.length; i++) {
     const a = stops[i - 1];
     const b = stops[i];
+    if (a === undefined || b === undefined) continue;
     if (t <= b.offset) {
       const u = (t - a.offset) / Math.max(1e-6, b.offset - a.offset);
-      const A = hexToRgb(a.color);
-      const B = hexToRgb(b.color);
-      return rgbToHex(A.map((v, k) => v + (B[k] - v) * u));
+      return mixRgb(hexToRgb(a.color), hexToRgb(b.color), u);
     }
   }
-  return stops[stops.length - 1].color;
+  return sure(stops[stops.length - 1], 'a gradient’s last colour').color;
 }
 
 /** `top` at opacity `alpha` over `under`, in sRGB, as composited. */
 function overHex(top: string, alpha: number, under: string): string {
-  const T = hexToRgb(top);
-  const U = hexToRgb(under);
-  return rgbToHex(U.map((v, k) => v * (1 - alpha) + T[k] * alpha));
+  return rgbToHex(hexToRgb(under).map((v, k) => v * (1 - alpha) + (hexToRgb(top)[k] ?? 0) * alpha));
 }
 
 function measure(stops: GeneratedBackground['stops'], pattern?: GeneratedBackground['pattern']): { lum: Grid; busy: Grid } {
@@ -75,7 +75,7 @@ function measure(stops: GeneratedBackground['stops'], pattern?: GeneratedBackgro
 
 /** The dim's hue: the darkest stop, taken most of the way toward black in OKLab, so it keeps its hue. */
 function scrimOf(stops: GeneratedBackground['stops']): string {
-  const darkest = [...stops].sort((a, b) => luminanceOf(a.color) - luminanceOf(b.color))[0].color;
+  const darkest = sure([...stops].sort((a, b) => luminanceOf(a.color) - luminanceOf(b.color))[0], 'a gradient’s darkest colour').color;
   return mixHexOklab(darkest, '#000000', 0.65);
 }
 
@@ -109,6 +109,9 @@ function skies(): GeneratedBackground[] {
     ]);
   });
 }
+
+/** The first of them, for a card with none chosen. */
+export const firstBackground = (): GeneratedBackground => sure(GENERATED_BACKGROUNDS[0], 'a generated background');
 
 /** Every generated background, in the order the picker shows them. */
 export const GENERATED_BACKGROUNDS: readonly GeneratedBackground[] = [

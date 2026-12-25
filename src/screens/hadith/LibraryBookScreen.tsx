@@ -80,6 +80,7 @@ import { LibraryPdfBookScreenPage } from './LibraryPdfBookScreen';
 import { HadithPage } from './HadithPage';
 import { PackGate } from './PackGate';
 import { keyUnder } from '../../i18n/textKey';
+import { sure } from '../../utils/sure';
 
 // `outer={styles.flex}` on both pages: on a wide window the column sits in a full-width
 // band, and a band without a height lets the list grow to its whole text and never scroll.
@@ -209,7 +210,7 @@ function LibraryTextBookPage() {
     pending.current = null;
     if (chapter == null || !file || !blocks) return;
     const b = Math.min(seen.current, blocks.length - 1);
-    void setLibraryReading(id, { c: chapter, b, f: blocks.length > 1 ? b / blocks.length : 0, n: file.chapters.length, t: file.chapters[chapter].t, at: Date.now() });
+    void setLibraryReading(id, { c: chapter, b, f: blocks.length > 1 ? b / blocks.length : 0, n: file.chapters.length, t: file.chapters[chapter]?.t ?? '', at: Date.now() });
   }, [id, chapter, file, blocks]);
   const writeRef = useRef(write);
   writeRef.current = write;
@@ -587,7 +588,7 @@ function LibraryTextBookPage() {
                               <Row
                                 key={`${h.c}.${h.b}`}
                                 title={h.snippet}
-                                subtitle={file.chapters[h.c].t}
+                                subtitle={file.chapters[h.c]?.t}
                                 onPress={() => navigation.push('LibraryBook', { id, chapter: h.c, block: h.b })}
                                 testID={`library-hit-${h.c}-${h.b}`}
                               />
@@ -623,8 +624,8 @@ function LibraryTextBookPage() {
                             .map(m => (
                               <Row
                                 key={`${m.c}.${m.b}`}
-                                title={bookmarkSnippet(libraryBlockText(file.chapters[m.c].b[m.b]))}
-                                subtitle={file.chapters[m.c].t}
+                                title={bookmarkSnippet(libraryBlockText(sure(file.chapters[m.c]?.b[m.b], 'the marked block')))}
+                                subtitle={file.chapters[m.c]?.t}
                                 onPress={() => navigation.push('LibraryBook', { id, chapter: m.c, block: m.b })}
                                 testID={`library-mark-${m.c}-${m.b}`}
                               />

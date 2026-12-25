@@ -23,6 +23,7 @@
 import type { CardVideoJob, Drift, TimedPicture } from './job';
 import { WORD_FADE } from './highlight';
 import type { Timeline } from './timeline';
+import { sure } from '../../utils/sure';
 
 /** How far the background zooms in over a video (1 = not at all). */
 export const DRIFT_ZOOM = 1.08;
@@ -55,7 +56,7 @@ export function jobFromTimeline(
   const odd: TimedPicture[] = [];
   tl.screens.forEach((s, i) => {
     (i % 2 === 0 ? even : odd).push({
-      path: pictures.screens[i],
+      path: sure(pictures.screens[i], `the picture of screen ${i}`),
       startMs: s.startMs,
       endMs: s.endMs,
       x: 0,
@@ -64,11 +65,11 @@ export function jobFromTimeline(
       fadeOutMs: s.fadeOutMs,
     });
   });
-  const lit: [TimedPicture[], TimedPicture[]] = [[], []];
-  const trail: [TimedPicture[], TimedPicture[]] = [[], []];
+  const litEven: TimedPicture[] = [], litOdd: TimedPicture[] = [];
+  const trailEven: TimedPicture[] = [], trailOdd: TimedPicture[] = [];
   let shown = 0;
   tl.words.forEach((w, i) => {
-    const screen = tl.screens[w.screen];
+    const screen = sure(tl.screens[w.screen], 'the screen of a word');
     // A word is lit from its own start, never before its screen's: a first
     // word shorter than the cross-fade is still lit while the screen comes in.
     const startMs = Math.max(w.startMs, screen.startMs);
@@ -78,7 +79,7 @@ export function jobFromTimeline(
       // It lingers a moment after the voice has left it, but not past its screen.
       const endMs = Math.min(w.endMs + WORD_FADE.outMs, Math.max(w.endMs, screen.endMs));
       const span = endMs - startMs;
-      lit[shown++ % 2].push({
+      (shown++ % 2 === 0 ? litEven : litOdd).push({
         path: p.path,
         startMs,
         endMs,
@@ -92,19 +93,21 @@ export function jobFromTimeline(
     if (t) {
       // Until the next word of the same screen that has a trail of its own; the last, until the screen goes.
       let next: number | null = null;
-      for (let k = i + 1; k < tl.words.length && tl.words[k].screen === w.screen; k++) {
-        if (pictures.trail?.[k] && tl.words[k].endMs > tl.words[k].startMs) {
-          next = Math.max(tl.words[k].startMs, screen.startMs);
+      for (let k = i + 1; k < tl.words.length; k++) {
+        const later = tl.words[k];
+        if (later?.screen !== w.screen) break;
+        if (pictures.trail?.[k] && later.endMs > later.startMs) {
+          next = Math.max(later.startMs, screen.startMs);
           break;
         }
       }
       const endMs = next ?? screen.endMs;
       if (endMs > startMs) {
-        trail[w.screen % 2].push({ path: t.path, startMs, endMs, x: t.x, y: t.y, ...(next == null && screen.fadeOutMs ? { fadeOutMs: Math.min(screen.fadeOutMs, endMs - startMs) } : null) });
+        (w.screen % 2 === 0 ? trailEven : trailOdd).push({ path: t.path, startMs, endMs, x: t.x, y: t.y, ...(next == null && screen.fadeOutMs ? { fadeOutMs: Math.min(screen.fadeOutMs, endMs - startMs) } : null) });
       }
     }
   });
-  const layers = [even, odd, ...trail, ...lit].filter(l => l.length > 0);
+  const layers = [even, odd, trailEven, trailOdd, litEven, litOdd].filter(l => l.length > 0);
   return {
     width: opts.width,
     height: opts.height,

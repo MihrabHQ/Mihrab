@@ -39,6 +39,7 @@ export function etaMs(samples: readonly EtaSample[], total: number): number | nu
   if (samples.length < 2 || total <= 0) return null;
   const first = samples[0];
   const last = samples[samples.length - 1];
+  if (!first || !last) return null;
   const span = last.at - first.at;
   const moved = last.done - first.done;
   if (span < ETA_MIN_SPAN_MS || moved <= 0) return null;

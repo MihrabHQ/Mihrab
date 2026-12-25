@@ -74,7 +74,7 @@ export function parseHttpDate(header: string): number {
     const hour = Number(h);
     const minute = Number(min);
     const second = Number(sec);
-    const month = MONTHS.indexOf(mon);
+    const month = MONTHS.indexOf(mon ?? '');
     const t = Date.UTC(Number(y), month, day, hour, minute, second);
     // Out-of-range fields (31 Feb, 25:00) roll over in Date.UTC: refuse them.
     const back = new Date(t);

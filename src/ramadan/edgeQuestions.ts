@@ -157,7 +157,7 @@ export type DateChoice = { start: string; month: 9 | 10 };
  * can be undone from the same place.
  */
 export function settingsRamadanYear(today: string): { hijriYear: number; calendarStart: string } | null {
-  const [ty, tm, td] = today.split('-').map(Number);
+  const [ty = NaN, tm = NaN, td] = today.split('-').map(Number);
   const h = calendarGregorianToHijri(new Date(ty, tm - 1, td, 12));
   for (const y of [h.year, h.year + 1]) {
     const R = civilFirstDayOf(y, 9, calendarGregorianToHijri);

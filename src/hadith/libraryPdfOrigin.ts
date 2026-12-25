@@ -15,7 +15,7 @@ type Origin = { url: string; pack: LibraryFile };
 const BY_ID = ORIGINS as unknown as Record<string, Origin>;
 
 export function libraryPdfOrigin(id: string): Origin | null {
-  return Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] : null;
+  return Object.prototype.hasOwnProperty.call(BY_ID, id) ? BY_ID[id] ?? null : null;
 }
 
 /** What a manifest would say of the book, where no manifest could be had. */

@@ -35,7 +35,7 @@ const OFFSETS: number[] = (() => {
   let running = 0;
   for (let s = 1; s <= 114; s++) {
     out[s] = running;
-    running += SURAHS[s - 1].ayahCount;
+    running += SURAHS[s - 1]?.ayahCount ?? 0;
   }
   out[115] = running;
   return out;
@@ -44,7 +44,7 @@ const OFFSETS: number[] = (() => {
 /** Ayahs in a surah, or 0 for a surah number that does not exist. */
 export function ayahCount(surah: number): number {
   if (surah < 1 || surah > 114) return 0;
-  return SURAHS[surah - 1].ayahCount;
+  return SURAHS[surah - 1]?.ayahCount ?? 0;
 }
 
 /**
@@ -58,7 +58,7 @@ export function ayahIndexOf(surah: number, ayah: number): number {
   const s = Math.min(114, Math.max(1, Math.trunc(surah) || 1));
   const count = ayahCount(s);
   const a = Math.min(count, Math.max(1, Math.trunc(ayah) || 1));
-  return OFFSETS[s] + a;
+  return (OFFSETS[s] ?? 0) + a;
 }
 
 /** The inverse. Also clamped. */
@@ -67,7 +67,8 @@ export function ayahAtIndex(index: number): { surah: number; ayah: number } {
   // 114 surahs; a linear scan is 114 comparisons at worst and this is not
   // on a hot path. Binary search would be faster and harder to read.
   for (let s = 114; s >= 1; s--) {
-    if (OFFSETS[s] < i) return { surah: s, ayah: i - OFFSETS[s] };
+    const before = OFFSETS[s] ?? 0;
+    if (before < i) return { surah: s, ayah: i - before };
   }
   return { surah: 1, ayah: 1 };
 }

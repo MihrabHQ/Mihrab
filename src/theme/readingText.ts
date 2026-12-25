@@ -42,7 +42,7 @@ export const READING_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2] as const;
 
 export const DEFAULT_READING_SCALE = 1;
 export const MIN_READING_SCALE = READING_SCALES[0];
-export const MAX_READING_SCALE = READING_SCALES[READING_SCALES.length - 1];
+export const MAX_READING_SCALE: number = Math.max(...READING_SCALES);
 
 /**
  * The nearest rung to whatever was stored.
@@ -69,10 +69,7 @@ export function stepReadingScale(current: number, by: 1 | -1): number {
     clampReadingScale(current) as (typeof READING_SCALES)[number],
   );
   const next = at + by;
-  if (next < 0 || next >= READING_SCALES.length) {
-    return READING_SCALES[at];
-  }
-  return READING_SCALES[next];
+  return READING_SCALES[next] ?? READING_SCALES[at] ?? 1;
 }
 
 export function canGrowReading(scale: number): boolean {

@@ -28,7 +28,7 @@ export const DEFAULT_IMSAK_OFFSET_MINUTES = 10;
  * @returns The shifted time as HH:MM.
  */
 export function timeMinusMinutes(hhmm: string, minutes: number): string {
-  const [h, m] = hhmm.split(':').map(Number);
+  const [h = NaN, m = NaN] = hhmm.split(':').map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) {
     return hhmm; // best-effort: leave malformed input alone
   }

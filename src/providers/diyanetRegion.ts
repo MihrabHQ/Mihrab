@@ -78,8 +78,10 @@ const BOXES: ReadonlyArray<readonly [number, number, number, number]> = [
 function inside(lat: number, lon: number, poly: Poly): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [ay, ax] = poly[i];
-    const [by, bx] = poly[j];
+    const a = poly[i], b = poly[j];
+    if (!a || !b) continue;
+    const [ay, ax] = a;
+    const [by, bx] = b;
     if (ay > lat !== by > lat && lon < ((bx - ax) * (lat - ay)) / (by - ay) + ax) hit = !hit;
   }
   return hit;

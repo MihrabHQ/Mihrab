@@ -47,7 +47,7 @@ function weekdayLabels(locale: string): string[] {
     try {
       out.push(new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day));
     } catch {
-      out.push(['S', 'M', 'T', 'W', 'T', 'F', 'S'][i]);
+      out.push(['S', 'M', 'T', 'W', 'T', 'F', 'S'][i] ?? '');
     }
   }
   return out;

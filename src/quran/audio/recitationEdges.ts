@@ -85,6 +85,10 @@ const TABLES: Record<string, () => Table> = {
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+/** File `n`'s length in seconds: two bytes, in tenths. */
+const lengthAt = (lengths: Uint8Array, n: number): number =>
+  (((lengths[n * 2] ?? 0) << 8) | (lengths[n * 2 + 1] ?? 0)) / 10;
+
 function decode(b64: string): Uint8Array {
   const clean = b64.replace(/=+$/, '');
   const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
@@ -92,7 +96,7 @@ function decode(b64: string): Uint8Array {
   let value = 0;
   let o = 0;
   for (let i = 0; i < clean.length; i++) {
-    value = (value << 6) | B64.indexOf(clean[i]);
+    value = (value << 6) | B64.indexOf(clean.charAt(i));
     bits += 6;
     if (bits >= 8) {
       bits -= 8;
@@ -150,8 +154,8 @@ export function trimFor(folder: string, surah: number, fileAyah: number): Trim {
   const bytes = edgesOf(folder);
   if (!bytes) return {};
   const i = (ayahIndexOf(surah, fileAyah) - 1) * 2;
-  const lead = bytes[i];
-  const tail = bytes[i + 1];
+  const lead = bytes[i] ?? 255;
+  const tail = bytes[i + 1] ?? 255;
   if (lead === 255 && tail === 255) return {}; // not measured
   const out: Trim = {};
   const start = lead / 50 - LEAD_KEEP;
@@ -181,10 +185,10 @@ export function spokenSecondsOf(
   if (!table?.lengths) return undefined;
   const n = ayahIndexOf(surah, fileAyah) - 1;
   if (!(n >= 0 && n < 6236)) return undefined;
-  const length = ((table.lengths[n * 2] << 8) | table.lengths[n * 2 + 1]) / 10;
+  const length = lengthAt(table.lengths, n);
   if (!(length > 0)) return undefined;
-  const lead = table.edges[n * 2];
-  const tail = table.edges[n * 2 + 1];
+  const lead = table.edges[n * 2] ?? 255;
+  const tail = table.edges[n * 2 + 1] ?? 255;
   const silence = lead === 255 && tail === 255 ? 0 : (lead + tail) / 50;
   return Math.max(0, Math.round((length - silence) * 100) / 100);
 }
@@ -207,7 +211,7 @@ function spanOf(folder: string, surah: number): SurahSpan | null {
     const played: number[] = [];
     let total = 0;
     for (let n = first; n < end; n++) {
-      const length = ((table.lengths[n * 2] << 8) | table.lengths[n * 2 + 1]) / 10;
+      const length = lengthAt(table.lengths, n);
       // One file of unknown length and the surah's is unknown.
       if (!(length > 0)) {
         total = -1;
@@ -249,12 +253,13 @@ export function surahBarFor(
 ): { surahOffset: number; surahSeconds: number; surahAfter: number } | null {
   const span = spanOf(folder, surah);
   const k = fileAyah - 1;
-  if (!span || !(k >= 0 && k < span.starts.length)) return null;
+  const start = span?.starts[k], played = span?.played[k];
+  if (!span || start === undefined || played === undefined) return null;
   const round = (x: number) => Math.round(x * 100) / 100;
   return {
-    surahOffset: round(span.starts[k] - (trimFor(folder, surah, fileAyah).trimStart ?? 0)),
+    surahOffset: round(start - (trimFor(folder, surah, fileAyah).trimStart ?? 0)),
     surahSeconds: round(span.total),
-    surahAfter: round(span.starts[k] + span.played[k]),
+    surahAfter: round(start + played),
   };
 }
 

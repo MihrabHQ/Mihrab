@@ -99,6 +99,7 @@ import { TYPE } from '../theme/typography';
 import { useVerticalBarInsets } from '../native/VerticalBar';
 import { useKeepLatest } from '../hooks/useLatest';
 import { ayahCount } from './ayahIndex';
+import { sure } from '../utils/sure';
 
 /** The props contract every mushaf reader implements (see MushafReader). */
 export type MushafReaderProps = {
@@ -1084,7 +1085,7 @@ export function MushafPageHeader({
       </View>
     ) : null;
   const pageProgress = usePageProgress(page, riwayah);
-  const meta = pageMetaIn(page, riwayah) ?? pagesForRiwayah(riwayah)[0];
+  const meta = sure(pageMetaIn(page, riwayah) ?? pagesForRiwayah(riwayah)[0], 'a page of this muṣḥaf');
   // What the label's row says, or would: the facing page of a spread holds the
   // same words unseen, for their height.
   const label = isFullscreen

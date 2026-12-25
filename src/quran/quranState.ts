@@ -928,7 +928,7 @@ export function setQuranPrefs(partial: Partial<QuranPrefs>): void {
  * the night the clocks go back.
  */
 function dayKeyAfter(key: string, days: number): string {
-  const [y, m, d] = key.split('-').map(n => parseInt(n, 10));
+  const [y = NaN, m = NaN, d = NaN] = key.split('-').map(n => parseInt(n, 10));
   const at = new Date(y, m - 1, d + days, 12, 0, 0, 0);
   const mm = String(at.getMonth() + 1).padStart(2, '0');
   return `${at.getFullYear()}-${mm}-${String(at.getDate()).padStart(2, '0')}`;

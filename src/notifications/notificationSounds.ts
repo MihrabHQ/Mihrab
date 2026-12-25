@@ -37,7 +37,7 @@ export type NotificationSoundOption = {
   iosSound: string;
 };
 
-export const NOTIFICATION_SOUND_OPTIONS: NotificationSoundOption[] = [
+export const NOTIFICATION_SOUND_OPTIONS: [NotificationSoundOption, ...NotificationSoundOption[]] = [
   {
     id: 'default',
     labelKey: 'settings.notificationSoundDefault',

@@ -172,9 +172,9 @@ export function placeOf(state: unknown): KeptPlace | null {
   // Only what is on show and under it: a state can hold routes above the
   // index for a moment, while a screen is being closed.
   const shown = typeof index === 'number' ? routes.slice(0, index + 1) : routes;
-  if (shown.length === 0 || shown[0].name !== 'Home') return null;
-
   const home = shown[0];
+  if (home?.name !== 'Home') return null;
+
   const tabRoutes = routesOf(home.state);
   const tabIndex = (home.state as AnyState | undefined)?.index;
   const tabRoute = tabRoutes[typeof tabIndex === 'number' ? tabIndex : 0];

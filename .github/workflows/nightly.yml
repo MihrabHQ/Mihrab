@@ -10,7 +10,7 @@ name: Nightly
 #   the type check by TypeScript 5.9 beside 7: ESLint still reads the code
 #     with 5.9, and the two have to agree on it
 #
-#   a stricter check of the types, counted by folder: it only goes down
+#   a stricter check of the types: a missing `list[i]` is thought of
 #     (scripts/ci/strict.ts; a minute of the compiler's)
 #
 #   six flows through the app on an Android emulator, as a person taps them

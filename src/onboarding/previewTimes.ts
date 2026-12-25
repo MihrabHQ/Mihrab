@@ -37,6 +37,7 @@ import { computeLocalAdhanTimes } from '../providers/localAdhan';
 import { asrSchoolFor, type Madhab } from '../prayer/madhab';
 import { clockNightTimes } from '../utils/nightTimes';
 import type { TimingsMap } from '../types/prayer';
+import { sure } from '../utils/sure';
 
 export type PreviewCoords = { latitude: number; longitude: number };
 
@@ -106,11 +107,11 @@ export function previewAsrByMadhab(
   const asrFor = (school: number) => {
     const cached = bySchool.get(school);
     if (cached) return cached;
-    const value = previewDay(coords, {
+    const value = sure(previewDay(coords, {
       date,
       calculationMethod: opts.calculationMethod,
       school,
-    }).Asr;
+    }).Asr, 'the preview’s ʿAṣr');
     bySchool.set(school, value);
     return value;
   };
@@ -145,7 +146,7 @@ export function previewNightMarks(
   );
   const today = previewDay(coords, { ...opts, date });
   const prev = previewDay(coords, { ...opts, date: yesterday });
-  const { Midnight, Lastthird } = clockNightTimes(prev.Maghrib, today.Fajr);
+  const { Midnight, Lastthird } = clockNightTimes(prev.Maghrib ?? '', today.Fajr ?? '');
   return { Midnight, Lastthird };
 }
 

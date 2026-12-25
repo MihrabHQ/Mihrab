@@ -155,7 +155,7 @@ export function noteFor(
 ): { text: string; language: string } {
   // 'en-US', 'zh-Hans', 'sv' → 'en', 'zh', 'sv'. i18next hands back
   // whatever the device reported, which is not always the bare code.
-  const base = (language ?? '').split(/[-_]/)[0].toLowerCase();
+  const base = ((language ?? '').split(/[-_]/)[0] ?? '').toLowerCase();
   // Own keys only: `notes` is a plain object, and a plain object answers
   // `notes.constructor` with a function. No language is called that, but
   // a lookup keyed by outside input should not be able to find out.

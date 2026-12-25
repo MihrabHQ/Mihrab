@@ -35,6 +35,7 @@ import type { UserMonthStart } from './userMonthStarts';
 import type { AuthorityId } from './authorities';
 import { announcedRowsFor, type AnnouncedStart, type Announcement } from './announcementsFile';
 import { effectiveMonthStarts, type MonthStartRow } from './effectiveMonthStarts';
+import { sure } from '../utils/sure';
 
 /**
  * 'tabular', 'mabims' and 'khgt' are the app's own; any other is an
@@ -149,10 +150,13 @@ export function expand(raw: RawTable | undefined): MonthTable | null {
   if (start == null) return null;
   const starts = [start];
   for (const ch of raw.lengths) {
-    starts.push(starts[starts.length - 1] + (ch === '9' ? 29 : 30));
+    starts.push(monthStart(starts, starts.length - 1) + (ch === '9' ? 29 : 30));
   }
   return { starts, year: raw.year, month: raw.month };
 }
+
+/** The day (a Julian day number) month `i` of a table begins on. */
+const monthStart = (starts: readonly number[], i: number): number => sure(starts[i], `month ${i} of the calendar`);
 
 const tables: Partial<Record<HijriCalendarId, MonthTable>> = {};
 /** The same tables before the user's own month starts are settled into them. */
@@ -212,7 +216,7 @@ export function setHijriFeed(next: HijriFeed): void {
 
 function ymdToJd(ymd: unknown): number | null {
   if (typeof ymd !== 'string' || !isRealDay(ymd)) return null;
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y = NaN, m = NaN, d = NaN] = ymd.split('-').map(Number);
   return julianDay(y, m, d);
 }
 
@@ -234,14 +238,15 @@ export function applyOverrides(table: MonthTable, list: readonly MonthStartOverr
     const i = (o.year - table.year) * 12 + (o.month - table.month);
     const jd = ymdToJd(o.start);
     if (jd == null || i <= 0 || i >= starts.length) continue;
-    if (Math.abs(jd - table.starts[i]) > MAX_OVERRIDE_SHIFT_DAYS) continue;
-    const before = jd - starts[i - 1];
+    if (Math.abs(jd - monthStart(table.starts, i)) > MAX_OVERRIDE_SHIFT_DAYS) continue;
+    const before = jd - monthStart(starts, i - 1);
     if (before < 29 || before > 30) continue;
     starts[i] = jd;
     for (let k = i + 1; k < starts.length; k++) {
-      const len = starts[k] - starts[k - 1];
-      if (len < 29) starts[k] = starts[k - 1] + 29;
-      else if (len > 30) starts[k] = starts[k - 1] + 30;
+      const before = monthStart(starts, k - 1);
+      const len = monthStart(starts, k) - before;
+      if (len < 29) starts[k] = before + 29;
+      else if (len > 30) starts[k] = before + 30;
       else break;
     }
   }
@@ -294,9 +299,10 @@ export function baseMonthTable(id: HijriCalendarId): MonthTable | null {
     const fromFeed = hijriFeed().calendars[id];
     const own = raw[id];
     if (!own && !fromFeed) return null;
-    const table = expand(own ?? raw[fromFeed.before]);
+    const from = own ?? (fromFeed && raw[fromFeed.before]);
+    const table = from ? expand(from) : null;
     if (!table) return null;
-    baseTables[id] = own ? applyOverrides(table, overrides[id] ?? []) : layFeedCalendar(table, fromFeed);
+    baseTables[id] = own || !fromFeed ? applyOverrides(table, overrides[id] ?? []) : layFeedCalendar(table, fromFeed);
   }
   return baseTables[id] ?? null;
 }
@@ -489,25 +495,27 @@ export function settleUserStarts(
     // table whose Ramadan is 29 days, and thirty days fasted: Shawwal is
     // three days from the table's, and was refused — the 30th day became
     // Eid and the answer was asked for again.)
-    const afterOwn = pinned.has(i - 1) ? e.jd - starts[i - 1] : 0;
+    const afterOwn = pinned.has(i - 1) ? e.jd - monthStart(starts, i - 1) : 0;
     const closesOwnMonth = afterOwn === 29 || afterOwn === 30;
-    if (!closesOwnMonth && Math.abs(e.jd - table.starts[i]) > MAX_OVERRIDE_SHIFT_DAYS) continue;
+    if (!closesOwnMonth && Math.abs(e.jd - monthStart(table.starts, i)) > MAX_OVERRIDE_SHIFT_DAYS) continue;
     const trial = starts.slice();
     trial[i] = e.jd;
     let ok = true;
     // Backwards: the month before must still be 29 or 30 days.
     for (let k = i - 1; k >= 0 && ok; k--) {
-      const len = trial[k + 1] - trial[k];
+      const after = monthStart(trial, k + 1);
+      const len = after - monthStart(trial, k);
       if (len >= 29 && len <= 30) break;
       if (k === 0 || pinned.has(k)) ok = false;
-      else trial[k] = trial[k + 1] - (len < 29 ? 29 : 30);
+      else trial[k] = after - (len < 29 ? 29 : 30);
     }
     // Forwards: and so must this one, and the ones after it.
     for (let k = i + 1; k < trial.length && ok; k++) {
-      const len = trial[k] - trial[k - 1];
+      const before = monthStart(trial, k - 1);
+      const len = monthStart(trial, k) - before;
       if (len >= 29 && len <= 30) break;
       if (k === trial.length - 1 || pinned.has(k)) ok = false;
-      else trial[k] = trial[k - 1] + (len < 29 ? 29 : 30);
+      else trial[k] = before + (len < 29 ? 29 : 30);
     }
     if (!ok) continue;
     starts = trial;
@@ -525,18 +533,20 @@ export function fromTable(
   jd: number,
 ): { year: number; month: number; day: number } | null {
   const s = table.starts;
-  if (jd < s[0] || jd >= s[s.length - 1]) return null;
+  const first = s[0];
+  const end = s[s.length - 1];
+  if (first === undefined || end === undefined || jd < first || jd >= end) return null;
   let lo = 0;
   let hi = s.length - 2;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (s[mid] <= jd) lo = mid;
+    if (monthStart(s, mid) <= jd) lo = mid;
     else hi = mid - 1;
   }
   const index = table.month - 1 + lo;
   return {
     year: table.year + Math.floor(index / 12),
     month: (index % 12) + 1,
-    day: jd - s[lo] + 1,
+    day: jd - monthStart(s, lo) + 1,
   };
 }

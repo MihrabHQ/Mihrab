@@ -110,6 +110,7 @@ function AyahWordBlocksInner({
       <View style={styles.flow}>
         {study.words.map((record, i) => {
           const position = i + 1;
+          const glyph = pageWords?.[i];
           const root = wordRoots(record.s)[0];
           const under = line === 'root' ? (root ? isolate(spacedRoot(root)) : '') : record.m;
           const spoken = texts?.[i]?.text ?? '';
@@ -129,10 +130,10 @@ function AyahWordBlocksInner({
                 litWord === i ? { backgroundColor: `${palette.accentSolid}33` } : null,
                 pressed ? styles.pressed : null,
               ]}>
-              {fromGlyphs ? (
+              {fromGlyphs && glyph ? (
                 <BlockGlyph
-                  word={pageWords[i]}
-                  fontFamily={familyOf(pageWords[i].page)}
+                  word={glyph}
+                  fontFamily={familyOf(glyph.page)}
                   fontSize={BLOCK_GLYPH_SIZE}
                   color={ink}
                 />

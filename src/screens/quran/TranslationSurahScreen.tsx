@@ -1025,7 +1025,7 @@ export function TranslationSurahScreen({
     if (!ownRows) return out;
     for (let h = a + 1; h <= ownRows.length; h++) {
       const r = ownRows[h - 1];
-      if (r.kind === 'joined' && r.into === a) out.push(h);
+      if (r?.kind === 'joined' && r.into === a) out.push(h);
       else break;
     }
     return out;
@@ -1074,7 +1074,7 @@ export function TranslationSurahScreen({
       // This sitting's marks: the hand's where it marked, the session's elsewhere.
       const all = new Map<number, 'knew' | 'missed'>();
       for (const [key, m] of heard) {
-        const [s, a] = key.split(':').map(Number);
+        const [s, a = NaN] = key.split(':').map(Number);
         if (s === surahNumber && a >= hifzReview.from && a <= hifzReview.to && m !== 'unchecked') all.set(a, m);
       }
       for (const [a, m] of marks) if (handMarked.has(a)) all.set(a, m);
@@ -1219,7 +1219,7 @@ export function TranslationSurahScreen({
     const shownArabic = ownText ? ownText.text : arabic;
     const ownWords: WarshTajweedWord[] | null =
       ownText && warshData
-        ? ownText.ayahs.flatMap((a, i) => warshAyahWords(warshData, a, ownText.parts[i]))
+        ? ownText.ayahs.flatMap((a, i) => warshAyahWords(warshData, a, ownText.parts[i] ?? ''))
         : null;
 
     const words = arabic.split(' ');
@@ -1278,7 +1278,7 @@ export function TranslationSurahScreen({
               const counted = countedWordIndices(surahNumber, ayah, words);
               return words.map((w, i) => {
                 let pos = 0;
-                for (let c = 0; c < counted.length && counted[c] <= i; c++) pos = c + 1;
+                for (let c = 0; c < counted.length && (counted[c] ?? Infinity) <= i; c++) pos = c + 1;
                 const isCursor = recite.cursor?.ayah === ayah && recite.cursor.position === pos;
                 // "I said it" (plan E6): a word shown as not heard, tapped, is heard.
                 const notHeard = recite.hidden && pos > 0 && reciteStates.get(pos) === 'muted';

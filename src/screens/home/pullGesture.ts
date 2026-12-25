@@ -92,14 +92,18 @@ export function pullCurve(inset = 0): { inputRange: number[]; outputRange: numbe
  */
 export function pullDistance(dy: number, inset = 0): number {
   const { inputRange: xs, outputRange: ys } = pullCurve(inset);
-  if (!(dy > xs[0])) return ys[0];
-  for (let i = 1; i < xs.length; i++) {
-    if (dy <= xs[i]) {
-      const t = (dy - xs[i - 1]) / (xs[i] - xs[i - 1]);
-      return ys[i - 1] + t * (ys[i] - ys[i - 1]);
+  const curve = xs.map((x, i) => [x, ys[i] ?? 0] as const);
+  const [x0, y0] = curve[0] ?? [0, 0];
+  if (!(dy > x0)) return y0;
+  let [xa, ya] = [x0, y0];
+  for (const [xb, yb] of curve.slice(1)) {
+    if (dy <= xb) {
+      const t = (dy - xa) / (xb - xa);
+      return ya + t * (yb - ya);
     }
+    [xa, ya] = [xb, yb];
   }
-  return ys[ys.length - 1];
+  return ya;
 }
 
 /**

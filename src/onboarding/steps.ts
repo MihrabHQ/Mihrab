@@ -93,7 +93,7 @@ export function onboardingProgress(
 ): { now: number; total: number } | null {
   if (steps[index] === 'salam') return null;
   const counted = steps.filter(id => id !== 'salam');
-  const now = counted.indexOf(steps[index]) + 1;
+  const now = counted.findIndex(id => id === steps[index]) + 1;
   if (now <= 0) return null;
   return { now, total: counted.length };
 }

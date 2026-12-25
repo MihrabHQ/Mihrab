@@ -155,7 +155,7 @@ export function parseDaruriEndId(
     `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-end-(\\d+)-(.+)$`,
   ).exec(id);
   if (!m) return null;
-  const keys = m[2]
+  const keys = (m[2] ?? '')
     .split('+')
     .filter((k): k is DaruriKey =>
       (DARURI_KEYS as readonly string[]).includes(k),
@@ -171,7 +171,7 @@ export function parseDaruriStartId(
     `^${PRAYER_NOTIFICATION_ID_PREFIX}daruri-(\\d+)-(\\w+)$`,
   ).exec(id);
   if (!m) return null;
-  const key = m[2];
+  const key = m[2] ?? '';
   return (DARURI_KEYS as readonly string[]).includes(key)
     ? { ms: Number(m[1]), key: key as DaruriKey }
     : null;
@@ -1251,6 +1251,7 @@ async function syncPrayerNotificationsNow(params: {
   const excusedAt = await storedExcusedFn();
   for (let i = 0; i < audibleEvents.length; i++) {
     const e = audibleEvents[i];
+    if (e === undefined) continue;
     const notificationId = `${PRAYER_NOTIFICATION_ID_PREFIX}${e.at.getTime()}-${
       e.name
     }`;

@@ -53,16 +53,17 @@ export function splitIsnad(text: string): IsnadSplit | null {
   let x: RegExpExecArray | null;
   while ((x = re.exec(text)) && x.index < m.index) words.push({ w: x[0], at: x.index });
   const handing = words.map((w, i) => (HANDING.test(w.w) ? i : -1)).filter(i => i >= 0);
-  if (!handing.length) return null;
   const last = handing[handing.length - 1];
+  if (last === undefined) return null;
+  const startOf = (i: number) => words[i]?.at ?? 0;
   const introducesHim = words.length - last - 1 <= NEAR;
   let start = introducesHim ? handing[handing.length - 2] : last;
   // "عن عائشة رضي الله عنها أنّ قريشًا كانت…": the "أنّ" opens what she tells, and
   // she — named just before it, with "رضي الله عنها" — is the Companion.
-  const before = handing[handing.indexOf(start) - 1];
-  if (start != null && before != null && THAT.test(words[start].w) && PLEASED.test(text.slice(words[before].at, words[start].at))) start = before;
+  const before = start === undefined ? undefined : handing[handing.indexOf(start) - 1];
+  if (start != null && before != null && THAT.test(words[start]?.w ?? '') && PLEASED.test(text.slice(startOf(before), startOf(start)))) start = before;
   if (start == null || start < MIN_CHAIN_WORDS) return null;
-  const at = words[start].at;
+  const at = startOf(start);
   return { chain: text.slice(0, at).trimEnd(), report: text.slice(at) };
 }
 

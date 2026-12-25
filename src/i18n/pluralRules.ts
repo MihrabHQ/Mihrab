@@ -16,6 +16,7 @@
  * Installed only where the engine has no working Intl.PluralRules.
  */
 
+import { sure } from '../utils/sure';
 type Category = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 type Rule = { categories: Category[]; select: (n: number) => Category };
 
@@ -80,7 +81,7 @@ function ruleFor(locales?: string | string[]): { locale: string; rule: Rule } {
     const lang = String(l).slice(0, 2).toLowerCase();
     if (PLURAL_RULES[lang]) return { locale: lang, rule: PLURAL_RULES[lang] };
   }
-  return { locale: 'en', rule: PLURAL_RULES.en };
+  return { locale: 'en', rule: sure(PLURAL_RULES.en, 'the plural rule of English') };
 }
 
 /** The stand-in: cardinal only (the app asks for nothing else); an ordinal request answers "other". */

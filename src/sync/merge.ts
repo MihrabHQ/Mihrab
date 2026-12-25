@@ -734,7 +734,7 @@ export function mergeQuran(
   const starsRemoved = mergeRemovals(local.starsRemoved, incoming.starsRemoved);
   const starsAt: Record<string, number> = { ...(local.starsAt ?? {}) };
   for (const [k, at] of Object.entries(incoming.starsAt ?? {})) {
-    if (!(starsAt[k] >= at)) starsAt[k] = at;
+    if (!((starsAt[k] ?? -Infinity) >= at)) starsAt[k] = at;
   }
   const starred = [...new Set([...local.starred, ...incoming.starred])]
     .filter(k => !removedAfter(starsRemoved, k, starsAt[k] ?? 0))

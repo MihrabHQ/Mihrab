@@ -237,7 +237,7 @@ describe('the setting', () => {
     }
     // Maghrib is published whether or not the setting is on.
     expect(read('src/widget/republishWidgetPayload.ts')).toMatch(
-      /setHijriMaghrib\(window\[0\]\.Maghrib \? eventAt\('Maghrib', window\[0\], now\) : null\)/,
+      /setHijriMaghrib\(window\[0\]\?\.Maghrib \? eventAt\('Maghrib', window\[0\], now\) : null\)/,
     );
   });
 

@@ -71,7 +71,7 @@ import { TYPE } from '../theme/typography';
 
 function hostOf(from: string): string {
   const m = /^https?:\/\/([^/]+)/i.exec(from);
-  return m ? m[1] : from;
+  return m ? (m[1] ?? '') : from;
 }
 
 

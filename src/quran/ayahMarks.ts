@@ -163,8 +163,10 @@ function heldLookup(held: AyahMarkSources['held']): ((surah: number, ayah: numbe
     let found = false;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (spans[mid].end < i) lo = mid + 1;
-      else if (spans[mid].start > i) hi = mid - 1;
+      const span = spans[mid];
+      if (!span) break;
+      if (span.end < i) lo = mid + 1;
+      else if (span.start > i) hi = mid - 1;
       else {
         found = true;
         break;

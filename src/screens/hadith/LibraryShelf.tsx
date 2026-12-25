@@ -207,8 +207,8 @@ export function LibraryShelf({ navigation }: { navigation: NativeStackNavigation
             <Row
               key={b.id}
               title={i === 0 ? t('hadith.library.continue', { chapter: b.title }) : b.title}
-              subtitle={readings[b.id].t}
-              onPress={() => navigation.push('LibraryBook', { id: b.id, chapter: readings[b.id].c })}
+              subtitle={readings[b.id]?.t}
+              onPress={() => navigation.push('LibraryBook', { id: b.id, chapter: readings[b.id]?.c })}
               testID={i === 0 ? 'hadith-library-continue' : `hadith-library-recent-${b.id}`}
             />
           ))}
@@ -246,7 +246,7 @@ export function LibraryShelf({ navigation }: { navigation: NativeStackNavigation
         libraryShelves(shown).map(({ subject, books: shelf }) => {
           const missing = shelf.filter(b => !held(b));
           // Where a reader begins: the first book of a shelf nothing has been opened on.
-          const begin = !looking && shelf.length > 1 && !shelf.some(b => readings[b.id]) ? shelf[0].id : null;
+          const begin = !looking && shelf.length > 1 && !shelf.some(b => readings[b.id]) ? shelf[0]?.id ?? null : null;
           return (
             <View key={subject} style={styles.level} testID={`hadith-library-shelf-${subject}`}>
               <View style={styles.shelfHead}>

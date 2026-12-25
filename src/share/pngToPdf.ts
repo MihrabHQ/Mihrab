@@ -383,6 +383,7 @@ export function toBase64(bytes: Uint8Array): string {
   let o = 0;
   for (let i = 0; i < bytes.length; i += 3) {
     const b0 = bytes[i];
+    if (b0 === undefined) continue;
     const has1 = i + 1 < bytes.length;
     const has2 = i + 2 < bytes.length;
     const b1 = has1 ? bytes[i + 1] : 0;

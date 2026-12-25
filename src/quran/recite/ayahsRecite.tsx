@@ -176,7 +176,7 @@ export function placeMushafReciteAt(surah: number, ayah: number): boolean {
 /** The page a sitting on the muṣḥaf can be continued on: where the voice last was. */
 export function mushafResumePage(r: SessionSnapshot['resumable']): number | null {
   if (r?.where.kind !== 'mushaf') return null;
-  return r.cursor ? pageOfWord(r.cursor, r.where.pages[0]) : r.where.pages[0];
+  return r.cursor ? pageOfWord(r.cursor, r.where.pages[0] ?? 1) : r.where.pages[0] ?? null;
 }
 
 /** The page a session's word is on while it listens, or 0. */
@@ -217,7 +217,7 @@ export function useMushafRecite() {
     // The page the reciter is on stays listened to when the hand goes
     // elsewhere (§4.5.3: the page is not pulled back, and reciting on is
     // still followed); the page now open is listened to as well.
-    const at = reciteCursorPage(session.getSnapshot(), where.pages[0]);
+    const at = reciteCursorPage(session.getSnapshot(), where.pages[0] ?? page);
     const pages = [...new Set([...(at && at !== page ? [at, at + 1] : []), page, page + 1])].sort((a, b) => a - b);
     if (pages.length === where.pages.length && pages.every((p, i) => p === where.pages[i])) return;
     void session.moveSpan({ kind: 'mushaf', pages, hidden: where.hidden });

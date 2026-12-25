@@ -417,7 +417,7 @@ function minutesOf(clock: string | undefined): number | null {
   if (!clock) return null;
   const m = /^(\d{1,2}):(\d{2})$/.exec(clock);
   if (!m) return null;
-  return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+  return parseInt(m[1] ?? '', 10) * 60 + parseInt(m[2] ?? '', 10);
 }
 
 /**
@@ -594,7 +594,7 @@ export function injectDaruriTimes(
       latitude,
       longitude,
       day,
-      i < week.length - 1 ? week[i + 1].Fajr : undefined,
+      week[i + 1]?.Fajr,
       asrShadow,
       clock,
     );
@@ -975,7 +975,7 @@ export function daruriRowState(
     const dayStart = startOfLocalDay(baseDay);
     // Ishāʾ's boundary can fall after midnight and then belongs to the
     // next date — `eventAt`'s rule, as `buildDaruriAlertEvents` reads it.
-    firstEndAt = eventAt(key, week[0], dayStart, clock);
+    firstEndAt = eventAt(key, week[0] ?? {}, dayStart, clock);
   } catch {
     return first;
   }

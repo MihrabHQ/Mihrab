@@ -74,7 +74,7 @@ export function registeredUntil(times: readonly number[], budget: number): numbe
   const sorted = [...times].sort((a, b) => a - b);
   let i = budget - 1;
   while (i >= 0 && sorted[i] === sorted[budget]) i--;
-  return i >= 0 ? sorted[i] : sorted[0];
+  return sorted[Math.max(i, 0)] ?? Infinity;
 }
 
 /** When the last alert comes, of the times offered (12:30 of each day), or null for none. */

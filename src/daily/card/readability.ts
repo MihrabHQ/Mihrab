@@ -158,10 +158,12 @@ export function behind(scene: Scene, box: Box): Behind {
   let busiest = 0;
   for (const [r, c] of cellsUnder(withBlur(box, scene.blurPx, scene.card.w, scene.card.h))) {
     const strength = scrimAt(scene.dim, r, c, scene.block);
-    const L = over(sl, strength, scene.bg.lum[r][c]);
+    const lum = scene.bg.lum[r]?.[c], busy = scene.bg.busy[r]?.[c];
+    if (lum === undefined || busy === undefined) continue;
+    const L = over(sl, strength, lum);
     darkest = Math.min(darkest, L);
     brightest = Math.max(brightest, L);
-    busiest = Math.max(busiest, scene.bg.busy[r][c] * (1 - strength));
+    busiest = Math.max(busiest, busy * (1 - strength));
   }
   return { darkest, brightest, busiest };
 }
@@ -231,7 +233,7 @@ export function chooseTone(chosen: number | 'auto', scene: Scene, layers: readon
     };
   }
   if (chosen === 'auto') {
-    return { tone: tones.includes(1) ? 1 : tones[0], moved: false, shadow: false, suggestDim: false, inks };
+    return { tone: tones.includes(1) ? 1 : tones[0] ?? 1, moved: false, shadow: false, suggestDim: false, inks };
   }
   const t = clamp01(chosen);
   if (readsAt(t, ms)) return { tone: t, moved: false, shadow: false, suggestDim: false, inks };

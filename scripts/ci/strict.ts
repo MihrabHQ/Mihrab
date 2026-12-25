@@ -1,77 +1,64 @@
 #!/usr/bin/env node
 /**
- * A check of TypeScript's that this code was not written under, counted
- * folder by folder (strict.json) so that it can only go down:
- * noUncheckedIndexedAccess, by which `list[i]` may be nothing.
- * (exactOptionalPropertyTypes was tried and left out: with the texts' keys
- * typed it takes the compiler minutes.)
+ * noUncheckedIndexedAccess over the app: `list[i]` may be nothing, and the
+ * code says what that means. Not an option in tsconfig.app.json, because two
+ * kinds of file are let off and TypeScript has no way to say so:
  *
- *   node scripts/ci/strict.ts           fails where a folder has more than it had
- *   node scripts/ci/strict.ts --write   after mending some: the new counts
- *   node scripts/ci/strict.ts --list src/hijri     what is left there
+ *  - the copies of mihrab-methods' calculations (mended there);
+ *  - `TABLES` below.
  *
- * Mend one for what the missing value means, never with `!`: the case it hides
- * is the one the check is there to find. The copies of mihrab-methods'
- * calculations are left out; they are mended there.
+ *   node scripts/ci/strict.ts        what is left to mend, and fails if any is
+ *
+ * Mend one for what the missing value means (`?? ''`, `return null`), or with
+ * `sure()` (src/utils/sure.ts) where the lines before it have made certain,
+ * never with `!`: that hides the case the check is there to find.
  */
 import { spawnSync } from 'child_process';
-import fs from 'fs';
 import path from 'path';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
-const KEPT = path.join(import.meta.dirname, 'strict.json');
-const RULES = ['noUncheckedIndexedAccess'];
 const COPIED = /^src\/providers\/\w+Method\.ts|^src\/providers\/preciseSun\.ts|^src\/hijri\/feedReader\.ts/;
+/**
+ * Arithmetic over tables whose size the lines above it set (a hash, a point
+ * in a polygon, the recogniser's lattice), where every read is `list[i + 1]`
+ * inside a loop over that very list, dozens to a file, in code that has to be
+ * quick. Known answers in the tests hold each of them, and nothing here
+ * decides a time, a text or what a reader has kept. The list does not grow.
+ */
+export const TABLES = [
+  'src/daily/card/fit.ts',
+  'src/daily/card/pngAltText.ts',
+  'src/quran/recite/fbank.ts',
+  'src/quran/recite/follow.ts',
+  'src/quran/recite/forced.ts',
+  'src/share/pngToPdf.ts',
+  'src/sync/qr.ts',
+  'src/sync/secureRandom.ts',
+  'src/utils/countryAt.ts',
+  'src/utils/sha256.ts',
+];
 
-/** tsc's lines → `{ 'src/hijri': 12 }`, the copies left out. */
-function count(output: string) {
-  const out: any = {};
-  for (const line of output.split('\n')) {
+/** tsc's lines that are ours to mend. */
+export const toMend = (output: string): string[] =>
+  output.split('\n').filter(line => {
     const file = /^(\S+?)\(\d+,\d+\): error TS/.exec(line)?.[1];
-    if (!file || COPIED.test(file)) continue;
-    const folder = file.startsWith('src/') && file.split('/').length > 2 ? file.split('/').slice(0, 2).join('/') : 'the rest';
-    out[folder] = (out[folder] ?? 0) + 1;
-  }
-  return out;
-}
-
-/** The folders with more than they had, in words. */
-const risen = (was: { [x: string]: any; }, now: { [x: string]: any; }) =>
-  Object.keys(now)
-    .filter(f => now[f] > (was[f] ?? 0))
-    .map(f => `${f}: ${was[f] ?? 0} → ${now[f]}`);
-
-export { count, risen, RULES };
+    return file !== undefined && !COPIED.test(file) && !TABLES.includes(file);
+  });
 
 if (process.argv[1] === import.meta.filename) {
   const tsc = path.join(ROOT, 'node_modules/typescript7/bin/tsc');
-  const listed = process.argv.indexOf('--list');
-  const now: any = {};
-  for (const rule of RULES) {
-    const r = spawnSync(process.execPath, [tsc, '--noEmit', '--pretty', 'false', '-p', 'tsconfig.app.json', `--${rule}`, 'true'], {
-      cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28,
-    });
-    if (listed >= 0) {
-      console.log(r.stdout.split('\n').filter(l => l.startsWith(process.argv[listed + 1])).join('\n'));
-      continue;
-    }
-    now[rule] = count(r.stdout);
-  }
-  if (listed >= 0) process.exit(0);
-  const sorted = (o: ArrayLike<unknown> | { [s: string]: unknown; }) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
-  if (process.argv.includes('--write')) {
-    fs.writeFileSync(KEPT, `${JSON.stringify(Object.fromEntries(RULES.map(r => [r, sorted(now[r])])), null, 2)}\n`);
-  }
-  const was = JSON.parse(fs.readFileSync(KEPT, 'utf8'));
-  let bad = false;
-  for (const rule of RULES) {
-    const total = Object.values(now[rule]).reduce((a, b: any) => a + b, 0);
-    const up = risen(was[rule], now[rule]);
-    console.log(`${rule}: ${total} left${up.length ? `, and more than before in\n  ${up.join('\n  ')}` : ''}`);
-    bad ||= up.length > 0;
-  }
-  if (bad) {
-    console.error('Mend the new ones: node scripts/ci/strict.ts --list <folder>');
+  const r = spawnSync(process.execPath, [tsc, '--noEmit', '--pretty', 'false', '-p', 'tsconfig.app.json', '--noUncheckedIndexedAccess', 'true'], {
+    cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28,
+  });
+  // Nothing at all, not even from the files let off, is a compiler that did not run.
+  if (!r.stdout.includes('error TS')) {
+    console.error(`the check did not run: ${r.stderr || r.error || `tsc ended with ${r.status}`}`);
     process.exit(1);
   }
+  const left = toMend(r.stdout);
+  if (left.length) {
+    console.error(`${left.join('\n')}\n${left.length} to mend: scripts/ci/strict.ts says how`);
+    process.exit(1);
+  }
+  console.log('✓ every list[i] says what a missing one means');
 }

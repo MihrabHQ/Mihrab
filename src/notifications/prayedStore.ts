@@ -135,7 +135,7 @@ export function prayedInPrint(print: string): { date: string; prayers: JournalPr
   if (!print || print === 'off') return [];
   const out: { date: string; prayers: JournalPrayer[] }[] = [];
   for (const part of print.split('|')) {
-    const [date, names = ''] = part.split(':');
+    const [date = '', names = ''] = part.split(':');
     const prayers = PRAYED_PRAYERS.filter(p => names.includes(p));
     if (/^\d{4}-\d{2}-\d{2}$/.test(date) && prayers.length > 0) out.push({ date, prayers });
   }

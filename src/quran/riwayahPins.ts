@@ -44,7 +44,7 @@ const HEX = '0123456789abcdef';
 export function sha512Hex(text: string): string {
   const digest = nacl.hash(utf8Encode(text));
   let out = '';
-  for (let i = 0; i < digest.length; i++) out += HEX[digest[i] >> 4] + HEX[digest[i] & 15];
+  for (const byte of digest) out += HEX.charAt(byte >> 4) + HEX.charAt(byte & 15);
   return out;
 }
 

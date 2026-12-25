@@ -168,7 +168,7 @@ function countsFromText(text: Record<string, string>): number[] {
     if (!m) continue;
     const surah = Number(m[1]);
     if (surah < 1 || surah > 114) continue;
-    counts[surah - 1] = Math.max(counts[surah - 1], Number(m[2]));
+    counts[surah - 1] = Math.max(counts[surah - 1] ?? 0, Number(m[2]));
   }
   return counts;
 }

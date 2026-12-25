@@ -59,7 +59,7 @@ const packLanguage = (code: string) =>
 
 /** What the job is called, in the notification and the strip. */
 export function hadithJobName(job: HadithJob): string {
-  const [kind, a, b] = job.key.split('/');
+  const [kind, a = '', b = ''] = job.key.split('/');
   if (kind === 'library') {
     const book = (LIBRARY_BOOKS as Array<{ id: string; title: string }>).find(x => x.id === a);
     return book?.title ?? i18n.t('hadith.library.tab');

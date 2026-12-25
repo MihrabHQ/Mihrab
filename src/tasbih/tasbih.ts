@@ -55,7 +55,7 @@ export type TasbihPreset = {
  * (Astaghfirullah and Salah on the Prophet ﷺ) at 100 each. Order matches
  * the prophetic dua ordering.
  */
-export const TASBIH_PRESETS: ReadonlyArray<TasbihPreset> = [
+export const TASBIH_PRESETS: readonly [TasbihPreset, ...TasbihPreset[]] = [
   {
     id: 'subhanallah',
     labelKey: 'tasbih.subhanallah',
@@ -143,5 +143,5 @@ export function adjacentPresetId(
   const len = TASBIH_PRESETS.length;
   const nextIdx =
     direction === 'next' ? (i + 1) % len : (i - 1 + len) % len;
-  return TASBIH_PRESETS[nextIdx].id;
+  return (TASBIH_PRESETS[nextIdx] ?? TASBIH_PRESETS[0]).id;
 }

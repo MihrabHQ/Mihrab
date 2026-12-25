@@ -334,7 +334,8 @@ function PermissionBannersImpl({
       clamp: true,
     });
   }
-  if (notices.length === 0) return null;
+  const [front] = notices;
+  if (!front) return null;
 
   // OVER THE PAGE, ONE AT A TIME. Three cards under the status bar covered
   // the place's name, the date and half the sky, and a long note (a
@@ -343,7 +344,7 @@ function PermissionBannersImpl({
   // forward as the one before it is put away. A note longer than two
   // lines is held to two until it is touched.
   if (floating) {
-    const n = notices[0];
+    const n = front;
     const more = notices.length - 1;
     const open = openKey === n.key;
     return (

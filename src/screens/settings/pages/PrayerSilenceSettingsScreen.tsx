@@ -46,7 +46,7 @@ export function PrayerSilenceSettingsScreen() {
       updateSettings({ prayerSilence: { ...silence, ...part } }),
     [silence, updateSettings],
   );
-  const [jumuahHour, jumuahMinute] = (silence.jumuahTime ?? '13:00')
+  const [jumuahHour = NaN, jumuahMinute = NaN] = (silence.jumuahTime ?? '13:00')
     .split(':')
     .map(Number);
 

@@ -79,6 +79,7 @@ function bounds(polys: number[][][], scale: number): Pick<Country, 'minX' | 'min
     const flat = rings[0];
     for (let i = 0; i < flat.length; i += 2) {
       const x = flat[i];
+      if (x === undefined) continue;
       const y = flat[i + 1];
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;

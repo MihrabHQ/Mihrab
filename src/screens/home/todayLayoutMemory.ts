@@ -99,7 +99,10 @@ function persist(): void {
     const keys = Object.keys(memory);
     const kept = keys.slice(Math.max(0, keys.length - KEEP));
     const out: Record<string, TodayLayout> = {};
-    for (const k of kept) out[k] = memory[k];
+    for (const k of kept) {
+      const layout = memory[k];
+      if (layout) out[k] = layout;
+    }
     launchWrite(STORAGE_KEY, JSON.stringify(out)).catch(() => {});
   }, 1500);
 }

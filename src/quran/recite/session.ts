@@ -173,7 +173,7 @@ export function createSession(deps: SessionDeps) {
   function reference(): number {
     if (frames.length === 0) return SPEECH_REF_FLOOR;
     const sorted = frames.map(f => f.e).sort((a, b) => a - b);
-    return Math.max(SPEECH_REF_FLOOR, sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))]);
+    return Math.max(SPEECH_REF_FLOOR, sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))] ?? 0);
   }
 
   /** Speech over most of [a, b] (stream_sim.speaking, with the sitting so far as the reference). */
@@ -203,7 +203,7 @@ export function createSession(deps: SessionDeps) {
     }
     ayahs = new Map(ayahs);
     set({
-      words: words.map((w, i) => ({ ...w, state: m.words[i] })),
+      words: words.map((w, i) => ({ ...w, state: m.words[i] ?? 'hidden' })),
       ayahs,
       cursor: cursorKey(),
       phase: snap.phase === 'paused' ? 'paused' : follower.finding ? 'finding' : 'listening',
@@ -472,11 +472,14 @@ export function createSession(deps: SessionDeps) {
       // carrying that over fixed the sitting to the top of the page — Hide
       // pressed, or a page turned, before the first word was heard.
       const at = follower.finding ? null : cursorKey();
-      const keyAt = (i: number) => `${words[i].surah}:${words[i].ayah}:${words[i].position}`;
+      const keyAt = (i: number) => {
+        const w = words[i];
+        return w ? `${w.surah}:${w.ayah}:${w.position}` : '';
+      };
       const skippedBefore = new Set([...skipped].filter(i => i < words.length).map(keyAt));
       const heardBefore = new Map<string, number>();
       heardOf(follower).forEach((h, i) => {
-        if (h !== null) heardBefore.set(`${words[i].surah}:${words[i].ayah}:${words[i].position}`, h);
+        if (h !== null) heardBefore.set(keyAt(i), h);
       });
       const gen = generation;
       const w = await deps.wordsFor(where);

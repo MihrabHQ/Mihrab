@@ -82,20 +82,20 @@ export function groupBySharedSpan(
   const groups: Group[] = [];
   let i = 0;
   while (i < verses.length) {
-    const surah = verses[i].surah;
-    const hafs = new Set<number>(verses[i].hafs);
-    const group = [verses[i]];
+    const opening = verses[i];
+    if (!opening) break;
+    const surah = opening.surah;
+    const hafs = new Set<number>(opening.hafs);
+    const group = [opening];
     let j = i + 1;
     // Absorb the next ayah while it still lays claim to a Ḥafṣ ayah this
     // group has already begun — that is what a split looks like from this
     // side, and half an ayah must never be judged against the whole.
-    while (
-      j < verses.length &&
-      verses[j].surah === surah &&
-      Math.min(...verses[j].hafs) <= Math.max(...hafs)
-    ) {
-      verses[j].hafs.forEach(n => hafs.add(n));
-      group.push(verses[j]);
+    for (;;) {
+      const next = verses[j];
+      if (next?.surah !== surah || Math.min(...next.hafs) > Math.max(...hafs)) break;
+      next.hafs.forEach(n => hafs.add(n));
+      group.push(next);
       j += 1;
     }
     groups.push({ verses: group, hafs: [...hafs].sort((a, b) => a - b) });
@@ -122,7 +122,7 @@ export function coversHafs(verses: readonly AlignedVerse[]): string | null {
     const claimed = bySurah.get(surah);
     if (!claimed) return `surah ${surah} is missing entirely`;
     for (let k = 1; k < claimed.length; k++) {
-      if (claimed[k] < claimed[k - 1]) {
+      if ((claimed[k] ?? NaN) < (claimed[k - 1] ?? NaN)) {
         return `surah ${surah} goes backwards at ayah ${claimed[k]}`;
       }
     }
@@ -180,7 +180,9 @@ export function checkAgainstHafs(
     if (group.verses.length > 1) splits += 1;
     if (group.hafs.length > 1) merges += 1;
 
-    const surah = group.verses[0].surah;
+    const first = group.verses[0], last = group.verses[group.verses.length - 1];
+    if (!first || !last) continue;
+    const surah = first.surah;
     const bundled = bundledSurahArabic(surah);
     // No reference for this surah means this build cannot judge it. Skip
     // rather than fail: refusing a real muṣḥaf because our own corpus is
@@ -205,8 +207,8 @@ export function checkAgainstHafs(
     if (overlap < floor) {
       const where =
         group.verses.length > 1
-          ? `${surah}:${group.verses[0].ayah}–${group.verses[group.verses.length - 1].ayah}`
-          : `${surah}:${group.verses[0].ayah}`;
+          ? `${surah}:${first.ayah}–${last.ayah}`
+          : `${surah}:${first.ayah}`;
       return {
         ok: false,
         error:

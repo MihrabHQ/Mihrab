@@ -24,7 +24,7 @@ const packLanguageLabel = (code: string) => (languageLabel(code) !== code ? lang
 
 /** What a pack is called, in a row. */
 export function packLabel(key: string, t: TFunction): string {
-  const [kind, a, b] = key.split('/');
+  const [kind, a = '', b = ''] = key.split('/');
   if (kind === 'henc') {
     // One pack a language now (`catalog.ts`); the starter set and the
     // packs by topic are what a device that had them before still holds.
@@ -56,7 +56,7 @@ export function HadithDownloadsSection() {
   const statuses = usePackStatuses();
   const [pending, setPending] = useState<string | null>(null);
   const keys = Object.keys(statuses)
-    .filter(k => statuses[k].state !== 'absent')
+    .filter(k => statuses[k]?.state !== 'absent')
     .sort((x, y) => packLabel(x, t).localeCompare(packLabel(y, t)));
   if (!keys.length) return null;
 
@@ -65,6 +65,7 @@ export function HadithDownloadsSection() {
       <SettingsGroup title={t('nav.hadith')} footer={t('hadith.downloadsFooter')}>
         {keys.map(key => {
           const s = statuses[key];
+          if (!s) return null;
           const label = packLabel(key, t);
           return (
             <DownloadRow

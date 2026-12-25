@@ -252,6 +252,7 @@ export class CsvMatnReader {
   push(chunk: string): void {
     for (let i = 0; i < chunk.length; i++) {
       const c = chunk[i];
+      if (c === undefined) continue;
       if (this.pendingCr) {
         this.pendingCr = false;
         if (c === '\n') continue;
@@ -296,7 +297,7 @@ export class CsvMatnReader {
     this.endField();
     if (this.row.length >= 2) {
       const n = Number(this.row[0]);
-      const matn = cleanMatn(this.row[1]);
+      const matn = cleanMatn(this.row[1] ?? '');
       if (matn) this.hadiths.push([Number.isFinite(n) && n > 0 ? n : null, matn]);
     }
     this.row = [];
@@ -340,7 +341,7 @@ async function buildBook(book: string, onProgress: Progress, signal: Signal): Pr
 
 /** A pack, from the original sources. */
 export function buildFromOrigin(key: PackKey, onProgress: Progress, signal: Signal): Promise<PackFile> {
-  const [kind, a, b] = key.split('/');
+  const [kind, a = '', b = ''] = key.split('/');
   if (kind === 'henc') return buildHencPack(a, b, onProgress, signal);
   if (kind === 'categories') return buildCategories(a);
   if (kind === 'nawawi') return buildNawawi();

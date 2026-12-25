@@ -431,8 +431,8 @@ export default class NotifeeApiModule extends NotifeeNativeModule implements Mod
 
     const options = [];
     try {
-      for (let i = 0; i < categories.length; i++) {
-        options[i] = validateIOSCategory(categories[i]);
+      for (const [i, category] of categories.entries()) {
+        options[i] = validateIOSCategory(category);
       }
     } catch (e: any) {
       throw new Error(

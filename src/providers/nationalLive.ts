@@ -34,14 +34,14 @@ export function parseJakimLive(json: { prayerTime?: JakimRow[] }): Record<string
   const days: Record<string, DatasetDayTuple> = {};
   for (const r of Array.isArray(json.prayerTime) ? json.prayerTime : []) {
     const d = /^(\d{1,2})-([A-Za-z]+)-(\d{4})$/.exec(r.date?.trim() ?? '');
-    const month = d ? MALAY_MONTHS[d[2]] : undefined;
+    const month = d ? MALAY_MONTHS[d[2] ?? ''] : undefined;
     if (!d || !month) continue;
     const fajr = minutesOf(r.fajr);
     let imsak = minutesOf(r.imsak);
     // Perlis prints its Imsak equal to Subuh; ten minutes stand in, as the builder does.
     if (imsak >= fajr) imsak = fajr - 10;
     const t = tuple([imsak, fajr, minutesOf(r.syuruk), minutesOf(r.dhuhr), minutesOf(r.asr), minutesOf(r.maghrib), minutesOf(r.isha)]);
-    if (t) days[`${d[3]}-${String(month).padStart(2, '0')}-${d[1].padStart(2, '0')}`] = t;
+    if (t) days[`${d[3]}-${String(month).padStart(2, '0')}-${(d[1] ?? '').padStart(2, '0')}`] = t;
   }
   return days;
 }
@@ -49,8 +49,9 @@ export function parseJakimLive(json: { prayerTime?: JakimRow[] }): Record<string
 /** MUIS's CSV (data.gov.sg): afternoon columns may be on a 12-hour clock. */
 export function parseMuisLive(csv: string): Record<string, DatasetDayTuple> {
   const lines = csv.split(/\r?\n/).filter(Boolean);
-  if (!lines.length) return {};
-  const head = lines[0].split(',').map(s => s.trim());
+  const [heading] = lines;
+  if (!heading) return {};
+  const head = heading.split(',').map(s => s.trim());
   const col = (name: string) => head.indexOf(name);
   const c = { date: col('Date'), subuh: col('Subuh'), syuruk: col('Syuruk'), zohor: col('Zohor'), asar: col('Asar'), maghrib: col('Maghrib'), isyak: col('Isyak') };
   if (Object.values(c).some(i => i < 0)) return {};
@@ -63,8 +64,9 @@ export function parseMuisLive(csv: string): Record<string, DatasetDayTuple> {
     const f = line.split(',');
     const date = f[c.date]?.trim() ?? '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-    const fajr = minutesOf(f[c.subuh]);
-    const t = tuple([fajr - 10, fajr, minutesOf(f[c.syuruk]), pm(f[c.zohor]), pm(f[c.asar]), pm(f[c.maghrib]), pm(f[c.isyak])]);
+    const at = (i: number) => f[i] ?? '';
+    const fajr = minutesOf(at(c.subuh));
+    const t = tuple([fajr - 10, fajr, minutesOf(at(c.syuruk)), pm(at(c.zohor)), pm(at(c.asar)), pm(at(c.maghrib)), pm(at(c.isyak))]);
     if (t) days[date] = t;
   }
   return days;

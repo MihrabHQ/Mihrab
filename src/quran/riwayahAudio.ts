@@ -64,15 +64,15 @@ function surahSpans(
   const cached = cache.get(key);
   if (cached) return cached;
   const given = new Map<number, ReadonlyArray<number>>();
-  for (const e of list) given.set(e[0], e);
+  for (const e of list) if (e[0] !== undefined) given.set(e[0], e);
   const out: HafsSpan[] = [];
   let prev = 0;
   // The last listed ayah bounds the irregular part; past it every ayah is
   // one file on, which `hafsSpan` extends without storing.
-  const lastListed = list[list.length - 1][0];
+  const lastListed = list[list.length - 1]?.[0] ?? 0;
   for (let a = 1; a <= lastListed; a++) {
     const e = given.get(a);
-    const span: HafsSpan = e ? [e[1], e[e.length - 1]] : [prev + 1, prev + 1];
+    const span: HafsSpan = e ? [e[1] ?? prev + 1, e[e.length - 1] ?? prev + 1] : [prev + 1, prev + 1];
     out.push(span);
     prev = span[1];
   }
@@ -90,8 +90,9 @@ export function hafsSpan(
   if (!events) return [ayah, ayah];
   const spans = surahSpans(events, `${riwayah}:${surah}`, surah);
   if (!spans) return [ayah, ayah];
-  if (ayah <= spans.length) return spans[ayah - 1];
-  const shift = spans[spans.length - 1][1] - spans.length;
+  const listed = spans[ayah - 1];
+  if (listed) return listed;
+  const shift = (spans[spans.length - 1]?.[1] ?? 0) - spans.length;
   return [ayah + shift, ayah + shift];
 }
 

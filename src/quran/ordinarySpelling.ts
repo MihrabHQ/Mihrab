@@ -79,7 +79,7 @@ function daggerAlef(word: string): string {
   const letters: number[] = [];
   let skeleton = '';
   for (let i = 0; i < word.length; i++) {
-    if (/[\u0621-\u064A\u0670\u0671]/.test(word[i])) {
+    if (/[\u0621-\u064A\u0670\u0671]/.test(word.charAt(i))) {
       letters.push(i);
       skeleton += word[i] === '\u0671' ? 'ا' : word[i];
     }

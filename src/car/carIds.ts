@@ -91,6 +91,6 @@ export function parseCarMediaId(id: unknown): CarMediaId | null {
     return { kind: 'range', from, to, loop: r[1] === 'h' };
   }
   const v = RECITER.exec(id);
-  if (v) return { kind: 'reciter', reciterId: v[1] };
+  if (v) return { kind: 'reciter', reciterId: v[1] ?? '' };
   return null;
 }

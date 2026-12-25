@@ -139,6 +139,7 @@ export async function wordsForPlace(where: ReciteWhere): Promise<ExpectedWord[]>
       if (ayahs.length === 0) return [];
       const first = ayahs[0];
       const last = ayahs[ayahs.length - 1];
+      if (!first || !last) return [];
       const all = expectedWords(await ayahTexts(ayahIndexOf(first.surah, first.ayah), ayahIndexOf(last.surah, last.ayah)));
       return keepOnPages(all, where.pages);
     }

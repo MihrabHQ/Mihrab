@@ -71,11 +71,19 @@ let clock = 0;
 const byPage = new Map<number, number>(); // page → slot index
 const inFlight = new Map<number, Promise<string | null>>();
 
+/** The slot that holds this page's font, if one does. */
+function slotOf(page: number): SlotState | undefined {
+  const i = byPage.get(page);
+  const slot = i === undefined ? undefined : slots[i];
+  return slot?.page === page ? slot : undefined;
+}
+
 function pickSlot(): number | null {
   let best: number | null = null;
   let bestUsed = Infinity;
   for (let i = 0; i < slots.length; i++) {
     const s = slots[i];
+    if (s === undefined) continue;
     if (s.pins > 0) continue;
     if (s.page == null) return i; // prefer a virgin slot
     if (s.used < bestUsed) {
@@ -100,10 +108,10 @@ export async function acquirePageFont(
   const pending = inFlight.get(page);
   if (pending) return pending;
 
-  const existing = byPage.get(page);
-  if (existing != null && slots[existing].page === page && slots[existing].ready) {
-    slots[existing].used = ++clock;
-    return Promise.resolve(slots[existing].family);
+  const existing = slotOf(page);
+  if (existing?.ready) {
+    existing.used = ++clock;
+    return Promise.resolve(existing.family);
   }
 
   const slot = pickSlot();
@@ -119,7 +127,7 @@ export async function acquirePageFont(
   // them would pick the same free slot and the last registration would win —
   // and since all page fonts share the same codepoints, the losing pages
   // would silently draw ANOTHER page's words in their own line structure.
-  const previous = slots[slot].page;
+  const previous = slots[slot]?.page;
   if (previous != null) byPage.delete(previous);
   slots[slot] = {
     page,
@@ -135,16 +143,18 @@ export async function acquirePageFont(
       const family = await native.registerFont(slotFamily(slot), path);
       // Another page may have taken the slot while we waited (only possible
       // if this page unmounted); don't clobber its family in that case.
-      if (slots[slot].page === page) {
-        slots[slot].family = family || slotFamily(slot);
-        slots[slot].ready = true;
-        return slots[slot].family;
+      const mine = slots[slot];
+      if (mine?.page === page) {
+        mine.family = family || slotFamily(slot);
+        mine.ready = true;
+        return mine.family;
       }
       return null;
     } catch (e) {
       console.warn(`mushafFont: register failed for page ${page}`, e);
-      if (slots[slot].page === page) {
-        slots[slot].page = null;
+      const mine = slots[slot];
+      if (mine?.page === page) {
+        mine.page = null;
         byPage.delete(page);
       }
       return null;
@@ -159,24 +169,24 @@ export async function acquirePageFont(
 
 /** Synchronous lookup — the family for a page whose font is already loaded. */
 export function loadedPageFont(page: number): string | null {
-  const slot = byPage.get(page);
-  if (slot == null || slots[slot].page !== page || !slots[slot].ready) {
+  const slot = slotOf(page);
+  if (!slot?.ready) {
     return null;
   }
-  slots[slot].used = ++clock;
-  return slots[slot].family;
+  slot.used = ++clock;
+  return slot.family;
 }
 
 /** Keep `page`'s slot from being recycled while the page is mounted. */
 export function pinPageFont(page: number): void {
-  const slot = byPage.get(page);
-  if (slot != null && slots[slot].page === page) slots[slot].pins += 1;
+  const slot = slotOf(page);
+  if (slot) slot.pins += 1;
 }
 
 export function unpinPageFont(page: number): void {
-  const slot = byPage.get(page);
-  if (slot != null && slots[slot].page === page) {
-    slots[slot].pins = Math.max(0, slots[slot].pins - 1);
+  const slot = slotOf(page);
+  if (slot) {
+    slot.pins = Math.max(0, slot.pins - 1);
   }
 }
 

@@ -223,7 +223,7 @@ function CornerAccents({ width, size, color }: { width: number; size: number; co
   ];
   return (
     <Svg style={StyleSheet.absoluteFill}>
-      {centres.flatMap(([x, y], i) =>
+      {centres.flatMap(([x = 0, y = 0], i) =>
         star(x, y).map((pts, j) => <Polygon key={`${i}-${j}`} points={pts} fill="none" stroke={color} strokeWidth={Math.max(1, size / 40)} />),
       )}
     </Svg>
@@ -292,7 +292,7 @@ export function arabicLayout(content: Pick<CardContent, 'arabic'>): { words: Ara
   // « ». What comes before the mark is set smaller and quieter, so the
   // Prophet's ﷺ words are the card's and not a clause at the end of a
   // sentence. No mark, no change: nothing is guessed.
-  const sayingAt = content.arabic.length === 1 && content.arabic[0].ayah === 0 ? words.findIndex(x => x.w.includes('«')) : -1;
+  const sayingAt = content.arabic.length === 1 && content.arabic[0]?.ayah === 0 ? words.findIndex(x => x.w.includes('«')) : -1;
   const leadIn = sayingAt > 0 && sayingAt < words.length - 1 ? sayingAt : 0;
   // ONE AYAH TO A LINE, for a few short ayat (94:5–6 broke inside its second
   // ayah: "…يُسْرًا ۝ إِنَّ مَعَ / ٱلْعُسْرِ يُسْرًا"). Only for a short run: a long
@@ -490,7 +490,7 @@ export function CardView(props: CardViewProps) {
       [(1 - cx) * width, cy * height],
       [cx * width, (1 - cy) * height],
       [(1 - cx) * width, (1 - cy) * height],
-    ].map(([dx, dy]) => Math.hypot(dx / ax, dy / ay)),
+    ].map(([dx = 0, dy = 0]) => Math.hypot(dx / ax, dy / ay)),
   );
   const inner = 1 / reach;
 

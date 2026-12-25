@@ -262,7 +262,7 @@ export function heroStateShown(): ShownHeroState | null {
   shown = null;
   try {
     const raw = native?.getShownState?.() ?? '';
-    const [at, targetAt, fromAt, posed] = raw.split(',').map(Number);
+    const [at = NaN, targetAt = NaN, fromAt = NaN, posed] = raw.split(',').map(Number);
     if (at > 0 && targetAt > 0 && Number.isFinite(fromAt)) {
       shown = { at, targetAt, fromAt, posed: posed === 1 };
     }

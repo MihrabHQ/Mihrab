@@ -24,6 +24,7 @@ import {
 } from './minimalPager';
 import { useKeepLatest } from '../hooks/useLatest';
 import { useConst } from '../hooks/useConst';
+import { sure } from '../utils/sure';
 
 /**
  * The tab bar under Minimal (settings.minimalUi): a row of dots, one a
@@ -257,12 +258,12 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
       <View style={styles.row} collapsable={false}>
       {state.routes.map((route, index) => {
         const focused = state.index === index;
-        const { options } = descriptors[route.key];
+        const { options } = sure(descriptors[route.key], `the options of ${route.name}`);
         const label =
           typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
             : options.title ?? route.name;
-        const nodes = dotNodes[index];
+        const nodes = sure(dotNodes[index], 'a dot for each tab');
         const Icon = options.tabBarIcon;
         return (
           <Pressable

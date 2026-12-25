@@ -32,8 +32,8 @@ export function minutesFromHHmm(
 ): number | null {
   const m = /^([0-9]{1,2}):([0-9]{2})$/.exec(text ?? '');
   if (!m) return null;
-  const h = parseInt(m[1], 10);
-  const min = parseInt(m[2], 10);
+  const h = parseInt(m[1] ?? '', 10);
+  const min = parseInt(m[2] ?? '', 10);
   if (h > 23 || min > 59) return null;
   return h * 60 + min;
 }
@@ -106,9 +106,9 @@ export function utcOffsetMinutesAtNoon(dateKey: string): number | null {
   const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(dateKey);
   if (!m) return null;
   const noon = new Date(
-    parseInt(m[1], 10),
-    parseInt(m[2], 10) - 1,
-    parseInt(m[3], 10),
+    parseInt(m[1] ?? '', 10),
+    parseInt(m[2] ?? '', 10) - 1,
+    parseInt(m[3] ?? '', 10),
     12,
     0,
     0,

@@ -356,14 +356,15 @@ export function base64Prefix(b64: string, count: number): number[] {
   const out: number[] = [];
   const chars = b64.replace(/[^A-Za-z0-9+/]/g, '');
   for (let i = 0; i + 1 < chars.length && out.length < count; i += 4) {
-    const quad = [0, 1, 2, 3].map(k => B64.indexOf(chars[i + k] ?? 'A'));
-    if (quad[0] < 0 || quad[1] < 0) break;
-    out.push(((quad[0] << 2) | (quad[1] >> 4)) & 0xff);
-    if (out.length < count && quad[2] >= 0) {
-      out.push(((quad[1] << 4) | (quad[2] >> 2)) & 0xff);
+    const six = (k: number) => B64.indexOf(chars[i + k] ?? 'A');
+    const a = six(0), b = six(1), c = six(2), d = six(3);
+    if (a < 0 || b < 0) break;
+    out.push(((a << 2) | (b >> 4)) & 0xff);
+    if (out.length < count && c >= 0) {
+      out.push(((b << 4) | (c >> 2)) & 0xff);
     }
-    if (out.length < count && quad[3] >= 0) {
-      out.push(((quad[2] << 6) | quad[3]) & 0xff);
+    if (out.length < count && d >= 0) {
+      out.push(((c << 6) | d) & 0xff);
     }
   }
   return out.slice(0, count);
@@ -392,7 +393,7 @@ export function looksLikeMp3(head: readonly number[]): boolean {
   if (head.length >= 3 && head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) {
     return true; // "ID3"
   }
-  return head.length >= 2 && head[0] === 0xff && (head[1] & 0xe0) === 0xe0;
+  return head.length >= 2 && head[0] === 0xff && ((head[1] ?? 0) & 0xe0) === 0xe0;
 }
 
 /**

@@ -101,7 +101,8 @@ export function parseReference(query: string, names: Readonly<Record<string, str
     const own = names[book] ? foldForSearch(names[book]).split(' ') : [];
     return typed.every(w => own.includes(w));
   });
-  return partOf.length === 1 ? { book: partOf[0], n } : null;
+  const [only] = partOf;
+  return only !== undefined && partOf.length === 1 ? { book: only, n } : null;
 }
 
 export type ReferenceAnswer = {

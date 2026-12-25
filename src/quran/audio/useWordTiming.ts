@@ -168,8 +168,9 @@ export function useActiveWordIndex(): {
   const ms = position * 1000;
   for (const seg of segments) {
     // seg = [wordStart, wordEnd, startMs, endMs]
-    if (ms >= seg[2] && ms < seg[3]) {
-      return { surah: active.surah, ayah: active.ayah, wordIndex: seg[0] };
+    const [word, , from, until] = seg;
+    if (word !== undefined && from !== undefined && until !== undefined && ms >= from && ms < until) {
+      return { surah: active.surah, ayah: active.ayah, wordIndex: word };
     }
   }
   return null;

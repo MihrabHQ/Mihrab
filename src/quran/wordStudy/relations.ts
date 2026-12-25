@@ -16,6 +16,7 @@
 import { labelKeys, type Translate } from './labels';
 import { nodeSegments, type Graph, type GraphHiddenNode, type GraphWordNode, type Segment } from './parse';
 import type { WordRecord } from './indexBuild';
+import { sure } from '../../utils/sure';
 
 /** A word of the Qur'an by its place. */
 export type WordPlace = { surah: number; ayah: number; position: number };
@@ -49,6 +50,7 @@ function wordsOf(g: Graph, i: number): WordPlace[] {
   const out: WordPlace[] = [];
   for (let k = lo; k <= hi && k < g.nodes.length; k++) {
     const n = g.nodes[k];
+    if (n === undefined) continue;
     if (!isWord(n)) continue;
     const last = out[out.length - 1];
     if (last && last.surah === n[0] && last.ayah === n[1] && last.position === n[2]) continue;
@@ -66,7 +68,7 @@ function viewOf(
     const p = g.phrases[i - g.nodes.length];
     return { kind: 'phrase', phrase: p?.kind ?? 'S', words: wordsOf(g, i) };
   }
-  const n = g.nodes[i];
+  const n = sure(g.nodes[i], 'a node of the sentence');
   if (!isWord(n)) {
     const h = n as GraphHiddenNode;
     return h.pronoun ? { kind: 'hidden', hidden: h.hidden, pronoun: h.pronoun } : { kind: 'hidden', hidden: h.hidden };

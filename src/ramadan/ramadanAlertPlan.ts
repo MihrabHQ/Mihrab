@@ -101,7 +101,7 @@ export function isSettledRamadanDay(date: string, opts: RamadanOptions, today: s
   const day = ramadanDayOfDate(date, opts, today);
   if (day == null) return false;
   if (day < 30) return true;
-  const [y, m, d] = date.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = date.split('-').map(Number);
   const year = ramadanYearFor(gregorianToHijri(new Date(y, m - 1, d, 12)).year, today, opts);
   return !!year && year.end !== null && daysBetween(year.start, year.end) === 30;
 }
@@ -116,7 +116,7 @@ function valid(d: Date | null): d is Date {
 
 /** The first day of the Ramadan coming after `date`, or null. */
 function nextRamadanStart(date: string, opts: RamadanOptions): string | null {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = date.split('-').map(Number);
   const h = gregorianToHijri(new Date(y, m - 1, d, 12));
   for (const year of [h.year, h.year + 1]) {
     const R = civilFirstDayOf(year, 9);

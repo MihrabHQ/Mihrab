@@ -73,7 +73,7 @@ export function indexCorrections(from: Corrections): CorrectionsIndex {
   for (const [point, entries] of Object.entries(from.points)) {
     const byDate = new Map<string, Partial<Record<Key, number>>>();
     for (const e of entries) {
-      const [date, key, step] = e.split(' ');
+      const [date = '', key, step] = e.split(' ');
       byDate.set(date, { ...byDate.get(date), [key as Key]: Number(step) });
     }
     out.set(point, byDate);

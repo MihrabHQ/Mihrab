@@ -48,6 +48,7 @@ import {
   NO_TIME,
   utcOffsetMinutesAtNoon,
 } from './wallClock';
+import { sure } from '../utils/sure';
 
 type WidgetTodayPrayerKey = WidgetTodayPrayer['key'];
 
@@ -96,7 +97,7 @@ function dayV2(
 }
 
 function nextDateKey(dateKey: string): string {
-  const [y, m, d] = dateKey.split('-').map(n => parseInt(n, 10));
+  const [y = NaN, m = NaN, d = NaN] = dateKey.split('-').map(n => parseInt(n, 10));
   return contractDateKey(new Date(y, m - 1, d + 1, 12, 0, 0, 0));
 }
 
@@ -370,7 +371,7 @@ export function widgetMoment(
     if (todayIndex < 0) todayIndex = days.length - 1;
     else now = -1;
   }
-  const today = days[todayIndex];
+  const today = sure(days[todayIndex], 'a day in the widgets’ times');
   const tomorrow: WidgetContractDay | undefined = days[todayIndex + 1];
   // The day before today, while one of its rows past its midnight (an
   // ʿIshāʾ at 1442) is still ahead: what comes next in the small hours.
@@ -443,7 +444,7 @@ export function widgetHijriAt(
   const day = list.find(d => d.dateKey === now.todayKey);
   if (!v2.hijriFromMaghrib) return day ? { shown: day } : {};
   const ti = v2.days.findIndex(d => d.dateKey === now.todayKey);
-  const maghrib = ti < 0 ? null : v2.days[ti].prayers.find(r => r.key === 'Maghrib')?.minutes;
+  const maghrib = ti < 0 ? null : v2.days[ti]?.prayers.find(r => r.key === 'Maghrib')?.minutes;
   if (maghrib == null) return day ? { shown: day } : {};
   const nextKey = v2.days[ti + 1]?.dateKey;
   const night = nextKey ? list.find(d => d.dateKey === nextKey) : undefined;

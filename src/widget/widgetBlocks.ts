@@ -684,7 +684,7 @@ const HIJRI_MONTHS_EN = [
 
 function hijriMonthName(month: number): string {
   const key = `hijri.month_${month}`;
-  return i18n.exists(key) ? i18n.t(key as TextKey) : HIJRI_MONTHS_EN[month - 1];
+  return i18n.exists(key) ? i18n.t(key as TextKey) : HIJRI_MONTHS_EN[month - 1] ?? '';
 }
 
 /**

@@ -1007,7 +1007,7 @@ function TodayCardImpl({
   const timeSampleFor = useCallback(
     (dayTimings: TimingsMap, rows: readonly string[]) =>
       rows.reduce((widest, key) => {
-        const shown = clock(dayTimings[key]);
+        const shown = clock(dayTimings[key] ?? '');
         return shown.length > widest.length ? shown : widest;
       }, ''),
     [clock],
@@ -1018,7 +1018,7 @@ function TodayCardImpl({
    * against "12:57 م", #71).
    */
   const timePeersFor = useCallback(
-    (dayTimings: TimingsMap, rows: readonly string[]) => [...new Set(rows.map(key => clock(dayTimings[key])))],
+    (dayTimings: TimingsMap, rows: readonly string[]) => [...new Set(rows.map(key => clock(dayTimings[key] ?? '')))],
     [clock],
   );
   /** Which way the day bar can step, and whether it is on today. */
@@ -1637,7 +1637,7 @@ function TodayCardImpl({
       <PrayerRow
         key={key}
         prayerKey={key}
-        rawTime={dayTimings[key]}
+        rawTime={dayTimings[key] ?? ''}
         // Only today can have one — on Thursday nothing is next, and an
         // emphasis that means nothing is just decoration. It follows the
         // hero rather than the clock: see PrayerRow.
@@ -1758,7 +1758,7 @@ function TodayCardImpl({
           items={group.keys.map(key => ({
             key,
             name: t(`prayer.${key}`),
-            time: clock(dayTimings[key]),
+            time: clock(dayTimings[key] ?? ''),
             isNext: isToday && target?.name === key,
             isChosen: isToday && chosenKey === key,
             onSelect: isToday && aimable.has(key) ? () => aimAt(key) : undefined,

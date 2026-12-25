@@ -752,7 +752,7 @@ export const NO_TAJWEED: WarshTajweedLookup = () => null;
 function inkIsLight(ink: string): boolean {
   const m = /^#?([0-9a-f]{6})/i.exec(ink.trim());
   if (!m) return false;
-  const n = parseInt(m[1], 16);
+  const n = parseInt(m[1] ?? '', 16);
   const r = (n >> 16) & 255;
   const g = (n >> 8) & 255;
   const b = n & 255;
@@ -1326,11 +1326,11 @@ function PrintedPageBody({
     }
     const start = new Map<string, number>();
     for (const [k, here] of onPage) {
-      const [su, ay] = k.split(':').map(Number);
+      const [su = NaN, ay = NaN] = k.split(':').map(Number);
       const all = tajweed(su, ay);
       if (!all) continue;
       for (let o = 0; o + here.length <= all.length; o++) {
-        if (here.every((t, i) => all[o + i].text === t)) {
+        if (here.every((t, i) => all[o + i]?.text === t)) {
           start.set(k, o);
           break;
         }
@@ -1479,12 +1479,12 @@ function PrintedPageBody({
       rows.map(() => null);
     let i = 0;
     while (i < rows.length) {
-      if (!rows[i].empty) {
+      if (!rows[i]?.empty) {
         i += 1;
         continue;
       }
       let j = i;
-      while (j < rows.length && rows[j].empty) j += 1;
+      while (rows[j]?.empty) j += 1;
       const opens = rows[j]?.ayahs[0];
       if (opens && opens.ayah === 1) {
         out[i] = { kind: 'band', surah: opens.surah };

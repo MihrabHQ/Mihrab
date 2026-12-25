@@ -30,7 +30,7 @@ function parseColorToLinearRgb(c: string): [number, number, number] {
   // Hex
   const hex = cleaned.match(/^#([0-9a-fA-F]{6})$/);
   if (hex) {
-    const v = hex[1];
+    const v = hex[1] ?? '';
     return [
       parseInt(v.slice(0, 2), 16) / 255,
       parseInt(v.slice(2, 4), 16) / 255,
@@ -41,9 +41,9 @@ function parseColorToLinearRgb(c: string): [number, number, number] {
   const rgba = cleaned.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
   if (rgba) {
     return [
-      parseInt(rgba[1], 10) / 255,
-      parseInt(rgba[2], 10) / 255,
-      parseInt(rgba[3], 10) / 255,
+      parseInt(rgba[1] ?? '', 10) / 255,
+      parseInt(rgba[2] ?? '', 10) / 255,
+      parseInt(rgba[3] ?? '', 10) / 255,
     ].map(srgbToLinear) as [number, number, number];
   }
   throw new Error(`Unsupported color format: ${c}`);

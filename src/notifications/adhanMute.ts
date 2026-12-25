@@ -173,7 +173,7 @@ export function parseNextAlertOverride(
   const epoch = Number(m[1]);
   return {
     epoch,
-    name: m[2],
+    name: m[2] ?? '',
     date: ymdLocal(new Date(epoch)),
     mode: 'notification',
   };

@@ -419,10 +419,10 @@ export function buildWidgetPayload(
   // today alone gains tomorrow when it is known: built before ʿIshāʾ, a
   // payload with one day left every reader nothing ahead after it until the
   // app ran again — and since step 1.7 v2 is the only payload there is.
-  const weekSource =
+  const weekSource: TimingsMap[] =
     week && week.length > 0
       ? week.length === 1 && haveTomorrow
-        ? [week[0], tomorrow as TimingsMap]
+        ? [...week, tomorrow as TimingsMap]
         : week
       : tomorrow
         ? [today, tomorrow]
@@ -494,7 +494,7 @@ const HIJRI_DAYS = 7;
 
 /** Local noon on a `YYYY-MM-DD` day: clear of any clock change. */
 function noonOfDateKey(key: string): Date {
-  const [y, m, d] = key.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d, 12);
 }
 

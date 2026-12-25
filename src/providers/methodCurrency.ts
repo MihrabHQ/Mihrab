@@ -327,7 +327,8 @@ const retry = { maxAttempts: 2, baseDelayMs: 800, timeoutMs: 8000 };
 async function refresh(force: boolean): Promise<boolean> {
   try {
     if (!force) {
-      const [[, checkedAt], [, builtFor]] = await AsyncStorage.multiGet([CHECKED_KEY, BUILT_KEY]);
+      const [checked, built] = await AsyncStorage.multiGet([CHECKED_KEY, BUILT_KEY]);
+      const checkedAt = checked?.[1], builtFor = built?.[1];
       const age = Date.now() - Number(checkedAt);
       // A build that has not read the feed yet does not wait out the half day (`builtWith`).
       const wait = builtFor === builtWith() ? METHODS_CERTIFICATION_POLL_MS : NEW_BUILD_RETRY_MS;

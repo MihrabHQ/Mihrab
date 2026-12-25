@@ -100,7 +100,7 @@ export const MORNING_FALLBACK_HOUR = 5;
 // ── Civil-date arithmetic, on noon so no DST edge can move a day ────────
 
 function noonOf(ymd: string): Date {
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y = NaN, m = NaN, d] = ymd.split('-').map(Number);
   return new Date(y, m - 1, d, 12);
 }
 

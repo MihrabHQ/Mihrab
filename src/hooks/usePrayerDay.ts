@@ -227,6 +227,7 @@ import { applyOffsets, type PrayerOffsetMinutes } from '../settings/prayerOffset
 import { applyImsakRule, type ImsakRule } from '../providers/imsak';
 import { injectNightTimes } from '../utils/nightTimes';
 import { afterRun } from '../boot/launchWarp';
+import { sure } from '../utils/sure';
 
 /**
  * The city to show for a refresh that carries no label of its own: the one
@@ -528,14 +529,15 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           now: provisionalNow,
           provider,
         });
-        if (provisional) {
+        const provisionalToday = provisional?.[0];
+        if (provisional && provisionalToday) {
           setState(prev => ({
             phase: 'ready',
             latitude,
             longitude,
             cityName: cityKept(prev, latitude, longitude, label),
             baseDate: startOfLocalDay(provisionalNow),
-            today: provisional[0],
+            today: provisionalToday,
             tomorrow: provisional[1],
             week: provisional,
             widgetWeek: provisional,
@@ -744,7 +746,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           pastRaw.length > 0
             ? injectNightTimes(
                 applyOffsetsToWeek(
-                  pastRaw.slice().reverse().concat(weekTimings[0]),
+                  pastRaw.slice().reverse().concat(weekTimings.slice(0, 1)),
                   settings.prayerOffsets,
                   settings.imsakRule,
                 ),
@@ -758,6 +760,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
         bootMark('past');
         if (gen !== loadGenerationRef.current) return;
 
+        const todayNow = sure(offsettedWeek[0], 'today’s times');
         setState(prev => ({
           phase: 'ready',
           latitude,
@@ -768,7 +771,7 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           cityName: cityKept(prev, latitude, longitude, label),
           baseDate: startOfLocalDay(now),
           ...(clock === DEVICE_CLOCK ? {} : { clock }),
-          today: offsettedWeek[0],
+          today: todayNow,
           tomorrow: offsettedWeek[1],
           week: offsettedWeek,
           // Seeded, not left out: `widgetWeek` promises never to be shorter
@@ -894,13 +897,14 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
           const offsettedLocalWindow = offsettedLocalSpan.slice(localPast.length);
           const offsettedLocalWeek = offsettedLocalWindow.slice(0, WEEK_DAYS);
 
+          const localToday = sure(offsettedLocalWeek[0], 'today, computed on the phone');
           setState(prev => ({
             phase: 'ready',
             latitude,
             longitude,
             cityName: cityKept(prev, latitude, longitude, label),
             baseDate: startOfLocalDay(now),
-            today: offsettedLocalWeek[0],
+            today: localToday,
             tomorrow: offsettedLocalWeek[1],
             week: offsettedLocalWeek,
             widgetWeek: offsettedLocalWindow,
