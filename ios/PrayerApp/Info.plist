@@ -188,8 +188,15 @@
 			</array>
 		</dict>
 	</dict>
+	<!--
+	The status bar is asked of the root view controller
+	(MihrabRootViewController), which answers what the app's <StatusBar> says.
+	On iOS 27 the older way, asking the application, does nothing for an app
+	built with its SDK: the clock stayed over the full-screen mushaf's ✕, and
+	took its taps.
+	-->
 	<key>UIViewControllerBasedStatusBarAppearance</key>
-	<false/>
+	<true/>
 	<!--
 	Bundled font registration — Arabic typography.
 

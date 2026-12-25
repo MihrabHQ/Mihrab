@@ -133,3 +133,22 @@ describe('iOS scene life cycle', () => {
     expect(code).toMatch(/LiveActivityRefresher\.registerTask\(\)/);
   });
 });
+
+// Built with the iOS 27 SDK, an app that asks the application to hide the
+// status bar is not heard: the clock lay over the full-screen muṣḥaf's ✕ and
+// took its taps (seen on an iPhone 13 simulator, 26 December 2026).
+it('the status bar is the root view controller’s to answer for, by what <StatusBar> says', () => {
+  expect(plist).toMatch(/<key>UIViewControllerBasedStatusBarAppearance<\/key>\s*<true\/>/);
+  const root = code.slice(code.indexOf('class MihrabRootViewController'), code.indexOf('class ReactNativeDelegate'));
+  for (const said of [
+    'prefersStatusBarHidden: Bool { RCTStatusBarAppearance.hidden }',
+    'preferredStatusBarStyle: UIStatusBarStyle { RCTStatusBarAppearance.style }',
+    // react-native-screens would answer "shown" in its place.
+    'childForStatusBarHidden: UIViewController? { nil }',
+    'childForStatusBarStyle: UIViewController? { nil }',
+  ]) expect(root).toContain(said);
+  // Presented over the root, the welcome is asked itself: black glyphs on its dark page.
+  const nav = readFileSync(path.join(__dirname, '../src/navigation/RootNavigator.tsx'), 'utf8');
+  expect(nav.split("presentation: 'fullScreenModal'").length - 1).toBe(1);
+  expect(nav).toMatch(/presentation: 'fullScreenModal',[^}]*statusBarStyle: theme\.dark/);
+});
