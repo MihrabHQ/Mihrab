@@ -4,6 +4,9 @@ name: Nightly
 #
 #   the whole suite where the clocks move: ci.yml runs only the tests that
 #     have to do with dates there, and this finds one its list leaves out
+#   how much of the prayer times, the providers, the Hijri dates, the
+#     notifications and sync the tests run through, held to what it was
+#     (scripts/ci/coverage.json)
 #   the type check by TypeScript 5.9 beside 7: ESLint still reads the code
 #     with 5.9, and the two have to agree on it
 #
@@ -37,6 +40,24 @@ jobs:
           cache: npm
       - run: npm ci --no-audit
       - run: npx jest --ci --maxWorkers=100% --shard=${{ matrix.shard }}/3
+
+  coverage:
+    if: github.repository == 'MihrabHQ/Mihrab'
+    name: What the tests run through
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit
+      - name: jest, counting
+        run: |
+          set -f
+          npx jest --ci --silent --maxWorkers=100% --coverage --coverageReporters=json-summary $(node scripts/ci/coverage.js --from)
+      - run: node scripts/ci/coverage.js
 
   typescript-both:
     if: github.repository == 'MihrabHQ/Mihrab'

@@ -1,0 +1,25 @@
+{
+  "why": "As on 25 December 2026",
+  "parts": {
+    "prayer": {
+      "lines": 91.38,
+      "branches": 83.37
+    },
+    "providers": {
+      "lines": 96.1,
+      "branches": 84.17
+    },
+    "hijri": {
+      "lines": 91.72,
+      "branches": 85.34
+    },
+    "notifications": {
+      "lines": 75.53,
+      "branches": 72.18
+    },
+    "sync": {
+      "lines": 88.55,
+      "branches": 87.14
+    }
+  }
+}
