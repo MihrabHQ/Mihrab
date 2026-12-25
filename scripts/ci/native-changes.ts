@@ -18,13 +18,20 @@
  *                      while the last run is red, so a build that broke at
  *                      night is not called green by a push that skipped it
  *
- * A path the lists below do not know counts for both platforms.
+ * A path the lists below do not know counts for all three.
+ *
+ * The Mac app is the iOS app compiled again, with React built from source, on a
+ * machine GitHub is short of: a push builds it for what can break it and not
+ * iOS. That is anything but the code itself, and code that asks whether it is
+ * on a Mac. The rest waits for the night, or for the release's own whole build.
  *
  * On a runner: node scripts/ci/native-changes.ts >> "$GITHUB_OUTPUT"
  */
 
 import { execFileSync } from 'child_process';
 import fs from 'fs';
+import path from 'path';
+import { neverStarted } from './runner-retry.ts';
 
 /** The names of the build jobs in native.yml; scripts/release/preflight.ts asks for the same three. */
 const BUILD_JOBS = ['Android', 'iOS simulator', 'Mac Catalyst'];
@@ -39,26 +46,44 @@ const NOT_NATIVE = [
 /** Under a folder above, and read by a build all the same. */
 const NATIVE_ALL_THE_SAME = [
   /^src\/native\/specs\//,
-  /^scripts\/(ci\/native-changes\.js|build-catalyst\.sh|fdroid-check\.sh)$/,
+  /^scripts\/(ci\/native-changes\.ts|contract-test-native\.sh|build-catalyst\.sh|fdroid-check\.sh)$/,
   /^\.github\/workflows\/native\.yml$/,
+  // What the Swift's own tests read; the iOS job runs them.
+  /^(contract-tests\/(?!kotlin\/)|__tests__\/fixtures\/recite\/)/,
 ];
 
 const ANDROID_ONLY = /^(android|contrib\/fdroid)\//;
-const APPLE_ONLY = /^ios\//;
+const APPLE_ONLY = /^(ios|contract-tests|__tests__\/fixtures\/recite)\/|^scripts\/(contract-test-native|build-catalyst)\.sh$/;
 
-function jobsFor(files: any) {
+/** Compiled for iOS and for the Mac alike, or only read by the Swift's tests. */
+const IOS_WILL_DO = /^ios\/.*\.(swift|h|m|mm|strings|stringsdict|xcstrings|json|png|caf|sh)$|^(contract-tests|__tests__)\/|^scripts\/contract-test-native\.sh$/;
+const ASKS_FOR_A_MAC = /macCatalyst|TARGET_OS_MACCATALYST|isMacCatalystApp|TARGET_OS_OSX/;
+
+/** Whether the file, as it is now, has something in it for the Mac alone. One that is gone may have had. */
+function asksForAMac(file: string): boolean {
+  try {
+    return ASKS_FOR_A_MAC.test(fs.readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8'));
+  } catch {
+    return true;
+  }
+}
+
+function jobsFor(files: any, forAMac: (file: string) => boolean = asksForAMac) {
   let android = false;
-  let apple = false;
+  let ios = false;
+  let mac = false;
   for (const f of files) {
     if (NOT_NATIVE.some(r => r.test(f)) && !NATIVE_ALL_THE_SAME.some(r => r.test(f))) continue;
     if (!APPLE_ONLY.test(f)) android = true;
-    if (!ANDROID_ONLY.test(f)) apple = true;
+    if (ANDROID_ONLY.test(f)) continue;
+    ios = true;
+    if (!IOS_WILL_DO.test(f) || (f.startsWith('ios/') && forAMac(f))) mac = true;
   }
-  return { android, apple };
+  return { android, ios, mac };
 }
 
-const EVERYTHING = { android: true, apple: true };
-const NOTHING = { android: false, apple: false };
+const EVERYTHING = { android: true, ios: true, mac: true };
+const NOTHING = { android: false, ios: false, mac: false };
 
 /**
  * `api(path)` reads GitHub and gives the parsed answer. Anything it cannot
@@ -90,7 +115,12 @@ function decide({ event, repo, sha, pull }: any, api: { (p: any): any; (arg0: st
       base = `pull request ${pull}`;
     } else {
       const ended = api(`repos/${repo}/actions/workflows/native.yml/runs?branch=main&status=completed&per_page=20`).workflow_runs;
-      const verdict = ended.find((r: any) => r.conclusion !== 'cancelled');
+      // The last that said anything: not one replaced while it waited, nor one
+      // GitHub had no machine for (the retry sees to those).
+      const verdict = ended.find((r: any) => {
+        if (r.conclusion === 'success') return true;
+        return r.conclusion !== 'cancelled' && !neverStarted(api(`repos/${repo}/actions/runs/${r.id}/jobs?per_page=50`).jobs);
+      });
       if (verdict && verdict.conclusion !== 'success') return { ...EVERYTHING, why: `run ${verdict.id} is red` };
       const last = api(`repos/${repo}/actions/workflows/native.yml/runs?branch=main&status=success&per_page=1`).workflow_runs[0];
       if (!last) return { ...EVERYTHING, why: 'no green run to count from' };
@@ -116,8 +146,10 @@ if (process.argv[1] === import.meta.filename) {
   const api: any = (p: string) => JSON.parse(execFileSync('gh', ['api', p], { encoding: 'utf8', maxBuffer: 64 << 20 }));
   const { GITHUB_EVENT_NAME: event, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, PULL: pull, GITHUB_STEP_SUMMARY: summary } = process.env;
   const d = decide({ event, repo, sha, pull }, api);
-  const said = `Android: ${d.android ? 'build' : 'skip'}. iOS and Mac: ${d.apple ? 'build' : 'skip'}. (${d.why})`;
+  const word = (b: boolean) => (b ? 'build' : 'skip');
+  const said = `Android: ${word(d.android)}. iOS: ${word(d.ios)}. Mac: ${word(d.mac)}. (${d.why})`;
   console.error(said);
   if (summary) fs.appendFileSync(summary, `${said}\n`);
-  console.log(`android=${d.android}\napple=${d.apple}`);
+  const apple = [d.ios && 'iOS simulator', d.mac && 'Mac Catalyst'].filter(Boolean);
+  console.log(`android=${d.android}\napple=${JSON.stringify(apple)}`);
 }

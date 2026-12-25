@@ -1,76 +1,40 @@
-# A run that failed only because GitHub never gave a job a runner is run
-# again: up to three times, waiting longer before each.
+# A run that is red only because GitHub had no machine for one of its jobs,
+# or lost the machine, is run again: scripts/ci/runner-retry.ts says when,
+# how often and why not.
 #
-# WHY. On 2026-12-04 three runs on main went red without a line of the app
-# being at fault: CI's contract-swift (under a minute when it runs) and the
-# native iOS simulator job each sat fifteen minutes and were cancelled with
-# "The job was not acquired by Runner of type hosted even after multiple
-# attempts" — GitHub's macOS arm64 runners were out of capacity. A red run
-# on main is not only noise: the release cut refuses to start on one (P10,
+# A red run on main is not only noise: a release is held up by one (P10,
 # scripts/release/preflight.ts), and the status board in mihrab-methods-data
-# opens an issue for it. Twice that day a red run was cleared by hand with
-# `gh run rerun --failed`; this does the same thing, the same way.
-#
-# ONCE WAS NOT ENOUGH. On 22 December 2026 the methods sync's pull request
-# (#174) lost its iOS simulator job to the same shortage twice, forty minutes
-# apart: the one re-run was spent, nothing tried again, Bot merge (which
-# wakes only for a green run) never looked at it, and it sat red with nobody
-# told. A shortage lasts an hour or two, so: a second attempt at once, a
-# third after ten minutes, a fourth after twenty — each has also sat its
-# fifteen minutes in the queue. Past that the status board in
-# mihrab-methods-data takes over (it runs a starved check of the
-# automation's pull requests again every few hours, and raises an issue for
-# one that stays red).
-#
-# WHAT IT RE-RUNS. Only when EVERY job that did not succeed in the attempt
-# that just ended carries that annotation. A run with one real failure in it is
-# left exactly as it is, starved jobs included: re-running around a real
-# failure would only bury it under a second attempt.
+# opens an issue for it. For a pull request the automation opened, the board
+# goes on trying every few hours after this has given up.
 name: Runner retry
 
 on:
   workflow_run:
-    workflows: [CI, Native builds, Desktop]
+    workflows: [CI, Native builds, Desktop, Nightly]
     types: [completed]
 
 permissions:
   actions: write
   checks: read
+  contents: read
 
 jobs:
   retry:
     if: >-
-      github.event.workflow_run.run_attempt <= 3 &&
+      github.repository == 'MihrabHQ/Mihrab' &&
       (github.event.workflow_run.conclusion == 'failure' ||
        github.event.workflow_run.conclusion == 'cancelled')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75 # the longest wait is an hour
     steps:
-      - name: Re-run the jobs that never got a runner
+      # main's own copy: `workflow_run` runs what is on the default branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Again, where only the machines were at fault
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id }}
-          NAME: ${{ github.event.workflow_run.name }}
-          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: |
-          set -euo pipefail
-          bad=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs" --paginate \
-            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != null) | .id')
-          if [ -z "$bad" ]; then
-            echo "$NAME #$RUN: no job failed (cancelled as a whole, e.g. by a newer push) — nothing to do."
-            exit 0
-          fi
-          for job in $bad; do
-            if ! gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' |
-                 grep -q 'was not acquired by Runner'; then
-              echo "$NAME #$RUN: job $job failed on its own — left as it is."
-              exit 0
-            fi
-          done
-          wait=$(( (ATTEMPT - 1) * 600 ))
-          echo "$NAME #$RUN, attempt $ATTEMPT: every failed job never got a runner — running them again${wait:+ in $((wait / 60)) min}."
-          sleep "$wait"
-          # a newer push, or a person, may have started it again meanwhile
-          [ "$(gh api "repos/$REPO/actions/runs/$RUN" --jq '"\(.run_attempt) \(.status)"')" = "$ATTEMPT completed" ] || { echo 'Already running again: left.'; exit 0; }
-          gh run rerun "$RUN" --failed -R "$REPO"
+        run: node scripts/ci/runner-retry.ts

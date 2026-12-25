@@ -30,6 +30,7 @@ import {
 import { Asc, AscExit } from './asc.ts';
 import { APP_STORE_NOTE_LIMIT, LOCALES, NOT_ANDROID, NOT_APPLE, OTHER_PLATFORM, forAppStore, iosNote } from './appstoreMetadata.ts';
 import { ReleaseStop } from './report.ts';
+import { neverStarted, type Job } from '../ci/runner-retry.ts';
 import * as xc from './xcodeCloud.ts';
 
 export interface Release {
@@ -445,15 +446,28 @@ export async function ciOnMain(ctx: Ctx): Promise<void> {
 // F-Droid APK at F-Droid's own SDK, the iOS simulator, Mac Catalyst).
 // F-Droid's bot builds whatever is tagged, and three pushes went out on a
 // red F-Droid job before anyone read it (2026-11-28). The last run that
-// reached a verdict: one cancelled by the push after it reached none.
+// reached a verdict: one cancelled by the push after it reached none, nor did
+// one GitHub had no machine for (scripts/ci/runner-retry.ts runs it again).
+async function jobsOf(ctx: Ctx, run: number): Promise<Job[]> {
+  const v = await gh(ctx, ['run', 'view', String(run), '--json', 'jobs']);
+  return v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Job[] }).jobs : [];
+}
+
 export async function nativeBuildsOnMain(ctx: Ctx): Promise<void> {
   const r = await gh(ctx, [
     'run', 'list', '--workflow=native.yml', '--branch', 'main', '--status', 'completed', '--limit', '6',
-    '--json', 'conclusion,displayTitle,url',
-    '--jq', '[.[] | select(.conclusion != "cancelled")][0] // empty | "\\(.conclusion)|\\(.displayTitle)|\\(.url)"',
+    '--json', 'databaseId,conclusion,displayTitle,url',
   ]);
-  const row = r.code === 0 ? r.stdout.trim() : '';
-  const [conclusion, title, url] = row3(row);
+  const runs = r.code === 0 ? (JSON.parse(r.stdout.trim() || '[]') as Array<{ databaseId: number; conclusion: string; displayTitle: string; url: string }>) : [];
+  let conclusion = '';
+  let title = '';
+  let url = '';
+  for (const run of runs) {
+    if (run.conclusion === 'cancelled') continue;
+    if (run.conclusion !== 'success' && neverStarted(await jobsOf(ctx, run.databaseId))) continue;
+    ({ conclusion, displayTitle: title, url } = run);
+    break;
+  }
   if (conclusion === '' || conclusion === 'success') {
     ctx.report.ok('P10', `the native builds on main are ${conclusion || 'not reporting (no completed runs)'}`);
     return;
@@ -482,14 +496,15 @@ export async function wholeBuildOf(ctx: Ctx, sha: string): Promise<WholeBuild> {
   if (r.code !== 0) return { state: 'none' };
   const runs = JSON.parse(r.stdout.trim() || '[]') as NativeRun[];
   for (const run of runs.filter(x => x.conclusion === 'success')) {
-    const v = await gh(ctx, ['run', 'view', String(run.databaseId), '--json', 'jobs']);
-    const jobs = v.code === 0 ? (JSON.parse(v.stdout) as { jobs: Array<{ name: string; conclusion: string }> }).jobs : [];
+    const jobs = await jobsOf(ctx, run.databaseId);
     if (NATIVE_JOBS.every(n => jobs.some(j => j.name === n && j.conclusion === 'success'))) return { state: 'green' };
   }
   if (runs.some(x => x.status !== 'completed')) return { state: 'running' };
   // Newest first: one that failed is the answer until another is started.
   const last = runs.find(x => x.conclusion !== 'cancelled');
-  return last && last.conclusion !== 'success' ? { state: 'red', url: last.url } : { state: 'none' };
+  if (!last || last.conclusion === 'success') return { state: 'none' };
+  // No machine is not a verdict: it is run again, and waited for.
+  return neverStarted(await jobsOf(ctx, last.databaseId)) ? { state: 'running' } : { state: 'red', url: last.url };
 }
 
 const startWholeBuild = (ctx: Ctx) => gh(ctx, ['workflow', 'run', 'native.yml', '--ref', 'main']);

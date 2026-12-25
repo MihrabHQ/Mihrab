@@ -82,7 +82,7 @@ jobs:
       # The Kotlin, read for mistakes (android/config/detekt.yml).
       - name: Kotlin
         run: |
-          curl -sSLf -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+          curl -sSLf --retry 5 --retry-all-errors -o detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
           echo "2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar" | sha256sum -c -
           java -jar detekt.jar --input android/app/src,contract-tests/kotlin/src --config android/config/detekt.yml --build-upon-default-config
 
@@ -212,21 +212,21 @@ jobs:
   # app's own TypeScript wrote (contract-tests/fixtures.json). A payload
   # change one platform reads differently from the app fails here. Neither
   # job needs an Xcode project or the Android build — the contract code
-  # depends on Foundation and org.json only. Swift runs on macOS so it gets
-  # Apple's Foundation, the one the widgets link, rather than Linux's.
+  # depends on Foundation and org.json only.
+  #
+  # NO JOB HERE NEEDS A MAC. GitHub runs out of them for hours at a time
+  # (runner-retry.yml), and this one-minute job then turned all of CI red.
+  # Linux has a Swift, and runs what does not depend on Apple's own
+  # frameworks; all of it runs on a Mac in native.yml, in the job that has one
+  # anyway, whenever the Swift or a fixture changed and every night.
   contract-swift:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Swift readers against the fixtures
-        run: scripts/contract-test-native.sh swift
-
-      # The iOS compass's arithmetic (magnetic declination, which heading to
-      # believe): two Foundation-only files, the same plain swiftc.
-      - name: Compass arithmetic
-        run: ios/CompassTests/run.sh
+        run: scripts/contract-test-native.sh swift-linux
 
   contract-kotlin:
     runs-on: ubuntu-latest
@@ -245,7 +245,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Kotlin readers against the fixtures
-        run: scripts/contract-test-native.sh kotlin
+        run: scripts/ci/again.sh scripts/contract-test-native.sh kotlin
 
   # One name for all of it. Green only when every job above is; a job that
   # was skipped is one that had nothing to do (dependency-review on a push).

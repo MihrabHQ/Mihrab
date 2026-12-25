@@ -218,10 +218,18 @@ weaken the test.
 - A pull request a workflow opens and merges by itself (`methods-sync`,
   `accuracy-figures`, Dependabot's actions; `bot-merge.yml`) is watched by
   that board too. A job on one that never got a runner is run again
-  (`runner-retry.yml`, three times; then the board, every few hours); a
+  (`runner-retry.yml`, for some eight hours; then the board, every few hours); a
   check that really fails, or a pull request green and unmerged for a day,
   opens an issue there. A new branch of that kind is added to
   `pullRequests` in the board's `ops/watch.json`: say so, for the maintainer.
+- **GitHub is short of Macs, for hours at a time.** A red run whose only
+  failed jobs "were not acquired by Runner" is not a red build:
+  `scripts/ci/runner-retry.ts` runs it again, newest first. So nothing runs on
+  a Mac that Linux can run: CI has no Mac job, and a push builds Mac Catalyst
+  only for what can break it and not iOS (`scripts/ci/native-changes.ts`). A job
+  that does need one names its machine (`macos-26`), never `macos-latest`, whose
+  queue is the long one.
+  A command that fetches from a registry goes through `scripts/ci/again.sh`.
 - A new scheduled workflow here must be added to that board: say so in the
   PR, for the maintainer to do.
 - Every job of a scheduled workflow begins `if: github.repository ==

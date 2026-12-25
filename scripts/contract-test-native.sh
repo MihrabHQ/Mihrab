@@ -3,6 +3,7 @@
 #
 #   scripts/contract-test-native.sh          # both
 #   scripts/contract-test-native.sh swift    # ios/Contract, with plain swiftc
+#   scripts/contract-test-native.sh swift-linux  # the part of it that needs no Mac (CI)
 #   scripts/contract-test-native.sh kotlin   # android/…/contract, on the JVM
 #
 # contract-tests/fixtures.json holds the answers the app's own TypeScript
@@ -13,6 +14,29 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 which="${1:-all}"
+
+# What needs only Foundation, and gives on Linux's what it gives on Apple's.
+# Not here, and run on a Mac (native.yml, `swift` below): the Tilawah card
+# (AppIntents); the scoring of a recitation (its last digits differ); the
+# alerts and the widgets (Apple's own frameworks); and the alerts of days the
+# app has not made, whose clock is the machine's own (Linux's had Morocco an
+# hour ahead still, in December 2026).
+if [[ "$which" == swift-linux ]]; then
+  out="$(mktemp -d)"
+  trap 'rm -rf "$out"' EXIT
+  contract=()
+  for f in ios/Contract/*.swift; do [[ "$f" == */TilawahCard.swift ]] || contract+=("$f"); done
+  swiftc -O -o "$out/contract-test" "${contract[@]}" \
+    contract-tests/swift/Registry.generated.swift contract-tests/swift/main.swift
+  "$out/contract-test" contract-tests/fixtures.json
+  swiftc -O -o "$out/recite-fbank-test" ios/PrayerApp/ReciteFbank.swift contract-tests/swift-recite/main.swift
+  "$out/recite-fbank-test" __tests__/fixtures/recite/fbank.json
+  swiftc -O -o "$out/alert-plan-test" ios/Contract/AlertPlanChoice.swift contract-tests/swift-alert-plan/main.swift
+  "$out/alert-plan-test" contract-tests/alert-plan.json
+  swiftc -O -o "$out/native-methods-test" ios/Methods/*.swift ios/Methods/NativeDays/*.swift contract-tests/swift-native-methods/main.swift
+  "$out/native-methods-test" .
+  sh ios/CompassTests/run.sh
+fi
 
 if [[ "$which" == all || "$which" == swift ]]; then
   out="$(mktemp -d)"

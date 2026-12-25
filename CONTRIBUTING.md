@@ -119,7 +119,8 @@ needs no phone and asks it questions: the payload readers, the recitation
 features, which alerts are registered, and the widgets' timelines
 (`contract-tests/swift-widgets`: the whole extension, built as the Mac's).
 `ios/CompassTests/run.sh` and, on a Mac with its sound,
-`contract-tests/swift-player/run.sh` are two more. As with Kotlin: what the
+`contract-tests/swift-player/run.sh` are two more. CI runs on Linux what needs
+no Apple framework (`swift-linux`), and all of it in the iOS build's job. As with Kotlin: what the
 code *does* belongs there, not in a Jest test that reads Swift as text.
 
 ## A test that draws something

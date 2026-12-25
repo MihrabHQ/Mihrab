@@ -418,8 +418,8 @@ describe('P10 CI on main is not already red', () => {
 });
 
 describe('P10 all three apps are built on the very commit', () => {
-  const jobs = (mac: string) => ({
-    stdout: JSON.stringify({ jobs: [['Android', 'success'], ['iOS simulator', 'success'], ['Mac Catalyst', mac]].map(([name, conclusion]) => ({ name, conclusion })) }),
+  const jobs = (mac: string, steps: object[] = [{ name: 'Build', conclusion: mac }]) => ({
+    stdout: JSON.stringify({ jobs: [['Android', 'success'], ['iOS simulator', 'success'], ['Mac Catalyst', mac]].map(([name, conclusion]) => ({ name, conclusion, steps })) }),
   });
   const run = (o: object) => ({ databaseId: 5, status: 'completed', conclusion: 'success', event: 'push', url: 'https://x/5', ...o });
   const at = (...lists: object[][]) => {
@@ -453,8 +453,18 @@ describe('P10 all three apps are built on the very commit', () => {
   });
 
   it('stops on a build that failed', async () => {
-    const w = at([run({ conclusion: 'failure' })]);
+    const w = at([run({ conclusion: 'failure' })]).on('gh run view', jobs('failure'));
     expect(await stopOf(() => nativeBuildWhole(w.ctx()))).toBe('the native builds failed on c0ffee1 — fix it first: https://x/5');
+  });
+
+  it('a run GitHub had no Mac for is waited for, not called broken: it is run again by itself', async () => {
+    const w = at([run({ conclusion: 'failure' })], [run({ conclusion: 'failure' })], [run({})]);
+    let views = 0;
+    w.on('gh run view', () => (views++ < 2 ? jobs('cancelled', []) : jobs('success')));
+    const ctx = w.ctx();
+    await nativeBuildWhole(ctx);
+    expect(w.ran('gh workflow run')).toHaveLength(0);
+    expect(lines(ctx)).toEqual(['ok P10 Android, iOS and the Mac are built on c0ffee1']);
   });
 
   it('gives up on a queue that does not move', async () => {
@@ -479,7 +489,15 @@ describe('P10 all three apps are built on the very commit', () => {
 });
 
 describe('P10 the native builds on main are not red: F-Droid builds what is tagged', () => {
-  const gh = (w: World, row: string) => w.on('gh run list', { stdout: `${row}\n` });
+  const gh = (w: World, ...rows: string[]) =>
+    w
+      .on('gh run list', {
+        stdout: JSON.stringify(rows.filter(Boolean).map((r, i) => {
+          const [conclusion, displayTitle, url] = r.split('|');
+          return { databaseId: i, conclusion, displayTitle, url };
+        })),
+      })
+      .on('gh run view', { stdout: JSON.stringify({ jobs: [{ name: 'Android', conclusion: 'failure', steps: [{ name: 'Build', conclusion: 'failure' }] }] }) });
 
   it('asks the workflow that builds the F-Droid APK, for the last run that reached a verdict', async () => {
     const w = gh(world(), 'success|Library: a PDF|https://x/1');
@@ -487,8 +505,6 @@ describe('P10 the native builds on main are not red: F-Droid builds what is tagg
     await nativeBuildsOnMain(ctx);
     const args = w.ran('gh run list')[0].args;
     expect(args).toEqual(expect.arrayContaining(['--workflow=native.yml', '--branch', 'main', '--status', 'completed']));
-    // A run cancelled by the push after it is not a verdict.
-    expect(args.join(' ')).toContain('select(.conclusion != "cancelled")');
     expect(lines(ctx)).toEqual(['ok P10 the native builds on main are success']);
   });
 
@@ -497,6 +513,14 @@ describe('P10 the native builds on main are not red: F-Droid builds what is tagg
     const ctx = w.ctx();
     await nativeBuildsOnMain(ctx);
     expect(lines(ctx)).toEqual(['ok P10 the native builds on main are not reporting (no completed runs)']);
+  });
+
+  it('passes over a run the push after it cancelled, and one GitHub had no machine for', async () => {
+    const w = gh(world(), 'cancelled|A|https://x/1', 'failure|B|https://x/2', 'success|C|https://x/3')
+      .on('gh run view', { stdout: JSON.stringify({ jobs: [{ name: 'Mac Catalyst', conclusion: 'cancelled', steps: [] }] }) });
+    const ctx = w.ctx();
+    await nativeBuildsOnMain(ctx);
+    expect(lines(ctx)).toEqual(['ok P10 the native builds on main are success']);
   });
 
   it.each(['failure', 'timed_out'])('stops on %s, and says why it matters', async c => {

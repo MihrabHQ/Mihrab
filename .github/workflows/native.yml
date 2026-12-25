@@ -10,7 +10,10 @@ name: Native builds
 #
 # A push builds what it can have changed: `changes` below lists the files
 # since the last green run (scripts/ci/native-changes.ts), and a push with
-# nothing native in it builds nothing and is green. Every night main is built
+# nothing native in it builds nothing and is green. The Mac app is built for
+# what can break it and not iOS (the pods, the packages, the project, Swift
+# that asks whether it is on a Mac): it is forty minutes of a machine GitHub is
+# short of, and the iOS build compiles the same files. Every night main is built
 # whole, and a release asks for a whole build of the very commit it is cut
 # from (scripts/release/preflight.ts, P10).
 
@@ -29,7 +32,11 @@ concurrency:
   # The nightly run and one started by hand are apart from the pushes: a
   # push does not cancel them.
   group: native-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A build of main that has begun is finished: on busy days each push threw
+  # the one before away half built, and hours went by without a verdict. What
+  # is waiting is still replaced by the newest push, which builds its changes
+  # too (they count from the last green run).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The run's token reads the repository and nothing else: these jobs build
 # and test, and none of them writes.
@@ -98,7 +105,7 @@ jobs:
       - name: Assemble the F-Droid release APK
         working-directory: android
         run: >-
-          ./gradlew assembleFdroidRelease
+          ../scripts/ci/again.sh ./gradlew assembleFdroidRelease
           -PreactNativeArchitectures=arm64-v8a
           --no-daemon --stacktrace
 
@@ -124,23 +131,22 @@ jobs:
   apple:
     name: ${{ matrix.name }}
     needs: changes
-    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple == 'true'
-    runs-on: macos-latest
+    if: github.repository == 'MihrabHQ/Mihrab' && needs.changes.outputs.apple != '[]'
+    # NOT `macos-latest`. On 25 December 2026, in a shortage, a job asking for
+    # it waited over ten minutes while two asking for `macos-26` and `macos-15`
+    # at the same time had a machine in three seconds. It is the same image.
+    # (The `xcode-27` machines waited as long, and their macOS has Morocco's
+    # old clock, which the Swift's tests notice.)
+    runs-on: macos-26
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: iOS simulator
-            catalyst: '0'
-            destination: generic/platform=iOS Simulator
-          # React is built from source for the Mac (the Podfile, under
-          # MIHRAB_CATALYST), so this is the slow one.
-          - name: Mac Catalyst
-            catalyst: '1'
-            destination: generic/platform=macOS,variant=Mac Catalyst
+        # "iOS simulator", "Mac Catalyst" or both. React is built from source
+        # for the Mac (the Podfile, under MIHRAB_CATALYST), so that is the slow one.
+        name: ${{ fromJSON(needs.changes.outputs.apple) }}
     env:
-      MIHRAB_CATALYST: ${{ matrix.catalyst }}
+      MIHRAB_CATALYST: ${{ matrix.name == 'Mac Catalyst' && '1' || '0' }}
       USE_CCACHE: '1'
       CCACHE_DIR: /Users/runner/.ccache-mihrab
       CCACHE_MAXSIZE: 1500M
@@ -151,6 +157,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # The Swift's own tests, all of them, with Apple's Foundation: ci.yml
+      # runs on Linux what can be run there. Before the build, which takes longer.
+      - name: Swift readers against the fixtures
+        if: matrix.name == 'iOS simulator'
+        run: scripts/contract-test-native.sh swift && ios/CompassTests/run.sh
 
       - name: Install dependencies
         run: npm ci --no-audit
@@ -190,7 +202,7 @@ jobs:
       # shows the errors, the warnings in our code and the verdict.
       - name: Build
         env:
-          DESTINATION: ${{ matrix.destination }}
+          DESTINATION: ${{ matrix.name == 'Mac Catalyst' && 'generic/platform=macOS,variant=Mac Catalyst' || 'generic/platform=iOS Simulator' }}
         run: |
           mkdir -p build
           set +e
@@ -217,5 +229,5 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: xcodebuild-${{ matrix.catalyst == '1' && 'catalyst' || 'ios' }}
+          name: xcodebuild-${{ matrix.name == 'Mac Catalyst' && 'catalyst' || 'ios' }}
           path: build/xcodebuild.log

@@ -43,7 +43,8 @@ permissions:
 concurrency:
   # By hand and by push apart: a push must not cancel a preview being built.
   group: desktop-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A run that has begun is finished; only one still waiting is replaced.
+  cancel-in-progress: false
 
 jobs:
   # Mihrab Web (the same page for a browser): what a first visit weighs, every
