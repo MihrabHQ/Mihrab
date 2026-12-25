@@ -34,7 +34,7 @@ const NOT_NATIVE = [
   /\.md$/,
   /^(src|__tests__|__mocks__|docs|data|tools|scripts|fastlane|release-notes|branding|desktop|garmin|contract-tests|jest|reports|LICENSES)\//,
   /^\.(claude|claude-recommended|github|maestro|vscode|idea)\//,
-  /^(App\.tsx|NOTICE|LICENSE|REUSE\.toml|tsconfig[^/]*\.json|jest[^/]*\.js|\.(gitignore|gitattributes|git-blame-ignore-revs|eslintrc\.js|eslintignore|prettierrc\.js|watchmanconfig|editorconfig))$/,
+  /^(App\.tsx|NOTICE|LICENSE|REUSE\.toml|tsconfig[^/]*\.json|jest[^/]*\.js|\.(gitignore|gitattributes|git-blame-ignore-revs|eslintignore|prettierrc\.js|watchmanconfig|editorconfig)|eslint\.config\.js)$/,
 ];
 
 /** Under a folder above, and read by a build all the same. */

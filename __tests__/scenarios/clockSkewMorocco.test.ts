@@ -67,7 +67,6 @@ async function freshLaunch(at: Date) {
 }
 
 beforeEach(async () => {
-  emulateStaleMoroccoPhone();
   jest.useFakeTimers({
     now: PHONE_NOW,
     doNotFake: [
@@ -81,6 +80,8 @@ beforeEach(async () => {
       'queueMicrotask',
     ],
   });
+  // After the timers: they put an Intl of their own in place (Jest 30).
+  emulateStaleMoroccoPhone();
   await AsyncStorage.clear();
   await freshLaunch(PHONE_NOW);
   jest.spyOn(console, 'warn').mockImplementation(() => {});

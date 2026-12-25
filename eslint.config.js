@@ -17,21 +17,25 @@ const COMPILED_GLOBS = require('./babel.reactCompiler').COMPILED.map(p =>
  * rules' to find: tools/compiler-impure.js and tools/compiler-differential.js
  * do, and they fail the tests.
  */
-module.exports = {
-  root: true,
-  parser: '@typescript-eslint/parser',
-  parserOptions: { ecmaFeatures: { jsx: true }, sourceType: 'module' },
-  plugins: ['react-hooks'],
-  overrides: [
-    {
-      files: COMPILED_GLOBS,
-      rules: {
-        'react-hooks/purity': 'warn',
-        'react-hooks/refs': 'warn',
-        'react-hooks/immutability': 'warn',
-        'react-hooks/globals': 'warn',
-        'react-hooks/set-state-in-render': 'warn',
-      },
+module.exports = [
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parser: require('@typescript-eslint/parser'),
+      parserOptions: { ecmaFeatures: { jsx: true }, sourceType: 'module' },
     },
-  ],
-};
+    plugins: { 'react-hooks': require('eslint-plugin-react-hooks') },
+    // The comments that quiet a rule are written for oxlint too.
+    linterOptions: { reportUnusedDisableDirectives: 'off' },
+  },
+  {
+    files: COMPILED_GLOBS,
+    rules: {
+      'react-hooks/purity': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/globals': 'warn',
+      'react-hooks/set-state-in-render': 'warn',
+    },
+  },
+];
