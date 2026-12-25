@@ -22,7 +22,17 @@ export type TextKey = Leaves<typeof en, ''>;
 /** What a key may begin with: `hadith.book`, `prayer`. */
 export type TextGroup = Branches<typeof en, ''>;
 
+type At<T, G extends string> = G extends `${infer H}.${infer R}`
+  ? H extends keyof T ? At<T[H], R> : never
+  : G extends keyof T ? T[G] : never;
+/**
+ * The keys that begin with a group, found by walking to it. Picked out of all
+ * three thousand with `Extract<TextKey, …>` they took the type check from a
+ * second to fifty.
+ */
+type KeyUnder<G extends TextGroup> = Leaves<At<typeof en, G>, `${G}.`>;
+
 /** `keyUnder('hadith.set', id, 'title')`: the text of `id` in that group. */
-export function keyUnder<G extends TextGroup>(group: G, id: string, last?: string): Extract<TextKey, `${G}.${string}`> {
-  return (last === undefined ? `${group}.${id}` : `${group}.${id}.${last}`) as Extract<TextKey, `${G}.${string}`>;
+export function keyUnder<G extends TextGroup>(group: G, id: string, last?: string): KeyUnder<G> {
+  return (last === undefined ? `${group}.${id}` : `${group}.${id}.${last}`) as KeyUnder<G>;
 }
