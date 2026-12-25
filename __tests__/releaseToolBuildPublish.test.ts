@@ -17,6 +17,7 @@ import {
   stamp,
   stampGradle,
   stampPbxproj,
+  watchApps,
 } from '../scripts/release/build.ts';
 import {
   BUNDLED_DATA,
@@ -613,5 +614,26 @@ describe('U4 main moved while the apps were built', () => {
     };
     walk(nodePath.join(root, 'src'));
     expect([...found].sort()).toEqual(BUNDLED_DATA);
+  });
+});
+
+describe('B3 the watch apps in the APK are this tree’s', () => {
+  const sdk = `${HOME}/garmin-sdk/sdk/bin/monkeyc`;
+  it('are built where the SDK is', async () => {
+    const w = new World().file(sdk, '').on('bash /repo/garmin/build.sh build', {});
+    const ctx = w.ctx();
+    await watchApps(ctx);
+    expect(lines(ctx)).toEqual(['ok B3 the watch apps: face, field and widget']);
+  });
+  it('stop the release when they do not build, with the compiler’s own words', async () => {
+    const w = new World().file(sdk, '').on('bash /repo/garmin/build.sh build', { code: 1, stderr: 'WARNING: x\nERROR: enduro3: Mihrab.mc:4: Undefined symbol.\n' });
+    expect(await stopOf(() => watchApps(w.ctx()))).toBe('the watch apps do not build: ERROR: enduro3: Mihrab.mc:4: Undefined symbol.');
+  });
+  it('say so where there is no SDK, and go on', async () => {
+    const w = new World();
+    const ctx = w.ctx();
+    await watchApps(ctx);
+    expect(w.calls).toHaveLength(0);
+    expect(lines(ctx)[0]).toContain('are whichever were built last');
   });
 });

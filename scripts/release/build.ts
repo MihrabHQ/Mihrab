@@ -24,6 +24,7 @@ import {
   caskAgainstZip,
   codesignDetails,
   codesignEntitlements,
+  env,
   flag,
   gradleCode,
   has,
@@ -134,12 +135,36 @@ export async function releaseNotesTable(ctx: Ctx, rel: Release): Promise<void> {
   ctx.report.ok('B2', `in-app changelog carries ${rel.version} (${rel.code})`);
 }
 
+/**
+ * The three watch apps the Android app installs on a Garmin watch are copied
+ * into it from garmin/build/, whatever was last built there: a change to a
+ * face that nobody built went out as the old one, without a word. They are
+ * built here, from this tree, wherever the Connect IQ SDK is — it needs a
+ * Garmin sign-in to download, so CI has none, and this is where they are
+ * checked at all.
+ */
+export async function watchApps(ctx: Ctx): Promise<void> {
+  if (ctx.shadow) return;
+  const sdk = env(ctx, 'CIQ_SDK') || `${ctx.home}/garmin-sdk/sdk`;
+  if (!ctx.io.fs.exists(`${sdk}/bin/monkeyc`)) {
+    ctx.report.warn('B3', `no Connect IQ SDK at ${sdk}: the watch apps in the APK are whichever were built last (garmin/build.sh)`);
+    return;
+  }
+  const res = await ctx.io.exec.run('bash', [`${ctx.root}/garmin/build.sh`, 'build'], { cwd: ctx.root });
+  if (res.code !== 0) {
+    const why = `${res.stdout}\n${res.stderr}`.split('\n').filter(l => /^ERROR/.test(l)).slice(0, 5);
+    ctx.report.stop('B3', `the watch apps do not build: ${why.join(' · ') || 'garmin/build.sh build'}`);
+  }
+  ctx.report.ok('B3', 'the watch apps: face, field and widget');
+}
+
 // ── B3 ────────────────────────────────────────────────────────────────
 // SEPARATE INVOCATIONS, deliberately. The flavours have different signing
 // config and manifest merges, and one Gradle run has produced an APK
 // carrying the other flavour's settings.
 export async function android(ctx: Ctx): Promise<void> {
   ctx.report.step('Android');
+  await watchApps(ctx);
   const gradle = async (args: string[]) =>
     ctx.io.exec.run('./gradlew', ['-q', ...args], {
       cwd: `${ctx.root}/android`,
