@@ -127,7 +127,7 @@ class AlertPlanTest {
     assertTrue(b.getBoolean("b"))
     assertTrue(b.containsKey("c"))
     @Suppress("DEPRECATION") val d = b.getSerializable("d") as ArrayList<*>
-    assertEquals(listOf("x", 2.0), d.take(2))
+    assertEquals("a whole number in a list is an Int", listOf("x", 2), d.take(2))
     assertEquals(3.0, (d[2] as Bundle).getDouble("e"), 0.0)
   }
 }

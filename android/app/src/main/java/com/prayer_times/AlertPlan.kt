@@ -148,7 +148,11 @@ object AlertPlan {
     trigger.getBundle("alarmManager")?.putDouble("type", INEXACT)
   }
 
-  /** As React Native makes a Bundle of what JavaScript hands over: every number a Double. */
+  /**
+   * As React Native makes a Bundle of what JavaScript hands over
+   * (`Arguments.toBundle`): a number is a Double — and in a list a whole one
+   * is an Int, which the alerts' engine casts it to as the alert is shown.
+   */
   fun bundleOf(o: JSONObject): Bundle = Bundle().apply {
     for (key in o.keys()) {
       when (val v = o.get(key)) {
@@ -167,7 +171,7 @@ object AlertPlan {
       add(
         when (val v = a.get(i)) {
           JSONObject.NULL -> null
-          is Number -> v.toDouble()
+          is Number -> v.toDouble().let { d -> if (d == Math.rint(d) && Math.abs(d) <= Int.MAX_VALUE) d.toInt() else d }
           is JSONObject -> bundleOf(v)
           is JSONArray -> arrayOf(v)
           else -> v
