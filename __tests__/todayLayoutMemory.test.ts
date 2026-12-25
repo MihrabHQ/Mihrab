@@ -1,3 +1,4 @@
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   _resetTodayLayoutForTests,

@@ -4,7 +4,6 @@
  * against the ministry's published tables (`fixtures/referenceTables.ts`;
  * in GMT+1 until 17 September 2026, GMT since).
  */
-jest.unmock('adhan');
 
 import fs from 'fs';
 import path from 'path';

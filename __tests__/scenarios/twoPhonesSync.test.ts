@@ -12,6 +12,7 @@
  * through, applied on A by the real store layer, and read back by the real
  * settings load — which is what Today and every alert are built from.
  */
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applySnapshot, collectData } from '../../src/sync/snapshotStore';
 import {

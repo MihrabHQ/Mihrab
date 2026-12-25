@@ -10,7 +10,6 @@
  * borders, the longitude's hour otherwise — and the phone's own wherever the
  * place's clock is the phone's, so the place the phone is in reads as ever.
  */
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn((url: string) =>
     require('./fixtures/providerMatrixHarness').fakeFetch(url),

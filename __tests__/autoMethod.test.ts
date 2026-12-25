@@ -6,7 +6,6 @@
  * country with its own published parameters is a visible error rather than a
  * theoretical one.
  */
-jest.unmock('adhan');
 
 import {
   DEFAULT_AUTO_METHOD,

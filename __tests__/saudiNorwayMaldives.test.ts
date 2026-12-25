@@ -10,7 +10,6 @@
  * checked against it at every listed place (173 cities, 358 municipalities,
  * 42 island groups) on 155 dates of 2026–2028: 525,858 times, none off.
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getSaudiTimes } from '../src/providers/saudiTimetable';

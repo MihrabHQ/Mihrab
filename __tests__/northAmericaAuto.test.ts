@@ -4,7 +4,6 @@
  * by number, the same on the phone offline, and ahead of the places Diyanet
  * lists in nearly every town of both. Mexico and the islands are as before.
  */
-jest.unmock('adhan');
 
 import { autoMethodAheadOfListedPlace, autoMethodForCoords, autoMethodToAsk } from '../src/providers/autoMethod';
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';

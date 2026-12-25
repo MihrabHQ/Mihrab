@@ -3,13 +3,13 @@
  * on its own, and the storage chain's handling of a network that answers
  * garbage: a captive portal's HTML, half a file, a table without the day.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deviceZone } from '../src/utils/zoneClock';
 
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn((url: string) =>
     require('./fixtures/providerMatrixHarness').fakeFetch(url),

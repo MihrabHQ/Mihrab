@@ -3,7 +3,6 @@
  * MihrabHQ/mihrab-methods): a minute either way, at Diyanet's points, on the
  * dates the timetables cover — and the app's Sweden times apply it.
  */
-jest.unmock('adhan');
 
 import list from '../src/providers/data/swedenCorrections.json';
 import { computeLocalAdhanInstants } from '../src/providers/localAdhan';

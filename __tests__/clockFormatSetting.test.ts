@@ -8,6 +8,7 @@
  * because they are built by plain functions that cannot call a hook —
  * has to answer the same question the same way the screens do.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const EncryptedStorageMock = require('../src/native/SecureStore');
 import { loadSettings } from '../src/settings/storage';

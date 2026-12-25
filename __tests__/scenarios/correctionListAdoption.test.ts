@@ -11,8 +11,8 @@
  * the list the certification names, or not a list at all — and a corrupt
  * copy on disk of one authority's list does not cost the others theirs.
  */
-jest.unmock('adhan');
 
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as prayerStorage from '../../src/prayer/prayerStorage';
 import {

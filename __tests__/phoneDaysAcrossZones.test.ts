@@ -18,7 +18,6 @@
  *
  * The phone's zone is the jest worker's (`setZone`), switched per case.
  */
-jest.unmock('adhan');
 
 import { computeLocalAdhanTimes } from '../src/providers/localAdhan';
 import { MOROCCO_CLOCK, SWEDEN_CLOCK } from '../src/providers/locationClock';

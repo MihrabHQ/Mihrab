@@ -2,6 +2,7 @@
  * Fetching the announced Hijri corrections (src/hijri/overrides.ts): what a
  * phone adopts, what it refuses, and how often it asks.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: jest.fn() }));

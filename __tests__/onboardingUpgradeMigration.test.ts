@@ -18,6 +18,7 @@
  * NEVER shows, for anybody, ever. The last test here is the one that
  * matters.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loadSettings } from '../src/settings/storage';
 import { DEFAULT_SETTINGS } from '../src/settings/types';

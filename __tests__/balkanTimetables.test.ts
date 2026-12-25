@@ -4,7 +4,6 @@
  * tables, summer time and corrected minutes among them), the Hanafi Asr
  * from the same method, and where Automatic picks each.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked inside the country');

@@ -3,6 +3,7 @@
  * a line in the alerts offer instead, who waits, and that nobody is told
  * twice.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';

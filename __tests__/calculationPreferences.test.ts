@@ -6,7 +6,6 @@
  * midsummer night under MWL with each of its three rules, and for Paris
  * with custom angles 16° / 14° on 30 Aug 2026.
  */
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: jest.fn() }));
 
 import { fetchWithRetry } from '../src/utils/fetchWithRetry';

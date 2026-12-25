@@ -5,7 +5,6 @@
  * the Hanafi Asr where the method gives one, which place answers for a
  * reader, and where Automatic picks each.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked inside the country');

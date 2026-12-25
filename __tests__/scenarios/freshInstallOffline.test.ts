@@ -11,7 +11,6 @@
  * Run with TZ set (the phone's zone is moved per city through the outer
  * process, see the harness).
  */
-jest.unmock('adhan');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as prayerStorage from '../../src/prayer/prayerStorage';

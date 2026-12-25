@@ -32,7 +32,6 @@
 // parameter — fine for the tests that only need prayer times in order,
 // useless here. This file exists to check the arithmetic, so it uses the
 // real library.
-jest.unmock('adhan');
 
 import { computeLocalAdhanTimes } from '../src/providers/localAdhan';
 import { CALCULATION_METHODS } from '../src/settings/methods';

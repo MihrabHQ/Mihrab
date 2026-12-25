@@ -8,6 +8,7 @@
  * "not take" and have to redo it). saveSettings now chains writes through one
  * queue so the most recent state always wins.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const EncryptedStorageMock = require('../src/native/SecureStore');
 import { saveSettings } from '../src/settings/storage';

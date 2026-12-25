@@ -2,6 +2,7 @@
  * The home screen's one-time offer of the Sky theme to people who were
  * here before it: who is asked, who is not, and in what order.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';

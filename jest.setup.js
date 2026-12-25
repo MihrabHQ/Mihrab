@@ -70,18 +70,29 @@ jest.mock('./src/native/Geolocation', () => ({
   locationAvailability: jest.fn(async () => 'ok'),
 }));
 
-// react-native-mmkv is a native module (boot/launchReads.ts keeps the launch's
-// first reads in it). Under Jest it is absent, so the store refuses to open
-// and every launch read falls through to AsyncStorage's mock below — the
-// behaviour the storage tests were written against. launchReads.test.ts
-// mocks an in-memory store of its own to exercise the fast path.
-jest.mock('react-native-mmkv', () => ({
-  MMKV: class {
-    constructor() {
-      throw new Error('react-native-mmkv is not available under Jest');
-    }
-  },
-}));
+// react-native-mmkv, in memory: the launch's first reads (boot/launchReads.ts)
+// go through it as they do on a phone, and fall through to AsyncStorage's mock
+// for what it does not hold. Each test file has its own. A file that seeds or
+// reads AsyncStorage by hand runs without the fast store, as a phone whose
+// native store will not open does: jest/noFastStore.js.
+jest.mock('react-native-mmkv', () => {
+  const stores = new Map();
+  return {
+    MMKV: class {
+      constructor(options) {
+        const id = options?.id ?? 'mmkv.default';
+        if (!stores.has(id)) stores.set(id, new Map());
+        this.store = stores.get(id);
+      }
+      getString(k) { return this.store.get(k); }
+      set(k, v) { this.store.set(k, v); }
+      delete(k) { this.store.delete(k); }
+      contains(k) { return this.store.has(k); }
+      getAllKeys() { return [...this.store.keys()]; }
+      clearAll() { this.store.clear(); }
+    },
+  };
+});
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -102,63 +113,6 @@ jest.mock('./src/native/SecureStore', () => {
     },
     __reset: () => { secureStore = {}; },
     __peek: () => secureStore,
-  };
-});
-
-jest.mock('adhan', () => {
-  // Realistic in-order prayer times so validateTimings ordering checks pass
-  // through the local-adhan code path. Times are deliberately well-separated.
-  const Y = 2026, M = 3, D = 9; // April 9, 2026 (local time)
-  const at = (h, m) => new Date(Y, M, D, h, m, 0);
-  const mk = () => ({ madhab: 'shafi' });
-  const names = [
-    'Tehran',
-    'Karachi',
-    'NorthAmerica',
-    'MuslimWorldLeague',
-    'UmmAlQura',
-    'Egyptian',
-    'Dubai',
-    'Kuwait',
-    'Qatar',
-    'Singapore',
-    'Turkey',
-    'MoonsightingCommittee',
-  ];
-  const CM = {};
-  names.forEach(n => {
-    CM[n] = mk;
-  });
-  // Methods adhan.js has no preset for are built from `Other()` and their
-  // published angles (localAdhan.ts). This stub ignores the parameters like
-  // every other one here — a test that cares about the ARITHMETIC has to
-  // unmock, which __tests__/calculationMethods.test.ts does.
-  CM.Other = () => ({
-    madhab: 'shafi',
-    fajrAngle: 0,
-    ishaAngle: 0,
-    ishaInterval: 0,
-    methodAdjustments: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
-  });
-  return {
-    Coordinates: function Coordinates() {},
-    Madhab: { Hanafi: 'hanafi', Shafi: 'shafi' },
-    HighLatitudeRule: {
-      MiddleOfTheNight: 'middleofthenight',
-      SeventhOfTheNight: 'seventhofthenight',
-      TwilightAngle: 'twilightangle',
-    },
-    CalculationMethod: CM,
-    PrayerTimes: function PrayerTimes(_coords, _date, calc) {
-      this.fajr = at(4, 30);
-      this.sunrise = at(6, 10);
-      this.dhuhr = at(12, 0);
-      // Hanafi madhab pushes Asr later — reflect that so tests that exercise
-      // the school param see different times.
-      this.asr = calc && calc.madhab === 'hanafi' ? at(16, 30) : at(15, 30);
-      this.maghrib = at(18, 0);
-      this.isha = at(20, 0);
-    },
   };
 });
 

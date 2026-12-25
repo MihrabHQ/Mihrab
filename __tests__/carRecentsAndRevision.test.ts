@@ -2,6 +2,7 @@
  * Android Auto: what was last played from the car, and all of today's
  * revision as one thing to play.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readFileSync } from 'fs';
 import path from 'path';

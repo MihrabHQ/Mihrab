@@ -10,6 +10,7 @@
  * mode the widget had a colour, no picker in Appearance, and none in the
  * Widget card either.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { readFileSync } from 'fs';
 import path from 'path';

@@ -3,7 +3,6 @@
  * phone — a listed place's published minute inside it, nothing outside
  * its places, and Automatic's choice in them.
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getTunisiaTimes } from '../src/providers/tunisiaTimetable';

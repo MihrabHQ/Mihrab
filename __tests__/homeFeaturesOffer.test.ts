@@ -2,6 +2,7 @@
  * The home screen's one-time offer of the full-screen alert, silencing the
  * phone and the Live Activity: who is offered what, and who is not asked.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   AFTER_WALKTHROUGH_MS,

@@ -9,7 +9,6 @@
  * mihrab-methods at every listed place on 146 dates of 2026–2028: 75,336
  * times, none off.
  */
-jest.unmock('adhan');
 
 import { getOmanTimes } from '../src/providers/omanTimetable';
 import { getEffectiveDataProvider } from '../src/settings/effectiveProvider';

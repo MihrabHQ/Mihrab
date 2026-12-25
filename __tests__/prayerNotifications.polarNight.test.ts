@@ -6,7 +6,6 @@
  * Tromsø on 21 December that is Dhuhr and Asr both at 11:47, and the
  * scheduler used to register two alerts, two adhans, at the same instant.
  */
-jest.unmock('adhan');
 
 import notifee from '../src/native/Alerts';
 import { Platform } from 'react-native';

@@ -5,8 +5,8 @@
  * build does not know — from a newer build, by sync or a backup — lands on
  * Automatic instead of a name nothing can show.
  */
-jest.unmock('adhan');
 
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 const EncryptedStorageMock = require('../src/native/SecureStore');
 import { loadSettings } from '../src/settings/storage';

@@ -7,6 +7,7 @@
  * value arrives — a frame nobody notices on a phone, and a full-window white
  * flash on a 5K Mac Catalyst window, which is how this was reported.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import React, { act } from 'react';
 import { create } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';

@@ -5,7 +5,6 @@
  * cache read after a cold start used to ask under the BUNDLED list's key
  * and miss the year stored under the downloaded one.
  */
-jest.unmock('adhan');
 
 const mockStore: Record<string, string> = {};
 jest.mock('@react-native-async-storage/async-storage', () => ({

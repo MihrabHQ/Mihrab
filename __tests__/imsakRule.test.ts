@@ -7,7 +7,6 @@
  * before the Fajr shown; nothing but Imsak ever changes; and every place
  * the per-prayer offsets are applied applies the rule too.
  */
-jest.unmock('adhan');
 
 import * as fs from 'fs';
 import * as path from 'path';

@@ -9,6 +9,7 @@
  * never called by a test. These pin what the code does now, so steps 2.2 to
  * 2.4 can move it and prove it moved unchanged.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   __resetQuranStateForTests,

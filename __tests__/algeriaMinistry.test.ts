@@ -13,7 +13,6 @@
  * The expected times below were read off the Ministry's own app by hand,
  * not derived from the method they check.
  */
-jest.unmock('adhan');
 
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn().mockRejectedValue(new Error('no network in test')),

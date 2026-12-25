@@ -17,7 +17,6 @@
  * ministry's instant as the phone measures time — which is what an alert
  * scheduled on it does.
  */
-jest.unmock('adhan');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as prayerStorage from '../../src/prayer/prayerStorage';

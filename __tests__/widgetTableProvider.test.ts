@@ -9,7 +9,6 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-jest.unmock('adhan');
 
 import {
   cachedDaysFrom,

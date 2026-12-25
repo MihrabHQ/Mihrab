@@ -6,6 +6,7 @@
  * wrote those defaults over the real entry, and wrote a provider map with
  * every saved location pruned and the active one dropped.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {

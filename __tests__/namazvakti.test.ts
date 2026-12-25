@@ -10,7 +10,6 @@ import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // The method is checked against the site's tables, so the real arithmetic.
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({
   fetchWithRetry: jest.fn(),
 }));

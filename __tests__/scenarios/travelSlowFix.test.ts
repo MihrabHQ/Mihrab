@@ -14,7 +14,8 @@
  * minute, a fix that lands late is still taken, and one that lands after
  * the reader went to a place of their own is not.
  */
-jest.unmock('adhan');
+
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 
 type Fix = { latitude: number; longitude: number; timestamp?: number | null; stage?: 'coarse' | 'fine' };
 const mockLocator: { opts: unknown[]; fire: ((f: Fix) => void)[] } = { opts: [], fire: [] };

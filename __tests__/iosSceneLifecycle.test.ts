@@ -121,15 +121,11 @@ describe('iOS scene life cycle', () => {
   });
 
   it('is checked on the archived bundle before the App Store build is exported', () => {
-    const sh = readFileSync(
-      path.join(__dirname, '..', 'scripts', 'build-ios-appstore.sh'),
-      'utf8',
-    );
-    const gate = sh.indexOf('UIApplicationSceneManifest:UISceneConfigurations');
-    const exported = sh.indexOf('xcodebuild -exportArchive');
+    const tool = readFileSync(path.join(__dirname, '..', 'scripts/release/iosAppStore.ts'), 'utf8');
+    const gate = tool.indexOf('UIApplicationSceneManifest:UISceneConfigurations');
     expect(gate).toBeGreaterThan(-1);
-    expect(gate).toBeLessThan(exported);
-    expect(sh).toMatch(/runtime_name="_TtC\$\{#module\}\$\{module\}\$\{#class\}\$\{class\}"/);
+    expect(gate).toBeLessThan(tool.indexOf("'-exportArchive'"));
+    expect(tool).toContain('return `_TtC${module.length}${module}${cls.length}${cls}`;');
   });
 
   it('still queues the Live Activity refresh on the way to the background', () => {

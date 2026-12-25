@@ -3,7 +3,6 @@
  * provider row in Settings and in the month table's subtitle — instead of
  * computing the authority's method in silence.
  */
-jest.unmock('adhan');
 jest.mock('../src/utils/fetchWithRetry', () => ({ fetchWithRetry: jest.fn(async () => ({ ok: false, status: 404 })) }));
 
 import React from 'react';

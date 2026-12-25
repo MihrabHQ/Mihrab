@@ -8,7 +8,6 @@
  * nearest latitude (48.5°) on the same longitude, and a cached "NaN:NaN"
  * from an earlier version reads as a miss.
  */
-jest.unmock('adhan');
 
 import { CalculationMethod, Coordinates, PrayerTimes } from 'adhan';
 import { computeLocalAdhanTimes, computedLatitude, NEAREST_LATITUDE } from '../src/providers/localAdhan';

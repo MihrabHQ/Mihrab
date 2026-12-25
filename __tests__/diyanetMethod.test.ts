@@ -7,7 +7,6 @@
  * are which (`diyanetRegion.ts`). Coordinates are
  * Diyanet's points, read off its tables.
  */
-jest.unmock('adhan');
 
 import { isCoordinateInSweden } from '../src/utils/swedenRegion';
 import { congressTimes } from '../src/providers/congressMethod';

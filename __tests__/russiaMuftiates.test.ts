@@ -5,7 +5,6 @@
  * among them), where Automatic picks each — and that the rest of Russia is
  * left on the calculated method — and the one Asr, the Hanafi one.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked inside a listed place');

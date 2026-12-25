@@ -2,6 +2,7 @@
  * Issue #74 — a log made from outside the app takes the clock's answer when
  * the reader has asked for it, and only then.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { EventType } from '../src/native/Alerts';
 
 const mockStore = new Map<string, string>();

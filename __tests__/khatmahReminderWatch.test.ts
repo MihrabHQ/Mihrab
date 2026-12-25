@@ -4,6 +4,7 @@
  * The old watcher took its baseline from that first change and swallowed it,
  * so a week of pre-scheduled reminders kept firing for a plan that was gone.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { watchKhatmahReminder } from '../src/notifications/khatmahReminder';
 import {

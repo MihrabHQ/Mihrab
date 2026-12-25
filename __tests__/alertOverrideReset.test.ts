@@ -18,6 +18,7 @@
  *   - and the alarm is actually rewritten, which means the resync has to
  *     be able to see the override move.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';

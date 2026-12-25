@@ -8,7 +8,8 @@
  * same build. On a phone with nothing stored, or a store that throws, it
  * does not crash and does not schedule anything from nothing.
  */
-jest.unmock('adhan');
+
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 
 const mockVersion = { versionName: '2.33.0', buildNumber: '400' };
 jest.mock('../../src/native/AppVersion', () => ({

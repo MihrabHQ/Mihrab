@@ -9,7 +9,6 @@
  * left behind. Offline throughout: every one of these is computed on the
  * phone.
  */
-jest.unmock('adhan');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';

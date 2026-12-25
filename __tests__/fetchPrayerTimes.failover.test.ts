@@ -10,7 +10,6 @@ import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(),
 }));
-jest.unmock('adhan');
 
 import { fetchAladhanTimes } from '../src/providers/aladhan';
 import { computeLocalAdhanInstants, computeLocalAdhanTimes } from '../src/providers/localAdhan';

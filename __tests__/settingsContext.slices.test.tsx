@@ -11,6 +11,7 @@
  * is purely a React-tree refactor, not a storage migration.
  */
 
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { act } from 'react';
 import { create } from 'react-test-renderer';
 import { Text } from 'react-native';

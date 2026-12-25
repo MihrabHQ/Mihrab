@@ -9,8 +9,8 @@
  * Today online and offline, and once online must ask again for the days
  * the phone stood in for.
  */
-jest.unmock('adhan');
 
+jest.mock('react-native-mmkv', () => require('../../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import * as prayerStorage from '../../src/prayer/prayerStorage';

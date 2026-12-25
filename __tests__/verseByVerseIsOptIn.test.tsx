@@ -20,6 +20,7 @@
  * update. That is the migration, and its condition is narrower than it
  * looks — see the storage tests at the bottom.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import * as React from 'react';
 import { act } from 'react';
 import { create } from 'react-test-renderer';

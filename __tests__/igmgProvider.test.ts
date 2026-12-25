@@ -3,7 +3,6 @@
  * so the app serves it with Diyanet's method on the phone — the same day,
  * time for time, as the Diyanet source.
  */
-jest.unmock('adhan');
 jest.mock('../src/providers/aladhan', () => ({
   fetchAladhanTimes: jest.fn(async () => {
     throw new Error('AlAdhan must not be asked for IGMG');

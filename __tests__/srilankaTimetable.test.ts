@@ -7,7 +7,6 @@
  * every case below (Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha; the Hanafi
  * Asr is the table's own column beside them).
  */
-jest.unmock('adhan');
 
 import { fetchPrayerTimesUnified } from '../src/providers/fetchPrayerTimes';
 import { getSrilankaTimes } from '../src/providers/srilankaTimetable';

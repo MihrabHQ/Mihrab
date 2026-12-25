@@ -7,6 +7,7 @@
  * The store is still updated synchronously for anyone reading it; only the
  * write is deferred to the end of the tick.
  */
+jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   __resetQuranStateForTests,
