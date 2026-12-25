@@ -37,7 +37,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 type Fast = {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
-  delete(key: string): void;
+  remove(key: string): boolean;
   contains(key: string): boolean;
   getAllKeys(): string[];
 };
@@ -68,8 +68,8 @@ function open(): Fast | null {
     // read. There, as under Jest, this throws and the store is AsyncStorage.
     const { Platform } = require('react-native') as typeof import('react-native');
     if (Platform.OS === 'web') return (opened = null);
-    const { MMKV } = require('react-native-mmkv') as { MMKV: new (c: { id: string }) => Fast };
-    opened = new MMKV({ id: STORE_ID });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    opened = createMMKV({ id: STORE_ID });
   } catch {
     opened = null;
   }
@@ -85,7 +85,7 @@ async function move(fast: Fast): Promise<void> {
       // Over whatever a cut-short copy left: until the marker is written,
       // AsyncStorage is the truth and may have changed since.
       if (value != null) fast.set(key, value);
-      else fast.delete(key);
+      else fast.remove(key);
     }
   }
   fast.set(MOVED_MARKER, String(Date.now()));
@@ -144,7 +144,7 @@ function removeItem(key: string): Promise<void> {
   if (isBulkKey(key)) return AsyncStorage.removeItem(key);
   return via(
     () => AsyncStorage.removeItem(key),
-    fast => fast.delete(key),
+    fast => void fast.remove(key),
   );
 }
 

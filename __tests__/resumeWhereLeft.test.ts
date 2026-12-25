@@ -7,17 +7,11 @@ import path from 'path';
 
 const mockStore = new Map<string, string>();
 jest.mock('react-native-mmkv', () => ({
-  MMKV: class {
-    getString(key: string) {
-      return mockStore.get(key);
-    }
-    set(key: string, value: string) {
-      mockStore.set(key, value);
-    }
-    delete(key: string) {
-      mockStore.delete(key);
-    }
-  },
+  createMMKV: () => ({
+    getString: (key: string) => mockStore.get(key),
+    set: (key: string, value: string) => mockStore.set(key, value),
+    remove: (key: string) => mockStore.delete(key),
+  }),
 }));
 
 import {

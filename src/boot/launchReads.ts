@@ -41,7 +41,7 @@ const KEYS: ReadonlySet<string> = new Set(Object.values(LAUNCH_KEYS));
 type Fast = {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
-  delete(key: string): void;
+  remove(key: string): boolean;
   contains(key: string): boolean;
 };
 
@@ -50,8 +50,8 @@ function store(): Fast | null {
   if (fast !== undefined) return fast;
   try {
     // Lazy: nothing of the native module loads until the first read.
-    const { MMKV } = require('react-native-mmkv') as { MMKV: new (c: { id: string }) => Fast };
-    fast = new MMKV({ id: 'mihrab.launch' });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    fast = createMMKV({ id: 'mihrab.launch' });
   } catch {
     fast = null;
   }
@@ -84,7 +84,7 @@ export async function launchWrite(key: string, value: string | null): Promise<vo
   const f = KEYS.has(key) ? store() : null;
   if (f) {
     try {
-      if (value == null) f.delete(key);
+      if (value == null) f.remove(key);
       else f.set(key, value);
     } catch {
       // The database still has it.
@@ -100,7 +100,7 @@ export function launchClear(): void {
   if (!f) return;
   for (const k of KEYS) {
     try {
-      f.delete(k);
+      f.remove(k);
     } catch {
       // Left for the next read to find stale and overwrite.
     }
@@ -115,6 +115,6 @@ export function primeLaunchReads(): void {
 /** Tests. */
 export function _resetLaunchReadsForTests(): void {
   const f = store();
-  if (f) for (const k of KEYS) f.delete(k);
+  if (f) for (const k of KEYS) f.remove(k);
   fast = undefined;
 }

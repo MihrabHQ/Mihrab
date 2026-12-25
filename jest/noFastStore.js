@@ -6,9 +6,7 @@
  *   jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
  */
 module.exports = {
-  MMKV: class {
-    constructor() {
-      throw new Error('react-native-mmkv does not open in this test');
-    }
+  createMMKV() {
+    throw new Error('react-native-mmkv does not open in this test');
   },
 };

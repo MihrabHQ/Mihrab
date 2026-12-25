@@ -80,7 +80,7 @@ export type JsCrash = {
 type SyncStore = {
   getString(key: string): string | undefined;
   set(key: string, value: string): void;
-  delete(key: string): void;
+  remove(key: string): boolean;
   clearAll?: () => void;
 };
 
@@ -105,8 +105,8 @@ function store(): SyncStore | null {
   try {
     const { Platform } = require('react-native') as typeof import('react-native');
     if (Platform.OS === 'web') return (opened = null);
-    const { MMKV } = require('react-native-mmkv') as { MMKV: new (c: { id: string }) => SyncStore };
-    opened = new MMKV({ id: STORE_ID });
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    opened = createMMKV({ id: STORE_ID });
   } catch {
     opened = null;
   }
@@ -336,7 +336,7 @@ export async function clearJsCrash(): Promise<void> {
   try {
     const fast = store();
     if (fast) {
-      fast.delete(JS_CRASH_KEY);
+      fast.remove(JS_CRASH_KEY);
       // MMKV appends: a deleted value stays in the file until the file is
       // rewritten. With the note gone nothing else in this store matters
       // (the "offered" mark is about a note that no longer exists), so the

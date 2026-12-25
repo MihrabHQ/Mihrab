@@ -20,8 +20,8 @@ class FakeMMKV {
     if (++this.sets > this.failAfter) throw new Error('disk full');
     this.data.set(key, value);
   }
-  delete(key: string) {
-    this.data.delete(key);
+  remove(key: string) {
+    return this.data.delete(key);
   }
   contains(key: string) {
     return this.data.has(key);

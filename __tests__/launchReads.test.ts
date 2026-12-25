@@ -7,22 +7,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const mockFastStore = new Map<string, string>();
 let mockOpenings = 0;
 jest.mock('react-native-mmkv', () => ({
-  MMKV: class {
-    constructor() {
-      mockOpenings += 1;
-    }
-    getString(k: string) {
-      return mockFastStore.get(k);
-    }
-    set(k: string, v: string) {
-      mockFastStore.set(k, v);
-    }
-    delete(k: string) {
-      mockFastStore.delete(k);
-    }
-    contains(k: string) {
-      return mockFastStore.has(k);
-    }
+  createMMKV: () => {
+    mockOpenings += 1;
+    return {
+      getString: (k: string) => mockFastStore.get(k),
+      set: (k: string, v: string) => mockFastStore.set(k, v),
+      remove: (k: string) => mockFastStore.delete(k),
+      contains: (k: string) => mockFastStore.has(k),
+    };
   },
 }));
 
@@ -102,10 +94,8 @@ describe('launchReads', () => {
   it('survives a fast store that cannot be opened', async () => {
     jest.resetModules();
     jest.doMock('react-native-mmkv', () => ({
-      MMKV: class {
-        constructor() {
-          throw new Error('no native module');
-        }
+      createMMKV: () => {
+        throw new Error('no native module');
       },
     }));
     const asm = require('@react-native-async-storage/async-storage');
