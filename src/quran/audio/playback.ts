@@ -14,8 +14,8 @@
  * The player is set up lazily on first play — never at app startup.
  */
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
 import TrackPlayer, {
+  joinsInPlayer,
   RepeatMode,
   Capability,
   Event,
@@ -1181,7 +1181,7 @@ async function catchClipOverrun(position: number): Promise<void> {
   if (late <= 0.3) return;
   overrunBusy = true;
   try {
-    if (Platform.OS !== 'android') {
+    if (!joinsInPlayer) {
       await seams.watchSeam();
       return;
     }

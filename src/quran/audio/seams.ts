@@ -6,11 +6,11 @@
  * where an ayah cut out of a whole-surah file starts and ends in it
  * (surahRecitation.ts).
  *
- * On Android the player's own service does this, natively
- * (patches/react-native-track-player: MusicService `watchSeam`): JS timers
- * stop when the app is in the background there, and a recitation is
- * listened to in a pocket. Everywhere else — iOS, iPadOS, the Mac — JS
- * keeps running while audio plays, and this module does the same job:
+ * Our own players do this themselves (Android's MihrabPlaybackService.kt; on
+ * iPhone and the Mac MihrabPlayer.swift, where it is switched on): JS timers
+ * stop when the app is in the background on Android, and a recitation is
+ * listened to in a pocket. Everywhere else JS keeps running while audio
+ * plays, and this module does the same job:
  *
  *   • when a track starts, skip its leading silence;
  *   • sleep until its last sound (plus a breath), then move to the next.
@@ -26,15 +26,15 @@
  * clock moves (a seek, a rate change, a pause) — never a poll that runs
  * for the length of the surah.
  */
-import { Platform } from 'react-native';
 import TrackPlayer, {
+  joinsInPlayer,
   RepeatMode,
   State,
   type Track,
 } from './engine';
 import { quiet } from '../../utils/quiet';
 
-const IN_JS = Platform.OS !== 'android';
+const IN_JS = !joinsInPlayer;
 
 let seamTimer: ReturnType<typeof setTimeout> | null = null;
 /** Bumped by every re-aim, so a stale await does not arm a timer. */

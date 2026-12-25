@@ -4,3 +4,5 @@ import type { AudioPlayer, Progress } from './playerTypes';
 
 export const player = mihrabPlayer as unknown as AudioPlayer;
 export const useProgress: (updateInterval?: number) => Progress = useOwnProgress;
+/** The player itself starts and ends each ayah where its track says (MihrabPlaybackService.kt). */
+export const joinsInPlayer = true;

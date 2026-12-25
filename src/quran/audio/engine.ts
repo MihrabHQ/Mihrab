@@ -5,8 +5,8 @@
  * joins in `seams.ts`, the remote buttons in `PlaybackService.ts`, the
  * progress hook — imports the player from here and nowhere else.
  *
- * Two players stand behind it, one to a platform (`enginePlayer.ts` and
- * `enginePlayer.android.ts`), and nothing that imports this file knows or
+ * The player behind it is the platform's (`enginePlayer.ts`,
+ * `enginePlayer.ios.ts`, `enginePlayer.android.ts`), and nothing that imports this file knows or
  * asks which it has: the words are our own (`playerTypes.ts`), and the
  * second player was written to the first one's shape.
  *
@@ -15,5 +15,5 @@
 import { player } from './enginePlayer';
 
 export * from './playerTypes';
-export { useProgress } from './enginePlayer';
+export { useProgress, joinsInPlayer } from './enginePlayer';
 export default player;

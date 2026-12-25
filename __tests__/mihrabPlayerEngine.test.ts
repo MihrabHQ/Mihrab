@@ -167,13 +167,15 @@ describe('the player as JavaScript holds it', () => {
     getActiveTrackIndex: jest.fn(async () => -1),
   };
 
-  function load(): {
+  function load(os?: 'android'): {
     player: typeof import('../src/quran/audio/mihrabPlayer').default;
+    emitter: typeof DeviceEventEmitter;
   } {
     let out: ReturnType<typeof load> | undefined;
     jest.isolateModules(() => {
+      if (os) require('react-native').Platform.OS = os;
       const m = require('../src/quran/audio/mihrabPlayer');
-      out = { player: m.default };
+      out = { player: m.default, emitter: require('react-native').DeviceEventEmitter };
     });
     return out!;
   }
@@ -228,10 +230,12 @@ describe('the player as JavaScript holds it', () => {
   });
 
   it("hears the native side's events under the library's names", () => {
-    const { player } = load();
+    // As on Android, where they come on the device's one emitter; on iOS they
+    // come through the module itself (contract-tests/swift-player).
+    const { player, emitter } = load('android');
     const heard = jest.fn();
     const sub = player.addEventListener('playback-state', heard);
-    DeviceEventEmitter.emit('playback-state', { state: 'playing' });
+    emitter.emit('playback-state', { state: 'playing' });
     expect(heard).toHaveBeenCalledWith({ state: 'playing' });
     sub.remove();
   });

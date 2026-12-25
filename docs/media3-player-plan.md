@@ -7,6 +7,19 @@ the old library's Android half, the way back, left the tree on 2026-12-25.
 Section 7 says what was checked and what was not. Decided: Google's Media3 (Apache-2.0), not another React
 Native library.
 
+**iPhone, iPad and the Mac** (25 December 2026): the same player, on
+AVQueuePlayer — `ios/PrayerApp/MihrabPlayer.swift`, 23 calls and the same
+events, behind the same `mihrabPlayer.ts`. It is in the build and switched off;
+react-native-track-player still plays (`src/quran/audio/enginePlayer.ios.ts`
+has the switch). An ayah's start and end are set on the item, so the timers of
+`seams.ts` rest when it is on. `sh contract-tests/swift-player/run.sh` plays it
+for real on a Mac: the joins, clips of a surah's file, the drill, a skip while
+paused, a queue changed ahead, a missing file, a call, the lock screen's
+fields. Heard on the simulator: al-Fatihah and on, with the app in the
+background, streamed. Not yet: a phone in a pocket for an hour, Bluetooth, a
+real call, CarPlay, the Mac. When it has been, the switch goes, and with it the
+library, SwiftAudioEx, its patch and `seams.ts`'s timers.
+
 ## 1. Why
 
 Tilawah on Android plays through `react-native-track-player` 4.1.2, which

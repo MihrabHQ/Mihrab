@@ -1,7 +1,8 @@
 /**
  * `MihrabPlayer` as JavaScript sees it — the contract the native module is
- * generated against (README.md in this folder). Android only.
- * The recitation's player on Media3 (docs/media3-player-plan.md).
+ * generated against (README.md in this folder).
+ * The recitation's player: Media3 on Android, AVQueuePlayer on iPhone, iPad
+ * and the Mac (docs/media3-player-plan.md).
  * A method marked `?` exists on one platform only.
  */
 import type { TurboModule } from 'react-native';
