@@ -20,6 +20,7 @@ import { useNotificationsSettings } from '../../../context/PrayerSettingsContext
 import { ISHRAQ_MINUTES, ISHRAQ_RULES, type IshraqRule } from '../../../prayer/ishraqTime';
 import { SettingsGroup, SettingsLinkRow, SettingsToggleRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import type { TextKey } from '../../../i18n/textKey';
 
 /** How a rule reads: "Sun 5° above the horizon", "20 minutes after sunrise". */
 export function ishraqRuleLabel(rule: IshraqRule, t: TFunction): string {
@@ -30,7 +31,7 @@ export function ishraqRuleLabel(rule: IshraqRule, t: TFunction): string {
 }
 
 /** Whose reading it is — the line under each choice. */
-const ISHRAQ_SOURCE: Record<IshraqRule, string> = {
+const ISHRAQ_SOURCE: Record<IshraqRule, TextKey> = {
   altitude5: 'settings.ishraqRule_altitude5Source',
   minutes20: 'settings.ishraqRule_minutes20Source',
   minutes15: 'settings.ishraqRule_minutes15Source',

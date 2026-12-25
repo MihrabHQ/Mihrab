@@ -32,12 +32,13 @@
  */
 import { peerIsStale, type Peer } from './peers';
 import type { SyncRunResult } from './runSync';
+import type { TextKey } from '../i18n/textKey';
 
 export type RoundReport = {
   /** i18n key for the dialog title. */
-  title: string;
+  title: TextKey;
   /** i18n key for the body. */
-  body: string;
+  body: TextKey;
   /** Interpolations the body key expects. */
   vars?: Record<string, string>;
 };

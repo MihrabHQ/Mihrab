@@ -5,6 +5,7 @@
  */
 import { AppPluralRules, PLURAL_RULES } from '../src/i18n/pluralRules';
 import i18n from 'i18next';
+import type { TextKey } from '../src/i18n/textKey';
 
 const LANGS = ['en', 'ar', 'sv', 'de', 'fr', 'es', 'tr', 'ur', 'bn', 'hi', 'id', 'ru', 'zh'];
 const NUMBERS = [...Array.from({ length: 2001 }, (_, i) => i), 1000000, 2000000, 0.5, 1.5, 2.5, 3.25, 21.1];
@@ -38,7 +39,7 @@ describe('the plural rules Hermes runs', () => {
           ru: { translation: { p: '{{count}} отрывка', p_one: '{{count}} отрывок', p_few: '{{count}} отрывка', p_many: '{{count}} отрывков' } },
         },
       });
-      expect([1, 2, 3, 11, 100].map(count => t.t('p', { count }))).toEqual([
+      expect([1, 2, 3, 11, 100].map(count => t.t('p' as TextKey, { count }))).toEqual([
         'مقطع واحد',
         'مقطعان',
         '3 مقاطع',
@@ -46,7 +47,7 @@ describe('the plural rules Hermes runs', () => {
         '100 مقطع',
       ]);
       await t.changeLanguage('ru');
-      expect([1, 3, 5, 21].map(count => t.t('p', { count }))).toEqual(['1 отрывок', '3 отрывка', '5 отрывков', '21 отрывок']);
+      expect([1, 3, 5, 21].map(count => t.t('p' as TextKey, { count }))).toEqual(['1 отрывок', '3 отрывка', '5 отрывков', '21 отрывок']);
     } finally {
       (Intl as { PluralRules: unknown }).PluralRules = real;
     }

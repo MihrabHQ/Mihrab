@@ -35,6 +35,7 @@ import {
   subscribePacks,
 } from './packs';
 import type { PackKey } from './packTypes';
+import { keyUnder } from '../i18n/textKey';
 
 export type HadithJob = { kind: 'hadith'; key: string; file?: boolean };
 
@@ -74,7 +75,7 @@ export function hadithJobName(job: HadithJob): string {
   }
   if (kind === 'categories') return `${i18n.t('hadith.packCategories')} · ${packLanguage(a)}`;
   if (kind === 'nawawi') return i18n.t('hadith.packNawawi');
-  return i18n.t(`hadith.book.${a}`);
+  return i18n.t(keyUnder('hadith.book', a));
 }
 
 /** What the manifest — or, without one, the app itself — says the book's file is. */

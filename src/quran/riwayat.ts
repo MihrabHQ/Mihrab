@@ -34,6 +34,7 @@ import type { RiwayahPageTable } from './riwayahData';
 import { loadRiwayahPages, loadedRiwayahFontFamily } from './riwayahData';
 import { INDOPAK_TEXT, indopakUrls } from './indopakSource';
 import { RIWAYAH_FONTS, type RiwayahFontFile } from './riwayahFonts';
+import type { TextKey } from '../i18n/textKey';
 
 /**
  * Where a riwayah's muṣḥaf can be obtained, and by whom it is published.
@@ -128,7 +129,7 @@ export type RiwayahDefinition = {
   /** Which reading's text this is — `hafs` for IndoPak. */
   reading: Reading;
   /** i18n key for the display name. */
-  nameKey: string;
+  nameKey: TextKey;
   /** Arabic name — what the toggle actually shows. */
   arabic: string;
   /**

@@ -33,6 +33,7 @@ import { SPACING } from '../../../theme/tokens';
 import { TYPE } from '../../../theme/typography';
 import { SettingsGroup } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
+import { keyUnder, type TextKey } from '../../../i18n/textKey';
 
 /** Sunrise and the night marks, shown only while they are switched on —
  *  the same rule the home screen uses for which rows exist. */
@@ -44,7 +45,7 @@ const EXTRA_ROWS = [
   ['Lastthird', 'lastThirdEnabled'],
 ] as const;
 
-const MODE_LABEL: Record<PrayerAlertMode, string> = {
+const MODE_LABEL: Record<PrayerAlertMode, TextKey> = {
   adhan: 'settings.alertModeAdhan',
   notification: 'settings.alertModeNotification',
   silent: 'settings.alertModeSilent',
@@ -82,7 +83,7 @@ export function PrayerSoundsSettingsScreen() {
     return (
       <View key={key} style={styles.row}>
         <Text style={[styles.name, { color: palette.text }]}>
-          {t(`prayer.${key}`)}
+          {t(keyUnder('prayer', key))}
         </Text>
         <View
           style={[styles.segments, { backgroundColor: palette.bg }]}
@@ -96,7 +97,7 @@ export function PrayerSoundsSettingsScreen() {
                 onPress={() => choose(key, mode)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
-                accessibilityLabel={`${t(`prayer.${key}`)}: ${t(
+                accessibilityLabel={`${t(keyUnder('prayer', key))}: ${t(
                   MODE_LABEL[mode],
                 )}`}
                 style={[

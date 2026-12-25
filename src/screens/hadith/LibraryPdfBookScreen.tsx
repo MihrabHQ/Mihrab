@@ -57,6 +57,7 @@ import { TYPE } from '../../theme/typography';
 import { Column } from './Column';
 import { HadithPage } from './HadithPage';
 import { PackGate, useManifest } from './PackGate';
+import { keyUnder } from '../../i18n/textKey';
 
 /** How long a place waits before it is written: scrolling passes pages quickly. */
 const PLACE_DELAY_MS = 1000;
@@ -763,7 +764,7 @@ export function LibraryPdfBookScreenPage() {
                     </Text>
                     {known ? (
                       <Text style={[styles.about, { color: palette.text }]} testID="library-about">
-                        {known.about ?? t(`hadith.library.about.${known.id}`)}
+                        {known.about ?? t(keyUnder('hadith.library.about', known.id))}
                       </Text>
                     ) : null}
                     <Text style={[styles.note, { color: palette.muted }]}>{t('hadith.library.pdf.note')}</Text>

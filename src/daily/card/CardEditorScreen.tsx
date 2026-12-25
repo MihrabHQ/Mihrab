@@ -80,11 +80,15 @@ import { PHOTOS, findPhoto, isBundled, OPENING_PICTURES, photoBackground, photoT
 import { backgroundStore } from '../backgroundStoreDevice';
 import { tierFiles } from '../backgroundStore';
 import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSection';
+import type { TextKey } from '../../i18n/textKey';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
 const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
-const STYLES: [CardStyle, string][] = [
+/** `dailyCard.catNature`: a kind of background's name. */
+const categoryKey = (c: BackgroundCategory) => `dailyCard.cat${(c[0].toUpperCase() + c.slice(1)) as Capitalize<BackgroundCategory>}` as const;
+
+const STYLES: [CardStyle, TextKey][] = [
   ['atmospheric', 'dailyCard.styleAtmospheric'],
   ['paper', 'dailyCard.stylePaper'],
   ['glass', 'dailyCard.styleGlass'],
@@ -629,7 +633,7 @@ export function CardEditorScreen({ route }: Props) {
     shade: palette.mutedSolid,
     label: palette.mutedSolid,
   };
-  const label = (key: string) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
+  const label = (key: TextKey) => <Text style={[styles.label, { color: palette.text }]}>{t(key)}</Text>;
   const chip = (on: boolean, text: string, onPress: () => void, key?: string) => (
     <Pressable
       key={key ?? text}
@@ -835,7 +839,7 @@ export function CardEditorScreen({ route }: Props) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {chip(category === 'standard', t('app.name'), () => setCategory('standard'), 'standard')}
         {chip(category === 'all', t('dailyCard.catAll'), () => setCategory('all'), 'all')}
-        {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(`dailyCard.cat${cat[0].toUpperCase()}${cat.slice(1)}`), () => setCategory(cat), cat))}
+        {BACKGROUND_CATEGORIES.map(cat => chip(category === cat, t(categoryKey(cat)), () => setCategory(cat), cat))}
       </ScrollView>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {chosenFirst(inCategory(category), b => b.id === lead).map(b => {
@@ -845,7 +849,7 @@ export function CardEditorScreen({ route }: Props) {
               key={b.id}
               accessibilityRole="button"
               accessibilityState={{ selected: b.id === bgId }}
-              accessibilityLabel={`${t(`dailyCard.cat${b.category[0].toUpperCase()}${b.category.slice(1)}`)} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
+              accessibilityLabel={`${t(categoryKey(b.category))} ${b.id}${missing ? ` — ${t('dailyCard.photoNotDownloaded')}` : ''}`}
               onPress={() => (missing && b.photo ? setOffer(b.photo) : setBgId(b.id))}
               style={[styles.thumb, { borderColor: b.id === bgId ? palette.accentSolid : 'transparent' }]}
             >

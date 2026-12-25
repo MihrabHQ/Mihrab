@@ -45,6 +45,7 @@ import {
   subscribeQuranDownload,
   type QuranDownloadState,
 } from '../quranDownloadManager';
+import type { TFunction } from 'i18next';
 
 /**
  * Why a surah cannot be played in this voice: the recording the app
@@ -52,7 +53,7 @@ import {
  * the source's file never held the whole surah.
  */
 function blockedSurahText(
-  t: (key: string, opts: Record<string, unknown>) => string,
+  t: TFunction,
   reciterId: string,
   surah: number,
   name: string,

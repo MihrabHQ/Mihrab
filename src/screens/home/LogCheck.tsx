@@ -6,6 +6,7 @@ import type { LoggedStatus } from '../../journal/journal';
 import type { QuickLogPhase } from '../../journal/quickLog';
 import type { AppPalette } from '../../theme/appPalette';
 import { RADIUS, SPACING } from '../../theme/tokens';
+import { keyUnder } from '../../i18n/textKey';
 
 /** The ring's outer size; the row's name sits on its centre line. */
 export const LOG_CHECK_SIZE = 24;
@@ -79,10 +80,10 @@ function LogCheckImpl({
       : palette.muted;
   const mark = onTime ? palette.onAccent : palette.accentSolid;
 
-  const label = logged
+  const label = logged && status
     ? t('journal.quickLogLogged', {
         prayer: prayerLabel,
-        status: t(`journal.statusShort.${status}`),
+        status: t(keyUnder('journal.statusShort', status)),
       })
     : isExcused
       ? t('excused.rowOpen', { prayer: prayerLabel, defaultValue: '{{prayer}} is in an excused period. Open it' })

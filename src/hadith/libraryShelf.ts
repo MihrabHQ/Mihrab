@@ -20,6 +20,7 @@ import { manifestEntry } from './packs';
 import type { Manifest, PackKey } from './packTypes';
 import { validLibraryPdf } from './libraryPdf';
 import { pdfSupported } from '../native/MihrabPdf';
+import type { TextKey } from '../i18n/textKey';
 
 /** `level`: 1 to begin with, 2 for a later stage — the maintainer's own two lists. What a book is, in the reader's language, is `hadith.library.about.<id>`. */
 export type LibraryBook = {
@@ -66,12 +67,13 @@ export function libraryShelves(books: readonly LibraryBook[]): { subject: Librar
 }
 
 /** What the shelf says of a book beside its author: its school, that it is a commentary, that it is for later. Keys for `t`. */
-export function libraryBookTags(book: Pick<LibraryBook, 'kind' | 'level' | 'madhhab'>): string[] {
-  return [
-    ...(book.madhhab ? [book.madhhab === 'evidence' ? 'hadith.library.acrossSchools' : `settings.madhab_${book.madhhab}`] : []),
-    ...(book.kind === 'sharh' ? ['hadith.library.commentary'] : []),
-    ...(book.level === 2 ? ['hadith.library.levelLater'] : []),
+export function libraryBookTags(book: Pick<LibraryBook, 'kind' | 'level' | 'madhhab'>): TextKey[] {
+  const tags: (TextKey | null)[] = [
+    !book.madhhab ? null : book.madhhab === 'evidence' ? 'hadith.library.acrossSchools' : `settings.madhab_${book.madhhab}`,
+    book.kind === 'sharh' ? 'hadith.library.commentary' : null,
+    book.level === 2 ? 'hadith.library.levelLater' : null,
   ];
+  return tags.filter(x => x !== null);
 }
 /**
  * The language to name on a book, in that language's own name: a book in a language the reader asked for

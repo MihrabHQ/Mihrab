@@ -14,6 +14,7 @@
  * sentence with the numbers in it.
  */
 import i18n from '../src/i18n';
+import type { TextKey } from '../src/i18n/textKey';
 
 const LOCALES = [
   'en',
@@ -66,7 +67,7 @@ describe('the khatmah day speaks every language', () => {
 
       for (const { key, params, shows } of CASES) {
         it(`renders ${key}`, () => {
-          const out = i18n.t(key, params);
+          const out = i18n.t(key as TextKey, params);
           // Not the key name, which is what a failed lookup returns.
           expect([locale, key, out]).not.toEqual([locale, key, key]);
           expect(out.length).toBeGreaterThan(0);
@@ -95,7 +96,7 @@ describe('the khatmah day speaks every language', () => {
             'quran.khatmahExtraPages',
             'quran.khatmahDaysLeft',
           ]) {
-            const out = i18n.t(key, { count });
+            const out = i18n.t(key as TextKey, { count });
             expect([locale, key, count, out]).not.toEqual([
               locale,
               key,

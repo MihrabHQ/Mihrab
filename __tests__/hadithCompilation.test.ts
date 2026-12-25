@@ -417,7 +417,7 @@ describe('in the app', () => {
     for (const r of qudsi.rows) expect(['bukhari', 'muslim', '']).toContain(r.book);
     expect(qudsi.rows.length).toBeGreaterThanOrEqual(25);
     // Its page says what it is, in every language, and that it is not that selection.
-    expect(read('src/screens/hadith/HadithListScreen.tsx')).toContain("t(comp.own ? `hadith.comp.${comp.id}.note` : 'hadith.comp.note', {");
+    expect(read('src/screens/hadith/HadithListScreen.tsx')).toContain("t(comp.own ? keyUnder('hadith.comp', comp.id, 'note') : 'hadith.comp.note', {");
     for (const lang of ['en', 'sv', 'ar', 'bn', 'de', 'es', 'fr', 'hi', 'id', 'ru', 'tr', 'ur', 'zh']) {
       const q = JSON.parse(read(`src/i18n/locales/${lang}.json`)).hadith.comp.qudsi;
       expect(q.note).toContain('{{held}}');

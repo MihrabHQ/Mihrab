@@ -39,6 +39,7 @@ import {
   liveActivityIosContent,
 } from './liveActivityV2';
 import { quiet } from '../utils/quiet';
+import type { TextKey } from '../i18n/textKey';
 
 export type LiveActivityDisplayOptions = {
   enabled: boolean;
@@ -89,9 +90,9 @@ function localizedPrayerLabel(key: string | null | undefined): string {
   // Locale files use capitalised keys: prayer.Fajr, prayer.Maghrib, etc.
   // Try exact case first, then lowercase so older locale structures still work.
   const kExact = `prayer.${key}`;
-  if (i18n.exists(kExact)) return i18n.t(kExact);
+  if (i18n.exists(kExact)) return i18n.t(kExact as TextKey);
   const kLower = `prayer.${key.toLowerCase()}`;
-  return i18n.exists(kLower) ? i18n.t(kLower) : key;
+  return i18n.exists(kLower) ? i18n.t(kLower as TextKey) : key;
 }
 
 // Module-level debounce for syncLiveActivity.

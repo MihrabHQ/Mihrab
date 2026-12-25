@@ -60,7 +60,7 @@ const record = (at: WordPlace) => RECORDS[key(at)];
 const text = (at: WordPlace) => TEXT[key(at)] ?? null;
 const t = i18n.t.bind(i18n) as (k: string, o?: Record<string, unknown>) => string;
 const read = (lines: ReturnType<typeof relationLines>) =>
-  lines.map(l => `${nodeText(t, l.dep, text)} | ${t(`wordStudy.rel.${l.label}`)} | ${nodeText(t, l.head, text)}`);
+  lines.map(l => `${nodeText(i18n.t, l.dep, text)} | ${t(`wordStudy.rel.${l.label}`)} | ${nodeText(i18n.t, l.head, text)}`);
 
 beforeAll(async () => {
   await i18n.changeLanguage('en');

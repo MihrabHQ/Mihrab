@@ -71,7 +71,7 @@ function MinutesPickerModalImpl<T extends number>({
             data={[...options]}
             keyExtractor={item => String(item)}
             renderItem={({ item }) => {
-              const label = t('settings.minutesOption', { count: item });
+              const label = t('settings.minutesOption', { count: item as number });
               return (
                 <Pressable
                   accessibilityRole="radio"

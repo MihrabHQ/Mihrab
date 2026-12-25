@@ -152,6 +152,7 @@ import { TYPE } from '../theme/typography';
 import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { solidColor } from '../theme/appPalette';
 import { ramadanRows } from '../ramadan/ramadanSettings';
+import { keyUnder } from '../i18n/textKey';
 
 const PRAYERS: JournalPrayer[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 const STATUSES: JournalStatus[] = ['on-time', 'late', 'missed', 'qadha'];
@@ -1768,8 +1769,8 @@ export function LogScreen() {
                           grow
                           fit
                           compact
-                          label={t(`journal.statusShort.${s}`)}
-                          accessibilityLabel={t(`journal.status.${s}`)}
+                          label={t(keyUnder('journal.statusShort', s))}
+                          accessibilityLabel={t(keyUnder('journal.status', s))}
                           selected={current === s}
                           // The answer the app expects but has not been
                           // given: the light tint, not the fill.

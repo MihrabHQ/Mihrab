@@ -26,6 +26,7 @@
  * Times are the local clock, with the evening turning at today's maghrib
  * when the app knows it (`todaysMaghrib`) and at six otherwise.
  */
+import type { TextKey } from '../../i18n/textKey';
 export type ListenSuggestion = {
   /** Stable id, for keys and tests. */
   id: string;
@@ -40,7 +41,7 @@ export type ListenSuggestion = {
   reasonKey: string;
   reasonDefault: string;
   /** i18n key and English for a title other than the surah's name. */
-  titleKey?: string;
+  titleKey?: TextKey;
   titleDefault?: string;
 };
 

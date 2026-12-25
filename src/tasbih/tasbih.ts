@@ -22,12 +22,13 @@
  *   • Reverent, not heavy — pronunciation guidance underneath the Arabic
  *     helps non-Arabic speakers without crowding the reverent display.
  */
+import type { TextKey } from '../i18n/textKey';
 
 export type TasbihPreset = {
   /** Stable id for selection state. */
   id: string;
   /** i18n key for the dhikr name (transliteration / Latin label). */
-  labelKey: string;
+  labelKey: TextKey;
   /** Arabic spelling (display always RTL within the surrounding LTR layout). */
   arabic: string;
   /** Hyphenated Latin pronunciation guide displayed under the Arabic. */
@@ -38,7 +39,7 @@ export type TasbihPreset = {
    * say the words but not what they are saying, which for a phrase you are
    * about to repeat thirty-three times is the part that matters.
    */
-  meaningKey: string;
+  meaningKey: TextKey;
   /** Conventional target count for one round. */
   defaultTarget: number;
   /**

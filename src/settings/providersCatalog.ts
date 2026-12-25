@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 import type { PrayerDataProviderId } from './types';
+import type { TextKey } from '../i18n/textKey';
 
 export type ProviderOption = {
   id: PrayerDataProviderId;
@@ -8,7 +9,7 @@ export type ProviderOption = {
   /** English fallback description. */
   description: string;
   /** i18next key for the localized name. */
-  nameKey: string;
+  nameKey: TextKey;
   /** i18next key for the localized description. */
   descriptionKey: string;
 };

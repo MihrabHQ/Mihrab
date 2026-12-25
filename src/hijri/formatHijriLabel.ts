@@ -12,6 +12,7 @@ import { civilDayKey } from './islamicDay';
 import { hijriCivilDate, hijriDateFromMaghrib } from './hijriDayStart';
 import { undecidedLastDay } from '../ramadan/ramadanYear';
 import { currentRamadanOptions } from '../ramadan/ramadanSettings';
+import type { TextKey } from '../i18n/textKey';
 
 const HIJRI_MONTHS_EN = [
   'Muharram',
@@ -37,9 +38,9 @@ function toArabicIndic(n: number): string {
 
 /** A Hijri day in words, in the reader's language: "30 Ramadan 1448". */
 export function hijriText(dayN: number, monthN: number, yearN: number): string {
-  const monthKey = `hijri.month_${monthN}`;
+  const monthKey: string = `hijri.month_${monthN}`;
   const month = i18n.exists(monthKey)
-    ? i18n.t(monthKey)
+    ? i18n.t(monthKey as TextKey)
     : HIJRI_MONTHS_EN[monthN - 1];
   const arabic = (i18n.language || '').slice(0, 2) === 'ar';
   const day = arabic ? toArabicIndic(dayN) : String(dayN);

@@ -24,6 +24,7 @@ import {
 } from './SettingsSectionIcons';
 import { IS_WEB_APP } from '../../config/webApp';
 import { hasFolderPicker } from '../../sync/folderAccess';
+import type { TextKey } from '../../i18n/textKey';
 
 export type SettingsSubpageRoute = Extract<
   keyof RootStackParamList,
@@ -43,8 +44,8 @@ export type SettingsSubpageRoute = Extract<
  */
 export type SettingsNestedPage = {
   route: SettingsSubpageRoute;
-  titleKey: string;
-  blurbKey: string;
+  titleKey: TextKey;
+  blurbKey: TextKey;
   /** The page, required when first opened — see RegisteredSettingsPage. */
   getComponent: () => ComponentType<Record<string, never>>;
   /**
@@ -57,9 +58,9 @@ export type SettingsNestedPage = {
 export type SettingsSubpage = {
   route: SettingsSubpageRoute;
   /** i18n key for the page's own header title. */
-  titleKey: string;
+  titleKey: TextKey;
   /** i18n key for the one line under it on the index. */
-  blurbKey: string;
+  blurbKey: TextKey;
   Icon: ComponentType<{ size?: number; color: ColorValue }>;
   getComponent: () => ComponentType<Record<string, never>>;
   /**
@@ -354,14 +355,14 @@ export const ALL_SETTINGS_SUBPAGES = ALL_SUBPAGES;
  */
 export type RegisteredSettingsPage = {
   route: SettingsSubpageRoute;
-  titleKey: string;
+  titleKey: TextKey;
   /**
    * The page's component, required at the first open: the stack lists
    * every page from the first render, and a `component` would have loaded
    * all eighteen pages' modules at every launch (docs/first-frame-plan.md).
    */
   getComponent: () => ComponentType<Record<string, never>>;
-  backTitleKey: string;
+  backTitleKey: TextKey;
   /** See SettingsSubpage.nativeHeader. */
   nativeHeader?: boolean;
 };

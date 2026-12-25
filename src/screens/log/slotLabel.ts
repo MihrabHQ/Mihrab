@@ -6,10 +6,11 @@
  */
 import type { ExcusedPeriod, ExcusedScope, Slot } from '../../excused/excused';
 import { formatCivilDay } from '../../ramadan/formatDay';
+import type { TFunction } from 'i18next';
 
 export function slotLabel(
   slot: Slot,
-  t: (k: string, d?: string | Record<string, unknown>) => string,
+  t: TFunction,
   language: string,
 ): string {
   return t('excused.slot', {
@@ -22,7 +23,7 @@ export function slotLabel(
 /** A period in words: "{{from}} – {{to}}", or "{{from}} – now" while on. */
 export function periodLabel(
   p: Pick<ExcusedPeriod, 'from' | 'to'>,
-  t: (k: string, d?: string | Record<string, unknown>) => string,
+  t: TFunction,
   language: string,
 ): string {
   const from = slotLabel(p.from, t, language);
@@ -34,7 +35,7 @@ export function periodLabel(
 /** What a period excuses, in words — the Ramadan question's answers. */
 export function scopeLabel(
   scope: ExcusedScope,
-  t: (k: string, d?: string | Record<string, unknown>) => string,
+  t: TFunction,
 ): string {
   return scope === 'prayer'
     ? t('excused.scopePrayer', 'Prayer only')

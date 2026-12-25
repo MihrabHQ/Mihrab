@@ -6,6 +6,7 @@ import { getEffectiveDataProvider } from './effectiveProvider';
 import { providerChoiceForKey } from './locationProviders';
 import { getProviderLabel } from './providersCatalog';
 import type { PrayerAppSettings } from './types';
+import type { TFunction } from 'i18next';
 
 export function locationSourceLine(
   s: Pick<
@@ -24,7 +25,7 @@ export function locationSourceLine(
   >,
   key: string,
   coords: { latitude: number; longitude: number } | null,
-  t: (key: string, opts: Record<string, unknown>) => string,
+  t: TFunction,
 ): string {
   const c = providerChoiceForKey(s, key);
   const used = getEffectiveDataProvider(c.auto, c.provider, coords, s.calculationMethod);

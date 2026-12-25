@@ -87,6 +87,7 @@ import { Column } from './Column';
 import { HadithPage } from './HadithPage';
 import { listTitle } from './HadithListScreen';
 import { PackGate } from './PackGate';
+import { keyUnder } from '../../i18n/textKey';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -102,7 +103,7 @@ export const PAIR_MIN_WIDTH = 800;
 export function sourceLine(item: HadithItem, t: TFunction): string {
   if (item.source === 'hadeethenc') return t('hadith.sourceHadeethenc');
   if (item.source === 'nawawi') return t('hadith.sourceNawawi');
-  return t('hadith.sourceBook', { book: t(`hadith.book.${item.book}`) });
+  return t('hadith.sourceBook', { book: item.book ? t(keyUnder('hadith.book', item.book)) : '' });
 }
 
 /**
@@ -117,7 +118,7 @@ export function hadithReference(item: HadithItem, t: TFunction): string | null {
   const place = Number(item.id.slice(item.id.lastIndexOf(':') + 1));
   const chapter = Number.isInteger(place) ? chapterAt(item.book, place) : undefined;
   const name = chapter ? chapterName(item.book, chapter.no, t('hadith.chapterNamesIn')) : '';
-  const book = t(`hadith.book.${item.book}`);
+  const book = t(keyUnder('hadith.book', item.book));
   return [item.number != null ? `${book} ${item.number}` : book, name].filter(Boolean).join(' · ');
 }
 
@@ -367,7 +368,7 @@ function HadithReaderScreenPage() {
               {isnad.chain}
             </Text>
             <Text style={[styles.chainNote, { color: palette.muted }]} testID="hadith-isnad-note">
-              {t('hadith.isnad.note', { book: item.book ? t(`hadith.book.${item.book}`) : '' })}
+              {t('hadith.isnad.note', { book: item.book ? t(keyUnder('hadith.book', item.book)) : '' })}
             </Text>
           </>
         ) : null}
@@ -485,7 +486,7 @@ function HadithReaderScreenPage() {
                   {/* al-Bukhārī's and Muslim's: what stands behind the text, since no grade does. */}
                   {item.sahihCollection && item.book ? (
                     <Text style={[styles.note, { color: palette.muted }]} testID="hadith-sahih-collection">
-                      {t('hadith.sahihCollectionNote', { book: t(`hadith.book.${item.book}`) })}
+                      {t('hadith.sahihCollectionNote', { book: t(keyUnder('hadith.book', item.book)) })}
                     </Text>
                   ) : null}
 
@@ -605,7 +606,7 @@ function HadithReaderScreenPage() {
                     {/* The same hadith as its collector has it, with its chain (`seeInBook`). */}
                     {inBook ? (
                       <TextAction
-                        label={t('hadith.seeIn', { book: t(`hadith.book.${inBook.book}`) })}
+                        label={t('hadith.seeIn', { book: t(keyUnder('hadith.book', inBook.book)) })}
                         color={palette.accentSolid}
                         onPress={() => navigation.push('HadithReader', { id: inBook.id, list: `book:${inBook.book}` })}
                       />

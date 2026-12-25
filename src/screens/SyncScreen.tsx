@@ -102,6 +102,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/types';
 import { solidColor } from '../theme/appPalette';
+import type { TextKey } from '../i18n/textKey';
 
 type Palette = ReturnType<typeof useAppPalette>['palette'];
 
@@ -124,7 +125,7 @@ type Palette = ReturnType<typeof useAppPalette>['palette'];
 const WATCH_EVERY_MS = 10 * 1000;
 const WATCH_FOR_MS = 10 * 60 * 1000;
 
-const FREQUENCY_LABELS: Record<SyncFrequency, string> = {
+const FREQUENCY_LABELS: Record<SyncFrequency, TextKey> = {
   open: 'sync.freqOpen',
   '15min': 'sync.freq15Min',
   hourly: 'sync.freqHourly',

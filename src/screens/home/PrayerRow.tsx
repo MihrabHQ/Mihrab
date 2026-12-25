@@ -19,6 +19,7 @@ import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE, labelLineHeight } from '../../theme/typography';
 import { FastCheck } from './FastCheck';
 import type { FastState } from '../../fasting/fasting';
+import { keyUnder } from '../../i18n/textKey';
 
 /**
  * Single prayer row inside a day card.
@@ -296,7 +297,7 @@ function PrayerRowImpl({
             phase={log.phase}
             ready={log.ready}
             palette={palette}
-            prayerLabel={t(`prayer.${prayerKey}`)}
+            prayerLabel={t(keyUnder('prayer', prayerKey))}
             onPress={onToggleLog}
           />
         </View>
@@ -322,7 +323,7 @@ function PrayerRowImpl({
               },
             ]}
             maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-            {isSecondary ? `\u2009${t(`prayer.${prayerKey}`)}\u2009` : t(`prayer.${prayerKey}`)}
+            {isSecondary ? `\u2009${t(keyUnder('prayer', prayerKey))}\u2009` : t(keyUnder('prayer', prayerKey))}
           </Text>
           {fast ? (
             // The pill is shorter than the name's line at every text size
@@ -417,7 +418,7 @@ function PrayerRowImpl({
             standingMode={standingAlertMode}
             palette={palette}
             onPress={onResetAlertMode}
-            prayerLabel={t(`prayer.${prayerKey}`)}
+            prayerLabel={t(keyUnder('prayer', prayerKey))}
           />
         ) : null}
       </View>
@@ -433,7 +434,7 @@ function PrayerRowImpl({
               mode={alertMode}
               palette={palette}
               onPress={onCycleAlertMode}
-              prayerLabel={t(`prayer.${prayerKey}`)}
+              prayerLabel={t(keyUnder('prayer', prayerKey))}
               secondary={isSecondary}
               // The accent only where this prayer differs from the standing
               // setting: a list on the default reads quiet, and the one Fajr

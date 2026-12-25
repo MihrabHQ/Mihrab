@@ -55,6 +55,7 @@ import { TextAction, formatBytes } from '../../quran/downloadsUi';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
 import { useManifest } from './PackGate';
+import { keyUnder } from '../../i18n/textKey';
 
 export function LibraryShelf({ navigation }: { navigation: NativeStackNavigationProp<RootStackParamList> }) {
   const { t, i18n } = useTranslation();
@@ -112,7 +113,7 @@ export function LibraryShelf({ navigation }: { navigation: NativeStackNavigation
       (!onlyHere || held(b)) &&
       (school == null || b.madhhab === school) &&
       // A book is found by its subject's name too, and its school's, in the reader's language.
-      libraryMatches(b, query, [t(`hadith.library.subject.${b.subject}`), ...libraryBookTags(b).map(k => t(k))]),
+      libraryMatches(b, query, [t(keyUnder('hadith.library.subject', b.subject)), ...libraryBookTags(b).map(k => t(k))]),
   );
 
   // ── Every bookmark, of every book: the newest few, each named by where it is ──
@@ -281,7 +282,7 @@ export function LibraryShelf({ navigation }: { navigation: NativeStackNavigation
                       title={b.title}
                       chip={libraryBookLanguageChip(b, own) ?? undefined}
                       // On the author's line, not one of their own: a row shows three lines, and what the book is must keep two.
-                      subtitle={`${[by, ...tags].join(' · ')}\n${b.about ?? t(`hadith.library.about.${b.id}`)}`}
+                      subtitle={`${[by, ...tags].join(' · ')}\n${b.about ?? t(keyUnder('hadith.library.about', b.id))}`}
                       value={coming ? t('hadith.downloading') : bytes != null ? formatBytes(bytes) : percent >= 1 ? t('hadith.library.percent', { percent }) : undefined}
                       onPress={() => navigation.push('LibraryBook', { id: b.id })}
                       testID={`hadith-library-${b.id}`}

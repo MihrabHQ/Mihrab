@@ -19,6 +19,7 @@
  * can place.
  */
 import { islamicCivilDate } from '../hijri/islamicDay';
+import type { TextKey } from '../i18n/textKey';
 
 export type DayWhen =
   | { kind: 'today' }
@@ -94,7 +95,7 @@ export function khatmahDayWhen(
  */
 export function formatDayWhen(
   when: DayWhen,
-  t: (key: string, opts: { defaultValue: string }) => string,
+  t: (key: TextKey, opts: { defaultValue: string }) => string,
   locale: string,
 ): string {
   if (when.kind === 'today') return t('quran.dueToday', { defaultValue: 'today' });

@@ -30,6 +30,7 @@ import { TYPE } from '../../../theme/typography';
 import { SettingsBlock, SettingsGroup, SettingsLinkRow } from '../SettingsGroup';
 import { SettingsPage } from '../SettingsPage';
 import { HADITH_POLICY_URL } from './AttributionsSettingsScreen';
+import { keyUnder } from '../../../i18n/textKey';
 
 /** The page's sections, in order: a title's key and its paragraph's. */
 export const GRADE_SECTIONS = [
@@ -62,7 +63,7 @@ function GradesPage({ ownTitle }: { ownTitle?: boolean }) {
   }, [navigation, ownTitle, title]);
   const paragraph = (key: string) => (
     <SettingsBlock>
-      <Text style={[styles.body, { color: palette.text }]}>{t(`hadith.grades.${key}`)}</Text>
+      <Text style={[styles.body, { color: palette.text }]}>{t(keyUnder('hadith.grades', key))}</Text>
     </SettingsBlock>
   );
 

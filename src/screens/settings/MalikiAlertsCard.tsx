@@ -19,6 +19,7 @@ import {
 import { sharedSettingsStyles as s } from './sharedStyles';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
+import { keyUnder } from '../../i18n/textKey';
 
 /**
  * Settings → Notifications → the Mālikī second times, the part that fires.
@@ -92,7 +93,7 @@ function MalikiAlertsCardImpl({
           accessibilityLabel={t('settings.malikiAlerts', 'Notify me')}>
           {DARURI_KEYS.map(key => {
             const on = alerts.includes(key);
-            const label = t(`prayer.${DARURI_OF[key]}`);
+            const label = t(keyUnder('prayer', DARURI_OF[key]));
             return (
               <Pressable
                 key={key}

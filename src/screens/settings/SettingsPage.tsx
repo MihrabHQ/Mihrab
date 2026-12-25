@@ -74,7 +74,7 @@ export function SettingsPage({ children, deferBackRef }: Props) {
 
   const isIndex = route.name === 'Settings';
   const page = SETTINGS_STACK_PAGES.find(p => p.route === route.name);
-  const title = isIndex ? t('nav.settings') : t(page?.titleKey ?? route.name);
+  const title = isIndex ? t('nav.settings') : page ? t(page.titleKey) : route.name;
   // "‹ Settings" only when back really goes to Settings. A section opened
   // from elsewhere — Downloads from the Quran screen, the reader, a
   // notification — goes back THERE, and its control says so plainly.

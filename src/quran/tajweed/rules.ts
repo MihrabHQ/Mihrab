@@ -15,6 +15,7 @@
  * glyph has a layer in the tafkhīm ink carries the rule over its whole
  * text — the font knows the word, not the letter.
  */
+import { keyUnder, type TextKey } from '../../i18n/textKey';
 
 export type TajweedRuleId =
   | 'ham_wasl'
@@ -193,9 +194,9 @@ export function ruleCounts(rule: TajweedRule, riwayah?: string): string | undefi
 }
 
 /** The i18n key of the rule's explanation for this riwayah. */
-export function ruleHelpKey(rule: TajweedRule, riwayah?: string): string {
+export function ruleHelpKey(rule: TajweedRule, riwayah?: string): TextKey {
   const own = riwayah === 'warsh' && RIWAYAH_COUNTS.warsh[rule.id] != null;
-  return `tajweed.rule.${rule.id}.${own ? 'helpWarsh' : 'help'}`;
+  return keyUnder('tajweed.rule', rule.id, own ? 'helpWarsh' : 'help');
 }
 
 /** The rule's page ink for the tone the page is in. */

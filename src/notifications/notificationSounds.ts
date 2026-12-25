@@ -1,3 +1,4 @@
+import type { TextKey } from '../i18n/textKey';
 export type NotificationSoundId =
   | 'default'
   | 'custom'
@@ -29,8 +30,8 @@ export const DEFAULT_PRAYER_CHANNEL_ID = 'prayer-times-tone';
 
 export type NotificationSoundOption = {
   id: NotificationSoundId;
-  labelKey: string;
-  helpKey: string;
+  labelKey: TextKey;
+  helpKey: TextKey;
   androidChannelId: string;
   androidSound?: string;
   iosSound: string;

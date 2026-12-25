@@ -191,6 +191,7 @@ export const IQAMAH_WAIT = 'Iqamah';
 export const ISHA_ENDS = 'IshaEnds';
 
 import { HeroNightChip, type HeroNight } from './HeroNightChip';
+import { keyUnder } from '../../i18n/textKey';
 
 const HeroEyebrow = memo(function HeroEyebrow({
   label,
@@ -1100,7 +1101,7 @@ export const HeroToday = memo(function HeroToday({
         ? t('ramadan.imsak', 'Imsak')
         : target.name === ISHA_ENDS
           ? t('home.ishaEnds', 'Isha ends')
-          : t(`prayer.${target.name}`)),
+          : t(keyUnder('prayer', target.name))),
     [t, target.name, target.label],
   );
   // In Ramadan the prayer that ends or opens the fast is named with it:
@@ -1140,7 +1141,7 @@ export const HeroToday = memo(function HeroToday({
     [track, explain.open, explain.opacity, t, targetLabel],
   );
   const railFromKey = rail?.from.key;
-  const railFromLabel = useMemo(() => (railFromKey ? t(`prayer.${railFromKey}`) : ''), [t, railFromKey]);
+  const railFromLabel = useMemo(() => (railFromKey ? t(keyUnder('prayer', railFromKey)) : ''), [t, railFromKey]);
   // On the day's clock, as the rows are: a saved place's own time.
   const targetClock = useMemo(
     () => clock.fromDate(wallClockDate(target.at, dayClock)),

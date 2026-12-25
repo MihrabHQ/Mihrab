@@ -195,7 +195,7 @@ describe('with the screen off, hours and minutes that keep moving', () => {
 
   it('puts whole hours, or minutes with the seconds dashed, in the title and the metric', () => {
     // "2h+" an hour or more out; "42:--" in the last hour.
-    expect(kotlin).toMatch(/return if \(h > 0\) "\$\{h\}h\+" else String\.format\("%d:--", m\)/);
+    expect(kotlin).toMatch(/return if \(h > 0\) "\$\{h\}h\+" else "\$m:--"/);
     // No seconds baked in anywhere any more.
     expect(kotlin).not.toMatch(/withSeconds|formatHMS/);
     expect(kotlin.match(/ambient -> formatAmbient\(remaining\)/g)).toHaveLength(4);

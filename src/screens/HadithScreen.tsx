@@ -118,6 +118,7 @@ import { LibraryShelf } from './hadith/LibraryShelf';
 import { IS_WEB_APP } from '../config/webApp';
 import { useKeyboardInset } from '../hooks/useKeyboardInset';
 import { clearRecentSearches, countBySource, recentSearches, rememberSearch } from '../hadith/recentSearches';
+import { keyUnder } from '../i18n/textKey';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 /** `library`: whole books to read (`LibraryShelf.tsx`); not offered in a browser, which has no packs of them. */
@@ -482,7 +483,7 @@ function Learn({ navigation, lang, onLookUp }: { navigation: Nav; lang: string; 
       ? resumeWhere(
           resumeItem,
           resume.list ? listTitle(resume.list, t, tree) : null,
-          resumeItem.book ? t(`hadith.book.${resumeItem.book}`) : null,
+          resumeItem.book ? t(keyUnder('hadith.book', resumeItem.book)) : null,
           !!resume.list && !!HADITH_SETS.find(s => `set:${s.id}` === resume.list)?.nawawi,
         )
       : null;
@@ -629,8 +630,8 @@ function SetCard({ set, progress, onOpen }: { set: HadithSet; progress: SetProgr
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.cardTitle, { color: palette.text }]}>{t(`hadith.set.${set.id}.title`)}</Text>
-      <Text style={[styles.blurb, { color: palette.muted }]}>{t(`hadith.set.${set.id}.blurb`)}</Text>
+      <Text style={[styles.cardTitle, { color: palette.text }]}>{t(keyUnder('hadith.set', set.id, 'title'))}</Text>
+      <Text style={[styles.blurb, { color: palette.muted }]}>{t(keyUnder('hadith.set', set.id, 'blurb'))}</Text>
       {/* A bar at nought is a demand; it appears with the first hadith read. */}
       {progress.read > 0 && progress.total > 0 ? <ProgressTrack progress={progress.read / progress.total} /> : null}
       {line ? <Text style={[styles.small, tabularNumeralStyle, { color: palette.muted }]}>{line}</Text> : null}
@@ -657,7 +658,7 @@ function SetRows({
       {sets.map(s => {
         const p = progressOf(s);
         const sub = [showLevel ? t(`hadith.level.${s.level}`) : '', (!p.done && line(p)) || ''].filter(Boolean).join(' · ');
-        return <Row key={s.id} title={t(`hadith.set.${s.id}.title`)} subtitle={sub || undefined} onPress={() => onOpen(s)} />;
+        return <Row key={s.id} title={t(keyUnder('hadith.set', s.id, 'title'))} subtitle={sub || undefined} onPress={() => onOpen(s)} />;
       })}
     </Group>
   );
@@ -697,7 +698,7 @@ function Browse({ navigation }: { navigation: Nav }) {
             ]}
           >
             <Text style={[styles.topicTitle, { color: palette.text }]} numberOfLines={2}>
-              {t(`hadith.hub.${hub.id}`)}
+              {t(keyUnder('hadith.hub', hub.id))}
             </Text>
           </Pressable>
         ))}
@@ -710,7 +711,7 @@ function Browse({ navigation }: { navigation: Nav }) {
             {ROOT_TOPICS.map(id => (
               <Row
                 key={id}
-                title={tree?.title(id) ?? t(`hadith.topic.${id}`)}
+                title={tree?.title(id) ?? t(keyUnder('hadith.topic', id))}
                 onPress={() => navigation.push('HadithList', { list: `cat:${id}` })}
               />
             ))}
@@ -732,8 +733,8 @@ function Browse({ navigation }: { navigation: Nav }) {
             {COMPILATIONS.map(c => (
               <Row
                 key={c.id}
-                title={t(`hadith.comp.${c.id}.title`)}
-                subtitle={t(`hadith.comp.${c.id}.blurb`)}
+                title={t(keyUnder('hadith.comp', c.id, 'title'))}
+                subtitle={t(keyUnder('hadith.comp', c.id, 'blurb'))}
                 onPress={() => navigation.push('HadithList', { list: `comp:${c.id}` })}
                 testID={`hadith-comp-${c.id}`}
               />
@@ -778,7 +779,7 @@ function Browse({ navigation }: { navigation: Nav }) {
           return (
             <Row
               key={book}
-              title={t(`hadith.book.${book}`)}
+              title={t(keyUnder('hadith.book', book))}
               value={value}
               onPress={() => navigation.push('HadithList', { list: `book:${book}` })}
             />
@@ -887,7 +888,7 @@ function SearchResults({
   // "Bukhari 2345": the hadith it names, above whatever its words find.
   const names = useMemo(() => {
     const out: Record<string, string> = { [NAWAWI_REF]: t('hadith.set.nawawi40.title') };
-    for (const b of BOOKS) out[b] = t(`hadith.book.${b}`);
+    for (const b of BOOKS) out[b] = t(keyUnder('hadith.book', b));
     return out;
   }, [t]);
   const ref = useMemo(() => parseReference(query, names), [query, names]);
@@ -919,7 +920,7 @@ function SearchResults({
   );
   // How many of what is shown are from each place, and whether there was more than is shown.
   const sources = useMemo(() => (hits ? countBySource(hits) : null), [hits]);
-  const sourceName = (k: string) => (k === 'hadeethenc' ? 'HadeethEnc' : k === 'nawawi' ? t('hadith.set.nawawi40.title') : t(`hadith.book.${k}`));
+  const sourceName = (k: string) => (k === 'hadeethenc' ? 'HadeethEnc' : k === 'nawawi' ? t('hadith.set.nawawi40.title') : t(keyUnder('hadith.book', k)));
   const anything = here.length > 0;
   const searchingLine = (
     <Text style={[styles.empty, { color: palette.muted }]} accessibilityLiveRegion="polite">
@@ -930,7 +931,7 @@ function SearchResults({
   const collection = answer
     ? answer.ref.book === NAWAWI_REF
       ? t('hadith.set.nawawi40.title')
-      : t(`hadith.book.${answer.ref.book}`)
+      : t(keyUnder('hadith.book', answer.ref.book))
     : '';
   const reference = answer ? (
     <View testID="hadith-reference">
@@ -1004,8 +1005,8 @@ function SearchResults({
         ) : null}
         <Chip
           compact
-          label={topic ? `${t(`hadith.hub.${topic}`)} ×` : t('hadith.filter.topic')}
-          accessibilityLabel={topic ? t('hadith.filter.clearTopic', { topic: t(`hadith.hub.${topic}`) }) : t('hadith.filter.topic')}
+          label={topic ? `${t(keyUnder('hadith.hub', topic))} ×` : t('hadith.filter.topic')}
+          accessibilityLabel={topic ? t('hadith.filter.clearTopic', { topic: t(keyUnder('hadith.hub', topic)) }) : t('hadith.filter.topic')}
           selected={!!topic}
           suggested={picking === 'topic' && !topic}
           onPress={() => (topic ? setTopic(null) : setPicking(v => (v === 'topic' ? null : 'topic')))}
@@ -1049,7 +1050,7 @@ function SearchResults({
             <Chip
               key={h.id}
               compact
-              label={t(`hadith.hub.${h.id}`)}
+              label={t(keyUnder('hadith.hub', h.id))}
               onPress={() => {
                 setTopic(h.id);
                 setPicking(null);
@@ -1091,7 +1092,7 @@ function SearchResults({
               layoutRtl={layoutRtl}
               onPress={open}
               sub={h.snippet}
-              subLabel={h.inExplanation ? t('hadith.explanation') : h.book ? t(`hadith.book.${h.book}`) : undefined}
+              subLabel={h.inExplanation ? t('hadith.explanation') : h.book ? t(keyUnder('hadith.book', h.book)) : undefined}
             />
           ))}
           {busy ? searchingLine : null}

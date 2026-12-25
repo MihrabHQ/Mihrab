@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppearanceSettings } from '../../context/PrayerSettingsContext';
 import { SettingsGroup, SettingsLinkRow, SettingsToggleRow } from './SettingsGroup';
+import type { TextKey } from '../../i18n/textKey';
 
 const LANGUAGE_LABELS: Array<{ id: string; label: string; isI18nKey?: boolean }> = [
   { id: 'en', label: 'settings.langEn', isI18nKey: true },
@@ -31,7 +32,7 @@ function LanguageCardImpl({ onOpenLanguagePicker }: LanguageCardProps) {
   const current = LANGUAGE_LABELS.find(l => l.id === settings.language);
   const currentLabel = current
     ? current.isI18nKey
-      ? t(current.label)
+      ? t(current.label as TextKey)
       : current.label
     : 'English';
 

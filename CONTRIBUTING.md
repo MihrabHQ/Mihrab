@@ -102,6 +102,13 @@ The project name and icon are handled separately; see
 
 Choose the calmer, quieter option. The app shouldn't shout.
 
+## Keys of the texts
+
+`t()` takes only keys that are in `src/i18n/locales/en.json`: a misspelled one
+stops `npm run typecheck`. A table of texts holds `TextKey`s; a key built from
+an id goes through `keyUnder('hadith.set', id, 'title')`
+(`src/i18n/textKey.ts`).
+
 ## The Python tools
 
 Everything in Python here makes files or checks them; none of it is in the

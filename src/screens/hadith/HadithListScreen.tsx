@@ -80,6 +80,8 @@ import { tabularNumeralStyle } from '../../theme/textScale';
 import { Column } from './Column';
 import { HadithPage } from './HadithPage';
 import { PackGate } from './PackGate';
+import { keyUnder } from '../../i18n/textKey';
+import type { TFunction } from 'i18next';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -91,7 +93,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
  */
 export function listTitle(
   list: string,
-  t: (k: string, o?: { defaultValue: string }) => string,
+  t: TFunction,
   tree: CategoryTree | null,
   /** The reader's record, for a folder's name. */
   rec?: HadithRecord,
@@ -102,15 +104,15 @@ export function listTitle(
   if (ref.kind === 'memo') return t('hadith.memo.title');
   if (ref.kind === 'folder') return (rec && foldersOf(rec).find(f => f[0] === ref.id)?.[1]) || t('hadith.bookmarks');
   if (ref.kind === 'agreed') return t('hadith.agreed.title');
-  if (ref.kind === 'comp') return t(`hadith.comp.${ref.id}.title`);
-  if (ref.kind === 'set') return t(`hadith.set.${ref.id}.title`);
-  if (ref.kind === 'hub') return t(`hadith.hub.${ref.id}`);
+  if (ref.kind === 'comp') return t(keyUnder('hadith.comp', ref.id, 'title'));
+  if (ref.kind === 'set') return t(keyUnder('hadith.set', ref.id, 'title'));
+  if (ref.kind === 'hub') return t(keyUnder('hadith.hub', ref.id));
   if (ref.kind === 'book') {
     // One of its chapters is named by the chapter: the book is where back goes.
     const name = ref.chapter != null ? chapterName(ref.id, ref.chapter, t('hadith.chapterNamesIn')) : '';
-    return name || t(`hadith.book.${ref.id}`);
+    return name || t(keyUnder('hadith.book', ref.id));
   }
-  return tree?.title(ref.id) ?? t(`hadith.topic.${ref.id}`, { defaultValue: t('nav.hadith') });
+  return tree?.title(ref.id) ?? t(keyUnder('hadith.topic', ref.id), { defaultValue: t('nav.hadith') });
 }
 
 const ARABIC = /[\u0600-\u06FF]/;
@@ -287,13 +289,13 @@ function HadithListScreenPage() {
         </Text>
       ) : null}
       {set ? (
-        <Text style={[styles.blurb, { color: palette.muted }]}>{t(`hadith.set.${set.id}.blurb`)}</Text>
+        <Text style={[styles.blurb, { color: palette.muted }]}>{t(keyUnder('hadith.set', set.id, 'blurb'))}</Text>
       ) : null}
       {comp && rows ? (
         <Text style={[styles.blurb, { color: palette.muted }]} testID="hadith-comp-note">
-          {t(comp.own ? `hadith.comp.${comp.id}.note` : 'hadith.comp.note', {
-            title: t(`hadith.comp.${comp.id}.title`),
-            compiler: t(`hadith.comp.${comp.id}.compiler`),
+          {t(comp.own ? keyUnder('hadith.comp', comp.id, 'note') : 'hadith.comp.note', {
+            title: t(keyUnder('hadith.comp', comp.id, 'title')),
+            compiler: t(keyUnder('hadith.comp', comp.id, 'compiler')),
             held: rows.length,
             of: comp.of,
           })}

@@ -54,6 +54,7 @@ import { activeClock } from '../utils/activeClock';
 import i18n from '../i18n';
 import { logPauses, type ExcusedStore } from '../excused/excused';
 import { logPaused } from './logPause';
+import type { TextKey } from '../i18n/textKey';
 
 /** The five salāh a day can hold, in the order they are prayed. */
 export const WIDGET_LOGGABLE: ReadonlyArray<JournalPrayer> = [
@@ -683,7 +684,7 @@ const HIJRI_MONTHS_EN = [
 
 function hijriMonthName(month: number): string {
   const key = `hijri.month_${month}`;
-  return i18n.exists(key) ? i18n.t(key) : HIJRI_MONTHS_EN[month - 1];
+  return i18n.exists(key) ? i18n.t(key as TextKey) : HIJRI_MONTHS_EN[month - 1];
 }
 
 /**

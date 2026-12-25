@@ -79,6 +79,7 @@ import { Column } from './Column';
 import { LibraryPdfBookScreenPage } from './LibraryPdfBookScreen';
 import { HadithPage } from './HadithPage';
 import { PackGate } from './PackGate';
+import { keyUnder } from '../../i18n/textKey';
 
 // `outer={styles.flex}` on both pages: on a wide window the column sits in a full-width
 // band, and a band without a height lets the list grow to its whole text and never scroll.
@@ -541,7 +542,7 @@ function LibraryTextBookPage() {
                     )}
                     {known ? (
                       <Text style={[styles.about, { color: palette.text }]} testID="library-about">
-                        {known.about ?? t(`hadith.library.about.${known.id}`)}
+                        {known.about ?? t(keyUnder('hadith.library.about', known.id))}
                       </Text>
                     ) : null}
                     <Text style={[styles.note, { color: palette.muted }]} testID="library-note">
