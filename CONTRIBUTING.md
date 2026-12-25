@@ -112,6 +112,16 @@ prayer time; the full-screen adhan; the watch's messages. A rule about what
 that code *does* belongs there. A Jest test that reads Kotlin as text is for
 what must not change in the source itself, such as a class's name.
 
+## The Swift's own tests
+
+`scripts/contract-test-native.sh swift` compiles what of the iPhone's code
+needs no phone and asks it questions: the payload readers, the recitation
+features, which alerts are registered, and the widgets' timelines
+(`contract-tests/swift-widgets`: the whole extension, built as the Mac's).
+`ios/CompassTests/run.sh` and, on a Mac with its sound,
+`contract-tests/swift-player/run.sh` are two more. As with Kotlin: what the
+code *does* belongs there, not in a Jest test that reads Swift as text.
+
 ## A test that draws something
 
 `jest/render.tsx`: `renderApp(<Page />, { settings })` puts the app's own

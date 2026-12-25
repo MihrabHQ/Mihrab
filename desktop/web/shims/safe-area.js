@@ -23,13 +23,16 @@ export function SafeAreaProvider({ children, ...props }) {
   return React.createElement(
     BaseProvider,
     props,
-    React.createElement(SafeAreaInsetsContext.Consumer, {
-      children: insets =>
+    React.createElement(
+      SafeAreaInsetsContext.Consumer,
+      null,
+      // React's types know no function as a child of createElement.
+      /** @type {any} */ (insets =>
         React.createElement(
           SafeAreaInsetsContext.Provider,
           { value: insets ? { ...insets, top: Math.max(insets.top, DESKTOP_TOP_INSET) } : insets },
           children,
-        ),
-    }),
+        )),
+    ),
   );
 }

@@ -135,6 +135,10 @@ describe('ios and macos already meet the same contract', () => {
   // its countdown reaches zero. There is no alarm to wake, and no Doze to
   // pierce — the OS holds the timeline. If this ever collapses to a single
   // entry with a periodic policy, the Android bug arrives on iOS.
+  //
+  // The timeline itself — an entry at every event of every day, each naming
+  // the next and counting to it, the day turning at midnight — is asked of the
+  // Swift in contract-tests/swift-widgets. Here is what the drawing does with it.
   const swift = readFileSync(
     path.join(ROOT, 'ios', 'PrayerWidgetExtension', 'PrayerWidgetExtension.swift'),
     'utf8',
@@ -144,36 +148,12 @@ describe('ios and macos already meet the same contract', () => {
     // Between Fajr and sunrise the card read "Next: Sunrise 06:21" over the
     // hours left until Dhuhr (iPhone 13, Nov 2026): the name came from every
     // event of the day, the countdown from the five prayers alone.
-    expect(swift).toMatch(/since: since\(at: b\),\s*nextDate: np\?\.date/);
     expect(swift).toMatch(
       /func countdownTarget\(_ p: WidgetPayload\) -> Date\? \{\s*if let d = entry\.nextDate, d > entry\.date \{ return d \}/,
     );
     // No countdown is aimed from the five prayers' rows any more.
     expect(swift).not.toMatch(/CountdownLabel\([^)]*rows: p\.rows/);
     expect(swift.match(/target: countdownTarget\(p\)/g)).toHaveLength(3);
-  });
-
-  it('puts an entry at every future prayer across the whole window', () => {
-    expect(swift).toMatch(/for p in prayers where p\.date > now \{ boundarySet\.insert\(p\.date\) \}/);
-    // Flattened from every day in days[], not just today — which is what
-    // makes tomorrow's Fajr one of them — and from every EVENT of each
-    // day, not just its five salāh, or the card cannot count down to a
-    // night mark the user turned on and cannot wake to leave one.
-    expect(swift).toMatch(
-      /for info in dayInfos \{\s*let dayEvents = widgetEvents\(\s*rows: info\.day\.rows,\s*sunriseRow: info\.day\.sunriseRow,\s*extraRows: info\.day\.extraRows,?\s*\)/,
-    );
-  });
-
-  it('takes the earliest event still ahead, not the next row in the list', () => {
-    // Display order is not the clock — the same rule the Android providers
-    // learned. `computeDynamicNext` walks the whole event list by minute.
-    expect(swift).toMatch(
-      /if let next = dated\.filter\(\{ \$0\.0 > currentMinutes \}\)\.min\(by: \{ \$0\.0 < \$1\.0 \}\)/,
-    );
-  });
-
-  it('rolls the rows at each day start too', () => {
-    expect(swift).toMatch(/for info in dayInfos where info\.date > now \{ boundarySet\.insert\(info\.date\) \}/);
   });
 });
 

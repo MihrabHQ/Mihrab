@@ -34,6 +34,8 @@ if [[ "$which" == all || "$which" == swift ]]; then
     ios/Contract/AlertPlanChoice.swift \
     contract-tests/swift-alert-plan/main.swift
   "$out/alert-plan-test" contract-tests/alert-plan.json
+  # What the widgets show and when, by the extension's own code.
+  sh contract-tests/swift-widgets/run.sh 2> "$out/widgets.log" || { cat "$out/widgets.log" >&2; exit 1; }
 fi
 
 if [[ "$which" == all || "$which" == kotlin ]]; then

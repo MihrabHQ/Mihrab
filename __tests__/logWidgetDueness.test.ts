@@ -90,13 +90,8 @@ describe('android decides dueness at draw time', () => {
 });
 
 describe('ios and macos decide dueness per timeline entry', () => {
-  it('has the predicate, and it takes the moment to judge against', () => {
-    expect(logToday).toMatch(/func logIsDue\(/);
-    expect(logToday).toMatch(/at when: Date/);
-    // The entry's own wall-clock minute, through the contract's WallClock.
-    expect(logToday).toMatch(/return at <= WallClock\.minutes\(of: when, calendar: calendar\)/);
-  });
-
+  // What `logIsDue` answers at a moment, and an entry at every time left of the
+  // day, night marks too: contract-tests/swift-widgets asks the Swift.
   it('judges against the entry date, not the render time', () => {
     // WidgetKit builds the whole day's entries in one pass, so "now" during
     // construction is the wrong clock for an entry dated four hours out.
@@ -129,17 +124,6 @@ describe('ios and macos decide dueness per timeline entry', () => {
     // falls that evening, the night marks are listed under the date whose
     // small hours they belong to.
     expect(logToday).toMatch(/\.min\(by: \{ \$0\.0 < \$1\.0 \}\)/);
-  });
-
-  it('still emits an entry at every remaining prayer time', () => {
-    // Deciding correctly at draw time only helps if something draws.
-    expect(logToday).toMatch(/var boundaries: \[Date\] = \[now\]/);
-    expect(logToday).toMatch(/boundaries\.append\(d\)/);
-    expect(logToday).toMatch(/policy: \.after\(nextMidnight\)/);
-  });
-
-  it('wakes at the night marks too, or the countdown cannot leave one', () => {
-    expect(logToday).toMatch(/times \+= widgetEvents\(/);
   });
 });
 
@@ -195,15 +179,10 @@ describe('the Log widget rolls onto the new day without the app (#81)', () => {
     expect(glance).toMatch(/if \(today === p\.today\) p\.practice else p\.practice\?\.copy\(loggedToday = logged\)/);
   });
 
-  it('ios: the entry and the timeline use the rolled day and its rows', () => {
-    const fn = swift.slice(swift.indexOf('func logToday('), swift.indexOf('struct LogTodayProvider'));
-    expect(fn).toMatch(/if block\.dateKey >= key \{ return \(block, nil\) \}/);
-    expect(fn).toMatch(/p\.days\?\.first\(where: \{ \$0\.dateKey == key \}\)/);
-    expect(fn).toMatch(/status: nil, due: false/);
-    expect(fn).toMatch(/WidgetPayload\.Today\(dateKey: key, logged: 0,/);
-    expect(swift).toMatch(/let rolled = p\.flatMap \{ logToday\(\$0, at: when\) \}/);
+  // The rolled day, its rows and the timeline over them are asked of the Swift
+  // itself: contract-tests/swift-widgets.
+  it('ios: a tap is queued against the day the card shows', () => {
     expect(swift).toMatch(/queued: today\.map \{ WidgetLogQueue\.pending\(for: \$0\.dateKey\) \}/);
-    expect(swift).toMatch(/let rolled = logToday\(p, at: now\)/);
   });
 });
 

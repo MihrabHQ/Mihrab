@@ -889,15 +889,22 @@ struct Provider: TimelineProvider {
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-    guard let payload = loadPayload() else {
-      let e = Entry(date: Date(), payload: nil, dynamicNextKey: nil, dynamicNextName: nil, dynamicNextTime: nil)
-      let refresh = Calendar.current.date(byAdding: .minute, value: 15, to: Date()) ?? Date().addingTimeInterval(900)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
-    }
+    let made = Self.timeline(payload: loadPayload(), now: Date())
+    completion(Timeline(entries: made.entries, policy: .after(made.refresh)))
+  }
 
-    // Gregorian: `days[]` is keyed by Gregorian dates (`WallClock.localCalendar`).
-    let now = Date(); let cal = WallClock.localCalendar
+  /// The card's entries, and when to ask again: worked out from the payload and
+  /// the moment alone, so that a test can ask for any (contract-tests/swift-widgets).
+  static func timeline(
+    payload stored: WidgetPayload?,
+    now: Date,
+    // Gregorian: `days[]` is keyed by Gregorian dates.
+    calendar cal: Calendar = WallClock.localCalendar
+  ) -> (entries: [Entry], refresh: Date) {
+    guard let payload = stored else {
+      let e = Entry(date: now, payload: nil, dynamicNextKey: nil, dynamicNextName: nil, dynamicNextTime: nil)
+      return ([e], cal.date(byAdding: .minute, value: 15, to: now) ?? now.addingTimeInterval(900))
+    }
 
     // ── Multi-day path ───────────────────────────────────────────────
     // When the app pushes a `days[]` schedule, build a timeline spanning
@@ -905,8 +912,7 @@ struct Provider: TimelineProvider {
     // itself. This is the fix for the widget going stale ~24h after the app
     // was last opened (it previously only ever held a single day's snapshot).
     if let days = payload.days, !days.isEmpty {
-      buildMultiDayTimeline(payload: payload, days: days, now: now, cal: cal, completion: completion)
-      return
+      return multiDayTimeline(payload: payload, days: days, now: now, cal: cal)
     }
 
     // ── Legacy single-day path (no `days[]` in payload) ──────────────
@@ -961,7 +967,7 @@ struct Provider: TimelineProvider {
     // If we are in the overnight window (all-times-in-past), the app will push
     // fresh data on next launch; the 15-min policy is a safety net.
     let refresh = cal.date(byAdding: .minute, value: 15, to: lastDate) ?? lastDate.addingTimeInterval(900)
-    completion(Timeline(entries: entries, policy: .after(refresh)))
+    return (entries, refresh)
   }
 
   /// Build a timeline spanning every day in `days[]`. Produces one entry at
@@ -970,13 +976,12 @@ struct Provider: TimelineProvider {
   /// and "next prayer" highlight always match the wall clock. The next-prayer
   /// computation rolls across day boundaries (e.g. after Isha → tomorrow's
   /// Fajr) because it scans the flattened, absolutely-dated prayer list.
-  private func buildMultiDayTimeline(
+  private static func multiDayTimeline(
     payload: WidgetPayload,
     days: [WidgetPayload.Day],
     now: Date,
-    cal: Calendar,
-    completion: @escaping (Timeline<Entry>) -> Void
-  ) {
+    cal: Calendar
+  ) -> (entries: [Entry], refresh: Date) {
     let fmt = DateFormatter()
     fmt.calendar = cal
     fmt.locale = Locale(identifier: "en_US_POSIX")
@@ -996,8 +1001,7 @@ struct Provider: TimelineProvider {
       let next = computeDynamicNext(after: now, rows: payload.rows, calendar: cal)
       let e = Entry(date: now, payload: payload, dynamicNextKey: next?.key, dynamicNextName: next?.name, dynamicNextTime: next?.time)
       let refresh = cal.date(byAdding: .minute, value: 30, to: now) ?? now.addingTimeInterval(1800)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
+      return ([e], refresh)
     }
     dayInfos.sort { $0.date < $1.date }
 
@@ -1035,8 +1039,7 @@ struct Provider: TimelineProvider {
       )
       let refresh = cal.date(byAdding: .hour, value: 1, to: now)
         ?? now.addingTimeInterval(3600)
-      completion(Timeline(entries: [e], policy: .after(refresh)))
-      return
+      return ([e], refresh)
     }
 
     // Flatten every day's events into one chronological, absolutely-dated
@@ -1197,7 +1200,7 @@ struct Provider: TimelineProvider {
     // day in the window elapses).
     let last = boundaries.last ?? now
     let refresh = cal.date(byAdding: .hour, value: 2, to: last) ?? last.addingTimeInterval(7200)
-    completion(Timeline(entries: entries, policy: .after(refresh)))
+    return (entries, refresh)
   }
 
   private func loadPayload() -> WidgetPayload? {
