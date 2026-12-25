@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { Text, View } from 'react-native';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { useTranslation } from 'react-i18next';

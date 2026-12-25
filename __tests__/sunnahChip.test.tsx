@@ -33,7 +33,7 @@ jest.mock('react-i18next', () => ({
 }));
 
 import * as React from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { act } from 'react';
 import { SunnahChip } from '../src/screens/log/SunnahChip';
 import type { AppPalette } from '../src/theme/appPalette';

@@ -6,7 +6,7 @@
  * weeks of rows, mid-rise, on the thread the rise is drawn on.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Animated, Text } from 'react-native';
 import { DAYS_AFTER_RISE_MS, TodayTimesSheet, type TimesSheetDay } from '../src/screens/home/TodayTimesSheet';
 

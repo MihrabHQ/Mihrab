@@ -6,7 +6,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Animated } from 'react-native';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { scrimColor, TabBarScrim } from '../src/navigation/TabBarScrim';
 import { SPRING, resolveSpring } from '../src/theme/motion';
 

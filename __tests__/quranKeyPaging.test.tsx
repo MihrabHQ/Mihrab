@@ -16,7 +16,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { NativeEventEmitter, NativeModules } from 'react-native';
 
 type Listener = (event: { action?: string }) => void;

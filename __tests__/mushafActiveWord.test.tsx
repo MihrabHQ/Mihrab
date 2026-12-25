@@ -9,7 +9,7 @@
  * through a store, and each line asks it one question as a number.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 
 const mockCounts = { text: 0 };

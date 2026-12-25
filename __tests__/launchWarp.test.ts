@@ -321,7 +321,7 @@ describe('when the run begins', () => {
   /** A hero that decides its run on mount, and nothing else. */
   const mountHero = (w: typeof import('../src/boot/launchWarp')) => {
     const React = require('react');
-    const { act, create } = require('react-test-renderer');
+    const { act, create } = require('../jest/tree');
     const Probe = () => {
       w.useLaunchWarp(false, true);
       return null;
@@ -378,7 +378,7 @@ describe('the return run (2.33)', () => {
     // component (HeroToday)", seen on the iPhone simulator.
     jest.useFakeTimers();
     const React = require('react');
-    const { act, create } = require('react-test-renderer');
+    const { act, create } = require('../jest/tree');
     const w = require('../src/boot/launchWarp');
     w.startResumeRun({ remaining: 60, pct: null, at: 1_000 * HOUR_, targetAt: 1_001 * HOUR_ });
     w.markLaunchRunReady();
@@ -451,7 +451,7 @@ describe('the return run (2.33)', () => {
     const at = 1_000 * HOUR_;
     mockState.value = `${at},${at + 2 * HOUR_},${at},1`;
     const React = require('react');
-    const { act, create } = require('react-test-renderer');
+    const { act, create } = require('../jest/tree');
     const Probe = () => {
       w.useLaunchWarp(false, true);
       return null;

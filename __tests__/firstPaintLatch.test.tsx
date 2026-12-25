@@ -11,7 +11,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { readFileSync } from 'fs';
 import path from 'path';
 

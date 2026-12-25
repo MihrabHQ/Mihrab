@@ -7,7 +7,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { LIVELY_MS, useLively } from '../src/hooks/useLively';
 import { todayCardSource } from './fixtures/todayCardSource';
 

@@ -11,7 +11,7 @@
  */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import {
   BAND_INK,
   BasmalahRow,
@@ -46,9 +46,9 @@ const BANDS: Array<[string, number, number]> = [
 
 /** The text drawn by a row, and its style. */
 function phrase(element: React.ReactElement) {
-  let tree!: TestRenderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = TestRenderer.create(element);
+    tree = create(element);
   });
   const text = tree.root.findAll(n => (n.type as unknown) === 'Text')[0];
   const style = StyleSheet.flatten(text.props.style) as {
@@ -151,9 +151,9 @@ describe('the ornament', () => {
 });
 
 it('leaves the basmalah bare: no rule, no star beside it', () => {
-  let tree!: TestRenderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = TestRenderer.create(
+    tree = create(
       React.createElement(BasmalahRow, { width: 357, rowHeight: 44, fontSize: 22, colors }),
     );
   });
@@ -163,9 +163,9 @@ it('leaves the basmalah bare: no rule, no star beside it', () => {
 });
 
 it('leaves the band’s spare height mostly under it, over the basmalah’s marks', () => {
-  let tree!: TestRenderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = TestRenderer.create(
+    tree = create(
       React.createElement(SurahBandRow, { surah: 112, width: 357, rowHeight: 44, colors }),
     );
   });

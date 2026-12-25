@@ -13,7 +13,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import {
   FOOTER_RESERVE,
   H_PADDING,

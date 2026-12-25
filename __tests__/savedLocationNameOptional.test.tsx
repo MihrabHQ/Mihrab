@@ -7,7 +7,7 @@
  * empty name takes the place's own name (the first part of its label), and
  * the button enables on having a place to save, not on the name field.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 
 const mockUpdate = jest.fn();
 let mockSlice: Record<string, unknown> = {};

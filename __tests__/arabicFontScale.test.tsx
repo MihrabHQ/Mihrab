@@ -53,7 +53,7 @@ describe('the Android Text wrapper applies it', () => {
     jest.spyOn(RN.PixelRatio, 'getFontScale').mockReturnValue(fontScale);
     require('../src/theme/androidUiFont');
     const React = require('react') as typeof import('react');
-    const { act, create } = require('react-test-renderer') as typeof import('react-test-renderer');
+    const { act, create } = require('../jest/tree') as typeof import('../jest/tree');
     let tree: ReturnType<typeof create> | undefined;
     act(() => {
       tree = create(React.createElement(RN.Text, props, 'ٱللَّهُ'));

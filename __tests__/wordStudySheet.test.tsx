@@ -6,7 +6,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestInstance, type ReactTestRenderer } from '../jest/tree';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Text } from 'react-native';

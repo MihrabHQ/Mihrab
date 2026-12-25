@@ -85,8 +85,8 @@ describe('the Sensors switch', () => {
     // The module registry is reset for each case, so React and its renderer
     // are taken from the same registry as the hook.
     let R: typeof import('react');
-    let act: typeof import('react-test-renderer').act;
-    let create: typeof import('react-test-renderer').create;
+    let act: typeof import('../jest/tree').act;
+    let create: typeof import('../jest/tree').create;
     let seen: string[] = [];
 
     beforeEach(() => {
@@ -115,7 +115,7 @@ describe('the Sensors switch', () => {
       }));
        
       R = require('react') as typeof import('react');
-      ({ act, create } = require('react-test-renderer') as typeof import('react-test-renderer'));
+      ({ act, create } = require('../jest/tree') as typeof import('../jest/tree'));
       hook = require('../src/screens/compass/useCompassSensor') as Hook;
        
     });

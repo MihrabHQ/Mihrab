@@ -8,7 +8,7 @@
  * the time before and the app closed: "Rendered fewer hooks than expected".
  */
 import React, { useState } from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { MinimalTabBar } from '../src/navigation/MinimalTabBar';
 import { hideTabBar, resetTabBarVisibility, showTabBar } from '../src/navigation/tabBarVisibility';
 

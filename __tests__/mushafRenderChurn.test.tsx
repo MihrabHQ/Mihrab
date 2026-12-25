@@ -15,7 +15,7 @@
  * Eight page layouts per toggle became two.
  */
 import React, { act, useState } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import {
   getPageLayout,
   lineTokenStream,

@@ -9,7 +9,7 @@
  */
 jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import React, { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   __resetQuranStateForTests,

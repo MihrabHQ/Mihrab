@@ -15,7 +15,7 @@
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import ReactTestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import fs from 'fs';
 import path from 'path';
 
@@ -28,17 +28,17 @@ import { Column } from '../src/screens/hadith/Column';
 
 const BAR = { flexDirection: 'row' as const, justifyContent: 'space-around' as const, paddingHorizontal: 8 };
 
-function render(width: number, node: React.ReactElement): ReactTestRenderer.ReactTestRenderer {
+function render(width: number, node: React.ReactElement): ReactTestRenderer {
   mockWindow.width = width;
-  let tree!: ReactTestRenderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = ReactTestRenderer.create(node);
+    tree = create(node);
   });
   return tree;
 }
 
 /** The style of the view the children sit directly in. */
-function holderStyle(tree: ReactTestRenderer.ReactTestRenderer) {
+function holderStyle(tree: ReactTestRenderer) {
   const child = tree.root.findByProps({ testID: 'child' });
   let holder = child.parent;
   while (holder && holder.type !== View) holder = holder.parent;

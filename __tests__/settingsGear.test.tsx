@@ -18,7 +18,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as React from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { act } from 'react';
 import { Path } from 'react-native-svg';
 import { SettingsGearIcon } from '../src/theme/icons';

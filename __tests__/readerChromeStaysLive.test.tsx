@@ -19,7 +19,7 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 
 // The picker is rendered for real here — the point of the test is whether
 // it puts a <Modal> in the tree — so its two context reads are stubbed

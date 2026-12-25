@@ -35,7 +35,7 @@
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { create, act } from 'react-test-renderer';
+import { create, act } from '../jest/tree';
 import { Keyboard } from 'react-native';
 import {
   SafeAreaProvider,

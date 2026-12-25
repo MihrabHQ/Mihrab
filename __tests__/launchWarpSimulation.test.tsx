@@ -12,7 +12,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 const mockShown: { value: { at: number; targetAt: number; fromAt: number; posed?: boolean } | null } = { value: null };
 const mockReduce = { value: false };

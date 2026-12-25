@@ -2,7 +2,7 @@
  * Home's practice card draws the Log's graph — the strip, a row a prayer —
  * not the grid of one square a day, which went from the app.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ navigate: jest.fn() }) }));
 jest.mock('../src/hooks/useAppPalette', () => ({

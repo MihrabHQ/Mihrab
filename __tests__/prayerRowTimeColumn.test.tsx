@@ -31,7 +31,7 @@
 import * as React from 'react';
 import { act } from 'react';
 import { Text, View } from 'react-native';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 
 jest.mock('../src/hooks/useAppPalette', () => ({
   useAppPalette: () => ({

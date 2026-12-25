@@ -12,7 +12,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text, View } from 'react-native';
 
 const INSTALLED = '2.18.3';

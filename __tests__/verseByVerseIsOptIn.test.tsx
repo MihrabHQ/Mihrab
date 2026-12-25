@@ -23,7 +23,7 @@
 jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import fs from 'fs';
 import path from 'path';
 

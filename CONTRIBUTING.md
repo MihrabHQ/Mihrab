@@ -128,9 +128,9 @@ code *does* belongs there, not in a Jest test that reads Swift as text.
 settings, language and theme around the piece, and `screen` finds things by
 text, role and label, as a reader or a screen reader does. Mock only what is
 outside the app. A control the test cannot find by its role is one a screen
-reader cannot find either. The files that still draw with react-test-renderer
-are listed in `scripts/ci/old-ways.json` and are converted when they need a
-change; no new one is added (`__tests__/oldWays.test.ts`).
+reader cannot find either. Where a test is about a component and not
+about the page (what it was handed, how often it rendered), `jest/tree.tsx`
+gives the tree with the components in it, from the same renderer.
 
 ## Scripts
 

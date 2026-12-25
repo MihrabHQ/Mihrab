@@ -21,7 +21,7 @@
  * the glide are read as well as the scroll events between — those two are
  * always sent.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { ScrollView } from 'react-native';
 
 jest.mock('../src/hooks/useAppPalette', () => ({

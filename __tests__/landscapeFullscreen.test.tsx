@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { useLandscapeFullscreen } from '../src/quran/landscapeFullscreen';
 
 /** A reader: holds fullscreen, asks for it the way the screen does. */

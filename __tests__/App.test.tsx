@@ -3,7 +3,7 @@
  */
 
 import React, { act } from 'react';
-import ReactTestRenderer from 'react-test-renderer';
+import ReactTestRenderer from '../jest/tree';
 import App from '../App';
 
 jest.mock('../src/context/PrayerSettingsContext', () => {

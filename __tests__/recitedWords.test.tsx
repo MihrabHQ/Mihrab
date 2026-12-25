@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { Text } from 'react-native';
-import renderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer, type ReactTestRendererJSON } from '../jest/tree';
 import { readFileSync } from 'fs';
 import path from 'path';
 jest.mock('../src/hooks/useAppPalette', () => ({ useAppPalette: () => ({ palette: { accentSolid: '#080', accentBg: '#efe' } }) }));
@@ -22,9 +22,9 @@ const onRender = (id: string) => {
   drawn[Number(id)] = (drawn[Number(id)] ?? 0) + 1;
 };
 const mount = (ayahs: number[]) => {
-  let tree!: renderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = renderer.create(
+    tree = create(
       <>
         {ayahs.map(a => (
           <React.Profiler key={a} id={String(a)} onRender={onRender}>
@@ -38,10 +38,10 @@ const mount = (ayahs: number[]) => {
   });
   return tree;
 };
-const text = (n: renderer.ReactTestRendererJSON | string | null): string =>
+const text = (n: ReactTestRendererJSON | string | null): string =>
   n == null ? '' : typeof n === 'string' ? n : (n.children ?? []).map(c => text(c as never)).join('');
-const all = (tree: renderer.ReactTestRenderer) => [tree.toJSON()].flat() as renderer.ReactTestRendererJSON[];
-const lit = (tree: renderer.ReactTestRenderer) =>
+const all = (tree: ReactTestRenderer) => [tree.toJSON()].flat() as ReactTestRendererJSON[];
+const lit = (tree: ReactTestRenderer) =>
   all(tree).flatMap(a => (a.children ?? []).filter(c => typeof c !== 'string' && c.props.style?.backgroundColor).map(c => text(c as never).trim()));
 
 beforeEach(() => {

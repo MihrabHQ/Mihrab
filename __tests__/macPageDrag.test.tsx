@@ -7,7 +7,7 @@
  * paused the recitation at a different ayah each time.
  */
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { isPageDrag, pageDragAction } from '../src/quran/WordReaderSurface';
 import { turnPageFromGesture, useKeyPaging } from '../src/quran/useKeyPaging';
 

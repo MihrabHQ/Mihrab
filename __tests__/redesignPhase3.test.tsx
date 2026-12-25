@@ -8,7 +8,7 @@ import { join } from 'path';
 import * as React from 'react';
 import { act } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Chip, Group, Row, SegmentedControl, Stepper, Tile } from '../src/components/ui';
 
 jest.mock('../src/hooks/useAppPalette', () => ({

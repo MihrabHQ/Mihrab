@@ -11,7 +11,7 @@ import path from 'path';
 import * as React from 'react';
 import { act } from 'react';
 import { Platform } from 'react-native';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { useVeilLift, VEIL_OUT_MS, VEIL_SETTLE_MS } from '../src/quran/fullscreenVeil';
 import { useFootRoom } from '../src/quran/useFootRoom';
 import { fullscreenFootRoom } from '../src/quran/phonePageGeometry';

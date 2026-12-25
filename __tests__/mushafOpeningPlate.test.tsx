@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import TestRenderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import {
   archPoints,
   insideArch,
@@ -123,10 +123,10 @@ describe('the drawing', () => {
   });
 
   it('names the surah, vocalised, and holds the page', () => {
-    let tree!: TestRenderer.ReactTestRenderer;
+    let tree!: ReactTestRenderer;
     const geometry = openingPlateGeometry(403, 725)!;
     act(() => {
-      tree = TestRenderer.create(
+      tree = create(
         <OpeningPlate geometry={geometry} surah={2} colors={colors} night>
           {null}
         </OpeningPlate>,
@@ -145,9 +145,9 @@ describe('the page under it', () => {
 
   it('leaves its own surah header out, and nothing else', () => {
     const lines = (headless: boolean) => {
-      let tree!: TestRenderer.ReactTestRenderer;
+      let tree!: ReactTestRenderer;
       act(() => {
-        tree = TestRenderer.create(
+        tree = create(
           <MushafTextPage
             page={1}
             width={340}

@@ -4,7 +4,7 @@
  * "recite the missed again", and the Arabic alone when asked for.
  */
 import * as React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { getQuranState, setQuranPrefs, updateHifz, __resetQuranStateForTests } from '../src/quran/quranState';
 import { addDays, dayOf, markRange } from '../src/quran/hifz';
 

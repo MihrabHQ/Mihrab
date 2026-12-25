@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import React from 'react';
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { getStateFromPath } from '@react-navigation/native';
 
 jest.mock('../src/config/webApp', () => ({ ...jest.requireActual('../src/config/webApp'), IS_WEB_APP: true }));

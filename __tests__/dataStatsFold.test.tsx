@@ -13,7 +13,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestInstance } from 'react-test-renderer';
+import { create, type ReactTestInstance } from '../jest/tree';
 
 let mockSettings: Record<string, unknown> = {};
 const mockUpdate = jest.fn((patch: Record<string, unknown>) => {

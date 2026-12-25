@@ -19,7 +19,7 @@ jest.mock('../src/navigation/tabBarInset', () => ({
 }));
 
 import React, { act, useCallback, useState } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Modal, Text, View } from 'react-native';
 import {
   NavigationContainer,

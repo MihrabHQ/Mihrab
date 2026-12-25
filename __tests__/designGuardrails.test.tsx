@@ -8,7 +8,7 @@ import { join } from 'path';
 import * as React from 'react';
 import { act } from 'react';
 import { Text } from 'react-native';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Card, warnIfNested } from '../src/components/ui/Card';
 
 jest.mock('../src/hooks/useAppPalette', () => ({

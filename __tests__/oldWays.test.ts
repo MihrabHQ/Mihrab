@@ -4,14 +4,14 @@
  *  - a script is TypeScript (Node runs it as it is; `npm run typecheck`
  *    reads them all). The one that is not is a copy: mihrab-methods'
  *    figures.mjs, brought in by scripts/copy/sync-certification.ts;
- *  - a test that draws something draws it with `jest/render.tsx`, and looks
- *    for text and roles.
- *
- * scripts/ci/old-ways.json lists the tests that are left. It only gets shorter.
+ *  - a test draws with `test-renderer`, through Testing Library
+ *    (`jest/render.tsx`: text, role and label) or, where it looks at what a
+ *    component was handed, through `jest/tree.tsx`. react-test-renderer is
+ *    not kept up by React any more, and is not in the project.
  */
 import { execFileSync } from 'child_process';
+import { readFileSync } from 'fs';
 import path from 'path';
-import left from '../scripts/ci/old-ways.json';
 
 const ROOT = path.join(__dirname, '..');
 const git = (...args: string[]) =>
@@ -22,7 +22,9 @@ it('no script is JavaScript', () => {
   expect(now).toEqual(['scripts/copy/figures.mjs']);
 });
 
-it('no new test draws with react-test-renderer', () => {
-  const now = git('grep', '-lE', "(from |require\\()'react-test-renderer'", '--', '__tests__').filter(f => /\.tsx?$/.test(f));
-  expect(now.sort()).toEqual([...left.reactTestRenderer].sort());
+it('nothing draws with the renderer React has retired', () => {
+  const now = git('ls-files', '__tests__', 'jest', 'jest.setup.js', 'tools')
+    .filter(f => /\.[jt]sx?$/.test(f))
+    .filter(f => /(?:from |require\(|import\()'react-test-renderer'/.test(readFileSync(path.join(ROOT, f), 'utf8')));
+  expect(now).toEqual([]);
 });

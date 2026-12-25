@@ -10,7 +10,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../../jest/tree';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   usePrayerDay,

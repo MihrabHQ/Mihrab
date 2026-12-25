@@ -4,7 +4,7 @@
  * round them being drawn.
  */
 import React from 'react';
-import renderer, { act } from 'react-test-renderer';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 import { HeroFigures } from '../src/screens/home/HeroFigures';
 import type { WarpStart } from '../src/boot/launchWarp';
@@ -39,21 +39,21 @@ function Hero(p: { targetMs: number; secondsUnder?: number; running?: boolean; r
   );
 }
 
-const read = (tree: renderer.ReactTestRenderer) => {
+const read = (tree: ReactTestRenderer) => {
   const flat = (n: unknown): string => (Array.isArray(n) ? n.map(flat).join('') : n && typeof n === 'object' ? flat((n as { props: { children: unknown } }).props.children) : typeof n === 'string' || typeof n === 'number' ? String(n) : '');
   return flat(tree.root.findAllByType(Text)[0].props.children).replace(/\u200A/g, '');
 };
 const mount = (el: React.ReactElement) => {
-  let tree!: renderer.ReactTestRenderer;
+  let tree!: ReactTestRenderer;
   act(() => {
-    tree = renderer.create(el);
+    tree = create(el);
   });
   return tree;
 };
 const pass = (ms: number) => act(() => void jest.advanceTimersByTime(ms));
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ doNotFake: ['queueMicrotask'] });
   jest.setSystemTime(T0);
   hero = 0;
 });

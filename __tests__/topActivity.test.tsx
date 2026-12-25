@@ -10,7 +10,7 @@
 import * as React from 'react';
 import { act } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
-import { create, type ReactTestInstance } from 'react-test-renderer';
+import { create, type ReactTestInstance } from '../jest/tree';
 import fs from 'fs';
 import path from 'path';
 

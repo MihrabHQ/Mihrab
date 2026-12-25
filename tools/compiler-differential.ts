@@ -6,7 +6,7 @@
  *   node tools/compiler-differential.ts Tasbih     the tests matching a pattern
  *   node tools/compiler-differential.ts --keep     leave the recordings (the path is printed)
  *
- * Every test that renders with react-test-renderer is run three times under
+ * Every test that draws with jest/tree.tsx is run three times under
  * the recorder (jest/differential.js, which says what is recorded and why):
  * twice AS WRITTEN (the React Compiler off) and once COMPILED. A step the
  * two as-written runs do not agree on is not the same from run to run
@@ -39,7 +39,7 @@ function renderTests() {
       const p = path.join(d, name);
       if (fs.statSync(p).isDirectory()) {
         if (name !== 'fixtures') walk(p);
-      } else if (/\.test\.tsx?$/.test(name) && /react-test-renderer/.test(fs.readFileSync(p, 'utf8'))) {
+      } else if (/\.test\.tsx?$/.test(name) && /jest\/tree'/.test(fs.readFileSync(p, 'utf8'))) {
         found.push(p);
       }
     }

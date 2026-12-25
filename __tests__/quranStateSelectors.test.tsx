@@ -9,7 +9,7 @@
  * a position write does not reach them, and that their own part still does.
  */
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Text } from 'react-native';
 import { readFileSync } from 'fs';
 import { join } from 'path';

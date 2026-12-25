@@ -7,7 +7,7 @@
  * sit on their prayer's own row.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Animated } from 'react-native';
 import { TodayTimesSheet, type TimesSheetRow } from '../src/screens/home/TodayTimesSheet';
 

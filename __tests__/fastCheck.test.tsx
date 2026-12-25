@@ -13,7 +13,7 @@ jest.mock('react-i18next', () => ({
   }),
 }));
 
-import { act, create } from 'react-test-renderer';
+import { act, create } from '../jest/tree';
 import { setHijriCalendar, setHijriUserMonthStarts } from '../src/hijri/calendar';
 import type { UserMonthStart } from '../src/hijri/userMonthStarts';
 import { fastCheckMode, fastCheckTap } from '../src/ramadan/fastCheck';

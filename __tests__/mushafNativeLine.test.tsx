@@ -14,7 +14,7 @@
  * `scripts/mushaf/measure_ink_overshoot.py` over all 604 fonts.
  */
 import React from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { act } from 'react';
 import { Text } from 'react-native';
 

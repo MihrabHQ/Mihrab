@@ -6,7 +6,7 @@
  */
 import * as React from 'react';
 import { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Text } from 'react-native';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -79,7 +79,7 @@ describe('the rule', () => {
 });
 
 describe('the ten seconds', () => {
-  beforeEach(() => jest.useFakeTimers());
+  beforeEach(() => jest.useFakeTimers({ doNotFake: ['queueMicrotask'] }));
   afterEach(() => jest.useRealTimers());
 
   function harness() {

@@ -10,7 +10,7 @@
  * finds them by what is drawn: every render test is run compiled and as
  * written, and the two must draw the same thing at every step.
  *
- * WHAT IT RECORDS. For every tree a test makes with react-test-renderer:
+ * WHAT IT RECORDS. For every tree a test makes with `jest/tree.tsx`:
  * what it draws after each `act`, and at the end of the test once more
  * after THE SHAKE (where the test unmounts the tree, or at its end) — the
  * clock put on by twenty-six hours, the language changed, the text size
@@ -139,7 +139,7 @@ if (out) {
       // when something asks for a native handle): the test renderer's is
       // the one whose trees these are.
       inject(given) {
-        if (given && given.rendererPackageName === 'react-test-renderer') internals = given;
+        if (given && given.rendererPackageName === 'test-renderer') internals = given;
         return ++renderers;
       },
       onScheduleFiberRoot() {},
@@ -150,8 +150,17 @@ if (out) {
       checkDCE() {},
     };
   }
+  // The renderer does not introduce itself to that hook; it is made to here.
+  jest.mock('react-reconciler', () => {
+    const make = jest.requireActual('react-reconciler');
+    return Object.assign(config => {
+      const made = make(config);
+      made.injectIntoDevTools();
+      return made;
+    }, make);
+  });
   const React = require('react');
-  const TestRenderer = require('react-test-renderer');
+  const TestRenderer = require('./tree');
   const realCreate = TestRenderer.create;
   const realRendererAct = TestRenderer.act;
   const realReactAct = React.act;

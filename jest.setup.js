@@ -432,7 +432,7 @@ if (typeof global.window === 'object' && global.window !== null) {
 /**
  * EVERY TREE A TEST MOUNTS IS UNMOUNTED WHEN THAT TEST ENDS.
  *
- * `react-test-renderer` keeps a mounted tree alive until someone unmounts
+ * The renderer (`jest/tree.tsx`) keeps a mounted tree alive until someone unmounts
  * it, and most suites here never do — which is harmless while Jest gives
  * each suite its own worker, and is not harmless under `--runInBand`,
  * which is what CI runs. There the suites share one environment: a tree
@@ -450,7 +450,7 @@ if (typeof global.window === 'object' && global.window !== null) {
  * no-op.
  */
 try {
-  const testRenderer = require('react-test-renderer');
+  const testRenderer = require('./jest/tree');
   const mountedTrees = [];
   const createTree = testRenderer.create.bind(testRenderer);
   testRenderer.create = (...args) => {
@@ -473,7 +473,7 @@ try {
     });
   });
 } catch (e) {
-  // react-test-renderer is not installed in every environment this file
+  // The renderer is not installed in every environment this file
   // is loaded in; the suites that do not render do not need this.
 }
 

@@ -11,8 +11,8 @@
  * mocks only what is outside the app (the network, a native module) or what
  * would take a night to happen (a download).
  *
- * The older files draw with react-test-renderer; they are counted and may
- * only become fewer (`__tests__/drawnWithTestingLibrary.test.ts`).
+ * A test that must see the components themselves (what one was handed, how
+ * often it rendered) draws with `jest/tree.tsx`.
  */
 import type { ReactElement, ReactNode } from 'react';
 import { act, render, screen } from '@testing-library/react-native';

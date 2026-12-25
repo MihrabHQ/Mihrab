@@ -10,7 +10,7 @@
  * whenever anything is being typed into, and these tests hold that.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { NativeModules } from 'react-native';
 
 const calls: boolean[] = [];

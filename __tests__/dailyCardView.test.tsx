@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { I18nManager, StyleSheet, Text, View } from 'react-native';
-import { act, create, type ReactTestInstance } from 'react-test-renderer';
+import { act, create, type ReactTestInstance } from '../jest/tree';
 
 import { CardView, type CardContent } from '../src/daily/card/CardView';
 import { GENERATED_BACKGROUNDS } from '../src/daily/generated';

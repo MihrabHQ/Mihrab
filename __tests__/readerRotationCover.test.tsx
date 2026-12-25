@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import * as React from 'react';
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Animated, NativeModules } from 'react-native';
 import { SETTLING_MAX_MS, useRotationFade } from '../src/quran/rotationFade';
 import { VEIL_OUT_MS, VEIL_SETTLE_MS } from '../src/quran/fullscreenVeil';

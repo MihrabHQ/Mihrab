@@ -53,7 +53,7 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 import * as React from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { act } from 'react';
 import { PracticeStatsRow } from '../src/screens/log/PracticeStatsRow';
 import type { PracticeStats } from '../src/practice/practiceStats';

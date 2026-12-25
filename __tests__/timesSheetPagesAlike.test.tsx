@@ -9,7 +9,7 @@
  * keeps the bells' room, empty, where today has them, and no dots there.
  */
 import React, { act } from 'react';
-import { create, type ReactTestRenderer } from 'react-test-renderer';
+import { create, type ReactTestRenderer } from '../jest/tree';
 import { Animated, Text } from 'react-native';
 import { DAYS_AFTER_RISE_MS, TodayTimesSheet, type TimesSheetDay, type TimesSheetRow } from '../src/screens/home/TodayTimesSheet';
 import { AlertModeRoom } from '../src/screens/home/AlertModeButton';

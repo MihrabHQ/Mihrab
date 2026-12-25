@@ -13,7 +13,7 @@
 
 jest.mock('react-native-mmkv', () => require('../jest/noFastStore'));
 import { act } from 'react';
-import { create } from 'react-test-renderer';
+import { create } from '../jest/tree';
 import { Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
