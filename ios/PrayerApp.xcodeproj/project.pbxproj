@@ -18,6 +18,7 @@
 		136913C83F9D643C7F9813B7 /* NowPlayingState.mm in Sources */ = {isa = PBXBuildFile; fileRef = 01D8610D0E362697BDF5D352 /* NowPlayingState.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		182215B6DB12CF956F26A712 /* TilawahCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2271776D742EACAA08FEDCAC /* TilawahCard.swift */; };
+		1FEED5522AAACABDB15EDC52 /* AnimationDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1380E30CDDA4254780763B66 /* AnimationDriver.swift */; };
 		21C5696033EE08B870466B16 /* adhan_al_hussaini.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7BB6BBBA364576409D299287 /* adhan_al_hussaini.caf */; };
 		221B161884046E5B63F7C3DD /* MihrabKeepAwake.mm in Sources */ = {isa = PBXBuildFile; fileRef = FF612DC5FB291B9813A7FC5F /* MihrabKeepAwake.mm */; };
 		2549C74E44889C749E75E283 /* KeyCommands.mm in Sources */ = {isa = PBXBuildFile; fileRef = 163E416F57C9769B16C9F18D /* KeyCommands.mm */; };
@@ -159,6 +160,7 @@
 		F2A1000000000071 /* TasbihWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A1000000000070 /* TasbihWidget.swift */; };
 		F2A10001000000CC /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F2A10001000000AA /* Localizable.strings */; };
 		F2A10001000000DD /* Localizable.stringsdict in Resources */ = {isa = PBXBuildFile; fileRef = F2A10001000000BB /* Localizable.stringsdict */; };
+		F35C6E720E9BD5BEC607617D /* AnimationDriver.mm in Sources */ = {isa = PBXBuildFile; fileRef = B7F973993BC6E964CBE55CB2 /* AnimationDriver.mm */; };
 		FA11B0071AB0000000000001 /* Amiri-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FA11B0071AA0000000000001 /* Amiri-Regular.ttf */; };
 		FA11B0071AB0000000000002 /* AmiriQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FA11B0071AA0000000000002 /* AmiriQuran.ttf */; };
 		FA11B0071AB0000000000003 /* SurahNames.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FA11B0071AA0000000000003 /* SurahNames.ttf */; };
@@ -207,6 +209,7 @@
 		0AE7C8075017FD04A3E8F05C /* SecureRandom.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SecureRandom.swift; path = PrayerApp/SecureRandom.swift; sourceTree = "<group>"; };
 		0FF43166B10774D1533521FC /* MushafLine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MushafLine.swift; path = PrayerApp/MushafLine.swift; sourceTree = "<group>"; };
 		126728A3944653EBA1F77ED7 /* AlertPlan.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = AlertPlan.mm; path = PrayerApp/AlertPlan.mm; sourceTree = "<group>"; };
+		1380E30CDDA4254780763B66 /* AnimationDriver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AnimationDriver.swift; path = PrayerApp/AnimationDriver.swift; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* PrayerApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrayerApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = PrayerApp/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = PrayerApp/Info.plist; sourceTree = "<group>"; };
@@ -310,6 +313,7 @@
 		B1C2D3E4000CAAAA000CBEEF /* ScanQr.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = ScanQr.mm; path = PrayerApp/ScanQr.mm; sourceTree = "<group>"; };
 		B1E83AFAF9D33B8EC1391857 /* adhan_minshawi.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_minshawi.caf; path = PrayerApp/adhan_minshawi.caf; sourceTree = "<group>"; };
 		B7714F32B411231108636A8C /* adhan_bakir_bash.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_bakir_bash.caf; path = PrayerApp/adhan_bakir_bash.caf; sourceTree = "<group>"; };
+		B7F973993BC6E964CBE55CB2 /* AnimationDriver.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = AnimationDriver.mm; path = PrayerApp/AnimationDriver.mm; sourceTree = "<group>"; };
 		B8EC02874B0A8F91C2E75CCD /* adhan_abdul_hakam.caf */ = {isa = PBXFileReference; lastKnownFileType = "audio.x-caf"; name = adhan_abdul_hakam.caf; path = PrayerApp/adhan_abdul_hakam.caf; sourceTree = "<group>"; };
 		BA06E43EAA2F2E83EA0854E6 /* WordPlayer.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = WordPlayer.mm; path = PrayerApp/WordPlayer.mm; sourceTree = "<group>"; };
 		BA15B6E1F1AAF7B4F885896F /* PrayerAlarmMetadata.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PrayerAlarmMetadata.swift; sourceTree = "<group>"; };
@@ -547,6 +551,8 @@
 				95192BF97061B281ADD6AFA0 /* TilawahWidgetBridge.swift */,
 				A39715C86EF1690F4E1EE220 /* MihrabPlayer.swift */,
 				855C9EA0AA25828018309499 /* MihrabPlayer.mm */,
+				1380E30CDDA4254780763B66 /* AnimationDriver.swift */,
+				B7F973993BC6E964CBE55CB2 /* AnimationDriver.mm */,
 			);
 			name = PrayerApp;
 			sourceTree = "<group>";
@@ -1004,6 +1010,8 @@
 				E1F54E1B5C8172C7A1F3649E /* TilawahWidgetBridge.swift in Sources */,
 				E59FABAFB37183BE4ED37D71 /* MihrabPlayer.swift in Sources */,
 				6E23FCDC3073A3E82A80D101 /* MihrabPlayer.mm in Sources */,
+				1FEED5522AAACABDB15EDC52 /* AnimationDriver.swift in Sources */,
+				F35C6E720E9BD5BEC607617D /* AnimationDriver.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

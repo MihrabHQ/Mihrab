@@ -48,6 +48,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     LaunchSnapshotStore.shared.preload()
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
+    AnimationDriver.keepFormer?()
     delegate.dependencyProvider = RCTAppDependencyProvider()
     // Left is left, on every phone: React Native must not turn `left`/`right`
     // into `start`/`end` on a right-to-left device. The app mirrors itself by
