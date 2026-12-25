@@ -22,6 +22,11 @@ import UIKit
  starts at the one and ends at the other, and the queue goes on by itself.
  With the library they were timers in JavaScript (seams.ts).
 
+ AYAHS THAT FOLLOW ON IN ONE FILE HAVE NO JOIN. They are one item, played
+ through, and the place in the queue moves as each ayah's end goes by
+ (`runEnd`, `crossed`). As items of their own they were joined without a gap
+ at the reciter's speed and with a third of a second of silence at twice it.
+
  Everything runs on the main queue: AVPlayer's observers and the lock screen
  want it, and there is then no order of events to reason about.
  */
@@ -78,6 +83,8 @@ final class MihrabPlayer: RCTEventEmitter {
   private var observers: [NSObjectProtocol] = []
   private var watches: [NSKeyValueObservation] = []
   private var clock: Any?
+  /// Where the ayahs of the current item end, as it plays through them.
+  private var ends: (times: [Double], token: Any)?
   /// The files in hand, by address: a surah's clips share one, and what was
   /// fetched of it for one ayah is there for the next.
   private var assets: [(url: URL, asset: AVURLAsset)] = []
@@ -114,6 +121,7 @@ final class MihrabPlayer: RCTEventEmitter {
       watches = []
       if let clock { player.removeTimeObserver(clock) }
       clock = nil
+      watchEnds([])
     }
     super.invalidate()
   }
@@ -247,11 +255,62 @@ final class MihrabPlayer: RCTEventEmitter {
     return item
   }
 
-  private func following() -> Int? {
+  /// The longest silence between two ayahs of a file that is played through.
+  private static let breath = 0.6
+
+  /// The last entry the current item plays through to: each begins in the
+  /// same file where the one before it ends.
+  private func runEnd() -> Int {
+    guard repeatMode != 1, var end = entries[index].clipEnd else { return index }
+    var i = index
+    while i + 1 < entries.count, let next = entries[i + 1].clipEnd, entries[i + 1].url == entries[i].url,
+          (-0.05...Self.breath).contains(entries[i + 1].start - end), next > end {
+      end = next
+      i += 1
+    }
+    return i
+  }
+
+  private func following(_ i: Int) -> Int? {
     guard index >= 0, !entries.isEmpty else { return nil }
     if repeatMode == 1 { return index }
-    if index + 1 < entries.count { return index + 1 }
+    if i + 1 < entries.count { return i + 1 }
     return repeatMode == 2 ? 0 : nil
+  }
+
+  /// The current item goes on to the end of its last ayah. Asked again
+  /// whenever the queue changes: what follows may follow no longer.
+  private func playThrough(to last: Int) {
+    guard let current, current.serial == entries[index].serial, let end = entries[last].clipEnd else { return watchEnds([]) }
+    let at = time(end)
+    if current.forwardPlaybackEndTime != at { current.forwardPlaybackEndTime = at }
+    watchEnds(last > index ? entries[index..<last].compactMap(\.clipEnd) : [])
+  }
+
+  private func watchEnds(_ times: [Double]) {
+    if ends?.times ?? [] == times { return }
+    if let ends { player.removeTimeObserver(ends.token) }
+    ends = nil
+    guard !times.isEmpty else { return }
+    let token = player.addBoundaryTimeObserver(forTimes: times.map { NSValue(time: time($0)) }, queue: .main) { [weak self] in
+      self?.crossed()
+    }
+    ends = (times, token)
+  }
+
+  /// An ayah's end went by inside the item: the next one is the current.
+  private func crossed() {
+    guard let current, player.currentItem === current, entries.indices.contains(index), current.serial == entries[index].serial else { return }
+    let last = runEnd()
+    let at = current.currentTime().seconds
+    while index < last, let end = entries[index].clipEnd, at.isFinite, at >= end - 0.02 {
+      let from = spot(at: end)
+      index += 1
+      current.serial = entries[index].serial
+      trackChanged(from: from)
+    }
+    prepareNext()
+    showNowPlaying()
   }
 
   /// The queue goes from `i`. What was asked for — playing or not — stays so.
@@ -278,8 +337,11 @@ final class MihrabPlayer: RCTEventEmitter {
 
   /// The item after the current one, made ahead; any other waiting is dropped.
   private func prepareNext() {
+    guard entries.indices.contains(index) else { return }
+    let last = runEnd()
+    playThrough(to: last)
     let waiting = player.items().dropFirst().compactMap { $0 as? Item }
-    let want = following().map { entries[$0] }
+    let want = following(last).map { entries[$0] }
     if waiting.count == 1, waiting[0].serial == want?.serial { return }
     waiting.forEach(player.remove)
     guard let want, player.currentItem != nil, let made = item(for: want) else { return }
@@ -327,7 +389,9 @@ final class MihrabPlayer: RCTEventEmitter {
     if !more.isEmpty { return }
     // None is: it could not be loaded ahead (tried again now, when its
     // failure is the listener's to hear of), or this was the last.
-    if let next = following() {
+    // Its last ayah's end is the item's, and the observer may be behind it.
+    crossed()
+    if let next = following(index) {
       load(next)
       return
     }
@@ -554,6 +618,7 @@ final class MihrabPlayer: RCTEventEmitter {
     if ended { ended = false }
     item.seek(to: time(seconds), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
       DispatchQueue.main.async {
+        self?.crossed()
         self?.showElapsed()
         resolve(nil)
       }

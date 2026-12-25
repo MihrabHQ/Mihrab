@@ -176,6 +176,47 @@ p.play(ok, reject: no)
 waitEnd(4)
 if let first = changes().first?.at, let end = theEnd()?.at { near(end - first, 1.0, 0.4, "two seconds in one") }
 
+fresh("ayahs that follow on in one file, twice as fast: no silence between them")
+p.setRate(2, resolve: ok, reject: no)
+add((0..<5).map { i in file("\(i + 1)", surah, ["trimStart": 0.5 + Double(i), "clipEnd": 1.5 + Double(i)]) })
+p.play(ok, reject: no)
+waitEnd(6)
+expect(names() == ["1", "2", "3", "4", "5"], "went \(names())")
+expect(!states().dropFirst(states().firstIndex(of: "playing") ?? 0).contains { $0 == "loading" || $0 == "buffering" }, "stopped between: \(states())")
+let through = changes()
+if through.count == 5 {
+  for i in 2..<5 { near(through[i].at - through[i - 1].at, 0.5, 0.08, "ayah \(i)") }
+  near((through[3].body["lastPosition"] as? Double), 3.5, 0.001, "where the one before ended")
+}
+
+fresh("and the ayah after is taken out as it plays: it ends where it should")
+add([file("1", surah, ["trimStart": 0.5, "clipEnd": 1.3]), file("2", surah, ["trimStart": 1.3, "clipEnd": 2.0]), file("3", c)])
+p.play(ok, reject: no)
+spin(0.4)
+p.remove([1] as NSArray, resolve: ok, reject: no)
+waitEnd(4)
+expect(names() == ["1", "3"], "went \(names())")
+
+fresh("one ayah again and again of a file that goes on")
+p.setRepeatMode(1, resolve: ok, reject: no)
+add([file("1", surah, ["trimStart": 1.0, "clipEnd": 1.5]), file("2", surah, ["trimStart": 1.5, "clipEnd": 2.0])])
+p.play(ok, reject: no)
+spin(1.4)
+expect(names() == ["1"], "no other: \(names())")
+p.setRepeatMode(0, resolve: ok, reject: no)
+waitEnd(3)
+expect(names() == ["1", "2"], "and on when it is let: \(names())")
+
+fresh("a place further on in the file is the ayah there")
+add((0..<4).map { i in file("\(i + 1)", surah, ["trimStart": Double(i), "clipEnd": 1.0 + Double(i)]) })
+p.play(ok, reject: no)
+spin(0.3)
+p.seekTo(2.5, resolve: ok, reject: no)
+spin(0.3)
+expect(index() == 2, "at \(index())")
+waitEnd(3)
+expect(names() == ["1", "2", "3", "4"], "went \(names())")
+
 fresh("a call: paused, and on again after it; not where the listener paused it himself")
 add([file("1", surah)])
 p.play(ok, reject: no)
