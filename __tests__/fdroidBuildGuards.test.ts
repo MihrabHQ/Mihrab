@@ -56,7 +56,6 @@ describe('the F-Droid build is guarded', () => {
   });
 
   it('4. before a tag: the release stops on native builds that are red', () => {
-    expect(read('scripts/release.sh')).toContain('gh run list --workflow=native.yml --branch main --status completed');
     expect(read('scripts/release/preflight.ts')).toContain('() => nativeBuildsOnMain(ctx),');
   });
 });

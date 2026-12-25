@@ -1,8 +1,7 @@
 /**
- * What a gate says, printed the way the shell prints it and kept for
- * shadow mode to compare.
+ * What a gate says, printed and kept.
  *
- * The shell scripts speak in four marks, and the marks are the contract
+ * The release speaks in four marks, and the marks are the contract
  * people read at 1am, so they are kept exactly:
  *
  *   ✓  passed                       ⚠  not a pass, not a stop — past the
@@ -11,24 +10,16 @@
  *                                      not a verdict (2.13.0)
  *
  * Every line also lands in `outcomes`, with the gate's id from the
- * inventory in docs/rewrite-plan.md, which is what shadow mode compares
- * against the shell's own record of the same run.
+ * inventory in docs/rewrite-plan.md.
  */
 import type { Io } from './io.ts';
 
-export type Kind = 'ok' | 'warn' | 'fail' | 'pend' | 'stop' | 'skip';
+export type Kind = 'ok' | 'warn' | 'fail' | 'pend' | 'stop';
 
 export interface Outcome {
   id: string;
   kind: Kind;
   text: string;
-  /**
-   * For `skip` in shadow mode: the shell's own line this step is trusted
-   * from (the TS did not re-run jest or Gradle beside the shell; it
-   * accepts the shell's ✓ for it). Shadow mode matches it off rather than
-   * calling it a disagreement.
-   */
-  trusts?: string;
 }
 
 /** release.sh's `die`: the release stops here, and says why. */
@@ -100,11 +91,6 @@ export class Reporter {
     this.pending = true;
     this.add({ id, kind: 'pend', text });
     if (!this.quiet) this.io.out(`⧗ ${text}`);
-  }
-
-  /** A step shadow mode did not repeat, and whose ✓ it takes from the shell. */
-  skip(id: string, text: string, trusts?: string) {
-    this.add({ id, kind: 'skip', text, trusts });
   }
 
   /**

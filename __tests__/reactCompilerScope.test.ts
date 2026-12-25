@@ -80,7 +80,7 @@ describe('the React Compiler is on, and what it rests on', () => {
   });
 
   it('a release carries it only after a week on a phone, counted again when what is compiled changes', () => {
-    // tools/compiler-soak.js; scripts/release.sh asks it.
+    // tools/compiler-soak.js; a release asks it, and says the answer.
     const { state, fingerprint, SOAK_DAYS } = require('../tools/compiler-soak');
     const kept = require('../tools/compiler-soak.json') as { onPhoneSince: string; compiled: string };
     expect(SOAK_DAYS).toBe(7);
@@ -93,9 +93,9 @@ describe('the React Compiler is on, and what it rests on', () => {
       // no number of days makes that build this one.
       expect(state(after(365)).ok).toBe(false);
     }
-    const release = readFileSync(path.join(ROOT, 'scripts/release.sh'), 'utf-8');
-    expect(release).toContain('node tools/compiler-soak.js --check || die');
-    expect(release).toContain('node tools/compiler-differential.js >/dev/null 2>&1 || die');
+    const release = readFileSync(path.join(ROOT, 'scripts/release/preflight.ts'), 'utf-8');
+    expect(release).toContain("['tools/compiler-soak.js', '--check']");
+    expect(release).toContain("['tools/compiler-differential.js']");
   });
 
   it('compiled and as written are compared wherever the tests are run', () => {

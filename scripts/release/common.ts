@@ -3,7 +3,7 @@
  * gate runs in, and the few checks more than one script makes.
  */
 import type { ExecResult, Io } from './io.ts';
-import type { Kind, Reporter } from './report.ts';
+import type { Reporter } from './report.ts';
 
 export const REPO = 'MihrabHQ/Mihrab';
 export const TEAM = 'GAW23HT439';
@@ -32,18 +32,6 @@ export interface Ctx {
   report: Reporter;
   /** Irreversible steps say what they would do, and do nothing. */
   dryRun: boolean;
-  /**
-   * Running beside the shell, which decides. The expensive steps it has
-   * already run (jest, Gradle, the Catalyst build) are trusted from its
-   * record rather than run a second time.
-   */
-  shadow: boolean;
-  /**
-   * Shadow mode only: the verdicts the shell has already printed in this
-   * phase. A step the TS trusts rather than repeats (jest, tsc) looks here
-   * to stop where the shell stopped.
-   */
-  shellRecord?: Array<{ kind: Kind; text: string }>;
   /** What the irreversible steps would have done, in order (dry run). */
   wouldDo: string[];
 }
@@ -82,8 +70,7 @@ export async function irreversible<T>(
  * failed. The shell let a failing `git push` or `gh release create` speak
  * to the terminal before its `die`; captured here, that reason went
  * nowhere, and "tag push failed" came with no why. Indented under the
- * step, as the shell's `sed 's/^/    /'` did; quiet in shadow mode, like
- * everything else the reporter says.
+ * step, as the shell's `sed 's/^/    /'` did.
  */
 export async function shown(ctx: Ctx, pending: Promise<ExecResult>): Promise<ExecResult> {
   const r = await pending;
@@ -276,26 +263,6 @@ export async function caskAgainstApp(
   return [macos, archVerdict(archs, caskArch(cask))];
 }
 
-/**
- * The same verdicts WITHOUT UNPACKING THE APP, for shadow mode: the plist
- * and the executable are taken out of the zip on their own (`unzip -j`),
- * so no `.app` bundle ever exists on disk for LaunchServices to register.
- */
-export async function caskAgainstZip(ctx: Ctx, cask: string, zip: string): Promise<Array<['ok' | 'fail', string]>> {
-  const dir = ctx.io.fs.mkdtemp('mihrab-zipinfo-');
-  try {
-    const take = (member: string) => ctx.io.exec.run('unzip', ['-j', '-o', '-q', zip, member, '-d', dir]);
-    await take('Mihrab.app/Contents/Info.plist');
-    const exe = (
-      await ctx.io.exec.run('plutil', ['-extract', 'CFBundleExecutable', 'raw', '-o', '-', `${dir}/Info.plist`])
-    ).stdout.trim();
-    if (exe) await take(`Mihrab.app/Contents/MacOS/${exe}`);
-    return await caskAgainstApp(ctx, cask, `${dir}/Info.plist`, dir);
-  } finally {
-    ctx.io.fs.rm(dir);
-  }
-}
-
 export async function apkAbis(ctx: Ctx, apk: string): Promise<string> {
   const r = await ctx.io.exec.run('unzip', ['-Z1', apk, 'lib/*']);
   return abisFrom(r.stdout);
@@ -387,14 +354,11 @@ export async function staplerValidates(ctx: Ctx, app: string): Promise<boolean> 
 }
 
 /**
- * `git` in the repo, captured. Beside the shell with GIT_OPTIONAL_LOCKS=0:
- * `git status` otherwise refreshes the index's stat cache and writes it
- * back, and shadow mode writes nothing.
+ * `git` in the repo, captured.
  */
 export async function git(ctx: Ctx, args: string[], opts: { cwd?: string } = {}) {
   return ctx.io.exec.run('git', args, {
     cwd: opts.cwd ?? ctx.root,
-    ...(ctx.shadow ? { env: { GIT_OPTIONAL_LOCKS: '0' } } : {}),
   });
 }
 

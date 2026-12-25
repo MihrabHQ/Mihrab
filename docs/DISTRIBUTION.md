@@ -119,63 +119,23 @@ the one before it having already succeeded.
 `--dry-run` stops at exactly that line, having done all the work and none
 of the publishing.
 
-### The TypeScript release tool (the default; `RELEASE_TS=0` runs the shell)
+### What runs: `scripts/release/`
 
-`scripts/release/` is this whole cycle ported to TypeScript — `release.sh`,
-`verify-release.sh`, `build-catalyst.sh`, `build-ios-appstore.sh`,
-`xcode-cloud.py` and `appstore-metadata.py`, gate for gate — so each gate
-can be tested by running it rather than by searching its text (rewrite
-plan, Phase 3). It runs on the Mac's Node with its built-in type
-stripping (Node 22.6 or later); there is nothing to install or build.
+The whole cycle is TypeScript, run by Node itself (22.6 or later; nothing to
+install or build), so that each gate can be tested by running it. `release.sh`,
+`verify-release.sh`, `build-catalyst.sh` and `build-ios-appstore.sh` are the
+names people type: each hands its arguments over and exits with the tool's
+status (0; 1 for a stop, a failed verification, or a release commit that fails
+CI), and says so on an older Node. The shell scripts it was ported from stood
+by until 25 December 2026, without being needed again,
+and are in the history before it.
 
-**Since 2026-09-30 the TypeScript decides** (rewrite plan, 3.5). What follows
-is shadow mode, which runs only under `RELEASE_TS=0`, when the shell cuts the
-release and the TypeScript only watches; the shell is retired after two real
-releases have been cut by the TypeScript:
-
-- `release.sh` notes every ✓ and ✗ it prints and, at the end of preflight
-  (or a stop inside it), at the end of the build and after verification,
-  runs the same phase in TypeScript with every irreversible step in dry
-  run and jest, Gradle and the Catalyst build taken from the shell's own ✓
-  — or its ✗, where the shell stopped on jest or tsc.
-  `verify-release.sh` does the same for every check before its summary.
-- **It touches nothing on the machine.** It does not fetch: P4 asks
-  origin whether it answers with `git ls-remote` and reads `origin/main`
-  as the shell's own fetch left it, seconds earlier. Every git command
-  runs with `GIT_OPTIONAL_LOCKS=0`, so not even the index's stat cache is
-  written. It stamps, rebuilds and commits nothing, and it unpacks no app:
-  an unpacked `.app` is registered with LaunchServices, and the unregister
-  after it is what has blanked the release Mac's widgets before. The
-  signature, App Group and ticket of the zip (and of the published app)
-  are taken from the shell's ✓; the cask's `depends_on` is still compared,
-  off the `Info.plist` and executable taken out of the zip on their own.
-  Its HTTP requests are GETs and HEADs. What it does write: files in the
-  system temp directory (the downloaded APK and zip, the dex files, those
-  two files), removed as it goes, and its entry in `.release-shadow.log`.
-  A test holds every command each phase runs to a list of read-only ones.
-- Each run prints one line — `◦ shadow (TypeScript) preflight: agrees…`
-  or how many disagreements — and appends the detail to
-  `.release-shadow.log` (gitignored). It cannot stop or change a release:
-  its status is ignored, it has a deadline, and a Node too old to run it is
-  a line saying so. Read the log after each release; a disagreement is a
-  bug on one side or the other. The iOS and CI lines of verification are
-  asked a minute apart on the two sides, so a ⧗ on either side there is a
-  note in the log, not a disagreement; ✗ against ✓ still is one.
-- `RELEASE_SHADOW=0` turns it off. Beside verification it downloads the
-  APK and the zip a second time, which costs a minute or two.
-
-**The default.** `./scripts/release.sh X.Y.Z [--dry-run]` and
-`./scripts/verify-release.sh vX.Y.Z` hand their arguments to the
-TypeScript and exit with its status: the same flags and environment
-(`SKIP_CATALYST`, `SKIP_APP_STORE`, `IOS_LOCAL`, `NO_IOS_LOCAL`,
-`RELEASE_NOTES`), the same lines, the same `.release-attempts.log` and
-journal entry, the same exit status (0; 1 for a stop, a failed
-verification, or a release commit that fails CI). On a Node older than 22.6
-it prints a ⚠ saying so and the shell scripts run. `RELEASE_TS=0` runs the
-shell scripts instead, with the TypeScript in shadow mode beside them. The
-signing identities, the notary profile, `~/.config/mihrab/asc.json` and
-the provisioning profile are read where they always were. Its first run
-should be `./scripts/release.sh X.Y.Z --dry-run`.
+Taking them out showed that five gates written into the shell after the
+TypeScript had taken over were never asked: that `../mihrab-methods` is
+current and the app's copies match it, that compiled and as written draw the
+same, that a build with the React Compiler has been lived with (said, not
+held), and that the APK keeps what a hardened Android asks. They are asked
+now. A gate is written once, in `scripts/release/`, with a test that runs it.
 
 The parts also run on their own:
 `node --experimental-strip-types --no-warnings scripts/release/main.ts
@@ -185,8 +145,7 @@ xcode-cloud runs 3` (and `verify vX.Y.Z`, `catalyst`, `ios-appstore`,
 ### The two stores it submits to itself (since 2026-12)
 
 Play and the App Store used to be "still yours to do". The TypeScript
-release now does both (`scripts/release/stores.ts`); the shell
-(`RELEASE_TS=0`) does not.
+release now does both (`scripts/release/stores.ts`).
 
 - **Before anything is public (G1).** Once the bundle is built, Play is
   handed it and asked whether it would take it:

@@ -3,8 +3,7 @@
  * it here, while stopping costs nothing but the time already spent.
  *
  * The port of release.sh from "Preflight" to "What this ships". Every gate
- * is its own function over a `Ctx`, in the shell's order, with the
- * shell's words: shadow mode compares these lines with the shell's own.
+ * is its own function over a `Ctx`, in order.
  * Ids are the inventory's (P1–P12) in docs/rewrite-plan.md.
  *
  * THE ONE RULE the whole release is built around: everything that can fail
@@ -50,7 +49,7 @@ export const ATTEMPTS = '.release-attempts.log';
 // these is a release that changed how releasing works, and the next person
 // through deserves to know what it taught you. NOT fastlane/ — those are
 // the release NOTES, which change every time by definition, and a signal
-// that is always on is not a signal. The same list as release.sh's.
+// that is always on is not a signal.
 export const CYCLE_PATHS = [
   'scripts/release.sh',
   'scripts/verify-release.sh',
@@ -84,10 +83,7 @@ export const VERSION_RE = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 // and not shipped is, from the outside, a fix that was never made.
 export async function showUnreleased(ctx: Ctx): Promise<void> {
   const r = ctx.report;
-  // Not beside the shell: shadow mode writes nothing, remote-tracking refs
-  // included, and the shell fetched origin at P4 seconds ago. (It prints
-  // nothing there either; only the cycle files it returns are used.)
-  if (!ctx.shadow) await git(ctx, ['fetch', '--quiet', '--tags', 'origin']);
+  await git(ctx, ['fetch', '--quiet', '--tags', 'origin']);
   const last = (await git(ctx, ['describe', '--tags', '--abbrev=0', '--match', 'v*'])).stdout.trim();
   if (!last) {
     r.bold('No release tag found — everything on main is unreleased.');
@@ -144,12 +140,10 @@ export const BUILD_NOISE = ['ios/PrayerApp/PrivacyInfo.xcprivacy'];
 export async function onMainAndClean(ctx: Ctx): Promise<void> {
   const branch = (await git(ctx, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
   if (branch !== 'main') ctx.report.stop('P3', 'not on main');
-  if (!ctx.shadow) {
-    const noisy = (await git(ctx, ['diff', '--name-only', 'HEAD', '--', ...BUILD_NOISE])).stdout.split('\n').filter(Boolean);
-    if (noisy.length) {
-      await git(ctx, ['checkout', 'HEAD', '--', ...noisy]);
-      ctx.report.ok('P3', `put back what a build rewrites: ${noisy.join(', ')}`);
-    }
+  const noisy = (await git(ctx, ['diff', '--name-only', 'HEAD', '--', ...BUILD_NOISE])).stdout.split('\n').filter(Boolean);
+  if (noisy.length) {
+    await git(ctx, ['checkout', 'HEAD', '--', ...noisy]);
+    ctx.report.ok('P3', `put back what a build rewrites: ${noisy.join(', ')}`);
   }
   // Untracked files are the author's business; STAGED or MODIFIED tracked
   // files are not, because the release commit would sweep them up.
@@ -162,18 +156,37 @@ export async function onMainAndClean(ctx: Ctx): Promise<void> {
   ctx.report.ok('P3', 'on main, tracked files clean');
 }
 
+// ── P13 ───────────────────────────────────────────────────────────────
+// The app's methods and correction lists are copies of mihrab-methods'
+// (scripts/sync-methods.js). A release cut from a checkout of it that is
+// behind ships a revision the certification has already moved past, and
+// every phone on it says "update" until the next release — "The app's
+// sources" failing on Bulgaria's revision 2, 8 December 2026. Nothing is
+// pulled or written there.
+export async function methodsAreCurrent(ctx: Ctx): Promise<void> {
+  const tree = `${ctx.root}/../mihrab-methods`;
+  if (!ctx.io.fs.exists(`${tree}/.git`)) {
+    ctx.report.warn('P13', 'no ../mihrab-methods checkout: the methods were not checked against it');
+    return;
+  }
+  if ((await git(ctx, ['fetch', '--quiet', 'origin', 'main'], { cwd: tree })).code !== 0) {
+    ctx.report.stop('P13', "cannot reach mihrab-methods' origin to check the methods are current");
+  }
+  if ((await git(ctx, ['rev-list', 'HEAD..origin/main'], { cwd: tree })).stdout.trim()) {
+    ctx.report.stop('P13', '../mihrab-methods is behind its origin — pull it, then: node scripts/sync-methods.js (and commit what it changes)');
+  }
+  const same = await ctx.io.exec.run('node', [`${ctx.root}/scripts/sync-methods.js`, '--check'], { cwd: ctx.root });
+  if (same.code !== 0) {
+    ctx.report.stop('P13', "the app's methods or lists differ from ../mihrab-methods — run node scripts/sync-methods.js and commit");
+  }
+  ctx.report.ok('P13', "methods and correction lists match mihrab-methods' main");
+}
+
 // ── P4 ────────────────────────────────────────────────────────────────
 // The dataset bot pushes on its own schedule; 2.19.0, 2.21.0, 2.24.0 and
 // 2.27.0 each stopped here once, correctly. Fetch and pull BEFORE starting.
-//
-// Beside the shell, which has just fetched, the TS does not fetch again:
-// shadow mode writes nothing, remote-tracking refs included. It asks
-// whether origin answers with `ls-remote`, which writes nothing, and
-// reads origin/main as the shell's fetch left it.
 export async function notBehindOrigin(ctx: Ctx): Promise<void> {
-  const reached = ctx.shadow
-    ? await git(ctx, ['ls-remote', '--quiet', 'origin', 'refs/heads/main'])
-    : await shown(ctx, git(ctx, ['fetch', '--quiet', 'origin']));
+  const reached = await shown(ctx, git(ctx, ['fetch', '--quiet', 'origin']));
   if (reached.code !== 0) ctx.report.stop('P4', 'cannot reach origin');
   const behind = await git(ctx, ['rev-list', 'main..origin/main']);
   if (behind.code === 0 && behind.stdout.trim()) {
@@ -184,7 +197,7 @@ export async function notBehindOrigin(ctx: Ctx): Promise<void> {
     const ahead = (await git(ctx, ['rev-list', 'origin/main..main'])).stdout.trim();
     const dirty = (await git(ctx, ['status', '--porcelain', '--untracked-files=no'])).stdout.trim();
     const branch = (await git(ctx, ['rev-parse', '--abbrev-ref', 'HEAD'])).stdout.trim();
-    if (ctx.shadow || ahead || dirty || branch !== 'main') {
+    if (ahead || dirty || branch !== 'main') {
       ctx.report.stop('P4', 'origin/main has commits main does not — pull first');
     }
     const n = behind.stdout.trim().split('\n').length;
@@ -482,7 +495,6 @@ export async function wholeBuildOf(ctx: Ctx, sha: string): Promise<WholeBuild> {
 const startWholeBuild = (ctx: Ctx) => gh(ctx, ['workflow', 'run', 'native.yml', '--ref', 'main']);
 
 export async function nativeBuildStarted(ctx: Ctx): Promise<void> {
-  if (ctx.shadow) return;
   const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
   if ((await wholeBuildOf(ctx, sha)).state !== 'none') return;
   if (ctx.dryRun) {
@@ -500,7 +512,7 @@ export async function nativeBuildStarted(ctx: Ctx): Promise<void> {
 const NATIVE_WAIT_MINUTES = 180;
 
 export async function nativeBuildWhole(ctx: Ctx): Promise<void> {
-  if (ctx.shadow || ctx.dryRun) return;
+  if (ctx.dryRun) return;
   const sha = (await git(ctx, ['rev-parse', 'HEAD'])).stdout.trim();
   const short = sha.slice(0, 7);
   let restarted = false;
@@ -532,17 +544,6 @@ export const TSC_FAILED = "tsc failed — run 'npx tsc --noEmit'";
 
 export async function tests(ctx: Ctx): Promise<void> {
   ctx.report.step('Tests');
-  if (ctx.shadow) {
-    // Minutes of work the shell has just done: its ✓ is trusted — and so
-    // is its ✗. Where the shell stopped on jest or tsc, the TS stops too,
-    // or every gate after it would be called a disagreement.
-    const shellStopped = (text: string) => ctx.shellRecord?.some(l => l.kind === 'stop' && l.text === text);
-    if (shellStopped(JEST_FAILED)) ctx.report.stop('P11', JEST_FAILED);
-    ctx.report.skip('P11', 'jest (not re-run beside the shell)', 'jest');
-    if (shellStopped(TSC_FAILED)) ctx.report.stop('P11', TSC_FAILED);
-    ctx.report.skip('P11', 'tsc (not re-run beside the shell)', 'tsc');
-    return;
-  }
   const jest = await ctx.io.exec.run('npx', ['jest', '--silent'], {
     cwd: ctx.root,
     env: { NODE_ENV: 'test' },
@@ -552,6 +553,18 @@ export async function tests(ctx: Ctx): Promise<void> {
   const tsc = await ctx.io.exec.run('npx', ['tsc', '--noEmit'], { cwd: ctx.root });
   if (tsc.code !== 0) ctx.report.stop('P11', TSC_FAILED);
   ctx.report.ok('P11', 'tsc');
+  // The React Compiler: what it compiles draws what the code as written
+  // draws, and a build with it has been lived with. The second is said and
+  // not held: what is compiled changes with most releases, so as a stop it
+  // would wait a week for each (tools/compiler-soak.js has why it is asked).
+  const same = await ctx.io.exec.run('node', ['tools/compiler-differential.js'], { cwd: ctx.root });
+  if (same.code !== 0) ctx.report.stop('P11', "compiled and as written differ — run 'node tools/compiler-differential.js'");
+  ctx.report.ok('P11', 'compiled draws what the code as written draws');
+  const lived = await ctx.io.exec.run('node', ['tools/compiler-soak.js', '--check'], { cwd: ctx.root });
+  if (lived.code !== 0) {
+    const why = `${lived.stdout}\n${lived.stderr}`.split('\n').find(l => l.startsWith('✗')) ?? 'node tools/compiler-soak.js --check';
+    ctx.report.warn('P11', `the React Compiler: ${why.replace(/^✗ */, '')}`);
+  }
 }
 
 // ── P12 ───────────────────────────────────────────────────────────────
@@ -592,7 +605,7 @@ export async function xcodeCloudIdle(ctx: Ctx): Promise<void> {
   ctx.report.ok('P12', 'no Xcode Cloud run in flight');
   // Asked here rather than found out after the push: a paused workflow
   // builds nothing, and the release then archives and uploads on this Mac.
-  if (enabled !== undefined && !ctx.shadow) {
+  if (enabled !== undefined) {
     ctx.report.say(
       enabled
         ? '      Xcode Cloud is on: the push to main builds the App Store version'
@@ -662,6 +675,7 @@ export async function preflight(ctx: Ctx, rel: Release): Promise<string> {
   await gathered(ctx, [
     () => onMainAndClean(ctx),
     () => notBehindOrigin(ctx),
+    () => methodsAreCurrent(ctx),
     () => tagFree(ctx, rel),
     () => versionMoves(ctx, rel),
     () => playNotes(ctx, rel),

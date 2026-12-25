@@ -271,25 +271,6 @@ describe('what has gone wrong live', () => {
   });
 });
 
-describe('beside the shell', () => {
-  it('unpacks nothing, registers nothing, and still compares the cask off the plist and executable', async () => {
-    const w = published().on('unzip -j', {});
-    const ctx = w.ctx({ style: 'verify', shadow: true, dryRun: true, quiet: true });
-    await verify(ctx, TAG);
-    expect(w.ran(/^(ditto|codesign|xcrun stapler|pluginkit|lipo -archs \/tmp\/mihrab-verifyapp)/)).toEqual([]);
-    expect(w.ran(/lsregister/)).toEqual([]);
-    const v6 = ctx.report.outcomes.filter(o => o.id === 'V6').map(o => `${o.kind} ${o.text}`);
-    expect(v6).toEqual([
-      'skip published app signed by team GAW23HT439 (not re-unpacked beside the shell)',
-      'skip published app carries the App Group (not re-unpacked beside the shell)',
-      'skip published app is notarized, ticket stapled (not re-unpacked beside the shell)',
-      "skip this Mac's own Mihrab widget extension is still registered (not re-unpacked beside the shell)",
-      'ok cask requires macOS 12 (:monterey), as the app does (12.1)',
-      'ok cask requires Apple silicon, as the app (arm64) does',
-    ]);
-  });
-});
-
 describe('iOS: shipped, still going, or never (2.13.0, 2.13.1, 2.24.0)', () => {
   it('a run still going is ⧗ and the summary holds back, exit 0', async () => {
     const w = published();

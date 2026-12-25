@@ -211,7 +211,7 @@ export class World {
     for (const restore of [...this.interrupts]) restore();
   }
 
-  ctx(opts: { style?: Style; shadow?: boolean; dryRun?: boolean; quiet?: boolean } = {}): Ctx {
+  ctx(opts: { style?: Style; dryRun?: boolean; quiet?: boolean } = {}): Ctx {
     const io = this.io();
     return {
       io,
@@ -219,7 +219,6 @@ export class World {
       home: HOME,
       report: new Reporter(io, opts.style ?? 'release', opts.quiet ?? false),
       dryRun: opts.dryRun ?? false,
-      shadow: opts.shadow ?? false,
       wouldDo: [],
     };
   }

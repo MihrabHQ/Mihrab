@@ -12,21 +12,13 @@
  */
 import { readFileSync } from 'fs';
 import path from 'path';
+import { CYCLE_PATHS as paths } from '../scripts/release/preflight.ts';
 
 const ROOT = path.join(__dirname, '..');
-const script = readFileSync(path.join(ROOT, 'scripts', 'release.sh'), 'utf8');
 const journal = readFileSync(path.join(ROOT, 'docs', 'release-log.md'), 'utf8');
 const ignore = readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
 
 describe('the lesson gate', () => {
-  it('matches a whole line, not a substring anywhere in the file', () => {
-    // It matched a substring once, and the journal quotes the marker in
-    // its own header to explain itself — so the gate matched the
-    // documentation and would have refused every release for ever. A gate
-    // nobody can satisfy teaches people to delete it.
-    expect(script).toContain("grep -n '^\\*\\*Lesson:\\*\\* _(unfilled)_$'");
-    expect(script).not.toMatch(/has "\$JOURNAL_SRC" "_\(unfilled\)_"/);
-  });
 
   it('leaves an unfilled lesson only on the newest entry', () => {
     // THIS USED TO ASSERT THERE WERE NONE AT ALL, and that made every
@@ -41,7 +33,7 @@ describe('the lesson gate', () => {
     // Two individually sensible rules — "the release records what it cost"
     // and "the journal is always ready for the next release" — that cannot
     // both hold at the same commit. The real invariant is the one the gate
-    // in release.sh actually enforces: a lesson may be owed, but only for
+    // in a release actually enforces: a lesson may be owed, but only for
     // the release that just went out. An unfilled marker anywhere ELSE is a
     // lesson that was skipped and forgotten, which is the thing worth
     // failing over.
@@ -70,8 +62,6 @@ describe('the lesson gate', () => {
 });
 
 describe('what counts as changing the cycle', () => {
-  const paths = script.match(/CYCLE_PATHS="([^"]*)"/)?.[1].split(/\s+/) ?? [];
-
   it.each([
     'scripts/release.sh',
     'scripts/verify-release.sh',
@@ -92,25 +82,8 @@ describe('what counts as changing the cycle', () => {
   });
 });
 
-describe('the retrospective cannot break the release it reflects on', () => {
-  it('writes the journal before the release commit, not after the push', () => {
-    // A second push to main starts a second Xcode Cloud run, and a newer
-    // run cancels the one before it — which is how 2.13.0's iOS build was
-    // lost. So the entry rides in the release commit.
-    const journalWrite = script.indexOf('>>"$JOURNAL"');
-    const add = script.indexOf('git add "$GRADLE_FILE"');
-    const push = script.indexOf('git push -q origin main');
-    expect(journalWrite).toBeGreaterThan(-1);
-    expect(journalWrite).toBeLessThan(add);
-    expect(add).toBeLessThan(push);
-    expect(script).toContain('$JOURNAL');
-  });
-
-  it('records aborts as evidence, outside the repo', () => {
-    // Where the cycle actually stops people is the only thing worth
-    // improving it from, and nobody remembers the third failed attempt
-    // from two weeks ago.
-    expect(script).toContain('.release-attempts.log');
+describe('the aborts are evidence', () => {
+  it('kept outside the repo', () => {
     expect(ignore).toContain('.release-attempts.log');
   });
 });

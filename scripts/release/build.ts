@@ -3,12 +3,6 @@
  * nothing else. Everything here is `git checkout` away from undone (the
  * `REVERT` line). The port of release.sh from "Stamping" to the dry-run
  * exit; ids B1–B6 in the inventory.
- *
- * In shadow mode the shell has already stamped and built, so the TS does
- * not write or rebuild anything: it asks the same questions of what the
- * shell produced (the stamps, the generated files' `--check`, the APK's
- * badging and contents, the zip's signature and ticket) and trusts the
- * shell's ✓ for the builds themselves.
  */
 import type { Ctx } from './common.ts';
 import {
@@ -21,7 +15,6 @@ import {
   apkAbis,
   apkGoogleClasses,
   caskAgainstApp,
-  caskAgainstZip,
   codesignDetails,
   codesignEntitlements,
   env,
@@ -96,16 +89,14 @@ export async function stamp(ctx: Ctx, rel: Release): Promise<void> {
   ctx.report.step(`Stamping ${rel.version} (${rel.code})`);
   const gradleFile = `${ctx.root}/${GRADLE}`;
   const pbxFile = `${ctx.root}/${PBXPROJ}`;
-  if (!ctx.shadow) {
-    ctx.io.fs.writeText(gradleFile, stampGradle(ctx.io.fs.readText(gradleFile), rel));
-    ctx.io.fs.writeText(pbxFile, stampPbxproj(ctx.io.fs.readText(pbxFile), rel));
-    // BOTH HALVES. `npm run sync-version` is `sync-version.js &&
-    // build-site.js`, and the cut once ran only the first: the eleven
-    // generated locale pages kept the previous version while
-    // docs/index.html moved, and `build-site.js --check` failed after the tag.
-    if ((await node(ctx, 'sync-version.js')).code !== 0) ctx.report.stop('B1', 'sync-version failed');
-    if ((await node(ctx, 'build-site.js')).code !== 0) ctx.report.stop('B1', 'build-site failed');
-  }
+  ctx.io.fs.writeText(gradleFile, stampGradle(ctx.io.fs.readText(gradleFile), rel));
+  ctx.io.fs.writeText(pbxFile, stampPbxproj(ctx.io.fs.readText(pbxFile), rel));
+  // BOTH HALVES. `npm run sync-version` is `sync-version.js &&
+  // build-site.js`, and the cut once ran only the first: the eleven
+  // generated locale pages kept the previous version while
+  // docs/index.html moved, and `build-site.js --check` failed after the tag.
+  if ((await node(ctx, 'sync-version.js')).code !== 0) ctx.report.stop('B1', 'sync-version failed');
+  if ((await node(ctx, 'build-site.js')).code !== 0) ctx.report.stop('B1', 'build-site failed');
   if ((await node(ctx, 'build-site.js', ['--check'])).code !== 0) {
     ctx.report.stop('B1', 'the generated site is still out of date after rebuilding it');
   }
@@ -122,7 +113,7 @@ export async function stamp(ctx: Ctx, rel: Release): Promise<void> {
 // run before the stamp it would treat this release's notes as a future
 // one, and the APK would carry a changelog that stops one release short.
 export async function releaseNotesTable(ctx: Ctx, rel: Release): Promise<void> {
-  if (!ctx.shadow && (await node(ctx, 'build-release-notes.js')).code !== 0) {
+  if ((await node(ctx, 'build-release-notes.js')).code !== 0) {
     ctx.report.stop('B2', 'could not rebuild src/polish/releaseNotes.generated.ts');
   }
   if ((await node(ctx, 'build-release-notes.js', ['--check'])).code !== 0) {
@@ -144,7 +135,6 @@ export async function releaseNotesTable(ctx: Ctx, rel: Release): Promise<void> {
  * checked at all.
  */
 export async function watchApps(ctx: Ctx): Promise<void> {
-  if (ctx.shadow) return;
   const sdk = env(ctx, 'CIQ_SDK') || `${ctx.home}/garmin-sdk/sdk`;
   if (!ctx.io.fs.exists(`${sdk}/bin/monkeyc`)) {
     ctx.report.warn('B3', `no Connect IQ SDK at ${sdk}: the watch apps in the APK are whichever were built last (garmin/build.sh)`);
@@ -183,14 +173,9 @@ export async function android(ctx: Ctx): Promise<void> {
     [['assembleFdroidRelease'], 'fdroid build failed', 'fdroid APK'],
   ];
   for (const [args, failed, done] of builds) {
-    if (ctx.shadow) {
-      ctx.report.skip('B3', `${done} (not rebuilt beside the shell)`, done);
-      continue;
-    }
     if ((await gradle(args)).code !== 0) ctx.report.stop('B3', failed);
     ctx.report.ok('B3', done);
   }
-  if (ctx.shadow) return;
   // The maps that turn a crash report's stack back into files and lines are
   // overwritten by the next build: kept now, beside the repo and out of git.
   const kept = await ctx.io.exec.run('sh', [`${ctx.root}/scripts/keep-release-maps.sh`], { cwd: ctx.root });
@@ -222,6 +207,13 @@ export async function apkChecks(ctx: Ctx, rel: Release): Promise<void> {
   }
   if (google === 'unreadable') ctx.report.stop('B4', `github APK ${DEX_UNREADABLE}`);
   ctx.report.ok('B4', 'github APK carries no Google Play Services');
+  // What a hardened Android holds an app to: no code loaded at run time,
+  // nothing writable and executable, 16 KB pages, memory tagging asked for
+  // (docs/grapheneos.md). Read off the artifact like the two above: a
+  // dependency's update changes none of it in the log.
+  const hard = await ctx.io.exec.run('python3', [`${ctx.root}/scripts/check-apk-hardening.py`, apk, '--aapt2', aapt], { cwd: ctx.root });
+  if (hard.code !== 0) ctx.report.stop('B4', 'github APK breaks a hardening promise: run scripts/check-apk-hardening.py on it');
+  ctx.report.ok('B4', 'github APK loads no code at run time, is W^X, 16 KB-aligned, and asks for memory tagging');
 }
 
 // ── B5 / B6 ───────────────────────────────────────────────────────────
@@ -231,14 +223,12 @@ export async function mac(ctx: Ctx, rel: Release): Promise<string> {
     ctx.report.warn('B5', 'skipped: SKIP_CATALYST=1 — nothing built, nothing to sign, nothing to notarize');
     return '';
   }
-  if (!ctx.shadow) {
-    const [cmd, args] = tsTool(ctx, ['catalyst']);
-    const built = await ctx.io.exec.run(cmd, args, { cwd: ctx.root, logFile: CATALYST_LOG });
-    if (built.code !== 0) {
-      const log = ctx.io.fs.exists(CATALYST_LOG) ? ctx.io.fs.readText(CATALYST_LOG) : '';
-      for (const l of log.split('\n').slice(-21)) ctx.report.say(l);
-      ctx.report.stop('B5', `catalyst build failed — ${CATALYST_LOG}`);
-    }
+  const [cmd, args] = tsTool(ctx, ['catalyst']);
+  const built = await ctx.io.exec.run(cmd, args, { cwd: ctx.root, logFile: CATALYST_LOG });
+  if (built.code !== 0) {
+    const log = ctx.io.fs.exists(CATALYST_LOG) ? ctx.io.fs.readText(CATALYST_LOG) : '';
+    for (const l of log.split('\n').slice(-21)) ctx.report.say(l);
+    ctx.report.stop('B5', `catalyst build failed — ${CATALYST_LOG}`);
   }
   const zip = `${ctx.root}/ios/build/catalyst-dist/${zipName(rel.version)}`;
   if (!ctx.io.fs.isFile(zip)) ctx.report.stop('B5', `catalyst build produced no ${zip}`);
@@ -262,19 +252,6 @@ export async function inspectZip(ctx: Ctx, zip: string): Promise<void> {
       ctx.report.ok('B6', text);
     }
   };
-  if (ctx.shadow) {
-    // NOT UNPACKED BESIDE THE SHELL, which has just unpacked this zip,
-    // unregistered its copy and put the installed widget back. Doing it a
-    // second time is a second chance to blank the widgets on this Mac, and
-    // shadow mode is not to touch the machine: the signature, group and
-    // ticket are trusted from the shell's ✓, as B3's Gradle builds are.
-    // The cask is compared off the plist and executable alone.
-    for (const t of [`signed by team ${TEAM}`, 'App Group sealed in', 'notarized, ticket stapled into the bundle']) {
-      ctx.report.skip('B6', `${t} (not re-unpacked beside the shell)`, t);
-    }
-    caskVerdicts(await caskAgainstZip(ctx, cask, zip));
-    return;
-  }
   const dir = ctx.io.fs.mkdtemp('mihrab-zip-');
   const app = `${dir}/Mihrab.app`;
   try {

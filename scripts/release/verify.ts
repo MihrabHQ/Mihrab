@@ -24,14 +24,12 @@ import {
   RELEASE_CERT,
   REPO,
   SITE_URL,
-  TEAM,
   WIDGET_EXT_ID,
   apkAbis,
   apkGoogleClasses,
   apkName,
   assetUrl,
   caskAgainstApp,
-  caskAgainstZip,
   charCount,
   codesignDetails,
   codesignEntitlements,
@@ -430,23 +428,6 @@ async function publishedApp(ctx: Ctx, zip: string, cask: string): Promise<void> 
       else r.fail('V6', text);
     }
   };
-  if (ctx.shadow) {
-    // NOT UNPACKED BESIDE THE SHELL. Unpacking registers the app, and the
-    // unregister after it takes the installed widget down lazily — the
-    // shell has just done both, and shadow mode is not to do them again.
-    // Its ✓ for the signature, the group, the ticket and the widget are
-    // trusted; the cask is still compared, off the plist and executable
-    // taken out of the zip alone, which puts no bundle on disk.
-    const trusted = [
-      `published app signed by team ${TEAM}`,
-      'published app carries the App Group',
-      'published app is notarized, ticket stapled',
-      ...(ctx.io.fs.isDir(INSTALLED_EXT) ? ["this Mac's own Mihrab widget extension is still registered"] : []),
-    ];
-    for (const t of trusted) r.skip('V6', `${t} (not re-unpacked beside the shell)`, t);
-    verdicts(await caskAgainstZip(ctx, cask, zip));
-    return;
-  }
   const dir = ctx.io.fs.mkdtemp('mihrab-verifyapp-');
   const app = `${dir}/Mihrab.app`;
   const unpacked = (await ctx.io.exec.run('ditto', ['-xk', zip, dir])).code === 0 && ctx.io.fs.isDir(app);

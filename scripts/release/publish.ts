@@ -8,8 +8,7 @@
  * Every call that cannot be undone goes through `irreversible()`, which
  * under a dry run only says what it would do. The pure parts — the
  * journal entry, what the commit adds, the bumped cask, which iOS route —
- * are exported on their own, so shadow mode can hold them against what
- * the shell actually did.
+ * are exported on their own, for the tests.
  */
 import type { Ctx } from './common.ts';
 import {

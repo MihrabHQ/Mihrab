@@ -84,42 +84,7 @@ describe('the generated table', () => {
   });
 });
 
-describe('release.sh carries the table through a release', () => {
-  const script = readFileSync(
-    require.resolve('../scripts/release.sh'),
-    'utf8',
-  );
-  const stamp = script.indexOf('sed -i \'\' "s/versionCode $OLD_CODE/versionCode $CODE/"');
-  const rebuild = script.indexOf('scripts/build-release-notes.js" >/dev/null');
-  const build = script.indexOf('assemblePlayRelease bundlePlayRelease');
-
-  it('rebuilds it AFTER stamping the version and BEFORE building', () => {
-    // The generator reads build.gradle to know which release is being
-    // cut. Run before the stamp it reads the OLD code, files the new
-    // notes as a future release, and the APK ships a changelog that
-    // stops one release short of itself. This is the order that bit.
-    expect(stamp).toBeGreaterThan(0);
-    expect(rebuild).toBeGreaterThan(stamp);
-    expect(build).toBeGreaterThan(rebuild);
-  });
-
-  it('refuses to build unless the table names the version being cut', () => {
-    expect(script).toMatch(/grep -q "version: '\$VERSION',"/);
-  });
-
-  it('commits the rebuilt table into the release commit', () => {
-    // Left out of the `git add` list the APK is right and the tag wrong:
-    // F-Droid builds from the tag.
-    const add = script.slice(script.indexOf('git add "$GRADLE_FILE"'));
-    const commit = add.indexOf('git commit -q -m "Release');
-    expect(add.slice(0, commit)).toContain('src/polish/releaseNotes.generated.ts');
-  });
-
-  it('reverts it with everything else phase 2 writes', () => {
-    const revert = /^REVERT="([^"]+)"/m.exec(script)?.[1] ?? '';
-    expect(revert.split(' ')).toContain('src/polish/releaseNotes.generated.ts');
-  });
-
+describe('a release carries the table through a release', () => {
   it('commits and reverts the package version sync-version stamps', () => {
     // 2.31.0 was tagged with package.json still at 2.30.0.
     const { RELEASE_COMMIT_PATHS } = require('../scripts/release/publish');
@@ -127,14 +92,10 @@ describe('release.sh carries the table through a release', () => {
     // And the desktop's: left out, the tag's Windows and Linux build ships
     // the previous version, and the Microsoft Store refuses a package no
     // newer than the last.
-    for (const f of ['package.json', 'package-lock.json', 'desktop/package.json', 'desktop/package-lock.json']) {
+    for (const f of ['src/polish/releaseNotes.generated.ts', 'package.json', 'package-lock.json', 'desktop/package.json', 'desktop/package-lock.json']) {
       expect(RELEASE_COMMIT_PATHS).toContain(f);
       expect(REVERT.split(' ')).toContain(f);
-      expect(/^REVERT="([^"]+)"/m.exec(script)?.[1].split(' ')).toContain(f);
     }
-    const add = script.slice(script.indexOf('git add "$GRADLE_FILE"'));
-    expect(add.slice(0, add.indexOf('git commit -q -m "Release'))).toContain('"$ROOT/package.json" "$ROOT/package-lock.json"');
-    expect(add.slice(0, add.indexOf('git commit -q -m "Release'))).toContain('"$ROOT/desktop/package.json" "$ROOT/desktop/package-lock.json"');
   });
 });
 

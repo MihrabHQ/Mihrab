@@ -108,8 +108,6 @@ describe('the Mac Catalyst deployment target', () => {
  * next release would refuse to start on a tree with tracked changes.
  */
 describe('React on the Mac', () => {
-  const catalystScript = readFileSync(join(ROOT, 'scripts', 'build-catalyst.sh'), 'utf8');
-
   it('is built from source under MIHRAB_CATALYST, and only there', () => {
     const block = podfile.match(
       /if ENV\['MIHRAB_CATALYST'\] == '1'\n([\s\S]*?)\nend/,
@@ -123,16 +121,5 @@ describe('React on the Mac', () => {
     // Nowhere unconditionally.
     const outside = podfile.replace(block ?? '', '');
     expect(outside).not.toMatch(/RCT_USE_PREBUILT_RNCORE'\] = '0'/);
-  });
-
-  it('leaves Podfile.lock as it found it', () => {
-    // The EXIT trap puts it back (and, since it also hands the machine
-    // back, lives in a function), set before the install rewrites it.
-    const onExit = catalystScript.match(/\non_exit\(\) \{\n([\s\S]*?)\n\}/)?.[1] ?? '';
-    expect(onExit).toContain('cp "$LOCK_KEPT" "$LOCK"');
-    const trap = catalystScript.indexOf('\ntrap on_exit EXIT\n');
-    const install = catalystScript.indexOf('MIHRAB_CATALYST=1 pod install');
-    expect(trap).toBeGreaterThan(0);
-    expect(trap).toBeLessThan(install);
   });
 });

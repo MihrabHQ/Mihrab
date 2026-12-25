@@ -346,9 +346,7 @@ describe('what the APK promises a hardened Android', () => {
   });
 
   it('is run on the GitHub APK at every release', () => {
-    expect(repo('scripts', 'release.sh')).toMatch(
-      /python3 "\$ROOT\/scripts\/check-apk-hardening\.py" "\$APK" --aapt2 "\$AAPT" >\/dev\/null \\\n\s+\|\| die "github APK breaks a hardening promise/,
-    );
+    expect(repo('scripts', 'release', 'build.ts')).toContain('scripts/check-apk-hardening.py`, apk');
   });
 });
 

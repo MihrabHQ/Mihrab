@@ -64,15 +64,6 @@ describe('B1 stamping', () => {
     expect(lines(ctx)).toEqual(['ok B1 build.gradle, pbxproj, site and F-Droid recipe all say 2.28.0 (283)']);
   });
 
-  it('beside the shell writes nothing, and still checks what the shell wrote', async () => {
-    const w = new World()
-      .file(`${ROOT}/android/app/build.gradle`, stampGradle(GRADLE, rel))
-      .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, stampPbxproj(PBX, rel))
-      .on('node', {});
-    await stamp(w.ctx({ shadow: true }), rel);
-    expect(w.calls.map(c => c.args.join(' '))).toEqual([`${ROOT}/scripts/build-site.js --check`]);
-  });
-
   it('stops when the site is still stale after rebuilding', async () => {
     const w = new World()
       .file(`${ROOT}/android/app/build.gradle`, GRADLE)
@@ -101,7 +92,8 @@ describe('B4 the APK is asked what it is', () => {
     })
       .on('unzip -Z1', { stdout: 'lib/arm64-v8a/x.so\nlib/armeabi-v7a/x.so\n' })
       .on(/^unzip -Z1 \S+ classes\*\.dex$/, { stdout: 'classes.dex\nclasses2.dex\n' })
-      .on('unzip -q -o', c => dex(c.args[c.args.length - 1], 'Lcom/prayer_times/MainActivity;'));
+      .on('unzip -q -o', c => dex(c.args[c.args.length - 1], 'Lcom/prayer_times/MainActivity;'))
+      .on('python3', {});
     const dex = (dir: string, body: string) => {
       w.file(`${dir}/classes.dex`, 'Landroidx/core/app/Notification;');
       w.file(`${dir}/classes2.dex`, body);
@@ -120,7 +112,13 @@ describe('B4 the APK is asked what it is', () => {
       'ok B4 APK badging confirms 2.28.0 (283)',
       'ok B4 github APK is ARM only',
       'ok B4 github APK carries no Google Play Services',
+      'ok B4 github APK loads no code at run time, is W^X, 16 KB-aligned, and asks for memory tagging',
     ]);
+  });
+
+  it('stops on an APK a hardened Android would hold to account', async () => {
+    const w = apkWorld().on('python3', { code: 1 });
+    expect(await stopOf(() => apkChecks(w.ctx(), rel))).toMatch(/breaks a hardening promise/);
   });
 
   it('stops on Google classes in any dex, the second included', async () => {
@@ -202,22 +200,6 @@ describe('B6 the zip about to be published (2.11.0)', () => {
     expect(await stopOf(() => inspectZip(w.ctx(), '/z.zip'))).toBe(
       'the app runs on Intel (x86_64 arm64) but the cask says depends_on arch: :arm64 — drop it',
     );
-  });
-
-  it('beside the shell it unpacks nothing and registers nothing: the plist and executable alone, then the cask', async () => {
-    const w = zipWorld('TeamIdentifier=GAW23HT439', 'group.com.prayerapp').on('unzip -j', {});
-    const ctx = w.ctx({ shadow: true, quiet: true });
-    await inspectZip(ctx, '/z.zip');
-    expect(w.ran('ditto')).toEqual([]);
-    expect(w.ran(/lsregister|pluginkit|codesign|stapler/)).toEqual([]);
-    expect(w.ran('unzip -j').map(c => c.args[4])).toEqual(['Mihrab.app/Contents/Info.plist', 'Mihrab.app/Contents/MacOS/PrayerApp']);
-    expect(lines(ctx)).toEqual([
-      'skip B6 signed by team GAW23HT439 (not re-unpacked beside the shell)',
-      'skip B6 App Group sealed in (not re-unpacked beside the shell)',
-      'skip B6 notarized, ticket stapled into the bundle (not re-unpacked beside the shell)',
-      'ok B6 cask requires macOS 12 (:monterey), as the app does (12.1)',
-      'ok B6 cask requires Apple silicon, as the app (arm64) does',
-    ]);
   });
 
   it('stops an ad-hoc app, and still unregisters the temp copy (the shell left it behind)', async () => {
@@ -482,15 +464,6 @@ describe('a command that decides a stop says why it failed', () => {
       .on(/build-site\.js$/, { code: 1, stderr: 'TypeError: cannot read the locale table\n' });
     expect(await stopOf(() => stamp(w.ctx(), rel))).toBe('build-site failed');
     expect(w.err).toEqual(['    TypeError: cannot read the locale table', '\n  ✗ build-site failed\n']);
-  });
-
-  it('is quiet in shadow mode', async () => {
-    const w = new World()
-      .file(`${ROOT}/android/app/build.gradle`, stampGradle(GRADLE, rel))
-      .file(`${ROOT}/ios/PrayerApp.xcodeproj/project.pbxproj`, stampPbxproj(PBX, rel))
-      .on('node', { code: 1, stderr: 'stale\n' });
-    await stopOf(() => stamp(w.ctx({ shadow: true, quiet: true }), rel));
-    expect(w.err).toEqual([]);
   });
 });
 

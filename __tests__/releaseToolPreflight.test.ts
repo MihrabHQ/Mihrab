@@ -5,13 +5,11 @@
  * that should stop it, and the answer that should not, and says what the
  * shell said.
  */
-import { readFileSync } from 'fs';
-import path from 'path';
 import {
-  CYCLE_PATHS,
   caskGate,
   catalystToolchain,
   ciOnMain,
+  methodsAreCurrent,
   nativeBuildsOnMain,
   nativeBuildStarted,
   nativeBuildWhole,
@@ -58,12 +56,6 @@ describe('the release being cut', () => {
     const w = world();
     w.file(`${ROOT}/android/play-internal-codes.txt`, '279 2026-11-01 abc1234\n');
     expect(readRelease(w.ctx(), '2.28.0')).toEqual(rel);
-  });
-
-  it('release.sh reads the same file the same way', () => {
-    const sh = jest.requireActual<typeof import('node:fs')>('node:fs').readFileSync(`${__dirname}/../scripts/release.sh`, 'utf8');
-    expect(sh).toContain(`grep -Eo '^[0-9]+' "$ROOT/android/play-internal-codes.txt"`);
-    expect(sh).toContain('--old-code "$OLD_CODE" --code "$CODE"');
   });
 });
 
@@ -513,23 +505,25 @@ describe('P10 the native builds on main are not red: F-Droid builds what is tagg
       `the native builds on main (F-Droid, iOS, Mac) last concluded '${c}' on "Library: a PDF" — F-Droid builds what is tagged; fix it first: https://x/2`,
     );
   });
-
-  it('is the same gate in the shell', () => {
-    const fs = require('fs') as typeof import('fs');
-    const path = require('path') as typeof import('path');
-    const sh = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'release.sh'), 'utf8');
-    expect(sh).toContain('gh run list --workflow=native.yml --branch main --status completed --limit 6');
-    expect(sh).toContain('ok "the native builds on main are ${NB_CONCLUSION:-not reporting (no completed runs)}"');
-  });
 });
 
 describe('P11 tests', () => {
-  it('runs jest with NODE_ENV=test, then tsc', async () => {
-    const w = world().on('npx jest', {}).on('npx tsc', {});
+  it('runs jest with NODE_ENV=test, then tsc, then what the compiler draws', async () => {
+    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler', {});
     const ctx = w.ctx();
     await tests(ctx);
     expect(w.ran('npx jest')[0].opts.env).toEqual({ NODE_ENV: 'test' });
-    expect(lines(ctx)).toEqual(['ok P11 jest', 'ok P11 tsc']);
+    expect(lines(ctx)).toEqual(['ok P11 jest', 'ok P11 tsc', 'ok P11 compiled draws what the code as written draws']);
+  });
+
+  it('stops where compiled and as written differ; a compiler not yet lived with is said, not held', async () => {
+    const differs = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.js', { code: 1 });
+    expect(await stopOf(() => tests(differs.ctx()))).toBe("compiled and as written differ — run 'node tools/compiler-differential.js'");
+    const w = world().on('npx jest', {}).on('npx tsc', {}).on('node tools/compiler-differential.js', {})
+      .on('node tools/compiler-soak.js --check', { code: 1, stderr: '✗ what is compiled has changed since 2026-11-25\n' });
+    const ctx = w.ctx();
+    await tests(ctx);
+    expect(lines(ctx).at(-1)).toBe('warn P11 the React Compiler: what is compiled has changed since 2026-11-25');
   });
 
   it('stops on jest before running tsc', async () => {
@@ -537,16 +531,27 @@ describe('P11 tests', () => {
     expect(await stopOf(() => tests(w.ctx()))).toBe("jest failed — run 'NODE_ENV=test npx jest'");
     expect(w.ran('npx tsc')).toHaveLength(0);
   });
+});
 
-  it('beside the shell, trusts its ✓ rather than running jest twice', async () => {
-    const w = world();
-    const ctx = w.ctx({ shadow: true });
-    await tests(ctx);
-    expect(w.calls).toEqual([]);
-    expect(ctx.report.outcomes.map(o => [o.kind, o.trusts])).toEqual([
-      ['skip', 'jest'],
-      ['skip', 'tsc'],
-    ]);
+describe("P13 the methods are mihrab-methods' of today", () => {
+  const beside = () => world().file(`${ROOT}/../mihrab-methods/.git`, '');
+  it('passes on a checkout that is current and copies that match', async () => {
+    const ctx = beside().on('git fetch', {}).on('git rev-list', { stdout: '' }).on('node', {}).ctx();
+    await methodsAreCurrent(ctx);
+    expect(lines(ctx)).toEqual(["ok P13 methods and correction lists match mihrab-methods' main"]);
+  });
+  it('stops on a checkout that is behind (Bulgaria r2, 8 December 2026)', async () => {
+    const w = beside().on('git fetch', {}).on('git rev-list', { stdout: 'abc\n' });
+    expect(await stopOf(() => methodsAreCurrent(w.ctx()))).toMatch(/^\.\.\/mihrab-methods is behind its origin/);
+  });
+  it('stops on copies that differ', async () => {
+    const w = beside().on('git fetch', {}).on('git rev-list', { stdout: '' }).on('node', { code: 1 });
+    expect(await stopOf(() => methodsAreCurrent(w.ctx()))).toMatch(/differ from \.\.\/mihrab-methods/);
+  });
+  it('says so where there is no checkout, and goes on', async () => {
+    const ctx = world().ctx();
+    await methodsAreCurrent(ctx);
+    expect(lines(ctx)[0]).toMatch(/^warn P13 no \.\.\/mihrab-methods checkout/);
   });
 });
 
@@ -632,13 +637,6 @@ describe('which files count as the release cycle', () => {
     const args = w.ran('git diff')[0].args;
     expect(args).toContain('docs/DISTRIBUTION.md');
     expect(args).not.toContain('fastlane');
-  });
-});
-
-describe('the two sides agree on what the cycle is', () => {
-  it('the TypeScript’s cycle paths are release.sh’s', () => {
-    const sh = readFileSync(path.join(__dirname, '..', 'scripts', 'release.sh'), 'utf8');
-    expect(/^CYCLE_PATHS="([^"]*)"/m.exec(sh)?.[1].split(' ')).toEqual(CYCLE_PATHS);
   });
 });
 
