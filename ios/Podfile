@@ -87,6 +87,16 @@ target 'PrayerApp' do
       # ccache: USE_CCACHE=1 turns it on (native.yml does); no release uses it.
     )
 
+    # The pods only. The helper puts ccache on our own project too, whose
+    # targets do not all know where React Native is: the widget extension then
+    # looks for its compiler at /node_modules/… and the build stops there.
+    installer.aggregate_targets.map(&:user_project).uniq(&:path).each do |project|
+      project.build_configurations.each do |config|
+        %w[CC LD CXX LDPLUSPLUS CCACHE_BINARY].each { |k| config.build_settings.delete(k) }
+      end
+      project.save
+    end
+
     if mihrab_catalyst
       # Every third-party pod must also opt into Catalyst — the RN helper
       # above only covers the React pods.
