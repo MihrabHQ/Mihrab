@@ -231,7 +231,11 @@ class OwnAlertsTest {
     assertEquals("no page of the app's", 1, button.savedIntents.size)
     press(button.savedIntents.single())
     assertNull(AlertTaps.openedBy(null))
-    if (n.getBundle("android")!!.getBoolean("autoCancel")) assertNull("taken down", up(n))
+    if (!n.getBundle("android")!!.getBoolean("autoCancel")) return
+    // Off the main thread (AlertTaps.heard), so soon, not at once.
+    val until = System.currentTimeMillis() + 5_000
+    while (up(n) != null && System.currentTimeMillis() < until) Thread.sleep(10)
+    assertNull("taken down", up(n))
   }
 
   @Test fun everyButtonHasATapOfItsOwn() {
