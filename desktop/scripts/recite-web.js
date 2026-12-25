@@ -20,7 +20,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
-const webpack = require('webpack');
+const { rspack } = require('@rspack/core');
 const { chromium } = require('playwright-core');
 
 const args = process.argv.slice(2);
@@ -38,7 +38,7 @@ const DESKTOP = path.resolve(__dirname, '..');
 const SURAHS = path.join(DESKTOP, '..', 'assets', 'quran', 'surahs');
 
 function build(outDir) {
-  const config = require(path.join(DESKTOP, 'webpack.config.js'))({ web: true }, { mode: 'production' });
+  const config = require(path.join(DESKTOP, 'rspack.config.js'))({ web: true }, { mode: 'production' });
   config.entry = path.join(__dirname, 'recite-web', 'page.js');
   config.output = { ...config.output, path: outDir, publicPath: '/' };
   // The page's own HTML (and its CSP), not the 404 copy.
@@ -50,7 +50,7 @@ function build(outDir) {
     return true;
   });
   return new Promise((resolve, reject) =>
-    webpack(config, (err, stats) => {
+    rspack(config, (err, stats) => {
       if (err) return reject(err);
       if (stats.hasErrors()) return reject(new Error(stats.toString({ all: false, errors: true })));
       resolve();

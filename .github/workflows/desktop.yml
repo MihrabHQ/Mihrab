@@ -70,7 +70,7 @@ jobs:
       - run: node scripts/ci/desktop-types.mts
         working-directory: .
       - working-directory: desktop
-        run: npx webpack --mode production --env web
+        run: npx rspack build --mode production --env web
       - run: node scripts/ci/budgets.js web
       - working-directory: desktop
         run: npx playwright-core install --with-deps chromium firefox webkit

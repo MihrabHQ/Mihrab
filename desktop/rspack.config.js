@@ -10,14 +10,18 @@
  *   web/native/  desktop implementations of the app's own NativeModules,
  *                installed onto react-native-web's NativeModules at boot
  *
- * Desktop-only dependencies (electron, webpack, react-native-web, react-dom)
+ * Rspack, which reads webpack's own configuration and loaders and builds the
+ * same page in a fraction of the time.
+ *
+ * Desktop-only dependencies (electron, rspack, react-native-web, react-dom)
  * live in desktop/node_modules so the React Native project, and F-Droid's
  * `npm ci` of it, never download an Electron binary.
  */
 const fs = require('fs');
 const path = require('path');
-const webpack = require('webpack');
+const { rspack } = require('@rspack/core');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const TerserPlugin = require('terser-webpack-plugin');
 const { LazyDataIndex } = require('./lazy-data-loader');
 const ServiceWorkerPlugin = require('./sw-plugin');
 
@@ -99,6 +103,10 @@ module.exports = (env = {}, argv) => {
         'react-native-worklets$': shim('absent.js'),
       },
     },
+    // Terser, and not Rspack's own minifier: 2.3.7's moves a variable into a
+    // `for (` where it holds an arrow function with a bare `in`, which Safari
+    // refuses to read. Chromium does not mind.
+    optimization: { minimizer: [new TerserPlugin()] },
     module: {
       // A name the app imports and a stand-in does not have stops the build.
       // It was a warning, and "Use my location" called a function that was
@@ -106,7 +114,7 @@ module.exports = (env = {}, argv) => {
       parser: { javascript: { exportsPresence: 'error' } },
       rules: [
         // Packages marked "type": "module" import './x' without an
-        // extension, as Metro allows; webpack would insist on './x.js'.
+        // extension, as Metro allows; the bundler would insist on './x.js'.
         { test: /\.m?js$/, resolve: { fullySpecified: false } },
         // The screens the navigators name are pieces of their own.
         {
@@ -143,7 +151,7 @@ module.exports = (env = {}, argv) => {
               babelrc: false,
               configFile: false,
               cacheDirectory: true,
-              // Leave import/export to webpack: the RN preset would turn them
+              // Leave import/export to the bundler: the RN preset would turn them
               // into CommonJS, and a module that is then both is neither.
               sourceType: 'unambiguous',
               presets: [
@@ -168,7 +176,7 @@ module.exports = (env = {}, argv) => {
       // React Navigation's back button is Android-only (a web build uses
       // browser history instead). Here back is BackHandler — Esc, Alt+←,
       // the mouse's back button — so take the native hook.
-      new webpack.NormalModuleReplacementPlugin(/\/useBackButton(\.js)?$/, resource => {
+      new rspack.NormalModuleReplacementPlugin(/\/useBackButton(\.js)?$/, resource => {
         if (resource.context.includes(path.join('@react-navigation', 'native'))) {
           resource.request = resource.request.replace(/useBackButton(\.js)?$/, 'useBackButton.native.js');
         }
@@ -177,16 +185,16 @@ module.exports = (env = {}, argv) => {
       // behind a platform check that is false here (see each shim).
       // start/end over left/right, as in React Native — see the shim. Every
       // import of react-native-web's preprocess but the shim's own.
-      new webpack.NormalModuleReplacementPlugin(/[\\/]StyleSheet[\\/]preprocess(\.js)?$|^\.\/preprocess$/, resource => {
+      new rspack.NormalModuleReplacementPlugin(/[\\/]StyleSheet[\\/]preprocess(\.js)?$|^\.\/preprocess$/, resource => {
         const from = resource.contextInfo && resource.contextInfo.issuer;
         if (!from || from === shim('rnw-preprocess.js')) return;
         if (!/react-native-web[\\/]dist[\\/]exports[\\/]StyleSheet/.test(resource.context || '') && !/StyleSheet[\\/]preprocess/.test(resource.request)) return;
         resource.request = shim('rnw-preprocess.js');
       }),
-      new webpack.NormalModuleReplacementPlugin(/^react-native\/(Libraries\/|unstable-internals-do-not-use$|src\/unstable-internals)/, shim('rn-internal.js')),
+      new rspack.NormalModuleReplacementPlugin(/^react-native\/(Libraries\/|unstable-internals-do-not-use$|src\/unstable-internals)/, shim('rn-internal.js')),
       // A modal shown later is drawn over one shown earlier, as on a phone —
       // see the shim.
-      new webpack.NormalModuleReplacementPlugin(/^\.\/ModalPortal$/, resource => {
+      new rspack.NormalModuleReplacementPlugin(/^\.\/ModalPortal$/, resource => {
         if (/react-native-web[\\/]dist[\\/]exports[\\/]Modal/.test(resource.context || '')) {
           resource.request = shim('modal-portal.js');
         }
@@ -194,21 +202,21 @@ module.exports = (env = {}, argv) => {
       // The web app's switches: download manager off, one reciter, its path.
       ...(webApp
         ? [
-            new webpack.NormalModuleReplacementPlugin(/[\\/]config[\\/]webApp(\.ts)?$/, path.join(__dirname, 'web', 'webapp', 'webApp.js')),
+            new rspack.NormalModuleReplacementPlugin(/[\\/]config[\\/]webApp(\.ts)?$/, path.join(__dirname, 'web', 'webapp', 'webApp.js')),
           ]
         : []),
-      new webpack.NormalModuleReplacementPlugin(/\/MushafLineNativeComponent(\.ts)?$/, shim('mushaf-line.js')),
+      new rspack.NormalModuleReplacementPlugin(/\/MushafLineNativeComponent(\.ts)?$/, shim('mushaf-line.js')),
       // The app's own secure store is native; here it is the OS keyring.
-      new webpack.NormalModuleReplacementPlugin(/\/native\/SecureStore(\.ts)?$/, shim('encrypted-storage.js')),
+      new rspack.NormalModuleReplacementPlugin(/\/native\/SecureStore(\.ts)?$/, shim('encrypted-storage.js')),
       // …and the app's own geolocation module is the browser's.
-      new webpack.NormalModuleReplacementPlugin(/\/native\/Geolocation(\.ts)?$/, shim('geolocation.js')),
+      new rspack.NormalModuleReplacementPlugin(/\/native\/Geolocation(\.ts)?$/, shim('geolocation.js')),
       // Notifications: the app's door to them (src/native/Alerts.ts) is the
       // browser's Notification API here, not the phones' engine.
-      new webpack.NormalModuleReplacementPlugin(/\/native\/Alerts(\.ts)?$/, shim('notifee.js')),
+      new rspack.NormalModuleReplacementPlugin(/\/native\/Alerts(\.ts)?$/, shim('notifee.js')),
       // Listening (Recite): the phones' native module is the browser's
       // microphone and ONNX Runtime's WebAssembly build here — see the shim.
-      new webpack.NormalModuleReplacementPlugin(/\/native\/mihrabRecite(\.ts)?$/, shim('recite.js')),
-      new webpack.DefinePlugin({
+      new rspack.NormalModuleReplacementPlugin(/\/native\/mihrabRecite(\.ts)?$/, shim('recite.js')),
+      new rspack.DefinePlugin({
         __DEV__: JSON.stringify(dev),
         'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),
         'process.env.MIHRAB_DESKTOP': JSON.stringify('1'),

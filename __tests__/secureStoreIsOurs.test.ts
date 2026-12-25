@@ -137,6 +137,6 @@ describe('JavaScript', () => {
   });
 
   it('is the OS keyring on Windows, Linux and the web', () => {
-    expect(read('desktop/webpack.config.js')).toMatch(/NormalModuleReplacementPlugin\(\/\\\/native\\\/SecureStore\(\\\.ts\)\?\$\/, shim\('encrypted-storage\.js'\)\)/);
+    expect(read('desktop/rspack.config.js')).toMatch(/NormalModuleReplacementPlugin\(\/\\\/native\\\/SecureStore\(\\\.ts\)\?\$\/, shim\('encrypted-storage\.js'\)\)/);
   });
 });

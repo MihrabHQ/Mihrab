@@ -159,7 +159,7 @@ describe('the React Compiler', () => {
   });
 
   it('and on Windows, Linux and the web, from the same list', () => {
-    expect(readFileSync(path.join(ROOT, 'desktop/webpack.config.js'), 'utf-8')).toMatch(
+    expect(readFileSync(path.join(ROOT, 'desktop/rspack.config.js'), 'utf-8')).toMatch(
       /plugins: \[require\(path\.join\(ROOT, 'babel\.reactCompiler\.js'\)\)\.reactCompiler\]/,
     );
   });

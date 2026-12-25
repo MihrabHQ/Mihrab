@@ -13,23 +13,24 @@
   "scripts": {
     "setup": "npm install --include=dev && node node_modules/electron/install.js",
     "bundle": "node scripts/bundle-assets.js",
-    "build:web": "webpack --mode production",
-    "watch:web": "webpack --mode development --watch",
+    "build:web": "rspack build --mode production",
+    "watch:web": "rspack build --watch --mode development",
     "build": "npm run bundle && npm run build:web",
     "start": "electron .",
-    "dev": "npm run bundle && webpack --mode development && electron .",
+    "dev": "npm run bundle && rspack build --mode development && electron .",
     "dist:linux": "npm run build && electron-builder --linux",
     "dist:win": "npm run build && electron-builder --win"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@rspack/cli": "^2.3.7",
+    "@rspack/core": "^2.3.7",
     "babel-loader": "^10.0.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "html-webpack-plugin": "^5.6.3",
     "playwright-core": "^1.63.0",
-    "webpack": "^5.111.1",
-    "webpack-cli": "^6.0.1"
+    "terser-webpack-plugin": "^5.6.1"
   },
   "dependencies": {
     "onnxruntime-web": "1.31.1",

@@ -3,7 +3,7 @@
  * Mihrab Web in real browsers: what a first visit costs, that the pieces
  * arrive, and that the page opens again with no network.
  *
- *   npx webpack --mode production --env web
+ *   npx rspack build --mode production --env web
  *   node scripts/web-check.js [chromium|firefox|webkit …] [--files <site>/files] [--shots <dir>]
  *
  * --files  the preloaded tree of a built site (build-web.js), for the muṣḥaf's
@@ -71,6 +71,21 @@ async function check(engine) {
     geolocation: { latitude: 59.33, longitude: 18.07 },
     ...(engine === 'chromium' ? { permissions: ['geolocation'] } : {}),
   });
+  // Every piece, those of pages not opened here too, is code this browser can read.
+  const reader = await browser.newPage();
+  for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.js'))) {
+    const wrong = await reader.evaluate(src => {
+      try {
+        // oxlint-disable-next-line no-new-func -- read, never run; the text is our own build
+        new Function(src);
+        return null;
+      } catch (e) {
+        return String(e);
+      }
+    }, fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    if (wrong) failures.push(`${f} cannot be read: ${wrong}`);
+  }
+  await reader.close();
   const page = await ctx.newPage();
   let online = true;
   // WebKit reports a fetch that found no network as an error of the page.

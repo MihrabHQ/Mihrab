@@ -4,7 +4,7 @@
  * everything the Qur'an reader would otherwise download — so the web app has
  * no download manager and nothing to wait for.
  *
- *   npx webpack --mode production --env web        # → build/web
+ *   npx rspack build --mode production --env web        # → build/web
  *   node scripts/build-web.js --profile <dir> --out <dir>
  *
  * --profile  a desktop app profile (its userData folder) that has the
@@ -249,7 +249,7 @@ async function manifest(root) {
 module.exports = { hadithPacks, hadith, manifest, recitePins, reciteModel, APP_LANGS };
 
 async function main() {
-  if (!fs.existsSync(path.join(BUILD, 'index.html'))) throw new Error('no build/web: run `npx webpack --mode production --env web` first');
+  if (!fs.existsSync(path.join(BUILD, 'index.html'))) throw new Error('no build/web: run `npx rspack build --mode production --env web` first');
   for (const [rel, min] of PRELOADED) {
     const dir = path.join(DOCS, rel);
     if (!fs.existsSync(dir) || (await count(dir)) < min) throw new Error(`the profile is missing ${rel} (want ${min} files)`);

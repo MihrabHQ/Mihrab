@@ -15,7 +15,7 @@ function startFiles(entry) {
   const files = new Set();
   const walk = group => {
     for (const f of group.getFiles()) files.add(f);
-    for (const child of group.getChildren()) {
+    for (const child of group.childrenIterable) {
       if (child.origins.some(o => START.test(o.module?.resource ?? ''))) walk(child);
     }
   };

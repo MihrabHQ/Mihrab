@@ -12,7 +12,7 @@ Windows and Linux on the next build without anyone touching `desktop/`.
 | Features, screens, copy, translations | `desktop/web/shims/` — stand-ins for native modules |
 | Prayer-time methods and data | `desktop/web/native/` — the app's NativeModules on the desktop |
 | The muṣḥaf, recitations, tafsir | `desktop/electron/` — window, tray, start at login, notifications |
-| Release notes, versions (`sync-version.js` stamps `desktop/package.json`) | `desktop/webpack.config.js`, `desktop/package.json` (packaging) |
+| Release notes, versions (`sync-version.js` stamps `desktop/package.json`) | `desktop/rspack.config.js`, `desktop/package.json` (packaging) |
 | | Bugs that happen only on Windows or Linux |
 | | `.github/workflows/desktop.yml` going red |
 
@@ -23,7 +23,7 @@ request to `main` like any other.
 
 ## The browser, Windows and Linux together
 
-Mihrab Web (mihrabhq.github.io) is the same webpack build with
+Mihrab Web (mihrabhq.github.io) is the same Rspack build with
 `--env web`: `desktop/web/webapp/` swaps a browser bridge in for Electron's
 preload, and `IS_WEB_APP` is true. Everything else is shared, so a patch for
 one of the three is a patch for all of them:
@@ -49,7 +49,7 @@ one of the three is a patch for all of them:
   `node scripts/web-check.js chromium webkit --files <site>/files` opens it in
   real browsers, weighs the first visit, and opens it again with the server
   gone; CI does the same with Firefox too.
-- Before pushing, run both: `npx webpack --mode production --env web` and
+- Before pushing, run both: `npx rspack build --mode production --env web` and
   `npm run build` + `node scripts/drive.js` against Electron.
 
 ## Types
@@ -65,7 +65,7 @@ the desktop does not have. A new file here is TypeScript.
 
 The app imports native modules — notifications, audio, storage, sensors —
 that have no web build. Each has a stand-in in `web/shims/`, aliased by name
-in `webpack.config.js`. When `main`:
+in `rspack.config.js`. When `main`:
 
 - **adds a native module**, the build fails to resolve it → add a shim;
 - **changes how it calls one**, the shim may no longer match → update it;

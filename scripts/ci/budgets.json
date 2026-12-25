@@ -211,12 +211,12 @@
   }
  },
  "web": {
-  "bytes": 1167774,
-  "why": "25 December 2026: the store kept in IndexedDB (desktop/web/store.js), which the first figure was taken without",
+  "bytes": 1111110,
+  "why": "Built with Rspack",
   "parts": {
-   "app pieces": 1114533,
-   "data/…": 37532,
-   "./…": 15709
+   "app pieces": 1059893,
+   "data/…": 37574,
+   "./…": 13643
   }
  },
  "apk": {

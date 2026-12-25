@@ -4,7 +4,7 @@
  *
  *   node scripts/ci/budgets.js bundle            the phones' JavaScript (Metro, minified)
  *   node scripts/ci/budgets.js web               a first visit to Mihrab Web, gzipped
- *                                                (after `npx webpack --mode production --env web` in desktop/)
+ *                                                (after `npx rspack build --mode production --env web` in desktop/)
  *   node scripts/ci/budgets.js apk <file.apk>    F-Droid's app, arm64
  *   … --write "<why>"                            take today's figure as the budget
  *
