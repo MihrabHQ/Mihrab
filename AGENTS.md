@@ -317,7 +317,7 @@ test, or a reader left on the old times.
 4. **The routing.** `src/settings/types.ts`,
    `src/settings/regionalProviders.ts`, `src/settings/providersCatalog.ts`,
    `src/settings/providerUi.ts` (the method list is hidden; the Hanafi Asr
-   switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`
+   switch too where the authority has one Asr), `src/prayer/prayerStorage.ts`, `src/prayer/preparedTimetables.ts`
    (two places), `src/providers/fetchPrayerTimes.ts`,
    `src/screens/home/DataStatsPanel.tsx`. And whether a method pack may
    stand in for it: `PACK_ASR` in `src/providers/methodPackUse.ts` and

@@ -106,10 +106,12 @@ describe('the days behind today', () => {
     // written to it — a cache-only reader saw nothing for them.
     const src = readFileSync(join(__dirname, '..', 'src/prayer/widgetDayWindow.ts'), 'utf8');
     expect(src).toMatch(/getDatasetPrayerDayOrNull\(\{ \.\.\.params, date \}\)/);
+    const tables = readFileSync(join(__dirname, '..', 'src/prayer/preparedTimetables.ts'), 'utf8');
+    expect(tables).toMatch(/getIslamiskaForbundetDatasetTimes/);
+    expect(tables).toMatch(/getHabousDatasetTimes/);
     const storage = readFileSync(join(__dirname, '..', 'src/prayer/prayerStorage.ts'), 'utf8');
     const fn = storage.slice(storage.indexOf('export async function getStoredPrayerTimes'), storage.indexOf('export async function getOrFetchPrayerTimes'));
-    expect(fn).toMatch(/getIslamiskaForbundetDatasetTimes/);
-    expect(fn).toMatch(/getHabousDatasetTimes/);
+    expect(fn).toMatch(/await getDatasetPrayerTimesOrNull\(params\)/);
     expect(fn).toMatch(/return getCachedPrayerTimes\(params\);/);
     expect(fn).not.toMatch(/fetchWithLocalLastResort/);
   });

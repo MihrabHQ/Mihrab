@@ -490,7 +490,7 @@ describe('wiring', () => {
   });
 
   it('reads the held year first, so a day cached from the fallback is overtaken', () => {
-    const storage = read('src/prayer/prayerStorage.ts');
+    const storage = read('src/prayer/preparedTimetables.ts');
     expect(storage).toMatch(/provider === 'namazvakti'\s*\n?\s*\);/);
     expect(storage).toMatch(/getNamazvaktiTimes\(\{ \.\.\.q, school: params\.school, offline \}\)/);
     // The cache-only reader never reaches the network.

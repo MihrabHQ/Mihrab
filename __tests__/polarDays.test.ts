@@ -71,10 +71,17 @@ describe('a day with no sunrise or sunset', () => {
 });
 
 describe('what an earlier version left behind', () => {
-  it('reads a cached "NaN:NaN" day as a miss, so it is fetched again', () => {
-    const storage = readFileSync(join(__dirname, '..', 'src', 'prayer', 'prayerStorage.ts'), 'utf8');
-    expect(storage).toMatch(/return day && isReadableDay\(day\)\s*\?/);
-    expect(storage).toContain("return !Object.values(day).some(v => typeof v === 'string' && v.includes('NaN'));");
+  it('reads a cached "NaN:NaN" day as a miss, so it is fetched again', async () => {
+    const { getCachedPrayerTimesMany, saveStoredPrayerData } = require('../src/prayer/prayerStorage') as typeof import('../src/prayer/prayerStorage');
+    const place = { provider: 'aladhan', latitude: 69.65, longitude: 18.96, calculationMethod: 3, school: 0 } as const;
+    const good = { Fajr: '05:00', Sunrise: '08:00', Dhuhr: '11:50', Asr: '13:00', Maghrib: '15:00', Isha: '17:00' };
+    await saveStoredPrayerData({
+      ...place,
+      months: { '2026-11': { '2026-11-20': good, '2026-11-21': { ...good, Sunrise: 'NaN:NaN' } } },
+    } as never);
+    const [kept, broken] = await getCachedPrayerTimesMany(place, [new Date(2026, 10, 20), new Date(2026, 10, 21)]);
+    expect(kept?.Fajr).toBe('05:00');
+    expect(broken).toBeNull();
     expect(() => validateTimingShape({ Fajr: 'NaN:NaN' } as never)).toThrow();
   });
 

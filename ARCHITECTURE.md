@@ -63,7 +63,7 @@ src/
 ├── onboarding/               The first-run walkthrough
 ├── polish/                   What's new sheet + generated release notes, haptics, rate
 ├── practice/                 Sunnah prayers (rawātib)
-├── prayer/                   prayerStorage.ts — AsyncStorage cache with write-mutex;
+├── prayer/                   prayerStorage.ts — reads a day, or fetches and keeps it, under a write-mutex; prayerCacheSlots.ts — the stored slots; preparedTimetables.ts — the tables on the phone;
 │                             daruriTimes.ts — the Mālikī second times
 ├── providers/                Prayer-time sources: aladhan, prayertimes_dev, localAdhan
 │                             (on device), Sweden's own calculation (congressMethod.ts
