@@ -14,8 +14,17 @@ Runtime 1.28.0, arm64):
 | The answers | | the same to the last bit |
 
 Measured with `bench.c` on an emulator on an M-series Mac, on the features of
-the recorded wave in `__tests__/fixtures/recite`. Not yet: a phone, the 32-bit
-build, the recorded recitations through the app itself.
+the recorded wave in `__tests__/fixtures/recite`.
+
+On a phone, a Pixel 2 (2017, Android 15), the same day:
+
+| | From Maven | With only our operations |
+|---|---|---|
+| Five seconds of recitation, 60 runs, two threads | 300 ms | 298 ms |
+| The same, on the four small cores | 696 ms | 695 ms |
+| The answers | | the same to the last bit |
+
+Not yet: the 32-bit build, the recorded recitations through the app itself.
 
 **What it would cost.** Every later model must stay inside `ops.config`, or the
 engine is built again. The build takes four minutes for each processor on ten

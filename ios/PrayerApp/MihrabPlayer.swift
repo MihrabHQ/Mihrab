@@ -292,6 +292,7 @@ final class MihrabPlayer: RCTEventEmitter {
   private func itemChanged() {
     guard let now = player.currentItem as? Item, now !== current, index >= 0 else { return }
     current = now
+    beginNow(now)
     if entries.indices.contains(index), entries[index].serial == now.serial {
       // The same ayah again (repeat the track): no change to speak of.
       prepareNext()
@@ -306,6 +307,17 @@ final class MihrabPlayer: RCTEventEmitter {
     prepareNext()
     stateChanged()
     showNowPlaying()
+  }
+
+  /// Now and then the queue goes on to the next item seconds ahead of the
+  /// item's own start: its time is below zero and runs up to it, and that
+  /// long nothing is heard (iPhone 8, iOS 16.7: twice in 73 ayahs, 9 and 5
+  /// seconds). It is put at its start instead.
+  private func beginNow(_ item: Item) {
+    let at = item.currentTime().seconds
+    guard at.isFinite, at < -0.25 else { return }
+    Self.log.notice("began \(at, format: .fixed(precision: 3)) s early: put at \(item.start, format: .fixed(precision: 3))")
+    item.seek(to: time(item.start), toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: nil)
   }
 
   private func playedToEnd(_ item: Item?) {
@@ -362,7 +374,11 @@ final class MihrabPlayer: RCTEventEmitter {
   }
 
   private func stateBody() -> [String: Any] {
-    var body: [String: Any] = ["state": state()]
+    stateBody(state())
+  }
+
+  private func stateBody(_ state: String) -> [String: Any] {
+    var body: [String: Any] = ["state": state]
     if let failure { body["error"] = ["code": failure.code, "message": failure.message] }
     return body
   }
@@ -371,7 +387,9 @@ final class MihrabPlayer: RCTEventEmitter {
     let now = state()
     guard now != said else { return }
     said = now
-    emit("playback-state", stateBody())
+    // The state that was compared, not one read again: AVPlayer changes it on
+    // a thread of its own, and one could be noted and another said.
+    emit("playback-state", stateBody(now))
     showElapsed()
   }
 
