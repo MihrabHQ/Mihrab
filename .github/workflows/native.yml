@@ -102,11 +102,20 @@ jobs:
           -PreactNativeArchitectures=arm64-v8a
           --no-daemon --stacktrace
 
+      # Robolectric fetches the Androids it imitates as the tests run (300 MB),
+      # from a Maven that turns busy runners away: kept from one run to the next.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/app/build.gradle', 'android/alerts/build.gradle') }}
+
       # The alarms, the silence, the full-screen adhan and the rest, run
       # against Android's own classes (android/*/src/test).
       - name: Android's own tests
         working-directory: android
-        run: ./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest -PreactNativeArchitectures=arm64-v8a --no-daemon
+        run: |
+          t='./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest -PreactNativeArchitectures=arm64-v8a --no-daemon'
+          $t || { grep -rqs MavenArtifactFetcher */build/test-results && sleep 60 && $t; }
 
       - name: Its weight
         run: node scripts/ci/budgets.js apk android/app/build/outputs/apk/fdroid/release/*.apk
