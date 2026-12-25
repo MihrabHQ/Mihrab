@@ -4,8 +4,7 @@
  * An iPhone keeps the 64 soonest alerts an app has waiting and drops the
  * rest without a word, and it runs nothing of the app when one is shown
  * with the app closed. So prayer alerts were written four days ahead, and a
- * phone whose app was not opened for four days stopped alerting. (Android
- * writes the next days from the alert itself: alertCoverage.ts.)
+ * phone whose app was not opened for four days stopped alerting.
  *
  * Now the app makes its alerts a month ahead, every word and sound of them,
  * and:
@@ -19,6 +18,15 @@
  *     for the app to be opened (`noticeTimeFor`). iOS decides when, and
  *     whether, it gives that moment, so it cannot be promised.
  *
+ * ANDROID holds any number and gives the app a moment at every alert, so the
+ * four days are registered as before and the days after them, to
+ * `ANDROID_ALERT_DAYS`, are left with the native side (AlertPlan.kt), which
+ * registers four more when those run low — where the whole app was started
+ * for it every second day. Not a month: with the app started now and then,
+ * the widgets' days and what else is written from storage are renewed too.
+ * And the days end where Ramadan has something to say (`daysBeforeRamadan`):
+ * its questions and notices are made three days ahead, by the app.
+ *
  * The rules here are ios/Contract/AlertPlanChoice.swift's too, and
  * contract-tests/alert-plan.json holds both to the same answers.
  */
@@ -26,6 +34,8 @@
 /** Days of alerts made on an iPhone, an iPad and a Mac; elsewhere four. */
 export const IOS_ALERT_DAYS = 30;
 export const ALERT_DAYS = 4;
+/** Days of alerts made on Android; `ALERT_DAYS` of them registered at a time. */
+export const ANDROID_ALERT_DAYS = 14;
 
 /** What iOS keeps waiting for one app. */
 export const IOS_PENDING_LIMIT = 64;

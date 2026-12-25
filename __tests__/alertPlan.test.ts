@@ -5,7 +5,7 @@
  *      (contract-tests/alert-plan.json; scripts/contract-test-native.sh).
  *   2. The scheduler on an iPhone: as many alerts registered as fit, the
  *      whole month left with the native side, the last alert set.
- *   3. Android as it was: four days, no plan.
+ *   3. Android on a build that keeps none: four days, no plan (alertPlanAndroid.test.ts has the rest).
  */
 import fs from 'fs';
 import path from 'path';
@@ -27,6 +27,7 @@ jest.mock('../src/native/PrayerAlarms', () => ({
   schedulePrayerAlarms: jest.fn(() => Promise.resolve(0)),
   clearPrayerAlarms: jest.fn(() => Promise.resolve()),
   saveAlertPlan: jest.fn(() => Promise.resolve()),
+  keepsAlertPlan: () => false,
 }));
 jest.mock('../src/native/Alerts', () => {
   const real = jest.requireActual('../src/native/notifee/validators/validateTrigger');

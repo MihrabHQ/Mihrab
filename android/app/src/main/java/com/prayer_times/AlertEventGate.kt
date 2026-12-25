@@ -34,15 +34,18 @@ import io.invertase.notifee.BackgroundEvents
  *  - The alerts are about to run out. They are written four days ahead,
  *    and each carries where that schedule ends (`coveredUntil`,
  *    src/notifications/alertCoverage.ts). With under two days left,
- *    JavaScript is started to write the next days — which nothing did
- *    before: a phone whose app was not opened for four days stopped
- *    alerting.
+ *    the next four are registered from the ones made ahead (AlertPlan.kt),
+ *    without JavaScript; when those have run out too, it is started to
+ *    make more.
  *
  * Anything this cannot read is answered "yes": an event too many is the
  * old cost, an event too few is a lost tap or a missed prayer.
  */
 object AlertEventGate : BackgroundEvents.Gate {
   private const val TAG = "MihrabAlertGate"
+
+  /** `kind` of a prayer's own alert. A Ramadan notice near its end is JavaScript's: those are not made ahead. */
+  private const val PRAYER_ALERT = "prayer_time"
 
   // app.notifee.core.event.NotificationEvent
   private const val TYPE_DISMISSED = 0
@@ -91,7 +94,10 @@ object AlertEventGate : BackgroundEvents.Gate {
       return "queues unreadable"
     }
     if (eventType == TYPE_DELIVERED && coverageRunsLow(coveredUntil(notification), now)) {
-      return "alerts end soon"
+      if (notification?.getBundle("data")?.getString("kind") != PRAYER_ALERT || !AlertPlan.hasMore(context, now)) {
+        return "alerts end soon"
+      }
+      AlertPlan.topUpLater(context, now)
     }
     return null
   }

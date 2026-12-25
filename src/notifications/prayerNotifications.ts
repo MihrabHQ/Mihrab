@@ -62,6 +62,7 @@ import { fullScreenAlarmAndroid, fullScreenAlarmData } from './fullScreenAlarm';
 import {
   clearPrayerAlarms,
   prayerAlarmAccess,
+  keepsAlertPlan,
   saveAlertPlan,
   schedulePrayerAlarms,
   type PrayerAlarm,
@@ -96,6 +97,7 @@ import {
 import { COVERED_UNTIL_KEY, coveredUntilOf } from './alertCoverage';
 import {
   ALERT_DAYS,
+  ANDROID_ALERT_DAYS,
   COVERAGE_NOTICE_ID,
   IOS_ALERT_DAYS,
   alertBudget,
@@ -103,6 +105,7 @@ import {
   noticeTimes,
   registeredUntil,
 } from './alertPlan';
+import { daysBeforeRamadanNotice } from './daysBeforeRamadanNotice';
 
 /** Sunrise + the two night times are not salāh: default sound, no adhan, no
  *  journal action. The predicate lives in types/prayer beside the list, so
@@ -714,7 +717,10 @@ async function daysAhead(
   days: number,
 ): Promise<{ week?: TimingsMap[]; windowWeek?: TimingsMap[] }> {
   const held = params.week ?? (params.tomorrow ? [params.today, params.tomorrow] : undefined);
-  const as = { week: params.week, windowWeek: params.windowWeek };
+  // Android's further days are looked through for Ramadan's below: without
+  // that look, four.
+  const most = Platform.OS === 'android' ? ALERT_DAYS : undefined;
+  const as = { week: params.week?.slice(0, most), windowWeek: params.windowWeek?.slice(0, most) };
   if (!held || held.length >= days || days <= ALERT_DAYS) return as;
   const base = startOfLocalDay(params.baseDate ?? now);
   if (base.getTime() !== startOfLocalDay(now).getTime()) return as;
@@ -727,8 +733,13 @@ async function daysAhead(
       k => stored.alertWeek[0]?.[k] === params.today[k],
     );
     if (!agree) return as;
+    // On Android the app writes the days with a Ramadan notice in them itself.
+    const end =
+      Platform.OS === 'android'
+        ? Math.max(ALERT_DAYS, daysBeforeRamadanNotice(stored.settings, stored.windowWeek.slice(0, days), base))
+        : undefined;
     return {
-      week: [...held, ...stored.alertWeek.slice(held.length)],
+      week: [...held, ...stored.alertWeek.slice(held.length)].slice(0, end),
       windowWeek: params.windowWeek
         ? [...params.windowWeek, ...stored.windowWeek.slice(params.windowWeek.length)]
         : undefined,
@@ -741,8 +752,8 @@ async function daysAhead(
 
 /** Alerts off, or not allowed: nothing is to be registered in the background either. */
 async function forgetAlertPlan(): Promise<void> {
-  if (Platform.OS !== 'ios') return;
   await saveAlertPlan(null);
+  if (Platform.OS !== 'ios') return;
   await notifee.cancelTriggerNotification(COVERAGE_NOTICE_ID).catch(() => {});
 }
 
@@ -976,9 +987,10 @@ async function syncPrayerNotificationsNow(params: {
       ? (nextAlertOverride as NonNullable<typeof nextAlertOverride>).mode
       : standingModeOf(name);
 
-  // An iPhone's alerts are made a month ahead and registered as far as it
-  // has room (alertPlan.ts); everywhere else, four days.
-  const alertDays = Platform.OS === 'ios' ? IOS_ALERT_DAYS : ALERT_DAYS;
+  // Made further ahead than they are registered, where the native side
+  // keeps the rest (alertPlan.ts); everywhere else, four days.
+  const alertDays =
+    Platform.OS === 'ios' ? IOS_ALERT_DAYS : Platform.OS === 'android' && keepsAlertPlan() ? ANDROID_ALERT_DAYS : ALERT_DAYS;
   const { week, windowWeek } = await daysAhead(params, now, alertDays);
 
   const salahEvents = buildUpcomingSalahEvents(
@@ -1167,16 +1179,22 @@ async function syncPrayerNotificationsNow(params: {
   const times = [audibleEvents, reminderEvents, daruriEvents, daruriEndEvents, iqamahEvents]
     .flat()
     .map(e => e.at.getTime());
+  const madeAhead = (week?.length ?? 0) > ALERT_DAYS;
   const until =
     Platform.OS === 'ios'
       ? registeredUntil(times, alertBudget(await otherAlertsWaiting()))
-      : Infinity;
+      : madeAhead && alertDays > ALERT_DAYS
+        ? addDays(startOfLocalDay(params.baseDate ?? now), ALERT_DAYS).getTime() - 1
+        : Infinity;
   const desiredIds = new Set<string>();
   const planned: Array<{ at: number; notification: Notification; trigger: Trigger }> = [];
   const post = async (notification: Notification, trigger: TimestampTrigger): Promise<void> => {
     if (Platform.OS === 'ios') {
       // Android's half is not the iPhone's to keep.
       const { android: _android, ...rest } = notification;
+      planned.push({ at: trigger.timestamp, notification: rest, trigger });
+    } else if (trigger.timestamp > until) {
+      const { ios: _ios, ...rest } = notification;
       planned.push({ at: trigger.timestamp, notification: rest, trigger });
     }
     if (trigger.timestamp <= until) await notifee.createTriggerNotification(notification, trigger);
@@ -1674,6 +1692,13 @@ async function syncPrayerNotificationsNow(params: {
   }
 
   if (Platform.OS === 'ios') await keepAlertPlan(planned, until, now, alertDays, reminderSound.iosSound);
+  else if (alertDays > ALERT_DAYS) {
+    await saveAlertPlan(
+      planned.length > 0
+        ? { v: 1, registeredUntil: until, alerts: planned.map(p => ({ at: p.at, ...asPosted(p.notification, p.trigger) })) }
+        : null,
+    );
+  }
 
   // ── THE LAST LOOK, FOR A PRAYER LOGGED WHILE THIS RAN — issue #69 ────
   //

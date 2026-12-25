@@ -8,6 +8,7 @@
  * the module, so callers can simply call.
  */
 import { Platform } from 'react-native';
+import NativeFullScreenAlarm from './specs/NativeFullScreenAlarm';
 import NativePrayerAlarms from './specs/NativePrayerAlarms';
 import { nativeModule } from './nativeModule';
 
@@ -45,14 +46,23 @@ type PrayerAlarmsNative = {
   requestAccess(): Promise<AlarmAccess>;
   schedule(alarms: PrayerAlarm[]): Promise<number>;
   clear(): Promise<void>;
-  /** Absent on a binary older than the one that added it. */
-  saveAlertPlan?(json: string): Promise<void>;
-};
+} & AlertPlanNative;
+/** Absent on a binary older than the one that added it. */
+type AlertPlanNative = { saveAlertPlan?(json: string): Promise<void> };
 
 const native: PrayerAlarmsNative | undefined =
   Platform.OS === 'ios'
     ? (nativeModule(NativePrayerAlarms, 'PrayerAlarms') as PrayerAlarmsNative | undefined)
     : undefined;
+
+/** Who keeps the alerts made ahead: on Android the module beside the alarm screen's. */
+const planKeeper: AlertPlanNative | undefined =
+  Platform.OS === 'android'
+    ? (nativeModule(NativeFullScreenAlarm, 'FullScreenAlarm') as AlertPlanNative | undefined)
+    : native;
+
+/** Whether alerts can be left with the native side to be registered later. */
+export const keepsAlertPlan = (): boolean => typeof planKeeper?.saveAlertPlan === 'function';
 
 /** Whether this build could offer prayer alarms at all (iOS only). */
 export const prayerAlarmsModulePresent = native != null;
@@ -119,7 +129,7 @@ export async function clearPrayerAlarms(): Promise<void> {
  */
 export async function saveAlertPlan(plan: object | null): Promise<void> {
   try {
-    await native?.saveAlertPlan?.(plan ? JSON.stringify(plan) : '');
+    await planKeeper?.saveAlertPlan?.(plan ? JSON.stringify(plan) : '');
   } catch (e) {
     console.warn('PrayerAlarms.saveAlertPlan:', e);
   }

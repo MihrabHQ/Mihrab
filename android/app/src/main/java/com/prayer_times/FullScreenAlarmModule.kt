@@ -24,6 +24,12 @@ class FullScreenAlarmModule(private val reactContext: ReactApplicationContext) :
 
   override fun getName(): String = "FullScreenAlarm"
 
+  /** The prayer alerts made ahead (AlertPlan.kt); '' forgets them. */
+  override fun saveAlertPlan(json: String, promise: Promise) =
+    AlertPlan.save(reactApplicationContext, json) { e ->
+      if (e == null) promise.resolve(null) else promise.reject("alert_plan", e)
+    }
+
   override fun canUse(promise: Promise) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       promise.resolve(true)
