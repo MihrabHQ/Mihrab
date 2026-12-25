@@ -101,3 +101,12 @@ The project name and icon are handled separately; see
 ## When in doubt
 
 Choose the calmer, quieter option. The app shouldn't shout.
+
+## The Python tools
+
+Everything in Python here makes files or checks them; none of it is in the
+app. What it needs is in `pyproject.toml`, by kind of work, and locked in
+`uv.lock`: `uv run --group fonts python garmin/tools/facefont.py`, `uv run
+--group lint ruff check` (CI runs the last). A generator run from the lock
+writes the files that are committed, byte for byte; when one does not, the
+difference is looked at before it is committed.

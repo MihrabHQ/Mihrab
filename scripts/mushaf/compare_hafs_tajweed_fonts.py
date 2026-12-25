@@ -18,7 +18,7 @@ grey rows and are expected; everything else is a word to look at.
 """
 import os
 FONTS = os.path.abspath(__import__("sys").argv[1]) if len(__import__("sys").argv) > 1 else "/tmp/qcf4t"
-import json, glob, collections, os, sys
+import json, glob, collections, os
 from fontTools.ttLib import TTFont
 CLS={'a3a5a5':'grey','a5a5a5':'grey','9fa5a5':'grey','09b000':'green','ce9e00':'madd2','ff7b00':'madd_perm','f40000':'madd_oblig','b50000':'madd_nec','2fadff':'qalqalah','3f48e6':'tafkheem'}
 RULE_CLS={'ham_wasl':'grey','laam_shamsiyah':'grey','slnt':'grey','idgham_wo_ghunnah':'grey','idgham_mutajanisayn':'grey','idgham_mutaqaribayn':'grey',

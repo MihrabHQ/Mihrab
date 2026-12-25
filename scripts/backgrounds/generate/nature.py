@@ -1,8 +1,8 @@
 """Skies, ridges, sea and light: the calm and the moving pictures."""
 import numpy as np
 from scipy import ndimage
-from core import (F, add, below, blur, disc, field, lin, line, over, ramp, screen, smooth, stars, step, vgrad,
-                  vignette, zoom_blur)
+from core import (add, below, disc, field, lin, line, over, ramp, smooth, stars, step, vgrad,
+                  vignette)
 
 
 def skyline(cv, seed, base, amp, rough=0.35, span=1.0, broad=3.0):

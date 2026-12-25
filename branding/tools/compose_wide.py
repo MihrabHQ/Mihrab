@@ -1,4 +1,4 @@
-import sys, math
+import sys
 sys.path.insert(0,"branding/tools")
 from PIL import Image, ImageDraw, ImageFilter
 from compose import gradient_bg, rub_star, round_image, _font, ROUND_FONT, TEXT_FONT, ICON_PATH, CREAM, DESCRIPTOR

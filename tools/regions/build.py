@@ -15,7 +15,7 @@ simplified to about 300 m.
 """
 import json, sys, os
 import shapely
-from shapely.geometry import shape, box, mapping, MultiPolygon, Polygon
+from shapely.geometry import shape, box, MultiPolygon, Polygon
 from shapely.ops import unary_union
 
 # The countries with a source of their own (Natural Earth's ADM0_A3 → the

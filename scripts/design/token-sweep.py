@@ -22,7 +22,6 @@ Idempotent. Run, then tsc, then the tests, then the screenshot sweep.
 """
 import os
 import re
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, 'src')

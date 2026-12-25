@@ -181,3 +181,7 @@ scripts/quran/.cache/
 
 # CI: this set of files passed the compiled comparison (.github/workflows/ci.yml)
 .compiled-passed
+
+# Python: uv makes it from uv.lock
+.venv/
+__pycache__/

@@ -1,7 +1,7 @@
 """The Islamic-inspired pictures: geometry in gold, tile and plaster; light through a screen; the niche; the skyline."""
 import numpy as np
 from scipy import ndimage
-from core import add, blur, disc, field, lin, line, over, ramp, shapes, smooth, stars, step, vgrad, vignette, zoom_blur
+from core import add, blur, disc, field, lin, over, ramp, shapes, smooth, stars, step, vgrad, vignette, zoom_blur
 import patterns as P
 
 

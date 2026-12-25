@@ -1,0 +1,62 @@
+# The Python in this repository: generators and checks, none of it in the app.
+#
+# One place for what they need, locked (uv.lock), so a generator run next
+# year makes the files it made this year. Each kind of work has a group:
+#
+#   uv run --group fonts   python garmin/tools/facefont.py
+#   uv run --group artwork python branding/tools/verify_store.py
+#   uv run --group speech  python tools/recite-t0/plain_ort.py …
+#   uv run --group lint    ruff check
+#
+# scripts/xcode-cloud.py and scripts/appstore-submit.py are run by a release
+# with the machine's own python3; `release` is what they import. The training
+# machine (tools/recite-train) has its own set-up, in its README.
+[project]
+name = "mihrab-tools"
+version = "0"
+description = "Generators and checks for Mihrab"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+fonts = ["fonttools[woff]", "uharfbuzz", "numpy", "pillow"]
+artwork = ["pillow", "numpy", "scipy", "qrcode", "grpclib"]
+regions = ["shapely"]
+speech = ["numpy", "scipy", "soundfile", "soxr", "onnxruntime", "torch", "torchaudio", "transformers", "pyarrow"]
+release = ["pyjwt[crypto]", "certifi"]
+lint = ["ruff"]
+
+[tool.uv]
+package = false
+default-groups = []
+
+[tool.ruff]
+target-version = "py312"
+line-length = 160
+extend-exclude = ["node_modules", "ios/Pods", "android", "desktop"]
+
+[tool.ruff.lint]
+# Faults, not taste: names that do not exist, code that cannot run, bare
+# excepts, comparisons that are always one thing. What was here already is
+# listed file by file below: the list only gets shorter.
+select = ["E9", "F", "B", "PLE", "PLW0127", "PLW0129"]
+ignore = ["B905", "B007", "F403", "F405"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/backgrounds/generate/islamic.py" = ["F841"]
+"scripts/backgrounds/generate/patterns.py" = ["F841"]
+"scripts/mushaf/build_tajweed_assets.py" = ["F841"]
+"scripts/mushaf/compare_hafs_tajweed_fonts.py" = ["B023"]
+"scripts/mushaf/fix_hafs_tajweed.py" = ["B023"]
+"scripts/mushaf/verify_mushaf.py" = ["B023"]
+"scripts/mushaf/warsh_tajweed.py" = ["PLE2502"]
+"scripts/xcode-cloud.py" = ["B904"]
+"tools/qiraat/skeleton.py" = ["PLE2502"]
+"tools/startup-trace/profile-aggregate.py" = ["B023"]
+"tools/surah-audio/align.py" = ["F841"]
+"tools/surah-audio/realign.py" = ["B023"]
+"tools/surah-audio/resolve.py" = ["B023", "F841"]
+"tools/surah-audio/verify.py" = ["B023"]
+# These hand each other their names by `exec`, which ruff does not follow.
+"tools/transliteration-check/*.py" = ["F401", "F821", "F841"]
+"tools/verify-methods/jakim-year-fetch.py" = ["F841"]

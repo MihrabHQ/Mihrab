@@ -1,9 +1,8 @@
 """More skies: light through cloud, the moon on the sea, forest, nebula, peaks, cloud from above."""
 import numpy as np
-from scipy import ndimage
 from core import (add, below, blur, disc, field, lin, line, over, ramp, shapes, smooth, stars, step, vgrad,
                   vignette, warp, zoom_blur)
-from nature import ridges, skyline, water
+from nature import ridges, water
 
 
 def light_breaks(cv):

@@ -15,7 +15,6 @@ Only languages built (store-panels/<set>/<lang>) are copied.
 """
 import glob
 import os
-import shutil
 import subprocess
 
 from PIL import Image

@@ -65,6 +65,12 @@ jobs:
       - name: Lint (errors)
         run: npm run lint:errors
 
+      # The generators and checks written in Python (pyproject.toml).
+      - name: Python
+        run: |
+          v=$(grep -A1 '^name = "ruff"' uv.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          pipx run "ruff==$v" check
+
   # The whole suite, a quarter to a machine.
   jest:
     name: jest ${{ matrix.shard }}/4
