@@ -113,7 +113,6 @@ describe('the swipe', () => {
     expect(swipe).toContain('const distance = Math.abs(myIndex - reachIndex);');
     // A finger down before the reach has caught up brings it in at once.
     expect(swipe).toMatch(/setFingerOnRow\(true\);[\s\S]{0,120}wantPagerReachNow\(\);/);
-    expect(pager).toMatch(/duration: PAGER_TRANSITION_MS,\s*easing: pagerEasing,\s*useNativeDriver: true,\s*\}\)\.start\(\(\) => onDone/);
   });
 
   it('is built once the settings are read, in the shape chosen, not rebuilt from the full page', () => {

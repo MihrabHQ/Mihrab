@@ -282,8 +282,3 @@ export function warshAyahWords(
     return { text: token, position: i + 1, rules, runs };
   });
 }
-
-export function _resetWarshTajweedForTests(): void {
-  cache.clear();
-  inFlight.clear();
-}

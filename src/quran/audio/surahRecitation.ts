@@ -280,20 +280,6 @@ export function surahFileSeconds(reciterId: string, surah: number): number | nul
 }
 
 /**
- * The ayah of this recitation's own count that holds a moment of a surah's
- * file — for a scrub on the lock screen, which moves through the whole
- * file. Null outside the recited ayahs (the opening, the tail).
- */
-export function ayahAt(reciterId: string, surah: number, seconds: number): number | null {
-  const bounds = tableOf(reciterId)?.bounds[surah - 1];
-  if (!bounds) return null;
-  for (let a = 1; a < bounds.length; a++) {
-    if (seconds >= bounds[a - 1] && seconds < bounds[a]) return a;
-  }
-  return null;
-}
-
-/**
  * Whether EVERY boundary of this recitation was confirmed — the alignment
  * against the text, the pause in the audio and the words either side all
  * agreeing (textalign.py). Such a recitation is cut as exactly as a file

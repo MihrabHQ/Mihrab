@@ -64,9 +64,6 @@ const planKeeper: AlertPlanNative | undefined =
 /** Whether alerts can be left with the native side to be registered later. */
 export const keepsAlertPlan = (): boolean => typeof planKeeper?.saveAlertPlan === 'function';
 
-/** Whether this build could offer prayer alarms at all (iOS only). */
-export const prayerAlarmsModulePresent = native != null;
-
 /** Whether this device can: iOS 26 or later, not a Mac. */
 export async function prayerAlarmsAvailable(): Promise<boolean> {
   if (!native) return false;

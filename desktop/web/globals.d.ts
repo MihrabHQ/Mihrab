@@ -1,6 +1,6 @@
 /** What the desktop's and the browser's page have that TypeScript cannot know of. */
 
-/** Set by webpack (webpack.config.js, DefinePlugin). */
+/** Set by the build (rspack.config.js, DefinePlugin). */
 declare const __MIHRAB_WEB_BASE__: string;
 declare const __MIHRAB_WEB_VERSION__: string;
 declare const __webpack_public_path__: string;

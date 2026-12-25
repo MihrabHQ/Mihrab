@@ -95,20 +95,6 @@ export function useResponsive(): Responsive {
 }
 
 /**
- * Column count for an auto-flowing grid inside the current window, based on a
- * minimum comfortable item width. Re-runs on resize so grids reflow live.
- */
-export function useColumns(
-  minItemWidth: number,
-  opts: { max?: number; gutter?: number; available?: number } = {},
-): number {
-  const { width } = useWindowSize();
-  const gutter = opts.gutter ?? 12;
-  const available = opts.available ?? contentColumnWidth(width);
-  return columnsFor(available, minItemWidth, gutter, opts.max ?? 12);
-}
-
-/**
  * True when running as a Mac Catalyst binary. Used to feature-gate the
  * device-only surfaces (Qibla compass → no magnetometer; Live Activity → no
  * ActivityKit) and to opt into desktop window chrome. Falls back to `false`

@@ -248,7 +248,7 @@ npm run dist:linux   # or dist:win
 
 ```sh
 cd desktop
-npx webpack --mode production --env web
+npx rspack build --mode production --env web
 node scripts/build-web.js
 ```
 

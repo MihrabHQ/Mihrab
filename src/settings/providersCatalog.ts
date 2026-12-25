@@ -352,10 +352,3 @@ export function getProviderLabel(
   if (!found) return id;
   return translate(found.nameKey, { defaultValue: found.name });
 }
-
-/** Resolve the localized description of a provider. */
-export function getProviderDescription(id: PrayerDataProviderId): string {
-  const found = PRAYER_DATA_PROVIDERS.find(p => p.id === id);
-  if (!found) return '';
-  return i18n.t(found.descriptionKey, { defaultValue: found.description });
-}

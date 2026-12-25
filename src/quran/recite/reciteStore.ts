@@ -65,18 +65,6 @@ export function reciteModelPresent(): boolean {
   return state === 'ready';
 }
 
-export function useReciteModel(): ReciteModelState {
-  return useSyncExternalStore(
-    l => {
-      listeners.add(l);
-      if (state === 'unknown') void hasReciteModel();
-      return () => { listeners.delete(l); };
-    },
-    () => state,
-    () => state,
-  );
-}
-
 export async function reciteModelStats(): Promise<{ bytes: number }> {
   let bytes = 0;
   for (const f of RECITE_FILES) {

@@ -81,11 +81,6 @@ export function resolveMotion(
   };
 }
 
-/** A no-op identity easing function fallback for the Reduce Motion path —
- *  RN's Easing.linear is the canonical choice; we expose a marker constant
- *  callers can pattern-match against. */
-export const REDUCE_MOTION_EASING_NAME = 'linear' as const;
-
 /**
  * Springs — two tracks, from the Material 3 Expressive motion spec, which
  * is the one part of that system worth borrowing (see

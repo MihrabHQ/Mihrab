@@ -6,7 +6,7 @@
  *
  * Nothing leaves this worker but those numbers: no audio is kept, logged or
  * sent. onnxruntime-web carries no telemetry and is loaded from this site
- * only (its WebAssembly file is emitted beside the bundle by webpack).
+ * only (its WebAssembly file is emitted beside the bundle by Rspack).
  */
 /* eslint-env worker */
 import * as ort from 'onnxruntime-web/wasm';

@@ -51,9 +51,6 @@ export const MAX_UNIT = 5;
 const PICKS = LIST.picks as unknown as readonly DailyAyahPick[];
 const PICK_AREAS: readonly string[] = PICKS.map(p => p.area);
 
-/** Whether a person has signed the list off (docs/daily-cards-plan.md D7). */
-export const DAILY_AYAH_REVIEWED: boolean = LIST.reviewed === true;
-
 /** The pick for a calendar day, or null while the list is empty. */
 export function dailyAyahPick(date: Date = new Date(), picks: readonly DailyAyahPick[] = PICKS): DailyAyahPick | null {
   if (!picks.length) return null;

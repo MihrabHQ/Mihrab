@@ -58,10 +58,6 @@ export function setHoverTint(color: string | null): void {
   hoverTint = color;
 }
 
-export function tabFrame(name: string): TabFrame | undefined {
-  return frames.get(name);
-}
-
 /** What pressing a tab does — the navigator's own `onPress` for it. */
 export function registerTabActivation(name: string, activate: (() => void) | null): void {
   if (activate) activations.set(name, activate);

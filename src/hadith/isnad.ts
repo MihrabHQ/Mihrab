@@ -77,6 +77,3 @@ export async function setIsnadShown(on: boolean): Promise<void> {
   shown = on;
   await AsyncStorage.setItem(SHOWN_KEY, on ? '1' : '0').catch(() => undefined);
 }
-export function _resetIsnadForTests(): void {
-  shown = null;
-}

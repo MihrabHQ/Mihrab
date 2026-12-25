@@ -298,13 +298,6 @@ export function releaseSurahCache(): void {
   if (warmHolds === 0) warmed.clear();
 }
 
-/** Test seam. */
-export function _clearSurahCache(): void {
-  surahCache.clear();
-  warmed.clear();
-  warmHolds = 0;
-}
-
 export async function loadSurah(n: number): Promise<LoadedSurah | null> {
   const index = findSurah(n);
   if (!index) return null;

@@ -150,7 +150,3 @@ export const GENERATED_BACKGROUNDS: readonly GeneratedBackground[] = [
     { color: '#7a6a4a', opacity: 0.14, cell: 96 },
   ),
 ];
-
-export function findGenerated(id: string): GeneratedBackground | undefined {
-  return GENERATED_BACKGROUNDS.find(b => b.id === id);
-}

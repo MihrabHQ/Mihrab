@@ -13,11 +13,6 @@
 import { filesOf, riwayahAyahOf, sameAyahCount } from '../riwayahAudio';
 import type { RiwayahId } from '../riwayat';
 
-/** Which counts a Madani-numbered reading uses — the recording's or the reader's. */
-export function countsMadani(riwayah: RiwayahId): boolean {
-  return riwayah === 'warsh' || riwayah === 'qalun';
-}
-
 /**
  * The recording's own ayahs that recite this ayah of the READER'S count,
  * as [first, last] — or null when the ayah before already recited it all.

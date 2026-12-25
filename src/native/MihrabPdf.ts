@@ -48,14 +48,6 @@ export async function pdfPage(path: string, page: number, width: number): Promis
   }
 }
 
-export async function pdfClearCache(): Promise<void> {
-  try {
-    await native()?.clearCache();
-  } catch {
-    // Nothing to do about a cache that would not empty.
-  }
-}
-
 /**
  * The width a page is drawn at, in pixels: what it is shown at, times the
  * screen's density, on a ladder of a few rungs — so that zooming a little

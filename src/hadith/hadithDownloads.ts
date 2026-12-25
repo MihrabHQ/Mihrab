@@ -121,7 +121,3 @@ export async function downloadLibraryPdf(id: string, want: LibraryPdfEntry): Pro
 export function cancelLibraryPdf(id: string): void {
   if (!stop({ kind: 'hadith', key: `library/${id}`, file: true })) stopLibraryPdf(id);
 }
-
-export function _resetHadithDownloadsForTests(): void {
-  asked.clear();
-}

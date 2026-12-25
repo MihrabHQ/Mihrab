@@ -14,15 +14,12 @@
  */
 import {
   deleteEdition,
-  deleteStore,
   downloadEdition,
   editionStats,
   hasSurah,
   loadAyah,
   loadSurah,
   resetStoreMemory,
-  storeDir,
-  storeDiskUsage,
   STORE_SURAHS,
   type StoredEdition,
 } from './surahStore';
@@ -400,10 +397,6 @@ function stored(edition: string): StoredEdition {
 
 export const TAFSIR_SURAHS = STORE_SURAHS;
 
-export function tafsirCacheDir(): string {
-  return storeDir('tafsir');
-}
-
 export function resetTafsirMemory(): void {
   resetStoreMemory('tafsir');
 }
@@ -492,16 +485,6 @@ export function downloadTafsirEdition(
   opts: { onProgress?: (p: MushafDownloadProgress) => void },
 ): MushafDownloadHandle {
   return downloadEdition('tafsir', stored(edition), opts);
-}
-
-/** Bytes on disk in the tafsir cache (Manage-downloads screen). */
-export function tafsirDiskUsage(): Promise<number> {
-  return storeDiskUsage('tafsir');
-}
-
-/** Delete the whole tafsir cache. */
-export function deleteTafsirCache(): Promise<void> {
-  return deleteStore('tafsir');
 }
 
 export const TAFSIR_ATTRIBUTION =

@@ -28,13 +28,11 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { bundledAssetPath } from './bundledAsset';
 import {
   deleteEdition,
-  deleteStore,
   downloadEdition,
   editionStats,
   hasSurah,
   loadAyah,
   loadSurah,
-  storeDiskUsage,
   STORE_SURAHS,
   type StoredEdition,
 } from './surahStore';
@@ -396,13 +394,4 @@ export function downloadTranslationEdition(
     ed ? stored(ed) : { id: edition, source: 'tanzil', sourceId: edition, approxBytes: Infinity },
     opts,
   );
-}
-
-/** Bytes on disk for the fetched translations (Manage-downloads screen). */
-export function translationsDiskUsage(): Promise<number> {
-  return storeDiskUsage('translation');
-}
-
-export function deleteTranslationsCache(): Promise<void> {
-  return deleteStore('translation');
 }

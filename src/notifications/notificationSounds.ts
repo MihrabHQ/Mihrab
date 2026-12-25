@@ -259,10 +259,6 @@ export function registerCustomReminder(sound: CustomAdhanSound | null): void {
   registeredReminder = sound;
 }
 
-export function getRegisteredCustomReminder(): CustomAdhanSound | null {
-  return registeredReminder;
-}
-
 /**
  * Where the reminder before a prayer points. The phone's tone unless the
  * reader's own sound is wanted AND is there: a channel that was never made

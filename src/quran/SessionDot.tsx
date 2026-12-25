@@ -32,15 +32,6 @@ import {
 } from './readingSession';
 import { useConst } from '../hooks/useConst';
 
-/** The bookmark that owns the open visit, if one does. */
-export function useSessionBookmark(): QuranBookmark | null {
-  const { owner } = useReadingSession();
-  const quranBookmarks = useQuranBookmarks();
-  if (owner?.kind !== 'bookmark') return null;
-  const b = quranBookmarks.find(x => x.id === owner.id);
-  return b?.follows ? b : null;
-}
-
 /** Whether the open visit is the khatmah's — see `readingSession`. */
 export function useKhatmahSession(): boolean {
   return useReadingSession().owner?.kind === 'khatmah';

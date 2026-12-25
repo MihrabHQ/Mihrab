@@ -423,18 +423,6 @@ const FIT_FLOOR = 0.93;
  */
 
 /**
- * What a character of this riwayah's face actually advances, per page box.
- *
- * The printed path needs no fitting loop — the line count is given — but
- * it does need to know how wide a character is, and that is a property of
- * a font nobody can look up. So the widest line is measured once and the
- * answer kept: the implied advance is independent of the size it was
- * measured at, so one pass is exact rather than approximate, and every
- * page after this box's first is drawn right on its first frame.
- */
-const ADVANCE_CACHE = new Map<string, number>();
-
-/**
  * The row height of a printed page, as a multiple of the type size.
  *
  * This is the whole of the size decision: fifteen rows divide the box,
@@ -499,15 +487,6 @@ let calibratedAdvanceEm = 0.42;
 
 /** Fitted font sizes, keyed by riwayah, page and the box it was fitted to. */
 const FIT_CACHE = new Map<string, number>();
-
-/** Tests only — the calibration and cache are process-lifetime otherwise. */
-export function _resetUnicodePageFitForTests(): void {
-  FIT_CACHE.clear();
-  ADVANCE_CACHE.clear();
-  PRINTED_LINE_CACHE.clear();
-  calibratedAdvanceEm = 0.42;
-}
-
 /**
  * Combining marks: drawn, but they take no horizontal room.
  *

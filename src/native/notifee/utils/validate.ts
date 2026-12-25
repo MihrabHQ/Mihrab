@@ -41,46 +41,6 @@ export function isUndefined(value: any): value is undefined {
   return value === undefined;
 }
 
-export function objectKeyValuesAreStrings(value: object): value is { [key: string]: string } {
-  if (!isObject(value)) {
-    return false;
-  }
-
-  const entries = Object.entries(value);
-
-  for (let i = 0; i < entries.length; i++) {
-    const [key, entryValue] = entries[i];
-    if (!isString(key) || !isString(entryValue)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-/**
- * /^[a-zA-Z0-9_]+$/
- *
- * @param value
- * @returns {boolean}
- */
-const AlphaNumericUnderscore = /^[a-zA-Z0-9_]+$/;
-
-export function isAlphaNumericUnderscore(value: string): boolean {
-  return AlphaNumericUnderscore.test(value);
-}
-
-/**
- * URL test
- * @param url
- * @returns {boolean}
- */
-const IS_VALID_URL_REGEX = /^(http|https):\/\/[^ "]+$/;
-
-export function isValidUrl(url: string): boolean {
-  return IS_VALID_URL_REGEX.test(url);
-}
-
 export function isValidEnum(value: any, enumType: Record<string, any>): boolean {
   if (!Object.values(enumType).includes(value)) {
     return false;

@@ -421,20 +421,6 @@ class SyncFolderModule(private val reactContext: ReactApplicationContext) :
     )
   }
 
-  /** Give the folder back. The files stay; only our access ends. */
-  override fun forget(handle: String, promise: Promise) {
-    try {
-      resolver.releasePersistableUriPermission(
-        treeOf(Uri.parse(handle)),
-        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-      )
-    } catch (t: Throwable) {
-      // Already gone, or never held. Either way the caller's intent is now
-      // true, so this is not worth an error.
-    }
-    promise.resolve(true)
-  }
-
   // ── Files ─────────────────────────────────────────────────────────────
 
   override fun list(handle: String, promise: Promise) {

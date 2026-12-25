@@ -16,7 +16,7 @@ const desktop = () => (typeof window !== 'undefined' ? window.mihrabDesktop : un
 export const codegenNativeComponent = () => () => null;
 
 /**
- * Metro turns `require('x.png')` into a number this registry resolves; webpack
+ * Metro turns `require('x.png')` into a number this registry resolves; Rspack
  * turns it into a URL, so no number ever reaches here. react-native-svg asks.
  */
 export const AssetRegistry = { getAssetByID: () => null, registerAsset: () => 0 };

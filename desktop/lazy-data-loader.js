@@ -12,7 +12,7 @@
  * (web/lazyData.js, where when it is fetched is decided). Nothing in src/
  * knows: it goes on importing its table and reading it.
  *
- * An `import` is answered by a getter, which webpack's own live binding
+ * An `import` is answered by a getter, which the bundler's own live binding
  * calls at each use; a `require` — the app writes one inside the function
  * that wants the table — is answered when it runs.
  */

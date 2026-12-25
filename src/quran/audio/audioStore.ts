@@ -1453,26 +1453,6 @@ export async function deleteReciterAudio(reciterId: string): Promise<void> {
   }
 }
 
-/** Bytes on disk across all reciters (Manage downloads UI). */
-export async function audioDiskUsage(): Promise<number> {
-  try {
-    const base = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/quran/audio`;
-    if (!(await ReactNativeBlobUtil.fs.exists(base))) return 0;
-    let sum = 0;
-    const reciterDirs = await ReactNativeBlobUtil.fs.ls(base);
-    for (const dir of reciterDirs) {
-      const files = await ReactNativeBlobUtil.fs
-        .lstat(`${base}/${dir}`)
-        .catch(() => []);
-      for (const f of files) sum += Number(f.size) || 0;
-    }
-    return sum;
-  } catch (quietError) {
-    quiet('quran/audio/audioStore', quietError);
-    return 0;
-  }
-}
-
 type TimingsJson = { [key: string]: number[][] };
 
 /** Smallest believable timings file — anything under this is a bad download. */

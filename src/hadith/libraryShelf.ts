@@ -188,13 +188,6 @@ export async function libraryPlace(id: string): Promise<number | null> {
   return (await loadReading())[id]?.c ?? (await loadPlaces())[id] ?? null;
 }
 
-export async function setLibraryPlace(id: string, chapter: number): Promise<void> {
-  const all = await loadPlaces();
-  if (all[id] === chapter) return;
-  all[id] = chapter;
-  await AsyncStorage.setItem(PLACE_KEY, JSON.stringify(all)).catch(() => undefined);
-}
-
 /**
  * Where a reader is, to the paragraph: the chapter (`c`), the block in it
  * (`b`), how far through the chapter that is (`f`, 0–1), and what the

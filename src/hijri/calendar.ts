@@ -28,7 +28,7 @@
  * `useHijriCalendarVersion()` among their dependencies.
  */
 import data from './data/monthStarts.json';
-import { FEED_ID, feedAnnouncementsOf, feedCalendarIds, hijriFeed, replaceHijriFeed, settleHijriStarts, type FeedCalendar, type HijriFeed } from './feedCalendars';
+import { FEED_ID, feedAnnouncementsOf, hijriFeed, replaceHijriFeed, settleHijriStarts, type FeedCalendar, type HijriFeed } from './feedCalendars';
 import bundledOverrides from '../../data/hijri/v1/overrides.json';
 import { isRealDay, parseOverrides } from './overridesFile';
 import type { UserMonthStart } from './userMonthStarts';
@@ -47,12 +47,6 @@ export type HijriCalendarId = 'tabular' | 'mabims' | 'khgt' | (string & {});
 
 /** The app's own calendars. */
 export const HIJRI_CALENDAR_IDS: readonly HijriCalendarId[] = ['tabular', 'mabims', 'khgt'];
-
-/** Every calendar a reader may choose: the app's own, then the feed's. */
-export function hijriCalendarIds(): HijriCalendarId[] {
-  return [...HIJRI_CALENDAR_IDS, ...feedCalendarIds()];
-}
-
 /** The adjustment's range, in days. */
 export const HIJRI_ADJUST_MIN = -2;
 export const HIJRI_ADJUST_MAX = 2;
@@ -204,11 +198,6 @@ export function setHijriOverrides(
   listeners.forEach(l => l());
 }
 
-/** The `updated` of the authorities' calendars in force ('' for none). */
-export function hijriFeedUpdated(): string {
-  return hijriFeed().updated;
-}
-
 /** Make this feed of the authorities' calendars the one in force; every table is rebuilt with it. */
 export function setHijriFeed(next: HijriFeed): void {
   replaceHijriFeed(next);
@@ -219,11 +208,6 @@ export function setHijriFeed(next: HijriFeed): void {
   settleEffectiveStarts();
   version += 1;
   listeners.forEach(l => l());
-}
-
-/** One calendar's corrections in force (for the authority `id`, its announcements). */
-export function hijriOverrideList(id: HijriCalendarId): readonly MonthStartOverride[] {
-  return overrides[id] ?? [];
 }
 
 function ymdToJd(ymd: unknown): number | null {

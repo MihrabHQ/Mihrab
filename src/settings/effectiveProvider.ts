@@ -33,23 +33,6 @@ function placeOrNull(
   return { latitude, longitude };
 }
 
-export function resolveCoordsForProvider(
-  settings: PrayerAppSettings,
-  state: ProviderCoordState,
-): { latitude: number; longitude: number } | null {
-  if (settings.locationMode === 'manual') {
-    return placeOrNull(settings.manualLatitude, settings.manualLongitude);
-  }
-  if (state.phase === 'ready') {
-    const fix = placeOrNull(state.latitude, state.longitude);
-    if (fix) return fix;
-  }
-  return placeOrNull(
-    settings.lastFetchedLatitude,
-    settings.lastFetchedLongitude,
-  );
-}
-
 /** The settings that say where the reader is. */
 export type PlaceSettings = Pick<
   PrayerAppSettings,

@@ -171,10 +171,6 @@ export function getTasbihState(): TasbihState {
   return state;
 }
 
-export function isTasbihHydrated(): boolean {
-  return hydrated;
-}
-
 export function subscribeTasbihState(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

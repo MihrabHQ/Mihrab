@@ -7,7 +7,7 @@
  * own: add a folder, run the tests, look at its screens on a device.
  *
  * Shared by Metro and Jest (babel.config.js) and by the Windows, Linux and
- * web build (desktop/webpack.config.js), so every platform runs the same
+ * web build (desktop/rspack.config.js), so every platform runs the same
  * code and the tests run what ships.
  *
  * THE ORDER IT WENT ON IN. The plain folders first; then, one at a time

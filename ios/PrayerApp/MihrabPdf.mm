@@ -230,19 +230,6 @@ RCT_EXPORT_MODULE(MihrabPdf)
   }
 }
 
-- (void)clearCache:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
-{
-  dispatch_async(_queue, ^{
-    if (self->_open) {
-      CGPDFDocumentRelease(self->_open);
-      self->_open = NULL;
-      self->_openKey = nil;
-    }
-    [[NSFileManager defaultManager] removeItemAtPath:[self cacheRoot] error:nil];
-    resolve(@YES);
-  });
-}
-
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:(const facebook::react::ObjCTurboModule::InitParams &)params
 {
   return std::make_shared<facebook::react::NativeMihrabPdfSpecJSI>(params);

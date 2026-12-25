@@ -130,9 +130,6 @@ export function increment(
   return { count: next, reachedTarget };
 }
 
-/** Sane bounds for the user-configurable target picker. */
-export const TARGET_OPTIONS = [0, 33, 34, 100, 99, 33 * 3] as const;
-
 /**
  * Step to the previous/next preset id. Wraps around at the ends so the
  * cycle is continuous and predictable.

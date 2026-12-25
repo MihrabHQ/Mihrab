@@ -45,7 +45,7 @@
  * ink first. Where no tone reads at all, the better end is used and the
  * card draws a soft shadow: nothing is ever blocked.
  */
-import { CONTRAST, DIM_MAX, SCRIM_EDGE } from '../constants';
+import { DIM_MAX, SCRIM_EDGE } from '../constants';
 
 export type Grid = readonly (readonly number[])[];
 
@@ -64,8 +64,6 @@ export type Background = {
 /** One piece of text on the card: where it is, its ink, and what it must reach. */
 export type Layer = { box: Box; ink: number; min: number };
 
-/** `busy` above this, under text that reads at no tone, calls for the stronger shadow. */
-export const BUSY_SHADOW = 0.08;
 const STEPS = 50;
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -240,6 +238,3 @@ export function chooseTone(chosen: number | 'auto', scene: Scene, layers: readon
   const nearest = tones.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a));
   return { tone: nearest, moved: true, shadow: false, suggestDim: false, inks };
 }
-
-/** The `min` for a kind of text. */
-export const minFor = (kind: 'arabic' | 'body') => (kind === 'arabic' ? CONTRAST.arabic : CONTRAST.body);

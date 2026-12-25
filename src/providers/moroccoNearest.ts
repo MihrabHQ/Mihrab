@@ -29,9 +29,6 @@ const LOCATABLE: MoroccoCityEntry[] = (cities as MoroccoCityEntry[]).filter(
   c => typeof c.lat === 'number' && typeof c.lng === 'number',
 );
 
-export const MOROCCO_CITY_COUNT = (cities as MoroccoCityEntry[]).length;
-export const MOROCCO_LOCATABLE_COUNT = LOCATABLE.length;
-
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;

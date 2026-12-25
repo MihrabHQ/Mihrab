@@ -417,12 +417,3 @@ export function startCarCatalogueSync(): void {
   i18n.on('languageChanged', schedule);
   void loadListenProgress().then(schedule, schedule);
 }
-
-/** For tests. */
-export function _resetCarCatalogueForTests(): void {
-  lastTree = null;
-  lastLive = null;
-  queued = false;
-  started = false;
-  showNextPrayer = false;
-}

@@ -45,10 +45,6 @@ export const IQAMAH_MAX_MINUTES = 90;
 export const IQAMAH_ALERT_LEADS = [0, 2, 5, 10] as const;
 export const DEFAULT_IQAMAH_ALERT_LEAD = 5;
 
-export function isIqamahKey(key: string): key is IqamahKey {
-  return (IQAMAH_KEYS as readonly string[]).includes(key);
-}
-
 export function clampIqamahMinutes(n: unknown, fallback: number): number {
   if (typeof n !== 'number' || !Number.isFinite(n)) return fallback;
   return Math.max(0, Math.min(IQAMAH_MAX_MINUTES, Math.round(n)));

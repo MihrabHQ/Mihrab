@@ -1,6 +1,6 @@
 /**
  * The microphone's samples, handed to the page in chunks of 2048 (about
- * 43 ms at 48 kHz). Emitted as a file of its own by webpack and loaded with
+ * 43 ms at 48 kHz). Emitted as a file of its own by Rspack and loaded with
  * audioWorklet.addModule (shims/recite.js); kept free of imports and of
  * anything babel would rewrite, since a worklet loads it as it is.
  */

@@ -14,7 +14,7 @@
  *
  * Here the element moves to the end of <body> each time content appears in
  * it — each time the modal is shown — so the one shown last is on top, as
- * on a phone. Aliased over react-native-web's own in webpack.config.js.
+ * on a phone. Aliased over react-native-web's own in rspack.config.js.
  */
 import * as React from 'react';
 import { createPortal } from 'react-dom';

@@ -65,11 +65,6 @@ export function setSystemBarSurface(next: SystemBarSurface): () => void {
   };
 }
 
-/** Give it back to the app chrome. */
-export function clearSystemBarSurface(): void {
-  publish(null);
-}
-
 /** For tests. */
 export function resetSystemBarSurface(): void {
   surface = null;

@@ -13,7 +13,6 @@ import type { PinnedFile } from '../pinnedDownload';
 
 export const RECITE_MODEL_ID = 'mihrab-recite';
 export const RECITE_MODEL_VERSION = 2;
-export const RECITE_MODEL_STEP = 169604;
 
 export const RECITE_FILES: readonly PinnedFile[] = [
   {

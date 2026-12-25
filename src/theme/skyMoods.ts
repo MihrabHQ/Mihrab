@@ -96,9 +96,7 @@ export type SkyLight = {
 
 /** Where the sun's altitude peaks on the average day this stands in for. */
 const NOMINAL_NOON_ALTITUDE = 55;
-/** The civil, nautical and astronomical twilights end this far under. */
-export const TWILIGHT_CIVIL = 6;
-export const TWILIGHT_NAUTICAL = 12;
+/** Astronomical twilight ends this far under. */
 export const TWILIGHT_ASTRONOMICAL = 18;
 
 /**

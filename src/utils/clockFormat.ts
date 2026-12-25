@@ -23,8 +23,6 @@
 /** What the user chose in Settings → Appearance. */
 export type ClockFormat = 'auto' | '12' | '24';
 
-export const CLOCK_FORMATS: readonly ClockFormat[] = ['auto', '12', '24'];
-
 export function coerceClockFormat(value: unknown): ClockFormat {
   return value === '12' || value === '24' ? value : 'auto';
 }

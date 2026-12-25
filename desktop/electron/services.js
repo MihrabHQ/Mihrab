@@ -311,10 +311,6 @@ function register(getWindow) {
       return false;
     }
   });
-  ipcMain.handle('sync:forget', (_e, handle) => {
-    picked.write({ folders: grantedFolders().filter(f => f !== handle) });
-    return true;
-  });
   ipcMain.handle('sync:list', async (_e, handle) => {
     // Plain files only: a link is not listed, so it is never asked for.
     const names = await fsp.readdir(folder(handle), { withFileTypes: true });

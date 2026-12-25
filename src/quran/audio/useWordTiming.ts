@@ -118,12 +118,6 @@ export function getTimings(reciterId: string): Promise<TimingsMap | null> {
   return p;
 }
 
-/** Test seam: drop everything this module is holding. */
-export function _resetWordTimingCacheForTests(): void {
-  cache.clear();
-  inFlight.clear();
-}
-
 /**
  * Index (0-based, in Uthmani word order) of the word being recited in
  * the active ayah — or null when unknown/idle.

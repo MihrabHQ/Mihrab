@@ -181,10 +181,3 @@ export async function removalOf(
 ): Promise<PeerRemoval | undefined> {
   return (await listRemovals(now)).find(r => r.pk === pk);
 }
-
-export async function isRemoved(
-  pk: string,
-  now: number = Date.now(),
-): Promise<boolean> {
-  return (await listRemovals(now)).some(r => r.pk === pk);
-}

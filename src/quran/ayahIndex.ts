@@ -71,18 +71,3 @@ export function ayahAtIndex(index: number): { surah: number; ayah: number } {
   }
   return { surah: 1, ayah: 1 };
 }
-
-/**
- * How much of the Qur'an has been read, as a fraction.
- *
- * Takes the count rather than a page so the answer does not depend on
- * which muṣḥaf is open.
- */
-export function ayahProgress(ayahsRead: number): number {
-  return Math.min(1, Math.max(0, ayahsRead / TOTAL_AYAHS));
-}
-
-/** True when the surah table and this module still agree. */
-export function ayahTableIsConsistent(): boolean {
-  return OFFSETS[115] === TOTAL_AYAHS;
-}

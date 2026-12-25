@@ -56,10 +56,6 @@ export function getHadithRecord(): HadithRecord {
   return state;
 }
 
-export function isHadithRecordHydrated(): boolean {
-  return hydrated;
-}
-
 /**
  * Change the record and persist it. Resolves once it is on disk. Waits for
  * the record to be read first: a change applied to the empty record a

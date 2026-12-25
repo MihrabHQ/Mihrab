@@ -52,8 +52,6 @@ export type MinimalRamadan = {
   question: 'start' | 'end' | null;
 };
 
-export const NO_MINIMAL_RAMADAN: MinimalRamadan = { lead: null, night: null, question: null };
-
 export function minimalRamadan(
   r: RamadanToday,
   today: TimingsMap | undefined,

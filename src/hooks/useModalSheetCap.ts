@@ -86,8 +86,3 @@ export function useModalSheetCap(
   }
   return { maxHeight: Math.round(held.current.base * fraction), onContainerLayout };
 }
-
-/** For tests. */
-export function _resetModalSheetCap(): void {
-  reached.clear();
-}

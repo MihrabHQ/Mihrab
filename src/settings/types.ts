@@ -91,7 +91,6 @@ export type WidgetHighlightId =
   | 'custom';
 /** The hero's sky band: painted, or drawn as a chart — see `heroLook`. */
 export type HeroLook = 'sky' | 'track';
-export const HERO_LOOKS: readonly HeroLook[] = ['sky', 'track'];
 export const DEFAULT_HERO_LOOK: HeroLook = 'sky';
 export function isHeroLook(v: unknown): v is HeroLook {
   return v === 'sky' || v === 'track';

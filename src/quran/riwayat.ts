@@ -422,11 +422,6 @@ export function riwayahFontFamily(def: RiwayahDefinition): string | null {
   return FONTS.arabicQuran;
 }
 
-/** Is the page set in the print's own face right now, or in the fallback? */
-export function riwayahOwnFaceLoaded(def: RiwayahDefinition): boolean {
-  return (def.fontDownloaded || def.font != null) && loadedRiwayahFontFamily(def.id) !== null;
-}
-
 /**
  * The type metrics for a printed page of this riwayah AS DRAWN NOW: the
  * face's own when it is loaded, the fallback face's otherwise.

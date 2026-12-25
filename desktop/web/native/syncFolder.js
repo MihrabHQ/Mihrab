@@ -16,7 +16,6 @@ export const SyncFolder = {
   defaultFolder: async () => null,
   pick: async () => need().pick(),
   hasAccess: async handle => need().hasAccess(handle),
-  forget: async handle => need().forget(handle),
   list: async handle => need().list(handle),
   read: async (handle, name) => need().read(handle, name),
   write: async (handle, name, contents) => need().write(handle, name, contents),
