@@ -391,6 +391,10 @@ android {
         }
     }
 
+    // src/test runs with the app's own resources (its drawables and channels).
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     lint {
         // The F-Droid build runs lintVitalAnalyze on every native module in
         // parallel with R8 and OOM-kills the CI runner, so skip release lint for
@@ -489,6 +493,11 @@ tasks.register('checkFdroidLibraries') {
 tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'checkFdroidLibraries' }
 
 dependencies {
+    // src/test: the app's own Kotlin against Android's classes, on this
+    // machine (Robolectric): `./gradlew :app:testFdroidDebugUnitTest`.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18'
+    testImplementation 'androidx.test:core:1.6.1'
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
     // The alerts' engine: notifee's core and bridge, built from source in

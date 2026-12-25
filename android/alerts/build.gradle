@@ -4,7 +4,8 @@
  * What posts, schedules and delivers every notification on Android. It is
  * notifee 9.1.8 — its core (`app.notifee.core`, which the npm package
  * shipped only as a prebuilt, minified AAR) and its React Native bridge
- * (`io.invertase.notifee`) — built here from source, unchanged. Notifee
+ * (`io.invertase.notifee`) — built here from source, with our own fixes where the
+ * comments say so. Notifee
  * is Apache-2.0 (LICENSE beside this file) and no longer maintained;
  * here it is ours to fix.
  *
@@ -48,6 +49,12 @@ android {
     lint {
         abortOnError false
     }
+
+    // src/test: the engine against Android's own classes, on this machine
+    // (Robolectric). `./gradlew :alerts:testDebugUnitTest`.
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -68,4 +75,8 @@ dependencies {
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"
     annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.3.1'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18'
+    testImplementation 'androidx.test:core:1.6.1'
 }

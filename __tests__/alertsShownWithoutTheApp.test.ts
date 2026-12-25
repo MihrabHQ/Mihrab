@@ -123,6 +123,8 @@ describe('when the next days are written', () => {
   });
 });
 
+// What it answers is AlertEventGateTest.kt's (android/app/src/test); here, that
+// the two sides mean the same and that it is asked at all.
 describe('Android: whether JavaScript is started for an event', () => {
   const gate = read('android/app/src/main/java/com/prayer_times/AlertEventGate.kt');
   const subscriber = read('android/alerts/src/main/java/io/invertase/notifee/NotifeeEventSubscriber.java');
@@ -132,7 +134,6 @@ describe('Android: whether JavaScript is started for an event', () => {
     expect(gate).toContain(`const val COVERED_UNTIL_KEY = "${COVERED_UNTIL_KEY}"`);
     expect(gate).toContain('const val TOP_UP_BELOW_MS = 2L * 24 * 60 * 60 * 1000');
     expect(TOP_UP_BELOW_MS).toBe(2 * 24 * 60 * 60 * 1000);
-    expect(gate).toMatch(/until != null && until > 0 && until - now < TOP_UP_BELOW_MS/);
   });
 
   it('a press and a button always reach it; shown, dismissed and written are the ones weighed', () => {
@@ -157,11 +158,6 @@ describe('Android: whether JavaScript is started for an event', () => {
   it('a running app is told everything, and is asked about without being started', () => {
     expect(gate).toMatch(/\(context as\? MainApplication\)\?\.reactIsRunning\(\) != false\) return true/);
     expect(app).toMatch(/fun reactIsRunning\(\): Boolean =\s+reactHostHolder\.isInitialized\(\) && reactHostHolder\.value\.currentReactContext != null/);
-  });
-
-  it('waiting widget taps are work, in both queues', () => {
-    expect(gate).toContain('WidgetLogQueue.read(context).isNotEmpty()');
-    expect(gate).toContain('WidgetTasbihQueue.read(context).isNotEmpty()');
   });
 
   it('what it cannot read is answered yes', () => {

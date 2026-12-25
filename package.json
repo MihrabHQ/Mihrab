@@ -20,6 +20,7 @@
     "start": "react-native start",
     "test": "jest",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release",
+    "test:android": "cd android && ./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest",
     "preflight": "npm run typecheck && npm run lint:errors && node scripts/build-site.js --check && node scripts/build-copy.js --check && node scripts/sync-methods.js --check && jest --ci --silent && node tools/compiler-differential.js && sh scripts/fdroid-check.sh --if-android-changed",
     "fdroid-check": "sh scripts/fdroid-check.sh",
     "generate-icons": "node scripts/generate-app-icons.js",

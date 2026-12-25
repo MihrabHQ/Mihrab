@@ -102,6 +102,12 @@ jobs:
           -PreactNativeArchitectures=arm64-v8a
           --no-daemon --stacktrace
 
+      # The alarms, the silence, the full-screen adhan and the rest, run
+      # against Android's own classes (android/*/src/test).
+      - name: Android's own tests
+        working-directory: android
+        run: ./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest -PreactNativeArchitectures=arm64-v8a --no-daemon
+
       - name: Its weight
         run: node scripts/ci/budgets.js apk android/app/build/outputs/apk/fdroid/release/*.apk
 

@@ -39,7 +39,14 @@ public abstract class NotifeeCoreDatabase extends RoomDatabase {
 
   private static volatile NotifeeCoreDatabase INSTANCE;
 
-  static final ExecutorService databaseWriteExecutor = Executors.newCachedThreadPool();
+  /**
+   * ONE thread, so that what is written is written in the order it was asked
+   * for. It was a pool: a reminder cancelled and at once written again under
+   * the same id (how the app rewrites them) is a delete and an insert, and
+   * where the two were run beside each other the delete could come second.
+   * The alarm was then set, came, found nothing to show, and showed nothing.
+   */
+  static final ExecutorService databaseWriteExecutor = Executors.newSingleThreadExecutor();
   static final ListeningExecutorService databaseWriteListeningExecutor =
       MoreExecutors.listeningDecorator(databaseWriteExecutor);
 
