@@ -2,7 +2,7 @@
  * Today's budget: which size the page is drawn at, decided before layout.
  *
  * The page is six segments in one column, and the column is the viewport
- * (docs/home-layout-plan.md). Every segment has three sizes — roomy,
+ * (docs/archive/home-layout-plan.md). Every segment has three sizes — roomy,
  * comfortable, compact — and the page picks ONE tier for all of them by
  * arithmetic from what it already knows: the viewport, the status bar,
  * the text size, the number of rows, what is under the table. Not by

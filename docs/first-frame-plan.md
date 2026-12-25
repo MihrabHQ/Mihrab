@@ -1,5 +1,7 @@
 # The first frame — where the cold start's time goes, and the plan
 
+Status (2026-11-03): done. The launch picture is in the app; section 3 stays on the shelf.
+
 Written 2026-11-03, against the tree at `c6b8838b` (the launch's reads from
 MMKV, WorkManager on demand), at Hassan's request: *"check for general
 performance improvement opportunities … start with 1 2 and 3, plan 4"* — this
@@ -153,7 +155,7 @@ What it costs:
 Verdict: not now. It is a month of work for ~370 ms of correctness on the
 hero only, when the picture already makes the start look instant, and
 every pixel of it is a second place to break when the hero changes — and
-the hero changes often (docs/hero-plan.md). Revisit if the live screen
+the hero changes often (docs/archive/hero-plan.md). Revisit if the live screen
 cannot be brought under ~400 ms from the process's birth by §4, or if the
 no-picture launches (after every update) are what readers notice.
 

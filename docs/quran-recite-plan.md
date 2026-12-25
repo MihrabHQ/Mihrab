@@ -1,5 +1,7 @@
 # Recite: the app listens, and the words appear — implementation plan
 
+Status (2026-12-10): done. Built as docs/quran-recite-build.md has it.
+
 Recite an āyah aloud and the app follows: each word appears (or lights) as
 it is said. For revising what is known and for memorising something new.
 Asked for by the maintainer, 2026-12-05.

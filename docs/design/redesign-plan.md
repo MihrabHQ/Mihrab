@@ -5,7 +5,7 @@ Written 2026-09-08 at Hassan's request, from the audit in
 Pro). The audit says *what is wrong*. This document says *what the app will
 look like when it is right, and how to get there without breaking it.*
 
-Companion documents: `docs/material-direction.md` (why this is not Material,
+Companion documents: `docs/archive/material-direction.md` (why this is not Material,
 and the two things borrowed from it), `docs/themes-plan.md` (the scene layer
 that lands *after* this), `docs/design/principles.md` (the rules, which this
 plan applies rather than changes).
@@ -120,7 +120,7 @@ the screens:
   button.
 - The heatmap keeps its four-step green ramp. That is data, not chrome.
 
-The Material tonal engine (`docs/material-direction.md` §6) is the *next*
+The Material tonal engine (`docs/archive/material-direction.md` §6) is the *next*
 step after this, not part of it: first reduce to the roles above, then
 generate them. Reducing first means the engine has fewer roles to get right.
 
@@ -177,7 +177,7 @@ finds itself inside another `Card`.
 
 ### 2.8 Motion
 
-Free, from `docs/material-direction.md` §9.1: two spring tracks in
+Free, from `docs/archive/material-direction.md` §9.1: two spring tracks in
 `motion.ts` — `spatial` (stiffness 380, damping 31.2) for things that move,
 `effects` (1600, 80) for colour and opacity — via `Animated.spring`, which RN
 0.83 supports natively. Used for: sheet presentation, chip selection, the
@@ -422,7 +422,7 @@ locale that stores a label in caps is a bug to fix in that locale.
 
 ### After this plan
 
-- `docs/material-direction.md` option C — the tonal engine — now has 6
+- `docs/archive/material-direction.md` option C — the tonal engine — now has 6
   colour roles to generate instead of 17 semantic fields plus gold and orange.
 - `docs/themes-plan.md` Phase 1 — the scene layer — now has one container
   level to sit behind instead of three.
@@ -510,7 +510,7 @@ an iPad and a Mac window, before the release is cut.
 
 - `docs/design/modernisation.md` — the audit this plan executes.
 - `docs/design/principles.md` — unchanged by this plan; enforced by it.
-- `docs/material-direction.md` §6, §9.1 — the tonal engine (after) and the
+- `docs/archive/material-direction.md` §6, §9.1 — the tonal engine (after) and the
   motion springs (Phase 1).
 - `docs/themes-plan.md` — the scene layer (after).
 - `scripts/tokens-audit.js`, `scripts/design-qa.js`,

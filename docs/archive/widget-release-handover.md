@@ -1,5 +1,7 @@
 # Widgets — what is done, and what is left for you
 
+Status (2026-09-14): done. Kept for what it explains; the code and the changelog say what is.
+
 Written at the end of the widget build, for Hassan to read before cutting a
 release. **Nothing has been version-bumped, tagged or published.** The tree is
 still 2.9.0 (238) and every gate below was run against it.

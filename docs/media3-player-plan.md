@@ -1,8 +1,9 @@
 # A player of our own on Media3 (Android)
 
-Status (2026-12-11): stages 1 to 5 are built and the new player is ON IN
-EVERY ANDROID BUILD, release included (`res/values/player.xml`). The old
-library's Android half is still in the tree, switched off, as the way back.
+Status (2026-12-25): done. The player of our own is the only one on Android, and the library's Android half is out.
+
+Stages 1 to 5 were built by 2026-12-11 and on in every Android build from then;
+the old library's Android half, the way back, left the tree on 2026-12-25.
 Section 7 says what was checked and what was not. Decided: Google's Media3 (Apache-2.0), not another React
 Native library.
 

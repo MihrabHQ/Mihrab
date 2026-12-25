@@ -1,5 +1,5 @@
 /**
- * Shared core for the split mushaf readers (docs/mushaf-reader-split-plan.md).
+ * Shared core for the split mushaf readers (docs/archive/mushaf-reader-split-plan.md).
  *
  * `MushafPhoneReader` and `MushafSpreadReader` are pure layout: everything a
  * reader must DO — page state, last-read + khatmah recording, ayah selection,

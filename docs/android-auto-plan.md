@@ -1,5 +1,7 @@
 # Tilāwah in the car: Android Auto plan
 
+Status (2026-12-11): waiting. Built; Android Auto itself has not run it (a Google sign-in and a head unit).
+
 Status: phases 0 to 2 built, 2026-12-11, except what section 10 lists as not built.
 Not yet run against Android Auto itself: that needs the Desktop Head Unit
 and a phone with Android Auto on it.

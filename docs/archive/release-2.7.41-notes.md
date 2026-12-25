@@ -1,5 +1,7 @@
 # v2.7.41 (225) — 2026-07-29
 
+Status (2026-07-29): done. Kept for what it explains; the code and the changelog say what is.
+
 Tag `v2.7.41` = `b78bab6`. Three user-reported bugs, all reproduced and
 verified on device before release.
 

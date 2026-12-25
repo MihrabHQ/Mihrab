@@ -18,7 +18,7 @@ to the light and dark colors of the UI as the day changes."*
 > **Status (2026-10-26):** the colours are keyed to the sun now, not to
 > the passage's progress — altitude by day, depth by night, the moon —
 > and Realistic is derived from a physical sky rather than picked. The
-> analysis and the reasoning are in `docs/sky-colour-plan.md`.
+> analysis and the reasoning are in `docs/archive/sky-colour-plan.md`.
 
 Companion reading: `docs/design/principles.md` (principle 5 is literally
 "time-of-day awareness — felt, not announced"), `docs/design/redesign-plan.md`

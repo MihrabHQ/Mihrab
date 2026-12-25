@@ -1,5 +1,7 @@
 # The colours of the day — the hero and the two Sky tracks
 
+Status (2026-10-26): done. Kept for what it explains; the code and the changelog say what is.
+
 Written 2026-10-26, against v2.33.0 (292) plus the hero work of the same
 day (02d3ad84, 47f60554), at Hassan's request: *"focus on the colours, both
 the hero colours and the two sky themes… make the best use of the colours
@@ -131,7 +133,7 @@ heroTop hue 268–273, L 0.16–0.21; Vibrant 283–299, L 0.15–0.18; the acce
 fixed in both. From Isha at 18:14 to Fajr at 04:34 — ten hours in October,
 fourteen in December — nothing the eye can see moves. The moon's phase
 (computed every minute for the hero's disc) and whether it is up (not yet
-computed; see `docs/hero-plan.md`, the "truth" option) change a real night
+computed; see `docs/archive/hero-plan.md`, the "truth" option) change a real night
 completely: a full-moon night is a silver-blue room, a new-moon night is
 black with stars. The theme does not know.
 
@@ -197,7 +199,7 @@ Jakarta and in December and June without anyone picking colours for them.
 `moon.ts`), the twilight depth (altitude below 0: civil −6°, nautical −12°,
 astronomical −18°), the moon's illumination and bright-limb angle
 (`moonView`), the moon's altitude (to add: the low-precision lunar position,
-~40 lines; the "truth" option in `docs/hero-plan.md`), and the passage, for
+~40 lines; the "truth" option in `docs/archive/hero-plan.md`), and the passage, for
 the prayer-bound moments (Fajr, Maghrib) the app's own day is cut at.
 
 **The sky's three stops, from altitude** — one continuous function, not
@@ -389,7 +391,7 @@ page are two pages. Fixes F4, F5, F7.
 position (Meeus low-precision, tested against three cities' rise/set
 tables), the night ground and stars by illumination × altitude, the pre-dawn
 teal, the five night anchors for Vibrant. This also finishes the hero's
-"truth" option from `docs/hero-plan.md` (the moon drawn where it is), since
+"truth" option from `docs/archive/hero-plan.md` (the moon drawn where it is), since
 the same number drives both. Fixes F3.
 
 **Wave 4 — past the hero (≈1.5 days).** The sky band on the other tabs, the

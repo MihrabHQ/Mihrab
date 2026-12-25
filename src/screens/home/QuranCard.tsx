@@ -52,7 +52,7 @@ type Props = {
   /**
    * No card: the door sits on the page under the table's last hairline,
    * edge to edge like the rows, in their grammar — the phone's full-bleed
-   * page (docs/home-layout-plan.md §5.6). The dashboard and the book keep
+   * page (docs/archive/home-layout-plan.md §5.6). The dashboard and the book keep
    * the card, where the page is a page of cards.
    */
   bare?: boolean;

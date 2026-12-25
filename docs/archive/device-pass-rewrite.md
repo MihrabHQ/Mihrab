@@ -1,5 +1,7 @@
 # Device pass for the `rewrite` branch
 
+Status (2026-09-30): done. Kept for what it explains; the code and the changelog say what is.
+
 Everything on `rewrite` that tests in CI or in jest cannot prove. Work
 down the list on the `rewrite` branch after `npm ci` and
 `cd ios && pod install`. Record each result, and every failure with its

@@ -1,6 +1,6 @@
 /**
  * Spread mushaf reader — large screens only: iPad, Mac Catalyst, large
- * foldables (docs/mushaf-reader-split-plan.md, step 3).
+ * foldables (docs/archive/mushaf-reader-split-plan.md, step 3).
  *
  * Each FlatList ITEM is a whole spread — pages paired RTL, odd page on the
  * right, even on the left, (1,2) forming the decorative opening spread

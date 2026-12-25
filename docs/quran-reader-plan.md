@@ -1,5 +1,7 @@
 # Quran Reader v2 — Comprehensive Plan
 
+Status (2026-07-05): done. Phases 0 to 4 are in the app; the comments in the code cite its items.
+
 > **Status (2026-07-05): Phases 0–4 implemented** (QR-1…QR-24, except the
 > deviations below) and verified on the Android emulator + iPhone 17
 > simulator. See CHANGELOG "Unreleased" for the user-facing summary.

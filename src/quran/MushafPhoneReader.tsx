@@ -1,6 +1,6 @@
 /**
  * Phone mushaf reader — both orientations, one component
- * (docs/mushaf-reader-split-plan.md, step 2).
+ * (docs/archive/mushaf-reader-split-plan.md, step 2).
  *
  * Grown from `MushafPhoneLandscape`'s FlatList: portrait and landscape are
  * the SAME tree, so rotation never remounts — it only re-derives the page

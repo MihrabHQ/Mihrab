@@ -1,5 +1,7 @@
 # The deadline khatmah — plan (issue #53)
 
+Status (2026-09-21): done. Kept for what it explains; the code and the changelog say what is.
+
 A plan is created today as **"finish in N days"**. The issue asks for the
 other half: **"finish by \<date\>"**, re-pacing itself when days are
 missed, because the reporter — correctly — does not want to remember which

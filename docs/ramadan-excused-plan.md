@@ -1,5 +1,7 @@
 # Ramadan, make-up fasts and excused days — implementation plan
 
+Status (2026-12-22): done. In the app; the comments in the code cite its sections.
+
 Written 2026-11-30 against `main` at `934a352b` (2.41.0). Asked for by a
 user by email: a way to record the days she is excused from prayer, and a
 count of Ramadan fasts still to make up. The Ramadan code those would sit

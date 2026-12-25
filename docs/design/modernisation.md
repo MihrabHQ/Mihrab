@@ -1,7 +1,7 @@
 # Making it look 2026 — without Material, without Liquid Glass
 
 Question asked 2026-09-08 (Hassan), after ruling out Material 3 Expressive
-(`docs/material-direction.md`): *"the UI definitively needs to become more
+(`docs/archive/material-direction.md`): *"the UI definitively needs to become more
 modern, is there potential to upgrade the look for both android and ios?"*
 Then: *"expand it and look through every detail that can be improved."*
 
@@ -536,7 +536,7 @@ of it.
 
 # Related
 
-- `docs/material-direction.md` — why not Material, and the tonal-colour
+- `docs/archive/material-direction.md` — why not Material, and the tonal-colour
   engine that would sit underneath P5/P6.
 - `docs/themes-plan.md` — the scene layer, which lands on top of this and
   gets easier once P3 has reduced the number of surfaces.

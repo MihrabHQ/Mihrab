@@ -1,6 +1,8 @@
 # Daily cards — the ayah of the day, the hadith of the day, and a card to share
 
-Status: **plan, nothing built.** Written 2026-12-15, revised the same day.
+Status (2026-12-23): done. The days, the card editor and the video are in the app; the comments in the code cite its sections.
+
+Written 2026-12-15, before anything was built, and revised the same day.
 
 Written to be carried out phase by phase, including by an agent running
 unattended: every decision has a default (§10), every phase has its

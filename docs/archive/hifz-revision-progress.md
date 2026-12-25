@@ -1,5 +1,7 @@
 # Hifz revision — progress
 
+Status (2026-12-06): done. Kept for what it explains; the code and the changelog say what is.
+
 One entry per task of `docs/hifz-revision-plan.md`. The table is
 `HIFZ_SIM_PRINT=1 npx jest --testPathPattern=hifzSim`.
 

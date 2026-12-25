@@ -1,5 +1,7 @@
 # Reply to App Review — Submission edb58a25-7dc9-40e4-9a05-9be55221fff6
 
+Status (2026-08-28): done. Kept for what it explains; the code and the changelog say what is.
+
 Paste into the "Reply to App Review" box in App Store Connect.
 
 ---

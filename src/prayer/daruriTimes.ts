@@ -120,7 +120,7 @@
  * lands outside it — 15:48 under a 13:12 Maghrib at 68°N in January.
  * Two different skies cannot be spliced one row at a time.
  *
- * docs/latitude-45-substitute.md has the measurement and what would
+ * docs/archive/latitude-45-substitute.md has the measurement and what would
  * change the answer; the code is on `issue-20-lat45-substitute`.
  */
 import { firstThirdOn } from '../utils/nightTimes';

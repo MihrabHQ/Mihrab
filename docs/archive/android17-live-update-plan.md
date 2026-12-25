@@ -1,5 +1,7 @@
 # Android 17 Live Activity — assessment & implementation plan
 
+Status (2026-06-26): done. Kept for what it explains; the code and the changelog say what is.
+
 Status: proposal (June 2026). Owner: Live Activity / notifications.
 Related code: `android/app/src/main/java/com/prayer_times/MihrabLiveActivityModule.kt`,
 `MihrabLiveActivityService.kt`, `src/notifications/liveActivity.ts`,

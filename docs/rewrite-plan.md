@@ -1,5 +1,7 @@
 # Targeted rewrites: the four places the bugs keep coming from
 
+Status (2026-12-25): live. What is left is in its progress log.
+
 > **Status (2026-09-29): P0.1, P1.1–P1.4, P1.6, Phase 2 (and the two-live-plans
 > follow-up), P5.1 and P5.3 done. Done in code on the `rewrite` branch and
 > waiting on their proof: P1.5 and P1.7 (Phase 1 complete in code), P5.2
@@ -142,7 +144,7 @@ service) — one payload for both platforms, where today there are two built
 in two places with instants in two units. *Exit:* Live Activity correct on
 both clocks, both platforms. **Done in code 2026-09-29** — see the
 progress log; the device check (both clocks, both platforms, the DST night)
-is in `docs/device-pass-rewrite.md`.
+is in `docs/archive/device-pass-rewrite.md`.
 
 **1.6 The queues back to the app** (log, tasbih) on the same schema.
 **Done 2026-09-28** — see the progress log.
@@ -676,7 +678,7 @@ the next release, which notarises as it always does.
   In return the Catalyst Release build compiles a third of what it did
   (about 2,250 compile steps → 840, 4 minutes), because React's core now
   comes prebuilt.
-- *The device pass:* `docs/device-pass-rewrite.md`, the checklist for
+- *The device pass:* `docs/archive/device-pass-rewrite.md`, the checklist for
   everything on `rewrite` that only a device can confirm.
 - *Still to prove on devices:* the libraries nobody maintains any more —
   notifee, encrypted-storage, sensors, blur, geolocation — build and run

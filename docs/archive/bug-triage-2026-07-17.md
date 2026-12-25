@@ -1,5 +1,7 @@
 # Bug triage — 2026-07-17 (user report, real device)
 
+Status (2026-07-27): done. Kept for what it explains; the code and the changelog say what is.
+
 Reported on the user's Android phone (1165×2600, dark theme, running 2.7.39-era JS).
 Work these with simulators/emulator per bug; verify before claiming fixed.
 

@@ -1,5 +1,7 @@
 # Material Design: how far to go
 
+Status (2026-09-08): done. Kept for what it explains; the code and the changelog say what is.
+
 Question asked 2026-09-08 (Hassan): *"How about taking a completely different
 route and go for material design all out as if Google would if they developed
 a prayer app for muslims."*

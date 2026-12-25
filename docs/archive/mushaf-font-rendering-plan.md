@@ -1,5 +1,7 @@
 # Mushaf: font-rendered pages (QPC v2)
 
+Status (2026-07-31): done. Kept for what it explains; the code and the changelog say what is.
+
 Decision taken 2026-07-30 (Hassan). The raster reader had hit its ceiling;
 pages are now drawn as **text** using the KFGQPC QPC v2 per-page fonts, the
 same technique the sharpest competitors use.

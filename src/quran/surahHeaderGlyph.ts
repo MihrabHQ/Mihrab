@@ -29,7 +29,7 @@
  *
  * Licensing: KFGQPC permits use in software (dm.qurancomplex.gov.sa/
  * copyright-2), the same terms the QCF2 page fonts ship under — see
- * docs/mushaf-font-rendering-plan.md §Licensing. Credited in Attributions.
+ * docs/archive/mushaf-font-rendering-plan.md §Licensing. Credited in Attributions.
  *
  * A glyph is meaningless to a screen reader: every use must carry the
  * name as text in an accessibility label, or sit inside an element that

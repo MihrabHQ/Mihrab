@@ -119,7 +119,7 @@ export function MainTabs() {
    * At a large text size the labels go and the glyphs grow. Six labels
    * in a bar six slots wide stop fitting around 1.5×: "Setti…" and
    * "Tod…" said less than no label, and a glyph a quarter larger says
-   * what the word did (docs/home-layout-plan.md §4.4). Read from the
+   * what the word did (docs/archive/home-layout-plan.md §4.4). Read from the
    * window, which re-renders the bar when the size is changed.
    */
   const bigText = useWindowDimensions().fontScale >= TAB_LABELS_UNTIL_FONT_SCALE;

@@ -3,7 +3,7 @@
  *
  * This file used to be the reader. It was 1,500 lines — the image-era
  * pager with its windowed strip, crop geometry and render cache — and when
- * the font-rendered readers replaced it (docs/mushaf-reader-split-plan.md)
+ * the font-rendered readers replaced it (docs/archive/mushaf-reader-split-plan.md)
  * the plan's last step was to delete it. The step slipped, and for the
  * next fifteen releases every open of the muṣḥaf mounted forty-odd hooks
  * of a reader that rendered nothing, activated keep-awake a second time,

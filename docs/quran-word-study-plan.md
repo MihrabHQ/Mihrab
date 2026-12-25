@@ -1,5 +1,7 @@
 # Word study in the Qur'an reader — implementation plan
 
+Status (2026-12-24): done. In the app; the comments in the code cite its sections.
+
 Word-by-word meaning, roots, grammar and iʿrāb relations for every word of
 the muṣḥaf, from the Quranic Arabic Corpus. Asked for in issue #147.
 

@@ -1,5 +1,7 @@
 # Today on a phone: the page that fits
 
+Status (2026-10-26): done. Kept for what it explains; the code and the changelog say what is.
+
 *Analysis and plan, 26 October 2026. Traditional phones only — foldables,
 iPads and the Mac have their own layouts (`book`, `tabletop`, `roomy`,
 `isDashboard`) and are out of scope here.*

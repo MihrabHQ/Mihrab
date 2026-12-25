@@ -1,5 +1,7 @@
 # Adaptive layout v2 — iPad & Mac polish plan
 
+Status (2026-07-16): done. Kept for what it explains; the code and the changelog say what is.
+
 Audit date: 2026-07-16, on the shipping 2.7.37 build running on an Apple-Silicon Mac
 (Arabic/RTL UI, window tested at expanded ≈1500pt and regular ≈1000pt) plus code
 review of `src/responsive/*`, `HomeScreen`, `QuranScreen`, `MushafReader`.

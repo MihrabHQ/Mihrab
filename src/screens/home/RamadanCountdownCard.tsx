@@ -57,7 +57,7 @@ type RamadanCountdownCardProps = {
   /**
    * No card: a row of the page, under a hairline and edge to edge, in the
    * grammar of the Quran door above it — the phone's full-bleed Today
-   * (docs/home-layout-plan.md §5.6). There the page is rows on the page's
+   * (docs/archive/home-layout-plan.md §5.6). There the page is rows on the page's
    * own ground, and a tall rounded card with a 26-point "Suhoor" and a
    * filled pill was the one thing on it drawn as something else. The
    * dashboard and the book are pages of cards and keep the card.

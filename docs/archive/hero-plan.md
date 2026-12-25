@@ -1,5 +1,7 @@
 # The hero — what it does, what is wrong with it, and the plan
 
+Status (2026-10-26): done. Kept for what it explains; the code and the changelog say what is.
+
 Written 2026-10-26, against v2.33.0 (292), at Hassan's request: *"Analyze the
 hero, its behaviour, how it is supposed to behave, then its code; look for
 bugs, missing optimization, look and feel improvements, and build a plan."*

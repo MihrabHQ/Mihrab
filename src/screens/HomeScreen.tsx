@@ -2073,7 +2073,7 @@ export function HomeScreen() {
   const carouselResetKey = `${state.latitude}-${state.longitude}`;
   /**
    * The page's size: roomy, comfortable or compact, for every segment at
-   * once — docs/home-layout-plan.md §4. Only the phone's full-bleed page
+   * once — docs/archive/home-layout-plan.md §4. Only the phone's full-bleed page
    * is budgeted; the dashboard, the book and a roomy tablet have room by
    * definition. Until the root has been measured the page is comfortable,
    * which is what it was before there was a budget.

@@ -1,5 +1,7 @@
 # The 45° latitude substitute — issue #20, CLOSED 2026-09-08
 
+Status (2026-09-08): done. Kept for what it explains; the code and the changelog say what is.
+
 *The Guiding Helper*, Song 11, footnote 653, quoted in full in issue #19:
 where the sun does not behave regularly — months without a sunrise or a
 sunset — one follows the customary timings of one's local Islamic

@@ -1,5 +1,7 @@
 # v2.7.40 (224) — release state, 2026-07-27
 
+Status (2026-07-30): done. Kept for what it explains; the code and the changelog say what is.
+
 Released on all four channels. Tag `v2.7.40` = `95b0522`. F-Droid pipeline
 #2708744413 SUCCESS (first run, no retries). `verify-release.sh v2.7.40`
 printed ALL CHECKS PASSED. Homebrew cask at 2.7.40.

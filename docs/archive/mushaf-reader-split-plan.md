@@ -1,5 +1,7 @@
 # Splitting the mushaf reader: one mechanism per device class
 
+Status (2026-09-02): done. Kept for what it explains; the code and the changelog say what is.
+
 > **Status (2026-09-02): complete.** Steps 1–3 shipped on 2026-07-30. Step 4
 > slipped for fifteen releases — the image reader stayed mounted underneath
 > both text readers, forty-odd hooks that rendered nothing, and nothing in

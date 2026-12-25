@@ -89,7 +89,7 @@ export const REDUCE_MOTION_EASING_NAME = 'linear' as const;
 /**
  * Springs — two tracks, from the Material 3 Expressive motion spec, which
  * is the one part of that system worth borrowing (see
- * `docs/material-direction.md` §9.1). Not a dependency: RN's
+ * `docs/archive/material-direction.md` §9.1). Not a dependency: RN's
  * `Animated.spring` takes `stiffness` / `damping` / `mass` natively.
  *
  * The idea worth keeping regardless of where the numbers came from:

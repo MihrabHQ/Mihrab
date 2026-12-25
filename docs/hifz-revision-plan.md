@@ -1,5 +1,7 @@
 # Hifz revision: what to recite each day — plan
 
+Status (2026-12-11): done. In the app; the comments in the code cite its sections.
+
 How Mihrab decides what a reader revises, and when. Asked for by the
 maintainer on 2026-12-06 ("make it perfect for every scenario"), after the
 page scale went in (`src/quran/hifzPages.ts`, commits `2df889f2`,
@@ -7,7 +9,7 @@ page scale went in (`src/quran/hifzPages.ts`, commits `2df889f2`,
 
 This plan is written for the agent that builds it. Read `AGENTS.md` and
 `CLAUDE.md` first; nothing here overrides them. Keep a progress file,
-`docs/hifz-revision-progress.md`, one entry per task.
+`docs/archive/hifz-revision-progress.md`, one entry per task.
 
 "Perfect" is not something a plan can promise. What it can do is name
 every reader the feature has to serve (§2), say what a good day looks like

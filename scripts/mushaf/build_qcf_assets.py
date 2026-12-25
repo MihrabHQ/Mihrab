@@ -367,7 +367,7 @@ def encode_page(
     widths: list[float],
     advances: list[list[float]],
 ) -> dict:
-    """Compact JSON for one page (see docs/mushaf-font-rendering-plan.md)."""
+    """Compact JSON for one page (see docs/archive/mushaf-font-rendering-plan.md)."""
     out_lines = []
     for line, width, adv in zip(lines, widths, advances):
         if line.kind in ("surah", "basmalah"):
