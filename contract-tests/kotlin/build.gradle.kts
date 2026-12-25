@@ -41,6 +41,8 @@ tasks.test {
   systemProperty("contract.fixtures", file("../fixtures.json").absolutePath)
   inputs.file("../../__tests__/fixtures/recite/fbank.json")
   systemProperty("recite.fbank", file("../../__tests__/fixtures/recite/fbank.json").absolutePath)
+  inputs.dir("../../__tests__/fixtures/recite")
+  systemProperty("recite.dir", file("../../__tests__/fixtures/recite").absolutePath)
   testLogging {
     events("failed")
     exceptionFormat = TestExceptionFormat.FULL

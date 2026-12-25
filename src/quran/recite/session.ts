@@ -17,6 +17,7 @@ import {
 } from './constants';
 import type { ExpectedWord } from './expected';
 import {
+  lookOf, type Look, type Matched,
   createFollower, cursorOf, heardOf, saidIt as followerSaidIt, step, type FollowState,
 } from './follow';
 import { ayahKey, marksOf, type AyahMark, type WordState } from './marks';
@@ -59,9 +60,11 @@ export type SessionSnapshot = {
 };
 
 export type ReciteWindow = {
-  /** T × VOCAB log-probabilities. */
-  logp: Float32Array;
+  /** T × VOCAB log-probabilities; read only where `matched` does not answer. */
+  logp: Float32Array | (() => Float32Array);
   T: number;
+  /** The window already scored against what `lookFor` asked. */
+  matched?: Matched | null;
   /** Loudness of the window's 100 ms frames, oldest first. */
   speech: readonly number[];
 };
@@ -72,6 +75,8 @@ export type ReciteEngine = {
   modelPresent(): boolean;
   permission(): Promise<Permission>;
   requestPermission(): Promise<Permission>;
+  /** What the next window is to be scored against, where the engine can do it off this thread. */
+  lookFor?(look: Look): void;
   isLoaded(): boolean;
   load(): Promise<void>;
   unload(): void;
@@ -187,6 +192,7 @@ export function createSession(deps: SessionDeps) {
 
   function publish(finished = false) {
     if (!follower) return;
+    engine.lookFor?.(lookOf(follower));
     const m = marksOf(words, heardOf(follower), cursorOf(follower), {
       peeked, hinted, stuckIn, silentPassed, skipped, startAnywhere: anywhere, finished,
     });
@@ -245,7 +251,7 @@ export function createSession(deps: SessionDeps) {
       }
     }
 
-    const events = step(follower, { logp: w.logp, T: w.T, end: t }, {
+    const events = step(follower, { logp: w.logp, T: w.T, matched: w.matched, end: t }, {
       relocate: speaking(t - RELOCATE_AFTER_S, t),
       stuck: speaking(t - STUCK_SPEECH_S, t),
     });

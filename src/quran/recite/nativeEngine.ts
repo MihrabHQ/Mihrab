@@ -12,6 +12,7 @@ import { MihrabRecite, onReciteEvent } from '../../native/mihrabRecite';
 import { ayahAtIndex, ayahCount, ayahIndexOf } from '../ayahIndex';
 import { loadSurah } from '../quran';
 import { HOP_S } from './constants';
+import type { Look, Matched } from './follow';
 import { greedyLetters } from './forced';
 import { expectedWords, type AyahText, type ExpectedWord } from './expected';
 import { ayahsOnPage, keepOnPages } from './mushafRecite';
@@ -83,16 +84,19 @@ export function nativeReciteEngine(): ReciteEngine | null {
       m.unload();
       loaded = false;
     },
+    // The phones' modules score the window themselves; the browser's
+    // (desktop/web/shims/recite.js) sends the probabilities and is not asked.
+    ...(m.lookFor ? { lookFor: (l: Look) => m.lookFor!(l.words, l.startMax) } : null),
     start: () => m.start(hopS * 1000, perPause),
     stop: () => m.stop(),
     onWindow: cb =>
-      onReciteEvent<{ logp: string; T: number; speech: number[] }>('reciteWindow', w => {
-        const logp = decode(w.logp, w.T);
+      onReciteEvent<{ logp: string; T: number; speech: number[]; matched?: Matched }>('reciteWindow', w => {
+        const logp = () => decode(w.logp, w.T);
         if (RECITE_DEBUG) {
           // What the model writes on its own, and how loud the window was: text only, never audio.
-          console.log(`[recite] T=${w.T} loud=${Math.max(0, ...w.speech).toFixed(3)} ${greedyLetters(logp, w.T).join('')}`);
+          console.log(`[recite] T=${w.T} loud=${Math.max(0, ...w.speech).toFixed(3)} ${w.matched?.letters ?? greedyLetters(logp(), w.T).join('')}`);
         }
-        cb({ logp, T: w.T, speech: w.speech });
+        cb({ logp, T: w.T, speech: w.speech, matched: w.matched });
       }),
     onLevel: cb => onReciteEvent<{ level: number }>('reciteLevel', e => cb(e.level)),
     onInterrupted: cb => onReciteEvent('reciteInterrupted', () => cb()),

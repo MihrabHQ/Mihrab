@@ -55,10 +55,25 @@ export type FollowState = {
   th: number;
 };
 
+/** What the follower will ask of the next window: the words around the cursor, and how far in a path may start free. */
+export type Look = { words: string; startMax: number };
+
+/** The answer to a `Look`, worked out off this thread (ReciteForced.kt, .swift): forced.ts's own, to the last number. */
+export type Matched = Look & {
+  /** Word, letters present, word, letters… */
+  present: readonly number[];
+  /** Word, the frame of its last letter, … */
+  last: readonly number[];
+  elsewhere: number;
+  /** The letters the model wrote on its own (`greedyLetters`). */
+  letters: string;
+};
+
 export type Hop = {
-  /** T × VOCAB log-probabilities of the window ending at `end`. */
-  logp: Float32Array;
+  /** T × VOCAB log-probabilities of the window ending at `end`; a function where they are only read if needed. */
+  logp: Float32Array | (() => Float32Array);
   T: number;
+  matched?: Matched | null;
   /** Seconds since the session began: the window's end. */
   end: number;
 };
@@ -103,6 +118,23 @@ export function createFollower(words: readonly string[], opts: { startAnywhere?:
     th: WORD_TH,
   };
 }
+
+const span = (s: FollowState): [number, number] => [
+  s.cursor <= s.pre + 1 ? 0 : Math.max(0, s.cursor - BEHIND),
+  Math.min(s.exp.length, s.cursor + AHEAD),
+];
+
+/** What the next hop will be scored against, unless the place is moved before it. */
+export function lookOf(s: FollowState): Look {
+  const [lo, hi] = span(s);
+  return { words: s.exp.slice(lo, hi).join(' '), startMax: s.cursor - lo };
+}
+
+const pairs = (flat: readonly number[]): Map<number, number> => {
+  const out = new Map<number, number>();
+  for (let i = 0; i + 1 < flat.length; i += 2) out.set(flat[i], flat[i + 1]);
+  return out;
+};
 
 const GAP = -1.0, MATCH = 2.0, MISMATCH = -1.0;
 
@@ -209,9 +241,14 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
   const cursorBefore = s.cursor;
   const events: FollowEvent[] = [];
 
-  const lo = s.cursor <= pre + 1 ? 0 : Math.max(0, s.cursor - BEHIND);
-  const hi = Math.min(exp.length, s.cursor + AHEAD);
-  const forced = force(hop.logp, hop.T, exp.slice(lo, hi), s.cursor - lo);
+  const logp = () => (typeof hop.logp === 'function' ? hop.logp() : hop.logp);
+  const [lo, hi] = span(s);
+  // Worked out already, if it was for these very words; else here.
+  const look = hop.matched ? lookOf(s) : null;
+  const ready = look && hop.matched?.words === look.words && hop.matched.startMax === look.startMax ? hop.matched : null;
+  const forced = ready
+    ? { present: pairs(ready.present), last: pairs(ready.last), elsewhere: ready.elsewhere }
+    : force(logp(), hop.T, exp.slice(lo, hi), s.cursor - lo);
   const matched = new Map<number, number>();
   for (const [k, n] of forced.present) matched.set(lo + k, n);
   const margin = new Map<number, number>();
@@ -264,7 +301,7 @@ export function step(s: FollowState, hop: Hop, speech: HopSpeech): FollowEvent[]
   if (forced.elsewhere >= ELSEWHERE) events.push({ kind: 'elsewhere', at: t });
   let found: { from: number; to: number } | null = null;
   if (stalled || forced.elsewhere >= ELSEWHERE || (s.finding && newest < s.cursor)) {
-    const wide = anchoredAlign(greedyLetters(hop.logp, hop.T), exp.slice(pre), pre, exp.length + 1);
+    const wide = anchoredAlign(hop.matched ? [...hop.matched.letters] : greedyLetters(logp(), hop.T), exp.slice(pre), pre, exp.length + 1);
     const clear = [...wide].filter(([k, n]) => n / sizes[k] >= REPAIR_TH).map(([k]) => k).sort((a, b) => a - b);
     let bestRun: number[] = [], run: number[] = [];
     for (const k of clear) {

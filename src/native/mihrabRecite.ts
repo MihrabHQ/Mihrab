@@ -21,6 +21,8 @@ export type NativeRecite = {
   load(dir: string): Promise<number>;
   unload(): void;
   benchmark(): Promise<number>;
+  /** Not in the browser: there the page scores the window. */
+  lookFor?: (words: string, startMax: number) => void;
   start(hopMs: number, perPause: boolean): Promise<void>;
   stop(): void;
   addListener(eventName: string): void;

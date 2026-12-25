@@ -28,6 +28,14 @@ if [[ "$which" == all || "$which" == swift ]]; then
     ios/PrayerApp/ReciteFbank.swift \
     contract-tests/swift-recite/main.swift
   "$out/recite-fbank-test" __tests__/fixtures/recite/fbank.json
+  # The window scored against the expected words, as forced.ts scores it.
+  swiftc -O -o "$out/recite-forced-test" \
+    ios/PrayerApp/ReciteForced.swift \
+    contract-tests/swift-recite-forced/main.swift
+  mkdir "$out/hops"
+  gunzip -c __tests__/fixtures/recite/forced.json.gz > "$out/forced.json"
+  for f in __tests__/fixtures/recite/hops/*.json.gz; do gunzip -c "$f" > "$out/hops/$(basename "$f" .gz)"; done
+  "$out/recite-forced-test" "$out/forced.json" "$out/hops"
   # Which of the alerts made ahead an iPhone registers now, against the same
   # cases as src/notifications/alertPlan.ts.
   swiftc -O -o "$out/alert-plan-test" \
