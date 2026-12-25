@@ -236,6 +236,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Keeps what Gradle fetched from one run to the next: Maven turns busy
+      # runners away (429).
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
       - name: Kotlin readers against the fixtures
         run: scripts/contract-test-native.sh kotlin
 

@@ -10,6 +10,8 @@ appId: com.prayer_times
 - tapOn:
     id: location-latitude
 - inputText: "59.3293"
+# The keyboard may lie over the next field.
+- hideKeyboard
 - tapOn:
     id: location-longitude
 - inputText: "18.0686"
