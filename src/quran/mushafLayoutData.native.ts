@@ -33,6 +33,7 @@ export function warmLayoutTable(name: LayoutTable): void {
 export function layoutPage(name: LayoutTable, page: number): RawPage | null {
   if (page < 1 || page > 604) return null;
   const row = lines(name)[page];
+  if (row == null) return null;
   const entry = JSON.parse(row.endsWith(',') ? row.slice(0, -1) : row) as RawPage | null;
   if (entry && entry.p !== page) throw new Error(`${name}: page ${page} is damaged`);
   return entry;

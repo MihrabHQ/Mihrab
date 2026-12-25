@@ -66,6 +66,9 @@ module.exports = (env = {}, argv) => {
       filename: 'app.[contenthash:8].js',
       publicPath: webApp ? `${base}/` : './',
       clean: true,
+      // A module that throws throws each time it is asked for (shims/absent.js):
+      // without this the second to ask is given it empty.
+      strictModuleErrorHandling: true,
     },
     // Never an eval-based map: the page's CSP forbids eval, dev or not.
     // None for the web app: it is published, and the map is ten megabytes.
@@ -91,8 +94,9 @@ module.exports = (env = {}, argv) => {
         'react-native-view-shot$': shim('view-shot.js'),
         'react-native-safe-area-context$': shim('safe-area.js'),
         '@sayem314/react-native-keep-awake$': shim('keep-awake.js'),
-        // gesture-handler probes for reanimated in a try/catch; there is none.
-        'react-native-reanimated': false,
+        // gesture-handler looks for these in a try/catch; there are none.
+        'react-native-reanimated$': shim('absent.js'),
+        'react-native-worklets$': shim('absent.js'),
       },
     },
     module: {

@@ -132,7 +132,11 @@ export function lookOf(s: FollowState): Look {
 
 const pairs = (flat: readonly number[]): Map<number, number> => {
   const out = new Map<number, number>();
-  for (let i = 0; i + 1 < flat.length; i += 2) out.set(flat[i], flat[i + 1]);
+  let word = 0;
+  flat.forEach((v, i) => {
+    if (i % 2 === 0) word = v;
+    else out.set(word, v);
+  });
   return out;
 };
 
