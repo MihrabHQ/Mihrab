@@ -27,7 +27,7 @@ import { MihrabAppIcon } from '../../../native/MihrabAppIcon';
 import { useKeepLatest } from '../../../hooks/useLatest';
 
 export function AppearanceSettingsScreen() {
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('language');
   const { palette } = useAppPalette();
   const [languageModal, setLanguageModal] = useState(false);
   const deferBack = useRef(languageModal);

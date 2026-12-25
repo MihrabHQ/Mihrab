@@ -8,7 +8,7 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import { usePrayerSettings } from './context/PrayerSettingsContext';
+import { useAllPrayerSettings } from './context/PrayerSettingsContext';
 import { useSystemColorScheme } from './hooks/useSystemColorScheme';
 import { MIHRAB_SCHEME, linking } from './navigation/linking';
 import type { RootStackParamList } from './navigation/types';
@@ -150,7 +150,7 @@ function onNavigationState(state: unknown): void {
 }
 
 export function AppNavigationRoot() {
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = useAllPrayerSettings();
   const systemScheme = useSystemColorScheme();
 
   useSyncWidgetUiHints();

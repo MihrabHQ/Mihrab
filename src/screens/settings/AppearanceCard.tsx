@@ -12,12 +12,13 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   useAppearanceSettings,
-  usePrayerSettings,
+  usePrayerSettingsNow,
 } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { AccentShelf } from '../../components/AccentShelf';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { applySettingsAndRestart } from '../../settings/applyAndRestart';
+import type { PrayerAppSettings } from '../../settings/types';
 import { minimalOn } from '../../settings/minimalLook';
 import { useMinimalOffered } from '../../settings/useMinimalOffered';
 import { PALETTE_STEPS, skyMoodFor } from '../../theme/skyMoods';
@@ -59,7 +60,7 @@ function AppearanceCardImpl() {
   // Need the full settings object (not just the appearance slice) so we
   // can synchronously persist a copy with the toggled value before
   // restarting the process — task #114.
-  const { settings: fullSettings } = usePrayerSettings();
+  const settingsNow = usePrayerSettingsNow();
   const { palette, isDark } = useAppPalette();
   const clock = useClockFormatter();
   // Minimal is offered on the phone and the iPad, not on the Mac nor
@@ -101,8 +102,8 @@ function AppearanceCardImpl() {
   // the classic colours, settings/minimalLook.ts) — the same restart.
   const applyDynamicAndRestart = (v: boolean) =>
     applyAndRestart({ useSystemDynamicTheme: v, ...(v ? { tintedSurfaces: false } : {}) });
-  const applyAndRestart = (patch: Partial<typeof fullSettings>) =>
-    applySettingsAndRestart(fullSettings, patch, updateSettings, t);
+  const applyAndRestart = (patch: Partial<PrayerAppSettings>) =>
+    applySettingsAndRestart(settingsNow(), patch, updateSettings, t);
 
   // Picker is hidden under dynamic colors — both app and widget follow OS.
   // Android = Material You; iOS = Liquid Glass (system colours).

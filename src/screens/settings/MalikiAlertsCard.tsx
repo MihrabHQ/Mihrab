@@ -52,7 +52,7 @@ function MalikiAlertsCardImpl({
   onOpenDaruriLeadPicker,
 }: MalikiAlertsCardProps) {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('malikiSecondTimeAlerts', 'malikiSecondTimesEnabled', 'malikiSecondTimeAlertMinutes', 'malikiSecondTimeEndAlerts', 'malikiSecondTimeAlertsSilent');
   const { palette } = useAppPalette();
   const alerts = settings.malikiSecondTimeAlerts;
 

@@ -83,7 +83,7 @@ export function FastingScreen() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'fastingRemindersEnabled', 'fastingReminderHour', 'fastMakeUpReminder');
   const store = usePracticeHistory();
   const hijriVersion = useHijriCalendarVersion();
   const renderClock = useRenderClock();

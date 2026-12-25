@@ -50,9 +50,15 @@ export function resolveCoordsForProvider(
   );
 }
 
+/** The settings that say where the reader is. */
+export type PlaceSettings = Pick<
+  PrayerAppSettings,
+  'locationMode' | 'manualLatitude' | 'manualLongitude' | 'lastFetchedLatitude' | 'lastFetchedLongitude'
+>;
+
 /** Coords for Settings UI when Home may not be mounted (GPS: last fetch only). */
 export function resolveCoordsFromSettings(
-  settings: PrayerAppSettings,
+  settings: PlaceSettings,
 ): { latitude: number; longitude: number } | null {
   if (settings.locationMode === 'manual') {
     return placeOrNull(settings.manualLatitude, settings.manualLongitude);

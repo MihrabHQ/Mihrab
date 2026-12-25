@@ -50,10 +50,10 @@ const mockUpdateSettings = jest.fn();
 let mockSettings: Record<string, unknown>;
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: mockUpdateSettings,
-  }),
+  })),
 }));
 
 import { Text } from 'react-native';

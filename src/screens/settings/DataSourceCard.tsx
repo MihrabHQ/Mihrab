@@ -35,7 +35,7 @@ function DataSourceCardImpl({ onOpenProviderPicker }: DataSourceCardProps) {
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school');
 
   const coordsForEffective = useMemo(
     () => resolveCoordsFromSettings(settings),

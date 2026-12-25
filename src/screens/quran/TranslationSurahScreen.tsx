@@ -228,7 +228,7 @@ export function TranslationSurahScreen({
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   /** Whatever the app is downloading — drawn as the strip, see below. */
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const quran = useQuranState();

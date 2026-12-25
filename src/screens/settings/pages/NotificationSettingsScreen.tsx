@@ -16,7 +16,7 @@
  */
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import { MalikiAlertsCard } from '../MalikiAlertsCard';
 import { IqamahCard } from '../IqamahCard';
@@ -46,7 +46,7 @@ import { useKeepLatest } from '../../../hooks/useLatest';
 
 export function NotificationSettingsScreen() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = useAllPrayerSettings();
   // The settings as they are when an import finishes, not as they were when it began.
   const settingsRef = useRef(settings);
   useKeepLatest(settingsRef, settings);

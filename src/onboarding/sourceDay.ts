@@ -44,7 +44,7 @@ type SourceDaySettings = Pick<
 
 /** The source Today will ask for these settings, or null without a place. */
 export function effectiveProviderFor(settings: SourceDaySettings) {
-  const coords = resolveCoordsFromSettings(settings as PrayerAppSettings);
+  const coords = resolveCoordsFromSettings(settings);
   if (!coords) return null;
   return getEffectiveDataProvider(
     settings.dataProviderAuto,
@@ -59,7 +59,7 @@ export function useSourceDay(
   settings: SourceDaySettings,
   school: number = settings.school,
 ): TimingsMap | null {
-  const coords = resolveCoordsFromSettings(settings as PrayerAppSettings);
+  const coords = resolveCoordsFromSettings(settings);
   const lat = coords?.latitude;
   const lng = coords?.longitude;
   const key = [

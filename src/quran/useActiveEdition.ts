@@ -15,7 +15,7 @@ import {
 } from './translations';
 
 export function useActiveEdition(): QuranTranslationId {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('quranTranslationEdition', 'language');
   return useMemo(() => {
     if (
       settings.quranTranslationEdition &&

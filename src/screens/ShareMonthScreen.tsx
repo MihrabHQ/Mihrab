@@ -88,7 +88,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
   const bottomInset = useBottomInset();
   const footerBottom = 16 + bottomInset;
   const { t, i18n } = useTranslation();
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('locationMode', 'lastFetchedLatitude', 'lastFetchedLongitude', 'manualLatitude', 'manualLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'manualLocationLabel', 'autoLocationLabel');
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
   const headerHeight = useHeaderHeight();

@@ -11,7 +11,7 @@ jest.mock('../src/context/PrayerSettingsContext', () => {
   const { DEFAULT_SETTINGS } = jest.requireActual('../src/settings/types');
   return {
     ...actual,
-    usePrayerSettings: () => ({
+    ...require('../jest/settingsStandIn').settingsHooks(() => ({
       settings: {
         ...DEFAULT_SETTINGS,
         locationOnboardingComplete: true,
@@ -20,7 +20,7 @@ jest.mock('../src/context/PrayerSettingsContext', () => {
       },
       hydrated: true,
       updateSettings: jest.fn(),
-    }),
+    })),
   };
 });
 

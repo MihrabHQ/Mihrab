@@ -55,10 +55,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: mockUpdateSettings,
-  }),
+  })),
 }));
 
 // Neither reader is under test, and each drags in the page renderer, the

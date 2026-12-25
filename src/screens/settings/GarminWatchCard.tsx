@@ -49,7 +49,7 @@ function GarminWatchCardImpl() {
   'use no memo';
   const { t, i18n } = useTranslation();
   const clock = useClockFormatter();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('garminWatch');
   const { palette } = useAppPalette();
   const watch = settings.garminWatch;
   const [draft, setDraft] = useState(watch.address);

@@ -47,10 +47,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
   }),
 }));
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { prayerAlertModes: {}, notificationSound: 'default' },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 jest.mock('../src/hooks/useClockFormatter', () => {
   const { makeClockFormatter } = require('../src/utils/clockFormat');

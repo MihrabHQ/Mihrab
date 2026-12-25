@@ -302,7 +302,7 @@ export function AyahActionSheet({
   // only: centred on the window, it lost the bar's width on BOTH sides
   // and the āyah sat in a narrow column for no reason.
   const vbar = useVerticalBar();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('language', 'quranReadingMode', 'quranVerseByVerseEnabled');
   const edition = useActiveEdition();
   const state = useQuranState();
   const rtl = useLayoutRtl();

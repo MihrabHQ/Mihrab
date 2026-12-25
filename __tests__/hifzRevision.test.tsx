@@ -61,10 +61,10 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { language: 'en', readingTextScale: 1, quranVerseByVerseEnabled: true },
     updateSettings: jest.fn(),
-  }),
+  })),
   usePrayerSettingsOrDefaults: () => ({
     settings: { language: 'en', readingTextScale: 1, quranVerseByVerseEnabled: true },
     updateSettings: jest.fn(),

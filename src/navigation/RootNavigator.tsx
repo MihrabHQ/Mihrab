@@ -45,7 +45,7 @@ const SCREEN = { flex: 1 } as const;
  * exactly once per app launch and doesn't fight the user if they pop back.
  */
 function useOnboardingAutoRoute() {
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('onboardingComplete');
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const firedRef = useRef(false);

@@ -23,7 +23,7 @@ import { TimePickerSheet } from '../TimePickerSheet';
 
 export function PrayerSilenceSettingsScreen() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('prayerSilence');
   const { palette } = useAppPalette();
   // The quiet windows' four pickers: one sheet at a time.
   const [silenceModal, setSilenceModal] = useState<

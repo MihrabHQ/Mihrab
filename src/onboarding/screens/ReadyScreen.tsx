@@ -59,7 +59,7 @@ export function ReadyScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'dataProviderAuto', 'dataProvider', 'prayerOffsets', 'imsakRule', 'manualLocationLabel', 'autoLocationLabel');
   const clock = useClockFormatter();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();

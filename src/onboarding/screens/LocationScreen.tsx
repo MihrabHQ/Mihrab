@@ -50,7 +50,7 @@ export function LocationScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('locationOnboardingComplete', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'manualLocationLabel', 'autoLocationLabel');
   const clock = useClockFormatter();
   const done = settings.locationOnboardingComplete;
 

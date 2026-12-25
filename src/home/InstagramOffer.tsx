@@ -42,7 +42,7 @@ import {
 export function InstagramOffer({ ready }: { ready: boolean }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('appearance');
   const [audience, setAudience] = useState<InstagramAudience | null>(null);
 
   useEffect(() => {

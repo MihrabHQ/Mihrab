@@ -55,10 +55,10 @@ const mockSettings = {
 };
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 const mockPrefs = {

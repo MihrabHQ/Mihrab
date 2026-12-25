@@ -144,7 +144,7 @@ export function offerHeldBack(notBefore: string | null, now: number): boolean {
 export function HomeFeaturesOffer({ ready }: { ready: boolean }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('prayerAlertFullScreen', 'prayerSilence', 'liveActivityEnabled');
   const fullScreen = useFullScreenAlarmSwitch(settings.prayerAlertFullScreen, v =>
     updateSettings({ prayerAlertFullScreen: v }),
   );

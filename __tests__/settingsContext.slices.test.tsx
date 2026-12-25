@@ -20,6 +20,7 @@ import {
   PrayerSettingsProvider,
   useAppearanceSettings,
   useLocationSettings,
+  useAllPrayerSettings,
   usePrayerSettings,
   useWidgetSettings,
 } from '../src/context/PrayerSettingsContext';
@@ -129,8 +130,42 @@ describe('PrayerSettingsContext slice isolation', () => {
     root.unmount();
   });
 
-  test('legacy usePrayerSettings facade still re-renders on any change', async () => {
-    const facade = makeCountingConsumer(usePrayerSettings);
+  test('usePrayerSettings draws for the settings it names and for no other, and its answer is then the same object', async () => {
+    const seen: unknown[] = [];
+    const named = makeCountingConsumer(() => {
+      const { settings } = usePrayerSettings('language', 'school');
+      seen.push(settings);
+    });
+    const harness = makeHarness();
+    let root!: Renderer;
+    await act(async () => {
+      root = create(
+        <PrayerSettingsProvider>
+          <harness.Setter />
+          <named.Consumer />
+        </PrayerSettingsProvider>,
+      );
+    });
+    await flush();
+
+    const before = named.renders.count;
+    const last = seen[seen.length - 1];
+    await act(async () => {
+      harness.update({ androidWidgetBackgroundOpacity: 60 });
+    });
+    expect(named.renders.count).toBe(before);
+
+    await act(async () => {
+      harness.update({ school: 1 });
+    });
+    expect(named.renders.count).toBe(before + 1);
+    expect(seen[seen.length - 1]).toEqual({ language: 'en', school: 1 });
+    expect(seen[seen.length - 1]).not.toBe(last);
+    root.unmount();
+  });
+
+  test('useAllPrayerSettings re-renders on any change', async () => {
+    const facade = makeCountingConsumer(useAllPrayerSettings);
     const harness = makeHarness();
 
     let root!: Renderer;

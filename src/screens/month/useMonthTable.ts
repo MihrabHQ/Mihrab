@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { usePrayerSettings } from '../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../context/PrayerSettingsContext';
 import { useMethodCurrency } from '../../hooks/useMethodCurrency';
 import { useTableFallback } from '../../hooks/useTableFallback';
 import { injectDaruriTimes } from '../../prayer/daruriTimes';
@@ -22,7 +22,7 @@ import { monthRowHeight } from './MonthTable';
 /** `stamp`: read the month again when this changes (Today passes its own times). */
 export function useMonthTable(stamp?: string) {
   const { t, i18n } = useTranslation();
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = useAllPrayerSettings();
 
   const today = useMemo(() => {
     const d = new Date();

@@ -56,7 +56,7 @@ function QuranSurahScreenPage() {
   useBreakpoint();
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('quranVerseByVerseEnabled', 'quranReadingMode');
   const route = useRoute<RouteProp<RootStackParamList, 'QuranSurah'>>();
   const {
     surahNumber,

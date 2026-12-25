@@ -101,7 +101,7 @@ function RamadanCountdownCardImpl({
   // the last day; never on the day after the 29th while it is undecided
   // whether that day is the 30th or Eid.
   const hijriVersion = useHijriCalendarVersion();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts');
   const r = useMemo(() => {
     const dayStart = startOfLocalDay(now);
     // `inCalendar`: this file is compiled, and the version has to be read

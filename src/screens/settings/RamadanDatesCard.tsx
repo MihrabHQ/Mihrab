@@ -47,7 +47,7 @@ function authorityLabel(setting: AuthoritySetting, t: TFunction, resolved?: stri
 /** A cut-off's name: the prayer names the app already has, and 00:00 as it is. */
 function RamadanDatesCardImpl() {
   const { t, i18n } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('hijriAnnouncementAuthority', 'ramadanConfirmEdges', 'hijriUserMonthStarts', 'fastCheckOutsideRamadan');
   const hijriVersion = useHijriCalendarVersion();
   const [picking, setPicking] = useState<'start' | 'end' | null>(null);
   const [pickingAuthority, setPickingAuthority] = useState(false);

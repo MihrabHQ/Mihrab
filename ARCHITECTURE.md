@@ -215,7 +215,7 @@ All modules are registered in:
 ## 6. Patterns & rules
 
 ### State management
-`PrayerSettingsContext` is sliced into domain contexts (`useAppearanceSettings`, `useLocationSettings`, `useNotificationsSettings`, `useDataSourceSettings`, `useWidgetSettings`, `useLiveActivitySettings`). Consumers subscribe to the narrowest slice they need. The legacy `usePrayerSettings()` facade still exists for cross-cutting consumers.
+`PrayerSettingsContext` is sliced into domain contexts (`useAppearanceSettings`, `useLocationSettings`, `useNotificationsSettings`, `useDataSourceSettings`, `useWidgetSettings`, `useLiveActivitySettings`). Consumers subscribe to the narrowest slice they need. Across domains, `usePrayerSettings('language', 'school')` names the settings it reads and draws for those alone; `useAllPrayerSettings()` is for the few that need the whole (`__tests__/settingsReadNarrowly.test.ts` lists them).
 
 Single storage blob under `prayerapp.settings.v1` in AsyncStorage. **Schema migrations are additive only** — adding fields is safe, removing or repurposing them breaks upgraders.
 

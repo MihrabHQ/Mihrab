@@ -60,7 +60,7 @@ import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { IshaExtras } from './log/IshaExtras';
 import { CenteredColumn } from '../responsive/CenteredColumn';
 import { useAndroidSubScreenBack } from '../navigation/useAndroidSubScreenBack';
-import { usePrayerSettings } from '../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { usePrayerDay } from '../hooks/usePrayerDay';
 import {
   durableEncryptedGet,
@@ -240,7 +240,7 @@ export function LogScreen() {
     settings,
     hydrated: settingsHydrated,
     updateSettings,
-  } = usePrayerSettings();
+  } = useAllPrayerSettings();
   const { state } = usePrayerDay(settings, settingsHydrated);
   /**
    * Today's times ON THE PHONE'S CLOCK, for everything that is compared

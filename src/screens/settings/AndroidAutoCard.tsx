@@ -13,7 +13,7 @@ import { SettingsGroup, SettingsToggleRow } from './SettingsGroup';
 
 export function AndroidAutoCard() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('carShowNextPrayer');
   if (Platform.OS !== 'android') return null;
   return (
     <SettingsGroup

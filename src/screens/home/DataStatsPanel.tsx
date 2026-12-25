@@ -140,7 +140,7 @@ const WARN_AMBER = '#d99a2b';
  */
 function DataStatsPanelImpl() {
   const { t, i18n } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'dataProviderAuto', 'dataProvider', 'calculationMethod', 'school', 'dataStatsExpanded');
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
   const [status, setStatus] = useState<DataStatus | null>(null);

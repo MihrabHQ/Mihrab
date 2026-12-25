@@ -46,10 +46,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 // countdown, so it answers with an empty map — nothing set, which is the
 // state every install starts in.
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { prayerAlertModes: {}, notificationSound: 'default' },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 // The card asks how this user reads a clock (issue #18), which is a

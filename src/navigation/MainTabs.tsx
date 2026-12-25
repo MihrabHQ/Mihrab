@@ -557,6 +557,15 @@ export function MainTabs() {
            * hardware button still goes home (`decideAndroidBack`).
            */
           headerShown: false,
+          /**
+           * Draws nothing while another tab is in front: what changed
+           * meanwhile is drawn once, on the way back. Quran, Hadith and
+           * Dhikr only. Today and the Log are never frozen: their
+           * effects write the alerts and the day's reminders, which have
+           * to follow a change made anywhere. (Under Minimal the pages lie
+           * side by side and none is a screen of its own: nothing freezes.)
+           */
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -567,6 +576,7 @@ export function MainTabs() {
           tabBarIcon: TabHadithIcon,
           tabBarButtonTestID: 'tab-hadith',
           headerShown: false,
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen
@@ -577,6 +587,7 @@ export function MainTabs() {
           tabBarIcon: TabDhikrIcon,
           tabBarButtonTestID: 'tab-dhikr',
           headerShown: false,
+          freezeOnBlur: true,
         }}
       />
       <Tab.Screen

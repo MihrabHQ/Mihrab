@@ -21,7 +21,7 @@ import notifee, {
   AndroidNotificationSetting,
   AuthorizationStatus,
 } from '../native/Alerts';
-import { usePrayerSettings } from '../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../context/PrayerSettingsContext';
 import { useAppPalette } from '../hooks/useAppPalette';
 import { useIsActive } from '../hooks/useIsActive';
 import {
@@ -224,7 +224,7 @@ export function HomeScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t, i18n } = useTranslation();
-  const { settings, hydrated, updateSettings } = usePrayerSettings();
+  const { settings, hydrated, updateSettings } = useAllPrayerSettings();
   // The Hijri calendar picked in Settings: the heading's Hijri date, the
   // widget's and the Live Activity's all have to follow it.
   const hijriVersion = useHijriCalendarVersion();

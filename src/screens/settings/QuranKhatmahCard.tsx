@@ -39,7 +39,7 @@ function QuranKhatmahCardImpl() {
   // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
   const clock = useRenderClock();
   const { t, i18n } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('islamicDayFromMaghrib');
   const quran = useQuranState();
   const [pacingVisible, setPacingVisible] = useState(false);
 

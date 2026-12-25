@@ -62,7 +62,7 @@ function OddNightRowsImpl({
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const navigation = useNavigation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'ramadanOddNightAlert');
   const active = useIsActive();
   const hijriVersion = useHijriCalendarVersion();
   const [now, setNow] = useState(() => new Date());

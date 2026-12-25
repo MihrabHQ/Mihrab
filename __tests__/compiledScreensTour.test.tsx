@@ -88,7 +88,7 @@ jest.mock('../src/context/PrayerSettingsContext', () => {
   };
   return {
     ...actual,
-    usePrayerSettings: () => ({ settings, hydrated: true, updateSettings: jest.fn() }),
+    ...require('../jest/settingsStandIn').settingsHooks(() => ({ settings, hydrated: true, updateSettings: jest.fn() })),
     usePrayerSettingsOrDefaults: () => ({ settings, hydrated: true, updateSettings: jest.fn() }),
   };
 });

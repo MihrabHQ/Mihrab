@@ -28,7 +28,7 @@ type Answer = 'fasted' | 'not-fasted';
 
 export function useFastCheck(logNow: Date, dayClock?: string | null) {
   const { t, i18n } = useTranslation();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'fastCheckOutsideRamadan');
   const hijriVersion = useHijriCalendarVersion();
   const store = usePracticeHistory();
   const fastExcused = useMemo(() => fastExcusedFn(store.excused), [store.excused]);

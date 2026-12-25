@@ -73,7 +73,7 @@ export function skyOfferDue(input: {
 export function SkyThemeOffer({ ready }: { ready: boolean }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('appearance', 'skyVariant');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {

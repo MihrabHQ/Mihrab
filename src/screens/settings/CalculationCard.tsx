@@ -5,7 +5,7 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { SPACING } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
-import { usePrayerSettings } from '../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import {
   getEffectiveDataProvider,
@@ -54,7 +54,7 @@ function CalculationCardImpl({
   onOpenMadhabPicker,
 }: CalculationCardProps) {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = useAllPrayerSettings();
   // `school` is 1 for Ḥanafī ʿAṣr (2:1 shadow), 0 for the 1:1 the rest of
   // the madhāhib use — including Mālikī, which is why it matters here.
   const hanafiAsr = settings.school === 1;

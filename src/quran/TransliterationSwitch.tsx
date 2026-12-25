@@ -53,7 +53,7 @@ export function TransliterationSwitch({
   const on = prefs.transliteration === true;
   const riwayah = resolveRiwayah(prefs.riwayah);
   const fits = transliterationFits(riwayah);
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   // The spelling in use: the reader's choice, or their language's own.
   const edition = resolveTransliteration(prefs.transliterationStyle, settings.language);
   const dl = useQuranDownloadRun();

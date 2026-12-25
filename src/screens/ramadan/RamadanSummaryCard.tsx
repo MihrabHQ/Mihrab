@@ -27,7 +27,7 @@ import { ramadanRows } from '../../ramadan/ramadanSettings';
 function RamadanSummaryCardImpl() {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts');
   const store = usePracticeHistory();
   const navigation = useNavigation();
   const hijriVersion = useHijriCalendarVersion();

@@ -81,7 +81,7 @@ export function PersonaliseScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('minimalUi', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'appearance', 'useSystemDynamicTheme', 'notificationsEnabled', 'sunriseEnabled', 'islamicMidnightEnabled', 'lastThirdEnabled', 'morningDuaReminderEnabled', 'eveningDuaReminderEnabled', 'quranVerseByVerseEnabled', 'skyVariant', 'tintedSurfaces', 'heroLook');
   // Minimal is offered on the phone and the iPad, not on the Mac nor
   // beside an iPhone's vertical bar (useMinimalOffered) — and not while
   // the system's colours are on: Minimal takes them off, which Settings

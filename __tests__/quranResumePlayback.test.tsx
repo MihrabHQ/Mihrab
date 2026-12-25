@@ -44,10 +44,10 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 }));
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: { quranReadingMode: 'mushaf' },
     updateSettings: jest.fn(),
-  }),
+  })),
 }));
 
 // The readers are not what is under test, and each drags in the page

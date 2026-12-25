@@ -54,7 +54,7 @@ export function HelpMihrabSettingsScreen() {
   const { palette } = useAppPalette();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('showHelpMihrabOnHome');
 
   /**
    * One row per place this build can be rated, most useful first: the

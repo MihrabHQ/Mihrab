@@ -21,10 +21,10 @@ const mockUpdate = jest.fn((patch: Record<string, unknown>) => {
 });
 
 jest.mock('../src/context/PrayerSettingsContext', () => ({
-  usePrayerSettings: () => ({
+  ...require('../jest/settingsStandIn').settingsHooks(() => ({
     settings: mockSettings,
     updateSettings: mockUpdate,
-  }),
+  })),
   // The panel now shows when timings last landed (moved out of the Today
   // hero), which goes through the clock formatter.
   useAppearanceSettings: () => ({ slice: { clockFormat: 'auto', language: 'en' } }),

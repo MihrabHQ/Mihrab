@@ -21,7 +21,7 @@
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { usePrayerSettings } from '../../../context/PrayerSettingsContext';
+import { useAllPrayerSettings } from '../../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import {
   modesFor,
@@ -53,7 +53,7 @@ const MODE_LABEL: Record<PrayerAlertMode, TextKey> = {
 
 export function PrayerSoundsSettingsScreen() {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = useAllPrayerSettings();
   const { palette } = useAppPalette();
   const adhanChosen = settings.notificationSound !== 'default';
 

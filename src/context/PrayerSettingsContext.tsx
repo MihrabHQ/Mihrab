@@ -3,9 +3,11 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { applyMadhabNaming } from '../prayer/madhab';
 import i18n from '../i18n';
@@ -49,15 +51,9 @@ import {
  * when its specific slice fields change, so consumers that subscribe via the
  * narrow hooks re-render only on the slice they care about.
  *
- * Migration plan:
- *   • The legacy `usePrayerSettings()` is preserved as a facade so existing
- *     consumers keep working.
- *   • Settings cards that touch a single domain migrate to the narrow hooks
- *     below. Cross-cutting consumers (HomeScreen, DataSourceCard,
- *     CalculationCard) can keep `usePrayerSettings()` until they're ready to
- *     subscribe to multiple narrow hooks individually.
- *   • Once every consumer is on a narrow hook, the legacy facade can be
- *     deleted. (Not in this task.)
+ * Two ways to read narrowly: a domain's hook below, or
+ * `usePrayerSettings('language', 'school')`, which names the settings it
+ * reads. `useAllPrayerSettings()` reads the whole, for the few that need it.
  *
  * Storage shape is UNCHANGED. Existing user data loads via
  * `loadSettings()` exactly as before — the regression test
@@ -225,6 +221,9 @@ type Ctx = {
 };
 
 const PrayerSettingsContext = createContext<Ctx | null>(null);
+/** The same value for the readers that name their settings; the object never changes, so it draws nothing by itself. */
+type SettingsStore = { now: () => Ctx; subscribe: (l: () => void) => () => void };
+const SettingsStoreContext = createContext<SettingsStore | null>(null);
 const AppearanceContext = createContext<SliceCtxValue<AppearanceSlice> | null>(null);
 const LocationContext = createContext<SliceCtxValue<LocationSlice> | null>(null);
 const NotificationsContext = createContext<SliceCtxValue<NotificationsSlice> | null>(null);
@@ -693,7 +692,29 @@ export function PrayerSettingsProvider({
     [settings, hydrated, updateSettings],
   );
 
+  const [{ store, publish }] = useState(() => {
+    let value = fullValue;
+    const listeners = new Set<() => void>();
+    return {
+      store: {
+        now: () => value,
+        subscribe: (l: () => void) => {
+          listeners.add(l);
+          return () => void listeners.delete(l);
+        },
+      } satisfies SettingsStore,
+      publish: (next: Ctx) => {
+        if (next === value) return;
+        value = next;
+        listeners.forEach(l => l());
+      },
+    };
+  });
+  // Before the frame is painted: whoever reads by name draws in the same one.
+  useLayoutEffect(() => publish(fullValue), [publish, fullValue]);
+
   return (
+    <SettingsStoreContext.Provider value={store}>
     <PrayerSettingsContext.Provider value={fullValue}>
       <AppearanceContext.Provider value={appearanceCtx}>
         <LocationContext.Provider value={locationCtx}>
@@ -711,16 +732,69 @@ export function PrayerSettingsProvider({
         </LocationContext.Provider>
       </AppearanceContext.Provider>
     </PrayerSettingsContext.Provider>
+    </SettingsStoreContext.Provider>
   );
 }
 
 // ── Hooks ─────────────────────────────────────────────────────────────────
 
-/** Legacy facade. Returns the full settings object — re-renders on ANY change. */
-export function usePrayerSettings(): Ctx {
+/**
+ * The settings named, and only those: what calls this draws again when one
+ * of them changes, or when the settings are first read from the phone, and
+ * not for any other. With none named, for a caller that only writes.
+ *
+ * The names are the type: a setting read and not named does not compile.
+ */
+export function usePrayerSettings<K extends keyof PrayerAppSettings = never>(
+  ...keys: readonly K[]
+): { settings: Pick<PrayerAppSettings, K>; hydrated: boolean; updateSettings: Ctx['updateSettings'] } {
+  const store = useContext(SettingsStoreContext);
+  if (!store) {
+    throw new Error('usePrayerSettings must be used within PrayerSettingsProvider');
+  }
+  const [read] = useState(() => {
+    let last: { from: Ctx; picked: { settings: Pick<PrayerAppSettings, K>; hydrated: boolean; updateSettings: Ctx['updateSettings'] } } | null = null;
+    return (now: Ctx) => {
+      if (last?.from === now) return last.picked;
+      const was = last?.picked;
+      if (
+        was &&
+        was.hydrated === now.hydrated &&
+        was.updateSettings === now.updateSettings &&
+        keys.every(k => Object.is(was.settings[k], now.settings[k]))
+      ) {
+        last = { from: now, picked: was };
+        return was;
+      }
+      const settings = {} as Pick<PrayerAppSettings, K>;
+      for (const k of keys) settings[k] = now.settings[k];
+      last = { from: now, picked: { settings, hydrated: now.hydrated, updateSettings: now.updateSettings } };
+      return last.picked;
+    };
+  });
+  return useSyncExternalStore(store.subscribe, () => read(store.now()));
+}
+
+/** Reads the settings as they are when it is called: for a press that needs all of them, without drawing for any. */
+export function usePrayerSettingsNow(): () => PrayerAppSettings {
+  const store = useContext(SettingsStoreContext);
+  if (!store) {
+    throw new Error('usePrayerSettingsNow must be used within PrayerSettingsProvider');
+  }
+  const [now] = useState(() => () => store.now().settings);
+  return now;
+}
+
+/**
+ * All of them: draws again on ANY change. For the few whose subject is the
+ * whole — the day's times, the alerts, a switch that writes them all and
+ * starts the app again. `__tests__/settingsReadNarrowly.test.ts` has the
+ * list, which only grows shorter.
+ */
+export function useAllPrayerSettings(): Ctx {
   const ctx = useContext(PrayerSettingsContext);
   if (!ctx) {
-    throw new Error('usePrayerSettings must be used within PrayerSettingsProvider');
+    throw new Error('useAllPrayerSettings must be used within PrayerSettingsProvider');
   }
   return ctx;
 }

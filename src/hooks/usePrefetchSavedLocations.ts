@@ -29,7 +29,7 @@ import { getEffectiveDataProvider } from '../settings/effectiveProvider';
 import { providerChoiceForPreset } from '../settings/locationProviders';
 
 export function usePrefetchSavedLocations(): void {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('locationPresets', 'activeLocationPresetId', 'calculationMethod', 'school', 'dataProviderAuto', 'dataProvider', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'locationProviders');
   const presets = settings.locationPresets;
   const activeId = settings.activeLocationPresetId;
   const calculationMethod = settings.calculationMethod;

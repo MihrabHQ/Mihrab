@@ -46,7 +46,7 @@ export function useCompanionChoice(): {
   mode: CompanionMode;
   editionLabel: string;
 } {
-  const { settings } = usePrayerSettings();
+  const { settings } = usePrayerSettings('language');
   const quranPrefs = useQuranPrefs();
   const translationEdition = useActiveEdition();
   const mode = quranPrefs.companionMode;
@@ -77,7 +77,7 @@ export function CompanionTextControls({
   onPick?: () => void;
 } = {}) {
   const { t } = useTranslation();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings('language');
   const { palette } = useAppPalette();
   const quranPrefs = useQuranPrefs();
   const mode = quranPrefs.companionMode;

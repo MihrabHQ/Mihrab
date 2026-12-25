@@ -53,7 +53,7 @@ function EidScreenHostImpl() {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation();
   const { palette } = useAppPalette();
-  const { settings, hydrated } = usePrayerSettings();
+  const { settings, hydrated } = usePrayerSettings('ramadanConfirmEdges', 'hijriUserMonthStarts', 'onboardingComplete');
   const store = usePracticeHistory();
   const focused = useIsFocused();
   const reduceMotion = useReduceMotion();

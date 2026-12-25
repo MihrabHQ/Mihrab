@@ -51,7 +51,7 @@ import { holdLaunchSnapshot, setLaunchRunWanted } from '../../native/LaunchSnaps
 import { registerPoseHero } from '../../boot/poseHero';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
-import { usePrayerSettings } from '../../context/PrayerSettingsContext';
+import { usePrayerSettings, usePrayerSettingsNow } from '../../context/PrayerSettingsContext';
 import {
   cycleAlertModePatch,
   shownAlertMode,
@@ -449,7 +449,10 @@ function TodayCardImpl({
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
   const clock = useClockFormatter();
-  const { settings, updateSettings } = usePrayerSettings();
+  const { settings, updateSettings } = usePrayerSettings(
+    'todayTurn', 'notificationsEnabled', 'prayerAlertModes', 'notificationSound', 'ramadanConfirmEdges', 'hijriUserMonthStarts', 'launchAnimation', 'showDataStats', 'useSystemDynamicTheme', 'minimalUi', 'appearance', 'skyVariant', 'heroLook',
+  );
+  const settingsNow = usePrayerSettingsNow();
   // The day bar's shortcut into Minimal: not on the Mac, nor beside an
   // iPhone's vertical bar, where Minimal stands down (useMinimalOffered).
   const minimalOffered = useMinimalOffered();
@@ -2388,7 +2391,7 @@ function TodayCardImpl({
         onConfirm={() => {
           const on = pendingLayout;
           setPendingLayout(null);
-          if (on !== null) applySettingsAndRestart(settings, { minimalUi: on }, updateSettings, t);
+          if (on !== null) applySettingsAndRestart(settingsNow(), { minimalUi: on }, updateSettings, t);
         }}
       />
     </Outer>
