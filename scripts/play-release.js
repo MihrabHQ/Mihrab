@@ -188,6 +188,8 @@ async function internal(edit, tracks) {
   const env = { ...process.env };
   delete env.NODE_ENV;
   env.JAVA_HOME ??= '/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home';
+  const engine = require('node:child_process').spawnSync(path.join(ROOT, 'tools/ort-reduced/build.sh'), ['--if-older'], { cwd: ROOT, env, stdio: 'inherit' });
+  if (engine.status !== 0) throw new Error('the small speech engine did not build (tools/ort-reduced/build.sh)');
   const built = require('node:child_process').spawnSync(
     path.join(ROOT, 'android/gradlew'),
     ['-p', path.join(ROOT, 'android'), 'bundlePlayRelease', `-PinternalBuildNumber=${code}`, '--console=plain', '-q'],

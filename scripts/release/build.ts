@@ -155,6 +155,11 @@ export async function watchApps(ctx: Ctx): Promise<void> {
 export async function android(ctx: Ctx): Promise<void> {
   ctx.report.step('Android');
   await watchApps(ctx);
+  // The small speech engine of the play and github flavours; nothing is
+  // built when the one on this Mac is of today's list of operations.
+  const engine = await ctx.io.exec.run(`${ctx.root}/tools/ort-reduced/build.sh`, ['--if-older'], { env: { JAVA_HOME: JDK }, stream: true });
+  if (engine.code !== 0) ctx.report.stop('B3', 'the small speech engine did not build (tools/ort-reduced/build.sh)');
+  ctx.report.ok('B3', 'the small speech engine');
   const gradle = async (args: string[]) =>
     ctx.io.exec.run('./gradlew', ['-q', ...args], {
       cwd: `${ctx.root}/android`,

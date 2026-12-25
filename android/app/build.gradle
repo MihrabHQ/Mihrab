@@ -618,6 +618,47 @@ dependencies {
 }
 
 /*
+ * The speech engine with only the operations our model uses, a third of the
+ * size (tools/ort-reduced/README.md), in the Play and GitHub apps. It takes
+ * the place of Maven's two libraries; the Java half stays Maven's, of the same
+ * version. F-Droid's app keeps Maven's: its machines cannot build this one.
+ * `-PsmallEngine` puts it in any build, `-PmavenEngine` in none.
+ */
+def smallEngineDir = new File(System.getenv('MIHRAB_ORT_DIR') ?: "${System.getProperty('user.home')}/.cache/mihrab-ort", 'out')
+def smallEngineOf = {
+    java.security.MessageDigest.getInstance('SHA-256')
+        .digest(('1.28.0 27.1.12297006\n' + file("$rootDir/../tools/ort-reduced/ops.config").text).getBytes('UTF-8'))
+        .encodeHex().toString().substring(0, 16)
+}
+android.applicationVariants.configureEach { variant ->
+    if (project.hasProperty('mavenEngine')) return
+    if (!project.hasProperty('smallEngine') && !(variant.flavorName in ['play', 'github'])) return
+    tasks.named("merge${variant.name.capitalize()}NativeLibs").configure {
+        inputs.files(fileTree(smallEngineDir)).withPropertyName('smallEngine')
+        def of = smallEngineOf()
+        doLast {
+            def made = new File(smallEngineDir, 'made-from')
+            if (!made.exists() || made.text.trim() != of) {
+                def say = "The small speech engine (${of}) is not at ${smallEngineDir}: run tools/ort-reduced/build.sh"
+                if (!variant.buildType.debuggable) throw new GradleException(say)
+                logger.warn("${say}. This debug build carries Maven's.")
+                return
+            }
+            def lib = new File(outputDir.get().asFile, 'lib')
+            lib.listFiles().each { abi ->
+                ['libonnxruntime.so', 'libonnxruntime4j_jni.so'].each { name ->
+                    def ours = new File(smallEngineDir, "${abi.name}/${name}")
+                    def theirs = new File(abi, name)
+                    if (!ours.exists()) return // x86: an emulator's, Maven's stays
+                    if (!theirs.exists()) throw new GradleException("${theirs} is not in the build: the engine's libraries have another name now")
+                    java.nio.file.Files.copy(ours.toPath(), theirs.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+}
+
+/*
  * The watch face the phone can install (GarminWatch.installFace): copied
  * from garmin/build/ before every build, so the APK carries whichever face
  * was built last next to it — or none, where nothing was built.
