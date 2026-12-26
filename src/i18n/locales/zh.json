@@ -61,6 +61,7 @@
   "home": {
     "tilawahOpen": "在此页诵读",
     "tilawahBack": "返回礼拜时间",
+    "tilawahShuffleNew": "开始新的随机播放",
     "tilawahQueue": "播放队列",
     "loadingPrayer": "正在加载祈祷时间...",
     "nextPrayer": "下一个祷告",

@@ -1,5 +1,6 @@
 /**
- * A reciter's artwork: his name in Arabic over a rosette of his own.
+ * A reciter's artwork: a rosette of his own. No name on it: the player says
+ * whose voice it is, in its own line.
  *
  * Drawn, and not a photograph: there is no free picture of every reciter here,
  * a photograph would be another host to ask, and a portrait behind the Qur'an
@@ -8,10 +9,10 @@
  * keeps it, offline, on every device.
  */
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import type { Reciter } from '../../../quran/audio/reciters';
-import { RECITER_ART, SPACING } from '../../../theme/tokens';
+import { RECITER_ART } from '../../../theme/tokens';
 
 const POINTS = [8, 10, 12, 16] as const;
 const INNER = [175, 205, 235] as const;
@@ -51,19 +52,11 @@ export function artOf(id: string) {
 
 export const ReciterArt = memo(function ReciterArt({
   reciter,
-  /** Where the name's middle stands, from the top. */
-  nameAt,
-  nameSize = 34,
-  named = true,
-  column,
+  /** Where the rosette's middle stands, from the top. */
+  at,
 }: {
-  reciter: Pick<Reciter, 'id' | 'arabicName'>;
-  nameAt: number;
-  nameSize?: number;
-  /** Off where there is no room for the name over the controls. */
-  named?: boolean;
-  /** The iPhone Duo's vertical bar, which the name keeps clear of and the artwork runs under. */
-  column?: { paddingLeft?: number; paddingRight?: number } | null; // rtl-safe: the vertical bar is on a physical side
+  reciter: Pick<Reciter, 'id'>;
+  at: number;
 }) {
   const { ground, points, tight, loose, inner } = useMemo(() => artOf(reciter.id), [reciter.id]);
   const shade = `reciter-ground-${reciter.id.replace(/[^\w-]/g, '')}`;
@@ -82,7 +75,7 @@ export const ReciterArt = memo(function ReciterArt({
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${shade})`} />
       </Svg>
-      <View style={[styles.rosette, { top: nameAt - ROSETTE / 2 }]}>
+      <View style={[styles.rosette, { top: at - ROSETTE / 2 }]}>
         <Svg width={ROSETTE} height={ROSETTE} viewBox="-300 -300 600 600">
           <G stroke={ground.line} fill="none">
             <Path d={star(290, points, tight, 0)} strokeWidth={1.1} opacity={0.2} />
@@ -93,8 +86,8 @@ export const ReciterArt = memo(function ReciterArt({
           </G>
         </Svg>
       </View>
-      {/* The lines give way to the player's controls, under the name. */}
-      <Svg width="100%" height={FADE} style={[styles.fade, { top: nameAt + nameSize }]}>
+      {/* The lines give way to the player's controls. */}
+      <Svg width="100%" height={FADE} style={[styles.fade, { top: at + 34 }]}>
         <Defs>
           <LinearGradient id={`${shade}-foot`} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={ground.to} stopOpacity={0} />
@@ -103,19 +96,7 @@ export const ReciterArt = memo(function ReciterArt({
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${shade}-foot)`} />
       </Svg>
-      <View style={[styles.under, { top: nameAt + nameSize + FADE, backgroundColor: ground.to }]} />
-      {named ? (
-      <View style={[styles.nameLine, column, { top: nameAt - nameSize }]}>
-        <Text
-          style={[styles.name, { color: ground.line, fontSize: nameSize, lineHeight: nameSize * 2 }]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          allowFontScaling={false}>
-          {reciter.arabicName}
-        </Text>
-      </View>
-      ) : null}
+      <View style={[styles.under, { top: at + 34 + FADE, backgroundColor: ground.to }]} />
     </View>
   );
 });
@@ -130,6 +111,4 @@ const styles = StyleSheet.create({
   rosette: { position: 'absolute', left: 0, right: 0, height: ROSETTE, alignItems: 'center' },
   fade: { position: 'absolute', left: 0, right: 0 },
   under: { position: 'absolute', left: 0, right: 0, bottom: 0, opacity: 0.88 },
-  nameLine: { position: 'absolute', left: SPACING.xl, right: SPACING.xl },
-  name: { fontFamily: 'Amiri', textAlign: 'center', writingDirection: 'rtl' },
 });

@@ -24,7 +24,7 @@ import TrackPlayer, {
 } from './engine';
 import { findSurah, SURAHS } from '../quran';
 import { noteDrillFinished } from '../hifzDrill';
-import { getQuranState } from '../quranState';
+import { getQuranState, setQuranPrefs } from '../quranState';
 import { ayahCountForRiwayah } from '../pages';
 import { DEFAULT_RIWAYAH, resolveRiwayah, type RiwayahId } from '../riwayat';
 import { filesOf } from '../riwayahAudio';
@@ -1376,6 +1376,8 @@ function pickNextSurah(after: number): number {
  */
 function moveInOrder(surah: number): void {
   if (!shuffle || !order.includes(surah)) return;
+  // A new shuffle begins at its own first (`listenShuffled`).
+  if (status.active == null && order[0] === surah) return;
   const now = status.active?.surah ?? getListenProgress()?.surah;
   if (now === surah) return;
   const rest = order.filter(n => n !== surah);
@@ -1850,6 +1852,17 @@ export async function listenPreviousSurah(): Promise<void> {
     return;
   }
   await listenFrom(Math.max(1, current - 1), 1);
+}
+
+/**
+ * A new shuffle, from a surah of its own: the order is dealt again, whatever
+ * was left of the last one.
+ */
+export async function listenShuffled(): Promise<void> {
+  setQuranPrefs({ shuffleSurahs: true });
+  setShuffleSurahs(true);
+  order = deal(1 + Math.floor(Math.random() * 114));
+  await listenFrom(order[0], 1);
 }
 
 /**

@@ -14,6 +14,7 @@ import {
   isShuffling,
   listenFrom,
   listenNextSurah,
+  listenShuffled,
   parseTrackId,
   setShuffleSurahs,
   upcomingSurahs,
@@ -168,5 +169,16 @@ describe('the queue that is shown', () => {
     recordListened({ surah: 3, ayah: 5 }, 'x');
     await listenNextSurah();
     expect(ids(lastAdded())[0].surah).toBe(4);
+  });
+
+  it('a new shuffle begins at its own first surah, over the place kept', async () => {
+    recordListened({ surah: 3, ayah: 5 }, 'x');
+    await listenShuffled();
+    // The draw is the last candidate (above): surah 114.
+    expect(ids(lastAdded())[0]).toEqual({ surah: 114, ayah: 1 });
+    expect(isShuffling()).toBe(true);
+    const next = upcomingSurahs(114);
+    expect(next).toHaveLength(113);
+    expect(ids(lastAdded())[6].surah).toBe(next[0]);
   });
 });
