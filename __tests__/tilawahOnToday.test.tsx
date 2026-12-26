@@ -27,7 +27,7 @@ jest.mock('../src/hooks/useReduceMotion', () => ({ useReduceMotion: () => true }
 jest.mock('../src/screens/home/tilawah/TodayTilawah', () => ({ TodayTilawah: () => null }));
 
 import { HeroEyebrow } from '../src/screens/home/heroTodayParts';
-import { TodayFlip } from '../src/screens/home/tilawah/TodayFlip';
+import { revealRadius, TodayFlip } from '../src/screens/home/tilawah/TodayFlip';
 import { TodayTilawah } from '../src/screens/home/tilawah/TodayTilawah';
 import { artOf } from '../src/screens/home/tilawah/ReciterArt';
 import { setTilawahView } from '../src/screens/home/tilawah/tilawahView';
@@ -96,6 +96,13 @@ describe('turning the page', () => {
     expect(turned(tree)).toBe(false);
     await act(async () => tree.unmount());
   });
+});
+
+it('the circle it opens in reaches every corner, wherever the headphones are', () => {
+  for (const [x, y] of [[346, 190], [30, 190], [195, 0], [-10, 900]] as const) {
+    const r = revealRadius(x, y, 390, 760);
+    for (const cx of [0, 390]) for (const cy of [0, 760]) expect(Math.hypot(cx - x, cy - y)).toBeLessThan(r);
+  }
 });
 
 describe('the headphones on the hero', () => {

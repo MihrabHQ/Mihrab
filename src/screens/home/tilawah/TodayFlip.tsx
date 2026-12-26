@@ -1,6 +1,6 @@
 /**
- * Today as a card with two sides: the prayer times, and the recitation
- * (TodayTilawah.tsx). The headphones on either turn it over.
+ * Today's two sides: the prayer times, and the recitation (TodayTilawah.tsx).
+ * The headphones on either open the other.
  *
  * The prayer times' side stays where it is, laid out, under the other: it is
  * the page, and turning back must be the page as it was left. The Tilawah side
@@ -9,19 +9,22 @@
  * Another tab turns it back: Today is the prayer times, and coming back to it
  * finds them. A page opened over it (the reader, Settings) does not.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, BackHandler, Easing, Platform, StyleSheet, View, type HostInstance, type ViewStyle } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, BackHandler, Easing, Platform, StyleSheet, View, type HostInstance, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useConst } from '../../../hooks/useConst';
 import { useIsActive } from '../../../hooks/useIsActive';
 import { useReduceMotion } from '../../../hooks/useReduceMotion';
 import { useLayoutRtl } from '../../../i18n/useLayoutRtl';
 import { holdLaunchSnapshot } from '../../../native/LaunchSnapshot';
-import type { ToggleSpot } from './TilawahToggle';
+import { TILAWAH_TOGGLE, type ToggleSpot } from './TilawahToggle';
 import { setTilawahView, useTilawahView } from './tilawahView';
 import { TodayTilawah } from './TodayTilawah';
 
-const TURN_MS = 460;
+const OPEN_MS = 440;
+const CLOSE_MS = 380;
+/** Off the button gently, then away; no long settling, the list waits for its end. */
+const EASE = Easing.bezier(0.4, 0, 0.25, 1);
 
 /** On the web a side that is turned away is out of the tab key's reach as well. */
 const AWAY = (Platform.OS === 'web' ? { visibility: 'hidden' } : null) as ViewStyle | null;
@@ -66,14 +69,27 @@ export function TodayFlip({
     }
     const run = Animated.timing(turn, {
       toValue: on ? 1 : 0,
-      duration: TURN_MS,
-      easing: Easing.inOut(Easing.cubic),
+      duration: on ? OPEN_MS : CLOSE_MS,
+      easing: EASE,
       useNativeDriver: true,
     });
-    run.start(({ finished }) => {
-      if (finished) setSettled(on);
+    const start = () =>
+      run.start(({ finished }) => {
+        if (finished) setSettled(on);
+      });
+    if (!on) {
+      start();
+      return () => run.stop();
+    }
+    // Opening, once the page is made and drawn: started with it, the movement
+    // ran while the phone was still making it, and was over when it was seen.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(start);
     });
-    return () => run.stop();
+    return () => {
+      cancelAnimationFrame(frame);
+      run.stop();
+    };
   }, [on, settled, still, turn]);
 
   useEffect(() => {
@@ -128,35 +144,53 @@ export function TodayFlip({
     });
   }, [spot]);
 
-  const way = rtl ? -1 : 1;
+  /**
+   * THE REVEAL. The Tilawah side opens in a circle out of the headphones and
+   * closes back into them. The circle is a clip drawn at its full size and
+   * scaled from the button up; the page in it is scaled by the inverse about
+   * the same point, so it stands still, pixel for pixel, while the circle
+   * passes over it. Two transforms on one native value: nothing is laid out
+   * and nothing goes through JavaScript while it runs.
+   */
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  const onLayout = useCallback((e: LayoutChangeEvent) => {
+    const { width: w, height: h } = e.nativeEvent.layout;
+    setBox(b => (b.width === w && b.height === h ? b : { width: w, height: h }));
+  }, []);
+  const w = box.width || width;
+  const h = box.height;
+  const cx = spot ? spot.x - origin.x + TILAWAH_TOGGLE / 2 : w / 2;
+  const cy = spot ? spot.y - origin.y + TILAWAH_TOGGLE / 2 : h / 4;
+  const r = revealRadius(cx, cy, w, h);
   const turning = settled === null;
-  // Kept on the views at rest as well. Taken off when a turn had ended, they
-  // left the page at the last value the native side had drawn, and after a
-  // turn that was only set (another tab, Reduce Motion) that was edge-on:
-  // Today came back empty.
+  // Kept on the views at rest as well: taken off when a turn had ended, they
+  // left the page at the last value the native side had drawn.
   const front = useMemo(
     () => ({
-      opacity: turn.interpolate({ inputRange: [0, 0.499, 0.5, 1], outputRange: [1, 1, 0, 0] }),
-      transform: [
-        { perspective: 1200 },
-        { rotateY: turn.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', `${90 * way}deg`, `${90 * way}deg`] }) },
-      ],
+      // Under a page that covers it, and not drawn there.
+      opacity: turn.interpolate({ inputRange: [0, 0.998, 1], outputRange: [1, 1, 0] }),
+      transform: [{ scale: turn.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }],
     }),
-    [turn, way],
+    [turn],
   );
-  const back = useMemo(
-    () => ({
-      opacity: turn.interpolate({ inputRange: [0, 0.5, 0.501, 1], outputRange: [0, 0, 1, 1] }),
-      transform: [
-        { perspective: 1200 },
-        { rotateY: turn.interpolate({ inputRange: [0, 0.5, 1], outputRange: [`${-90 * way}deg`, `${-90 * way}deg`, '0deg'] }) },
-      ],
-    }),
-    [turn, way],
-  );
+  const reveal = useMemo(() => {
+    const scale = turn.interpolate({ inputRange: [0, 1], outputRange: [Math.min(1, TILAWAH_TOGGLE / 2 / r), 1] });
+    return {
+      // Out of the button's own glass, and into it. Never quite nothing: a
+      // view with no opacity is not drawn, and its first drawing is the dear one.
+      circle: { opacity: turn.interpolate({ inputRange: [0, 0.04, 1], outputRange: [0.01, 1, 1] }), transform: [{ scale }] },
+      page: {
+        // The last of the page's way in: it settles as the circle clears it.
+        transform: [
+          { scale: Animated.divide(1, scale) },
+          { scale: turn.interpolate({ inputRange: [0, 1], outputRange: [1.05, 1] }) },
+        ],
+      },
+    };
+  }, [turn, r]);
 
   return (
-    <View ref={ref} collapsable={false} style={styles.fill}>
+    <View ref={ref} collapsable={false} style={styles.fill} onLayout={onLayout}>
       <Animated.View
         style={[styles.fill, front, settled ? AWAY : null]}
         renderToHardwareTextureAndroid={turning}
@@ -166,21 +200,36 @@ export function TodayFlip({
         {children}
       </Animated.View>
       {on || settled !== false ? (
-        <Animated.View
-          style={[StyleSheet.absoluteFill, back]}
-          renderToHardwareTextureAndroid={turning}
-          pointerEvents={on ? 'auto' : 'none'}>
-          <TodayTilawah
-            width={width}
-            bottom={bottom}
-            spot={spot ? { x: spot.x - origin.x, y: spot.y - origin.y } : null}
-            still={!turning || !on}
-            onBack={turnBack}
-          />
-        </Animated.View>
+        <View style={styles.window} pointerEvents={on ? 'box-none' : 'none'}>
+          <Animated.View
+            pointerEvents="box-none"
+            style={[
+              styles.circle,
+              { left: cx - r, top: cy - r, width: 2 * r, height: 2 * r }, // rtl-safe: a place on the screen, measured
+              turning ? { borderRadius: r, overflow: 'hidden' } : null,
+              reveal.circle,
+            ]}>
+            <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, reveal.page]}>
+              <View style={[styles.page, { direction: rtl ? 'rtl' : 'ltr', left: r - cx, top: r - cy, width: w, height: h }]}>
+                <TodayTilawah
+                  width={width}
+                  bottom={bottom}
+                  spot={spot ? { x: spot.x - origin.x, y: spot.y - origin.y } : null}
+                  still={!turning || !on}
+                  onBack={turnBack}
+                />
+              </View>
+            </Animated.View>
+          </Animated.View>
+        </View>
       ) : null}
     </View>
   );
+}
+
+/** To the far corner of the page from the point it opens at. */
+export function revealRadius(cx: number, cy: number, width: number, height: number): number {
+  return Math.max(1, Math.ceil(Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy))) + 1);
 }
 
 function turnBack(): void {
@@ -189,4 +238,8 @@ function turnBack(): void {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  // Laid out left to right, as the sky is: everything in it is at a measured place.
+  window: { ...StyleSheet.absoluteFill, overflow: 'hidden', direction: 'ltr' },
+  circle: { position: 'absolute' },
+  page: { position: 'absolute' },
 });

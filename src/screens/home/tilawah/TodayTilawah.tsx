@@ -13,7 +13,7 @@
  *
  * In a window wide enough for two columns the player stands beside the list.
  */
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -33,6 +33,7 @@ import { useConst } from '../../../hooks/useConst';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import { useFontScale } from '../../../hooks/useFontScale';
 import { useIsActive } from '../../../hooks/useIsActive';
+import { useReduceMotion } from '../../../hooks/useReduceMotion';
 import { useVerticalBarInsets } from '../../../native/VerticalBar';
 import type { RootStackParamList } from '../../../navigation/types';
 import { ReaderIcon, ShuffleIcon } from '../../../quran/audio/PlaybackIcons';
@@ -529,6 +530,18 @@ const Surahs = memo(function Surahs({
   );
 });
 
+/** The list, in after the page it belongs to; at once (`skip`) where the player is in it and was on show. */
+function FadeIn({ skip, children }: { skip: boolean; children: ReactNode }) {
+  const reduceMotion = useReduceMotion();
+  const at = useConst(() => new Animated.Value(skip || reduceMotion ? 1 : 0));
+  useEffect(() => {
+    const run = Animated.timing(at, { toValue: 1, duration: 200, useNativeDriver: true });
+    run.start();
+    return () => run.stop();
+  }, [at]);
+  return <Animated.View style={[styles.listSide, { opacity: at }]}>{children}</Animated.View>;
+}
+
 export function TodayTilawah({
   width,
   spot,
@@ -541,9 +554,9 @@ export function TodayTilawah({
   /** The tab bar's room at the foot. */
   bottom: number;
   /**
-   * The page has finished turning. The list waits for it: iOS sizes the blur
-   * at a scrolling view's top edge from where the view first stands, and one
-   * made edge-on (half way through the turn) kept a blur over half its rows.
+   * The page has finished opening. The list waits for it: a hundred rows made
+   * as it opens are a hitch in it, and iOS sizes the blur at a scrolling
+   * view's top edge from where the view first stands.
    */
   still: boolean;
   onBack: () => void;
@@ -581,7 +594,9 @@ export function TodayTilawah({
       {wide || !looking ? null : <StatusBar barStyle="light-content" animated />}
       {whole && still ? null : hero}
       {still ? (
-        <Surahs bottom={(wide ? 0 : bottom) + SPACING.lg} above={whole ? hero : null} />
+        <FadeIn skip={whole}>
+          <Surahs bottom={(wide ? 0 : bottom) + SPACING.lg} above={whole ? hero : null} />
+        </FadeIn>
       ) : (
         <View style={styles.listSide} />
       )}
