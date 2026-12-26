@@ -40,13 +40,15 @@ export type PlainHero = {
    * every theme.
    */
   accent: string | null;
+  /** The block's edge on a black page, which is the block's own colour: without a line the pattern ended in the air. */
+  edge: string | null;
 };
 
 export function plainHero(palette: HeroPalette): PlainHero {
   const accent = palette.accentSolid;
   const { L, C, h } = hexToOklch(accent);
   if (palette.isDark && solidColor(palette, 'bg').toLowerCase() === '#000000') {
-    return { color: '#000000', chip: oklchToHex({ L: 0.24, C: Math.min(C, 0.05), h }), pattern: withAlpha(accent, 0.8), accent };
+    return { color: '#000000', chip: oklchToHex({ L: 0.24, C: Math.min(C, 0.05), h }), pattern: withAlpha(accent, 0.8), accent, edge: withAlpha(accent, 0.4) };
   }
   const own = palette.isDark
     ? { L: DARK_L, C: Math.min(C * DARK_C, DARK_C_MAX), h }
@@ -56,6 +58,7 @@ export function plainHero(palette: HeroPalette): PlainHero {
     chip: oklchToHex({ ...own, L: own.L * CHIP_L }),
     pattern: palette.isDark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.3)',
     accent: null,
+    edge: null,
   };
 }
 

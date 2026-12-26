@@ -62,6 +62,14 @@ it('is black on the pure black page, with its details in the theme\u2019s colour
   }
 });
 
+it('has an edge only where the block and the page are both black', () => {
+  for (const accent of ACCENTS) {
+    expect(plainHero(paletteOf(true, accent, { black: true, tinted: true })).edge).toMatch(/^rgba\(/);
+    expect(plainHero(paletteOf(true, accent)).edge).toBeNull();
+    expect(plainHero(paletteOf(false, accent)).edge).toBeNull();
+  }
+});
+
 it('begins in the air under the top row, never over the page\u2019s top', () => {
   // Status bar 62 and 12, a row of 28 and 12: the band is at 114, the block a little over it and clear of the row at 102.
   expect(plainTop(74, 40)).toBeGreaterThanOrEqual(102);

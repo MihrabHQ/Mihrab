@@ -114,6 +114,9 @@ function HeroPlainImpl({
             />
           </>
         ) : null}
+        {plain.edge && top != null ? (
+          <View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, borderWidth: 1, borderColor: plain.edge, borderRadius: HOME_TABLE_RADIUS }} />
+        ) : null}
         {progress ? <Animated.View style={{ width: 1, height: 1, opacity: progress }} /> : null}
       </View>
     </View>
