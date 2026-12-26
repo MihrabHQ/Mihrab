@@ -46,6 +46,7 @@ jest.mock('react-i18next', () => ({
     // Keys, not prose: this test is about which rows exist, and the edition
     // labels it checks come from the edition tables rather than from i18n.
     t: (key: string) => key,
+    i18n: { language: 'en' },
   }),
 }));
 

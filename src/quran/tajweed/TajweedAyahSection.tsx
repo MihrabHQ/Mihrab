@@ -15,6 +15,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { ownSideAlign } from '../../i18n/foreignText';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import type { RootStackParamList } from '../../navigation/types';
 import { FONTS, TYPE, arabicTextStyle } from '../../theme/typography';
 import { SPACING } from '../../theme/tokens';
@@ -230,6 +232,7 @@ function WarshTajweedBody({
 }) {
   const { t } = useTranslation();
   const { palette, isDark } = useAppPalette();
+  const arabicAlign = ownSideAlign(true, useLayoutRtl());
   const readingText = useReadingText();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [words, setWords] = useState<WarshTajweedWord[] | null | undefined>(undefined);
@@ -278,7 +281,7 @@ function WarshTajweedBody({
       ) : (
         <>
           {coloursOn ? null : (
-            <Text style={[styles.warshAyah, { color: palette.text, fontFamily }]}>
+            <Text style={[styles.warshAyah, { color: palette.text, fontFamily, textAlign: arabicAlign }]}>
               {words.map((w, i) => (
                 <Text key={i}>
                   {i > 0 ? ' ' : null}
@@ -412,7 +415,7 @@ export function WarshTajweedAyah({
 }
 
 const styles = StyleSheet.create({
-  warshAyah: { fontSize: 26, lineHeight: 52, textAlign: 'right', writingDirection: 'rtl' },
+  warshAyah: { fontSize: 26, lineHeight: 52, writingDirection: 'rtl' },
   warshChip: { fontSize: TYPE.title3.fontSize, lineHeight: 40 },
   block: { marginTop: SPACING.sm, gap: SPACING.sm },
   meta: { fontSize: TYPE.footnote.fontSize },

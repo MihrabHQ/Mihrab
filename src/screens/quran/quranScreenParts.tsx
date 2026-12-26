@@ -168,7 +168,6 @@ export const styles = StyleSheet.create({
   votdArabic: {
     fontSize: TYPE.title3.fontSize,
     lineHeight: 40,
-    textAlign: 'right',
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
     ...NO_TEXT_SELECTION,
@@ -267,7 +266,6 @@ export const styles = StyleSheet.create({
   resultArabic: {
     fontSize: TYPE.body.fontSize,
     lineHeight: 36,
-    textAlign: 'right',
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
     ...NO_TEXT_SELECTION,

@@ -17,6 +17,8 @@ import { DAILY_CARDS } from '../../config/features';
 import { loadAyahCardText, type AyahCardText } from '../../daily/card/cardText';
 import { dailyAyahCardSubject } from '../../daily/entry';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { ownSideAlign } from '../../i18n/foreignText';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import type { RootStackParamList } from '../../navigation/types';
 import { findSurah } from '../../quran/quran';
 import { useQuranState } from '../../quran/quranState';
@@ -33,6 +35,7 @@ function AyahOfDayCardImpl({ day }: { /** The reader's calendar day, as any stri
   // cannot see change — resolveRiwayah() (pageCache)
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
+  const arabicAlign = ownSideAlign(true, useLayoutRtl());
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const riwayah = resolveRiwayah(useQuranState().prefs.riwayah);
   const active = useActiveEdition();
@@ -72,7 +75,7 @@ function AyahOfDayCardImpl({ day }: { /** The reader's calendar day, as any stri
         <Text style={[styles.label, { color: palette.accentSolid }]}>{t('quran.ayahOfDayTitle')}</Text>
         <Text style={[styles.reference, { color: palette.muted }]} numberOfLines={1}>{reference}</Text>
       </View>
-      <Text style={[styles.arabic, { color: palette.text }]}>{text.arabic.map(a => a.text).join(' ۝ ')}</Text>
+      <Text style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]}>{text.arabic.map(a => a.text).join(' ۝ ')}</Text>
       {text.translation ? <Text style={[styles.translation, { color: palette.muted }]}>{text.translation}</Text> : null}
       {DAILY_CARDS ? (
         // Its own Pressable: it claims the touch, so the card's press does not also fire.
@@ -99,7 +102,6 @@ const styles = StyleSheet.create({
   arabic: {
     fontSize: TYPE.title3.fontSize,
     lineHeight: 40,
-    textAlign: 'right', // rtl-safe: the Qur'an's Arabic, in every language
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
   },
