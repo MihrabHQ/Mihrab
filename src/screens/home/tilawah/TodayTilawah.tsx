@@ -36,6 +36,7 @@ import { useIsActive } from '../../../hooks/useIsActive';
 import { useReduceMotion } from '../../../hooks/useReduceMotion';
 import { useVerticalBarInsets } from '../../../native/VerticalBar';
 import type { RootStackParamList } from '../../../navigation/types';
+import { SETTINGS_GLYPH } from '../SettingsChip';
 import { ReaderIcon, ShuffleIcon } from '../../../quran/audio/PlaybackIcons';
 import { ReciterPickerSheet } from '../../../quran/audio/ReciterPickerSheet';
 import { WholeSurahNotice } from '../../../quran/audio/WholeSurahNotice';
@@ -99,6 +100,8 @@ export const SCROLLS_WHOLE = 600;
 const ART_BAND = 36;
 const ART_BAND_MIN = 4;
 const TOP_ROW = 32;
+/** The cog's box on the hero (SettingsChip), whose place beside the headphones the reader's icon takes. */
+const COG = SETTINGS_GLYPH + 2 * SPACING.xs;
 
 /** The player's own controls take the app's palette; here they stand on the artwork. */
 function useArtPalette(ink: ArtInk) {
@@ -175,12 +178,29 @@ const Player = memo(function Player({
       : Math.max(top + TOP_ROW + ART_BAND_MIN, over - TITLE_LINE / 2);
   const beside = spot != null && !besideTop && Math.abs(over - (line + TITLE_LINE / 2)) < TILAWAH_TOGGLE;
   const room = line - top - TOP_ROW;
+  // Beside Minimal's headphones stood the cog: the way into the reader is in
+  // its place, on the right in every language. Not where there was none.
+  const barAt = column?.paddingRight ?? 0; // rtl-safe: the vertical bar is on a physical side
+  const cogAt = besideTop && spot ? spot.x + TILAWAH_TOGGLE + SPACING.md : null;
+  const inCogs = cogAt != null && cogAt + COG <= width - barAt;
   const openReader = () =>
     navigation.navigate('QuranSurah', {
       surahNumber: shownSurah.number,
       initialPage: findPageForAyah(shownSurah.number, shownAyah, riwayah),
       scrollToAyah: shownAyah,
     });
+
+  const reader = (
+    <Pressable
+      testID="today-tilawah-reader"
+      accessibilityRole="button"
+      accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
+      onPress={openReader}
+      hitSlop={10}
+      style={({ pressed }) => [pressed && styles.pressed]}>
+      <ReaderIcon color={ink.text} size={20} />
+    </Pressable>
+  );
 
   return (
     <View
@@ -192,7 +212,7 @@ const Player = memo(function Player({
           style={[
             styles.topRow,
             besideTop && spot
-              ? { paddingRight: Math.max(SPACING.xl, width - spot.x + SPACING.md) } // rtl-safe: the hero's top row has sides, not ends
+              ? { paddingRight: Math.max(SPACING.xl, width - barAt - spot.x + SPACING.md) } // rtl-safe: the hero's top row has sides, not ends
               : null,
           ]}>
           {/* Whose voice: a choice, and it reads as one. */}
@@ -210,14 +230,7 @@ const Player = memo(function Player({
           </Pressable>
           <View style={styles.topIcons}>
           {spot == null && byReader ? <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} /> : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
-            onPress={openReader}
-            hitSlop={10}
-            style={({ pressed }) => [pressed && styles.pressed]}>
-            <ReaderIcon color={ink.text} size={20} />
-          </Pressable>
+          {inCogs ? null : reader}
           </View>
         </View>
 
@@ -371,6 +384,7 @@ const Player = memo(function Player({
           <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} />
         </View>
       ) : null}
+      {inCogs && spot ? <View style={[styles.spot, styles.cogs, { left: cogAt, top: spot.y }]}>{reader}</View> : null}
       <ReciterPickerSheet visible={picking} onClose={() => setPicking(false)} />
     </View>
   );
@@ -670,6 +684,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   spot: { position: 'absolute' },
+  cogs: { width: COG, height: TILAWAH_TOGGLE, alignItems: 'center', justifyContent: 'center' },
   listSide: { flex: 1 },
   // Out over the list's own sides.
   above: { marginHorizontal: -SPACING.sm },

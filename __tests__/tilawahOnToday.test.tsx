@@ -39,6 +39,7 @@ import { artOf } from '../src/screens/home/tilawah/ReciterArt';
 import { setTilawahView } from '../src/screens/home/tilawah/tilawahView';
 import { RECITERS } from '../src/quran/audio/reciters';
 import { styles } from '../src/screens/home/todayCardStyles';
+import { SPACING } from '../src/theme/tokens';
 
 const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8');
 const tabs = (index: number): StateEvent => ({
@@ -140,6 +141,15 @@ describe('the headphones on the hero', () => {
     // On the page the row over them has sides, so the corner is the right one in every language.
     expect(hero).toContain("blockSide != null ? [styles.heroCornerRight, { right: cornerSide }] : { end: cornerSide }");
     expect(styles.heroCornerRight).toMatchObject({ direction: 'ltr' });
+  });
+
+  it('on the other side, under Minimal, the way into the reader is where the cog was', () => {
+    const page = read('src/screens/home/tilawah/TodayTilawah.tsx');
+    // The hero's row: the headphones, its gap, the cog.
+    expect(read('src/screens/home/HeroToday.tsx')).toMatch(/\{renderTilawah\?\.\(inkRow\)\}\s*<View style=\{styles\.heroTopCog\}>/);
+    expect(styles.heroTopRow).toMatchObject({ direction: 'ltr', gap: SPACING.md, alignItems: 'center' });
+    expect(page).toContain('spot.x + TILAWAH_TOGGLE + SPACING.md');
+    expect(page).toContain('{inCogs ? null : reader}');
   });
 
   it('on the other side, never over the surah\u2019s name: beside the reader\u2019s icon where the name begins under them', () => {
