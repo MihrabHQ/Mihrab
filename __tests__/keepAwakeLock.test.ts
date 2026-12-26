@@ -1,5 +1,5 @@
 /**
- * The keep-awake library is a global flag. Two screens now hold it, and
+ * The native switch is a global flag. Two screens now hold it, and
  * they are mounted together whenever Tilāwah opens the reader — so the
  * reader popping used to switch the screen off under a Tilāwah whose
  * toggle was still lit. The lock counts.
@@ -9,13 +9,10 @@ import path from 'path';
 
 const mockActivate = jest.fn();
 const mockDeactivate = jest.fn();
-jest.mock('@sayem314/react-native-keep-awake', () => ({
-  activateKeepAwake: () => mockActivate(),
-  deactivateKeepAwake: () => mockDeactivate(),
-}));
 const activate = mockActivate;
 const deactivate = mockDeactivate;
 
+import { NativeModules } from 'react-native';
 import {
   _keepAwakeHolders,
   acquireKeepAwake,
@@ -27,6 +24,7 @@ const REPO = path.resolve(__dirname, '..');
 const read = (p: string) => fs.readFileSync(path.join(REPO, p), 'utf-8');
 
 beforeEach(() => {
+  NativeModules.MihrabKeepAwake = { activate: mockActivate, deactivate: mockDeactivate };
   activate.mockClear();
   deactivate.mockClear();
 });
@@ -73,10 +71,16 @@ describe('every holder goes through it', () => {
   ])('%s', file => {
     const src = read(file);
     expect(src).toContain('useKeepAwake(');
-    expect(src).not.toMatch(/activateKeepAwake|deactivateKeepAwake/);
+    expect(src).not.toMatch(/MihrabKeepAwake/);
   });
 
-  it('nothing else calls the library directly', () => {
+  it('and asks nothing of a build that has no such switch', () => {
+    delete NativeModules.MihrabKeepAwake;
+    expect(() => acquireKeepAwake()()).not.toThrow();
+    expect(activate).not.toHaveBeenCalled();
+  });
+
+  it('nothing else calls the switch directly', () => {
     const walk = (dir: string): string[] =>
       fs.readdirSync(dir, { withFileTypes: true }).flatMap(d =>
         d.isDirectory()
@@ -87,7 +91,8 @@ describe('every holder goes through it', () => {
       );
     const offenders = walk(path.join(REPO, 'src'))
       .filter(f => !f.endsWith('keepAwakeLock.ts'))
-      .filter(f => /@sayem314\/react-native-keep-awake/.test(fs.readFileSync(f, 'utf-8')));
+      .filter(f => !f.endsWith('NativeMihrabKeepAwake.ts'))
+      .filter(f => /MihrabKeepAwake/.test(fs.readFileSync(f, 'utf-8')));
     expect(offenders).toEqual([]);
   });
 });

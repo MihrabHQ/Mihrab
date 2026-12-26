@@ -60,6 +60,7 @@ class MihrabPackage : BaseReactPackage() {
         "MihrabCardVideo" -> MihrabCardVideoModule(reactContext)
         "MihrabClipboard" -> MihrabClipboardModule(reactContext)
         "MihrabFoldPosture" -> FoldPostureModule(reactContext)
+        "MihrabKeepAwake" -> KeepAwakeModule(reactContext)
         "MihrabLaunchSnapshot" -> LaunchSnapshotModule(reactContext)
         "MihrabLiveActivity" -> MihrabLiveActivityModule(reactContext)
         "MihrabPdf" -> MihrabPdfModule(reactContext)
@@ -112,6 +113,7 @@ class MihrabPackage : BaseReactPackage() {
             "MihrabCardVideo" to MihrabCardVideoModule::class.java,
             "MihrabClipboard" to MihrabClipboardModule::class.java,
             "MihrabFoldPosture" to FoldPostureModule::class.java,
+            "MihrabKeepAwake" to KeepAwakeModule::class.java,
             "MihrabLaunchSnapshot" to LaunchSnapshotModule::class.java,
             "MihrabLiveActivity" to MihrabLiveActivityModule::class.java,
             "MihrabPdf" to MihrabPdfModule::class.java,

@@ -5,9 +5,8 @@ import UIKit
  Keeping the screen on, on two operating systems that disagree about how.
 
  The coffee toggle in Tilāwah asks for one thing — do not let the display
- go dark while this is playing — and until now it asked for it through
- `@sayem314/react-native-keep-awake`, whose iOS half sets
- `UIApplication.isIdleTimerDisabled`. That is the right call ON IPHONE.
+ go dark while this is playing. On an iPhone that is
+ `UIApplication.isIdleTimerDisabled`.
 
  It is not a call macOS listens to. A Mac Catalyst app can set the idle
  timer all day; the display sleeps on the schedule in Energy Saver

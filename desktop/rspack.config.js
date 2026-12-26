@@ -100,7 +100,6 @@ module.exports = (env = {}, argv) => {
         'react-native-share$': shim('share.js'),
         'react-native-view-shot$': shim('view-shot.js'),
         'react-native-safe-area-context$': shim('safe-area.js'),
-        '@sayem314/react-native-keep-awake$': shim('keep-awake.js'),
         // gesture-handler looks for these in a try/catch; there are none.
         'react-native-reanimated$': shim('absent.js'),
         'react-native-worklets$': shim('absent.js'),

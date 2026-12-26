@@ -19,6 +19,7 @@ import {
   AppVersion,
   I18nManager,
   MihrabClipboard,
+  MihrabKeepAwake,
   PrayerBuildInfo,
   RateApp,
   SecureRandom,
@@ -32,6 +33,7 @@ import type { Spec as AdhanPlayerSpec } from '../../../src/native/specs/NativeAd
 import type { Spec as AppVersionSpec } from '../../../src/native/specs/NativeAppVersion';
 import type { Spec as BackgroundLocationSpec } from '../../../src/native/specs/NativeBackgroundLocation';
 import type { Spec as ClipboardSpec } from '../../../src/native/specs/NativeMihrabClipboard';
+import type { Spec as KeepAwakeSpec } from '../../../src/native/specs/NativeMihrabKeepAwake';
 import type { Spec as KeyCommandsSpec } from '../../../src/native/specs/NativeMihrabKeyCommands';
 import type { Spec as MushafFontSpec } from '../../../src/native/specs/NativeMushafFont';
 import type { Spec as BuildInfoSpec } from '../../../src/native/specs/NativePrayerBuildInfo';
@@ -47,6 +49,7 @@ Object.assign(NativeModules, {
   MihrabKeyCommands: standsFor<KeyCommandsSpec>()(MihrabKeyCommands),
   I18nManager,
   MihrabClipboard: standsFor<ClipboardSpec>()(MihrabClipboard),
+  MihrabKeepAwake: standsFor<KeepAwakeSpec>()(MihrabKeepAwake),
   MushafFont: standsFor<MushafFontSpec>()(MushafFont),
   PrayerBuildInfo: standsFor<BuildInfoSpec>()(PrayerBuildInfo),
   RateApp: standsFor<RateAppSpec>()(RateApp),

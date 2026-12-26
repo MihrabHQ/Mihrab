@@ -35,7 +35,7 @@
  *      calendar's method is computed on the phone, at the city's own point
  *      fitted from a year it holds (`fitNamazvaktiPoint`).
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../storage/appStorage';
 import { httpUserAgent } from '../config/httpIdentity';
 import { recordServerIndex, type ServerStatus } from '../prayer/dataStatus';
 import {

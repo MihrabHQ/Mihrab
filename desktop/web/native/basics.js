@@ -30,6 +30,16 @@ export const PrayerBuildInfo = {
   },
 };
 
+/** The display kept on: Electron's powerSaveBlocker. A browser has none. */
+export const MihrabKeepAwake = {
+  activate() {
+    void desktop()?.power.keepAwake(true);
+  },
+  deactivate() {
+    void desktop()?.power.keepAwake(false);
+  },
+};
+
 export const SecureRandom = {
   async bytes(count) {
     const buf = new Uint8Array(count);

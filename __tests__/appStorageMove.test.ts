@@ -4,7 +4,8 @@
  * AsyncStorage, as it always was — which is what every other suite runs
  * on. Here a stand-in MMKV is put in, and the move itself is held to its
  * promises: everything arrives, nothing half-moved is ever read, the
- * bulky datasets stay behind, and AsyncStorage is left as it was.
+ * bulky datasets go to a store of their own as they are read, and
+ * AsyncStorage is otherwise left as it was.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import appStorage, { MOVED_MARKER, _setAppStorageBackendForTests, isBulkKey } from '../src/storage/appStorage';
@@ -153,24 +154,45 @@ describe('the bulky prayer-time data', () => {
     }
   });
 
-  it('is not moved, and is still read and written where it lies', async () => {
+  it('has its own store: what AsyncStorage held is brought over as it is read, and leaves it', async () => {
     await seed({ [bulk[0]]: 'tile', [bulk[2]]: 'table', small: 's' });
     const fast = new FakeMMKV();
-    _setAppStorageBackendForTests(fast);
+    const tables = new FakeMMKV();
+    _setAppStorageBackendForTests(fast, tables);
     expect(await appStorage.getItem(bulk[0])).toBe('tile');
-    expect(fast.contains(bulk[0])).toBe(false);
-    expect(fast.contains(bulk[2])).toBe(false);
-    await appStorage.setItem(bulk[1], 'city');
-    expect(await AsyncStorage.getItem(bulk[1])).toBe('city');
-    expect((await appStorage.getAllKeys()).sort()).toEqual([bulk[2], bulk[1], bulk[0], 'small'].sort());
-    await appStorage.multiRemove([bulk[0], 'small']);
+    expect(tables.getString(bulk[0])).toBe('tile');
     expect(await AsyncStorage.getItem(bulk[0])).toBeNull();
-    expect(await appStorage.getItem('small')).toBeNull();
+    expect(await appStorage.getItem(bulk[0])).toBe('tile');
+    expect(await AsyncStorage.getItem(bulk[2])).toBe('table');
+    await appStorage.setItem(bulk[1], 'city');
+    expect(tables.getString(bulk[1])).toBe('city');
+    expect(await AsyncStorage.getItem(bulk[1])).toBeNull();
+    for (const k of bulk) expect(fast.contains(k)).toBe(false);
+    expect((await appStorage.getAllKeys()).sort()).toEqual([bulk[2], bulk[1], bulk[0], 'small'].sort());
+    await appStorage.multiRemove([bulk[0], bulk[2], 'small']);
+    for (const k of [bulk[0], bulk[2], 'small']) expect(await appStorage.getItem(k)).toBeNull();
+  });
+
+  it('a table fetched while the old one was being read is not put back by it', async () => {
+    await seed({ [bulk[1]]: 'last year' });
+    _setAppStorageBackendForTests(new FakeMMKV(), new FakeMMKV());
+    const [read] = await Promise.all([appStorage.getItem(bulk[1]), appStorage.setItem(bulk[1], 'this year')]);
+    expect(read).toBe('this year');
+    expect(await appStorage.getItem(bulk[1])).toBe('this year');
+  });
+
+  it('with no room for it, stays where it was', async () => {
+    await seed({ [bulk[0]]: 'tile' });
+    const full = new FakeMMKV();
+    full.failAfter = 0;
+    _setAppStorageBackendForTests(new FakeMMKV(), full);
+    for (let i = 0; i < 2; i++) expect(await appStorage.getItem(bulk[0])).toBe('tile');
+    expect(await AsyncStorage.getItem(bulk[0])).toBe('tile');
   });
 });
 
 describe('who uses it', () => {
-  it('everything in src/ but the two dataset providers and this file itself', () => {
+  it('everything in src/ but the file itself, which reads what an older version left', () => {
     const { execSync } = require('child_process');
     const out = execSync("grep -rl \"from '@react-native-async-storage/async-storage'\" src", {
       cwd: require('path').join(__dirname, '..'),
@@ -179,6 +201,19 @@ describe('who uses it', () => {
       .trim()
       .split('\n')
       .sort();
-    expect(out).toEqual(['src/providers/namazvakti.ts', 'src/providers/nationalTable.ts', 'src/storage/appStorage.ts']);
+    expect(out).toEqual(['src/storage/appStorage.ts']);
   });
+});
+
+/** From 2.44 to 2.47 a new phone was restored without it: the settings and the Quran's marks of the day of the move, or none. */
+it('Android’s backups carry the store the app writes, and not the tables', () => {
+  const read = (f: string) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf-8') as string;
+  const [, id] = /const STORE_ID = '([^']+)'/.exec(read('src/storage/appStorage.ts'))!;
+  const [, bulk] = /const TABLES_ID = '([^']+)'/.exec(read('src/storage/appStorage.ts'))!;
+  const rules = [read('android/app/src/main/res/xml/backup_rules.xml'), ...read('android/app/src/main/res/xml/data_extraction_rules.xml').split('</cloud-backup>')];
+  expect(rules).toHaveLength(3);
+  for (const rule of rules) {
+    for (const file of [id, `${id}.crc`]) expect(rule).toContain(`<include domain="file" path="mmkv/${file}" />`);
+    expect(rule).not.toContain(`path="mmkv/${bulk}`);
+  }
 });

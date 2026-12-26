@@ -19,7 +19,7 @@
  * A miss (outside the country, past the published window) throws, and the
  * caller falls through to the on-device method for that country.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../storage/appStorage';
 import { httpUserAgent } from '../config/httpIdentity';
 import { recordServerIndex, type ServerDatasetId, type ServerStatus } from '../prayer/dataStatus';
 import { distanceKm } from '../utils/coords';

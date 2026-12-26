@@ -134,17 +134,9 @@ jest.mock('react-native-view-shot', () => ({
   captureScreen: jest.fn(() => Promise.resolve('file://mock.png')),
 }));
 
-// Quran Reader v2 native deps (docs/quran-reader-plan.md). All three are
+// Quran Reader v2 native deps (docs/quran-reader-plan.md). Both are
 // mocked wholesale: the JS-level logic they back (queue building, repeat
 // expansion, store paths) is unit-tested against these fakes.
-jest.mock('@sayem314/react-native-keep-awake', () => ({
-  __esModule: true,
-  default: () => null,
-  activateKeepAwake: jest.fn(),
-  deactivateKeepAwake: jest.fn(),
-  useKeepAwake: jest.fn(),
-}));
-
 jest.mock('react-native-blob-util', () => {
   const files = new Map();
   /*
