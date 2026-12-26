@@ -211,12 +211,12 @@
   }
  },
  "web": {
-  "bytes": 1111110,
-  "why": "Built with Rspack",
+  "bytes": 1145097,
+  "why": "Tilawah on Today, and the month beside the day",
   "parts": {
-   "app pieces": 1059893,
-   "data/…": 37574,
-   "./…": 13643
+   "app pieces": 1093887,
+   "data/…": 37572,
+   "./…": 13638
   }
  },
  "apk": {
