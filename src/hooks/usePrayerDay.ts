@@ -1,6 +1,6 @@
 import { bootMark } from '../boot/bootTimeline';
-import { afterFirstPaint } from '../boot/firstPaint';
-import NetInfo from '@react-native-community/netinfo';
+import { afterFirstPaint, startAfterFirstPaint } from '../boot/firstPaint';
+import { netInfo } from '../utils/netInfo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { requestAndroidLocationPermission } from '../utils/locationPermission';
@@ -1300,17 +1300,12 @@ export function usePrayerDay(settings: PrayerAppSettings, hydrated: boolean) {
     // on a cold start this ran as the settings arrived: the stand-in days'
     // re-fetch read and parsed the whole stored-times cache under the
     // first frame (a Pixel 10 Pro, sampled). Maintenance, so after the
-    // first paint and the launch run (boot/firstPaint.ts).
-    const unsubscribeNetInfo = NetInfo.addEventListener(netState => {
-      if (!netState.isConnected) {
-        return;
-      }
-      const wifi = netState.type === 'wifi';
-      void afterFirstPaint().then(() => onConnected(wifi));
-    });
-    return () => {
-      unsubscribeNetInfo();
-    };
+    // first paint and the launch run (boot/firstPaint.ts), the asking too.
+    return startAfterFirstPaint(() =>
+      netInfo().addEventListener(netState => {
+        if (netState.isConnected) onConnected(netState.type === 'wifi');
+      }),
+    );
   }, [
     hydrated,
     settings.locationOnboardingComplete,

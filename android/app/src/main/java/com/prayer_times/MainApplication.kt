@@ -114,7 +114,9 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     // Arabic always has. Before React Native starts, so it holds from this
     // launch on; the same line is in AppDelegate.swift.
     com.facebook.react.modules.i18nmanager.I18nUtil.instance.swapLeftAndRightInRTL(this, false)
-    registerBundledFonts()
+    // Beside React Native's own libraries, which take longer and need none of
+    // them; joined below, before anything can lay out a text.
+    val faces = Thread({ registerBundledFonts() }, "mihrab-fonts").apply { start() }
     loadReactNative(this)
     // The JavaScript runtime and the bundle, started here rather than when
     // the activity asks for them: the two run on their own thread while the
@@ -134,6 +136,7 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
       }
     }
     warmIntl()
+    faces.join()
     BootTimes.app(appStart, SystemClock.uptimeMillis())
   }
 
@@ -179,8 +182,8 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
    *
    * Registered here, a family answers every weight from its own file, and
    * a bold request becomes a synthesised bold of the same letters rather
-   * than someone else's. Before `loadReactNative`, so no text is laid out
-   * before the registry is filled.
+   * than someone else's. Done by the end of `onCreate`, so no text is laid
+   * out before the registry is filled.
    */
   private fun registerBundledFonts() {
     val manager = ReactFontManager.getInstance()

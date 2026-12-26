@@ -80,8 +80,10 @@ describe('the mark on each platform', () => {
 describe('bundled faces answer every weight on Android', () => {
   const app = read('android', 'app', 'src', 'main', 'java', 'com', 'prayer_times', 'MainApplication.kt').toString();
 
-  it('registers them with ReactFontManager before React Native loads', () => {
-    expect(app).toMatch(/registerBundledFonts\(\)\s*\n\s*loadReactNative\(this\)/);
+  it('registers them with ReactFontManager before anything can lay out a text', () => {
+    // On a thread beside React Native's libraries, waited for before onCreate ends.
+    expect(app).toMatch(/val faces = Thread\(\{ registerBundledFonts\(\) \}, "[\w-]+"\)\.apply \{ start\(\) \}\s*\n\s*loadReactNative\(this\)/);
+    expect(app).toMatch(/faces\.join\(\)\s*\n\s*BootTimes\.app\(/);
     expect(app).toContain('manager.addCustomFont(family, Typeface.createFromAsset(assets, "fonts/$family.ttf"))');
   });
 

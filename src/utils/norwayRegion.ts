@@ -13,7 +13,6 @@
  * island a town stands on (Tromsøya, with Tromsø's centre) — unless the
  * app's own outlines put the point in Sweden, Finland or Russia.
  */
-import shape from './data/norwayShape.json';
 import places from '../providers/data/norwayPlaces.json';
 import { countryAt, edgeKm, inRing, memoByCoordinate, ring, type Ring } from './countryAt';
 
@@ -31,7 +30,8 @@ export const NORWAY_PLACE_KM = 15;
 export const NORWAY_COAST_KM = 20;
 const NEIGHBOURS: ReadonlySet<string> = new Set(['SE', 'FI', 'RU']);
 
-const outline = () => shape as { scale: number; polys: number[][][] };
+// Read when a point is first inside the box below: every launch asks, and most readers are not.
+const outline = () => require('./data/norwayShape.json') as { scale: number; polys: number[][][] };
 let polys: { outer: Ring; holes: Ring[] }[] | null = null;
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {

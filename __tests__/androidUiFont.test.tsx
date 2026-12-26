@@ -38,7 +38,7 @@ describe('the Android UI font', () => {
     // nothing: it only has to start before everything else does.
     const index = read('index.js');
     const imports = index.match(/^import .*$/gm) ?? [];
-    expect(imports[0]).toBe("import { bootMark } from './src/boot/bootTimeline';");
+    expect(imports[0]).toBe("import './src/boot/bootTimeline';");
     expect(read('src/boot/bootTimeline.ts')).not.toMatch(/^import /m);
     expect(imports[1]).toBe("import './src/theme/androidUiFont';");
   });

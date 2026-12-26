@@ -41,7 +41,7 @@ import {
   republishWidgetPayload,
   startWidgetPayloadSync,
 } from './widget/republishWidgetPayload';
-import { afterFirstPaint } from './boot/firstPaint';
+import { afterFirstPaint, startAfterFirstPaint } from './boot/firstPaint';
 import { hideLaunchSnapshot, lookKeyOf, setLaunchSnapshotLook } from './native/LaunchSnapshot';
 import { getPrayerLiveActivityModule } from './native/PrayerLiveActivity';
 import { isMacCatalyst } from './responsive/breakpoints';
@@ -525,8 +525,9 @@ export function AppNavigationRoot() {
    * bar above cannot — the process that died while the phone was out of
    * range, which is most of them.
    */
-  useEffect(() => startDownloadResumeWatch(), []);
-  useEffect(() => startTajweedAutoDownload(), []);
+  // After the first paint: each asks NetInfo, which builds its native module.
+  useEffect(() => startAfterFirstPaint(startDownloadResumeWatch), []);
+  useEffect(() => startAfterFirstPaint(startTajweedAutoDownload), []);
 
   // Write anything tapped on the Log Today widget into the journal.
   //

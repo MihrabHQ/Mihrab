@@ -124,6 +124,22 @@ export function afterFirstPaint(): Promise<void> {
   return gate;
 }
 
+/**
+ * A watch that starts after the first paint, for a root's effect: `start`
+ * returns its unsubscribe, and stopping before it has started starts nothing.
+ */
+export function startAfterFirstPaint(start: () => () => void): () => void {
+  let stop: (() => void) | null = null;
+  let live = true;
+  void afterFirstPaint().then(() => {
+    if (live) stop = start();
+  });
+  return () => {
+    live = false;
+    stop?.();
+  };
+}
+
 export function firstPaintDone(): boolean {
   return done;
 }

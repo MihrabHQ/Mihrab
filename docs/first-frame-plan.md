@@ -1,6 +1,6 @@
 # The first frame — where the cold start's time goes, and the plan
 
-Status (2026-11-03): done. The launch picture is in the app; section 3 stays on the shelf.
+Status (2026-12-26): done. Looked at again that day (§4.10). The launch picture is in the app; section 3 stays on the shelf.
 
 Written 2026-11-03, against the tree at `c6b8838b` (the launch's reads from
 MMKV, WorkManager on demand), at Hassan's request: *"check for general
@@ -284,6 +284,44 @@ Where it stands (cold start, median of five, after `js0`): `settings`
 ~70, `home` ~97, `commit` ~220, `raf` ~255, `paint` ~265; `js0` ~50 ms
 after the activity. The live Today on the glass ~450 ms from the
 process's birth. §3 stays on the shelf.
+
+### 4.10 Looked at again, 2026-12-26
+
+Seven weeks on. The phone was not at hand: these are cold starts on an API 31
+emulator (arm64, the release build, compiled whole), in turns, twenty-four of
+each, so the milliseconds are not §4's; what ran is.
+
+1,257 modules initialise before the paint, from 1,143. Three things had come
+in, or had always been there and were not seen:
+
+- **`react-native-blob-util` asked for every storage folder as it loaded**: a
+  dozen `getExternalFilesDir` calls behind one synchronous `getConstants`, 27
+  of the 88 ms of module code. Asked when a folder is first named (patch).
+- **NetInfo's native module**, 12–18 ms, for three listeners that wait for the
+  first paint anyway. They register after it (`startAfterFirstPaint`).
+- **The bundled faces**, 25 ms in `Application.onCreate` ahead of React
+  Native's own libraries. Beside them now, on a thread joined before
+  `onCreate` ends.
+
+And Norway's outline is read only for a point in its box, and the timeline is
+imported bare: a named import is loaded at its first use, so the clock had
+been starting whenever the first mark was made.
+
+| from the process's birth | before | after |
+|---|---|---|
+| React Native up (`nrn`) | 152 | 130 |
+| `settings` | 434 | 409 |
+| `commit` | 572 | 534 |
+| `paint` | 714 | 675 |
+
+Tried and dropped: Metro's `experimentalImportSupport`, which defers default
+imports too. It brought in a second i18next (the CommonJS build beside the ES
+one), never initialised, and the app did not start; and it reorders loading
+everywhere. `__tests__/launchLoadsLittle.test.ts` holds the ones above instead.
+
+Left: the Baseline Profile is from 11 November, before React Native 0.89 and
+our own native modules, and is due again (tools/baseline-profile). `commit` →
+`paint` is the widest gap now, ~140 ms here, and has not been sampled since §4.
 
 ## 5. Not doing
 

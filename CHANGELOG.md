@@ -89,6 +89,7 @@ All notable changes to this project are documented here. The format is inspired 
 - **Windows and Linux: pictures are there on every page.** On a page opened from another (the card editor's photographs, its back arrow) they were looked for in the wrong place.
 - **Mac: the card editor no longer stands empty in a wide window.** The preview, the three styles and Share waited for a layout that was never reported; the card is now drawn again when that happens.
 - **Mac and iPad: Still and Video in the card editor can be pressed.** The panel beside the card began under the page's title bar. And a video's preview no longer shows the tafsir, which a video never has.
+- **Android: Today is there a little sooner when the app is opened.** Three things that ran before the first screen and had no need to now run beside it or after it.
 - **Mihrab Web makes cards and the month's sheet.** "Make a card", "Share as image" and the shareable month are there in the browser, as they are in the app: a phone's browser opens its share sheet, a computer's saves the file. A page cannot photograph itself, so the card is drawn anew into the picture. Videos are still for the phones and the Mac.
 - **A card is never made with its ayah left out.** Where the text could not be loaded, the editor says so instead.
 - **Making a card video keeps the screen on.** It takes a minute or more, and its pictures are captures of the screen's own views; a Pixel 2 went to sleep half-way, at its one-minute timeout.

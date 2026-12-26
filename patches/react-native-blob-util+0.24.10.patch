@@ -1,0 +1,64 @@
+diff --git a/node_modules/react-native-blob-util/fs.js b/node_modules/react-native-blob-util/fs.js
+index c16bd74..bec3902 100644
+--- a/node_modules/react-native-blob-util/fs.js
++++ b/node_modules/react-native-blob-util/fs.js
+@@ -11,29 +11,36 @@ import ReactNativeBlobUtilReadStream from './class/ReactNativeBlobUtilReadStream
+ import ReactNativeBlobUtilFile from './class/ReactNativeBlobUtilFile';
+ import ReactNativeBlobUtil from './codegenSpecs/NativeBlobUtils';
+ 
+-const constants = ReactNativeBlobUtil.getConstants();
+-
+-const dirs = {
+-    DocumentDir: constants.DocumentDir,
+-    CacheDir: constants.CacheDir,
+-    PictureDir: constants.PictureDir,
+-    MusicDir: constants.MusicDir,
+-    MovieDir: constants.MovieDir,
+-    DownloadDir: constants.DownloadDir,
+-    DCIMDir: constants.DCIMDir,
+-    SDCardDir: constants.SDCardDir, // Depracated
+-    SDCardApplicationDir: constants.SDCardApplicationDir, // Deprecated
+-    MainBundleDir: constants.MainBundleDir,
+-    LibraryDir: constants.LibraryDir,
+-    ApplicationSupportDir: constants.ApplicationSupportDir,
+-
+-    LegacyPictureDir: constants.LegacyPictureDir,
+-    LegacyMusicDir: constants.LegacyMusicDir,
+-    LegacyMovieDir: constants.LegacyMovieDir,
+-    LegacyDownloadDir: constants.LegacyDownloadDir,
+-    LegacyDCIMDir: constants.LegacyDCIMDir,
+-    LegacySDCardDir: constants.LegacySDCardDir, // Depracated
+-};
++// Mihrab: asked for when a folder is first named, not when the library loads.
++// On Android the answer is a dozen getExternalFilesDir calls, made while the
++// JavaScript waits: a third of all the module code before the first screen.
++let constants = null;
++const dirs = {};
++for (const name of [
++    'DocumentDir',
++    'CacheDir',
++    'PictureDir',
++    'MusicDir',
++    'MovieDir',
++    'DownloadDir',
++    'DCIMDir',
++    'SDCardDir',
++    'SDCardApplicationDir',
++    'MainBundleDir',
++    'LibraryDir',
++    'ApplicationSupportDir',
++    'LegacyPictureDir',
++    'LegacyMusicDir',
++    'LegacyMovieDir',
++    'LegacyDownloadDir',
++    'LegacyDCIMDir',
++    'LegacySDCardDir',
++]) {
++    Object.defineProperty(dirs, name, {
++        enumerable: true,
++        get: () => (constants ??= ReactNativeBlobUtil.getConstants())[name],
++    });
++}
+ 
+ function addCode(code: string, error: Error): Error {
+     error.code = code;
