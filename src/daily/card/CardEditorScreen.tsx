@@ -30,8 +30,9 @@
  * reviewed) and export (step 9) come next; the controls for them are not
  * shown until they exist.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Image, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { HeaderHeightContext } from '@react-navigation/elements';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 
@@ -168,6 +169,12 @@ export function CardEditorScreen({ route }: Props) {
   const rtl = useLayoutRtl();
   const [page0, setPage0] = useState<{ w: number; h: number } | null>(null);
   const screen = useResponsive();
+  // The title bar is see-through on iOS and the Mac and lies over the page.
+  // Narrow, the page is one scroll view, which starts below it by itself;
+  // beside the card the panel does not, and its first row (Still, Video) was
+  // under the bar, where no click reached it.
+  const headerHeight = useContext(HeaderHeightContext);
+  const headerRoom = Platform.OS === 'ios' ? headerHeight ?? 0 : 0;
   const quran = useQuranState();
   const editionId = useActiveEdition();
   const [choices, setChoices] = useChoices();
@@ -241,11 +248,13 @@ export function CardEditorScreen({ route }: Props) {
     if (offeredTafsirEditions(pick, [chosen]).length) return chosen;
     return offeredTafsirEditions(pick, tafsirEditionsForLocale(lang))[0] ?? chosen;
   }, [choices.tafsirEdition, lang, pick, quran.prefs.tafsirEditionId]);
+  // A video has no tafsir (D11), and its preview shows what the video will.
+  const tafsirOn = choices.tafsir && !(asked.kind === 'ayah' && choices.mode === 'video');
   // What the card shows: the ayat asked for, or, with the tafsir on, the
   // union with the group its edition explains together, in the reader's numbers.
   const subject: CardSubject = useMemo(
-    () => cardUnitFor(asked, pick, { tafsirOn: choices.tafsir, editionId: tafsirEdition.id, riwayah }),
-    [asked, choices.tafsir, pick, riwayah, tafsirEdition.id],
+    () => cardUnitFor(asked, pick, { tafsirOn, editionId: tafsirEdition.id, riwayah }),
+    [asked, tafsirOn, pick, riwayah, tafsirEdition.id],
   );
   const [base, setBase] = useState<CardBase | null>(null);
   /** The text could not be had: for a hadith, its pack is not on the phone. */
@@ -272,9 +281,9 @@ export function CardEditorScreen({ route }: Props) {
   const content: CardContent | null = useMemo(
     () =>
       base
-        ? composeCard(subject, base, { translation: choices.translation, tafsir: choices.tafsir, translationId: cardEdition, tafsirEdition, language: lang })
+        ? composeCard(subject, base, { translation: choices.translation, tafsir: tafsirOn, translationId: cardEdition, tafsirEdition, language: lang })
         : null,
-    [base, choices.tafsir, choices.translation, cardEdition, lang, subject, tafsirEdition],
+    [base, tafsirOn, choices.translation, cardEdition, lang, subject, tafsirEdition],
   );
 
   // ── The format and the preview's size ───────────────────────────────
@@ -289,7 +298,7 @@ export function CardEditorScreen({ route }: Props) {
   const wide = screen.isWide || screen.isLandscape;
   // The page's own size, as laid out (see LAYOUT above).
   const pageW = page0?.w ?? screen.width;
-  const pageH = page0?.h ?? screen.height;
+  const pageH = (page0?.h ?? screen.height) - (screen.isWide || screen.isLandscape ? headerRoom : 0);
   const panelWidth = wide ? Math.min(380, pageW * 0.4) : pageW;
   const boxW = (wide ? pageW - panelWidth : pageW) - 32;
   const boxH = wide ? pageH - 120 : pageH * 0.55;
@@ -314,7 +323,7 @@ export function CardEditorScreen({ route }: Props) {
 
   // No shape holds it: two cards, split between ayat, in the shape asked
   // for (shapes.ts). Not with the tafsir on, which pages on its own.
-  const splitAt = noShapeFits && subject.kind === 'ayah' && !choices.tafsir && content ? splitPoint(content.arabic) : null;
+  const splitAt = noShapeFits && subject.kind === 'ayah' && !tafsirOn && content ? splitPoint(content.arabic) : null;
   const [partBases, setPartBases] = useState<{ key: string; a: CardBase; b: CardBase } | null>(null);
   const partKey = splitAt != null ? `${textKey}|${splitAt}` : '';
   const partSubjects = useMemo((): [CardSubject, CardSubject] | null => {
@@ -760,7 +769,7 @@ export function CardEditorScreen({ route }: Props) {
   const controls = (
     // A ScrollView grows by default: beside the card it took half of what was
     // left, and lay over the card on an upright tablet.
-    <ScrollView style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
+    <ScrollView contentInsetAdjustmentBehavior={wide ? 'never' : undefined} style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
       {subject.kind === 'ayah' ? (
         <View style={styles.row}>
           {chip(!videoOn, t('dailyCard.still'), () => setChoices({ mode: 'still' }), 'still')}
@@ -1028,7 +1037,7 @@ export function CardEditorScreen({ route }: Props) {
           }
         }}
       />
-      <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null]}>
+      <View style={[styles.root, { backgroundColor: palette.bg }, wide ? styles.wide : null, wide ? { paddingTop: headerRoom } : null]}>
       {wide ? (
         <>
           <View style={styles.previewWide}>{preview}</View>

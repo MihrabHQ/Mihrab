@@ -34,7 +34,7 @@
  * how much room it used (`onMeasure`), which is what those work from.
  * A page of a paged tafsir is a card with no Arabic: `content.arabic` empty.
  */
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -343,13 +343,53 @@ function Mark({ size, color }: { size: number; color: string }) {
   );
 }
 
+/** How long a card may go without saying where its text is before it is drawn again. Doubles each time. */
+export const SILENT_MS = 600;
+/** After this many the waits have passed a minute: something else is wrong. */
+const MAX_REDRAWS = 6;
+
+/**
+ * The card, drawn again when its layout is never reported.
+ *
+ * Everything the editor does waits for the card's `onLayout`s: the fitting,
+ * the tone, the export. On a Mac, in a wide window, a card mounted while the
+ * page is still settling was drawn and never reported: React Native lost the
+ * events, for every view in it at once, and does not send them again for a
+ * layout that has not changed. The editor stood empty with Share greyed out
+ * for as long as it was open (2026-12-26). A fresh mount is a fresh layout,
+ * so a card that stays silent is mounted again.
+ */
 export function CardView(props: CardViewProps) {
-  const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure } = props;
+  const listened = !!(props.onMeasure || props.onBlocks || props.onWords) && props.layer !== 'background';
+  const [draws, setDraws] = useState(0);
+  const heard = useRef(false);
+  const onHeard = useCallback(() => {
+    heard.current = true;
+  }, []);
+  useEffect(() => {
+    if (!listened || heard.current || draws >= MAX_REDRAWS) return;
+    const timer = setTimeout(() => {
+      if (!heard.current) setDraws(draws + 1);
+    }, SILENT_MS * 2 ** draws);
+    return () => clearTimeout(timer);
+  }, [draws, listened]);
+  return <DrawnCard key={draws} {...props} onHeard={onHeard} />;
+}
+
+function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
+  const { width, height, exportWidth, background, dim, blur, tone, content, onBlocks, onMeasure, onHeard } = props;
   const type = props.type ?? START_TYPE;
   const style: CardStyle = props.style ?? 'atmospheric';
   const paperDark = tone >= 0.5;
   const block = props.block ?? DEFAULT_BLOCK;
-  const inks = { arabic: INK.arabic, translation: INK.translation, tafsir: INK.tafsir, credits: INK.credits, ...props.inks };
+  // An ink not worked out yet comes as undefined, and spread over these it
+  // drew the text black on a dark picture.
+  const inks = {
+    arabic: props.inks?.arabic ?? INK.arabic,
+    translation: props.inks?.translation ?? INK.translation,
+    tafsir: props.inks?.tafsir ?? INK.tafsir,
+    credits: props.inks?.credits ?? INK.credits,
+  };
   const k = width / exportWidth; // export px → layout points
   const u = (px: number) => px * k;
 
@@ -383,6 +423,8 @@ export function CardView(props: CardViewProps) {
   const report = useCallback(() => {
     const { column, inner, foot, lines } = at.current;
     const r = rects.current;
+    // One of its own views reported: the rest of that layout comes with it.
+    if (column && inner) onHeard();
     if (onMeasure && column && inner && (!content.tafsir || lines !== undefined)) {
       // A word wider than its row does not fit, however short the card:
       // the larger type a short ayah is tried at (`growSteps`) must not run
@@ -415,7 +457,7 @@ export function CardView(props: CardViewProps) {
       tafsir: frac(ix, iy, r.tafsir),
       credits: frac(column.x + foot.x, column.y + foot.y, r.credits)!,
     });
-  }, [content.arabic.length, content.tafsir, content.translation, height, onBlocks, onMeasure, width]);
+  }, [content.arabic.length, content.tafsir, content.translation, height, onBlocks, onHeard, onMeasure, width]);
   const rectOf = (e: LayoutChangeEvent): Area => {
     const { x, y, width: w, height: h } = e.nativeEvent.layout;
     return { x, y, w, h };
