@@ -23,7 +23,6 @@ import { getProviderLabel } from '../../settings/providersCatalog';
 import type { PrayerDataProviderId } from '../../settings/types';
 import { RADIUS, SPACING } from '../../theme/tokens';
 import { typeStyle } from '../../theme/typography';
-import { PICTURE_SHARING } from '../../config/features';
 
 /**
  * Header controls for MonthTimesScreen — task #64 split.
@@ -160,7 +159,7 @@ function MonthControlsImpl({
               : t('month.refreshData')}
           </Text>
         </Pressable>
-        {PICTURE_SHARING && onToggleShareView ? (
+        {onToggleShareView ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('month.shareView', 'Share')}

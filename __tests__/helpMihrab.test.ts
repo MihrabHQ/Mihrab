@@ -100,7 +100,7 @@ describe('the page', () => {
     expect(page).toMatch(/MIHRAB_WEBSITE/);
     expect(page).toMatch(/navigate\('MonthTimes', \{ share: true \}\)/);
     expect(read('src/screens/MonthTimesScreen.tsx')).toMatch(
-      /useState\(PICTURE_SHARING && route\.params\?\.share === true\)/,
+      /useState\(route\.params\?\.share === true\)/,
     );
   });
 

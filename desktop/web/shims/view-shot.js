@@ -80,7 +80,8 @@ export async function captureRef(ref, options = {}) {
   // Two frames, so a view that was just laid out has also been painted.
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const r = node.getBoundingClientRect();
-  if (!inSight(node, r) && !node.querySelector('canvas, video')) {
+  // A browser has no camera (webapp/bridge.js): there everything is drawn.
+  if (!d.capture.rect || (!inSight(node, r) && !node.querySelector('canvas, video'))) {
     return d.capture.markup(markupOf(node, r), {
       format: options.format ?? 'png',
       quality: options.quality ?? 1,

@@ -13,7 +13,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { DAILY_CARDS, PICTURE_SHARING } from '../../config/features';
+import { DAILY_CARDS } from '../../config/features';
 import { loadAyahCardText, type AyahCardText } from '../../daily/card/cardText';
 import { dailyAyahCardSubject } from '../../daily/entry';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -74,7 +74,7 @@ function AyahOfDayCardImpl({ day }: { /** The reader's calendar day, as any stri
       </View>
       <Text style={[styles.arabic, { color: palette.text }]}>{text.arabic.map(a => a.text).join(' ۝ ')}</Text>
       {text.translation ? <Text style={[styles.translation, { color: palette.muted }]}>{text.translation}</Text> : null}
-      {DAILY_CARDS && PICTURE_SHARING ? (
+      {DAILY_CARDS ? (
         // Its own Pressable: it claims the touch, so the card's press does not also fire.
         <Pressable
           accessibilityRole="button"

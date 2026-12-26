@@ -56,6 +56,9 @@ export async function loadCardBase(
       r = 'hafs';
       text = await read(r);
     }
+    // Not even Ḥafṣ's (Mihrab Web before its texts are fetched, with no
+    // network): the editor says so. Never a card with its ayah left out.
+    if (text.missing) return null;
     const tr = findTranslationEdition(opts.translationId);
     return {
       surah: subject.surah,

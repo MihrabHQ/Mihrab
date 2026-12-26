@@ -189,6 +189,9 @@ function walk(p) {
   return out;
 }
 
+/** The type a shared file is given: a share sheet asks for one. */
+const typeOf = p => ({ png: 'image/png', jpg: 'image/jpeg', pdf: 'application/pdf' })[p.split('.').pop()] ?? 'application/octet-stream';
+
 // ── fileUrl: synchronous, as on the desktop ────────────────────────────
 const urlCache = new Map();
 function fileUrl(raw) {
@@ -400,21 +403,56 @@ window.mihrabDesktop = {
     },
   },
   share: {
+    /**
+     * A phone's browser has a share sheet that takes files; a computer's
+     * gets a download. The sheet is refused when the tap it answers is too
+     * long ago (a picture takes a moment to draw): then it is a download too.
+     */
     saveFiles: async (urls, name) => {
-      for (const [i, u] of (urls || []).entries()) {
-        const a = document.createElement('a');
-        a.href = String(u).startsWith('/') ? fileUrl(u) : u;
-        a.download = name ? `${name}${urls.length > 1 ? `-${i + 1}` : ''}` : '';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+      const paths = (urls || []).map(u => String(u).replace(/^file:\/\//, ''));
+      const nameOf = (p, i) => (name ? `${name}${paths.length > 1 ? `-${i + 1}` : ''}` : p.split('/').pop());
+      const ours = paths.every(p => p.startsWith('/'));
+      try {
+        if (ours && matchMedia('(pointer: coarse)').matches && navigator.canShare) {
+          const files = await Promise.all(paths.map(async (p, i) => new File([await readBytes(norm(p))], nameOf(p, i), { type: typeOf(p) })));
+          if (navigator.canShare({ files })) {
+            try {
+              await navigator.share({ files });
+              return true;
+            } catch (e) {
+              if (e?.name === 'AbortError') return null;
+            }
+          }
+        }
+        for (const [i, p] of paths.entries()) {
+          const a = document.createElement('a');
+          a.href = p.startsWith('/') ? fileUrl(p) : p;
+          a.download = nameOf(p, i);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          // Several at once: a browser drops the second of two in one breath.
+          if (i + 1 < paths.length) await new Promise(r => setTimeout(r, 400));
+        }
+        return true;
+      } finally {
+        // Megabytes each, and the store is kept: not once they are handed over.
+        setTimeout(() => paths.filter(p => norm(p).startsWith(`${dirs.cache}/`)).forEach(p => remove(norm(p))), 60_000);
       }
-      return true;
     },
   },
+  // No `rect`: a page cannot photograph itself. It draws the element anew.
   capture: {
-    rect: async () => {
-      throw new Error('Saving a picture of the page is not part of the web app.');
+    markup: async (page, options) => {
+      const { drawMarkup } = await import('./drawMarkup');
+      const blob = await drawMarkup(page, options);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const jpg = options.format === 'jpg' || options.format === 'jpeg';
+      if (options.result === 'base64') return toBase64(bytes);
+      if (options.result === 'data-uri') return `data:image/${jpg ? 'jpeg' : 'png'};base64,${toBase64(bytes)}`;
+      const file = `${dirs.cache}/captures/capture-${Date.now()}.${jpg ? 'jpg' : 'png'}`;
+      writeBytes(file, bytes);
+      return file;
     },
   },
   power: {

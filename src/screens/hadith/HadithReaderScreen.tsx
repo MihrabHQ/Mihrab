@@ -228,7 +228,7 @@ function HadithReaderScreenPage() {
    * for a share sheet), and, without the card editor, only where the old
    * picture holds the hadith whole. The editor pages or says so itself.
    */
-  const canPicture = !!item && Platform.OS !== 'web' && (DAILY_CARDS || fitsACard(item));
+  const canPicture = !!item && (DAILY_CARDS || fitsACard(item));
   const shareAsText = () => {
     if (item) void Share.share({ message: hadithShareText(item, t) }).catch(() => undefined);
   };
