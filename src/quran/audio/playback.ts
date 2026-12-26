@@ -1861,8 +1861,9 @@ export async function listenPreviousSurah(): Promise<void> {
 export async function listenShuffled(): Promise<void> {
   setQuranPrefs({ shuffleSurahs: true });
   setShuffleSurahs(true);
-  order = deal(1 + Math.floor(Math.random() * 114));
-  await listenFrom(order[0], 1);
+  const first = 1 + Math.floor(Math.random() * 114);
+  order = deal(first);
+  await listenFrom(first, 1);
 }
 
 /**
