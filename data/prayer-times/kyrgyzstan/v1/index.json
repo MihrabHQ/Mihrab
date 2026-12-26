@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "builtAt": "2026-12-21T09:11:38.855Z",
+  "builtAt": "2026-12-26T16:12:42.254Z",
   "timezone": "Asia/Bishkek",
   "source": "https://muftiyat.kg/ru/calendar/api/",
   "serverStatus": "ok",
-  "firstDate": "2026-12-14",
-  "lastDate": "2027-02-12",
+  "firstDate": "2026-12-19",
+  "lastDate": "2027-02-17",
   "minCoverageDays": 53,
   "deadCities": [],
   "cities": [
