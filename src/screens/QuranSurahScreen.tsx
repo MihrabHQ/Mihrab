@@ -290,6 +290,18 @@ function QuranSurahScreenPage() {
     },
     [inReview, navigation, toggleMode],
   );
+  // The recitation went on into the next surah, and the list goes with it, as
+  // the muṣḥaf turns its page.
+  const followToSurah = useCallback(
+    (next: number, ayah: number) =>
+      navigation.setParams({
+        surahNumber: next,
+        scrollToAyah: ayah > 1 ? ayah : undefined,
+        initialPage: undefined,
+        playFromAyah: undefined,
+      }),
+    [navigation],
+  );
   /**
    * The ayah of the day's tafsir (#154) is opened once: cleared from the
    * route as soon as a reader has shown it, so a swap of readers, a fold or
@@ -363,12 +375,16 @@ function QuranSurahScreenPage() {
     />
   ) : (
     <TranslationSurahScreen
+      // Another surah is another list. Not under a review, whose run goes from
+      // surah to surah in one sitting.
+      key={inReview ? 'review' : surahNumber}
       surah={surah}
       surahNumber={surahNumber}
       scrollToAyah={scrollToAyah}
       tafsirAyah={tafsirToOpen}
       onTafsirShown={onTafsirShown}
       onToggleMode={toggleFromList}
+      onSurah={followToSurah}
       hifzReview={review}
     />
   );

@@ -1,12 +1,15 @@
 package com.prayer_times
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -16,6 +19,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -40,7 +44,7 @@ import com.facebook.react.HeadlessJsTaskService
  *  - It is shown OVER THE KEYGUARD. A React screen would be the app itself,
  *    and one tap from there is the journal of a phone nobody has unlocked.
  *    This activity has its own task, shows four lines and three buttons, and
- *    can reach nothing else.
+ *    reaches the app only through its mark, once the phone is unlocked.
  *
  * Everything it prints was translated by JS when the alert was scheduled and
  * travels in the notification's data (`fs*` keys), so it speaks the app's
@@ -162,6 +166,33 @@ class PrayerAlarmActivity : Activity() {
   private fun stop() {
     cancelNotification()
     finish()
+  }
+
+  /**
+   * The app, from its mark at the top. This screen stands over the keyguard
+   * and the app must not: a locked phone asks to be unlocked first, and one
+   * that is not stays on the alert, still ringing.
+   */
+  private fun openApp(data: Bundle) {
+    val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && keyguard.isKeyguardLocked) {
+      keyguard.requestDismissKeyguard(
+        this,
+        object : KeyguardManager.KeyguardDismissCallback() {
+          override fun onDismissSucceeded() = showApp(data)
+        },
+      )
+      return
+    }
+    // Before Android 8 the system asks for the unlocking itself: the app is
+    // not shown over the keyguard.
+    showApp(data)
+  }
+
+  private fun showApp(data: Bundle) {
+    packageManager.getLaunchIntentForPackage(packageName)?.let { runCatching { startActivity(it) } }
+    // Opening the alert stops its adhan, unless it is to be kept (`fsKeep`).
+    if (data.getString("fsKeep") == "1") finish() else stop()
   }
 
   /** Hand a press to the JS that owns it, then go quiet straight away. */
@@ -287,6 +318,13 @@ class PrayerAlarmActivity : Activity() {
         setImageResource(R.drawable.ic_stat_prayer)
         setColorFilter(ink)
         alpha = 0.9f
+        // The way into the app, as the notification's own tap is.
+        contentDescription = getString(R.string.app_name)
+        accessibilityDelegate = AS_BUTTON
+        isClickable = true
+        isFocusable = true
+        background = RippleDrawable(ColorStateList.valueOf(withAlpha(ink, 60)), null, null)
+        setOnClickListener { openApp(data) }
       },
       LinearLayout.LayoutParams(dp(56), dp(56)).apply { bottomMargin = dp(24) },
     )
@@ -527,6 +565,14 @@ class PrayerAlarmActivity : Activity() {
   private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
   companion object {
+    /** A picture that is pressed, said as a button. */
+    private val AS_BUTTON = object : View.AccessibilityDelegate() {
+      override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = android.widget.Button::class.java.name
+      }
+    }
+
     // The Today screen's night sky, so the alarm looks like the app at night.
     private val NIGHT_TOP = Color.rgb(16, 27, 68)
     private val NIGHT_BOTTOM = Color.rgb(34, 51, 107)

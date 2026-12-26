@@ -226,11 +226,11 @@ describe('the readers', () => {
     // and have no height, so the reader lands on the ayah and then cannot
     // scroll back to the one before it. Measured, not guessed.
     expect(t).not.toContain('initialScrollIndex=');
-    // And no retry loop: a failed scroll goes as far as the list measured
-    // and stops. The loop that used to live here is what made opening a
-    // surah deep in cost three seconds of walking.
+    // And no retry loop: a scroll past the rows measured opens the list
+    // there, as a landing. The loop that used to live here is what made
+    // opening a surah deep in cost three seconds of walking.
     expect(t).not.toContain('setTimeout(tryLand');
-    expect(t).toMatch(/onScrollToIndexFailed=\{info => \{[\s\S]*?highestMeasuredFrameIndex[\s\S]*?\n\s*\}\}/);
+    expect(t).toContain('onScrollToIndexFailed={info => setJump(windowStart + info.index + 1)}');
 
     // What a window costs is that everything above it has to be reachable
     // and has to arrive without shoving the page down.
@@ -249,7 +249,8 @@ describe('the readers', () => {
     expect(t).toContain('ListHeaderComponent={windowStart === 0 ? header : undefined}');
     // Recitation scrolls by the list's index, which is not the ayah's when
     // the list holds a window — off by `windowStart` is off by 249.
-    expect(t).toMatch(/const row = idx - windowStart;[\s\S]*?scrollToIndex\(\{\s*index: row,/);
+    const follow = src('src/screens/quran/useFollowPlayback.ts');
+    expect(follow).toMatch(/const row = idx - windowStart;[\s\S]*?scrollToIndex\(\{\s*index: row,/);
 
     // Nothing is written until the READER scrolls: the mount, the landing
     // and the settling all move rows into view, and none of them is reading.

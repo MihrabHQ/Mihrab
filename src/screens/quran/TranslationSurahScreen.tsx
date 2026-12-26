@@ -101,6 +101,7 @@ import {
   recordReading,
 } from '../../quran/readerMarks';
 import { usePlaybackStatus } from '../../quran/audio/playback';
+import { rowsOfPlaying, useFollowPlayback } from './useFollowPlayback';
 import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
 import { RecitedWords } from '../../quran/audio/RecitedWords';
 import { useIsActive } from '../../hooks/useIsActive';
@@ -160,6 +161,8 @@ export type Props = {
   /** Switch to the muṣḥaf. */
   /** Given the āyah at the top of the list, so the muṣḥaf opens on its page. */
   onToggleMode: (topAyah?: number | null) => void;
+  /** The recitation this list was following has gone on into another surah. */
+  onSurah?: (surah: number, ayah: number) => void;
   /**
    * Reciting a hifz portion from memory (#121): these ayahs of this surah
    * are hidden — Arabic and companion text both — until each is tapped
@@ -192,6 +195,7 @@ export function TranslationSurahScreen({
   tafsirAyah,
   onTafsirShown,
   onToggleMode,
+  onSurah,
   hifzReview,
 }: Props) {
   // Left as written, not compiled: while rendering this reads what React
@@ -619,10 +623,17 @@ export function TranslationSurahScreen({
   const handMovedAt = useRef(0);
   /** The hand moved the list while a recitation is followed: the chip's state. */
   const [handAway, setHandAway] = useState(false);
+  /**
+   * The list opened again at an ayah it could not scroll to: a recitation
+   * followed past the rows it has measured. A landing like the reader's own,
+   * and for the same reasons.
+   */
+  const [jump, setJump] = useState<number | null>(null);
   /** The absolute row index the reader asked for, or undefined for the top. */
+  const landOn = jump ?? scrollToAyah;
   const landingIndex =
-    rows && scrollToAyah && scrollToAyah > 1 && scrollToAyah <= rows.length
-      ? scrollToAyah - 1
+    rows && landOn && landOn > 1 && landOn <= rows.length
+      ? landOn - 1
       : undefined;
   /**
    * THE AYAH OF THE DAY, WITH ITS TAFSIR (#154): the ayah opened in its
@@ -747,28 +758,18 @@ export function TranslationSurahScreen({
   useKeepLatest(surahNumberRef, surahNumber);
 
   // ── Auto-scroll to the playing ayah ─────────────────────────────────
-  const lastAutoScrolled = useRef<number>(0);
-  useEffect(() => {
-    if (!playback.active || !playback.playing) return;
-    if (playback.active.surah !== surahNumber) return;
-    const idx = playback.active.ayah - 1;
-    if (idx === lastAutoScrolled.current) return;
-    // The list may hold a WINDOW of the surah rather than all of it (see
-    // the landing), so its indices are offset. An ayah above the window
-    // is not in the list at all — reciting from before where the reader
-    // came in pulls the earlier rows in first, and the next ayah scrolls.
-    const row = idx - windowStart;
-    if (row < 0) {
-      readEarlier();
-      return;
-    }
-    lastAutoScrolled.current = idx;
-    listRef.current?.scrollToIndex({
-      index: row,
-      viewPosition: 0.3,
-      animated: true,
-    });
-  }, [playback.active, playback.playing, surahNumber, windowStart, readEarlier]);
+  useFollowPlayback({
+    playback,
+    surahNumber,
+    onScreen,
+    count: (windowed ?? rows)?.length ?? 0,
+    windowStart,
+    readEarlier,
+    listRef,
+    jumpTo: setJump,
+    onSurah: hifzReview || recite.active ? undefined : onSurah,
+  });
+  const playingRows = playback.playing ? rowsOfPlaying(playback.active, surahNumber) : null;
 
   // ── Translation mode ────────────────────────────────────────────────
   const hideMode = quran.prefs.hideMode;
@@ -959,10 +960,7 @@ export function TranslationSurahScreen({
       readingMark?.surah === surahNumber && readingMark.ayah === ayah;
     const khatmahHere =
       khatmahMark?.surah === surahNumber && khatmahMark.ayah === ayah;
-    const isPlayingThis =
-      playback.active?.surah === surahNumber &&
-      playback.active?.ayah === ayah &&
-      playback.playing;
+    const isPlayingThis = playingRows != null && ayah >= playingRows[0] && ayah <= playingRows[1];
     const translation = translations?.[ayah - 1] ?? '';
     // Held to peek: the āyah and any row joined to it, while the finger stays.
     const peeking = peekAyah != null && (peekAyah === ayah || joinedTo(peekAyah).includes(ayah));
@@ -1427,6 +1425,7 @@ export function TranslationSurahScreen({
         </View>
       ) : (
         <FlatList
+          key={jump ?? 'list'}
           ref={listRef}
           data={windowed ?? rows}
           keyExtractor={r => String(r.ayah)}
@@ -1463,22 +1462,13 @@ export function TranslationSurahScreen({
           initialNumToRender={LIST_FIRST_ROWS}
           maxToRenderPerBatch={10}
           windowSize={9}
-          onScrollToIndexFailed={info => {
-            // Only recitation's auto-scroll can reach here — the landing
-            // does not scroll at all any more. Without `getItemLayout`,
-            // `scrollToIndex` refuses any index above the highest cell it
-            // has measured, so go as far as the list HAS measured and
-            // leave it: a listener whose ayah is off past unmeasured rows
-            // is better served by the list catching up on the next ayah
-            // than by a retry loop chasing this one. The loop that used
-            // to live here is what made opening a surah cost three
-            // seconds of walking.
-            const reach = Math.max(
-              0,
-              Math.min(info.index, info.highestMeasuredFrameIndex),
-            );
-            listRef.current?.scrollToIndex({ index: reach, animated: false });
-          }}
+          // Only a recitation being followed scrolls to an index, and this is
+          // one further on than any row the list has measured (there is no
+          // `getItemLayout`). It went as far as it had measured and waited to
+          // catch up on the next ayah, which it did not: a listener deep in a
+          // surah had the list ayahs behind for the rest of it. Walking there
+          // is the loop that used to cost three seconds; so it opens there.
+          onScrollToIndexFailed={info => setJump(windowStart + info.index + 1)}
           viewabilityConfig={VIEWABILITY}
           onViewableItemsChanged={onViewableItemsChanged}
           onScrollBeginDrag={onDragBegin}

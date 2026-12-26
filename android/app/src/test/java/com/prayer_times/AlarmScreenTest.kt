@@ -79,6 +79,60 @@ class AlarmScreenTest {
   private fun posted() = nm.activeNotifications.map { it.id }.toSet()
   private fun startedService(): Intent? = shadowOf(ctx as Application).nextStartedService
 
+  private fun mark(v: View): android.widget.ImageView? = when (v) {
+    is android.widget.ImageView -> v
+    is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { mark(v.getChildAt(it)) }
+    else -> null
+  }
+  private fun openedApp(screen: ActivityController<PrayerAlarmActivity>) =
+    shadowOf(screen.get()).nextStartedActivity?.component?.className
+
+  private fun launchable() {
+    val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(ctx.packageName)
+    val found = android.content.pm.ResolveInfo().apply {
+      activityInfo = android.content.pm.ActivityInfo().apply { packageName = ctx.packageName; name = "com.prayer_times.MainActivity" }
+    }
+    @Suppress("DEPRECATION")
+    shadowOf(ctx.packageManager).addResolveInfoForIntent(launcher, found)
+  }
+
+  @Test
+  fun theMarkOpensTheAppAndStopsTheAdhan() {
+    launchable()
+    val screen = open()
+    mark(screen.get().window.decorView)!!.performClick()
+    assertEquals("com.prayer_times.MainActivity", openedApp(screen))
+    assertEquals(setOf("another".hashCode()), posted())
+    assertTrue(screen.get().isFinishing)
+  }
+
+  @Test
+  fun theMarkKeepsAnAdhanThatIsToKeepPlaying() {
+    launchable()
+    val screen = open("fsKeep" to "1")
+    mark(screen.get().window.decorView)!!.performClick()
+    assertEquals("com.prayer_times.MainActivity", openedApp(screen))
+    assertTrue(id.hashCode() in posted())
+    assertTrue(screen.get().isFinishing)
+  }
+
+  @Test
+  @Config(sdk = [31, 36])
+  fun aLockedPhoneIsUnlockedBeforeTheAppIsShown() {
+    launchable()
+    val keyguard = ctx.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+    shadowOf(keyguard).setKeyguardLocked(true)
+    val screen = open()
+    mark(screen.get().window.decorView)!!.performClick()
+    assertNull("the app over a locked phone", openedApp(screen))
+    assertTrue("still ringing", id.hashCode() in posted())
+    assertFalse(screen.get().isFinishing)
+    shadowOf(keyguard).setKeyguardLocked(false)
+    shadowOf(android.os.Looper.getMainLooper()).idle()
+    assertEquals("com.prayer_times.MainActivity", openedApp(screen))
+    assertTrue(screen.get().isFinishing)
+  }
+
   @Test
   fun stopSilencesThisAdhanAndNothingElse() {
     val screen = open()

@@ -13,6 +13,7 @@
  * share; `QuranSurahScreen` is the route now, and this is the muṣḥaf.
  */
 // tokens-ok: mushaf page tones for the reader chrome; not app palette
+import { findPageForAyah } from '../../quran/pages';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -216,7 +217,9 @@ export function MushafSurahScreen({
    * header draws the khatmah's done-mark beside the surah name and has
    * no other way to know which page that name belongs to.
    */
-  const [markPage, setMarkPage] = useState(initialPage ?? 1);
+  // The surah's first page until a page is drawn: with the muṣḥaf not yet
+  // downloaded none is, and the way to the verses led to al-Fātiḥah.
+  const [markPage, setMarkPage] = useState(() => initialPage ?? findPageForAyah(surahNumber, 1, riwayah));
   /** Listening on the page (recite/ayahsRecite.tsx): Ḥafṣ only. */
   const recite = useMushafRecite();
   const resumePage = mushafResumePage(recite.resumable);
