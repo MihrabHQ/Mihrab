@@ -1303,7 +1303,9 @@ function TodayCardImpl({
             accessibilityState={{ disabled: !canGoForward }}
             disabled={!canGoForward}
             onPress={() => handleSelect(selected + 1)}
-            hitSlop={14}
+            // Not towards the month's button, which stands against it: this one
+            // is over it, and took half its taps for "next day".
+            hitSlop={onOpenMonth ? { top: 14, bottom: 14, [rtl ? 'left' : 'right']: 14 } : 14}
             style={({ pressed }) => [
               styles.dayStep,
               !canGoForward && styles.dayStepOff,

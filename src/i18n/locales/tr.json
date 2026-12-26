@@ -152,6 +152,8 @@
     "locationNotFound": "Konumunuz bulunamadı. Konumun açık olduğunu kontrol edip yeniden deneyin veya yerinizi aşağıya girin."
   },
   "month": {
+    "earlierTimes": "Önceki vakitler",
+    "laterTimes": "Sonraki vakitler",
     "locationNotReadyTitle": "Konum hazır değil",
     "locationNotReadyBody": "Bu ekranın GPS konumunuzu kullanabilmesi için Ana Sayfa'yı açın ve bugünün saatlerini bir kez yükleyin.",
     "previousMonth": "Önceki ay",

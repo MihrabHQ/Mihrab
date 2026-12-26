@@ -157,7 +157,7 @@
       "'use no memo'": 1
     },
     "src/screens/home/TodayCard.tsx": {
-      "Expected the dependency list to be an array of simple expressions (e.g. `x`, `x.y.z`, `x?.y?.z`)": 1
+      "(BuildHIR::lowerExpression) Expected Identifier, got ConditionalExpression key in ObjectExpression": 1
     },
     "src/screens/home/tilawah/TodayTilawah.tsx": {
       "'use no memo'": 2

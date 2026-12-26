@@ -41,9 +41,12 @@ const DERIVED_HEADER_BG = '#eef2f5';
 const DERIVED_TEXT = '#8a939e';
 const SALAH_HEADER_BG = '#c9f0d5';
 
+/** A day with its Hijri date, worked out by the screen (hijri/formatHijriLabel). */
+type SheetRow = MonthDayEntry & { hijri: { text: string; number: string; day: number } };
+
 type Props = {
-  rows: MonthDayEntry[] | null;
-  /** i18n locale — used for weekday name + Hijri intl formatting. */
+  rows: SheetRow[] | null;
+  /** i18n locale — used for the weekday's name. */
   locale: string;
   /**
    * The sheet's own translator, which is NOT the app's.
@@ -130,6 +133,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
             <View
               style={[
                 styles.cellSubCol,
+                styles.cellHijri,
                 { borderEndWidth: 1, borderColor: TABLE_BORDER },
               ]}>
               <Text
@@ -210,10 +214,9 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
             ? '#ffffff'
             : '#f9fafb';
         const gregDateStr = row.date.getDate().toString();
-        const hijriDateStr = new Intl.DateTimeFormat(
-          `${locale}-u-ca-islamic`,
-          { day: 'numeric' },
-        ).format(row.date);
+        // The month's name where one begins, on the sheet and in the column.
+        const namesMonth = index === 0 || row.hijri.day === 1;
+        const hijriDateStr = namesMonth ? row.hijri.text : row.hijri.number;
         const dayStr = row.date.toLocaleDateString(locale, {
           weekday: 'short',
         });
@@ -252,6 +255,7 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
               <View
                 style={[
                   styles.cellSubCol,
+                  styles.cellHijri,
                   {
                     borderEndWidth: 1,
                     borderColor: TABLE_BORDER,
@@ -259,9 +263,11 @@ function ShareTableImpl({ rows, locale, t, rtl, hour12 }: Props) {
                   },
                 ]}>
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit={namesMonth}
                   style={[
                     styles.cellText,
-                    isFriday && styles.boldText,
+                    (isFriday || namesMonth) && styles.boldText,
                     { color: TEXT_COLOR },
                   ]}>
                   {hijriDateStr}
@@ -347,20 +353,23 @@ const styles = StyleSheet.create({
     borderEndWidth: 1,
   },
   cellDay: { width: 52 },
-  cellDateGroup: { width: 92 },
-  cellTimesGroup: { flex: 1 },
+  cellDateGroup: { width: 136, paddingHorizontal: 0 },
+  cellTimesGroup: { flex: 1, paddingHorizontal: 0 },
   cellSubHeader: {
+    alignSelf: 'stretch',
     paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellSubRow: { paddingVertical: 0 },
+  cellSubRow: { paddingVertical: 0, alignSelf: 'stretch' },
   cellSubCol: {
     flex: 1,
     paddingVertical: 6,
     paddingHorizontal: 4,
     alignItems: 'center',
   },
+  // "1 Dhul-Qa'dah" beside a Gregorian day's two figures.
+  cellHijri: { flex: 1.6, paddingHorizontal: 3 },
   headerText: { fontSize: 10, fontWeight: '500', textAlign: 'center' },
   headerTextQuiet: { fontSize: 9, fontWeight: '400', textAlign: 'center' },
   cellText: { fontSize: 9.5, textAlign: 'center' },

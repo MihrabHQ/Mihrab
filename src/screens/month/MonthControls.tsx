@@ -38,6 +38,8 @@ import { PICTURE_SHARING } from '../../config/features';
 type Props = {
   palette: AppPalette;
   monthTitle: string;
+  /** The Hijri months it runs through. */
+  hijriSpan?: string;
   isCurrentMonth: boolean;
   isShareView: boolean;
   effectiveProvider: PrayerDataProviderId;
@@ -65,6 +67,7 @@ type Props = {
 function MonthControlsImpl({
   palette,
   monthTitle,
+  hijriSpan,
   isCurrentMonth,
   isShareView,
   effectiveProvider,
@@ -99,6 +102,7 @@ function MonthControlsImpl({
       <Stepper
         title={monthTitle}
         subtitle={
+          (hijriSpan ? `${hijriSpan}\n` : '') +
           getProviderLabel(effectiveProvider) +
           (!providerHidesCalculationMethod(effectiveProvider)
             ? ` · ${getMethodLabel(calculationMethod)}`
@@ -121,6 +125,7 @@ function MonthControlsImpl({
           // month: past its correction list, or awaiting an update.
           (methodNote ? ` · ${methodNote}` : '')
         }
+        subtitleLines={hijriSpan ? 3 : 2}
         testID="month-step"
         prevLabel={t('month.previousMonth')}
         nextLabel={t('month.nextMonth')}

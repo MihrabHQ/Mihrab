@@ -152,6 +152,8 @@
     "locationNotFound": "Dein Standort konnte nicht ermittelt werden. Prüfe, ob der Standort eingeschaltet ist, und versuche es erneut, oder gib deinen Ort unten ein."
   },
   "month": {
+    "earlierTimes": "Frühere Zeiten",
+    "laterTimes": "Spätere Zeiten",
     "locationNotReadyTitle": "Standort nicht bereit",
     "locationNotReadyBody": "Öffnen Sie Home und laden Sie einmal die heutigen Zeiten, damit dieser Bildschirm Ihre GPS-Position verwenden kann.",
     "previousMonth": "Vorheriger Monat",

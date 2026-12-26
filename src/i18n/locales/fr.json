@@ -152,6 +152,8 @@
     "locationNotFound": "Votre position n'a pas pu être trouvée. Vérifiez que la localisation est activée et réessayez, ou saisissez votre lieu ci-dessous."
   },
   "month": {
+    "earlierTimes": "Heures précédentes",
+    "laterTimes": "Heures suivantes",
     "locationNotReadyTitle": "L'emplacement n'est pas prêt",
     "locationNotReadyBody": "Ouvrez Accueil et chargez les heures d'aujourd'hui une fois pour que cet écran puisse utiliser votre position GPS.",
     "previousMonth": "Mois précédent",

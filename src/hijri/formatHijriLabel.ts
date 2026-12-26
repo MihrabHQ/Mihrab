@@ -96,3 +96,36 @@ export function formatHijriLabelOnItsDay(d: Date): string {
 export function formatHijriNow(now: Date = new Date()): string {
   return formatHijriLabel(hijriCivilDate(now), now);
 }
+
+/** `lng`: a language other than the app's, for a sheet made in it (`ensureLanguage` first). */
+function hijriMonthName(monthN: number, lng: string): string {
+  const key: string = `hijri.month_${monthN}`;
+  return (i18n.exists(key, { lng }) ? i18n.t(key as TextKey, { lng }) : HIJRI_MONTHS_EN[monthN - 1]) ?? '';
+}
+const digits = (n: number, lng: string) => (lng.slice(0, 2) === 'ar' ? toArabicIndic(n) : String(n));
+
+/**
+ * `d`'s Hijri day and month without the year, for a table that has the year
+ * over it: "17 Rajab". The day still being asked about (see above) is given
+ * both ways, "30 / 1 Shawwal".
+ */
+export function hijriDayMonth(d: Date, now: Date = new Date(), lng: string = i18n.language || 'en'): { text: string; number: string; day: number; month: string } {
+  if (undecidedLastDay(civilDayKey(d), civilDayKey(now), currentRamadanOptions())) {
+    const month = hijriMonthName(10, lng);
+    const number = `${digits(30, lng)} / ${digits(1, lng)}`;
+    return { text: `${number} ${month}`, number, day: 30, month };
+  }
+  const h = gregorianToHijri(d);
+  const month = hijriMonthName(h.month, lng);
+  const number = digits(h.day, lng);
+  return { text: `${number} ${month}`, number, day: h.day, month };
+}
+
+/** The Hijri months two dates run through: "Jumada II – Rajab 1448". */
+export function hijriMonthSpan(from: Date, to: Date, lng: string = i18n.language || 'en'): string {
+  const a = gregorianToHijri(from);
+  const b = gregorianToHijri(to);
+  const end = `${hijriMonthName(b.month, lng)} ${digits(b.year, lng)}`;
+  if (a.month === b.month && a.year === b.year) return end;
+  return `${hijriMonthName(a.month, lng)}${a.year === b.year ? '' : ` ${digits(a.year, lng)}`} – ${end}`;
+}

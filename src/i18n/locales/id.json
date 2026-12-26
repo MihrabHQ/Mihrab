@@ -152,6 +152,8 @@
     "locationNotFound": "Lokasi Anda tidak dapat ditemukan. Pastikan Lokasi menyala lalu coba lagi, atau masukkan tempat Anda di bawah."
   },
   "month": {
+    "earlierTimes": "Waktu sebelumnya",
+    "laterTimes": "Waktu berikutnya",
     "locationNotReadyTitle": "Lokasi belum siap",
     "locationNotReadyBody": "Buka Beranda dan muat waktu hari ini satu kali agar layar ini dapat menggunakan posisi GPS Anda.",
     "previousMonth": "Bulan sebelumnya",

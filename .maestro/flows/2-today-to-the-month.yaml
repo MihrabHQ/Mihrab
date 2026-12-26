@@ -20,7 +20,7 @@ name: Today to the month
     timeout: 20000
 - assertVisible: "[0-9]{1,2}:[0-9]{2}.*"
 - tapOn: "This month"
-- assertVisible: "[A-Z][a-z] [0-9]+"
+- assertVisible: "[A-Z][a-z]+ [0-9]+.*"
 - back
 - assertVisible:
     id: today-month

@@ -7,43 +7,33 @@
  * Every row is laid out (it is on a page that scrolls already), so it
  * waits for the page's first paint.
  */
-import { memo, useCallback, useState } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { memo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useWindowSize } from '../../responsive/windowSize';
 import { useAppPalette } from '../../hooks/useAppPalette';
 import { useAfterFirstPaint } from '../../boot/firstPaint';
 import { cardEdgeStyle } from '../../theme/chrome';
 import { SPACING } from '../../theme/tokens';
 import { TYPE } from '../../theme/typography';
-import { OPTIONAL_TIME_KEYS, TABLE_COLUMNS, type DisplayPrayerKey } from '../../types/prayer';
-import { formatLocalDate } from '../../utils/date';
 import { HOME_TABLE_RADIUS } from '../home/tokens';
 import { MonthControls } from './MonthControls';
-import { MonthColumnHeader, MonthRow } from './MonthTable';
+import { MonthTable } from './MonthTable';
 import { useMonthTable } from './useMonthTable';
-
-/** The night's marks leave a card narrower than this: nine times ran into each other. */
-const ALL_COLUMNS_FROM = 520;
-const LARGE_FROM = 860;
-const NARROW_COLUMNS = (TABLE_COLUMNS as readonly DisplayPrayerKey[]).filter(
-  key => key === 'Sunrise' || !(OPTIONAL_TIME_KEYS as readonly string[]).includes(key),
-);
 
 function MonthCard({ stamp }: { stamp: string }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   const m = useMonthTable(stamp);
-  const [width, setWidth] = useState(ALL_COLUMNS_FROM);
-  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
-  const columns: readonly DisplayPrayerKey[] = width >= ALL_COLUMNS_FROM ? TABLE_COLUMNS : NARROW_COLUMNS;
-  const large = width >= LARGE_FROM;
+  const { width } = useWindowSize();
   if (!m.hydrated || m.needsGpsPrime) return null;
   return (
-    <View onLayout={onLayout} style={[styles.card, cardEdgeStyle(palette), { backgroundColor: palette.card }]} testID="home-month">
+    <View style={[styles.card, cardEdgeStyle(palette), { backgroundColor: palette.card }]} testID="home-month">
       <MonthControls
         bare
         palette={palette}
         monthTitle={m.monthTitle}
+        hijriSpan={m.hijriSpan}
         isCurrentMonth={m.isCurrentMonth}
         isShareView={false}
         effectiveProvider={m.effectiveProvider}
@@ -61,23 +51,18 @@ function MonthCard({ stamp }: { stamp: string }) {
         onThisMonth={m.goThisMonth}
         onRefreshCache={m.handleRefreshCache}
       />
-      <MonthColumnHeader palette={palette} colHeaders={m.colHeaders} dayLabel={t('month.dayOfWeek', 'Day')} columns={columns} large={large} />
       {/* The rows' own room while another month is read: the page does not jump. */}
       <View style={{ minHeight: m.rowHeight * 28 }}>
-        {(m.rows ?? []).map(item => (
-          <MonthRow
-            key={formatLocalDate(item.date)}
-            item={item}
-            palette={palette}
-            isCurrentMonth={m.isCurrentMonth}
-            todayDay={m.today.day}
-            showDaruri={m.showDaruri}
-            columns={columns}
-            large={large}
-            // Bold is enough on a card: any tint here outshone today's row.
-            fridayGround="transparent"
-          />
-        ))}
+        <MonthTable
+          palette={palette}
+          rows={m.rows}
+          isCurrentMonth={m.isCurrentMonth}
+          todayDay={m.today.day}
+          showDaruri={m.showDaruri}
+          // Bold is enough on a card: any tint here outshone today's row.
+          fridayGround="transparent"
+          guess={width}
+        />
         {m.rows?.length === 0 && !m.loading && !m.error ? (
           <Text style={[styles.note, { color: palette.muted }]}>{t('month.empty')}</Text>
         ) : null}

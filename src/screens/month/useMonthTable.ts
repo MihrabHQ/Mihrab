@@ -9,13 +9,14 @@ import { useTranslation } from 'react-i18next';
 import { useAllPrayerSettings } from '../../context/PrayerSettingsContext';
 import { useMethodCurrency } from '../../hooks/useMethodCurrency';
 import { useTableFallback } from '../../hooks/useTableFallback';
+import { hijriMonthSpan } from '../../hijri/formatHijriLabel';
+import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { injectDaruriTimes } from '../../prayer/daruriTimes';
 import { loadMonthPrayerTimes, type MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
 import { methodCurrencyNote } from '../../prayer/methodCurrencyNote';
 import { getCacheStatus } from '../../prayer/prayerStorage';
 import { refreshStoredPrayerData } from '../../prayer/refreshStoredData';
 import { getEffectiveDataProvider } from '../../settings/effectiveProvider';
-import { TABLE_COLUMNS } from '../../types/prayer';
 import { injectNightTimes } from '../../utils/nightTimes';
 import { monthRowHeight } from './MonthTable';
 import { sure } from '../../utils/sure';
@@ -197,10 +198,13 @@ export function useMonthTable(stamp?: string) {
     return rows.map((r, i) => ({ ...r, timings: times[i] ?? r.timings }));
   }, [rows, showDaruri, lat, lng, settings.school]);
 
-  // Abbreviated column headers from localized prayer names
-  const colHeaders = useMemo(
-    () => TABLE_COLUMNS.map(key => t(`prayer.${key}`).slice(0, 3)),
-    [t],
+  // The Hijri months it runs through; the calendar's version is what they
+  // change with.
+  const hijriVersion = useHijriCalendarVersion();
+  const hijriSpan = useMemo(
+    () => hijriMonthSpan(new Date(viewYear, viewMonth, 1), new Date(viewYear, viewMonth + 1, 0)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [viewYear, viewMonth, hijriVersion, i18n.language],
   );
 
   return {
@@ -227,6 +231,6 @@ export function useMonthTable(stamp?: string) {
     rows: nightRows,
     showDaruri,
     rowHeight,
-    colHeaders,
+    hijriSpan,
   };
 }

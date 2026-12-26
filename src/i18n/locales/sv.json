@@ -152,6 +152,8 @@
     "locationNotFound": "Din plats kunde inte hittas. Kontrollera att platstjänster är på och försök igen, eller ange din plats nedan."
   },
   "month": {
+    "earlierTimes": "Tidigare tider",
+    "laterTimes": "Senare tider",
     "locationNotReadyTitle": "Platsen är inte klar",
     "locationNotReadyBody": "Öppna Hem och ladda dagens tider en gång så att den här skärmen kan använda din GPS-position.",
     "previousMonth": "Föregående månad",

@@ -44,7 +44,7 @@ it('those pages pad their own end', () => {
   }
   expect(read('src/screens/CompassScreen.tsx')).toMatch(/paddingBottom: SPACING\.xl \+ bottomInset/);
   expect(read('src/screens/ShareMonthScreen.tsx')).toMatch(/footerBottom = 16 \+ bottomInset/);
-  expect(read('src/screens/MonthTimesScreen.tsx')).toMatch(/paddingBottom: insets\.bottom \+ 24/);
+  expect(read('src/screens/MonthTimesScreen.tsx')).toMatch(/bottom=\{insets\.bottom \+ 24\}/);
   // Sync now starts below the transparent iOS header.
   expect(read('src/screens/SyncScreen.tsx').match(/contentInsetAdjustmentBehavior="automatic"/g)).toHaveLength(2);
 });

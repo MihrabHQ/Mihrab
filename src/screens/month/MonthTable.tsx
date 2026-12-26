@@ -1,54 +1,64 @@
-import React, { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+/**
+ * The month's table: a day to a row, with its Hijri date, and a time to a
+ * column. The month's own screen and the card under Today are both this.
+ *
+ * The day stands still at the side and the times scroll beside it where they
+ * do not all fit (monthLayout.ts says when, and how wide each is). The two are
+ * separate panes of rows of one height, not a day drawn over the scrolling
+ * times: nothing has to be moved to hold it in place. On the month's screen the
+ * names of the columns stay at the top as well, and go along sideways.
+ *
+ * Every row is laid out. There are thirty-one, and a list that drew them as
+ * they came could not have a pane that scrolls the other way.
+ */
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppPalette } from '../../theme/appPalette';
-import {
-  TABLE_COLUMNS,
-  OPTIONAL_TIME_KEYS,
-  type DisplayPrayerKey,
-} from '../../types/prayer';
-
-/**
- * The five, and everything else.
- *
- * The table carries nine columns and only five of them are prayers.
- * Sunrise was already set apart; Islamic Midnight, the Last Third and the
- * First Third were not, so a month at a glance read as nine equal things
- * and the eye had to work out which five it came for. Same treatment as
- * the shared sheet: the five carry the weight, the derived times sit back.
- */
-const isSalah = (key: string) =>
-  !(OPTIONAL_TIME_KEYS as readonly string[]).includes(key);
-import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
+import { hijriDayMonth } from '../../hijri/formatHijriLabel';
+import { useHijriCalendarVersion } from '../../hijri/useHijriCalendarVersion';
 import { useClockFormatter } from '../../hooks/useClockFormatter';
-import { SPACING } from '../../theme/tokens';
-import { TYPE, typeStyle } from '../../theme/typography';
-import { useVerticalBar } from '../../native/VerticalBar';
-import { shortWeekdays } from '../../utils/shortWeekdays';
+import { useConst } from '../../hooks/useConst';
+import { useFontScale } from '../../hooks/useFontScale';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
+import { KeepsSideways } from '../../navigation/KeepsSideways';
+import type { MonthDayEntry } from '../../prayer/loadMonthPrayerTimes';
+import { RADIUS, SPACING } from '../../theme/tokens';
+import { typeStyle } from '../../theme/typography';
+import { OPTIONAL_TIME_KEYS, TABLE_COLUMNS, type DisplayPrayerKey } from '../../types/prayer';
+import { formatLocalDate } from '../../utils/date';
+import { weekdayNames } from '../../utils/shortWeekdays';
+import { DAY_START, EDGE, endsView, monthLayout, scrolledTo, scrollX, type MonthLayout } from './monthLayout';
+
+const WEB = Platform.OS === 'web';
+const COLUMNS = TABLE_COLUMNS as readonly DisplayPrayerKey[];
+/** The table grows with the reader's text to here; past it no width would hold a day. */
+const MAX_FONT_SCALE = 1.4;
 
 /**
- * Row + column-header presentational components for MonthTimesScreen —
- * task #64 split. Keeps MonthTimesScreen lean by shipping the table
- * cell logic out of the orchestrator.
- *
- * Friday rows get a card-tinted background; today's row uses the accent
- * background + a thin start-edge bar. Sunrise cells render in italic /
- * muted to keep them visually de-emphasised relative to the salāh.
+ * The five, and everything else: the derived times and sunrise sit back, so
+ * the eye finds the prayers it came for.
  */
+const isSalah = (key: string) => !(OPTIONAL_TIME_KEYS as readonly string[]).includes(key);
 
-const COL_DAY = 1.4;
-const COL_TIME = 1.0;
-export const MONTH_ROW_HEIGHT = 40;
-
+export const MONTH_ROW_HEIGHT = 50;
 /**
- * How tall a row is once the Mālikī second times are on — issue #19.
- *
- * Three of the nine cells gain a second line (see `MonthRow`), so the
- * row grows for all of them. Exported because `MonthTimesScreen`'s
- * `getItemLayout` has to agree with the stylesheet or the list scrolls
- * to the wrong offsets.
+ * How tall a row is once the Mālikī second times are on — issue #19: a second
+ * line under three of the times.
  */
-export const MONTH_ROW_HEIGHT_DARURI = 54;
+export const MONTH_ROW_HEIGHT_DARURI = 58;
 
 export function monthRowHeight(showDaruri: boolean): number {
   return showDaruri ? MONTH_ROW_HEIGHT_DARURI : MONTH_ROW_HEIGHT;
@@ -70,272 +80,387 @@ const DARURI_CELL: Partial<Record<DisplayPrayerKey, string>> = {
   Isha: 'IshaDaruri',
 };
 
-type ColumnHeaderProps = {
-  palette: AppPalette;
-  /** Localised, abbreviated prayer names — same length as TABLE_COLUMNS. */
-  colHeaders: string[];
-  /** Localised "Day" label used for the first column. */
-  dayLabel: string;
-  columns?: readonly DisplayPrayerKey[];
-  large?: boolean;
-};
+type RowLook = { palette: AppPalette; layout: MonthLayout; height: number; isToday: boolean; isFriday: boolean; ground: AppPalette['card'] };
 
-function MonthColumnHeaderImpl({
-  palette,
-  colHeaders,
-  dayLabel,
-  columns = TABLE_COLUMNS,
-  large = false,
-}: ColumnHeaderProps) {
-  const vbar = useVerticalBar();
-  const oneLine = vbar ? ONE_LINE : null;
-  const gap = vbar ? styles.cellGap : null;
+const rowGround = ({ palette, isToday, isFriday, ground, height }: RowLook) => [
+  styles.row,
+  { height, borderBottomColor: palette.border },
+  isFriday && { backgroundColor: ground },
+  isToday && { backgroundColor: palette.accentBg },
+];
+
+/** The day, in the pane that stays: its name and number, and its Hijri date under them. */
+const DayCell = memo(function DayCell({ date, name, hijri, newMonth, ...look }: RowLook & { date: Date; name: string; hijri: string; newMonth: boolean }) {
+  const { palette, layout, isToday, isFriday } = look;
   return (
     <View
-      style={[
-        styles.colHeader,
-        { backgroundColor: palette.card, borderBottomColor: palette.accent },
-      ]}>
-      <Text {...oneLine} style={[styles.colHeaderDay, large && styles.large, { color: palette.muted }]}>
-        {dayLabel}
+      testID={`month-day-${date.getDate()}`}
+      accessible
+      accessibilityLabel={`${name} ${date.getDate()}, ${hijri}`}
+      style={[...rowGround(look), styles.day, { width: layout.day }]}>
+      {isToday ? <View style={[styles.todayBar, { backgroundColor: palette.accent }]} /> : null}
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        style={{
+          fontSize: layout.sizes.time,
+          color: isToday ? palette.accent : palette.text,
+          fontWeight: isFriday || isToday ? '600' : '400',
+        }}>
+        {name} {date.getDate()}
       </Text>
-      {columns.map(key => {
-        const salah = isSalah(key);
-        return (
-          <Text
-            key={key}
-            {...oneLine}
-            style={[
-              salah ? styles.colHeaderTime : styles.colHeaderTimeQuiet,
-              gap,
-              large && styles.large,
-              { color: salah ? palette.accent : palette.muted },
-            ]}>
-            {colHeaders[(TABLE_COLUMNS as readonly DisplayPrayerKey[]).indexOf(key)]}
-          </Text>
-        );
-      })}
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
+        style={{ fontSize: layout.sizes.hijri, color: newMonth ? palette.text : palette.muted, fontWeight: newMonth ? '500' : '400' }}>
+        {hijri}
+      </Text>
     </View>
   );
-}
+});
 
-export const MonthColumnHeader = memo(MonthColumnHeaderImpl);
-
-type RowProps = {
-  item: MonthDayEntry;
-  palette: AppPalette;
-  isCurrentMonth: boolean;
-  todayDay: number;
-  /** Draw the Mālikī first-time ends under Fajr, ʿAṣr and Ishāʾ. */
-  showDaruri?: boolean;
-  /** The columns drawn: all nine, or fewer where nine do not fit (the month under Today). */
-  columns?: readonly DisplayPrayerKey[];
-  /** A step larger, on a page wide enough. */
-  large?: boolean;
-  /** Fridays' ground, where the table is on a card and the card's colour would not show. */
-  fridayGround?: AppPalette['card'];
-};
-
-function MonthRowImpl({
-  item,
-  palette,
-  isCurrentMonth,
-  todayDay,
-  showDaruri = false,
-  columns = TABLE_COLUMNS,
-  large = false,
-  fridayGround = palette.card,
-}: RowProps) {
-  const { i18n } = useTranslation();
+const TimesRow = memo(function TimesRow({
+  timings,
+  labels,
+  showDaruri,
+  ...look
+}: RowLook & { timings: MonthDayEntry['timings']; labels: readonly string[]; showDaruri: boolean }) {
   const clock = useClockFormatter();
-  const vbar = useVerticalBar();
-  const oneLine = vbar ? ONE_LINE : null;
-  const gap = vbar ? styles.cellGap : null;
-  const d = item.date;
-  const isToday = isCurrentMonth && d.getDate() === todayDay;
-  const isFriday = d.getDay() === 5;
-  const weekday = shortWeekdays(i18n.language)[d.getDay()] ?? '';
-  const dayInk = {
-    color: isToday ? palette.accent : isFriday ? palette.text : palette.muted,
-    fontWeight: isFriday || isToday ? ('500' as const) : ('400' as const),
-  };
-
+  const { palette, layout, isToday } = look;
   return (
-    <View
-      testID={`month-day-${d.getDate()}`}
-      style={[
-        styles.row,
-        { height: monthRowHeight(showDaruri) },
-        { borderBottomColor: palette.border },
-        isToday && { backgroundColor: palette.accentBg },
-        isFriday && !isToday && { backgroundColor: fridayGround },
-      ]}>
-      {isToday && (
-        <View
-          style={[styles.todayBar, { backgroundColor: palette.accent }]}
-        />
-      )}
-      {/* Two texts: beside nine columns a long day name (جمعرات) does not fit,
-          and the name is set smaller, and it is the name that gives way, never the
-          number. */}
-      <View style={styles.dayCell} accessible accessibilityLabel={`${weekday} ${d.getDate()}`}>
-        <Text
-          numberOfLines={1}
-          {...oneLine}
-          style={[styles.dayText, styles.dayName, !large && weekday.length > 3 && { fontSize: weekday.length > 5 ? 9 : 10 }, large && styles.largeDay, dayInk]}>
-          {weekday}
-        </Text>
-        <Text numberOfLines={1} {...oneLine} style={[styles.dayText, large && styles.largeDay, dayInk]}>
-          {d.getDate()}
-        </Text>
-      </View>
-      {columns.map((key: DisplayPrayerKey) => {
-        const raw = item.timings[key];
-        const timeStr = raw ? clock(raw) : '—';
+    <View style={rowGround(look)}>
+      {COLUMNS.map((key, i) => {
+        const raw = timings[key];
+        const time = raw ? clock(raw) : '—';
         const salah = isSalah(key);
         const daruriKey = showDaruri ? DARURI_CELL[key] : undefined;
-        const daruriRaw = daruriKey ? item.timings[daruriKey] : undefined;
-        const cell = (
-          <Text
-            {...oneLine}
-            style={[
-              salah ? styles.cellTimeSalah : styles.cellTime,
-              gap,
-              large && styles.large,
-              {
-                color: isToday
-                  ? palette.accent
-                  : salah
-                    ? palette.text
-                    : palette.muted,
-                fontStyle: salah ? 'normal' : 'italic',
-                fontWeight: isToday ? '500' : salah ? '400' : '400',
-              },
-              // The stacked cells lay the two lines out themselves.
-              showDaruri && styles.cellStacked,
-            ]}>
-            {timeStr}
-          </Text>
-        );
-        if (!showDaruri) return <React.Fragment key={key}>{cell}</React.Fragment>;
+        const daruri = daruriKey ? timings[daruriKey] : undefined;
         return (
-          <View key={key} style={styles.cellWrap}>
-            {cell}
-            {/* An empty line rather than none on the cells that have no
-                boundary today, so the nine columns keep one baseline
-                across the row. A blank is also the honest answer where
-                the sky produced nothing (`daruriTimes.ts`). */}
+          <View key={key} style={[styles.cell, { width: layout.columns[i] }, layout.scrolls && endsView(key) && styles.edge]}>
             <Text
-              style={[styles.cellDaruri, { color: palette.muted }]}
-              numberOfLines={1}>
-              {daruriKey ? (daruriRaw ? clock(daruriRaw) : '·') : ''}
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              accessibilityLabel={`${labels[i]} ${time}`}
+              style={[
+                styles.time,
+                {
+                  fontSize: salah ? layout.sizes.time : layout.sizes.time - 1,
+                  color: isToday ? palette.accent : salah ? palette.text : palette.muted,
+                  fontWeight: isToday && salah ? '600' : '400',
+                },
+              ]}>
+              {time}
             </Text>
+            {/* Beside the cells that have a boundary, an empty line on those
+                that have none, so the times keep one baseline across the row.
+                "·" where the sky produced nothing (`daruriTimes.ts`). */}
+            {showDaruri ? (
+              <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.daruri, { color: palette.muted }]}>
+                {daruriKey ? (daruri ? clock(daruri) : '·') : ''}
+              </Text>
+            ) : null}
           </View>
         );
       })}
     </View>
   );
+});
+
+function Headings({ palette, layout, labels }: { palette: AppPalette; layout: MonthLayout; labels: readonly string[] }) {
+  return (
+    <View style={styles.headings}>
+      {COLUMNS.map((key, i) => (
+        <Text
+          key={key}
+          accessibilityRole="header"
+          numberOfLines={2}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={[
+            styles.heading,
+            {
+              width: layout.columns[i],
+              fontSize: layout.sizes.label,
+              lineHeight: Math.round(layout.sizes.label * 1.25),
+              color: isSalah(key) ? palette.accent : palette.muted,
+              fontWeight: isSalah(key) ? '600' : '400',
+            },
+            layout.scrolls && endsView(key) && { paddingEnd: EDGE + 2 },
+          ]}>
+          {labels[i]}
+        </Text>
+      ))}
+    </View>
+  );
 }
 
-export const MonthRow = memo(MonthRowImpl);
+type Props = {
+  palette: AppPalette;
+  rows: MonthDayEntry[] | null;
+  isCurrentMonth: boolean;
+  todayDay: number;
+  /** Draw the Mālikī first-time ends under Fajr, ʿAṣr and Ishāʾ. */
+  showDaruri?: boolean;
+  /** The table is the page: its headings stay at the top and it scrolls by itself, opening on today. */
+  page?: boolean;
+  /** Under the last row, when it is the page. */
+  bottom?: number;
+  footer?: ReactNode;
+  /** Fridays' ground, where the table is on a card and the card's colour would not show. */
+  fridayGround?: AppPalette['card'];
+  /** The width before it is known: the window's. */
+  guess: number;
+};
+
+function MonthTableImpl({
+  palette,
+  rows,
+  isCurrentMonth,
+  todayDay,
+  showDaruri = false,
+  page = false,
+  bottom = 0,
+  footer,
+  fridayGround = palette.card,
+  guess,
+}: Props) {
+  // Left as written, not compiled: while rendering this reads what React
+  // cannot see change — hijriDayMonth() (the calendar in use; hijriVersion)
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
+  'use no memo';
+  const { t, i18n } = useTranslation();
+  const clock = useClockFormatter();
+  const rtl = useLayoutRtl();
+  const fontScale = Math.min(MAX_FONT_SCALE, Math.max(1, useFontScale()));
+  const hijriVersion = useHijriCalendarVersion();
+  const [width, setWidth] = useState(guess);
+  const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width)), []);
+
+  const labels = useMemo(() => COLUMNS.map(key => t(`prayer.${key}`)), [t]);
+  const days = useMemo(
+    () => (rows ?? []).map(r => ({ ...r, key: formatLocalDate(r.date), hijri: hijriDayMonth(r.date) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rows, hijriVersion, i18n.language],
+  );
+  const short = weekdayNames(i18n.language, 'short');
+  const long = weekdayNames(i18n.language, 'long');
+  const layout = useMemo(
+    () =>
+      monthLayout({
+        width,
+        keys: COLUMNS,
+        labels,
+        times: ['10:58', '12:58', '22:58'].map(clock),
+        days: short.map(d => `${d} 28`),
+        longDays: long.map(d => `${d} 28`),
+        hijri: days.length ? [...new Set(days.map(d => `28 ${d.hijri.month}`))] : ["28 Dhul-Qa'dah"],
+        fontScale,
+      }),
+    [width, labels, clock, short, long, days, fontScale],
+  );
+  const height = Math.round(monthRowHeight(showDaruri) * fontScale);
+
+  // ── Sideways ────────────────────────────────────────────────────────
+  const max = Math.max(0, layout.body - layout.pane);
+  const sideways = useRef<ScrollViewInstance>(null);
+  const x = useConst(() => new Animated.Value(0));
+  const at = useRef(layout.rest);
+  const [ends, setEnds] = useState({ start: false, end: false });
+  const noteAt = useCallback(
+    (to: number) => {
+      at.current = to;
+      const start = to <= 2;
+      const end = to >= max - 2;
+      setEnds(e => (e.start === start && e.end === end ? e : { start, end }));
+    },
+    [max],
+  );
+  const onSideways = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { x } } }], {
+        useNativeDriver: !WEB,
+        listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => noteAt(scrolledTo(e.nativeEvent.contentOffset.x, max, rtl, WEB)),
+      }),
+    [x, noteAt, max, rtl],
+  );
+  /** On Fajr, once the columns are there to scroll and whenever they are other columns. */
+  const open = useCallback(() => {
+    const to = Math.min(layout.rest, max);
+    x.setValue(scrollX(to, max, rtl, WEB));
+    sideways.current?.scrollTo({ x: scrollX(to, max, rtl, WEB), animated: false });
+    noteAt(to);
+  }, [layout.rest, max, rtl, x, noteAt]);
+  useEffect(() => {
+    open();
+    // And once the columns of a turned screen are drawn (see Page).
+    const later = requestAnimationFrame(open);
+    return () => cancelAnimationFrame(later);
+  }, [open]);
+  const step = (way: 1 | -1) => {
+    // To Fajr on the way past it: the prayers are the view most come back to.
+    const from = at.current;
+    let to = Math.max(0, Math.min(max, from + way * layout.pane * 0.8));
+    if ((from < layout.rest - 2 && to > layout.rest) || (from > layout.rest + 2 && to < layout.rest)) to = layout.rest;
+    sideways.current?.scrollTo({ x: scrollX(to, max, rtl, WEB), animated: true });
+  };
+  const slide = useMemo(() => {
+    if (rtl && !WEB) return Animated.subtract(max, x);
+    return Animated.multiply(x, -1);
+  }, [x, max, rtl]);
+
+  const look = (date: Date) => ({
+    palette,
+    layout,
+    height,
+    ground: fridayGround,
+    isToday: isCurrentMonth && date.getDate() === todayDay,
+    isFriday: date.getDay() === 5,
+  });
+
+  const corner = (
+    <View style={[styles.corner, { width: layout.day }]}>
+      {layout.scrolls ? (
+        <>
+          <Way glyph={rtl ? '›' : '‹'} label={t('month.earlierTimes', 'Earlier times')} off={ends.start} palette={palette} onPress={() => step(-1)} testID="month-earlier" />
+          <Way glyph={rtl ? '‹' : '›'} label={t('month.laterTimes', 'Later times')} off={ends.end} palette={palette} onPress={() => step(1)} testID="month-later" />
+        </>
+      ) : (
+        <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.dayHeading, { color: palette.muted, fontSize: layout.sizes.label }]}>
+          {t('month.dayOfWeek', 'Day')}
+        </Text>
+      )}
+    </View>
+  );
+  const headings = (
+    <View style={[styles.header, { backgroundColor: page ? palette.card : 'transparent', borderBottomColor: palette.accent }]}>
+      {corner}
+      <View style={[styles.clip, { width: layout.pane }]}>
+        <Animated.View style={[{ width: layout.body }, layout.scrolls ? { transform: [{ translateX: slide }] } : null]}>
+          <Headings palette={palette} layout={layout} labels={labels} />
+        </Animated.View>
+      </View>
+    </View>
+  );
+  const times = days.map(d => <TimesRow key={d.key} timings={d.timings} labels={labels} showDaruri={showDaruri} {...look(d.date)} />);
+  const scroller = (
+    <Animated.ScrollView
+      ref={sideways as never}
+      testID="month-sideways"
+      horizontal
+      scrollEnabled={layout.scrolls}
+      showsHorizontalScrollIndicator={layout.scrolls}
+      directionalLockEnabled
+      nestedScrollEnabled
+      bounces={false}
+      overScrollMode="never"
+      scrollEventThrottle={16}
+      onScroll={onSideways}
+      onContentSizeChange={open}
+      style={{ width: layout.pane, flexGrow: 0 }}>
+      <View style={{ width: layout.body }}>{times}</View>
+    </Animated.ScrollView>
+  );
+  const body = (
+    <View style={styles.panes}>
+      <View style={layout.scrolls ? [styles.stays, { borderEndColor: palette.border }] : null}>
+        {days.map(d => (
+          <DayCell
+            key={d.key}
+            date={d.date}
+            name={(layout.longDays ? long : short)[d.date.getDay()] ?? ''}
+            hijri={d.hijri.text}
+            newMonth={d.hijri.day === 1}
+            {...look(d.date)}
+          />
+        ))}
+      </View>
+      {page ? scroller : <KeepsSideways>{scroller}</KeepsSideways>}
+    </View>
+  );
+
+  return (
+    <View style={page ? styles.fill : null} onLayout={onLayout}>
+      {headings}
+      {page ? (
+        days.length ? (
+          <Page month={days[0]?.key ?? ''} top={isCurrentMonth ? Math.max(0, todayDay - 3) * height : 0} bottom={bottom}>
+            {body}
+            {footer}
+          </Page>
+        ) : (
+          footer
+        )
+      ) : (
+        <>
+          {body}
+          {footer}
+        </>
+      )}
+    </View>
+  );
+}
+
+export const MonthTable = memo(MonthTableImpl);
 
 /**
- * Beside an iPhone's vertical bar a time is one line, always. The table is
- * narrower there than its ten columns want, and "04:54" broke into "04:5"
- * over "4", with today's bold row standing taller than the rest. The text
- * shrinks to fit its column instead. Everywhere else the table is as it was.
+ * The page the rows scroll up and down in: on today, or at the top of another
+ * month. It is there only with the rows, and is made where it opens: Android
+ * carries out a scroll before the rows asked for with it, and stays at the top.
  */
-const ONE_LINE = {
-  numberOfLines: 1,
-  adjustsFontSizeToFit: true,
-  minimumFontScale: 0.7,
-} as const;
+function Page({ month, top, bottom, children }: { month: string; top: number; bottom: number; children: ReactNode }) {
+  const ref = useRef<ScrollViewInstance>(null);
+  const [start] = useState({ x: 0, y: top });
+  const shown = useRef(WEB ? null : month);
+  useEffect(() => {
+    if (shown.current === month) return;
+    shown.current = month;
+    ref.current?.scrollTo({ y: top, animated: false });
+  }, [month, top]);
+  return (
+    <ScrollView ref={ref} contentOffset={start} style={styles.fill} contentContainerStyle={{ paddingBottom: bottom }} contentInsetAdjustmentBehavior="never">
+      {children}
+    </ScrollView>
+  );
+}
+
+/** An arrow over the days: to the columns out of sight, for a mouse, a keyboard and a screen reader too. */
+function Way({ glyph, label, off, palette, onPress, testID }: { glyph: string; label: string; off: boolean; palette: AppPalette; onPress: () => void; testID: string }) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: off }}
+      disabled={off}
+      onPress={onPress}
+      hitSlop={{ top: 8, bottom: 8 }}
+      style={({ pressed }) => [styles.way, { backgroundColor: pressed ? palette.accentBg : palette.controlBg }, off && styles.wayOff]}>
+      <Text allowFontScaling={false} style={[styles.wayGlyph, { color: palette.accentSolid }]}>
+        {glyph}
+      </Text>
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
-  // A gap the text keeps when it shrinks to fit: without it the narrow
-  // table ran its times together (12:3814:56). Beside a vertical bar only.
-  cellGap: { paddingHorizontal: 2 },
-  large: { fontSize: TYPE.footnote.fontSize, lineHeight: TYPE.footnote.lineHeight },
-  largeDay: { fontSize: TYPE.callout.fontSize, lineHeight: TYPE.callout.lineHeight },
-  colHeader: {
-    flexDirection: 'row',
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs + 2, // tokens-ok-line: 6px sub-row tightener
-    borderBottomWidth: 1.5,
-  },
-  colHeaderDay: {
-    ...typeStyle('caption'),
-    flex: COL_DAY,
-    fontWeight: '500',
-    textTransform: 'uppercase',
-  },
-  colHeaderTime: {
-    ...typeStyle('caption'),
-    flex: COL_TIME,
-    fontWeight: '500',
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
-  colHeaderTimeQuiet: {
-    ...typeStyle('caption'),
-    flex: COL_TIME,
-    fontWeight: '400',
-    textTransform: 'uppercase',
-    textAlign: 'center',
-    opacity: 0.85,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: MONTH_ROW_HEIGHT,
-    paddingHorizontal: SPACING.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    position: 'relative',
-  },
-  todayBar: {
-    position: 'absolute',
-    start: 0,
-    top: 0,
-    bottom: 0,
-    width: 3, // hairline accent bar — intentionally raw, not token-shaped
-  },
-  cellDay: {
-    ...typeStyle('footnote'),
-    flex: COL_DAY,
-    paddingStart: SPACING.xs,
-  },
-  dayCell: { flex: COL_DAY, flexDirection: 'row', gap: SPACING.xs, paddingStart: SPACING.xs, overflow: 'hidden' },
-  dayText: { ...typeStyle('footnote') },
-  dayName: { flexShrink: 1 },
-  cellTime: {
-    ...typeStyle('caption'),
-    flex: COL_TIME,
-    textAlign: 'center',
-    opacity: 0.75,
-  },
-  cellTimeSalah: {
-    ...typeStyle('caption'),
-    flex: COL_TIME,
-    textAlign: 'center',
-  },
-  // Inside a stacked cell the flex belongs to the wrapper, not the text.
-  cellWrap: {
-    flex: COL_TIME,
-    alignItems: 'center',
-  },
-  cellStacked: {
-    flex: 0,
-    alignSelf: 'stretch',
-  },
-  cellDaruri: {
-    ...typeStyle('caption'),
-    // Smaller than the time above it on purpose: it is the deadline for
-    // that prayer, not a second prayer, and at the same size the row
-    // reads as eighteen times rather than nine and their ends.
-    fontSize: TYPE.caption.fontSize,
-    lineHeight: 11,
-    textAlign: 'center',
-    opacity: 0.7,
-    marginTop: 1,
-  },
+  fill: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1.5 },
+  corner: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, paddingStart: DAY_START - 4 },
+  dayHeading: { fontWeight: '500', paddingStart: 4 },
+  clip: { overflow: 'hidden' },
+  headings: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingVertical: SPACING.xs },
+  heading: { textAlign: 'center', paddingHorizontal: 2 },
+  panes: { flexDirection: 'row' },
+  stays: { borderEndWidth: StyleSheet.hairlineWidth },
+  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
+  day: { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: 1, paddingStart: DAY_START },
+  todayBar: { position: 'absolute', start: 0, top: 0, bottom: 0, width: 3 },
+  cell: { alignItems: 'center', justifyContent: 'center' },
+  edge: { paddingEnd: EDGE },
+  time: { textAlign: 'center', fontVariant: ['tabular-nums'] },
+  // Smaller than the time above it on purpose: it is the deadline for that
+  // prayer, not a second prayer.
+  daruri: { ...typeStyle('caption'), textAlign: 'center', opacity: 0.8 },
+  way: { width: 30, height: 28, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
+  wayOff: { opacity: 0.35 },
+  wayGlyph: { fontSize: 20, lineHeight: 22 },
 });

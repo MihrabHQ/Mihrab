@@ -152,6 +152,8 @@
     "locationNotFound": "无法找到你的位置。请确认定位已开启后重试，或在下方输入你的地点。"
   },
   "month": {
+    "earlierTimes": "较早的时间",
+    "laterTimes": "较晚的时间",
     "locationNotReadyTitle": "位置未准备好",
     "locationNotReadyBody": "打开主页并加载一次今天的时间，以便此屏幕可以使用您的 GPS 位置。",
     "previousMonth": "上个月",

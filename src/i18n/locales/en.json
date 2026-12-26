@@ -152,6 +152,8 @@
     "locationNotFound": "Your location could not be found. Check that Location is on and try again, or enter your place below."
   },
   "month": {
+    "earlierTimes": "Earlier times",
+    "laterTimes": "Later times",
     "locationNotReadyTitle": "Location not ready",
     "locationNotReadyBody": "Open Home and load today's times once so this screen can use your GPS position.",
     "previousMonth": "Previous month",

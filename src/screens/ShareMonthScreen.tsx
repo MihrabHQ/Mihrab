@@ -41,6 +41,9 @@ import { isRtlLanguage } from '../i18n/layoutDirection';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import { languageLabel } from '../i18n/languages';
 import { ensureLanguage } from '../i18n';
+import { hijriDayMonth, hijriMonthSpan } from '../hijri/formatHijriLabel';
+import { useVerticalBar } from '../native/VerticalBar';
+import { useHijriCalendarVersion } from '../hijri/useHijriCalendarVersion';
 import { injectNightTimes } from '../utils/nightTimes';
 import { sheetPlaceName } from '../share/sheetPlaceName';
 import { pngToPdfA4Async, fromBase64, toBase64 } from '../share/pngToPdf';
@@ -81,6 +84,10 @@ function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 type Props = NativeStackScreenProps<RootStackParamList, 'ShareMonth'>;
 
 export function ShareMonthScreen({ route, navigation, embedded }: Props & { navigation?: any, embedded?: boolean }) {
+  // Left as written, not compiled: while rendering this reads what React
+  // cannot see change — hijriDayMonth(), hijriMonthSpan() (the calendar in use)
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
+  'use no memo';
   const { year, month } = route.params;
   // The footer meets the bottom edge whether this is its own page or
   // embedded in the month page: neither route reserves the bottom safe
@@ -153,12 +160,16 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
 
   const { width: screenWidth } = useWindowSize();
   const A4_WIDTH = 794;
-  const initialScale = Math.min(1, (screenWidth - 32) / A4_WIDTH);
+  // The iPhone's bar down the side is not the sheet's to be drawn under.
+  const vbar = useVerticalBar();
+  const initialScale = Math.min(1, (screenWidth - 32 - (vbar ? vbar.width : 0)) / A4_WIDTH);
 
   const baseScale = useRef(new Animated.Value(initialScale)).current;
   const pinchScale = useRef(new Animated.Value(1)).current;
   const scale = Animated.multiply(baseScale, pinchScale);
   const lastScale = useRef(initialScale);
+  /** What the page is scrolled over: the sheet as drawn, not its full size, which left a blank page under it. */
+  const [drawn, setDrawn] = useState(initialScale);
 
   const onPinchGestureEvent = Animated.event(
     [{ nativeEvent: { scale: pinchScale } }],
@@ -170,6 +181,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
       lastScale.current *= event.nativeEvent.scale;
       lastScale.current = Math.max(initialScale, Math.min(lastScale.current, 3));
       baseScale.setValue(lastScale.current);
+      setDrawn(lastScale.current);
       pinchScale.setValue(1);
     }
   };
@@ -292,14 +304,19 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
    * exactly what `injectNightTimes` wants, and the sheet agrees with the
    * app that made it.
    */
+  const hijriVersion = useHijriCalendarVersion();
   const sheetRows = useMemo(() => {
     if (!rows) return rows;
     const times = injectNightTimes(
       rows.map(r => r.timings),
       rows[0]?.date,
     );
-    return rows.map((r, i) => ({ ...r, timings: times[i] ?? r.timings }));
-  }, [rows]);
+    // The Hijri date the app itself gives the day, in the sheet's language: from
+    // the calendar chosen in Settings, not the phone's own reckoning of one.
+    ensureLanguage(sheetLang);
+    return rows.map((r, i) => ({ ...r, timings: times[i] ?? r.timings, hijri: hijriDayMonth(r.date, undefined, sheetLang) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, sheetLang, hijriVersion]);
 
   const shareSheet = useCallback(
     async (as: 'image' | 'pdf') => {
@@ -365,14 +382,12 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
   );
 
   const islamicMonthName = useMemo(() => {
-    try {
-      // Get the middle of the month to represent the most prominent Hijri month
-      const midDate = new Date(year, month, 15);
-      return new Intl.DateTimeFormat(`${sheetLang}-u-ca-islamic`, { month: 'long', year: 'numeric' }).format(midDate);
-    } catch {
-      return '';
-    }
-  }, [year, month, sheetLang]);
+    // Both of them where it runs through two: named after its middle alone, a
+    // sheet put half its days under a month they are not in.
+    ensureLanguage(sheetLang);
+    return hijriMonthSpan(new Date(year, month, 1), new Date(year, month + 1, 0), sheetLang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [year, month, sheetLang, hijriVersion]);
 
   const gregorianMonthName = useMemo(() => {
     const d = new Date(year, month, 1);
@@ -467,6 +482,7 @@ export function ShareMonthScreen({ route, navigation, embedded }: Props & { navi
           onHandlerStateChange={onPinchHandlerStateChange}>
           <Animated.View
             style={{
+              height: A4_H * drawn,
               transform: [{ scale }],
               transformOrigin: 'top center',
             }}>

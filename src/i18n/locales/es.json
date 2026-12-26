@@ -152,6 +152,8 @@
     "locationNotFound": "No se pudo encontrar tu ubicación. Comprueba que la ubicación esté activada e inténtalo de nuevo, o introduce tu lugar abajo."
   },
   "month": {
+    "earlierTimes": "Horas anteriores",
+    "laterTimes": "Horas posteriores",
     "locationNotReadyTitle": "Ubicación no lista",
     "locationNotReadyBody": "Abra Inicio y cargue los tiempos de hoy una vez para que esta pantalla pueda usar su posición GPS.",
     "previousMonth": "Mes anterior",
