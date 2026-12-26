@@ -849,7 +849,7 @@ function TodayCardImpl({
       <HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />
     ) : null;
   const renderTilawah = onTilawah
-    ? (ink: SkyInkColors) => <TilawahToggle color={ink.text} onPress={onTilawah} />
+    ? (ink: SkyInkColors, sky?: string) => <TilawahToggle color={ink.text} sky={sky} onPress={onTilawah} />
     : undefined;
   const renderSettings = (ink: SkyInkColors) =>
     onOpenSettings ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;

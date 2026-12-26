@@ -41,6 +41,7 @@ import {
   HERO_Y,
   SKY_FADE_LOW_MID_AT,
   SKY_THEME_MID_AT,
+  skyColorAt,
   skyFrame,
   skyInkAt,
   HERO_SPAN,
@@ -271,7 +272,7 @@ export const HeroToday = memo(function HeroToday({
     renderSettings?: (ink: SkyInkColors) => ReactNode;
   };
   /** The way to Today's Tilawah side: between the cog and the heart; beside the cog on Minimal. */
-  renderTilawah?: (ink: SkyInkColors) => ReactNode;
+  renderTilawah?: (ink: SkyInkColors, sky?: string) => ReactNode;
   /** The status bar's glyphs follow the sky while this hero is on screen. */
   ownsStatusBar?: boolean;
   /** The status bar's height, which the sky's bodies keep out of. */
@@ -926,7 +927,7 @@ export const HeroToday = memo(function HeroToday({
   const sceneTilawah =
     renderTilawah && !minimal ? (
       <View style={styles.heroTilawah} pointerEvents="box-none">
-        {renderTilawah(inkBand)}
+        {renderTilawah(inkBand, skyColorAt(frame, yBand))}
       </View>
     ) : null;
   return (
