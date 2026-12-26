@@ -128,13 +128,14 @@ internal class PrayerGlanceWidget(private val entry: Entry) : MihrabGlanceWidget
     val widgetId = LocalWidgetId.current
     val result = guarded("prayer") {
       val now = Now.current()
-      // An expired payload is not drawn as today: ask, don't guess.
+      // An expired payload is not drawn as today: the days after it are the
+      // method's own where they can be proved (FurtherDays), else it asks.
       val display = try {
         PrayerWidgetDisplay.read(context, widgetId)
       } catch (e: Exception) {
         PrayerWidgetDisplay.DEFAULT
       }
-      GlancePayload.live(context, now)?.let { p -> Schedule.of(p, now)?.let { model(context, p, it, now, display) } }
+      GlancePayload.prayers(context, now)?.let { p -> Schedule.of(p, now)?.let { model(context, p, it, now, display) } }
     }
     val colors = result.getOrNull()?.colors ?: Colors.of(context)
     // The root padding: at the sides, `sideDp` (the strip's is narrow, so its

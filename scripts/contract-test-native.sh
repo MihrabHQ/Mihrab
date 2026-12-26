@@ -75,6 +75,8 @@ if [[ "$which" == all || "$which" == swift ]]; then
   # The alerts of days the app has not made.
   swiftc -O -o "$out/further-test" ios/Methods/*.swift ios/Methods/NativeDays/*.swift contract-tests/swift-further/main.swift
   "$out/further-test" contract-tests/alerts/further.json
+  swiftc -O -o "$out/further-days-test" ios/Contract/*.swift ios/Methods/*.swift ios/Methods/NativeDays/*.swift ios/Methods/WidgetDays/*.swift contract-tests/swift-further-days/main.swift
+  "$out/further-days-test" contract-tests/alerts/further-days.json
   # The alerts, made by the library and by our own code.
   sh contract-tests/swift-alerts/run.sh
   # What the widgets show and when, by the extension's own code.

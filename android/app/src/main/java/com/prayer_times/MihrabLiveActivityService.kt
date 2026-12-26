@@ -447,7 +447,16 @@ class MihrabLiveActivityService : Service() {
         // Isha→Fajr interval) without the app being reopened, which is the
         // fix for the times going stale after ~24h. When no `days[]` is
         // present (older payloads), fall back to the single-day HH:MM advance.
-        val advancedPayload = recomputeFromDays(payload) ?: tryAdvanceToNextPrayer(payload)
+        // Past the last of the days it holds: those after them, from the stored
+        // payload (`currentPayload`), or the card is taken down — the last
+        // day's times drawn again tomorrow would be a wrong minute.
+        val dated = MihrabLiveActivityModule.hasDatedDays(this)
+        val advancedPayload = recomputeFromDays(payload)
+          ?: if (dated) MihrabLiveActivityModule.currentPayload(this) else tryAdvanceToNextPrayer(payload)
+        if (dated && advancedPayload == null) {
+          MihrabLiveActivityModule.takeDown(this)
+          return@Runnable
+        }
         val currentPayload = if (advancedPayload != null) {
           lastPayload = advancedPayload
           advancedPayload

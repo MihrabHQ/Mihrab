@@ -72,6 +72,31 @@ do {
   check(entries.allSatisfy { $0.since?.name != "Sunrise" }, "never from sunrise")
 }
 
+print("the prayer card of an app not opened for thirty-five days")
+do {
+  let cases = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))) as! [String: [[String: Any]]]
+  let c = cases["Europe/Stockholm"]![0]
+  func stored(_ further: Any?) -> String {
+    var o: [String: Any] = ["schemaVersion": 2, "language": "sv", "locationName": "Here", "days": c["days"]!, "practice": ["streak": 40, "days": []]]
+    o["further"] = further
+    return String(data: try! JSONSerialization.data(withJSONObject: o), encoding: .utf8)!
+  }
+  let now = cal.date(from: DateComponents(year: 2027, month: 3, day: 30, hour: 12))!
+  func card(_ json: String) -> WidgetPayload? {
+    let p = try! JSONDecoder().decode(WidgetContract.Payload.self, from: Data(json.utf8))
+    let on = FurtherDays.payload(p, FurtherDays.of(json), today: "2027-03-30")
+    return WidgetPayloadV1.data(from: on, todayKey: "2027-03-30", nowMinutes: 720).flatMap { try? JSONDecoder().decode(WidgetPayload.self, from: $0) }
+  }
+  let want = (c["after"] as! [String]).first { $0.hasPrefix("2027-03-30") }!
+  let asr = Int(want.components(separatedBy: "Asr=")[1].split(separator: " ")[0])!
+  let entries = Provider.timeline(payload: card(stored(c["further"])), now: now).entries
+  check(entries.count == 12 && entries.allSatisfy { $0.payload != nil }, "its times are drawn, two days of them at once")
+  check(entries[0].payload?.rows[2].at == asr, "and they are the app's own for that day")
+  check(entries[0].payload?.dayLabel == "tis 30 mars", "under its date, in the app's language")
+  check(entries[0].payload?.practice == nil, "with no streak of a month ago")
+  check(Provider.timeline(payload: card(stored(nil)), now: now).entries.map { $0.payload == nil } == [true], "without a method on this side: it asks for the app, as before")
+}
+
 print("the Log's card")
 do {
   let p = payload()

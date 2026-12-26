@@ -42,11 +42,15 @@ let kKeyV2 = "prayer_widget_payload_v2"
 /// decided now rather than when the app last ran. Otherwise — an older app,
 /// or the app's fallback when v2 could not be built, which also removes it —
 /// v1 is read exactly as written, as it always was.
-func loadStoredWidgetPayload(now: Date = Date()) -> WidgetPayload? {
+///
+/// `goneOn`: for the prayer card, with the days after the app's own once those
+/// run low (FurtherDays.swift). The other cards say what the app knew, and ask
+/// for it once its days have run out (`payloadHasExpired`).
+func loadStoredWidgetPayload(now: Date = Date(), goneOn: Bool = false) -> WidgetPayload? {
   let defaults = UserDefaults(suiteName: kSuite)
   if let v2 = defaults?.string(forKey: kKeyV2), !v2.isEmpty,
      let p = adaptedPayloads.payload(
-       v2: v2, todayKey: WallClock.dateKey(now), nowMinutes: WallClock.minutes(of: now)) {
+       v2: v2, todayKey: WallClock.dateKey(now), nowMinutes: WallClock.minutes(of: now), goneOn: goneOn) {
     return p
   }
   guard let json = defaults?.string(forKey: kKey),
@@ -68,18 +72,18 @@ private let widgetPayloadLog = Logger(subsystem: "com.hassan.prayerapp.widget", 
 /// until this, a v2 that never adapted fell back to v1 in silence.
 private final class AdaptedPayloadCache: @unchecked Sendable {
   private let lock = NSLock()
-  private var key: (v2: String, todayKey: String, nowMinutes: Int)?
+  private var key: (v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool)?
   private var value: WidgetPayload?
   private var reportedV2: String?
 
-  func payload(v2: String, todayKey: String, nowMinutes: Int) -> WidgetPayload? {
+  func payload(v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool) -> WidgetPayload? {
     lock.lock()
     defer { lock.unlock() }
-    if let k = key, k.nowMinutes == nowMinutes, k.todayKey == todayKey, k.v2 == v2 {
+    if let k = key, k.nowMinutes == nowMinutes, k.todayKey == todayKey, k.goneOn == goneOn, k.v2 == v2 {
       return value
     }
-    let adapted = Self.adapt(v2, todayKey: todayKey, nowMinutes: nowMinutes)
-    key = (v2, todayKey, nowMinutes)
+    let adapted = Self.adapt(v2, todayKey: todayKey, nowMinutes: nowMinutes, goneOn: goneOn)
+    key = (v2, todayKey, nowMinutes, goneOn)
     value = adapted
     if adapted == nil, reportedV2 != v2 {
       reportedV2 = v2
@@ -88,9 +92,10 @@ private final class AdaptedPayloadCache: @unchecked Sendable {
     return adapted
   }
 
-  private static func adapt(_ v2: String, todayKey: String, nowMinutes: Int) -> WidgetPayload? {
+  private static func adapt(_ v2: String, todayKey: String, nowMinutes: Int, goneOn: Bool) -> WidgetPayload? {
     guard let raw = v2.data(using: .utf8),
-          let contract = try? JSONDecoder().decode(WidgetContract.Payload.self, from: raw),
+          let stored = try? JSONDecoder().decode(WidgetContract.Payload.self, from: raw),
+          case let contract = goneOn ? FurtherDays.payload(stored, FurtherDays.of(v2), today: todayKey) : stored,
           let data = WidgetPayloadV1.data(from: contract, todayKey: todayKey, nowMinutes: nowMinutes)
     else { return nil }
     return try? JSONDecoder().decode(WidgetPayload.self, from: data)
@@ -1203,10 +1208,7 @@ struct Provider: TimelineProvider {
     return (entries, refresh)
   }
 
-  private func loadPayload() -> WidgetPayload? {
-    guard let p = loadStoredWidgetPayload() else { return nil }
-    return p
-  }
+  private func loadPayload() -> WidgetPayload? { loadStoredWidgetPayload(goneOn: true) }
 
   private static let sample = WidgetPayload(
     dayLabel: "Wed, Apr 9",

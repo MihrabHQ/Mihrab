@@ -386,10 +386,20 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
           Log.w(NAME, "stored LiveActivity payload could not be read; drawing the last one shown", e)
           null
         }
-        if (la != null) return adaptNow(la)?.toString()
+        if (la != null) return adaptNow(goneOn(context, la))?.toString()
       }
       return loadPayload(context)
     }
+
+    /** The payload with the days after its own, from the widgets' payload written beside it (FurtherDays.kt). */
+    private fun goneOn(context: android.content.Context, la: WidgetContract.LiveActivity): WidgetContract.LiveActivity {
+      val widgets = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+        .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+      return FurtherDays.notification(la, widgets, WallClock.dateKey(System.currentTimeMillis()))
+    }
+
+    /** Whether the app sent the shared payload, whose days are dated. */
+    fun hasDatedDays(context: android.content.Context): Boolean = loadPayloadV2(context) != null
 
     /**
      * Take the card down without touching the setting or the stored payload:

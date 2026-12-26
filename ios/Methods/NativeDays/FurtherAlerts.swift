@@ -83,8 +83,13 @@ enum FurtherAlerts {
     return era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
   }
 
-  private static func following(_ date: String) -> String {
-    let z = number(date) + 1 + 719_468, era = z / 146_097, doe = z - era * 146_097
+  private static func following(_ date: String) -> String { Self.date(of: number(date) + 1) }
+
+  /// Days since 1970, of a date written YYYY-MM-DD.
+  static func number(of date: String) -> Int? { date.split(separator: "-").compactMap({ Int($0) }).count == 3 ? number(date) : nil }
+
+  static func date(of number: Int) -> String {
+    let z = number + 719_468, era = z / 146_097, doe = z - era * 146_097
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365, doy = doe - (365 * yoe + yoe / 4 - yoe / 100)
     let mp = (5 * doy + 2) / 153, d = doy - (153 * mp + 2) / 5 + 1, m = mp < 10 ? mp + 3 : mp - 9
     return String(format: "%04d-%02d-%02d", yoe + era * 400 + (m <= 2 ? 1 : 0), m, d)

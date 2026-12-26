@@ -30,8 +30,8 @@ import org.json.JSONObject
  * strings name the prayers.
  *
  * Sent whenever the app writes its widget payload (PrayerWidgetModule), which
- * is the one schedule every Android surface draws from — daily by the
- * refresh task, and on any change of place or method — and from Settings.
+ * is the one schedule every Android surface draws from, once a day from a
+ * prayer's alert with the app closed ([onPrayer]), and from Settings.
  * The same bytes are not sent again within [RESEND_AFTER_MS]: Gadgetbridge
  * wakes the watch for each one.
  *
@@ -200,11 +200,15 @@ object GarminWatch {
    * of its place and its accent — or null when there is no payload, or no
    * times from today on.
    */
-  fun message(context: Context, nowMs: Long = System.currentTimeMillis()): String? {
-    val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-    val payload = WidgetContract.Payload.parse(prefs.getString(WidgetPayloadSource.PREFS_KEY_V2, null))
-      ?.takeIf { it.schemaVersion == WidgetContract.VERSION } ?: return null
-    return message(payload, nowMs, fahrenheit(context), accent(context))
+  fun message(context: Context, nowMs: Long = System.currentTimeMillis()): String? =
+    payload(context, nowMs)?.let { message(it, nowMs, fahrenheit(context), accent(context)) }
+
+  /** What the app last wrote, with the days after its own once those run low (FurtherDays.kt). */
+  private fun payload(context: Context, nowMs: Long): WidgetContract.Payload? {
+    val json = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
+      .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
+    val payload = WidgetContract.Payload.parse(json)?.takeIf { it.schemaVersion == WidgetContract.VERSION } ?: return null
+    return FurtherDays.payload(payload, FurtherDays.of(json.orEmpty()), WallClock.dateKey(nowMs))
   }
 
   fun message(payload: WidgetContract.Payload, nowMs: Long, fahrenheit: Boolean = false, accent: Int = DEFAULT_ACCENT): String? {
@@ -293,12 +297,8 @@ object GarminWatch {
     return out.toString()
   }
 
-  fun extras(context: Context, nowMs: Long = System.currentTimeMillis()): String? {
-    val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
-    val payload = WidgetContract.Payload.parse(prefs.getString(WidgetPayloadSource.PREFS_KEY_V2, null))
-      ?.takeIf { it.schemaVersion == WidgetContract.VERSION } ?: return null
-    return extras(payload, nowMs, options(context))
-  }
+  fun extras(context: Context, nowMs: Long = System.currentTimeMillis()): String? =
+    payload(context, nowMs)?.let { extras(it, nowMs, options(context)) }
 
   /**
    * Sends the current schedule to each of the watch apps. Returns what happened,
@@ -442,6 +442,19 @@ object GarminWatch {
   }
 
   fun installFace(context: Context): String = install(context, "face")
+
+  /**
+   * A prayer has come in, the app closed (AlertEventGate): the watch holds
+   * three days and is sent them again when the date has turned. Until this it
+   * was sent them only when the app wrote its payload, and ran dry on the
+   * fourth day of an app nobody opened, with thirty days waiting on the phone.
+   */
+  fun onPrayer(context: Context, nowMs: Long = System.currentTimeMillis()) {
+    if (!enabled(context)) return
+    val sentAt = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(PREFS_LAST_SENT_AT, 0L)
+    if (WallClock.dateKey(sentAt) == WallClock.dateKey(nowMs)) return
+    onPayloadWritten(context)
+  }
 
   /** After the app wrote its widget payload: send if it is on, quietly. */
   fun onPayloadWritten(context: Context) {

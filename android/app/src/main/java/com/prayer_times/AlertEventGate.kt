@@ -69,6 +69,7 @@ object AlertEventGate : BackgroundEvents.Gate {
   override fun wantsJavaScript(eventType: Int, notification: Bundle?): Boolean {
     if (!isPassive(eventType)) return true
     val context = appContext ?: return true
+    if (eventType == TYPE_DELIVERED) GarminWatch.onPrayer(context)
     if ((context as? MainApplication)?.reactIsRunning() != false) return true
     val reason = workWaiting(context, eventType, notification, System.currentTimeMillis())
     if (reason == null) {

@@ -4,7 +4,8 @@
 own Kotlin and Swift, copied by `scripts/sync-methods.ts` like the TypeScript
 the app computes with. They are there for a phone whose app has not been opened
 until the days it left have run out: the alerts of the days after are made by
-them (`FurtherAlerts.kt`, `FurtherAlerts.swift`), and every phone proves the
+them (`FurtherAlerts.kt`, `FurtherAlerts.swift`), and the prayer widget's days
+(`FurtherDays.kt`, `FurtherDays.swift`), and every phone proves the
 method against the app's last ten days before it believes it.
 
 - On every push `scripts/contract-test-native.sh` holds both to `vectors.json`,

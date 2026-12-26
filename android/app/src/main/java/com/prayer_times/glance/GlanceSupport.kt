@@ -49,6 +49,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.prayer_times.FurtherDays
 import com.prayer_times.PrayerWidgetDisplay
 import com.prayer_times.PrayerWidgetProvider
 import com.prayer_times.R
@@ -282,6 +283,30 @@ internal object GlancePayload {
    */
   fun live(context: Context, now: Now): WidgetContract.Payload? =
     read(context)?.takeUnless { p -> p.days.none { !it.estimated && it.dateKey >= now.dateKey } }
+
+  private var goneOnFor: Triple<String?, String, String>? = null
+  private var goneOn: WidgetContract.Payload? = null
+
+  /**
+   * The payload a prayer card is drawn from: once the app's days run low, with
+   * those after them (FurtherDays.kt). The other cards say what the app knew,
+   * and ask for it as before ([live]).
+   */
+  @Synchronized
+  fun prayers(context: Context, now: Now): WidgetContract.Payload? {
+    val p = read(context) ?: return null
+    val key = Triple(cachedRaw, now.dateKey, java.util.TimeZone.getDefault().id)
+    if (key != goneOnFor) {
+      goneOn = try {
+        FurtherDays.payload(p, FurtherDays.of(cachedRaw.orEmpty()), now.dateKey)
+      } catch (e: Exception) {
+        Log.w(TAG, "the days after the app's could not be made", e)
+        p
+      }
+      goneOnFor = key
+    }
+    return goneOn?.takeUnless { it.days.none { d -> !d.estimated && d.dateKey >= now.dateKey } }
+  }
 
   /**
    * The Log's day (#81): the payload's `today` block while it is today's.
