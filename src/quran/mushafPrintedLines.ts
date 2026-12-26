@@ -151,17 +151,18 @@ type PrintedTable = {
  * `MushafUnicodePage` reflows it instead. That is the honest fallback and
  * it is what every riwayah did before there was a table at all.
  */
-const TABLES: Partial<Record<RiwayahId, PrintedTable>> = {
-  warsh: require('./data/warshLines.json') as PrintedTable,
-  qalun: require('./data/warshLines.json') as PrintedTable,
-  shubah: require('./data/shubahLines.json') as PrintedTable,
+// Each read when its riwayah is on the page, not when this module loads.
+const TABLES: Partial<Record<RiwayahId, () => PrintedTable>> = {
+  warsh: () => require('./data/warshLines.json') as PrintedTable,
+  qalun: () => require('./data/warshLines.json') as PrintedTable,
+  shubah: () => require('./data/shubahLines.json') as PrintedTable,
   // Al-Sūsī is drawn on al-Dūrī's lines: in the two datasets all 6,218
   // ayahs fall on the same page (checked, ayah by ayah). Quranpedia marks
   // its Dūrī text as matching the print and its Sūsī text as NOT matching
   // one, so for al-Sūsī these are al-Dūrī's printed lines carrying
   // al-Sūsī's words, not a Sūsī print's own.
-  duri: require('./data/duriLines.json') as PrintedTable,
-  susi: require('./data/duriLines.json') as PrintedTable,
+  duri: () => require('./data/duriLines.json') as PrintedTable,
+  susi: () => require('./data/duriLines.json') as PrintedTable,
 };
 
 /**
@@ -171,7 +172,7 @@ const TABLES: Partial<Record<RiwayahId, PrintedTable>> = {
  * they carried their own were cut with.
  */
 export function markerShare(riwayah: RiwayahId): number {
-  return TABLES[riwayah]?.marker ?? 20.17 / 331;
+  return TABLES[riwayah]?.().marker ?? 20.17 / 331;
 }
 
 /** One ayah's share of one line. `share` is 0..1 of the line's measure. */
@@ -253,7 +254,7 @@ export function printedLinesFor(
   const key = `${riwayah}:${page}`;
   const cached = CACHE.get(key);
   if (cached !== undefined) return cached;
-  const rows = table.lines[String(page)];
+  const rows = table().lines[String(page)];
   const value = rows ? unpack(rows) : null;
   CACHE.set(key, value);
   return value;

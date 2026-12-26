@@ -36,7 +36,7 @@ and the wrong shapes.
 V4 glyphs are cut a little wider than V2's (about 3% across a line, up
 to 0.45 em on a word), so the reader's line arithmetic — the measure,
 the gaps, where a tap lands — needs V4's advances when V4 is drawn.
-`src/quran/data/mushafLayoutV4Advances.json` carries them, per page and
+`scripts/mushaf/mushafLayoutV4Advances.json` carries them, per page and
 line, in the layout's own units.
 
 ── THE RULES ──────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_qcf_assets import API, INTERNAL_SPACE_EM, PAGES, _get  # noqa: E402
 
 LAYOUT = "src/quran/data/mushafLayoutV2.json"
-ADVANCES = "src/quran/data/mushafLayoutV4Advances.json"
+ADVANCES = "scripts/mushaf/mushafLayoutV4Advances.json"
 MANIFEST = "src/quran/data/mushafTajweedFontManifest.json"
 RULES_DIR = "assets/quran/tajweed"
 RELEASES = {"light": "mushaf-fonts-v4-tajweed-light", "dark": "mushaf-fonts-v4-tajweed-dark"}

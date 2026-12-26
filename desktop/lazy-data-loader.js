@@ -18,26 +18,18 @@
  */
 const crypto = require('crypto');
 const path = require('path');
-const vm = require('vm');
 
 const REGISTRY = JSON.stringify(path.join(__dirname, 'web', 'lazyData.js'));
 
-/** What stands after `export const <name>: … =`, to the end of the file. */
-const literal = (source, name) => source.slice(source.indexOf('=', source.indexOf(`export const ${name}`)) + 1).trim().replace(/;$/, '');
-
 module.exports = function lazyDataLoader(source) {
-  const { esm, named } = this.getOptions();
-  // `named`: a generated TypeScript file with one table in it.
-  const table = named ? vm.runInNewContext(`(${literal(source, named)})`) : JSON.parse(source);
-  const text = JSON.stringify(table);
+  const { esm } = this.getOptions();
+  const text = JSON.stringify(JSON.parse(source));
   const hash = crypto.createHash('sha256').update(text).digest('hex').slice(0, 8);
   const file = `data/${path.basename(this.resourcePath).replace(/\..*$/, '')}.${hash}.json`;
   this.emitFile(file, text);
   const name = JSON.stringify(file);
   return esm
     ? `const { data } = require(${REGISTRY});\nObject.defineProperty(exports, '__esModule', { value: true });\nObject.defineProperty(exports, 'default', { enumerable: true, get: () => data(${name}) });\n`
-    : named
-    ? `exports.${named} = require(${REGISTRY}).data(${name});\n`
     : `module.exports = require(${REGISTRY}).data(${name});\n`;
 };
 module.exports.raw = false;

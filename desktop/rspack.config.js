@@ -124,13 +124,6 @@ module.exports = (env = {}, argv) => {
           enforce: 'pre',
           loader: path.join(__dirname, 'lazy-screens-loader.js'),
         },
-        // Every release's notes: a table too, written as TypeScript.
-        {
-          test: /[\\/]releaseNotes\.generated\.ts$/,
-          enforce: 'pre',
-          loader: path.join(__dirname, 'lazy-data-loader.js'),
-          options: { esm: false, named: 'RELEASE_NOTES' },
-        },
         ...['esm', 'commonjs'].map(dependency => ({
           dependency,
           include: isTable,

@@ -75,7 +75,7 @@ describe('B1 stamping', () => {
 
 describe('B2 the in-app changelog carries the version being cut', () => {
   it('stops when the table does not name it', async () => {
-    const w = new World().file(`${ROOT}/src/polish/releaseNotes.generated.ts`, "version: '2.27.1',").on('node', {});
+    const w = new World().file(`${ROOT}/src/polish/releaseNotes.generated.json`, '"version": "2.27.1",').on('node', {});
     expect(await stopOf(() => releaseNotesTable(w.ctx(), rel))).toBe(
       'the in-app changelog does not carry 2.28.0 — is 283.txt in place?',
     );
@@ -337,7 +337,7 @@ describe('publishing, for real', () => {
     await publish(w.ctx(), rel, built, '');
     expect(w.files.get(`${ROOT}/docs/release-log.md`)).toContain('## 2.28.0 (283)');
     expect(w.ran('git add')[0].args).toContain('docs/release-log.md');
-    expect(w.ran('git add')[0].args).toContain('src/polish/releaseNotes.generated.ts');
+    expect(w.ran('git add')[0].args).toContain('src/polish/releaseNotes.generated.json');
   });
 
   it('a failed push to main stops with the mixed-reset recovery, and tags nothing (2.25.1)', async () => {

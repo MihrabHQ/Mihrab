@@ -2,7 +2,7 @@
 #import <React/RCTBridgeModule.h>
 #import <MihrabSpec/MihrabSpec.h>
 
-/** A table's file from the app's resources, as text; src/native/Tables.ts. */
+/** A table's file from the app's resources (scripts/native-tables.sh), as text; src/native/Tables.ts. */
 @interface MihrabTables : NSObject <NativeMihrabTablesSpec>
 @end
 
@@ -12,8 +12,10 @@ RCT_EXPORT_MODULE();
 
 - (NSString *)read:(NSString *)name
 {
-  NSString *path = [[NSBundle mainBundle] pathForResource:name ofType:@"json"];
-  return path == nil ? nil : [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
+  NSString *path = [[NSBundle mainBundle] pathForResource:name ofType:@"lzfse" inDirectory:@"tables"];
+  NSData *file = path == nil ? nil : [NSData dataWithContentsOfFile:path];
+  NSData *text = [file decompressedDataUsingAlgorithm:NSDataCompressionAlgorithmLZFSE error:nil];
+  return text == nil ? nil : [[NSString alloc] initWithData:text encoding:NSUTF8StringEncoding];
 }
 
 + (BOOL)requiresMainQueueSetup

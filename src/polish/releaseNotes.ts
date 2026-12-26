@@ -11,7 +11,7 @@
  *
  * The notes the stores get are written for every release without fail —
  * `release.sh` will not cut a tag without them — so they are the table
- * now, joined to version names and dates in `releaseNotes.generated.ts`.
+ * now, joined to version names and dates in `releaseNotes.generated.json`.
  * What is left here is the part that is still a decision: which of those
  * releases this particular reader has not seen, and which language to
  * read them in.
@@ -28,21 +28,28 @@
  *  4. **The whole history is always there**, under whatever is new, and
  *     from Settings when nothing is new at all.
  */
-import type { ReleaseNote } from './releaseNotes.generated';
-
-export type { ReleaseNote };
+export type ReleaseNote = {
+  /** Android versionCode — the key the note files are named by. */
+  code: number;
+  /** The name a reader knows it as, e.g. '2.18.5'. */
+  version: string;
+  /** ISO date of the release tag. Null only if git could not date it. */
+  date: string | null;
+  /** Locale code to the note's raw text. 'en' is always present. */
+  notes: Record<string, string>;
+};
 
 /**
  * Every release with notes, newest first. Already sorted by the generator.
  *
- * A function, not a constant: the table is 230 KB of bytecode to run,
- * and as a constant it ran whenever this module loaded — which the sheet
+ * A function, not a constant: the table is large (a file of the app's on
+ * a phone, src/native/tables.txt), and as a constant it ran whenever this module loaded — which the sheet
  * on Today did at the first render, for a list it shows only when there
  * is something new. Required at the first call; the module cache answers
  * every call after.
  */
 export function changelog(): readonly ReleaseNote[] {
-  return (require('./releaseNotes.generated') as { RELEASE_NOTES: readonly ReleaseNote[] }).RELEASE_NOTES;
+  return require('./releaseNotes.generated.json') as readonly ReleaseNote[];
 }
 
 /** The language every note exists in, and the fallback for the other ten. */

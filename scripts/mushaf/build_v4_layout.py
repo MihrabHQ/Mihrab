@@ -45,7 +45,7 @@ from build_qcf_assets import PAGES, _get  # noqa: E402
 from layout_file import write_pages  # noqa: E402
 
 LAYOUT_V2 = "src/quran/data/mushafLayoutV2.json"
-ADVANCES_V4 = "src/quran/data/mushafLayoutV4Advances.json"
+ADVANCES_V4 = "scripts/mushaf/mushafLayoutV4Advances.json"
 LAYOUT_V4 = "src/quran/data/mushafLayoutV4.json"
 QUL = "https://qul.tarteel.ai/mushaf_layouts/19?page_number={page}"
 

@@ -9,6 +9,8 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  */
 const here = __dirname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const config = {
+  // The tables that are files beside the code (src/native/tables.txt).
+  transformerPath: require.resolve('./metro.tables.js'),
   resolver: {
     // Build output is not source: tens of thousands of files that change
     // with every native build. The same folders are in .watchmanconfig, and

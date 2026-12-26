@@ -19,7 +19,7 @@ import {
   TAJWEED_FONT_RELEASES,
 } from '../src/quran/mushafFontStore';
 import tajweedManifest from '../src/quran/data/mushafTajweedFontManifest.json';
-import v4AdvancesJson from '../src/quran/data/mushafLayoutV4Advances.json';
+import v4AdvancesJson from '../scripts/mushaf/mushafLayoutV4Advances.json';
 import layout from '../src/quran/data/mushafLayoutV2.json';
 import layoutV4Json from '../src/quran/data/mushafLayoutV4.json';
 import {

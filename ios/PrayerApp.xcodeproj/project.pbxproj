@@ -30,8 +30,6 @@
 		2A9B8C7D6E5F4A3B2C1D0E9F /* AppVersion.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */; };
 		2A9B8C7D6E5F4A3B2C1D1A02 /* SystemClock.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */; };
 		2A9B8C7D6E5F4A3B2C1D1B02 /* MihrabTables.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B01 /* MihrabTables.mm */; };
-		2A9B8C7D6E5F4A3B2C1D1B04 /* mushafLayoutV2.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */; };
-		2A9B8C7D6E5F4A3B2C1D1B06 /* mushafLayoutV4.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */; };
 		2A9B8C7D6E5F4A3B2C1D1C02 /* OwnAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1C01 /* OwnAlerts.swift */; };
 		2A9B8C7D6E5F4A3B2C1D1C04 /* OwnAlerts.mm in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1C03 /* OwnAlerts.mm */; };
 		2A9B8C7D6E5F4A3B2C1D1D02 /* OwnAlertsCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9B8C7D6E5F4A3B2C1D1D01 /* OwnAlertsCenter.swift */; };
@@ -231,8 +229,6 @@
 		2A9B8C7D6E5F4A3B2C1D0E9E /* AppVersion.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = AppVersion.mm; path = PrayerApp/AppVersion.mm; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1A01 /* SystemClock.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = SystemClock.mm; path = PrayerApp/SystemClock.mm; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1B01 /* MihrabTables.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = MihrabTables.mm; path = PrayerApp/MihrabTables.mm; sourceTree = "<group>"; };
-		2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = mushafLayoutV2.json; path = ../src/quran/data/mushafLayoutV2.json; sourceTree = "<group>"; };
-		2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = mushafLayoutV4.json; path = ../src/quran/data/mushafLayoutV4.json; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1C01 /* OwnAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnAlerts.swift; path = PrayerApp/OwnAlerts.swift; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1C03 /* OwnAlerts.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = OwnAlerts.mm; path = PrayerApp/OwnAlerts.mm; sourceTree = "<group>"; };
 		2A9B8C7D6E5F4A3B2C1D1D01 /* OwnAlertsCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OwnAlertsCenter.swift; path = PrayerApp/OwnAlertsCenter.swift; sourceTree = "<group>"; };
@@ -449,8 +445,6 @@
 				2A9B8C7D6E5F4A3B2C1D1E01 /* Api.swift */,
 				2A9B8C7D6E5F4A3B2C1D1D03 /* MihrabAlerts.swift */,
 				2A9B8C7D6E5F4A3B2C1D1D01 /* OwnAlertsCenter.swift */,
-				2A9B8C7D6E5F4A3B2C1D1B03 /* mushafLayoutV2.json */,
-				2A9B8C7D6E5F4A3B2C1D1B05 /* mushafLayoutV4.json */,
 				FA11B0071AC0000000000001 /* RateApp.mm */,
 				2A6B7C8D9E0F1A2B3C4D5E50 /* adhan_makkah.caf */,
 				ADFR0000000000 /* adhan_abdul_basit.mp3 */,
@@ -678,6 +672,7 @@
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				2A9B8C7D6E5F4A3B2C1D1B07 /* Tables */,
 				E1D2C3B4A5968778695A4B3CB /* Embed Foundation Extensions */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
@@ -791,8 +786,6 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				2A6B7C8D9E0F1A2B3C4D5E60 /* adhan_makkah.caf in Resources */,
-				2A9B8C7D6E5F4A3B2C1D1B04 /* mushafLayoutV2.json in Resources */,
-				2A9B8C7D6E5F4A3B2C1D1B06 /* mushafLayoutV4.json in Resources */,
 				ADBF0000000000 /* adhan_abdul_basit.mp3 in Resources */,
 				ADBF0000000001 /* adhan_abdul_ghaffar.mp3 in Resources */,
 				ADBF0000000002 /* adhan_abdul_hakam.mp3 in Resources */,
@@ -882,6 +875,22 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PrayerApp/Pods-PrayerApp-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		2A9B8C7D6E5F4A3B2C1D1B07 /* Tables */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = Tables;
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"$SRCROOT/../scripts/native-tables.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */ = {

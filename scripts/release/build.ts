@@ -43,7 +43,7 @@ export const CATALYST_LOG = '/tmp/release-catalyst.log';
 // WHOLE: the site is fourteen files and a list goes stale the moment it
 // grows (2.15.0).
 export const REVERT =
-  'git checkout -- android/app/build.gradle ios/PrayerApp.xcodeproj/project.pbxproj docs contrib/fdroid/com.prayer_times.yml src/polish/releaseNotes.generated.ts package.json package-lock.json desktop/package.json desktop/package-lock.json';
+  'git checkout -- android/app/build.gradle ios/PrayerApp.xcodeproj/project.pbxproj docs contrib/fdroid/com.prayer_times.yml src/polish/releaseNotes.generated.json package.json package-lock.json desktop/package.json desktop/package-lock.json';
 
 export interface Built {
   apk: string;
@@ -114,13 +114,13 @@ export async function stamp(ctx: Ctx, rel: Release): Promise<void> {
 // one, and the APK would carry a changelog that stops one release short.
 export async function releaseNotesTable(ctx: Ctx, rel: Release): Promise<void> {
   if ((await node(ctx, 'build-release-notes.ts')).code !== 0) {
-    ctx.report.stop('B2', 'could not rebuild src/polish/releaseNotes.generated.ts');
+    ctx.report.stop('B2', 'could not rebuild src/polish/releaseNotes.generated.json');
   }
   if ((await node(ctx, 'build-release-notes.ts', ['--check'])).code !== 0) {
     ctx.report.stop('B2', 'the in-app changelog is still out of date after rebuilding it');
   }
-  const table = ctx.io.fs.readText(`${ctx.root}/src/polish/releaseNotes.generated.ts`);
-  if (!has(table, `version: '${rel.version}',`)) {
+  const table = ctx.io.fs.readText(`${ctx.root}/src/polish/releaseNotes.generated.json`);
+  if (!has(table, `"version": "${rel.version}",`)) {
     ctx.report.stop('B2', `the in-app changelog does not carry ${rel.version} — is ${rel.code}.txt in place?`);
   }
   ctx.report.ok('B2', `in-app changelog carries ${rel.version} (${rel.code})`);

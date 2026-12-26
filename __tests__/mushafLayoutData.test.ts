@@ -38,12 +38,3 @@ it('a file that is missing, cut short or changed is an error', () => {
   mockFile = name => onDisk(name).replace('"p":300', '"p":301');
   expect(() => phone().layoutPage('mushafLayoutV2', 300)).toThrow('page 300');
 });
-
-it('both prints are files of the Android and the iPhone app', () => {
-  const gradle = fs.readFileSync(path.join(__dirname, '../android/app/build.gradle'), 'utf8');
-  const xcode = fs.readFileSync(path.join(__dirname, '../ios/PrayerApp.xcodeproj/project.pbxproj'), 'utf8');
-  for (const name of NAMES) {
-    expect(gradle).toContain(`include '${name}.json'`);
-    expect(xcode).toContain(`/* ${name}.json in Resources */,`);
-  }
-});

@@ -92,7 +92,7 @@ describe('a release carries the table through a release', () => {
     // And the desktop's: left out, the tag's Windows and Linux build ships
     // the previous version, and the Microsoft Store refuses a package no
     // newer than the last.
-    for (const f of ['src/polish/releaseNotes.generated.ts', 'package.json', 'package-lock.json', 'desktop/package.json', 'desktop/package-lock.json']) {
+    for (const f of ['src/polish/releaseNotes.generated.json', 'package.json', 'package-lock.json', 'desktop/package.json', 'desktop/package-lock.json']) {
       expect(RELEASE_COMMIT_PATHS).toContain(f);
       expect(REVERT.split(' ')).toContain(f);
     }

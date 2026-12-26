@@ -111,7 +111,7 @@ export const RELEASE_COMMIT_PATHS = [
   JOURNAL,
   'fastlane/metadata/android',
   'release-notes',
-  'src/polish/releaseNotes.generated.ts',
+  'src/polish/releaseNotes.generated.json',
   // Stamped by sync-version.ts since 2.31.0 and left out of that release's
   // commit: the tag said 2.31.0 everywhere but package.json, which went on
   // saying 2.30.0 as an uncommitted change in the working tree.

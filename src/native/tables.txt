@@ -1,0 +1,12 @@
+# The app's tables that are files beside its code, and not inside it
+# (src/native/Tables.ts). A path or a folder's files, one to a line; read by
+# Metro (metro.tables.js), Gradle (copyTables) and Xcode (scripts/native-tables.sh).
+# Not for a table every start reads: a file is read two to three times slower
+# than code, a millisecond or two each. Nor for prayer times' data.
+src/quran/data/mushafLayoutV2.json
+src/quran/data/mushafLayoutV4.json
+src/quran/data/warshLines.json
+src/quran/data/shubahLines.json
+src/quran/data/duriLines.json
+src/quran/data/recitationEdges/*.json
+src/polish/releaseNotes.generated.json

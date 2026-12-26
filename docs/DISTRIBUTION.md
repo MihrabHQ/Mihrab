@@ -889,7 +889,7 @@ The "What's new" sheet that opens on the first launch after an update,
 and again from Settings → About, is built from every
 `release-notes/<locale>/<code>.txt` there is, falling back per locale to
 `changelogs/<code>.txt` — joined to the version name and the tag date in
-`src/polish/releaseNotes.generated.ts`, which `release.sh` rebuilds after
+`src/polish/releaseNotes.generated.json`, which `release.sh` rebuilds after
 stamping the version and commits with the release. The other ten
 languages fall back to the English note; add a `release-notes/<locale>/`
 folder and the app picks it up. Write for the reader, not the reviewer:

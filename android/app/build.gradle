@@ -675,10 +675,13 @@ tasks.register('copyGarminFace', Copy) {
  * The tables that are files beside the app's code (src/native/Tables.ts),
  * from where they are kept: one copy in the repository.
  */
-tasks.register('copyTables', Copy) {
-    from("$rootDir/../src/quran/data") {
-        include 'mushafLayoutV2.json'
-        include 'mushafLayoutV4.json'
+tasks.register('copyTables', Sync) {
+    def list = file("$rootDir/../src/native/tables.txt")
+    inputs.file(list)
+    from("$rootDir/../src") {
+        list.readLines().findAll { it && !it.startsWith('#') }.each { include it - 'src/' }
+        eachFile { path = name }
+        includeEmptyDirs = false
     }
     into "$buildDir/generated/tableAssets/tables"
 }

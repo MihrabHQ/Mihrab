@@ -56,12 +56,6 @@ describe('the tables', () => {
     expect(exports.default).toEqual({ a: [1, 2] });
     expect(asked).toBe(1);
   });
-
-  it('reads the generated release notes as the table they are', () => {
-    const { emitted } = run(read('src/polish/releaseNotes.generated.ts'), { esm: false, named: 'RELEASE_NOTES' });
-    const { RELEASE_NOTES } = require('../src/polish/releaseNotes.generated');
-    expect(JSON.parse(Object.values(emitted)[0])).toEqual(JSON.parse(JSON.stringify(RELEASE_NOTES)));
-  });
 });
 
 describe('when a table is fetched', () => {

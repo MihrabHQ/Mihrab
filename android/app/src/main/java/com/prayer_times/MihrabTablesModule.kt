@@ -9,7 +9,7 @@ class MihrabTablesModule(private val reactContext: ReactApplicationContext) : Na
   override fun getName(): String = NAME
 
   override fun read(name: String): String? = try {
-    reactContext.assets.open("tables/$name.json").bufferedReader().use { it.readText() }
+    reactContext.assets.open("tables/$name.json").use { String(it.readBytes(), Charsets.UTF_8) }
   } catch (_: FileNotFoundException) {
     null
   }
