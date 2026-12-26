@@ -1,19 +1,14 @@
 package com.prayer_times
 
-import android.app.AlarmManager
 import android.content.Context
-import android.os.Build
 import android.os.Bundle
 import android.util.AtomicFile
 import android.util.Log
-import app.notifee.core.Notifee
+import com.prayer_times.alerts.OwnAlerts
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The prayer alerts made ahead, and the registering of more of them with the
@@ -161,32 +156,12 @@ object AlertPlan {
 
   private fun instants(alerts: JSONArray) = List(alerts.length()) { alerts.getJSONObject(it).getLong("at") }
 
-  /** Through the alerts' engine, as `createTriggerNotification` does. Waits for it: its answer is the promise. */
-  private fun post(context: Context, notification: Bundle, trigger: Bundle) {
-    exactOnlyIfAllowed(context, trigger)
-    val done = CountDownLatch(1)
-    val ok = AtomicBoolean(false)
-    Notifee.getInstance().createTriggerNotification(notification, trigger) { e, _ ->
-      ok.set(e == null)
-      done.countDown()
-    }
-    check(done.await(10, TimeUnit.SECONDS) && ok.get()) { "not registered: ${notification.getString("id")}" }
-  }
-
-  // AlarmType in src/native/notifee: SET_AND_ALLOW_WHILE_IDLE, and the exact one.
-  private const val INEXACT = 1.0
-
-  /** The permission for exact alarms may have been taken away since the alert was made. */
-  private fun exactOnlyIfAllowed(context: Context, trigger: Bundle) {
-    if (Build.VERSION.SDK_INT < 31) return
-    if (context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() != false) return
-    trigger.getBundle("alarmManager")?.putDouble("type", INEXACT)
-  }
+  private fun post(context: Context, notification: Bundle, trigger: Bundle) = OwnAlerts.of(context).schedule(notification, trigger)
 
   /**
    * As React Native makes a Bundle of what JavaScript hands over
    * (`Arguments.toBundle`): a number is a Double — and in a list a whole one
-   * is an Int, which the alerts' engine casts it to as the alert is shown.
+   * is an Int.
    */
   fun bundleOf(o: JSONObject): Bundle = Bundle().apply {
     for (key in o.keys()) {

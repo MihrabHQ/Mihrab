@@ -104,9 +104,8 @@ Choose the calmer, quieter option. The app shouldn't shout.
 
 ## Android's own tests
 
-`npm run test:android` runs the Kotlin and the alerts' engine against Android's
-own classes on this machine (Robolectric; `android/app/src/test`,
-`android/alerts/src/test`), on the oldest Android the app installs on and on
+`npm run test:android` runs the Kotlin against Android's own classes on this
+machine (Robolectric; `android/app/src/test`), on the oldest Android the app installs on and on
 the newest: an alarm that is set, survives a restart and fires; the silence at
 prayer time; the full-screen adhan; the watch's messages. A rule about what
 that code *does* belongs there. A Jest test that reads Kotlin as text is for

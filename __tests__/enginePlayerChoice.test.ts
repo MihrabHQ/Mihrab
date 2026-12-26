@@ -1,54 +1,27 @@
 /**
- * Which player iPhone, iPad and the Mac play through: our own where the build
- * has it, unless this launch was told not to (`-MihrabOwnPlayer NO`).
- * And seams.ts keeps the joins exactly where the player does not.
+ * Which player each platform plays through, and that seams.ts keeps the joins
+ * exactly where the player does not.
  */
-const answers: { value: unknown } = { value: undefined };
-
-function load(native: boolean) {
-  let got: { player: unknown; joinsInPlayer: boolean; library: unknown; own: unknown };
+const load = (file: string) => {
+  let got!: { player: unknown; joinsInPlayer: boolean; own: unknown };
   jest.isolateModules(() => {
-    const rn = require('react-native');
-    Object.defineProperty(rn, 'Settings', { configurable: true, get: () => ({ get: () => answers.value }) });
-    if (native) rn.NativeModules.MihrabPlayer = { addListener: () => {}, removeListeners: () => {} };
-    else delete rn.NativeModules.MihrabPlayer;
-    const engine = require('../src/quran/audio/enginePlayer.ios');
-    got = {
-      player: engine.player,
-      joinsInPlayer: engine.joinsInPlayer,
-      library: require('react-native-track-player').default,
-      own: require('../src/quran/audio/mihrabPlayer').default,
-    };
+    const engine = jest.requireActual(`../src/quran/audio/${file}`);
+    got = { ...engine, own: jest.requireActual('../src/quran/audio/mihrabPlayer').default };
   });
-  return got!;
-}
+  return got;
+};
 
-describe('the player on Apple devices', () => {
-  it.each([false, 0, 'NO', '0'])('is the library with the setting %p', value => {
-    answers.value = value;
-    const e = load(true);
-    expect(e.player).toBe(e.library);
-    expect(e.joinsInPlayer).toBe(false);
-  });
+const web = { play: () => {} };
+jest.mock('mihrab-web-player', () => ({ __esModule: true, default: web, useProgress: () => {} }), { virtual: true });
 
-  it.each([undefined, null, true, 1, 'YES'])('is our own with the setting %p', value => {
-    answers.value = value;
-    const e = load(true);
-    expect(e.player).toBe(e.own);
-    expect(e.joinsInPlayer).toBe(true);
-  });
-
-  it('is the library in a build that has no other, whatever was asked', () => {
-    answers.value = true;
-    const e = load(false);
-    expect(e.player).toBe(e.library);
-    expect(e.joinsInPlayer).toBe(false);
-  });
+it.each(['enginePlayer.ios.ts', 'enginePlayer.android.ts'])('%s: our own, which keeps the joins itself', file => {
+  const e = load(file);
+  expect(e.player).toBe(e.own);
+  expect(e.joinsInPlayer).toBe(true);
 });
 
-it('Android always has its own, and the desktop’s stand-in never does', () => {
-  jest.isolateModules(() => {
-    expect(require('../src/quran/audio/enginePlayer.android').joinsInPlayer).toBe(true);
-    expect(require('../src/quran/audio/enginePlayer.ts').joinsInPlayer).toBe(false);
-  });
+it('the browser, Windows and Linux: the page’s own, with the joins from JavaScript', () => {
+  const e = load('enginePlayer.ts');
+  expect(e.player).toBe(web);
+  expect(e.joinsInPlayer).toBe(false);
 });

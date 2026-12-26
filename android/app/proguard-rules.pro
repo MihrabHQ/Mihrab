@@ -17,10 +17,6 @@
 # ── App native modules ────────────────────────────────────────────────────────
 -keep class com.prayer_times.** { *; }
 
-# ── notifee ───────────────────────────────────────────────────────────────────
--keep class io.invertase.notifee.** { *; }
--dontwarn io.invertase.notifee.**
-
 # ── react-native-share ────────────────────────────────────────────────────────
 -keep class cl.json.** { *; }
 -dontwarn cl.json.**

@@ -2,12 +2,9 @@
  * What a player says and is told, in the words the listen logic was written
  * in: states, events, repeat modes, the buttons, and a track.
  *
- * They were react-native-track-player's own, imported from it, and Android
- * carried the library for its words long after it had stopped playing
- * through it. They are written out here once, for both players and the
- * desktop's. `__tests__/playerTypes.test.ts` holds them to the library's
- * while iPhone and the Mac still play through that; its Swift takes the
- * buttons and the repeat modes by these very values.
+ * Written out here once, for the two native players and the desktop's; the
+ * words are those of react-native-track-player, which played until 2.48.
+ * `__tests__/playerTypes.test.ts` holds the native players to them.
  */
 export const State = {
   None: 'none',

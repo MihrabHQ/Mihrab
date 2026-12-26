@@ -14,9 +14,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
 /**
- * The notification channels, made as the library makes them: the same ids and
- * the same settings, so what the reader chose for one in Android's settings
- * stands whoever made it. Android 8 and later; there are none before.
+ * The notification channels, made as notifee made them before 2.48: the same
+ * ids and the same settings, so what the reader chose for one in Android's
+ * settings stands. Android 8 and later; there are none before.
  */
 @RequiresApi(26)
 class AlertChannels(private val context: Context) {

@@ -8,7 +8,7 @@
  * arrow walked to N+1 regardless. Both are exercised here against the
  * TrackPlayer mock.
  */
-import TrackPlayer from 'react-native-track-player';
+import TrackPlayer from '../src/quran/audio/engine';
 import {
   _resetShuffleForTests,
   isShuffling,

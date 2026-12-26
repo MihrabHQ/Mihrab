@@ -46,9 +46,8 @@ describe('GlassBlur', () => {
     expect(project.match(/GlassBlur\.m in Sources \*\/,/g)).toHaveLength(1);
   });
 
-  it('replaced the library, and the exclusion that existed for it', () => {
+  it('replaced the library', () => {
     const pkg = JSON.parse(read('package.json'));
     expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })).not.toContain('@react-native-community/blur');
-    expect(read('react-native.config.js')).not.toContain('blur');
   });
 });

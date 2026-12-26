@@ -39,7 +39,7 @@ import com.prayer_times.alerts.MihrabAlertsModule
  *
  * The muṣḥaf line (a view manager, `MushafLinePackage`), the location
  * module (`geolocation/GeolocationPackage`) and the alerts' engine
- * (`io.invertase.notifee.NotifeePackage`) keep packages of their own.
+ * keep packages of their own.
  *
  * A NEW MODULE is added in two places below — the `when` and the list —
  * and `__tests__/androidModulesOnDemand.test.ts` fails if they differ,

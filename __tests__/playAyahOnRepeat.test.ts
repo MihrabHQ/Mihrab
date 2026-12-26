@@ -3,7 +3,7 @@
  * player's own repeat mode — not by a timer, and not by the memorisation
  * drill's counted repeats.
  */
-import TrackPlayer, { RepeatMode } from 'react-native-track-player';
+import TrackPlayer, { RepeatMode } from '../src/quran/audio/engine';
 import {
   getPlaybackStatus,
   playAyahOnRepeat,

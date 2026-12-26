@@ -1,9 +1,9 @@
 /**
  * "Headphones out, playback pauses" — iOS side.
  *
- * Android gets this from track-player's `handleAudioBecomingNoisy`. iOS
+ * Android gets this from its player's `handleAudioBecomingNoisy`. iOS
  * has the same convention (Apple's AVAudioSession guide: pause when the
- * old output device becomes unavailable) but the library does not observe
+ * old output device becomes unavailable) but the player does not observe
  * `AVAudioSession.routeChangeNotification`, so `AudioRouteWatcher.swift`
  * does, and forwards the one reason that calls for a pause,
  * `.oldDeviceUnavailable`, as an `AudioRouteLost` event.

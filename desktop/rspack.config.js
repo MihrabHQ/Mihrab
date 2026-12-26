@@ -6,7 +6,7 @@
  * differs on the desktop lives in two places only:
  *
  *   web/shims/   stand-ins for native libraries that have no web build
- *                (notifee, track-player, blob-util, …), aliased by name
+ *                (notifee, blob-util, …), aliased by name
  *   web/native/  desktop implementations of the app's own NativeModules,
  *                installed onto react-native-web's NativeModules at boot
  *
@@ -95,7 +95,7 @@ module.exports = (env = {}, argv) => {
         react: path.join(APP_MODULES, 'react'),
         'react-dom': path.join(OWN_MODULES, 'react-dom'),
         // Native libraries with no web build.
-        'react-native-track-player$': shim('track-player.js'),
+        'mihrab-web-player$': shim('player.js'),
         'react-native-blob-util$': shim('blob-util.js'),
         'react-native-share$': shim('share.js'),
         'react-native-view-shot$': shim('view-shot.js'),

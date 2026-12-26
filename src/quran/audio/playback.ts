@@ -1,7 +1,7 @@
 /**
  * Playback orchestrator — QR-16/17/19 (docs/quran-reader-plan.md).
  *
- * Thin, typed layer over react-native-track-player:
+ * Thin, typed layer over the player (engine.ts):
  *
  *   • Builds per-ayah track queues (one EveryAyah MP3 per ayah, local
  *     file when downloaded, streaming URL otherwise).
@@ -201,8 +201,8 @@ function setStatus(next: Partial<PlaybackStatus>): void {
    *
    * On macOS — and a Mac Catalyst build is macOS here —
    * `MPNowPlayingInfoCenter.playbackState` is required before Control
-   * Center will show anything at all, and track-player's iOS half never
-   * sets it. This is the one funnel every state change passes through, so
+   * Center will show anything at all, and the player leaves it
+   * to this. This is the one funnel every state change passes through, so
    * publishing from here is the only way the system's answer cannot drift
    * from the app's. No-op on Android, where the media session carries the
    * state already. See src/native/NowPlayingState.ts.
@@ -1079,8 +1079,8 @@ function showBlocked(
  * Where a track begins: its `trimStart`, or 0.
  *
  * Passed to every skip, so a clip of a surah file starts at its ayah and
- * not at the top of the file with a seek after it (see MusicService.jumpTo
- * in the track-player patch; on iOS the track's own initial time).
+ * not at the top of the file with a seek after it (on Android
+ * and iOS the player starts it there itself).
  */
 function startOf(track: Track | null | undefined): number {
   const v = (track as { trimStart?: unknown } | null | undefined)?.trimStart;
@@ -1272,8 +1272,7 @@ export async function seekInRecitation(position: number): Promise<void> {
 }
 
 /**
- * Skip to a queue entry: a clip at its own start (MusicService.jumpTo in
- * the track-player patch; the clip's initial time on iOS), every other
+ * Skip to a queue entry: a clip at its own start, every other
  * track exactly as the player always skipped — no position passed, so the
  * proven path for a file per ayah is the one it runs.
  */

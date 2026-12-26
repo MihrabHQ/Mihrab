@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.RemoteInput
-import app.notifee.core.OwnEngine
 
 /**
  * The taps on an alert and on its buttons, there and back.
@@ -95,7 +94,7 @@ object AlertTaps {
     val android = notification.getBundle("android")
     if (button && android?.getBoolean("autoCancel") == true) {
       val app = context.applicationContext
-      Thread { (OwnAlerts.on ?: OwnAlerts(app)).takeDown(listOf(requireNotNull(notification.getString("id"))), android.getString("tag")) }.start()
+      Thread { OwnAlerts.of(app).takeDown(listOf(requireNotNull(notification.getString("id"))), android.getString("tag")) }.start()
     }
     if (action?.getString("launchActivity") != null) opened = Bundle(more).apply { putBundle(NOTIFICATION, notification) }
     AlertEvents.say(context, kind, notification, more)
@@ -108,9 +107,9 @@ object AlertTaps {
     }
   }
 
-  /** The tap the app was opened by, once; also one on an alert the library showed. */
+  /** The tap the app was opened by, once. */
   fun openedBy(activity: Activity?): Bundle? {
-    val tap = opened ?: OwnEngine.openedByLibrary() ?: activity?.intent?.getBundleExtra(NOTIFICATION)?.let { Bundle().apply { putBundle(NOTIFICATION, it) } }
+    val tap = opened ?: activity?.intent?.getBundleExtra(NOTIFICATION)?.let { Bundle().apply { putBundle(NOTIFICATION, it) } }
     opened = null
     return tap
   }

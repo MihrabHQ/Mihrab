@@ -4,7 +4,10 @@ import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -14,22 +17,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.text.HtmlCompat
-import app.notifee.core.MihrabGroup
-import app.notifee.core.OwnEngine
 import java.io.File
+import java.util.concurrent.Executors
 
 /**
- * MIHRAB'S OWN CODE FOR THE ALERTS: those that are waiting, the alarms they
- * wait on, and their showing, in place of the library's (a database, a job
- * queue and Google's futures, about 9,000 lines for what is done here).
- *
- * THE FIRST START WITH IT ([install]) moves every waiting alert over from the
- * library's store: only one of the two holds any. Until that is done whoever
- * asks for the alerts waits for it (OwnEngine.get), an alarm that has just
- * gone off among them. If it cannot be done the library has them still, and
- * the next start tries again. A debug build can go back and forth:
- *
- *     adb shell am broadcast -a com.prayer_times.OWN_ALERTS --ez on false -p com.prayer_times.debug
+ * The alerts: those that are waiting, the alarms they wait on, and their
+ * showing.
  *
  * What it answers is what the app asks (`__tests__/alertsCallsUsed.test.ts`):
  * one-time alerts at a moment, and the fields the app gives a notification. A
@@ -38,17 +31,19 @@ import java.io.File
  *
  * Beside this: the channels (AlertChannels), the taps and their way back to
  * JavaScript (AlertTaps, AlertEvents), the service a download runs in
- * (AlertService), and the module JavaScript asks (MihrabAlertsModule). Still
- * the library's: the names an installed app's alarms and notifications point
- * at (OwnEngine), and the group's summary (MihrabGroup, which is ours).
+ * (AlertService), the group's summary (MihrabGroup), and the module JavaScript
+ * asks (MihrabAlertsModule). Until 2.48 all this was notifee's: the alerts an
+ * updated app has waiting are taken over at its first start ([begin],
+ * LibraryAlerts), and their alarms come here by the name they were set with
+ * (app/notifee/core/NotificationAlarmReceiver.kt).
  */
-class OwnAlerts(private val context: Context, file: File = File(context.noBackupFilesDir, "alerts-waiting.jsonl")) : OwnEngine.Engine {
+class OwnAlerts(private val context: Context, file: File = File(context.noBackupFilesDir, "alerts-waiting.jsonl")) {
   private val store = WaitingAlerts(file)
   private val alarms = context.getSystemService(AlarmManager::class.java)
 
   // ── Waiting ────────────────────────────────────────────────────────────
 
-  override fun schedule(notification: Bundle, trigger: Bundle) {
+  fun schedule(notification: Bundle, trigger: Bundle) {
     val id = requireNotNull(notification.getString("id"))
     require((trigger.get("type") as? Number)?.toInt() == 0 && (trigger.get("repeatFrequency") as? Number)?.toInt() ?: -1 == -1) {
       "only an alert at one moment: $id"
@@ -61,16 +56,22 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
 
   @SuppressLint("MissingPermission")
   private fun setAlarm(id: String, alert: WaitingAlerts.Alert) {
-    val door = OwnEngine.alarm(id) ?: return
     @Suppress("DEPRECATION") val kind = (alert.trigger.getBundle("alarmManager")?.get("type") as? Number)?.toInt() ?: EXACT_WHILE_IDLE
-    // To the minute only where the reader allows it. The library set no alarm
-    // at all then; an alert some minutes late is better than none.
+    // To the minute only where the reader allows it: an alert some minutes late is better than none.
     val exact = kind >= EXACT && (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms())
-    if (exact) AlarmManagerCompat.setExactAndAllowWhileIdle(alarms, AlarmManager.RTC_WAKEUP, alert.at, door)
-    else AlarmManagerCompat.setAndAllowWhileIdle(alarms, AlarmManager.RTC_WAKEUP, alert.at, door)
+    if (exact) AlarmManagerCompat.setExactAndAllowWhileIdle(alarms, AlarmManager.RTC_WAKEUP, alert.at, alarm(id))
+    else AlarmManagerCompat.setAndAllowWhileIdle(alarms, AlarmManager.RTC_WAKEUP, alert.at, alarm(id))
   }
 
-  override fun ring(id: String) {
+  /** Its name and its flags are what the alarms of an updated app were set with: changed, those could not be taken away. */
+  private fun alarm(id: String): PendingIntent =
+    PendingIntent.getBroadcast(
+      context, id.hashCode(), Intent().setClassName(context, "app.notifee.core.NotificationAlarmReceiver").putExtra(ALARM_ID, id),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+    )
+
+  /** An alarm went off. */
+  fun ring(id: String) {
     val alert = store[id] ?: return Unit.also { Log.w(TAG, "an alarm with nothing behind it: $id") }
     try {
       show(alert.notification, alert.trigger)
@@ -80,7 +81,8 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     store.remove(listOf(id))
   }
 
-  override fun setAgain(restarted: Boolean) {
+  /** The phone was restarted; or not: alarms may be set to the minute (again). */
+  fun setAgain(restarted: Boolean) {
     val now = System.currentTimeMillis()
     for ((id, alert) in store.all()) {
       // Its time came while the phone was off: dropped, and not rung as it comes back on (#151).
@@ -89,15 +91,17 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     }
   }
 
-  override fun cancelWaiting(ids: List<String>?) {
+  /** Null: all of them. */
+  fun cancelWaiting(ids: List<String>?) {
     val gone = ids ?: store.all().keys.toList()
-    gone.forEach { id -> OwnEngine.alarm(id)?.let(alarms::cancel) }
+    gone.forEach { alarms.cancel(alarm(it)) }
     store.remove(gone)
   }
 
-  override fun waitingIds(): List<String> = store.all().keys.toList()
+  fun waitingIds(): List<String> = store.all().keys.toList()
 
-  override fun waiting(): List<Bundle> = store.all().values.map {
+  /** Each with `notification` and `trigger`. */
+  fun waiting(): List<Bundle> = store.all().values.map {
     Bundle().apply {
       putBundle("notification", it.notification)
       putBundle("trigger", it.trigger)
@@ -107,7 +111,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
   // ── Showing ────────────────────────────────────────────────────────────
 
   @SuppressLint("MissingPermission")
-  override fun show(notification: Bundle, trigger: Bundle?) {
+  fun show(notification: Bundle, trigger: Bundle?) {
     val a = requireNotNull(notification.getBundle("android"))
     val built = build(notification, trigger)
     val id = requireNotNull(notification.getString("id")).hashCode()
@@ -115,7 +119,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
       AlertService.start(context, built, notification)
     } else {
       NotificationManagerCompat.from(context).notify(a.getString("tag"), id, built)
-      if (joinsGroup(a)) OwnEngine.summarise(context, built)
+      if (joinsGroup(a)) MihrabGroup.summarise(context, built)
     }
     AlertEvents.say(context, AlertEvents.DELIVERED, notification)
   }
@@ -143,7 +147,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
     b.setColorized(a.getBoolean("colorized"))
     b.setChronometerCountDown(a.getString("chronometerDirection") == "down")
     b.setUsesChronometer(a.getBoolean("showChronometer"))
-    if (joinsGroup(a)) b.setGroup(OwnEngine.GROUP)
+    if (joinsGroup(a)) b.setGroup(MihrabGroup.KEY)
     b.setLocalOnly(a.getBoolean("localOnly"))
     // The channel has the sound; before Android 8 there is none, and it is the phone's.
     b.setDefaults(Notification.DEFAULT_ALL and Notification.DEFAULT_VIBRATE.inv())
@@ -191,7 +195,7 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
 
   // ── On show ────────────────────────────────────────────────────────────
 
-  /** Every notification of the app's that is up, with what it was made of where it was made here or by the library. */
+  /** Every notification of the app's that is up, with what it was made of where it was made here. */
   fun shown(): List<Bundle> = context.getSystemService(NotificationManager::class.java).activeNotifications.map { up ->
     val extras = up.notification.extras
     val made = extras.getBundle("notifee.notification") ?: Bundle().apply {
@@ -255,58 +259,50 @@ class OwnAlerts(private val context: Context, file: File = File(context.noBackup
   @Suppress("DEPRECATION") private fun Bundle.number(k: String): Number? = get(k) as? Number
   private fun Bundle.int(k: String): Int? = number(k)?.toInt()
 
-  // ── The switch ─────────────────────────────────────────────────────────
+  // ── The start ──────────────────────────────────────────────────────────
 
-  /** Every waiting alert goes over; the alarms are the same ones and are set anew by whoever has them. */
-  @Synchronized fun turn(on: Boolean) {
-    if (on == store.begun()) return use(on)
-    if (on) {
-      val held = OwnEngine.heldByTheLibrary().mapNotNull { row ->
-        val n = row.getBundle("notification") ?: return@mapNotNull null
-        val t = row.getBundle("trigger")?.takeIf { it.containsKey("timestamp") } ?: return@mapNotNull null
-        n.getString("id")?.let { it to WaitingAlerts.Alert(n, t) }
-      }
-      store.begin(held.toMap())
-      use(true)
-      OwnEngine.emptyTheLibrary(context)
+  /**
+   * As the process starts, before a receiver of it can run. The first time,
+   * the alerts that wait in the library's table become ours: written down
+   * here, their alarms set anew, and only then is the table deleted, so a
+   * start that is cut short is made again. A tenth of a second, once.
+   */
+  fun begin() {
+    val left = LibraryAlerts.left(context)
+    if (!store.begun()) {
+      store.begin(if (left) LibraryAlerts.read(context) else emptyMap())
+      if (left) Log.i(TAG, "${waitingIds().size} waiting alerts moved over")
       setAgain(restarted = false)
-    } else {
-      val held = store.all().values.toList()
-      use(false)
-      held.forEach { OwnEngine.giveToTheLibrary(it.notification, it.trigger) }
-      store.end()
     }
+    if (left) LibraryAlerts.forget(context)
   }
 
-  private fun use(on: Boolean) {
-    OwnAlerts.on = if (on) this else null
-    OwnEngine.use(OwnAlerts.on)
-  }
-
-  /** At the start of the process, before a receiver of it can run. */
-  fun install() {
-    if (store.begun()) return use(true)
-    val moved = OwnEngine.moving()
-    Thread({
+  /** A receiver's work, off the main thread and one after the other; Android keeps the process until it is done. */
+  fun after(receiver: BroadcastReceiver, what: OwnAlerts.() -> Unit) {
+    val held = receiver.goAsync()
+    queue.execute {
       try {
-        turn(true)
-        Log.i(TAG, "${waitingIds().size} waiting alerts moved over")
+        what()
       } catch (t: Throwable) {
-        Log.e(TAG, "not moved over; the library has them still", t)
-        // Written, but not all of them set: they are ours, and are set at the next start or by JavaScript.
-        use(store.begun())
+        Log.e(TAG, "an alarm's work failed", t)
       } finally {
-        moved.countDown()
+        held?.finish()
       }
-    }, "alerts-move").start()
+    }
   }
 
   companion object {
     private const val TAG = "MihrabAlerts"
 
-    /** The one that has the alerts, or null: the library has them. */
-    @Volatile var on: OwnAlerts? = null
-      private set
+    /** The alert an alarm is for, in its intent. */
+    const val ALARM_ID = "notificationId"
+    private val queue = Executors.newSingleThreadExecutor()
+
+    @SuppressLint("StaticFieldLeak") // the application's context
+    @Volatile private var made: OwnAlerts? = null
+
+    /** The one of this process: what waits is held in it. */
+    fun of(context: Context): OwnAlerts = made ?: synchronized(this) { made ?: OwnAlerts(context.applicationContext).also { made = it } }
 
     /** Notification.FLAG_LIFETIME_EXTENDED_BY_DIRECT_REPLY, which the SDK keeps to itself. */
     private const val HELD_BY_ITS_ANSWER = 0x00010000

@@ -502,10 +502,6 @@ dependencies {
     testImplementation 'androidx.test:core:1.6.1'
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    // The alerts' engine: notifee's core and bridge, built from source in
-    // our tree (android/alerts/build.gradle says why, and what must not be
-    // renamed). DownloadForegroundService extends its foreground service.
-    implementation project(':alerts')
     // Android Auto's rows (CarCatalogue.kt) are AndroidX's media compat
     // library's. No Google Play Services in it.
     implementation "androidx.media:media:1.6.0"
@@ -584,7 +580,7 @@ dependencies {
     // work-runtime itself, so the two versions ship the same classes
     // and the build stops on duplicates. The 2.8 ktx is the empty shell
     // that lines them up.
-    // Is the app in front (alerts/AlertEvents.kt)? The version is what :alerts asks for.
+    // Is the app in front (alerts/AlertEvents.kt)?
     implementation("androidx.lifecycle:lifecycle-process:2.3.1")
     implementation("androidx.work:work-runtime-ktx:2.8.1")
     // The encrypted preferences behind SecureStoreModule. The version

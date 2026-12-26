@@ -2,32 +2,18 @@ import Foundation
 import UserNotifications
 
 /**
- MIHRAB'S OWN MAKING OF AN ALERT, in place of the library's: what the
- notification says and does, and its moment. Beside it: the centre they wait
- in and the taps (OwnAlertsCenter.swift), and the module JavaScript asks
- (MihrabAlerts.swift). The waiting is iOS's, so nothing is moved over when
- this is switched on; it is read once, as the app starts.
-
- The library is in the build still, for what an alert it made carries, and
- stands down. A debug build can be run on it, to compare:
-
-     xcrun simctl spawn booted defaults write <bundle id> ownAlerts -bool NO
+ The making of an alert: what the notification says and does, and its
+ moment. Beside it: the centre they wait in and the taps
+ (OwnAlertsCenter.swift), and the module JavaScript asks (MihrabAlerts.swift).
 
  It knows the fields the app gives (`contract-tests/alerts/posted-ios.json`,
- which contract-tests/swift-alerts makes through both and compares), and says
- in the log when it is given another.
+ which contract-tests/swift-alerts makes and looks over), and says in the log
+ when it is given another. The two `__notifee_…` names stay: alerts made
+ before 2.48, by notifee, wait and are tapped under them.
  */
 @objc(MihrabOwnAlerts)
 final class OwnAlerts: NSObject {
-  @objc static let isOn: Bool = {
-    #if DEBUG
-    UserDefaults.standard.object(forKey: "ownAlerts") as? Bool ?? true
-    #else
-    true
-    #endif
-  }()
-
-  /// Fields of `ios` something is done with, here or as the alert is presented (the library's delegate).
+  /// Fields of `ios` something is done with, here or as the alert is presented (OwnAlertsCenter).
   static let known: Set<String> = ["sound", "categoryId", "foregroundPresentationOptions"]
   private(set) static var unknown = Set<String>()
 

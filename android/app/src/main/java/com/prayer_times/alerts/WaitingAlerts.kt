@@ -44,17 +44,12 @@ class WaitingAlerts(private val file: File) {
     if (gone.isNotEmpty()) append(gone.joinToString("\n") { JSONObject().put("gone", it).toString() }, gone.size)
   }
 
-  /** There is a file, empty or not: these are the alerts, and not the library's. */
+  /** There is a file, empty or not: what the library held has been taken over (OwnAlerts.begin). */
   @Synchronized fun begun(): Boolean = file.exists()
 
   @Synchronized fun begin(alerts: Map<String, Alert>) {
     held = LinkedHashMap(alerts)
     whole()
-  }
-
-  @Synchronized fun end() {
-    held = null
-    file.delete()
   }
 
   private fun read(): LinkedHashMap<String, Alert> {
@@ -98,7 +93,7 @@ class WaitingAlerts(private val file: File) {
   }
 }
 
-/** A Bundle as JSON and back: what React Native hands over, and what the library kept of it. */
+/** A Bundle as JSON and back. */
 object Bundles {
   fun json(b: Bundle): JSONObject = JSONObject().apply {
     @Suppress("DEPRECATION") for (k in b.keySet()) put(k, value(b.get(k)))

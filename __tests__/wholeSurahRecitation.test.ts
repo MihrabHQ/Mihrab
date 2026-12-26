@@ -7,7 +7,7 @@
  * from it, the download those recitations require, and the seam that stops
  * a clip from running on into the rest of its surah.
  */
-import TrackPlayer, { type Track } from 'react-native-track-player';
+import TrackPlayer, { type Track } from '../src/quran/audio/engine';
 import {
   _resetSurahTablesForTests,
   _setSurahTableForTests,
@@ -43,8 +43,6 @@ import {
   stopPlayback,
 } from '../src/quran/audio/playback';
 import { clipProgress } from '../src/quran/audio/useProgressWhileActive';
-import { readFileSync } from 'fs';
-import path from 'path';
 import { setQuranPrefs } from '../src/quran/quranState';
 import { ayahCount } from '../src/quran/ayahIndex';
 import { riwayahAyahOf } from '../src/quran/riwayahAudio';
@@ -724,19 +722,7 @@ describe('the reports and suggestions around it', () => {
   });
 });
 
-describe('the iOS player, natively', () => {
-  const patch = readFileSync(
-    path.join(__dirname, '..', 'patches', 'react-native-track-player+4.1.2.patch'),
-    'utf8',
-  );
-  it('starts only a clip at an offset; every other track loads as it always did', () => {
-    expect(patch).toMatch(/class ClipTrack: Track, InitialTiming/);
-    expect(patch).toMatch(/if dictionary\["clipEnd"\] != nil \{ return ClipTrack\(dictionary: dictionary\) \}/);
-    expect(patch).not.toMatch(/class Track: AudioItem, TimePitching, AssetOptionsProviding, InitialTiming/);
-  });
-});
-
-describe('the seam at the end of a clip (iOS, from JS)', () => {
+describe('the seam at the end of a clip (from JS)', () => {
   const clip = { id: '2:3:0', url: 'file:///docs/2.mp3', trimStart: 2030, clipEnd: 2040 };
   beforeEach(() => {
     jest.clearAllMocks();

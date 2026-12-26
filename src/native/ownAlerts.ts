@@ -1,7 +1,6 @@
 /**
  * Our own code for the notifications (OwnAlerts.kt, OwnAlerts.swift) under
- * the names the library's module has, so that NotifeeApiModule.ts and all
- * above it are the same whichever is on. Null where there is none: the desktop
+ * the names NotifeeApiModule.ts asks by. Null where there is none: the desktop
  * and the browser.
  */
 import { Platform } from 'react-native';
@@ -16,11 +15,10 @@ const WAITING = 2;
 type Library = Record<string, unknown>;
 let made: Library | null | undefined;
 
-/** Asked once: which of the two has the alerts does not change under a running app. */
 export function ownAlerts(): Library | null {
   if (made !== undefined) return made;
   const own = nativeModule(NativeMihrabAlerts, 'MihrabAlerts') as Spec | undefined;
-  return (made = own?.isOn?.() === true ? asTheLibrary(own) : null);
+  return (made = own ? asTheLibrary(own) : null);
 }
 
 function asTheLibrary(own: Spec): Library {

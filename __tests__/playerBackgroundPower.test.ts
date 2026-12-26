@@ -30,14 +30,14 @@ const walk = (dir: string): string[] =>
 
 describe('polling the player', () => {
   /**
-   * `useProgress` from react-native-track-player is a timeout loop that
+   * The player's `useProgress` is a timeout loop that
    * asks the bridge for the position every interval for as long as the
    * hook is mounted — it does not know whether the screen is on. The
    * only place it may be called is the wrapper that does know.
    */
   it('goes through the one hook that stops when nobody is looking', () => {
     const offenders = walk(path.join(REPO, 'src'))
-      .filter(f => !f.endsWith('useProgressWhileActive.ts'))
+      .filter(f => !f.endsWith('useProgressWhileActive.ts') && !f.endsWith('.d.ts'))
       .filter(f =>
         fs
           .readFileSync(f, 'utf-8')

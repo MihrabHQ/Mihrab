@@ -6,9 +6,6 @@ import UserNotifications
  The alerts in Apple's own notification centre, by our own code: asked for,
  listed, taken away, shown with the app open, and the taps on them. What an
  alert says is OwnAlerts.swift; what JavaScript asks is MihrabAlerts.swift.
-
- It is the centre's delegate only where our own code is on; the library then
- stands down (NotifeeCore.standsDown), so that one of them hears a tap.
  */
 final class OwnAlertsCenter: NSObject, UNUserNotificationCenterDelegate {
   static let shared = OwnAlertsCenter()
@@ -54,7 +51,7 @@ final class OwnAlertsCenter: NSObject, UNUserNotificationCenterDelegate {
     }
   }
 
-  /// The alert as it was asked for, by our own code or the library's.
+  /// The alert as it was asked for.
   private static func made(of request: UNNotificationRequest) -> [String: Any] {
     let info = request.content.userInfo
     var out: [String: Any] = ["notification": info["__notifee_notification"] ?? ["id": request.identifier, "title": request.content.title, "body": request.content.body]]

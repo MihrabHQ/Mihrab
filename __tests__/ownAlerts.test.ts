@@ -1,13 +1,11 @@
 /**
- * Our own code for the notifications under the library's names
- * (src/native/ownAlerts.ts): asked only where it is on, and then for
- * everything the library's module is asked.
+ * Our own code for the notifications under the names NotifeeApiModule.ts asks
+ * by (src/native/ownAlerts.ts): it has every one of them.
  */
 import fs from 'fs';
 import path from 'path';
 
 const mockOwn = {
-  isOn: jest.fn(() => true),
   cancelWaiting: jest.fn(async () => {}),
   cancelShown: jest.fn(async () => {}),
   createTriggerNotification: jest.fn(async () => {}),
@@ -23,11 +21,6 @@ const own = () => ownAlerts() as Calls;
 beforeEach(() => {
   _resetOwnAlertsForTests();
   jest.clearAllMocks();
-});
-
-it('is not there unless it is on', () => {
-  mockOwn.isOn.mockReturnValueOnce(false);
-  expect(ownAlerts()).toBeNull();
 });
 
 it('has every call the library’s module is asked', () => {

@@ -3,16 +3,17 @@ package com.prayer_times.alerts
 import android.app.AlarmManager
 import android.app.Application
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
+import android.os.Parcel
 import androidx.test.core.app.ApplicationProvider
-import app.notifee.core.Notifee
-import app.notifee.core.OwnEngine
+import app.notifee.core.NotificationAlarmReceiver
 import org.json.JSONArray
 import org.json.JSONObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -25,15 +26,12 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 /**
- * Our own code for the alerts beside the library's: the same notifications,
- * as the app makes them (contract-tests/alerts/posted.json), shown by each and
- * compared field by field; and what becomes of an alert that waits.
+ * The alerts as the app makes them (contract-tests/alerts/posted.json), shown,
+ * and held field by field to what notifee made of the same ones before it was
+ * taken out (library-android.json); and what becomes of an alert that waits.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [26, 34, 36], application = Application::class)
@@ -41,6 +39,7 @@ class OwnAlertsTest {
   private val ctx: Context = ApplicationProvider.getApplicationContext()
   private val file = File(ctx.noBackupFilesDir, "alerts-test.jsonl")
   private val own get() = OwnAlerts(ctx, file)
+  private val library = JSONObject(File("../../contract-tests/alerts/library-android.json").readText())
   private val shown get() = ctx.getSystemService(NotificationManager::class.java)
   private val alarms get() = shadowOf(ctx.getSystemService(AlarmManager::class.java)).scheduledAlarms
   private val samples: List<Pair<Bundle, Bundle?>> by lazy {
@@ -49,27 +48,9 @@ class OwnAlertsTest {
   }
 
   @Before fun fresh() {
-    // The provider does this as the app starts.
-    Class.forName("app.notifee.core.ContextHolder").declaredMethods.first { it.name == "setApplicationContext" }.apply { isAccessible = true }.invoke(null, ctx)
     file.delete()
     shown.cancelAll()
     shadowOf(ctx as Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
-  }
-
-  @After fun off() = OwnEngine.use(null)
-
-  private fun byLibrary(n: Bundle): Notification {
-    OwnEngine.use(null)
-    val done = CountDownLatch(1)
-    var wrong: Throwable? = null
-    Notifee.getInstance().displayNotification(n) { e, _ -> wrong = e; done.countDown() }
-    val t = System.currentTimeMillis()
-    while (done.count > 0 && System.currentTimeMillis() - t < 10_000) {
-      ShadowLooper.idleMainLooper()
-      done.await(20, TimeUnit.MILLISECONDS)
-    }
-    assertNull(wrong)
-    return posted(n)
   }
 
   private fun up(n: Bundle): Notification? = shadowOf(shown).getNotification(n.getBundle("android")!!.getString("tag"), n.getString("id").hashCode())
@@ -79,7 +60,7 @@ class OwnAlertsTest {
   private fun said(n: Notification): Map<String, Any?> = buildMap {
     put("channel", n.channelId); put("category", n.category); put("color", n.color); put("flags", n.flags); put("group", n.group)
     put("when", n.`when`); put("timeout", n.timeoutAfter); put("visibility", n.visibility); put("priority", n.priority)
-    put("defaults", n.defaults); put("icon", n.smallIcon?.resId); put("sound", n.sound); put("badge", n.badgeIconType); put("number", n.number)
+    put("defaults", n.defaults); put("icon", n.smallIcon?.resId?.let(ctx.resources::getResourceEntryName)); put("sound", n.sound); put("badge", n.badgeIconType); put("number", n.number)
     put("content", n.contentIntent != null); put("delete", n.deleteIntent != null)
     put("full screen", n.fullScreenIntent?.let { shadowOf(it).savedIntent.component?.className })
     put("actions", n.actions?.map { a -> listOf(a.title.toString(), keep(shadowOf(a.actionIntent).savedIntents.last().getBundleExtra("pressAction")),
@@ -95,20 +76,19 @@ class OwnAlertsTest {
   }
 
   @Test fun theSameNotifications() {
-    assertTrue("a real set", samples.size >= 12)
     val ours = own
+    val made = library.getJSONObject("shown")
     for ((n, _) in samples) {
-      val theirs = said(byLibrary(Bundle(n)))
-      shown.cancelAll()
-      OwnEngine.use(ours)
+      val theirs = made.getJSONObject(n.getString("id")!!)
       ours.show(Bundle(n), null)
-      val mine = said(posted(n))
-      // Without a moment of its own a notification says when it was built.
-      val same = if (n.getBundle("android")!!.containsKey("timestamp")) emptySet() else setOf("when")
-      val apart = (theirs.keys + mine.keys - same).filter { theirs[it] != mine[it] }.map { "$it: ${theirs[it]}, ours ${mine[it]}" }
+      val mine = said(posted(n)).filterValues { it != null && "$it" != "null" }.mapValues { (_, v) -> if ("$v" == keep(n)) "THE ALERT" else "$v" }
+      // Not kept: when one without a moment of its own was built, and what only some versions of Android say.
+      val apart = (theirs.keys().asSequence().toSet() + mine.keys - NOT_KEPT)
+        .filter { it != "when" || theirs.has(it) }.filter { theirs.opt(it) != mine[it] }.map { "$it: ${theirs.opt(it)}, ours ${mine[it]}" }
       assertEquals(n.getString("id"), emptyList<String>(), apart)
       shown.cancelAll()
     }
+    assertEquals("every one that was compared", made.length(), samples.size)
     assertEquals("fields nothing is done with", emptySet<String>(), ours.unknown)
   }
 
@@ -124,7 +104,6 @@ class OwnAlertsTest {
     o.schedule(n, t)
     assertEquals(listOf(n.getString("id")), own.waitingIds()) // read from the file, as a new process does
     assertEquals(now + 60_000, alarms.single().triggerAtMs)
-    OwnEngine.use(o)
     o.ring(n.getString("id")!!)
     assertNotNull(posted(n))
     assertEquals(emptyList<String>(), own.waitingIds())
@@ -180,27 +159,17 @@ class OwnAlertsTest {
     """{"id":"e","name":"No such file","importance":4,"sound":"not_there"}""",
   ).map { Bundles.of(JSONObject(it)) }
 
-  private fun wait(what: (done: (Any?) -> Unit) -> Unit): Any? {
-    val done = CountDownLatch(1)
-    var got: Any? = null
-    what { got = it; done.countDown() }
-    val t = System.currentTimeMillis()
-    while (done.count > 0 && System.currentTimeMillis() - t < 10_000) { ShadowLooper.idleMainLooper(); done.await(20, TimeUnit.MILLISECONDS) }
-    return got
-  }
+  private fun facts(c: NotificationChannel) = listOf(c.id, c.name, c.description, c.importance, c.sound, c.audioAttributes?.let { "${it.usage}, ${it.contentType}" }, c.vibrationPattern?.toList(), c.shouldVibrate(), c.shouldShowLights(), c.lightColor, c.canShowBadge(), c.canBypassDnd(), c.lockscreenVisibility).joinToString(" | ")
 
   @Test fun theSameChannels() {
     val ours = AlertChannels(ctx)
     for (c in channels) {
       val id = c.getString("id")!!
-      assertNull(wait { done -> Notifee.getInstance().createChannel(Bundle(c)) { e, _ -> done(e) } })
-      val theirs = shown.getNotificationChannel(id)
-      val read = wait { done -> Notifee.getInstance().getChannel(id) { _, b -> done(b) } } as Bundle
-      shown.deleteNotificationChannel(id)
+      val theirs = library.getJSONObject("channels").getJSONObject(id)
       ours.create(Bundle(c))
-      assertEquals(theirs, shown.getNotificationChannel(id))
-      val got = ours.get(id)!!
-      @Suppress("DEPRECATION") for (k in got.keySet()) assertEquals("$id $k", read.get(k), got.get(k))
+      assertEquals(theirs.getString("made"), facts(shown.getNotificationChannel(id)))
+      val got = Bundles.json(ours.get(id)!!)
+      for (k in got.keys()) assertEquals("$id $k", "${theirs.getJSONObject("read").opt(k)}", "${got.get(k)}")
       ours.delete(id)
       assertNull(shown.getNotificationChannel(id))
     }
@@ -264,11 +233,12 @@ class OwnAlertsTest {
 
   // ── On show ────────────────────────────────────────────────────────────
 
-  @Test fun whatIsUpIsListedAsTheLibraryListsItAndTakenDown() {
+  @Test fun whatIsUpIsListedAndTakenDown() {
     val n = samples.first { it.second != null }
     own.show(Bundle(n.first), n.second)
-    @Suppress("UNCHECKED_CAST") val theirs = wait { done -> Notifee.getInstance().getDisplayedNotifications { _, l -> done(l) } } as List<Bundle>
-    assertEquals(theirs.map(::keep).sorted(), own.shown().map(::keep).sorted())
+    val up = own.shown().single { it.getString("id") == n.first.getString("id") }
+    assertEquals(keep(n.first), keep(up.getBundle("notification")))
+    assertEquals(keep(n.second), keep(up.getBundle("trigger")))
     own.takeDown(listOf(n.first.getString("id")!!), null)
     assertNull(up(n.first))
   }
@@ -290,46 +260,59 @@ class OwnAlertsTest {
     assertTrue("${file.readLines().size} lines", file.readLines().size <= 240)
   }
 
-  private fun givenToTheLibrary(vararg ids: String) {
-    val done = CountDownLatch(ids.size)
-    ids.forEachIndexed { i, id -> alert(now + (i + 1) * 60_000, id).let { Notifee.getInstance().createTriggerNotification(it.first, it.second) { _, _ -> done.countDown() } } }
-    val t = System.currentTimeMillis()
-    while (done.count > 0 && System.currentTimeMillis() - t < 10_000) { ShadowLooper.idleMainLooper(); done.await(20, TimeUnit.MILLISECONDS) }
+  // ── An update from 2.47 or before ──────────────────────────────────────
+
+  private val table get() = ctx.getDatabasePath("notifee_core_database")
+
+  /** The table as notifee's Room made it, with what it kept: each a Bundle, as a Parcel writes it. */
+  private fun leftByTheLibrary(vararg rows: Triple<String, ByteArray?, ByteArray?>) {
+    table.parentFile!!.mkdirs()
+    SQLiteDatabase.openOrCreateDatabase(table, null).use { db ->
+      db.execSQL("CREATE TABLE `work_data` (`id` TEXT NOT NULL, `notification` BLOB, `trigger` BLOB, `with_alarm_manager` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))")
+      for ((id, n, t) in rows) db.execSQL("INSERT INTO work_data VALUES (?, ?, ?, 1)", arrayOf<Any?>(id, n, t))
+    }
   }
 
-  @Test fun everyWaitingAlertGoesOverAndBack() {
-    givenToTheLibrary("a1", "a2")
-    val o = own
-    o.turn(true)
-    assertEquals(setOf("a1", "a2"), own.waitingIds().toSet())
-    assertEquals("none left behind", emptyList<Bundle>(), OwnEngine.heldByTheLibrary())
-    assertEquals(2, alarms.size)
-    o.turn(false)
-    assertFalse(file.exists())
-    assertEquals(setOf("a1", "a2"), OwnEngine.heldByTheLibrary().map { it.getBundle("notification")!!.getString("id") }.toSet())
-    assertEquals(2, alarms.size)
-  }
+  private fun bytes(b: Bundle): ByteArray = Parcel.obtain().let { p -> p.writeBundle(b); p.marshall().also { p.recycle() } }
+  private fun row(at: Long, id: String) = alert(at, id).let { Triple(id, bytes(it.first), bytes(it.second)) }
 
-  /** The first start with our own code: what the library holds is ours before anyone is answered. */
-  @Test fun theFirstStartMovesThemOver() {
-    givenToTheLibrary("a1", "a2")
-    val first = OwnAlerts(ctx, file)
-    first.install()
-    OwnEngine.settle()
-    assertTrue(OwnAlerts.on === first)
-    assertEquals(setOf("a1", "a2"), first.waitingIds().toSet())
-    assertEquals(emptyList<Bundle>(), OwnEngine.heldByTheLibrary())
-    assertEquals(2, alarms.size)
+  @Test fun theFirstStartTakesOverWhatTheLibraryLeft() {
+    leftByTheLibrary(row(now + 60_000, "a1"), row(now + 120_000, "a2"), Triple("unreadable", null, null))
+    val first = own
+    first.begin()
+    assertEquals(listOf("a1", "a2"), own.waitingIds())
+    assertEquals(setOf(now + 60_000, now + 120_000), alarms.map { it.triggerAtMs }.toSet())
+    assertFalse("the table is gone", table.exists())
+    first.ring("a1")
+    assertNotNull(posted(alert(now + 60_000, "a1").first))
     // The next start finds them as they are.
-    val next = OwnAlerts(ctx, file)
-    next.install()
-    assertTrue(OwnAlerts.on === next)
-    assertEquals(setOf("a1", "a2"), next.waitingIds().toSet())
-    next.turn(false)
+    own.begin()
+    assertEquals(listOf("a2"), own.waitingIds())
+  }
+
+  @Test fun aTableThatCannotBeReadStopsNothing() {
+    table.parentFile!!.mkdirs()
+    table.writeText("not a database")
+    own.begin()
+    assertEquals(emptyList<String>(), own.waitingIds())
+    alert(now + 60_000, "a1").let { own.schedule(it.first, it.second) }
+    assertEquals(listOf("a1"), own.waitingIds())
+  }
+
+  /** An alarm set before the update comes to the same name, and is the one a new setting replaces and a cancelling takes away. */
+  @Test fun anAlarmSetBeforeTheUpdateIsOurs() {
+    val door = Intent(ctx, NotificationAlarmReceiver::class.java).putExtra("notificationId", "a1")
+    val before = android.app.PendingIntent.getBroadcast(ctx, "a1".hashCode(), door, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE)
+    ctx.getSystemService(AlarmManager::class.java).setExact(AlarmManager.RTC_WAKEUP, now + 30_000, before)
+    alert(now + 60_000, "a1").let { own.schedule(it.first, it.second) }
+    assertEquals(listOf(now + 60_000), alarms.map { it.triggerAtMs })
+    own.cancelWaiting(listOf("a1"))
+    assertEquals(0, alarms.size)
   }
 
   private companion object {
-    /** Made anew at each build, or the library's own bookkeeping. */
+    /** Made anew at each build, or said by some versions of Android only. */
     val PER_BUILD = setOf("android.appInfo")
+    val NOT_KEPT = setOf("extra android.shortCriticalText", "extra android.reduced.images")
   }
 }

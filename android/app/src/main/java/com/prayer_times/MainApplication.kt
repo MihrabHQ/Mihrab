@@ -18,8 +18,7 @@ import okhttp3.OkHttpClient
 
 /**
  * `Configuration.Provider`: WorkManager starts when first asked for, not
- * at process start. Notifee (its scheduled alerts) and Glance (its widget
- * updates) bring WorkManager, whose androidx.startup initializer ran in
+ * at process start. Glance (its widget updates) brings WorkManager, whose androidx.startup initializer ran in
  * every process of this app before `Application.onCreate` — a widget
  * refresh's, an alarm's, a launch's — some tens of milliseconds of
  * database and scheduler setup ahead of anything the person was waiting
@@ -41,8 +40,6 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
           add(MihrabPackage())
           add(MushafLinePackage())
           add(com.prayer_times.geolocation.GeolocationPackage())
-          // The alerts' engine, in our tree (android/alerts): not autolinked.
-          add(io.invertase.notifee.NotifeePackage())
         },
     )
   }
@@ -75,10 +72,14 @@ class MainApplication : Application(), ReactApplication, androidx.work.Configura
     CrashRecorder.install(this)
     // Before any receiver of this process can post a notification's event.
     AlertEventGate.install(this)
-    // Our own code for the waiting alerts; the first time, theirs are moved over (alerts/OwnAlerts.kt).
-    runCatching { com.prayer_times.alerts.OwnAlerts(this).install() }
+    // The waiting alerts; after an update from 2.47 or before, those it left are taken over (alerts/OwnAlerts.kt).
+    try {
+      com.prayer_times.alerts.OwnAlerts.of(this).begin()
+    } catch (t: Throwable) {
+      Log.e("MihrabAlerts", "not begun: the next start tries again", t)
+    }
     // A blank group summary left over nothing by 2.45.0–2.45.1 goes (#164).
-    runCatching { app.notifee.core.MihrabGroup.tidy(this) }
+    runCatching { com.prayer_times.alerts.MihrabGroup.tidy(this) }
     // The widgets follow the phone into and out of dark mode (WidgetNightWatch).
     WidgetNightWatch.install(this)
     // ── NO WEBVIEW IN THIS PROCESS ─────────────────────────────────────

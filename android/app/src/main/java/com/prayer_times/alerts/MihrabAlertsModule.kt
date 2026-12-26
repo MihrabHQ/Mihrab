@@ -18,7 +18,6 @@ import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
 import com.prayer_times.specs.NativeMihrabAlertsSpec
-import app.notifee.core.OwnEngine
 import java.util.concurrent.Executors
 
 /**
@@ -31,14 +30,8 @@ class MihrabAlertsModule(private val reactContext: ReactApplicationContext) : Na
   override fun getName(): String = NAME
 
   private val app = reactContext.applicationContext
-  private val own by lazy { OwnAlerts.on ?: OwnAlerts(app) }
+  private val own = OwnAlerts.of(app)
   private val shown = NotificationManagerCompat.from(app)
-
-  /** JavaScript asks once, and keeps to the answer: not before the alerts are moved over. */
-  override fun isOn(): Boolean {
-    OwnEngine.settle()
-    return OwnAlerts.on != null
-  }
 
   private fun <T> answer(promise: Promise, what: () -> T) = queue.execute {
     try {
@@ -115,7 +108,7 @@ class MihrabAlertsModule(private val reactContext: ReactApplicationContext) : Na
     promise.resolve(null)
   }
 
-  /** A page some phones do not have: nothing opens then, as with the library. */
+  /** A page some phones do not have: nothing opens then. */
   private fun open(page: Intent) {
     val from = reactContext.currentActivity ?: return
     from.runOnUiThread {

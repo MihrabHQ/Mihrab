@@ -67,9 +67,6 @@ target 'PrayerApp' do
   # but this one theirs; the prebuilt core has them inside.
   pod 'React-FabricImage', :path => "#{config[:reactNativePath]}/ReactCommon", :modular_headers => true if ENV['MIHRAB_CATALYST'] == '1'
 
-  # The alerts' engine (notifee, in our tree): ios/Alerts/MihrabAlerts.podspec.
-  pod 'MihrabAlerts', :path => './Alerts'
-
   # Recitation listening (docs/quran-recite-build.md §3.5): Microsoft's ONNX
   # Runtime, MIT, from its NuGet package — ios/MihrabOnnxRuntime.podspec says
   # why not the onnxruntime-objc pod. MIHRAB_NO_ORT=1 builds without it

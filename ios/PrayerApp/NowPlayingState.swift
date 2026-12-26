@@ -4,10 +4,9 @@ import MediaPlayer
 /**
  The one thing `MPNowPlayingInfoCenter` will not infer for us.
 
- The recitation player is react-native-track-player, whose iOS half is
- SwiftAudioEx, and SwiftAudioEx fills `MPNowPlayingInfoCenter.nowPlayingInfo`
- — title, artist, artwork, elapsed time — but never touches
- `playbackState`. On iOS that is survivable: the system reads the app's
+ The recitation player (MihrabPlayer.swift) fills
+ `MPNowPlayingInfoCenter.nowPlayingInfo` — title, artist, artwork, elapsed
+ time — and leaves `playbackState` to this. On iOS that is survivable: the system reads the app's
  audio session and infers whether it is playing.
 
  On macOS it is not. `playbackState` is REQUIRED there, and a Mac Catalyst
@@ -17,8 +16,7 @@ import MediaPlayer
  idea of "what is playing" on whatever had played before it.
 
  Hence this module: the smallest possible bridge for the one property the
- audio library does not set. Everything else about the lock screen and
- Control Center still belongs to track-player.
+ player does not set.
 
  Called from `playback.ts`'s `setStatus`, which is the single funnel every
  state change already passes through, so the system's idea of the

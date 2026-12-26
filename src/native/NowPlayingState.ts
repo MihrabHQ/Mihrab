@@ -3,13 +3,12 @@
  *
  * `MPNowPlayingInfoCenter.playbackState` is optional on iOS and REQUIRED on
  * macOS, and a Mac Catalyst build is a macOS app as far as that rule is
- * concerned. react-native-track-player fills in every other now-playing
- * field and never sets this one, so on the Mac the app published a
- * complete Control Center entry that macOS then ignored: no panel, no
- * media keys, no "what is playing".
+ * concerned. The player fills in every other now-playing field; without
+ * this one macOS ignores the whole entry: no panel, no media keys, no
+ * "what is playing".
  *
  * Android has no equivalent — its media session carries the state in the
- * PlaybackState itself, which track-player already publishes — so the
+ * PlaybackState itself, which the player already publishes — so the
  * native module is iOS-only and this is a no-op there, and in tests.
  */
 import NativeNowPlayingState from './specs/NativeNowPlayingState';

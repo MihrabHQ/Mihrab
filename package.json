@@ -20,7 +20,7 @@
     "start": "react-native start",
     "test": "jest",
     "typecheck": "node node_modules/typescript7/bin/tsc --noEmit && node node_modules/typescript7/bin/tsc --noEmit -p tsconfig.app.json && node node_modules/typescript7/bin/tsc -p scripts/release && node node_modules/typescript7/bin/tsc -p scripts && node node_modules/typescript7/bin/tsc --noEmit -p tools/api-health",
-    "test:android": "cd android && ./gradlew :alerts:testDebugUnitTest :app:testFdroidDebugUnitTest",
+    "test:android": "cd android && ./gradlew :app:testFdroidDebugUnitTest",
     "preflight": "npm run typecheck && node scripts/ci/desktop-types.mts && npm run lint:errors && node scripts/build-site.ts --check && node scripts/build-copy.ts --check && node scripts/sync-methods.ts --check && jest --ci --silent && node tools/compiler-differential.ts && sh scripts/fdroid-check.sh --if-android-changed",
     "fdroid-check": "sh scripts/fdroid-check.sh",
     "generate-icons": "node scripts/generate-app-icons.ts",
@@ -55,7 +55,6 @@
     "react-native-screens": "^4.28.0",
     "react-native-share": "^12.2.6",
     "react-native-svg": "15.16.2",
-    "react-native-track-player": "^4.1.2",
     "react-native-view-shot": "^6.0.1",
     "tweetnacl": "^1.0.3"
   },

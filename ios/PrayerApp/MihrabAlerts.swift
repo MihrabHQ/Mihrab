@@ -1,10 +1,7 @@
 import Foundation
 import React
 
-/**
- The alerts as JavaScript asks for them (src/native/specs/NativeMihrabAlerts.ts),
- answered by our own code. Asked only where that is on (`isOn`; OwnAlerts.swift).
- */
+/// The alerts as JavaScript asks for them (src/native/specs/NativeMihrabAlerts.ts).
 @objc(MihrabAlerts)
 final class MihrabAlerts: RCTEventEmitter {
   private var center: OwnAlertsCenter { .shared }
@@ -16,8 +13,6 @@ final class MihrabAlerts: RCTEventEmitter {
 
   override func startObserving() { center.listen { [weak self] name, body in self?.sendEvent(withName: name, body: body) } }
   override func stopObserving() { center.listen(nil) }
-
-  @objc func isOn() -> NSNumber { NSNumber(value: OwnAlerts.isOn) }
 
   private func answer(_ resolve: @escaping RCTPromiseResolveBlock, _ reject: @escaping RCTPromiseRejectBlock) -> (Error?) -> Void {
     { error in if let error { reject("alerts", error.localizedDescription, error) } else { resolve(nil) } }

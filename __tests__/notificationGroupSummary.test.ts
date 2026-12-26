@@ -15,8 +15,8 @@ import fs from 'fs';
 import path from 'path';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
-const group = read('android/alerts/src/main/java/app/notifee/core/MihrabGroup.java');
-const manager = read('android/alerts/src/main/java/app/notifee/core/NotificationManager.java');
+const group = read('android/app/src/main/java/com/prayer_times/alerts/MihrabGroup.java');
+const alerts = read('android/app/src/main/java/com/prayer_times/alerts/OwnAlerts.kt');
 
 describe('the group summary', () => {
   it('says what the newest notification says', () => {
@@ -49,9 +49,8 @@ describe('the group summary', () => {
   });
 
   it('is tidied after every clear the app makes', () => {
-    const byIds = manager.slice(manager.indexOf('static ListenableFuture<Void> cancelAllNotificationsWithIds('));
-    expect(byIds).toContain('cleared.add(MihrabGroup.key(tag, id.hashCode()));');
-    expect(byIds).toContain('MihrabGroup.tidy(getApplicationContext(), cleared)');
+    const takeDown = alerts.slice(alerts.indexOf('fun takeDown('), alerts.indexOf('private fun up('));
+    expect(takeDown).toContain('MihrabGroup.tidy(context, ids.');
     expect(read('android/app/src/main/java/com/prayer_times/PrayerAlarmActivity.kt')).toContain('MihrabGroup.tidy(applicationContext');
     // …and one left over by an earlier version goes when the app next starts.
     expect(read('android/app/src/main/java/com/prayer_times/MainApplication.kt')).toContain('MihrabGroup.tidy(this)');

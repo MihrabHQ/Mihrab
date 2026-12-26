@@ -127,7 +127,7 @@ describe('when the next days are written', () => {
 // the two sides mean the same and that it is asked at all.
 describe('Android: whether JavaScript is started for an event', () => {
   const gate = read('android/app/src/main/java/com/prayer_times/AlertEventGate.kt');
-  const subscriber = read('android/alerts/src/main/java/io/invertase/notifee/NotifeeEventSubscriber.java');
+  const events = read('android/app/src/main/java/com/prayer_times/alerts/AlertEvents.kt');
   const app = read('android/app/src/main/java/com/prayer_times/MainApplication.kt');
 
   it('reads the same key and the same two days as the JavaScript', () => {
@@ -141,17 +141,6 @@ describe('Android: whether JavaScript is started for an event', () => {
     expect(passive.match(/TYPE_\w+/g)!.sort()).toEqual(
       ['TYPE_DELIVERED', 'TYPE_DISMISSED', 'TYPE_FG_ALREADY_EXIST', 'TYPE_TRIGGER_NOTIFICATION_CREATED'].sort(),
     );
-    // The numbers are the engine's own.
-    const types = read('android/alerts/src/main/java/app/notifee/core/event/NotificationEvent.java');
-    for (const [name, value] of [
-      ['TYPE_DISMISSED', 0],
-      ['TYPE_DELIVERED', 3],
-      ['TYPE_TRIGGER_NOTIFICATION_CREATED', 7],
-      ['TYPE_FG_ALREADY_EXIST', 8],
-    ] as const) {
-      expect(types).toContain(`public static final int ${name} = ${value};`);
-      expect(gate).toContain(`private const val ${name} = ${value}`);
-    }
     expect(gate).toMatch(/if \(!isPassive\(eventType\)\) return true/);
   });
 
@@ -163,17 +152,13 @@ describe('Android: whether JavaScript is started for an event', () => {
   it('what it cannot read is answered yes', () => {
     expect(gate).toMatch(/val context = appContext \?: return true/);
     expect(gate).toContain('return "queues unreadable"');
-    const events = read('android/alerts/src/main/java/io/invertase/notifee/BackgroundEvents.java');
-    expect(events).toMatch(/if \(g == null\) return true;/);
-    expect(events).toMatch(/catch \(Throwable t\) \{\s+return true;/);
+    expect(gate).toMatch(/weigh\(eventType, notification\)\s+\} catch \(t: Throwable\) \{\s+true/);
   });
 
   it('is in place before any receiver can post an event, and asked only out of the foreground', () => {
     const onCreate = app.slice(app.indexOf('override fun onCreate()'));
     expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeGreaterThan(-1);
     expect(onCreate.indexOf('AlertEventGate.install(this)')).toBeLessThan(onCreate.indexOf('loadReactNative'));
-    expect(subscriber).toMatch(
-      /if \(!isAppInForeground\(\)\s+&& !BackgroundEvents\.wantsJavaScript\(notificationEvent\.getType\(\), notificationBundle\)\) \{\s+return;/,
-    );
+    expect(events).toContain('if (!front && !AlertEventGate.wantsJavaScript(type, notification)) return@onMain');
   });
 });

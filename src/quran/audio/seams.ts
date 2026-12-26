@@ -7,10 +7,9 @@
  * (surahRecitation.ts).
  *
  * Our own players do this themselves (Android's MihrabPlaybackService.kt; on
- * iPhone and the Mac MihrabPlayer.swift, where it is switched on): JS timers
- * stop when the app is in the background on Android, and a recitation is
- * listened to in a pocket. Everywhere else JS keeps running while audio
- * plays, and this module does the same job:
+ * iPhone and the Mac MihrabPlayer.swift): JS timers stop when a phone's app is
+ * in the background, and a recitation is listened to in a pocket. In the
+ * browser, on Windows and on Linux this module does the same job:
  *
  *   • when a track starts, skip its leading silence;
  *   • sleep until its last sound (plus a breath), then move to the next.

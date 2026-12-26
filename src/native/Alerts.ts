@@ -7,14 +7,11 @@
  * else in `src/` or `index.js` names the library underneath
  * (`__tests__/alertsThroughOneDoor.test.ts`).
  *
- * WHAT IS BEHIND IT. Notifee 9.1.8, in our tree and built from source:
- * its JavaScript in `src/native/notifee/`, its Android engine and bridge
- * in `android/alerts/`, its iOS ones in `ios/Alerts/`. The npm package is
- * gone. Notifee is no longer maintained (and Apache-2.0); the alerts are
- * the one part of the app that must not depend on code nobody looks
- * after, so it is ours to fix now. It was brought over unchanged — what
- * is posted, and when, is what it was — and `android/alerts/build.gradle`
- * says what must never be renamed in it.
+ * WHAT IS BEHIND IT. Our own native code: `android/…/alerts/OwnAlerts.kt`
+ * and `ios/PrayerApp/OwnAlerts.swift`. Between that and this file is the
+ * JavaScript of Notifee 9.1.8 (Apache-2.0, no longer maintained), in
+ * `src/native/notifee/`: the types, and the checking and filling in of what
+ * is asked. Its native half was the engine until 2.48.
  *
  * The API is notifee's: the default export is its module object, the
  * named exports its enums and types. A test mocks THIS file

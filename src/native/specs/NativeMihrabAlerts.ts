@@ -1,19 +1,14 @@
 /**
  * `MihrabAlerts` as JavaScript sees it — the contract the native module is
- * generated against (README.md in this folder): the notifications by our own
- * code, in place of the library's (src/native/notifee), where that is switched
- * on. What the app asks of the library and no more
- * (`__tests__/alertsCallsUsed.test.ts`); src/native/ownAlerts.ts stands
- * between the two. The method of the platform that has no such thing answers
+ * generated against (README.md in this folder): the notifications. What the
+ * app asks and no more (`__tests__/alertsCallsUsed.test.ts`);
+ * src/native/ownAlerts.ts stands between this and src/native/notifee. The method of the platform that has no such thing answers
  * with nothing.
  */
 import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
-  /** Our own code has the alerts; false in every release so far. */
-  isOn(): boolean;
-
   createTriggerNotification(notification: Object, trigger: Object): Promise<void>;
   displayNotification(notification: Object): Promise<void>;
   getTriggerNotificationIds(): Promise<Array<string>>;

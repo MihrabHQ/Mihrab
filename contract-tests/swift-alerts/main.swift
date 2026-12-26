@@ -1,5 +1,5 @@
-/// The app's own notifications (contract-tests/alerts/posted-ios.json) made by
-/// the library and by our own code, and compared.
+/// The app's own notifications (contract-tests/alerts/posted-ios.json), made and looked over: each word where it
+/// belongs, nothing set that was not asked for, and the moment the phone will ring at.
 ///
 ///     sh contract-tests/swift-alerts/run.sh
 import Foundation
@@ -13,20 +13,24 @@ func same(_ a: AnyHashable?, _ b: AnyHashable?, _ what: String) {
 for row in sample {
   let n = row["notification"] as! [String: Any], t = row["trigger"] as? [String: Any]
   let id = n["id"] as! String
-  let theirs = NotifeeCore.buildNotificationContent(n, withTrigger: t), ours = OwnAlerts.content(for: n, trigger: t)
-  same(theirs.title, ours.title, "\(id) title")
-  same(theirs.subtitle, ours.subtitle, "\(id) subtitle")
-  same(theirs.body, ours.body, "\(id) body")
-  same(theirs.badge, ours.badge, "\(id) badge")
-  same(theirs.categoryIdentifier, ours.categoryIdentifier, "\(id) category")
-  same(theirs.threadIdentifier, ours.threadIdentifier, "\(id) thread")
-  same(theirs.sound, ours.sound, "\(id) sound")
-  same(theirs.interruptionLevel.rawValue, ours.interruptionLevel.rawValue, "\(id) level")
-  same(theirs.userInfo as NSDictionary, ours.userInfo as NSDictionary, "\(id) what a tap hands back")
-  // Everything else a content holds, by its own word for being equal.
-  same(theirs, ours, "\(id) as a whole")
+  let ours = OwnAlerts.content(for: n, trigger: t), ios = n["ios"] as? [String: Any]
+  // What it should be, by hand, and equal as a whole: nothing else is set.
+  let meant = UNMutableNotificationContent()
+  if let title = n["title"] as? String { meant.title = title }
+  if let subtitle = n["subtitle"] as? String { meant.subtitle = subtitle }
+  if let body = n["body"] as? String { meant.body = body }
+  if let category = ios?["categoryId"] as? String { meant.categoryIdentifier = category }
+  if let sound = ios?["sound"] as? String { meant.sound = sound == "default" ? .default : UNNotificationSound(named: UNNotificationSoundName(sound)) }
+  var back = n["data"] as? [AnyHashable: Any] ?? [:]
+  back["__notifee_notification"] = n
+  back["__notifee_trigger"] = t
+  meant.userInfo = back
+  same(meant.userInfo as NSDictionary, ours.userInfo as NSDictionary, "\(id) what a tap hands back")
+  same(meant, ours, "\(id) as a whole")
   if let t {
-    same(NotifeeCoreUtil.trigger(from: t), OwnAlerts.moment(for: t), "\(id) moment")
+    let moment = OwnAlerts.moment(for: t) as? UNCalendarNotificationTrigger
+    same(((t["timestamp"] as! NSNumber).doubleValue / 1000).rounded(.towardZero), moment.flatMap { Calendar.current.date(from: $0.dateComponents)?.timeIntervalSince1970 }, "\(id) moment")
+    same(false, moment?.repeats, "\(id) once")
   }
 }
 // The buttons: read back and given again they are what they were, and a plain one never becomes a text field.
@@ -37,9 +41,7 @@ let buttons: [[String: Any]] = [
 ]
 let first = OwnAlertsCenter.category(["id": "adhan", "actions": buttons])!.actions
 let again = OwnAlertsCenter.category(OwnAlertsCenter.said(OwnAlertsCenter.category(["id": "adhan", "actions": buttons])!))!.actions
-let lib = NotifeeCoreUtil.notificationActions(fromDictionaryArray: buttons) as! [UNNotificationAction]
-let libAgain = NotifeeCoreUtil.notificationActions(fromDictionaryArray: NotifeeCoreUtil.notificationActions(toDictionaryArray: lib) as! [[String: Any]]) as! [UNNotificationAction]
-for (name, set) in [("ours", first), ("ours again", again), ("the library's", lib), ("the library's again", libAgain)] {
+for (name, set) in [("ours", first), ("ours again", again)] {
   for (i, a) in set.enumerated() {
     let field = a as? UNTextInputNotificationAction
     same(field != nil, buttons[i]["input"] != nil, "\(name) \(a.identifier) is a field")
@@ -51,5 +53,5 @@ for (name, set) in [("ours", first), ("ours again", again), ("the library's", li
 if sample.count < 30 { wrong += 1; print("✗ only \(sample.count) alerts") }
 if !OwnAlerts.unknown.isEmpty { wrong += 1; print("✗ fields nothing is done with: \(OwnAlerts.unknown.sorted())") }
 if OwnAlerts.moment(for: ["type": 1, "interval": 5]) != nil { wrong += 1; print("✗ a trigger it does not know") }
-print(wrong == 0 ? "alerts (Swift): \(sample.count) made the same by both" : "alerts (Swift): \(wrong) apart")
+print(wrong == 0 ? "alerts (Swift): \(sample.count) as they should be" : "alerts (Swift): \(wrong) apart")
 exit(wrong == 0 ? 0 : 1)

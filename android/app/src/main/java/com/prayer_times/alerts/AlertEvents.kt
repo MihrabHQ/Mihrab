@@ -20,9 +20,8 @@ import com.prayer_times.AlertEventGate
 
 /**
  * What happened to an alert, on its way to JavaScript: to the app in front,
- * or as a task of its own with the app closed, which starts it. The events
- * have the library's names and shape, so that JavaScript has one door for
- * both (src/native/notifee/NotifeeApiModule.ts).
+ * or as a task of its own with the app closed, which starts it. The names and
+ * the shape are those src/native/notifee/NotifeeApiModule.ts listens for.
  */
 object AlertEvents {
   private const val EVENT = "app.notifee.notification-event"

@@ -4,11 +4,10 @@
  *
  * The native side is ours: on Android ExoPlayer and a media session on
  * Google's Media3 (android/…/player/MihrabPlaybackService.kt); on iPhone, iPad
- * and the Mac AVQueuePlayer (ios/PrayerApp/MihrabPlayer.swift), where it is
- * switched on (`enginePlayer.ios.ts`). This file gives it
- * the calls and events of react-native-track-player, which `playback.ts`,
+ * and the Mac AVQueuePlayer (ios/PrayerApp/MihrabPlayer.swift). This file gives
+ * it the calls and events (playerTypes.ts) that `playback.ts`,
  * `seams.ts` and `PlaybackService.ts` speak, so none of them knows which
- * player it is talking to (`enginePlayer.android.ts`).
+ * player it is talking to.
  *
  * Kept exactly, because the listen logic rests on them:
  *

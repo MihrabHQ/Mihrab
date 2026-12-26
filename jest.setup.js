@@ -258,9 +258,11 @@ jest.mock('react-native-blob-util', () => {
   };
 });
 
-jest.mock('react-native-track-player', () => ({
+// The player itself (enginePlayer.ts and its two): the listen logic over it is the real one.
+jest.mock('./src/quran/audio/enginePlayer', () => ({
   __esModule: true,
-  default: {
+  joinsInPlayer: false,
+  player: {
     setupPlayer: jest.fn(async () => {}),
     updateOptions: jest.fn(async () => {}),
     registerPlaybackService: jest.fn(),
@@ -289,47 +291,7 @@ jest.mock('react-native-track-player', () => ({
     setRepeatMode: jest.fn(async () => {}),
     getRepeatMode: jest.fn(async () => 0),
   },
-  RepeatMode: { Off: 0, Track: 1, Queue: 2 },
   useProgress: jest.fn(() => ({ position: 0, duration: 0, buffered: 0 })),
-  usePlaybackState: jest.fn(() => ({ state: 'none' })),
-  State: {
-    None: 'none',
-    Stopped: 'stopped',
-    Paused: 'paused',
-    Playing: 'playing',
-    Loading: 'loading',
-    Buffering: 'buffering',
-    Ready: 'ready',
-  },
-  Event: {
-    PlaybackState: 'playback-state',
-    // #30: the event that says a track could not be loaded, which is how
-    // a gap in a download tells itself apart from a network problem.
-    PlaybackError: 'playback-error',
-    PlaybackActiveTrackChanged: 'playback-active-track-changed',
-    PlaybackQueueEnded: 'playback-queue-ended',
-    RemotePlay: 'remote-play',
-    RemotePause: 'remote-pause',
-    RemoteNext: 'remote-next',
-    RemotePrevious: 'remote-previous',
-    RemoteStop: 'remote-stop',
-    RemoteSeek: 'remote-seek',
-    RemoteDuck: 'remote-duck',
-  },
-  Capability: {
-    Play: 0,
-    Pause: 1,
-    Stop: 2,
-    SeekTo: 3,
-    SkipToNext: 4,
-    SkipToPrevious: 5,
-  },
-  AppKilledPlaybackBehavior: {
-    StopPlaybackAndRemoveNotification: 'stop-playback-and-remove-notification',
-    ContinuePlayback: 'continue-playback',
-  },
-  IOSCategory: { Playback: 'playback' },
-  IOSCategoryMode: { SpokenAudio: 'spokenAudio' },
 }));
 
 jest.mock('./src/native/Alerts', () => ({

@@ -6,7 +6,7 @@
  * worked with the screen off, and in the end did nothing at all. The gap is
  * silent tracks in the queue now (rest.ts): the player keeps playing.
  */
-import TrackPlayer, { type Track } from 'react-native-track-player';
+import TrackPlayer, { type Track } from '../src/quran/audio/engine';
 import {
   getPlaybackStatus,
   listenFrom,

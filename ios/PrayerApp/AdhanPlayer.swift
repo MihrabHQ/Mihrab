@@ -83,7 +83,7 @@ final class AdhanPlayer: NSObject {
     DispatchQueue.main.async {
       // Only an adhan that actually played gets to give the session back.
       // The app's one AVAudioSession is shared with the Quran recitation
-      // (react-native-track-player), and `stop()` is also called on
+      // (MihrabPlayer), and `stop()` is also called on
       // notification dismissals and screen changes where no adhan is
       // playing — deactivating then would cut a recitation off mid-ayah.
       guard let p = self.player else {

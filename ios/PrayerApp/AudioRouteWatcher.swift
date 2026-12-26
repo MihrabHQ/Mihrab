@@ -6,11 +6,11 @@ import React
  "Headphones out, playback pauses" — the iOS half of a rule the app already
  keeps on Android.
 
- Android: `handleAudioBecomingNoisy` in `setupPlayer` makes track-player
+ Android: `handleAudioBecomingNoisy` in `setupPlayer` makes the player
  listen for `ACTION_AUDIO_BECOMING_NOISY` and pause. iOS has the same
  convention — Apple's AVAudioSession guide: "if the user unplugs the
- headphones, you should pause playback" — but neither track-player nor
- SwiftAudioEx observes `AVAudioSession.routeChangeNotification`, so a
+ headphones, you should pause playback" — but AVQueuePlayer does not
+ observe `AVAudioSession.routeChangeNotification` for us, so a
  recitation playing through earbuds would have gone on playing through the
  speaker when they were pulled out.
 

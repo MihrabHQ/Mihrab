@@ -160,7 +160,7 @@ class PrayerAlarmActivity : Activity() {
     // Cancelling the notification is what stops the channel's sound.
     runCatching { NotificationManagerCompat.from(this).cancel(null, id.hashCode()) }
     // …and with it the group's summary, if that was the last one under it (#164).
-    runCatching { app.notifee.core.MihrabGroup.tidy(applicationContext, setOf(":${id.hashCode()}")) }
+    runCatching { com.prayer_times.alerts.MihrabGroup.tidy(applicationContext, setOf(":${id.hashCode()}")) }
   }
 
   private fun stop() {

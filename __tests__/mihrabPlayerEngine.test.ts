@@ -242,17 +242,11 @@ describe('the player as JavaScript holds it', () => {
 });
 
 describe('the engine', () => {
-  it('is the library where there is no player of ours (iOS, the Mac, and here)', () => {
+  it('is the platform’s, and nothing over it names another', () => {
     const engine = require('../src/quran/audio/engine');
-    const library = require('react-native-track-player');
-    expect(engine.default).toBe(library.default);
-    expect(engine.useProgress).toBe(library.useProgress);
-  });
-
-  it('is the only file that imports the library', () => {
-    for (const f of ['playback.ts', 'seams.ts', 'PlaybackService.ts', 'useProgressWhileActive.ts', 'mihrabPlayer.ts']) {
-      expect(read(`src/quran/audio/${f}`)).not.toMatch(/from 'react-native-track-player'/);
+    expect(engine.default).toBe(require('../src/quran/audio/enginePlayer').player);
+    for (const f of ['playback.ts', 'seams.ts', 'PlaybackService.ts', 'useProgressWhileActive.ts']) {
+      expect(read(`src/quran/audio/${f}`)).not.toMatch(/from '\.\/(enginePlayer|mihrabPlayer)'/);
     }
-    expect(read('index.js')).not.toContain("require('react-native-track-player')");
   });
 });
