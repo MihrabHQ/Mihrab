@@ -799,7 +799,9 @@ off it, recorded or stored; nothing is collected.
   carries Microsoft's telemetry (`__tests__/reciteNoTelemetry.test.ts`).
 - **iOS builds** (Xcode Cloud included) download ONNX Runtime from
   api.nuget.org during `pod install` (~140 MB, pinned by SHA-256:
-  `ios/MihrabOnnxRuntime.podspec`).
+  `ios/MihrabOnnxRuntime.podspec`). A release on the Mac then puts the engine
+  with only our model's operations in its place, built when the list of them
+  has changed (`tools/ort-reduced/build.sh --apple`, about eight minutes).
 - **The model** is a download of its own: `data-recite-v2` release assets
   (`model.int8.onnx`, `tokens.txt`, `recite-model.json`, `NOTICE`, from
   `release-maps/recite-v2/`; v1 was step 25,301), published before the release that offers it —

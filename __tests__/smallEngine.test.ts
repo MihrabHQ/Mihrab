@@ -25,6 +25,23 @@ it('the engine, its Java half and what Gradle looks for are one version', () => 
   expect(gradle).toContain(`'${v} ${ndk}\\n'`);
 });
 
+it('the iPhone’s and the Mac’s is the pod’s version, and a release builds with it', () => {
+  const v = /V=([\d.]+);/.exec(read('tools/ort-reduced/build.sh'))![1];
+  expect(read('ios/MihrabOnnxRuntime.podspec')).toContain(`s.version = '${v}'`);
+  for (const f of ['scripts/release/iosAppStore.ts', 'scripts/release/catalyst.ts']) {
+    const cut = read(f);
+    const built = cut.indexOf("tools/ort-reduced/build.sh'), ['--apple', '--if-older']");
+    expect(built).toBeGreaterThan(0);
+    expect(cut.indexOf("MIHRAB_SMALL_ENGINE: '1'")).toBeGreaterThan(built);
+  }
+});
+
+it('no Intel half is made: its operations are not the list’s, and the model would not load', () => {
+  const { build_osx_archs: archs } = JSON.parse(read('tools/ort-reduced/apple.json'));
+  expect(archs).toEqual({ iphoneos: ['arm64'], macabi: ['arm64'] });
+  expect(read('ios/Podfile')).toContain("[mac, '-replace', 'arm64', File.join(small, 'mac')");
+});
+
 it('a release cannot be cut without it', () => {
   for (const f of ['scripts/release/build.ts', 'scripts/play-release.ts']) expect(read(f)).toMatch(/tools\/ort-reduced\/build\.sh[`']\)?, \['--if-older'\]/);
 });

@@ -1,21 +1,23 @@
 #!/bin/bash
-# ONNX Runtime for Android with only the operations the recitation model uses
-# (ops.config): what the Play and GitHub apps carry (android/app/build.gradle,
-# `smallEngine`). About four minutes for each processor on ten cores.
+# ONNX Runtime with only the operations the recitation model uses (ops.config):
+# what the Play and GitHub apps carry (android/app/build.gradle, `smallEngine`),
+# and the App Store's and the Mac's (ios/Podfile, MIHRAB_SMALL_ENGINE). About
+# four minutes for each processor on ten cores.
 #
-#   tools/ort-reduced/build.sh             both processors, into the place Gradle reads
-#   tools/ort-reduced/build.sh --if-older  the same, and nothing when what is there is current
+#   tools/ort-reduced/build.sh             Android's two processors, into the place Gradle reads
+#   tools/ort-reduced/build.sh --apple     the iPhone's and the Apple-silicon Mac's, into the place the Podfile reads
+#   … --if-older                           the same, and nothing when what is there is current
 #   tools/ort-reduced/build.sh --config    write ops.config anew, after a new model
 #
 # MIHRAB_ORT_DIR: the work folder and the result's (~/.cache/mihrab-ort).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 W=${MIHRAB_ORT_DIR:-$HOME/.cache/mihrab-ort}; V=1.28.0; NDK=27.1.12297006
-# What the result was made from: Gradle works out the same and refuses another.
-MADE=$( (echo "$V $NDK"; cat "$HERE/ops.config") | shasum -a 256 | cut -c1-16)
-if [ "${1:-}" = --if-older ] && [ "$(cat "$W/out/made-from" 2>/dev/null)" = "$MADE" ]; then echo "small engine: $MADE is here"; exit 0; fi
-: "${ANDROID_HOME:?}"
-export JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}
+APPLE=; [ "${1:-}" = --apple ] && { APPLE=1; shift; }
+# What the result was made from: Gradle and the Podfile work out the same and refuse another.
+if [ "$APPLE" ]; then OUT="$W/out-apple"; MADE=$( (echo "$V"; cat "$HERE/apple.json" "$HERE/ops.config") | shasum -a 256 | cut -c1-16)
+else OUT="$W/out"; MADE=$( (echo "$V $NDK"; cat "$HERE/ops.config") | shasum -a 256 | cut -c1-16); fi
+if [ "${1:-}" = --if-older ] && [ "$(cat "$OUT/made-from" 2>/dev/null)" = "$MADE" ]; then echo "small engine: $MADE is here"; exit 0; fi
 mkdir -p "$W/models"; cd "$W"
 [ -d src ] || git clone -q --depth 1 -b "v$V" https://github.com/microsoft/onnxruntime src
 [ -d venv ] || uv venv -q --python 3.12 venv
@@ -40,6 +42,30 @@ E
   echo "written: $HERE/ops.config"; exit 0
 fi
 
+if [ "$APPLE" ]; then
+  # Microsoft's own script and settings, without CoreML and XNNPACK: the app
+  # computes on the processor (MihrabRecite.mm). A static library, as NuGet's
+  # is. No simulator: nobody downloads one, and it keeps NuGet's. No Intel
+  # Mac: there the runtime turns Conv into an operation of its own (nchwc)
+  # that the list, made on arm64, does not have, and the model did not load.
+  B="$W/apple"; rm -rf "$B" "$OUT.new"; mkdir -p "$B" "$OUT.new"
+  # The Mac half looks for libraries beside whatever is on PATH, and took the
+  # Android emulator's flatbuffers for its own.
+  export PATH="$W/venv/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+  for T in "iphoneos arm64" "macabi arm64"; do
+    # shellcheck disable=SC2086
+    python src/tools/ci_build/github/apple/build_apple_framework.py --build_dir "$B" --config MinSizeRel \
+      --include_ops_by_config "$HERE/ops.config" --only_build_single_sysroot_arch_framework $T "$HERE/apple.json" \
+      > "$W/apple.log" 2>&1 || { tail -40 "$W/apple.log"; echo "no engine for $T: $W/apple.log"; exit 1; }
+  done
+  lib() { echo "$B/intermediates/$1/MinSizeRel/MinSizeRel-$2/static_framework/onnxruntime.framework/onnxruntime"; }
+  cp "$(lib iphoneos_arm64 iphoneos)" "$OUT.new/iphone"; cp "$(lib macabi_arm64 macabi)" "$OUT.new/mac"
+  echo "$MADE" > "$OUT.new/made-from"
+  rm -rf "$OUT" "$B"; mv "$OUT.new" "$OUT"; ls -la "$OUT"; exit 0
+fi
+
+: "${ANDROID_HOME:?}"
+export JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 21)}
 STRIP=$(ls "$ANDROID_HOME/ndk/$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip)
 rm -rf "$W/out.new"
 for ABI in arm64-v8a armeabi-v7a; do
