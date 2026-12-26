@@ -42,7 +42,8 @@ import { countKeyOf, partsDone, tapCount } from '../duas/duaCount';
 import { TYPE, arabicTextStyle } from '../theme/typography';
 import { READING_BASE, READING_BASE_UNLEADED } from '../theme/readingText';
 import { useReadingText } from '../hooks/useReadingText';
-import { foreignText } from '../i18n/foreignText';
+import { foreignText, ownSideAlign } from '../i18n/foreignText';
+import { useLayoutRtl } from '../i18n/useLayoutRtl';
 import {
   TITLE_BAND_MAX_FONT_SCALE,
   tabularNumeralStyle,
@@ -168,6 +169,8 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
    * gains its own translations.
    */
   const latin = foreignText('en', i18n.language);
+  // The right edge, in Arabic and Urdu too: a fixed `right` is mirrored there.
+  const arabicAlign = ownSideAlign(true, useLayoutRtl());
   /**
    * WHICH CATEGORY, OR NONE — and none is where the screen opens.
    *
@@ -637,7 +640,7 @@ export function DuasScreen({ route, navigation, header }: DuasScreenProps = {}) 
                     </Text>
                   ) : null}
                   <Text
-                    style={[styles.arabic, { color: palette.text }]}
+                    style={[styles.arabic, { color: palette.text, textAlign: arabicAlign }]}
                     accessibilityLabel={arabicShown}
                   >
                     {arabicShown}
@@ -969,7 +972,6 @@ const styles = StyleSheet.create({
   arabic: {
     fontSize: TYPE.title2.fontSize,
     lineHeight: 44,
-    textAlign: 'right',
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
   },

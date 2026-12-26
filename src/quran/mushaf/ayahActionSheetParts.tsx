@@ -167,7 +167,6 @@ export const styles = StyleSheet.create({
   arabic: {
     fontSize: TYPE.title2.fontSize,
     lineHeight: 54,
-    textAlign: 'right',
     writingDirection: 'rtl',
     ...arabicTextStyle('quran'),
     ...NO_TEXT_SELECTION,
@@ -219,7 +218,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.xs,
   },
-  tafsirRtl: { textAlign: 'right', writingDirection: 'rtl' },
+  tafsirRtl: { writingDirection: 'rtl' },
   sizeStepper: { alignSelf: 'flex-end', marginTop: SPACING.sm },
   // The open section's block: its own ground and edge inside the sheet.
   panelCard: {

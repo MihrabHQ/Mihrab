@@ -99,6 +99,7 @@ import { useWordStudy } from '../wordStudy/useWordStudy';
 import { WordCard } from '../wordStudy/WordCard';
 import { WordsPanel } from '../wordStudy/WordsPanel';
 import { adjacentAyah, findPageForAyah } from '../pages';
+import { ownSideAlign } from '../../i18n/foreignText';
 import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 
 import { CloseIcon, ShareIcon, StarIcon } from '../../theme/icons';
@@ -209,6 +210,8 @@ export function AyahActionSheet({
   const edition = useActiveEdition();
   const state = useQuranState();
   const rtl = useLayoutRtl();
+  // For the ayah and an Arabic or Urdu tafsir: the right edge, whichever way the sheet runs.
+  const arabicAlign = { textAlign: ownSideAlign(true, rtl) };
   // The navigator the sheet's reader is in; none where the sheet is drawn
   // alone (a test), and then the card's root line is not a button.
   const navigation = useContext(NavigationContext);
@@ -983,12 +986,13 @@ export function AyahActionSheet({
               surah={surah}
               ayah={ayah}
               text={arabic}
-              style={styles.arabic}
+              style={[styles.arabic, arabicAlign]}
             />
           ) : arabic ? (
             <Text
               style={[
                 styles.arabic,
+                arabicAlign,
                 { color: palette.text },
                 // A muṣḥaf's own face, where the text needs it (IndoPak).
                 ownFont ? { fontFamily: ownFont } : null,
@@ -1231,7 +1235,7 @@ export function AyahActionSheet({
                       styles.tafsirText,
                       readingText.style(READING_BASE),
                       { color: palette.text },
-                      tafsirEdition.rtl && styles.tafsirRtl,
+                      tafsirEdition.rtl && [styles.tafsirRtl, arabicAlign],
                     ]}
                   >
                     {tafsirText}
@@ -1361,6 +1365,7 @@ export function AyahActionSheet({
                             styles.tafsirText,
                             readingText.style(READING_BASE),
                             styles.tafsirRtl,
+                            arabicAlign,
                             { color: palette.text },
                           ]}
                         >

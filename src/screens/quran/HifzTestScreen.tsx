@@ -17,6 +17,8 @@ import { ayahAtIndex } from '../../quran/ayahIndex';
 import { dayOf, demotePortions } from '../../quran/hifz';
 import { hifzSurahName } from '../../quran/hifzLabels';
 import { loadSurah } from '../../quran/quran';
+import { ownSideAlign } from '../../i18n/foreignText';
+import { useLayoutRtl } from '../../i18n/useLayoutRtl';
 import { updateHifz, useQuranHifz } from '../../quran/quranState';
 import { expectedWordsOfAyah } from '../../quran/recite/expected';
 import { appReciteSession } from '../../quran/recite/nativeEngine';
@@ -34,6 +36,7 @@ type Result = 'carried' | 'not';
 export function HifzTestScreen() {
   const { t, i18n } = useTranslation();
   const { palette } = useAppPalette();
+  const arabicAlign = ownSideAlign(true, useLayoutRtl());
   const insets = useSafeAreaInsets();
   const hifz = useQuranHifz();
   // Chosen once per visit: the same five places for the whole sitting.
@@ -146,7 +149,7 @@ export function HifzTestScreen() {
       const words = expectedWordsOfAyah(surah, ayah, text);
       const muted = new Set(words.filter(w => states.get(w.position) === 'muted').map(w => w.position));
       return (
-        <Text style={[styles.arabic, arabicTextStyle('quran'), { color: palette.text }]}>
+        <Text style={[styles.arabic, arabicTextStyle('quran'), { color: palette.text, textAlign: arabicAlign }]}>
           {text.split(' ').map((w, n) => (
             <Text key={n} style={muted.has(n + 1) ? { color: palette.muted } : undefined}>
               {w}
@@ -157,7 +160,7 @@ export function HifzTestScreen() {
       );
     }
     return (
-      <Text style={[styles.arabic, arabicTextStyle('quran'), { color: BLANK_INK }]} accessibilityLabel={t('recite.hiddenAyah', 'Hidden ayah')}>
+      <Text style={[styles.arabic, arabicTextStyle('quran'), { color: BLANK_INK, textAlign: arabicAlign }]} accessibilityLabel={t('recite.hiddenAyah', 'Hidden ayah')}>
         {text}
       </Text>
     );
@@ -248,7 +251,7 @@ const styles = StyleSheet.create({
   label: { fontSize: TYPE.callout.fontSize },
   note: { fontSize: TYPE.callout.fontSize, textAlign: 'center' },
   card: { padding: SPACING.lg, borderRadius: RADIUS.md },
-  arabic: { fontSize: 26, lineHeight: 48, textAlign: 'right', writingDirection: 'rtl' },
+  arabic: { fontSize: 26, lineHeight: 48, writingDirection: 'rtl' },
   bar: {
     position: 'absolute',
     start: 0,

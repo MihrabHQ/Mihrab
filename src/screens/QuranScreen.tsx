@@ -91,6 +91,7 @@ import { useConst } from '../hooks/useConst';
 import { useKeepLatest } from '../hooks/useLatest';
 import { useRenderClock } from '../hooks/useRenderClock';
 import { withArabicUi } from '../i18n/ArabicUiScope';
+import { ownSideAlign } from '../i18n/foreignText';
 import {
   type JuzRow,
   GAP_SHADE,
@@ -304,6 +305,7 @@ function QuranScreenPage() {
   };
 
   const { filteredSurahs, shownJuz, doors, plan, layoutRtl } = useQuranTabRows({ query, listRiwayah, quran, clock });
+  const arabicAlign = ownSideAlign(true, layoutRtl);
   const reduceMotion = useReduceMotion();
   const order = useMemo<Tab[]>(() => (layoutRtl ? [...TABS].reverse() : TABS), [layoutRtl]);
   const [pageW, setPageW] = useState(0);
@@ -520,7 +522,7 @@ function QuranScreenPage() {
           {/* Row 1: the ayah. Row 2: translation or tafsir. */}
           <Text
             numberOfLines={2}
-            style={[styles.votdArabic, { color: palette.text }]}>
+            style={[styles.votdArabic, { color: palette.text, textAlign: arabicAlign }]}>
             {votdArabic}
           </Text>
           {votdMode === 'tafsir' ? (
@@ -863,7 +865,7 @@ function QuranScreenPage() {
               </Text>
               <Text
                 numberOfLines={1}
-                style={[styles.resultArabic, { color: palette.text }]}>
+                style={[styles.resultArabic, { color: palette.text, textAlign: arabicAlign }]}>
                 {r.arabic}
               </Text>
               {r.translation ? (
