@@ -95,6 +95,7 @@ export type AppearanceSlice = Pick<
   | 'showPracticeOnHome'
   // The launch run, rendered by AppearanceCard too.
   | 'launchAnimation'
+  | 'showTilawahOnToday'
   // Minimal — one thing per screen; AppearanceCard's switch.
   | 'minimalUi'
   | 'minimalTabIcons'
@@ -382,6 +383,7 @@ export function PrayerSettingsProvider({
       savedAccentColors: settings.savedAccentColors,
       showPracticeOnHome: settings.showPracticeOnHome,
       launchAnimation: settings.launchAnimation,
+      showTilawahOnToday: settings.showTilawahOnToday,
       minimalUi: settings.minimalUi,
       minimalTabIcons: settings.minimalTabIcons,
     }),
@@ -402,6 +404,7 @@ export function PrayerSettingsProvider({
       settings.savedAccentColors,
       settings.showPracticeOnHome,
       settings.launchAnimation,
+      settings.showTilawahOnToday,
       settings.minimalUi,
       settings.minimalTabIcons,
     ],

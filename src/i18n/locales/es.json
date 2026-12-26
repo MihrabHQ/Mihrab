@@ -59,6 +59,9 @@
     "save": "Guardar"
   },
   "home": {
+    "tilawahOpen": "Tilawah en esta página",
+    "tilawahBack": "Volver a los horarios de oración",
+    "tilawahQueue": "Cola",
     "loadingPrayer": "Cargando tiempos de oración…",
     "nextPrayer": "Próxima oración",
     "nextIn": "en {{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "Fondo negro verdadero en modo oscuro para pantallas OLED.",
     "launchAnimation": "Animación de inicio",
     "launchAnimationHelp": "Al abrir la app, la cuenta atrás y la barra de progreso avanzan desde el comienzo de la hora de oración actual hasta ahora. Desactivada, la app se abre directamente en la hora actual, lo más rápido posible.",
+    "tilawahOnToday": "Tilawah en Hoy",
+    "tilawahOnTodayHelp": "Unos auriculares en la página Hoy que la giran hacia el reproductor de Tilawah: el recitador, los controles y lo que sigue. Púlsalos de nuevo, u otra pestaña, para ver los horarios de oración.",
     "dataSource": "fuente de datos",
     "provider": "Proveedor de tiempos de oración",
     "providerAutoLine": "Automático · {{label}}",

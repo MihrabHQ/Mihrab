@@ -246,3 +246,33 @@ export function paletteForTheme(
   if (theme === 'dark') return PALETTE_DARK;
   return PALETTE_LIGHT;
 }
+
+// ─── A reciter's artwork (screens/home/tilawah/ReciterArt.tsx) ─────────────
+
+/**
+ * The grounds a reciter's artwork is drawn on: the ground's top and foot, and
+ * the gilt or silver of its lines. All dark enough that white reads on every
+ * part of them, whatever the app's theme: the player's controls stand on it.
+ */
+export const RECITER_ART = [
+  { from: '#0F3D3A', to: '#061A1C', line: '#E3C584' },
+  { from: '#1B2F5B', to: '#0A1229', line: '#D9C08A' },
+  { from: '#4A1F33', to: '#1B0A14', line: '#E8BE96' },
+  { from: '#2D3A1E', to: '#10160A', line: '#DCCB8C' },
+  { from: '#3B2A55', to: '#140D22', line: '#D6C1E6' },
+  { from: '#5A3216', to: '#201006', line: '#F0CF9A' },
+  { from: '#17404F', to: '#07181F', line: '#BFD9DE' },
+  { from: '#3E1C1C', to: '#170909', line: '#E6B99A' },
+  { from: '#233044', to: '#0C1119', line: '#C9D3E0' },
+  { from: '#1F4430', to: '#0A1A12', line: '#D5DCA6' },
+] as const;
+
+/** Ink and control grounds over that artwork, the same in light and dark. */
+export const ON_ART = {
+  text: '#FFFFFF',
+  muted: 'rgba(255,255,255,0.74)',
+  track: 'rgba(255,255,255,0.26)',
+  chip: 'rgba(255,255,255,0.15)',
+  chipOn: 'rgba(255,255,255,0.94)',
+  chipOnInk: '#10161C',
+} as const;

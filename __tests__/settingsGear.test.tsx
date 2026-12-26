@@ -187,9 +187,9 @@ describe('the cog under Minimal, across the row from the heart', () => {
     const at = hero.indexOf('<View style={styles.heroTopHeart}>');
     expect(at).toBeGreaterThan(-1);
     const row = hero.slice(at, hero.indexOf('</View>\n        ) : null', at));
-    const help = row.indexOf('{topRow.renderHelp?.(inkRow, true)}');
+    const help = row.indexOf('{topRow?.renderHelp?.(inkRow, true)}');
     const gap = row.indexOf('<View style={styles.heroTopSpacer} />');
-    const cog = row.indexOf('{topRow.renderSettings?.(inkRow)}');
+    const cog = row.indexOf('{topRow?.renderSettings?.(inkRow)}');
     expect(help).toBeGreaterThan(-1);
     expect(gap).toBeGreaterThan(help);
     expect(cog).toBeGreaterThan(gap);

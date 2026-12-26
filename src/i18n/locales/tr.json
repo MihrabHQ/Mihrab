@@ -59,6 +59,9 @@
     "save": "Kaydet"
   },
   "home": {
+    "tilawahOpen": "Bu sayfada tilavet",
+    "tilawahBack": "Namaz vakitlerine dön",
+    "tilawahQueue": "Sıra",
     "loadingPrayer": "Namaz vakitleri yükleniyor…",
     "nextPrayer": "Sonraki dua",
     "nextIn": "{{time}} yılında",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "OLED ekranlar için karanlık modda gerçek siyah arka plan.",
     "launchAnimation": "Açılış animasyonu",
     "launchAnimationHelp": "Uygulama açıldığında geri sayım ve ilerleme çubuğu, mevcut namaz vaktinin başından şimdiye kadar akar. Kapalıyken uygulama olabildiğince hızlı şekilde doğrudan şimdiki zamanda açılır.",
+    "tilawahOnToday": "Bugün sayfasında tilavet",
+    "tilawahOnTodayHelp": "Bugün sayfasındaki kulaklık simgesi sayfayı tilavet oynatıcısına çevirir: okuyucu, düğmeler ve sırada ne olduğu. Namaz vakitleri için simgeye yeniden veya başka bir sekmeye dokunun.",
     "dataSource": "Veri kaynağı",
     "provider": "Namaz vakitleri sağlayıcısı",
     "providerAutoLine": "Otomatik · {{label}}",

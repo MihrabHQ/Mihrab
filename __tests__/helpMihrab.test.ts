@@ -116,7 +116,7 @@ describe('the page', () => {
     // On an odd night of the last ten the night's chip has that place and
     // the heart is a line above it (HeroNightChip); otherwise it is here.
     expect(row.indexOf('renderHelp?.(ink)')).toBeGreaterThan(row.indexOf('<View style={styles.heroEyebrowRow}>'));
-    expect(card).toMatch(/<HeroEyebrow\s+label=\{eyebrowLabel\}[\s\S]*?ink=\{inkTop\}\s+renderHelp=\{topRow\?\.renderHelp\}\s+night=\{night\}\s*\/>/);
+    expect(card).toMatch(/<HeroEyebrow\s+label=\{eyebrowLabel\}[\s\S]*?ink=\{inkTop\}\s+renderHelp=\{topRow\?\.renderHelp\}\s+heartBeside=\{[^}]*\}\s+night=\{night\}\s*\/>/);
     expect(card).toMatch(/t\('home\.nextPrayerIn', \{/);
     expect(sourceOf('src/screens/HomeScreen.tsx')).toMatch(/navigate\('SettingsHelpMihrab'\)/);
   });

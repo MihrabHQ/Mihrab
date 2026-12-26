@@ -59,6 +59,9 @@
     "save": "Simpan"
   },
   "home": {
+    "tilawahOpen": "Tilawah di halaman ini",
+    "tilawahBack": "Kembali ke waktu salat",
+    "tilawahQueue": "Antrean",
     "loadingPrayer": "Memuat waktu sholat…",
     "nextPrayer": "Doa selanjutnya",
     "nextIn": "di {{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "Latar belakang hitam sesungguhnya dalam mode gelap untuk tampilan OLED.",
     "launchAnimation": "Animasi saat membuka",
     "launchAnimationHelp": "Saat aplikasi dibuka, hitung mundur dan bilah kemajuan berjalan dari awal waktu salat saat ini hingga sekarang. Jika dimatikan, aplikasi langsung terbuka pada waktu saat ini, secepat mungkin.",
+    "tilawahOnToday": "Tilawah di Hari Ini",
+    "tilawahOnTodayHelp": "Ikon headphone di halaman Hari Ini yang mengubahnya menjadi pemutar Tilawah: qari, tombol kendali, dan yang diputar berikutnya. Ketuk lagi, atau buka tab lain, untuk waktu salat.",
     "dataSource": "Sumber data",
     "provider": "Penyedia waktu sholat",
     "providerAutoLine": "Otomatis · {{label}}",

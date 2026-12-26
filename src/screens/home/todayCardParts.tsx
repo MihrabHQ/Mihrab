@@ -1,6 +1,7 @@
 /**
  * What TodayCard is given, and the small drawings of its day bar.
  */
+import type { ToggleSpot } from './tilawah/TilawahToggle';
 import { type ReactNode } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -122,6 +123,8 @@ export type TodayCardProps = {
    * props); absent, there is no chip.
    */
   onHelpMihrab?: () => void;
+  /** Turns Today to its Tilawah side, from the headphones on the hero, whose place it is told. Absent (the setting), there are none. */
+  onTilawah?: (spot: ToggleSpot | null) => void;
   /**
    * Opens Settings, from the cog at the trailing end of the phone hero's
    * top row. The dashboard and the Mac carry it in their header instead.

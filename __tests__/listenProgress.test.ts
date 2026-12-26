@@ -72,7 +72,7 @@ describe('the listening place', () => {
 describe('the two places stay apart', () => {
   it('Tilawah starts from the listen, not the reading marker', () => {
     for (const f of [
-      'src/screens/quran/TilawahScreen.tsx',
+      'src/screens/quran/useTilawahPlayer.ts',
       'src/screens/quran/TilawahRow.tsx',
     ]) {
       const src = read(f);

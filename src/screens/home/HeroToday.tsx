@@ -56,6 +56,9 @@ import { useVerticalBar } from '../../native/VerticalBar';
 import { SPACING } from '../../theme/tokens';
 import { HERO_COUNTDOWN_SIZE, HERO_SCENE_MIN, HERO_SECONDS_SIZE, type HomeTier } from './homeBudget';
 
+/** The band's height from which an odd night's raised heart has room under the headphones, dp. */
+const HEART_CLEAR = 124;
+
 import { RAIL_LINE, RAIL_TICK, RAIL_TICK_TARGET, styles } from './todayCardStyles';
 import { solidColor } from '../../theme/appPalette';
 import { useConst } from '../../hooks/useConst';
@@ -140,6 +143,7 @@ export const HeroToday = memo(function HeroToday({
   tier = 'comfortable',
   bleed,
   topRow,
+  renderTilawah,
   ownsStatusBar = false,
   statusBarInset = 0,
   fill = false,
@@ -266,6 +270,8 @@ export const HeroToday = memo(function HeroToday({
     /** The way into Settings, on every face: at the row's right-hand end, after the Qibla chip (SettingsChip). */
     renderSettings?: (ink: SkyInkColors) => ReactNode;
   };
+  /** The way to Today's Tilawah side: between the cog and the heart; beside the cog on Minimal. */
+  renderTilawah?: (ink: SkyInkColors) => ReactNode;
   /** The status bar's glyphs follow the sky while this hero is on screen. */
   ownsStatusBar?: boolean;
   /** The status bar's height, which the sky's bodies keep out of. */
@@ -641,6 +647,11 @@ export const HeroToday = memo(function HeroToday({
   // key; measured afresh, and kept again, below.
   const kept = fill && layoutKey ? rememberedTodayLayout(layoutKey) : null;
   const [heroH, setHeroH] = useState(kept?.heroH ?? 0);
+  // The headphones stand in the middle of the band, between the cog over it and
+  // the heart under it. A low band has not the height for an odd night's raised
+  // heart under them, and puts it beside them.
+  const [sceneH, setSceneH] = useState(HEART_CLEAR);
+  const onSceneLayout = useCallback((e: LayoutChangeEvent) => setSceneH(Math.round(e.nativeEvent.layout.height)), []);
   const [topRowH, setTopRowH] = useState(kept?.topRowH ?? 0);
   const [block, setBlock] = useState<{ y: number; h: number } | null>(kept?.block ?? null);
   useEffect(() => {
@@ -912,6 +923,12 @@ export const HeroToday = memo(function HeroToday({
   }
 
   const Fore = (minimal ? Animated.View : Unwrapped) as typeof Animated.View;
+  const sceneTilawah =
+    renderTilawah && !minimal ? (
+      <View style={styles.heroTilawah} pointerEvents="box-none">
+        {renderTilawah(inkBand)}
+      </View>
+    ) : null;
   return (
     <View
       style={[styles.hero, expanded && styles.heroExpanded, fill && styles.heroFill]}
@@ -967,11 +984,12 @@ export const HeroToday = memo(function HeroToday({
         // The heart on the left and the cog on the right in every
         // language (the row is laid out left to right): Settings is in
         // the corner it has on the full page.
-        topRow?.renderHelp || topRow?.renderSettings ? (
+        topRow?.renderHelp || topRow?.renderSettings || renderTilawah ? (
           <View style={styles.heroTopRow} onLayout={banded ? onTopRowLayout : undefined}>
-            <View style={styles.heroTopHeart}>{topRow.renderHelp?.(inkRow, true)}</View>
+            <View style={styles.heroTopHeart}>{topRow?.renderHelp?.(inkRow, true)}</View>
             <View style={styles.heroTopSpacer} />
-            <View style={styles.heroTopCog}>{topRow.renderSettings?.(inkRow)}</View>
+            {renderTilawah?.(inkRow)}
+            <View style={styles.heroTopCog}>{topRow?.renderSettings?.(inkRow)}</View>
           </View>
         ) : null
       ) : topRow && fill && vbar ? null : topRow ? (
@@ -983,23 +1001,20 @@ export const HeroToday = memo(function HeroToday({
       {/* The dashboard's card does not grow, so its band is a fixed
           height — the room a desktop has to spare — rather than a share. */}
       {fill ? (
-        track ? (
-          // Under the Track the band is a tap target that explains the chart.
-          <TrackExplainer
-            kind={track.kind}
-            prayer={targetLabel}
-            onPress={explain.toggle}
-            style={[styles.heroScene, minimal && (railHidden ? styles.heroSceneAboveTrack : styles.heroSceneAbove), { minHeight: HERO_SCENE_MIN[tier] }]}
-          />
-        ) : (
-          <View style={[styles.heroScene, minimal && styles.heroSceneAbove, { minHeight: HERO_SCENE_MIN[tier] }]} />
-        )
+        <View style={[styles.heroScene, minimal && (track && railHidden ? styles.heroSceneAboveTrack : styles.heroSceneAbove), { minHeight: HERO_SCENE_MIN[tier] }]} onLayout={onSceneLayout}>
+          {/* Under the Track the band is a tap target that explains the chart. */}
+          {track ? (
+            <TrackExplainer kind={track.kind} prayer={targetLabel} onPress={explain.toggle} style={styles.heroSceneFill} />
+          ) : null}
+          {sceneTilawah}
+        </View>
       ) : expanded || band ? (
-        track ? (
-          <TrackExplainer kind={track.kind} prayer={targetLabel} onPress={explain.toggle} style={{ height: HERO_SCENE_EXPANDED }} />
-        ) : (
-          <View style={{ height: HERO_SCENE_EXPANDED }} />
-        )
+        <View style={{ height: HERO_SCENE_EXPANDED }} onLayout={onSceneLayout}>
+          {track ? (
+            <TrackExplainer kind={track.kind} prayer={targetLabel} onPress={explain.toggle} style={styles.heroSceneFill} />
+          ) : null}
+          {sceneTilawah}
+        </View>
       ) : null}
       <View onLayout={banded ? onBlockLayout : undefined}>
       {/* "Fajr in" leading, and on the trailing end of the same line —
@@ -1014,6 +1029,7 @@ export const HeroToday = memo(function HeroToday({
             onClear={onExpire}
             ink={inkTop}
             renderHelp={topRow?.renderHelp}
+            heartBeside={sceneTilawah != null && sceneH < HEART_CLEAR}
             night={night}
           />
         </UnderBarFade>

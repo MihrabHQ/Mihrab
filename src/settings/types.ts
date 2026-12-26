@@ -195,6 +195,8 @@ export type PrayerAppSettings = {
    * Help Mihrab. On by default; turned off from that same page.
    */
   showHelpMihrabOnHome: boolean;
+  /** The headphones on Today, which turn it to the Tilawah player (home/tilawah). */
+  showTilawahOnToday: boolean;
   calculationMethod: number | 'auto';
   /**
    * The ʿaṣr shadow: 1 for the Ḥanafī 2:1, 0 for the 1:1 the rest take.
@@ -1028,6 +1030,7 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   dataStatsExpanded: false,
   showPracticeOnHome: false,
   showHelpMihrabOnHome: true,
+  showTilawahOnToday: true,
   calculationMethod: 'auto',
   school: 0,
   madhab: null,

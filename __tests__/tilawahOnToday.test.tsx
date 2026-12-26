@@ -1,0 +1,161 @@
+/**
+ * Today's Tilawah side: the headphones on the hero, what turns the page over
+ * and what turns it back.
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { StyleSheet, Text, View } from 'react-native';
+import { act, create, type ReactTestRenderer } from '../jest/tree';
+
+type StateEvent = { data: { state: { index: number; routes: { name: string }[] } } };
+const mockListeners: Record<string, ((e?: StateEvent) => void)[]> = {};
+let mockFocused = true;
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({
+    isFocused: () => mockFocused,
+    addListener: (type: string, fn: (e?: StateEvent) => void) => {
+      (mockListeners[type] ??= []).push(fn);
+      return () => {
+        mockListeners[type] = mockListeners[type].filter(l => l !== fn);
+      };
+    },
+  }),
+}));
+jest.mock('../src/hooks/useIsActive', () => ({ useIsActive: () => mockFocused }));
+jest.mock('../src/hooks/useReduceMotion', () => ({ useReduceMotion: () => true }));
+jest.mock('../src/screens/home/tilawah/TodayTilawah', () => ({ TodayTilawah: () => null }));
+
+import { HeroEyebrow } from '../src/screens/home/heroTodayParts';
+import { TodayFlip } from '../src/screens/home/tilawah/TodayFlip';
+import { TodayTilawah } from '../src/screens/home/tilawah/TodayTilawah';
+import { artOf } from '../src/screens/home/tilawah/ReciterArt';
+import { setTilawahView } from '../src/screens/home/tilawah/tilawahView';
+import { RECITERS } from '../src/quran/audio/reciters';
+import { styles } from '../src/screens/home/todayCardStyles';
+import { DEFAULT_SETTINGS } from '../src/settings/types';
+
+const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8');
+const tabs = (index: number): StateEvent => ({
+  data: { state: { index, routes: [{ name: 'TodayTab' }, { name: 'QuranTab' }] } },
+});
+
+async function flip(enabled = true) {
+  let tree!: ReactTestRenderer;
+  await act(async () => {
+    tree = create(
+      <TodayFlip enabled={enabled} width={390} bottom={80} spot={{ x: 330, y: 240 }}>
+        <Text>times</Text>
+      </TodayFlip>,
+    );
+  });
+  return tree;
+}
+const turned = (tree: ReactTestRenderer) => tree.root.findAllByType(TodayTilawah).length === 1;
+
+describe('turning the page', () => {
+  beforeEach(() => {
+    mockFocused = true;
+  });
+  afterEach(async () => {
+    await act(async () => setTilawahView(false));
+  });
+
+  it('opens on the prayer times, turns over, and keeps them mounted under it', async () => {
+    const tree = await flip();
+    expect(turned(tree)).toBe(false);
+    await act(async () => setTilawahView(true));
+    expect(turned(tree)).toBe(true);
+    expect(tree.root.findAllByType(Text)).toHaveLength(1);
+    await act(async () => setTilawahView(false));
+    expect(turned(tree)).toBe(false);
+    await act(async () => tree.unmount());
+  });
+
+  it('turns back when another tab is opened, not when a page is opened over it', async () => {
+    const tree = await flip();
+    await act(async () => setTilawahView(true));
+    await act(async () => mockListeners.state.forEach(l => l(tabs(0))));
+    expect(turned(tree)).toBe(true);
+    await act(async () => mockListeners.state.forEach(l => l(tabs(1))));
+    expect(turned(tree)).toBe(false);
+    await act(async () => tree.unmount());
+  });
+
+  it("turns back on Today's own tab", async () => {
+    const tree = await flip();
+    await act(async () => setTilawahView(true));
+    await act(async () => mockListeners.tabPress.forEach(l => l()));
+    expect(turned(tree)).toBe(false);
+    await act(async () => tree.unmount());
+  });
+
+  it('has one side while the setting is off', async () => {
+    const tree = await flip(false);
+    await act(async () => setTilawahView(true));
+    expect(turned(tree)).toBe(false);
+    await act(async () => tree.unmount());
+  });
+});
+
+describe('the headphones on the hero', () => {
+  const ink = { text: '#FFFFFF', muted: '#CCCCCC' } as never;
+  const at = (tree: ReactTestRenderer, id: string) => {
+    let node = tree.root.findByProps({ testID: id }).parent;
+    while (node && StyleSheet.flatten(node.props.style)?.position !== 'absolute') node = node.parent;
+    return node ? StyleSheet.flatten(node.props.style) : null;
+  };
+  async function eyebrow(heartBeside: boolean) {
+    let tree!: ReactTestRenderer;
+    await act(async () => {
+      tree = create(
+        <HeroEyebrow
+          label="Fajr in"
+          ink={ink}
+          renderHelp={() => <View testID="heart" />}
+          heartBeside={heartBeside}
+          night={{ label: '27', onPress: () => {} } as never}
+        />,
+      );
+    });
+    return tree;
+  }
+
+  it('stand between the cog and the heart, at the same end', () => {
+    expect(styles.heroTilawah).toMatchObject({ position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' });
+    const hero = read('src/screens/home/HeroToday.tsx');
+    // In the band under the top row and over the eyebrow, whichever the layout.
+    expect(hero.match(/\{sceneTilawah\}/g)).toHaveLength(2);
+    expect(hero.indexOf('<HeroTopRow')).toBeLessThan(hero.indexOf('{sceneTilawah}'));
+    expect(hero.lastIndexOf('{sceneTilawah}')).toBeLessThan(hero.indexOf('<HeroEyebrow'));
+  });
+
+  it('an odd night of Ramadan: the raised heart is under them, or beside them where the band is low', async () => {
+    const high = await eyebrow(false);
+    const low = await eyebrow(true);
+    expect(at(high, 'heart')).toMatchObject({ end: 0, bottom: '100%' });
+    // Clear of the button's 36 dp.
+    expect(at(low, 'heart')?.end).toBeGreaterThanOrEqual(36);
+    await act(async () => {
+      high.unmount();
+      low.unmount();
+    });
+  });
+});
+
+describe('the rest of the app', () => {
+  it('has it on by default, and a switch', () => {
+    expect(DEFAULT_SETTINGS.showTilawahOnToday).toBe(true);
+    expect(read('src/screens/settings/AppearanceCard.tsx')).toContain('showTilawahOnToday: v');
+  });
+
+  it('draws no second player over it', () => {
+    expect(read('src/navigation/TopActivity.tsx')).toContain('!OWN_PLAYER.has(name) && !tilawahOnToday');
+  });
+
+  it('gives every reciter an artwork of his own, the same each time', () => {
+    const seen = RECITERS.map(r => JSON.stringify(artOf(r.id)));
+    expect(seen).toEqual(RECITERS.map(r => JSON.stringify(artOf(r.id))));
+    expect(new Set(seen).size).toBeGreaterThan(RECITERS.length * 0.7);
+  });
+});

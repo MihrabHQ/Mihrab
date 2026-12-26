@@ -59,6 +59,9 @@
     "save": "保存"
   },
   "home": {
+    "tilawahOpen": "在此页诵读",
+    "tilawahBack": "返回礼拜时间",
+    "tilawahQueue": "播放队列",
     "loadingPrayer": "正在加载祈祷时间...",
     "nextPrayer": "下一个祷告",
     "nextIn": "在{{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "OLED 显示器深色模式下的纯黑色背景。",
     "launchAnimation": "启动动画",
     "launchAnimationHelp": "打开应用时，倒计时和进度条会从当前礼拜时间的开始一直走到现在。关闭后，应用会尽快直接打开在当前时间。",
+    "tilawahOnToday": "在“今天”页诵读",
+    "tilawahOnTodayHelp": "“今天”页上的耳机按钮会把页面翻转为诵读播放器：诵读者、控制按钮和接下来播放的章。再按一次或切换到其他标签页，即可回到礼拜时间。",
     "dataSource": "数据来源",
     "provider": "祈祷时间提供者",
     "providerAutoLine": "自动·{{label}}",

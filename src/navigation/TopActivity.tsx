@@ -58,6 +58,7 @@ import { useQuranPrefs } from '../quran/quranState';
 import { useQuranDownloadRun } from '../quran/useQuranDownloadRun';
 import { IS_MAC_CATALYST } from '../responsive/desktop';
 import { useWindowSize } from '../responsive/windowSize';
+import { useTilawahView } from '../screens/home/tilawah/tilawahView';
 import { cardEdgeStyle } from '../theme/chrome';
 import { CloudDownloadIcon } from '../theme/icons';
 import { CARD_SHADOW, RADIUS, SPACING } from '../theme/tokens';
@@ -140,7 +141,9 @@ export function TopActivity({ top, ...props }: Props) {
         !((IS_MAC_CATALYST || Platform.OS === 'web') && name === 'TodayTab')));
 
   const playing = active != null;
-  const showsPlaying = here && playing && !OWN_PLAYER.has(name);
+  // Today turned to its Tilawah side is a player too.
+  const tilawahOnToday = useTilawahView() && name === 'TodayTab';
+  const showsPlaying = here && playing && !OWN_PLAYER.has(name) && !tilawahOnToday;
   const running = stripShowsRun(run);
   const stopped = !run.running && run.last?.interrupted === true && TELLS_STOPPED.has(name);
   const showsDownload = here && (running || stopped) && !OWN_DOWNLOADS.has(name);

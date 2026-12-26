@@ -1,3 +1,4 @@
+import { useTilawahView } from '../screens/home/tilawah/tilawahView';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useLayoutRtl } from '../i18n/useLayoutRtl';
@@ -227,11 +228,14 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
     [position, routeCount, dotsOpacity, shown],
   );
 
+  // Turned to its Tilawah side, Today is a list as well (home/tilawah).
+  const tilawah = useTilawahView();
+
   if (hidden) return null;
   // Under every page but Today a fade of the page's colour, so a list
   // scrolling under the dots does not run through them. Today's sky is
   // the ground the dots were drawn for.
-  const onSky = state.routes[state.index]?.name === 'TodayTab';
+  const onSky = state.routes[state.index]?.name === 'TodayTab' && !tilawah;
   const fade = onSky ? null : scrimColor(palette.bg);
   return (
     <View

@@ -95,6 +95,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVerticalBarActions, useVerticalBar } from '../../native/VerticalBar';
 import { QiblaChip } from './QiblaChip';
 import { HelpMihrabChip } from './HelpMihrabChip';
+import { TilawahToggle } from './tilawah/TilawahToggle';
 import { SettingsChip } from './SettingsChip';
 import { ExtraTimesStrip } from './ExtraTimesStrip';
 import { PrayerRow } from './PrayerRow';
@@ -157,6 +158,7 @@ function TodayCardImpl({
   qiblaBearing,
   onOpenQibla,
   onHelpMihrab,
+  onTilawah,
   onOpenSettings,
   fullBleed = false,
   bannerAbove = false,
@@ -846,6 +848,9 @@ function TodayCardImpl({
     onHelpMihrab && currentFontScale() < HELP_CHIP_MAX_FONT_SCALE ? (
       <HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />
     ) : null;
+  const renderTilawah = onTilawah
+    ? (ink: SkyInkColors) => <TilawahToggle color={ink.text} onPress={onTilawah} />
+    : undefined;
   const renderSettings = (ink: SkyInkColors) =>
     onOpenSettings ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;
 
@@ -1520,6 +1525,7 @@ function TodayCardImpl({
               statusBarInset={underStatusBar ? insets.top : 0}
               fill={heroFill}
               topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
+              renderTilawah={renderTilawah}
               minimal={minimal}
               footer={footer}
               night={minimal ? null : heroNight}
@@ -1560,6 +1566,7 @@ function TodayCardImpl({
             statusBarInset={underStatusBar ? insets.top : 0}
             fill={heroFill}
             topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}
+            renderTilawah={renderTilawah}
             minimal={minimal}
             recess={recess}
             footer={footer}

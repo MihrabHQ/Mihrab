@@ -98,6 +98,7 @@ describe('the vertical bar is the iPhone Duo’s alone', () => {
       'src/screens/home/HeroSky.tsx',
       'src/screens/home/HeroToday.tsx',
       'src/screens/home/TodayCard.tsx',
+      'src/screens/home/tilawah/TodayTilawah.tsx',
       'src/screens/home/useHomeDoors.ts',
       'src/screens/month/MonthTable.tsx',
       'src/screens/quran/MushafSurahScreen.tsx',

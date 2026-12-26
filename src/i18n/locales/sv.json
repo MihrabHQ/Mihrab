@@ -59,6 +59,9 @@
     "save": "Spara"
   },
   "home": {
+    "tilawahOpen": "Tilawah på den här sidan",
+    "tilawahBack": "Tillbaka till bönetiderna",
+    "tilawahQueue": "Kö",
     "loadingPrayer": "Laddar bönetider…",
     "nextPrayer": "Nästa bön",
     "nextIn": "om {{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "Helt svart bakgrund i mörkt läge för OLED-skärmar.",
     "launchAnimation": "Startanimation",
     "launchAnimationHelp": "När appen öppnas löper nedräkningen och förloppsindikatorn från den aktuella bönetidens början fram till nu. Avstängd öppnas appen direkt på den aktuella tiden, så snabbt som möjligt.",
+    "tilawahOnToday": "Tilawah på Idag",
+    "tilawahOnTodayHelp": "Hörlurar på sidan Idag som vänder den till Tilawah-spelaren: recitatören, knapparna och vad som spelas härnäst. Tryck på dem igen, eller på en annan flik, för bönetiderna.",
     "dataSource": "Datakälla",
     "provider": "Leverantör av bönetider",
     "providerAutoLine": "Automatiskt · {{label}}",

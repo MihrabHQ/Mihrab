@@ -23,5 +23,6 @@ it('the Tilawah surah row and the Quran surah and juz rows carry it', () => {
 
 it('the Tilawah list has no lip under An-Nas', () => {
   const src = sourceOf('src/screens/quran/TilawahScreen.tsx');
-  expect(src).toMatch(/!palette\.flatChrome && item\.number < SURAHS\.length/);
+  expect(src).toMatch(/last=\{item\.number === SURAHS\.length\}/);
+  expect(src).toMatch(/!palette\.flatChrome && !last \?/);
 });

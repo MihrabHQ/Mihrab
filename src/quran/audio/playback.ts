@@ -58,7 +58,7 @@ import {
   surahChangedAtSource,
 } from './audioStore';
 import { setNowPlayingState } from '../../native/NowPlayingState';
-import { noteListenPaused, recordListened } from './listenProgress';
+import { getListenProgress, noteListenPaused, recordListened } from './listenProgress';
 import { onAudioRouteLost } from '../../native/AudioRoute';
 import { onBeforeAdhanPlays } from '../../native/AdhanPlayer';
 import { quiet } from '../../utils/quiet';
@@ -1340,20 +1340,54 @@ let listenIndex = 0;
  * changes exactly one thing: which surah follows this one. Inside a
  * surah, nothing moves.
  *
- * A bag, not a die. Rolling 1–114 each time replays surahs before it has
- * touched most of them, which people read as broken. Every surah is heard
- * once before any is heard twice, and the bag refills when it empties.
+ * A deck, not a die. Rolling 1–114 each time replays surahs before it has
+ * touched most of them, which people read as broken. The 114 are dealt in
+ * one order, starting from the surah it began at: every surah is heard once
+ * before any is heard twice, and a new order is dealt when it runs out.
+ *
+ * Dealt, and not drawn as the queue needs one: so what comes next is known
+ * before it is queued. The queue on Today shows it (`upcomingSurahs`), and
+ * the "next" arrow goes where the queue said.
  */
 let shuffle = false;
-const heard = new Set<number>();
+/** The shuffle's order, from the surah it was dealt at; empty until one is needed. */
+let order: number[] = [];
+
+function deal(first: number): number[] {
+  const left: number[] = [];
+  for (let n = 1; n <= 114; n++) if (n !== first) left.push(n);
+  const dealt = [first];
+  while (left.length > 0) dealt.push(...left.splice(Math.floor(Math.random() * left.length), 1));
+  return dealt;
+}
 
 function pickNextSurah(after: number): number {
-  heard.add(after);
-  if (heard.size >= 114) heard.clear();
-  const left: number[] = [];
-  for (let n = 1; n <= 114; n++) if (!heard.has(n) && n !== after) left.push(n);
-  if (left.length === 0) return after === 114 ? 1 : after + 1;
-  return left[Math.floor(Math.random() * left.length)] ?? after;
+  const at = order.indexOf(after);
+  if (at < 0 || at === order.length - 1) {
+    order = deal(after);
+    return order[1] ?? after;
+  }
+  return order[at + 1] ?? after;
+}
+
+/**
+ * A listen begins at `surah` by hand. It is played now and the rest of the
+ * order stays: a surah picked from the queue does not deal a new one.
+ */
+function moveInOrder(surah: number): void {
+  if (!shuffle || !order.includes(surah)) return;
+  const now = status.active?.surah ?? getListenProgress()?.surah;
+  if (now === surah) return;
+  const rest = order.filter(n => n !== surah);
+  const at = now == null ? -1 : rest.indexOf(now);
+  order = [...rest.slice(0, at + 1), surah, ...rest.slice(at + 1)];
+}
+
+/** The surahs a listen goes on to after `surah`, in order: the shuffle's, or the muṣḥaf's. */
+export function upcomingSurahs(surah: number, shuffled: boolean = shuffle): number[] {
+  if (!shuffled) return Array.from({ length: Math.max(0, 114 - surah) }, (_, i) => surah + 1 + i);
+  if (!order.includes(surah)) order = deal(surah);
+  return order.slice(order.indexOf(surah) + 1);
 }
 
 /**
@@ -1378,7 +1412,7 @@ function pickNextSurah(after: number): number {
 export function setShuffleSurahs(on: boolean): void {
   const was = shuffle;
   shuffle = on;
-  if (!on) heard.clear();
+  if (!on) order = [];
   if (was !== on && listening) void reshapeListenTail();
 }
 
@@ -1442,7 +1476,7 @@ export function isShuffling(): boolean {
 /** For tests: an empty bag and a known ordering. */
 export function _resetShuffleForTests(): void {
   shuffle = false;
-  heard.clear();
+  order = [];
 }
 
 /** The step the listening queue walks with — sequential, or shuffled. */
@@ -1757,6 +1791,7 @@ export async function listenFrom(
   // listen started from the notification or a widget may never have had
   // the screen open. Read it here so the first window is already shaped.
   shuffle = prefs.shuffleSurahs;
+  moveInOrder(start.surah);
   const { refs, cursor } = listenWindow(start, LISTEN_WINDOW, nextListenRef);
   const tracks = await buildTracks(refs, reciterId, 0);
   await TrackPlayer.reset();
@@ -1795,22 +1830,21 @@ export function isListening(): boolean {
  * leave it.
  */
 export async function listenNextSurah(): Promise<void> {
-  const current = status.active?.surah ?? 0;
+  // Nothing playing: from the place the player shows, the one last heard. It
+  // went to Al-Fatihah from there, whatever the card said.
+  const current = status.active?.surah ?? getListenProgress()?.surah ?? null;
+  if (current == null) return listenFrom(1, 1);
   // Shuffle owns "next" too: the arrow going to N+1 while the queue was
-  // going to draw from the bag was the other half of "shuffle doesn't
-  // shuffle". The bag is the same one the queue draws from, so a surah
-  // skipped past still counts as heard.
-  if (shuffle && current > 0) {
-    await listenFrom(pickNextSurah(current), 1);
-    return;
-  }
-  if (current >= 114) return;
-  await listenFrom(Math.max(1, current) + (current === 0 ? 0 : 1), 1);
+  // going to draw another was the other half of "shuffle doesn't
+  // shuffle". The order is the one the queue walks.
+  const next = surahAfter(current);
+  if (next != null) await listenFrom(next, 1);
 }
 
 export async function listenPreviousSurah(): Promise<void> {
-  const current = status.active?.surah ?? 1;
-  const ayah = status.active?.ayah ?? 1;
+  const at = status.active ?? getListenProgress();
+  const current = at?.surah ?? 1;
+  const ayah = at?.ayah ?? 1;
   if (ayah > 1) {
     await listenFrom(current, 1);
     return;
@@ -1822,7 +1856,7 @@ export async function listenPreviousSurah(): Promise<void> {
  * The surah after `surah` for a listen that is not running: a widget's
  * arrow pressed over the place kept on disk, with nothing queued yet
  * (widget/tilawahWidgetTask.ts). The same step `listenNextSurah` takes —
- * the shuffle's bag when shuffling — and null past An-Nās.
+ * the shuffle's order when shuffling — and null past An-Nās.
  */
 export function surahAfter(surah: number): number | null {
   if (shuffle) return pickNextSurah(surah);

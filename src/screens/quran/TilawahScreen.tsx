@@ -51,7 +51,6 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useProgressWhileActive } from '../../quran/audio/useProgressWhileActive';
 import { useIsActive } from '../../hooks/useIsActive';
 import { useKeepAwake } from '../../quran/keepAwakeLock';
 import { useAppPalette } from '../../hooks/useAppPalette';
@@ -63,9 +62,8 @@ import MushafTextPageSurface, {
 } from '../../quran/MushafTextPageSurface';
 import { ActiveWordProbe } from '../../quran/audio/ActiveWordProbe';
 import { ayahLineIndex } from '../../quran/mushafFollowScroll';
-import { ayahCountForRiwayah, findPageForAyah } from '../../quran/pages';
+import { findPageForAyah } from '../../quran/pages';
 import { hydrateRiwayahData, useRiwayahAvailability } from '../../quran/riwayahData';
-import { resolveRiwayah } from '../../quran/riwayat';
 import { SURAHS, type SurahIndex } from '../../quran/quran';
 import {
   isListening,
@@ -74,26 +72,20 @@ import {
   listenPreviousSurah,
   setShuffleSurahs,
   stopPlayback,
-  pausePlayback,
   resumePlayback,
-  seekTo,
-  setPlaybackRate,
   skipToNextAyah,
   skipToPreviousAyah,
-  usePlaybackStatus,
 } from '../../quran/audio/playback';
-import { findReciter } from '../../quran/audio/reciters';
 import { ReciterPickerSheet } from '../../quran/audio/ReciterPickerSheet';
 import { WholeSurahNotice } from '../../quran/audio/WholeSurahNotice';
 import { ReadingVoiceHint } from '../../quran/audio/ReadingVoiceHint';
-import { setQuranPrefs, useQuranPrefs } from '../../quran/quranState';
+import { setQuranPrefs } from '../../quran/quranState';
 import { useBreakpoint } from '../../responsive/breakpoints';
 import { surahHeaderGlyph, surahNameSize } from '../../quran/surahHeaderGlyph';
 import { InfoButton } from '../../components/ui/InfoSheet';
-import { isListenStale, useListenProgress } from '../../quran/audio/listenProgress';
+import { isListenStale } from '../../quran/audio/listenProgress';
 import { todaysMaghrib } from '../../hijri/islamicDay';
 import { ListenAgainPanel } from './ListenAgainPanel';
-import { useRenderClock } from '../../hooks/useRenderClock';
 import { withArabicUi } from '../../i18n/ArabicUiScope';
 import {
   formatClock,
@@ -106,18 +98,9 @@ import {
   OptionChip,
   styles,
 } from './tilawahParts';
-import { useSurahBar } from './useSurahBar';
-import { useSleepTimer, SLEEP_END_OF_SURAH } from './useSleepTimer';
+import { useTilawahPlayer } from './useTilawahPlayer';
+import { SurahListenRow } from './SurahListenRow';
 
-/** Playback speeds, matching the reader's own chips. */
-const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
-
-/**
- * Sleep-timer choices, in minutes. `0` is off; `-1` is "when this surah
- * ends", which is the one people actually want at night — a recitation cut
- * off mid-ayah by a clock is worse than one that runs four minutes long.
- */
-const SLEEP_CHOICES = [0, 15, 30, 60, -1] as const;
 /**
  * How much of the page is on screen at once.
  *
@@ -163,9 +146,6 @@ function TilawahScreenPage() {
   // cannot see change — findReciter() (decoded); ayahCountForRiwayah() (pageCache); resolveRiwayah() (pageCache); isListening() (listening); and 1 more
   // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
   'use no memo';
-  // The time as of this render, as a value the React Compiler sees change
-  // (hooks/useRenderClock.ts): the clock read here directly is kept stale.
-  const clock = useRenderClock();
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   /**
@@ -184,54 +164,15 @@ function TilawahScreenPage() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   useAndroidSubScreenBack();
   const insets = useSafeAreaInsets();
-  const status = usePlaybackStatus();
-  /**
-   * The position poller, and everything else here that only matters
-   * while a human is looking: throttled to nothing when they are not.
-   *
-   * "Not looking" is two things, and `useIsActive` is both. This page
-   * stays mounted under the reader it opens, so it was polling at 400ms
-   * and re-rendering its whole header tree on every tick behind a screen
-   * with its own poller for the same number. And it stays focused with
-   * the screen OFF — which is how this page is used: the blurb at the
-   * top promises the recitation keeps going in a pocket, and it did,
-   * while the page kept scrolling a preview and lighting words in the
-   * dark for as long as the surah ran.
-   */
   const active = useIsActive();
-  const progress = useProgressWhileActive(400);
-  const quranPrefs = useQuranPrefs();
-  const reciterId = quranPrefs.reciterId;
-  const reciter = findReciter(reciterId);
 
+  const {
+    clock, status, progress, quranPrefs, reciter, listened, idle, riwayah,
+    shownSurah, shownAyah, ayahRatio, surahRatio, seekSurah, seekAyah,
+    togglePlay, playSuggestion, shuffleOn, toggleShuffle, cycleRate, cycleSleep,
+    sleepMinutes, sleepEndsAt, sleepLabel,
+  } = useTilawahPlayer();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const { sleepMinutes, sleepEndsAt, chooseSleep, idle } = useSleepTimer({ status });
-  const listened = useListenProgress();
-  const shownSurah =
-    SURAHS.find(
-      s => s.number === (status.active?.surah ?? listened?.surah ?? 1),
-    ) ?? SURAHS[0];
-  const shownAyah = status.active?.ayah ?? listened?.ayah ?? 1;
-  // Counted as the queue counts: the reader's riwayah (issue #83).
-  const shownAyahCount = ayahCountForRiwayah(
-    resolveRiwayah(quranPrefs.riwayah),
-    shownSurah.number,
-  );
-
-  const togglePlay = useCallback(() => {
-    if (status.playing) {
-      void pausePlayback();
-      return;
-    }
-    if (status.active) {
-      void resumePlayback();
-      return;
-    }
-    // Start where the card said it would. Someone who has been listening
-    // gets picked up there; someone who has not gets the opening.
-    void listenFrom(shownSurah.number, listened?.ayah ?? 1);
-  }, [listened?.ayah, shownSurah.number, status.active, status.playing]);
-
   /**
    * Carry on, shuffle, or what the hour recommends — offered when there is
    * nothing playing, and when a listen has sat paused long enough to have
@@ -251,15 +192,6 @@ function TilawahScreenPage() {
     setShuffleSurahs(true);
     void listenFrom(1 + Math.floor(Math.random() * SURAHS.length), 1);
   }, []);
-  const riwayah = resolveRiwayah(quranPrefs.riwayah);
-  const { playSuggestion, ayahRatio, surahRatio, seekSurah, shuffleOn } = useSurahBar({ riwayah, progress, idle, shownAyah, shownAyahCount, shownSurah, quranPrefs });
-  useEffect(() => {
-    setShuffleSurahs(shuffleOn);
-  }, [shuffleOn]);
-  const toggleShuffle = useCallback(() => {
-    setQuranPrefs({ shuffleSurahs: !shuffleOn });
-  }, [shuffleOn]);
-
   /**
    * The coffee toggle: don't let the screen go dark while I listen.
    *
@@ -428,105 +360,24 @@ function TilawahScreenPage() {
     });
   }, [navigation, playingPage, status.active]);
 
-  const seekAyah = useCallback(
-    (ratio: number) => {
-      if (progress.duration > 0) void seekTo(ratio * progress.duration);
-    },
-    [progress.duration],
-  );
-
   const onSurah = useCallback((surah: number) => {
     void listenFrom(surah, 1);
   }, []);
 
-  const setRate = useCallback((rate: number) => {
-    setQuranPrefs({ playbackRate: rate });
-    void setPlaybackRate(rate);
-  }, []);
-  // One chip each for speed and sleep, cycling through the same choices
-  // the two rows of chips offered — see the options row in the header.
-  const cycleRate = useCallback(() => {
-    const i = RATES.findIndex(r => Math.abs(quranPrefs.playbackRate - r) < 0.01);
-    setRate(RATES[(i + 1) % RATES.length] ?? 1);
-  }, [quranPrefs.playbackRate, setRate]);
-  const cycleSleep = useCallback(() => {
-    const i = SLEEP_CHOICES.indexOf(sleepMinutes as (typeof SLEEP_CHOICES)[number]);
-    chooseSleep(SLEEP_CHOICES[(i + 1) % SLEEP_CHOICES.length] ?? SLEEP_CHOICES[0]);
-  }, [sleepMinutes, chooseSleep]);
-  const sleepLabel =
-    sleepMinutes === 0
-      ? t('quran.listenSleep', { defaultValue: 'Sleep timer' })
-      : sleepMinutes === SLEEP_END_OF_SURAH
-        ? t('quran.listenSleepSurah', { defaultValue: 'End of surah' })
-        : t('quran.listenSleepMinutes', {
-            defaultValue: '{{count}} min',
-            count: sleepMinutes,
-          });
-
   // ── Rows ────────────────────────────────────────────────────────────
 
   const renderSurah = useCallback(
-    ({ item }: { item: SurahIndex }) => {
-      const isActive = status.active?.surah === item.number;
-      return (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={item.romanized}
-          onPress={() => onSurah(item.number)}
-          style={({ pressed }) => [
-            styles.surahRow,
-            listCap,
-            { backgroundColor: isActive ? palette.accentBg : 'transparent' },
-            pressed && styles.pressed,
-          ]}>
-          {/* An inset hairline instead of a card per surah (redesign-plan
-              P2/P3): a hundred and fourteen cards was a wall. BETWEEN rows
-              only: a line under An-Nas separates it from nothing and read
-              as a lip at the foot of the page. */}
-          {!palette.flatChrome && item.number < SURAHS.length ? (
-            <View
-              pointerEvents="none"
-              style={[styles.surahDivider, { backgroundColor: palette.border }]}
-            />
-          ) : null}
-          <Text
-            style={[
-              styles.surahNumber,
-              { color: isActive ? palette.accentSolid : palette.muted },
-            ]}>
-            {item.number}
-          </Text>
-          <View style={styles.surahNames}>
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.surahRoman,
-                { color: isActive ? palette.accentSolid : palette.text },
-              ]}>
-              {item.romanized}
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={[styles.surahMeta, { color: palette.muted }]}>
-              {t('quran.listenSurahMeta', {
-                defaultValue: '{{count}} ayahs',
-                count: item.ayahCount,
-              })}
-            </Text>
-          </View>
-          <Text
-            style={[
-              styles.surahArabic,
-              { color: palette.text, fontSize: surahNameSize(item.number) },
-            ]}
-            accessible={false}
-            importantForAccessibility="no">
-            {surahHeaderGlyph(item.number)}
-          </Text>
-        </Pressable>
-      );
-    },
-    [listCap, onSurah, palette, status.active?.surah, t],
+    ({ item }: { item: SurahIndex }) => (
+      <SurahListenRow
+        surah={item}
+        name={item.romanized}
+        on={status.active?.surah === item.number}
+        onPress={onSurah}
+        style={listCap}
+        last={item.number === SURAHS.length}
+      />
+    ),
+    [listCap, onSurah, status.active?.surah],
   );
 
   const header = (

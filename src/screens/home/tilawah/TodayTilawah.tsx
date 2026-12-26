@@ -1,0 +1,497 @@
+/**
+ * Today's other side: the recitation, where the prayer times are.
+ *
+ * It is laid out as the page it turns from. The hero is the player, on the
+ * artwork of the reciter who is chosen, with the surah's name on the line
+ * "Fajr in" has, the bar where the countdown stands and the transport under
+ * it; and where the day's times are, the queue, or the surahs to start from.
+ * The headphones stay exactly where they were pressed, so the same thumb
+ * turns it back.
+ *
+ * In a window wide enough for two columns the player stands beside the list.
+ */
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  FlatList,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SegmentedControl } from '../../../components/ui';
+import { useConst } from '../../../hooks/useConst';
+import { useAppPalette } from '../../../hooks/useAppPalette';
+import { useIsActive } from '../../../hooks/useIsActive';
+import { useVerticalBarInsets } from '../../../native/VerticalBar';
+import type { RootStackParamList } from '../../../navigation/types';
+import { ReaderIcon, ShuffleIcon } from '../../../quran/audio/PlaybackIcons';
+import { ReciterPickerSheet } from '../../../quran/audio/ReciterPickerSheet';
+import { WholeSurahNotice } from '../../../quran/audio/WholeSurahNotice';
+import { useListenProgress } from '../../../quran/audio/listenProgress';
+import {
+  getPlaybackStatus,
+  isListening,
+  listenFrom,
+  listenNextSurah,
+  listenPreviousSurah,
+  pausePlayback,
+  resumePlayback,
+  skipToNextAyah,
+  skipToPreviousAyah,
+  upcomingSurahs,
+  usePlaybackStatus,
+} from '../../../quran/audio/playback';
+import { reciterName } from '../../../quran/audio/reciterName';
+import { useKeepAwake } from '../../../quran/keepAwakeLock';
+import { findPageForAyah } from '../../../quran/pages';
+import { SURAHS, type SurahIndex } from '../../../quran/quran';
+import { surahName } from '../../../quran/surahName';
+import { setQuranPrefs, useQuranPrefs } from '../../../quran/quranState';
+import { ON_ART, RADIUS, SPACING } from '../../../theme/tokens';
+import { TYPE } from '../../../theme/typography';
+import { SurahListenRow } from '../../quran/SurahListenRow';
+import {
+  CoffeeIcon,
+  formatClock,
+  OptionChip,
+  Scrubber,
+  styles as player,
+  TransportIcon,
+} from '../../quran/tilawahParts';
+import { useTilawahPlayer } from '../../quran/useTilawahPlayer';
+import { ReciterArt } from './ReciterArt';
+import { TILAWAH_TOGGLE, TilawahToggle, type ToggleSpot } from './TilawahToggle';
+
+/** From this width the player and the list stand side by side. */
+export const TWO_COLUMNS = 700;
+/** The height the artwork's name has over the surah's, dp; and the least of it, on a low screen. */
+const ART_BAND = 72;
+const ART_BAND_MIN = 46;
+const TOP_ROW = 32;
+
+/** The player's own controls take the app's palette; here they stand on the artwork. */
+function useArtPalette() {
+  const { palette } = useAppPalette();
+  return useMemo(
+    () => ({
+      ...palette,
+      text: ON_ART.text,
+      muted: ON_ART.muted,
+      controlBg: ON_ART.chip,
+      accentBg: ON_ART.chipOn,
+      accentSolid: ON_ART.chipOnInk,
+    }),
+    [palette],
+  );
+}
+
+const Player = memo(function Player({
+  spot,
+  width,
+  wide,
+  onBack,
+}: {
+  /** The headphones' place in this view, or null for the player's own corner. */
+  spot: ToggleSpot | null;
+  width: number;
+  wide: boolean;
+  onBack: () => void;
+}) {
+  // Left as written, not compiled: while rendering this reads what React
+  // cannot see change — isListening() (listening)
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
+  'use no memo';
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const column = useVerticalBarInsets();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const art = useArtPalette();
+  const bar = useMemo(() => ({ ...art, controlBg: ON_ART.track, accentSolid: ON_ART.text }), [art]);
+  const {
+    status, progress, quranPrefs, reciter, listened, idle, riwayah,
+    shownSurah, shownAyah, shownAyahCount, ayahRatio, surahRatio, seekSurah, seekAyah,
+    togglePlay, shuffleOn, toggleShuffle, cycleRate, cycleSleep, sleepMinutes, sleepLabel,
+  } = useTilawahPlayer();
+  const [picking, setPicking] = useState(false);
+  const keepAwake = quranPrefs.keepAwake;
+  const looking = useIsActive();
+  useKeepAwake(keepAwake && looking);
+
+  const name = surahName(shownSurah, i18n.language);
+  const voice = reciterName(reciter, i18n.language);
+  const top = (wide ? 0 : insets.top) + SPACING.md;
+  const [tall, setTall] = useState(0);
+  const [low, setLow] = useState(0);
+  // The surah's line is the headphones' line, where there is room over it for
+  // the reciter; on Minimal, whose headphones are in the top row, under it.
+  // Beside the list the player's controls stand at its foot.
+  const over = spot ? spot.y + TILAWAH_TOGGLE / 2 : 0;
+  const besideTop = spot != null && over < top + TOP_ROW + SPACING.sm;
+  const line = wide
+    ? Math.max(top + TOP_ROW, tall - low)
+    : spot == null || besideTop
+      ? top + TOP_ROW + ART_BAND
+      : Math.max(top + TOP_ROW + ART_BAND_MIN, over - TITLE_LINE / 2);
+  const beside = spot != null && !besideTop && Math.abs(over - (line + TITLE_LINE / 2)) < TILAWAH_TOGGLE;
+  const nameSize = wide ? 44 : 34;
+  const room = line - top - TOP_ROW;
+  const openReader = () =>
+    navigation.navigate('QuranSurah', {
+      surahNumber: shownSurah.number,
+      initialPage: findPageForAyah(shownSurah.number, shownAyah, riwayah),
+      scrollToAyah: shownAyah,
+    });
+
+  return (
+    <View
+      style={[wide ? styles.panel : styles.hero]}
+      onLayout={wide ? (e: LayoutChangeEvent) => setTall(e.nativeEvent.layout.height) : undefined}>
+      <ReciterArt reciter={reciter} nameAt={(top + TOP_ROW + line) / 2} nameSize={nameSize} named={room >= nameSize} column={column} />
+      <View style={[styles.controls, { paddingTop: top }, column]}>
+        <View
+          style={[
+            styles.topRow,
+            besideTop && spot
+              ? { paddingRight: Math.max(SPACING.xl, width - spot.x + SPACING.md) } // rtl-safe: the hero's top row has sides, not ends
+              : null,
+          ]}>
+          {/* Whose voice: a choice, and it reads as one. */}
+          <Pressable
+            testID="today-tilawah-reciter"
+            accessibilityRole="button"
+            accessibilityLabel={`${t('quran.listenReciter', { defaultValue: 'Reciter' })}: ${voice}`}
+            onPress={() => setPicking(true)}
+            hitSlop={8}
+            style={({ pressed }) => [styles.reciter, pressed && styles.pressed]}>
+            <Text style={styles.reciterName} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+              {voice}
+            </Text>
+            <Text style={styles.reciterMark}>⌄</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
+            onPress={openReader}
+            hitSlop={10}
+            style={({ pressed }) => [pressed && styles.pressed]}>
+            <ReaderIcon color={ON_ART.text} size={20} />
+          </Pressable>
+        </View>
+
+        <View style={{ height: Math.max(0, room) }} />
+        <View onLayout={wide ? (e: LayoutChangeEvent) => setLow(e.nativeEvent.layout.height + SPACING.lg) : undefined}>
+        <View style={[styles.title, beside && styles.titleBesideToggle]}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${name}. ${t('quran.listenTitle', { defaultValue: 'Tilawah' })}`}
+            onPress={() => navigation.navigate('QuranListen')}
+            hitSlop={6}
+            style={({ pressed }) => [styles.titlePress, pressed && styles.pressed]}>
+            <Text style={styles.surah} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {name}
+            </Text>
+            <Text style={styles.state} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {idle
+                ? listened
+                  ? t('quran.tilawahContinueListening', { defaultValue: 'Carry on listening' })
+                  : t('quran.tilawahBegin', { defaultValue: 'Begin with' })
+                : isListening()
+                  ? t('quran.listenContinuous', { defaultValue: 'Playing through' })
+                  : t('quran.listenNowPlaying', { defaultValue: 'Now playing' })}
+            </Text>
+          </Pressable>
+          {spot == null ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
+        </View>
+
+        <View style={styles.bars}>
+        <Scrubber
+          ratio={surahRatio}
+          onSeekRatio={seekSurah}
+          palette={bar}
+          label={t('quran.tilawahSurahSeek', { defaultValue: 'Move through the surah' })}
+        />
+        <View style={player.scrubTimes}>
+          <Text style={[player.scrubCaption, { color: ON_ART.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            {idle && !listened
+              ? t('quran.listenSurahMeta', { defaultValue: '{{count}} ayahs', count: shownAyahCount })
+              : t('quran.tilawahAyahOf', {
+                  defaultValue: 'Ayah {{done}} of {{total}}',
+                  done: shownAyah,
+                  total: shownAyahCount,
+                })}
+          </Text>
+          <Text style={[player.scrubTime, { color: ON_ART.muted }]} maxFontSizeMultiplier={1.3}>
+            {`${formatClock(progress.position)} / ${formatClock(progress.duration)}`}
+          </Text>
+        </View>
+        <Scrubber
+          minor
+          ratio={ayahRatio}
+          onSeekRatio={seekAyah}
+          palette={bar}
+          label={t('quran.listenSeek', { defaultValue: 'Seek within the ayah' })}
+        />
+        </View>
+
+        <View style={[player.transport, styles.transport]}>
+          <Step label={t('quran.listenPrevious', { defaultValue: 'Previous ayah' })} onPress={() => void skipToPreviousAyah()}>
+            <Text style={[player.ayahStepGlyph, { color: ON_ART.muted }]}>‹</Text>
+          </Step>
+          <Step label={t('quran.tilawahPrevSurah', { defaultValue: 'Previous surah' })} onPress={() => void listenPreviousSurah()}>
+            <TransportIcon kind="prev" color={ON_ART.text} />
+          </Step>
+          <Pressable
+            testID="today-tilawah-play"
+            accessibilityRole="button"
+            accessibilityLabel={
+              status.playing ? t('common.pause', { defaultValue: 'Pause' }) : t('common.play', { defaultValue: 'Play' })
+            }
+            onPress={togglePlay}
+            style={({ pressed }) => [styles.play, pressed && styles.pressed]}>
+            {status.loading ? (
+              <ActivityIndicator size="small" color={ON_ART.chipOnInk} />
+            ) : (
+              <TransportIcon kind={status.playing ? 'pause' : 'play'} color={ON_ART.chipOnInk} size={24} />
+            )}
+          </Pressable>
+          <Step label={t('quran.tilawahNextSurah', { defaultValue: 'Next surah' })} onPress={() => void listenNextSurah()}>
+            <TransportIcon kind="next" color={ON_ART.text} />
+          </Step>
+          <Step label={t('quran.listenNext', { defaultValue: 'Next ayah' })} onPress={() => void skipToNextAyah()}>
+            <Text style={[player.ayahStepGlyph, { color: ON_ART.muted }]}>›</Text>
+          </Step>
+        </View>
+
+        <View style={player.optionsRow}>
+          <OptionChip
+            label={`${quranPrefs.playbackRate}×`}
+            a11y={t('quran.listenSpeed', { defaultValue: 'Speed' })}
+            onPress={cycleRate}
+            palette={art}
+          />
+          <OptionChip
+            label={sleepLabel}
+            a11y={t('quran.listenSleep', { defaultValue: 'Sleep timer' })}
+            on={sleepMinutes !== 0}
+            onPress={cycleSleep}
+            palette={art}
+          />
+          <OptionChip
+            icon={<ShuffleIcon color={shuffleOn ? ON_ART.chipOnInk : ON_ART.text} size={19} />}
+            a11y={t('quran.tilawahShuffle', { defaultValue: 'Shuffle surahs' })}
+            on={shuffleOn}
+            onPress={toggleShuffle}
+            palette={art}
+          />
+          <OptionChip
+            icon={<CoffeeIcon color={keepAwake ? ON_ART.chipOnInk : ON_ART.text} />}
+            a11y={t('quran.tilawahKeepAwake', { defaultValue: 'Keep the screen on' })}
+            on={keepAwake}
+            onPress={() => setQuranPrefs({ keepAwake: !keepAwake })}
+            palette={art}
+          />
+        </View>
+        </View>
+      </View>
+      {spot ? (
+        <View style={[styles.spot, { left: spot.x, top: spot.y }]}>
+          <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} />
+        </View>
+      ) : null}
+      <ReciterPickerSheet visible={picking} onClose={() => setPicking(false)} />
+    </View>
+  );
+});
+
+function Step({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={10}
+      onPress={onPress}
+      style={({ pressed }) => [player.transportBtn, pressed && styles.pressed]}>
+      {children}
+    </Pressable>
+  );
+}
+
+type Shown = 'queue' | 'surahs';
+
+const Surahs = memo(function Surahs({ bottom }: { bottom: number }) {
+  // Left as written, not compiled: while rendering this reads what React
+  // cannot see change — upcomingSurahs(), isListening() (order, listening)
+  // (tools/compiler-impure.ts; babel.reactCompiler.js has why that matters).
+  'use no memo';
+  const { t, i18n } = useTranslation();
+  const { palette } = useAppPalette();
+  const column = useVerticalBarInsets();
+  const status = usePlaybackStatus();
+  const listened = useListenProgress();
+  const shuffled = useQuranPrefs().shuffleSurahs;
+  const [shown, setShown] = useState<Shown>('queue');
+  const now = status.active?.surah ?? listened?.surah ?? 1;
+  // A passage played from the reader stops where it was asked to: nothing
+  // comes after it.
+  const goesOn = status.active == null || isListening();
+  const rows: SurahIndex[] =
+    shown === 'surahs'
+      ? [...SURAHS]
+      : [now, ...(goesOn ? upcomingSurahs(now, shuffled) : [])].flatMap(n => SURAHS[n - 1] ?? []);
+  const listen = useCallback((surah: number) => void listenFrom(surah, 1), []);
+  // The first of the queue is the one being heard: its row is the play
+  // button's, and never starts it over.
+  const from = listened?.ayah ?? 1;
+  const carryOn = useCallback(
+    (surah: number) => {
+      const { active, playing } = getPlaybackStatus();
+      if (!active) void listenFrom(surah, from);
+      else if (playing) void pausePlayback();
+      else void resumePlayback();
+    },
+    [from],
+  );
+  const shownIn = useConst(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(shownIn, { toValue: 1, duration: 160, useNativeDriver: true }).start();
+  }, [shownIn]);
+  return (
+    <Animated.View style={[styles.listSide, column, { backgroundColor: palette.bg, opacity: shownIn }]}>
+      <FlatList
+        // Another list, from its top.
+        key={shown}
+        data={rows}
+        keyExtractor={s => String(s.number)}
+        renderItem={({ item, index }) => (
+          <SurahListenRow
+            surah={item}
+            name={surahName(item, i18n.language)}
+            note={
+              shown === 'queue' && index === 0
+                ? status.active
+                  ? t('quran.listenNowPlaying', { defaultValue: 'Now playing' })
+                  : listened
+                    ? t('quran.tilawahContinueListening', { defaultValue: 'Carry on listening' })
+                    : undefined
+                : undefined
+            }
+            on={item.number === now && (shown === 'queue' || status.active != null)}
+            onPress={shown === 'queue' && index === 0 ? carryOn : listen}
+            last={index === rows.length - 1}
+          />
+        )}
+        ListHeaderComponent={
+          <View style={styles.listHead}>
+            <SegmentedControl
+              accessibilityLabel={t('home.tilawahQueue', 'Queue')}
+              segments={[
+                { key: 'queue' as const, label: t('home.tilawahQueue', 'Queue') },
+                { key: 'surahs' as const, label: t('quran.tabSurah', 'Surah') },
+              ]}
+              value={shown}
+              onChange={setShown}
+            />
+            {status.needsDownload ? (
+              <WholeSurahNotice
+                reciterId={status.needsDownload.reciterId}
+                missingSurah={status.needsDownload.surah}
+                reason={status.needsDownload.reason}
+              />
+            ) : null}
+          </View>
+        }
+        contentContainerStyle={{ paddingHorizontal: SPACING.sm, paddingBottom: bottom }}
+        initialNumToRender={10}
+        windowSize={7}
+      />
+    </Animated.View>
+  );
+});
+
+export function TodayTilawah({
+  width,
+  spot,
+  bottom,
+  still,
+  onBack,
+}: {
+  width: number;
+  spot: ToggleSpot | null;
+  /** The tab bar's room at the foot. */
+  bottom: number;
+  /**
+   * The page has finished turning. The list waits for it: iOS sizes the blur
+   * at a scrolling view's top edge from where the view first stands, and one
+   * made edge-on (half way through the turn) kept a blur over half its rows.
+   */
+  still: boolean;
+  onBack: () => void;
+}) {
+  const { palette } = useAppPalette();
+  const insets = useSafeAreaInsets();
+  const wide = width >= TWO_COLUMNS;
+  // As the hero's own: only while this page is the one on show.
+  const looking = useIsActive();
+  return (
+    <View
+      testID="today-tilawah-view"
+      style={[
+        styles.page,
+        { backgroundColor: palette.bg },
+        wide && styles.pageWide,
+        wide && { paddingTop: Math.max(insets.top, SPACING.md), paddingBottom: bottom + SPACING.md },
+      ]}>
+      {wide || !looking ? null : <StatusBar barStyle="light-content" animated />}
+      <Player spot={wide ? null : spot} width={width} wide={wide} onBack={onBack} />
+      {still ? <Surahs bottom={(wide ? 0 : bottom) + SPACING.lg} /> : <View style={styles.listSide} />}
+    </View>
+  );
+}
+
+const TITLE_LINE = 44;
+
+const styles = StyleSheet.create({
+  page: { flex: 1 },
+  pageWide: { flexDirection: 'row', gap: SPACING.lg, paddingHorizontal: SPACING.lg },
+  hero: { overflow: 'hidden' },
+  panel: { flex: 1, maxWidth: 520, borderRadius: RADIUS.xl, overflow: 'hidden' },
+  controls: { paddingBottom: SPACING.lg },
+  topRow: {
+    height: TOP_ROW,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+    paddingHorizontal: SPACING.xl,
+  },
+  reciter: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, flexShrink: 1 },
+  reciterName: { color: ON_ART.text, fontSize: TYPE.footnote.fontSize, fontWeight: '500', flexShrink: 1 },
+  reciterMark: { color: ON_ART.muted, fontSize: TYPE.footnote.fontSize, lineHeight: 16 },
+  title: { minHeight: TITLE_LINE, flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.xl, gap: SPACING.md },
+  titleBesideToggle: { paddingEnd: SPACING.xl + TILAWAH_TOGGLE + SPACING.sm },
+  titlePress: { flexShrink: 1, flexGrow: 1 },
+  surah: { color: ON_ART.text, fontSize: TYPE.title2.fontSize, fontWeight: '500' },
+  state: { color: ON_ART.muted, fontSize: TYPE.label.fontSize, marginTop: 1 },
+  bars: { paddingHorizontal: SPACING.xl },
+  transport: { marginTop: SPACING.xs, marginBottom: SPACING.xs, gap: SPACING.md },
+  play: {
+    width: 56,
+    height: 56,
+    borderRadius: RADIUS.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: ON_ART.chipOn,
+  },
+  spot: { position: 'absolute' },
+  listSide: { flex: 1 },
+  listHead: { paddingHorizontal: SPACING.lg, paddingTop: SPACING.md, paddingBottom: SPACING.sm, gap: SPACING.md },
+  pressed: { opacity: 0.6 },
+});

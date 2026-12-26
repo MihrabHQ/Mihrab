@@ -354,6 +354,13 @@ function AppearanceCardImpl() {
           />
         ) : null}
 
+        <SettingsToggleRow
+          title={t('settings.tilawahOnToday')}
+          help={t('settings.tilawahOnTodayHelp')}
+          value={settings.showTilawahOnToday}
+          onValueChange={v => updateSettings({ showTilawahOnToday: v })}
+        />
+
       </SettingsGroup>
 
       {/* Time format — issue #18.

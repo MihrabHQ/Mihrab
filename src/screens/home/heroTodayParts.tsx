@@ -88,6 +88,7 @@ export const HeroEyebrow = memo(function HeroEyebrow({
   onClear,
   ink,
   renderHelp,
+  heartBeside,
   night,
 }: {
   label: string;
@@ -97,6 +98,8 @@ export const HeroEyebrow = memo(function HeroEyebrow({
   onClear?: () => void;
   ink: SkyInkColors;
   renderHelp?: (ink: SkyInkColors) => ReactNode;
+  /** The raised heart moves in from the end: the headphones stand there, in a low band. */
+  heartBeside?: boolean;
   /** An odd night of the last ten: its chip takes the heart's place (HeroNightChip). */
   night?: HeroNight | null;
 }) {
@@ -129,7 +132,9 @@ export const HeroEyebrow = memo(function HeroEyebrow({
           {/* The heart, a line up: over the chip's end, in the band of sky
               the hero always keeps above its eyebrow (HERO_SCENE_MIN, 44 dp
               at the least), so it is clear of the settings glyph above. */}
-          {renderHelp ? <View style={styles.heroHeartRaised}>{renderHelp(ink)}</View> : null}
+          {renderHelp ? (
+            <View style={[styles.heroHeartRaised, heartBeside ? styles.heroHeartBeside : null]}>{renderHelp(ink)}</View>
+          ) : null}
         </>
       ) : (
         renderHelp?.(ink)

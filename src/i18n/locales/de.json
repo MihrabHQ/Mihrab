@@ -59,6 +59,9 @@
     "save": "Speichern"
   },
   "home": {
+    "tilawahOpen": "Tilawa auf dieser Seite",
+    "tilawahBack": "Zurück zu den Gebetszeiten",
+    "tilawahQueue": "Warteschlange",
     "loadingPrayer": "Gebetszeiten werden geladen…",
     "nextPrayer": "Nächstes Gebet",
     "nextIn": "im {{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "Echtschwarzer Hintergrund im Dunkelmodus für OLED-Displays.",
     "launchAnimation": "Startanimation",
     "launchAnimationHelp": "Beim Öffnen der App laufen der Countdown und der Fortschrittsbalken vom Beginn der aktuellen Gebetszeit bis jetzt. Ausgeschaltet öffnet sich die App so schnell wie möglich direkt auf der aktuellen Zeit.",
+    "tilawahOnToday": "Tilawa auf Heute",
+    "tilawahOnTodayHelp": "Kopfhörer auf der Seite Heute, die sie zum Tilawa-Player umdrehen: der Rezitator, die Tasten und was als Nächstes kommt. Erneut antippen oder einen anderen Tab öffnen, um die Gebetszeiten zu sehen.",
     "dataSource": "Datenquelle",
     "provider": "Anbieter von Gebetszeiten",
     "providerAutoLine": "Automatisch · {{label}}",

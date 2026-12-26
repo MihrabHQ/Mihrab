@@ -159,6 +159,9 @@
     "src/screens/home/TodayCard.tsx": {
       "Expected the dependency list to be an array of simple expressions (e.g. `x`, `x.y.z`, `x?.y?.z`)": 1
     },
+    "src/screens/home/tilawah/TodayTilawah.tsx": {
+      "'use no memo'": 2
+    },
     "src/screens/home/useAlertModes.ts": {
       "'use no memo'": 1
     },
@@ -243,10 +246,10 @@
     "src/screens/quran/useRowWindow.ts": {
       "This value cannot be modified": 1
     },
-    "src/screens/quran/useSleepTimer.ts": {
+    "src/screens/quran/useSurahBar.ts": {
       "'use no memo'": 1
     },
-    "src/screens/quran/useSurahBar.ts": {
+    "src/screens/quran/useTilawahPlayer.ts": {
       "'use no memo'": 1
     },
     "src/screens/settings/BackgroundLocationCard.tsx": {

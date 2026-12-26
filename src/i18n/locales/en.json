@@ -59,6 +59,9 @@
     "save": "Save"
   },
   "home": {
+    "tilawahOpen": "Tilawah on this page",
+    "tilawahBack": "Back to the prayer times",
+    "tilawahQueue": "Queue",
     "loadingPrayer": "Loading prayer times…",
     "nextPrayer": "Next prayer",
     "nextIn": "in {{time}}",
@@ -220,6 +223,8 @@
     "pureBlackHelp": "True black background in dark mode for OLED displays.",
     "launchAnimation": "Launch animation",
     "launchAnimationHelp": "When the app opens, the countdown and the progress bar run from the start of the current prayer time to now. Off, the app opens straight on the current time, as quickly as it can.",
+    "tilawahOnToday": "Tilawah on Today",
+    "tilawahOnTodayHelp": "Headphones on the Today page that turn it into the Tilawah player: the reciter, the controls and what plays next. Press them again, or another tab, for the prayer times.",
     "dataSource": "Data source",
     "provider": "Prayer times provider",
     "providerAutoLine": "Automatic · {{label}}",

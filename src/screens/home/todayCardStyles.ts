@@ -197,6 +197,10 @@ export const styles = StyleSheet.create({
   heroEyebrowText: { flex: 1 },
   // The Help Mihrab heart on an odd night: a line above the eyebrow's end.
   heroHeartRaised: { position: 'absolute', end: 0, bottom: '100%', marginBottom: SPACING.sm + 6 },
+  heroSceneFill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
+  // The headphones: between the cog and the heart, on their line.
+  heroTilawah: { position: 'absolute', end: -3, top: 0, bottom: 0, justifyContent: 'center' },
+  heroHeartBeside: { end: 38 },
   heroCountdownRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

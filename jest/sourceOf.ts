@@ -63,6 +63,8 @@ const PARTS: Record<string, readonly string[]> = {
     'src/screens/home/useHeroInks.ts',
   ],
   'src/screens/quran/TilawahScreen.tsx': [
+    'src/screens/quran/useTilawahPlayer.ts',
+    'src/screens/quran/SurahListenRow.tsx',
     'src/screens/quran/tilawahParts.tsx',
     'src/screens/quran/useSleepTimer.ts',
     'src/screens/quran/useSurahBar.ts',

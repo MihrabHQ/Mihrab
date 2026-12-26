@@ -103,6 +103,9 @@ import { HomeStatusBand } from './home/HomeStatusBand';
 import { BarFadeContext } from './home/UnderBarFade';
 import { setVerticalBarActions, useVerticalBarInsets } from '../native/VerticalBar';
 import { QiblaChip } from './home/QiblaChip';
+import { TodayFlip } from './home/tilawah/TodayFlip';
+import type { ToggleSpot } from './home/tilawah/TilawahToggle';
+import { setTilawahView } from './home/tilawah/tilawahView';
 import { SettingsChip } from './home/SettingsChip';
 import { rescheduleEndOfDayLogReminders } from '../notifications/endOfDayLog';
 import { windowEdges } from '../notifications/snoozeWindow';
@@ -492,6 +495,12 @@ export function HomeScreen() {
   // Minimal, as the navigator reads it (one answer: tabBarInset.ts).
   const minimalUi = useMinimalUi();
   const vbarPad = useVerticalBarInsets();
+  // The other side of the page (home/tilawah), and where it was turned from.
+  const [tilawahSpot, setTilawahSpot] = useState<ToggleSpot | null>(null);
+  const openTilawah = useCallback((spot: ToggleSpot | null) => {
+    setTilawahSpot(spot);
+    setTilawahView(true);
+  }, []);
   // The bar gets out of the way while reading — see tabBarVisibility.ts.
   const tabBarScroll = useTabBarScroll();
   /**
@@ -1514,6 +1523,7 @@ export function HomeScreen() {
           </View>
         </>
       ) : null}
+    <TodayFlip enabled={settings.showTilawahOnToday} width={screenWidth} bottom={tabBarInset} spot={tilawahSpot}>
     <BarFadeContext.Provider value={barFade}>
     <PullToRefreshFrame
       store={pull}
@@ -1771,6 +1781,7 @@ export function HomeScreen() {
             qiblaBearing={qiblaBearing}
             onOpenQibla={handleOpenQibla}
             onHelpMihrab={settings.showHelpMihrabOnHome ? handleOpenHelpMihrab : undefined}
+            onTilawah={settings.showTilawahOnToday ? openTilawah : undefined}
             onOpenSettings={handleOpenSettings}
             minimal={minimal}
             footer={minimalFooter}
@@ -2006,6 +2017,7 @@ export function HomeScreen() {
         />
       </View>
     ) : null}
+    </TodayFlip>
     {/* Ramadan's question, opened from its notice (`ramadanNote`). */}
     <RamadanChoiceSheet {...ramadanQ.sheet} />
     {/* The odd-nights offer on the phone: a notice, and its sheet from here. */}
