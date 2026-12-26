@@ -44,7 +44,6 @@ import {
 import { afterFirstPaint, startAfterFirstPaint } from './boot/firstPaint';
 import { hideLaunchSnapshot, lookKeyOf, setLaunchSnapshotLook } from './native/LaunchSnapshot';
 import { getPrayerLiveActivityModule } from './native/PrayerLiveActivity';
-import { isMacCatalyst } from './responsive/breakpoints';
 import { rescheduleAyahOfDay } from './notifications/ayahOfDay';
 import { rescheduleHadithOfDay, rescheduleHadithPlanReminder } from './notifications/hadithReminders';
 import { hadithLanguageFor } from './hadith/hadithLang';
@@ -653,19 +652,18 @@ export function AppNavigationRoot() {
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return;
-    if (settings.appearance === 'system' && !isMacCatalyst) {
+    // Under System the window is never pinned, the Mac's included. The app
+    // hears of the system's change FROM the window (its traits), and a
+    // window pinned to the theme it opened in has no change to tell: the
+    // Mac stayed in that theme for good. Unpinned, the window and the app
+    // follow the one system, so the header's material and the app agree.
+    if (settings.appearance === 'system') {
       Appearance.setColorScheme('unspecified');
       return;
     }
-    // Explicit light/dark — and ALWAYS on Mac (Catalyst / iPad-on-Mac):
-    // pin the native chrome to the app's RESOLVED theme. On Mac the
-    // window trait (which the header's glass chip material follows) and
-    // RN's detected scheme can disagree, leaving a dark chip on a light
-    // app (reported 2026-07-16). Freezing the override to the resolved
-    // value keeps every native surface in step with the app theme.
-    // The Sky theme is one look, built on the night: dark chrome.
+    // The Sky theme is light or dark by its hour.
     Appearance.setColorScheme(
-      settings.appearance === 'system' || settings.appearance === 'sky'
+      settings.appearance === 'sky'
         ? isDark
           ? 'dark'
           : 'light'
