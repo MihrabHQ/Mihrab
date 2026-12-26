@@ -85,6 +85,8 @@ All notable changes to this project are documented here. The format is inspired 
 - **Sheets: no heading is cut,** and they stay clear of three-button navigation.
 - **Security: a sync-folder file past 16 MB is refused before it is held,** and downloads of a known size are held to it as they arrive.
 - **The card editor on a computer and on a tablet held upright: the controls no longer lie over the card.** They took more than their share of the width, and the card's side ran under them. And on every device, the three styles of a wide card fit beside each other: Soft Glass was past the edge.
+- **Windows and Linux: a card shared as a picture is the card.** It was a cut-out of the editor's own window. The editor also stood empty with the tafsir on, and Video, which cannot be made there, is no longer offered.
+- **Windows and Linux: pictures are there on every page.** On a page opened from another (the card editor's photographs, its back arrow) they were looked for in the wrong place.
 - **Mac: the card editor no longer stands empty in a wide window.** The preview, the three styles and Share waited for a layout that was never reported; the card is now drawn again when that happens.
 - **Mac and iPad: Still and Video in the card editor can be pressed.** The panel beside the card began under the page's title bar. And a video's preview no longer shows the tafsir, which a video never has.
 - **Mihrab Web no longer offers to share a picture.** A browser page cannot take one of itself, so the card of an ayah or a hadith ended in "Couldn't make the image", and the month's sheet in nothing. The words are shared as before, and the phones and the Windows and Linux app make pictures as they did.

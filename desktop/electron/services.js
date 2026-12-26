@@ -9,6 +9,7 @@ const path = require('path');
 const { app, dialog, ipcMain, powerSaveBlocker, safeStorage } = require('electron');
 const crypto = require('crypto');
 const { contained, inside, readable, roots } = require('./paths');
+const { drawMarkup } = require('./drawMarkup');
 
 function jsonFile(name) {
   const file = () => path.join(app.getPath('userData'), name);
@@ -264,13 +265,7 @@ function register(getWindow) {
     return filePaths[0];
   });
 
-  ipcMain.handle('capture:rect', async (_e, rect, options) => {
-    const win = getWindow();
-    if (!win) throw new Error('no window');
-    let image = await win.webContents.capturePage(rect);
-    if (options.width && options.height) {
-      image = image.resize({ width: Math.round(options.width), height: Math.round(options.height) });
-    }
+  const deliver = async (image, options) => {
     const jpg = options.format === 'jpg' || options.format === 'jpeg';
     const buf = jpg ? image.toJPEG(Math.round((options.quality ?? 1) * 100)) : image.toPNG();
     if (options.result === 'base64') return buf.toString('base64');
@@ -280,7 +275,21 @@ function register(getWindow) {
     const file = inside(path.join(dir, `capture-${Date.now()}.${jpg ? 'jpg' : 'png'}`));
     await fsp.writeFile(file, buf);
     return file;
+  };
+
+  ipcMain.handle('capture:rect', async (_e, rect, options) => {
+    const win = getWindow();
+    if (!win) throw new Error('no window');
+    let image = await win.webContents.capturePage(rect);
+    if (options.width && options.height) {
+      image = image.resize({ width: Math.round(options.width), height: Math.round(options.height) });
+    }
+    return deliver(image, options);
   });
+
+  // A card laid out behind the editor (view-shot.js): drawn in a page of its
+  // own, at the size of the file, in a window nobody sees.
+  ipcMain.handle('capture:markup', async (_e, page, options) => deliver(await drawMarkup(page, options), options));
 
   let blocker = null;
   ipcMain.handle('power:keepAwake', (_e, on) => {

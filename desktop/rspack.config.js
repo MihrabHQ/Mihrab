@@ -68,7 +68,10 @@ module.exports = (env = {}, argv) => {
     output: {
       path: path.join(__dirname, 'build', webApp ? 'web' : 'renderer'),
       filename: 'app.[contenthash:8].js',
-      publicPath: webApp ? `${base}/` : './',
+      // From the root, never './': the route is in the address, and a picture
+      // asked for from mihrab://app/card/49-12 as './x.webp' was looked for in
+      // /card/ and answered with the app's own page.
+      publicPath: webApp ? `${base}/` : '/',
       clean: true,
       // A module that throws throws each time it is asked for (shims/absent.js):
       // without this the second to ask is given it empty.

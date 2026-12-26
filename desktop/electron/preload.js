@@ -61,6 +61,7 @@ contextBridge.exposeInMainWorld('mihrabDesktop', {
   },
   capture: {
     rect: (rect, options) => ipcRenderer.invoke('capture:rect', rect, options),
+    markup: (page, options) => ipcRenderer.invoke('capture:markup', page, options),
   },
   power: {
     keepAwake: on => ipcRenderer.invoke('power:keepAwake', on),

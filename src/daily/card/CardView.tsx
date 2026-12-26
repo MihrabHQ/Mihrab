@@ -48,6 +48,7 @@ import type { CardStyle } from '../types';
 import { PAPER } from './paper';
 import { START_TYPE, textRoom, type Line } from './fit';
 import { GeneratedBackgroundView } from './GeneratedBackgroundView';
+import { webTextLines } from './webTextLines';
 import type { Box } from './readability';
 
 const GRAIN_TILE = require('./grain.png');
@@ -416,6 +417,7 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
   const at = useRef<{ column?: Area; inner?: Area; foot?: Area; lines?: Line[] | null }>({});
   const wordAt = useRef<{ row?: Area; words: (Area | undefined)[] }>({ words: [] });
   const wordCount = useRef(0);
+  const tafsirText = useRef<React.ComponentRef<typeof Text>>(null);
   // The credits' room under the text: their lines, the wordmark, and the gap above them.
   const footRoom = useRef(0);
   footRoom.current = u(type.credits * 1.4) * (content.credits.length + 1) + u(CREDITS_GAP);
@@ -750,8 +752,14 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
           ) : null}
 
           {content.tafsir ? (
-            <View onLayout={measure('tafsir')} style={{ marginTop: content.arabic.length || content.translation ? u(24) : 0, direction: content.tafsir.rtl ? 'rtl' : 'ltr' }}>
+            <View
+              onLayout={e => {
+                if (Platform.OS === 'web') at.current.lines = webTextLines(tafsirText.current, u(type.tafsir * 1.5));
+                measure('tafsir')(e);
+              }}
+              style={{ marginTop: content.arabic.length || content.translation ? u(24) : 0, direction: content.tafsir.rtl ? 'rtl' : 'ltr' }}>
               <Text
+                ref={tafsirText}
                 onTextLayout={e => {
                   at.current.lines = e.nativeEvent.lines.map(l => ({ text: l.text, height: l.height }));
                   report();

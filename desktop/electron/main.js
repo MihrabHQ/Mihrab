@@ -31,6 +31,7 @@ const notifications = require('./notifications');
 const services = require('./services');
 const background = require('./background');
 const moveHints = require('./moveHints');
+const drawMarkup = require('./drawMarkup');
 
 let bg = null;
 const { readable } = require('./paths');
@@ -62,6 +63,8 @@ function serveScheme() {
   protocol.handle('mihrab', request => {
     const url = new URL(request.url);
     if (url.host === 'app') {
+      const drawn = /^\/_drawn\/(\d+)$/.exec(url.pathname);
+      if (drawn) return drawMarkup.page(drawn[1]) ?? new Response('not found', { status: 404 });
       const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
       let file = path.join(RENDERER, rel);
       if (path.relative(RENDERER, file).startsWith('..')) {

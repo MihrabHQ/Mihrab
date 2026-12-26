@@ -23,12 +23,15 @@ async function fontBytes(path) {
 
 export const MushafFont = {
   async registerFont(family, path) {
-    const face = new FontFace(family, await fontBytes(path), { display: 'block' });
+    const bytes = await fontBytes(path);
+    const face = new FontFace(family, bytes, { display: 'block' });
     await face.load();
     const previous = faces.get(family);
     if (previous) document.fonts.delete(previous);
     document.fonts.add(face);
     faces.set(family, face);
+    // For a page drawn on its own (view-shot.js), which cannot be handed a FontFace.
+    (globalThis.mihrabFaces ??= new Map()).set(family, bytes);
     return family;
   },
   async isValidFont(path) {

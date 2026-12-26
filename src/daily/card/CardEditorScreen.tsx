@@ -84,6 +84,9 @@ import { startBackgroundTier, useBackgroundRun } from '../BackgroundDownloadsSec
 import type { TextKey } from '../../i18n/textKey';
 import { sure } from '../../utils/sure';
 
+/** Windows and Linux have nothing that makes a video (§8): the switch stood there and always failed. */
+const VIDEO_CARDS = Platform.OS !== 'web';
+
 type Props = NativeStackScreenProps<RootStackParamList, 'CardEditor'>;
 
 const FORMATS: CardFormat[] = ['9:16', '4:5', '1:1', '16:9'];
@@ -249,7 +252,7 @@ export function CardEditorScreen({ route }: Props) {
     return offeredTafsirEditions(pick, tafsirEditionsForLocale(lang))[0] ?? chosen;
   }, [choices.tafsirEdition, lang, pick, quran.prefs.tafsirEditionId]);
   // A video has no tafsir (D11), and its preview shows what the video will.
-  const tafsirOn = choices.tafsir && !(asked.kind === 'ayah' && choices.mode === 'video');
+  const tafsirOn = choices.tafsir && !(VIDEO_CARDS && asked.kind === 'ayah' && choices.mode === 'video');
   // What the card shows: the ayat asked for, or, with the tafsir on, the
   // union with the group its edition explains together, in the reader's numbers.
   const subject: CardSubject = useMemo(
@@ -557,7 +560,7 @@ export function CardEditorScreen({ route }: Props) {
   // is really in, by a reciter of that riwāyah who recites ayah by ayah.
   const cardRiwayah = base?.riwayah ?? riwayah;
   const reciters = subject.kind === 'ayah' ? videoReciters(cardRiwayah) : [];
-  const videoOn = subject.kind === 'ayah' && choices.mode === 'video';
+  const videoOn = VIDEO_CARDS && subject.kind === 'ayah' && choices.mode === 'video';
   // Known once the text is loaded: nothing to show behind that switch.
   const noTranslation = !!base && !base.translation;
   const noTafsir = !!base && !base.tafsir;
@@ -770,7 +773,7 @@ export function CardEditorScreen({ route }: Props) {
     // A ScrollView grows by default: beside the card it took half of what was
     // left, and lay over the card on an upright tablet.
     <ScrollView contentInsetAdjustmentBehavior={wide ? 'never' : undefined} style={wide ? { width: panelWidth, flexGrow: 0, flexShrink: 0 } : null} contentContainerStyle={styles.panel}>
-      {subject.kind === 'ayah' ? (
+      {VIDEO_CARDS && subject.kind === 'ayah' ? (
         <View style={styles.row}>
           {chip(!videoOn, t('dailyCard.still'), () => setChoices({ mode: 'still' }), 'still')}
           {chip(videoOn, t('dailyCard.video'), () => setChoices({ mode: 'video' }), 'video')}
