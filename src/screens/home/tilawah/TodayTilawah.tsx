@@ -74,6 +74,7 @@ import {
 } from '../../quran/tilawahParts';
 import { useTilawahPlayer } from '../../quran/useTilawahPlayer';
 import { ReciterArt } from './ReciterArt';
+import { isRtlLanguage } from '../../../i18n/layoutDirection';
 import { TILAWAH_TOGGLE, TilawahToggle, type ToggleSpot } from './TilawahToggle';
 
 /** From this width the player and the list stand side by side. */
@@ -116,6 +117,7 @@ function useArtPalette() {
 
 const Player = memo(function Player({
   spot,
+  byReader = false,
   low: lowPage,
   width,
   wide,
@@ -123,6 +125,8 @@ const Player = memo(function Player({
 }: {
   /** The headphones' place in this view, or null for the player's own corner. */
   spot: ToggleSpot | null;
+  /** Without a `spot`: the headphones in the top row beside the reader's icon, not on the surah's line. */
+  byReader?: boolean;
   /** See LOW_PAGE. */
   low: boolean;
   width: number;
@@ -201,6 +205,8 @@ const Player = memo(function Player({
             </Text>
             <Text style={styles.reciterMark}>⌄</Text>
           </Pressable>
+          <View style={styles.topIcons}>
+          {spot == null && byReader ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
@@ -209,6 +215,7 @@ const Player = memo(function Player({
             style={({ pressed }) => [pressed && styles.pressed]}>
             <ReaderIcon color={ON_ART.text} size={20} />
           </Pressable>
+          </View>
         </View>
 
         <View style={{ height: Math.max(0, room) }} />
@@ -237,7 +244,7 @@ const Player = memo(function Player({
                   : t('quran.listenNowPlaying', { defaultValue: 'Now playing' })}
             </Text>
           </Pressable>
-          {spot == null ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
+          {spot == null && !byReader ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
         </View>
 
         {idle ? (
@@ -570,9 +577,14 @@ export function TodayTilawah({
   const whole = !wide && room < SCROLLS_WHOLE;
   // Minimal's headphones are in the top row, clear of everything: they stay.
   const besideCog = spot != null && spot.y + TILAWAH_TOGGLE / 2 < insets.top + SPACING.md + TOP_ROW + SPACING.sm;
+  // The page's are under the cog, on the right in every language (HeroToday), and in Arabic and Urdu the surah's
+  // name begins there. Then the button is in the top row, beside the way into the reader.
+  const rtl = isRtlLanguage(useTranslation().i18n.language);
+  const onName = spot != null && !besideCog && spot.x + TILAWAH_TOGGLE / 2 > width / 2 === rtl;
   const hero = (
     <Player
-      spot={wide || (low && !besideCog) ? null : spot}
+      byReader={onName && !wide && !low}
+      spot={wide || onName || (low && !besideCog) ? null : spot}
       low={low}
       width={width}
       wide={wide}
@@ -620,6 +632,7 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
     paddingHorizontal: SPACING.xl,
   },
+  topIcons: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   reciter: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, flexShrink: 1 },
   reciterName: { color: ON_ART.text, fontSize: TYPE.footnote.fontSize, fontWeight: '500', flexShrink: 1 },
   reciterMark: { color: ON_ART.muted, fontSize: TYPE.footnote.fontSize, lineHeight: 16 },

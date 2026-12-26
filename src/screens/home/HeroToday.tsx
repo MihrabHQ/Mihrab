@@ -100,6 +100,12 @@ const UNIT_EM = 0.4;
 const SECONDS_UNIT_EM = 0.7;
 /** The dashboard card's sky band, dp: the room a desktop has to spare. */
 const HERO_SCENE_EXPANDED = 96;
+/** The top row's height until it is measured (the first frame of an install). */
+const TOP_ROW_GUESS = 28;
+/** Half a chip's height (TILAWAH_TOGGLE). */
+const CHIP_HALF = 18;
+/** The band's top kept clear of the sun and the moon for them; skyScene gives at most a third of the band to it. */
+const CHIPS_ROOM = 40;
 
 /** A system face's ascender, in ems — only until the real one is measured. */
 const HERO_ASCENT_EM = 0.93;
@@ -108,6 +114,9 @@ import { type HeroNight } from './HeroNightChip';
 import { keyUnder } from '../../i18n/textKey';
 import { EYEBROW_HALF_LINE, HeroTopRow, SUHOOR_ENDS, ISHA_ENDS, HeroEyebrow } from './heroTodayParts';
 import { useHeroInks } from './useHeroInks';
+import { pageInk, PLAIN_CHIP_INSET, plainFrame, plainHero, plainTop } from './plainHero';
+import { HeroPlain } from './HeroPlain';
+import { withAlpha } from './skyPaint';
 import { useLaunchRun } from './useLaunchRun';
 
 export { SUHOOR_ENDS, IQAMAH_WAIT, ISHA_ENDS } from './heroTodayParts';
@@ -154,9 +163,11 @@ export const HeroToday = memo(function HeroToday({
   launchRun: launchRunWanted = true,
   skyTheme = false,
   skyVariant = 'realistic',
-  heroLook = 'sky',
+  heroLook: heroLookSet = 'sky',
   band = false,
   panel = false,
+  blockSide,
+  renderQiblaPill,
   dayClock,
   minimal = false,
   recess,
@@ -183,6 +194,14 @@ export const HeroToday = memo(function HeroToday({
    * over it at the top.
    */
   panel?: boolean;
+  /**
+   * Where the hero is the page's and not a card's: how far in from its
+   * bleed the block's sides are (plainHero.ts), and so the chips in the
+   * corner, which stand in one place in every theme.
+   */
+  blockSide?: number;
+  /** The Qibla in the hero's corner, beside the headphones: the ink, the sky it is over, and the pill's colour where there is none. */
+  renderQiblaPill?: (ink: SkyInkColors, sky?: string, ground?: string) => ReactNode;
   /**
    * Minimal: open the day's times — for a screen reader, from the prayer's
    * line. A finger opens them by the drag up on the page (TodayCardImpl).
@@ -265,14 +284,13 @@ export const HeroToday = memo(function HeroToday({
     renderLocation?: (ink: SkyInkColors, column?: boolean) => ReactNode;
     /** A render function, not a node: it takes the sky's ink like the
         location beside it — see QiblaChip's `ink`. */
-    renderQibla?: (ink: SkyInkColors, column?: boolean) => ReactNode;
     /** Above the countdown, on the sky: the way into Help Mihrab — `left`, at Minimal's left-hand corner. */
     renderHelp?: (ink: SkyInkColors, left?: boolean) => ReactNode;
     /** The way into Settings, on every face: at the row's right-hand end, after the Qibla chip (SettingsChip). */
     renderSettings?: (ink: SkyInkColors) => ReactNode;
   };
-  /** The way to Today's Tilawah side: between the cog and the heart; beside the cog on Minimal. */
-  renderTilawah?: (ink: SkyInkColors, sky?: string) => ReactNode;
+  /** The way to Today's Tilawah side: under the cog, after the Qibla; beside the cog on Minimal. */
+  renderTilawah?: (ink: SkyInkColors, sky?: string, ground?: string) => ReactNode;
   /** The status bar's glyphs follow the sky while this hero is on screen. */
   ownsStatusBar?: boolean;
   /** The status bar's height, which the sky's bodies keep out of. */
@@ -326,6 +344,11 @@ export const HeroToday = memo(function HeroToday({
   const active = useIsActive();
   const reduceMotion = useReduceMotion();
   const posed = frozenAt != null;
+  // The sky is the Sky theme's (and so Minimal's, which is only under it).
+  // Under Light, Dark and the colour themes the hero is the theme's own
+  // colour (plainHero.ts), laid out as the sky is.
+  const skyless = !skyTheme;
+  const heroLook: HeroLook = skyless ? 'sky' : heroLookSet;
   // Minimal: the rail head's breath. Only while looked at (focus AND
   // foreground, the countdown's own gate), never under Reduce Motion,
   // never in the posed twin. One native loop; nothing on the JS thread —
@@ -420,6 +443,7 @@ export const HeroToday = memo(function HeroToday({
   const heroVariant: SkyVariant = skyTheme ? skyVariant : 'realistic';
   const pageBg = solidColor(pagePalette, 'bg');
   const pageDark = pagePalette.isDark;
+  const plain = useMemo(() => (skyless ? plainHero(pagePalette) : null), [skyless, pagePalette]);
   // Where the sky starts fading into a page of the other polarity: just
   // under the countdown block's foot, once the growing hero has measured
   // it (set below), so the block is all on the sky.
@@ -462,13 +486,14 @@ export const HeroToday = memo(function HeroToday({
   const [blockAt, setBlockAt] = useState<number | undefined>(startAts?.block);
   const paint = useCallback(
     (f: SkyFrame): SkyFrame => {
+      if (plain) return plainFrame(f, plain.color);
       const mood = skyMoodFor(f.passage, f.t, undefined, heroVariant, f.light);
       if (skyTheme || panel) return themedSkyFrame(f, mood, glowAt, blockAt);
       // Its own page under it: the sky runs into it. Another's: the same sky, whole, and the turn in the last of the hero.
       if (mood.isDark === pageDark) return themedSkyFrame(f, { ...mood, heroFoot: pageBg }, glowAt, blockAt);
       return themedSkyFrame(f, mood, glowAt, blockAt, { at: lowMidAt, page: pageBg });
     },
-    [skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt],
+    [plain, skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt],
   );
   /**
    * The Track look (trackModel.ts) at a moment: the band as a chart of
@@ -648,9 +673,8 @@ export const HeroToday = memo(function HeroToday({
   // key; measured afresh, and kept again, below.
   const kept = fill && layoutKey ? rememberedTodayLayout(layoutKey) : null;
   const [heroH, setHeroH] = useState(kept?.heroH ?? 0);
-  // The headphones stand in the middle of the band, between the cog over it and
-  // the heart under it. A low band has not the height for an odd night's raised
-  // heart under them, and puts it beside them.
+  // The Qibla and the headphones stand at the band's top. A low band has not the
+  // height for an odd night's raised heart under them, and goes without it.
   const [sceneH, setSceneH] = useState(HEART_CLEAR);
   const onSceneLayout = useCallback((e: LayoutChangeEvent) => setSceneH(Math.round(e.nativeEvent.layout.height)), []);
   const [topRowH, setTopRowH] = useState(kept?.topRowH ?? 0);
@@ -725,10 +749,11 @@ export const HeroToday = memo(function HeroToday({
   const liveMinuteKey = Math.floor(now.getTime() / 60_000);
   const running = launchRun != null;
   const liveSky = useMemo(() => {
-    if (!running) return frame;
+    // Without a sky of its own the hero still says what the sky is: the Sky theme and the widgets read it.
+    if (!running && !skyless) return frame;
     const at = new Date(liveMinuteKey * 60_000);
     return skyFrame(skyMoment(skyToday ?? today, at, tomorrowFajr), at, { latitude, longitude });
-  }, [running, frame, liveMinuteKey, skyToday, today, tomorrowFajr, latitude, longitude]);
+  }, [running, skyless, frame, liveMinuteKey, skyToday, today, tomorrowFajr, latitude, longitude]);
   useEffect(() => {
     if (posed) return;
     // With the day's times, so the next launch can work the sky out for
@@ -823,26 +848,34 @@ export const HeroToday = memo(function HeroToday({
    */
   const yRow = skyH > 0 && topRowH > 0 ? Math.min(yEyebrow, (bleedTop + topRowH / 2) / skyH) : Math.min(yEyebrow, HERO_Y_TOP_ROW);
   const yBar = skyH > 0 && bleedTop > 0 ? bleedTop / 2 / skyH : HERO_Y_STATUS_BAR;
-  const inkRow = useMemo(() => skyInkAt(frame, yRow, HERO_SPAN.eyebrow), [frame, yRow]);
-  const inkBar = useMemo(() => skyInkAt(frame, yBar), [frame, yBar]);
+  // Without a sky the row and the status bar are over the page, not over the block.
+  const overPage = plain != null && blockSide != null;
+  const inkRow = useMemo(() => (overPage ? pageInk(pagePalette) : skyInkAt(frame, yRow, HERO_SPAN.eyebrow)), [overPage, pagePalette, frame, yRow]);
+  const barDark = overPage ? !pageDark : skyInkAt(frame, yBar).text !== '#FFFFFF';
   // The Track's band: from under the top row to the eyebrow, inked for the worst of it.
   const yBand = (yRow + yEyebrow) / 2;
   const inkBand = useMemo(() => skyInkAt(frame, yBand, Math.max(0, (yEyebrow - yRow) * 0.4)), [frame, yBand, yEyebrow, yRow]);
-  const { ink, track, railInk, footerAt, onFooterLayout } = useHeroInks({ yCountdown, yFoot, minimal, measured, frame, trackAt, minuteKey });
+  const { ink: skyInk, track, railInk: railSkyInk, footerAt, onFooterLayout } = useHeroInks({ yCountdown, yFoot, minimal, measured, frame, trackAt, minuteKey });
   const yFooter =
     minimal && footerAt != null && skyH > 0 ? Math.min(1, (bleedTop + footerAt) / skyH) : yFoot;
   const inkFooter = useMemo(() => skyInkAt(frame, yFooter, HERO_SPAN.eyebrow), [frame, yFooter]);
+  const blockAccent = plain?.accent ?? null;
+  const ink = useMemo(() => (blockAccent ? { ...skyInk, text: blockAccent } : skyInk), [blockAccent, skyInk]);
+  // The countdown is white or black, never a colour of the theme.
+  const digitInk = skyInk.text;
+  // On the block the units are the figures' own ink, and the prayer's time the words'.
+  const unitInk = plain ? digitInk : ink.muted;
   // The units: under half the figures' size, the muted ink, plain weight,
   // untracked — small caps beside the digits, on their baseline.
   const unitStyle = useMemo(
-    () => [styles.heroUnit, { fontSize: Math.round(bigSize * UNIT_EM), color: ink.muted }],
-    [bigSize, ink.muted],
+    () => [styles.heroUnit, { fontSize: Math.round(bigSize * UNIT_EM), color: unitInk }],
+    [bigSize, unitInk],
   );
   const secondsUnitStyle = useMemo(
-    () => [styles.heroUnit, { fontSize: Math.round(secondsSize * SECONDS_UNIT_EM), color: ink.muted }],
-    [secondsSize, ink.muted],
+    () => [styles.heroUnit, { fontSize: Math.round(secondsSize * SECONDS_UNIT_EM), color: unitInk }],
+    [secondsSize, unitInk],
   );
-  const digitInk = ink.text;
+  const railInk = blockAccent ? { ...railSkyInk, fill: blockAccent, track: withAlpha(blockAccent, 0.3) } : railSkyInk;
   const targetLabel = useMemo(
     () =>
       target.label ??
@@ -896,6 +929,12 @@ export const HeroToday = memo(function HeroToday({
     () => clock.fromDate(wallClockDate(target.at, dayClock)),
     [clock, target.at, dayClock],
   );
+  // On the block the rail's start is named with its time, as its end is over it.
+  const railFromMs = rail ? rail.from.at.getTime() : null;
+  const railFromClock = useMemo(
+    () => (plain && railFromMs != null ? clock.fromDate(wallClockDate(new Date(railFromMs), dayClock)) : null),
+    [plain, railFromMs, clock, dayClock],
+  );
   // The band the bodies keep out of: the status bar and the top row above,
   // the countdown block (and the hero's foot padding) below.
   // In the card the sky bleeds past the box by the hero's own padding, so
@@ -924,18 +963,47 @@ export const HeroToday = memo(function HeroToday({
   }
 
   const Fore = (minimal ? Animated.View : Unwrapped) as typeof Animated.View;
-  const sceneTilawah =
-    renderTilawah && !minimal ? (
-      <View style={styles.heroTilawah} pointerEvents="box-none">
-        {renderTilawah(inkBand, skyColorAt(frame, yBand))}
-      </View>
-    ) : null;
+  // The block (HeroPlain): its top under the row, and the chips in its corner.
+  const plainBleed = bleed ?? {
+    horizontal: SPACING.xl,
+    top: expanded ? SPACING.lg + SPACING.md : SPACING.lg,
+    bottom: expanded ? SPACING.lg + SPACING.md : SPACING.lg,
+  };
+  const rowShown = !!topRow && !(fill && vbar);
+  const cornerTop = blockSide != null ? plainTop(plainBleed.top, rowShown ? (topRowH || TOP_ROW_GUESS) + SPACING.md : 0) : 0;
+  const blockTop = overPage ? cornerTop : null;
+  const blockEdge = blockSide ?? 0;
+  const cornerSide = blockEdge - plainBleed.horizontal + PLAIN_CHIP_INSET;
+  // THE QIBLA AND THE HEADPHONES stand in the corner under the cog, in one
+  // place in every theme: on the block in pills of its own colour, on the
+  // sky as the row over them is, glyphs and words in the sky's ink. The sun
+  // and the moon keep under them (`bodyHeadroom`); where the band is too low
+  // for that they are on a small glass of the sky. Minimal has them where it had.
+  const yChips = skyH > 0 ? Math.min(yEyebrow, (cornerTop + PLAIN_CHIP_INSET + CHIP_HALF) / skyH) : yRow;
+  const inkChips = plain || minimal ? ink : skyInkAt(frame, yChips, skyH > 0 ? CHIP_HALF / skyH : 0);
+  const chipSky = plain || sceneH >= CHIPS_ROOM * 3 ? undefined : skyColorAt(frame, yChips);
+  const qiblaPill = minimal ? null : renderQiblaPill?.(inkChips, chipSky, plain?.chip);
+  // The headphones only where there is a band for them.
+  const headphones = !minimal && banded ? renderTilawah?.(inkChips, chipSky, plain?.chip) : null;
+  // An odd night's raised heart is a line over the eyebrow: under the chips there is not always the room.
+  const heartFits = !night || sceneH >= HEART_CLEAR;
   return (
     <View
       style={[styles.hero, expanded && styles.heroExpanded, fill && styles.heroFill]}
       onLayout={banded || onLayout ? onHeroLayout : undefined}>
       {/* The sky, under everything and out to the card's edges — and, on
           the phone, up under the status bar. */}
+      {plain ? (
+        <HeroPlain
+          plain={plain}
+          bleed={plainBleed}
+          top={blockTop}
+          side={blockEdge}
+          wordsAt={block ? plainBleed.top + block.y : 0}
+          page={posed && overPage ? pageBg : undefined}
+          progress={skyRun?.progress}
+        />
+      ) : (
       <HeroSky
         frame={frame}
         run={skyRun ?? undefined}
@@ -946,21 +1014,16 @@ export const HeroToday = memo(function HeroToday({
         still={posed || !lively}
         sceneTop={sceneTop}
         sceneBottom={sceneBottom}
-        // Minimal: the bodies keep clear of the heart and the cog.
-        bodyHeadroom={minimal ? MINIMAL_SKY_HEADROOM : panel ? PANEL_SKY_HEADROOM : 0}
+        // The bodies keep clear of what stands in the corner: Minimal's heart and cog, the page's Qibla and headphones.
+        bodyHeadroom={minimal ? MINIMAL_SKY_HEADROOM : panel ? Math.max(PANEL_SKY_HEADROOM, CHIPS_ROOM) : CHIPS_ROOM}
         track={track}
         trackInk={inkBand.text}
         trackLabelInk={inkBand.muted}
         trackLabels={trackLabels}
         trackDepth={trackDepth}
-        bleed={
-          bleed ?? {
-            horizontal: SPACING.xl,
-            top: expanded ? SPACING.lg + SPACING.md : SPACING.lg,
-            bottom: expanded ? SPACING.lg + SPACING.md : SPACING.lg,
-          }
-        }
+        bleed={plainBleed}
       />
+      )}
       {/* The status bar sits over the sky, so its glyphs take the sky's
           ink — only while this screen is the one on show: the tabs keep
           their screens mounted, and a bar styled by an unseen hero would
@@ -969,7 +1032,7 @@ export const HeroToday = memo(function HeroToday({
           same gate as the countdown, so nothing here runs in a pocket. */}
       {ownsStatusBar && active ? (
         <StatusBar
-          barStyle={inkBar.text === '#FFFFFF' ? 'light-content' : 'dark-content'}
+          barStyle={barDark ? 'dark-content' : 'light-content'}
           animated
         />
       ) : null}
@@ -1007,17 +1070,15 @@ export const HeroToday = memo(function HeroToday({
           {track ? (
             <TrackExplainer kind={track.kind} prayer={targetLabel} onPress={explain.toggle} style={styles.heroSceneFill} />
           ) : null}
-          {sceneTilawah}
         </View>
       ) : expanded || band ? (
         <View style={{ height: HERO_SCENE_EXPANDED }} onLayout={onSceneLayout}>
           {track ? (
             <TrackExplainer kind={track.kind} prayer={targetLabel} onPress={explain.toggle} style={styles.heroSceneFill} />
           ) : null}
-          {sceneTilawah}
         </View>
       ) : null}
-      <View onLayout={banded ? onBlockLayout : undefined}>
+      <View onLayout={banded ? onBlockLayout : undefined} style={overPage && blockEdge > 0 ? styles.heroOnBlock : undefined}>
       {/* "Fajr in" leading, and on the trailing end of the same line —
           the side with nothing on it — the heart that opens Help Mihrab.
           Minimal says it under the figures instead. */}
@@ -1029,8 +1090,7 @@ export const HeroToday = memo(function HeroToday({
             chosenA11y={t('a11y.countdownHere')}
             onClear={onExpire}
             ink={inkTop}
-            renderHelp={topRow?.renderHelp}
-            heartBeside={sceneTilawah != null && sceneH < HEART_CLEAR}
+            renderHelp={heartFits ? topRow?.renderHelp : undefined}
             night={night}
           />
         </UnderBarFade>
@@ -1067,7 +1127,7 @@ export const HeroToday = memo(function HeroToday({
           countdownSize={countdownSize}
           secondsSize={secondsSize}
           ink={digitInk}
-          mutedInk={ink.muted}
+          mutedInk={unitInk}
           unitStyle={unitStyle}
           secondsUnitStyle={secondsUnitStyle}
           onTextLayout={onCountdownLine}
@@ -1077,7 +1137,7 @@ export const HeroToday = memo(function HeroToday({
             style={[
               styles.heroAt,
               tabularNumeralStyle,
-              { color: ink.muted, marginTop: atShift },
+              { color: plain ? ink.text : ink.muted, marginTop: atShift },
             ]}
             numberOfLines={1}
             maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}
@@ -1118,8 +1178,8 @@ export const HeroToday = memo(function HeroToday({
       ) : null}
       {(rail || dayRail) && !railHidden ? (
         <UnderBarFade>
-        <View style={styles.railWrap}>
-          <View style={[styles.railTrack, { backgroundColor: railInk.track }]}>
+        <View style={[styles.railWrap, plain && styles.railWrapBlock]}>
+          <View style={[styles.railTrack, plain && styles.railTrackBlock, { backgroundColor: railInk.track }]}>
             {/* Minimal: the day's prayers, marked along the rail — the
                 passed ones in the fill's ink, the ones to come fainter,
                 the target's a step larger. Under the fill and the head. */}
@@ -1152,6 +1212,7 @@ export const HeroToday = memo(function HeroToday({
             <View
               style={[
                 styles.railFill,
+                plain && styles.railFillBlock,
                 {
                   backgroundColor: railInk.fill,
                   // In quarter-percents — a pixel of a 400dp track — not
@@ -1163,7 +1224,7 @@ export const HeroToday = memo(function HeroToday({
                   width: `${(Math.round(railPct * 400) / 4).toFixed(2)}%`,
                 },
               ]}>
-              <View style={[styles.railRing, { backgroundColor: railInk.ring }]} />
+              {plain ? null : <View style={[styles.railRing, { backgroundColor: railInk.ring }]} />}
               {/* Minimal: the head breathes — a ring that swells and
                   fades every few seconds, the one moving thing on a
                   still page, saying the count is live. */}
@@ -1180,7 +1241,7 @@ export const HeroToday = memo(function HeroToday({
                   ]}
                 />
               ) : null}
-              <View style={[styles.railHead, { backgroundColor: railInk.fill }]} />
+              <View style={[styles.railHead, plain && styles.railHeadBlock, { backgroundColor: railInk.fill }]} />
             </View>
           </View>
           {/* Minimal's day rail needs no labels: its marks say the day. */}
@@ -1190,7 +1251,7 @@ export const HeroToday = memo(function HeroToday({
               style={[styles.railLabel, tabularNumeralStyle, { color: railInk.muted }]}
               numberOfLines={1}
               maxFontSizeMultiplier={TABULAR_MAX_FONT_SCALE}>
-              {railFromLabel}
+              {plain && railFromClock ? `${railFromLabel} \u2068${railFromClock}\u2069` : railFromLabel}
             </Text>
             <Text
               style={[styles.railLabel, tabularNumeralStyle, { color: railInk.muted }]}
@@ -1229,6 +1290,21 @@ export const HeroToday = memo(function HeroToday({
         </Text>
       ) : null}
       </Fore>
+      {/* Last: the eyebrow is a full-width line, and on a low card it reaches this corner; a later sibling takes the tap. */}
+      {qiblaPill || headphones ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.heroCorner,
+            { top: cornerTop - plainBleed.top + PLAIN_CHIP_INSET },
+            // Under the cog. The page's own row has sides, not ends (HeroTopRow): the cog is on the
+            // right in every language, and so are these. A card's header mirrors, and the card with it.
+            blockSide != null ? [styles.heroCornerRight, { right: cornerSide }] : { end: cornerSide }, // rtl-safe: under the cog, on a physical side
+          ]}>
+          {qiblaPill}
+          {headphones}
+        </View>
+      ) : null}
     </View>
   );
 });

@@ -18,7 +18,7 @@ import { useAppPalette } from '../../hooks/useAppPalette';
 import { AccentShelf } from '../../components/AccentShelf';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { applySettingsAndRestart } from '../../settings/applyAndRestart';
-import type { PrayerAppSettings } from '../../settings/types';
+import type { AppearancePreference, PrayerAppSettings } from '../../settings/types';
 import { minimalOn } from '../../settings/minimalLook';
 import { useMinimalOffered } from '../../settings/useMinimalOffered';
 import { PALETTE_STEPS, skyMoodFor } from '../../theme/skyMoods';
@@ -91,6 +91,8 @@ function AppearanceCardImpl() {
   // ("Unable to find view for viewState", in 2.37.0 too). A fresh start
   // in either layout is clean, so the switch is a restart there.
   const [pendingLayout, setPendingLayout] = useState<boolean | null>(null);
+  // The theme that takes Minimal off, awaiting the same confirm.
+  const [pendingTheme, setPendingTheme] = useState<AppearancePreference | null>(null);
 
   // Persist the toggled value to disk, then restart so PlatformColor /
   // dynamic refs re-resolve. Persist DIRECTLY (not via the async
@@ -150,7 +152,12 @@ function AppearanceCardImpl() {
               { key: 'sky', label: t('settings.themeSky') },
             ]}
             value={settings.appearance}
-            onChange={appearance => updateSettings({ appearance })}
+            onChange={appearance => {
+              // Minimal belongs to the Sky theme: leaving it is a change of
+              // layout too, and on Android that is a restart (`pendingLayout`).
+              if (minimalActive && appearance !== 'sky' && Platform.OS === 'android') setPendingTheme(appearance);
+              else updateSettings({ appearance });
+            }}
           />
         </SettingsBlock>
 
@@ -186,8 +193,9 @@ function AppearanceCardImpl() {
             same two pictures of Today in the reader's own colours, not a
             switch named after a word. Under the theme, because the
             pictures are in its colours. Not on the Mac, nor beside an iPhone's
-            vertical bar (useMinimalOffered). */}
-        {minimalOffered ? (
+            vertical bar (useMinimalOffered). Under the Sky theme only,
+            which Minimal is a page of. */}
+        {skyActive && minimalOffered ? (
           <SettingsBlock>
             <Text style={[s.label, { color: palette.muted }]}>
               {t('onboarding.personalise.layout', 'Layout')}
@@ -195,10 +203,10 @@ function AppearanceCardImpl() {
             <LayoutPicker
               testID="appearance-layout"
               minimalSky={minimalSky}
-              value={settings.minimalUi ? 'minimal' : 'full'}
+              value={minimalActive ? 'minimal' : 'full'}
               onChange={v => {
                 const on = v === 'minimal';
-                if (on === settings.minimalUi) return;
+                if (on === minimalActive) return;
                 // Under system colours, Minimal takes them off — a restart,
                 // as switching them off is. On Android any change of layout
                 // is a restart (`pendingLayout`); elsewhere at once.
@@ -233,14 +241,14 @@ function AppearanceCardImpl() {
 
         {/* The hero's band: the painted sky, or the Track — the same band
             as a chart of the sky, from the reader's own coordinates
-            (screens/home/trackModel.ts). Under every theme; the text, the
-            rail and the page stay where they are. */}
+            (screens/home/trackModel.ts). The Sky theme's alone: under the
+            others the hero has no sky (screens/home/plainHero.ts). */}
+        {skyActive ? (
         <SettingsBlock>
           <Text style={[s.label, { color: palette.muted }]}>
             {t('settings.heroLook', 'Sky band')}
           </Text>
-          {/* Shown, as the layouts are: the hour's sky under the Sky theme,
-              the page's paper otherwise; the sun in its own light. */}
+          {/* Shown, as the layouts are: in the hour's sky, the sun in its own light. */}
           <HeroLookPicker
             testID="appearance-heroLook"
             value={settings.heroLook}
@@ -260,13 +268,14 @@ function AppearanceCardImpl() {
             )}
           </Text>
         </SettingsBlock>
+        ) : null}
 
         {/* Colour theme — the alternative to system colours. Classic is the
             app's own paper and ink; a preset themes dark mode in that colour
             (light stays classic). Custom colours are an accent only, since
             free-form washes are barred from the surfaces. Hidden under
             system colours, which own the palette. */}
-        {!dynamicColorsActive && !skyActive && !minimalActive && (
+        {!dynamicColorsActive && !skyActive && (
           <SettingsBlock>
             <Text style={[s.label, { color: palette.muted }]}>
               {t('settings.colourTheme', 'Colour theme')}
@@ -301,9 +310,7 @@ function AppearanceCardImpl() {
                 : t('settings.systemDynamicColors')
             }
             help={
-              minimalActive
-                ? t('settings.minimalClassicOnly')
-                : verdantActive
+              verdantActive
                 ? t(
                     'settings.verdantThemeSystemDisabled',
                     'A colour theme is active — choose Classic to use system colours.',
@@ -321,7 +328,7 @@ function AppearanceCardImpl() {
             // from — "dark, in my wallpaper's colours" is a reasonable ask
             // and used to be unsayable. Verdant still owns the palette
             // when it is on, because two colour sources cannot both win.
-            disabled={verdantActive || minimalActive}
+            disabled={verdantActive}
             // Material You / iOS dynamic colors are resolved at view-attach
             // time, so flipping them mid-session leaves stale tints on
             // already-mounted surfaces (#110). Defer the actual change to a
@@ -435,6 +442,19 @@ function AppearanceCardImpl() {
           const on = pendingLayout;
           setPendingLayout(null);
           if (on !== null) applyAndRestart({ minimalUi: on });
+        }}
+      />
+      <ConfirmModal
+        visible={pendingTheme !== null}
+        title={t('settings.themeRestartTitle', 'Restart required')}
+        message={t('settings.minimalLeaveBody')}
+        confirmLabel={t('settings.themeRestartConfirm', 'Restart')}
+        cancelLabel={t('common.cancel', 'Cancel')}
+        onCancel={() => setPendingTheme(null)}
+        onConfirm={() => {
+          const appearance = pendingTheme;
+          setPendingTheme(null);
+          if (appearance !== null) applyAndRestart({ appearance });
         }}
       />
     </>

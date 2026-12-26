@@ -194,11 +194,12 @@ describe('mode off is the untouched default', () => {
   }
 });
 
-describe('OLED pure-black chrome bands stay distinct', () => {
-  it('keeps absolute black bg and themed bands for green', () => {
+describe('OLED pure black', () => {
+  it('keeps the page and the tab bar absolute black, and the cards themed, for green', () => {
     const p = buildAppPalette(true, true, 'green', '#22c55e', true);
     expect(p.bg).toBe('#000000');
-    expect(String(p.accentSurface).toLowerCase()).not.toBe('#000000');
+    expect(p.accentSurface).toBe('#000000');
+    expect(String(p.card).toLowerCase()).not.toBe('#000000');
     expect(String(p.accentSurfaceStrong).toLowerCase()).not.toBe('#000000');
     expect(p.accentSolid).toBe('#46A081');
   });

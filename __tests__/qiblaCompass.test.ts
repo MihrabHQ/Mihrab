@@ -118,13 +118,9 @@ describe('the way back in', () => {
   });
 
   test('the chip sits in the hero, not in one of the two hero bodies', () => {
-    // Rendered in the shared wrapper so it survives scrolling to another
-    // day, when the hero swaps to HeroOtherDay.
-    expect(card).toContain('<QiblaChipCorner');
-    const heroWrapAt = card.indexOf('styles.heroWrap');
-    const chipAt = card.indexOf('<QiblaChipCorner');
-    expect(heroWrapAt).toBeGreaterThan(-1);
-    expect(chipAt).toBeGreaterThan(heroWrapAt);
+    // In the one hero's corner, with the headphones, in every theme and on every page.
+    expect(card).toContain('{qiblaPill}');
+    expect(card.match(/renderQiblaPill=\{renderQiblaPill\}/g)).toHaveLength(2);
   });
 
   test('and is rendered AFTER the hero, or it cannot be tapped', () => {
@@ -133,11 +129,11 @@ describe('the way back in', () => {
     // full-width Text overlapping the corner and a later sibling wins
     // the hit test whatever zIndex says. (There is one hero now — the
     // days page under it rather than replacing it.)
-    const chipAt = card.indexOf('<QiblaChipCorner');
-    const heroTodayAt = card.indexOf('<HeroToday');
-    expect(heroTodayAt).toBeGreaterThan(-1);
+    const chipAt = card.indexOf('{qiblaPill}\n');
+    const eyebrowAt = card.indexOf('<HeroEyebrow');
+    expect(eyebrowAt).toBeGreaterThan(-1);
     expect(card).not.toContain('HeroOtherDay');
-    expect(chipAt).toBeGreaterThan(heroTodayAt);
+    expect(chipAt).toBeGreaterThan(eyebrowAt);
   });
 
   test('the chip is labelled for screen readers in every language', () => {
@@ -274,8 +270,7 @@ describe('the page does not exist on a desktop', () => {
     // against is `{onOpenQibla ? <chip/> : null}`, which would take the
     // chip away with the page.
     const card = todayCardSource();
-    expect(card).not.toMatch(/onOpenQibla \? \(\s*<QiblaChipCorner/);
-    expect(card).toContain('<QiblaChipCorner');
+    expect(card).toMatch(/const renderQiblaPill = [^\n]*\n\s*qiblaBearing != null && [^\n]*<QiblaChip /);
 
     const chip = code('src', 'screens', 'home', 'QiblaChip.tsx');
     // Without a press handler it is text, not a button.

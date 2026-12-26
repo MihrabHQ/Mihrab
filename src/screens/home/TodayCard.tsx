@@ -103,10 +103,10 @@ import {
   clearNextAlertOverride,
 } from '../../notifications/adhanMute';
 import { clearNativeAlertOverride } from '../../native/MihrabLiveActivity';
-import { QiblaChipCorner } from './QiblaChip';
 import { HOME_TABLE_RADIUS } from './tokens';
 import { WIDE_TABLE_GUESS, wideHeroHeight } from './widePage';
 import { SPACING } from '../../theme/tokens';
+import { PLAIN_SIDE } from './plainHero';
 import { currentFontScale, HELP_CHIP_MAX_FONT_SCALE, HERO_FOOT_PAD, type HomeTier } from './homeBudget';
 import { VerticalBarActionsBand } from '../../navigation/VerticalTabBar';
 
@@ -838,10 +838,13 @@ function TodayCardImpl({
   const footPad = HERO_FOOT_PAD[heroTier] + (minimal ? footInset : 0);
   const { swipeUpEvent, onSwipeUpState, recess, HeroWrap } = useSwipeUp({ sheetProgress, reduceMotion, onOpenTimes, minimal });
   const compact = fullBleed && tier === 'compact';
-  const renderQibla = (ink: SkyInkColors, column?: boolean) =>
-    fullBleed && qiblaBearing != null ? (
-      <QiblaChip bearing={qiblaBearing} onPress={onOpenQibla} ink={ink} column={column} />
-    ) : null;
+  const skyTheme = settings.appearance === 'sky';
+  // In the hero's corner, on every page and in every theme; the iPhone Duo's is in the bar's column. On a Mac
+  // there is no compass screen to open, and the chip is a readout: the bearing is as true there.
+  const renderQiblaPill = (ink: SkyInkColors, sky?: string, ground?: string) =>
+    qiblaBearing != null && !(fullBleed && vbar) ? <QiblaChip bearing={qiblaBearing} onPress={onOpenQibla} ink={ink} sky={sky} pill={ground} /> : null;
+  // The sides of the hero's block (plainHero.ts): in from the page's edges, or the panel's own on a roomy page. A card has its own edge.
+  const blockSide = !fullBleed ? undefined : roomy ? 0 : skySide - SPACING.xl + PLAIN_SIDE;
   // Not at a large text size: the heart's line would open across the
   // eyebrow's words. Help Mihrab is still in Settings → About.
   const renderHelp = (ink: SkyInkColors, left?: boolean) =>
@@ -849,7 +852,7 @@ function TodayCardImpl({
       <HelpMihrabChip ink={ink} onPress={onHelpMihrab} left={left} />
     ) : null;
   const renderTilawah = onTilawah
-    ? (ink: SkyInkColors, sky?: string) => <TilawahToggle color={ink.text} sky={sky} onPress={onTilawah} />
+    ? (ink: SkyInkColors, sky?: string, ground?: string) => <TilawahToggle color={ink.text} sky={sky} ground={ground} onPress={onTilawah} />
     : undefined;
   const renderSettings = (ink: SkyInkColors) =>
     onOpenSettings ? <SettingsChip ink={ink} onPress={onOpenSettings} /> : null;
@@ -1199,11 +1202,12 @@ function TodayCardImpl({
             <Chevron back={!rtl} color={palette.mutedSolid} />
           </Pressable>
 
-          {/* Not under the system's colours either: Minimal takes them
+          {/* Under the Sky theme, which Minimal belongs to (minimalOn). Not
+              under the system's colours either: Minimal takes them
               off, which Settings only does with a restart (#110) — a
               shortcut that did it in place left the mounted surfaces in
               the colours the setting no longer said. */}
-          {settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (
+          {settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (
             <Pressable
               accessibilityRole="switch"
               accessibilityLabel={t('settings.minimalUi', 'Minimal')}
@@ -1294,7 +1298,7 @@ function TodayCardImpl({
               style={({ pressed }) => [styles.dayStep, pressed && styles.dayStepPressed]}>
               <MonthGlyph color={palette.mutedSolid} />
             </Pressable>
-          ) : settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (
+          ) : settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (
             <DayBarSlot />
           ) : null}
           <Pressable
@@ -1526,14 +1530,16 @@ function TodayCardImpl({
               bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
               statusBarInset={underStatusBar ? insets.top : 0}
               fill={heroFill}
-              topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderSettings }) : undefined}
+              topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderSettings }) : undefined}
               renderTilawah={renderTilawah}
+            blockSide={blockSide}
+            renderQiblaPill={renderQiblaPill}
               minimal={minimal}
               footer={footer}
               night={minimal ? null : heroNight}
               captionLead={captionLead}
               frozenAt={interval.fromAt}
-              skyTheme={settings.appearance === 'sky'}
+              skyTheme={skyTheme}
               skyVariant={settings.skyVariant}
               heroLook={settings.heroLook}
               band={desktopLayout}
@@ -1550,7 +1556,7 @@ function TodayCardImpl({
             onInterval={onInterval}
             onLayout={onRealHeroLayout}
             launchRun={runWanted}
-            skyTheme={settings.appearance === 'sky'}
+            skyTheme={skyTheme}
             skyVariant={settings.skyVariant}
             heroLook={settings.heroLook}
             band={desktopLayout}
@@ -1567,8 +1573,10 @@ function TodayCardImpl({
             bleed={{ horizontal: skySide, top: heroTop, bottom: footPad }}
             statusBarInset={underStatusBar ? insets.top : 0}
             fill={heroFill}
-            topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}
+            topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderHelp, renderSettings }) : undefined}
             renderTilawah={renderTilawah}
+            blockSide={blockSide}
+            renderQiblaPill={renderQiblaPill}
             minimal={minimal}
             recess={recess}
             footer={footer}
@@ -1581,26 +1589,6 @@ function TodayCardImpl({
             ownsStatusBar={underStatusBar}
           />
         ) : null}
-        {/* Parked in the corner rather than in the hero's own markup, and
-            LAST among the wrapper's children on purpose: the eyebrow above
-            the countdown is a full-width `Text`, so it overlaps the corner,
-            and a later sibling wins the hit test whatever `zIndex` says. */}
-        {/* Keyed on the BEARING, not on the callback: on a Mac there is
-            no compass screen to open and `onOpenQibla` is undefined, but
-            the bearing is trigonometry on two coordinates and is just as
-            true there. The chip becomes a readout. */}
-        {/* No ink here: the corner variant is only used on the roomy
-            layouts, where the hero is a card on the page rather than the
-            page itself, and the chip reads against that card. The ink
-            belongs to the full-bleed top row, where the sky IS the
-            background — and it is computed inside the hero, which this
-            sits outside of on purpose (see the note above). */}
-        {fullBleed ? null : (
-          <QiblaChipCorner
-            bearing={qiblaBearing ?? null}
-            onPress={onOpenQibla}
-          />
-        )}
       </HeroWrap>
       </PanGestureHandler>
 

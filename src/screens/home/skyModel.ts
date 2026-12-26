@@ -478,6 +478,8 @@ export function skyFrame(
 
 export type SkyInkColors = {
   text: string;
+  /** The glyphs, where they are not the words' ink: the top row on the page (plainHero.ts). */
+  glyph?: string;
   muted: string;
   track: string;
   fill: string;

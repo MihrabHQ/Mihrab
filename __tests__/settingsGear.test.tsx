@@ -114,32 +114,30 @@ describe("Today's way into Settings", () => {
  * chip and on the row's own line. It stood there first; then, because
  * "◎ Qibla 148° ⚙" read as one chip with an icon at each end, it was put
  * under the chip on a line of its own — where, on a phone, it hung by
- * itself below everything else at the page's top. It is back on the
- * line, beside the Qibla, with the row's gap between them.
+ * itself below everything else at the page's top. It is on the
+ * line, and since 2026-12-26 the Qibla and the headphones stand under it.
  * Under Minimal it is at the row's right-hand end, the heart at the
  * left. On the RIGHT on both in every language: the hero's top row does
  * not mirror, so Settings is in one corner.
  */
-describe('the cog on the full page, at the row’s right-hand end beside the Qibla chip', () => {
+describe('the cog on the full page, at the row’s right-hand end, the Qibla and the headphones under it', () => {
   const read = (p: string) => fs.readFileSync(path.join(__dirname, '..', 'src', 'screens', 'home', p), 'utf-8');
   const hero = sourceOf('src/screens/home/HeroToday.tsx');
   const card = sourceOf('src/screens/home/TodayCard.tsx');
   const styles = read('todayCardStyles.ts');
   const chip = read('SettingsChip.tsx');
 
-  it('the place on the left; then the Qibla chip and the cog, in that order, at the right', () => {
+  it('the place on the left and the cog at the right; the Qibla is not on the row', () => {
     const at = hero.indexOf('<View style={styles.heroTopRow} onLayout={onLayout}>');
     const row = hero.slice(at, hero.indexOf('</View>\n  );', at));
     const place = row.indexOf('{topRow.renderLocation?.(ink)}');
     const placeEnd = row.indexOf('</View>', place);
-    const qibla = row.indexOf('{qibla}\n');
     const cog = row.indexOf('{topRow.renderSettings?.(ink)}');
     expect(place).toBeGreaterThan(-1);
-    // The Qibla chip is not in the place's group: it is the row's own child, as the cog is.
-    expect(qibla).toBeGreaterThan(placeEnd);
-    expect(cog).toBeGreaterThan(qibla);
-    // The place's group takes the row's width, which is what puts the other two at the far end,
-    // and the row's own gap is what stands between the chip and the cog.
+    // The cog is not in the place's group: it is the row's own child.
+    expect(cog).toBeGreaterThan(placeEnd);
+    expect(row).not.toContain('ibla');
+    // The place's group takes the row's width, which is what puts the cog at the far end.
     expect(styles).toMatch(/heroTopLeading: \{\s*flexShrink: 1,\s*flexGrow: 1,\s*alignItems: 'flex-start',/);
     expect(styles).toMatch(/heroTopRow: \{[^}]*gap: SPACING\.md,/s);
   });

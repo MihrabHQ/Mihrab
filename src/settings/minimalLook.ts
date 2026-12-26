@@ -13,16 +13,20 @@ import { desktopLayout } from '../responsive/breakpoints';
  */
 export const MINIMAL_OFFERED = !desktopLayout;
 
-/** Whether Minimal is on here: asked for, and offered on this device. */
-export function minimalOn(settings: { minimalUi: boolean }): boolean {
-  return MINIMAL_OFFERED && settings.minimalUi;
+/**
+ * Whether Minimal is on here: asked for, offered on this device, and under
+ * the Sky theme. Minimal is a page of sky; the other themes have none
+ * (screens/home/plainHero.ts), so there a `minimalUi` kept from before, or
+ * carried over, is read as off and Today is the full page.
+ */
+export function minimalOn(settings: { minimalUi: boolean; appearance: string }): boolean {
+  return MINIMAL_OFFERED && settings.minimalUi && settings.appearance === 'sky';
 }
 
 /**
- * Minimal wears the Sky theme's colours or the classic ones.
+ * Minimal wears the Sky theme's colours, and nothing over them.
  *
- * Minimal is drawn for the Sky theme's hour (what it comes on in, see
- * `enteringMinimal`) or the app's own paper and ink: a colour theme (`tintedSurfaces`) or the system's colours
+ * Minimal is drawn for the Sky theme's hour (`minimalOn`): a colour theme (`tintedSurfaces`) or the system's colours
  * (`useSystemDynamicTheme`, Material You / Liquid Glass) repaints the
  * surfaces it stands on, and neither is offered while it is on. Turning
  * Minimal on sets both back to Classic, and any settings that hold both at
@@ -32,7 +36,7 @@ export function minimalOn(settings: { minimalUi: boolean }): boolean {
  *
  * Turning Minimal off leaves Classic; a theme is one tap away again.
  */
-export function minimalLook<T extends { minimalUi: boolean; tintedSurfaces: boolean; useSystemDynamicTheme: boolean }>(
+export function minimalLook<T extends { minimalUi: boolean; appearance: string; tintedSurfaces: boolean; useSystemDynamicTheme: boolean }>(
   settings: T,
 ): T {
   if (!minimalOn(settings) || (!settings.tintedSurfaces && !settings.useSystemDynamicTheme)) return settings;
@@ -46,7 +50,7 @@ export function minimalLook<T extends { minimalUi: boolean; tintedSurfaces: bool
  * Track (settings `heroLook`): Minimal's page is drawn for the chart — the
  * horizon at the middle, the night under it, the interval's two prayers
  * marked — where the painted sky needs the rail to say how far along the
- * day is. Only the turn: Vibrant, Classic and Painted stay choices under
+ * day is. Only the turn: Vibrant and Painted stay choices under
  * Minimal (Settings → Appearance), and a reader who picks one afterwards
  * keeps it until Minimal is next turned on.
  *
@@ -54,11 +58,16 @@ export function minimalLook<T extends { minimalUi: boolean; tintedSurfaces: bool
  * painted sky over the rail, which the full page has. Only the band, and
  * only the turn: the colours stay as they are, and the Track stays a
  * choice on the full page too.
+ *
+ * A change of theme takes Minimal off: out of Sky it has no sky to be, and
+ * back into Sky the full page is what the reader has been on.
  */
 export function enteringMinimal<
   T extends { minimalUi: boolean; appearance: string; skyVariant: string; heroLook: string },
->(prev: { minimalUi: boolean }, next: T): T {
-  if (!MINIMAL_OFFERED || prev.minimalUi === next.minimalUi) return next;
+>(prev: { minimalUi: boolean; appearance: string }, next: T): T {
+  if (!MINIMAL_OFFERED) return next;
+  if (prev.minimalUi && next.minimalUi && prev.appearance !== next.appearance) return { ...next, minimalUi: false, heroLook: 'sky' };
+  if (prev.minimalUi === next.minimalUi) return next;
   if (!next.minimalUi) return next.heroLook === 'sky' ? next : { ...next, heroLook: 'sky' };
   return { ...next, appearance: 'sky', skyVariant: 'realistic', heroLook: 'track' };
 }

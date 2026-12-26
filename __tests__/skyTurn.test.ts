@@ -143,7 +143,7 @@ describe('each of the hero’s words is inked where it stands', () => {
     expect(hero).toMatch(/<HeroTopRow topRow=\{topRow\} ink=\{inkRow\}/);
     expect(hero).toMatch(/\{topRow\?\.renderHelp\?\.\(inkRow, true\)\}/);
     expect(hero).toMatch(/\{topRow\?\.renderSettings\?\.\(inkRow\)\}/);
-    expect(hero).toMatch(/barStyle=\{inkBar\.text === '#FFFFFF' \? 'light-content' : 'dark-content'\}/);
+    expect(hero).toMatch(/const barDark = overPage \? !pageDark : skyInkAt\(frame, yBar\)\.text !== '#FFFFFF';/);
     expect(hero).toMatch(/trackInk=\{inkBand\.text\}\s*trackLabelInk=\{inkBand\.muted\}/);
   });
 

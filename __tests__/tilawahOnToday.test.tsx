@@ -2,6 +2,8 @@
  * Today's Tilawah side: the headphones on the hero, what turns the page over
  * and what turns it back.
  */
+import { HERO_SCENE_MIN } from '../src/screens/home/homeBudget';
+import { PLAIN_CHIP_INSET } from '../src/screens/home/plainHero';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { StyleSheet, Text, View } from 'react-native';
@@ -33,7 +35,6 @@ import { artOf } from '../src/screens/home/tilawah/ReciterArt';
 import { setTilawahView } from '../src/screens/home/tilawah/tilawahView';
 import { RECITERS } from '../src/quran/audio/reciters';
 import { styles } from '../src/screens/home/todayCardStyles';
-import { DEFAULT_SETTINGS } from '../src/settings/types';
 
 const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8');
 const tabs = (index: number): StateEvent => ({
@@ -112,7 +113,7 @@ describe('the headphones on the hero', () => {
     while (node && StyleSheet.flatten(node.props.style)?.position !== 'absolute') node = node.parent;
     return node ? StyleSheet.flatten(node.props.style) : null;
   };
-  async function eyebrow(heartBeside: boolean) {
+  async function eyebrow() {
     let tree!: ReactTestRenderer;
     await act(async () => {
       tree = create(
@@ -120,7 +121,6 @@ describe('the headphones on the hero', () => {
           label="Fajr in"
           ink={ink}
           renderHelp={() => <View testID="heart" />}
-          heartBeside={heartBeside}
           night={{ label: '27', onPress: () => {} } as never}
         />,
       );
@@ -128,32 +128,28 @@ describe('the headphones on the hero', () => {
     return tree;
   }
 
-  it('stand between the cog and the heart, at the same end', () => {
-    expect(styles.heroTilawah).toMatchObject({ position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' });
+  it('stand under the cog with the Qibla, in one place in every theme', () => {
     const hero = read('src/screens/home/HeroToday.tsx');
-    // In the band under the top row and over the eyebrow, whichever the layout.
-    expect(hero.match(/\{sceneTilawah\}/g)).toHaveLength(2);
-    expect(hero.indexOf('<HeroTopRow')).toBeLessThan(hero.indexOf('{sceneTilawah}'));
-    expect(hero.lastIndexOf('{sceneTilawah}')).toBeLessThan(hero.indexOf('<HeroEyebrow'));
+    expect(hero).toMatch(/\{qiblaPill\}\s*\{headphones\}/);
+    // Clear of the band's foot at its lowest: the chips' 36 dp and their inset, less the block's rise.
+    expect(PLAIN_CHIP_INSET - 4 + 36).toBeLessThanOrEqual(HERO_SCENE_MIN.compact);
+    // On the page the row over them has sides, so the corner is the right one in every language.
+    expect(hero).toContain("blockSide != null ? [styles.heroCornerRight, { right: cornerSide }] : { end: cornerSide }");
+    expect(styles.heroCornerRight).toMatchObject({ direction: 'ltr' });
   });
 
-  it('an odd night of Ramadan: the raised heart is under them, or beside them where the band is low', async () => {
-    const high = await eyebrow(false);
-    const low = await eyebrow(true);
-    expect(at(high, 'heart')).toMatchObject({ end: 0, bottom: '100%' });
-    // Clear of the button's 36 dp.
-    expect(at(low, 'heart')?.end).toBeGreaterThanOrEqual(36);
-    await act(async () => {
-      high.unmount();
-      low.unmount();
-    });
+  it('on the other side, never over the surah\u2019s name: beside the reader\u2019s icon where the name begins under them', () => {
+    const page = read('src/screens/home/tilawah/TodayTilawah.tsx');
+    expect(page).toContain('const onName = spot != null && !besideCog && spot.x + TILAWAH_TOGGLE / 2 > width / 2 === rtl;');
+    expect(page).toContain('byReader={onName && !wide && !low}');
+    expect(page).toContain('spot={wide || onName || (low && !besideCog) ? null : spot}');
   });
-});
 
-describe('the rest of the app', () => {
-  it('has it on by default, and a switch', () => {
-    expect(DEFAULT_SETTINGS.showTilawahOnToday).toBe(true);
-    expect(read('src/screens/settings/AppearanceCard.tsx')).toContain('showTilawahOnToday: v');
+  it('an odd night of Ramadan: the raised heart only where the band has room for it under them', async () => {
+    const tree = await eyebrow();
+    expect(at(tree, 'heart')).toMatchObject({ end: 0, bottom: '100%' });
+    expect(read('src/screens/home/HeroToday.tsx')).toContain('const heartFits = !night || sceneH >= HEART_CLEAR;');
+    await act(async () => tree.unmount());
   });
 
   it('draws no second player over it', () => {

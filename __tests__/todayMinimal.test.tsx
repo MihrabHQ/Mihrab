@@ -47,7 +47,7 @@ jest.mock('../src/hooks/useAppPalette', () => ({
 // state every install starts in.
 jest.mock('../src/context/PrayerSettingsContext', () => ({
   ...require('../jest/settingsStandIn').settingsHooks(() => ({
-    settings: { prayerAlertModes: {}, notificationSound: 'default' },
+    settings: { appearance: 'sky', prayerAlertModes: {}, notificationSound: 'default' },
     updateSettings: jest.fn(),
   })),
 }));

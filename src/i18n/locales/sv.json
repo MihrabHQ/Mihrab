@@ -592,7 +592,7 @@
     "minimalUiHelp": "En sak per skärm. Idag behåller nedräkningen; svep uppåt för dagens tider. De andra flikarna behåller det var och en är till för.",
     "minimalTabIcons": "Ikoner i stället för prickar",
     "minimalTabIconsHelp": "Behåll flikarnas små ikoner längst ned på sidan, i stället för prickar som bara visar dem när sidan byts.",
-    "minimalClassicOnly": "Minimal behåller de klassiska färgerna. Stäng av det för att välja ett färgtema eller systemfärger.",
+    "minimalLeaveBody": "Minimal hör till Himmel-temat, så Idag går tillbaka till hela sidan. Appen behöver startas om så att varje skärm får ändringen. Starta om nu?",
     "minimalRestartBody": "Minimal startar i Himmel-temat, så systemfärgerna stängs av. Appen behöver startas om så att varje skärm får ändringen. Starta om nu?",
     "layoutRestartBody": "För att byta layout behöver appen startas om så att varje skärm byggs för den. Starta om nu?",
     "widgetSinceAdhanTitle": "Tid sedan adhan",

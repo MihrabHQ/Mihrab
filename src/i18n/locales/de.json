@@ -592,7 +592,7 @@
     "minimalUiHelp": "Eine Sache pro Bildschirm. Heute behält den Countdown; nach oben wischen zeigt die Zeiten des Tages. Die anderen Tabs behalten, wofür sie da sind.",
     "minimalTabIcons": "Symbole statt Punkte",
     "minimalTabIconsHelp": "Die kleinen Symbole der Tabs unten auf der Seite stehen lassen, statt Punkten, die sie nur beim Blättern zeigen.",
-    "minimalClassicOnly": "Minimal behält die klassischen Farben. Schalte es aus, um ein Farbthema oder Systemfarben zu wählen.",
+    "minimalLeaveBody": "Minimal gehört zum Himmel-Design, daher kehrt Heute zur vollen Seite zurück. Die App muss neu starten, damit jeder Bildschirm die Änderung übernimmt. Jetzt neu starten?",
     "minimalRestartBody": "Minimal startet im Himmel-Design, daher werden die Systemfarben ausgeschaltet. Die App muss neu starten, damit jeder Bildschirm die Änderung übernimmt. Jetzt neu starten?",
     "layoutRestartBody": "Für den Wechsel des Layouts muss die App neu starten, damit jeder Bildschirm dafür aufgebaut wird. Jetzt neu starten?",
     "widgetSinceAdhanTitle": "Zeit seit dem Adhan",

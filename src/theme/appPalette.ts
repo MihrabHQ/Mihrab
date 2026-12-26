@@ -437,12 +437,13 @@ export function darkTonalSurfaces(base: PaletteBase, h: number): DarkSurfaces {
     oklchToHex({ L: pureBlack && sinks ? t.L * OLED_SINK : t.L, C: t.C, h });
 
   return {
-    // OLED keeps absolute black for the page; every elevate sinks one step.
+    // OLED keeps absolute black for the page and its tab bar; every elevate sinks one step.
     bg: pureBlack ? '#000000' : tone(DARK_TONES.bg, false),
     card: tone(DARK_TONES.card, true),
     controlBg: tone(DARK_TONES.controlBg, true),
     border: tone(DARK_TONES.border, true),
-    accentSurface: tone(DARK_TONES.accentSurface, true),
+    // The tab bar and Android's system bar under it: black with the page.
+    accentSurface: pureBlack ? '#000000' : tone(DARK_TONES.accentSurface, true),
     accentSurfaceStrong: tone(DARK_TONES.accentSurfaceStrong, true),
     accentHairline: tone(DARK_TONES.accentHairline, true),
   };

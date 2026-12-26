@@ -226,7 +226,7 @@ describe('the minimal Today', () => {
     expect(card).toContain('const HeroWrap = Animated.View;');
     expect(card).toContain("if (e.nativeEvent.actionName === 'activate') onOpenTimes();");
     // The cog is on both faces: Settings is no longer a tab (settingsGear.test.tsx has where).
-    expect(card).toContain("topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderQibla, renderHelp, renderSettings }) : undefined}");
+    expect(card).toContain("topRow={fullBleed ? (minimal ? { renderHelp, renderSettings } : { renderLocation, renderHelp, renderSettings }) : undefined}");
     expect(card).toContain('<TodayTimesSheet');
   });
 
@@ -357,7 +357,7 @@ describe('one answer to "is Minimal on"', () => {
     expect(read('src/settings/useMinimalOffered.ts')).toContain('return MINIMAL_OFFERED && !vbar;');
     expect(read('src/settings/minimalLook.ts')).toContain('export const MINIMAL_OFFERED = !desktopLayout;');
     expect(inset).toMatch(
-      /export function useMinimalUi\(\): boolean \{\s*const offered = useMinimalOffered\(\);\s*const asked = useAppearanceSettings\(\)\.slice\.minimalUi;\s*return offered && asked;\s*\}/,
+      /export function useMinimalUi\(\): boolean \{\s*const offered = useMinimalOffered\(\);\s*const \{ slice \} = useAppearanceSettings\(\);\s*return offered && minimalOn\(slice\);\s*\}/,
     );
     expect(tabs).toContain('const minimal = useMinimalUi();');
     expect(tabs).not.toContain('useMinimalUi() && !vbar');
@@ -376,8 +376,8 @@ describe('one answer to "is Minimal on"', () => {
 
   it('offers the day bar’s shortcut only where Minimal is', () => {
     expect(card).toContain('const minimalOffered = useMinimalOffered();');
-    expect(card).toContain('{settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (');
-    expect(card).toContain(') : settings.showDataStats && minimalOffered && !settings.useSystemDynamicTheme ? (');
+    expect(card).toContain("{settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (");
+    expect(card).toContain(") : settings.showDataStats && minimalOffered && settings.appearance === 'sky' && !settings.useSystemDynamicTheme ? (");
   });
 
   it('settles the colour rules the same way', () => {
@@ -385,7 +385,7 @@ describe('one answer to "is Minimal on"', () => {
     expect(read('src/settings/minimalLook.ts')).toContain(
       'if (!minimalOn(settings) || (!settings.tintedSurfaces && !settings.useSystemDynamicTheme)) return settings;',
     );
-    expect(read('src/settings/minimalLook.ts')).toContain('if (!MINIMAL_OFFERED || prev.minimalUi === next.minimalUi) return next;');
+    expect(read('src/settings/minimalLook.ts')).toContain('if (!MINIMAL_OFFERED) return next;');
   });
 });
 
@@ -418,7 +418,7 @@ describe('under the Track', () => {
       /const railHidden = minimal && heroLook === 'track' && typeof latitude === 'number' && typeof longitude === 'number';/,
     );
     expect(card).toMatch(/const breathing = minimal && !railHidden && /);
-    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<UnderBarFade>\s*<View style=\{styles\.railWrap\}>/);
+    expect(card).toMatch(/\{\(rail \|\| dayRail\) && !railHidden \? \(\s*<UnderBarFade>\s*<View style=\{\[styles\.railWrap, plain && styles\.railWrapBlock\]\}>/);
     // The line under the figures is not the rail's: it stays.
   });
 });

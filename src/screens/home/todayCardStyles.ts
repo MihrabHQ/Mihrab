@@ -4,6 +4,7 @@
  */
 import { Platform, StyleSheet } from 'react-native';
 import { HOME_SCREEN_PADDING, HOME_TABLE_RADIUS } from './tokens';
+import { PLAIN_PAD } from './plainHero';
 import { SPACING } from '../../theme/tokens';
 import { TYPE, labelLineHeight } from '../../theme/typography';
 
@@ -11,6 +12,9 @@ import { TYPE, labelLineHeight } from '../../theme/typography';
 export const RAIL_LINE = 2;
 export const RAIL_HEAD = 9;
 export const RAIL_RING = 19;
+/** The same on the block without a sky (plainHero.ts). */
+const RAIL_BLOCK_LINE = 4;
+const RAIL_BLOCK_HEAD = 14;
 /** Minimal: the day rail's marks — one a prayer — and the target's, a step larger (dp). */
 export const RAIL_TICK = 4;
 export const RAIL_TICK_TARGET = 6;
@@ -198,9 +202,10 @@ export const styles = StyleSheet.create({
   // The Help Mihrab heart on an odd night: a line above the eyebrow's end.
   heroHeartRaised: { position: 'absolute', end: 0, bottom: '100%', marginBottom: SPACING.sm + 6 },
   heroSceneFill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
-  // The headphones: between the cog and the heart, on their line.
-  heroTilawah: { position: 'absolute', end: -3, top: 0, bottom: 0, justifyContent: 'center' },
-  heroHeartBeside: { end: 38 },
+  // The hero without a sky (plainHero.ts): the words in from the block's edge. And the hero's corner: the Qibla and the headphones.
+  heroOnBlock: { paddingHorizontal: PLAIN_PAD },
+  heroCorner: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, zIndex: 1 },
+  heroCornerRight: { direction: 'ltr' },
   heroCountdownRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -270,6 +275,18 @@ export const styles = StyleSheet.create({
     width: RAIL_HEAD,
     height: RAIL_HEAD,
     borderRadius: RAIL_HEAD / 2,
+  },
+  // On the block without a sky the rail is a line and a plain round head, drawn
+  // to be read on a solid colour. As tall in all as the thread and its margin.
+  railWrapBlock: { marginTop: SPACING.md - (RAIL_BLOCK_LINE - RAIL_LINE) },
+  railTrackBlock: { height: RAIL_BLOCK_LINE, borderRadius: RAIL_BLOCK_LINE / 2 },
+  railFillBlock: { borderRadius: RAIL_BLOCK_LINE / 2 },
+  railHeadBlock: {
+    end: -RAIL_BLOCK_HEAD / 2,
+    top: (RAIL_BLOCK_LINE - RAIL_BLOCK_HEAD) / 2,
+    width: RAIL_BLOCK_HEAD,
+    height: RAIL_BLOCK_HEAD,
+    borderRadius: RAIL_BLOCK_HEAD / 2,
   },
   railRing: {
     position: 'absolute',

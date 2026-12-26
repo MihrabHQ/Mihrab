@@ -12,17 +12,17 @@ import { HeroNightChip, type HeroNight } from './HeroNightChip';
 export const EYEBROW_HALF_LINE = 9;
 
 /**
- * The hero's top row — the location and Qibla chips, built by their
+ * The hero's top row — the location chip and the cog, built by their
  * render props — and its eyebrow with the Help Mihrab chip. Memoised on
  * the ink, which changes with the sky's steps: a launch run redraws the
  * hero every frame, and these chips cost more to rebuild than the
  * countdown they sit above.
  *
- * The place is on the left; the Qibla chip and then the cog are at the
- * right-hand end, on the one line (SettingsChip has why).
+ * The place is on the left and the cog at the right-hand end; the Qibla
+ * and the headphones stand under it, in the hero's corner (HeroToday).
  *
- * THE ROW HAS SIDES, NOT ENDS. The place is on the left and the Qibla and
- * the cog on the right in every language (`heroTopRow` is laid out left
+ * THE ROW HAS SIDES, NOT ENDS. The place is on the left and the
+ * cog on the right in every language (`heroTopRow` is laid out left
  * to right): the corner Settings is in does not change when the language
  * does. What is INSIDE a chip still reads the language's way — each is
  * handed the app's direction back (`rtl`).
@@ -34,7 +34,6 @@ export const HeroTopRow = memo(function HeroTopRow({
 }: {
   topRow: {
     renderLocation?: (ink: SkyInkColors, column?: boolean) => ReactNode;
-    renderQibla?: (ink: SkyInkColors, column?: boolean) => ReactNode;
     renderSettings?: (ink: SkyInkColors) => ReactNode;
   };
   ink: SkyInkColors;
@@ -43,15 +42,13 @@ export const HeroTopRow = memo(function HeroTopRow({
   onLayout?: (e: LayoutChangeEvent) => void;
 }) {
   // The chips are laid out as the row is: left to right in every language, so
-  // the pin and the compass lead their words in Arabic and Urdu as they do in
+  // the pin leads its words in Arabic and Urdu as it does in
   // English. The words themselves still read their own way.
-  const qibla = topRow.renderQibla?.(ink);
   return (
     <View style={styles.heroTopRow} onLayout={onLayout}>
       <View style={styles.heroTopLeading}>
         {topRow.renderLocation?.(ink)}
       </View>
-      {qibla}
       {topRow.renderSettings?.(ink)}
     </View>
   );
@@ -88,7 +85,6 @@ export const HeroEyebrow = memo(function HeroEyebrow({
   onClear,
   ink,
   renderHelp,
-  heartBeside,
   night,
 }: {
   label: string;
@@ -98,8 +94,6 @@ export const HeroEyebrow = memo(function HeroEyebrow({
   onClear?: () => void;
   ink: SkyInkColors;
   renderHelp?: (ink: SkyInkColors) => ReactNode;
-  /** The raised heart moves in from the end: the headphones stand there, in a low band. */
-  heartBeside?: boolean;
   /** An odd night of the last ten: its chip takes the heart's place (HeroNightChip). */
   night?: HeroNight | null;
 }) {
@@ -130,10 +124,10 @@ export const HeroEyebrow = memo(function HeroEyebrow({
         <>
           <HeroNightChip night={night} ink={ink} />
           {/* The heart, a line up: over the chip's end, in the band of sky
-              the hero always keeps above its eyebrow (HERO_SCENE_MIN, 44 dp
-              at the least), so it is clear of the settings glyph above. */}
+              the hero keeps above its eyebrow; not asked for where the band is
+              too low to hold it under the corner's chips (HeroToday). */}
           {renderHelp ? (
-            <View style={[styles.heroHeartRaised, heartBeside ? styles.heroHeartBeside : null]}>{renderHelp(ink)}</View>
+            <View style={styles.heroHeartRaised}>{renderHelp(ink)}</View>
           ) : null}
         </>
       ) : (

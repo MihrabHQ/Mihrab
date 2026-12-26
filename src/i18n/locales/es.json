@@ -593,7 +593,7 @@
     "minimalUiHelp": "Una cosa por pantalla. Hoy conserva la cuenta atrás; desliza hacia arriba para ver los horarios del día. Las demás pestañas conservan lo suyo.",
     "minimalTabIcons": "Iconos en lugar de puntos",
     "minimalTabIconsHelp": "Mantener los iconos pequeños de las pestañas al pie de la página, en lugar de puntos que solo los muestran al pasar de página.",
-    "minimalClassicOnly": "Minimal mantiene los colores clásicos. Desactívalo para elegir un tema de color o los colores del sistema.",
+    "minimalLeaveBody": "Minimal forma parte del tema Cielo, así que Hoy vuelve a la página completa. La app necesita reiniciarse para que cada pantalla aplique el cambio. ¿Reiniciar ahora?",
     "minimalRestartBody": "Minimal se activa con el tema Cielo, así que los colores del sistema se desactivarán. La app necesita reiniciarse para que cada pantalla aplique el cambio. ¿Reiniciar ahora?",
     "layoutRestartBody": "Para cambiar el diseño, la app debe reiniciarse para que cada pantalla se construya para él. ¿Reiniciar ahora?",
     "widgetSinceAdhanTitle": "Tiempo desde el adhan",

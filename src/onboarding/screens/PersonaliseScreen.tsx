@@ -281,8 +281,7 @@ export function PersonaliseScreen({
             </>
           ) : null}
         </SettingsBlock>
-        {/* Minimal wears the classic colours (settings/minimalLook.ts). */}
-        {dynamicColours || skyActive || minimalActive ? null : (
+        {dynamicColours || skyActive ? null : (
           <SettingsBlock>
             <Text
               style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
@@ -313,8 +312,9 @@ export function PersonaliseScreen({
           </SettingsBlock>
         )}
         {/* Today's two faces, shown: the full page, chosen until changed,
-            and Minimal (Settings → Appearance → Minimal). */}
-        {minimalOffered && !settings.useSystemDynamicTheme ? (
+            and Minimal (Settings → Appearance → Minimal), which is a page
+            of the Sky theme. */}
+        {skyActive && minimalOffered && !settings.useSystemDynamicTheme ? (
           <SettingsBlock>
             <Text style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
               {t('onboarding.personalise.layout', 'Layout')}
@@ -343,7 +343,8 @@ export function PersonaliseScreen({
             Painted (minimalLook.ts), so a band picked here is the one
             that stays. Under Minimal the Track's
             picture loses its rail and goes on under the horizon, as the
-            hero does. */}
+            hero does. The Sky theme's, as the layout is. */}
+        {skyActive ? (
         <SettingsBlock>
           <Text style={[typeStyle('label'), styles.label, { color: palette.muted }]}>
             {t('settings.heroLook', 'Sky band')}
@@ -364,6 +365,7 @@ export function PersonaliseScreen({
             {t('settings.heroLookHelp')}
           </Text>
         </SettingsBlock>
+        ) : null}
       </SettingsGroup>
 
     </OnboardingFrame>

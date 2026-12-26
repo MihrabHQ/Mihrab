@@ -1,8 +1,8 @@
 // hover-ok: a glyph on the hero's sky; the pressed opacity is the right
 // affordance here, as on the other home chips.
 /**
- * The way to Today's Tilawah side, and back: headphones between the cog
- * and the heart, at the end of the hero. The heart's kind of thing (a glyph in the sky's ink with
+ * The way to Today's Tilawah side, and back: headphones under the cog,
+ * after the Qibla, in the hero's top corner. The heart's kind of thing (a glyph in the sky's ink with
  * nothing round it), larger and in the full ink: the heart is an aside, and
  * this is a door.
  */
@@ -19,7 +19,7 @@ export const TILAWAH_TOGGLE = 36;
 const GLYPH = 23;
 
 /** Its light is white whatever the ink; more of it on a light sky, whose ink is dark. */
-function glassOf(sky: string, ink: string) {
+export function glassOf(sky: string, ink: string) {
   const day = luminance(ink) < 0.5;
   const light = (alpha: number) => withAlpha(ON_ART.text, alpha);
   return {

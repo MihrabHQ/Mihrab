@@ -6,16 +6,15 @@
  * A cog alone, a glyph rather than a word because the cog is the one icon
  * every reader already knows. Always there, whatever else the page shows:
  *
- *   the full page   at the row's right-hand end, AFTER the Qibla chip
- *                   and on the row's own line. For a while it stood
+ *   the full page   at the row's right-hand end. For a while it stood
  *                   UNDER the chip, on a line of its own in the air
  *                   beneath the row, because "◎ Qibla 148° ⚙" had read
  *                   as one chip with an icon at each end — and there, on
  *                   a phone, it hung by itself below everything else at
  *                   the page's top. The maintainer, on his own phone
- *                   (2026-11-26), wants it on the line, beside the
- *                   Qibla: the row's own gap stands between the two, and
- *                   the chip's words end before the cog begins.
+ *                   (2026-11-26), wanted it on the line; and since
+ *                   2026-12-26 it is there alone, the Qibla and the
+ *                   Tilawah headphones under it (HeroToday).
  *   Minimal         at the row's right-hand end, the heart at the left:
  *                   the two things the row has, one to a corner.
  *
@@ -39,7 +38,7 @@ import type { SkyInkColors } from './skyModel';
 
 type Props = {
   onPress: () => void;
-  ink?: Pick<SkyInkColors, 'text' | 'muted'>;
+  ink?: Pick<SkyInkColors, 'text' | 'muted' | 'glyph'>;
   column?: boolean;
 };
 
@@ -52,7 +51,7 @@ export const SETTINGS_GLYPH_STROKE = 1.8;
 function SettingsChipImpl({ onPress, ink, column = false }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const color = ink ? ink.text : palette.accentSolid;
+  const color = ink ? (ink.glyph ?? ink.text) : palette.accentSolid;
   const skin =
     ink && !column
       ? null

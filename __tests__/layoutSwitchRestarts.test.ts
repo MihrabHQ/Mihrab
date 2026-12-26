@@ -34,6 +34,12 @@ describe('the layout switch on Android', () => {
     expect(body).toMatch(/onCancel=\{\(\) => setPendingLayout\(null\)\}/);
   });
 
+  it('asks too when a theme takes Minimal off with it', () => {
+    expect(card).toContain("if (minimalActive && appearance !== 'sky' && Platform.OS === 'android') setPendingTheme(appearance);");
+    expect(card).toContain("message={t('settings.minimalLeaveBody')}");
+    expect(card).toContain('if (appearance !== null) applyAndRestart({ appearance });');
+  });
+
   it('has its question in every language', () => {
     for (const file of fs.readdirSync(locales).filter(f => f.endsWith('.json'))) {
       const strings = JSON.parse(fs.readFileSync(path.join(locales, file), 'utf8'));

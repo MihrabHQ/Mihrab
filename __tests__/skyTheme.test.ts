@@ -401,11 +401,11 @@ describe('the hero under the theme', () => {
     // the glow just above the block, where the hero has measured it (`glowAt`, __tests__/skyTurn)
     expect(card).toMatch(/if \(skyTheme \|\| panel\) return themedSkyFrame\(f, mood, glowAt, blockAt\);/);
     expect(card).toMatch(/themedSkyFrame\(f, \{ \.\.\.mood, heroFoot: pageBg \}, glowAt, blockAt\)/);
-    expect(card).toMatch(/\[skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt\]/);
+    expect(card).toMatch(/\[plain, skyTheme, panel, heroVariant, pageBg, pageDark, lowMidAt, glowAt, blockAt\]/);
     expect(card).toMatch(/const f = paint\(skyFrame\(skyMoment\(day, at, tomorrowFajr\)/);
     // The countdown is flat ink in every sky: no halo, no tint of the hour.
     expect(card).not.toMatch(/textShadow/);
-    expect(card).toMatch(/const digitInk = ink\.text;/);
+    expect(card).toMatch(/const digitInk = skyInk\.text;/);
     expect(card).toMatch(/\n\s+denseStars\n/);
     const sky = read('src/screens/home/HeroSky.tsx');
     expect(sky).toMatch(/const field = dense \? STAR_FIELD_DENSE : STAR_FIELD;/);
@@ -504,7 +504,7 @@ describe('access and polish', () => {
     expect(picker).toMatch(/variant=\{o\.key\}/);
     expect(personalise).toMatch(/\{t\('settings\.themeSkyHelp'\)\}/);
     expect(personalise).not.toMatch(/onboarding\.personalise\.skyOffer/);
-    expect(personalise).toMatch(/\{dynamicColours \|\| skyActive \|\| minimalActive \? null : \(/);
+    expect(personalise).toMatch(/\{dynamicColours \|\| skyActive \? null : \(/);
     const strip = read('src/components/SkyMoodStrip.tsx');
     for (const name of ['night', 'dawn', 'morning', 'midday', 'golden', 'sunset']) expect(strip).toContain(`'${name}'`);
     expect(strip).toMatch(/accessibilityState=\{\{ selected \}\}/);

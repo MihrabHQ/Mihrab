@@ -592,7 +592,7 @@
     "minimalUiHelp": "Her ekranda tek bir şey. Bugün geri sayımı tutar; günün vakitleri için yukarı kaydırın. Diğer sekmeler ne için varsa onu tutar.",
     "minimalTabIcons": "Noktalar yerine simgeler",
     "minimalTabIconsHelp": "Sekmelerin küçük simgeleri sayfanın altında kalsın; yalnızca sayfa değişirken gösteren noktalar yerine.",
-    "minimalClassicOnly": "Minimal klasik renkleri korur. Bir renk teması veya sistem renkleri seçmek için kapatın.",
+    "minimalLeaveBody": "Minimal, Gökyüzü temasının bir parçasıdır; bu yüzden Bugün tam sayfaya döner. Değişikliğin her ekrana yansıması için uygulamanın yeniden başlaması gerekir. Şimdi yeniden başlatılsın mı?",
     "minimalRestartBody": "Minimal Gökyüzü temasıyla açılır, bu yüzden sistem renkleri kapatılacak. Değişikliğin her ekrana yansıması için uygulamanın yeniden başlaması gerekir. Şimdi yeniden başlatılsın mı?",
     "layoutRestartBody": "Düzeni değiştirmek için uygulamanın yeniden başlatılması gerekir; böylece her ekran ona göre kurulur. Şimdi yeniden başlatılsın mı?",
     "widgetSinceAdhanTitle": "Ezandan bu yana geçen süre",
