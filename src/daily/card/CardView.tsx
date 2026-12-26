@@ -38,6 +38,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, StyleSheet, Text, View, type ImageSourcePropType, type LayoutChangeEvent } from 'react-native';
 import Svg, { Defs, Path, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { ownSideAlign } from '../../i18n/foreignText';
 import { ayahMark, printedMarkText } from '../../quran/MushafUnicodePage';
 import { easternNumerals } from '../../quran/pages';
 import { SURAH_HEADER_FONT, surahHeaderGlyph } from '../../quran/surahHeaderGlyph';
@@ -768,7 +769,8 @@ function DrawnCard(props: CardViewProps & { onHeard: () => void }) {
                   fontSize: u(type.tafsir),
                   lineHeight: u(type.tafsir * 1.5),
                   color: color(inks.tafsir),
-                  textAlign: content.tafsir.rtl ? 'right' : 'left',
+                  // Its block runs the text's own way, so the two always agree.
+                  textAlign: ownSideAlign(content.tafsir.rtl, content.tafsir.rtl),
                   writingDirection: content.tafsir.rtl ? 'rtl' : 'ltr',
                   ...shadow,
                 }}

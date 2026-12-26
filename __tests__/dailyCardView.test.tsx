@@ -191,3 +191,19 @@ describe('a card whose layout is never reported', () => {
     expect(mountOf(r)).toBe(first);
   });
 });
+
+describe('the tafsir', () => {
+  // Its block sets its own direction, and a phone mirrors `right` inside a
+  // right-to-left one: an Arabic tafsir set `right` was against the left edge.
+  it.each([
+    ['Arabic', true, false],
+    ['Arabic', true, true],
+    ['English', false, false],
+    ['English', false, true],
+  ])('in %s starts at its block’s own start, whichever way the app runs', (_name, rtl, appRtl) => {
+    const root = render({ ...content, translation: null, tafsir: { text: 'tafsir', rtl } }, appRtl).root;
+    const line = root.findAll(n => n.type === Text && textOf(n) === 'tafsir')[0];
+    expect(flat(line)).toMatchObject({ textAlign: 'left', writingDirection: rtl ? 'rtl' : 'ltr' });
+    expect(root.findAll(n => n.type === View && flat(n).direction === (rtl ? 'rtl' : 'ltr') && textOf(n) === 'tafsir').length).toBeGreaterThan(0);
+  });
+});
