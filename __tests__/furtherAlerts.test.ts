@@ -177,6 +177,18 @@ afterEach(() => {
   expect(none).toEqual([]);
 });
 
+// A write from storage (after an update, after a move with the app closed) hands over every day at once.
+(place ? it : it.skip)('the plan is the same handed a week or every day the phone holds', async () => {
+  const [y, m, d] = place.from.split('-').map(Number);
+  const base = new Date(y, m - 1, d);
+  for (const [, system, extra] of KINDS) {
+    const { plan, week } = await made(system, base, extra);
+    const { plan: whole } = await made(system, base, { ...extra, week: week.map(({ Sunrise: _, ...rest }) => rest), windowWeek: week });
+    expect(whole.further?.place.authority).toBe(place.authority);
+    expect(whole).toEqual(plan);
+  }
+});
+
 describe('no pattern where one day is not like another', () => {
   const sweden = PLACES['Europe/Stockholm'];
   (place === sweden ? it : it.skip)('a prayer already logged on one of them, a night mark', async () => {

@@ -23,6 +23,8 @@ import com.prayer_times.contract.WidgetPayloadV1
  */
 object WidgetPayloadSource {
   const val PREFS_KEY_V2 = "payload_v2"
+  /** When that was written, epoch ms. */
+  const val PREFS_KEY_V2_AT = "payload_v2_at"
 
   /** When a rebuild for a stale offset was last started, epoch ms (see `askForRebuildIfStale`). */
   private const val PREFS_STALE_ASK_MS = "stale_rebuild_ask_ms"

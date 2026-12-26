@@ -323,6 +323,7 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
         }
         .putString(PrayerWidgetProvider.PREFS_LANGUAGE, language)
         .putLong(PREFS_LAST_FANOUT_MS, now)
+        .putLong(WidgetPayloadSource.PREFS_KEY_V2_AT, now)
         .apply()
       // Every widget kind reads the same payload, so every one of them has
       // to be told — and `requestUpdate` is the ONE place that knows the
@@ -338,6 +339,7 @@ class PrayerWidgetModule(private val reactContext: ReactApplicationContext) :
       fanOut()
       // The Garmin watch draws from this same schedule (GarminWatch.kt).
       GarminWatch.onPayloadWritten(reactContext)
+      if (v2 != null) MihrabLiveActivityModule.followWidgets(reactContext, v2)
       promise.resolve(null)
     } catch (e: Exception) {
       promise.reject("E_WIDGET", e.message, e)

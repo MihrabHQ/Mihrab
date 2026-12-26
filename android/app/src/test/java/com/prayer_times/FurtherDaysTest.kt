@@ -136,6 +136,25 @@ class FurtherDaysTest {
     assertTrue(FurtherDays.notification(la, null, "2027-04-02").days.isEmpty())
   }
 
+  /** A move found with the app closed writes the widgets' payload and not the notification's. */
+  @Test fun theNotificationFollowsTheWidgetsToAnotherCity() {
+    TimeZone.setDefault(TimeZone.getTimeZone(stockholm))
+    val c = of(stockholm, 0)
+    val all = c.days()
+    val la = WidgetContract.LiveActivity(schemaVersion = 2, days = all.take(7))
+    val moved = JSONArray(c.getJSONArray("days").toString())
+    for (i in 0 until moved.length()) moved.getJSONObject(i).getJSONArray("prayers").let { a -> for (k in 0 until a.length()) a.getJSONObject(k).let { it.put("minutes", it.getInt("minutes") + 9) } }
+    val json = { days: JSONArray -> JSONObject().put("schemaVersion", 2).put("days", days).toString() }
+    val out = FurtherDays.notification(la, json(moved), all[0].dateKey, newer = true)
+    assertEquals(all[0].prayers.map { it.minutes!! + 9 }, out.days[0].prayers.map { it.minutes })
+    assertSame("written before it: the old city's", la, FurtherDays.notification(la, json(moved), all[0].dateKey))
+    assertSame("the same days", la, FurtherDays.notification(la, json(c.getJSONArray("days")), all[0].dateKey, newer = true))
+    // The same readings on another clock are other instants.
+    val zone = JSONArray(c.getJSONArray("days").toString())
+    for (i in 0 until zone.length()) zone.getJSONObject(i).put("utcOffsetMinutes", 180)
+    assertTrue(FurtherDays.differ(la.days, json(zone)))
+  }
+
   /** The watch, thirty-five days after the app was last opened, from a prayer's alert; and once a day. */
   @Test fun theWatchIsSentItsDays() {
     TimeZone.setDefault(TimeZone.getTimeZone(stockholm))

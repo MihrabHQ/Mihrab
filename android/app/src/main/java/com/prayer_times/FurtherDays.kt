@@ -55,12 +55,17 @@ object FurtherDays {
    * widgets' beside it thirty days: once its own run low it goes on with
    * those, and with the ones after them. With no day left from today on it has
    * none at all, and is taken down: its last day is not today.
+   *
+   * [newer]: the widgets' were written after it. A move found with the app
+   * closed writes theirs and not its own (backgroundLocation.ts), so where the
+   * two then say different times of one day, theirs are the ones.
    */
-  fun notification(la: LiveActivity, widgets: String?, today: String): LiveActivity {
+  fun notification(la: LiveActivity, widgets: String?, today: String, newer: Boolean = false): LiveActivity {
     val own = la.days.filter { !it.estimated }
     val last = own.lastOrNull()?.dateKey ?: return la
     val now = LocalDate.parse(today)
-    if (last >= "${now.plusDays(1)}") return la
+    val moved = newer && differ(own, widgets)
+    if (!moved && last >= "${now.plusDays(1)}") return la
     val long = try {
       Payload.parse(widgets)?.let { days(it.days, of(widgets.orEmpty()), today, { "" }) }.orEmpty()
     } catch (e: Exception) {
@@ -70,10 +75,20 @@ object FurtherDays {
     // Its rows say the whole name, which the widgets' need not.
     val names = own.flatMap { it.prayers + listOfNotNull(it.sunrise) + it.extras }.associate { it.key to it.name }
     fun named(r: Row) = r.copy(name = names[r.key] ?: r.name)
-    val more = long.filter { !it.estimated && it.dateKey > last }
+    val more = long.filter { !it.estimated && (moved || it.dateKey > last) }
       .map { d -> d.copy(prayers = d.prayers.map(::named), sunrise = d.sunrise?.let(::named), extras = d.extras.map(::named)) }
-    val days = (own + more).filter { it.dateKey >= "${now.minusDays(1)}" }
+    val days = (if (moved) more else own + more).filter { it.dateKey >= "${now.minusDays(1)}" }
     return la.copy(days = if (days.any { it.dateKey >= today }) days else emptyList())
+  }
+
+  /** Does the widgets' payload say another time, or another clock, for a day that is in both? */
+  fun differ(own: List<Day>, widgets: String?): Boolean {
+    val theirs = Payload.parse(widgets)?.days.orEmpty().filter { !it.estimated }.associateBy { it.dateKey }
+    return own.any { day ->
+      val other = theirs[day.dateKey] ?: return@any false
+      val at = other.prayers.associate { it.key to it.minutes }
+      other.utcOffsetMinutes != day.utcOffsetMinutes || day.prayers.any { it.key in at && at[it.key] != it.minutes }
+    }
   }
 
   /** From yesterday on, to three days ahead; the very list handed in where there is nothing to add. */

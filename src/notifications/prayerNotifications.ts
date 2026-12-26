@@ -466,7 +466,10 @@ async function otherAlertsWaiting(): Promise<number> {
  * The days the alerts are written from, as many as `days`. Today holds a
  * week; the rest are read from the phone, by the reader an update uses
  * (`afterUpdate.ts`), and taken only where that reader's today is this
- * one's: another place or another source has nothing to add here.
+ * one's: another place or another source has nothing to add here. Handed
+ * all of them already (a write from storage: after an update, after a move
+ * found with the app closed), the reader is still asked, for the source the
+ * plan's further days are worked out from.
  */
 async function daysAhead(
   params: { today: TimingsMap; tomorrow?: TimingsMap; week?: TimingsMap[]; windowWeek?: TimingsMap[]; baseDate?: Date },
@@ -478,7 +481,7 @@ async function daysAhead(
   // that look, four.
   const most = Platform.OS === 'android' ? ALERT_DAYS : undefined;
   const as = { week: params.week?.slice(0, most), windowWeek: params.windowWeek?.slice(0, most) };
-  if (!held || held.length >= days || days <= ALERT_DAYS) return as;
+  if (!held || days <= ALERT_DAYS) return as;
   const base = startOfLocalDay(params.baseDate ?? now);
   if (base.getTime() !== startOfLocalDay(now).getTime()) return as;
   try {

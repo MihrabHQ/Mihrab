@@ -308,11 +308,14 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
     const val PREF_KEY_ENABLED = "enabled"
     /** The shared payload [displayV2] was last given (step 1.5). */
     const val PREF_KEY_PAYLOAD_V2 = "last_payload_v2"
+    /** When it was given, epoch ms. */
+    private const val PREF_KEY_PAYLOAD_V2_AT = "last_payload_v2_at"
 
     fun savePayloadV2(context: android.content.Context, liveActivityJson: String) {
       context.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE)
         .edit()
         .putString(PREF_KEY_PAYLOAD_V2, liveActivityJson)
+        .putLong(PREF_KEY_PAYLOAD_V2_AT, System.currentTimeMillis())
         .apply()
     }
 
@@ -393,9 +396,31 @@ class MihrabLiveActivityModule(private val reactContext: ReactApplicationContext
 
     /** The payload with the days after its own, from the widgets' payload written beside it (FurtherDays.kt). */
     private fun goneOn(context: android.content.Context, la: WidgetContract.LiveActivity): WidgetContract.LiveActivity {
-      val widgets = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, android.content.Context.MODE_PRIVATE)
-        .getString(WidgetPayloadSource.PREFS_KEY_V2, null)
-      return FurtherDays.notification(la, widgets, WallClock.dateKey(System.currentTimeMillis()))
+      val prefs = context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+      return FurtherDays.notification(
+        la, prefs.getString(WidgetPayloadSource.PREFS_KEY_V2, null), WallClock.dateKey(System.currentTimeMillis()), widgetsAreNewer(context),
+      )
+    }
+
+    private fun widgetsAreNewer(context: android.content.Context): Boolean =
+      context.getSharedPreferences(PrayerWidgetProvider.PREFS_NAME, android.content.Context.MODE_PRIVATE).getLong(WidgetPayloadSource.PREFS_KEY_V2_AT, 0L) >
+        context.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE).getLong(PREF_KEY_PAYLOAD_V2_AT, 0L)
+
+    /**
+     * The widgets' payload has just been written. The card's own is Today's to
+     * write, and with the app closed there is no Today: moved to another city
+     * by the background task, the widgets and the alerts were the new city's
+     * and the card went on with the old one's times. It is drawn again from
+     * the widgets' days where they are not its own.
+     */
+    fun followWidgets(context: android.content.Context, widgets: String) {
+      try {
+        val la = WidgetContract.LiveActivity.parse(loadPayloadV2(context)) ?: return
+        if (!widgetsAreNewer(context) || !FurtherDays.differ(la.days.filter { !it.estimated }, widgets)) return
+        currentPayload(context)?.let { MihrabLiveActivityService.redraw(context, it) }
+      } catch (t: Throwable) {
+        Log.w(NAME, "the card could not follow the widgets' new days", t)
+      }
     }
 
     /** Whether the app sent the shared payload, whose days are dated. */
