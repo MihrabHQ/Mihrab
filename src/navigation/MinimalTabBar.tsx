@@ -236,24 +236,38 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   // Turned to its Tilawah side, Today is a list as well (home/tilawah).
   const tilawah = useTilawahView();
 
-  if (hidden) return null;
   // Under every page but Today a fade of the page's colour, so a list
   // scrolling under the dots does not run through them. Today's sky is
   // the ground the dots were drawn for — but a tablet's Today is the full
   // page (HomeScreen, `isRoomy` and `isDashboard`), with a list at its foot.
   const fullPage = width >= HOME_DASHBOARD_MIN_WIDTH || (width >= BREAKPOINT_REGULAR && height >= HOME_ROOMY_MIN_HEIGHT);
-  const onSky = state.routes[state.index]?.name === 'TodayTab' && !tilawah && !fullPage;
-  const fade = onSky ? null : scrimColor(palette.bg);
+  const onSky = !tilawah && !fullPage;
+  // The fade is the other pages' foot, so it comes in and goes with them:
+  // from Today it is a page aside, and moves as the next page does. Drawn by
+  // the tab on show it came once the slide had landed, which is when the
+  // navigator hears of a turn (minimalPager.ts).
+  const today = state.routes.findIndex(r => r.name === 'TodayTab');
+  const fadeAside = useMemo(
+    () => position.interpolate({ inputRange: [today, today + 1], outputRange: [rtl ? -width : width, 0], extrapolate: 'clamp' }),
+    [position, today, rtl, width],
+  );
+  if (hidden) return null;
+  const fade = scrimColor(palette.bg);
   return (
     <View
       pointerEvents="box-none"
       style={[styles.bar, { height: MINIMAL_TAB_BAR_HEIGHT + bottom, paddingBottom: bottom }]}
       accessibilityRole="tablist">
       {fade ? (
-        <View
+        <Animated.View
+          // One that moves and one that does not are two views: a native
+          // value does not let go of a view it has moved.
+          key={onSky ? 'aside' : 'still'}
+          testID="minimal-tab-fade"
           pointerEvents="none"
           style={[
             styles.fade,
+            onSky ? { transform: [{ translateX: fadeAside }] } : null,
             {
               height: MINIMAL_TAB_BAR_HEIGHT + bottom + FADE_REACH,
               backgroundImage: linearDown([

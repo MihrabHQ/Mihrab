@@ -39,11 +39,6 @@ describe('the dots', () => {
     // The row slides first; the navigator hears when it lands (turnPagerTo).
     expect(bar).toContain('turnPagerTo(index, at, () => navigation.navigate(route.name, route.params));');
   });
-
-  it('fade the page under them everywhere but on the sky', () => {
-    expect(bar).toContain("state.routes[state.index]?.name === 'TodayTab'");
-    expect(bar).toContain('const fade = onSky ? null : scrimColor(palette.bg)');
-  });
 });
 
 describe('the swipe', () => {
