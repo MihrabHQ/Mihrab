@@ -661,9 +661,9 @@ export type PrayerAppSettings = {
    * from the chosen preset accent; light stays classic. Custom hex is
    * barred from surfaces; the six presets remain.
    *
-   * ON by default for new installs (brand green colour theme). Existing
-   * blobs that lack the key stay off — see `storage.ts` — so an upgrade
-   * never surprises someone with a themed dark mode. Mutually exclusive
+   * Off by default: Classic, the app's own paper and ink, is what a reader
+   * who leaves the Sky theme finds until they pick a colour. A value already
+   * kept is left as it is. Mutually exclusive
    * with `useSystemDynamicTheme`: turning system colours on clears this;
    * the Appearance card also disables the system-colours toggle while a
    * colour theme is on.
@@ -1124,9 +1124,8 @@ export const DEFAULT_SETTINGS: PrayerAppSettings = {
   // upgrade).
   appAccentId: 'green',
   appAccentCustomHex: '#22c55e',
-  // New installs open on the green colour theme (walkthrough + Settings).
-  // Upgrades without this key stay Classic — see storage.ts.
-  tintedSurfaces: true,
+  // Classic, under every theme but Sky, until a colour is picked.
+  tintedSurfaces: false,
   skyVariant: 'realistic',
   // The painted sky until someone picks the chart under Appearance.
   heroLook: DEFAULT_HERO_LOOK,

@@ -356,6 +356,13 @@ describe('the personalisation shelf', () => {
     expect(read(APPEARANCE)).toContain("tintedSurfaces: id !== 'custom'");
   });
 
+  it('offers Pure black under every theme that is ever dark', () => {
+    expect(src).toContain("settings.appearance === 'light' ? null : (");
+    expect(src).toContain('testID="personalise-pure-black"');
+    expect(src).toContain('updateSettings({ pureBlackDark: v })');
+    expect(src).toContain("t('settings.pureBlack')");
+  });
+
   it('does not keep a private copy of the swatch row', () => {
     // Two copies is how the walkthrough fell behind in the first place.
     expect(src).not.toContain('APP_ACCENT_SWATCHES');

@@ -187,8 +187,8 @@ describe('graceful fallback when encrypted storage is empty / first launch', () 
     expect(loaded.appearance).toBe(DEFAULT_SETTINGS.appearance);
     expect(loaded.language).toBe(DEFAULT_SETTINGS.language);
     expect(loaded.manualLatitude).toBe(DEFAULT_SETTINGS.manualLatitude);
-    // New installs open on the green colour theme.
-    expect(loaded.tintedSurfaces).toBe(true);
+    // Out of the Sky theme a new install is Classic, not a colour theme.
+    expect(loaded.tintedSurfaces).toBe(false);
     expect(loaded.appAccentId).toBe('green');
   });
 

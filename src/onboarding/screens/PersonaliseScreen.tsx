@@ -81,7 +81,7 @@ export function PersonaliseScreen({
 }) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
-  const { settings, updateSettings } = usePrayerSettings('minimalUi', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'appearance', 'useSystemDynamicTheme', 'notificationsEnabled', 'sunriseEnabled', 'islamicMidnightEnabled', 'lastThirdEnabled', 'morningDuaReminderEnabled', 'eveningDuaReminderEnabled', 'quranVerseByVerseEnabled', 'skyVariant', 'tintedSurfaces', 'heroLook');
+  const { settings, updateSettings } = usePrayerSettings('minimalUi', 'locationMode', 'manualLatitude', 'manualLongitude', 'lastFetchedLatitude', 'lastFetchedLongitude', 'calculationMethod', 'school', 'appearance', 'pureBlackDark', 'useSystemDynamicTheme', 'notificationsEnabled', 'sunriseEnabled', 'islamicMidnightEnabled', 'lastThirdEnabled', 'morningDuaReminderEnabled', 'eveningDuaReminderEnabled', 'quranVerseByVerseEnabled', 'skyVariant', 'tintedSurfaces', 'heroLook');
   // Minimal is offered on the phone and the iPad, not on the Mac nor
   // beside an iPhone's vertical bar (useMinimalOffered) — and not while
   // the system's colours are on: Minimal takes them off, which Settings
@@ -310,6 +310,18 @@ export function PersonaliseScreen({
               )}
             </Text>
           </SettingsBlock>
+        )}
+        {/* Pure black, by Settings' own name. Under every theme that is ever
+            dark, not only while it is dark (as Settings shows it): somebody
+            setting the app up by day still means the night. */}
+        {settings.appearance === 'light' ? null : (
+          <SettingsToggleRow
+            testID="personalise-pure-black"
+            title={t('settings.pureBlack')}
+            help={t('settings.pureBlackHelp')}
+            value={settings.pureBlackDark}
+            onValueChange={v => updateSettings({ pureBlackDark: v })}
+          />
         )}
         {/* Today's two faces, shown: the full page, chosen until changed,
             and Minimal (Settings → Appearance → Minimal), which is a page
