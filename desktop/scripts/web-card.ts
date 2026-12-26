@@ -80,7 +80,11 @@ async function check(engine: string): Promise<string[]> {
     acceptDownloads: true,
   });
   const page = await ctx.newPage();
-  page.on('pageerror', (e: unknown) => failures.push(`error in the page: ${String(e).slice(0, 200)}`));
+  // A times service that turned this machine away (CI's share an address) is
+  // no fault of the page's: as in web-check.ts.
+  page.on('pageerror', (e: unknown) => {
+    if (!/cannot load https?:\s?\/+(api\.aladhan\.com|ipwho\.is)\//.test(String(e))) failures.push(`error in the page: ${String(e).slice(0, 200)}`);
+  });
   try {
     await page.goto(`${base}/card/49-12`);
     // A first visit is asked a few things first; the card's address is opened after.
