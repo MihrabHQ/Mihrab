@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { plainFrame, plainHero, plainTop } from '../src/screens/home/plainHero';
-import { patternPath, patternTile } from '../src/screens/home/HeroPlain';
+import { patternFade, patternPath, patternTile } from '../src/screens/home/HeroPlain';
 import { luminance, skyColorAt, skyFrame, skyInkAt, skyMoment } from '../src/screens/home/skyModel';
 import { resolveThemePaletteForMode } from '../src/theme/appPalette';
 
@@ -74,6 +74,19 @@ it('draws the pattern the same on both sides, and nothing in no room', () => {
   const xs = [...patternPath(400, 56).matchAll(/M(-?[\d.]+) 16h24/g)].map(m => Number(m[1]) + 12);
   expect(xs.length).toBeGreaterThan(6);
   expect(xs.map(x => 400 - x).sort((a, b) => a - b)).toEqual(xs);
+});
+
+it('is whole down to the words on a low hero, and fades from higher up on a tall one', () => {
+  expect(patternFade(0)).toEqual({ from: 0, to: 0 });
+  for (const room of [40, 70, 90]) expect(patternFade(room)).toEqual({ from: room, to: room + 56 });
+  let from = 90;
+  for (const room of [120, 175, 240, 420]) {
+    const fade = patternFade(room);
+    expect(fade.from).toBeGreaterThan(from);
+    expect(fade.from).toBeLessThan(room * 0.85);
+    expect(fade.to).toBeGreaterThan(room);
+    from = fade.from;
+  }
 });
 
 it('fills the room over the words with whole rows of stars, on a low band and a tall one', () => {

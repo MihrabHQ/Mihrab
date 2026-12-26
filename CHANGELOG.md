@@ -40,7 +40,7 @@ All notable changes to this project are documented here. The format is inspired 
 ### Changed
 - **iPhone, iPad and Mac: a smaller app.** The seventeen adhans take 11 MB instead of 43, with nothing lost: the recordings have no sound above 5.5 kHz and were stored at a rate for four times that. And the engine under "listen while I recite" has only the operations our model uses, as Android's has: 7 MB less on an iPhone, 6 on a Mac, with the same answers to the last bit.
 - **Today on a phone, under the Sky theme: the Qibla stands beside the settings cog.** The headphones have the corner under it to themselves. Under the other themes both stay on the hero's block.
-- **The pattern on Today's hero, under every theme but Sky, reaches down to the words.** It faded out from its very top, so on a small screen there was hardly any of it. It is now whole down to "Asr in" and fades behind the countdown, on every size of screen, and no line of it runs through the words.
+- **The pattern on Today's hero, under every theme but Sky, reaches down to the words.** It faded out from its very top, so on a small screen there was hardly any of it. On a small screen it is now whole down to "Asr in" and fades behind the countdown; on a bigger one it fades from about half way. No line of it runs through the words.
 - **The alerts and the recitation run on Mihrab's own code alone.** The two libraries that did it before are out of the app. The alerts already set are carried over by the update itself, whichever version you come from, without opening the app. *Checked on an Android emulator: 2.47.0 updated with its alerts waiting, which then came on time, after a restart too.*
 
 ### Fixed

@@ -12,8 +12,19 @@ const TILE_MIN = 40;
 const HALF_OF_TILE = 12 / 56;
 /** From the first words' top to the middle of their line, dp: between two rows of stars, so that no line runs through the words. */
 const WORDS_MIDDLE = 10;
-/** From the first words ("Fajr in") down, the pattern fades: gone this far under their top, dp, behind the countdown's upper half. */
-const PATTERN_FADE = 56;
+/**
+ * Where the pattern begins to fade and where it is gone, dp from the
+ * block's top, by the room over the first words ("Fajr in"). A low hero has
+ * a row or two of stars and shows them whole down to the words. In a tall one
+ * that is a wall of stars: past this much of it the fade begins, and it is
+ * all but gone at the words.
+ */
+const WHOLE_ROOM = 90;
+export function patternFade(room: number): { from: number; to: number } {
+  if (room <= 0) return { from: 0, to: 0 };
+  const over = Math.max(0, room - WHOLE_ROOM);
+  return { from: Math.round(room - over * 0.8), to: Math.round(room + Math.max(24, 56 - over * 0.5)) };
+}
 
 /** The tile at which whole rows of stars fill the room over the words. */
 export function patternTile(room: number): number {
@@ -65,7 +76,7 @@ function HeroPlainImpl({
   /** The block's top and sides, dp in from the box with its bleed; null: the box is the block. */
   top: number | null;
   side: number;
-  /** The first words, dp from the box's top: the pattern is whole down to them and fades from there. 0 before they are laid out. */
+  /** The first words, dp from the box's top: the pattern fades by them (patternFade). 0 before they are laid out. */
   wordsAt: number;
   /** The page behind it, where the drawing is kept as a picture (the posed twin). */
   page?: string;
@@ -74,9 +85,9 @@ function HeroPlainImpl({
 }) {
   const [width, setWidth] = useState(0);
   const onLayout = useCallback((e: LayoutChangeEvent) => setWidth(Math.ceil(e.nativeEvent.layout.width)), []);
-  const whole = Math.max(0, Math.round(wordsAt - (top ?? 0)));
-  const h = whole > 0 ? whole + PATTERN_FADE : 0;
-  const d = useMemo(() => (width > 0 && h > 0 ? patternPath(width, h, patternTile(whole + WORDS_MIDDLE)) : ''), [width, h, whole]);
+  const room = Math.max(0, Math.round(wordsAt - (top ?? 0)));
+  const { from, to: h } = patternFade(room);
+  const d = useMemo(() => (width > 0 && h > 0 ? patternPath(width, h, patternTile(room + WORDS_MIDDLE)) : ''), [width, h, room]);
   return (
     <View
       pointerEvents="none"
@@ -99,7 +110,7 @@ function HeroPlainImpl({
               <Path d={d} stroke={plain.pattern} strokeWidth={1} fill="none" />
             </Svg>
             <View
-              style={{ position: 'absolute', left: 0, top: whole, width, height: PATTERN_FADE, backgroundImage: linearDown([[withAlpha(plain.color, 0), 0], [withAlpha(plain.color, 0.7), 0.45], [plain.color, 1]]) }}
+              style={{ position: 'absolute', left: 0, top: from, width, height: h - from, backgroundImage: linearDown([[withAlpha(plain.color, 0), 0], [withAlpha(plain.color, 0.7), 0.45], [plain.color, 1]]) }}
             />
           </>
         ) : null}
