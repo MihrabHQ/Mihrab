@@ -4,18 +4,20 @@
  *
  * Drawn, and not a photograph: there is no free picture of every reciter here,
  * a photograph would be another host to ask, and a portrait behind the Qur'an
- * is not to every reader's liking. The ground, the number of the star's points
- * and its weave come from the reciter's id, so each has one that is his and
- * keeps it, offline, on every device.
+ * is not to every reader's liking. The number of the star's points and its
+ * weave come from the reciter's id, so each has one that is his and keeps it,
+ * offline, on every device. The ground it is on is the theme's (artGround.ts).
  */
 import { memo, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import type { Reciter } from '../../../quran/audio/reciters';
-import { RECITER_ART } from '../../../theme/tokens';
+import { linearDown, withAlpha } from '../skyPaint';
+import type { ArtGround } from './artGround';
 
 const POINTS = [8, 10, 12, 16] as const;
-const INNER = [175, 205, 235] as const;
+const INNER = [160, 180, 200, 220, 240] as const;
+const FINE = [3, 5] as const;
 
 /** The same number for the same id, always. */
 export function artSeed(id: string): number {
@@ -40,63 +42,57 @@ function star(r: number, points: number, step: number, turn: number): string {
 
 export function artOf(id: string) {
   const seed = artSeed(id);
-  const ground = RECITER_ART[seed % RECITER_ART.length] ?? RECITER_ART[0];
   const points = POINTS[Math.floor(seed / 16) % POINTS.length] ?? 8;
   const half = points / 2;
   // Two weaves of the same star, one looser than the other.
   const tight = half - 1 - (Math.floor(seed / 256) % 2);
-  // How wide the inner star is, of three.
-  const inner = INNER[Math.floor(seed / 4096) % INNER.length] ?? 205;
-  return { ground, points, tight: Math.max(2, tight), loose: Math.max(2, tight - 1), inner };
+  // How wide the inner star is, of five; and the fine star's step, of two.
+  const inner = INNER[Math.floor(seed / 4096) % INNER.length] ?? 200;
+  const fine = FINE[seed % FINE.length] ?? 3;
+  return { points, tight: Math.max(2, tight), loose: Math.max(2, tight - 1), inner, fine };
 }
 
 export const ReciterArt = memo(function ReciterArt({
   reciter,
+  ground,
   /** Where the rosette's middle stands, from the top. */
   at,
 }: {
   reciter: Pick<Reciter, 'id'>;
+  ground: ArtGround;
   at: number;
 }) {
-  const { ground, points, tight, loose, inner } = useMemo(() => artOf(reciter.id), [reciter.id]);
-  const shade = `reciter-ground-${reciter.id.replace(/[^\w-]/g, '')}`;
+  const { points, tight, loose, inner, fine } = useMemo(() => artOf(reciter.id), [reciter.id]);
   return (
     <View
-      style={[StyleSheet.absoluteFill, styles.clip, { backgroundColor: ground.to }]}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.clip,
+        { backgroundColor: ground.foot, backgroundImage: linearDown([[ground.top, 0], [ground.mid, 0.55], [ground.foot, 1]]) },
+      ]}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id={shade} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={ground.from} />
-            <Stop offset="1" stopColor={ground.to} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${shade})`} />
-      </Svg>
       <View style={[styles.rosette, { top: at - ROSETTE / 2 }]}>
         <Svg width={ROSETTE} height={ROSETTE} viewBox="-300 -300 600 600">
           <G stroke={ground.line} fill="none">
             <Path d={star(290, points, tight, 0)} strokeWidth={1.1} opacity={0.2} />
             <Path d={star(inner, points, loose, 0.5)} strokeWidth={1.1} opacity={0.26} />
-            <Path d={star(290, points * 2, 3, 0.5)} strokeWidth={0.8} opacity={0.12} />
+            <Path d={star(290, points * 2, fine, 0.5)} strokeWidth={0.8} opacity={0.12} />
             <Circle r={290} strokeWidth={0.8} opacity={0.22} />
             <Circle r={inner} strokeWidth={0.8} opacity={0.2} />
           </G>
         </Svg>
       </View>
-      {/* The lines give way to the player's controls. */}
-      <Svg width="100%" height={FADE} style={[styles.fade, { top: at + 34 }]}>
-        <Defs>
-          <LinearGradient id={`${shade}-foot`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={ground.to} stopOpacity={0} />
-            <Stop offset="1" stopColor={ground.to} stopOpacity={0.88} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${shade}-foot)`} />
-      </Svg>
-      <View style={[styles.under, { top: at + 34 + FADE, backgroundColor: ground.to }]} />
+      {/* The lines give way to the player's controls. The ground there is
+          its lower half's, so the fade is in that. */}
+      <View
+        style={[
+          styles.fade,
+          { top: at + 34, height: FADE, backgroundImage: linearDown([[withAlpha(ground.foot, 0), 0], [withAlpha(ground.foot, UNDER), 1]]) },
+        ]}
+      />
+      <View style={[styles.under, { top: at + 34 + FADE, backgroundColor: withAlpha(ground.foot, UNDER) }]} />
     </View>
   );
 });
@@ -105,10 +101,12 @@ export const ReciterArt = memo(function ReciterArt({
 const ROSETTE = 520;
 /** Over how far the lines fade, dp. */
 const FADE = 130;
+/** How much of the lines is gone under them. */
+const UNDER = 0.88;
 
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   rosette: { position: 'absolute', left: 0, right: 0, height: ROSETTE, alignItems: 'center' },
   fade: { position: 'absolute', left: 0, right: 0 },
-  under: { position: 'absolute', left: 0, right: 0, bottom: 0, opacity: 0.88 },
+  under: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });

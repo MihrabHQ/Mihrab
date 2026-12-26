@@ -2,6 +2,10 @@
  * Today's Tilawah side: the headphones on the hero, what turns the page over
  * and what turns it back.
  */
+import { artGround } from '../src/screens/home/tilawah/artGround';
+import { plainHero } from '../src/screens/home/plainHero';
+import { luminance } from '../src/screens/home/skyModel';
+import { PALETTE_STEPS, skyMoodFor } from '../src/theme/skyMoods';
 import { HERO_SCENE_MIN } from '../src/screens/home/homeBudget';
 import { PLAIN_CHIP_INSET } from '../src/screens/home/plainHero';
 import { readFileSync } from 'fs';
@@ -154,6 +158,24 @@ describe('the headphones on the hero', () => {
 
   it('draws no second player over it', () => {
     expect(read('src/navigation/TopActivity.tsx')).toContain('!OWN_PLAYER.has(name) && !tilawahOnToday');
+  });
+
+  it('stands on the theme\u2019s colour, or the hour\u2019s sky, and its words read on all of it', () => {
+    const palette = { isDark: false, bg: '#FAF7F2', accentSolid: '#1F5F4A' };
+    expect(artGround(palette, null).foot).toBe(plainHero(palette).color);
+    const black = artGround({ isDark: true, bg: '#000000', accentSolid: '#7dd3fc' }, null);
+    expect([black.top, black.foot, black.line]).toEqual(['#000000', '#000000', '#7dd3fc']);
+    const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    for (const variant of ['realistic', 'vibrant'] as const) {
+      for (const passage of ['night', 'dawn', 'day', 'sunset', 'dusk'] as const) {
+        for (let k = 0; k <= 10; k++) {
+          const mood = skyMoodFor(passage, k / 10, PALETTE_STEPS, variant);
+          const g = artGround(palette, mood);
+          expect(g.dark).toBe(mood.isDark);
+          for (const c of [g.top, g.mid, g.foot]) expect(ratio(luminance(c), luminance(g.ink.text))).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
   });
 
   it('gives every reciter an artwork of his own, the same each time', () => {

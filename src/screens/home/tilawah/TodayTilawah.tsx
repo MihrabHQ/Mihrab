@@ -61,7 +61,8 @@ import { SURAHS, type SurahIndex } from '../../../quran/quran';
 import { surahName } from '../../../quran/surahName';
 import { setQuranPrefs, useQuranPrefs } from '../../../quran/quranState';
 import { useWindowSize } from '../../../responsive/windowSize';
-import { ON_ART, RADIUS, SPACING } from '../../../theme/tokens';
+import { RADIUS, SPACING } from '../../../theme/tokens';
+import { useArtGround, type ArtInk } from './artGround';
 import { TYPE } from '../../../theme/typography';
 import { SurahListenRow } from '../../quran/SurahListenRow';
 import {
@@ -100,18 +101,18 @@ const ART_BAND_MIN = 4;
 const TOP_ROW = 32;
 
 /** The player's own controls take the app's palette; here they stand on the artwork. */
-function useArtPalette() {
+function useArtPalette(ink: ArtInk) {
   const { palette } = useAppPalette();
   return useMemo(
     () => ({
       ...palette,
-      text: ON_ART.text,
-      muted: ON_ART.muted,
-      controlBg: ON_ART.chip,
-      accentBg: ON_ART.chipOn,
-      accentSolid: ON_ART.chipOnInk,
+      text: ink.text,
+      muted: ink.muted,
+      controlBg: ink.chip,
+      accentBg: ink.chipOn,
+      accentSolid: ink.chipOnInk,
     }),
-    [palette],
+    [palette, ink],
   );
 }
 
@@ -141,8 +142,10 @@ const Player = memo(function Player({
   const insets = useSafeAreaInsets();
   const column = useVerticalBarInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const art = useArtPalette();
-  const bar = useMemo(() => ({ ...art, controlBg: ON_ART.track, accentSolid: ON_ART.text }), [art]);
+  const ground = useArtGround();
+  const ink = ground.ink;
+  const art = useArtPalette(ink);
+  const bar = useMemo(() => ({ ...art, controlBg: ink.track, accentSolid: ink.text }), [art, ink]);
   const {
     status, progress, quranPrefs, reciter, listened, idle, riwayah,
     shownSurah, shownAyah, shownAyahCount, ayahRatio, surahRatio, seekSurah, seekAyah,
@@ -183,7 +186,7 @@ const Player = memo(function Player({
     <View
       style={[wide ? styles.panel : styles.hero]}
       onLayout={wide ? (e: LayoutChangeEvent) => setTall(e.nativeEvent.layout.height) : undefined}>
-      <ReciterArt reciter={reciter} at={(top + TOP_ROW + line) / 2} />
+      <ReciterArt reciter={reciter} ground={ground} at={(top + TOP_ROW + line) / 2} />
       <View style={[styles.controls, { paddingTop: top }, column]}>
         <View
           style={[
@@ -200,20 +203,20 @@ const Player = memo(function Player({
             onPress={() => setPicking(true)}
             hitSlop={8}
             style={({ pressed }) => [styles.reciter, pressed && styles.pressed]}>
-            <Text style={styles.reciterName} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+            <Text style={[styles.reciterName, { color: ink.text }]} numberOfLines={1} maxFontSizeMultiplier={1.4}>
               {voice}
             </Text>
-            <Text style={styles.reciterMark}>⌄</Text>
+            <Text style={[styles.reciterMark, { color: ink.muted }]}>⌄</Text>
           </Pressable>
           <View style={styles.topIcons}>
-          {spot == null && byReader ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
+          {spot == null && byReader ? <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} /> : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('quran.openInReader', 'Open in the reader')}
             onPress={openReader}
             hitSlop={10}
             style={({ pressed }) => [pressed && styles.pressed]}>
-            <ReaderIcon color={ON_ART.text} size={20} />
+            <ReaderIcon color={ink.text} size={20} />
           </Pressable>
           </View>
         </View>
@@ -227,10 +230,10 @@ const Player = memo(function Player({
             onPress={() => navigation.navigate('QuranListen')}
             hitSlop={6}
             style={({ pressed }) => [styles.titlePress, pressed && styles.pressed]}>
-            <Text style={styles.surah} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            <Text style={[styles.surah, { color: ink.text }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {name}
             </Text>
-            <Text style={styles.state} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            <Text style={[styles.state, { color: ink.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {idle
                 ? listened
                   ? t('quran.tilawahAyahOf', {
@@ -244,15 +247,16 @@ const Player = memo(function Player({
                   : t('quran.listenNowPlaying', { defaultValue: 'Now playing' })}
             </Text>
           </Pressable>
-          {spot == null && !byReader ? <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} /> : null}
+          {spot == null && !byReader ? <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} /> : null}
         </View>
 
         {idle ? (
           <View style={styles.offers}>
             <Offer
+              ink={ink}
               primary
               testID="today-tilawah-resume"
-              icon={<TransportIcon kind="play" color={ON_ART.chipOnInk} size={16} />}
+              icon={<TransportIcon kind="play" color={ink.chipOnInk} size={16} />}
               label={
                 listened
                   ? t('quran.tilawahContinueListening', { defaultValue: 'Carry on listening' })
@@ -261,8 +265,9 @@ const Player = memo(function Player({
               onPress={togglePlay}
             />
             <Offer
+              ink={ink}
               testID="today-tilawah-shuffle"
-              icon={<ShuffleIcon color={ON_ART.text} size={18} />}
+              icon={<ShuffleIcon color={ink.text} size={18} />}
               label={t('home.tilawahShuffleNew', 'Start a new shuffle')}
               onPress={() => void listenShuffled()}
             />
@@ -277,14 +282,14 @@ const Player = memo(function Player({
           label={t('quran.tilawahSurahSeek', { defaultValue: 'Move through the surah' })}
         />
         <View style={player.scrubTimes}>
-          <Text style={[player.scrubCaption, { color: ON_ART.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          <Text style={[player.scrubCaption, { color: ink.muted }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
             {t('quran.tilawahAyahOf', {
               defaultValue: 'Ayah {{done}} of {{total}}',
               done: shownAyah,
               total: shownAyahCount,
             })}
           </Text>
-          <Text style={[player.scrubTime, { color: ON_ART.muted }]} maxFontSizeMultiplier={1.3}>
+          <Text style={[player.scrubTime, { color: ink.muted }]} maxFontSizeMultiplier={1.3}>
             {`${formatClock(progress.position)} / ${formatClock(progress.duration)}`}
           </Text>
         </View>
@@ -301,10 +306,10 @@ const Player = memo(function Player({
 
         <View style={[player.transport, styles.transport]}>
           <Step label={t('quran.listenPrevious', { defaultValue: 'Previous ayah' })} onPress={() => void skipToPreviousAyah()}>
-            <Text style={[player.ayahStepGlyph, { color: ON_ART.muted }]}>‹</Text>
+            <Text style={[player.ayahStepGlyph, { color: ink.muted }]}>‹</Text>
           </Step>
           <Step label={t('quran.tilawahPrevSurah', { defaultValue: 'Previous surah' })} onPress={() => void listenPreviousSurah()}>
-            <TransportIcon kind="prev" color={ON_ART.text} />
+            <TransportIcon kind="prev" color={ink.text} />
           </Step>
           <Pressable
             testID="today-tilawah-play"
@@ -313,18 +318,18 @@ const Player = memo(function Player({
               status.playing ? t('common.pause', { defaultValue: 'Pause' }) : t('common.play', { defaultValue: 'Play' })
             }
             onPress={togglePlay}
-            style={({ pressed }) => [styles.play, pressed && styles.pressed]}>
+            style={({ pressed }) => [styles.play, { backgroundColor: ink.chipOn }, pressed && styles.pressed]}>
             {status.loading ? (
-              <ActivityIndicator size="small" color={ON_ART.chipOnInk} />
+              <ActivityIndicator size="small" color={ink.chipOnInk} />
             ) : (
-              <TransportIcon kind={status.playing ? 'pause' : 'play'} color={ON_ART.chipOnInk} size={24} />
+              <TransportIcon kind={status.playing ? 'pause' : 'play'} color={ink.chipOnInk} size={24} />
             )}
           </Pressable>
           <Step label={t('quran.tilawahNextSurah', { defaultValue: 'Next surah' })} onPress={() => void listenNextSurah()}>
-            <TransportIcon kind="next" color={ON_ART.text} />
+            <TransportIcon kind="next" color={ink.text} />
           </Step>
           <Step label={t('quran.listenNext', { defaultValue: 'Next ayah' })} onPress={() => void skipToNextAyah()}>
-            <Text style={[player.ayahStepGlyph, { color: ON_ART.muted }]}>›</Text>
+            <Text style={[player.ayahStepGlyph, { color: ink.muted }]}>›</Text>
           </Step>
         </View>
 
@@ -343,14 +348,14 @@ const Player = memo(function Player({
             palette={art}
           />
           <OptionChip
-            icon={<ShuffleIcon color={shuffleOn ? ON_ART.chipOnInk : ON_ART.text} size={19} />}
+            icon={<ShuffleIcon color={shuffleOn ? ink.chipOnInk : ink.text} size={19} />}
             a11y={t('quran.tilawahShuffle', { defaultValue: 'Shuffle surahs' })}
             on={shuffleOn}
             onPress={toggleShuffle}
             palette={art}
           />
           <OptionChip
-            icon={<CoffeeIcon color={keepAwake ? ON_ART.chipOnInk : ON_ART.text} />}
+            icon={<CoffeeIcon color={keepAwake ? ink.chipOnInk : ink.text} />}
             a11y={t('quran.tilawahKeepAwake', { defaultValue: 'Keep the screen on' })}
             on={keepAwake}
             onPress={() => setQuranPrefs({ keepAwake: !keepAwake })}
@@ -363,7 +368,7 @@ const Player = memo(function Player({
       </View>
       {spot ? (
         <View style={[styles.spot, { left: spot.x, top: spot.y }]}>
-          <TilawahToggle on color={ON_ART.text} ground={ON_ART.chip} onPress={onBack} />
+          <TilawahToggle on color={ink.text} ground={ink.chip} onPress={onBack} />
         </View>
       ) : null}
       <ReciterPickerSheet visible={picking} onClose={() => setPicking(false)} />
@@ -373,12 +378,14 @@ const Player = memo(function Player({
 
 /** One of the two things to do while nothing plays. */
 function Offer({
+  ink,
   label,
   icon,
   primary = false,
   testID,
   onPress,
 }: {
+  ink: ArtInk;
   label: string;
   icon: React.ReactNode;
   primary?: boolean;
@@ -393,12 +400,12 @@ function Offer({
       onPress={onPress}
       style={({ pressed }) => [
         styles.offer,
-        { backgroundColor: primary ? ON_ART.chipOn : ON_ART.chip },
+        { backgroundColor: primary ? ink.chipOn : ink.chip },
         pressed && styles.pressed,
       ]}>
       {icon}
       <Text
-        style={[styles.offerLabel, { color: primary ? ON_ART.chipOnInk : ON_ART.text }]}
+        style={[styles.offerLabel, { color: primary ? ink.chipOnInk : ink.text }]}
         numberOfLines={1}
         maxFontSizeMultiplier={1.4}>
         {label}
@@ -571,6 +578,7 @@ export function TodayTilawah({
   const { palette } = useAppPalette();
   const insets = useSafeAreaInsets();
   const wide = width >= TWO_COLUMNS;
+  const { dark } = useArtGround();
   const { height } = useWindowSize();
   const room = height / Math.max(1, useFontScale());
   const low = !wide && room < LOW_PAGE;
@@ -603,7 +611,7 @@ export function TodayTilawah({
         wide && width > PAGE_MAX && { paddingHorizontal: (width - PAGE_MAX) / 2 },
         wide && { paddingTop: Math.max(insets.top, SPACING.md), paddingBottom: bottom + SPACING.md },
       ]}>
-      {wide || !looking ? null : <StatusBar barStyle="light-content" animated />}
+      {wide || !looking ? null : <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} animated />}
       {whole && still ? null : hero}
       {still ? (
         <FadeIn skip={whole}>
@@ -634,13 +642,13 @@ const styles = StyleSheet.create({
   },
   topIcons: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
   reciter: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, flexShrink: 1 },
-  reciterName: { color: ON_ART.text, fontSize: TYPE.footnote.fontSize, fontWeight: '500', flexShrink: 1 },
-  reciterMark: { color: ON_ART.muted, fontSize: TYPE.footnote.fontSize, lineHeight: 16 },
+  reciterName: { fontSize: TYPE.footnote.fontSize, fontWeight: '500', flexShrink: 1 },
+  reciterMark: { fontSize: TYPE.footnote.fontSize, lineHeight: 16 },
   title: { minHeight: TITLE_LINE, flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.xl, gap: SPACING.md },
   titleBesideToggle: { paddingEnd: SPACING.xl + TILAWAH_TOGGLE + SPACING.sm },
   titlePress: { flexShrink: 1, flexGrow: 1 },
-  surah: { color: ON_ART.text, fontSize: TYPE.title2.fontSize, fontWeight: '500' },
-  state: { color: ON_ART.muted, fontSize: TYPE.label.fontSize, marginTop: 1 },
+  surah: { fontSize: TYPE.title2.fontSize, fontWeight: '500' },
+  state: { fontSize: TYPE.label.fontSize, marginTop: 1 },
   offers: { paddingHorizontal: SPACING.xl, paddingTop: SPACING.md, gap: SPACING.sm },
   offer: {
     minHeight: 46,
@@ -660,7 +668,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ON_ART.chipOn,
   },
   spot: { position: 'absolute' },
   listSide: { flex: 1 },
