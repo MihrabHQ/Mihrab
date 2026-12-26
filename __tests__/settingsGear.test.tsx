@@ -127,7 +127,7 @@ describe('the cog on the full page, at the row’s right-hand end, the Qibla and
   const styles = read('todayCardStyles.ts');
   const chip = read('SettingsChip.tsx');
 
-  it('the place on the left and the cog at the right; the Qibla is not on the row', () => {
+  it('the place on the left and the cog at the right; the Qibla between them on a phone’s sky alone', () => {
     const at = hero.indexOf('<View style={styles.heroTopRow} onLayout={onLayout}>');
     const row = hero.slice(at, hero.indexOf('</View>\n  );', at));
     const place = row.indexOf('{topRow.renderLocation?.(ink)}');
@@ -136,7 +136,11 @@ describe('the cog on the full page, at the row’s right-hand end, the Qibla and
     expect(place).toBeGreaterThan(-1);
     // The cog is not in the place's group: it is the row's own child.
     expect(cog).toBeGreaterThan(placeEnd);
-    expect(row).not.toContain('ibla');
+    const qibla = row.indexOf('{renderQibla?.(ink)}');
+    expect(qibla).toBeGreaterThan(placeEnd);
+    expect(cog).toBeGreaterThan(qibla);
+    expect(hero).toContain('const qiblaInRow = !plain && !minimal && rowShown && !!blockSide;');
+    expect(hero).toContain('const qiblaPill = minimal || qiblaInRow ? null : renderQiblaPill');
     // The place's group takes the row's width, which is what puts the cog at the far end.
     expect(styles).toMatch(/heroTopLeading: \{\s*flexShrink: 1,\s*flexGrow: 1,\s*alignItems: 'flex-start',/);
     expect(styles).toMatch(/heroTopRow: \{[^}]*gap: SPACING\.md,/s);
@@ -158,7 +162,7 @@ describe('the cog on the full page, at the row’s right-hand end, the Qibla and
     // The chips too: the pin and the compass lead their words in every language.
     expect(styles).not.toContain('heroOwnRtl');
     expect(hero).not.toContain('heroOwnRtl');
-    expect(hero).toContain('<HeroTopRow topRow={topRow} ink={inkRow} rtl={rtl}');
+    expect(hero).toContain('<HeroTopRow topRow={topRow} ink={inkRow} renderQibla={qiblaInRow ? renderQiblaPill : undefined} rtl={rtl}');
     expect(hero).toContain('const rtl = isRtlLanguage(i18n.language);');
   });
 

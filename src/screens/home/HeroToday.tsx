@@ -200,7 +200,7 @@ export const HeroToday = memo(function HeroToday({
    * corner, which stand in one place in every theme.
    */
   blockSide?: number;
-  /** The Qibla in the hero's corner, beside the headphones: the ink, the sky it is over, and the pill's colour where there is none. */
+  /** The Qibla in the hero's corner, beside the headphones, or beside the cog on a phone's sky: the ink, the sky it is over, and the pill's colour where there is none. */
   renderQiblaPill?: (ink: SkyInkColors, sky?: string, ground?: string) => ReactNode;
   /**
    * Minimal: open the day's times — for a screen reader, from the prayer's
@@ -979,10 +979,13 @@ export const HeroToday = memo(function HeroToday({
   // sky as the row over them is, glyphs and words in the sky's ink. The sun
   // and the moon keep under them (`bodyHeadroom`); where the band is too low
   // for that they are on a small glass of the sky. Minimal has them where it had.
+  // A PHONE'S SKY runs behind the row too: nothing parts the cog from the corner
+  // there, and the Qibla stands beside the cog, with the headphones alone under it.
+  const qiblaInRow = !plain && !minimal && rowShown && !!blockSide;
   const yChips = skyH > 0 ? Math.min(yEyebrow, (cornerTop + PLAIN_CHIP_INSET + CHIP_HALF) / skyH) : yRow;
   const inkChips = plain || minimal ? ink : skyInkAt(frame, yChips, skyH > 0 ? CHIP_HALF / skyH : 0);
   const chipSky = plain || sceneH >= CHIPS_ROOM * 3 ? undefined : skyColorAt(frame, yChips);
-  const qiblaPill = minimal ? null : renderQiblaPill?.(inkChips, chipSky, plain?.chip);
+  const qiblaPill = minimal || qiblaInRow ? null : renderQiblaPill?.(inkChips, chipSky, plain?.chip);
   // The headphones only where there is a band for them.
   const headphones = !minimal && banded ? renderTilawah?.(inkChips, chipSky, plain?.chip) : null;
   // An odd night's raised heart is a line over the eyebrow: under the chips there is not always the room.
@@ -1058,7 +1061,7 @@ export const HeroToday = memo(function HeroToday({
         ) : null
       ) : topRow && fill && vbar ? null : topRow ? (
         <UnderBarFade>
-          <HeroTopRow topRow={topRow} ink={inkRow} rtl={rtl} onLayout={banded ? onTopRowLayout : undefined} />
+          <HeroTopRow topRow={topRow} ink={inkRow} renderQibla={qiblaInRow ? renderQiblaPill : undefined} rtl={rtl} onLayout={banded ? onTopRowLayout : undefined} />
         </UnderBarFade>
       ) : null}
       {/* The room the sky's bodies move in. */}

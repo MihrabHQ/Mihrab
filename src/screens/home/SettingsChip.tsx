@@ -14,7 +14,9 @@
  *                   the page's top. The maintainer, on his own phone
  *                   (2026-11-26), wanted it on the line; and since
  *                   2026-12-26 it is there alone, the Qibla and the
- *                   Tilawah headphones under it (HeroToday).
+ *                   Tilawah headphones under it (HeroToday) — but on a
+ *                   phone's sky, which nothing parts from the row, the
+ *                   Qibla is beside it.
  *   Minimal         at the row's right-hand end, the heart at the left:
  *                   the two things the row has, one to a corner.
  *

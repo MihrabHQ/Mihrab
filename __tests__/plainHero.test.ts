@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { plainFrame, plainHero, plainTop } from '../src/screens/home/plainHero';
-import { patternPath } from '../src/screens/home/HeroPlain';
+import { patternPath, patternTile } from '../src/screens/home/HeroPlain';
 import { luminance, skyColorAt, skyFrame, skyInkAt, skyMoment } from '../src/screens/home/skyModel';
 import { resolveThemePaletteForMode } from '../src/theme/appPalette';
 
@@ -74,6 +74,15 @@ it('draws the pattern the same on both sides, and nothing in no room', () => {
   const xs = [...patternPath(400, 56).matchAll(/M(-?[\d.]+) 16h24/g)].map(m => Number(m[1]) + 12);
   expect(xs.length).toBeGreaterThan(6);
   expect(xs.map(x => 400 - x).sort((a, b) => a - b)).toEqual(xs);
+});
+
+it('fills the room over the words with whole rows of stars, on a low band and a tall one', () => {
+  for (const room of [40, 70, 96, 200, 420]) {
+    const tile = patternTile(room);
+    expect(room / tile).toBeCloseTo(Math.round(room / tile), 5);
+    expect(tile).toBeGreaterThanOrEqual(40);
+    expect(tile).toBeLessThanOrEqual(75);
+  }
 });
 
 it('the sky is the Sky theme\u2019s', () => {

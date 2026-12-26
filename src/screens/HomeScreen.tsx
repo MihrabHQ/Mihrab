@@ -1823,6 +1823,7 @@ export function HomeScreen() {
                       compactHeader
                       column={column}
                       ink={ink}
+                      besideQibla={settings.appearance === 'sky' && qiblaBearing != null}
                       onAddLocation={() =>
                         navigation.navigate('SettingsLocation', {
                           highlight: 'savedLocations',

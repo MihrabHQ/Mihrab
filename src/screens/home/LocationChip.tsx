@@ -16,6 +16,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useLocationSettings } from '../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../hooks/useAppPalette';
+import { useFontScale } from '../../hooks/useFontScale';
 import { findPreset } from '../../settings/locationPresets';
 import { locationSourceLine } from '../../settings/locationSourceLine';
 import { MY_LOCATION_KEY } from '../../settings/locationProviders';
@@ -27,6 +28,10 @@ import { useBookPanePadding } from '../../native/FoldPosture';
 import { TABULAR_MAX_FONT_SCALE } from '../../theme/textScale';
 import { TYPE, typeStyle } from '../../theme/typography';
 import { useSheetSides } from '../../responsive/sheetSides';
+
+/** What the page's edges, the pin, the Qibla and the cog take of the hero's row, dp; and a letter of the name, about. */
+const ROW_TAKEN = 218;
+const LETTER = 8.2;
 
 /**
  * Compact map-pin icon for the header-mounted LocationChip variant.
@@ -85,6 +90,8 @@ type Props = {
    * pin and the name read on a night sky in a light app and vice versa.
    */
   ink?: { text: string; muted: string; glyph?: string };
+  /** The Qibla stands in the row with it (a phone's sky): "Auto" goes where the name leaves it no room, not the name's end. */
+  besideQibla?: boolean;
   /**
    * Called from the selector's "Add new location" button — the caller
    * routes to Settings (and flashes the Saved Locations section) so the
@@ -93,7 +100,7 @@ type Props = {
   onAddLocation?: () => void;
 };
 
-function LocationChipImpl({ compactHeader = false, column = false, ink, onAddLocation }: Props) {
+function LocationChipImpl({ compactHeader = false, column = false, ink, besideQibla = false, onAddLocation }: Props) {
   const { t } = useTranslation();
   const { palette } = useAppPalette();
   /**
@@ -104,6 +111,7 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, onAddLoc
    * iOS device keep 210.
    */
   const { width: winW } = useWindowSize();
+  const fontScale = useFontScale();
   const sides = useSheetSides();
   const bookPad = useBookPanePadding(winW);
   const paneW = winW - (bookPad?.paddingLeft ?? 0) - (bookPad?.paddingRight ?? 0); // rtl-safe: sums both sides
@@ -222,6 +230,9 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, onAddLoc
   // location, in automatic mode the reverse-geocoded city + an "Auto" badge
   // so the current location is always visible next to the gear.
 
+  const autoFits =
+    !besideQibla || (chipLabel.length + 2 + autoBadge.length) * LETTER * Math.min(fontScale, TABULAR_MAX_FONT_SCALE) <= winW - ROW_TAKEN;
+
   return (
     <>
       <Pressable
@@ -289,7 +300,7 @@ function LocationChipImpl({ compactHeader = false, column = false, ink, onAddLoc
                 </Text>
               ) : null}
               {chipLabel}
-              {isAuto && !notUpdated ? (
+              {isAuto && !notUpdated && autoFits ? (
                 <Text style={{ color: ink ? ink.muted : palette.accentSolid }}>
                   {'  '}
                   {autoBadge}

@@ -18,8 +18,10 @@ export const EYEBROW_HALF_LINE = 9;
  * hero every frame, and these chips cost more to rebuild than the
  * countdown they sit above.
  *
- * The place is on the left and the cog at the right-hand end; the Qibla
- * and the headphones stand under it, in the hero's corner (HeroToday).
+ * The place is on the left and the cog at the right-hand end; the
+ * headphones stand under it, in the hero's corner (HeroToday). The Qibla is
+ * with them where the hero is a block under this row, and in the row beside
+ * the cog where both are one sky (a phone's, under the Sky theme).
  *
  * THE ROW HAS SIDES, NOT ENDS. The place is on the left and the
  * cog on the right in every language (`heroTopRow` is laid out left
@@ -30,6 +32,7 @@ export const EYEBROW_HALF_LINE = 9;
 export const HeroTopRow = memo(function HeroTopRow({
   topRow,
   ink,
+  renderQibla,
   onLayout,
 }: {
   topRow: {
@@ -37,6 +40,8 @@ export const HeroTopRow = memo(function HeroTopRow({
     renderSettings?: (ink: SkyInkColors) => ReactNode;
   };
   ink: SkyInkColors;
+  /** The Qibla, where it stands in the row. */
+  renderQibla?: (ink: SkyInkColors) => ReactNode;
   /** The app's direction. The row and its chips no longer turn with it; kept for the callers. */
   rtl: boolean;
   onLayout?: (e: LayoutChangeEvent) => void;
@@ -49,6 +54,7 @@ export const HeroTopRow = memo(function HeroTopRow({
       <View style={styles.heroTopLeading}>
         {topRow.renderLocation?.(ink)}
       </View>
+      {renderQibla?.(ink)}
       {topRow.renderSettings?.(ink)}
     </View>
   );

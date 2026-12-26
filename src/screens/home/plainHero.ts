@@ -10,7 +10,7 @@ import { withAlpha } from './skyPaint';
  * any other page it was a second picture with colours of its own: a navy
  * night on the Light theme's paper. There the countdown stands on one
  * block of the theme's own colour, with round corners and a quiet
- * geometric pattern along its top (HeroPlain.tsx).
+ * geometric pattern over the words (HeroPlain.tsx).
  *
  * The page's sizes are the sky hero's, to the point: the block takes the
  * room the sky had under the top row, and what is on it stands where it
