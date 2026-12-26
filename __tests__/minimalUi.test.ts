@@ -189,8 +189,16 @@ describe('the swipe', () => {
     expect(readFileSync(path.join(__dirname, '..', 'src', 'navigation', 'MainTabs.tsx'), 'utf8')).toContain('setHoverTint(palette.textSolid);');
   });
 
+  it('gives each tab a thumb’s room, and no more than its share of a narrow window (issue #178)', () => {
+    expect(Number(/MINIMAL_TAB_BAR_HEIGHT = (\d+)/.exec(inset)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(Number(/const HIT = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(44);
+    expect(Number(/const ICON = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(22);
+    // What is drawn and what a held finger reads are one width.
+    expect(bar.match(/hitWidth\(w(idth)?, (count|routeCount)\)/g)).toHaveLength(2);
+  });
+
   it('shows the icons while a page turns, the current one larger, and dots at rest', () => {
-    expect(bar).toContain("outputRange: [0.85, 1.25]");
+    expect(bar).toContain('outputRange: [1, HOVER_SCALE]');
     // Built with the position, not on every render of the bar.
     expect(bar).toContain('[position, routeCount, dotsOpacity, shown],');
     // The turn's engagement, or always (Icons instead of dots).

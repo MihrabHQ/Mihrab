@@ -29,8 +29,8 @@ import { useMinimalOffered } from '../settings/useMinimalOffered';
 /** The pill's own height. */
 export const TAB_BAR_HEIGHT = desktopSize(60);
 
-/** Minimal's row of dots (MinimalTabBar), above the system's bottom inset. */
-export const MINIMAL_TAB_BAR_HEIGHT = 28;
+/** Minimal's row of icons or dots (MinimalTabBar), above the system's bottom inset: a tap target's own height. */
+export const MINIMAL_TAB_BAR_HEIGHT = 44;
 
 /** Side inset, and therefore the width the pill is short of the window. */
 export const TAB_BAR_SIDE_INSET = 14;

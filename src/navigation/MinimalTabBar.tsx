@@ -10,6 +10,7 @@ import { useAppearanceSliceOrNull } from '../context/PrayerSettingsContext';
 import { MINIMAL_TAB_BAR_HEIGHT, useTabBarBottom } from './tabBarInset';
 import { useTabBarHidden } from './tabBarVisibility';
 import { scrimColor } from './TabBarScrim';
+import { BREAKPOINT_REGULAR, HOME_DASHBOARD_MIN_WIDTH, HOME_ROOMY_MIN_HEIGHT } from '../responsive/breakpoints';
 import { hapticScrubStart, hapticScrubTick } from '../polish/haptics';
 import {
   PAGER_TRANSITION_MS,
@@ -48,7 +49,7 @@ import { sure } from '../utils/sure';
  * the finger lifts, not before.
  *
  * Or, with Settings → Appearance → "Icons instead of dots"
- * (`minimalTabIcons`), the small icons stay up all the time and the dots
+ * (`minimalTabIcons`), the icons stay up all the time and the dots
  * are never drawn: the same row, the current one lit and a little larger,
  * lighting the next as a page turns.
  *
@@ -58,11 +59,14 @@ import { sure } from '../utils/sure';
  * with the tab's name.
  */
 const DOT = 6;
-const ICON = 16;
-const HIT = 44;
+const ICON = 22;
+/** A tab's width. The row is MINIMAL_TAB_BAR_HEIGHT high, a thumb's own size (issue #178). */
+const HIT = 60;
 const FADE_REACH = 20;
 /** The icon under a held finger: the current tab's size. */
-const HOVER_SCALE = 1.25;
+const HOVER_SCALE = 1.2;
+/** HIT, or an equal share of a window too narrow for that (split screen). */
+const hitWidth = (width: number, count: number) => Math.min(HIT, width / Math.max(1, count));
 
 /**
  * A tab's icon, drawn as a component of its own.
@@ -89,7 +93,7 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const { palette } = useAppPalette();
   const bottom = useTabBarBottom();
   const hidden = useTabBarHidden();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   /**
    * Where the page is, as a fraction of a tab: the tab the navigator is
    * on, slid to on a change over the navigator's own time, plus how far
@@ -144,8 +148,9 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   const holding = useRef(false);
   const slotAt = (x: number) => {
     const { count, width: w } = live.current;
-    const start = (w - count * HIT) / 2;
-    let fromLeft = (x - start) / HIT - 0.5;
+    const hit = hitWidth(w, count);
+    const start = (w - count * hit) / 2;
+    let fromLeft = (x - start) / hit - 0.5;
     if (live.current.rtl) fromLeft = count - 1 - fromLeft;
     return Math.max(0, Math.min(count - 1, fromLeft));
   };
@@ -221,8 +226,8 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
         });
         return {
           dotOpacity: Animated.multiply(dotsOpacity, near.interpolate({ inputRange: [0, 1], outputRange: [0.28, 0.9] })),
-          iconOpacity: Animated.multiply(shown, near.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] })),
-          iconScale: near.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.25] }),
+          iconOpacity: Animated.multiply(shown, near.interpolate({ inputRange: [0, 1], outputRange: [0.65, 1] })),
+          iconScale: near.interpolate({ inputRange: [0, 1], outputRange: [1, HOVER_SCALE] }),
         };
       }),
     [position, routeCount, dotsOpacity, shown],
@@ -234,8 +239,10 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
   if (hidden) return null;
   // Under every page but Today a fade of the page's colour, so a list
   // scrolling under the dots does not run through them. Today's sky is
-  // the ground the dots were drawn for.
-  const onSky = state.routes[state.index]?.name === 'TodayTab' && !tilawah;
+  // the ground the dots were drawn for — but a tablet's Today is the full
+  // page (HomeScreen, `isRoomy` and `isDashboard`), with a list at its foot.
+  const fullPage = width >= HOME_DASHBOARD_MIN_WIDTH || (width >= BREAKPOINT_REGULAR && height >= HOME_ROOMY_MIN_HEIGHT);
+  const onSky = state.routes[state.index]?.name === 'TodayTab' && !tilawah && !fullPage;
   const fade = onSky ? null : scrimColor(palette.bg);
   return (
     <View
@@ -251,7 +258,8 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
               height: MINIMAL_TAB_BAR_HEIGHT + bottom + FADE_REACH,
               backgroundImage: linearDown([
                 [withAlpha(fade, 0), 0],
-                [withAlpha(fade, 0.92), 0.6],
+                // Full by the icons' top edge: no line of a list runs through them.
+                [withAlpha(fade, 0.92), (FADE_REACH + (MINIMAL_TAB_BAR_HEIGHT - ICON) / 2) / (MINIMAL_TAB_BAR_HEIGHT + bottom + FADE_REACH)],
                 [fade, 1],
               ]),
             },
@@ -289,7 +297,7 @@ export function MinimalTabBar({ state, descriptors, navigation }: BottomTabBarPr
               // (minimalPager.ts, `turnPagerTo`).
               turnPagerTo(index, at, () => navigation.navigate(route.name, route.params));
             }}
-            style={styles.hit}>
+            style={[styles.hit, { width: hitWidth(width, routeCount) }]}>
             <Animated.View
               style={[
                 styles.dot,
@@ -343,8 +351,8 @@ const styles = StyleSheet.create({
   // The dots' row, the width of the window, so a held finger's place in it
   // is its place along the window (`slotAt`).
   row: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  // A dot is six points; the thing under the thumb is forty-four.
-  hit: { width: HIT, height: MINIMAL_TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  // A dot is six points; the thing under the thumb is forty-four high.
+  hit: { height: MINIMAL_TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
   // Over the dot, in the same spot: one or the other shows.
   icon: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
