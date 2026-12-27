@@ -1,9 +1,8 @@
-• The muṣḥaf shows on phones set to Arabic or Urdu.
+• In Arabic and Urdu: the muṣḥaf shows again, and the month's times stand under their own names.
 • Tilawah on Today: press the headphones for the player.
 • Prayer sounds by day of the week.
 • The Hijri date follows your prayer times' authority, and the month marks the Islamic dates.
 • A clearer Quran page; the player no longer moves the muṣḥaf.
-• Opens faster, smaller to download.
+• Opens faster.
 • Alerts and widgets go on longer with the app closed.
 • Security fixes from our own review: links, stored calculations, location.
-• Many other fixes.

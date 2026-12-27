@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format is inspired 
 
 ### Fixed
 - **The muṣḥaf is no longer blank on an Android phone set to Arabic or Urdu.** 3.0.0 brought it back with React Native 0.89, whose lists ask the phone for its direction in a second place.
+- **The month's times stand under their own names in Arabic and Urdu on Android.** Opened from inside the running app, the month could show its times one or two columns away from their headings: "Fajr" over the middle of the night. The times themselves were right, and right everywhere else. In 3.0.0 only, where the columns first scrolled; Android moved the row to its right edge after the table had opened on Fajr.
 - **Android: the adhan played as an alarm no longer stops when the notifications are pulled down.** With *Play adhan as an alarm* on, the adhan was still the notification's own sound, and Android silences that when the shade opens. The app now plays it itself, at the same volume and with the same sound, until it ends or you stop it: swipe the alert away, or Stop, Snooze or Log prayer (on Android 12 and older the alert has a Stop button, since it cannot be swiped while it plays). A call pauses it. Under Do Not Disturb, or where Android does not let the app play, the alert sounds or stays quiet as before. Reported by email.
 - **The muṣḥaf page no longer shifts a little as a recitation begins.** A page a few points taller than its window was scrolled by those points to follow the reciter, though every line was in view.
 

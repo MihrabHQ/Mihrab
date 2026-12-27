@@ -348,6 +348,12 @@ function MonthTableImpl({
       </View>
     </View>
   );
+  // Android moves a right-to-left scroller to its right edge once its columns
+  // are laid out, and that can come after open(): the times then stand under
+  // other columns' names. So the scroller itself runs left to right, where
+  // Android leaves it alone, and only its columns run right to left. The
+  // offsets are the same: both count from the left edge (scrollX).
+  const pinned = rtl && Platform.OS === 'android';
   const times = days.map(d => <TimesRow key={d.key} timings={d.timings} labels={labels} showDaruri={showDaruri} {...look(d.date)} />);
   const scroller = (
     <Animated.ScrollView
@@ -363,8 +369,8 @@ function MonthTableImpl({
       scrollEventThrottle={16}
       onScroll={onSideways}
       onContentSizeChange={open}
-      style={{ width: layout.pane, flexGrow: 0 }}>
-      <View style={{ width: layout.body }}>{times}</View>
+      style={[{ width: layout.pane, flexGrow: 0 }, pinned ? styles.leftToRight : null]}>
+      <View style={[{ width: layout.body }, pinned ? styles.rightToLeft : null]}>{times}</View>
     </Animated.ScrollView>
   );
   // The Islamic dates in the month shown, under the table: the mark in the
@@ -471,6 +477,8 @@ function Way({ glyph, label, off, palette, onPress, testID }: { glyph: string; l
 }
 
 const styles = StyleSheet.create({
+  leftToRight: { direction: 'ltr' },
+  rightToLeft: { direction: 'rtl' },
   fill: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'stretch', borderBottomWidth: 1.5 },
   corner: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, paddingStart: DAY_START - 4 },

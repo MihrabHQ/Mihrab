@@ -1,4 +1,4 @@
-• Mushafen visas på telefoner inställda på arabiska eller urdu.
+• På arabiska och urdu: mushafen visas igen, och månadens tider står under rätt namn.
 • Tilawah på Idag: tryck på hörlurarna för spelaren.
 • Bönljud per veckodag.
 • Hijridatumet följer bönetidernas myndighet, och månaden märker ut islamiska dagar.

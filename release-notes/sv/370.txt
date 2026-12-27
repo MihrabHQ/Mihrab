@@ -1,4 +1,5 @@
 • Rättat: mushafen var tom på en telefon vars eget språk är arabiska eller urdu. Alla sidor finns där igen.
+• Rättat: på arabiska och urdu på Android kunde månadens tider öppnas under andra kolumners namn, Fajr över mitten av natten.
 • Bönljud per veckodag: Inställningar › Aviseringar › Bönljud. Välj en eller flera dagar, så kan en bön ha adhan, en vanlig avisering eller vara tyst bara de dagarna.
 • Månadens tider märker ut de islamiska dagarna: de två eid-högtiderna, Arafah, Ashura, första ramadan med flera, med en rad under tabellen som säger vilken dag det är.
 • Koransidan håller surorna inom räckhåll: dagens khatmah och repetition, vägen tillbaka till boken, lyssning, och en rad som går i sidled för resten. Mer finns bakom ⋯ bredvid sökningen.
