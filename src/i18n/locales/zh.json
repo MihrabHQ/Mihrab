@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "当某个机构的算法被修正时，Mihrab 会从自己的代码库获取修正后的算法，而不必等待应用更新。每个算法都由 Mihrab 签名，并在本设备上测试后才用于计算时间。",
     "methodUpdatesHelpFdroid": "这会从 Mihrab 在 GitHub 上的代码库下载未经 F-Droid 构建或检查的代码。在你开启之前，它保持关闭。",
     "prayerSounds": "祷告提示音",
-    "prayerSoundsBlurb": "每次祷告可选宣礼、默认提醒或静音",
+    "prayerSoundsBlurb": "为每次礼拜选择宣礼、默认提醒或静音，可每天相同或按星期设置",
     "prayerSoundsFooter": "选择每次祷告如何提醒你。这与主屏幕上每次祷告旁按钮的选择相同，修改其中一处另一处也会随之改变。Android 和 iOS 都不允许应用为每条通知单独设置音量，因此音量由手机设置决定。",
     "prayerSoundsExtrasFooter": "日出和夜间时刻可设为提醒或静音，宣礼仅用于五次礼拜。当“附加时间”中开启了相应时间时，这些行才会显示。",
     "alertModeAdhan": "宣礼",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "记录礼拜、稍后提醒或打开通知不会停止宣礼。通知会一直保留，直到你滑动关闭它，此时宣礼停止。",
     "prayerSoundsDayOwn": "有单独的设置",
     "prayerSoundsDayFollow": "与每天相同",
-    "prayerSoundsDayFooter": "此处的选择仅用于一周中的这一天。未更改的礼拜与每天相同。圆点表示该日有单独的设置。"
+    "prayerSoundsDayFooter": "这些选择仅用于所选的日子。未更改的礼拜与每天相同。"
   },
   "locationSetup": {
     "headline": "设置您的位置",

@@ -180,8 +180,7 @@ class AdhanAlarmService : Service() {
     @RequiresApi(26)
     private fun quietBeside(all: NotificationManager, channel: NotificationChannel): String? {
       val id = if (channel.shouldVibrate()) "mihrab-adhan-played" else "mihrab-adhan-played-still"
-      val there = all.getNotificationChannel(id)
-      if (there != null) return id.takeIf { there.importance != NotificationManager.IMPORTANCE_NONE }
+      // Made anew each time: of one that is there Android takes the name alone, and the adhan it is named for may be another now.
       all.createNotificationChannel(
         NotificationChannel(id, "${channel.name} (alert)", NotificationManager.IMPORTANCE_HIGH).apply {
           setSound(null, null)
@@ -189,7 +188,7 @@ class AdhanAlarmService : Service() {
           lockscreenVisibility = channel.lockscreenVisibility
         },
       )
-      return id
+      return id.takeIf { all.getNotificationChannel(it)?.importance != NotificationManager.IMPORTANCE_NONE }
     }
 
     /**

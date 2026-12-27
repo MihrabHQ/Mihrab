@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "Bir kurumun hesabı düzeltildiğinde Mihrab, uygulama güncellemesini beklemek yerine düzeltilmiş yöntemi kendi deposundan alır. Her biri Mihrab tarafından imzalanır ve bir vakit hesaplamadan önce bu cihazda sınanır.",
     "methodUpdatesHelpFdroid": "Bu, Mihrab'ın GitHub'daki deposundan F-Droid'in derlemediği ve denetlemediği kodu indirir. Siz açana kadar kapalı kalır.",
     "prayerSounds": "Namaz sesleri",
-    "prayerSoundsBlurb": "Her namaz için ezan, varsayılan bildirim veya sessiz",
+    "prayerSoundsBlurb": "Her namaz için ezan, varsayılan uyarı veya sessiz; her gün ya da haftanın gününe göre",
     "prayerSoundsFooter": "Her namazın sizi nasıl uyaracağını seçin. Bu, ana ekrandaki her namazın düğmesiyle aynı seçimdir; birini değiştirmek diğerini de değiştirir. Ne Android ne de iOS, uygulamaların bildirim başına farklı ses düzeyi ayarlamasına izin verir; bu yüzden ses düzeyi telefonunuzu izler.",
     "prayerSoundsExtrasFooter": "Güneş doğuşu ve gece vakitleri bildirim veya sessiz olabilir. Ezan yalnızca beş vakit namaz içindir. Bu satırlar, vakit “Ek vakitler” altında açıkken görünür.",
     "alertModeAdhan": "Ezan",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "Namazı kaydetmek, bildirimi ertelemek veya açmak ezanı durdurmaz. Bildirim siz kaydırıp kapatana kadar kalır; kapattığınızda ezan durur.",
     "prayerSoundsDayOwn": "kendi seçimleri var",
     "prayerSoundsDayFollow": "Her günkü gibi",
-    "prayerSoundsDayFooter": "Burada seçtikleriniz yalnızca haftanın bu günü içindir. Değiştirmediğiniz namaz her günkü gibi kalır. Nokta, kendi seçimleri olan günü gösterir."
+    "prayerSoundsDayFooter": "Bu seçimler yalnızca işaretlediğiniz günler içindir. Değiştirmediğiniz namaz her günkü gibi kalır."
   },
   "locationSetup": {
     "headline": "Konumunuzu ayarlayın",

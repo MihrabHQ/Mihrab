@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "När en myndighets beräkning rättas hämtar Mihrab den rättade metoden från sitt eget arkiv i stället för att vänta på en appuppdatering. Varje metod är signerad av Mihrab och testas på den här enheten innan den beräknar en tid.",
     "methodUpdatesHelpFdroid": "Detta hämtar kod från Mihrabs arkiv på GitHub som F-Droid varken har byggt eller granskat. Det är avstängt tills du slår på det.",
     "prayerSounds": "Bönljud",
-    "prayerSoundsBlurb": "Adhan, standardavisering eller tyst för varje bön",
+    "prayerSoundsBlurb": "Adhan, standardavisering eller tyst för varje bön, varje dag eller per veckodag",
     "prayerSoundsFooter": "Välj hur varje bön aviserar sig. Det är samma val som knappen vid varje bön på startskärmen, så en ändring i det ena ändrar det andra. Varken Android eller iOS låter en app ställa in olika volym per avisering, så volymen följer din telefon.",
     "prayerSoundsExtrasFooter": "Soluppgång och nattens tider kan vara en avisering eller tysta. Adhan är bara för de fem bönerna. De här raderna visas när tiden är påslagen under ”Ytterligare tider”.",
     "alertModeAdhan": "Adhan",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "När du loggar bönen, snoozar den eller öppnar notisen fortsätter adhan att spelas. Notisen ligger kvar tills du sveper bort den, och då stoppas adhan.",
     "prayerSoundsDayOwn": "har egna val",
     "prayerSoundsDayFollow": "Samma som varje dag",
-    "prayerSoundsDayFooter": "Det du väljer här gäller bara den här veckodagen. En bön du inte ändrar låter som den gör varje dag. En prick visar att dagen har egna val."
+    "prayerSoundsDayFooter": "Valen gäller bara de dagar du har markerat. En bön du inte ändrar låter som den gör varje dag."
   },
   "locationSetup": {
     "headline": "Ange din plats",

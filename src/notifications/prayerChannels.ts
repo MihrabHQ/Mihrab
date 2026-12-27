@@ -18,6 +18,9 @@ import {
 import { ensureCustomAdhanChannel, ensureAlarmAdhanChannel, deleteAdhanChannel, syncCustomAdhan } from '../native/CustomAdhan';
 import { SILENT_CHANNEL_IDS, SYSTEM_TONE, retireSilentChannel } from './systemTone';
 
+/** `quietBeside` in AdhanAlarmService.kt makes them. */
+export const PLAYED_CHANNELS = ['mihrab-adhan-played', 'mihrab-adhan-played-still'] as const;
+
 export async function ensureChannel(
   selectedSound: NotificationSoundId,
   alarmStream = false,
@@ -125,6 +128,8 @@ export async function ensureChannel(
   } else {
     await deleteAdhanChannel(alarmId);
     registerAlarmTwin(undefined);
+    // …and the ones its alerts are shown on while the app plays (AdhanAlarmService.kt).
+    for (const id of PLAYED_CHANNELS) await deleteAdhanChannel(id);
   }
 }
 

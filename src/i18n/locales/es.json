@@ -479,7 +479,7 @@
     "methodUpdatesHelp": "Cuando se corrige el cálculo de una autoridad, Mihrab toma el método corregido de su propio repositorio en lugar de esperar a una actualización de la app. Cada uno está firmado por Mihrab y se prueba en este dispositivo antes de calcular una hora.",
     "methodUpdatesHelpFdroid": "Esto descarga código del repositorio de Mihrab en GitHub que F-Droid no ha compilado ni revisado. Permanece desactivado hasta que lo actives.",
     "prayerSounds": "Sonidos de oración",
-    "prayerSoundsBlurb": "Adhan, alerta predeterminada o silencio para cada oración",
+    "prayerSoundsBlurb": "Adhán, aviso normal o silencio para cada oración, todos los días o según el día de la semana",
     "prayerSoundsFooter": "Elige cómo se anuncia cada oración. Es la misma opción que el botón de cada oración en la pantalla de inicio, así que cambiar una cambia la otra. Ni Android ni iOS permiten que una app fije un volumen distinto por notificación, por lo que el volumen sigue el de tu teléfono.",
     "prayerSoundsExtrasFooter": "La salida del sol y los momentos de la noche pueden ser una alerta o silencio. El adhan es solo para las cinco oraciones. Estas filas aparecen cuando el momento está activado en «Horas adicionales».",
     "alertModeAdhan": "Adhán",
@@ -728,7 +728,7 @@
     "adhanKeepsPlayingHelp": "Registrar la oración, posponer el aviso o abrirlo deja que el adhan siga sonando. El aviso se queda hasta que lo deslizas para descartarlo, y entonces el adhan se detiene.",
     "prayerSoundsDayOwn": "tiene sus propias opciones",
     "prayerSoundsDayFollow": "Igual que todos los días",
-    "prayerSoundsDayFooter": "Lo que elijas aquí es solo para este día de la semana. La oración que no cambies suena como todos los días. Un punto marca un día con sus propias opciones."
+    "prayerSoundsDayFooter": "Estas opciones son solo para los días elegidos. La oración que no cambies suena como todos los días."
   },
   "locationSetup": {
     "headline": "Establece tu ubicación",

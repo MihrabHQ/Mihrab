@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "Saat perhitungan suatu otoritas dikoreksi, Mihrab mengambil metode yang sudah dikoreksi dari repositorinya sendiri tanpa menunggu pembaruan aplikasi. Setiap metode ditandatangani oleh Mihrab dan diuji di perangkat ini sebelum menghitung waktu.",
     "methodUpdatesHelpFdroid": "Ini mengunduh kode dari repositori Mihrab di GitHub yang tidak dibangun atau diperiksa oleh F-Droid. Tetap mati sampai Anda menyalakannya.",
     "prayerSounds": "Suara salat",
-    "prayerSoundsBlurb": "Azan, notifikasi bawaan, atau senyap untuk tiap salat",
+    "prayerSoundsBlurb": "Azan, pemberitahuan biasa, atau senyap untuk tiap salat, setiap hari atau per hari dalam sepekan",
     "prayerSoundsFooter": "Pilih bagaimana tiap salat memberi tahu Anda. Ini pilihan yang sama dengan tombol di tiap salat pada layar utama, jadi mengubah yang satu mengubah yang lain. Android maupun iOS tidak mengizinkan aplikasi mengatur volume berbeda per notifikasi, jadi volume mengikuti pengaturan ponsel Anda.",
     "prayerSoundsExtrasFooter": "Matahari terbit dan waktu malam bisa berupa notifikasi atau senyap. Azan hanya untuk lima salat. Baris ini muncul saat waktunya diaktifkan di “Waktu tambahan”.",
     "alertModeAdhan": "Azan",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "Mencatat salat, menunda pengingat, atau membuka notifikasi tidak menghentikan azan. Notifikasi tetap ada sampai Anda menggesernya, dan saat itu azan berhenti.",
     "prayerSoundsDayOwn": "punya pilihan sendiri",
     "prayerSoundsDayFollow": "Sama seperti setiap hari",
-    "prayerSoundsDayFooter": "Pilihan di sini hanya berlaku untuk hari yang dipilih dalam sepekan. Salat yang tidak diubah tetap seperti setiap hari. Titik menandai hari yang punya pilihan sendiri."
+    "prayerSoundsDayFooter": "Pilihan ini hanya untuk hari yang Anda tandai. Salat yang tidak diubah tetap seperti setiap hari."
   },
   "locationSetup": {
     "headline": "Tetapkan lokasi Anda",

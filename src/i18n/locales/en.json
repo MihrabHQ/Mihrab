@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "When an authority's calculation is corrected, Mihrab takes the corrected method from its own repository instead of waiting for an app update. Each one is signed by Mihrab and tested on this device before it computes a time.",
     "methodUpdatesHelpFdroid": "This downloads code from Mihrab's repository on GitHub that F-Droid has not built or checked. It stays off unless you turn it on.",
     "prayerSounds": "Prayer sounds",
-    "prayerSoundsBlurb": "Adhan, default alert or silent for each prayer",
+    "prayerSoundsBlurb": "Adhan, default alert or silent for each prayer, every day or by day of the week",
     "prayerSoundsFooter": "Pick how each prayer announces itself. This is the same choice as the button on each prayer on the home screen, so changing one changes the other. Neither Android nor iOS lets an app set a different volume per notification, so volume follows your phone.",
     "prayerSoundsExtrasFooter": "Sunrise and the night times can be an alert or silent. The adhan is only for the five prayers. These rows appear when the time is switched on under Additional times.",
     "alertModeAdhan": "Adhan",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "Logging the prayer, snoozing it or opening the alert lets the adhan play on. The alert stays until you swipe it away, which stops the adhan.",
     "prayerSoundsDayOwn": "has its own choices",
     "prayerSoundsDayFollow": "Same as every day",
-    "prayerSoundsDayFooter": "What you choose here is for this day of the week only. A prayer you leave alone sounds as it does every day. A dot marks a day with its own choices."
+    "prayerSoundsDayFooter": "These choices are for the days you picked only. A prayer you leave alone sounds as it does every day."
   },
   "locationSetup": {
     "headline": "Set your location",

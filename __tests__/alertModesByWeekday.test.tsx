@@ -17,6 +17,8 @@ import { anyRowSetToAdhan, withoutAdhan } from '../src/settings/adhanVoice';
 import {
   alertModeFor,
   coerceAlertModes,
+  dayExceptions,
+  modeOnDays,
   cycleAlertModePatch,
   hasDayModes,
   weekdayOf,
@@ -55,6 +57,18 @@ describe('the map', () => {
     expect(own).toEqual({ Asr: 'notification', 'Asr@5': 'silent' });
     expect(withDayMode('Asr', FRIDAY, 'notification', own, true)).toEqual({ Asr: 'notification' });
     expect(withoutDayModes(FRIDAY, { ...own, 'Fajr@1': 'silent' })).toEqual({ Asr: 'notification', 'Fajr@1': 'silent' });
+  });
+
+  it('several days: one answer where they agree, and which day has what where they do not', () => {
+    const modes: AlertModeMap = { 'Asr@5': 'silent', 'Asr@1': 'silent', 'Asr@0': 'notification' };
+    expect(modeOnDays('Asr', [1, 5], modes, true)).toBe('silent');
+    expect(modeOnDays('Asr', [4, 5], modes, true)).toBeNull();
+    expect(dayExceptions('Asr', modes, true, [1, 2, 3, 4, 5, 6, 0])).toEqual([
+      { mode: 'notification', days: [0] },
+      { mode: 'silent', days: [1, 5] },
+    ]);
+    // A day's own that is what every day is, after every day was changed to it, is no exception.
+    expect(dayExceptions('Asr', { ...modes, Asr: 'silent' }, true, [5])).toEqual([]);
   });
 
   it('storage: only a prayer, a real weekday and a mode', () => {
@@ -156,20 +170,38 @@ describe('the schedule', () => {
 });
 
 describe('the page', () => {
-  it('sets a day apart, marks it, and puts it back', async () => {
-    await renderApp(<PrayerSoundsSettingsScreen />, {
+  const open = () =>
+    renderApp(<PrayerSoundsSettingsScreen />, {
       settings: { language: 'en' as never, notificationsEnabled: true, notificationSound: 'adhan_makkah' as never },
     });
-    expect(screen.queryByTestId('prayer-sounds-day-follow')).toBeNull();
-    await fireEvent.press(screen.getByTestId('prayer-sounds-day-5'));
+  const press = (id: string) => fireEvent.press(screen.getByTestId(`prayer-sounds-day-${id}`));
+  const selected = (label: string) => screen.getByLabelText(label).props.accessibilityState.selected;
+
+  it('sets a day apart, says so under the prayer, and puts it back', async () => {
+    await open();
+    await press('5');
     await fireEvent.press(screen.getByLabelText('Asr: Silent'));
     expect(screen.getByLabelText('Friday, has its own choices')).toBeTruthy();
-    expect(screen.getByLabelText('Asr: Silent').props.accessibilityState.selected).toBe(true);
-    await fireEvent.press(screen.getByTestId('prayer-sounds-day-every'));
-    expect(screen.getByLabelText('Asr: Adhan').props.accessibilityState.selected).toBe(true);
-    await fireEvent.press(screen.getByTestId('prayer-sounds-day-5'));
-    await fireEvent.press(screen.getByTestId('prayer-sounds-day-follow'));
-    expect(screen.getByLabelText('Asr: Adhan').props.accessibilityState.selected).toBe(true);
+    expect(selected('Asr: Silent')).toBe(true);
+    await press('every');
+    expect(selected('Asr: Adhan')).toBe(true);
+    expect(screen.getByText('Fri: Silent')).toBeTruthy();
+    await press('5');
+    await press('follow');
+    expect(selected('Asr: Adhan')).toBe(true);
     expect(screen.queryByTestId('prayer-sounds-day-follow')).toBeNull();
+  });
+
+  it('several days at once: one tap for each prayer, not one for each day', async () => {
+    await open();
+    for (const d of ['1', '2', '3']) await press(d);
+    await fireEvent.press(screen.getByLabelText('Dhuhr: Alert'));
+    await press('every');
+    expect(screen.getByText('Mon · Tue · Wed: Alert')).toBeTruthy();
+    // Picked days that differ: none of the three, and which day has what.
+    await press('3');
+    await press('4');
+    for (const m of ['Adhan', 'Alert', 'Silent']) expect(selected(`Dhuhr: ${m}`)).toBe(false);
+    expect(screen.getByText('Wed: Alert')).toBeTruthy();
   });
 });

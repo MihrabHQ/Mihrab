@@ -189,6 +189,31 @@ export function withDayMode(
   return next;
 }
 
+/** The one mode a prayer has on all of these weekdays, or null where they differ. */
+export function modeOnDays(
+  key: string,
+  weekdays: readonly number[],
+  modes: AlertModeMap,
+  adhanChosen: boolean,
+): PrayerAlertMode | null {
+  const all = new Set(weekdays.map(d => alertModeFor(key, modes, adhanChosen, d)));
+  const [only] = all;
+  return all.size === 1 && only ? only : null;
+}
+
+/** The weekdays a prayer is otherwise on than every day, by what it is then, the days in the order of `week`. */
+export function dayExceptions(
+  key: string,
+  modes: AlertModeMap,
+  adhanChosen: boolean,
+  week: readonly number[],
+): { mode: PrayerAlertMode; days: number[] }[] {
+  const every = alertModeFor(key, modes, adhanChosen);
+  return SALAH_ALERT_MODES.filter(mode => mode !== every)
+    .map(mode => ({ mode, days: week.filter(d => dayModeOf(key, modes, d) === mode) }))
+    .filter(e => e.days.length > 0);
+}
+
 /** The map with a weekday back to what every day is. */
 export function withoutDayModes(weekday: number, modes: AlertModeMap): AlertModeMap {
   const next: AlertModeMap = { ...modes };

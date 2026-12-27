@@ -478,7 +478,7 @@
     "methodUpdatesHelp": "Wenn die Berechnung einer Behörde korrigiert wird, holt Mihrab die korrigierte Methode aus dem eigenen Repository, statt auf ein App-Update zu warten. Jede ist von Mihrab signiert und wird auf diesem Gerät getestet, bevor sie eine Zeit berechnet.",
     "methodUpdatesHelpFdroid": "Dabei wird Code aus Mihrabs Repository auf GitHub geladen, den F-Droid weder gebaut noch geprüft hat. Es bleibt aus, bis du es einschaltest.",
     "prayerSounds": "Gebetstöne",
-    "prayerSoundsBlurb": "Adhan, Standardton oder lautlos für jedes Gebet",
+    "prayerSoundsBlurb": "Adhan, Standardhinweis oder stumm für jedes Gebet, täglich oder nach Wochentag",
     "prayerSoundsFooter": "Wähle, wie sich jedes Gebet bemerkbar macht. Es ist dieselbe Auswahl wie die Schaltfläche an jedem Gebet auf dem Startbildschirm; eine Änderung wirkt auf beide. Weder Android noch iOS erlauben Apps eine eigene Lautstärke pro Benachrichtigung, daher richtet sich die Lautstärke nach deinem Telefon.",
     "prayerSoundsExtrasFooter": "Sonnenaufgang und die Nachtzeiten können ein Hinweiston oder lautlos sein. Der Adhan ist nur für die fünf Gebete. Diese Zeilen erscheinen, wenn die Zeit unter „Zusätzliche Zeiten“ aktiviert ist.",
     "alertModeAdhan": "Adhan",
@@ -727,7 +727,7 @@
     "adhanKeepsPlayingHelp": "Das Gebet eintragen, die Erinnerung verschieben oder die Benachrichtigung öffnen lässt den Adhan weiterlaufen. Die Benachrichtigung bleibt, bis du sie wegwischst – dann stoppt der Adhan.",
     "prayerSoundsDayOwn": "hat eigene Einstellungen",
     "prayerSoundsDayFollow": "Wie jeden Tag",
-    "prayerSoundsDayFooter": "Was du hier wählst, gilt nur für diesen Wochentag. Ein Gebet, das du nicht änderst, klingt wie jeden Tag. Ein Punkt zeigt einen Tag mit eigenen Einstellungen."
+    "prayerSoundsDayFooter": "Diese Auswahl gilt nur für die markierten Tage. Ein Gebet, das du nicht änderst, klingt wie jeden Tag."
   },
   "locationSetup": {
     "headline": "Legen Sie Ihren Standort fest",

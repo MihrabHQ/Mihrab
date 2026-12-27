@@ -13,13 +13,14 @@
  *
  * ── AND BY DAY OF THE WEEK ──
  *
- * The strip of days above the prayers is on "Every day", which is the choice
- * described above. On a weekday the same five rows say what each prayer does
- * on that day alone: ʿAṣr silent on Fridays for someone who prays it at the
- * mosque after Jumuʿah, or quiet prayers on the days at an office. A prayer
+ * Above the prayers are "Every day", which is the choice described above,
+ * and the seven days. Days are picked, several at a time: ʿAṣr silent on
+ * Fridays is one day and one tap, and quiet prayers at an office are Monday
+ * to Friday and one tap for each prayer, not five. The rows then say what
+ * the picked days have, and none of the three where they differ. A prayer
  * left alone follows every day's, and choosing every day's again puts it
- * back to following. A dot marks a day with a choice of its own, so one made
- * months ago can be found.
+ * back to following. On "Every day" each prayer names the days it differs
+ * on, so a choice made months ago is read and not looked for.
  *
  * There is no volume here, and that is deliberate. Android fixes a
  * notification's sound and volume when its channel is created and gives
@@ -35,7 +36,9 @@ import { useTranslation } from 'react-i18next';
 import { useAllPrayerSettings } from '../../../context/PrayerSettingsContext';
 import { useAppPalette } from '../../../hooks/useAppPalette';
 import {
+  dayExceptions,
   dayModeOf,
+  modeOnDays,
   modesFor,
   SALAH_KEYS,
   shownAlertMode,
@@ -71,8 +74,9 @@ const MODE_LABEL: Record<PrayerAlertMode, TextKey> = {
 
 export function PrayerSoundsSettingsScreen() {
   const { t, i18n } = useTranslation();
-  /** The weekday being set, or null for every day. */
-  const [day, setDay] = useState<number | null>(null);
+  /** The weekdays being set; none: every day. */
+  const [days, setDays] = useState<readonly number[]>([]);
+  const some = days.length > 0;
   const { settings, updateSettings } = useAllPrayerSettings();
   const { palette } = useAppPalette();
   const adhanChosen = settings.notificationSound !== 'default';
@@ -80,9 +84,9 @@ export function PrayerSoundsSettingsScreen() {
   const choose = (key: string, mode: PrayerAlertMode) => {
     updateSettings({
       prayerAlertModes:
-        day == null
-          ? { ...settings.prayerAlertModes, [key]: mode }
-          : withDayMode(key, day, mode, settings.prayerAlertModes, adhanChosen),
+        some
+          ? days.reduce((modes, d) => withDayMode(key, d, mode, modes, adhanChosen), settings.prayerAlertModes)
+          : { ...settings.prayerAlertModes, [key]: mode },
       // Picking a sound for a prayer while the master switch is off turns
       // it back on, exactly as the home row does; picking silent does not
       // switch off the other four.
@@ -96,14 +100,27 @@ export function PrayerSoundsSettingsScreen() {
     ([key]) => key,
   );
 
+  const short = weekdayNames(i18n.language, 'short');
+  const long = weekdayNames(i18n.language, 'long');
+  const own = (d: number) =>
+    SALAH_KEYS.some(key => dayModeOf(key, settings.prayerAlertModes, d) != null);
+
   const renderRow = (key: string) => {
-    const shown = shownAlertMode(
-      key,
-      settings.prayerAlertModes,
-      adhanChosen,
-      settings.notificationsEnabled,
-      day ?? undefined,
-    );
+    const shown =
+      some && settings.notificationsEnabled
+        ? modeOnDays(key, days, settings.prayerAlertModes, adhanChosen)
+        : shownAlertMode(
+            key,
+            settings.prayerAlertModes,
+            adhanChosen,
+            settings.notificationsEnabled,
+          );
+    // On "Every day" the days it differs on; on picked days, which of them
+    // has what, where they are not all the same.
+    const differs =
+      !settings.notificationsEnabled || (some && shown != null)
+        ? []
+        : dayExceptions(key, settings.prayerAlertModes, adhanChosen, some ? days : WEEK);
     return (
       <View key={key} style={styles.row}>
         <Text style={[styles.name, { color: palette.text }]}>
@@ -142,63 +159,89 @@ export function PrayerSoundsSettingsScreen() {
             );
           })}
         </View>
+        {differs.map(e => (
+          <Text
+            key={e.mode}
+            testID={`prayer-sounds-differs-${key}`}
+            style={[styles.differs, { color: palette.muted }]}
+          >
+            {`${e.days.map(d => short[d]).join(' · ')}: ${t(MODE_LABEL[e.mode])}`}
+          </Text>
+        ))}
       </View>
     );
   };
 
-  const short = weekdayNames(i18n.language, 'short');
-  const long = weekdayNames(i18n.language, 'long');
-  const hasOwn = (d: number) =>
-    SALAH_KEYS.some(key => dayModeOf(key, settings.prayerAlertModes, d) != null);
-
-  const renderDay = (d: number | null) => {
-    const on = d === day;
-    const own = d != null && hasOwn(d);
-    const name = d == null ? t('dhikr.everyDay') : (long[d] ?? '');
-    return (
-      <Pressable
-        key={d ?? 'every'}
-        testID={`prayer-sounds-day-${d ?? 'every'}`}
-        onPress={() => setDay(d)}
-        accessibilityRole="radio"
-        accessibilityState={{ selected: on }}
-        accessibilityLabel={own ? `${name}, ${t('settings.prayerSoundsDayOwn')}` : name}
-        style={[
-          styles.day,
-          {
-            backgroundColor: on ? palette.accentBg : 'transparent',
-            borderColor: on ? palette.accentSolid : palette.border,
-          },
-        ]}
-      >
-        <Text style={[styles.dayText, { color: on ? palette.accentSolid : palette.text }]}>
-          {d == null ? name : short[d]}
-        </Text>
-        {own ? <View style={[styles.dot, { backgroundColor: palette.accentSolid }]} /> : null}
-      </Pressable>
-    );
-  };
+  const everyDay = t('dhikr.everyDay');
+  // Tinted, as the days of a reminder are: the solid accent below is the sound's.
+  const picked = { backgroundColor: palette.accentBg, borderColor: palette.accentSolid };
+  const toggleDay = (d: number) =>
+    setDays(was => WEEK.filter(x => (x === d ? !was.includes(d) : was.includes(x))));
 
   return (
     <SettingsPage>
-      <View style={styles.days} accessibilityRole="radiogroup">
-        {[null, ...WEEK].map(renderDay)}
+      <View style={styles.pick}>
+        <Pressable
+          testID="prayer-sounds-day-every"
+          onPress={() => setDays([])}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !some }}
+          accessibilityLabel={everyDay}
+          style={[styles.day, some ? { borderColor: palette.border } : picked]}
+        >
+          <Text style={[styles.dayText, { color: some ? palette.text : palette.accentSolid }]}>{everyDay}</Text>
+        </Pressable>
+        <View style={styles.week}>
+          {WEEK.map(d => {
+            const on = days.includes(d);
+            const name = long[d] ?? '';
+            return (
+              <Pressable
+                key={d}
+                testID={`prayer-sounds-day-${d}`}
+                onPress={() => toggleDay(d)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={own(d) ? `${name}, ${t('settings.prayerSoundsDayOwn')}` : name}
+                style={[
+                  styles.day,
+                  styles.weekday,
+                  on ? picked : { borderColor: palette.border },
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[styles.dayText, { color: on ? palette.accentSolid : palette.text }]}
+                >
+                  {short[d]}
+                </Text>
+                {own(d) ? <View style={[styles.dot, { backgroundColor: palette.accentSolid }]} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
-      <SettingsGroup footer={t(day == null ? 'settings.prayerSoundsFooter' : 'settings.prayerSoundsDayFooter')}>
+      <SettingsGroup
+        footer={t(some ? 'settings.prayerSoundsDayFooter' : 'settings.prayerSoundsFooter')}
+      >
         {SALAH_KEYS.map(renderRow)}
-        {day != null && hasOwn(day) ? (
+        {days.some(own) ? (
           <Pressable
             key="follow"
             testID="prayer-sounds-day-follow"
             accessibilityRole="button"
-            onPress={() => updateSettings({ prayerAlertModes: withoutDayModes(day, settings.prayerAlertModes) })}
+            onPress={() =>
+              updateSettings({
+                prayerAlertModes: days.reduce((modes, d) => withoutDayModes(d, modes), settings.prayerAlertModes),
+              })
+            }
             style={styles.follow}
           >
             <Text style={[styles.name, { color: palette.accentSolid }]}>{t('settings.prayerSoundsDayFollow')}</Text>
           </Pressable>
         ) : null}
       </SettingsGroup>
-      {day == null && extraKeys.length > 0 && (
+      {!some && extraKeys.length > 0 && (
         <SettingsGroup footer={t('settings.prayerSoundsExtrasFooter')}>
           {extraKeys.map(renderRow)}
         </SettingsGroup>
@@ -221,18 +264,23 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 8,
   },
-  days: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginBottom: SPACING.md },
+  pick: { gap: SPACING.sm, marginBottom: SPACING.lg },
+  // One line where the seven fit; a second, never a shortened name, where
+  // they do not (Arabic's whole names, large text).
+  week: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
   day: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.xs,
+    justifyContent: 'center',
     minHeight: 44,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.full,
+    paddingHorizontal: 6,
+    borderRadius: RADIUS.md,
     borderWidth: 1,
   },
+  weekday: { flexGrow: 1, minWidth: 42 },
   dayText: { fontSize: TYPE.footnote.fontSize, fontWeight: '500' },
-  dot: { width: 6, height: 6, borderRadius: 3 },
+  // Under the name and out of its way: the name stays where the others' are.
+  dot: { position: 'absolute', bottom: 5, width: 5, height: 5, borderRadius: RADIUS.full },
+  differs: { fontSize: TYPE.footnote.fontSize },
   follow: { minHeight: 44, justifyContent: 'center', paddingHorizontal: SPACING.lg },
   segmentText: { fontSize: TYPE.footnote.fontSize, fontWeight: '400' },
 });
